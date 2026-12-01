@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
@@ -213,6 +214,8 @@
                       colorClass={getQualityTextColorClass(backpack.quality)}
                       tooltipHtml={backpack.tooltip_html}
                       imageAvailable={data.itemIconPaths[backpack.id]}
+                      variant="reference"
+                      fallback={Package}
                       maxWidth="185px"
                     />
                   </td>
@@ -530,6 +533,8 @@
                         quality={chest.quality}
                         tooltipHtml={chest.tooltip_html}
                         imageAvailable={data.itemIconPaths[chest.id]}
+                        variant="reference"
+                        fallback={Package}
                       />
                     </td>
                     <td class="py-2 pr-4 font-mono"

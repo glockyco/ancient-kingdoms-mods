@@ -1,3 +1,5 @@
+import { getDb } from "$lib/db.server";
+import { getItemLinkData } from "$lib/server/entity-image-paths";
 import { createListPagination } from "$lib/server/list-pagination";
 import {
   getGatherItems,
@@ -13,7 +15,15 @@ const loadData = async () => {
   const resources = gatherItems.filter((item) => item.type !== "Chest");
   const resourceZones = getResourceZones();
   const resourceDrops = getAllResourceDrops();
-  return { resources, resourceZones, resourceDrops };
+  const itemLinks = getItemLinkData(
+    getDb(),
+    resources.flatMap((resource) =>
+      resource.item_reward_id && resource.item_reward_name
+        ? [resource.item_reward_id]
+        : [],
+    ),
+  );
+  return { resources, resourceZones, resourceDrops, itemLinks };
 };
 
 export const _pagination = createListPagination(

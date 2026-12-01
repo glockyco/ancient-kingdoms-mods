@@ -1,11 +1,12 @@
 import { error } from "@sveltejs/kit";
-import { query } from "$lib/db.server";
+import { getDb, query } from "$lib/db.server";
 import {
   getFactionDetail,
   getFactionNav,
   getReputationTiers,
 } from "$lib/queries/factions.server";
 import { factionDescription } from "$lib/server/meta-description";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import { reputationTierName } from "$lib/utils/reputation";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -53,5 +54,20 @@ export const load: PageServerLoad = ({ params }) => {
       topRequirement > 0 ? reputationTierName(tiers, topRequirement) : null,
   });
 
-  return { faction, tiers, factions: getFactionNav(), description };
+  const npcImagePaths = getEntityImagePaths(
+    getDb(),
+    "npc",
+    faction.questRequirements.flatMap((quest) =>
+      !quest.redacted && quest.giver_id && quest.giver_name
+        ? [quest.giver_id]
+        : [],
+    ),
+  );
+  return {
+    faction,
+    tiers,
+    factions: getFactionNav(),
+    description,
+    npcImagePaths,
+  };
 };

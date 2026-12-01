@@ -1,4 +1,5 @@
 import { getDb } from "$lib/db.server";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -21,6 +22,7 @@ interface HunterPageData {
     achievement_name: string;
   };
   monsters: HunterMonster[];
+  monsterImagePaths: Record<string, string | null>;
 }
 
 export const load: PageServerLoad = (): HunterPageData => {
@@ -59,5 +61,10 @@ export const load: PageServerLoad = (): HunterPageData => {
     )
     .all() as HunterMonster[];
 
-  return { profession, monsters };
+  const monsterImagePaths = getEntityImagePaths(
+    db,
+    "monster",
+    monsters.map((monster) => monster.id),
+  );
+  return { profession, monsters, monsterImagePaths };
 };

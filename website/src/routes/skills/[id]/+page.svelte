@@ -2,6 +2,7 @@
   import { base } from "$app/paths";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import EntityIcon from "$lib/components/EntityIcon.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import { seasonHref, seasonInSentence } from "$lib/data/seasonal-events";
   import { virtueHref } from "$lib/virtues/display";
   import PageSections from "$lib/components/PageSections.svelte";
@@ -990,12 +991,23 @@
             <div>
               <dt class="text-muted-foreground">Summons</dt>
               <dd class="font-medium">
-                <a
-                  href="/monsters/{skill.summoned_monster_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {skill.summoned_monster_name ?? skill.summoned_monster_id}
-                </a>
+                {#if skill.summoned_monster_name}
+                  <EntityLink
+                    href="/monsters/{skill.summoned_monster_id}"
+                    name={skill.summoned_monster_name}
+                    domain="monster"
+                    entityId={skill.summoned_monster_id}
+                    imageKind="primary"
+                    imageAvailable={data.monsterImagePaths[
+                      skill.summoned_monster_id
+                    ]}
+                    variant="reference"
+                    fallback={Skull}
+                    size={28}
+                  />
+                {:else}
+                  {skill.summoned_monster_id}
+                {/if}
               </dd>
             </div>
             {#if skill.summoned_monster_level}
@@ -1764,12 +1776,17 @@
                 isFabled={Boolean(monster.is_fabled)}
                 isElite={Boolean(monster.is_elite)}
               />
-              <a
+              <EntityLink
                 href="/monsters/{monster.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                {monster.name}
-              </a>
+                name={monster.name}
+                domain="monster"
+                entityId={monster.id}
+                imageKind="primary"
+                imageAvailable={data.monsterImagePaths[monster.id]}
+                variant="reference"
+                fallback={Skull}
+                size={28}
+              />
               <span class="text-muted-foreground text-sm">
                 Lv {monster.level_min === monster.level_max
                   ? monster.level_min

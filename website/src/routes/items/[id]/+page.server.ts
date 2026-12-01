@@ -23,6 +23,10 @@ import { itemUsagesFromModel } from "$lib/server/item-usages";
 import { getRecipeDefinitions } from "$lib/server/obtainability";
 import { getItemIconPaths } from "$lib/server/item-icon-paths";
 import {
+  getEntityImagePaths,
+  getItemLinkData,
+} from "$lib/server/entity-image-paths";
+import {
   loadAugmentChains,
   type AugmentChains,
 } from "$lib/server/augment-chains";
@@ -90,6 +94,9 @@ export const load: PageServerLoad = async ({
     augmentChains: (AugmentChains & { currentId: string | null }) | null;
     fatecharmZone: string | null;
     fatecharmBosses: { id: string; name: string }[];
+    itemLinks: ReturnType<typeof getItemLinkData>;
+    monsterImagePaths: ReturnType<typeof getEntityImagePaths>;
+    npcImagePaths: ReturnType<typeof getEntityImagePaths>;
   }
 > => {
   const db = getDb();
@@ -373,7 +380,7 @@ export const load: PageServerLoad = async ({
   );
 
   // Load treasure location for treasure map items
-  let treasureLocation: {
+  type TreasureLocation = {
     location_id: string;
     zone_id: string;
     zone_name: string;
@@ -381,7 +388,8 @@ export const load: PageServerLoad = async ({
     reward_name: string | null;
     position_x: number;
     position_y: number;
-  } | null = null;
+  };
+  let treasureLocation: TreasureLocation | null = null;
 
   if (item.item_type === "treasure_map") {
     treasureLocation =
@@ -402,7 +410,7 @@ export const load: PageServerLoad = async ({
         WHERE tl.required_map_id = ?
       `,
         )
-        .get(params.id) as typeof treasureLocation) || null;
+        .get(params.id) as TreasureLocation | undefined) ?? null;
   }
 
   const packContents = inspection.fixedContents.flatMap((outcome) =>
@@ -596,6 +604,62 @@ export const load: PageServerLoad = async ({
   }
 
   return {
+    itemLinks: getItemLinkData(
+      db,
+      [
+        item.luck_token_fragment_name ? item.luck_token_fragment_id : null,
+        item.fragment_result_item_name ? item.fragment_result_item_id : null,
+        item.recipe_potion_learned_name ? item.recipe_potion_learned_id : null,
+        item.taught_by_recipe_id,
+        treasureLocation ? "shovel" : null,
+        treasureLocation?.reward_name ? treasureLocation.reward_id : null,
+        priestesses.length && item.id === "cursed_rune" ? "blessed_rune" : null,
+        priestesses.length && item.id === "blessed_rune" ? "cursed_rune" : null,
+        ...Object.values(recipeMaterials).flatMap((materials) =>
+          materials.map((material) => material.item_id),
+        ),
+        ...sources.merges.flatMap((source) => source.component_item_ids),
+        ...sources.treasureMaps.map((source) => source.map_item_id),
+        ...sources.chests.map((source) => source.key_required_id),
+        ...sources.packs.map((source) => source.pack_item_id),
+        ...sources.randoms.map((source) => source.random_item_id),
+        ...sources.chestItems.map((source) => source.chest_item_id),
+        ...usages.recipes.map((usage) => usage.result_item_id),
+        ...usages.currency.map((usage) => usage.purchasable_item_id),
+        ...usages.chests.map((usage) => usage.item_reward_id),
+        ...usages.merges
+          .slice(0, 1)
+          .flatMap((usage) =>
+            usage.all_components.every((component) => component.item_id)
+              ? [
+                  usage.result_item_id,
+                  ...usage.all_components.map((component) => component.item_id),
+                ]
+              : [],
+          ),
+        ...packContents.map((content) => content.item_id),
+        ...randomOutcomes.map((outcome) => outcome.item_id),
+        ...chestRewards.map((reward) => reward.item_id),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+    monsterImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      [
+        ...sources.monsters.map((source) => source.monster_id),
+        ...sources.altars.map((source) => source.final_wave_boss_id),
+        ...fatecharmBosses.map((boss) => boss.id),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+    npcImagePaths: getEntityImagePaths(db, "npc", [
+      ...sources.vendors.map((source) => source.npc_id),
+      ...[
+        ...augmenters,
+        ...essenceTraders,
+        ...priestesses,
+        ...veteranMasters,
+      ].map((npc) => npc.id),
+    ]),
     item,
     fatecharmZone,
     fatecharmBosses,

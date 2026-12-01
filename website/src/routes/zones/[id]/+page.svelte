@@ -24,6 +24,7 @@
   import MapLink from "$lib/components/MapLink.svelte";
   import EntityIcon from "$lib/components/EntityIcon.svelte";
   import EntityLink from "$lib/components/EntityLink.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import RoleBadges from "$lib/components/RoleBadges.svelte";
   import SeasonIcons from "$lib/components/SeasonIcons.svelte";
@@ -39,6 +40,9 @@
   import Sword from "@lucide/svelte/icons/sword";
   import PawPrint from "@lucide/svelte/icons/paw-print";
   import Users from "@lucide/svelte/icons/users";
+  import User from "@lucide/svelte/icons/user";
+  import Skull from "@lucide/svelte/icons/skull";
+  import Package from "@lucide/svelte/icons/package";
   import Leaf from "@lucide/svelte/icons/leaf";
   import Gem from "@lucide/svelte/icons/gem";
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
@@ -314,7 +318,8 @@
         entityId={row.original.id}
         imageKind="primary"
         imageAvailable={row.original.visual_public_path}
-        variant={row.original.visual_public_path ? "reference" : "text"}
+        variant="reference"
+        fallback={Skull}
         size={32}
         title={row.original.name}
         class="min-w-0 max-w-full"
@@ -376,13 +381,17 @@
   {#if cell.column.id === "name"}
     <span>{row.original.name}</span>
   {:else if cell.column.id === "required_activation_item_name"}
-    {#if row.original.required_activation_item_id}
-      <a
-        href="/items/{row.original.required_activation_item_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.required_activation_item_name}
-      </a>
+    {#if row.original.required_activation_item_id && row.original.required_activation_item_name}
+      {@const link = data.itemLinks[row.original.required_activation_item_id]}
+      <ItemLink
+        itemId={row.original.required_activation_item_id}
+        itemName={row.original.required_activation_item_name}
+        quality={link.quality}
+        tooltipHtml={link.tooltipHtml}
+        imageAvailable={link.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -425,7 +434,8 @@
         entityId={row.original.id}
         imageKind="primary"
         imageAvailable={row.original.visual_public_path}
-        variant={row.original.visual_public_path ? "reference" : "text"}
+        variant="reference"
+        fallback={User}
         size={32}
         title={row.original.name}
         class="min-w-0 max-w-full"
@@ -477,30 +487,38 @@
     </a>
   {:else if cell.column.id === "key"}
     {#if row.original.key_required_id && row.original.key_required_name}
-      <a
-        href="/items/{row.original.key_required_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.key_required_name}
-      </a>
+      {@const link = data.itemLinks[row.original.key_required_id]}
+      <ItemLink
+        itemId={row.original.key_required_id}
+        itemName={row.original.key_required_name}
+        quality={link.quality}
+        tooltipHtml={link.tooltipHtml}
+        imageAvailable={link.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
   {:else if cell.column.id === "item"}
     {#if row.original.item_reward_id && row.original.item_reward_name}
-      <a
-        href="/items/{row.original.item_reward_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.item_reward_name}
-      </a>
-      {#if row.original.item_reward_amount > 1}
+      {@const link = data.itemLinks[row.original.item_reward_id]}
+      <div class="flex items-center gap-1">
+        <ItemLink
+          itemId={row.original.item_reward_id}
+          itemName={row.original.item_reward_name}
+          quality={link.quality}
+          tooltipHtml={link.tooltipHtml}
+          imageAvailable={link.imagePath}
+          variant="reference"
+          fallback={Package}
+        />
         <span class="text-muted-foreground"
-          >&nbsp;×{formatRange(1, row.original.item_reward_amount)}</span
+          >×{row.original.item_reward_amount > 1
+            ? formatRange(1, row.original.item_reward_amount)
+            : "1"}</span
         >
-      {:else}
-        <span class="text-muted-foreground">&nbsp;×1</span>
-      {/if}
+      </div>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -748,7 +766,8 @@
             entityId={data.renewalSage.id}
             imageKind="primary"
             imageAvailable={data.renewalSage.visual_public_path}
-            variant={data.renewalSage.visual_public_path ? "reference" : "text"}
+            variant="reference"
+            fallback={User}
             size={32}
           />
           <span>in</span>
@@ -1162,31 +1181,48 @@
           <p class="text-muted-foreground">
             Only during {seasonInSentence(season)}:
           </p>
-          <ul class="list-disc space-y-1 pl-5">
+          <ul class="space-y-1">
             {#each data.monsters.filter((m) => m.season === season) as monster (monster.id)}
-              <li>
-                <a
+              <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <EntityLink
                   href="/monsters/{monster.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                  >{monster.name}</a
-                >, level {monster.level_min}{monster.level_max !==
-                monster.level_min
-                  ? ` to ${monster.level_max}`
-                  : ""}, {monster.spawn_count}
-                {monster.spawn_count === 1 ? "spawn" : "spawns"}
+                  name={monster.name}
+                  domain="monster"
+                  entityId={monster.id}
+                  imageKind="primary"
+                  imageAvailable={monster.visual_public_path}
+                  variant="reference"
+                  fallback={Skull}
+                  size={28}
+                />
+                <span class="text-muted-foreground">
+                  Level {monster.level_min}{monster.level_max !==
+                  monster.level_min
+                    ? ` to ${monster.level_max}`
+                    : ""}, {monster.spawn_count}
+                  {monster.spawn_count === 1 ? "spawn" : "spawns"}
+                </span>
               </li>
             {/each}
             {#each data.npcs.filter((n) => n.season === season) as npc (npc.id)}
-              <li>
-                <a
+              {@const roles = getActiveRoles(npc.roles)}
+              <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <EntityLink
                   href="/npcs/{npc.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                  >{npc.name}</a
-                >{#if getActiveRoles(npc.roles).length}, {getActiveRoles(
-                    npc.roles,
-                  )
-                    .map((role) => role.label.toLowerCase())
-                    .join(", ")}{/if}
+                  name={npc.name}
+                  domain="npc"
+                  entityId={npc.id}
+                  imageKind="primary"
+                  imageAvailable={npc.visual_public_path}
+                  variant="reference"
+                  fallback={User}
+                  size={28}
+                />
+                {#if roles.length}
+                  <span class="text-muted-foreground">
+                    {roles.map((role) => role.label.toLowerCase()).join(", ")}
+                  </span>
+                {/if}
               </li>
             {/each}
           </ul>

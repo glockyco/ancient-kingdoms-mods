@@ -5,6 +5,7 @@ import {
   buildRecipeObtainabilityTree,
 } from "$lib/server/obtainability";
 import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 
 export const prerender = true;
 
@@ -181,12 +182,20 @@ export const load: PageServerLoad = async () => {
         .filter(Boolean),
     ),
   );
+  const npcImagePaths = getEntityImagePaths(
+    db,
+    "npc",
+    quests.flatMap((quest) =>
+      quest.npc_to_find ? [quest.npc_to_find.npc_id] : [],
+    ),
+  );
   return {
     profession,
     recipes,
     locations,
     quests,
     itemIconPaths,
+    npcImagePaths,
     recipeCounts,
     xpByTier,
   };

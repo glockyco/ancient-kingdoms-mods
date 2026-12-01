@@ -4,6 +4,7 @@ import type { PageServerLoad, EntryGenerator } from "./$types";
 import { altarDescription } from "$lib/server/meta-description";
 import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
 import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import { distinctSubzoneName } from "$lib/utils/format";
 import { loadAcquisition } from "$lib/server/acquisition";
 import { contextualMonsterDrops } from "$lib/server/world-acquisition";
@@ -29,7 +30,11 @@ export const entries: EntryGenerator = () => {
 
 export const load: PageServerLoad = async ({
   params,
-}): Promise<AltarDetailPageData> => {
+}): Promise<
+  AltarDetailPageData & {
+    monsterImagePaths: Record<string, string | null>;
+  }
+> => {
   const db = getDb();
 
   const altarRaw = db
@@ -273,6 +278,13 @@ export const load: PageServerLoad = async ({
     description,
     rewards,
     itemIconPaths,
+    monsterImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      waves.flatMap((wave) =>
+        wave.monsters.map((monster) => monster.monster_id),
+      ),
+    ),
     waves,
     bosses,
   };

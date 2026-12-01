@@ -1,4 +1,8 @@
 import { getDb } from "$lib/db.server";
+import {
+  getItemLinkData,
+  type ItemLinkData,
+} from "$lib/server/entity-image-paths";
 import { error } from "@sveltejs/kit";
 import type { EntityVisualAsset } from "$lib/types/visual-assets";
 import type { PageServerLoad, EntryGenerator } from "./$types";
@@ -66,6 +70,7 @@ export const load: PageServerLoad = async ({
     /** The Chambers zone whose guardian pool holds this monster. */
     chambers: { zoneId: string; zoneName: string } | null;
     achievements: LinkedAchievement[];
+    itemLinks: Record<string, ItemLinkData>;
   }
 > => {
   const db = getDb();
@@ -1004,6 +1009,16 @@ export const load: PageServerLoad = async ({
     spawns,
     spawnCombatStats,
     quests,
+    itemLinks: getItemLinkData(db, [
+      ...quests.flatMap((quest) =>
+        quest.item_id && quest.display_type !== "Kill" ? [quest.item_id] : [],
+      ),
+      ...spawns.altar.flatMap((altar) =>
+        altar.activation_item_id && altar.activation_item_name
+          ? [altar.activation_item_id]
+          : [],
+      ),
+    ]),
     skills,
     summons,
     visualAsset,

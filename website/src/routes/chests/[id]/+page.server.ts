@@ -1,4 +1,4 @@
-import { getDb } from "$lib/db.server";
+import { getDb, queryOne } from "$lib/db.server";
 import { error } from "@sveltejs/kit";
 import {
   getChestById,
@@ -10,7 +10,7 @@ import type { PageServerLoad, EntryGenerator } from "./$types";
 import type { ObtainabilityNode } from "$lib/types/recipes";
 import { chestDescription } from "$lib/server/meta-description";
 import { chestRewardChance } from "$lib/utils/chest-reward";
-import { queryOne } from "$lib/db.server";
+import { getItemLinkData } from "$lib/server/entity-image-paths";
 
 export const prerender = true;
 
@@ -27,13 +27,14 @@ export const load: PageServerLoad = async ({ params }) => {
     throw error(404, "Chest not found");
   }
 
+  const db = getDb();
+
   // Get chest drops
   const drops = await getChestDrops(params.id);
 
   // Build obtainability tree for key if one is required
   let keyObtainabilityTree: ObtainabilityNode | null = null;
   if (chest.key_required_id) {
-    const db = getDb();
     const visited = new Set<string>();
     keyObtainabilityTree = await buildObtainabilityTree(
       db,
@@ -63,6 +64,11 @@ export const load: PageServerLoad = async ({ params }) => {
   return {
     chest,
     drops,
+    itemLinks: getItemLinkData(db, [
+      ...(chest.key_required_id ? [chest.key_required_id] : []),
+      ...(chest.item_reward_id ? [chest.item_reward_id] : []),
+      ...drops.map((drop) => drop.item_id),
+    ]),
     supplies: getChestSupplies(params.id),
     keyObtainabilityTree,
     description,

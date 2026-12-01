@@ -1,3 +1,5 @@
+import { getDb } from "$lib/db.server";
+import { getItemLinkData } from "$lib/server/entity-image-paths";
 import { createListPagination } from "$lib/server/list-pagination";
 import {
   getChestsList,
@@ -10,7 +12,18 @@ export const prerender = true;
 const loadData = async () => {
   const chests = await getChestsList();
   const chestDrops = getAllChestDrops();
-  return { chests, chestDrops };
+  const itemLinks = getItemLinkData(
+    getDb(),
+    chests.flatMap((chest) => [
+      ...(chest.tool_or_key_id && chest.tool_or_key_name
+        ? [chest.tool_or_key_id]
+        : []),
+      ...(chest.item_reward_id && chest.item_reward_name
+        ? [chest.item_reward_id]
+        : []),
+    ]),
+  );
+  return { chests, chestDrops, itemLinks };
 };
 
 export const _pagination = createListPagination(

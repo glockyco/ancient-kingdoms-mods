@@ -1,6 +1,8 @@
 <script lang="ts">
   import Check from "@lucide/svelte/icons/check";
   import ClipboardList from "@lucide/svelte/icons/clipboard-list";
+  import Package from "@lucide/svelte/icons/package";
+  import Skull from "@lucide/svelte/icons/skull";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Swords from "@lucide/svelte/icons/swords";
   import TimerOff from "@lucide/svelte/icons/timer-off";
@@ -8,6 +10,7 @@
   import type { Component } from "svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import EntityLink from "$lib/components/EntityLink.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import Seo from "$lib/components/Seo.svelte";
@@ -494,20 +497,41 @@
                         <EntityLink
                           href="/monsters/{attacker.monster_id}"
                           name={attacker.monster_name}
+                          domain="monster"
+                          entityId={attacker.monster_id}
+                          imageKind="primary"
+                          imageAvailable={data.attackerImagePaths[
+                            attacker.monster_id
+                          ]}
+                          variant="reference"
+                          size={28}
+                          fallback={Skull}
                         />
                       </li>{/each}
                   </ul></td
                 >
-                <td class="p-3"
-                  >{#if invasion.cookingDishes.length > 0}<ul class="space-y-1">
-                      {#each invasion.cookingDishes as dish (dish.item_id)}<li>
-                          <EntityLink
-                            href="/items/{dish.item_id}"
-                            name={dish.item_name}
+                <td class="p-3">
+                  {#if invasion.cookingDishes.length > 0}
+                    <ul class="space-y-1">
+                      {#each invasion.cookingDishes as dish (dish.item_id)}
+                        {@const link = data.dishLinks[dish.item_id]}
+                        <li>
+                          <ItemLink
+                            itemId={dish.item_id}
+                            itemName={dish.item_name}
+                            quality={link.quality}
+                            tooltipHtml={link.tooltipHtml}
+                            imageAvailable={link.imagePath}
+                            variant="reference"
+                            fallback={Package}
                           />
-                        </li>{/each}
-                    </ul>{:else}None{/if}</td
-                >
+                        </li>
+                      {/each}
+                    </ul>
+                  {:else}
+                    None
+                  {/if}
+                </td>
               </tr>
             {/each}
           </tbody>

@@ -5,6 +5,7 @@
   import MasteryCurve from "$lib/components/professions/MasteryCurve.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import ItemSourceLinks from "$lib/components/ItemSourceLinks.svelte";
   import MapLink from "$lib/components/MapLink.svelte";
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
@@ -227,6 +228,8 @@
             <tr class="border-b align-top last:border-0">
               <td class="whitespace-nowrap p-3">
                 <ItemLink
+                  variant="reference"
+                  fallback={Package}
                   itemId={pickaxe.id}
                   itemName={pickaxe.name}
                   quality={pickaxe.quality}
@@ -499,8 +502,10 @@
               {ore.name}
             </h3>
             {#each ore.gems.filter((gem) => gem.chance !== null) as gem (gem.item_id)}
-              <div class="flex items-baseline justify-between gap-3 text-sm">
+              <div class="flex items-center justify-between gap-3 text-sm">
                 <ItemLink
+                  variant="reference"
+                  fallback={Package}
                   itemId={gem.item_id}
                   itemName={gem.item_name}
                   quality={gem.quality}

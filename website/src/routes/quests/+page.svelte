@@ -11,6 +11,8 @@
     type TanstackTable,
   } from "$lib/components/ui/data-table";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
+  import User from "@lucide/svelte/icons/user";
   import Seo from "$lib/components/Seo.svelte";
   import JsonLd from "$lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "$lib/seo/jsonld";
@@ -237,18 +239,25 @@
       classes={row.original.class_requirements.map((c) => c.toLowerCase())}
     />
   {:else if cell.column.id === "quest_giver"}
-    {#if row.original.quest_giver_id}
-      <a
-        href="/npcs/{row.original.quest_giver_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-      >
-        {row.original.quest_giver_name}
-      </a>
-      {#if row.original.quest_giver_count > 1}
-        <span class="text-muted-foreground ml-1"
-          >+{formatNumber(row.original.quest_giver_count - 1)}</span
-        >
-      {/if}
+    {#if row.original.quest_giver_id && row.original.quest_giver_name}
+      <div class="flex items-center gap-1">
+        <EntityLink
+          href="/npcs/{row.original.quest_giver_id}"
+          name={row.original.quest_giver_name}
+          domain="npc"
+          entityId={row.original.quest_giver_id}
+          imageKind="primary"
+          imageAvailable={data.giverImagePaths[row.original.quest_giver_id]}
+          variant="reference"
+          fallback={User}
+          size={28}
+        />
+        {#if row.original.quest_giver_count > 1}
+          <span class="text-muted-foreground"
+            >+{formatNumber(row.original.quest_giver_count - 1)}</span
+          >
+        {/if}
+      </div>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

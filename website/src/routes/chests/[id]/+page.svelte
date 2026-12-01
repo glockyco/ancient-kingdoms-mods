@@ -15,6 +15,7 @@
   import Gem from "@lucide/svelte/icons/gem";
   import Dices from "@lucide/svelte/icons/dices";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
+  import Package from "@lucide/svelte/icons/package";
   import { chestRewardChance } from "$lib/utils/chest-reward";
   import type { PageData } from "./$types";
   import { supplyChances } from "$lib/utils/chest-supplies";
@@ -155,18 +156,22 @@
 
   <!-- Requirements -->
   {#if data.chest.key_required_id}
+    {@const key = data.itemLinks[data.chest.key_required_id]}
     <section>
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Key class="h-5 w-5 text-yellow-500" />
         Key
       </h2>
       <div class="bg-muted/30 rounded-md border p-4">
-        <a
-          href="/items/{data.chest.key_required_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-        >
-          {data.chest.key_required_name}
-        </a>
+        <ItemLink
+          itemId={data.chest.key_required_id}
+          itemName={data.chest.key_required_name ?? data.chest.key_required_id}
+          quality={key.quality}
+          tooltipHtml={key.tooltipHtml}
+          imageAvailable={key.imagePath}
+          variant="reference"
+          fallback={Package}
+        />
         <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
         <p class="mt-3">
           Without the key, a character who has learned
@@ -238,15 +243,20 @@
         {/if}
 
         {#if data.chest.item_reward_id}
+          {@const reward = data.itemLinks[data.chest.item_reward_id]}
           <div>
             <div class="text-sm text-muted-foreground mb-1">Item Reward</div>
             <div class="font-medium">
-              <a
-                href="/items/{data.chest.item_reward_id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                {data.chest.item_reward_name}
-              </a>
+              <ItemLink
+                itemId={data.chest.item_reward_id}
+                itemName={data.chest.item_reward_name ??
+                  data.chest.item_reward_id}
+                quality={reward.quality}
+                tooltipHtml={reward.tooltipHtml}
+                imageAvailable={reward.imagePath}
+                variant="reference"
+                fallback={Package}
+              />
               {#if data.chest.item_reward_amount > 1}
                 <span class="text-muted-foreground">
                   ×{formatRange(1, data.chest.item_reward_amount)}
@@ -278,12 +288,17 @@
           </thead>
           <tbody>
             {#each data.drops as drop (drop.item_id)}
+              {@const item = data.itemLinks[drop.item_id]}
               <tr class="border-b last:border-b-0 hover:bg-muted/30">
                 <td class="p-3">
                   <ItemLink
                     itemId={drop.item_id}
                     itemName={drop.item_name}
                     quality={drop.quality}
+                    tooltipHtml={item.tooltipHtml}
+                    imageAvailable={item.imagePath}
+                    variant="reference"
+                    fallback={Package}
                   />
                 </td>
                 <td class="p-3 text-right font-mono">
@@ -347,6 +362,7 @@
             tooltipHtml={entry.tooltip_html}
             imageAvailable={supplies.icon_paths[entry.item_id]}
             variant="reference"
+            fallback={Package}
           />
         {/snippet}
         {#snippet picker()}

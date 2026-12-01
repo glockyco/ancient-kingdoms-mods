@@ -5,6 +5,7 @@
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
   import MapLink from "$lib/components/MapLink.svelte";
   import Scroll from "@lucide/svelte/icons/scroll";
@@ -372,6 +373,8 @@
                       <span class="w-5"></span>
                     {/if}
                     <ItemLink
+                      variant="reference"
+                      fallback={Package}
                       itemId={recipe.item_id}
                       itemName={recipe.item_name}
                       tooltipHtml={recipe.tooltip_html}
@@ -387,8 +390,10 @@
                       class="flex flex-col gap-1 2xl:flex-row 2xl:flex-wrap 2xl:gap-x-3 2xl:gap-y-1"
                     >
                       {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                        <span>
+                        <span class="inline-flex items-center gap-1">
                           <ItemLink
+                            variant="reference"
+                            fallback={Package}
                             itemId={mat.item_id}
                             itemName={mat.item_name}
                             tooltipHtml={mat.tooltip_html}

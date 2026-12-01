@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "$lib/data/achievements/relationships";
   import PageSections from "$lib/components/PageSections.svelte";
@@ -1155,66 +1156,23 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="border-b hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_knowledge_i"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Knowledge I</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">250</td>
-          </tr>
-          <tr class="border-b hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_knowledge_ii"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Knowledge II</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">1&#8239;000</td>
-          </tr>
-          <tr class="border-b hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_knowledge_iii"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Knowledge III</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">5&#8239;000</td>
-          </tr>
-          <tr class="border-b hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_knowledge_iv"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Knowledge IV</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">25&#8239;000</td>
-          </tr>
-          <tr class="border-b hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_knowledge_v"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Knowledge V</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">100&#8239;000</td>
-          </tr>
-          <tr class="hover:bg-muted/30">
-            <td class="p-2"
-              ><a
-                href="/items/scroll_of_illumination"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Scroll of Illumination</a
-              ></td
-            >
-            <td class="p-2 text-right font-mono">1&#8239;500&#8239;000</td>
-          </tr>
+          {#each data.xpScrolls as scroll (scroll.id)}
+            <tr class="border-b last:border-b-0 hover:bg-muted/30">
+              <td class="p-2">
+                <ItemLink
+                  itemId={scroll.id}
+                  itemName={scroll.name}
+                  quality={scroll.quality}
+                  tooltipHtml={scroll.tooltipHtml}
+                  imageAvailable={scroll.imagePath}
+                  variant="reference"
+                  fallback={Package}
+                />
+              </td>
+              <td class="p-2 text-right font-mono">{formatNumber(scroll.xp)}</td
+              >
+            </tr>
+          {/each}
         </tbody>
       </table>
     </Card.Content>

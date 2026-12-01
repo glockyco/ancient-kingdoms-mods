@@ -2,6 +2,7 @@
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "$lib/data/achievements/relationships";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import MapLink from "$lib/components/MapLink.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import * as Card from "$lib/components/ui/card";
@@ -19,6 +20,7 @@
   import Swords from "@lucide/svelte/icons/swords";
   import Gift from "@lucide/svelte/icons/gift";
   import Skull from "@lucide/svelte/icons/skull";
+  import Package from "@lucide/svelte/icons/package";
   import Timer from "@lucide/svelte/icons/timer";
   import Users from "@lucide/svelte/icons/users";
   import Crown from "@lucide/svelte/icons/crown";
@@ -198,6 +200,8 @@
               imageAvailable={data.itemIconPaths[
                 data.altar.requiredActivationItemId
               ]}
+              variant="reference"
+              fallback={Package}
             />
           </div>
         {/if}
@@ -338,6 +342,8 @@
                       quality={reward.quality}
                       tooltipHtml={reward.tooltipHtml}
                       imageAvailable={data.itemIconPaths[reward.itemId]}
+                      variant="reference"
+                      fallback={Package}
                     />
                     {#if reward.dropRate !== null}
                       <span class="text-sm text-muted-foreground">
@@ -378,14 +384,19 @@
         <Card.Content>
           <div class="space-y-2">
             {#each data.bosses as boss (boss.monsterId)}
-              <div class="flex items-center justify-between">
-                <a
+              <div class="flex items-center justify-between gap-3">
+                <EntityLink
                   href="/monsters/{boss.monsterId}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-                >
-                  {boss.monsterName}
-                </a>
-                <span class="text-muted-foreground">
+                  name={boss.monsterName}
+                  domain="monster"
+                  entityId={boss.monsterId}
+                  imageKind="primary"
+                  imageAvailable={data.monsterImagePaths[boss.monsterId]}
+                  variant="reference"
+                  fallback={Skull}
+                  size={28}
+                />
+                <span class="shrink-0 text-right text-muted-foreground">
                   {#if isForgotten && data.altar.usesVeteranScaling}
                     Base Lv {boss.level} → Scaled Lv {getScaledLevel(
                       boss.level,
@@ -454,22 +465,35 @@
               {#if monsterCounts.length > 0}
                 <div class="space-y-1">
                   {#each monsterCounts as monster (monster.monsterId)}
-                    <div class="flex items-center justify-between">
-                      <a
-                        href="/monsters/{monster.monsterId}"
-                        class="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        <MonsterTypeIcon
-                          isBoss={monster.isBoss}
-                          isFabled={monster.isFabled}
-                          isElite={monster.isElite}
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-4 shrink-0">
+                          <MonsterTypeIcon
+                            isBoss={monster.isBoss}
+                            isFabled={monster.isFabled}
+                            isElite={monster.isElite}
+                          />
+                        </span>
+                        <EntityLink
+                          href="/monsters/{monster.monsterId}"
+                          name={monster.monsterName}
+                          domain="monster"
+                          entityId={monster.monsterId}
+                          imageKind="primary"
+                          imageAvailable={data.monsterImagePaths[
+                            monster.monsterId
+                          ]}
+                          variant="reference"
+                          fallback={Skull}
+                          size={28}
                         />
                         {#if monster.count > 1}
-                          {formatNumber(monster.count)}x
+                          <span class="text-muted-foreground"
+                            >×{formatNumber(monster.count)}</span
+                          >
                         {/if}
-                        {monster.monsterName}
-                      </a>
-                      <span class="text-muted-foreground">
+                      </div>
+                      <span class="shrink-0 text-right text-muted-foreground">
                         {#if isForgotten && data.altar.usesVeteranScaling}
                           Base Lv {monster.baseLevel} → Scaled Lv {getScaledLevel(
                             monster.baseLevel,

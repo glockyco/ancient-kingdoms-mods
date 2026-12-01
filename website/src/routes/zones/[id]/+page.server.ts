@@ -1,5 +1,9 @@
 import { acquisitionQuery } from "$lib/server/acquisition";
 import { getDb } from "$lib/db.server";
+import {
+  getItemLinkData,
+  type ItemLinkData,
+} from "$lib/server/entity-image-paths";
 import { loadChambersOverview } from "$lib/queries/chambers.server";
 import { loadDungeonEscorts } from "$lib/queries/virtues.server";
 import { error } from "@sveltejs/kit";
@@ -43,7 +47,7 @@ export const entries: EntryGenerator = () => {
 
 export const load: PageServerLoad = async ({
   params,
-}): Promise<ZoneDetailData> => {
+}): Promise<ZoneDetailData & { itemLinks: Record<string, ItemLinkData> }> => {
   const db = getDb();
 
   // Get zone basic info with pre-computed level range
@@ -498,6 +502,21 @@ export const load: PageServerLoad = async ({
     chests,
     traps,
     altars,
+    itemLinks: getItemLinkData(db, [
+      ...altars.flatMap((altar) =>
+        altar.required_activation_item_id && altar.required_activation_item_name
+          ? [altar.required_activation_item_id]
+          : [],
+      ),
+      ...chests.flatMap((chest) => [
+        ...(chest.key_required_id && chest.key_required_name
+          ? [chest.key_required_id]
+          : []),
+        ...(chest.item_reward_id && chest.item_reward_name
+          ? [chest.item_reward_id]
+          : []),
+      ]),
+    ]),
     connectedZones,
     subZones,
     renewalSage: renewalSage ?? null,

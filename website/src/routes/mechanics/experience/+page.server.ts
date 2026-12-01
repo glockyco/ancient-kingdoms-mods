@@ -3,6 +3,10 @@ import type Database from "better-sqlite3";
 import type { PageServerLoad } from "./$types";
 import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
 import type { LinkedAchievement } from "$lib/types/achievements";
+import {
+  getItemLinkData,
+  type ItemLinkData,
+} from "$lib/server/entity-image-paths";
 
 export const prerender = true;
 
@@ -22,6 +26,7 @@ interface NamedRef {
 interface ExperiencePageData {
   redemptionToken: ItemRef | null;
   maxLevelReward: ItemRef | null;
+  xpScrolls: Array<NamedRef & ItemLinkData & { xp: number }>;
   veteranMaster: NamedRef | null;
   discoveryCities: Array<NamedRef & { zoneId: string | null }>;
   maxLevel: number;
@@ -36,6 +41,19 @@ interface ExperiencePageData {
 // into the database, so the ids are pinned here and the display data comes from items.
 const REDEMPTION_TOKEN_ID = "token_of_redemption";
 const MAX_LEVEL_REWARD_ID = "scroll_of_knowledge_v";
+
+const XP_SCROLLS = [
+  { id: "scroll_of_knowledge_i", name: "Scroll of Knowledge I", xp: 250 },
+  { id: "scroll_of_knowledge_ii", name: "Scroll of Knowledge II", xp: 1_000 },
+  { id: "scroll_of_knowledge_iii", name: "Scroll of Knowledge III", xp: 5_000 },
+  { id: "scroll_of_knowledge_iv", name: "Scroll of Knowledge IV", xp: 25_000 },
+  { id: MAX_LEVEL_REWARD_ID, name: "Scroll of Knowledge V", xp: 100_000 },
+  {
+    id: "scroll_of_illumination",
+    name: "Scroll of Illumination",
+    xp: 1_500_000,
+  },
+];
 
 function getItem(db: Database.Database, id: string): ItemRef | null {
   const row = db
@@ -58,6 +76,10 @@ export const load: PageServerLoad = (): ExperiencePageData => {
 
   const redemptionToken = getItem(db, REDEMPTION_TOKEN_ID);
   const maxLevelReward = getItem(db, MAX_LEVEL_REWARD_ID);
+  const scrollLinks = getItemLinkData(
+    db,
+    XP_SCROLLS.map(({ id }) => id),
+  );
   const veteranMaster = db
     .prepare(
       "SELECT id, name FROM npcs WHERE json_extract(roles, '$.is_veteran_master') = 1 ORDER BY name LIMIT 1",
@@ -163,6 +185,10 @@ export const load: PageServerLoad = (): ExperiencePageData => {
   return {
     redemptionToken,
     maxLevelReward,
+    xpScrolls: XP_SCROLLS.map((scroll) => ({
+      ...scroll,
+      ...scrollLinks[scroll.id],
+    })),
     veteranMaster: veteranMaster ?? null,
     discoveryCities,
     maxLevel: rules.max_level,

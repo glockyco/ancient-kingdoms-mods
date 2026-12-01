@@ -5,6 +5,7 @@
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import MapLink from "$lib/components/MapLink.svelte";
   import Fish from "@lucide/svelte/icons/fish";
   import AchievementLink from "$lib/components/AchievementLink.svelte";
@@ -657,11 +658,12 @@
             class="grid gap-2 rounded-md border bg-background p-2 sm:grid-cols-3"
           >
             {#each data.costumePieces as piece (piece.item_id)}
-              <label
+              <div
                 class="flex min-h-10 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 transition-colors hover:border-cyan-500/30 hover:bg-cyan-500/10"
               >
                 <input
                   type="checkbox"
+                  aria-label={piece.item_name}
                   checked={selectedCostumeIds.has(piece.item_id)}
                   onchange={(event) =>
                     toggleCostume(
@@ -671,6 +673,8 @@
                   class="h-4 w-4 rounded border-border accent-primary"
                 />
                 <ItemLink
+                  variant="reference"
+                  fallback={Package}
                   itemId={piece.item_id}
                   itemName={piece.item_name}
                   quality={piece.quality}
@@ -678,7 +682,7 @@
                   imageAvailable={data.itemIconPaths[piece.item_id]}
                   colorClass={getQualityTextColorClass(piece.quality)}
                 />
-              </label>
+              </div>
             {/each}
           </div>
         </div>
@@ -787,6 +791,8 @@
                   <tr class="border-t hover:bg-muted/25">
                     <td class="p-3">
                       <ItemLink
+                        variant="reference"
+                        fallback={Package}
                         itemId={row.itemId ?? ""}
                         itemName={row.label}
                         quality={row.quality ?? undefined}
@@ -837,6 +843,8 @@
               <tr class="border-t align-top hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={rod.item_id}
                     itemName={rod.item_name}
                     quality={rod.quality}
@@ -938,6 +946,8 @@
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.drops as drop (drop.item_id)}
                       <ItemLink
+                        variant="reference"
+                        fallback={Package}
                         itemId={drop.item_id}
                         itemName={drop.item_name}
                         quality={drop.quality}
@@ -993,6 +1003,8 @@
           <div class="flex flex-wrap gap-x-3 gap-y-1">
             {#each pool as fish (fish.itemId)}
               <ItemLink
+                variant="reference"
+                fallback={Package}
                 itemId={fish.itemId}
                 itemName={fish.itemName}
                 quality={fish.quality}
@@ -1027,6 +1039,8 @@
               <tr class="border-t hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={item.item_id}
                     itemName={item.item_name}
                     quality={item.quality}
@@ -1064,6 +1078,8 @@
               <tr class="border-t hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={recipe.result_item_id}
                     itemName={recipe.result_item_name}
                     quality={recipe.result_quality}
@@ -1077,6 +1093,8 @@
                     {#each recipe.ingredients as ingredient (ingredient.item_id)}
                       <span class="inline-flex items-center gap-1">
                         <ItemLink
+                          variant="reference"
+                          fallback={Package}
                           itemId={ingredient.item_id}
                           itemName={ingredient.item_name}
                           quality={ingredient.quality}
@@ -1127,6 +1145,8 @@
                 <tr class="border-t hover:bg-muted/25">
                   <td class="p-3">
                     <ItemLink
+                      variant="reference"
+                      fallback={Package}
                       itemId={recipe.result_item_id}
                       itemName={recipe.result_item_name}
                       quality={recipe.result_quality}
@@ -1142,6 +1162,8 @@
                       {#each recipe.ingredients as ingredient (ingredient.item_id)}
                         <span class="inline-flex items-center gap-1">
                           <ItemLink
+                            variant="reference"
+                            fallback={Package}
                             itemId={ingredient.item_id}
                             itemName={ingredient.item_name}
                             quality={ingredient.quality}

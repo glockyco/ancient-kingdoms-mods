@@ -15,11 +15,13 @@
   import JsonLd from "$lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "$lib/seo/jsonld";
   import MapLink from "$lib/components/MapLink.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
   import type {
     ChestListView,
     ChestDropListView,
   } from "$lib/queries/gather-items.server";
   import Box from "@lucide/svelte/icons/box";
+  import Package from "@lucide/svelte/icons/package";
   import Trees from "@lucide/svelte/icons/trees";
   import Castle from "@lucide/svelte/icons/castle";
   import {
@@ -246,12 +248,16 @@
     {formatDuration(row.original.respawn_time)}
   {:else if cell.column.id === "key"}
     {#if row.original.tool_or_key_id && row.original.tool_or_key_name}
-      <a
-        href="/items/{row.original.tool_or_key_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.tool_or_key_name}
-      </a>
+      {@const key = data.itemLinks[row.original.tool_or_key_id]}
+      <ItemLink
+        itemId={row.original.tool_or_key_id}
+        itemName={row.original.tool_or_key_name}
+        quality={key.quality}
+        tooltipHtml={key.tooltipHtml}
+        imageAvailable={key.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -267,13 +273,18 @@
     {/if}
   {:else if cell.column.id === "item"}
     {#if row.original.item_reward_id && row.original.item_reward_name}
-      <a
-        href="/items/{row.original.item_reward_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.item_reward_name}</a
-      ><span class="text-muted-foreground"
-        >&nbsp;×{row.original.item_reward_amount > 1
+      {@const reward = data.itemLinks[row.original.item_reward_id]}
+      <ItemLink
+        itemId={row.original.item_reward_id}
+        itemName={row.original.item_reward_name}
+        quality={reward.quality}
+        tooltipHtml={reward.tooltipHtml}
+        imageAvailable={reward.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
+      <span class="text-muted-foreground ml-1"
+        >×{row.original.item_reward_amount > 1
           ? formatRange(1, row.original.item_reward_amount)
           : 1}</span
       >

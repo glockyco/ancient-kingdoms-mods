@@ -1,4 +1,5 @@
 import { getDb } from "$lib/db.server";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -16,5 +17,12 @@ export const load: PageServerLoad = () => {
     `,
     )
     .all() as { id: string; name: string; level: number }[];
-  return { bossExamples };
+  return {
+    bossExamples,
+    bossImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      bossExamples.map(({ id }) => id),
+    ),
+  };
 };

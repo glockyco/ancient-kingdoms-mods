@@ -1,4 +1,5 @@
 import { getDb } from "$lib/db.server";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -65,6 +66,8 @@ export interface RespawnMechanicsPageData {
   spawnWindowMonsters: SpawnWindowMonster[];
   summonTriggers: SummonTrigger[];
   renewalSages: RenewalSage[];
+  monsterImagePaths: Record<string, string | null>;
+  npcImagePaths: Record<string, string | null>;
 }
 
 // Source: website/data/compendium.db:monster_spawns — use placed spawn zones, not the bestiary's descriptive area.
@@ -194,5 +197,18 @@ export const load: PageServerLoad = (): RespawnMechanicsPageData => {
     spawnWindowMonsters,
     summonTriggers,
     renewalSages,
+    monsterImagePaths: getEntityImagePaths(db, "monster", [
+      ...rareSpawns.map(({ id }) => id),
+      ...spawnWindowMonsters.map(({ id }) => id),
+      ...summonTriggers
+        .filter((trigger) => trigger.summoned_entity_type === "Monster")
+        .map((trigger) => trigger.summoned_entity_id),
+    ]),
+    npcImagePaths: getEntityImagePaths(db, "npc", [
+      ...renewalSages.map(({ id }) => id),
+      ...summonTriggers
+        .filter((trigger) => trigger.summoned_entity_type !== "Monster")
+        .map((trigger) => trigger.summoned_entity_id),
+    ]),
   };
 };

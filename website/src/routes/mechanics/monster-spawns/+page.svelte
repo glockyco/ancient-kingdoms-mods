@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Skull from "@lucide/svelte/icons/skull";
+  import User from "@lucide/svelte/icons/user";
   import {
     formatDuration,
     formatNumber,
@@ -6,6 +8,7 @@
     formatRange,
   } from "$lib/utils/format";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
@@ -112,6 +115,34 @@
     return `${gameHours * 2.5} minutes of every hour`;
   }
 </script>
+
+{#snippet monsterLink(id: string, name: string)}
+  <EntityLink
+    href="/monsters/{id}"
+    {name}
+    domain="monster"
+    entityId={id}
+    imageKind="primary"
+    imageAvailable={data.monsterImagePaths[id]}
+    variant="reference"
+    size={28}
+    fallback={Skull}
+  />
+{/snippet}
+
+{#snippet npcLink(id: string, name: string)}
+  <EntityLink
+    href="/npcs/{id}"
+    {name}
+    domain="npc"
+    entityId={id}
+    imageKind="primary"
+    imageAvailable={data.npcImagePaths[id]}
+    variant="reference"
+    size={28}
+    fallback={User}
+  />
+{/snippet}
 
 <Seo
   title="Monster Spawns - Ancient Kingdoms"
@@ -602,11 +633,7 @@
             {#each data.rareSpawns as rare (rare.id)}
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td class="py-2 pr-4 pl-2">
-                  <a
-                    href="/monsters/{rare.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{rare.name}</a
-                  >
+                  {@render monsterLink(rare.id, rare.name)}
                 </td>
                 <td class="py-2 pr-4 text-right font-mono">{rare.level}</td>
                 <td class="py-2 pr-4">
@@ -830,11 +857,7 @@
                     ></td
                   >
                   <td class="py-2 pr-4">
-                    <a
-                      href="/npcs/{sage.id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
-                      >{sage.name}</a
-                    >
+                    {@render npcLink(sage.id, sage.name)}
                   </td>
                   <td class="py-2 text-right font-mono"
                     >{formatNumber(sage.base_fee)}</td
@@ -905,11 +928,7 @@
             {#each data.spawnWindowMonsters as monster (monster.id)}
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td class="py-2 pr-4">
-                  <a
-                    href="/monsters/{monster.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{monster.name}</a
-                  >
+                  {@render monsterLink(monster.id, monster.name)}
                 </td>
                 <td class="py-2 pr-4 text-right font-mono">{monster.level}</td>
                 <td class="py-2 pr-4">
@@ -1185,17 +1204,15 @@
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td class="py-2 pr-4">
                   {#if trigger.summoned_entity_type === "Monster"}
-                    <a
-                      href="/monsters/{trigger.summoned_entity_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
-                      >{trigger.summoned_entity_name}</a
-                    >
+                    {@render monsterLink(
+                      trigger.summoned_entity_id,
+                      trigger.summoned_entity_name,
+                    )}
                   {:else}
-                    <a
-                      href="/npcs/{trigger.summoned_entity_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
-                      >{trigger.summoned_entity_name}</a
-                    >
+                    {@render npcLink(
+                      trigger.summoned_entity_id,
+                      trigger.summoned_entity_name,
+                    )}
                   {/if}
                 </td>
                 <td class="py-2 pr-4">

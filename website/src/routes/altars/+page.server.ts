@@ -1,5 +1,6 @@
 import { getDb } from "$lib/db.server";
 import { createListPagination } from "$lib/server/list-pagination";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import type { PageServerLoad } from "./$types";
 import type {
   AltarsPageData,
@@ -21,7 +22,9 @@ interface AltarRaw {
   waves: string | null;
 }
 
-const loadData = (): AltarsPageData => {
+const loadData = (): AltarsPageData & {
+  monsterImagePaths: Record<string, string | null>;
+} => {
   const db = getDb();
 
   const altarsRaw = db
@@ -78,6 +81,11 @@ const loadData = (): AltarsPageData => {
 
   return {
     altars,
+    monsterImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      altars.flatMap(({ bossIds }) => (bossIds.length === 1 ? bossIds : [])),
+    ),
   };
 };
 

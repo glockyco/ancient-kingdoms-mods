@@ -25,6 +25,7 @@
   import FactionLink from "$lib/components/FactionLink.svelte";
   import { npcKillReputation } from "$lib/utils/killReputation";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import MapLink from "$lib/components/MapLink.svelte";
   import RedactedEntry from "$lib/components/RedactedEntry.svelte";
   import type {
@@ -52,6 +53,7 @@
   import Package from "@lucide/svelte/icons/package";
   import Sword from "@lucide/svelte/icons/sword";
   import User from "@lucide/svelte/icons/user";
+  import Skull from "@lucide/svelte/icons/skull";
   import Wrench from "@lucide/svelte/icons/wrench";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Shield from "@lucide/svelte/icons/shield";
@@ -1095,14 +1097,21 @@
                 <div class="text-sm font-medium mb-2">World Bosses</div>
                 <div class="space-y-1">
                   {#each data.worldBosses as boss (boss.id)}
-                    <div class="flex justify-between text-sm gap-2">
-                      <div class="min-w-0">
-                        <a
+                    <div
+                      class="flex items-center justify-between gap-2 text-sm"
+                    >
+                      <div class="flex min-w-0 flex-wrap items-center gap-x-1">
+                        <EntityLink
                           href="/monsters/{boss.id}"
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
-                        >
-                          {boss.name}
-                        </a>
+                          name={boss.name}
+                          domain="monster"
+                          entityId={boss.id}
+                          imageKind="primary"
+                          imageAvailable={data.bossImagePaths[boss.id]}
+                          variant="reference"
+                          fallback={Skull}
+                          size={28}
+                        />
                         {#if boss.zone_name}
                           <span class="text-muted-foreground">
                             (<a

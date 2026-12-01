@@ -26,6 +26,7 @@ import { questDescription } from "$lib/server/meta-description";
 import { getFactionIdsByName } from "$lib/queries/factions.server";
 import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
 import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import { projectQuestSeasons } from "$lib/acquisition/projections";
 import type { Season } from "$lib/data/seasonal-events";
 
@@ -42,7 +43,12 @@ export const entries: EntryGenerator = () => {
 
 export const load: PageServerLoad = async ({
   params,
-}): Promise<QuestDetailPageData> => {
+}): Promise<
+  QuestDetailPageData & {
+    npcImagePaths: Record<string, string | null>;
+    monsterImagePaths: Record<string, string | null>;
+  }
+> => {
   const db = getDb();
 
   const questRaw = db
@@ -579,6 +585,18 @@ export const load: PageServerLoad = async ({
     seasons,
     npcSeasons: Object.fromEntries(
       questNpcs.map((npc) => [npc.id, npc.season]),
+    ),
+    npcImagePaths: getEntityImagePaths(
+      db,
+      "npc",
+      questNpcs.map((npc) => npc.id),
+    ),
+    monsterImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      killTargets.flatMap((target) =>
+        "withheld" in target ? [] : [target.id],
+      ),
     ),
     startNpcs,
     endNpcs,

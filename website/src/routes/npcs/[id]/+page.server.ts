@@ -1,4 +1,5 @@
 import { getDb } from "$lib/db.server";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
@@ -62,7 +63,9 @@ const defaultRoles: NpcRoles = {
 
 export const load: PageServerLoad = async ({
   params,
-}): Promise<NpcDetailPageData> => {
+}): Promise<
+  NpcDetailPageData & { bossImagePaths: Record<string, string | null> }
+> => {
   const db = getDb();
 
   const npcRaw = db
@@ -528,6 +531,11 @@ export const load: PageServerLoad = async ({
     respawnDungeonName,
     respawnDungeonZoneId,
     worldBosses,
+    bossImagePaths: getEntityImagePaths(
+      db,
+      "monster",
+      worldBosses.map((boss) => boss.id),
+    ),
     teleportRoutes,
     visualAsset,
     rolled,

@@ -4,6 +4,7 @@
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
   import MapLink from "$lib/components/MapLink.svelte";
   import ChefHat from "@lucide/svelte/icons/chef-hat";
@@ -398,6 +399,8 @@
           </div>
           <div {...cellProps(canExpand, recipe.id)}>
             <ItemLink
+              variant="reference"
+              fallback={Package}
               itemId={recipe.result_item_id}
               itemName={recipe.result_item_name}
               tooltipHtml={recipe.result_tooltip_html}
@@ -409,8 +412,10 @@
             {#if recipe.obtainabilityTree.recipe?.materials}
               <div class="flex gap-3">
                 {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                  <span>
+                  <span class="inline-flex items-center gap-1">
                     <ItemLink
+                      variant="reference"
+                      fallback={Package}
                       itemId={mat.item_id}
                       itemName={mat.item_name}
                       tooltipHtml={mat.tooltip_html}

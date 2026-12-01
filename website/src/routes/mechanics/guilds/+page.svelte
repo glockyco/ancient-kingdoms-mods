@@ -1,5 +1,7 @@
 <script lang="ts">
+  import Skull from "@lucide/svelte/icons/skull";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
   import Seo from "$lib/components/Seo.svelte";
@@ -132,14 +134,20 @@
           <tbody>
             {#each data.bossExamples as boss (boss.id)}
               <tr class="border-b border-border/50">
-                <td class="py-2 pr-6"
-                  ><a
+                <td class="py-2 pr-6">
+                  <EntityLink
                     href="/monsters/{boss.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{boss.name}</a
-                  >
-                  ({boss.level})</td
-                >
+                    name={boss.name}
+                    domain="monster"
+                    entityId={boss.id}
+                    imageKind="primary"
+                    imageAvailable={data.bossImagePaths[boss.id]}
+                    variant="reference"
+                    size={28}
+                    fallback={Skull}
+                  />
+                  ({boss.level})
+                </td>
                 <td class="py-2">{Math.max(1, Math.ceil(boss.level / 5))}</td>
               </tr>
             {/each}

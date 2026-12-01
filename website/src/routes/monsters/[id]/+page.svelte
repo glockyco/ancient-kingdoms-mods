@@ -589,7 +589,7 @@
         tooltipHtml={row.original.tooltip_html}
         imageAvailable={row.original.visual_public_path}
         fallback={Package}
-        variant={row.original.visual_public_path ? "reference" : "text"}
+        variant="reference"
         imageKind="icon"
       />
     {/if}
@@ -712,15 +712,23 @@
           )}{/if}</span
       >
     {:else if row.original.item_id && row.original.item_name}
-      <span
-        ><ItemLink
+      {@const link = data.itemLinks[row.original.item_id]}
+      <div class="flex items-center gap-1">
+        <ItemLink
           itemId={row.original.item_id}
           itemName={row.original.item_name}
-          quality={row.original.quality}
-        />{#if row.original.amount > 0}&nbsp;×{formatNumber(
-            row.original.amount,
-          )}{/if}</span
-      >
+          quality={link.quality}
+          tooltipHtml={link.tooltipHtml}
+          imageAvailable={link.imagePath}
+          variant="reference"
+          fallback={Package}
+        />
+        {#if row.original.amount > 0}
+          <span class="text-muted-foreground"
+            >×{formatNumber(row.original.amount)}</span
+          >
+        {/if}
+      </div>
     {:else if row.original.amount > 0}
       <span>×{formatNumber(row.original.amount)}</span>
     {/if}
@@ -757,7 +765,7 @@
       imageKind="icon"
       imageAvailable={row.original.visual_public_path}
       fallback={Sparkles}
-      variant={row.original.visual_public_path ? "reference" : "text"}
+      variant="reference"
       size={28}
       class="max-w-full"
       nameClass="truncate"
@@ -1005,14 +1013,18 @@
                   </div>
                 {/if}
                 {#if altar.activation_item_id && altar.activation_item_name}
-                  <div class="text-sm mt-1">
+                  {@const link = data.itemLinks[altar.activation_item_id]}
+                  <div class="mt-1 flex items-center gap-1 text-sm">
                     <span class="text-muted-foreground">Requires: </span>
-                    <a
-                      href="/items/{altar.activation_item_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      {altar.activation_item_name}
-                    </a>
+                    <ItemLink
+                      itemId={altar.activation_item_id}
+                      itemName={altar.activation_item_name}
+                      quality={link.quality}
+                      tooltipHtml={link.tooltipHtml}
+                      imageAvailable={link.imagePath}
+                      variant="reference"
+                      fallback={Package}
+                    />
                   </div>
                 {/if}
               </div>

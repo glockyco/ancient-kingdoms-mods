@@ -7,6 +7,7 @@
   import EntityLink from "$lib/components/EntityLink.svelte";
   import RedactedEntry from "$lib/components/RedactedEntry.svelte";
   import { formatPercent } from "$lib/utils/format";
+  import Skull from "@lucide/svelte/icons/skull";
 
   export interface Dropper {
     readonly id: string;
@@ -47,7 +48,10 @@
                 href={resolve("/monsters/[id]", { id: dropper.id })}
                 name={dropper.name}
                 domain="monster"
+                entityId={dropper.id}
+                imageKind="primary"
                 imageAvailable={dropper.visual_public_path}
+                fallback={Skull}
                 size={28}
               />
             </td>

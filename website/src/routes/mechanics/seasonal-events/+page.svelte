@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
+  import Package from "@lucide/svelte/icons/package";
+  import Skull from "@lucide/svelte/icons/skull";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import User from "@lucide/svelte/icons/user";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import EntityLink from "$lib/components/EntityLink.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
@@ -204,6 +207,7 @@
     tooltipHtml={item.tooltip_html}
     imageAvailable={data.itemIconPaths[id]}
     variant="reference"
+    fallback={Package}
   />
 {/snippet}
 
@@ -597,13 +601,41 @@
                   >
                     <dt>Objective</dt>
                     <dd class="text-foreground">
-                      {#if "text" in quest.objective}{quest.objective
-                          .text}{:else}{quest.objective.verb}
-                        <EntityLink
-                          href={quest.objective.href}
-                          name={quest.objective.name}
-                        />
-                        ×{formatNumber(quest.objective.amount)}{/if}
+                      {#if !("domain" in quest.objective)}
+                        {quest.objective.text}
+                      {:else}
+                        <div class="flex flex-wrap items-center gap-x-2">
+                          <span>{quest.objective.verb}</span>
+                          {#if quest.objective.domain === "item"}
+                            {@const link =
+                              data.objectiveItemLinks[quest.objective.entityId]}
+                            <ItemLink
+                              itemId={quest.objective.entityId}
+                              itemName={quest.objective.name}
+                              quality={link.quality}
+                              tooltipHtml={link.tooltipHtml}
+                              imageAvailable={link.imagePath}
+                              variant="reference"
+                              fallback={Package}
+                            />
+                          {:else}
+                            <EntityLink
+                              href={quest.objective.href}
+                              name={quest.objective.name}
+                              domain="monster"
+                              entityId={quest.objective.entityId}
+                              imageKind="primary"
+                              imageAvailable={data.objectiveMonsterImages[
+                                quest.objective.entityId
+                              ]}
+                              variant="reference"
+                              size={28}
+                              fallback={Skull}
+                            />
+                          {/if}
+                          <span>×{formatNumber(quest.objective.amount)}</span>
+                        </div>
+                      {/if}
                     </dd>
                     <dt>Where</dt>
                     <dd class="text-foreground">
@@ -619,6 +651,15 @@
                       <EntityLink
                         href="/npcs/{quest.completer_id}"
                         name={quest.completer_name}
+                        domain="npc"
+                        entityId={quest.completer_id}
+                        imageKind="primary"
+                        imageAvailable={data.completerImages[
+                          quest.completer_id
+                        ]}
+                        variant="reference"
+                        size={28}
+                        fallback={User}
                       />
                     </dd>
                   </dl>

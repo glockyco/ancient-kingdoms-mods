@@ -139,9 +139,7 @@
             tooltipHtml={data.recipe.taught_by_recipe_tooltip_html}
             imageAvailable={data.recipe.taught_by_recipe_visual_public_path}
             quality={data.recipe.taught_by_recipe_quality}
-            variant={data.recipe.taught_by_recipe_visual_public_path
-              ? "reference"
-              : "text"}
+            variant="reference"
             fallback={Package}
           />
         </div>
@@ -185,7 +183,7 @@
               tooltipHtml={output.tooltip_html}
               imageAvailable={output.visual_public_path}
               quality={output.quality}
-              variant={output.visual_public_path ? "reference" : "text"}
+              variant="reference"
               fallback={Package}
             />
             {#if output.amount !== null && output.amount > 1}

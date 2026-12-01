@@ -4,7 +4,7 @@
   import ObtainabilityTree from "./ObtainabilityTree.svelte";
   import ItemLink from "./ItemLink.svelte";
   import SeasonLabel from "./SeasonLabel.svelte";
-  import Gem from "@lucide/svelte/icons/gem";
+  import Package from "@lucide/svelte/icons/package";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Combine from "@lucide/svelte/icons/combine";
@@ -115,8 +115,8 @@
         tooltipHtml={node.tooltip_html}
         imageAvailable={node.visual_public_path}
         quality={node.quality}
-        fallback={Gem}
-        variant={node.visual_public_path ? "reference" : "text"}
+        fallback={Package}
+        variant="reference"
       />
     {/if}
 

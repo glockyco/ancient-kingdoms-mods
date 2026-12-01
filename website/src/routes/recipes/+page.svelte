@@ -46,9 +46,12 @@
     const signal = tooltipFetchController.signal;
 
     // Combine visible and adjacent rows, filter out already-loaded tooltips
-    const allIds = [...visibleRows, ...adjacentRows].map(
-      (r) => r.result_item_id,
-    );
+    const allIds = [...visibleRows, ...adjacentRows].flatMap((row) => [
+      row.result_item_id,
+      ...row.ingredients
+        .map((ingredient) => ingredient.item_id)
+        .filter(Boolean),
+    ]);
     const uniqueIds = [...new Set(allIds)];
     const missingIds = uniqueIds.filter((id) => !tooltips.has(id));
 
@@ -217,6 +220,10 @@
             itemName={row.original.ingredients[0].item_name}
             imageAvailable={row.original.ingredients[0].visual_public_path}
             quality={row.original.ingredients[0].quality}
+            tooltipHtml={tooltips.get(row.original.ingredients[0].item_id) ??
+              null}
+            fallback={Package}
+            variant="reference"
           />
         {:else}
           <span>{row.original.ingredients[0].item_name}</span>
@@ -237,6 +244,10 @@
             itemName={row.original.ingredients[1].item_name}
             imageAvailable={row.original.ingredients[1].visual_public_path}
             quality={row.original.ingredients[1].quality}
+            tooltipHtml={tooltips.get(row.original.ingredients[1].item_id) ??
+              null}
+            fallback={Package}
+            variant="reference"
           />
         {:else}
           <span>{row.original.ingredients[1].item_name}</span>
@@ -257,6 +268,10 @@
             itemName={row.original.ingredients[2].item_name}
             imageAvailable={row.original.ingredients[2].visual_public_path}
             quality={row.original.ingredients[2].quality}
+            tooltipHtml={tooltips.get(row.original.ingredients[2].item_id) ??
+              null}
+            fallback={Package}
+            variant="reference"
           />
         {:else}
           <span>{row.original.ingredients[2].item_name}</span>

@@ -15,6 +15,10 @@
   import ItemSourceLinks from "$lib/components/ItemSourceLinks.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
+  import Skull from "@lucide/svelte/icons/skull";
+  import Package from "@lucide/svelte/icons/package";
+  import User from "@lucide/svelte/icons/user";
   import DungeonRestrictionBadge from "$lib/components/DungeonRestrictionBadge.svelte";
   import SpecialMechanicText from "$lib/components/SpecialMechanicText.svelte";
   import ItemTooltip from "$lib/components/ItemTooltip.svelte";
@@ -564,6 +568,7 @@
   type DropRow = (typeof computed.droppedBy)[number];
   const dropChance = (drop: DropRow) => drop.per_kill_chance ?? drop.drop_rate;
   const dropColumns: ColumnDef<DropRow>[] = [
+    { id: "type", header: "", size: 40, enableSorting: false },
     { accessorKey: "monster_name", header: "Monster", minSize: TEXT },
     { id: "chance", accessorFn: dropChance, header: "Chance", size: NUMBER },
     {
@@ -699,7 +704,8 @@
 
   type RecipeUseRow = (typeof computed.usedInRecipes)[number];
   const recipeUseColumns: ColumnDef<RecipeUseRow>[] = [
-    { accessorKey: "result_item_name", header: "Makes", minSize: TEXT },
+    // The icon takes part of the column, so the result name gets the width a text column would.
+    { accessorKey: "result_item_name", header: "Makes", minSize: TEXT + 40 },
     { accessorKey: "amount", header: "Amount", size: NUMBER },
     { id: "recipe", header: "Recipe", minSize: TEXT, enableSorting: false },
   ];
@@ -773,10 +779,59 @@
   </span>
 {/snippet}
 
-{#snippet entityLinks(links: { href: string; name: string }[])}
+{#snippet itemReference(id: string, name: string)}
+  {@const link = data.itemLinks[id]}
+  <ItemLink
+    itemId={id}
+    itemName={name}
+    quality={link.quality}
+    tooltipHtml={link.tooltipHtml}
+    imageAvailable={link.imagePath}
+    variant="reference"
+    fallback={Package}
+  />
+{/snippet}
+
+{#snippet npcReference(id: string, name: string)}
+  <EntityLink
+    href={resolve("/npcs/[id]", { id })}
+    {name}
+    domain="npc"
+    entityId={id}
+    imageKind="primary"
+    imageAvailable={data.npcImagePaths[id]}
+    variant="reference"
+    fallback={User}
+    size={28}
+  />
+{/snippet}
+
+{#snippet monsterReference(id: string, name: string)}
+  <EntityLink
+    href={resolve("/monsters/[id]", { id })}
+    {name}
+    domain="monster"
+    entityId={id}
+    imageKind="primary"
+    imageAvailable={data.monsterImagePaths[id]}
+    variant="reference"
+    fallback={Skull}
+    size={28}
+  />
+{/snippet}
+
+{#snippet npcList(npcs: readonly { id: string; name: string }[])}
   <ul class="space-y-1">
-    {#each links as link, index (index)}
-      <li><a href={link.href} class={styles.link}>{link.name}</a></li>
+    {#each npcs as npc (npc.id)}
+      <li>{@render npcReference(npc.id, npc.name)}</li>
+    {/each}
+  </ul>
+{/snippet}
+
+{#snippet itemList(items: readonly { item_id: string; item_name: string }[])}
+  <ul class="space-y-1">
+    {#each items as item, index (index)}
+      <li>{@render itemReference(item.item_id, item.item_name)}</li>
     {/each}
   </ul>
 {/snippet}
@@ -784,13 +839,12 @@
 {#snippet materialList(
   materials: readonly { item_id: string; item_name: string; amount: number }[],
 )}
-  <ul class="space-y-1">
+  <!-- An inline grid keeps every icon in one column while the list as a whole sits at the fact row's right edge. -->
+  <ul class="inline-grid justify-items-start gap-y-1 text-left">
     {#each materials as material (material.item_id)}
-      <li>
-        <!-- The no-break space keeps the amount with the name's last word. -->
-        <a href="/items/{material.item_id}" class={styles.link}
-          >{material.item_name}</a
-        >&nbsp;<span class="tabular-nums text-muted-foreground"
+      <li class="flex flex-wrap items-center gap-x-1.5">
+        {@render itemReference(material.item_id, material.item_name)}
+        <span class="tabular-nums text-muted-foreground"
           >×{formatNumber(material.amount)}</span
         >
       </li>
@@ -806,20 +860,16 @@
   row: Row<DropRow>;
 })}
   {@const drop = row.original}
-  {#if cell.column.id === "monster_name"}
+  {#if cell.column.id === "type"}
+    <MonsterTypeIcon
+      isBoss={drop.is_boss}
+      isFabled={drop.is_fabled}
+      isElite={drop.is_elite}
+    />
+  {:else if cell.column.id === "monster_name"}
     <!-- A long name wraps rather than running into the chance column at tablet widths. -->
     <div class="flex items-center gap-1.5 whitespace-normal">
-      <MonsterTypeIcon
-        isBoss={drop.is_boss}
-        isFabled={drop.is_fabled}
-        isElite={drop.is_elite}
-      />
-      <a
-        href={resolve("/monsters/[id]", { id: drop.monster_id })}
-        class={styles.link}
-      >
-        {drop.monster_name}
-      </a>
+      {@render monsterReference(drop.monster_id, drop.monster_name)}
       <SeasonIcons seasons={drop.seasons} />
     </div>
   {:else if cell.column.id === "level"}
@@ -864,10 +914,7 @@
     </span>
   {:else if cell.column.id === "boss_monster_name"}
     {#if altar.boss_monster_id && altar.boss_monster_name}
-      <a
-        href={resolve("/monsters/[id]", { id: altar.boss_monster_id })}
-        class={styles.link}>{altar.boss_monster_name}</a
-      >
+      {@render monsterReference(altar.boss_monster_id, altar.boss_monster_name)}
     {/if}
   {:else if cell.column.id === "zone_name"}
     {@render zoneLink(altar.zone_id, altar.zone_name)}
@@ -883,9 +930,7 @@
 })}
   {@const vendor = row.original}
   {#if cell.column.id === "npc_name"}
-    <a href={resolve("/npcs/[id]", { id: vendor.npc_id })} class={styles.link}
-      >{vendor.npc_name}</a
-    >
+    {@render npcReference(vendor.npc_id, vendor.npc_name)}
   {:else if cell.column.id === "price"}
     <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
       {#if vendor.currency_item_id}
@@ -989,9 +1034,7 @@
 })}
   {@const map = row.original}
   {#if cell.column.id === "map_name"}
-    <a href={resolve("/items/[id]", { id: map.map_id })} class={styles.link}
-      >{map.map_name}</a
-    >
+    {@render itemReference(map.map_id, map.map_name)}
   {:else if cell.column.id === "zone_name"}
     {@render zoneLink(map.zone_id, map.zone_name)}
   {/if}
@@ -1048,9 +1091,7 @@
     {@render percent(chest.rate)}
   {:else if cell.column.id === "key_name"}
     {#if chest.key_id}
-      <a href={resolve("/items/[id]", { id: chest.key_id })} class={styles.link}
-        >{chest.key_name}</a
-      >
+      {@render itemReference(chest.key_id, chest.key_name ?? chest.key_id)}
     {/if}
   {/if}
 {/snippet}
@@ -1065,9 +1106,7 @@
   {@const pack = row.original}
   {#if cell.column.id === "pack_name"}
     <div class="flex items-center gap-1.5">
-      <a href={resolve("/items/[id]", { id: pack.pack_id })} class={styles.link}
-        >{pack.pack_name}</a
-      >
+      {@render itemReference(pack.pack_id, pack.pack_name)}
       <SeasonIcons seasons={pack.seasons} />
     </div>
   {:else if cell.column.id === "amount"}
@@ -1084,10 +1123,7 @@
 })}
   {@const source = row.original}
   {#if cell.column.id === "random_item_name"}
-    <a
-      href={resolve("/items/[id]", { id: source.random_item_id })}
-      class={styles.link}>{source.random_item_name}</a
-    >
+    {@render itemReference(source.random_item_id, source.random_item_name)}
   {:else if cell.column.id === "probability"}
     {@render percent(source.probability)}
   {/if}
@@ -1106,10 +1142,7 @@
       <RedactedEntry kind="recipe" slot={false} count={recipe.redacted} />
     {/if}
   {:else if cell.column.id === "result_item_name"}
-    <a
-      href={resolve("/items/[id]", { id: recipe.result_item_id })}
-      class={styles.link}>{recipe.result_item_name}</a
-    >
+    {@render itemReference(recipe.result_item_id, recipe.result_item_name)}
   {:else if cell.column.id === "amount"}
     {@render number(recipe.amount)}
   {:else if cell.column.id === "recipe"}
@@ -1132,10 +1165,7 @@
   {@const offer = row.original}
   {#if cell.column.id === "item_name"}
     <div class="flex items-center gap-1.5">
-      <a
-        href={resolve("/items/[id]", { id: offer.item_id })}
-        class={styles.link}>{offer.item_name}</a
-      >
+      {@render itemReference(offer.item_id, offer.item_name)}
       <SeasonIcons seasons={offer.seasons} />
     </div>
   {:else if cell.column.id === "price"}
@@ -1200,16 +1230,17 @@
   {:else if cell.column.id === "item_reward_name"}
     {#if chest.item_reward_id}
       <!-- Chest pages show an item reward above one as a range from one, so this row matches them. -->
-      <span class={styles.wrapCell}
-        ><a
-          href={resolve("/items/[id]", { id: chest.item_reward_id })}
-          class={styles.link}>{chest.item_reward_name}</a
-        ><span class="tabular-nums text-muted-foreground"
-          >&nbsp;×{chest.item_reward_amount > 1
+      <span class="flex flex-wrap items-center gap-x-1.5">
+        {@render itemReference(
+          chest.item_reward_id,
+          chest.item_reward_name ?? chest.item_reward_id,
+        )}
+        <span class="tabular-nums text-muted-foreground"
+          >×{chest.item_reward_amount > 1
             ? formatRange(1, chest.item_reward_amount)
             : 1}</span
-        ></span
-      >
+        >
+      </span>
     {/if}
   {/if}
 {/snippet}
@@ -1223,10 +1254,7 @@
 })}
   {@const content = row.original}
   {#if cell.column.id === "item_name"}
-    <a
-      href={resolve("/items/[id]", { id: content.item_id })}
-      class={styles.link}>{content.item_name}</a
-    >
+    {@render itemReference(content.item_id, content.item_name)}
   {:else if cell.column.id === "value"}
     {@render number(content.label)}
   {/if}
@@ -1326,7 +1354,7 @@
         <dt class={styles.label}>Bosses</dt>
         <dd class="flex flex-col items-end gap-1 @2xl:items-start">
           {#each data.fatecharmBosses as boss (boss.id)}
-            <a href="/monsters/{boss.id}" class={styles.link}>{boss.name}</a>
+            {@render monsterReference(boss.id, boss.name)}
           {/each}
         </dd>
       </div>
@@ -1347,10 +1375,10 @@
               <div class={styles.fact}>
                 <dt class="{styles.label} shrink-0">Created From</dt>
                 <dd>
-                  <a
-                    href="/items/{data.item.luck_token_fragment_id}"
-                    class={styles.link}>{data.item.luck_token_fragment_name}</a
-                  >
+                  {@render itemReference(
+                    data.item.luck_token_fragment_id,
+                    data.item.luck_token_fragment_name,
+                  )}
                 </dd>
               </div>
             {/if}
@@ -1376,11 +1404,14 @@
             <div class={styles.fact}>
               <dt class={styles.label}>Creates</dt>
               <dd>
-                <a
-                  href="/items/{data.item.fragment_result_item_id}"
-                  class={styles.link}
-                  >{data.item.fragment_result_item_name || "Unknown"}</a
-                >
+                {#if data.item.fragment_result_item_name}
+                  {@render itemReference(
+                    data.item.fragment_result_item_id,
+                    data.item.fragment_result_item_name,
+                  )}
+                {:else}
+                  Unknown
+                {/if}
               </dd>
             </div>
             <div class={styles.fact}>
@@ -1437,6 +1468,8 @@
                     quality={member.quality}
                     tooltipHtml={member.tooltip_html}
                     imageAvailable={data.itemIconPaths[member.item_id]}
+                    variant="reference"
+                    fallback={Package}
                   />
                 {/each}
               </div>
@@ -1894,18 +1927,16 @@
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Required Tool</dt>
-            <dd><a href="/items/shovel" class={styles.link}>Shovel</a></dd>
+            <dd>{@render itemReference("shovel", "Shovel")}</dd>
           </div>
-          {#if data.treasureLocation.reward_id}
+          {#if data.treasureLocation.reward_id && data.treasureLocation.reward_name}
             <div class={styles.fact}>
               <dt class={styles.label}>Reward</dt>
               <dd>
-                <a
-                  href="/items/{data.treasureLocation.reward_id}"
-                  class={styles.link}
-                  >{data.treasureLocation.reward_name ||
-                    data.treasureLocation.reward_id}</a
-                >
+                {@render itemReference(
+                  data.treasureLocation.reward_id,
+                  data.treasureLocation.reward_name,
+                )}
               </dd>
             </div>
           {/if}
@@ -2017,12 +2048,7 @@
           <div>
             <div class={styles.label}>Augmenter NPCs</div>
             <div class={styles.value}>
-              {@render entityLinks(
-                data.augmenters.map((augmenter) => ({
-                  href: `/npcs/${augmenter.id}`,
-                  name: augmenter.name,
-                })),
-              )}
+              {@render npcList(data.augmenters)}
             </div>
           </div>
           <p class={styles.label}>
@@ -2045,10 +2071,10 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Potion</dt>
             <dd>
-              <a
-                href="/items/{data.item.recipe_potion_learned_id}"
-                class={styles.link}>{data.item.recipe_potion_learned_name}</a
-              >
+              {@render itemReference(
+                data.item.recipe_potion_learned_id,
+                data.item.recipe_potion_learned_name,
+              )}
             </dd>
           </div>
           {#if data.item.alchemy_recipe_level_required != null}
@@ -2408,10 +2434,10 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Recipe</dt>
             <dd>
-              <a
-                href="/items/{data.item.taught_by_recipe_id}"
-                class={styles.link}>{data.item.taught_by_recipe_name}</a
-              >
+              {@render itemReference(
+                data.item.taught_by_recipe_id,
+                data.item.taught_by_recipe_name,
+              )}
             </dd>
           </div>
           {#if data.item.alchemy_recipe_level_required != null}
@@ -2452,12 +2478,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Components</dt>
             <dd>
-              {@render entityLinks(
-                computed.createdFromMerge.map((part) => ({
-                  href: `/items/${part.item_id}`,
-                  name: part.item_name,
-                })),
-              )}
+              {@render itemList(computed.createdFromMerge)}
             </dd>
           </div>
         </dl>
@@ -2475,12 +2496,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Trade Equipment To</dt>
             <dd>
-              {@render entityLinks(
-                data.essenceTraders.map((trader) => ({
-                  href: `/npcs/${trader.id}`,
-                  name: trader.name,
-                })),
-              )}
+              {@render npcList(data.essenceTraders)}
             </dd>
           </div>
           <div class={styles.fact}>
@@ -2507,7 +2523,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Created From</dt>
             <dd>
-              <a href="/items/cursed_rune" class={styles.link}>Cursed Rune</a>
+              {@render itemReference("cursed_rune", "Cursed Rune")}
             </dd>
           </div>
           <div class={styles.fact}>
@@ -2517,12 +2533,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Blessed By</dt>
             <dd>
-              {@render entityLinks(
-                data.priestesses.map((priestess) => ({
-                  href: `/npcs/${priestess.id}`,
-                  name: priestess.name,
-                })),
-              )}
+              {@render npcList(data.priestesses)}
             </dd>
           </div>
         </dl>
@@ -2617,20 +2628,16 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Components</dt>
             <dd>
-              {@render entityLinks(
-                mergeTarget.all_components.map((part) => ({
-                  href: `/items/${part.item_id}`,
-                  name: part.item_name,
-                })),
-              )}
+              {@render itemList(mergeTarget.all_components)}
             </dd>
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Creates</dt>
             <dd>
-              <a href="/items/{mergeTarget.result_item_id}" class={styles.link}
-                >{mergeTarget.result_item_name}</a
-              >
+              {@render itemReference(
+                mergeTarget.result_item_id,
+                mergeTarget.result_item_name,
+              )}
             </dd>
           </div>
         </dl>
@@ -2685,12 +2692,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Available From</dt>
             <dd>
-              {@render entityLinks(
-                data.veteranMasters.map((master) => ({
-                  href: `/npcs/${master.id}`,
-                  name: master.name,
-                })),
-              )}
+              {@render npcList(data.veteranMasters)}
             </dd>
           </div>
         </dl>
@@ -2708,7 +2710,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Converts To</dt>
             <dd>
-              <a href="/items/blessed_rune" class={styles.link}>Blessed Rune</a>
+              {@render itemReference("blessed_rune", "Blessed Rune")}
             </dd>
           </div>
           <div class={styles.fact}>
@@ -2718,12 +2720,7 @@
           <div class={styles.fact}>
             <dt class={styles.label}>Available From</dt>
             <dd>
-              {@render entityLinks(
-                data.priestesses.map((priestess) => ({
-                  href: `/npcs/${priestess.id}`,
-                  name: priestess.name,
-                })),
-              )}
+              {@render npcList(data.priestesses)}
             </dd>
           </div>
         </dl>

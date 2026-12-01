@@ -3,6 +3,7 @@
   import { formatNumber } from "$lib/utils/format";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import RedactedEntry from "$lib/components/RedactedEntry.svelte";
   import type { QuestItemTarget, RedactedQuestTarget } from "$lib/types/quests";
   import MapLink from "$lib/components/MapLink.svelte";
@@ -27,6 +28,7 @@
   import FileText from "@lucide/svelte/icons/file-text";
   import ListTree from "@lucide/svelte/icons/list-tree";
   import Package from "@lucide/svelte/icons/package";
+  import Skull from "@lucide/svelte/icons/skull";
 
   let { data } = $props();
 
@@ -358,12 +360,17 @@
             <div class={FACT_ROW}>
               <span class={FACT_LABEL}>Start:</span>
               <span class={FACT_VALUE}>
-                <a
+                <EntityLink
                   href="/npcs/{data.startNpc.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {data.startNpc.name}
-                </a>
+                  name={data.startNpc.name}
+                  domain="npc"
+                  entityId={data.startNpc.id}
+                  imageKind="primary"
+                  imageAvailable={data.npcImagePaths[data.startNpc.id]}
+                  variant="reference"
+                  fallback={User}
+                  size={28}
+                />
                 {#if data.npcSeasons[data.startNpc.id]}
                   <SeasonLabel season={data.npcSeasons[data.startNpc.id]!} />
                 {/if}
@@ -384,12 +391,17 @@
               <div class={FACT_ROW}>
                 <span class={FACT_LABEL}>End:</span>
                 <span class={FACT_VALUE}>
-                  <a
+                  <EntityLink
                     href="/npcs/{data.endNpc.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    {data.endNpc.name}
-                  </a>
+                    name={data.endNpc.name}
+                    domain="npc"
+                    entityId={data.endNpc.id}
+                    imageKind="primary"
+                    imageAvailable={data.npcImagePaths[data.endNpc.id]}
+                    variant="reference"
+                    fallback={User}
+                    size={28}
+                  />
                   {#if data.npcSeasons[data.endNpc.id]}
                     <SeasonLabel season={data.npcSeasons[data.endNpc.id]!} />
                   {/if}
@@ -418,12 +430,17 @@
           <div class="bg-muted/30 rounded-md border p-4 space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
-                <a
+                <EntityLink
                   href="/npcs/{npc.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {npc.name}
-                </a>
+                  name={npc.name}
+                  domain="npc"
+                  entityId={npc.id}
+                  imageKind="primary"
+                  imageAvailable={data.npcImagePaths[npc.id]}
+                  variant="reference"
+                  fallback={User}
+                  size={28}
+                />
                 {#if npc.zone_name}
                   <span class="text-muted-foreground">
                     in
@@ -478,15 +495,20 @@
                     isFabled={target.is_fabled}
                     isElite={target.is_elite}
                   />
-                  <a
+                  <EntityLink
                     href="/monsters/{target.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    {target.name}
-                  </a>
+                    name={target.name}
+                    domain="monster"
+                    entityId={target.id}
+                    imageKind="primary"
+                    imageAvailable={data.monsterImagePaths[target.id]}
+                    variant="reference"
+                    fallback={Skull}
+                    size={28}
+                  />
                 {/if}
                 <span class="text-muted-foreground"
-                  >x{formatNumber(target.amount)}</span
+                  >×{formatNumber(target.amount)}</span
                 >
               </div>
             {/each}
@@ -624,12 +646,17 @@
                 >
                   Find
                 </span>
-                <a
+                <EntityLink
                   href="/npcs/{data.endNpc.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {data.endNpc.name}
-                </a>
+                  name={data.endNpc.name}
+                  domain="npc"
+                  entityId={data.endNpc.id}
+                  imageKind="primary"
+                  imageAvailable={data.npcImagePaths[data.endNpc.id]}
+                  variant="reference"
+                  fallback={User}
+                  size={28}
+                />
                 {#if data.endNpc.zone_name}
                   <span class="text-muted-foreground">
                     in

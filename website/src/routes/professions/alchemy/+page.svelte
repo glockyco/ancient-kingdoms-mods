@@ -4,6 +4,10 @@
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
+  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
+  import Package from "@lucide/svelte/icons/package";
+  import User from "@lucide/svelte/icons/user";
   import MapLink from "$lib/components/MapLink.svelte";
   import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
   import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
@@ -276,9 +280,13 @@
                   {#if quest.objective_items.length > 0}
                     <div class="flex flex-wrap gap-x-3 gap-y-1">
                       {#each quest.objective_items as item, index (`${item.item_id}_${index}`)}
-                        <span class="whitespace-nowrap">
+                        <span
+                          class="inline-flex items-center gap-1 whitespace-nowrap"
+                        >
                           {#if item.item_id}
                             <ItemLink
+                              variant="reference"
+                              fallback={Package}
                               itemId={item.item_id}
                               itemName={item.item_name}
                               tooltipHtml={item.tooltip_html}
@@ -286,7 +294,7 @@
                               quality={item.quality}
                             />
                           {:else}
-                            <span>{item.item_name}</span>
+                            <RedactedEntry kind="item" />
                           {/if}
                           <span class="text-muted-foreground"
                             >×{formatNumber(item.amount)}</span
@@ -295,27 +303,42 @@
                       {/each}
                     </div>
                   {:else if quest.potion_to_brew}
-                    <span class="whitespace-nowrap">
-                      <ItemLink
-                        itemId={quest.potion_to_brew.item_id}
-                        itemName={quest.potion_to_brew.item_name}
-                        tooltipHtml={quest.potion_to_brew.tooltip_html}
-                        imageAvailable={data.itemIconPaths[
-                          quest.potion_to_brew.item_id
-                        ]}
-                        quality={quest.potion_to_brew.quality}
-                      />
+                    <span
+                      class="inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      {#if quest.potion_to_brew.item_id}
+                        <ItemLink
+                          itemId={quest.potion_to_brew.item_id}
+                          itemName={quest.potion_to_brew.item_name}
+                          tooltipHtml={quest.potion_to_brew.tooltip_html}
+                          imageAvailable={data.itemIconPaths[
+                            quest.potion_to_brew.item_id
+                          ]}
+                          quality={quest.potion_to_brew.quality}
+                          variant="reference"
+                          fallback={Package}
+                        />
+                      {:else}
+                        <RedactedEntry kind="item" />
+                      {/if}
                       <span class="text-muted-foreground"
                         >×{formatNumber(quest.potion_to_brew.amount)}</span
                       >
                     </span>
                   {:else if quest.display_type === "Find" && quest.npc_to_find}
-                    <a
+                    <EntityLink
                       href="/npcs/{quest.npc_to_find.npc_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      {quest.npc_to_find.npc_name}
-                    </a>
+                      name={quest.npc_to_find.npc_name}
+                      domain="npc"
+                      entityId={quest.npc_to_find.npc_id}
+                      imageKind="primary"
+                      imageAvailable={data.npcImagePaths[
+                        quest.npc_to_find.npc_id
+                      ]}
+                      variant="reference"
+                      size={28}
+                      fallback={User}
+                    />
                   {:else}
                     <span class="text-muted-foreground">—</span>
                   {/if}
@@ -329,6 +352,8 @@
                     {/if}
                     {#each quest.reward_items as item (item.item_id)}
                       <ItemLink
+                        variant="reference"
+                        fallback={Package}
                         itemId={item.item_id}
                         itemName={item.item_name}
                         tooltipHtml={item.tooltip_html}
@@ -513,6 +538,8 @@
           </div>
           <div {...cellProps(canExpand, recipe.id)}>
             <ItemLink
+              variant="reference"
+              fallback={Package}
               itemId={recipe.result_item_id}
               itemName={recipe.result_item_name}
               tooltipHtml={recipe.result_tooltip_html}
@@ -524,8 +551,10 @@
             {#if recipe.obtainabilityTree.recipe?.materials}
               <div class="flex gap-3">
                 {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                  <span>
+                  <span class="inline-flex items-center gap-1">
                     <ItemLink
+                      variant="reference"
+                      fallback={Package}
                       itemId={mat.item_id}
                       itemName={mat.item_name}
                       tooltipHtml={mat.tooltip_html}

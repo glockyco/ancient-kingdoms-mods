@@ -2,6 +2,11 @@ import { getDb } from "$lib/db.server";
 import type { PageServerLoad } from "./$types";
 
 import { adventuringSkillGain } from "$lib/calculation/adventuring";
+import {
+  getEntityImagePaths,
+  getItemLinkData,
+  type ItemLinkData,
+} from "$lib/server/entity-image-paths";
 
 export const prerender = true;
 
@@ -15,7 +20,6 @@ interface QuestObjective {
 interface QuestRewardItem {
   item_id: string;
   item_name: string;
-  tooltip_html: string | null;
   class_specific: string | null;
 }
 
@@ -78,6 +82,9 @@ interface AdventuringPageData {
   quests: AdventurerQuest[];
   questPoolOrder: string[];
   vendorUnlocks: VendorUnlock[];
+  itemLinkData: Record<string, ItemLinkData>;
+  monsterImagePaths: Record<string, string | null>;
+  npcImagePaths: Record<string, string | null>;
 }
 
 export const load = (async (): Promise<AdventuringPageData> => {
@@ -197,7 +204,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
 
   const objectiveStatement = db.prepare(`
     SELECT CASE WHEN objective.kind = 'monster' THEN 'kill' ELSE 'gather' END AS type,
-      COALESCE(monster.monster_id, item.item_id) AS target_id,
+      COALESCE(m.id, i.id) AS target_id,
       COALESCE(m.name, i.name) AS target_name,
       objective.amount
     FROM quest_objectives objective
@@ -207,11 +214,12 @@ export const load = (async (): Promise<AdventuringPageData> => {
     LEFT JOIN items i ON i.id = item.item_id
     WHERE objective.quest_id = ? AND objective.withheld = 0
       AND objective.kind IN ('monster', 'item')
+      AND (m.id IS NOT NULL OR i.id IS NOT NULL)
     ORDER BY objective.ordinal
   `);
   const rewardStatement = db.prepare(`
     WITH rewards AS (
-      SELECT item.id AS item_id, item.name AS item_name, item.tooltip_html,
+      SELECT item.id AS item_id, item.name AS item_name,
         class.name AS class_specific, slot.amount
       FROM quest_reward_slots slot
       JOIN items item ON item.id = slot.item_id
@@ -221,7 +229,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
       SELECT item_id, amount FROM rewards GROUP BY item_id, amount
       HAVING COUNT(DISTINCT class_specific) = (SELECT COUNT(*) FROM classes)
     )
-    SELECT DISTINCT reward.item_id, reward.item_name, reward.tooltip_html,
+    SELECT DISTINCT reward.item_id, reward.item_name,
       CASE WHEN common.item_id IS NOT NULL THEN NULL ELSE reward.class_specific END AS class_specific
     FROM rewards reward LEFT JOIN common_rewards common
       ON common.item_id = reward.item_id AND common.amount = reward.amount
@@ -332,6 +340,26 @@ export const load = (async (): Promise<AdventuringPageData> => {
   }
 
   const vendorUnlocks = Array.from(vendorUnlockMap.values());
+  const objectives = quests.flatMap((quest) => quest.objectives);
+  const itemLinkData = getItemLinkData(db, [
+    ...quests.flatMap((quest) =>
+      quest.reward_items.map((item) => item.item_id),
+    ),
+    ...objectives
+      .filter((objective) => objective.type === "gather")
+      .map((objective) => objective.target_id),
+  ]);
+  const monsterImagePaths = getEntityImagePaths(
+    db,
+    "monster",
+    objectives
+      .filter((objective) => objective.type === "kill")
+      .map((objective) => objective.target_id),
+  );
+  const npcImagePaths = getEntityImagePaths(db, "npc", [
+    ...questGivers.map((npc) => npc.npc_id),
+    ...merchants.map((npc) => npc.npc_id),
+  ]);
 
   return {
     profession,
@@ -340,5 +368,8 @@ export const load = (async (): Promise<AdventuringPageData> => {
     quests,
     questPoolOrder,
     vendorUnlocks,
+    itemLinkData,
+    monsterImagePaths,
+    npcImagePaths,
   };
 }) satisfies PageServerLoad;

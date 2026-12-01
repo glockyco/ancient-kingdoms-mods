@@ -247,6 +247,7 @@
       imageKind="primary"
       imageAvailable={target.visual_public_path}
       size={32}
+      fallback={Skull}
       title={target.name}
       class="flex min-w-0 max-w-full"
       nameClass="truncate"

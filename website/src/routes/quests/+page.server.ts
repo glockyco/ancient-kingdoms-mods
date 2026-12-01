@@ -4,10 +4,13 @@ import type { PageServerLoad } from "./$types";
 import type { QuestsPageData, QuestListView } from "$lib/types/quests";
 import { loadAcquisition } from "$lib/server/acquisition";
 import { projectQuestSeasons } from "$lib/acquisition/projections";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 
 export const prerender = true;
 
-const loadData = async (): Promise<QuestsPageData> => {
+const loadData = async (): Promise<
+  QuestsPageData & { giverImagePaths: Record<string, string | null> }
+> => {
   const db = getDb();
   const memberships = db
     .prepare(
@@ -57,7 +60,16 @@ const loadData = async (): Promise<QuestsPageData> => {
       memberships.filter((row) => row.quest_id === q.id).map((row) => row.id),
     ).size,
   }));
-  return { quests };
+  return {
+    quests,
+    giverImagePaths: getEntityImagePaths(
+      db,
+      "npc",
+      quests.flatMap((quest) =>
+        quest.quest_giver_id ? [quest.quest_giver_id] : [],
+      ),
+    ),
+  };
 };
 
 export const _pagination = createListPagination(

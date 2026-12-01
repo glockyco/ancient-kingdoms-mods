@@ -11,6 +11,8 @@
     type TanstackTable,
   } from "$lib/components/ui/data-table";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import Seo from "$lib/components/Seo.svelte";
   import JsonLd from "$lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "$lib/seo/jsonld";
@@ -229,18 +231,22 @@
     </span>
   {:else if cell.column.id === "item"}
     {#if row.original.item_reward_id && row.original.item_reward_name}
-      <a
-        href="/items/{row.original.item_reward_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.item_reward_name}
-      </a>
+      {@const reward = data.itemLinks[row.original.item_reward_id]}
+      <ItemLink
+        itemId={row.original.item_reward_id}
+        itemName={row.original.item_reward_name}
+        quality={reward.quality}
+        tooltipHtml={reward.tooltipHtml}
+        imageAvailable={reward.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
       {#if row.original.item_reward_amount > 1}
-        <span class="text-muted-foreground"
-          >&nbsp;×{formatRange(1, row.original.item_reward_amount)}</span
+        <span class="text-muted-foreground ml-1"
+          >×{formatRange(1, row.original.item_reward_amount)}</span
         >
       {:else}
-        <span class="text-muted-foreground">&nbsp;×1</span>
+        <span class="text-muted-foreground ml-1">×1</span>
       {/if}
     {:else}
       <span class="text-muted-foreground">-</span>

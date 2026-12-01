@@ -3,6 +3,7 @@
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
   import MapLink from "$lib/components/MapLink.svelte";
   import { calculateChestRewards } from "$lib/calculation/chest-rewards";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
@@ -311,6 +312,8 @@
               <tr class="border-t hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={reward.item_id}
                     itemName={reward.display_name}
                     quality={reward.quality}
@@ -387,6 +390,8 @@
               <tr class="border-t hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={map.id}
                     itemName={map.name}
                     quality={map.quality}
@@ -409,6 +414,8 @@
                 </td>
                 <td class="p-3">
                   <ItemLink
+                    variant="reference"
+                    fallback={Package}
                     itemId={map.reward_item_id}
                     itemName={map.reward_item_name}
                     quality={map.reward_quality}

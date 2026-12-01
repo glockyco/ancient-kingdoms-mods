@@ -6,6 +6,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import EntityLink from "$lib/components/EntityLink.svelte";
+  import Skull from "@lucide/svelte/icons/skull";
 
   interface Monster {
     id: string;
@@ -32,7 +33,10 @@
     href={resolve("/monsters/[id]", { id: entry.id })}
     name={entry.name}
     domain="monster"
+    entityId={entry.id}
+    imageKind="primary"
     imageAvailable={entry.visual_public_path}
+    fallback={Skull}
     size={32}
   />
 {/snippet}

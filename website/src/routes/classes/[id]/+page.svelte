@@ -50,6 +50,7 @@
     ClassQuest,
   } from "$lib/queries/classes.server";
   import Zap from "@lucide/svelte/icons/zap";
+  import Package from "@lucide/svelte/icons/package";
   import Gem from "@lucide/svelte/icons/gem";
   import Scroll from "@lucide/svelte/icons/scroll";
   import EntityLink from "$lib/components/EntityLink.svelte";
@@ -552,7 +553,7 @@
       imageKind="icon"
       imageAvailable={row.original.visual_public_path}
       fallback={Zap}
-      variant={row.original.visual_public_path ? "reference" : "text"}
+      variant="reference"
       size={28}
       class="whitespace-nowrap"
     />
@@ -694,8 +695,8 @@
       tooltipHtml={tooltips.get(row.original.id)}
       colorClass={getQualityTextColorClass(row.original.quality)}
       imageAvailable={row.original.visual_public_path}
-      fallback={Gem}
-      variant={row.original.visual_public_path ? "reference" : "text"}
+      fallback={Package}
+      variant="reference"
       maxWidth="185px"
     />
   {:else if cell.column.id === "sources"}

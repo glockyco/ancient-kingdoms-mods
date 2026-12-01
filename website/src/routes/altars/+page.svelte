@@ -11,11 +11,13 @@
   } from "$lib/components/ui/data-table";
   import { IconBadge } from "$lib/components/ui/icon-badge";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import JsonLd from "$lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "$lib/seo/jsonld";
   import Trees from "@lucide/svelte/icons/trees";
   import Check from "@lucide/svelte/icons/check";
+  import Skull from "@lucide/svelte/icons/skull";
   import type { AltarListView } from "$lib/types/altars";
 
   let { data } = $props();
@@ -135,7 +137,20 @@
       <span class="text-muted-foreground">-</span>
     {/if}
   {:else if cell.column.id === "boss"}
-    {#if row.original.bossIds.length > 0}
+    {#if row.original.bossIds.length === 1}
+      {@const bossId = row.original.bossIds[0]}
+      <EntityLink
+        href="/monsters/{bossId}"
+        name={row.original.bossNames[0]}
+        domain="monster"
+        entityId={bossId}
+        imageKind="primary"
+        imageAvailable={data.monsterImagePaths[bossId]}
+        variant="reference"
+        fallback={Skull}
+        size={28}
+      />
+    {:else if row.original.bossIds.length > 1}
       {#each row.original.bossIds as bossId, i (bossId)}
         <a
           href="/monsters/{bossId}"

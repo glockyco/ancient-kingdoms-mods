@@ -42,7 +42,9 @@
   import Scroll from "@lucide/svelte/icons/scroll";
   import Shield from "@lucide/svelte/icons/shield";
   import Skull from "@lucide/svelte/icons/skull";
+  import User from "@lucide/svelte/icons/user";
   import Users from "@lucide/svelte/icons/users";
+  import Package from "@lucide/svelte/icons/package";
 
   let { data } = $props();
 
@@ -372,7 +374,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={Users}
+      fallback={User}
       size={28}
     />
   {:else if cell.column.id === "amount"}
@@ -488,7 +490,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={Users}
+      fallback={User}
       size={28}
     />
   {:else if cell.column.id === "roles"}
@@ -516,7 +518,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={Users}
+      fallback={User}
       size={28}
     />
   {:else if cell.column.id === "requires"}
@@ -543,7 +545,7 @@
       tooltipHtml={row.original.tooltip_html}
       imageAvailable={row.original.visual_public_path}
       variant="reference"
-      fallback={Box}
+      fallback={Package}
     />
   {:else if cell.column.id === "vendor"}
     <EntityLink
@@ -554,7 +556,7 @@
       entityId={row.original.vendor_id}
       imageKind="primary"
       imageAvailable={row.original.vendor_visual_public_path}
-      fallback={Users}
+      fallback={User}
       size={28}
     />
   {:else if cell.column.id === "faction_required_to_buy"}
@@ -621,11 +623,17 @@
     >
   {:else if cell.column.id === "giver"}
     {#if row.original.giver_id && row.original.giver_name}
-      <a
+      <EntityLink
         href="/npcs/{row.original.giver_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        >{row.original.giver_name}</a
-      >
+        name={row.original.giver_name}
+        domain="npc"
+        entityId={row.original.giver_id}
+        imageKind="primary"
+        imageAvailable={data.npcImagePaths[row.original.giver_id]}
+        variant="reference"
+        fallback={User}
+        size={28}
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

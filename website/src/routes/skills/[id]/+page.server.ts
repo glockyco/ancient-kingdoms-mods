@@ -8,9 +8,10 @@ const skillStatFields = new Map(
     field,
   ]),
 );
-import { query, queryOne } from "$lib/db.server";
+import { getDb, query, queryOne } from "$lib/db.server";
 import { error } from "@sveltejs/kit";
 import { skillDescription } from "$lib/server/meta-description";
+import { getEntityImagePaths } from "$lib/server/entity-image-paths";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
   SkillDetailView,
@@ -75,6 +76,7 @@ export interface SkillDetailPageData {
   categorySkills: { id: string; name: string; mercenaryAreaBuff: boolean }[];
   familiarSkills: { id: string; name: string; max_level: number }[];
   usedByMonsters: SkillMonster[];
+  monsterImagePaths: Record<string, string | null>;
   usedByNpcs: { id: string; name: string }[];
   learningRanks: { rank: number; requiredLevel: number; pointCost: number }[];
   usedByPets: SkillPet[];
@@ -670,6 +672,14 @@ export const load: PageServerLoad = async ({
     skillCategories,
     familiarSkills,
     usedByMonsters,
+    monsterImagePaths: getEntityImagePaths(getDb(), "monster", [
+      ...usedByMonsters.map((monster) => monster.id),
+      ...(skill.skill_type === "summon_monsters" &&
+      skill.summoned_monster_id &&
+      skill.summoned_monster_name
+        ? [skill.summoned_monster_id]
+        : []),
+    ]),
     usedByNpcs,
     learningRanks,
     usedByPets,

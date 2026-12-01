@@ -7,6 +7,7 @@ import {
   getGatheringResourceSpawnsFromDb,
 } from "$lib/queries/gather-items.server";
 import { loadAcquisition } from "$lib/server/acquisition";
+import { getItemLinkData } from "$lib/server/entity-image-paths";
 import { buildObtainabilityTree } from "$lib/server/obtainability";
 import type { ObtainabilityNode } from "$lib/types/recipes";
 import type { PageServerLoad, EntryGenerator } from "./$types";
@@ -69,6 +70,17 @@ export const load: PageServerLoad = async ({ params }) => {
         `,
         )
         .all() as { quality: number; success_bonus: number }[])
+    : [];
+  const fishermanSetPieces = resource.is_fishing_spot
+    ? (db
+        .prepare(
+          `SELECT id AS itemId, name AS itemName
+           FROM items
+           WHERE id IN ('fishermans_hat', 'fishermans_garb', 'fishermans_trousers')
+           ORDER BY CASE id WHEN 'fishermans_hat' THEN 0
+                            WHEN 'fishermans_garb' THEN 1 ELSE 2 END`,
+        )
+        .all() as { itemId: string; itemName: string }[])
     : [];
   const fishPoolRows = resource.is_fishing_spot
     ? (db
@@ -192,6 +204,22 @@ export const load: PageServerLoad = async ({ params }) => {
     zoneNames,
   );
 
+  const itemIds = new Set([
+    ...drops.map((drop) => drop.item_id),
+    ...fishPoolRows.map((fish) => fish.item_id),
+    ...fishermanSetPieces.map((piece) => piece.itemId),
+  ]);
+  for (const current of [
+    selectedResource,
+    ...fishingSpotVariants.map((variant) => variant.resource),
+  ]) {
+    if (current.tool_required_id) itemIds.add(current.tool_required_id);
+    if (current.item_reward_id) itemIds.add(current.item_reward_id);
+  }
+  for (const variant of fishingSpotVariants) {
+    for (const drop of variant.drops) itemIds.add(drop.item_id);
+  }
+
   return {
     resource: selectedResource,
     drops,
@@ -199,6 +227,8 @@ export const load: PageServerLoad = async ({ params }) => {
     rods,
     pickaxes,
     fishPoolsByQuality,
+    fishermanSetPieces,
+    itemLinks: getItemLinkData(db, itemIds),
     toolObtainabilityTree,
     description,
     fishingSpotVariants,

@@ -30,6 +30,8 @@ function createPageData(isFishingSpot: boolean): PageData {
     rods: [],
     pickaxes: [],
     fishPoolsByQuality: {},
+    fishermanSetPieces: [],
+    itemLinks: {},
     description: isFishingSpot
       ? "Calm Fishing Spot fishing resource."
       : "Copper Ore gathering resource.",

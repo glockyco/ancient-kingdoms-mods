@@ -2,6 +2,8 @@
   import { formatNumber, formatRange } from "$lib/utils/format";
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
+  import Skull from "@lucide/svelte/icons/skull";
   import AchievementLink from "$lib/components/AchievementLink.svelte";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import Crosshair from "@lucide/svelte/icons/crosshair";
@@ -196,12 +198,17 @@
             )}
             <tr class="border-t hover:bg-muted/30">
               <td class="p-3">
-                <a
+                <EntityLink
                   href="/monsters/{monster.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {monster.name}
-                </a>
+                  name={monster.name}
+                  domain="monster"
+                  entityId={monster.id}
+                  imageKind="primary"
+                  imageAvailable={data.monsterImagePaths[monster.id]}
+                  variant="reference"
+                  size={28}
+                  fallback={Skull}
+                />
               </td>
               <td class="p-3 text-right">{monster.level_min}</td>
               <td class="p-3 text-right">{monster.level_max}</td>

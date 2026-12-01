@@ -5,6 +5,10 @@
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import ItemLink from "$lib/components/ItemLink.svelte";
+  import EntityLink from "$lib/components/EntityLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
+  import Skull from "@lucide/svelte/icons/skull";
+  import User from "@lucide/svelte/icons/user";
   import MapLink from "$lib/components/MapLink.svelte";
   import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
   import {
@@ -581,15 +585,33 @@
                 <td class="p-3">
                   {#if quest.objectives.length > 0}
                     {#each quest.objectives as objective (objective.target_id)}
-                      <div>
-                        <a
-                          href="/{objective.type === 'kill'
-                            ? 'monsters'
-                            : 'items'}/{objective.target_id}"
-                          class="text-blue-600 hover:underline dark:text-blue-400"
-                        >
-                          {objective.target_name}
-                        </a>
+                      <div class="flex items-center gap-1">
+                        {#if objective.type === "kill"}
+                          <EntityLink
+                            href="/monsters/{objective.target_id}"
+                            name={objective.target_name}
+                            domain="monster"
+                            entityId={objective.target_id}
+                            imageKind="primary"
+                            imageAvailable={data.monsterImagePaths[
+                              objective.target_id
+                            ]}
+                            variant="reference"
+                            size={28}
+                            fallback={Skull}
+                          />
+                        {:else}
+                          {@const link = data.itemLinkData[objective.target_id]}
+                          <ItemLink
+                            itemId={objective.target_id}
+                            itemName={objective.target_name}
+                            quality={link.quality}
+                            tooltipHtml={link.tooltipHtml}
+                            imageAvailable={link.imagePath}
+                            variant="reference"
+                            fallback={Package}
+                          />
+                        {/if}
                         <span class="text-muted-foreground">
                           ×{formatNumber(objective.amount)}
                         </span>
@@ -601,12 +623,18 @@
                 </td>
                 <td class="p-3">
                   {#each quest.reward_items.filter((i) => i.class_specific === null) as item (item.item_id)}
-                    <a
-                      href="/items/{item.item_id}"
-                      class="block text-blue-600 hover:underline dark:text-blue-400"
-                    >
-                      {item.item_name}
-                    </a>
+                    {@const link = data.itemLinkData[item.item_id]}
+                    <div>
+                      <ItemLink
+                        itemId={item.item_id}
+                        itemName={item.item_name}
+                        quality={link.quality}
+                        tooltipHtml={link.tooltipHtml}
+                        imageAvailable={link.imagePath}
+                        variant="reference"
+                        fallback={Package}
+                      />
+                    </div>
                   {:else}
                     <span class="text-muted-foreground">—</span>
                   {/each}
@@ -614,12 +642,18 @@
                 {#if hasClassRewards}
                   <td class="p-3">
                     {#each quest.reward_items.filter((i) => i.class_specific?.toLowerCase() === selectedClass) as item (item.item_id)}
-                      <a
-                        href="/items/{item.item_id}"
-                        class="block text-blue-600 hover:underline dark:text-blue-400"
-                      >
-                        {item.item_name}
-                      </a>
+                      {@const link = data.itemLinkData[item.item_id]}
+                      <div>
+                        <ItemLink
+                          itemId={item.item_id}
+                          itemName={item.item_name}
+                          quality={link.quality}
+                          tooltipHtml={link.tooltipHtml}
+                          imageAvailable={link.imagePath}
+                          variant="reference"
+                          fallback={Package}
+                        />
+                      </div>
                     {:else}
                       <span class="text-muted-foreground">—</span>
                     {/each}
@@ -686,6 +720,8 @@
             {#each group.unlocks as unlock (unlock.item_id)}
               <div class="rounded-md border bg-muted/10 p-3">
                 <ItemLink
+                  variant="reference"
+                  fallback={Package}
                   itemId={unlock.item_id}
                   itemName={unlock.item_name}
                   quality={unlock.quality}
@@ -745,12 +781,17 @@
             >
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <a
+                  <EntityLink
                     href="/npcs/{giver.npc_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
-                    {giver.npc_name}
-                  </a>
+                    name={giver.npc_name}
+                    domain="npc"
+                    entityId={giver.npc_id}
+                    imageKind="primary"
+                    imageAvailable={data.npcImagePaths[giver.npc_id]}
+                    variant="reference"
+                    size={28}
+                    fallback={User}
+                  />
                   <div class="mt-1 text-sm text-muted-foreground">
                     <a
                       href="/zones/{giver.zone_id}"
@@ -782,12 +823,17 @@
             >
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <a
+                  <EntityLink
                     href="/npcs/{merchant.npc_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
-                    {merchant.npc_name}
-                  </a>
+                    name={merchant.npc_name}
+                    domain="npc"
+                    entityId={merchant.npc_id}
+                    imageKind="primary"
+                    imageAvailable={data.npcImagePaths[merchant.npc_id]}
+                    variant="reference"
+                    size={28}
+                    fallback={User}
+                  />
                   <div class="mt-1 text-sm text-muted-foreground">
                     <a
                       href="/zones/{merchant.zone_id}"

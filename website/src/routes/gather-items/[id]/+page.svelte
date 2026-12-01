@@ -42,6 +42,7 @@
   import { rawMiningSuccessChance } from "$lib/utils/mining";
   import { QUALITY_NAMES } from "$lib/constants/quality";
   import Key from "@lucide/svelte/icons/key";
+  import Package from "@lucide/svelte/icons/package";
   import ListTree from "@lucide/svelte/icons/list-tree";
   import Gem from "@lucide/svelte/icons/gem";
   import MapPin from "@lucide/svelte/icons/map-pin";
@@ -186,11 +187,6 @@
   }
 
   const fishermanCostumePieces = $derived(selectedCostumeIds.size);
-  const fishermanSetPieces = [
-    { itemId: "fishermans_hat", itemName: "Fisherman's Hat" },
-    { itemId: "fishermans_garb", itemName: "Fisherman's Garb" },
-    { itemId: "fishermans_trousers", itemName: "Fisherman's Trousers" },
-  ];
 
   function getSuccessChanceColor(chance: number): string {
     if (chance >= 100) return "text-green-500";
@@ -442,11 +438,16 @@
   row: Row<GatheringResourceDrop>;
 })}
   {#if cell.column.id === "item_name"}
+    {@const item = data.itemLinks[row.original.item_id]}
     <ItemLink
       itemId={row.original.item_id}
       itemName={row.original.item_name}
       quality={row.original.quality}
       colorClass={getQualityTextColorClass(row.original.quality ?? 0)}
+      tooltipHtml={item.tooltipHtml}
+      imageAvailable={item.imagePath}
+      variant="reference"
+      fallback={Package}
     />
   {:else if cell.column.id === "drop_rate"}
     <span class="ml-auto">
@@ -735,18 +736,22 @@
 
   <!-- Requirements -->
   {#if resource.tool_required_id}
+    {@const tool = data.itemLinks[resource.tool_required_id]}
     <section>
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Key class="h-5 w-5 text-yellow-500" />
         Key
       </h2>
       <div class="bg-muted/30 rounded-md border p-4">
-        <a
-          href="/items/{resource.tool_required_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-        >
-          {resource.tool_required_name}
-        </a>
+        <ItemLink
+          itemId={resource.tool_required_id}
+          itemName={resource.tool_required_name ?? resource.tool_required_id}
+          quality={tool.quality}
+          tooltipHtml={tool.tooltipHtml}
+          imageAvailable={tool.imagePath}
+          variant="reference"
+          fallback={Package}
+        />
       </div>
     </section>
 
@@ -866,12 +871,14 @@
           {/if}
 
           <div class="grid gap-2 sm:grid-cols-3">
-            {#each fishermanSetPieces as piece (piece.itemId)}
-              <label
+            {#each data.fishermanSetPieces as piece (piece.itemId)}
+              {@const item = data.itemLinks[piece.itemId]}
+              <div
                 class="flex items-center gap-2 rounded-md border bg-background p-2"
               >
                 <input
                   type="checkbox"
+                  aria-label={piece.itemName}
                   checked={selectedCostumeIds.has(piece.itemId)}
                   onchange={(event) =>
                     toggleCostume(
@@ -880,25 +887,32 @@
                     )}
                   class="h-4 w-4 rounded border-border accent-primary"
                 />
-                <a
-                  href="/items/{piece.itemId}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
-                  {piece.itemName}
-                </a>
-              </label>
+                <ItemLink
+                  itemId={piece.itemId}
+                  itemName={piece.itemName}
+                  quality={item.quality}
+                  tooltipHtml={item.tooltipHtml}
+                  imageAvailable={item.imagePath}
+                  variant="reference"
+                  fallback={Package}
+                />
+              </div>
             {/each}
           </div>
         </div>
       {/if}
       {#if resource.item_reward_id}
+        {@const reward = data.itemLinks[resource.item_reward_id]}
         <div class="mb-4 bg-muted/30 rounded-md border p-4">
-          <a
-            href="/items/{resource.item_reward_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-          >
-            {resource.item_reward_name}
-          </a>
+          <ItemLink
+            itemId={resource.item_reward_id}
+            itemName={resource.item_reward_name ?? resource.item_reward_id}
+            quality={reward.quality}
+            tooltipHtml={reward.tooltipHtml}
+            imageAvailable={reward.imagePath}
+            variant="reference"
+            fallback={Package}
+          />
           {#if resource.item_reward_amount > 1}
             <span class="text-muted-foreground">
               ×{formatRange(1, resource.item_reward_amount)}
