@@ -51,12 +51,15 @@
     aria-hidden="true"
   >
     {#each marks as mark, index (mark)}
+      <!-- Phones have room for every other mark only, so the in-between ones hide below sm. -->
       <span
         class="absolute top-0 {index === 0
           ? ''
           : index === marks.length - 1
             ? '-translate-x-full'
-            : '-translate-x-1/2'}"
+            : '-translate-x-1/2'} {index % 2 === 1 && index !== marks.length - 1
+          ? 'hidden sm:block'
+          : ''}"
         style:left={`${(mark / seconds) * 100}%`}>{clock(mark)}</span
       >
     {/each}
