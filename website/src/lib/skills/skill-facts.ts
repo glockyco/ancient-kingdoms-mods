@@ -63,7 +63,7 @@ export interface ImmuneDebuffBypass {
  * A boss lets through only damage over time, optionally with a slow, that changes nothing else.
  * Other monsters with Immune to Debuffs also let through that damage over time,
  * resistance-decrease skills and positive Health Regeneration.
- * Source: server-scripts/BuffSkill.cs:190-216; TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196 — flagged non-boss monsters accept the boss rule and the two extra cases.
+ * Source: server-scripts/BuffSkill.cs:210-236; TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196 — flagged non-boss monsters accept the boss rule and the two extra cases.
  */
 export function immuneDebuffBypass(
   skill: SkillDetailView,

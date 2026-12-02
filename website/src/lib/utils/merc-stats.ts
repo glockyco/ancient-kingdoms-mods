@@ -63,7 +63,7 @@ export const RACES: Record<string, RaceBands> = {
 /** Display order of every race a mercenary can be. */
 export const RACE_ORDER = Object.keys(RACES);
 
-/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13006-13035; Pet.cs:1011-1020 — Bard uses the Mana multiplier branch but displays songs. */
+/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13006-13035; Pet.cs:1015-1024 — Bard uses the Mana multiplier branch but displays songs. */
 export type Role = "mana" | "energy";
 
 export interface ClassDef {
@@ -323,12 +323,12 @@ export function pRaceAtRecruiter(
   return pool.includes(race) ? 1 / pool.length : 0;
 }
 
-/** Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:17-20, server-scripts/UINpcTrading.cs:924-931 — GetDiscountPurchaseBonus returns Charisma * 0.002 and CalculatePurchaseItemPrice caps it at 0.25. */
+/** Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:17-20, server-scripts/UINpcTrading.cs:931-938 — GetDiscountPurchaseBonus returns Charisma * 0.002 and CalculatePurchaseItemPrice caps it at 0.25. */
 export function charismaDiscount(charisma: number): number {
   return multiplyF32(clamp(charisma, 0, 125), 0.002);
 }
 
-/** Source: server-scripts/UIMercenaries.cs:647-653, server-scripts/UINpcTrading.cs:924-931 — double-precision base price, then a float32 Charisma product rounded upward. */
+/** Source: server-scripts/UIMercenaries.cs:647-653, server-scripts/UINpcTrading.cs:931-938 — double-precision base price, then a float32 Charisma product rounded upward. */
 export function hirePrice(
   level: number,
   veteran: number,
@@ -345,7 +345,7 @@ export function hirePrice(
 /**
  * The resource a mercenary class shows. Warriors and Rogues use Rage. A Bard
  * shows its active songs. The other classes use Mana.
- * Source: server-scripts/Pet.cs:1011-1020, Player.cs:13007-13015
+ * Source: server-scripts/Pet.cs:1015-1024, Player.cs:13007-13015
  */
 export function mercenaryResource(cls: string): MercenaryResource {
   if (cls === "Bard") return "Songs";

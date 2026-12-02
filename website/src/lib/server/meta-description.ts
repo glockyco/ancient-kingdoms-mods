@@ -65,7 +65,7 @@ export interface ItemMetaContext {
    * base value because the applied level depends on the player's veteran rank,
    * which is unknown at SSR time.
    * Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — non-bandage potions can use Elixir Endurance. Bandages keep their base buff level.
-   * Source: server-scripts/Pet.cs:2228-2241 — mercenary utility potions resolve their buff level from the owner's veteran rank.
+   * Source: server-scripts/Pet.cs:TryUseUtilityPotion — mercenary utility potions resolve their buff level from the owner's veteran rank.
    */
   buffDurationSeconds?: number | null;
   /** Whether the linked relic buff is a cleanse spell. */
@@ -391,7 +391,7 @@ function buffPhrase(
 function potionDescription(item: Item, ctx: ItemMetaContext): string {
   // Source: server-scripts/PotionItem.cs:24-39,174-176 — non-bandage buff
   // levels can use Elixir Endurance; bandages return their base buff level.
-  // Source: server-scripts/Pet.cs:2228-2252 — mercenary utility potions
+  // Source: server-scripts/Pet.cs:TryUseUtilityPotion — mercenary utility potions
   // resolve that level from the owner's veteran rank.
   const isBandage = item.cooldown_category === "Bandages";
   // Source: server-scripts/PotionItem.cs:8-17,62-155 — health, mana, energy,

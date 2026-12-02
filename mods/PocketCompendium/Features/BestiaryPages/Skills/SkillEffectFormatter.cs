@@ -101,7 +101,7 @@ internal static class SkillEffectFormatter
             parts.Add($"+{FormatPercent(skill.bard_song_duration_bonus_per_level)} song duration per rank");
         if (skill.extra_gather_item_chance != 0)
             parts.Add($"{FormatPercent(skill.extra_gather_item_chance)} chance for an extra gathered item");
-        // Source: server-scripts/FoodItem.cs:Use; Pet.cs:2210-2221 — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
+        // Source: server-scripts/FoodItem.cs:Use; Pet.cs:2261-2272 — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
         if (skill.food_and_drink_buff_duration_bonus_per_level != 0)
             parts.Add($"+{FormatPercent(skill.food_and_drink_buff_duration_bonus_per_level)} duration per rank for your food & drink buffs and your mercenaries' food buffs, not festive food");
         if (skill.is_necromancer_reaper_form)

@@ -18,7 +18,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Taking off your shield immediately ends Relentless Guard and Avatar of War.",
         source:
-          "Source: server-scripts/PlayerEquipment.cs:399-405 — shield removal clears both buffs",
+          "Source: server-scripts/PlayerEquipment.cs:418-424 — shield removal clears both buffs",
       },
       {
         text: "You gain Rage when your auto attacks deal damage and when a single-target physical melee hit damages you.",
@@ -31,9 +31,9 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   cleric: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 2 maximum Hit Points per Wisdom point. Armor Class and Magic Resist buffs each gain 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.8 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 13.5% and Magic Resist buffs 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
       source:
-        "Source: server-scripts/Wisdom.cs:109-116; server-scripts/Buff.cs:56-69,122-159; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
+        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-159; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
@@ -59,9 +59,9 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   druid: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 2 maximum Hit Points per Wisdom point. Armor Class and Magic Resist buffs each gain 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.8 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 13.5% and Magic Resist buffs 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
       source:
-        "Source: server-scripts/Wisdom.cs:109-116; server-scripts/Buff.cs:56-69,122-159; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
+        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-159; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
@@ -87,12 +87,12 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     attributes: {
       text: "Each Dexterity point adds 0.05% Accuracy and 0.03% Critical Strike. Bow damage gains 150% of your Dexterity, rounded. Each Strength point adds 1 Attack Power. Direct heals gain 0.9% per Wisdom point, up to a 500% bonus.",
       source:
-        "Source: server-scripts/Dexterity.cs:59-71,89-92; server-scripts/Strength.cs:15-18; server-scripts/Wisdom.cs:109-116 — attribute effects and Ranger multiplier",
+        "Source: server-scripts/Dexterity.cs:59-71,89-92; server-scripts/Strength.cs:15-18; server-scripts/Wisdom.cs:105-112 — attribute effects and Ranger multiplier",
     },
     equipment: {
       text: "Your bow goes in the off-hand slot. Your main-hand weapon stays available for melee skills.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:120-143; server-scripts/PlayerEquipment.cs:828-871 — bow slot and main-hand weapon",
+        "Source: server-scripts/ScriptableSkill.cs:120-143; server-scripts/PlayerEquipment.cs:847-890 — bow slot and main-hand weapon",
     },
     rules: [
       {
@@ -118,7 +118,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a second weapon. Weapon skills still need a weapon in your main hand.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:763-768,805-810; server-scripts/ScriptableSkill.cs:139-143 — dual wield and main-hand check",
+        "Source: server-scripts/PlayerEquipment.cs:782-787,824-829; server-scripts/ScriptableSkill.cs:139-143 — dual wield and main-hand check",
     },
     rules: [
       {
@@ -203,7 +203,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     attributes: {
       text: "Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded. It also strengthens Bone Aegis's Ward, Mend Undead's Health Regeneration, Ossuary Bulwark's Armor Class, and Death Bloom's healing. Each tick of your damage-over-time spells gains 120% of your Intelligence as damage, rounded. Constitution adds 25 maximum Hit Points per point but no Health Regeneration.",
       source:
-        "Source: server-scripts/Intelligence.cs:21-39; server-scripts/Constitution.cs:13-25; server-scripts/BuffSkill.cs:493-556; server-scripts/Buff.cs:56-69,122-159; server-scripts/NecromancerDeathBloomSkill.cs:19-25,47-50 — Intelligence powers protective buffs, damage-over-time and Death Bloom; Constitution increases maximum health",
+        "Source: server-scripts/Intelligence.cs:21-39; server-scripts/Constitution.cs:13-25; server-scripts/BuffSkill.cs:523-586; server-scripts/Buff.cs:56-69,122-159; server-scripts/NecromancerDeathBloomSkill.cs:19-25,47-50 — Intelligence powers protective buffs, damage-over-time and Death Bloom; Constitution increases maximum health",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",

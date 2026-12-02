@@ -98,7 +98,7 @@
                   >Poison damage from Rogue attacks gains 250% of Dexterity,
                   rounded. With 100 Dexterity, it gains 250 damage.</span
                 >
-                <!-- Source: server-scripts/BuffSkill.cs:514-556 — non-melee poison and disease without Intelligence scaling use Dexterity times 1.5. -->
+                <!-- Source: server-scripts/BuffSkill.cs:544-586 — non-melee poison and disease without Intelligence scaling use Dexterity times 1.5. -->
                 <!-- Source: website/data/compendium.db skills — Critical Pain and Virulent Slash are non-melee poison/disease effects without Intelligence scaling. -->
                 <span class="block"
                   >Non-melee poison and disease damage-over-time effects that do
@@ -126,7 +126,7 @@
                   of Intelligence, rounded. With 100 Intelligence, the reduction
                   grows by 50.</span
                 >
-                <!-- Source: server-scripts/BuffSkill.cs:514-556 — fire, cold, magic and Intelligence-scaled poison/disease use the skill's Intelligence coefficient, except Charisma-scaled effects. -->
+                <!-- Source: server-scripts/BuffSkill.cs:544-586 — fire, cold, magic and Intelligence-scaled poison/disease use the skill's Intelligence coefficient, except Charisma-scaled effects. -->
                 <!-- Source: website/data/compendium.db skills. Venom of the Grave and Wasting Plague use Intelligence. Class skills use a 1.25 coefficient except Clinging Darkness, Funeral Pyre, Venom of the Grave and Wasting Plague at 1.2 and Ensnare at 1.15. -->
                 <span class="block"
                   >Fire, cold, magic, and Intelligence-scaled poison and disease
@@ -177,17 +177,19 @@
                   >Wisdom increases direct healing by 0.3% per point, or 0.9%
                   for Rangers, up to a 500% bonus.</span
                 >
+                <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled buffs add 1.8 maximum Health and 13.5% Armor Class per point, while Ward, Magic Resist and Intelligence-scaled buffs keep 2 and 15%. -->
                 <span class="block"
                   >Wisdom strengthens protective buffs unless the skill uses
-                  Intelligence. Each point adds 2 to the maximum Hit Points or
-                  Ward the buff grants.</span
+                  Intelligence. Each point adds 1.8 to the maximum Hit Points
+                  and 2 to the Ward the buff grants, rounded.</span
                 >
                 <span class="block"
-                  >Wisdom also adds 15% of its value to Armor Class and Magic
-                  Resist buffs, rounded. With 100 Wisdom, you receive 15 extra
-                  Armor Class or Magic Resist. Intelligence does the same for
-                  buffs that use it. A Ranger's targeted buffs use triple Wisdom
-                  or Intelligence.</span
+                  >Wisdom also adds 13.5% of its value to Armor Class buffs and
+                  15% to Magic Resist buffs, rounded. With 100 Wisdom, you
+                  receive 14 extra Armor Class or 15 extra Magic Resist.
+                  Intelligence adds 2 maximum Hit Points per point and 15% to
+                  both for buffs that use it. A Ranger's targeted buffs use
+                  triple Wisdom or Intelligence.</span
                 >
                 <!-- Source: server-scripts/BardSongSkill.cs:Apply and BardFinalCadenceSkill.cs:Apply — songs and Final Cadence scale with Charisma, not Wisdom. -->
                 <span class="block"
@@ -271,7 +273,7 @@
           > for the schedule.</span
         >
       </p>
-      <!-- Source: server-scripts/PlayerEquipment.cs:267-298,336-362 — equipment and augments apply attribute bonuses. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:286-317,355-381 — equipment and augments apply attribute bonuses. -->
       <!-- Source: server-scripts/PlayerSkills.cs:1903-1925 — passive skills apply attribute bonuses. -->
       <!-- Source: server-scripts/Skills.cs:1586-1618 — active buffs can change attribute values. -->
       <p>
@@ -351,7 +353,7 @@
           </thead>
           <tbody>
             <!-- Source: server-scripts/Mana.cs:28-54 — max mana and mana recovery have distinct calculations. -->
-            <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:29-37,104-107 — Intelligence adds pool but neither attribute adds recovery. -->
+            <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:25-33,100-103 — Intelligence adds pool but neither attribute adds recovery. -->
             <!-- Source: server-scripts/Player.cs:1750-1761 — Cleric, Druid, Ranger, Wizard and Necromancer use Mana. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Mana</th>

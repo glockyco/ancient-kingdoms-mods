@@ -63,7 +63,7 @@ function linear(skill: SkillDetailView, key: LinearSkillField): LinearValue {
 }
 
 /** The share of a heal each point of the caster's Wisdom adds, or null when Wisdom does not apply. */
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-320; AreaHealSkill.cs:106-127; Wisdom.cs:109-116 — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
+// Source: server-scripts/TargetHealSkill.cs:167-174,308-320; AreaHealSkill.cs:106-127; Wisdom.cs:105-112 — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
 export function healWisdomShare(
   skill: SkillDetailView,
   kind: HealBonusKind,
@@ -80,7 +80,7 @@ export function healWisdomShare(
     : WISDOM_DIRECT_HEAL_SHARE;
 }
 
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-320; AreaHealSkill.cs:106-127; Wisdom.cs:109-116 — round the capped Wisdom bonus separately, then add the base.
+// Source: server-scripts/TargetHealSkill.cs:167-174,308-320; AreaHealSkill.cs:106-127; Wisdom.cs:105-112 — round the capped Wisdom bonus separately, then add the base.
 // Source: server-scripts/TargetHealSkill.cs:183-209; AreaHealSkill.cs:135-160 — resource restoration uses the rank's amount without Wisdom. A critical player-cast pet restoration rolls its resource multiplier separately.
 export function healingCalculation(
   skill: SkillDetailView,
@@ -419,13 +419,14 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:259-276,493-556; Wisdom.cs:118-130; AreaBuffSkill.cs:16-18,33-58; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-58; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
   debuff: boolean,
 ): EffectScaling[] {
   const song = skill.scales_with_charisma;
+  const wisdomDefense = usesWisdomForDefensiveBonuses(skill, debuff);
   return (song ? songEffects : ordinaryEffects)
     .filter((effect) => {
       const field = linear(skill, effect.key);
@@ -449,6 +450,10 @@ export function effectScalings(
       let mode: EffectScaling["mode"] = song ? "song" : "flat";
       let factor = effect.factor ?? 0;
       if (effect.key === "ward_bonus") mode = "ward";
+      else if (wisdomDefense && effect.key === "health_max_bonus")
+        factor = WISDOM_MAX_HEALTH_BUFF_FACTOR;
+      else if (wisdomDefense && effect.key === "defense_bonus")
+        factor = WISDOM_DEFENSE_BUFF_FACTOR;
       else if (effect.key === "healing_per_second_bonus") {
         if (field.base_value < 0) {
           mode = "dot";
@@ -479,7 +484,25 @@ export function effectScalings(
     });
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:259-276,493-556; Wisdom.cs:118-130; AreaBuffSkill.cs:16-18,33-58; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs add 1.8 maximum Health and 13.5% Armor Class per point, while Intelligence, Charisma, scroll, relic and mercenary buffs keep 2 and 15%.
+export const WISDOM_MAX_HEALTH_BUFF_FACTOR = 1.8;
+export const WISDOM_DEFENSE_BUFF_FACTOR = 0.135;
+
+function usesWisdomForDefensiveBonuses(
+  skill: SkillDetailView,
+  debuff: boolean,
+): boolean {
+  if (debuff || skill.scales_with_charisma) return false;
+  if (skill.scales_with_intelligence || skill.is_scroll) return false;
+  if (skill.skill_type === "target_buff") return true;
+  return (
+    skill.skill_type === "area_buff" &&
+    !skill.is_relic &&
+    !skill.is_mercenary_skill
+  );
+}
+
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-58; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,

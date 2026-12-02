@@ -154,7 +154,7 @@ function playerDamageFormula(
     (type === "target_damage" || type === "frontal_damage")
   )
     return "ranger_melee";
-  // Source: server-scripts/TargetDamageSkill.cs:228-231; FrontalDamageSkill.cs:60-93 — only the single-target handler deducts the Rogue's off-hand.
+  // Source: server-scripts/TargetDamageSkill.cs:228-231; FrontalDamageSkill.cs:62-95 — only the single-target handler deducts the Rogue's off-hand.
   if (cls === "rogue" && type === "target_damage") return "rogue_melee";
   return "normal";
 }
@@ -185,7 +185,7 @@ function mercDamageFormula(
   // Source: server-scripts/TargetProjectileSkill.cs:189-191 — Ranger mercenary is tested after the elemental branch and before Poison.
   if (type === "target_projectile" && typeMonster === "Ranger")
     return "ranged_merc";
-  // Source: server-scripts/TargetDamageSkill.cs:188-203; FrontalDamageSkill.cs:72-80; TargetProjectileSkill.cs:191 — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
+  // Source: server-scripts/TargetDamageSkill.cs:188-203; FrontalDamageSkill.cs:74-82; TargetProjectileSkill.cs:191 — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
   if (dt === "Poison") {
     if (type === "target_damage")
       return typeMonster === "Rogue" ? "poison_rogue" : "magic_spell";
@@ -195,7 +195,7 @@ function mercDamageFormula(
   return typeMonster === "Rogue" ? "rogue_melee_merc" : "normal";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:180-215; TargetProjectileSkill.cs:184-191; AreaDamageSkill.cs:93-95; FrontalDamageSkill.cs:64-80; FrontalProjectilesSkill.cs:112-114 — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
+// Source: server-scripts/TargetDamageSkill.cs:180-215; TargetProjectileSkill.cs:184-191; AreaDamageSkill.cs:93-95; FrontalDamageSkill.cs:66-82; FrontalProjectilesSkill.cs:112-114 — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
 function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   const dt = skill.damage_type;
   const elemental =
@@ -208,7 +208,7 @@ function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   return elemental || poisonMagic ? "monster_magic" : "monster_melee";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:180-236; TargetProjectileSkill.cs:181-219; FrontalDamageSkill.cs:60-102; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
+// Source: server-scripts/TargetDamageSkill.cs:180-236; TargetProjectileSkill.cs:181-219; FrontalDamageSkill.cs:62-104; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
 /** The stats a formula adds to the skill's listed damage, before handler-specific weapon deductions. */
 export function damageFormulaStats(
   skill: DamageDispatchSkill,

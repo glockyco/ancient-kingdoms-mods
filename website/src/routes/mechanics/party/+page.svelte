@@ -241,7 +241,7 @@
       >
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UIChat.cs:78-82 and server-scripts/PlayerChat.cs:24-90,445-553 — command prefixes and local, online whisper, party, guild and who recipients. -->
+      <!-- Source: server-scripts/UIChat.cs:78-82 and server-scripts/PlayerChat.cs:27-93,479-587 — command prefixes and local, online whisper, party, guild and who recipients. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -283,12 +283,12 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/PlayerChat.cs:447,467,495,550 — all four chat channels discard messages exceeding 120 characters. -->
+      <!-- Source: server-scripts/PlayerChat.cs:481,501,529,584 — all four chat channels discard messages exceeding 120 characters. -->
       <p>
         Local, party, guild, and whisper messages longer than 120 characters are
         not sent.
       </p>
-      <!-- Source: server-scripts/PlayerChat.cs:35-38 and server-scripts/Player.cs:4313-4333,4396-4417 — /follow selects another living player in the same zone and only moves the follower within 1 unit; no party check or attack action. -->
+      <!-- Source: server-scripts/PlayerChat.cs:38-41 and server-scripts/Player.cs:4313-4333,4396-4417 — /follow selects another living player in the same zone and only moves the follower within 1 unit; no party check or attack action. -->
       <p>
         Select a living player in your zone and enter <code>/follow</code>. You
         follow within 1 yd, without attacking. You do not need to be in their

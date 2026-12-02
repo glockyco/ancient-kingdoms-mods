@@ -88,7 +88,7 @@
           instead of giving you a pack to open.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:14836-14849 and server-scripts/UIJournal.cs:93-100,362-395 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
+      <!-- Source: server-scripts/Player.cs:14836-14849 and server-scripts/UIJournal.cs:120-127,389-422 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Your Crafting journal records successful crafts.</li>
         <li>
@@ -139,12 +139,12 @@
           if it was damaged.
         </li>
       </ul>
-      <!-- Source: server-scripts/PlayerEquipment.cs:263-362 — equipment and attached augment attributes are applied only while the equipped piece has positive durability. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:282-381 — equipment and attached augment attributes are applied only while the equipped piece has positive durability. -->
       <p>
         Augments grant their bonuses only while the equipment is worn and has
         durability above zero.
       </p>
-      <!-- Source: server-scripts/UINpcTrading.cs:274-292,340-358 and server-scripts/PlayerNpcTrading.cs:496-517 — the removal service lists carried and equipped items; its price depends on augment quality, and it needs space for the returned augment. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:274-292,340-358 and server-scripts/PlayerNpcTrading.cs:565-586 — the removal service lists carried and equipped items; its price depends on augment quality, and it needs space for the returned augment. -->
       <div class="space-y-2">
         <p>
           An <a

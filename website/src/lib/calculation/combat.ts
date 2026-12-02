@@ -408,7 +408,7 @@ export function songCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/Buff.cs:56-237; Wisdom.cs:118-129; Combat.cs:1030-1043 — positive non-song effects add the selected attribute, with per-effect rounding.
+// Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1030-1043 — positive non-song effects add the selected attribute, with per-effect rounding.
 export function attributeBuff(
   baseValue: number,
   attribute: number,
@@ -422,14 +422,36 @@ export function attributeBuff(
 }
 // Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity.
 export const BUFF_EFFECTS = {
-  defense: `${statName("armor_class")} or Matching Resist`,
-  capacity: `Maximum ${statName("health")} Bonus or ${statName("ward")} Capacity`,
+  armorClass: statName("armor_class"),
+  resist: "Each Resist",
+  health: `Maximum ${statName("health")} Bonus`,
+  ward: `${statName("ward")} Capacity`,
   shield: statName("damage_shield"),
   shortHeal: `Healing Each Second, Base Duration Below ${seconds(60)}`,
   longHeal: `Healing Each Second, Base Duration at Least ${seconds(60)}`,
   leadership: `${statName("attack_power")} and ${statName("spell_power")} (Leadership)`,
 };
 export type BuffEffect = keyof typeof BUFF_EFFECTS;
+
+// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — your own Wisdom-scaled buffs add 180% to maximum Health and 13.5% to Armor Class, while Intelligence and mercenary-area buffs keep 200% and 15%.
+function buffCoefficient(effect: BuffEffect, wisdomDefense: boolean): number {
+  switch (effect) {
+    case "leadership":
+      return 1;
+    case "health":
+      return wisdomDefense ? 1.8 : 2;
+    case "ward":
+      return 2;
+    case "shield":
+      return 0.75;
+    case "longHeal":
+      return 0.3;
+    case "armorClass":
+      return wisdomDefense ? 0.135 : 0.15;
+    default:
+      return 0.15;
+  }
+}
 
 // Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply,GetLeadershipAttributeBonus — Ranger targeted buffs triple the chosen attribute. Player mercenary-area buffs halve the sum of Wisdom and Constitution, adding Charisma before halving for Leadership.
 export function buffAttribute(
@@ -449,37 +471,35 @@ export function buffAttribute(
 }
 
 // Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus; Skill.cs:ToolTip — Leadership adds its full attribute to positive damage bonuses. Its in-game tooltip includes that addition rather than showing a separate base value.
-export function buffCalculation(effect: BuffEffect = "defense"): Calculation {
+export function buffCalculation(
+  effect: BuffEffect = "armorClass",
+): Calculation {
   const shortHeal = effect === "shortHeal";
-  const coefficient =
-    effect === "leadership"
-      ? 1
-      : effect === "capacity"
-        ? 2
-        : effect === "shield"
-          ? 0.75
-          : effect === "longHeal"
-            ? 0.3
-            : 0.15;
+  const wisdomDependent = effect === "armorClass" || effect === "health";
   const resultLabel =
-    effect === "capacity"
-      ? `maximum ${statName("health")} or ${statName("ward")} capacity`
-      : effect === "shortHeal" || effect === "longHeal"
-        ? "healing each second"
-        : effect === "leadership"
-          ? `${statName("attack_power")} and ${statName("spell_power")}`
-          : BUFF_EFFECTS[effect];
+    effect === "shortHeal" || effect === "longHeal"
+      ? "healing each second"
+      : effect === "leadership"
+        ? `${statName("attack_power")} and ${statName("spell_power")}`
+        : BUFF_EFFECTS[effect];
   const effectStat: StatId | null =
-    effect === "defense"
+    effect === "armorClass"
       ? "armor_class"
-      : effect === "capacity"
+      : effect === "health"
         ? "health"
-        : effect === "shield"
-          ? "damage_shield"
-          : effect === "leadership"
-            ? "attack_power"
-            : null;
-  const rounded = effect !== "capacity" && effect !== "leadership";
+        : effect === "ward"
+          ? "ward"
+          : effect === "shield"
+            ? "damage_shield"
+            : effect === "leadership"
+              ? "attack_power"
+              : null;
+  const rounded = effect !== "ward" && effect !== "leadership";
+  const coefficientText = (wisdomDefense: boolean) =>
+    percent(buffCoefficient(effect, wisdomDefense), {
+      decimals: 2,
+      preserveNonzero: true,
+    });
   return {
     steps: [
       {
@@ -502,7 +522,9 @@ export function buffCalculation(effect: BuffEffect = "defense"): Calculation {
         name: "Attribute Addition",
         expression: shortHeal
           ? "Listed healing × Healing Bonus"
-          : `${percent(coefficient, { decimals: 2, preserveNonzero: true })} of Buff Attribute${effect === "longHeal" ? " above 0" : ""}`,
+          : wisdomDependent
+            ? `${coefficientText(true)} of Buff Attribute for your Wisdom-scaled buff, otherwise ${coefficientText(false)}`
+            : `${coefficientText(false)} of Buff Attribute${effect === "longHeal" ? " above 0" : ""}`,
         ...(rounded ? { rounding: "nearest" as const } : {}),
       },
       {
@@ -561,6 +583,10 @@ export function buffCalculation(effect: BuffEffect = "defense"): Calculation {
         attribute,
         false,
         WISDOM_HEAL_OVER_TIME_SHARE,
+      );
+      const coefficient = buffCoefficient(
+        effect,
+        (caster === 0 || caster === 1) && usesIntelligence !== 1,
       );
       const result = attributeBuff(
         baseValue,

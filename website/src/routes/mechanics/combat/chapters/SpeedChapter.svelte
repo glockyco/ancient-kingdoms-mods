@@ -8,7 +8,7 @@
 
 <Chapter id="timing">
   <Topic id="haste">
-    <!-- Source: server-scripts/Player.cs:GetSkillRefractoryPeriod,3233-3238; Pet.cs:2348-2353; Skills.cs:StartCast,FinishCast,FinishCastMeleeAttackMonster — Haste changes player weapon waits and selected non-spell cooldowns, while spell haste changes player and mercenary casts. -->
+    <!-- Source: server-scripts/Player.cs:GetSkillRefractoryPeriod,3233-3238; Pet.cs:2373-2378; Skills.cs:StartCast,FinishCast,FinishCastMeleeAttackMonster — Haste changes player weapon waits and selected non-spell cooldowns, while spell haste changes player and mercenary casts. -->
     <p>
       Haste changes weapon waits or non-spell cooldowns, depending on the
       attacker. Spell Casting Haste changes player and mercenary spell casts.
@@ -50,14 +50,14 @@
           <td>No effect</td>
           <td>Shortens spell casts</td>
         </tr>
-        <!-- Source: server-scripts/Skills.cs:1164-1196; Pet.cs:2348-2353: Haste shortens a companion's first skill's cooldown only if that skill is not a spell, and non-mercenary casts receive no spell haste. -->
+        <!-- Source: server-scripts/Skills.cs:1164-1196; Pet.cs:2373-2378: Haste shortens a companion's first skill's cooldown only if that skill is not a spell, and non-mercenary casts receive no spell haste. -->
         <tr>
           <th scope="row">Companion's First Skill, If It Is Not a Spell</th>
           <td>Cast time + cooldown × (100% − Haste)</td>
           <td>Shortens cooldown</td>
           <td>No effect</td>
         </tr>
-        <!-- Source: server-scripts/Skills.cs:1164-1196; Pet.cs:2348-2353 — other companion and familiar skills keep their cooldowns and receive no spell haste. -->
+        <!-- Source: server-scripts/Skills.cs:1164-1196; Pet.cs:2373-2378 — other companion and familiar skills keep their cooldowns and receive no spell haste. -->
         <tr>
           <th scope="row">Other Companion and Familiar Skills</th>
           <td>Cast time + cooldown</td>
@@ -71,7 +71,7 @@
           <td>Shortens cooldown</td>
           <td>No effect</td>
         </tr>
-        <!-- Source: server-scripts/Skills.cs:947-956,1164-1196; Pet.cs:2348-2353 — mercenary spells use the bounded spell haste for casts and keep their cooldowns. -->
+        <!-- Source: server-scripts/Skills.cs:947-956,1164-1196; Pet.cs:2373-2378 — mercenary spells use the bounded spell haste for casts and keep their cooldowns. -->
         <tr>
           <th scope="row">Mercenary Spell</th>
           <td><a href="#cast-speed">Shortened cast</a> + cooldown</td>
@@ -119,12 +119,12 @@
   </Topic>
 
   <Topic id="cast-speed">
-    <!-- Source: server-scripts/Skills.cs:StartCast,FinishCast; Player.cs:3233-3238; Pet.cs:2348-2353 — spell haste shortens player and mercenary spell casts without changing cooldowns. -->
+    <!-- Source: server-scripts/Skills.cs:StartCast,FinishCast; Player.cs:3233-3238; Pet.cs:2373-2378 — spell haste shortens player and mercenary spell casts without changing cooldowns. -->
     <p>
       Spell Casting Haste shortens player and mercenary spell casts without
       changing cooldowns.
     </p>
-    <!-- Source: server-scripts/Combat.cs:350-360; Player.cs:3233-3238; Pet.cs:2348-2353 — player and mercenary spell casts use the summed spell haste bounded to −50%–50%, the value the character window shows. -->
+    <!-- Source: server-scripts/Combat.cs:350-360; Player.cs:3233-3238; Pet.cs:2373-2378 — player and mercenary spell casts use the summed spell haste bounded to −50%–50%, the value the character window shows. -->
     <p>Spell Casting Haste above 50% counts as 50%, and below −50% as −50%.</p>
     <!-- Source: server-scripts/Skills.cs:947-956; Player.cs:GetSkillRefractoryPeriod — spell auto attacks use the shortened cast plus a fixed 0.75-second wait. -->
     <Formula calculation={timingCalculation(true)} />

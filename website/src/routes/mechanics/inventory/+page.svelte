@@ -611,7 +611,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerNpcTrading.cs:277-345 — trading requires an idle player near a merchant; purchases check token or gold cost and storage for the full delivered quantity, including pack contents. -->
+      <!-- Source: server-scripts/PlayerNpcTrading.cs:346-414 — trading requires an idle player near a merchant; purchases check token or gold cost and storage for the full delivered quantity, including pack contents. -->
       <p>
         <span class="block"
           >Buying requires an idle character within 2.4 yd of a merchant.</span
@@ -623,7 +623,7 @@
           >Buying a pack puts its contents directly in inventory.</span
         >
       </p>
-      <!-- Source: server-scripts/PlayerNpcTrading.cs:369-437,57-65 — only sellable items are accepted; damaged equipment loses sale value; Charisma adds at most 25% to the sale price. -->
+      <!-- Source: server-scripts/PlayerNpcTrading.cs:438-506,57-65 — only sellable items are accepted; damaged equipment loses sale value; Charisma adds at most 25% to the sale price. -->
       <p>Damaged equipment sells for less.</p>
       <!-- Source: server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice; website/src/routes/items/[id]/+page.svelte — item pages expose Buy Price; the merchant displays the discounted result. -->
       <p>
@@ -634,7 +634,7 @@
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />
-      <!-- Source: server-scripts/UINpcTrading.cs:156-163 and server-scripts/PlayerNpcTrading.cs:496-516 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:156-163 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
       <p>
         <span class="block">Selling augmented gear triggers a warning.</span>
         <span class="block"
@@ -648,7 +648,7 @@
           > needs room in your inventory for the returned augment.</span
         >
       </p>
-      <!-- Source: server-scripts/PlayerNpcTrading.cs:18,414-436,614-645 — sales enter a 20-stack player buyback list for 600 seconds; any trading NPC can sell the full stack back for the recorded payout if it fits. -->
+      <!-- Source: server-scripts/PlayerNpcTrading.cs:18,483-505,683-714 — sales enter a 20-stack player buyback list for 600 seconds; any trading NPC can sell the full stack back for the recorded payout if it fits. -->
       <p>
         <span class="block"
           >You can buy back up to 20 recently sold stacks for 10 minutes.</span
@@ -669,11 +669,11 @@
           one item at a time.</span
         >
       </p>
-      <!-- Source: server-scripts/PlayerNpcTrading.cs:GetRepairAllContainers,CalculateRepairAllPrice,UserCode_CmdRepairAll__UInt32__Int64 — Repair All covers the player's equipped and inventory slots and active mercenaries' equipped slots and sums the single-item prices. -->
+      <!-- Source: server-scripts/PlayerNpcTrading.cs:GetRepairAllContainers,ProcessRepairAll,UserCode_CmdRepairAll__UInt32__Int64 — Repair All covers the player's equipped and inventory slots, active mercenaries' equipped slots, and the gear stored in their equipment templates, and sums the single-item prices. -->
       <p>
         Repair All fixes your equipped and carried gear and your active
-        mercenaries' equipped gear at once, for the total of the single repair
-        prices.
+        mercenaries' equipped gear at once, including gear stored in your and
+        their equipment templates, for the total of the single repair prices.
       </p>
       <Calculation calculation={repairCost(data.repairRates)} />
     </Card.Content>
@@ -742,12 +742,12 @@
     <Card.Header>
       <Card.Title>Equipment Templates</Card.Title>
       <Card.Description>
-        <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,466-473,1660-1666 — each character can use up to five equipment templates and switch between stored loadouts. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,485-492,1679-1685 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:547-556 — template 2 through 5 unlock prices. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:566-575 — template 2 through 5 unlock prices. -->
       <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {#each EQUIPMENT_TEMPLATE_ROWS as row (row.template)}
           <div
@@ -765,14 +765,14 @@
 
       <ul class="list-disc space-y-1 pl-5">
         <li>
-          <!-- Source: server-scripts/EquipmentTemplateSlot.cs:4-9; server-scripts/PlayerEquipment.cs:591-640 — template entries store the gear itself, and switching applies all sixteen stored equipment slots. -->
+          <!-- Source: server-scripts/EquipmentTemplateSlot.cs:4-9; server-scripts/PlayerEquipment.cs:610-659 — template entries store the gear itself, and switching applies all sixteen stored equipment slots. -->
           Switching applies saved choices to all 16 equipment slots.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,510-532 and server-scripts/Database.cs:3392-3394 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
+          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,529-551 and server-scripts/Database.cs:3392-3394 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
           Template 1 starts out holding the gear your character was created with.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:263-270,535-545,591-598,1631-1645 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:282-289,554-564,610-617,1650-1664 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
         <li>
           <span class="block"
             >Changing gear updates your active template automatically.</span
@@ -782,7 +782,7 @@
             the new template.</span
           >
         </li>
-        <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1018-1054 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
+        <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1037-1073 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
         <li>
           <span class="block"
             >Templates store their gear without taking up bag space.</span
@@ -797,11 +797,11 @@
           >
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:136-149; server-scripts/PlayerEquipment.cs:622 — switching fills the new template's empty slots with wearable gear from the template being left. -->
+          <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:151-164; server-scripts/PlayerEquipment.cs:641 — switching fills the new template's empty slots with wearable gear from the template being left. -->
           Switching fills the new template's empty slots with compatible gear from
           your current template.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:600-620 — gear above your level, gear your class cannot use, and two-handed weapons paired with an off-hand item refuse the entire switch. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:619-639 — gear above your level, gear your class cannot use, and two-handed weapons paired with an off-hand item refuse the entire switch. -->
         <li>
           You cannot switch to a template that holds gear your level or class
           cannot use, or that pairs a two-handed weapon with an off-hand item.
@@ -859,7 +859,7 @@
           ({Math.round(skill.break_armor_prob * 100)}%)
         {/each}.
       </p>
-      <!-- Source: server-scripts/Equipment.cs:151-203 and server-scripts/PlayerEquipment.cs:271-396,1605-1616 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
+      <!-- Source: server-scripts/Equipment.cs:166-218 and server-scripts/PlayerEquipment.cs:290-415,1624-1635 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
       <p>
         <span class="block"
           >At zero durability, gear stays equipped but provides no equipment or
@@ -941,7 +941,7 @@
       >
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:364-394,1605-1616; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1624-1635; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -965,7 +965,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/PlayerEquipment.cs:1571-1586,1605-1616 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:1590-1605,1624-1635 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
         <span class="block"
@@ -973,7 +973,7 @@
           bonuses.</span
         >
       </p>
-      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,414-429; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
+      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,434-449; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
       <p>
         <span class="block"
           >Mercenary armor sets grant only the three-piece attribute and

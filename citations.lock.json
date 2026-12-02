@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "game_version": "0.10.6.2",
+    "game_version": "0.10.6.3",
     "ilspycmd_version": "10.1.1.8388"
   },
   "targets": {
@@ -374,7 +374,7 @@
       "span": 1
     },
     "Buff.cs:122-159": {
-      "sha256": "acb7efe6f6e685901be1ef33e6199cedb22b6091a989ba55eec334c5a59f79d8",
+      "sha256": "77f7584e1316df2a9fd7eb8878ac8439cac1ea94d4152a9aa9dd96892e6d59fc",
       "span": 38
     },
     "Buff.cs:18": {
@@ -394,23 +394,23 @@
       "span": 11
     },
     "Buff.cs:56-237": {
-      "sha256": "89753d4eea2fa8d7a21f650244377845cef061bcff38d0e8fc2844d10ca296bf",
+      "sha256": "cf4d036e0941e87ca293fb66178e795e1db7480b145292d7b35b31527aaa5211",
       "span": 182
     },
     "Buff.cs:56-267": {
-      "sha256": "6f54fdd9b91cc03246498839e16f9bc80413ac00b06210c261ca117d9db5dd8b",
+      "sha256": "938b9e1052d9870c34feda604d92fca55d59d3bbe5a522decbc51e1a0cca1dd8",
       "span": 212
     },
     "Buff.cs:56-293": {
-      "sha256": "e557dff60f852a1c7e80048ba59a4f7a9d46e25f9260098f9412176414a43329",
+      "sha256": "5b5e1e50d2f410d5883c6c231993dc631b56fe9b4657f5e3e7f5cd98cc3180f2",
       "span": 238
     },
     "Buff.cs:56-69": {
-      "sha256": "5e195bbf0a640b3c41d738a379c5cc56b54e6936a9ab317ad3634e597a463d71",
+      "sha256": "0778e157445b17fbbb8d27940e1eed66f51181fe4f2c313d3613e1b2e21e7d67",
       "span": 14
     },
     "Buff.cs:78-237": {
-      "sha256": "fe5ea2340d0f3dcb02aeac91d0c596c672facaf6d6293a0222c1cb8cae1162e5",
+      "sha256": "645ca511626eb102bd68f5472c1e86362be90ea868fe9c87a3d51b42aae2ea4a",
       "span": 160
     },
     "Buff.cs:Buff": {
@@ -441,35 +441,35 @@
       "sha256": "9be447ede6681efcad5a0fd24e48a2f1b080dcfedbdadeb9a318911ae05611ff",
       "span": 22
     },
-    "BuffSkill.cs:190-216": {
+    "BuffSkill.cs:210-236": {
       "sha256": "7c2458e3f504a8bfcf2da334788c44ba010f906596af44e97564129e5ffa5894",
       "span": 27
     },
-    "BuffSkill.cs:190-217": {
+    "BuffSkill.cs:210-237": {
       "sha256": "24bed6f6cdac8fa851abb289e47d1eec1a9e1f9fd7b391fe1fc4495abd9a37f8",
       "span": 28
     },
-    "BuffSkill.cs:259-276": {
+    "BuffSkill.cs:279-296": {
       "sha256": "13d379cf3086b5ef2fbe868598c93b0244cdc488f6932ef31d6bce0f422980f1",
       "span": 18
     },
-    "BuffSkill.cs:278-312": {
+    "BuffSkill.cs:298-332": {
       "sha256": "d929a97037e0c66ececcfee300d8ee5e8ad1c793c6f7c8b300705b81d4f2b6bf",
       "span": 35
     },
-    "BuffSkill.cs:493-556": {
+    "BuffSkill.cs:523-586": {
       "sha256": "7cae9dd0302bcfe9f1424bbc6536dc497263bd1f31f67f3abf1119071b0cbfc1",
       "span": 64
     },
-    "BuffSkill.cs:514-519": {
+    "BuffSkill.cs:544-549": {
       "sha256": "b398be60e223f67549bcc783d6edc1e30b51bfbd8ce71d65fe73d2d828423a5a",
       "span": 6
     },
-    "BuffSkill.cs:514-556": {
+    "BuffSkill.cs:544-586": {
       "sha256": "02406c4e0ee79384aa9e9b7d435a6d4eff04d64c64748b5eb1775fa4278e1290",
       "span": 43
     },
-    "BuffSkill.cs:549-556": {
+    "BuffSkill.cs:579-586": {
       "sha256": "413e98cc08814e74a6584d883424e5427312500129fd577fe11cc2a344c8cad6",
       "span": 8
     },
@@ -519,6 +519,9 @@
       "span": 0
     },
     "BuffSkill.cs:ToolTip": {
+      "span": 0
+    },
+    "BuffSkill.cs:UsesWisdomForDefensiveBonuses": {
       "span": 0
     },
     "BuffSkill.cs:buffTime": {
@@ -1123,7 +1126,7 @@
       "sha256": "9a10de936e856a92c39be7ff91dc6c12b1c9a908eb83caea195b8420e74ca81c",
       "span": 9
     },
-    "DangerousGround.cs:24-31": {
+    "DangerousGround.cs:123-130": {
       "sha256": "bef83485d18ff4a3730647e405ed8cb0dc99587524c98afa11bee824fc776e06",
       "span": 8
     },
@@ -1358,11 +1361,11 @@
       "sha256": "d4d02cf5cadd5589ab5d45803bbf837660ef4d229cb4b06a4e3469204c4cc61a",
       "span": 11
     },
-    "Equipment.cs:136-149": {
+    "Equipment.cs:151-164": {
       "sha256": "121957276ba9ef21ad23d406e909ee0939600f9cf7d15ae4931e2ae10f4041f0",
       "span": 14
     },
-    "Equipment.cs:151-203": {
+    "Equipment.cs:166-218": {
       "sha256": "e9b79de110336cb6a64e5b7cdc153f5e694dfec2a592170a7c6c8c062622961a",
       "span": 53
     },
@@ -1589,19 +1592,19 @@
       "sha256": "639385597ffb0e855c7902d7def32a6147c75bcff910427a63668b448fb27a75",
       "span": 13
     },
-    "FrontalDamageSkill.cs:60-102": {
+    "FrontalDamageSkill.cs:62-104": {
       "sha256": "c9ab4f745571aca26c495f0c4b9ff895b6fb889965b8ba214899cab19023a5d5",
       "span": 43
     },
-    "FrontalDamageSkill.cs:60-93": {
+    "FrontalDamageSkill.cs:62-95": {
       "sha256": "07ec52a5edcb7ca9739e7904a8c3363313171f6aadf6e5d72cabfe208d74ca29",
       "span": 34
     },
-    "FrontalDamageSkill.cs:64-80": {
+    "FrontalDamageSkill.cs:66-82": {
       "sha256": "02ede5e7d1c578652d3791e7e8096f2a136b2f8f12cdbcdd1e0b31bab70ec078",
       "span": 17
     },
-    "FrontalDamageSkill.cs:72-80": {
+    "FrontalDamageSkill.cs:74-82": {
       "sha256": "c1a810d6f7ac3c869365138f98629cd52c102d800cf5b58fdcf9556c799f0ebf",
       "span": 9
     },
@@ -2300,11 +2303,11 @@
       "sha256": "4083da4eeb70a7c929b18569e723012d257330aeb01145de05dc776e276447d0",
       "span": 66
     },
-    "MercenaryEquipment.cs:414-429": {
+    "MercenaryEquipment.cs:434-449": {
       "sha256": "6a167daa41e578b6937f7fc77caf50f2c20591defffac773c149f0342ab6907b",
       "span": 16
     },
-    "MercenaryEquipment.cs:477-516": {
+    "MercenaryEquipment.cs:497-536": {
       "sha256": "16cfaad0c52cbe05c3bb072e7f54e52a7c85d05802e75b5b2772d7625b4a6965",
       "span": 40
     },
@@ -3018,119 +3021,111 @@
     "PassiveSkill.cs:GetFoodAndDrinkBuffDurationBonus": {
       "span": 0
     },
-    "Pet.cs:1011-1020": {
+    "Pet.cs:1015-1024": {
       "sha256": "aa497b9256feea12eff1bb24537fc494cab794e834b2b079f2272f2790735968",
       "span": 10
     },
-    "Pet.cs:1402-1515": {
+    "Pet.cs:1406-1519": {
       "sha256": "900b53337693a03282a3ad7f25d8218104073298d69d1c2d679a9ba420d978be",
       "span": 114
     },
-    "Pet.cs:1552-1555": {
+    "Pet.cs:1556-1559": {
       "sha256": "67fb81b080a0e26456ea648c721fe53c9e76a02de4cd7d275d85c6ac85297c48",
       "span": 4
     },
-    "Pet.cs:2189-2194": {
+    "Pet.cs:2240-2245": {
       "sha256": "29e6f61f0282aeedd26e5a5d259397c2ac2db68ad0405a67d17462a71d54f24a",
       "span": 6
     },
-    "Pet.cs:2204-2295": {
-      "sha256": "ff8c2aa9bb5a8d5ef994e4ceb0dabd82b4b58ed7a0f792fd61f9afb4d87c5e96",
-      "span": 92
+    "Pet.cs:2255-2320": {
+      "sha256": "a932179d6a75b3badc5cefd12a04e7f778e1dd44f1df53f2a4d61135edf4067c",
+      "span": 66
     },
-    "Pet.cs:2210-2221": {
+    "Pet.cs:2261-2272": {
       "sha256": "f38384f351fbebf1030feee2cd008c229bed548dd9e6805803206ecd919ee4d8",
       "span": 12
     },
-    "Pet.cs:2228-2241": {
-      "sha256": "714712d46a11521b2bdfc5908c1eae6608eb9ca5a94cfa0b86fce86ca86aad93",
-      "span": 14
-    },
-    "Pet.cs:2228-2252": {
-      "sha256": "085e2691fc30afd4f2591f29f755413b6a956eb7a145a84c0f559623ed9ea6e6",
-      "span": 25
-    },
-    "Pet.cs:2256-2295": {
-      "sha256": "43e6c31ca9e4fa0ab574f55beae1bf61055e302a58eb09bc00180d6e445f9f2c",
+    "Pet.cs:2281-2320": {
+      "sha256": "384de4c1f3e545f68acde184b1c923d36fd80bf421ad67cf9eb551a5841e23c6",
       "span": 40
     },
-    "Pet.cs:2297-2299": {
+    "Pet.cs:2322-2324": {
       "sha256": "64b21fc300d0766380ef88ac8eeb0869e5b396c2e0af85a1e1057ce85033fdef",
       "span": 3
     },
-    "Pet.cs:2317": {
+    "Pet.cs:2342": {
       "sha256": "6d14e994b11fc984ba7f787ca982088d8b0084f17ba995296906eeb1eed42789",
       "span": 1
     },
-    "Pet.cs:2331-2342": {
+    "Pet.cs:2356-2367": {
       "sha256": "d2b114d7a23792959b553262a1464e49ebe9caf11e45c133b89426908c542c1c",
       "span": 12
     },
-    "Pet.cs:2348-2353": {
+    "Pet.cs:2373-2378": {
       "sha256": "68a7d8f8b268c0f34e8515c1e341c585173a27b0489b9eb33c0f2f9651f7e596",
       "span": 6
     },
-    "Pet.cs:2500": {
+    "Pet.cs:2525": {
       "sha256": "95934581b8207f6b9b387b6f287a97a2f9bf8264f296cec36811eb87782ed7e2",
       "span": 1
     },
-    "Pet.cs:2854-2861": {
+    "Pet.cs:2892-2899": {
       "sha256": "a0be4a03b3cd9cf04a4305f7ae944aaf3f879185a5c24b2bef54c13ca390c718",
       "span": 8
     },
-    "Pet.cs:2966-2987": {
-      "sha256": "f5be440b9d76daed168879224e0e019370ad967433971d4390875a8662b8194e",
-      "span": 22
-    },
-    "Pet.cs:298-312": {
+    "Pet.cs:300-314": {
       "sha256": "3a162395c815337ab0877df8589820a326fe46967b9a31e935eca0e70aeecb99",
       "span": 15
     },
-    "Pet.cs:4157-4168": {
+    "Pet.cs:3004-3025": {
+      "sha256": "f5be440b9d76daed168879224e0e019370ad967433971d4390875a8662b8194e",
+      "span": 22
+    },
+    "Pet.cs:4254-4265": {
       "sha256": "6d037054d1db036a2b6cf3f9b4e79f060ddf814b511a9a9c4fa2e74dbe173fa3",
       "span": 12
     },
-    "Pet.cs:4622-4649": {
+    "Pet.cs:4719-4746": {
       "sha256": "de90b684e27748271cc6f365ab86f8c0129ff81e3d8dccf9478f91d573294fa1",
       "span": 28
     },
-    "Pet.cs:4652-4699": {
+    "Pet.cs:4749-4796": {
       "sha256": "4e4e27df78543273568179f55bd5af1fb77deccca7e3d07001c55bc60c9c7802",
       "span": 48
     },
-    "Pet.cs:4747-4790": {
+    "Pet.cs:4844-4887": {
       "sha256": "c30fe31ad8871edb606db97d795fdcf40c1500708926ae2799c28d07fae989cc",
       "span": 44
     },
-    "Pet.cs:4749": {
+    "Pet.cs:4846": {
       "sha256": "4a9dc8a9e7884482806324789421375dffd28d925f98a1824425b560c4dce295",
       "span": 1
     },
-    "Pet.cs:4793-4830": {
+    "Pet.cs:4890-4927": {
       "sha256": "9c9ba34a7b80e38d628b480e8d285acafa777df42efbf35fd882cb2917e72dfe",
       "span": 38
     },
-    "Pet.cs:4869-4884": {
+    "Pet.cs:4966-4981": {
       "sha256": "0b42c6e8dbb1b4e2635dc10d0b5ad3ff9d677ff09a40e96418df47baec54d101",
       "span": 16
     },
-    "Pet.cs:4949": {
+    "Pet.cs:5046": {
       "sha256": "73763aa9e80cf421dde0c8e3cf86271e5e3c2295df49292add3caad357cccda1",
       "span": 1
     },
-    "Pet.cs:5103-5144": {
+    "Pet.cs:5200-5241": {
       "sha256": "35abb4ef55e2046bc0acfd945d3014f2003642f3873bd2c68c69f90d861b6216",
       "span": 42
     },
-    "Pet.cs:5265-5281": {
+    "Pet.cs:5362-5378": {
       "sha256": "05064ef5f2a5dbf81fa61514cdec8a38992b3c12489ca14218037c24c24ac6b0",
       "span": 17
     },
-    "Pet.cs:5339-5377": {
+    "Pet.cs:5436-5474": {
       "sha256": "b2384340acfc10a5a24cecc5155fe89d9cf76f2ab94452618e265f546e10f52b",
       "span": 39
     },
-    "Pet.cs:5379-5425": {
+    "Pet.cs:5476-5522": {
       "sha256": "0fd566096cbf3cb164655beb06adbc57caf82844b771e54e9d47f9db8edc4465",
       "span": 47
     },
@@ -3165,6 +3160,9 @@
       "span": 0
     },
     "Pet.cs:TryStartAttackIfInRange": {
+      "span": 0
+    },
+    "Pet.cs:TryUseUtilityPotion": {
       "span": 0
     },
     "Pet.cs:UpdateServer": {
@@ -4108,31 +4106,31 @@
       "sha256": "819bc2588bcae03000adcce1d30e93d9a5f66f447ce38584606f1eaff348637b",
       "span": 20
     },
-    "PlayerChat.cs:24-90": {
+    "PlayerChat.cs:27-93": {
       "sha256": "d42b94768fe961a39e2132e59da035ff23074b8509acfaa4c87d8118380d1362",
       "span": 67
     },
-    "PlayerChat.cs:35-38": {
+    "PlayerChat.cs:38-41": {
       "sha256": "7ec55e7a00780c21890413943a3a13e4d7c7be1f808d8a6e7ed78dcd778bb02b",
       "span": 4
     },
-    "PlayerChat.cs:445-553": {
-      "sha256": "68a69e637846c9f6d8fa59bd64c472f83bffd8679b40e2f2e220c578d380586f",
+    "PlayerChat.cs:479-587": {
+      "sha256": "67a88109175bcb5099f1b2818ce8ebe1dbc017d2e8c8102bafa0767c128b3429",
       "span": 109
     },
-    "PlayerChat.cs:447": {
-      "sha256": "2cbed6d3462a07b4c63bbdfb6e3eed97b07bbe2ff39d64a9b3ef8a6ac8af0006",
+    "PlayerChat.cs:481": {
+      "sha256": "0087955b123b8ae823e1b718ede9504f12568a886bdeb728e948bf03001771bc",
       "span": 1
     },
-    "PlayerChat.cs:467": {
+    "PlayerChat.cs:501": {
       "sha256": "7b63be3e800038d04ca094c7da4118e0b8f46e4bb9726ba745459e30f601f3c4",
       "span": 1
     },
-    "PlayerChat.cs:495": {
+    "PlayerChat.cs:529": {
       "sha256": "ad9507a82ba2da031b8780c8b5c2a16eb2cba656cef555da518fad9c29a4c70c",
       "span": 1
     },
-    "PlayerChat.cs:550": {
+    "PlayerChat.cs:584": {
       "sha256": "7533e0123eb1ec248604c1a46b2dfdce670e2e281c086dbc5caafec1cc481d5b",
       "span": 1
     },
@@ -4203,7 +4201,7 @@
     "PlayerDead.cs:Start": {
       "span": 0
     },
-    "PlayerEquipment.cs:1018-1054": {
+    "PlayerEquipment.cs:1037-1073": {
       "sha256": "339db85534d3968090d5c7df481e2dd135ee170f2b9060c33d1dd544db30d7b4",
       "span": 37
     },
@@ -4211,35 +4209,35 @@
       "sha256": "c58fdafe87bbd35e65563497476f9eb280b736b753293a88a12344454e8ea559",
       "span": 8
     },
-    "PlayerEquipment.cs:1571-1586": {
+    "PlayerEquipment.cs:1590-1605": {
       "sha256": "3023755ec771ba0750220a11f59a04e45c3ad35d3366d5dc7362eb36f90c4913",
       "span": 16
     },
-    "PlayerEquipment.cs:1605-1616": {
+    "PlayerEquipment.cs:1624-1635": {
       "sha256": "1dcf0b870db57899db1e741bbbe387a3506984dc811122a5ee08d8f1b22ccb41",
       "span": 12
     },
-    "PlayerEquipment.cs:1631-1645": {
+    "PlayerEquipment.cs:1650-1664": {
       "sha256": "97de510f28b0398d474f3f96dc710e517ed62e77dc29417d20611c7e9998d3e1",
       "span": 15
     },
-    "PlayerEquipment.cs:1660-1666": {
+    "PlayerEquipment.cs:1679-1685": {
       "sha256": "d28709d31a10eef48299bb89f7fcd27b958799a10e7e95b98680f887b2820ab2",
       "span": 7
     },
-    "PlayerEquipment.cs:263-270": {
+    "PlayerEquipment.cs:282-289": {
       "sha256": "b88da14c6898820a7810ac3ab23b4c4902530ffad0fc7d9aa9d660aab217c1b1",
       "span": 8
     },
-    "PlayerEquipment.cs:263-362": {
+    "PlayerEquipment.cs:282-381": {
       "sha256": "f7979de267c068012d24152044dea8c36c035f1b4f879924a6e087a40eb97442",
       "span": 100
     },
-    "PlayerEquipment.cs:267-298": {
+    "PlayerEquipment.cs:286-317": {
       "sha256": "d20597851645b398bba0bdfdba382e8d6673529a84712335ac1275c2e179e763",
       "span": 32
     },
-    "PlayerEquipment.cs:271-396": {
+    "PlayerEquipment.cs:290-415": {
       "sha256": "b2635531c4540d0520d5c3b2a0ca1692c453cad06787a3ba5b6c879f8103cdce",
       "span": 126
     },
@@ -4247,17 +4245,13 @@
       "sha256": "e6a0f986b674d99fc76cf00ef1a5f6e44c0ef66930c9b4c4446c8d2dad0f80e2",
       "span": 1
     },
-    "PlayerEquipment.cs:336-362": {
+    "PlayerEquipment.cs:355-381": {
       "sha256": "3133ba628c66f0ca271fe9d6874250c1367b1dda31e96ed37538aa2c90714e92",
       "span": 27
     },
-    "PlayerEquipment.cs:364-394": {
+    "PlayerEquipment.cs:383-413": {
       "sha256": "04d71e370a1c363a1dec8e495a50b7ef2eb90b80f1e40ad063235144c03c0137",
       "span": 31
-    },
-    "PlayerEquipment.cs:399-405": {
-      "sha256": "d0788552b89b0d390603c93db5e95be9f018bf8a119d4d08aff7de07895213ff",
-      "span": 7
     },
     "PlayerEquipment.cs:41-44": {
       "sha256": "98df5f2a2692ca4e539dd86c3da7dfd9b2adbb9a5ddfe2a7aa063680427d1875",
@@ -4267,51 +4261,55 @@
       "sha256": "4b9b9b492e21c2982be9bb43aaddefcc507c14e3b566cfe2cd6b5aca0b29d197",
       "span": 7
     },
-    "PlayerEquipment.cs:466-473": {
+    "PlayerEquipment.cs:418-424": {
+      "sha256": "d0788552b89b0d390603c93db5e95be9f018bf8a119d4d08aff7de07895213ff",
+      "span": 7
+    },
+    "PlayerEquipment.cs:485-492": {
       "sha256": "3019c8fe120024841f5668f9acd6077b998b7fbbf759311f5f4b5b24a148c24d",
       "span": 8
     },
-    "PlayerEquipment.cs:510-532": {
+    "PlayerEquipment.cs:529-551": {
       "sha256": "23c876d5719970858d1d5ae7002ade26623e126f284764075e669ded8b9272f3",
       "span": 23
     },
-    "PlayerEquipment.cs:535-545": {
+    "PlayerEquipment.cs:554-564": {
       "sha256": "157ab66f59607c6214db522a0609d8019cbf173caf2c615e62834abda7ec013c",
       "span": 11
     },
-    "PlayerEquipment.cs:547-556": {
+    "PlayerEquipment.cs:566-575": {
       "sha256": "13f0def552ab2898e2c9779e4c81f9043d343c1b7cb2be429a6ec65378ad3fb1",
       "span": 10
     },
-    "PlayerEquipment.cs:591-598": {
+    "PlayerEquipment.cs:610-617": {
       "sha256": "32aff500de483d625d2072bc3f3a20cabace20e50384ccd1981ced92b3800064",
       "span": 8
     },
-    "PlayerEquipment.cs:591-640": {
+    "PlayerEquipment.cs:610-659": {
       "sha256": "c5d2dd562d4971fb2eac262cdaa664b8413f8e7a4ad63f12fce35219b95b3c29",
       "span": 50
     },
-    "PlayerEquipment.cs:600-620": {
+    "PlayerEquipment.cs:619-639": {
       "sha256": "c6156c065131e8349502f64cd6e03ddbc723035c216b7cfcab6e29bcbef058fa",
       "span": 21
-    },
-    "PlayerEquipment.cs:622": {
-      "sha256": "ebc7ae9c580832b7d2b5126a6107e19d5935228d94cf05f5d46ddac796c32ea9",
-      "span": 1
     },
     "PlayerEquipment.cs:64-65": {
       "sha256": "ef9272f0c56fa6c11e6d7b31b9b9dcef08215dfc251fb2fdfa054ad08f8a50f4",
       "span": 2
     },
-    "PlayerEquipment.cs:763-768": {
+    "PlayerEquipment.cs:641": {
+      "sha256": "ebc7ae9c580832b7d2b5126a6107e19d5935228d94cf05f5d46ddac796c32ea9",
+      "span": 1
+    },
+    "PlayerEquipment.cs:782-787": {
       "sha256": "4ac1bd33b158393f0c6d7029e2df40af3f96f4f920457e3f9acf5a63414a9d55",
       "span": 6
     },
-    "PlayerEquipment.cs:805-810": {
+    "PlayerEquipment.cs:824-829": {
       "sha256": "1b1bbfec0ac61a9ae65914a9183240f63f0c63269e4e9f0eeb9bf7a2e87d542f",
       "span": 6
     },
-    "PlayerEquipment.cs:828-871": {
+    "PlayerEquipment.cs:847-890": {
       "sha256": "db68bd7827452976aee50dfc5948acf2ff5688f7c8639a0a511380d37398d5d7",
       "span": 44
     },
@@ -4467,27 +4465,27 @@
       "sha256": "eac4684e9544b40c28c44ec27a6a6760b7e21a8d40cc1b45ac13ee10e27d7aeb",
       "span": 1
     },
-    "PlayerNpcTrading.cs:277-345": {
-      "sha256": "8b0a05b9cb141f779da05d799c75e08a57e3ccf85165f6ceb4d4b6c115838f98",
-      "span": 69
-    },
     "PlayerNpcTrading.cs:29-43": {
       "sha256": "caf633c7230d3692714fb79c49c44e2abb4aa2d27b9ed5e6e54746f10a90cc39",
       "span": 15
     },
-    "PlayerNpcTrading.cs:369-437": {
+    "PlayerNpcTrading.cs:346-414": {
+      "sha256": "8b0a05b9cb141f779da05d799c75e08a57e3ccf85165f6ceb4d4b6c115838f98",
+      "span": 69
+    },
+    "PlayerNpcTrading.cs:438-506": {
       "sha256": "4608c68a8d80e011eccc125c191bf1642a0a67df0bfe16ac0a8cbf8acae9c43e",
       "span": 69
     },
-    "PlayerNpcTrading.cs:414-436": {
+    "PlayerNpcTrading.cs:483-505": {
       "sha256": "be377660f07851ecb550b3a180d4e8f023087b00f54b559ed996e4ea6fec4fc2",
       "span": 23
     },
-    "PlayerNpcTrading.cs:496-516": {
+    "PlayerNpcTrading.cs:565-585": {
       "sha256": "f9f024d66660c3708677575a1f402f93134645da197b0b1457f59a515909988b",
       "span": 21
     },
-    "PlayerNpcTrading.cs:496-517": {
+    "PlayerNpcTrading.cs:565-586": {
       "sha256": "c0cf9ee927febf043e8e544997d9ce6762bc0e640525e1e37b6fd6030514f82b",
       "span": 22
     },
@@ -4495,12 +4493,9 @@
       "sha256": "d14660354d27c5096eefa5b2c8ba0addf3c6b201b7d29b6860a6acb590aeef27",
       "span": 9
     },
-    "PlayerNpcTrading.cs:614-645": {
+    "PlayerNpcTrading.cs:683-714": {
       "sha256": "cf369839b1a351c02f20883b9607ac91dd4402bbaa8b205d4e70676cd0b76fcc",
       "span": 32
-    },
-    "PlayerNpcTrading.cs:CalculateRepairAllPrice": {
-      "span": 0
     },
     "PlayerNpcTrading.cs:CalculateRepairItemPrice": {
       "span": 0
@@ -4512,6 +4507,9 @@
       "span": 0
     },
     "PlayerNpcTrading.cs:GetRepairAllContainers": {
+      "span": 0
+    },
+    "PlayerNpcTrading.cs:ProcessRepairAll": {
       "span": 0
     },
     "PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64": {
@@ -6250,13 +6248,13 @@
     "UIInventoryTravelSlots.cs:Update": {
       "span": 0
     },
-    "UIJournal.cs:362-395": {
-      "sha256": "4ae2e8bfb04625dd31bd87864263f9358a40a638c787b025684b2ef73261a018",
-      "span": 34
-    },
-    "UIJournal.cs:93-100": {
+    "UIJournal.cs:120-127": {
       "sha256": "055fefedfb3ba091676aa38343d2f8e858c05a910096ebefff7bac7f18009c74",
       "span": 8
+    },
+    "UIJournal.cs:389-422": {
+      "sha256": "4ae2e8bfb04625dd31bd87864263f9358a40a638c787b025684b2ef73261a018",
+      "span": 34
     },
     "UIMacroCommandInput.cs:OnUpdateSelected": {
       "span": 0
@@ -6373,11 +6371,11 @@
       "sha256": "5fbfb67ff232b5f3cd4420ff6b5ea635eed1cfb460a58be68497c25f03387183",
       "span": 10
     },
-    "UINpcTrading.cs:924-931": {
+    "UINpcTrading.cs:931-938": {
       "sha256": "24e56e21fddf789f66c37d4edbc80b08b48ab59613d323894dc1cf8ad944e251",
       "span": 8
     },
-    "UINpcTrading.cs:924-932": {
+    "UINpcTrading.cs:931-939": {
       "sha256": "164875a119a56d5bee40b674d1d5793ee66f32e033204855312b287a5491ab09",
       "span": 9
     },
@@ -6783,30 +6781,36 @@
       "sha256": "7dfb3bebad963bc66165ac25bf20241e3b4b8ad7aaeefe1901f0688e5ef9c2e4",
       "span": 10
     },
-    "Wisdom.cs:104-107": {
+    "Wisdom.cs:100-103": {
       "sha256": "ae4221afd8e2833e8ee025819f0be49c5a01d2ff24e815b13983175a4db42e3f",
       "span": 4
     },
-    "Wisdom.cs:109-116": {
+    "Wisdom.cs:105-112": {
       "sha256": "08c436bc552fdce3b6adacefbdd9f9c8e71780d5da6b538b64fcbd7b2cb8529d",
       "span": 8
     },
-    "Wisdom.cs:118-129": {
+    "Wisdom.cs:114-125": {
       "sha256": "9ac9e10137a2639a5f27b8565f4d09aaa6fe7b3b2c30562ff7531c79f64ac776",
       "span": 12
     },
-    "Wisdom.cs:118-130": {
+    "Wisdom.cs:114-126": {
       "sha256": "83d6285995ca14dcc019846b5cd92022302c11a78492e596e0f134c3ba25bf39",
       "span": 13
     },
-    "Wisdom.cs:29-37": {
+    "Wisdom.cs:25-33": {
       "sha256": "69d31059f832296183e467c1903e5b9794edb2fbb397e8a6c1226dba7e6dd44e",
       "span": 9
+    },
+    "Wisdom.cs:DefenseBuffBonus": {
+      "span": 0
     },
     "Wisdom.cs:GetHealBonus": {
       "span": 0
     },
     "Wisdom.cs:GetHealingPerSecondBuffBonus": {
+      "span": 0
+    },
+    "Wisdom.cs:MaxHealthBuffBonus": {
       "span": 0
     },
     "WorldChestSupplies.cs:Pick": {

@@ -25,7 +25,7 @@
   } from "$lib/calculation/combat-rules";
   import { formatSeconds as seconds } from "$lib/calculation/format";
 
-  let buffEffect = $state<BuffEffect>("defense");
+  let buffEffect = $state<BuffEffect>("armorClass");
   const buffEffectOptions = (
     Object.entries(BUFF_EFFECTS) as [BuffEffect, string][]
   ).map(([value, label]) => ({ value, label }));
@@ -115,9 +115,10 @@
         </tr>
       </tbody>
     </RefTable>
-    <!-- Source: server-scripts/Buff.cs:56-237; Wisdom.cs:118-129; Combat.cs:1030-1043 — positive non-song effects add the selected attribute, with per-effect rounding. -->
+    <!-- Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1030-1043 — positive non-song effects add the selected attribute, with per-effect rounding. -->
     <!-- Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus — Leadership adds its stored buff attribute to both listed damage bonuses. -->
     <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
+    <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 180% for maximum Health and 13.5% for Armor Class. -->
     <RefTable caption="What the Buff Attribute Adds to Each Effect">
       <thead>
         <tr>
@@ -128,14 +129,24 @@
       <tbody>
         <tr>
           <th scope="row">Maximum {statName("health")} Bonus</th>
-          <td>Listed bonus + 200% of buff attribute</td>
+          <td>
+            Listed bonus + 180% of buff attribute for your Wisdom-scaled buffs,
+            otherwise 200%, <RoundedTerm />
+          </td>
         </tr>
         <tr>
           <th scope="row">Ward Capacity</th>
           <td>Listed capacity + 200% of buff attribute</td>
         </tr>
         <tr>
-          <th scope="row">Armor Class and Each Resist</th>
+          <th scope="row">Armor Class</th>
+          <td>
+            Listed bonus + 13.5% of buff attribute for your Wisdom-scaled buffs,
+            otherwise 15%, <RoundedTerm />
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Each Resist</th>
           <td>Listed bonus + 15% of buff attribute, <RoundedTerm /></td>
         </tr>
         <tr>
@@ -250,7 +261,7 @@
       the target's chance to resist them, to at least 0%. Other debuffs that lower
       resists get no such bonus.
     </p>
-    <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:190-217 — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
+    <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:210-237 — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
     <p>
       Monsters whose pages list Immune to Debuffs ignore debuffs, with these
       exceptions:
@@ -316,8 +327,8 @@
       Players and mercenaries use their own attributes. Debuffs from monsters,
       NPCs, companions and familiars add nothing.
     </p>
-    <!-- Source: server-scripts/Buff.cs:78-237; BuffSkill.cs:514-556; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
-    <!-- Source: server-scripts/BuffSkill.cs:14-35,549-556 — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
+    <!-- Source: server-scripts/Buff.cs:78-237; BuffSkill.cs:544-586; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
+    <!-- Source: server-scripts/BuffSkill.cs:14-35,579-586 — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
     <RefTable caption="What the Debuff Attribute Adds to Each Effect">
       <thead>
         <tr>

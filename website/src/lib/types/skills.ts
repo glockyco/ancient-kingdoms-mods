@@ -426,7 +426,7 @@ export type TimingModel =
   | "companion_auto" // non-familiar combat pet non-spell skill index 0: haste-reduced cooldown
   | "merc_auto" // interval = cast_time + cooldown×(1−haste); merc non-spell — e.g. explorer_shot
   // interval = cast_time × (1 − spellHaste) + cooldown; cast reduced by the bounded spell haste, cooldown not.
-  // Source: server-scripts/Skills.cs:947-956 (cast reduction), server-scripts/Skills.cs:1164-1196 (flat cooldown), server-scripts/Pet.cs:2348-2353 (bounded spell haste)
+  // Source: server-scripts/Skills.cs:947-956 (cast reduction), server-scripts/Skills.cs:1164-1196 (flat cooldown), server-scripts/Pet.cs:2373-2378 (bounded spell haste)
   | "merc_spell" // e.g. flame_blast, gale_burst, divine_smite
   | "monster_spell" // spell cast time + flat cooldown; StartCast(skill, 0f) ignores spell haste
   | "monster"; // non-spell: cast_time + cooldown×(1−haste)
