@@ -84,7 +84,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       label: "Weapons",
       href: "/items?items.item_type=weapon",
-      count: 188,
+      count: 189,
       icon: {
         src: "/images/items/imperial_executioner/icon.webp",
         width: 30,
