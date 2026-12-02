@@ -2336,6 +2336,9 @@
     "MercenaryEquipment.cs:ExchangeWithStorage": {
       "span": 0
     },
+    "MercenaryEquipment.cs:InheritEmptySlots": {
+      "span": 0
+    },
     "MercenaryEquipment.cs:MaxEquipmentTemplates": {
       "span": 0
     },

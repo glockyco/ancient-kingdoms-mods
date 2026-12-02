@@ -719,7 +719,7 @@
         shield or instrument.</span
       >
     </p>
-    <!-- Source: server-scripts/MercenaryEquipment.cs:MaxEquipmentTemplates,UserCode_CmdSelectMercenaryTemplate__Int32__Boolean,ExchangeWithStorage; PlayerEquipment.cs:GetEquipmentTemplateUnlockPrice — a mercenary unlocks up to three templates at the player prices, a new template copies the current gear, and each template's gear stays stored on the mercenary. -->
+    <!-- Source: server-scripts/MercenaryEquipment.cs:MaxEquipmentTemplates,UserCode_CmdSelectMercenaryTemplate__Int32__Boolean,ExchangeWithStorage,InheritEmptySlots; PlayerEquipment.cs:GetEquipmentTemplateUnlockPrice — a mercenary unlocks up to three templates at the player prices, a new template copies the current gear, each template's gear stays stored on the mercenary, and switching fills empty slots with compatible gear from the current template. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block"
         >Each mercenary can keep up to three
@@ -737,6 +737,10 @@
       <span class="block"
         >Each template keeps its gear on the mercenary, so switching does not
         use your bags.</span
+      >
+      <span class="block"
+        >Switching fills the new template's empty slots with compatible gear
+        from the current template.</span
       >
     </p>
     <!-- Source: server-scripts/Pet.cs:OnDeath; Combat.cs:828-844. -->

@@ -125,7 +125,7 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
   "companions.mercenary-equipment": {
     href: "/mercenaries#equipment",
     reviewedBodySha256:
-      "58cc6093e09c2f4f4682c51ea7c268996a34c2220a0479f5c990de430e9aa28a",
+      "20f91e7b6c83cc6223ec5178dd086cc31519bcdeadfdbf97e4dd5be578d2b777",
   },
   "companions.mercenary-roster": {
     href: "/mercenaries#roster",
@@ -180,7 +180,7 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
   "items.equipment-templates": {
     href: "/mechanics/inventory#equipment-templates",
     reviewedBodySha256:
-      "5d77b4de69ea52e483450d6387f6d4d5b254b226f7c78ffb3c792f1a3a14d2bc",
+      "810da1e1cec3b42b8686076c8f47121a0b9f5428ab86458ddfca261be1f78c50",
   },
   "items.furniture": {
     href: "/mechanics/housing#furniture",
