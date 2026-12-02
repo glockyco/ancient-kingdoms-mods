@@ -280,9 +280,9 @@ export function damageOverTimeBonuses(
 ) {
   const layered =
     counters === 2
-      ? ceilToInt(multiplyF32(damage, 0.85))
+      ? ceilToInt(multiplyF32(damage, 0.75))
       : counters === 1
-        ? ceilToInt(multiplyF32(damage, 0.7))
+        ? ceilToInt(multiplyF32(damage, 0.6))
         : damage;
   const transformed = iround(multiplyF32(layered, addF32(1, reaper)));
   return {
@@ -310,7 +310,7 @@ export const damageOverTimeCalculation: Calculation = {
     {
       name: "Tick After Cleanse",
       expression:
-        "Reduced Tick × 100% with 3 layers, 85% with 2, or 70% with 1",
+        "Reduced Tick × 100% with 3 layers, 75% with 2, or 60% with 1",
       rounding: "up",
     },
     {
@@ -359,7 +359,7 @@ export const damageOverTimeCalculation: Calculation = {
       working: [
         `Flat Tick: 100 + round(100 × 125%) = ${number(flatTick)}`,
         `Reduced Tick: ${number(flatTick)} − ${number(reduction.prevented)} = ${number(reduction.taken)}`,
-        `Tick After Cleanse: ${number(reduction.taken)} × 85% = ${number(result.layered)}, rounded up`,
+        `Tick After Cleanse: ${number(reduction.taken)} × 75% = ${number(result.layered)}, rounded up`,
         `Reaper Form Tick: ${number(result.layered)} × 150% = ${number(result.transformed)}, rounded`,
         `Deathly Focus Tick: ${number(result.transformed)} × 110% = ${number(result.total)}, rounded`,
       ],

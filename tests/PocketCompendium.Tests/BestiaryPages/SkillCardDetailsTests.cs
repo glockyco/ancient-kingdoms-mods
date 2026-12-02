@@ -75,7 +75,7 @@ public class SkillCardDetailsTests
         var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery!), "Blightstorm", "Scaleblight");
         Assert.Contains("40% Cleanse Resist and three layers", text);
         Assert.Contains("60% multiplied by (100% + 35% of the cleansing caster's Accuracy)", text);
-        Assert.Contains("85% with two layers left and 70% with one, rounded up", text);
+        Assert.Contains("75% with two layers left and 60% with one, rounded up", text);
         Assert.Contains("Disease Resist reduces each damage tick by 0.05%, up to 90%", text);
     }
 

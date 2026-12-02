@@ -433,10 +433,10 @@
       cannot be cleansed. Each debuff starts with three layers and ends when the
       last one is removed.
     </p>
-    <!-- Source: server-scripts/Skills.cs:2005-2010 — ticks with two or one remaining layers deal 85% or 70%, rounded up. -->
+    <!-- Source: server-scripts/Skills.cs:2005-2010 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
     <p>
-      A debuff deals 85% of its <a href="#damage-over-time">damage over time</a>
-      with two layers left and 70% with one, rounded up.
+      A debuff deals 75% of its <a href="#damage-over-time">damage over time</a>
+      with two layers left and 60% with one, rounded up.
     </p>
     <!-- Source: website/data/compendium.db skills.player_classes — Cleanse is Cleric, Purify and Remedy are Druid, Purifying Winds is Ranger and Nullify Magic is Wizard. -->
     <ul>

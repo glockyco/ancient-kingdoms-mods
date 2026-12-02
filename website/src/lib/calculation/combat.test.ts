@@ -249,9 +249,9 @@ describe("combat calculations", () => {
 
   it("rounds layers up before separately rounding Reaper Form and execute", () => {
     expect(damageOverTimeBonuses(101, 2, 0.5, 0.1)).toEqual({
-      layered: 86,
-      transformed: 129,
-      total: 142,
+      layered: 76,
+      transformed: 114,
+      total: 125,
     });
     expect(damageOverTimeBonuses(3, 3, 0.5, 0)).toEqual({
       layered: 3,

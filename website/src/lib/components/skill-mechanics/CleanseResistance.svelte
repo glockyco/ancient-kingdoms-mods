@@ -43,8 +43,8 @@
       >
       {#if (skill.healing_per_second_bonus?.base_value ?? 0) < 0}
         <span class="block"
-          >After a cleanse removes layers, each damage tick deals 85% with two
-          layers left and 70% with one, rounded up.</span
+          >After a cleanse removes layers, each damage tick deals 75% with two
+          layers left and 60% with one, rounded up.</span
         >
       {/if}
     </p>
