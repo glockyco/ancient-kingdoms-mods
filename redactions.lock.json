@@ -735,7 +735,7 @@
     }
   },
   "snapshot": {
-    "game_version": "0.10.6.0",
+    "game_version": "0.10.6.3",
     "keys": "placement"
   },
   "suppressed_positions": {
