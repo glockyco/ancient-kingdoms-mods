@@ -728,6 +728,7 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "fear_resist_chance_bonus_cap",
     "fear_time",
     "fire_resist_bonus",
+    "fixed_proc_power",
     "followup_default_attack",
     "food_and_drink_buff_duration_bonus_per_level",
     "granted_by_items",

@@ -579,12 +579,12 @@ export function computeMechanicsSpec(
         bonusAttrKind: playerMercKind,
       });
     }
-    // Source: server-scripts/TargetDamageSkill.cs:246-288; ProjectileSkillEffect.cs:191; TargetDebuffSkill.cs:351; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls use zero.
+    // Source: server-scripts/TargetDamageSkill.cs:246-288; ProjectileSkillEffect.cs:191; TargetDebuffSkill.cs:351; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls and fixedProcPower debuffs use zero.
     // Proc skills need no player_classes entries for that attribute scaling.
     if (isWeaponProc) {
       debuffPairs.push({
         caster: { kind: "weapon_effect" },
-        bonusAttrKind: playerMercKind,
+        bonusAttrKind: skill.fixed_proc_power ? "none" : playerMercKind,
       });
     }
     for (const pet of mercPets) {

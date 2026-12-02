@@ -323,6 +323,8 @@ public class SkillExporter : BaseExporter
             skillData.is_disease_debuff = buffSkill.isDiseaseDebuff;
             skillData.is_melee_debuff = buffSkill.isMeleeDebuff;
             skillData.is_magic_debuff = buffSkill.isMagicDebuff;
+            var targetDebuff = buffSkill.TryCast<Il2Cpp.TargetDebuffSkill>();
+            skillData.fixed_proc_power = targetDebuff != null && targetDebuff.fixedProcPower;
             skillData.damage_over_time_type = SkillClassification.ResolveDamageOverTimeType(buffSkill);
             skillData.damage_shield_type = SkillClassification.ResolveDamageShieldType(buffSkill);
             skillData.is_cleanse = buffSkill.isCleanseSpell;

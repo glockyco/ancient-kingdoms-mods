@@ -234,6 +234,8 @@ export interface SkillDetailView {
   is_disease_debuff: boolean;
   is_melee_debuff: boolean;
   is_magic_debuff: boolean;
+  /** A weapon proc applies this debuff without its caster's debuff attribute. */
+  fixed_proc_power: boolean;
   poison_disease_scales_with_intelligence: boolean;
   damage_over_time_bonus_per_intelligence_point: number;
   prob_ignore_cleanse: number;

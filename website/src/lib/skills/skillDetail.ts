@@ -373,6 +373,7 @@ export function skillDetailFromRow(
     is_disease_debuff: Boolean(skillRaw.is_disease_debuff),
     is_melee_debuff: Boolean(skillRaw.is_melee_debuff),
     is_magic_debuff: Boolean(skillRaw.is_magic_debuff),
+    fixed_proc_power: Boolean(skillRaw.fixed_proc_power),
     poison_disease_scales_with_intelligence: Boolean(
       skillRaw.poison_disease_scales_with_intelligence,
     ),

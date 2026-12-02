@@ -1036,6 +1036,7 @@ class SkillData(BaseModel):
     is_disease_debuff: bool = False
     is_melee_debuff: bool = False
     is_magic_debuff: bool = False
+    fixed_proc_power: bool = False
     is_cleanse: bool = False
     is_dispel: bool = False
     is_blindness: bool = False

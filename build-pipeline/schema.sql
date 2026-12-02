@@ -1337,6 +1337,7 @@ CREATE TABLE skills (
     is_disease_debuff BOOLEAN DEFAULT 0,
     is_melee_debuff BOOLEAN DEFAULT 0,
     is_magic_debuff BOOLEAN DEFAULT 0,
+    fixed_proc_power BOOLEAN DEFAULT 0,
     is_cleanse BOOLEAN DEFAULT 0,
     is_dispel BOOLEAN DEFAULT 0,
     is_mana_shield BOOLEAN DEFAULT 0,

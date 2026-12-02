@@ -157,6 +157,8 @@ public class SkillData
     public bool is_disease_debuff { get; set; }
     public bool is_melee_debuff { get; set; }
     public bool is_magic_debuff { get; set; }
+    /// <summary>Whether a weapon proc applies this debuff without its caster's debuff attribute.</summary>
+    public bool fixed_proc_power { get; set; }
     public bool is_cleanse { get; set; }
     public bool is_dispel { get; set; }
     public LinearStatBonus ward_bonus { get; set; }
