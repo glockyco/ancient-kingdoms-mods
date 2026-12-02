@@ -29,7 +29,7 @@ interface Outcome {
   register: boolean;
 }
 
-// Source: server-scripts/Monster.cs:3296-3361,3720-3738,4518-4627,4685-4715 -
+// Source: server-scripts/Monster.cs:3296-3361,3721-3739,4520-4629,4687-4717 -
 // independent template rolls precede up to 100 weighted equipment top-up attempts.
 // Returns the chance of at least one copy, not an expected item count. Supply
 // monsters.loot_inputs, never the altar-expanded display drops. The baseline

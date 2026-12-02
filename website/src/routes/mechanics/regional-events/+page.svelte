@@ -420,7 +420,7 @@
     <Card.Header><Card.Title>Prosperity</Card.Title></Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:109-113,157-164; server-scripts/RegionalEvents.cs:188-195,376-388 — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
-      <!-- Source: server-scripts/PlayerQuests.cs:704-725; server-scripts/Player.cs:15157-15160,15579-15592,15871-15873,15894-15898; server-scripts/Npc.cs:1610-1618,1643-1651 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:704-725; server-scripts/Player.cs:15299-15302,15721-15734,16013-16015,16036-16040; server-scripts/Npc.cs:1610-1618,1643-1651 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
       <p>
         When the goal is reached, the region prospers for
         {formatNumber(data.settings.prosperity_duration_minutes)} minutes. Everyone

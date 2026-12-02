@@ -105,7 +105,7 @@
       >.
     </p>
   {:else if damageMechanics}
-    <!-- Source: server-scripts/Combat.cs:308-320,955-972,1710-1751 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
+    <!-- Source: server-scripts/Combat.cs:308-320,955-972,1713-1754 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
     <p class="text-muted-foreground">
       {#if damageMechanics.avoidance === "block"}
         The target's Armor Class reduces this damage by {DEFENSE_RATES.reductionPerPoint}

@@ -95,7 +95,7 @@
       <span class="block">Only creatures in the Hunting journal count.</span>
       <span class="block">Their kills can improve Hunting skill.</span>
     </p>
-    <!-- Source: server-scripts/Monster.cs:3296,3364-3368 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
+    <!-- Source: server-scripts/Monster.cs:3296,3364-3369 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
     <p class="text-muted-foreground">
       <span class="block"
         >Against non-boss Hunting-journal creatures, each 10% Hunting adds 5% to

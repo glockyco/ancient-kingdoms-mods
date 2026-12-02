@@ -95,7 +95,7 @@
 
     <h4>On-Hit Effects and {statName("health")}</h4>
     <ol start="12">
-      <!-- Source: server-scripts/Combat.cs:997-1031 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
+      <!-- Source: server-scripts/Combat.cs:998-1032 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
       <li>
         A non-spell melee hit on a target affected by
         <a href="/skills/root">Root</a> heals the attacker for Root's Heal on
@@ -105,23 +105,23 @@
         <a href="#damage-shields">damage shields</a> hurt the attacker. Neither changes
         this hit's damage.
       </li>
-      <!-- Source: server-scripts/Combat.cs:1132-1143,1283-1288,1148-1163,1453-1471,1530-1548,1577-1583,1299-1379 — eligible dealt and received-hit Rage is granted before Ward and Mana Shield. -->
-      <!-- Source: server-scripts/Combat.cs:1290-1298 — a Wizard's Mystic Spark restores 35% of the damage, counting at most the victim's current Health, rounded down. -->
+      <!-- Source: server-scripts/Combat.cs:1134-1145,1285-1290,1150-1165,1456-1474,1533-1551,1580-1586,1301-1381 — eligible dealt and received-hit Rage is granted before Ward and Mana Shield. -->
+      <!-- Source: server-scripts/Combat.cs:1292-1300 — a Wizard's Mystic Spark restores 35% of the damage, counting at most the victim's current Health, rounded down. -->
       <li>
         Warriors and Rogues gain <a href="#rage-generation">Rage from hits</a>.
         A Wizard's <a href="/skills/mystic_spark">Mystic Spark</a> restores Mana equal
         to 35% of its damage, counting at most the target's current Hit Points, rounded
         down.
       </li>
-      <!-- Source: server-scripts/Combat.cs:1299-1379 — Ward absorbs damage before Mana Shield. -->
+      <!-- Source: server-scripts/Combat.cs:1301-1381 — Ward absorbs damage before Mana Shield. -->
       <li>
         Subtract <a href="#ward-and-mana-shield">Ward, then Mana Shield</a> absorption.
       </li>
-      <!-- Source: server-scripts/Combat.cs:1386-1409 — lifetap uses remaining positive damage after shields. -->
+      <!-- Source: server-scripts/Combat.cs:1388-1411 — lifetap uses remaining positive damage after shields. -->
       <li>
         Calculate <a href="#lifetap">lifetap</a> from the remaining positive damage.
       </li>
-      <!-- Source: server-scripts/Combat.cs:1386-1392,1420-1438,1473-1503 — damage after shields reaches Health unless an eligible active Parry blocks and counterattacks. -->
+      <!-- Source: server-scripts/Combat.cs:1388-1394,1422-1441,1476-1506 — damage after shields reaches Health unless an eligible active Parry blocks and counterattacks. -->
       <li>
         Reduce Hit Points by the remaining damage, or let an eligible active
         <a href="#parry">Parry</a> block it and counterattack.
@@ -335,7 +335,7 @@
       a 15% chance to consume one. That hit adds 200% extra damage instead of 50%,
       before Critical Resist reduces the bonus.
     </p>
-    <!-- Source: server-scripts/Combat.cs:1092-1103,1410-1419 — a killing hit or damage shield on a player first rolls the same 15% Radiant Aether chance and restores full Health on success. -->
+    <!-- Source: server-scripts/Combat.cs:1094-1105,1412-1421 — a killing hit or damage shield on a player first rolls the same 15% Radiant Aether chance and restores full Health on success. -->
     <p>
       Damage from a hit or a damage shield that would kill you has a 15% chance
       to consume one Radiant Aether from those slots and restore your Hit Points

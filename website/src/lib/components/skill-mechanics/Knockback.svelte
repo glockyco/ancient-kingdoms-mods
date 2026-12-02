@@ -5,7 +5,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/Combat.cs:87 (knockbackTime = 0.25f), 89 (knockbackObstacleDamageBonus = 0.0125f), 1246-1266 -->
+<!-- Source: server-scripts/Combat.cs:87 (knockbackTime = 0.25f), 89 (knockbackObstacleDamageBonus = 0.0125f), 1248-1268 -->
 <div class="space-y-1">
   <h3 class="font-semibold">Knockback</h3>
   <p class="text-muted-foreground">

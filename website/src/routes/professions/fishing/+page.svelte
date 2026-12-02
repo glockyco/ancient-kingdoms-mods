@@ -391,7 +391,7 @@
     <!-- Source: server-scripts/GatherItem.cs:730-745 — selected fish chance = drop rate + Fishing/2 + 2pp per Fisherman costume piece. -->
     <!-- Source: server-scripts/GatherItem.cs:819-850 — Fishing mastery gain and XP table. -->
     <!-- Source: server-scripts/GatherItem.cs:1126-1140 — click-window length per tier and valid response. -->
-    <!-- Source: server-scripts/Player.cs:12059-12073; server-scripts/PlayerInventory.cs:572-586 — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
+    <!-- Source: server-scripts/Player.cs:12147-12161; server-scripts/PlayerInventory.cs:607-621 — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
 
     <div class="mt-4 divide-y">
       <div class="grid gap-3 py-4 first:pt-0 md:grid-cols-[2rem_1fr]">

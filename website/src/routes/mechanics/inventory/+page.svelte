@@ -144,11 +144,11 @@
           >) or the skillbar button.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:838-844 — backpack slots reject non-backpack items. -->Backpack
+          <!-- Source: server-scripts/PlayerInventory.cs:873-879 — backpack slots reject non-backpack items. -->Backpack
           slots accept backpacks only.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:892-906 and server-scripts/BackpackItem.cs:7,11-18 — only backpacks marked Unique are blocked when the same name is already equipped. -->
+          <!-- Source: server-scripts/PlayerInventory.cs:927-941 and server-scripts/BackpackItem.cs:7,11-18 — only backpacks marked Unique are blocked when the same name is already equipped. -->
           <span class="block"
             >You can equip only one of each Unique backpack.</span
           >
@@ -157,16 +157,16 @@
           >
         </li>
         <li>
-          <!-- Source: server-scripts/UIBigBackpack.cs:317-329; server-scripts/PlayerInventory.cs:2663-2683,1059-1080 — clicking an equipped backpack moves it to the first empty base slot unless removal would lock occupied storage slots or all 24 base slots are full. -->
+          <!-- Source: server-scripts/UIBigBackpack.cs:317-329; server-scripts/PlayerInventory.cs:2698-2718,1094-1115 — clicking an equipped backpack moves it to the first empty base slot unless removal would lock occupied storage slots or all 24 base slots are full. -->
           To take a backpack off, click it in the Combined Backpack window. It moves
           to your main inventory, which needs a free slot.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:877-893 — removal or downgrade is blocked if items would be locked away. -->You
+          <!-- Source: server-scripts/PlayerInventory.cs:912-928 — removal or downgrade is blocked if items would be locked away. -->You
           cannot remove or replace a bag with a smaller one if stored items
           would lose their slots.
         </li>
-        <!-- Source: server-scripts/PlayerInventory.cs:940-950,989-995,1083-1089 — the bag drag handler blocks extended slots after the first; bank and house chest drags reject equipped bags. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:975-985,1024-1030,1118-1124 — the bag drag handler blocks extended slots after the first; bank and house chest drags reject equipped bags. -->
         <li>
           <span class="block"
             >You cannot move an equipped bag directly to the bank or a house
@@ -297,7 +297,7 @@
     <Card.Content class="space-y-5">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:413 — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:15626-15651 and 15661-15689 — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:15768-15793 and 15803-15831 — bank gold withdraw and deposit commands. -->
         <span class="block">New characters start with bank tab 1 unlocked.</span
         >
         <span class="block">Unlock additional tabs in order.</span>
@@ -414,7 +414,7 @@
         <p>
           <span class="block"
             ><!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
-            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15376-15388 — move mode hides the structure, then repositions the same one without charging gold. -->
+            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15518-15530 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
@@ -430,7 +430,7 @@
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
-          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12485-12518 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
+          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12573-12606 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
           <span class="block"
             >You can destroy an individual chest and get its full price back.</span
           >
@@ -568,20 +568,20 @@
     <Card.Content>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:496-522 — preferred slot order yields base slots first, then unlocked backpack extension slots. -->New
+          <!-- Source: server-scripts/PlayerInventory.cs:531-557 — preferred slot order yields base slots first, then unlocked backpack extension slots. -->New
           items go into base inventory slots first, then unlocked backpack
           storage slots.
         </li>
         <li>
-          <!-- Source: server-scripts/ItemSlot.cs:23-27 and PlayerInventory.cs:2447-2461 — stack increases are clamped by target max stack. -->Matching
+          <!-- Source: server-scripts/ItemSlot.cs:23-27 and PlayerInventory.cs:2482-2496 — stack increases are clamped by target max stack. -->Matching
           stacks merge up to the target stack limit.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:909-914 and 958-971 — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. PlayerInventory.cs:1717-1729 — the server validates and splits the requested amount. -->Hold
+          <!-- Source: server-scripts/PlayerInventory.cs:944-949 and 993-1006 — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. PlayerInventory.cs:1717-1729 — the server validates and splits the requested amount. -->Hold
           Shift while you drag a stack onto an empty slot, then choose how many
           items to move.
         </li>
-        <!-- Source: server-scripts/PlayerInventory.cs:989-1045,1083-1141,2369-2431 and server-scripts/PlayerBank.cs:60-79 — splitting supports carried slots and transfers to or from bank and house chest slots. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:1024-1080,1118-1176,2404-2466 and server-scripts/PlayerBank.cs:60-79 — splitting supports carried slots and transfers to or from bank and house chest slots. -->
         <li>
           <span class="block"
             >Splitting also works between inventory and bank or house chest
@@ -592,7 +592,7 @@
           >
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:973-976 — non-split, non-merge inventory drag swaps slots. -->Dragging
+          <!-- Source: server-scripts/PlayerInventory.cs:1008-1011 — non-split, non-merge inventory drag swaps slots. -->Dragging
           an item between inventory slots swaps their contents unless you split
           or merge a stack.
         </li>
@@ -742,12 +742,12 @@
     <Card.Header>
       <Card.Title>Equipment Templates</Card.Title>
       <Card.Description>
-        <!-- Source: server-scripts/PlayerEquipment.cs:32,42-47,396-398,1686-1708 — each character can use up to five equipment templates and switch between stored loadouts. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,466-473,1660-1666 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:485-494 — template 2 through 5 unlock prices. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:547-556 — template 2 through 5 unlock prices. -->
       <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {#each EQUIPMENT_TEMPLATE_ROWS as row (row.template)}
           <div
@@ -765,14 +765,14 @@
 
       <ul class="list-disc space-y-1 pl-5">
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:57-58,468-482,1687-1721 — template entries store an item hash and augment name, and switching applies all sixteen stored equipment slots. -->
+          <!-- Source: server-scripts/EquipmentTemplateSlot.cs:4-9; server-scripts/PlayerEquipment.cs:591-640 — template entries store the gear itself, and switching applies all sixteen stored equipment slots. -->
           Switching applies saved choices to all 16 equipment slots.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:42-45,409-436 and server-scripts/Database.cs:3280-3282 — characters start with template 1 unlocked, and character creation captures starting equipment into template 1. -->
+          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,510-532 and server-scripts/Database.cs:3392-3394 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
           Template 1 starts out holding the gear your character was created with.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:455-482,1657-1672 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:263-270,535-545,591-598,1631-1645 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
         <li>
           <span class="block"
             >Changing gear updates your active template automatically.</span
@@ -782,31 +782,32 @@
             the new template.</span
           >
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:526-565,596-605,679-685 and server-scripts/PlayerInventory.cs:496-522 — template selection searches equipped and carried slots, including unlocked backpack storage, for the saved item and augment pair. -->
+        <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1018-1054 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
         <li>
           <span class="block"
-            >Switching uses equipped and carried gear, including unlocked
-            backpack storage slots.</span
+            >Templates store their gear without taking up bag space.</span
           >
           <span class="block"
-            >It cannot retrieve items from the bank or a house chest.</span
+            >Replacing a piece that other templates also use keeps it in those
+            templates.</span
           >
           <span class="block"
-            >Attached augments must match the saved choice.</span
+            >Taking a piece off moves it to your bag and removes it from every
+            template.</span
           >
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:538-567,608-620 — unavailable or unusable saved items leave the destination equipment slot empty. -->
-          Missing or unusable saved items leave their equipment slots empty.
+          <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:136-149; server-scripts/PlayerEquipment.cs:622 — switching fills the new template's empty slots with wearable gear from the template being left. -->
+          Switching fills the new template's empty slots with compatible gear from
+          your current template.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:568-579,622-676 — incompatible two-handed and off-hand combinations or insufficient carried space for removed gear refuse the entire switch. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:600-620 — gear above your level, gear your class cannot use, and two-handed weapons paired with an off-hand item refuse the entire switch. -->
         <li>
-          You cannot switch to a template that pairs a two-handed weapon with an
-          off-hand item, or if the gear you take off will not fit in your
-          inventory.
+          You cannot switch to a template that holds gear your level or class
+          cannot use, or that pairs a two-handed weapon with an off-hand item.
         </li>
         <li>
-          <!-- Source: server-scripts/Database.cs:444-454,729-730,2673-2697 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
+          <!-- Source: server-scripts/Database.cs:446-451,732,2710-2718 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
           Templates belong to one character and do not carry across your other characters.
         </li>
       </ul>
@@ -840,7 +841,7 @@
           > explains what happens to carried items.</span
         >
       </p>
-      <!-- Source: server-scripts/Combat.cs:DealDamageAt; server-scripts/PlayerEquipment.cs:57-58 — after the miss or resistance check, a successful armor-breaking chance selects any of the 16 player equipment slots and removes 1–4 points from unbroken gear. -->
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; server-scripts/PlayerEquipment.cs:64-65 — after the miss or resistance check, a successful armor-breaking chance selects any of the 16 player equipment slots and removes 1–4 points from unbroken gear. -->
       <p>
         On a successful hit, an armor-breaking skill can select one of your 16
         equipment slots at random. If it holds unbroken gear, that item loses 1
@@ -858,7 +859,7 @@
           ({Math.round(skill.break_armor_prob * 100)}%)
         {/each}.
       </p>
-      <!-- Source: server-scripts/Equipment.cs:6-58 and server-scripts/PlayerEquipment.cs:194-319,1631-1642 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
+      <!-- Source: server-scripts/Equipment.cs:151-203 and server-scripts/PlayerEquipment.cs:271-396,1605-1616 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
       <p>
         <span class="block"
           >At zero durability, gear stays equipped but provides no equipment or
@@ -905,7 +906,7 @@
           >.</span
         >
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:4990-4993 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
+      <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:4997-5000 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block"
@@ -940,7 +941,7 @@
       >
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:287-317,1631-1642; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:364-394,1605-1616; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -964,7 +965,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/PlayerEquipment.cs:1597-1612,1631-1642 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:1571-1586,1605-1616 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
         <span class="block"
@@ -972,7 +973,7 @@
           bonuses.</span
         >
       </p>
-      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,322-337; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
+      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,414-429; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
       <p>
         <span class="block"
           >Mercenary armor sets grant only the three-piece attribute and
@@ -1028,9 +1029,9 @@
         a charge, starts its cooldown, and ends invisibility only when it works, so
         an interrupted scroll costs nothing. Scrolls with unlimited charges never
         run out.
-        <!-- Source: server-scripts/PlayerInventory.cs:368-373 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:403-408 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
       </p>
-      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3495-3553 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3502-3560 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
       <p>
         Moving, losing your target, starting a skill, changing or removing the
         casting item, stun, fear, death, trading, or cancelling the action

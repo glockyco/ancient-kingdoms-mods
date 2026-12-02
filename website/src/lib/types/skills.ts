@@ -420,7 +420,7 @@ export type TimingModel =
   // Warrior and Rogue generate Rage; all other classes use Mana.
   | "player_auto" // e.g. crush_strike
   // interval = cast_time × (1 − spellHaste) + 0.75s refractory; spell haste is bounded to −50%–50%.
-  // Source: server-scripts/Skills.cs:947-956, server-scripts/Player.cs:3226, server-scripts/Player.cs:refractoryPeriodSkill
+  // Source: server-scripts/Skills.cs:947-956, server-scripts/Player.cs:3233, server-scripts/Player.cs:refractoryPeriodSkill
   | "player_spell" // e.g. fire_blast, wind_shock, smite, mystic_spark
   | "companion" // flat cooldown: familiars, spells, and combat-pet skills other than index 0
   | "companion_auto" // non-familiar combat pet non-spell skill index 0: haste-reduced cooldown

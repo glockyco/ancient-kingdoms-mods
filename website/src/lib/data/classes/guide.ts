@@ -7,23 +7,23 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     attributes: {
       text: "Each Strength point adds 1 Attack Power and 10 maximum Rage. Each Constitution point adds 25 maximum Hit Points and 0.03% Block Chance. Constitution adds no Health Regeneration.",
       source:
-        "Source: server-scripts/Strength.cs:15-18,80-83; server-scripts/Constitution.cs:13-25,73-76; server-scripts/Health.cs:32-59 — Constitution adds maximum health, not recovery",
+        "Source: server-scripts/Strength.cs:15-18,80-83; server-scripts/Constitution.cs:13-25,73-76; server-scripts/Health.cs:MaxBeforeRealmScaling — Constitution adds maximum health, not recovery",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:107-114; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
     },
     rules: [
       {
         text: "Taking off your shield immediately ends Relentless Guard and Avatar of War.",
         source:
-          "Source: server-scripts/PlayerEquipment.cs:322-328 — shield removal clears both buffs",
+          "Source: server-scripts/PlayerEquipment.cs:399-405 — shield removal clears both buffs",
       },
       {
         text: "You gain Rage when your auto attacks deal damage and when a single-target physical melee hit damages you.",
         source:
-          "Source: server-scripts/Combat.cs:1148-1163,1530-1536,1454-1458 — Rage gain from targeted physical melee hits and auto attacks",
+          "Source: server-scripts/Combat.cs:1150-1165,1533-1539,1457-1461 — Rage gain from targeted physical melee hits and auto attacks",
         href: "/mechanics/combat#rage-generation",
         linkText: "Rage Formulas",
       },
@@ -38,7 +38,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:107-114; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
     },
     rules: [
       {
@@ -66,13 +66,13 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:107-114; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
     },
     rules: [
       {
         text: "You cannot cast Spirit of Wolf in a dungeon, and entering a dungeon ends it.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:849-853,1098-1101; server-scripts/Player.cs:6003-6009 — dungeon casting restriction and buff removal",
+          "Source: server-scripts/PlayerSkills.cs:849-853,1098-1101; server-scripts/Player.cs:6037-6043 — dungeon casting restriction and buff removal",
       },
       {
         text: "Companion Spirit cannot summon its bear while you already have an active pet.",
@@ -92,7 +92,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your bow goes in the off-hand slot. Your main-hand weapon stays available for melee skills.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:120-143; server-scripts/PlayerEquipment.cs:874-917 — bow slot and main-hand weapon",
+        "Source: server-scripts/ScriptableSkill.cs:120-143; server-scripts/PlayerEquipment.cs:828-871 — bow slot and main-hand weapon",
     },
     rules: [
       {
@@ -118,7 +118,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a second weapon. Weapon skills still need a weapon in your main hand.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:809-814,851-856; server-scripts/ScriptableSkill.cs:139-143 — dual wield and main-hand check",
+        "Source: server-scripts/PlayerEquipment.cs:763-768,805-810; server-scripts/ScriptableSkill.cs:139-143 — dual wield and main-hand check",
     },
     rules: [
       {
@@ -129,7 +129,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Rage does not regenerate on its own. You gain it when your auto attacks deal damage and when a single-target physical melee hit damages you. Passive skills and buffs can add regeneration.",
         source:
-          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:463-481; server-scripts/Combat.cs:1148-1163,1530-1536,1454-1458 — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
+          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:463-481; server-scripts/Combat.cs:1150-1165,1533-1539,1457-1461 — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
         href: "/mechanics/character#resources",
         linkText: "Resource Rules",
       },
@@ -144,18 +144,18 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:107-114; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-160 — shield slot and two-handed restriction",
     },
     rules: [
       {
         text: "Mystic Spark costs no Mana and gives back 35% of its damage as Mana, rounded down. Damage beyond the target's remaining Hit Points does not count.",
         source:
-          "Source: server-scripts/Combat.cs:1290-1298,1299-1348 — Mystic Spark caps mana return by target health and restores it before ward absorption",
+          "Source: server-scripts/Combat.cs:1292-1300,1301-1350 — Mystic Spark caps mana return by target health and restores it before ward absorption",
       },
       {
         text: "Mana Shield spends 1 Mana per damage point absorbed. Damage beyond your remaining Mana reaches your Hit Points and ends the shield.",
         source:
-          "Source: server-scripts/Combat.cs:1349-1379 — mana.current >= num absorbs damage without removal; insufficient mana removes Mana Shield",
+          "Source: server-scripts/Combat.cs:1351-1381 — mana.current >= num absorbs damage without removal; insufficient mana removes Mana Shield",
         href: "/skills/mana_shield",
         linkText: "Mana Shield",
       },
@@ -208,7 +208,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:107-114; server-scripts/EquipmentItem.cs:119-137,146-168 — Shield slot; two-handed restrictions and requiredClass check",
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-168 — Shield slot; two-handed restrictions and requiredClass check",
     },
     rules: [
       {

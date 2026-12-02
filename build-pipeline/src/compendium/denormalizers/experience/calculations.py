@@ -7,8 +7,8 @@ Source references:
 - Source: server-scripts/Monster.cs:CalculateRewardExp — CalculateRewardExp (monster EXP)
 - Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — zone discovery EXP
 - Source: server-scripts/GatherItem.cs:649-658 — gathering EXP by tier
-- Source: server-scripts/Player.cs:15827-15833 — crafting EXP by item quality
-- Source: server-scripts/Player.cs:13993-14000 — alchemy EXP by recipe tier
+- Source: server-scripts/Player.cs:15969-15975 — crafting EXP by item quality
+- Source: server-scripts/Player.cs:14135-14142 — alchemy EXP by recipe tier
 """
 
 import sqlite3

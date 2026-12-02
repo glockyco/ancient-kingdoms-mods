@@ -154,7 +154,7 @@
         ? "text-stat-atk"
         : "text-stat-mana",
   );
-  // Source: server-scripts/Player.cs:UpdateMercStatsByLevel,12924-12940 — the veteran percentage multiplies the class's current base-resource curve before the pool is rounded.
+  // Source: server-scripts/Player.cs:UpdateMercStatsByLevel,13020-13036 — the veteran percentage multiplies the class's current base-resource curve before the pool is rounded.
   const veteranPools = $derived.by(() => {
     const curve = pet.profile.curves[classDef.type];
     const bonus = multiplyF32(veteran, VET_MULT_PER_POINT);
@@ -174,7 +174,7 @@
     if (!deathSave) return null;
     const at = (totalVeteranPoints: number) => {
       const rank = deathSaveRank(totalVeteranPoints);
-      // Source: server-scripts/Combat.cs:1475-1481, LinearInt.cs:Get, LinearFloat.cs:Get, BuffSkill.cs:buffTime — the Rage cost is energyCosts.Get(rank) and the buff lasts buffTime.Get(rank).
+      // Source: server-scripts/Combat.cs:1478-1484, LinearInt.cs:Get, LinearFloat.cs:Get, BuffSkill.cs:buffTime — the Rage cost is energyCosts.Get(rank) and the buff lasts buffTime.Get(rank).
       return {
         rage: linearAt(
           requireLinearValue(
@@ -196,7 +196,7 @@
       now: at(veteran),
       low: at(0),
       high: at(MAX_VETERAN),
-      // Source: server-scripts/Combat.cs:1479 — the cooldown is cooldown.baseValue at every rank.
+      // Source: server-scripts/Combat.cs:1482 — the cooldown is cooldown.baseValue at every rank.
       cooldown: requireLinearValue(
         deathSave.cooldown,
         `${deathSave.id} cooldown`,
@@ -360,7 +360,7 @@
     </h2>
     <Card.Root class="bg-muted/30">
       <Card.Content class="space-y-4">
-        <!-- Source: server-scripts/Player.cs:12910-12940, Constitution.cs:13-15 — Health and Mana come from the class curve, the hire roll, veteran points, and attributes. -->
+        <!-- Source: server-scripts/Player.cs:13006-13036, Constitution.cs:13-15 — Health and Mana come from the class curve, the hire roll, veteran points, and attributes. -->
         <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
           {#if stats.health}{@render stat(
               "Maximum Hit Points",
@@ -509,7 +509,7 @@
           </div>
           <div>
             <h3 class="text-sm font-semibold">Veteran Resource Bonuses</h3>
-            <!-- Source: server-scripts/Player.cs:12674-12690,12924-12940; Health.cs:max; Mana.cs:max; Energy.cs:max; BardMercenarySkills.cs:MaximumCombatSongs — veteran points raise maximum Health and usable Mana but not maximum Rage or the Bard song limit. -->
+            <!-- Source: server-scripts/Player.cs:12762-12778,13020-13036; Health.cs:max; Mana.cs:max; Energy.cs:max; BardMercenarySkills.cs:MaximumCombatSongs — veteran points raise maximum Health and usable Mana but not maximum Rage or the Bard song limit. -->
             <p class="mt-1 text-sm">
               Your {veteran} total veteran points add about
               {formatNumber(veteranPools.health)} maximum Hit Points{veteranRaisesMana
@@ -719,7 +719,7 @@
       </h2>
       <Card.Root class="bg-muted/30">
         <Card.Content class="space-y-4 text-sm">
-          <!-- Source: server-scripts/Combat.cs:1439-1450,1473-1494 — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
+          <!-- Source: server-scripts/Combat.cs:1442-1453,1476-1497 — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
           <p>
             From level {DEATH_SAVE_MIN_LEVEL},
             <a

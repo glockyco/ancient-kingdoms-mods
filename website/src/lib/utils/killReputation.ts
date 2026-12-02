@@ -50,9 +50,10 @@ interface NpcKillReputationInput {
  * spawn levels (level_min..level_max).
  *
  * Source: server-scripts/Monster.cs:701-727 (formula),
- * 3447-3459 and 3484-3496 (party/solo reward application).
- * Improve adds (level.current + Mathf.RoundToInt(health.max / 2000)) *
- * (boss 20 / elite 10 / normal 1); decrease subtracts level.current *
+ * 3448-3460 and 3485-3497 (party/solo reward application).
+ * Improve adds (level.current + Mathf.RoundToInt(maxHealth / 2000)) *
+ * (boss 20 / elite 10 / normal 1), where maxHealth excludes the multiplayer
+ * health bonus; decrease subtracts level.current *
  * (boss 2 / elite 1 / normal 0.75).
  */
 function monsterReputationAmount(

@@ -271,13 +271,13 @@
           > for the schedule.</span
         >
       </p>
-      <!-- Source: server-scripts/PlayerEquipment.cs:190-221,259-285 — equipment and augments apply attribute bonuses. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:267-298,336-362 — equipment and augments apply attribute bonuses. -->
       <!-- Source: server-scripts/PlayerSkills.cs:1903-1925 — passive skills apply attribute bonuses. -->
       <!-- Source: server-scripts/Skills.cs:1586-1618 — active buffs can change attribute values. -->
       <p>
         Equipment, augments, passive skills, and buffs can also change your
         attributes.
-        <!-- Source: server-scripts/Player.cs:14400-14435 — reading attribute books permanently raises their listed attributes. -->
+        <!-- Source: server-scripts/Player.cs:14542-14577 — reading attribute books permanently raises their listed attributes. -->
         Reading certain
         <a
           href="/professions/lore_keeping"
@@ -314,8 +314,8 @@
       >
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Health.cs:32-59,74-86 — Constitution, equipment, augments, passive skills, and buffs raise maximum health; equipment, augments, passive skills, and healing-over-time buffs raise recovery. -->
-      <!-- Source: server-scripts/EnergyResource.cs:84-95 — resources recover only while the entity is alive. -->
+      <!-- Source: server-scripts/Health.cs:MaxBeforeRealmScaling; Health.cs:120-132 — Constitution, equipment, augments, passive skills, and buffs raise maximum health; equipment, augments, passive skills, and healing-over-time buffs raise recovery. -->
+      <!-- Source: server-scripts/EnergyResource.cs:93-104 — resources recover only while the entity is alive. -->
       <p>
         <span class="block">Every class has Hit Points.</span>
         <span class="block"
@@ -367,7 +367,7 @@
               </td>
             </tr>
             <!-- Source: server-scripts/Energy.cs:12-17,27-51 and server-scripts/Strength.cs:80-87 — rage capacity scales with Strength and baseline recovery is zero. -->
-            <!-- Source: server-scripts/Combat.cs:1132-1143,1148-1163,1530-1548,1454-1458,1577-1583 — damaging auto attacks and received single-target physical skill hits generate rage, with no melee-range check. -->
+            <!-- Source: server-scripts/Combat.cs:1134-1145,1150-1165,1533-1551,1457-1461,1580-1586 — damaging auto attacks and received single-target physical skill hits generate rage, with no melee-range check. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Rage</th>
               <td class="p-2">Warrior, Rogue</td>
@@ -406,8 +406,8 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Combat.cs:1290-1298 — Wizard Mystic Spark restores floor(35% times min(hit damage, target health before hit)) as mana. -->
-      <!-- Source: server-scripts/Combat.cs:1349-1379 — Mana Shield spends one mana per point of damage absorbed. -->
+      <!-- Source: server-scripts/Combat.cs:1292-1300 — Wizard Mystic Spark restores floor(35% times min(hit damage, target health before hit)) as mana. -->
+      <!-- Source: server-scripts/Combat.cs:1351-1381 — Mana Shield spends one mana per point of damage absorbed. -->
       <p>
         <span class="block"
           ><a
@@ -498,7 +498,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Second Specialization</h3>
         <!-- Source: server-scripts/UISkills.cs:DualSpecButton2 — second specialization unlocks at level 50 for 10,000 gold. -->
-        <!-- Source: server-scripts/UISkills.cs:292-323 — switching requires no unspent class skill points, no combat, an idle living player, and a 10-minute interval. -->
+        <!-- Source: server-scripts/UISkills.cs:286-317 — switching requires no unspent class skill points, no combat, an idle living player, and a 10-minute interval. -->
         <p>
           <span class="block"
             >At level 50, a second specialization costs 10&#8239;000 gold.</span
@@ -533,7 +533,7 @@
             >Veteran point counting and reset losses</a
           > explains how the game miscounts ranks that cost 2 veteran points.
         </p>
-        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17256-17260 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
+        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17398-17402 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
         <p>
           On some saved characters, the first specialization switch resets
           assigned attributes for free.
@@ -568,7 +568,7 @@
           resets your assigned attribute points for the same price, but not while
           a debuff is on you.
         </p>
-        <!-- Source: server-scripts/Player.cs:13091-13097,13123-13157 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
+        <!-- Source: server-scripts/Player.cs:13187-13193,13219-13253 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
         <!-- Source: server-scripts/PlayerSkills.cs:1896-1990 — each reset returns points only for its own skill pool. -->
         <p>
           <span class="block"

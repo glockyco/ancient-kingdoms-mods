@@ -13,7 +13,7 @@
 </script>
 
 <div class="space-y-1">
-  <!-- Source: server-scripts/TargetDebuffSkill.cs:111-161 (resist gate), 186-239,242-288,291-330 (removal); AreaDebuffSkill.cs:126-172 (resist gate), 197-250,253-299,302-340 (removal); Combat.cs:1711-1738 GetProbResistMagic/Disease -->
+  <!-- Source: server-scripts/TargetDebuffSkill.cs:114-164 (resist gate), 189-242,245-291,294-333 (removal); AreaDebuffSkill.cs:126-172 (resist gate), 197-250,253-299,302-340 (removal); Combat.cs:1714-1741 GetProbResistMagic/Disease -->
   <h3 class="font-semibold">
     <a
       href="/mechanics/combat#dispel"
