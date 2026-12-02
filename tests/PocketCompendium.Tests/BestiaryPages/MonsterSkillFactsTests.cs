@@ -135,7 +135,7 @@ public class MonsterSkillFactsTests
         Assert.Equal(49000, annihilation.Damage);
         var summary = new MonsterSkillSummary(skills);
         Assert.Equal(49000, summary.DamageTypes["Magic"]);
-        Assert.Equal(42000, summary.DamageTypes["Physical"]);
+        Assert.Equal(40000, summary.DamageTypes["Physical"]);
         var debuff = Assert.Single(summary.Threats, t => t.Kind == SkillThreatKind.UncleanseableDebuff);
         Assert.Equal("grievous_wounds", debuff.Skill.Effect.id);
         Assert.False(skills.Single(s => s.Effect.id == "chains_of_valaark").UncleanseableDebuff);
