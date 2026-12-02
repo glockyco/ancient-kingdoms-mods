@@ -84,7 +84,7 @@ uv run compendium citations check
 
 Then run the repository release gate and use the actual site in a browser. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
 
-Before asking to push, start the dev server and list one local URL for each change, on one page that shows it, with what changed there. A change that reaches every item page gets one example item page. Below the links, list each changelog line with its treatment from phase 4, so a wrong call shows before the deploy.
+Before asking to push, start the dev server and list one local URL for each change, on one page that shows it, with what changed there. Write each as a full URL with scheme, host and port, such as `http://127.0.0.1:5173/mechanics/world`, because a bare path cannot be opened from the terminal. A change that reaches every item page gets one example item page. Below the links, list each changelog line with its treatment from phase 4, so a wrong call shows before the deploy.
 
 The website's install guide, `/mods/install`, sends players to a fixed MelonLoader build, published as a GitHub release of this repository, because official MelonLoader cannot load the current Unity version. Settle it at every patch:
 
