@@ -68,6 +68,20 @@
           </tbody>
         </table>
       </div>
+      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:994; Skills.cs:2018; Monster.cs:3343,3369 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
+      <p>
+        <span class="block"
+          >Each player in the world after the first, up to four more, makes
+          monsters stronger: +5% maximum Hit Points and +2.5% damage.</span
+        >
+        <span class="block"
+          >Each one also adds 2 percentage points to the drop chance of
+          equipment from bosses and elites, except augments and ammunition.</span
+        >
+        <span class="block"
+          >Experience and reputation from kills stay the same.</span
+        >
+      </p>
       <!-- Source: server-scripts/Database.cs:CanCreateHardcoreCharacter — Hardcore unlocks when a saved character is level 50 or Hardcore. -->
       <p>
         The Hardcore option unlocks once one of your characters reaches level

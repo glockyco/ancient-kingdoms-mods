@@ -906,6 +906,10 @@
       "sha256": "bba70e6d94ca9131fcb93fa2cad3872c2e73aebd91195af75dca12548be889f3",
       "span": 18
     },
+    "Combat.cs:994": {
+      "sha256": "1360346c7ba1d4b49e98970760763f7427bc65d056723593cec882ae6d5a3b6a",
+      "span": 1
+    },
     "Combat.cs:998-1013": {
       "sha256": "38d26a04aa31037d47a0e2d90792958b0b2c4e5a9ae55a03e4c6a9760b33ea80",
       "span": 16
@@ -1978,6 +1982,12 @@
     "Health.cs:MaxBeforeRealmScaling": {
       "span": 0
     },
+    "Health.cs:OnStartServer": {
+      "span": 0
+    },
+    "Health.cs:UpdateRealmTier": {
+      "span": 0
+    },
     "Health.cs:max": {
       "span": 0
     },
@@ -2468,9 +2478,17 @@
       "sha256": "2b208e05731d401635650628a723f4be5a8beb08b49efe2c30e9110d5be2aa9b",
       "span": 66
     },
+    "Monster.cs:3343": {
+      "sha256": "c4986340f5f25661cf9e8886ca0e85369d5dbe2f242a67e55c0d6d19c6602e90",
+      "span": 1
+    },
     "Monster.cs:3364-3369": {
       "sha256": "30c45b9bc2a8ed718635dcb31be87c7bf9b4db994eb8fb1b9fbb1f339c51ad55",
       "span": 6
+    },
+    "Monster.cs:3369": {
+      "sha256": "228cc0c9870ec4ee1aae23d5ae17fef2f1b40fa8f89a03744499d3ff7743fd53",
+      "span": 1
     },
     "Monster.cs:3418-3446": {
       "sha256": "ce2baeb61ea9cdbe26ece1914c9c19392c2b346b2e025fb8cbeb909291ef1b33",
@@ -5006,6 +5024,18 @@
       "sha256": "3e13b7703edced5f3016e98239a2d0b353d8a643e0e3de51f08fcf462931d42f",
       "span": 1
     },
+    "RealmStrength.cs:DropChance": {
+      "span": 0
+    },
+    "RealmStrength.cs:ScaleDamage": {
+      "span": 0
+    },
+    "RealmStrength.cs:ScaleHealth": {
+      "span": 0
+    },
+    "RealmStrength.cs:TierFor": {
+      "span": 0
+    },
     "RegionalEventActivities.cs:150": {
       "sha256": "8091066850c40a0c8b12cd5418a32134c9d34dde8b1844fcf6ef63c73cc73071",
       "span": 1
@@ -5463,6 +5493,10 @@
     "Skills.cs:2005-2010": {
       "sha256": "222af009841bac951facc8e812a3fd65a2146c77ea5f5e511f6de8dc8cd734cd",
       "span": 6
+    },
+    "Skills.cs:2018": {
+      "sha256": "d787183b6b1835eb106f5d5d13f5befc8f413690a3b20b5fb3a432abef08b0ea",
+      "span": 1
     },
     "Skills.cs:247-249": {
       "sha256": "ed9fa4f4e7cbc39de6f7ee1763936d767609635c82e1f535462c0e3f84dbea44",
