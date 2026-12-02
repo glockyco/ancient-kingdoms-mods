@@ -58,7 +58,7 @@ describe("skill effect summaries", () => {
     // Source: server-scripts/Wisdom.cs:GetHealBonus,GetHealingPerSecondBuffBonus — direct heals and short heals over time scale differently.
     expect(summary("healing")).toContain("0.3% more per WIS");
     expect(summary("early_spring")).toContain("0.4% more per WIS");
-    expect(summary("fortitude")).toContain("+2 per WIS");
+    expect(summary("fortitude")).toContain("+180% of WIS");
     expect(summary("venom_of_the_grave")).toContain("% of INT");
   });
 
