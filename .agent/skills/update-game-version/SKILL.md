@@ -12,9 +12,11 @@ Do the update in this session, because handing parts of it to subagents loses co
 
 See `scripts/update-server-scripts.sh` for the evidence-acquisition commands and snapshot behavior.
 
+Read the target version's Steam build ID from the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/), which names each released version's build. A stale client reports the old build as current, so only that ID proves the update arrived.
+
 The Steam application manifest proves which build is installed. If it stays on the old build after `build-tool update`, inspect `content_log.txt`. No new activity means the request reached a stale client. Do not repeat the request.
 
-Stop the complete CrossOver bottle. Preserve and remove `Steam/appcache/appinfo.vdf`. Start Steam normally, then wait for a new `[Logged On]` entry in `connection_log.txt`. Rerun `build-tool update`. The manifest must name the new build before decompilation starts.
+Stop the complete CrossOver bottle with `WINEPREFIX=<bottle> <CrossOver bin>/wineserver -k`, and confirm that no `steam.exe` remains, because a running client writes `appinfo.vdf` back. Move `Steam/appcache/appinfo.vdf` aside as `appinfo.vdf.pre-<version>` in the same directory. Start Steam normally, then wait for a new `[Logged On]` entry in `connection_log.txt`. Rerun `build-tool update`. The manifest must name the target build before decompilation starts.
 
 Read focused diffs for every game field used by DataExporter and every mechanic named by the changelog. When a diff touches a cited region, confirm that the anchor still names the code its claim describes. Verification compares content, so a passing check proves that the region did not change, not that the claim describes it.
 
@@ -84,7 +86,16 @@ uv run compendium citations check
 
 Then run the repository release gate and use the actual site in a browser. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
 
-Before asking to push, start the dev server and list one local URL for each change, on one page that shows it, with what changed there. Write each as a full URL with scheme, host and port, such as `http://127.0.0.1:5173/mechanics/world`, because a bare path cannot be opened from the terminal. A change that reaches every item page gets one example item page. Below the links, list each changelog line with its treatment from phase 4, so a wrong call shows before the deploy.
+Before asking to push, start the dev server and list one entry per page that shows a change: its full URL with scheme, host and port, because a bare path cannot be opened from the terminal, what is different there with the old value where one existed, and the changelog line it answers. Name the input to try where a calculator or example shows the change. A change that reaches every item page gets one example item page. Below the entries, list only the changelog lines that no page shows, each with its treatment from phase 4, so a wrong call shows before the deploy. For example:
+
+```markdown
+- http://127.0.0.1:5173/mechanics/combat#buffs-and-debuffs: Wisdom adds 180% instead of 200% to maximum Hit Points, and the calculator's default example now gives +114 Armor Class (0.10.6.3: "Reduced the Wisdom bonus to max health and AC buffs by 10%")
+- http://127.0.0.1:5173/mechanics/world: new paragraph on how each extra player strengthens monsters and boss loot (0.10.6.2: "each additional player increases monster HP")
+
+Not shown on a page:
+- Carried by the export: Wurmslayer, stack sizes, Valaark nerfs
+- Nothing: chat speech bubble, journal tab fix
+```
 
 The website's install guide, `/mods/install`, sends players to a fixed MelonLoader build, published as a GitHub release of this repository, because official MelonLoader cannot load the current Unity version. Settle it at every patch:
 
@@ -93,6 +104,8 @@ The website's install guide, `/mods/install`, sends players to a fixed MelonLoad
 - The installed loader needed a change to load the game: rebuild the release from the loader that works locally, or delete it and change `mods/INSTALL.md` and the install guide's download.
 
 To rebuild, start from the current release asset, which carries the player `README.txt` and `Source/`. Replace `version.dll` and `MelonLoader/` from the working game install, and `Mods/FieldDefaultValueHookFix.dll` from `website/static/mods/`. Leave out `Logs/`, `Latest.log`, `cpp2il_out/` and `Il2CppAssemblies/`, because the assemblies are derived from the game's code. In `Config.cfg`, set `GameAssemblyHash = ""` and `OldFiles = []` so the first start regenerates them. Write the player `README.txt` from `mods/INSTALL.md`, the steps the install guide shows, and update `Source/README.txt` and the patches to match the build. Test the zip in the game install with the original files moved aside: regeneration, main menu, and world entry on the scratch database. A new Unity version needs a new tag, so update the install guide's download link with it.
+
+A mod whose shipped code or text changed since its last release tag needs a new release, so players do not keep stale rules. Follow the mod release steps in `CONTRIBUTING.md`, and commit and tag it before asking to push.
 
 Commit coherent concerns as they pass, in this order:
 
@@ -105,7 +118,7 @@ Commit coherent concerns as they pass, in this order:
 7. map artifacts
 8. version publication
 
-The pre-commit hooks read the working tree, not the staged change. A staged source file runs `citations check`, and a staged schema, loader, or redaction file runs `redactions check`. Sync the citation ledger in the commit that adds its citations, with later concerns' edits set aside while you sync. When the exporter contract changes the schema or a loader, commit the redaction ledger before it.
+The pre-commit hooks read the working tree, not the staged change. A staged source file runs `citations check`, and a staged schema, loader, or redaction file runs `redactions check`. Sync the citation ledger in the commit that adds its citations, with later concerns' edits set aside while you sync. When the exporter contract changes the schema or a loader, commit the redaction ledger before it. The parity hooks regenerate the fixtures in `tests/PocketCompendium.Tests/Fixtures/` from the rebuilt database and fail while the regenerated file is unstaged, so stage a fixture with the first commit that triggers its hook, even when that commit belongs to an earlier concern in this order.
 
 Use `skill://commit-policy`. Do not hold a completed concern for a later big-bang split.
 
