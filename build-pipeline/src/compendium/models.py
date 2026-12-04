@@ -458,6 +458,8 @@ class ItemData(BaseModel):
     weapon_proc_on_spell_cast: bool = False
     weapon_proc_on_direct_heal: bool = False
     weapon_mining_success_bonus: float = 0.0
+    ammo_damage_type: str | None = None
+    ammo_crafted_arrow: bool = False
     # Repair gold per missing durability point; 0 uses the sell-price formula.
     repair_gold_per_durability: int = 0
     fragment_amount_needed: int = 0

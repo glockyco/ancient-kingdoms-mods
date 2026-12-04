@@ -151,7 +151,10 @@ public class ItemData
     public string recipe_potion_learned_id { get; set; }
 
     // === AmmoItem fields (when item_type = ammo) ===
-    // AmmoItem extends EquipmentItem with no additional fields
+    /// <summary>Damage type a readied arrow gives Archer Shot (AmmoItem.arrowElement); null for other items.</summary>
+    public string ammo_damage_type { get; set; }
+    /// <summary>Crafted from arrows at a Craft Station (AmmoItem.craftedArrow).</summary>
+    public bool ammo_crafted_arrow { get; set; }
 }
 
 public class AugmentSkillBonus

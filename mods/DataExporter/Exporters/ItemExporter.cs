@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DataExporter.Models;
+using DataExporter.Skills;
 using Il2CppInterop.Runtime;
 using MelonLoader;
 using UnityEngine;
@@ -173,6 +174,7 @@ public class ItemExporter : BaseExporter
             PopulateMonsterScrollFields(scriptableItem, itemData);
             PopulateStructureFields(scriptableItem, itemData);
             PopulateWeaponFields(scriptableItem, itemData);
+            PopulateAmmoFields(scriptableItem, itemData);
             PopulateAugmentFields(scriptableItem, itemData);
             PopulateTreasureMapFields(scriptableItem, itemData);
             PopulateFragmentFields(scriptableItem, itemData);
@@ -499,6 +501,16 @@ public class ItemExporter : BaseExporter
         if (structureItem == null) return;
 
         itemData.structure_price = structureItem.price;
+    }
+
+    // Source: server-scripts/AmmoItem.cs:arrowElement,craftedArrow — a crafted arrow's damage type replaces Archer Shot's.
+    private void PopulateAmmoFields(Il2Cpp.ScriptableItem item, ItemData itemData)
+    {
+        var ammoItem = item.TryCast<Il2Cpp.AmmoItem>();
+        if (ammoItem == null) return;
+
+        itemData.ammo_damage_type = SkillClassification.ExportDamageType(ammoItem.arrowElement);
+        itemData.ammo_crafted_arrow = ammoItem.craftedArrow;
     }
 
     private void PopulateWeaponFields(Il2Cpp.ScriptableItem item, ItemData itemData)

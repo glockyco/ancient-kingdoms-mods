@@ -62,6 +62,12 @@
     "AmbientWorldPopulation.cs:VisitTavern": {
       "span": 0
     },
+    "AmmoItem.cs:arrowElement": {
+      "span": 0
+    },
+    "AmmoItem.cs:craftedArrow": {
+      "span": 0
+    },
     "AreaBuffSkill.cs:16-18": {
       "sha256": "07d3ca4f05e26d24f69bc4fbcd86457001866bd1411bc4259e31276b463df39a",
       "span": 3

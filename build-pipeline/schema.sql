@@ -497,6 +497,10 @@ CREATE TABLE items (
     repair_gold_per_durability INTEGER NOT NULL DEFAULT 0,
     weapon_required_ammo_id TEXT REFERENCES items(id),
     weapon_required_ammo_withheld INTEGER NOT NULL DEFAULT 0 CHECK (weapon_required_ammo_withheld IN (0,1)),
+    -- Damage type a readied arrow gives Archer Shot; NULL for non-ammo items. Source: server-scripts/AmmoItem.cs:arrowElement
+    ammo_damage_type TEXT CHECK (ammo_damage_type IS NULL OR ammo_damage_type IN ('Physical','Magic','Poison','Fire','Cold','Disease')),
+    -- Crafted from arrows at a Craft Station. Source: server-scripts/AmmoItem.cs:craftedArrow
+    ammo_crafted_arrow INTEGER NOT NULL DEFAULT 0 CHECK (ammo_crafted_arrow IN (0,1)),
     fragment_amount_needed INTEGER DEFAULT 0,
     fragment_result_item_id TEXT REFERENCES items(id),
     fragment_result_item_withheld INTEGER NOT NULL DEFAULT 0 CHECK (fragment_result_item_withheld IN (0,1)),
@@ -1844,8 +1848,8 @@ CREATE TABLE pet_skills (
 -- Canonical acquisition facts. Private staging is consumed before closure.
 CREATE TABLE acquisition_methods (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
-    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','arrow_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','arrow_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
     setup_method_id TEXT REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     rooted INTEGER NOT NULL DEFAULT 0 CHECK (rooted IN (0,1)),
     source_level_hint INTEGER
