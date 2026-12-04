@@ -48,7 +48,7 @@
   </p>
   <!-- Source: server-scripts/MountItem.cs:68-71 — removes reaperForm.formSkill before mounting. -->
   <!-- Source: server-scripts/Skills.cs:OnDeath — buffs without remainAfterDeath are removed. -->
-  <!-- Source: server-scripts/UIBuffs.cs:340-360; server-scripts/Player.cs:12487-12511 — Reaper Form can be removed through the buff bar. -->
+  <!-- Source: server-scripts/UIBuffs.cs:340-360; server-scripts/Player.cs:12657-12681 — Reaper Form can be removed through the buff bar. -->
   <!-- Source: server-scripts/PlayerSkills.cs:TryUse — an active form can be dismissed before fear and stun checks. -->
   <p class="text-muted-foreground">
     It ends when you use the skill again (even while feared or stunned), remove
@@ -60,7 +60,7 @@
     The form persists when you log out and back in.
   </p>
   <!-- Source: server-scripts/Player.cs:HasActiveAppearanceIllusion — active NecromancerReaperFormSkill is an appearance illusion. -->
-  <!-- Source: server-scripts/Player.cs:11476-11479 — HasActiveAppearanceIllusion blocks the barber. -->
+  <!-- Source: server-scripts/Player.cs:11646-11649 — HasActiveAppearanceIllusion blocks the barber. -->
   <p class="text-muted-foreground">
     The barber cannot change your appearance while the form is active.
   </p>

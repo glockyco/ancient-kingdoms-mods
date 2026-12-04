@@ -4,7 +4,7 @@ import { iround, multiplyF32 } from "$lib/calculation/unity-math";
 import { formatNumber } from "$lib/utils/format";
 import { MAX_HEALTH, MAX_MANA, situational } from "./inputs";
 
-// Source: server-scripts/Player.cs:15438-15445,16624-16628; server-scripts/EnergyResource.cs:22-36 — XP fractions and resurrection resources round to even, restored Mana is capped independently.
+// Source: server-scripts/Player.cs:15667-15674,16853-16857; server-scripts/EnergyResource.cs:22-36 — XP fractions and resurrection resources round to even, restored Mana is capped independently.
 export function deathRecovery(): Calculation {
   return {
     steps: [

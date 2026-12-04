@@ -497,7 +497,7 @@ function relicDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function bookDescription(item: Item): string {
-  // Source: server-scripts/BookItem.cs:28-32; Player.cs:5774-5809 — one-time read,
+  // Source: server-scripts/BookItem.cs:28-32; Player.cs:5872-5907 — one-time read,
   // permanent attribute increase, then consumed.
   const gains: string[] = [];
   if (item.book_strength_gain > 0)
@@ -528,12 +528,12 @@ function bookDescription(item: Item): string {
 }
 
 function mountDescription(item: Item): string {
-  // Source: server-scripts/MountItem.cs:8 and Player.cs:115-123,645-649.
+  // Source: server-scripts/MountItem.cs:8 and Player.cs:123-131,653-657.
   return `Mount with a speed of ${formatNumber(item.mount_speed, { decimals: 2 })}.${levelGate(item.level_required)} Cannot be mounted in dungeons or in combat.`;
 }
 
 function backpackDescription(item: Item): string {
-  // Source: server-scripts/BackpackItem.cs:7,9, server-scripts/PlayerInventory.cs:495-506,927-941 (IsUniqueBackpackAlreadyEquipped)
+  // Source: server-scripts/BackpackItem.cs:7,9, server-scripts/PlayerInventory.cs:707-718,1138-1152 (IsUniqueBackpackAlreadyEquipped)
   // — numSlots adds inventory capacity, and isUnique restricts duplicate equipped backpacks by nameItem.
   const slots = item.backpack_slots > 0 ? item.backpack_slots : 0;
   const slotPhrase =
@@ -630,7 +630,7 @@ function augmentDescription(item: Item): string {
       : "";
     return `Bonuses for ${item.augment_armor_set_name}${classRestrictionPhrase(item.class_required)}.${attributePhrase}${skillPhrase}`;
   }
-  // Source: server-scripts/UICraftingStation.cs:152; server-scripts/Utils.cs:defensiveEquipment — defensive augments fit armor and shields, offensive ones every other equipment category.
+  // Source: server-scripts/UICraftingStation.cs:168; server-scripts/Utils.cs:defensiveEquipment — defensive augments fit armor and shields, offensive ones every other equipment category.
   const fits = item.augment_is_defensive
     ? "armor or a shield"
     : "a weapon or other non-armor equipment";
@@ -673,7 +673,7 @@ function mergeDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function structureDescription(item: Item): string {
-  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15077-15081,14023-14038
+  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15306-15310,14252-14267
   // — players buy a named house, then place CustomStructureItems inside it.
   const price =
     item.structure_price > 0
@@ -1717,7 +1717,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   // Source: server-scripts/NecromancerDeathBloomSkill.cs:CorrectedTarget — another living Player or non-familiar Pet only.
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet — owned living combat pet, not a familiar or mercenary.
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — toggles the form buff.
-  // Source: server-scripts/PlayerSkills.cs:720-743 — using a toggle stance again ends it.
+  // Source: server-scripts/PlayerSkills.cs:826-849 — using a toggle stance again ends it.
   // Source: server-scripts/SummonSkill.cs:56 — Necromancer non-familiar summons can replace an active pet when MatchesPet is false.
   const typeLabel = skill.is_necromancer_death_bloom
     ? "Hit Points-sacrificing heal for another player or non-familiar pet"
@@ -1747,7 +1747,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   //   regular character level, available veteran points, and spent points.
   // Source: server-scripts/PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32 — subtracts upgradeRequiredSkillPoints
   //   available veteran points before increasing the skill level.
-  // Source: server-scripts/Player.cs:8094-8104 and ScriptableSkill.cs:433-435
+  // Source: server-scripts/Player.cs:8192-8202 and ScriptableSkill.cs:433-435
   //   — requiredSpentPoints means already-spent veteran points, not veteran
   //   level.
   // Veteran-tree skills with no player classes are mercenary-side veteran
@@ -1800,7 +1800,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
 // Pets
 // =============================================================================
 //
-// Source: server-scripts/SummonSkill.cs:100; Player.cs:12748-12762,UpdateMercStatsByLevel — familiar level follows
+// Source: server-scripts/SummonSkill.cs:100; Player.cs:12918-12932,UpdateMercStatsByLevel — familiar level follows
 // summoning skill rank, companions match the summoner up to Level.max, and
 // mercenaries hire at player level and gain attributes per level.
 
@@ -1856,7 +1856,7 @@ function petOriginPhrase(input: PetDescriptionInput): string {
       }
       return ` Summoned by a class skill. Its level matches yours, up to level ${input.level_max}.`;
     case "Mercenary":
-      // Source: server-scripts/Player.cs:12748-12762; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
+      // Source: server-scripts/Player.cs:12918-12932; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
       return " Hire one from any Mercenary Recruiter. Its level matches yours.";
   }
 }
@@ -1936,7 +1936,7 @@ export function altarDescription(altar: AltarDescriptionInput): string {
 // =============================================================================
 //
 // Role labels come from curated class metadata.
-// Source: server-scripts/Player.cs:1750-1776 — classes display Mana, Rage or Active Songs.
+// Source: server-scripts/Player.cs:1811-1837 — classes display Mana, Rage or Active Songs.
 
 interface ClassDescriptionInput {
   name: string;

@@ -86,7 +86,7 @@
   const activeRoles = $derived(getActiveRoles(data.npc.roles));
   const specialMechanics = $derived(getNpcSpecialMechanics(data.npc.id));
 
-  // Source: server-scripts/Npc.cs:1764-1770; server-scripts/Player.cs:16685-16712 — renewal uses gold when priced and resets respawn timers for monsters in the target zone.
+  // Source: server-scripts/Npc.cs:1764-1770; server-scripts/Player.cs:16914-16941 — renewal uses gold when priced and resets respawn timers for monsters in the target zone.
   // Source: server-scripts/UINpcTrading.cs:931-939 — Charisma can reduce the fee for ordinary dungeons by up to 25%.
   function getRoleDescription(role: RoleConfig): string {
     if (role.key === "is_renewal_sage") {

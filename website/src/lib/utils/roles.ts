@@ -186,7 +186,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="text-blue-600 dark:text-blue-400 hover:underline">Primal Essence</a>.',
     details: ["Broken equipment cannot be traded."],
   },
-  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:478 — tab costs use the unlocked count, which starts at one.
+  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:486 — tab costs use the unlocked count, which starts at one.
   is_bank: {
     description: "Gives you access to your bank.",
     details: [
@@ -209,7 +209,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="text-blue-600 dark:text-blue-400 hover:underline">Token of Redemption</a>.`,
     ],
   },
-  // Source: server-scripts/Player.cs:5642-5657,13304-13322 — reset clears the current specialization allocation and refuses curses or debuffs.
+  // Source: server-scripts/Player.cs:5740-5755,13533-13551 — reset clears the current specialization allocation and refuses curses or debuffs.
   is_reset_attributes: {
     description: "Resets attribute points for your current specialization.",
     details: [

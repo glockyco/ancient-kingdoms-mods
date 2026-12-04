@@ -101,12 +101,12 @@ internal static class SkillEffectFormatter
             parts.Add($"+{FormatPercent(skill.bard_song_duration_bonus_per_level)} song duration per rank");
         if (skill.extra_gather_item_chance != 0)
             parts.Add($"{FormatPercent(skill.extra_gather_item_chance)} chance for an extra gathered item");
-        // Source: server-scripts/FoodItem.cs:Use; Pet.cs:2261-2272 — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
+        // Source: server-scripts/FoodItem.cs:Use; Pet.cs:2277-2288 — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
         if (skill.food_and_drink_buff_duration_bonus_per_level != 0)
             parts.Add($"+{FormatPercent(skill.food_and_drink_buff_duration_bonus_per_level)} duration per rank for your food & drink buffs and your mercenaries' food buffs, not festive food");
         if (skill.is_necromancer_reaper_form)
             parts.Add("toggle form");
-        // Source: server-scripts/PlayerSkills.cs:720-743; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
+        // Source: server-scripts/PlayerSkills.cs:826-849; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
         if (skill.is_toggle_stance)
             parts.Add("toggle stance");
         // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.
@@ -454,7 +454,7 @@ internal static class SkillEffectFormatter
             parts.Add(skill.ignores_see_invisibility ? "grants invis, even vs see invis" : "grants invis");
         // A buff carrying illusionRace redraws the wearer as that race until it ends.
         // Source: server-scripts/BuffSkill.cs:illusionRace,90-100 (illusionRace, HasAppearanceIllusion),
-        // server-scripts/Player.cs:7505-7515 (ReSkinPlayer picks the illusion race)
+        // server-scripts/Player.cs:7603-7613 (ReSkinPlayer picks the illusion race)
         if (!string.IsNullOrWhiteSpace(skill.illusion_race))
             parts.Add($"{skill.illusion_race} illusion");
         if (skill.is_mana_shield)

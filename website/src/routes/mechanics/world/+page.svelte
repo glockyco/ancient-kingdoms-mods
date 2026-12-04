@@ -87,7 +87,7 @@
         The Hardcore option unlocks once one of your characters reaches level
         50, or once you have a Hardcore character.
       </p>
-      <!-- Source: server-scripts/Player.cs:4538-4545,11943-11946 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
+      <!-- Source: server-scripts/Player.cs:4604-4611,12113-12116 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block"
           >Hardcore death deletes that character instead of allowing a normal
@@ -222,7 +222,7 @@
       <!-- Source: server-scripts/UsableItem.cs:30-39 — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
       <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget — a bind scroll is refused in a dungeon. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:849-853 — a bind spell is refused in a dungeon. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:955-959 — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block"
           ><a
@@ -251,7 +251,7 @@
           Travel scrolls work in every other dungeon.</span
         >
       </p>
-      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16373-16385 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
+      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16602-16614 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
       <p>
         <span class="block"
           >A <a
@@ -329,7 +329,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Player.cs:6028-6043,3972-3974, server-scripts/Skills.cs:1510-1530, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
+      <!-- Source: server-scripts/Player.cs:6126-6141,4038-4040, server-scripts/Skills.cs:1510-1530, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
       <p>
         <span class="block"
           >Passing through a portal ends invisibility, including Resurrection

@@ -722,7 +722,7 @@
           20&#8239;000 XP. Resetting refunds only 1 of the 2 points.
         </p>
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Player.cs:13219-13254; server-scripts/Npc.cs:1848-1866; server-scripts/PlayerSkills.cs:1947-1974 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
+          <!-- Source: server-scripts/Player.cs:13448-13483; server-scripts/Npc.cs:1848-1866; server-scripts/PlayerSkills.cs:2053-2080 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}
             <a
               href="/npcs/{data.veteranMaster.id}"
@@ -1038,12 +1038,12 @@
         </p>
         <!-- Source: server-scripts/Monster.cs:OnDeath — double XP applies to kills -->
         <!-- Source: server-scripts/GatherItem.cs:659,845 — double XP applies to gathering -->
-        <!-- Source: server-scripts/Player.cs:15721-15734 — double XP applies to alchemy -->
-        <!-- Source: server-scripts/Player.cs:15729-15734 — double XP applies to scribing -->
+        <!-- Source: server-scripts/Player.cs:15950-15963 — double XP applies to alchemy -->
+        <!-- Source: server-scripts/Player.cs:15958-15963 — double XP applies to scribing -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — double XP applies to crafting and cooking -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String — Double XP applies to attaching augments. -->
         <!-- Source: server-scripts/PlayerQuests.cs:723-724 — no double XP for quests -->
-        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15299-15302 — no double XP for zone discovery -->
+        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15528-15531 — no double XP for zone discovery -->
         <p class="text-sm text-muted-foreground">
           <span class="block"
             >Double XP buffs double the XP you earn from kills, gathering,
@@ -1252,7 +1252,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:15721-15728 — alchemy XP by recipe tier -->
+      <!-- Source: server-scripts/Player.cs:15950-15957 — alchemy XP by recipe tier -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1318,8 +1318,8 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:15969-15975 — cooking XP by item quality (same table as crafting) -->
-      <!-- Source: server-scripts/Player.cs:15985-16020 — cooking branch awards XP on success only -->
+      <!-- Source: server-scripts/Player.cs:16198-16204 — cooking XP by item quality (same table as crafting) -->
+      <!-- Source: server-scripts/Player.cs:16214-16249 — cooking branch awards XP on success only -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1358,7 +1358,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:15969-15975 — crafting XP by item quality -->
+      <!-- Source: server-scripts/Player.cs:16198-16204 — crafting XP by item quality -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1450,7 +1450,7 @@
       <Card.Description>
         Experience earned the first time you discover a zone.
       </Card.Description>
-      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15299-15302 — no multipliers apply to zone discovery XP -->
+      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15528-15531 — no multipliers apply to zone discovery XP -->
     </Card.Header>
     <Card.Content class="space-y-4">
       <!-- Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — discovery XP amounts -->

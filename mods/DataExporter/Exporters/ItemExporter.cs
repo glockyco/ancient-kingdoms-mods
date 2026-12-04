@@ -590,7 +590,7 @@ public class ItemExporter : BaseExporter
                 }
             }
         }
-        // Source: server-scripts/AugmentItem.cs:isDefensiveAugment; Utils.cs:229-239; UICraftingStation.cs:152 — isDefensiveAugment: true=Defensive (Head/Chest/Legs/Feet/Hands/Bracers/Belt/Shield), false=Offensive (every other equipment category)
+        // Source: server-scripts/AugmentItem.cs:isDefensiveAugment; Utils.cs:defensiveEquipment; UICraftingStation.cs:168 — isDefensiveAugment: true=Defensive (Head/Chest/Legs/Feet/Hands/Bracers/Belt/Shield), false=Offensive (every other equipment category)
         itemData.augment_is_defensive = augmentItem.isDefensiveAugment;
         // Source: server-scripts/AugmentItem.cs:CanUpgrade — the game's check validates quality, next reference, stacking and defensive affinity.
         itemData.augment_next_quality_id = augmentItem.CanUpgrade
