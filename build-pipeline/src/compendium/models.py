@@ -1613,6 +1613,7 @@ class HousingCatalogEntry(BaseModel):
 
     item_id: str
     workstations: list[HousingWorkstation]
+    role: Literal["workstation", "bed", "wardrobe", "bookcase", "house_chest"] | None
 
 
 class SeasonConfig(BaseModel):
@@ -1632,6 +1633,7 @@ class GameConfigData(BaseModel):
 
     lockpicks_item_id: str
     housing_catalog: list[HousingCatalogEntry]
+    rest_buff_skill_id: str
     journal_fish_item_ids: list[str]
     trash_fish_item_ids: list[str]
     special_items: dict[str, str | None]

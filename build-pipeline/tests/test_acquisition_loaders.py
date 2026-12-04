@@ -297,8 +297,10 @@ def test_game_config_retains_ordered_fishing_and_home_offers(tmp_path):
                         ],
                     }
                 ],
+                "role": "workstation",
             }
         ],
+        "rest_buff_skill_id": "sleeps_refresh",
         "seasons": [
             {
                 "id": "halloween",
@@ -343,6 +345,7 @@ def test_game_config_requires_seasons_with_shop_items():
                 "trash_fish_item_ids": [],
                 "special_items": {},
                 "housing_catalog": [],
+                "rest_buff_skill_id": "sleeps_refresh",
                 "seasons": [
                     {"id": "halloween", "buff_skill_id": "b", "shop_item_ids": []}
                 ],

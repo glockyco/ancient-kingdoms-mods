@@ -39,6 +39,7 @@ from compendium.loaders.core import (
     load_crafting_stations,
     load_game_config,
     load_gather_items,
+    load_house_furniture,
     load_houses,
     load_items,
     load_monster_skills,
@@ -252,6 +253,13 @@ DATASETS: tuple[Dataset, ...] = (
         ("items", "_acquisition_input_items"),
         after=("zones", "skills"),
         handler=_plain(load_items),
+    ),
+    Dataset(
+        "house_furniture",
+        ("game_config.json",),
+        ("house_furniture",),
+        after=("items", "skills"),
+        handler=_plain(load_house_furniture),
     ),
     Dataset("fish", ("fish.json",), ("fish",), after=("items",), model=FishData),
     Dataset(

@@ -343,6 +343,19 @@ CREATE TABLE houses (
 CREATE INDEX idx_houses_zone ON houses(zone_id);
 CREATE INDEX idx_houses_price ON houses(base_price);
 
+-- One row per piece the house panel sells, in the panel's order. role is what the
+-- placed piece does, and is NULL for decoration. A bed's row names the buff
+-- resting in it grants.
+-- Source: server-scripts/HousingManager.cs:strucItems; Structure.cs:isBed,isWardrobe;
+-- Bookcase.cs; ChestHouse.cs; Player.cs:AddSleepBuff.
+CREATE TABLE house_furniture (
+    item_id TEXT PRIMARY KEY REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED,
+    ordinal INTEGER NOT NULL UNIQUE,
+    role TEXT CHECK (role IN ('workstation', 'bed', 'wardrobe', 'bookcase', 'house_chest')),
+    rest_buff_skill_id TEXT REFERENCES skills(id) DEFERRABLE INITIALLY DEFERRED,
+    CHECK ((role IS 'bed') = (rest_buff_skill_id IS NOT NULL))
+);
+
 
 -- =============================================================================
 -- VIRTUES

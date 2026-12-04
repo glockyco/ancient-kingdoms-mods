@@ -1607,3 +1607,22 @@ def load_seasons(conn: sqlite3.Connection, export_dir: Path) -> None:
         ],
     )
     conn.commit()
+
+
+def load_house_furniture(conn: sqlite3.Connection, export_dir: Path) -> None:
+    """Publish the house panel's furniture in its order, with what each piece does."""
+    with open(export_dir / "game_config.json", encoding="utf-8") as f:
+        config = GameConfigData.model_validate(json.load(f))
+    conn.executemany(
+        "INSERT INTO house_furniture (item_id, ordinal, role, rest_buff_skill_id) VALUES (?,?,?,?)",
+        [
+            (
+                entry.item_id,
+                ordinal,
+                entry.role,
+                config.rest_buff_skill_id if entry.role == "bed" else None,
+            )
+            for ordinal, entry in enumerate(config.housing_catalog)
+        ],
+    )
+    conn.commit()

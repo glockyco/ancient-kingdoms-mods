@@ -96,6 +96,9 @@ PROVIDES: frozenset[tuple[str, str]] = frozenset(
         ("luck_tokens", "fragment_token_id"),
         # A season gives its buff to every online player while it runs.
         ("seasons", "buff_skill_id"),
+        # The house panel sells its furniture, and resting in a bed grants a buff.
+        ("house_furniture", "item_id"),
+        ("house_furniture", "rest_buff_skill_id"),
         # A shrine gives its virtue's blessing, and the virtue grants that skill.
         ("virtue_shrines", "virtue_id"),
         ("virtues", "blessing_skill_id"),

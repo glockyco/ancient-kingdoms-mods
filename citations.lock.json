@@ -384,6 +384,9 @@
       "sha256": "7d83a1814e1ad3816b63ae21a21b10438965cf206ccba5a549ebfd8eda30a59e",
       "span": 5
     },
+    "Bookcase.cs": {
+      "span": 0
+    },
     "Bookcase.cs:IsInRange": {
       "span": 0
     },
@@ -560,6 +563,9 @@
     "ChanneledTargetDamageSkill.cs:24-47": {
       "sha256": "02d3fc94261f092ab06ae38dcff2d2bc1ef3b426968c93ba0a2f77d1af8353b7",
       "span": 24
+    },
+    "ChestHouse.cs": {
+      "span": 0
     },
     "ChestHouse.cs:167-175": {
       "sha256": "7bc920b10354e7828a8040b83814531c47d8fec606891be79438d4b8a856a848",
@@ -3882,6 +3888,9 @@
       "sha256": "1c4104be15264be2613972c6577c07b9ff4b659f74c1fbe9ac819e7e30287523",
       "span": 18
     },
+    "Player.cs:AddSleepBuff": {
+      "span": 0
+    },
     "Player.cs:ApplyVirtueFactionGain": {
       "span": 0
     },
@@ -4090,6 +4099,9 @@
       "span": 0
     },
     "Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32": {
+      "span": 0
+    },
+    "Player.cs:UserCode_CmdSleeping": {
       "span": 0
     },
     "Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion": {
@@ -5655,6 +5667,12 @@
     "Structure.cs:154-161": {
       "sha256": "577ac4f2ddfef6ce747451cd52cf2f4ce15f23f0c2c8ce1eea415dbe3256a0a7",
       "span": 8
+    },
+    "Structure.cs:isBed": {
+      "span": 0
+    },
+    "Structure.cs:isWardrobe": {
+      "span": 0
     },
     "SummonMonster.cs:AreAllPlaceholdersDead": {
       "span": 0

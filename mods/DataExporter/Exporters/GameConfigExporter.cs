@@ -66,6 +66,10 @@ public class GameConfigExporter : BaseExporter
         // configuration, so the export does not depend on which season is active.
         config.seasons.Add(ExportSeason("halloween", gameManager.HalloweenBuff, gameManager.HalloweenItems));
         config.seasons.Add(ExportSeason("christmas", gameManager.ChristmasBuff, gameManager.ChristmasItems));
+        // Source: server-scripts/Player.cs:AddSleepBuff — resting in a bed grants GameManager.sleepingBuff.
+        if (gameManager.sleepingBuff == null)
+            throw new System.InvalidOperationException("GameManager.sleepingBuff is unset.");
+        config.rest_buff_skill_id = SanitizeId(gameManager.sleepingBuff.name);
 
         // Export special item references
         config.special_items = new SpecialItemsData

@@ -22,6 +22,8 @@ public class GameConfigData
     public List<string> journal_fish_item_ids { get; set; } = new();
     public List<string> trash_fish_item_ids { get; set; } = new();
     public List<HousingCatalogData> housing_catalog { get; set; } = new();
+    /// <summary>The buff a player gets after resting in a placed bed.</summary>
+    public string rest_buff_skill_id { get; set; }
 }
 
 /// <summary>

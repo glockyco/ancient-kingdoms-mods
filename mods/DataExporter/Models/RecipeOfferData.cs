@@ -24,6 +24,9 @@ public sealed class HousingCatalogData
 
     public string item_id { get; set; }
     public List<HomeWorkstationData> workstations { get; set; } = new();
+    /// <summary>What the placed piece does: workstation, bed, wardrobe, bookcase or house_chest; null when it has no interaction.</summary>
+    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
+    public string? role { get; set; }
 }
 
 public sealed class HomeWorkstationData

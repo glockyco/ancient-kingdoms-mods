@@ -452,9 +452,25 @@ public sealed class ConfiguredWorldSnapshot
                     {
                         recipe_offers = TableOffers(table, $"housing {id}")
                     });
+                row.role = FurnitureRole(item.struc, row.workstations.Count > 0, id);
                 catalog.Add(row);
             }
             Values.Add("housing_catalog", catalog);
+        }
+
+        // Source: server-scripts/Structure.cs:isBed,isWardrobe; Bookcase.cs; ChestHouse.cs — the placed prefab's components decide what a piece does.
+        private static string FurnitureRole(GameObject prefab, bool workstation, string id)
+        {
+            var structure = prefab.GetComponent<Il2Cpp.Structure>();
+            var roles = new List<string>();
+            if (workstation) roles.Add("workstation");
+            if (structure != null && structure.isBed) roles.Add("bed");
+            if (structure != null && structure.isWardrobe) roles.Add("wardrobe");
+            if (prefab.GetComponentInChildren<Il2Cpp.Bookcase>(true) != null) roles.Add("bookcase");
+            if (prefab.GetComponentInChildren<Il2Cpp.ChestHouse>(true) != null) roles.Add("house_chest");
+            if (roles.Count > 1)
+                throw new InvalidOperationException($"Housing catalog {id}: several roles {string.Join(", ", roles)}.");
+            return roles.Count == 1 ? roles[0] : null;
         }
     }
 }
