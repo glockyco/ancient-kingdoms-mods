@@ -79,6 +79,8 @@ export const load: PageServerLoad = async ({
     mapLinks: MapLinks;
     hasKnownSource: boolean;
     acquisitionNotes: string[];
+    /** What the piece does once placed, for an item the house panel sells; undefined otherwise. */
+    furnitureRole?: string | null;
     foodBuffUsesTavernSpirit: boolean;
     /** A Double XP potion, which the game refuses while a seasonal Double XP event runs. */
     blockedDuringSeasons: boolean;
@@ -300,7 +302,10 @@ export const load: PageServerLoad = async ({
       `New ${names.join(", ")} characters start with this item.`,
     );
   }
-  if (item.item_type === "structure") {
+  const furniture = db
+    .prepare("SELECT role FROM house_furniture WHERE item_id = ?")
+    .get(params.id) as { role: string | null } | undefined;
+  if (furniture) {
     acquisitionNotes.push(
       `Buy and place this furniture through the house panel for ${formatNumber(item.structure_price)} gold while at a house owned by your account.`,
     );
@@ -729,6 +734,7 @@ export const load: PageServerLoad = async ({
     redactedRecipes,
     redactedQuests,
     acquisitionNotes,
+    furnitureRole: furniture?.role,
     foodBuffUsesTavernSpirit,
     blockedDuringSeasons,
     hasMapLocation,

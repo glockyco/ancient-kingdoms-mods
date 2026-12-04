@@ -138,7 +138,7 @@ const itemTypeDisplayNames: Record<string, string> = {
   recipe: "Recipe",
   relic: "Relic",
   scroll: "Scroll",
-  structure: "Structure",
+  structure: "Furniture",
   travel: "Travel",
   treasure_map: "Treasure Map",
   weapon: "Weapon",

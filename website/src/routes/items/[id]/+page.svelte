@@ -48,7 +48,6 @@
     statFieldName,
     statName,
   } from "$lib/stats";
-  import { isHouseChestItemId } from "$lib/inventory/house-chests";
   import { getItemSpecialMechanics } from "$lib/special-mechanics";
   import type { PageData } from "./$types";
 
@@ -140,9 +139,8 @@
   const petSpriteSrc = $derived(
     data.petVisualAsset ? `${base}/${data.petVisualAsset.public_path}` : null,
   );
-  const isHouseChestStructure = $derived(
-    data.item.item_type === "structure" && isHouseChestItemId(data.item.id),
-  );
+  const isHouseChestStructure = $derived(data.furnitureRole === "house_chest");
+  const isFurniture = $derived(data.furnitureRole !== undefined);
   const isSetPiece = $derived(Boolean(data.item.augment_armor_set_name));
   const isCostume = $derived(data.item.item_type === "costume");
   const isTravelItem = $derived(data.item.item_type === "travel");
@@ -152,7 +150,7 @@
   );
   const hasMechanicsNotes = $derived(
     isBackpack ||
-      isHouseChestStructure ||
+      isFurniture ||
       isSetPiece ||
       isCostume ||
       isTravelItem ||
@@ -2199,6 +2197,14 @@
             </p>
           </div>
         {/if}
+        {#if isFurniture}
+          <p class="text-muted-foreground">
+            Place it in a house your account owns. See
+            <a href="/mechanics/housing#furniture" class={styles.link}>
+              what each piece of furniture does
+            </a>.
+          </p>
+        {/if}
         {#if isHouseChestStructure}
           <div class="space-y-2 text-muted-foreground">
             <p>
@@ -2291,17 +2297,21 @@
   {/if}
 
   <!-- Where to get it -->
-  {#if !data.hasKnownSource && !isArmorSetMetadata}
+  {#if !isArmorSetMetadata && (!data.hasKnownSource || data.acquisitionNotes.length > 0)}
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Sources</Card.Title>
       </Card.Header>
-      <Card.Content>
-        <ItemSourceLinks
-          groups={[]}
-          itemId={data.item.id}
-          emptyLabel="No known source"
-        />
+      <Card.Content class="space-y-2 text-sm">
+        {#each data.acquisitionNotes as note (note)}
+          <p>{note}</p>
+        {:else}
+          <ItemSourceLinks
+            groups={[]}
+            itemId={data.item.id}
+            emptyLabel="No known source"
+          />
+        {/each}
       </Card.Content>
     </Card.Root>
   {/if}

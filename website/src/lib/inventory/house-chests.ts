@@ -24,8 +24,3 @@ export const HOUSE_CHEST_SLOT_RANGES: ReadonlyMap<
   ["rustic_chest", [420, 489]],
   ["guardian_box", [490, 559]],
 ] as const);
-
-/** Returns true when the given item id is one of the eight house chest structures. */
-export function isHouseChestItemId(itemId: string): boolean {
-  return HOUSE_CHEST_SLOT_RANGES.has(itemId);
-}

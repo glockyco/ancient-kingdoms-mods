@@ -1,10 +1,18 @@
 <script lang="ts">
+  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
   import Seo from "$lib/components/Seo.svelte";
   import * as Card from "$lib/components/ui/card";
+  import { HOUSE_CHEST_SLOT_RANGES } from "$lib/inventory/house-chests";
+  import { formatNumber } from "$lib/utils/format";
+  import type { PageData } from "./$types";
+
+  let { data }: { data: PageData } = $props();
+  const link = "text-blue-600 hover:underline dark:text-blue-400";
 </script>
 
 <Seo
@@ -62,6 +70,62 @@
         The house panel lists furniture and its gold price while you are at a
         house owned by your account.
       </p>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-border text-foreground">
+              <th class="py-2 pr-4 text-left font-medium">Furniture</th>
+              <th class="py-2 pr-4 text-right font-medium">Price</th>
+              <th class="py-2 pr-4 text-left font-medium">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each data.furniture as piece (piece.id)}
+              <tr class="border-b border-border/50 hover:bg-muted/30">
+                <td class="py-2 pr-4 font-medium">
+                  <ItemLink
+                    itemId={piece.id}
+                    itemName={piece.name}
+                    quality={piece.quality}
+                    tooltipHtml={piece.tooltip_html}
+                    imageAvailable={data.itemIconPaths[piece.id]}
+                    variant="reference"
+                    fallback={Package}
+                  />
+                </td>
+                <td class="py-2 pr-4 text-right font-mono"
+                  >{formatNumber(piece.structure_price)}</td
+                >
+                <td class="py-2 pr-4">
+                  {#if piece.role === "workstation"}
+                    Workstation, see its recipes
+                  {:else if piece.role === "bed"}
+                    <a href="#furniture-beds" class={link}>Rest</a> for
+                    <a href="/skills/{data.restBuff.id}" class={link}
+                      >{data.restBuff.name}</a
+                    >
+                  {:else if piece.role === "wardrobe"}
+                    <a href="#appearance" class={link}
+                      >Select saved appearances</a
+                    >
+                  {:else if piece.role === "bookcase"}
+                    <a href="#furniture-bookshelf" class={link}
+                      >Reread learned books</a
+                    >
+                  {:else if piece.role === "house_chest"}
+                    {@const slots = HOUSE_CHEST_SLOT_RANGES.get(piece.id)}
+                    <a href="/mechanics/inventory#house-chests" class={link}
+                      >Shared storage</a
+                    >{#if slots}, slots {slots[0]} to {slots[1]}{/if}
+                  {:else}
+                    Decoration
+                  {/if}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
       <p>
         See
         <a
@@ -121,7 +185,7 @@
       </ul>
       <!-- Source: server-scripts/Bookcase.cs:IsInRange,OnInteractServer; UIBooks.cs:ShowLibrary; Database.cs:GetBooksReadByOtherCharacters — a placed bookcase opens within 2 yd for the owning account and lists the learned books of every character on the account by name, without the learn button. -->
       <!-- Source: server-scripts/HousingManager.cs:strucItems — in the running 0.9.35.5 game, the Bookshelf is the only catalog structure whose prefab carries a Bookcase component. -->
-      <ul class="list-disc space-y-1 pl-5">
+      <ul id="furniture-bookshelf" class="list-disc space-y-1 pl-5">
         <li>
           A placed <a
             href="/items/bookshelf"
@@ -133,6 +197,20 @@
         <li>
           Only characters on the house owner's account can open it, from within
           2 yd.
+        </li>
+      </ul>
+      <!-- Source: server-scripts/Structure.cs:isBed and server-scripts/Player.cs:UserCode_CmdSleeping,AddSleepBuff — confirming rest within 2 yd stuns for 6 seconds, then grants GameManager.sleepingBuff to the player and each living active mercenary and removes their debuffs. -->
+      <ul id="furniture-beds" class="list-disc space-y-1 pl-5">
+        <li>
+          Click a placed bed from within 2 yd and confirm to rest. You can't act
+          for 6 seconds.
+        </li>
+        <li>
+          You then get <a href="/skills/{data.restBuff.id}" class={link}
+            >{data.restBuff.name}</a
+          >
+          for {formatNumber(data.restBuff.duration_seconds / 60)} minutes, and rest
+          removes your debuffs. Your active mercenaries get the same.
         </li>
       </ul>
       <p>
