@@ -37,7 +37,7 @@ export const HOME_COUNTS: HomeCounts = {
   achievements: 38,
   professions: 13,
   gatheringResources: 49,
-  recipes: 173,
+  recipes: 207,
   chests: 133,
   traps: 110,
   factions: 6,
