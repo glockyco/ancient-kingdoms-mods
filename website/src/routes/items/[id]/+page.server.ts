@@ -164,6 +164,59 @@ export const load: PageServerLoad = async ({
     ].sort((a, b) => a.name.localeCompare(b.name));
   const essenceTraders =
     params.id === "primal_essence" ? serviceNpcs("essence") : [];
+  // A placed workstation offers the recipes of its type, like the world stations of that type.
+  const workstationKinds = db
+    .prepare(
+      `SELECT d.display_kind AS kind, count(DISTINCT coalesce(d.crafting_recipe_id, d.alchemy_recipe_id, d.scribing_recipe_id)) AS n
+       FROM acquisition_home_providers h
+       JOIN acquisition_recipe_details d ON d.id = h.method_id
+       WHERE h.structure_item_id = ?
+       GROUP BY d.display_kind`,
+    )
+    .all(params.id) as Array<{ kind: string; n: number }>;
+  const workstationKind = workstationKinds[0];
+  const worldStationQuery: Record<string, [string, string]> = {
+    crafting: [
+      "SELECT id, zone_id, zone_name, sub_zone_name FROM crafting_stations WHERE is_cooking_oven = 0",
+      "crafting_station",
+    ],
+    cooking: [
+      "SELECT id, zone_id, zone_name, sub_zone_name FROM crafting_stations WHERE is_cooking_oven = 1",
+      "crafting_station",
+    ],
+    alchemy: [
+      "SELECT id, zone_id, zone_name, sub_zone_name FROM alchemy_tables",
+      "alchemy_table",
+    ],
+    scribing: [
+      "SELECT id, zone_id, zone_name, sub_zone_name FROM scribing_tables",
+      "scribing_table",
+    ],
+  };
+  const workstation =
+    workstationKinds.length === 1 && workstationKind.kind in worldStationQuery
+      ? (() => {
+          const [sql, entityType] = worldStationQuery[workstationKind.kind];
+          return {
+            type: (workstationKind.kind.charAt(0).toUpperCase() +
+              workstationKind.kind.slice(1)) as
+              "Crafting" | "Cooking" | "Alchemy" | "Scribing",
+            recipeCount: workstationKind.n,
+            worldStations: (
+              db.prepare(`${sql} ORDER BY zone_name`).all() as Array<{
+                id: string;
+                zone_id: string;
+                zone_name: string;
+                sub_zone_name: string | null;
+              }>
+            ).map((station) => ({
+              ...station,
+              entityType: entityType as
+                "crafting_station" | "alchemy_table" | "scribing_table",
+            })),
+          };
+        })()
+      : null;
 
   // For token of redemption, get all veteran master NPCs
   let veteranMasters: Array<{ id: string; name: string }> = [];
@@ -688,6 +741,7 @@ export const load: PageServerLoad = async ({
     packContents,
     treasureLocation,
     essenceTraders,
+    workstation,
     veteranMasters,
     augmenters,
     priestesses,

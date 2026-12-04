@@ -589,6 +589,14 @@
     { accessorKey: "zone_name", header: "Zone", minSize: TEXT },
   ];
 
+  type StationRow = NonNullable<
+    typeof data.workstation
+  >["worldStations"][number];
+  const stationColumns: ColumnDef<StationRow>[] = [
+    { accessorKey: "sub_zone_name", header: "Town", minSize: TEXT },
+    { accessorKey: "zone_name", header: "Zone", minSize: TEXT },
+  ];
+
   type VendorRow = (typeof computed.soldBy)[number];
   const vendorColumns = $derived<ColumnDef<VendorRow>[]>([
     { accessorKey: "npc_name", header: "NPC", minSize: TEXT },
@@ -1126,6 +1134,23 @@
     {@render itemReference(source.random_item_id, source.random_item_name)}
   {:else if cell.column.id === "probability"}
     {@render percent(source.probability)}
+  {/if}
+{/snippet}
+
+{#snippet renderStationCell({
+  cell,
+  row,
+}: {
+  cell: Cell<StationRow, unknown>;
+  row: Row<StationRow>;
+})}
+  {@const station = row.original}
+  {#if cell.column.id === "sub_zone_name"}
+    {station.sub_zone_name ?? "-"}
+  {:else if cell.column.id === "zone_name"}
+    <a href="/zones/{station.zone_id}" class={styles.link}
+      >{station.zone_name}</a
+    >
   {/if}
 {/snippet}
 
@@ -1709,6 +1734,19 @@
                 <dd>{data.item.tradable ? "Yes" : "No"}</dd>
               </div>
             {/if}
+            {#if data.workstation}
+              <div class={styles.fact}>
+                <dt class={styles.label}>Recipes</dt>
+                <dd>
+                  <a
+                    href="/recipes?recipes.type={data.workstation.type}"
+                    class={styles.link}
+                    >{formatNumber(data.workstation.recipeCount)}
+                    {data.workstation.type.toLowerCase()}</a
+                  >
+                </dd>
+              </div>
+            {/if}
           </dl>
           {#if unlistedStats.length > 0 || unlistedAttackDelay}
             <div class="space-y-1">
@@ -2236,6 +2274,20 @@
         {/if}
       </Card.Content>
     </Card.Root>
+  {/if}
+  {#if data.workstation}
+    <RelationTable
+      title="Placed in the World"
+      mapTarget={(row) => ({
+        entityId: row.id,
+        entityType: row.entityType,
+        name: `${data.item.name} in ${row.sub_zone_name ?? row.zone_name}`,
+      })}
+      rows={data.workstation.worldStations}
+      columns={stationColumns}
+      cell={renderStationCell}
+      urlKey="item-{data.item.id}-stations"
+    />
   {/if}
 
   <!-- Where to get it -->

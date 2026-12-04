@@ -102,6 +102,19 @@ export interface ItemDetailPageData {
     position_y: number;
   } | null;
   essenceTraders: Array<{ id: string; name: string }>;
+  /** A placeable workstation: its recipe type and count, and the world stations of that type. */
+  workstation: {
+    type: "Crafting" | "Cooking" | "Alchemy" | "Scribing";
+    recipeCount: number;
+    worldStations: Array<{
+      id: string;
+      zone_id: string;
+      zone_name: string;
+      /** The town or area within the zone. */
+      sub_zone_name: string | null;
+      entityType: "crafting_station" | "alchemy_table" | "scribing_table";
+    }>;
+  } | null;
   veteranMasters: Array<{ id: string; name: string }>;
   augmenters: Array<{ id: string; name: string }>;
   priestesses: Array<{ id: string; name: string }>;

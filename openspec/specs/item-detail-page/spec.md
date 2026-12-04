@@ -116,6 +116,15 @@ A relationship row SHALL offer a map link when the map can show its monster, NPC
 - **WHEN** a player reads Dropped by on Broken Map
 - **THEN** the rows for monsters in Temple of Valaark offer no map link
 
+### Requirement: A workstation names its recipes and world placements
+
+A placeable workstation's fact list SHALL state how many recipes it offers, linking the recipe list filtered to its recipe type. The page SHALL list the world stations of that type in a "Placed in the World" relation table with Town, Zone and map columns.
+
+#### Scenario: Craft Station
+
+- **WHEN** a player opens the Craft Station page
+- **THEN** Basic Information shows "Recipes: 111 crafting", linking the crafting recipes, and Placed in the World lists the eight world Craft Stations by town and zone
+
 ### Requirement: Source rows name their zones
 
 Each drop row SHALL name the zones of the placements that carry the drop, so that two chances for one monster in different zones are attributed to their zones. Each gathering row SHALL name every zone that holds the resource, and a fishing row the zone of its spot. A row with no placed source SHALL name no zone rather than a guessed one.
