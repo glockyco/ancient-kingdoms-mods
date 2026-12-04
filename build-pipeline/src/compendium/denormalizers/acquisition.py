@@ -505,6 +505,25 @@ class _Normalizer:
             for row in self.inputs["crafting_stations"]
             if not row["is_cooking_oven"]
         ]
+        # Source: server-scripts/Player.cs:AtArrowBench — any Craft Station that is not a cooking oven, the placed one included.
+        oven_keys = {
+            row["definition_key"]
+            for row in self.inputs["crafting_recipes"]
+            if row["is_cooking_oven"]
+        }
+        home_stations = [
+            (structure["item_id"], station["component_path"])
+            for structure in self.config["housing_catalog"]
+            for station in structure["workstations"]
+            if station["kind"] == "crafting"
+            and station["recipe_offers"]
+            and not any(
+                offer["definition_key"] in oven_keys
+                for offer in station["recipe_offers"]
+            )
+        ]
+        if not home_stations:
+            raise ValueError("No placeable Craft Station offers arrow upgrades")
         batch = rules["arrowsPerIngredient"]
         for arrow in arrows:
             grade = arrow["quality"]
@@ -543,6 +562,16 @@ class _Normalizer:
                 )
                 for station in stations:
                     self.provider("crafting_stations", method, station)
+                for structure, component in home_stations:
+                    _insert(
+                        self.conn,
+                        "acquisition_home_providers",
+                        id=_key("home", method, structure, component),
+                        method_id=method,
+                        structure_item_id=structure,
+                        component_path=component,
+                        offer_index=None,
+                    )
                 self.cost(
                     method,
                     "attempt",
