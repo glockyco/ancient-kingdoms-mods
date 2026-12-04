@@ -46,10 +46,17 @@
   const sourcesByType = $derived(
     Map.groupBy(node.sources, (source) => source.type),
   );
+  // An ingredient with its own recipe lists its sources like any other node,
+  // so the tree does not hide that it is also sold, dropped or rewarded.
 </script>
 
-{#snippet sourceList()}
-  {#each sourcesByType as [type, sources] (type)}
+{#snippet sourceList(
+  groups: Map<
+    ObtainabilityNode["sources"][number]["type"],
+    ObtainabilityNode["sources"]
+  >,
+)}
+  {#each groups as [type, sources] (type)}
     {@const config = SOURCE_TYPE_CONFIG[type]}
     {@const totalForType = node.sourceCountsByType[type] || sources.length}
     {@const moreCount = totalForType - sources.length}
@@ -134,6 +141,9 @@
   {#if hasChildren && isExpanded}
     <div class="border-l-2 border-muted ml-2.5">
       {#if hasRecipeChildren || hasLearningRequirement}
+        {#if !node.isRoot}
+          {@render sourceList(sourcesByType)}
+        {/if}
         {#each node.recipe?.materials ?? [] as child, index (`${child.item_id}_${index}`)}
           <ObtainabilityTree node={child} />
         {/each}
@@ -216,7 +226,7 @@
           <ObtainabilityTree node={child} />
         {/each}
       {:else if hasSources}
-        {@render sourceList()}
+        {@render sourceList(sourcesByType)}
       {/if}
     </div>
   {/if}
