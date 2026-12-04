@@ -247,15 +247,6 @@ export interface MergeSource {
 }
 
 /**
- * Crafted arrow made from plain arrows, an ore and a reagent at a Craft Station
- */
-export interface ArrowUpgradeSource {
-  item_id: string;
-  result_amount: number;
-  materials: Array<{ item_id: string; item_name: string; amount: number }>;
-}
-
-/**
  * Item obtained from treasure map location
  */
 export interface TreasureMapSource {
@@ -404,7 +395,6 @@ export interface ItemSources {
   randoms: RandomSource[];
   chestItems: ChestItemSource[];
   merges: MergeSource[];
-  arrowUpgrades: ArrowUpgradeSource[];
   augmentUpgrades: AugmentUpgradeTransformation[];
   treasureMaps: TreasureMapSource[];
   seasonal: SeasonalShopSource[];

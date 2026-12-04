@@ -59,7 +59,8 @@
   }
 
   const showTier = $derived(
-    data.recipe.type !== "Scribing" || data.recipe.tier > 0,
+    !data.recipe.arrow_batch &&
+      (data.recipe.type !== "Scribing" || data.recipe.tier > 0),
   );
 
   const hasIngredients = $derived(
@@ -121,6 +122,17 @@
         >
       {/if}
     </div>
+    {#if data.recipe.arrow_batch}
+      <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
+      <p class="mt-2 text-sm text-muted-foreground">
+        You choose how many arrows to make, up to 999. Each ore or reagent tips
+        up to 100 of them. See <a
+          href="/mechanics/crafting#arrows"
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+          >how arrow upgrades work</a
+        >.
+      </p>
+    {/if}
   </div>
 
   <section class="bg-muted/30 rounded-md border p-4 space-y-4">

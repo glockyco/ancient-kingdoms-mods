@@ -45,7 +45,6 @@ const DETAIL_KIND: Record<MethodRow["kind"], string> = {
   merge: "item",
   fragment: "item",
   augment_upgrade: "augment_upgrade",
-  arrow_upgrade: "item",
   chambers_guardian: "chambers",
   treasure_dig: "treasure",
   blessing: "service",
@@ -74,7 +73,6 @@ const RULES: Record<MethodRow["kind"], readonly string[]> = {
   merge: ["merge"],
   fragment: ["fragment"],
   augment_upgrade: ["augment_upgrade"],
-  arrow_upgrade: ["arrow_upgrade"],
   chambers_guardian: ["chambers_guardian"],
   treasure_dig: ["treasure_dig"],
   blessing: ["blessing"],
@@ -97,7 +95,6 @@ const PHASES: Record<MethodRow["kind"], Phase> = {
   merge: "use",
   fragment: "use",
   augment_upgrade: "use",
-  arrow_upgrade: "use",
   chambers_guardian: "enter",
   treasure_dig: "use",
   blessing: "exchange",
@@ -1163,7 +1160,6 @@ export function assembleAcquisitionModel(
       case "pack_use":
       case "merge":
       case "fragment":
-      case "arrow_upgrade":
       case "blessing":
         break;
       default:

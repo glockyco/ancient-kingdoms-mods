@@ -194,7 +194,9 @@
     {row.original.type}
   {:else if cell.column.id === "tier"}
     <span class="font-medium"
-      >{formatTier(row.original.type, row.original.tier)}</span
+      >{row.original.arrow_batch
+        ? "-"
+        : formatTier(row.original.type, row.original.tier)}</span
     >
   {:else if cell.column.id === "result_item_name"}
     <ItemLink

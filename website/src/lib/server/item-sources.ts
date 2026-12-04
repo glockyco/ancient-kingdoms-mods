@@ -264,7 +264,6 @@ export function itemSourcesFromModel(
     randoms: [],
     chestItems: [],
     merges: [],
-    arrowUpgrades: [],
     augmentUpgrades: [],
     treasureMaps: [],
     seasonal: [],
@@ -668,16 +667,6 @@ export function itemSourcesFromModel(
             ? "Redacted item"
             : str(sourceEntity(model, "items", input.item_id), "name"),
         ),
-      });
-    } else if (method.kind === "arrow_upgrade") {
-      result.arrowUpgrades.push({
-        item_id: itemId,
-        result_amount: output?.amount_min ?? 1,
-        materials: inputs.map((input) => ({
-          item_id: input.item_id ?? "",
-          item_name: str(sourceEntity(model, "items", input.item_id), "name"),
-          amount: input.amount,
-        })),
       });
     } else if (method.kind === "treasure_dig") {
       const provider = method.providers.find(

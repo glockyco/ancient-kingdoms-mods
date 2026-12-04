@@ -48,7 +48,6 @@ RULES = {
             "merge",
             "fragment",
             "augment_upgrade",
-            "arrow_upgrade",
             "chambers_guardian",
             "treasure_dig",
             "blessing",
@@ -89,7 +88,6 @@ DETAILS = {
     "merge": "item",
     "fragment": "item",
     "augment_upgrade": "augment_upgrade",
-    "arrow_upgrade": "item",
     "chambers_guardian": "chambers",
     "treasure_dig": "treasure",
     "blessing": "service",
@@ -150,6 +148,7 @@ class _Normalizer:
                 raise ValueError("Chambers reward item is not a staged item")
         self.pool_by_item: dict[str, str] = {}
         self.recipe_by_definition: dict[str, str] = {}
+        self.arrow_routes: dict[str, str] = {}
         self.kill_methods: dict[str, str] = {}
         self.output_ordinals: Counter[str] = Counter()
 
@@ -519,13 +518,34 @@ class _Normalizer:
             if not choices or (ore is None and choices == [None]):
                 raise ValueError(f"Crafted arrow {arrow['id']}: no upgrade reaches it")
             for reagent in choices:
-                method = self.method("arrow_upgrade", [arrow["id"], ore, reagent])
-                self.detail("item", method, item_id=base)
+                # Each reagent is its own recipe, so the recipe list shows both
+                # poison reagents. A single route keeps the arrow's id.
+                route = (
+                    arrow["id"]
+                    if len(choices) == 1
+                    else f"{arrow['id']}_with_{reagent}"
+                )
+                definition_key = f"arrow_upgrade:{route}"
+                method = self.method("recipe", definition_key, "crafting")
+                self.recipe_by_definition[definition_key] = method
+                self.detail(
+                    "recipe",
+                    method,
+                    crafting_recipe_id=route,
+                    alchemy_recipe_id=None,
+                    scribing_recipe_id=None,
+                    declared_result_item_id=arrow["id"],
+                    result_amount=batch,
+                    tier=0,
+                    display_kind="crafting",
+                    experience=None,
+                    required_quest_id=None,
+                )
                 for station in stations:
                     self.provider("crafting_stations", method, station)
                 self.cost(
                     method,
-                    "use",
+                    "attempt",
                     [
                         (item, amount, "material")
                         for item, amount in ((base, batch), (ore, 1), (reagent, 1))
@@ -533,6 +553,20 @@ class _Normalizer:
                     ],
                 )
                 self.output(method, arrow["id"], batch)
+                if route in self.arrow_routes:
+                    raise ValueError(f"Arrow recipe route {route} is not unique")
+                self.arrow_routes[route] = arrow["id"]
+        conflicts = self.arrow_routes.keys() & {
+            row["id"] for row in self.inputs["crafting_recipes"]
+        }
+        if conflicts:
+            raise ValueError(
+                f"Arrow recipe routes collide with game recipes: {conflicts}"
+            )
+        self.conn.executemany(
+            "INSERT INTO crafting_recipes (id,result_item_id) VALUES (?,?)",
+            sorted(self.arrow_routes.items()),
+        )
 
     def recipes(self) -> None:
         for family, route_column, rule in (
@@ -2029,7 +2063,6 @@ def _derived_state(conn: sqlite3.Connection) -> dict[str, tuple[int, int | None]
                     "merge",
                     "fragment",
                     "augment_upgrade",
-                    "arrow_upgrade",
                     "essence",
                     "blessing",
                 }

@@ -619,9 +619,6 @@ export const load: PageServerLoad = async ({
           materials.map((material) => material.item_id),
         ),
         ...sources.merges.flatMap((source) => source.component_item_ids),
-        ...sources.arrowUpgrades.flatMap((source) =>
-          source.materials.map((material) => material.item_id),
-        ),
         ...sources.treasureMaps.map((source) => source.map_item_id),
         ...sources.chests.map((source) => source.key_required_id),
         ...sources.packs.map((source) => source.pack_item_id),

@@ -33,6 +33,8 @@ export interface RecipeListView {
   ingredients: RecipeIngredient[];
   type: "Alchemy" | "Cooking" | "Crafting" | "Scribing";
   tier: number;
+  /** Arrow batches have no tier. */
+  arrow_batch: boolean;
 }
 
 /**
@@ -141,6 +143,8 @@ export interface RecipeDetailInfo {
   tier: number;
   station_type: string | null;
   xp: number;
+  /** An arrow batch: a chosen quantity, no tier, experience or journal entry. */
+  arrow_batch: boolean;
   /** For alchemy recipes: the recipe item that teaches this recipe */
   taught_by_recipe_id: string | null;
   taught_by_recipe_name: string | null;

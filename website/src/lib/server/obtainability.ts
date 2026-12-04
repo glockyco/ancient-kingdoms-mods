@@ -32,7 +32,7 @@ export interface RecipeDefinition extends RecipeDetailInfo {
 function itemData(db: Database.Database, id: string) {
   return db
     .prepare(
-      `SELECT i.id, i.name, i.tooltip_html, i.quality,
+      `SELECT i.id, i.name, i.tooltip_html, i.quality, i.ammo_crafted_arrow,
     v.public_path AS visual_public_path FROM items i
     LEFT JOIN visual_assets v ON v.domain='item' AND v.entity_id=i.id AND v.kind='icon'
     WHERE i.id=?`,
@@ -44,6 +44,7 @@ function itemData(db: Database.Database, id: string) {
         tooltip_html: string | null;
         quality: number;
         visual_public_path: string | null;
+        ammo_crafted_arrow: number;
       }
     | undefined;
 }
@@ -147,6 +148,8 @@ export async function getRecipeDefinitions(
           }),
         tier: Number(method.detail.tier),
         xp: Number(method.detail.experience ?? 0),
+        // Source: server-scripts/ArrowBatch.cs:Resolve — crafted arrows come only from arrow batches.
+        arrow_batch: item.ammo_crafted_arrow === 1,
         station_type:
           type === "Alchemy"
             ? "alchemy_table"
@@ -382,8 +385,7 @@ async function buildTree(
             m.kind === "blessing" ||
             m.kind === "merge" ||
             m.kind === "fragment" ||
-            m.kind === "augment_upgrade" ||
-            m.kind === "arrow_upgrade",
+            m.kind === "augment_upgrade",
         );
     for (const method of transformations) {
       const pair = `${id}:${method.methodId}`;

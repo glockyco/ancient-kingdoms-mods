@@ -1848,8 +1848,8 @@ CREATE TABLE pet_skills (
 -- Canonical acquisition facts. Private staging is consumed before closure.
 CREATE TABLE acquisition_methods (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','arrow_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
-    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','arrow_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
     setup_method_id TEXT REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     rooted INTEGER NOT NULL DEFAULT 0 CHECK (rooted IN (0,1)),
     source_level_hint INTEGER

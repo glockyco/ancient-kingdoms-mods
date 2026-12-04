@@ -46,6 +46,7 @@ const loadData = async (): Promise<RecipesPageData> => {
                 ingredients: definition.materials,
                 type: definition.type,
                 tier: definition.tier,
+                arrow_batch: definition.arrow_batch,
               },
             ]
           : [],
