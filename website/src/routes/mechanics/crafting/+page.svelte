@@ -1,15 +1,52 @@
 <script lang="ts">
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import ItemLink from "$lib/components/ItemLink.svelte";
   import MechanicsLink from "$lib/components/MechanicsLink.svelte";
   import PageSections from "$lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
   import Seo from "$lib/components/Seo.svelte";
   import * as Card from "$lib/components/ui/card";
+  import { getQualityTextColorClass } from "$lib/utils/format";
+  import type { ArrowItem } from "./+page.server";
+
+  let { data } = $props();
+  const grades = [0, 1, 2, 3, 4];
+  const damageTypes = [
+    "Physical",
+    "Fire",
+    "Cold",
+    "Poison",
+    "Disease",
+    "Magic",
+  ];
+  const arrowAt = (grade: number, damageType: string) =>
+    grade === 0 && damageType === "Physical"
+      ? data.baseArrow
+      : data.craftedArrows.find(
+          (arrow) => arrow.grade === grade && arrow.damageType === damageType,
+        );
+  const oreFor = (grade: number) => data.ores.find((ore) => ore.sets === grade);
+  const reagentsFor = (damageType: string) =>
+    data.reagents.filter((reagent) => reagent.sets === damageType);
 </script>
+
+{#snippet link(item: ArrowItem, mode: "text" | "icon" = "text")}
+  <ItemLink
+    itemId={item.id}
+    itemName={item.name}
+    colorClass={getQualityTextColorClass(item.quality)}
+    tooltipHtml={item.tooltipHtml}
+    imageAvailable={item.imagePath}
+    quality={item.quality}
+    variant={mode === "icon" ? "reference" : "text"}
+    size={mode === "icon" ? 32 : 28}
+    iconOnly={mode === "icon"}
+  />
+{/snippet}
 
 <Seo
   title="Crafting and Augments - Ancient Kingdoms"
-  description="How station recipes, the Crafting journal, and equipment augments work."
+  description="How station recipes, the Crafting journal, equipment augments, and arrow upgrades work."
   path="/mechanics/crafting"
 />
 
@@ -199,6 +236,95 @@
           >Equipment Durability and Repair</MechanicsLink
         >.
       </p>
+    </Card.Content>
+  </Card.Root>
+
+  <!-- Source: server-scripts/ArrowBatch.cs:Resolve,Cost; Player.cs:AtArrowBench — at a station that is not a cooking oven, an ore sets the grade and a reagent the damage type, one of each per 100 arrows. -->
+  <!-- Source: server-scripts/TargetProjectileSkill.cs:309-321; AmmoItem.cs:CanUse,Use; MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32 — a readied stack adds 2% per grade to Archer Shot and replaces its damage type; only a Ranger readies one, and a Ranger mercenary uses the stack picked for it. -->
+  <Card.Root id="arrows" class="bg-muted/30">
+    <Card.Header>
+      <Card.Title>Upgrading Arrows</Card.Title>
+      <Card.Description
+        >Tip arrows with ore or a reagent to strengthen <a
+          href="/skills/archer_shot"
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+          >Archer Shot</a
+        >.</Card.Description
+      >
+    </Card.Header>
+    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      <ul class="list-disc space-y-1 pl-5">
+        <li>
+          Put a stack of {@render link(data.baseArrow)} or crafted arrows with an
+          ore, a reagent or both into a {@render link(data.craftStation)}.
+        </li>
+        <li>One ore and one reagent tip up to 100 arrows.</li>
+        <li>
+          Each grade adds 2% damage, and the reagent's damage type replaces
+          physical damage.
+        </li>
+        <li>
+          A <a
+            href="/classes/ranger"
+            class="text-blue-600 dark:text-blue-400 hover:underline">Ranger</a
+          >
+          clicks a stack to ready it. A
+          <a
+            href="/mercenaries"
+            class="text-blue-600 dark:text-blue-400 hover:underline"
+            >Ranger mercenary</a
+          > uses the stack you pick in its equipment window.
+        </li>
+      </ul>
+      <!-- Rows hold the six damage types and columns the five grades, so the grid fits a phone without scrolling. -->
+      <div class="overflow-x-auto">
+        <table class="mx-auto border-separate border-spacing-1 text-sm">
+          <thead>
+            <tr>
+              <td></td>
+              {#each grades as grade (grade)}
+                {@const ore = oreFor(grade)}
+                <th
+                  scope="col"
+                  class="rounded-md bg-muted/40 px-0.5 py-1.5 align-bottom font-medium text-foreground"
+                >
+                  {#if ore}
+                    <span class="flex justify-center"
+                      >{@render link(ore, "icon")}</span
+                    >
+                    <span class="mt-1 block tabular-nums">+{grade * 2}%</span>
+                  {:else}
+                    <span class="block leading-tight">No ore</span>
+                  {/if}
+                </th>
+              {/each}
+            </tr>
+          </thead>
+          <tbody>
+            {#each damageTypes as damageType (damageType)}
+              <tr>
+                <th
+                  scope="row"
+                  class="rounded-md bg-muted/40 px-1.5 py-1 text-center font-medium text-foreground"
+                >
+                  <span class="flex justify-center gap-0.5">
+                    {#each reagentsFor(damageType) as reagent (reagent.id)}
+                      {@render link(reagent, "icon")}
+                    {/each}
+                  </span>
+                  <span class="block">{damageType}</span>
+                </th>
+                {#each grades as grade (grade)}
+                  {@const arrow = arrowAt(grade, damageType)}
+                  <td class="text-center">
+                    {#if arrow}{@render link(arrow, "icon")}{/if}
+                  </td>
+                {/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
     </Card.Content>
   </Card.Root>
 </div>

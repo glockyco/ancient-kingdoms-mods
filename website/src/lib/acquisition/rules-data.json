@@ -53,12 +53,34 @@
     "defaultRecoveryGold": 5000
   },
   "capXp": { "minimumTotalVeteranPoints": 200, "cycleAtBoundary": 5000000 },
+  "arrowUpgrade": {
+    "baseArrowName": "Arrow",
+    "arrowsPerIngredient": 100,
+    "batchLimit": 999,
+    "oreGrades": {
+      "Iron Ore": 1,
+      "Icevril Ore": 2,
+      "Beryllium Ore": 3,
+      "Draconium Ore": 4
+    },
+    "reagentDamageTypes": {
+      "Emberfin Snapper": "Fire",
+      "Winter Pansy Petals": "Cold",
+      "Stonefin Ray": "Poison",
+      "Lantana Flower": "Poison",
+      "Swampcrawler Mudfish": "Disease",
+      "Void Squid": "Magic"
+    },
+    "damagePercentPerGrade": 2
+  },
   "sources": {
     "creation": "Database.CharacterCreate",
     "blessing": "Player.UserCode_CmdBlessRunes",
     "essence": "Player.UserCode_CmdPrimalEssence",
     "capXp": "Experience.current",
     "altar": "DefaultEvent.SummonMonsters",
-    "questClassAmmo": "PlayerQuests.UserCode_CmdComplete__NetworkIdentity__Int32__Int32"
+    "questClassAmmo": "PlayerQuests.UserCode_CmdComplete__NetworkIdentity__Int32__Int32",
+    "arrowUpgrade": "ArrowBatch.Resolve",
+    "arrowDamage": "TargetProjectileSkill.Apply"
   }
 }

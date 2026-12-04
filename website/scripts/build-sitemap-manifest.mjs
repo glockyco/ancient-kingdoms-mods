@@ -839,6 +839,21 @@ async function addMechanicsHashes(db, addHash, context) {
           items: rowsByIds(db, "items", ["token_of_redemption"]),
         };
         break;
+      case "crafting":
+        // The arrow grid reads every ammo item, the ores, reagents and the Craft Station, and their icons.
+        rows = {
+          items: tableRows(
+            db,
+            "items",
+            "WHERE item_type = 'ammo' OR name IN ('Craft Station','Iron Ore','Icevril Ore','Beryllium Ore','Draconium Ore','Emberfin Snapper','Winter Pansy Petals','Stonefin Ray','Lantana Flower','Swampcrawler Mudfish','Void Squid')",
+          ),
+          visual_assets: tableRows(
+            db,
+            "visual_assets",
+            "WHERE domain = 'item'",
+          ),
+        };
+        break;
       case "experience":
         rows = {
           items: rowsByIds(db, "items", [

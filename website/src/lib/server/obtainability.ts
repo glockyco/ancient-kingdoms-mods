@@ -382,7 +382,8 @@ async function buildTree(
             m.kind === "blessing" ||
             m.kind === "merge" ||
             m.kind === "fragment" ||
-            m.kind === "augment_upgrade",
+            m.kind === "augment_upgrade" ||
+            m.kind === "arrow_upgrade",
         );
     for (const method of transformations) {
       const pair = `${id}:${method.methodId}`;

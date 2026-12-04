@@ -125,6 +125,7 @@ export function itemSourceSummariesFromModel(
           break;
         case "merge":
         case "fragment":
+        case "arrow_upgrade":
           for (const input of method.costGroups.flatMap(
             (group) => group.inputs,
           ))

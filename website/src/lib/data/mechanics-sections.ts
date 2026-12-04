@@ -150,5 +150,6 @@ export const MECHANICS_SECTIONS: Record<MechanicsHref, readonly PageSection[]> =
     "/mechanics/crafting": [
       { id: "crafting", label: "Crafting at a Station" },
       { id: "augments", label: "Attaching and Removing Augments" },
+      { id: "arrows", label: "Upgrading Arrows" },
     ],
   };

@@ -29,6 +29,10 @@
     fallback?: Component<{ class?: string }>;
     /** Item quality; frames the icon in that quality's color. */
     quality?: number | null;
+    /** Icon edge in pixels for the reference variant. */
+    size?: number;
+    /** Reference variant only: show the icon and keep the name for screen readers. */
+    iconOnly?: boolean;
   }
 
   let {
@@ -45,6 +49,8 @@
     imageKind = "icon",
     fallback,
     quality = null,
+    size = 28,
+    iconOnly = false,
   }: Props = $props();
 
   const instanceId = crypto.randomUUID();
@@ -112,14 +118,14 @@
             {fallback}
             {quality}
             {variant}
-            size={28}
+            {size}
             colorClass={effectiveColorClass}
             class={cn(
               variant === "reference" ? "inline-flex" : displayMode,
               "max-w-full underline decoration-dotted hover:decoration-solid",
               className,
             )}
-            nameClass={cn(maxWidth && "block truncate")}
+            nameClass={cn(maxWidth && "block truncate", iconOnly && "sr-only")}
           />
         {/snippet}
       </HoverCard.Trigger><HoverCard.Content
@@ -143,14 +149,14 @@
       {fallback}
       {quality}
       {variant}
-      size={28}
+      {size}
       colorClass={effectiveColorClass}
       class={cn(
         variant === "reference" ? "inline-flex" : displayMode,
         "max-w-full",
         className,
       )}
-      nameClass={cn(maxWidth && "block truncate")}
+      nameClass={cn(maxWidth && "block truncate", iconOnly && "sr-only")}
     />
   {/if}
 </span>

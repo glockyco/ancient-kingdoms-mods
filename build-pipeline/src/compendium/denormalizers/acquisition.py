@@ -48,6 +48,7 @@ RULES = {
             "merge",
             "fragment",
             "augment_upgrade",
+            "arrow_upgrade",
             "chambers_guardian",
             "treasure_dig",
             "blessing",
@@ -88,6 +89,7 @@ DETAILS = {
     "merge": "item",
     "fragment": "item",
     "augment_upgrade": "augment_upgrade",
+    "arrow_upgrade": "item",
     "chambers_guardian": "chambers",
     "treasure_dig": "treasure",
     "blessing": "service",
@@ -485,6 +487,52 @@ class _Normalizer:
                     [(catalyst["id"], 1, "catalyst"), (predecessor["id"], 1, "target")],
                 )
                 self.output(method, target_id)
+        self.arrow_upgrades()
+
+    def arrow_upgrades(self) -> None:
+        # Source: server-scripts/ArrowBatch.cs:Resolve,Cost — at any station but a cooking oven, an ore sets the grade and a reagent the damage type, one of each per 100 arrows.
+        rules = _authority()["arrowUpgrade"]
+        arrows = [row for row in self.items.values() if row["ammo_crafted_arrow"]]
+        if not arrows:
+            return
+        by_name = {row["name"]: row["id"] for row in self.items.values()}
+        base = by_name[rules["baseArrowName"]]
+        ores = {grade: by_name[name] for name, grade in rules["oreGrades"].items()}
+        reagents: dict[str, list[str]] = defaultdict(list)
+        for name, damage_type in rules["reagentDamageTypes"].items():
+            reagents[damage_type].append(by_name[name])
+        stations = [
+            row["id"]
+            for row in self.inputs["crafting_stations"]
+            if not row["is_cooking_oven"]
+        ]
+        batch = rules["arrowsPerIngredient"]
+        for arrow in arrows:
+            grade = arrow["quality"]
+            damage_type = arrow["ammo_damage_type"]
+            ore = ores.get(grade) if grade else None
+            if grade and ore is None:
+                raise ValueError(
+                    f"Crafted arrow {arrow['id']}: no ore for grade {grade}"
+                )
+            choices = reagents[damage_type] if damage_type != "Physical" else [None]
+            if not choices or (ore is None and choices == [None]):
+                raise ValueError(f"Crafted arrow {arrow['id']}: no upgrade reaches it")
+            for reagent in choices:
+                method = self.method("arrow_upgrade", [arrow["id"], ore, reagent])
+                self.detail("item", method, item_id=base)
+                for station in stations:
+                    self.provider("crafting_stations", method, station)
+                self.cost(
+                    method,
+                    "use",
+                    [
+                        (item, amount, "material")
+                        for item, amount in ((base, batch), (ore, 1), (reagent, 1))
+                        if item is not None
+                    ],
+                )
+                self.output(method, arrow["id"], batch)
 
     def recipes(self) -> None:
         for family, route_column, rule in (
@@ -1981,6 +2029,7 @@ def _derived_state(conn: sqlite3.Connection) -> dict[str, tuple[int, int | None]
                     "merge",
                     "fragment",
                     "augment_upgrade",
+                    "arrow_upgrade",
                     "essence",
                     "blessing",
                 }

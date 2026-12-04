@@ -2485,6 +2485,34 @@
       </Card.Content>
     </Card.Root>
   {/if}
+  {#if data.sources.arrowUpgrades.length > 0}
+    <!-- Source: server-scripts/ArrowBatch.cs:Resolve,Cost; Player.cs:AtArrowBench — plain arrows with the ore and reagent of this arrow make it at a station that is not a cooking oven, one ore and one reagent per 100 arrows. -->
+    <Card.Root class="@container bg-muted/30">
+      <Card.Header>
+        <Card.Title level={2}>Crafted from Arrows</Card.Title>
+      </Card.Header>
+      <Card.Content>
+        <dl class={styles.factList}>
+          {#each data.sources.arrowUpgrades as upgrade, index (index)}
+            <div class={styles.fact}>
+              <dt class={styles.label}>{index === 0 ? "Materials" : "Or"}</dt>
+              <dd>{@render materialList(upgrade.materials)}</dd>
+            </div>
+          {/each}
+        </dl>
+        <p class="mt-3">
+          Combine them at a
+          <a href="/items/craft_station" class={styles.link}>Craft Station</a>
+          for {formatNumber(data.sources.arrowUpgrades[0].result_amount)} arrows.
+        </p>
+        <a
+          href="/mechanics/crafting#arrows"
+          class="mt-4 inline-block text-sm {styles.link}"
+          >How Arrow Upgrades Work</a
+        >
+      </Card.Content>
+    </Card.Root>
+  {/if}
   {#if data.item.id === "primal_essence" && data.essenceTraders.length > 0}
     <!-- Primal Essence Acquisition -->
     <Card.Root class="@container bg-muted/30">

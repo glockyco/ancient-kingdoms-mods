@@ -19,6 +19,7 @@ export const METHOD_KINDS = [
   "merge",
   "fragment",
   "augment_upgrade",
+  "arrow_upgrade",
   "chambers_guardian",
   "treasure_dig",
   "blessing",

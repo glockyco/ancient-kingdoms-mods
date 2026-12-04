@@ -96,7 +96,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     },
     rules: [
       {
-        text: "A bow attack needs the ammunition type of your bow in your inventory.",
+        text: "A bow attack needs the ammunition type of your bow in your inventory. Archer Shot uses your readied crafted arrows first.",
         source:
           "Source: server-scripts/TargetProjectileSkill.cs:HasRequiredWeaponAndAmmo,ConsumeRequiredWeaponsAmmo — Ranger ammunition check",
       },

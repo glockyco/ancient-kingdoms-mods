@@ -62,6 +62,12 @@
     "AmbientWorldPopulation.cs:VisitTavern": {
       "span": 0
     },
+    "AmmoItem.cs:CanUse": {
+      "span": 0
+    },
+    "AmmoItem.cs:Use": {
+      "span": 0
+    },
     "AmmoItem.cs:arrowElement": {
       "span": 0
     },
@@ -177,6 +183,12 @@
       "span": 0
     },
     "AreaObjectSpawnSkill.cs:AreaObjectSpawner": {
+      "span": 0
+    },
+    "ArrowBatch.cs:Cost": {
+      "span": 0
+    },
+    "ArrowBatch.cs:Resolve": {
       "span": 0
     },
     "AugmentItem.cs:CanUpgrade": {
@@ -2354,6 +2366,9 @@
     "MercenaryEquipment.cs:OnEquipmentChanged": {
       "span": 0
     },
+    "MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32": {
+      "span": 0
+    },
     "MercenaryEquipment.cs:UserCode_CmdSelectMercenaryTemplate__Int32__Boolean": {
       "span": 0
     },
@@ -3868,6 +3883,9 @@
       "span": 0
     },
     "Player.cs:AssignValorTarget": {
+      "span": 0
+    },
+    "Player.cs:AtArrowBench": {
       "span": 0
     },
     "Player.cs:BeginVirtueBlessing": {
@@ -5936,6 +5954,10 @@
     "TargetProjectileSkill.cs:307-308": {
       "sha256": "4da39aadeb5c0c9543beb065b027a476a9c053e695cdc32907f92ca81be69795",
       "span": 2
+    },
+    "TargetProjectileSkill.cs:309-321": {
+      "sha256": "e6a6bc6a9731003b78d6ecaad3e25842b2b769972c2d64fe1c9e85885e832762",
+      "span": 13
     },
     "TargetProjectileSkill.cs:351-356": {
       "sha256": "38493f7a8b528479891afcb153f1106dc06cab32068cd949333b2c5406ab1303",
