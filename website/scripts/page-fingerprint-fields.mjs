@@ -200,6 +200,7 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "spawn_ready",
     "tool_required_id",
   ],
+  house_furniture: ["item_id", "ordinal", "role", "rest_buff_skill_id"],
   houses: [
     "base_price",
     "description",

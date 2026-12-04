@@ -384,6 +384,8 @@ function itemPayload(db, id, context) {
     row: item,
     acquisition: context.fingerprint("items", { itemIds: [id] }),
     referencedSkills: rowsByIds(db, "skills", skillIds),
+    furniture:
+      tableRows(db, "house_furniture", "WHERE item_id = ?", [id])[0] ?? null,
   };
 }
 function monsterPayload(db, id, context) {
@@ -881,6 +883,24 @@ async function addMechanicsHashes(db, addHash, context) {
           "valaark",
         ]);
         break;
+      case "housing": {
+        const furniture = tableRows(db, "house_furniture");
+        rows = {
+          furniture,
+          items: rowsByIds(
+            db,
+            "items",
+            furniture.map((row) => row.item_id),
+          ),
+          restBuffs: rowsByIds(
+            db,
+            "skills",
+            furniture.map((row) => row.rest_buff_skill_id),
+          ),
+          icons: tableRows(db, "visual_assets", "WHERE domain = 'item'"),
+        };
+        break;
+      }
       case "inventory":
         rows = {
           backpacks: tableRows(db, "items", "WHERE item_type = 'backpack'"),
