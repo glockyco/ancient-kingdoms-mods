@@ -29,6 +29,15 @@ Pages SHALL use the game's art and visual structure rather than only tables. An 
 - **WHEN** a page needs a local map
 - **THEN** it uses a crop of the stitched world screenshot rather than an independently recreated map
 
+### Requirement: The housing page lists furniture by use
+
+The housing page SHALL list every piece the house panel sells, grouped by what it does once placed. Each group SHALL explain its use once, then show a Furniture and Price table. Chests SHALL add their shared-storage slot range, because a single table with a use column repeats the same use on every row and does not fit a phone.
+
+#### Scenario: Beds
+
+- **WHEN** a player reads the Beds group
+- **THEN** one sentence says that resting in a placed bed gives Sleep's Refresh for 30 minutes, above a table of the four beds and their prices
+
 ### Requirement: The home page keeps its content-first composition
 
 The home page SHALL have no introductory prose in, below or after the title-screen composition. The logo SHALL remain the pixel-art crowned book, with the gold crown the focal point at favicon size. The home title SHALL retain Guides, and the default share image SHALL remain the shared site image.

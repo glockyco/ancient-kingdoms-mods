@@ -125,6 +125,15 @@ A placeable workstation's fact list SHALL state how many recipes it offers, link
 - **WHEN** a player opens the Craft Station page
 - **THEN** Basic Information shows "Recipes: 111 crafting", linking the crafting recipes, and Placed in the World lists the eight world Craft Stations by town and zone
 
+### Requirement: A furniture page names its house-panel source
+
+An item the house panel sells SHALL show "Furniture" as its type. Its Sources SHALL say it is bought and placed through the house panel for its price at a house the account owns. Its Mechanics SHALL hold one line for every piece that links the housing page's furniture list.
+
+#### Scenario: Stool
+
+- **WHEN** a player opens the Stool page
+- **THEN** Sources reads "Buy and place this furniture through the house panel for 100 gold while at a house owned by your account." and Mechanics reads "Place it in a house your account owns. See what each piece of furniture does."
+
 ### Requirement: Source rows name their zones
 
 Each drop row SHALL name the zones of the placements that carry the drop, so that two chances for one monster in different zones are attributed to their zones. Each gathering row SHALL name every zone that holds the resource, and a fishing row the zone of its spot. A row with no placed source SHALL name no zone rather than a guessed one.

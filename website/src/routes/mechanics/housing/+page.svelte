@@ -13,7 +13,51 @@
 
   let { data }: { data: PageData } = $props();
   const link = "text-blue-600 hover:underline dark:text-blue-400";
+  const byRole = (...roles: (string | null)[]) =>
+    data.furniture.filter((piece) => roles.includes(piece.role));
 </script>
+
+{#snippet furnitureTable(pieces: typeof data.furniture, showSlots = false)}
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-border text-foreground">
+          <th class="py-2 pr-4 text-left font-medium">Furniture</th>
+          {#if showSlots}
+            <th class="py-2 pr-4 text-left font-medium">Slots</th>
+          {/if}
+          <th class="py-2 pr-4 text-right font-medium">Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each pieces as piece (piece.id)}
+          {@const slots = HOUSE_CHEST_SLOT_RANGES.get(piece.id)}
+          <tr class="border-b border-border/50 hover:bg-muted/30">
+            <td class="py-2 pr-4 font-medium">
+              <ItemLink
+                itemId={piece.id}
+                itemName={piece.name}
+                quality={piece.quality}
+                tooltipHtml={piece.tooltip_html}
+                imageAvailable={data.itemIconPaths[piece.id]}
+                variant="reference"
+                fallback={Package}
+              />
+            </td>
+            {#if showSlots}
+              <td class="py-2 pr-4 font-mono whitespace-nowrap"
+                >{slots ? `${slots[0]} to ${slots[1]}` : ""}</td
+              >
+            {/if}
+            <td class="py-2 pr-4 text-right font-mono"
+              >{formatNumber(piece.structure_price)}</td
+            >
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+{/snippet}
 
 <Seo
   title="Housing and Appearance - Ancient Kingdoms"
@@ -70,71 +114,14 @@
         The house panel lists furniture and its gold price while you are at a
         house owned by your account.
       </p>
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-sm">
-          <thead>
-            <tr class="border-b border-border text-foreground">
-              <th class="py-2 pr-4 text-left font-medium">Furniture</th>
-              <th class="py-2 pr-4 text-right font-medium">Price</th>
-              <th class="py-2 pr-4 text-left font-medium">Use</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.furniture as piece (piece.id)}
-              <tr class="border-b border-border/50 hover:bg-muted/30">
-                <td class="py-2 pr-4 font-medium">
-                  <ItemLink
-                    itemId={piece.id}
-                    itemName={piece.name}
-                    quality={piece.quality}
-                    tooltipHtml={piece.tooltip_html}
-                    imageAvailable={data.itemIconPaths[piece.id]}
-                    variant="reference"
-                    fallback={Package}
-                  />
-                </td>
-                <td class="py-2 pr-4 text-right font-mono"
-                  >{formatNumber(piece.structure_price)}</td
-                >
-                <td class="py-2 pr-4">
-                  {#if piece.role === "workstation"}
-                    Workstation, see its recipes
-                  {:else if piece.role === "bed"}
-                    <a href="#furniture-beds" class={link}>Rest</a> for
-                    <a href="/skills/{data.restBuff.id}" class={link}
-                      >{data.restBuff.name}</a
-                    >
-                  {:else if piece.role === "wardrobe"}
-                    <a href="#appearance" class={link}
-                      >Select saved appearances</a
-                    >
-                  {:else if piece.role === "bookcase"}
-                    <a href="#furniture-bookshelf" class={link}
-                      >Reread learned books</a
-                    >
-                  {:else if piece.role === "house_chest"}
-                    {@const slots = HOUSE_CHEST_SLOT_RANGES.get(piece.id)}
-                    <a href="/mechanics/inventory#house-chests" class={link}
-                      >Shared storage</a
-                    >{#if slots}, slots {slots[0]} to {slots[1]}{/if}
-                  {:else}
-                    Decoration
-                  {/if}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
       <p>
         See
-        <a
-          href="/mechanics/inventory#house-chests"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+        <a href="/mechanics/inventory#house-chests" class={link}
           >house chests and shared storage</a
-        > for buying a house and placing chests.
+        > for buying a house.
       </p>
       <!-- Source: server-scripts/CustomStrucUI.cs:267-361 and server-scripts/Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — placement requires a footprint inside the owned buildable zone without a structure overlap; gold is deducted when the structure is created. -->
+      <!-- Source: server-scripts/CustomStrucUI.cs:158-171,323-329,364-418 and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           A new piece must fit inside your house's buildable area without
@@ -143,89 +130,75 @@
         <li>
           You pay the price shown in the house panel when you place the piece.
         </li>
-      </ul>
-      <!-- Source: server-scripts/CustomStrucUI.cs:158-171,323-329,364-418 and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
-      <ul class="list-disc space-y-1 pl-5">
         <li>Use Move mode to rearrange your furniture for free.</li>
         <li>
           Remove mode destroys the selected furniture after you confirm. You get
           its full price back.
         </li>
       </ul>
-      <!-- Source: server-scripts/HousingManager.cs:18-19 and server-scripts/CustomStrucUI.cs:85-96 and server-scripts/CraftingStation.cs:9,19,52-65 and server-scripts/Player.cs:15861-15878,16167-16213 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
-      <!-- Source: server-scripts/HousingManager.cs:strucItems — the 0.9.35.5 house catalog, read in the running game, offers a Craft Station, Cooking Oven, Alchemy Workbench and Scribing Table. -->
-      <ul class="list-disc space-y-1 pl-5">
-        <li>
-          Home workstations include a <a
-            href="/items/craft_station"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Craft Station</a
-          >,
-          <a
-            href="/items/cooking_oven"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Cooking Oven</a
-          >,
-          <a
-            href="/items/alchemy_workbench"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Alchemy Workbench</a
-          >, and
-          <a
-            href="/items/scribing_table"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Scribing Table</a
-          >.
-        </li>
-        <li>
+
+      <div id="furniture-workstations" class="space-y-2">
+        <h3 class="font-medium text-foreground">Workstations</h3>
+        <!-- Source: server-scripts/HousingManager.cs:18-19 and server-scripts/CustomStrucUI.cs:85-96 and server-scripts/CraftingStation.cs:9,19,52-65 and server-scripts/Player.cs:15861-15878,16167-16213 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
+        <p>
           Home workstations use the same ingredients and recipes as stations
-          elsewhere.
-        </li>
-        <li>An Alchemy Workbench requires learned potion recipes.</li>
-      </ul>
-      <!-- Source: server-scripts/Bookcase.cs:IsInRange,OnInteractServer; UIBooks.cs:ShowLibrary; Database.cs:GetBooksReadByOtherCharacters — a placed bookcase opens within 2 yd for the owning account and lists the learned books of every character on the account by name, without the learn button. -->
-      <!-- Source: server-scripts/HousingManager.cs:strucItems — in the running 0.9.35.5 game, the Bookshelf is the only catalog structure whose prefab carries a Bookcase component. -->
-      <ul id="furniture-bookshelf" class="list-disc space-y-1 pl-5">
-        <li>
-          A placed <a
-            href="/items/bookshelf"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Bookshelf</a
-          > lets you reread every book any of your characters has learned, listed
-          by name.
-        </li>
-        <li>
-          Only characters on the house owner's account can open it, from within
-          2 yd.
-        </li>
-      </ul>
-      <!-- Source: server-scripts/Structure.cs:isBed and server-scripts/Player.cs:UserCode_CmdSleeping,AddSleepBuff — confirming rest within 2 yd stuns for 6 seconds, then grants GameManager.sleepingBuff to the player and each living active mercenary and removes their debuffs. -->
-      <ul id="furniture-beds" class="list-disc space-y-1 pl-5">
-        <li>
-          Click a placed bed from within 2 yd and confirm to rest. You can't act
-          for 6 seconds.
-        </li>
-        <li>
-          You then get <a href="/skills/{data.restBuff.id}" class={link}
-            >{data.restBuff.name}</a
-          >
-          for {formatNumber(data.restBuff.duration_seconds / 60)} minutes, and rest
-          removes your debuffs. Your active mercenaries get the same.
-        </li>
-      </ul>
-      <p>
-        See <MechanicsLink section="crafting#crafting"
-          >Crafting at a Station</MechanicsLink
-        >,
-        <a
-          href="/professions/cooking"
-          class="text-blue-600 hover:underline dark:text-blue-400">Cooking</a
-        >, and
-        <a
-          href="/professions/alchemy"
-          class="text-blue-600 hover:underline dark:text-blue-400">Alchemy</a
-        >.
-      </p>
+          elsewhere. Each workstation's page lists its recipes.
+        </p>
+        <p>An Alchemy Workbench requires learned potion recipes.</p>
+        <p>
+          See <MechanicsLink section="crafting#crafting"
+            >Crafting at a Station</MechanicsLink
+          >,
+          <a href="/professions/cooking" class={link}>Cooking</a>, and
+          <a href="/professions/alchemy" class={link}>Alchemy</a>.
+        </p>
+        {@render furnitureTable(byRole("workstation"))}
+      </div>
+
+      <div id="furniture-chests" class="space-y-2">
+        <h3 class="font-medium text-foreground">Chests</h3>
+        <p>
+          Each chest opens its own range of your <a
+            href="/mechanics/inventory#house-chests"
+            class={link}>shared storage</a
+          >.
+        </p>
+        {@render furnitureTable(byRole("house_chest"), true)}
+      </div>
+
+      <div id="furniture-beds" class="space-y-2">
+        <h3 class="font-medium text-foreground">Beds</h3>
+        <!-- Source: server-scripts/Structure.cs:isBed and server-scripts/Player.cs:AddSleepBuff — resting in a placed bed grants GameManager.sleepingBuff. -->
+        <p>
+          Rest in a placed bed for <a
+            href="/skills/{data.restBuff.id}"
+            class={link}>{data.restBuff.name}</a
+          >, which lasts {formatNumber(data.restBuff.duration_seconds / 60)} minutes.
+        </p>
+        {@render furnitureTable(byRole("bed"))}
+      </div>
+
+      <div id="furniture-bookshelf" class="space-y-2">
+        <h3 class="font-medium text-foreground">Wardrobe and Bookshelf</h3>
+        <p>
+          The Wardrobe lets you select <a href="#appearance" class={link}
+            >saved appearances</a
+          >.
+        </p>
+        <!-- Source: server-scripts/Bookcase.cs:IsInRange,OnInteractServer; UIBooks.cs:ShowLibrary; Database.cs:GetBooksReadByOtherCharacters — a placed bookcase opens within 2 yd for the owning account and lists the learned books of every character on the account by name, without the learn button. -->
+        <p>
+          The Bookshelf lets you reread every book any of your characters has
+          learned, listed by name. Only characters on the house owner's account
+          can open it, from within 2 yd.
+        </p>
+        {@render furnitureTable(byRole("wardrobe", "bookcase"))}
+      </div>
+
+      <div id="furniture-decoration" class="space-y-2">
+        <h3 class="font-medium text-foreground">Decoration</h3>
+        <p>These pieces only decorate your house.</p>
+        {@render furnitureTable(byRole(null))}
+      </div>
     </Card.Content>
   </Card.Root>
 
