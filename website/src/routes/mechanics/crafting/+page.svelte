@@ -276,9 +276,11 @@
           > uses the stack you pick in its equipment window.
         </li>
       </ul>
-      <!-- Rows hold the six damage types and columns the five grades, so the grid fits a phone without scrolling. -->
+      <!-- Rows hold the six damage types and columns the five grades, so the grid fits a phone without scrolling. Wider screens get more room between cells. -->
       <div class="overflow-x-auto">
-        <table class="mx-auto border-separate border-spacing-1 text-sm">
+        <table
+          class="mx-auto border-separate border-spacing-1 text-sm sm:border-spacing-x-3 sm:border-spacing-y-2"
+        >
           <thead>
             <tr>
               <td></td>
@@ -286,7 +288,7 @@
                 {@const ore = oreFor(grade)}
                 <th
                   scope="col"
-                  class="rounded-md bg-muted/40 px-0.5 py-1.5 align-bottom font-medium text-foreground"
+                  class="rounded-md bg-muted/40 px-0.5 py-1.5 align-bottom font-medium text-foreground sm:px-2 sm:py-2"
                 >
                   {#if ore}
                     <span class="flex justify-center"
@@ -305,7 +307,7 @@
               <tr>
                 <th
                   scope="row"
-                  class="rounded-md bg-muted/40 px-1.5 py-1 text-center font-medium text-foreground"
+                  class="rounded-md bg-muted/40 px-1.5 py-1 text-center font-medium text-foreground sm:px-3 sm:py-1.5"
                 >
                   <span class="flex justify-center gap-0.5">
                     {#each reagentsFor(damageType) as reagent (reagent.id)}
