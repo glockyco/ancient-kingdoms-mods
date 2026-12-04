@@ -246,7 +246,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       type: "Crafting",
       href: "/recipes?recipes.type=Crafting",
-      count: 77,
+      count: 111,
       icon: {
         src: "/images/skills/crafting/icon.webp",
         width: 32,
