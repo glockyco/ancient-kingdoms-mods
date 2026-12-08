@@ -137,12 +137,17 @@ jobs:
       - name: Documentation
         run: uv run compendium docs check
 
+  # Checks what Renovate cannot: release-age gates for lock file maintenance and
+  # versions that must change together across files.
+  renovate-policy:
+    uses: glockyco/renovate-config/.github/workflows/consumer.yml@f7c7140e7551497648b99ea4f2f6ac655a81f0da # v1.0.0
+
   # Branch protection requires only this check, so renaming or adding a job
   # changes this needs list instead of the protection settings.
   ci-success:
     name: CI Success
     runs-on: ubuntu-latest
-    needs: [lockfile-guard, website, dotnet, openspec, build-pipeline]
+    needs: [lockfile-guard, renovate-policy, website, dotnet, openspec, build-pipeline]
     if: always()
     steps:
       - name: Require every job to succeed
