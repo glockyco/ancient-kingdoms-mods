@@ -14,6 +14,13 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.6.3",
+          "date": "2026-12-08",
+          "changes": [
+            "Removes a short freeze when you first open the map in a zone."
+          ]
+        },
+        {
           "version": "1.6.2",
           "date": "2026-12-02",
           "changes": ["Updates skill descriptions for game version 0.10.6.3."]
