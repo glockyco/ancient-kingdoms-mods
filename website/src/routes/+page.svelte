@@ -130,9 +130,9 @@
                   decoding="async"
                 />
                 <span class="boss-level">
-                  <span class="sr-only">Level</span><span aria-hidden="true"
-                    >Lv</span
-                  >
+                  <span class="sr-only">Level</span><span aria-hidden="true">
+                    Lv
+                  </span>
                   {boss.level}
                 </span>
               </span>
@@ -158,9 +158,9 @@
       />
       <span class="map-copy">
         <span class="map-title">Interactive World Map</span>
-        <span class="map-cta"
-          >Open the Map <span aria-hidden="true">→</span></span
-        >
+        <span class="map-cta">
+          Open the Map <span aria-hidden="true">→</span>
+        </span>
       </span>
     </a>
 
@@ -275,9 +275,9 @@
         {:else}
           Show
           {#each ZONE_COLUMNS as columns (columns)}
-            <span class="more-count" data-columns={columns}
-              >{formatNumber(zoneCount - 2 * columns)}</span
-            >
+            <span class="more-count" data-columns={columns}>
+              {formatNumber(zoneCount - 2 * columns)}
+            </span>
           {/each}
           More Zones
         {/if}
@@ -291,13 +291,13 @@
           {@const def = entityRegistry[item.id]}
           <li>
             <a href={def.overviewHref} class="directory-link">
-              <span class="glyph"
-                ><EntityGlyph icon={def.icon} size={18} /></span
-              >
+              <span class="glyph">
+                <EntityGlyph icon={def.icon} size={18} />
+              </span>
               <span class="flex-1 font-medium">{def.pluralLabel}</span>
-              <span class="text-sm text-muted-foreground tabular-nums"
-                >{formatNumber(item.count)}</span
-              >
+              <span class="text-sm text-muted-foreground tabular-nums">
+                {formatNumber(item.count)}
+              </span>
             </a>
           </li>
         {/each}
@@ -320,9 +320,9 @@
                 <li>
                   <a href={page.href} class="mechanics-link">
                     <span class="font-semibold">{page.title}</span>
-                    <span class="text-sm text-muted-foreground"
-                      >{page.summary}</span
-                    >
+                    <span class="text-sm text-muted-foreground">
+                      {page.summary}
+                    </span>
                   </a>
                 </li>
               {/each}
@@ -342,8 +342,9 @@
     <a
       {href}
       class="text-[0.9375rem] font-medium text-brand-gold hover:underline"
-      >{label} <span aria-hidden="true">→</span></a
     >
+      {label} <span aria-hidden="true">→</span>
+    </a>
   </div>
 {/snippet}
 
@@ -384,11 +385,11 @@
     />
     <span class="zone-copy">
       <span class="entry-name">{zone.name}</span>
-      <span class="entry-meta"
-        >{zone.isDungeon ? "Dungeon" : "Overworld"}{zone.levelMedian === null
+      <span class="entry-meta">
+        {zone.isDungeon ? "Dungeon" : "Overworld"}{zone.levelMedian === null
           ? ""
-          : ` · Median Level ${zone.levelMedian}`}</span
-      >
+          : ` · Median Level ${zone.levelMedian}`}
+      </span>
     </span>
   </a>
 {/snippet}

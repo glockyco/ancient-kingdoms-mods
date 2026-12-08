@@ -148,9 +148,9 @@
         <ListTree class="size-4 shrink-0 text-muted-foreground" />
         <span class="font-semibold">Contents</span>
         {#if activeId !== null}
-          <span class="truncate text-muted-foreground"
-            >· {titles.get(activeId)}</span
-          >
+          <span class="truncate text-muted-foreground">
+            · {titles.get(activeId)}
+          </span>
         {/if}
         <ChevronDown
           class={[

@@ -16,8 +16,10 @@
   <h3 class="font-semibold">
     <a
       href="/professions/scroll_mastery"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Scroll Mastery</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Scroll Mastery
+    </a>
   </h3>
   <p class="text-muted-foreground">
     A scroll casts this skill at one rank per 5% Scroll Mastery, rounded, from

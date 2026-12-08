@@ -27,14 +27,14 @@
 <div class="space-y-1">
   <h3 class="font-semibold">{statName("damage_shield")}</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >When a non-spell, single-target attack with a base cast range below 1.5
-      yd hits the wearer, the attacker takes the Damage Shield amount, not a
-      share of the incoming hit.</span
-    >
-    <span class="block"
-      >Scroll skills and weapon effects triggered on hit cannot trigger it.</span
-    >
+    <span class="block">
+      When a non-spell, single-target attack with a base cast range below 1.5 yd
+      hits the wearer, the attacker takes the Damage Shield amount, not a share
+      of the incoming hit.
+    </span>
+    <span class="block">
+      Scroll skills and weapon effects triggered on hit cannot trigger it.
+    </span>
     {#if hasBuffScaling}
       <span class="block">
         The amount includes the caster's attribute bonus from Buff Scaling
@@ -48,9 +48,9 @@
         up to {DEFENSE_RATES.maxReduction}.
       </span>
     {:else}
-      <span class="block"
-        >Armor Class and resist stats do not reduce this shield's damage.</span
-      >
+      <span class="block">
+        Armor Class and resist stats do not reduce this shield's damage.
+      </span>
     {/if}
     <span class="block">
       Several shields add together after their individual reductions. The total
@@ -58,15 +58,18 @@
       rounded up, so a 95-damage total ranges from 85 to 105. See <a
         href="/mechanics/combat#damage-shields"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >damage shields</a
-      >.
+      >
+        damage shields
+      </a>.
     </span>
     <span class="block">
       Against an elite or boss, the wearer's
       <a
         href={virtueHref("valor")}
-        class="text-blue-600 dark:text-blue-400 hover:underline">Valor</a
+        class="text-blue-600 dark:text-blue-400 hover:underline"
       >
+        Valor
+      </a>
       blessing adds {bonusRange(valorDamageBonus)} to that damage.
     </span>
   </p>

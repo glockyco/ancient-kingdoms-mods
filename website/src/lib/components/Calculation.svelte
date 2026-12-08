@@ -142,14 +142,15 @@
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p class="text-muted-foreground">
-          <span class="font-medium text-foreground"
-            >{changed ? "Your Numbers" : "Example"}</span
-          >
+          <span class="font-medium text-foreground">
+            {changed ? "Your Numbers" : "Example"}
+          </span>
           {#if !editing}
             {#each example.given as input (input)}
               <span aria-hidden="true" class="mx-1.5">·</span><span
                 class="sr-only"
-                >,
+              >
+                ,
               </span>{input}
             {/each}
           {/if}
@@ -164,12 +165,13 @@
               size="sm"
               aria-expanded={editing}
               onclick={() => (editing = !editing)}
-              >{editing
+            >
+              {editing
                 ? "Done"
                 : changed
                   ? "Change Your Numbers"
-                  : "Use Your Numbers"}</Button
-            >
+                  : "Use Your Numbers"}
+            </Button>
           </div>
         {/if}
       </div>
@@ -177,9 +179,9 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {#each inputs as input (input.key)}
             <label class="space-y-1">
-              <span class="block text-muted-foreground"
-                >{input.label}{input.unit ? ` (${input.unit})` : ""}</span
-              >
+              <span class="block text-muted-foreground">
+                {input.label}{input.unit ? ` (${input.unit})` : ""}
+              </span>
               {#if input.options || input.choices}
                 <select
                   class="border-input dark:bg-input/30 field-text h-9 w-full rounded-md border bg-transparent px-2"

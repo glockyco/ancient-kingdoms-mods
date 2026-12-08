@@ -17,14 +17,16 @@
   <h3 class="font-semibold">
     <a
       href="/mechanics/combat#dispel"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Dispel</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Dispel
+    </a>
   </h3>
   {#if playerCast}
     <p class="text-muted-foreground">
-      <span class="block"
-        >You cast this on a monster to remove its beneficial buffs.</span
-      >
+      <span class="block">
+        You cast this on a monster to remove its beneficial buffs.
+      </span>
     </p>
     <p class="text-muted-foreground">
       If the dispel lands, each buff has a separate removal chance of 100% minus
@@ -40,8 +42,9 @@
         {#each resistantBuffs as buff, index (buff.id)}{index > 0 ? ", " : ""}<a
             href="/skills/{buff.id}"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >{buff.name}</a
           >
+            {buff.name}
+          </a>
           ({formatPercent(buff.prob_ignore_cleanse, {
             decimals: 2,
             preserveNonzero: true,
@@ -66,23 +69,23 @@
       {/if}
     {:else}
       <p class="text-muted-foreground">
-        <span class="block"
-          >Area dispels do not reduce buffs' Cleanse Resist.</span
-        >
+        <span class="block">
+          Area dispels do not reduce buffs' Cleanse Resist.
+        </span>
         <span class="block">Your Accuracy still helps the skill land.</span>
       </p>
     {/if}
   {:else}
     <p class="text-muted-foreground">
-      <span class="block"
-        >Monsters use this to remove beneficial buffs from you and your pets.</span
-      >
+      <span class="block">
+        Monsters use this to remove beneficial buffs from you and your pets.
+      </span>
     </p>
     <p class="text-muted-foreground">
-      <span class="block"
-        >If the dispel lands, you lose skill, food, potion and relic buffs.
-        Rest, Bard songs and virtue blessings stay. Pets also lose Rest.</span
-      >
+      <span class="block">
+        If the dispel lands, you lose skill, food, potion and relic buffs. Rest,
+        Bard songs and virtue blessings stay. Pets also lose Rest.
+      </span>
     </p>
   {/if}
 </div>

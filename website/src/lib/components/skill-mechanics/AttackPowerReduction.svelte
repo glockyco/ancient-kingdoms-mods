@@ -42,9 +42,9 @@
   <div class="space-y-1">
     <div class="flex items-baseline justify-between gap-3 text-sm">
       <span class="text-muted-foreground">{label}</span>
-      <span class="font-semibold tabular-nums text-foreground"
-        >{number(ap + added)}</span
-      >
+      <span class="font-semibold tabular-nums text-foreground">
+        {number(ap + added)}
+      </span>
     </div>
     <div class="flex h-5 overflow-hidden rounded bg-muted/40">
       <div class="h-full bg-orange-500/80" style:width={width(ap)}></div>
@@ -71,18 +71,20 @@
       {#each example.hits as hit (hit.skillId)}
         <div class="space-y-2">
           <p class="flex items-baseline justify-between gap-3 text-sm">
-            <span class="font-medium"
-              >{#if hit.defaultAttack}Auto attack{:else}<a
+            <span class="font-medium">
+              {#if hit.defaultAttack}Auto attack{:else}<a
                   class={link}
-                  href="/skills/{hit.skillId}">{hit.name}</a
-                >{/if}:
-              <span class="whitespace-nowrap"
-                >Attack Power + {number(hit.added)}</span
-              ></span
-            >
-            <span class="font-semibold tabular-nums"
-              >−{percentOf(removed, attackPower + hit.added)}</span
-            >
+                  href="/skills/{hit.skillId}"
+                >
+                  {hit.name}
+                </a>{/if}:
+              <span class="whitespace-nowrap">
+                Attack Power + {number(hit.added)}
+              </span>
+            </span>
+            <span class="font-semibold tabular-nums">
+              −{percentOf(removed, attackPower + hit.added)}
+            </span>
           </p>
           {@render hitBar("Without " + skill.name, hit.added, false)}
           {@render hitBar(
@@ -93,23 +95,23 @@
         </div>
       {/each}
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span class="inline-flex items-center gap-1.5"
-          ><span class="size-2.5 rounded-sm bg-orange-500/80"></span><span
-            ><a class={link} href="/monsters/{example.monster.id}"
-              >{example.monster.name}</a
-            >'s {number(attackPower)} Attack Power</span
-          ></span
-        >
-        <span class="inline-flex items-center gap-1.5"
-          ><span class="size-2.5 rounded-sm bg-sky-500/80"></span>Damage the
-          skill adds</span
-        >
-        <span class="inline-flex items-center gap-1.5"
-          ><span
+        <span class="inline-flex items-center gap-1.5">
+          <span class="size-2.5 rounded-sm bg-orange-500/80"></span><span>
+            <a class={link} href="/monsters/{example.monster.id}">
+              {example.monster.name}
+            </a>'s {number(attackPower)} Attack Power
+          </span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="size-2.5 rounded-sm bg-sky-500/80"></span>Damage the
+          skill adds
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span
             class="size-2.5 rounded-sm border border-dashed border-orange-500/70"
           ></span>Removed by rank {rank}
-          {skill.name}</span
-        >
+          {skill.name}
+        </span>
       </div>
     </div>
   {/if}

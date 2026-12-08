@@ -58,8 +58,10 @@
       class="cursor-help whitespace-nowrap underline decoration-muted-foreground decoration-dotted underline-offset-4"
       aria-label="{regular}. Show Fatecharm chance"
       onpointerenter={hover}
-      onpointerleave={leave}>{regular}</Popover.Trigger
+      onpointerleave={leave}
     >
+      {regular}
+    </Popover.Trigger>
     <Popover.Content
       class="w-72 p-3 text-sm leading-normal"
       aria-label="Drop chance with Fatecharm"
@@ -73,8 +75,10 @@
         {#if fatecharm}<a
             href="/items/{fatecharm.id}"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            onclick={selectFatecharm}>{fatecharm.name}</a
-          >{:else}a matching Fatecharm{/if}. The Fatecharm is consumed when
+            onclick={selectFatecharm}
+          >
+            {fatecharm.name}
+          </a>{:else}a matching Fatecharm{/if}. The Fatecharm is consumed when
         used.
       </p>
     </Popover.Content>

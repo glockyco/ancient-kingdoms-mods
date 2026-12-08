@@ -86,9 +86,9 @@
       </li>
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; VirtueCombat.cs:ApplyValor — Valor raises the final damage to an elite or boss. -->
       <li>
-        Against an elite or boss, an active <a href={virtueHref("valor")}
-          >Valor</a
-        >
+        Against an elite or boss, an active <a href={virtueHref("valor")}>
+          Valor
+        </a>
         blessing adds {bonusRange(valorDamageBonus)} damage, <RoundedTerm />.
       </li>
     </ol>
@@ -198,10 +198,9 @@
         </tr>
       </tbody>
       <tbody>
-        <tr
-          ><th colspan="2" scope="rowgroup">Magic, Fire, Cold and Disease</th
-          ></tr
-        >
+        <tr>
+          <th colspan="2" scope="rowgroup">Magic, Fire, Cold and Disease</th>
+        </tr>
         <tr>
           <th scope="row">Spells, Including Monster Spells</th>
           <td>Spell Power, except Ranger frontal projectiles below</td>
@@ -211,19 +210,19 @@
           <td>Spell Power + Attack Power</td>
         </tr>
         <tr>
-          <th scope="row"
-            >Player <a href="/skills/final_cadence">Final Cadence</a></th
-          >
-          <td
-            >Listed damage × song power, <RoundedTerm />, then × (100% + Melody
+          <th scope="row">
+            Player <a href="/skills/final_cadence">Final Cadence</a>
+          </th>
+          <td>
+            Listed damage × song power, <RoundedTerm />, then × (100% + Melody
             bonus),
-            <RoundedTerm /></td
-          >
+            <RoundedTerm />
+          </td>
         </tr>
         <tr>
-          <th scope="row"
-            >Mercenary <a href="/skills/final_cadence">Final Cadence</a></th
-          >
+          <th scope="row">
+            Mercenary <a href="/skills/final_cadence">Final Cadence</a>
+          </th>
           <td>Listed damage × song power, <RoundedTerm /></td>
         </tr>
       </tbody>
@@ -237,9 +236,9 @@
           <td>Attack Power + 150% of Dexterity, <RoundedTerm /></td>
         </tr>
         <tr>
-          <th scope="row"
-            ><a href="#ground-area-damage">Ground-Marking Skills</a></th
-          >
+          <th scope="row">
+            <a href="#ground-area-damage">Ground-Marking Skills</a>
+          </th>
           <td>Listed skill damage only</td>
         </tr>
       </tbody>
@@ -283,9 +282,9 @@
           <td>Bow's Base Damage</td>
         </tr>
         <tr>
-          <th scope="row"
-            >Player Rogue Targeted Damage Skills of Any Damage Type</th
-          >
+          <th scope="row">
+            Player Rogue Targeted Damage Skills of Any Damage Type
+          </th>
           <td>50% of off-hand weapon's Base Damage, rounded up</td>
         </tr>
         <tr>

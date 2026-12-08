@@ -27,8 +27,9 @@
         <a
           href="#{section.id}"
           class="text-foreground/80 transition-colors hover:text-foreground hover:underline"
-          >{section.label}</a
         >
+          {section.label}
+        </a>
       </li>
     {/each}
   </ul>

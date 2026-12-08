@@ -124,8 +124,8 @@
       Mine ore from nodes across the world. Your skill and your pickaxe together
       control your chance to get ore from a node.
       {#if topPickaxe}
-        <strong class="font-semibold text-foreground"
-          >A Draconium node with a Draconium pickaxe gives {miningSuccessPercent(
+        <strong class="font-semibold text-foreground">
+          A Draconium node with a Draconium pickaxe gives {miningSuccessPercent(
             4,
             topPickaxe.quality,
             0,
@@ -135,8 +135,8 @@
             topPickaxe.quality,
             100,
             topPickaxe.mining_success_bonus,
-          ).toFixed(0)}% at 100.</strong
-        >
+          ).toFixed(0)}% at 100.
+        </strong>
       {/if}
     </p>
   </ProfessionHeader>
@@ -155,8 +155,9 @@
             <a
               href="#pickaxes"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >pickaxe</a
-            > can improve it. A broken pickaxe does not work.
+            >
+              pickaxe
+            </a> can improve it. A broken pickaxe does not work.
           </p>
           <!-- Source: server-scripts/Player.cs:12289-12294; server-scripts/PlayerInventory.cs:802-816 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
@@ -188,9 +189,11 @@
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             A successful mine gives ore and a separate chance at a <a
               href="#gems"
-              class="text-blue-600 hover:underline dark:text-blue-400">gem</a
-            >. Only a successful attempt depletes the node. A failure leaves it
-            ready.
+              class="text-blue-600 hover:underline dark:text-blue-400"
+            >
+              gem
+            </a>. Only a successful attempt depletes the node. A failure leaves
+            it ready.
           </p>
         </div>
       </li>
@@ -201,8 +204,9 @@
       <a
         href="/mechanics/regional-events#regions"
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >Fires of the Forge</a
-      > while that regional event runs in your region.
+      >
+        Fires of the Forge
+      </a> while that regional event runs in your region.
     </p>
   </section>
 
@@ -217,9 +221,9 @@
         <thead>
           <tr class="border-b bg-muted/50 text-left text-xs">
             <th class="whitespace-nowrap p-3 font-medium">Pickaxe</th>
-            <th class="whitespace-nowrap p-3 text-right font-medium"
-              >Tier V at 100 Mining</th
-            >
+            <th class="whitespace-nowrap p-3 text-right font-medium">
+              Tier V at 100 Mining
+            </th>
             <th class="p-3 font-medium">Where to Get It</th>
           </tr>
         </thead>
@@ -239,14 +243,14 @@
               </td>
               <!-- Source: server-scripts/Utils.cs:GetSuccessProbMining — on tier 4 the
                    chance is quality × 0.05 plus skill × 0.5 plus the pickaxe's success bonus. -->
-              <td class="p-3 text-right tabular-nums"
-                >{miningSuccessPercent(
+              <td class="p-3 text-right tabular-nums">
+                {miningSuccessPercent(
                   4,
                   pickaxe.quality,
                   100,
                   pickaxe.mining_success_bonus,
-                ).toFixed(0)}%</td
-              >
+                ).toFixed(0)}%
+              </td>
               <td class="p-3">
                 <ItemSourceLinks
                   groups={pickaxe.source_groups}
@@ -272,8 +276,10 @@
         ).toFixed(0)}% more.
       {/each}
       In the shaded bands, the node still gives ore and <MechanicsLink
-        section="experience#gathering-xp">experience</MechanicsLink
-      >, but no more Mining skill.
+        section="experience#gathering-xp"
+      >
+        experience
+      </MechanicsLink>, but no more Mining skill.
     </p>
 
     <div class="space-y-5 rounded-lg border p-4 md:p-5">
@@ -282,8 +288,9 @@
           <label
             for="skill"
             class="text-xs uppercase tracking-wider text-muted-foreground"
-            >Mining Skill</label
           >
+            Mining Skill
+          </label>
           <input
             id="skill"
             type="range"
@@ -292,16 +299,17 @@
             bind:value={skillLevel}
             class="w-44 accent-amber-500"
           />
-          <output class="w-14 text-lg font-semibold tabular-nums"
-            >{skillLevel}%</output
-          >
+          <output class="w-14 text-lg font-semibold tabular-nums">
+            {skillLevel}%
+          </output>
         </div>
         <div class="flex items-center gap-3">
           <label
             for="pickaxe"
             class="text-xs uppercase tracking-wider text-muted-foreground"
-            >Pickaxe</label
           >
+            Pickaxe
+          </label>
           <input
             id="pickaxe"
             type="range"
@@ -401,16 +409,19 @@
                 <a
                   href="/gather-items/{ore.id}"
                   class="text-blue-600 hover:underline dark:text-blue-400"
-                  >{ore.name}</a
                 >
+                  {ore.name}
+                </a>
               </td>
               <td class="p-3 text-right tabular-nums">
                 {#if success === 0}
                   <span
                     class="text-muted-foreground"
                     title="Your chance is less than {MINING_SUCCESS_FLOOR *
-                      100}%">cannot mine</span
+                      100}%"
                   >
+                    cannot mine
+                  </span>
                 {:else}
                   {success.toFixed(0)}%
                 {/if}
@@ -425,16 +436,16 @@
                   —
                 {/if}
               </td>
-              <td class="p-3 text-right tabular-nums"
-                >{formatNumber(ore.gathering_exp)}</td
-              >
+              <td class="p-3 text-right tabular-nums">
+                {formatNumber(ore.gathering_exp)}
+              </td>
               <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — depleted minerals respawn between half and the full wait. -->
               <td class="p-3 text-right tabular-nums text-muted-foreground">
                 {formatGatheringRespawn("Mineral", ore.respawn_time)}
               </td>
-              <td class="p-3 text-right tabular-nums"
-                >{formatNumber(ore.node_count)}</td
-              >
+              <td class="p-3 text-right tabular-nums">
+                {formatNumber(ore.node_count)}
+              </td>
             </tr>
           {/each}
         </tbody>
@@ -465,17 +476,18 @@
               <a
                 href="/zones/{zone.zone_id}"
                 class="truncate text-blue-600 hover:underline dark:text-blue-400"
-                >{zone.zone_name}</a
               >
+                {zone.zone_name}
+              </a>
               <div class="h-1.5 rounded-full bg-muted">
                 <div
                   class="h-full rounded-full bg-amber-500/70"
                   style="width:{(zone.node_count / maxZoneNodes) * 100}%"
                 ></div>
               </div>
-              <span class="text-right tabular-nums text-muted-foreground"
-                >{formatNumber(zone.node_count)}</span
-              >
+              <span class="text-right tabular-nums text-muted-foreground">
+                {formatNumber(zone.node_count)}
+              </span>
             </div>
           {/each}
         </div>
@@ -492,8 +504,9 @@
     <details class="group">
       <summary
         class="cursor-pointer text-sm text-blue-600 hover:underline dark:text-blue-400"
-        >Every Gem Pool</summary
       >
+        Every Gem Pool
+      </summary>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         {#each data.ores.filter((ore) => ore.gems.length > 0) as ore (ore.id)}
           <div class="space-y-1.5 rounded-lg border p-3.5">
@@ -512,9 +525,9 @@
                   tooltipHtml={gem.tooltip_html}
                   imageAvailable={data.itemIconPaths[gem.item_id]}
                 />
-                <span class="tabular-nums text-muted-foreground"
-                  >{((gem.chance ?? 0) * 100).toFixed(1)}%</span
-                >
+                <span class="tabular-nums text-muted-foreground">
+                  {((gem.chance ?? 0) * 100).toFixed(1)}%
+                </span>
               </div>
             {/each}
           </div>
@@ -533,9 +546,10 @@
             <a
               href="/recipes"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{formatNumber(ore.recipe_count)}
-              {ore.recipe_count === 1 ? "recipe" : "recipes"}</a
             >
+              {formatNumber(ore.recipe_count)}
+              {ore.recipe_count === 1 ? "recipe" : "recipes"}
+            </a>
           {:else}
             <span class="text-muted-foreground">no recipes</span>
           {/if}
@@ -562,19 +576,20 @@
                   <a
                     href="/quests/{quest.quest_id}"
                     class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{quest.quest_name}</a
                   >
+                    {quest.quest_name}
+                  </a>
                 </td>
                 <td class="p-3 text-muted-foreground">{quest.ore_name}</td>
-                <td class="p-3 text-right tabular-nums"
-                  >{formatNumber(quest.amount)}
-                  <span class="text-xs text-muted-foreground"
-                    >{quest.purpose.toLowerCase()}</span
-                  ></td
-                >
-                <td class="p-3 text-right tabular-nums text-muted-foreground"
-                  >{quest.level_recommended}</td
-                >
+                <td class="p-3 text-right tabular-nums">
+                  {formatNumber(quest.amount)}
+                  <span class="text-xs text-muted-foreground">
+                    {quest.purpose.toLowerCase()}
+                  </span>
+                </td>
+                <td class="p-3 text-right tabular-nums text-muted-foreground">
+                  {quest.level_recommended}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -588,8 +603,9 @@
           {index > 0 ? " " : ""}<a
             href="/npcs/{vendor.npc_id}"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >{vendor.npc_name}</a
           >
+            {vendor.npc_name}
+          </a>
           sells {vendor.ore_name}.
         {/each}
       </p>
@@ -598,12 +614,15 @@
     <p class="text-pretty text-sm text-muted-foreground">
       Ore also goes into <a
         href="/professions/alchemy"
-        class="text-blue-600 hover:underline dark:text-blue-400">Alchemy</a
+        class="text-blue-600 hover:underline dark:text-blue-400"
       >
+        Alchemy
+      </a>
       recipes and other crafting stations. Ore follows the same experience rules as
       other gathering. See
-      <MechanicsLink section="experience#gathering-xp">Experience</MechanicsLink
-      >
+      <MechanicsLink section="experience#gathering-xp">
+        Experience
+      </MechanicsLink>
       for the rule.
     </p>
   </section>

@@ -196,13 +196,15 @@
               : ", "}{/if}<a
             href="/zones/{region.zone_id}"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >{region.zone_name}</a
-          >{/each}. Events in the
+          >
+            {region.zone_name}
+          </a>{/each}. Events in the
         <a
           href="/zones/northern_wastes"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >Northern Wastes</a
         >
+          Northern Wastes
+        </a>
         and city invasions only happen while a level 35 or higher player is online.
         The same region never gets two events in a row, and a region gets no event
         while it prospers.
@@ -244,14 +246,14 @@
                     </span>
                     <div class="min-w-0 pt-1.5 lg:mt-3 lg:pt-0">
                       <p class="flex flex-wrap items-baseline gap-x-2">
-                        <span class="font-semibold text-foreground"
-                          >{stage.name}</span
-                        >
-                        <span class="text-sm tabular-nums"
-                          >{stage.upTo ? "up to " : ""}{formatNumber(
+                        <span class="font-semibold text-foreground">
+                          {stage.name}
+                        </span>
+                        <span class="text-sm tabular-nums">
+                          {stage.upTo ? "up to " : ""}{formatNumber(
                             stage.minutes,
-                          )} min</span
-                        >
+                          )} min
+                        </span>
                       </p>
                       <p class="mt-1 text-sm leading-relaxed">{stage.text}</p>
                     </div>
@@ -282,20 +284,23 @@
       <!-- Source: server-scripts/RegionalEventText.cs:30-40 — the six activity titles. -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
-          <thead
-            ><tr class="border-b"
-              ><th class="p-3 text-left font-medium text-foreground">Event</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >What Counts</th
-              ></tr
-            ></thead
-          >
+          <thead>
+            <tr class="border-b">
+              <th class="p-3 text-left font-medium text-foreground">
+                Event
+              </th><th class="p-3 text-left font-medium text-foreground">
+                What Counts
+              </th>
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each EVENTS as event (event.name)}
               <tr class="border-b last:border-0">
-                <td class="p-3 font-medium text-foreground sm:whitespace-nowrap"
-                  >{event.name}</td
+                <td
+                  class="p-3 font-medium text-foreground sm:whitespace-nowrap"
                 >
+                  {event.name}
+                </td>
                 <td class="p-3">{event.counts}</td>
               </tr>
             {/each}
@@ -327,55 +332,64 @@
       </p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
-          <thead
-            ><tr class="border-b"
-              ><th class="p-3 text-left font-medium text-foreground">Region</th
-              ><th class="p-3 text-center font-medium text-foreground"
-                >Plants</th
-              ><th class="p-3 text-center font-medium text-foreground">Ore</th
-              ><th class="p-3 text-center font-medium text-foreground">Fish</th
-              ><th class="p-3 text-left font-medium text-foreground">Hunt</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >Cook and Defend</th
-              ></tr
-            ></thead
-          >
+          <thead>
+            <tr class="border-b">
+              <th class="p-3 text-left font-medium text-foreground">
+                Region
+              </th><th class="p-3 text-center font-medium text-foreground">
+                Plants
+              </th><th class="p-3 text-center font-medium text-foreground">
+                Ore
+              </th><th class="p-3 text-center font-medium text-foreground">
+                Fish
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Hunt
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Cook and Defend
+              </th>
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each data.regions as region (region.zone_id)}
               <tr class="border-b last:border-0">
-                <td class="p-3"
-                  ><a
+                <td class="p-3">
+                  <a
                     href="/zones/{region.zone_id}"
                     class="whitespace-nowrap text-blue-600 hover:underline dark:text-blue-400"
-                    >{region.zone_name}</a
-                  >{#if needsLevel35Player(region.zone_number)}<span
+                  >
+                    {region.zone_name}
+                  </a>{#if needsLevel35Player(region.zone_number)}<span
                       class="block text-xs"
-                      >Needs a level 35 or higher player online</span
-                    >{/if}</td
-                >
+                    >
+                      Needs a level 35 or higher player online
+                    </span>{/if}
+                </td>
                 {@render hosts(hostsHerbRequests(region.zone_number))}
                 {@render hosts(hostsOreRequests(region.zone_number))}
                 {@render hosts(Boolean(region.fishing))}
                 <td class="p-3">
                   {#each data.huntTargets.filter((target) => target.region_zone_id === region.zone_id) as target (target.monster_id)}
                     {@const players = huntPlayers(target.max_players)}
-                    <span class="block whitespace-nowrap"
-                      ><a
+                    <span class="block whitespace-nowrap">
+                      <a
                         href="/monsters/{target.monster_id}"
                         class="text-blue-600 hover:underline dark:text-blue-400"
-                        >{target.monster_name}</a
-                      >{#if players}<span class="ml-1 text-xs">({players})</span
-                        >{/if}</span
-                    >
+                      >
+                        {target.monster_name}
+                      </a>{#if players}<span class="ml-1 text-xs">
+                          ({players})
+                        </span>{/if}
+                    </span>
                   {/each}
                 </td>
-                <td class="p-3 whitespace-nowrap"
-                  >{#if region.cooking_city_name}<a
+                <td class="p-3 whitespace-nowrap">
+                  {#if region.cooking_city_name}<a
                       href="#invasion-{region.cooking_city}"
                       class="text-blue-600 hover:underline dark:text-blue-400"
-                      >{region.cooking_city_name}</a
-                    >{:else}—{/if}</td
-                >
+                    >
+                      {region.cooking_city_name}
+                    </a>{:else}—{/if}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -441,59 +455,59 @@
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invaders cycle through the configured attacker list, use the configured level range and health multiplier, and keep only their first skill. -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
-          <thead
-            ><tr class="border-b"
-              ><th class="p-3 text-left font-medium text-foreground">City</th
-              ><th class="p-3 text-left font-medium text-foreground">Faction</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >Invader Level</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >Invader Health</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >Invaders</th
-              ><th class="p-3 text-left font-medium text-foreground"
-                >Cooking Request</th
-              ></tr
-            ></thead
-          >
+          <thead>
+            <tr class="border-b">
+              <th class="p-3 text-left font-medium text-foreground">City</th><th
+                class="p-3 text-left font-medium text-foreground"
+              >
+                Faction
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Invader Level
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Invader Health
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Invaders
+              </th><th class="p-3 text-left font-medium text-foreground">
+                Cooking Request
+              </th>
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each data.invasions as invasion (invasion.id)}
               <tr
                 id="invasion-{invasion.city}"
                 class="scroll-mt-20 border-b last:border-0"
               >
-                <td class="p-3"
-                  ><span class="block font-medium text-foreground"
-                    >{invasion.city_name}</span
-                  ><a
+                <td class="p-3">
+                  <span class="block font-medium text-foreground">
+                    {invasion.city_name}
+                  </span><a
                     href="/zones/{invasion.zone_id}"
                     class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{invasion.zone_name}</a
-                  ></td
-                >
+                  >
+                    {invasion.zone_name}
+                  </a>
+                </td>
                 <!-- Source: server-scripts/RegionalEvents.cs:GrantInvasionReputation — a successful defense raises the invasion's reward faction. -->
-                <td class="p-3"
-                  >{#if invasion.reward_faction_id && invasion.reward_faction_name}<a
+                <td class="p-3">
+                  {#if invasion.reward_faction_id && invasion.reward_faction_name}<a
                       href="/factions/{invasion.reward_faction_id}"
                       class="text-blue-600 hover:underline dark:text-blue-400"
-                      >{invasion.reward_faction_name}</a
-                    >{:else}None{/if}</td
-                >
-                <td class="p-3 whitespace-nowrap"
-                  >{formatRange(
-                    invasion.minimum_level,
-                    invasion.maximum_level,
-                  )}</td
-                >
-                <td class="p-3 whitespace-nowrap"
-                  >{invasion.health_multiplier === 1
+                    >
+                      {invasion.reward_faction_name}
+                    </a>{:else}None{/if}
+                </td>
+                <td class="p-3 whitespace-nowrap">
+                  {formatRange(invasion.minimum_level, invasion.maximum_level)}
+                </td>
+                <td class="p-3 whitespace-nowrap">
+                  {invasion.health_multiplier === 1
                     ? "Normal"
-                    : `${invasion.health_multiplier} × normal`}</td
-                >
-                <td class="p-3"
-                  ><ul class="space-y-1">
-                    {#each invasion.attackers as attacker (attacker.ordinal)}<li
-                      >
+                    : `${invasion.health_multiplier} × normal`}
+                </td>
+                <td class="p-3">
+                  <ul class="space-y-1">
+                    {#each invasion.attackers as attacker (attacker.ordinal)}<li>
                         <EntityLink
                           href="/monsters/{attacker.monster_id}"
                           name={attacker.monster_name}
@@ -508,8 +522,8 @@
                           fallback={Skull}
                         />
                       </li>{/each}
-                  </ul></td
-                >
+                  </ul>
+                </td>
                 <td class="p-3">
                   {#if invasion.cookingDishes.length > 0}
                     <ul class="space-y-1">

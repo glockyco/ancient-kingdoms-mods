@@ -12,12 +12,14 @@
     <span class="block">A feared target cannot be stunned.</span>
     <span class="block">A shorter stun cannot shorten an existing stun.</span>
     {#if facts.usedByMonster}
-      <span class="block"
-        >A stunned player is dismounted. A player riding a <a
+      <span class="block">
+        A stunned player is dismounted. A player riding a <a
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          href="/items/bear_mount">Bear Mount</a
-        > resists 90% of stuns.</span
-      >
+          href="/items/bear_mount"
+        >
+          Bear Mount
+        </a> resists 90% of stuns.
+      </span>
     {/if}
   </p>
 </div>

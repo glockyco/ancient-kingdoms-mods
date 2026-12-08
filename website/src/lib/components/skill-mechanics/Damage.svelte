@@ -49,8 +49,9 @@
           <a
             href="/mechanics/combat#damage-formulas"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >{block.stats.map((stat) => stat.label).join(" and ")}</a
           >
+            {block.stats.map((stat) => stat.label).join(" and ")}
+          </a>
           {block.stats.length === 1 ? "is the value" : "are the values"} in
           {isMercenaryGroup(block.casters)
             ? "the mercenary's equipment"
@@ -101,8 +102,10 @@
       random variance, Combat Advantage, the level adjustment and critical hits.
       See the <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#damage-pipeline">damage steps</a
-      >.
+        href="/mechanics/combat#damage-pipeline"
+      >
+        damage steps
+      </a>.
     </p>
   {:else if damageMechanics}
     <!-- Source: server-scripts/Combat.cs:308-320,955-972,1713-1754 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
@@ -119,18 +122,23 @@
       See
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance">resistance and avoidance</a
-      >, the
+        href="/mechanics/combat#avoidance"
+      >
+        resistance and avoidance
+      </a>, the
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#damage-pipeline">damage steps</a
+        href="/mechanics/combat#damage-pipeline"
       >
+        damage steps
+      </a>
       and
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
         href="/mechanics/combat#combat-advantage"
-        >moving targets and backstabs</a
-      >.
+      >
+        moving targets and backstabs
+      </a>.
     </p>
   {:else}
     <p>
@@ -144,8 +152,9 @@
       With <a
         href="/skills/master_poisoner"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Master Poisoner</a
       >
+        Master Poisoner
+      </a>
       active, a Rogue's auto attack adds 250% of Dexterity above 0, rounded, and deals
       Poison damage against Poison Resist.
     </p>
@@ -156,8 +165,10 @@
     <p class="text-muted-foreground">
       With <a
         href="/skills/wild_strike"
-        class="text-blue-600 dark:text-blue-400 hover:underline">Wild Strike</a
+        class="text-blue-600 dark:text-blue-400 hover:underline"
       >
+        Wild Strike
+      </a>
       active, the Ranger's next hit deals 20% more per Wild Strike rank, rounded,
       as Magic damage against Magic Resist. Apply this bonus after the calculation
       above.

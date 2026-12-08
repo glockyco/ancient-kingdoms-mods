@@ -242,9 +242,9 @@
         fallback={Package}
       />
       {#if row.original.item_reward_amount > 1}
-        <span class="text-muted-foreground ml-1"
-          >×{formatRange(1, row.original.item_reward_amount)}</span
-        >
+        <span class="text-muted-foreground ml-1">
+          ×{formatRange(1, row.original.item_reward_amount)}
+        </span>
       {:else}
         <span class="text-muted-foreground ml-1">×1</span>
       {/if}
@@ -254,9 +254,9 @@
   {:else if cell.column.id === "drops"}
     {@const drops = row.original.drops}
     {#if drops.length > 0}
-      <span class="text-muted-foreground"
-        >{formatNumber(drops.length)} items</span
-      >
+      <span class="text-muted-foreground">
+        {formatNumber(drops.length)} items
+      </span>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -273,9 +273,9 @@
           {zones[0].zone_name}
         </a>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center"
-            >+{formatNumber(zones.length - 1)}</span
-          >
+          <span class="text-muted-foreground text-xs self-center">
+            +{formatNumber(zones.length - 1)}
+          </span>
         {/if}
       {:else}
         <span class="text-muted-foreground">-</span>

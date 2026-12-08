@@ -174,8 +174,9 @@
             <a
               href="#scribing-tables"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >Scribing Table</a
-            >.
+            >
+              Scribing Table
+            </a>.
           </div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Craft scrolls from recipes at a Scribing Table.
@@ -191,9 +192,9 @@
             <!-- Source: server-scripts/Player.cs:15899-15919,15958-15963; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. -->
             All current scroll recipes have 100% crafting success chance. Crafting
             grants
-            <MechanicsLink section="experience#scribing-xp"
-              >Player Level × 100 XP</MechanicsLink
-            >. A double-XP effect doubles this crafting XP.
+            <MechanicsLink section="experience#scribing-xp">
+              Player Level × 100 XP
+            </MechanicsLink>. A double-XP effect doubles this crafting XP.
           </p>
         </div>
       </div>
@@ -217,9 +218,9 @@
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Most scrolls take 1 second to cast. A few, such as fireworks, work
             instantly. An interrupted scroll uses no charge and starts no
-            cooldown. See <MechanicsLink section="inventory#scroll-casting"
-              >scroll casting and interruptions</MechanicsLink
-            >.
+            cooldown. See <MechanicsLink section="inventory#scroll-casting">
+              scroll casting and interruptions
+            </MechanicsLink>.
           </p>
         </div>
       </div>
@@ -400,9 +401,9 @@
                             imageAvailable={mat.visual_public_path}
                             quality={mat.quality}
                           />
-                          <span class="text-muted-foreground"
-                            >×{formatNumber(mat.amount)}</span
-                          >
+                          <span class="text-muted-foreground">
+                            ×{formatNumber(mat.amount)}
+                          </span>
                         </span>
                       {/each}
                     </div>

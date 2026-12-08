@@ -43,8 +43,9 @@
           class={active
             ? "font-medium text-foreground underline decoration-2 underline-offset-[6px]"
             : "text-foreground/70 transition-colors hover:text-foreground hover:underline"}
-          >{link.label}</a
         >
+          {link.label}
+        </a>
       </li>
     {/each}
   </ul>

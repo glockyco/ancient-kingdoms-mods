@@ -30,8 +30,10 @@
 {#snippet catalystName()}
   {#if currentId === null}{catalyst.name}{:else}<a
       href={resolve("/items/[id]", { id: catalyst.id })}
-      class={link}>{catalyst.name}</a
-    >{/if}
+      class={link}
+    >
+      {catalyst.name}
+    </a>{/if}
 {/snippet}
 
 <div class="space-y-4">

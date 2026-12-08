@@ -356,8 +356,9 @@
             <a
               href="#adventurer-taskgivers"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >Adventurer Taskgiver</a
-            > to accept an Adventurer quest.
+            >
+              Adventurer Taskgiver
+            </a> to accept an Adventurer quest.
           </div>
           <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
@@ -375,8 +376,9 @@
             <a
               href="#adventurer-quests"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >quest queue</a
             >
+              quest queue
+            </a>
             resets daily.
           </div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
@@ -430,8 +432,9 @@
             <a
               href="#adventurer-vendor-unlocks"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >vendor purchases</a
             >
+              vendor purchases
+            </a>
             unlock by Adventuring percentage.
           </div>
           <p
@@ -539,9 +542,9 @@
         <div
           class="text-sm text-muted-foreground 2xl:justify-self-end 2xl:text-right"
         >
-          Resets daily at {queueResetTime}{#if mounted}<span class="ml-1"
-              >· next reset in {timeUntilReset} · local time {localResetTime}</span
-            >{/if}
+          Resets daily at {queueResetTime}{#if mounted}<span class="ml-1">
+              · next reset in {timeUntilReset} · local time {localResetTime}
+            </span>{/if}
         </div>
       </div>
     </div>
@@ -561,8 +564,9 @@
               {/if}
               <th class="p-3 text-right font-medium">Adventuring</th>
               <th class="p-3 text-right font-medium">Rec. Level</th>
-              <th class="p-3 text-right font-medium">Veteran Points Required</th
-              >
+              <th class="p-3 text-right font-medium">
+                Veteran Points Required
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -736,8 +740,8 @@
                         href="/npcs/{seller.npc_id}"
                         class="text-blue-600 hover:underline dark:text-blue-400"
                       >
-                        {seller.npc_name}</a
-                      >{index < unlock.sold_by.length - 1 ? ", " : ""}
+                        {seller.npc_name}
+                      </a>{index < unlock.sold_by.length - 1 ? ", " : ""}
                     {/each}
                   </div>
                 {/if}

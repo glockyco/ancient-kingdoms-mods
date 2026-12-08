@@ -24,17 +24,20 @@
 </script>
 
 <!-- No whitespace between the parts, so punctuation after the word stays attached. -->
-<Popover.Root bind:open
-  ><Popover.Trigger
+<Popover.Root bind:open>
+  <Popover.Trigger
     class="cursor-help underline decoration-muted-foreground decoration-dotted underline-offset-4"
     onpointerenter={hover}
-    onpointerleave={leave}>{text}</Popover.Trigger
-  ><Popover.Content
+    onpointerleave={leave}
+  >
+    {text}
+  </Popover.Trigger><Popover.Content
     class="w-64 p-3 text-sm leading-normal"
     onpointerenter={hover}
     onpointerleave={leave}
     onOpenAutoFocus={(event) => event.preventDefault()}
-    >To the nearest whole number. Exact halves go to the even number, so 2.5
-    becomes 2 and 3.5 becomes 4.</Popover.Content
-  ></Popover.Root
->
+  >
+    To the nearest whole number. Exact halves go to the even number, so 2.5
+    becomes 2 and 3.5 becomes 4.
+  </Popover.Content>
+</Popover.Root>

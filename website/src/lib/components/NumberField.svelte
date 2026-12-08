@@ -31,8 +31,10 @@
       type="button"
       class="stepbtn"
       aria-label={`Decrease ${label.toLowerCase()}`}
-      onclick={() => onchange(value - 1)}>−</button
+      onclick={() => onchange(value - 1)}
     >
+      −
+    </button>
     <input
       class="bignum"
       class:compact
@@ -60,8 +62,10 @@
       type="button"
       class="stepbtn"
       aria-label={`Increase ${label.toLowerCase()}`}
-      onclick={() => onchange(value + 1)}>+</button
+      onclick={() => onchange(value + 1)}
     >
+      +
+    </button>
   </div>
   <RangeSlider {value} {min} {max} {label} {onchange} />
   <div class="ticks">

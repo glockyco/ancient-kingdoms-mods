@@ -181,9 +181,9 @@
           >
             {data.altar.zoneName}
             {#if data.altar.subZoneName}
-              <span class="text-muted-foreground"
-                >({data.altar.subZoneName})</span
-              >
+              <span class="text-muted-foreground">
+                ({data.altar.subZoneName})
+              </span>
             {/if}
           </a>
         </div>
@@ -215,9 +215,9 @@
         <!-- Event Radius -->
         <div class="flex justify-between">
           <span class="text-muted-foreground">Event Radius</span>
-          <span
-            >{formatNumber(data.altar.radiusEvent, { decimals: 20 })} yd</span
-          >
+          <span>
+            {formatNumber(data.altar.radiusEvent, { decimals: 20 })} yd
+          </span>
         </div>
 
         <!-- Init Message -->
@@ -283,15 +283,16 @@
           >
             <div>
               <span class="text-muted-foreground">Veteran Bonus:</span>
-              <span class="font-medium ml-1">+{formatNumber(veteranBonus)}</span
-              >
+              <span class="font-medium ml-1">
+                +{formatNumber(veteranBonus)}
+              </span>
             </div>
             <div class="text-muted-foreground">→</div>
             <div>
               <span class="text-muted-foreground">Effective Level:</span>
-              <span class="font-medium ml-1 text-green-400"
-                >{formatNumber(effectiveLevel)}</span
-              >
+              <span class="font-medium ml-1 text-green-400">
+                {formatNumber(effectiveLevel)}
+              </span>
             </div>
             <div class="text-muted-foreground">→</div>
             <div>
@@ -360,8 +361,9 @@
               Completing the event also unlocks the <a
                 href="/achievements#{achievementAnchor(achievement.id)}"
                 class="text-blue-600 hover:underline dark:text-blue-400"
-                >{achievement.name}</a
-              > achievement.
+              >
+                {achievement.name}
+              </a> achievement.
             </p>
           {/each}
         </Card.Content>
@@ -454,9 +456,9 @@
                       {timingInfo.label}
                     </span>
                   {:else if wave.require_all_monsters_cleared && !isLastWave}
-                    <span
-                      >The next wave waits until you defeat every monster</span
-                    >
+                    <span>
+                      The next wave waits until you defeat every monster
+                    </span>
                   {/if}
                 </div>
               </div>
@@ -488,9 +490,9 @@
                           size={28}
                         />
                         {#if monster.count > 1}
-                          <span class="text-muted-foreground"
-                            >×{formatNumber(monster.count)}</span
-                          >
+                          <span class="text-muted-foreground">
+                            ×{formatNumber(monster.count)}
+                          </span>
                         {/if}
                       </div>
                       <span class="shrink-0 text-right text-muted-foreground">

@@ -47,22 +47,24 @@
             <a
               href="{config.linkPrefix}{source.id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{source.name}</a
             >
+              {source.name}
+            </a>
             {#each source.seasons ?? [] as season (season)}
               <SeasonLabel {season} variant="inline" />
             {/each}
           {/if}
-          {#if index < shown.length - 1}<span class="text-muted-foreground"
-              >,</span
-            >{/if}
+          {#if index < shown.length - 1}<span class="text-muted-foreground">
+              ,
+            </span>{/if}
         {/each}
         {#if hidden > 0}
           <a
             href="/items/{itemId}"
             class="whitespace-nowrap text-xs text-muted-foreground hover:underline"
-            >+{formatNumber(hidden)} more</a
           >
+            +{formatNumber(hidden)} more
+          </a>
         {/if}
       </span>
     {/each}

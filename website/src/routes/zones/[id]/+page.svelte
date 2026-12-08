@@ -328,15 +328,17 @@
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
   {:else if cell.column.id === "level"}
-    <span class="ml-auto"
-      >{row.original.level_min}<span
+    <span class="ml-auto">
+      {row.original.level_min}<span
         class={anyMonsterHasVariance
           ? hasVariance
             ? ""
             : "invisible"
-          : "hidden"}>+</span
-      ></span
-    >
+          : "hidden"}
+      >
+        +
+      </span>
+    </span>
   {:else if cell.column.id === "health"}
     {@const minHealth =
       row.original.health_base +
@@ -347,8 +349,10 @@
           ? hasVariance
             ? ""
             : "invisible"
-          : "hidden"}>+</span
+          : "hidden"}
       >
+        +
+      </span>
     </span>
   {:else if cell.column.id === "spawn_count"}
     <span class="ml-auto">{formatNumber(row.original.spawn_count)}</span>
@@ -513,11 +517,11 @@
           variant="reference"
           fallback={Package}
         />
-        <span class="text-muted-foreground"
-          >×{row.original.item_reward_amount > 1
+        <span class="text-muted-foreground">
+          ×{row.original.item_reward_amount > 1
             ? formatRange(1, row.original.item_reward_amount)
-            : "1"}</span
-        >
+            : "1"}
+        </span>
       </div>
     {:else}
       <span class="text-muted-foreground">-</span>
@@ -526,9 +530,9 @@
     {formatPercent(chestRewardChance(row.original))}
   {:else if cell.column.id === "drops"}
     {#if row.original.drop_count > 0}
-      <span class="text-muted-foreground"
-        >{formatNumber(row.original.drop_count)} items</span
-      >
+      <span class="text-muted-foreground">
+        {formatNumber(row.original.drop_count)} items
+      </span>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -632,11 +636,11 @@
         </span>
       {/if}
       {#if data.zone.discovery_exp > 0 && !data.chambers}
-        <span
-          >Discovery XP: <MechanicsLink section="experience"
-            >{formatNumber(data.zone.discovery_exp)}</MechanicsLink
-          ></span
-        >
+        <span>
+          Discovery XP: <MechanicsLink section="experience">
+            {formatNumber(data.zone.discovery_exp)}
+          </MechanicsLink>
+        </span>
       {/if}
       {#if weather}
         <span>Weather: {weather}</span>
@@ -782,8 +786,9 @@
             {#if data.renewalSage.gold_cost > 0}
               The base fee is <span
                 class="whitespace-nowrap text-yellow-600 dark:text-yellow-400"
-                >{formatNumber(data.renewalSage.gold_cost)} gold</span
-              > before your Charisma discount (up to 25%).
+              >
+                {formatNumber(data.renewalSage.gold_cost)} gold
+              </span> before your Charisma discount (up to 25%).
             {/if}
           </span>
         </p>
@@ -849,8 +854,9 @@
           If your <a
             href={virtueHref("compassion")}
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Compassion</a
           >
+            Compassion
+          </a>
           blessing is active when you enter {data.zone.name}, an adventurer may
           be stranded somewhere inside, at least 24&nbsp;yd from where you came
           in. They are level {data.escort.level} with {formatNumber(
@@ -866,8 +872,9 @@
         <a
           href={virtueHref("compassion")}
           class="inline-block text-blue-600 dark:text-blue-400 hover:underline"
-          >How Escorts Work</a
         >
+          How Escorts Work
+        </a>
       </div>
     </section>
   {/if}
@@ -1102,11 +1109,13 @@
                     : ""}<a
                     href="/monsters/{target.id}"
                     class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{target.name}</a
-                  >{#if huntPlayers(target.maxPlayers)}<span
+                  >
+                    {target.name}
+                  </a>{#if huntPlayers(target.maxPlayers)}<span
                       class="ml-1 text-sm text-muted-foreground"
-                      >({huntPlayers(target.maxPlayers)})</span
-                    >{/if}{/each}
+                    >
+                      ({huntPlayers(target.maxPlayers)})
+                    </span>{/if}{/each}
               </li>
             {/if}
             {#if region.city && region.cityName}
@@ -1115,8 +1124,9 @@
                 <a
                   href="/mechanics/regional-events#invasion-{region.city}"
                   class="text-blue-600 hover:underline dark:text-blue-400"
-                  >dishes and invaders</a
                 >
+                  dishes and invaders
+                </a>
               </li>
             {/if}
           </ul>
@@ -1126,8 +1136,9 @@
               Its <a
                 href="/mechanics/regional-events#prosperity"
                 class="text-blue-600 hover:underline dark:text-blue-400"
-                >Prosperity</a
               >
+                Prosperity
+              </a>
               bonus also applies to monsters in
               {#each region.dungeons as dungeon, i (dungeon.id)}{i > 0
                   ? i === region.dungeons.length - 1
@@ -1136,8 +1147,9 @@
                   : ""}<a
                   href="/zones/{dungeon.id}"
                   class="text-blue-600 hover:underline dark:text-blue-400"
-                  >{dungeon.name}</a
-                >{/each}.
+                >
+                  {dungeon.name}
+                </a>{/each}.
             </p>
           {/if}
         {:else if data.prosperityRegion}
@@ -1146,13 +1158,15 @@
             While <a
               href="/zones/{data.prosperityRegion.id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{data.prosperityRegion.name}</a
             >
+              {data.prosperityRegion.name}
+            </a>
             <a
               href="/mechanics/regional-events#prosperity"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >prospers</a
-            > after a regional event, monsters here give 15% more XP.
+            >
+              prospers
+            </a> after a regional event, monsters here give 15% more XP.
           </p>
         {/if}
       </div>

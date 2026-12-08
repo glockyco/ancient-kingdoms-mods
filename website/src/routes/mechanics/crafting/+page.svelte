@@ -65,9 +65,9 @@
   <Card.Root id="crafting" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Crafting at a Station</Card.Title>
-      <Card.Description
-        >Put materials into a Craft Station to craft the recipe they match.</Card.Description
-      >
+      <Card.Description>
+        Put materials into a Craft Station to craft the recipe they match.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UICraftingStation.cs:464-486 — the current station chooses a recipe whose ingredient names and quantities match the selected materials, preferring the recipe with more ingredients. -->
@@ -84,8 +84,9 @@
         See the <a
           href="/recipes"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >recipe list</a
-        > for ingredients and results.
+        >
+          recipe list
+        </a> for ingredients and results.
       </p>
       <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — Craft Station crafting checks output capacity and ingredients, then produces non-food results without a success roll; cooking is a separate success check. -->
       <ul class="list-disc space-y-1 pl-5">
@@ -97,15 +98,18 @@
           Crafting at a <a
             href="/items/craft_station"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Craft Station</a
           >
+            Craft Station
+          </a>
           consumes the materials and always produces the result.
         </li>
         <li>
           <a
             href="/professions/cooking"
-            class="text-blue-600 hover:underline dark:text-blue-400">Cooking</a
+            class="text-blue-600 hover:underline dark:text-blue-400"
           >
+            Cooking
+          </a>
           rolls for success after consuming ingredients.
           <!-- Source: server-scripts/UICraftingStation.cs:Craft — cooking is refused when GetSuccessProbCooking is below 0.1. -->
           The oven refuses a dish whose success chance is below 10%.
@@ -113,8 +117,10 @@
         <li>
           <a
             href="/professions/alchemy"
-            class="text-blue-600 hover:underline dark:text-blue-400">Alchemy</a
-          > requires a learned recipe and rolls for success.
+            class="text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Alchemy
+          </a> requires a learned recipe and rolls for success.
         </li>
       </ul>
       <!-- Source: server-scripts/Player.cs:16167-16181,16250-16266 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
@@ -145,9 +151,9 @@
   <Card.Root id="augments" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Attaching and Removing Augments</Card.Title>
-      <Card.Description
-        >Each equipment piece holds one augment.</Card.Description
-      >
+      <Card.Description>
+        Each equipment piece holds one augment.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UICraftingStation.cs:69-85,158-175,323-350 and server-scripts/Player.cs:16081-16123 — two station materials trigger attachment, equipment and augment must be in inventory, and the client checks defensive category compatibility. -->
@@ -157,15 +163,16 @@
           <a
             href="/items/craft_station"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Craft Station</a
-          >.
+          >
+            Craft Station
+          </a>.
         </li>
         <li>Ammunition cannot receive an augment.</li>
         <li>
           <span class="block">Defensive augments fit armor and shields.</span>
-          <span class="block"
-            >Offensive augments fit weapons and other equipment.</span
-          >
+          <span class="block">
+            Offensive augments fit weapons and other equipment.
+          </span>
         </li>
       </ul>
       <!-- Source: server-scripts/Player.cs:16096-16123 and server-scripts/Inventory.cs:67-92 — attaching requires an unaugmented copy, consumes the loose augment, and returns the equipment with maximum durability. -->
@@ -187,39 +194,49 @@
           An <a
             href="/npcs?npcs.role_keys=is_augmenter"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >augment-removal merchant</a
           >
+            augment-removal merchant
+          </a>
           can detach an augment from carried or equipped gear.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-sm">
-            <thead
-              ><tr class="border-b border-border"
-                ><th class="py-2 pr-4 text-left font-medium">Augment Quality</th
-                ><th class="py-2 text-right font-medium">Removal Price</th></tr
-              ></thead
-            >
+            <thead>
+              <tr class="border-b border-border">
+                <th class="py-2 pr-4 text-left font-medium">
+                  Augment Quality
+                </th><th class="py-2 text-right font-medium">Removal Price</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr class="border-b border-border/50"
-                ><td class="py-2 pr-4">Normal and Uncommon</td><td
-                  class="py-2 text-right tabular-nums">5&#8239;000 gold</td
-                ></tr
-              >
-              <tr class="border-b border-border/50"
-                ><td class="py-2 pr-4">Magic</td><td
-                  class="py-2 text-right tabular-nums">10&#8239;000 gold</td
-                ></tr
-              >
-              <tr class="border-b border-border/50"
-                ><td class="py-2 pr-4">Epic</td><td
-                  class="py-2 text-right tabular-nums">15&#8239;000 gold</td
-                ></tr
-              >
-              <tr
-                ><td class="py-2 pr-4">Legendary</td><td
-                  class="py-2 text-right tabular-nums">20&#8239;000 gold</td
-                ></tr
-              >
+              <tr class="border-b border-border/50">
+                <td class="py-2 pr-4">Normal and Uncommon</td><td
+                  class="py-2 text-right tabular-nums"
+                >
+                  5&#8239;000 gold
+                </td>
+              </tr>
+              <tr class="border-b border-border/50">
+                <td class="py-2 pr-4">Magic</td><td
+                  class="py-2 text-right tabular-nums"
+                >
+                  10&#8239;000 gold
+                </td>
+              </tr>
+              <tr class="border-b border-border/50">
+                <td class="py-2 pr-4">Epic</td><td
+                  class="py-2 text-right tabular-nums"
+                >
+                  15&#8239;000 gold
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">Legendary</td><td
+                  class="py-2 text-right tabular-nums"
+                >
+                  20&#8239;000 gold
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -233,8 +250,9 @@
       <p>
         For general equipment repair, see <MechanicsLink
           section="inventory#durability-and-repair"
-          >Equipment Durability and Repair</MechanicsLink
-        >.
+        >
+          Equipment Durability and Repair
+        </MechanicsLink>.
       </p>
     </Card.Content>
   </Card.Root>
@@ -244,13 +262,14 @@
   <Card.Root id="arrows" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Upgrading Arrows</Card.Title>
-      <Card.Description
-        >Tip arrows with ore or a reagent to strengthen <a
+      <Card.Description>
+        Tip arrows with ore or a reagent to strengthen <a
           href="/skills/archer_shot"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Archer Shot</a
-        >.</Card.Description
-      >
+        >
+          Archer Shot
+        </a>.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <ul class="list-disc space-y-1 pl-5">
@@ -266,14 +285,17 @@
         <li>
           A <a
             href="/classes/ranger"
-            class="text-blue-600 dark:text-blue-400 hover:underline">Ranger</a
+            class="text-blue-600 dark:text-blue-400 hover:underline"
           >
+            Ranger
+          </a>
           clicks a stack to ready it. A
           <a
             href="/mercenaries"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Ranger mercenary</a
-          > uses the stack you pick in its equipment window.
+          >
+            Ranger mercenary
+          </a> uses the stack you pick in its equipment window.
         </li>
       </ul>
       <!-- Rows hold the six damage types and columns the five grades, so the grid fits a phone without scrolling. Wider screens get more room between cells. -->
@@ -291,9 +313,9 @@
                   class="rounded-md bg-muted/40 px-0.5 py-1.5 align-bottom font-medium text-foreground sm:px-2 sm:py-2"
                 >
                   {#if ore}
-                    <span class="flex justify-center"
-                      >{@render link(ore, "icon")}</span
-                    >
+                    <span class="flex justify-center">
+                      {@render link(ore, "icon")}
+                    </span>
                     <span class="mt-1 block tabular-nums">+{grade * 2}%</span>
                   {:else}
                     <span class="block leading-tight">No ore</span>

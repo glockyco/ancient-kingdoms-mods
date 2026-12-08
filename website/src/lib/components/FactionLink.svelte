@@ -15,8 +15,10 @@
 {#if id}
   <a
     href="/factions/{id}"
-    class="text-blue-600 hover:underline dark:text-blue-400">{name}</a
+    class="text-blue-600 hover:underline dark:text-blue-400"
   >
+    {name}
+  </a>
 {:else}
   {name}
 {/if}

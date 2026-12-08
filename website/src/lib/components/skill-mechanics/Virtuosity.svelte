@@ -26,7 +26,9 @@
     See
     <a
       href="/mechanics/bard#songs"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Bard Songs</a
-    >.
+      class="text-blue-600 dark:text-blue-400 hover:underline"
+    >
+      Bard Songs
+    </a>.
   </p>
 </div>

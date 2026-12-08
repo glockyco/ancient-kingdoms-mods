@@ -140,8 +140,9 @@
           the Combined Backpack window with the Backpack key (default
           <kbd
             class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-sm"
-            >B</kbd
-          >) or the skillbar button.
+          >
+            B
+          </kbd>) or the skillbar button.
         </li>
         <li>
           <!-- Source: server-scripts/PlayerInventory.cs:1084-1090 — backpack slots reject non-backpack items. -->Backpack
@@ -149,12 +150,12 @@
         </li>
         <li>
           <!-- Source: server-scripts/PlayerInventory.cs:1138-1152 and server-scripts/BackpackItem.cs:7,11-18 — only backpacks marked Unique are blocked when the same name is already equipped. -->
-          <span class="block"
-            >You can equip only one of each Unique backpack.</span
-          >
-          <span class="block"
-            >You can equip multiple copies of other backpacks.</span
-          >
+          <span class="block">
+            You can equip only one of each Unique backpack.
+          </span>
+          <span class="block">
+            You can equip multiple copies of other backpacks.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/UIBigBackpack.cs:320-332; server-scripts/PlayerInventory.cs:2950-2970,1305-1326 — clicking an equipped backpack moves it to the first empty base slot unless removal would lock occupied storage slots or all 24 base slots are full. -->
@@ -168,19 +169,19 @@
         </li>
         <!-- Source: server-scripts/PlayerInventory.cs:1186-1196,1235-1241,1329-1335 — the bag drag handler blocks extended slots after the first; bank and house chest drags reject equipped bags. -->
         <li>
-          <span class="block"
-            >You cannot move an equipped bag directly to the bank or a house
-            chest.</span
-          >
-          <span class="block"
-            >Move an equipped bag into base inventory before changing it.</span
-          >
-          <span class="block"
-            ><!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot; docs/game-bugs/moving-the-only-backpack-into-its-first-storage-slot-hides-it.md — observed defect hides the only bag after dropping it in extension slot 24. -->
+          <span class="block">
+            You cannot move an equipped bag directly to the bank or a house
+            chest.
+          </span>
+          <span class="block">
+            Move an equipped bag into base inventory before changing it.
+          </span>
+          <span class="block">
+            <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot; docs/game-bugs/moving-the-only-backpack-into-its-first-storage-slot-hides-it.md — observed defect hides the only bag after dropping it in extension slot 24. -->
             Because of a game defect, dropping your only equipped bag onto the first
             backpack storage slot hides it from both inventory windows. Do not move
-            it there.</span
-          >
+            it there.
+          </span>
         </li>
       </ul>
 
@@ -219,9 +220,9 @@
                       maxWidth="185px"
                     />
                   </td>
-                  <td class="py-2 pr-4 text-right font-mono"
-                    >{formatNumber(backpack.backpack_slots)}</td
-                  >
+                  <td class="py-2 pr-4 text-right font-mono">
+                    {formatNumber(backpack.backpack_slots)}
+                  </td>
                   <td class="py-2 pr-4 text-right font-mono">
                     {backpack.backpack_is_unique ? "Yes" : "No"}
                   </td>
@@ -244,23 +245,24 @@
                               class="h-4 w-4 shrink-0 {sourceConfig.color}"
                             />
                             {#if type !== "fishing"}
-                              <span class="text-muted-foreground"
-                                >{type === "random"
+                              <span class="text-muted-foreground">
+                                {type === "random"
                                   ? "Opened from"
                                   : sourceConfig.label}{type === "crafting"
                                   ? ":"
-                                  : ""}</span
-                              >
+                                  : ""}
+                              </span>
                             {/if}
                             {#each visibleSources(sources) as source, i (source.id)}
                               <span>
                                 <a
                                   href="{sourceConfig.linkPrefix}{source.id}"
                                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                                  >{type === "crafting"
+                                >
+                                  {type === "crafting"
                                     ? `${backpack.name} recipe`
-                                    : source.name}</a
-                                >{i < visibleSources(sources).length - 1
+                                    : source.name}
+                                </a>{i < visibleSources(sources).length - 1
                                   ? ","
                                   : ""}
                               </span>
@@ -298,15 +300,16 @@
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:421 — characters start with one bank tab unlocked. -->
         <!-- Source: server-scripts/Player.cs:15997-16022 and 16032-16060 — bank gold withdraw and deposit commands. -->
-        <span class="block">New characters start with bank tab 1 unlocked.</span
-        >
+        <span class="block">
+          New characters start with bank tab 1 unlocked.
+        </span>
         <span class="block">Unlock additional tabs in order.</span>
-        <span class="block"
-          >Depositing transfers carried gold to your account's vault.</span
-        >
-        <span class="block"
-          >Withdrawing transfers vault gold back to your character.</span
-        >
+        <span class="block">
+          Depositing transfers carried gold to your account's vault.
+        </span>
+        <span class="block">
+          Withdrawing transfers vault gold back to your character.
+        </span>
       </p>
       <!-- Source: server-scripts/Npc.cs:1739,1776-1781 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
       <p class="text-sm text-muted-foreground">
@@ -314,23 +317,23 @@
       </p>
       <!-- Source: server-scripts/UIBank.cs:83-99 — bank closes without a living, out-of-combat player targeting a nearby banker within 2 units. -->
       <p class="text-sm text-muted-foreground">
-        <span class="block"
-          >The bank stays open only while you are alive, out of combat, and
-          within 2 yd of the selected banker.</span
-        >
+        <span class="block">
+          The bank stays open only while you are alive, out of combat, and
+          within 2 yd of the selected banker.
+        </span>
         <span class="block">Moving away or entering combat closes it.</span>
       </p>
       <!-- Source: server-scripts/PlayerBank.cs:400-459 — Auto Stack moves carried stackable items only when the selected tab already contains that item, filling existing stacks before empty slots. -->
       <p class="text-sm text-muted-foreground">
         <span class="block">Auto Stack checks the selected tab only.</span>
-        <span class="block"
-          >It deposits stackable items from your inventory only if that tab
-          already has the item.</span
-        >
-        <span class="block"
-          >It fills matching stacks, then uses empty slots in that tab for any
-          remainder.</span
-        >
+        <span class="block">
+          It deposits stackable items from your inventory only if that tab
+          already has the item.
+        </span>
+        <span class="block">
+          It fills matching stacks, then uses empty slots in that tab for any
+          remainder.
+        </span>
         <span class="block">Other items stay in your inventory.</span>
       </p>
       <div class="overflow-x-auto">
@@ -348,12 +351,12 @@
             {#each BANK_TAB_ROWS as row (row.tab)}
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td class="py-2 pr-4">{row.tab}</td>
-                <td class="py-2 pr-4 text-right font-mono"
-                  >{row.cost === 0 ? "Free" : formatNumber(row.cost)}</td
-                >
-                <td class="py-2 text-right font-mono"
-                  >{formatNumber(row.totalSlots)}</td
-                >
+                <td class="py-2 pr-4 text-right font-mono">
+                  {row.cost === 0 ? "Free" : formatNumber(row.cost)}
+                </td>
+                <td class="py-2 text-right font-mono">
+                  {formatNumber(row.totalSlots)}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -372,25 +375,25 @@
         <!-- Source: server-scripts/ChestHouse.cs:OnInteractClient and UserCode_CmdOpenChestHouse__NetworkIdentity__String — only the owning account can open house chest UI. -->
         <!-- Source: server-scripts/UIChest.cs:42-56; server-scripts/PlayerChest.cs:266-297,316-325 — chest type selects a shared section and fixed 70-slot range. -->
         <span class="block">Your account can own a house.</span>
-        <span class="block"
-          >A house claimed by another account cannot be purchased.</span
-        >
-        <span class="block"
-          >Each chest type opens one account-wide section with 70 slots.</span
-        >
+        <span class="block">
+          A house claimed by another account cannot be purchased.
+        </span>
+        <span class="block">
+          Each chest type opens one account-wide section with 70 slots.
+        </span>
         <!-- Source: server-scripts/UIHousing.cs:Start — houses bought online are bound to that server. -->
-        <span class="block"
-          >Online houses are bound to the server where you buy them.</span
-        >
-        <span class="block"
-          >Additional chests of the same type open the same shared section.</span
-        >
+        <span class="block">
+          Online houses are bound to the server where you buy them.
+        </span>
+        <span class="block">
+          Additional chests of the same type open the same shared section.
+        </span>
       </p>
       <!-- Source: server-scripts/Housing.cs:36-52 and server-scripts/ChestHouse.cs:84-99,167-175 — the house claim and chest access compare account identity. -->
       <p class="text-sm text-muted-foreground">
-        <span class="block"
-          >Only the owning account can access its house chests.</span
-        >
+        <span class="block">
+          Only the owning account can access its house chests.
+        </span>
         <span class="block">Bank items remain character-specific.</span>
       </p>
 
@@ -402,8 +405,9 @@
           While inside a house you own, press
           <kbd
             class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
-            >H</kbd
-          > to open the house panel.
+          >
+            H
+          </kbd> to open the house panel.
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:85-96 — panel lists structure items and prices from HousingManager.strucItems. -->
@@ -412,39 +416,41 @@
           it inside the buildable house area.
         </p>
         <p>
-          <span class="block"
-            ><!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
+          <span class="block">
+            <!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
             <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15747-15759 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
-              >F</kbd
-            >.</span
-          >
-          <span class="block"
-            >Chests can be moved after placement without paying again.</span
-          >
-          <span class="block"
-            >Moving a chest does not remove its stored items.</span
-          >
+            >
+              F
+            </kbd>.
+          </span>
+          <span class="block">
+            Chests can be moved after placement without paying again.
+          </span>
+          <span class="block">
+            Moving a chest does not remove its stored items.
+          </span>
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
           <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12743-12776 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
-          <span class="block"
-            >You can destroy an individual chest and get its full price back.</span
-          >
-          <span class="block"
-            >Selling the house removes its <a
+          <span class="block">
+            You can destroy an individual chest and get its full price back.
+          </span>
+          <span class="block">
+            Selling the house removes its <a
               href="/mechanics/housing#furniture"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >furniture</a
-            >.</span
-          >
-          <span class="block"
-            >Account-wide chest items remain available after you buy another
-            house.</span
-          >
+            >
+              furniture
+            </a>.
+          </span>
+          <span class="block">
+            Account-wide chest items remain available after you buy another
+            house.
+          </span>
         </p>
       </div>
 
@@ -470,28 +476,26 @@
                       {#if house.zone_id}<a
                           href="/zones/{house.zone_id}"
                           class="text-blue-600 dark:text-blue-400 hover:underline"
-                          >{house.zone_name}</a
-                        >{:else}Unknown{/if}
+                        >
+                          {house.zone_name}
+                        </a>{:else}Unknown{/if}
                     </td>
-                    <td class="py-2 pr-4 text-right font-mono"
-                      >{formatNumber(house.base_price)}</td
-                    >
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatNumber(house.base_price)}
+                    </td>
                     <td class="py-2 pr-4">
                       <!-- Source: server-scripts/Player.cs:TargetRpcHouse; Utils.cs:GetFactionRankName — the purchase panel names the required reputation rank. -->
                       {#if house.faction_id}<a
                           href="/factions/{house.faction_id}"
                           class="text-blue-600 dark:text-blue-400 hover:underline"
-                          >{house.faction_name}</a
-                        >:
+                        >
+                          {house.faction_name}
+                        </a>:
                       {/if}{getHouseRequirement(house)}
                     </td>
-                    <td class="py-2"
-                      ><MapLink
-                        entityId={house.id}
-                        entityType="house"
-                        compact
-                      /></td
-                    >
+                    <td class="py-2">
+                      <MapLink entityId={house.id} entityType="house" compact />
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -507,8 +511,10 @@
       <p class="text-sm text-muted-foreground">
         House prices are before the Charisma discount of up to 25% (<a
           href="#merchants"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Merchants</a
-        >). Chest and furniture prices are not discounted.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Merchants
+        </a>). Chest and furniture prices are not discounted.
       </p>
 
       <div class="space-y-2">
@@ -537,12 +543,12 @@
                         fallback={Package}
                       />
                     </td>
-                    <td class="py-2 pr-4 font-mono"
-                      >{formatNumber(chest.slot_end - chest.slot_start + 1)} slots</td
-                    >
-                    <td class="py-2 pr-4 text-right font-mono"
-                      >{formatNumber(chest.structure_price)}</td
-                    >
+                    <td class="py-2 pr-4 font-mono">
+                      {formatNumber(chest.slot_end - chest.slot_start + 1)} slots
+                    </td>
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatNumber(chest.structure_price)}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -583,13 +589,13 @@
         </li>
         <!-- Source: server-scripts/PlayerInventory.cs:1235-1291,1329-1387,2656-2718 and server-scripts/PlayerBank.cs:60-79 — splitting supports carried slots and transfers to or from bank and house chest slots. -->
         <li>
-          <span class="block"
-            >Splitting also works between inventory and bank or house chest
-            slots.</span
-          >
-          <span class="block"
-            >Use an empty destination for an exact quantity.</span
-          >
+          <span class="block">
+            Splitting also works between inventory and bank or house chest
+            slots.
+          </span>
+          <span class="block">
+            Use an empty destination for an exact quantity.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/PlayerInventory.cs:1219-1222 — non-split, non-merge inventory drag swaps slots. -->Dragging
@@ -613,15 +619,15 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerNpcTrading.cs:346-414 — trading requires an idle player near a merchant; purchases check token or gold cost and storage for the full delivered quantity, including pack contents. -->
       <p>
-        <span class="block"
-          >Buying requires an idle character within 2.4 yd of a merchant.</span
-        >
+        <span class="block">
+          Buying requires an idle character within 2.4 yd of a merchant.
+        </span>
         <span class="block">Selling and buyback work within 2 yd.</span>
         <span class="block">Purchases cost gold or the specified token.</span>
         <span class="block">The full quantity must fit in inventory.</span>
-        <span class="block"
-          >Buying a pack puts its contents directly in inventory.</span
-        >
+        <span class="block">
+          Buying a pack puts its contents directly in inventory.
+        </span>
       </p>
       <!-- Source: server-scripts/PlayerNpcTrading.cs:438-506,57-65 — only sellable items are accepted; damaged equipment loses sale value; Charisma adds at most 25% to the sale price. -->
       <p>Damaged equipment sells for less.</p>
@@ -629,45 +635,48 @@
       <p>
         Find your item through the <a
           href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline">item list</a
-        > and use its item page's Buy Price for the purchase calculation.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          item list
+        </a> and use its item page's Buy Price for the purchase calculation.
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />
       <!-- Source: server-scripts/UINpcTrading.cs:156-163 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
       <p>
         <span class="block">Selling augmented gear triggers a warning.</span>
-        <span class="block"
-          >Remove an augment you want to keep before selling the equipment.</span
-        >
-        <span class="block"
-          ><a
+        <span class="block">
+          Remove an augment you want to keep before selling the equipment.
+        </span>
+        <span class="block">
+          <a
             href="/mechanics/crafting#augments"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >Augment removal</a
-          > needs room in your inventory for the returned augment.</span
-        >
+          >
+            Augment removal
+          </a> needs room in your inventory for the returned augment.
+        </span>
       </p>
       <!-- Source: server-scripts/PlayerNpcTrading.cs:18,483-505,683-714 — sales enter a 20-stack player buyback list for 600 seconds; any trading NPC can sell the full stack back for the recorded payout if it fits. -->
       <p>
-        <span class="block"
-          >You can buy back up to 20 recently sold stacks for 10 minutes.</span
-        >
-        <span class="block"
-          >Any trading merchant can sell a stack back for the gold you received.</span
-        >
+        <span class="block">
+          You can buy back up to 20 recently sold stacks for 10 minutes.
+        </span>
+        <span class="block">
+          Any trading merchant can sell a stack back for the gold you received.
+        </span>
         <span class="block">The entire stack must fit in inventory.</span>
         <span class="block">New sales push out the oldest entries.</span>
       </p>
       <!-- Source: server-scripts/PlayerNpcTrading.cs:CanRepairAtCurrentNpc,CalculateRepairItemPrice,UserCode_CmdRepairItem__Int32__Int64__Boolean,UserCode_CmdRepairMercenaryItem__String__Int32__Int64 — only repair-enabled merchants repair damaged gear; price uses half the sell value times missing durability fraction, or the item's own gold per missing durability point, less a capped Charisma discount, at least 1 gold. -->
       <p>
-        <span class="block"
-          >Only repair merchants restore damaged equipment.</span
-        >
-        <span class="block"
-          >They repair equipped and carried gear and active mercenary equipment,
-          one item at a time.</span
-        >
+        <span class="block">
+          Only repair merchants restore damaged equipment.
+        </span>
+        <span class="block">
+          They repair equipped and carried gear and active mercenary equipment,
+          one item at a time.
+        </span>
       </p>
       <!-- Source: server-scripts/PlayerNpcTrading.cs:GetRepairAllContainers,ProcessRepairAll,UserCode_CmdRepairAll__UInt32__Int64 — Repair All covers the player's equipped and inventory slots, active mercenaries' equipped slots, and the gear stored in their equipment templates, and sums the single-item prices. -->
       <p>
@@ -701,8 +710,9 @@
           Nearby party members <a
             href="/mechanics/party#shared-rewards"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >split gold pickups</a
-          >.
+          >
+            split gold pickups
+          </a>.
         </li>
         <li>
           <!-- Source: server-scripts/PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean — keys are added to key storage instead of inventory slots. -->Keys
@@ -716,8 +726,10 @@
         <li>
           Have and Deliver <a
             href="/quests"
-            class="text-blue-600 dark:text-blue-400 hover:underline">quests</a
+            class="text-blue-600 dark:text-blue-400 hover:underline"
           >
+            quests
+          </a>
           count items in your inventory. A Deliver quest takes them when you turn
           it in.
         </li>
@@ -730,9 +742,10 @@
           <a
             href="/mechanics/party#loot-rolls"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >group roll</a
-          > instead of direct pickup. Enemy loot also rolls monster merge drops and
-          scrolls. Quest-only items do not roll.
+          >
+            group roll
+          </a> instead of direct pickup. Enemy loot also rolls monster merge drops
+          and scrolls. Quest-only items do not roll.
         </li>
       </ul>
     </Card.Content>
@@ -754,11 +767,9 @@
             class="min-w-0 rounded border border-border bg-muted/50 px-2 py-2 text-center"
           >
             <span class="block text-sm">Template {row.template}</span>
-            <span class="block font-mono text-foreground"
-              >{row.cost === 0
-                ? "Free"
-                : `${formatNumber(row.cost)} gold`}</span
-            >
+            <span class="block font-mono text-foreground">
+              {row.cost === 0 ? "Free" : `${formatNumber(row.cost)} gold`}
+            </span>
           </div>
         {/each}
       </div>
@@ -774,27 +785,27 @@
         </li>
         <!-- Source: server-scripts/PlayerEquipment.cs:282-289,554-564,610-617,1650-1664 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
         <li>
-          <span class="block"
-            >Changing gear updates your active template automatically.</span
-          >
-          <span class="block"
-            >Unlocking another template copies your current gear and activates
-            the new template.</span
-          >
+          <span class="block">
+            Changing gear updates your active template automatically.
+          </span>
+          <span class="block">
+            Unlocking another template copies your current gear and activates
+            the new template.
+          </span>
         </li>
         <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1037-1073 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
         <li>
-          <span class="block"
-            >Templates store their gear without taking up bag space.</span
-          >
-          <span class="block"
-            >Replacing a piece that other templates also use keeps it in those
-            templates.</span
-          >
-          <span class="block"
-            >Taking a piece off moves it to your bag and removes it from every
-            template.</span
-          >
+          <span class="block">
+            Templates store their gear without taking up bag space.
+          </span>
+          <span class="block">
+            Replacing a piece that other templates also use keeps it in those
+            templates.
+          </span>
+          <span class="block">
+            Taking a piece off moves it to your bag and removes it from every
+            template.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:151-164; server-scripts/PlayerEquipment.cs:641 — switching fills the new template's empty slots with wearable gear from the template being left. -->
@@ -829,17 +840,18 @@
       </p>
       <!-- Source: server-scripts/Player.cs:OnDeath — each equipped item loses one durability point. -->
       <p>
-        <span class="block"
-          >Each equipped item loses 1 durability point when you die: 10% on most
-          gear.</span
-        >
-        <span class="block"
-          ><a
+        <span class="block">
+          Each equipped item loses 1 durability point when you die: 10% on most
+          gear.
+        </span>
+        <span class="block">
+          <a
             href="/mechanics/death#death"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >Death and Remains</a
-          > explains what happens to carried items.</span
-        >
+          >
+            Death and Remains
+          </a> explains what happens to carried items.
+        </span>
       </p>
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; server-scripts/PlayerEquipment.cs:64-65 — after the miss or resistance check, a successful armor-breaking chance selects any of the 16 player equipment slots and removes 1–4 points from unbroken gear. -->
       <p>
@@ -854,80 +866,93 @@
           {i > 0 ? ", " : ""}<a
             href="/skills/{skill.id}"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >{skill.name}</a
           >
+            {skill.name}
+          </a>
           ({Math.round(skill.break_armor_prob * 100)}%)
         {/each}.
       </p>
       <!-- Source: server-scripts/Equipment.cs:166-218 and server-scripts/PlayerEquipment.cs:290-415,1624-1635 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
       <p>
-        <span class="block"
-          >At zero durability, gear stays equipped but provides no equipment or
-          attached augment bonuses.</span
-        >
+        <span class="block">
+          At zero durability, gear stays equipped but provides no equipment or
+          attached augment bonuses.
+        </span>
         <span class="block">It stops counting toward armor set bonuses.</span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:39-93 — a repair kit restores damaged equipped items up to its quality; targeting an owned mercenary redirects it, and no qualifying item leaves the kit unused. -->
       <p>
-        <span class="block"
-          >A <a
+        <span class="block">
+          A <a
             href="/items/magic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline">Magic</a
-          >,
+            class="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            Magic
+          </a>,
           <a
             href="/items/epic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline">Epic</a
-          >,
+            class="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            Epic
+          </a>,
           <a
             href="/items/legendary_repair_kit"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Legendary Repair Kit</a
-          >, or a
+          >
+            Legendary Repair Kit
+          </a>, or a
           <a
             href="/items/mythic_repair_hammer"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Mythic Repair Hammer</a
           >
-          restores equipped items of its quality or lower to full durability.</span
-        >
-        <span class="block"
-          >Target your own mercenary to repair that mercenary instead.</span
-        >
-        <span class="block"
-          >A kit remains unused if none of the equipped gear it can repair is
-          damaged.</span
-        >
-        <span class="block"
-          >Repair kits require the same 1-second cast as other scrolls. See
+            Mythic Repair Hammer
+          </a>
+          restores equipped items of its quality or lower to full durability.
+        </span>
+        <span class="block">
+          Target your own mercenary to repair that mercenary instead.
+        </span>
+        <span class="block">
+          A kit remains unused if none of the equipped gear it can repair is
+          damaged.
+        </span>
+        <span class="block">
+          Repair kits require the same 1-second cast as other scrolls. See
           <a
             href="#scroll-casting"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >scroll casting</a
-          >.</span
-        >
+          >
+            scroll casting
+          </a>.
+        </span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5063-5066 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
-        <span class="block"
-          >A broken <a
+        <span class="block">
+          A broken <a
             href="/items"
-            class="text-blue-600 dark:text-blue-400 hover:underline">pickaxe</a
+            class="text-blue-600 dark:text-blue-400 hover:underline"
           >
+            pickaxe
+          </a>
           cannot
           <a
             href="/professions/mining"
-            class="text-blue-600 dark:text-blue-400 hover:underline">mine</a
+            class="text-blue-600 dark:text-blue-400 hover:underline"
           >
-          until you repair it at a repair merchant.</span
-        >
+            mine
+          </a>
+          until you repair it at a repair merchant.
+        </span>
       </p>
       <p>
         <a
           href="#merchants"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >Merchant repairs</a
         >
+          Merchant repairs
+        </a>
         cover carried gear and show the repair price.
       </p>
     </Card.Content>
@@ -936,9 +961,9 @@
   <Card.Root id="armor-sets" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Armor Sets</Card.Title>
-      <Card.Description
-        >Only working pieces of the same set count.</Card.Description
-      >
+      <Card.Description>
+        Only working pieces of the same set count.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1624-1635; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
@@ -946,8 +971,9 @@
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
-              <th class="py-2 pr-4 text-left font-medium">Working Set Pieces</th
-              >
+              <th class="py-2 pr-4 text-left font-medium">
+                Working Set Pieces
+              </th>
               <th class="py-2 text-left font-medium">Bonus</th>
             </tr>
           </thead>
@@ -958,9 +984,9 @@
             </tr>
             <tr>
               <td class="py-2 pr-4">5 equipped</td>
-              <td class="py-2"
-                >The set's skill-rank bonuses, for players only</td
-              >
+              <td class="py-2">
+                The set's skill-rank bonuses, for players only
+              </td>
             </tr>
           </tbody>
         </table>
@@ -968,24 +994,25 @@
       <!-- Source: server-scripts/PlayerEquipment.cs:1590-1605,1624-1635 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
-        <span class="block"
-          >Broken and unequipped pieces do not count toward the 3- and 5-piece
-          bonuses.</span
-        >
+        <span class="block">
+          Broken and unequipped pieces do not count toward the 3- and 5-piece
+          bonuses.
+        </span>
       </p>
       <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,578-593; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
       <p>
-        <span class="block"
-          >Mercenary armor sets grant only the three-piece attribute and
-          resistance bonuses.</span
-        >
-        <span class="block"
-          >See <a
+        <span class="block">
+          Mercenary armor sets grant only the three-piece attribute and
+          resistance bonuses.
+        </span>
+        <span class="block">
+          See <a
             href="/mercenaries#equipment"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >mercenary equipment</a
-          >.</span
-        >
+          >
+            mercenary equipment
+          </a>.
+        </span>
       </p>
     </Card.Content>
   </Card.Root>
@@ -993,28 +1020,29 @@
   <Card.Root id="consumables" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Consumables and Item Types</Card.Title>
-      <Card.Description
-        >Use potions and food for buffs, or scrolls to activate skills without
-        learning them.</Card.Description
-      >
+      <Card.Description>
+        Use potions and food for buffs, or scrolls to activate skills without
+        learning them.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PotionItem.cs:107-116,150-175, server-scripts/FoodItem.cs:14-36 and server-scripts/ScrollItem.cs:95-130 — potions restore resources or apply buffs, food and drink apply buffs, and spell scrolls invoke skills. -->
       <p>
         <span class="block">Potions restore resources or apply buffs.</span>
         <span class="block">Food and drink apply buffs.</span>
-        <span class="block"
-          >Spell scrolls activate a skill without teaching it.</span
-        >
+        <span class="block">
+          Spell scrolls activate a skill without teaching it.
+        </span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — successful skill scrolls can increase mastery, then cast at round(mastery × 20), clamped to 1 and the skill's maximum. -->
       <p>
         Skill scrolls can raise <a
           href="/professions/scroll_mastery"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Scroll Mastery</a
-        >. To find the casting rank, divide your Scroll Mastery percentage by 5
-        and round to the nearest whole number. The minimum is rank 1 and the
+        >
+          Scroll Mastery
+        </a>. To find the casting rank, divide your Scroll Mastery percentage by
+        5 and round to the nearest whole number. The minimum is rank 1 and the
         maximum is the skill's highest rank.
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:7,13,15-37,93-138; PlayerInventory.cs:StartScrollCast,UpdateScrollCast; UsableItem.cs:Use — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls cast for 1 second. Successful use applies the effect, item cooldown and charge consumption. -->
@@ -1023,8 +1051,10 @@
         you are casting and any queued skills. A few, such as the
         <a
           href="/items/skyflare"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Skyflare</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Skyflare
+        </a>
         firework, work instantly and leave your current cast alone. A scroll uses
         a charge, starts its cooldown, and ends invisibility only when it works, so
         an interrupted scroll costs nothing. Scrolls with unlimited charges never
@@ -1043,50 +1073,56 @@
         <a
           href="/items/scroll_of_binding"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Scroll of Binding</a
         >
+          Scroll of Binding
+        </a>
         and bind spells such as
         <a
           href="/skills/bind_affinity"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Bind Affinity</a
         >
+          Bind Affinity
+        </a>
         cannot be used in dungeons.
         <!-- Source: server-scripts/TravelItem.cs:Use — Gate Scroll uses travel, not scroll casting, and blocks only zone 23. -->
         The
         <a
           href="/items/gate_scroll"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Gate Scroll</a
         >
+          Gate Scroll
+        </a>
         works in dungeons except the
         <a
           href="/zones/temple_of_valaark"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Temple of Valaark</a
-        >.
+        >
+          Temple of Valaark
+        </a>.
       </p>
       <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 and server-scripts/CraftingStation.cs:8-10,52-60 — recipe items teach a potion recipe once; station crafting uses its configured material combinations. -->
       <p>
-        <span class="block"
-          >Using a recipe item consumes it and teaches its potion recipe. You
-          cannot use a recipe you already know.</span
-        >
-        <span class="block"
-          >Crafting materials need a matching recipe at a station.</span
-        >
-        <span class="block"
-          >See <a
+        <span class="block">
+          Using a recipe item consumes it and teaches its potion recipe. You
+          cannot use a recipe you already know.
+        </span>
+        <span class="block">
+          Crafting materials need a matching recipe at a station.
+        </span>
+        <span class="block">
+          See <a
             href="/mechanics/crafting#crafting"
-            class="text-blue-600 hover:underline dark:text-blue-400">crafting</a
-          >.</span
-        >
+            class="text-blue-600 hover:underline dark:text-blue-400"
+          >
+            crafting
+          </a>.
+        </span>
       </p>
       <!-- Source: server-scripts/UsableItem.cs:14-26,30-56 — items with the same cooldown category share a cooldown; an unset category defaults to the item name, and use removes invisibility. -->
       <p>
-        <span class="block"
-          >Items that share a cooldown cannot be used until that cooldown ends.</span
-        >
+        <span class="block">
+          Items that share a cooldown cannot be used until that cooldown ends.
+        </span>
         <span class="block">Otherwise, each item has its own cooldown.</span>
         <span class="block">Using an item removes invisibility.</span>
       </p>
@@ -1106,8 +1142,9 @@
               : ""}<a
               href="/items/{potion.id}"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{potion.name}</a
-            >{/each}
+            >
+              {potion.name}
+            </a>{/each}
           {data.dungeonRefusedPotions.length === 1 ? "does" : "do"} not work inside
           dungeons, and trying to drink {data.dungeonRefusedPotions.length === 1
             ? "it"
@@ -1116,13 +1153,13 @@
       {/if}
       <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->
       <p>
-        <span class="block"
-          >No-Trade, Cannot sell, and No-Destroy are separate restrictions on
-          trading with players, selling to merchants, and destroying an item.</span
-        >
-        <span class="block"
-          >A merchant might buy an item that you cannot trade to another player.</span
-        >
+        <span class="block">
+          No-Trade, Cannot sell, and No-Destroy are separate restrictions on
+          trading with players, selling to merchants, and destroying an item.
+        </span>
+        <span class="block">
+          A merchant might buy an item that you cannot trade to another player.
+        </span>
       </p>
     </Card.Content>
   </Card.Root>

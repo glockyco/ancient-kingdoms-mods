@@ -40,8 +40,9 @@
     <a
       href={resolve("/npcs/[id]", { id: keeper.id })}
       class="text-base font-semibold text-blue-600 hover:underline dark:text-blue-400"
-      >{keeper.name}</a
     >
+      {keeper.name}
+    </a>
     <p class="text-muted-foreground">
       {getRoleLabel("is_chambers_of_chaos_keeper")}
     </p>
@@ -50,8 +51,9 @@
         <a
           href={resolve("/zones/[id]", { id: keeper.zone_id })}
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >{keeper.sub_zone_name ?? keeper.zone_name}</a
         >
+          {keeper.sub_zone_name ?? keeper.zone_name}
+        </a>
       </p>
     {/if}
   </div>

@@ -38,9 +38,9 @@
   <Card.Root id="where" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Where They Appear</Card.Title>
-      <Card.Description
-        >Other adventurers roam the open world while players are there.</Card.Description
-      >
+      <Card.Description>
+        Other adventurers roam the open world while players are there.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:TickServer,IsUnobserved — a zone with a player fills with adventurers who arrive out of sight. -->

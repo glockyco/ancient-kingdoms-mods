@@ -139,9 +139,9 @@
 
       <div class="text-muted-foreground flex items-center gap-4 text-sm">
         <span>
-          Showing <span class="text-foreground font-medium"
-            >{formatNumber(filteredRows)}</span
-          >
+          Showing <span class="text-foreground font-medium">
+            {formatNumber(filteredRows)}
+          </span>
           of {formatNumber(totalRows)} items
         </span>
         {#if selectedStats.size > 0}

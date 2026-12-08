@@ -209,8 +209,10 @@
     <ul>
       <li>
         The attacker's Armor Class or resist reduces each shield's damage, as in <a
-          href="#mitigation">Damage Reduction</a
-        >. Shields without a damage type deal full damage.
+          href="#mitigation"
+        >
+          Damage Reduction
+        </a>. Shields without a damage type deal full damage.
       </li>
       <li>
         The shields' combined damage varies randomly by up to 10% either way.

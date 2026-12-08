@@ -251,8 +251,8 @@
               &larr; {data.predecessors[0].name}
             </a>
             <span class="text-muted-foreground">
-              (+{data.predecessors.length - 1} more)</span
-            >
+              (+{data.predecessors.length - 1} more)
+            </span>
           {/if}
         </div>
         <div>
@@ -265,8 +265,8 @@
               {data.successors[0].name} &rarr;
             </a>
           {:else if data.successors.length > 1}
-            <span class="text-muted-foreground"
-              >(+{data.successors.length - 1} more)
+            <span class="text-muted-foreground">
+              (+{data.successors.length - 1} more)
             </span>
             <a
               href="/quests/{data.successors[0].id}"
@@ -332,14 +332,14 @@
                     {#if faction.tier_name}
                       <span class="text-purple-600 dark:text-purple-400">
                         {faction.tier_name}
-                        <span class="text-muted-foreground font-normal"
-                          >({formatNumber(faction.faction_value)})</span
-                        >
+                        <span class="text-muted-foreground font-normal">
+                          ({formatNumber(faction.faction_value)})
+                        </span>
                       </span>
                     {:else}
-                      <span class="text-muted-foreground"
-                        >({formatNumber(faction.faction_value)})</span
-                      >
+                      <span class="text-muted-foreground">
+                        ({formatNumber(faction.faction_value)})
+                      </span>
                     {/if}
                   </span>
                 </div>
@@ -507,9 +507,9 @@
                     size={28}
                   />
                 {/if}
-                <span class="text-muted-foreground"
-                  >×{formatNumber(target.amount)}</span
-                >
+                <span class="text-muted-foreground">
+                  ×{formatNumber(target.amount)}
+                </span>
               </div>
             {/each}
 
@@ -522,9 +522,9 @@
                   Gather
                 </span>
                 {@render objectiveItem(item)}
-                <span class="text-muted-foreground"
-                  >x{formatNumber(item.amount)}</span
-                >
+                <span class="text-muted-foreground">
+                  x{formatNumber(item.amount)}
+                </span>
               </div>
             {/each}
 
@@ -546,9 +546,9 @@
                   </span>
                 {/if}
                 {@render objectiveItem(item)}
-                <span class="text-muted-foreground"
-                  >x{formatNumber(item.amount)}</span
-                >
+                <span class="text-muted-foreground">
+                  x{formatNumber(item.amount)}
+                </span>
               </div>
             {/each}
 
@@ -562,9 +562,9 @@
                 </span>
                 {@render objectiveItem(item)}
                 {#if item.amount > 1}
-                  <span class="text-muted-foreground"
-                    >x{formatNumber(item.amount)}</span
-                  >
+                  <span class="text-muted-foreground">
+                    x{formatNumber(item.amount)}
+                  </span>
                 {/if}
               </div>
             {/each}
@@ -615,11 +615,12 @@
                 <a
                   href="/professions/{profession.profession_id}"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >{profession.name}</a
                 >
-                <span class="text-muted-foreground"
-                  >{profession.minimum_percent}%</span
-                >
+                  {profession.name}
+                </a>
+                <span class="text-muted-foreground">
+                  {profession.minimum_percent}%
+                </span>
               </div>
             {/each}
 
@@ -632,9 +633,9 @@
                   Brew
                 </span>
                 {@render objectiveItem(data.potionItem)}
-                <span class="text-muted-foreground"
-                  >x{formatNumber(data.potionItem.amount)}</span
-                >
+                <span class="text-muted-foreground">
+                  x{formatNumber(data.potionItem.amount)}
+                </span>
               </div>
             {/if}
 
@@ -724,37 +725,38 @@
             <div class="flex flex-wrap gap-6">
               {#if data.quest.rewards.exp > 0}
                 <div>
-                  <span class="text-sm text-muted-foreground"
-                    >Experience:
+                  <span class="text-sm text-muted-foreground">
+                    Experience:
                   </span>
                   <span class="font-medium">
-                    <MechanicsLink section="experience"
-                      >{formatNumber(data.quest.rewards.exp)} XP</MechanicsLink
-                    >
+                    <MechanicsLink section="experience">
+                      {formatNumber(data.quest.rewards.exp)} XP
+                    </MechanicsLink>
                   </span>
                 </div>
               {/if}
               {#each reputationRewards as reputationReward (reputationReward.faction)}
                 <div>
-                  <span class="text-sm text-muted-foreground"
-                    >Reputation:
+                  <span class="text-sm text-muted-foreground">
+                    Reputation:
                   </span>
                   <span class="font-medium">
-                    <MechanicsLink section="reputation#quests"
-                      >+{formatNumber(reputationReward.amount)}</MechanicsLink
-                    >
+                    <MechanicsLink section="reputation#quests">
+                      +{formatNumber(reputationReward.amount)}
+                    </MechanicsLink>
                     <FactionLink
                       name={reputationReward.faction}
                       id={data.factionIds[reputationReward.faction]}
                     />
                     <!-- Source: server-scripts/PlayerQuests.cs:773-776; Player.cs:ApplyVirtueFactionGain — the quest gain goes through the Honesty blessing. -->
-                    <span class="text-muted-foreground"
-                      >(more with <a
+                    <span class="text-muted-foreground">
+                      (more with <a
                         href={virtueHref("honesty")}
                         class="text-blue-600 dark:text-blue-400 hover:underline"
-                        >Honesty</a
-                      >)</span
-                    >
+                      >
+                        Honesty
+                      </a>)
+                    </span>
                   </span>
                 </div>
               {/each}
@@ -770,8 +772,8 @@
               {/if}
               {#if data.quest.increase_alchemy_skill > 0}
                 <div>
-                  <span class="text-sm text-muted-foreground"
-                    >Alchemy Skill:
+                  <span class="text-sm text-muted-foreground">
+                    Alchemy Skill:
                   </span>
                   <span class="font-medium text-cyan-600 dark:text-cyan-400">
                     +{(data.quest.increase_alchemy_skill * 100).toFixed(1)}%
@@ -785,9 +787,9 @@
             {#each rewardGroups as group (group.label)}
               {#if group.items.length > 0}
                 <div class="pt-2 border-t space-y-2">
-                  <span class="text-sm text-muted-foreground"
-                    >{group.label}</span
-                  >
+                  <span class="text-sm text-muted-foreground">
+                    {group.label}
+                  </span>
                   {#each group.items as item, i (i)}
                     <div class="flex items-center gap-2">
                       {#if item.class_specific}
@@ -807,9 +809,9 @@
                         />
                       {/if}
                       {#if item.amount && item.amount > 1}
-                        <span class="text-muted-foreground"
-                          >×{formatNumber(item.amount)}</span
-                        >
+                        <span class="text-muted-foreground">
+                          ×{formatNumber(item.amount)}
+                        </span>
                       {/if}
                     </div>
                   {/each}

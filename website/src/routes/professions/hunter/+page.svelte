@@ -97,13 +97,13 @@
     </p>
     <!-- Source: server-scripts/Monster.cs:3296,3364-3369 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
     <p class="text-muted-foreground">
-      <span class="block"
-        >Against non-boss Hunting-journal creatures, each 10% Hunting adds 5% to
-        the drop chance of items above Normal quality.</span
-      >
-      <span class="block"
-        >Other creatures and Normal-quality drops get no bonus.</span
-      >
+      <span class="block">
+        Against non-boss Hunting-journal creatures, each 10% Hunting adds 5% to
+        the drop chance of items above Normal quality.
+      </span>
+      <span class="block">
+        Other creatures and Normal-quality drops get no bonus.
+      </span>
     </p>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
     <p class="text-muted-foreground">
@@ -111,8 +111,9 @@
       <a
         href="/mechanics/regional-events#regions"
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >A Regional Hunt</a
-      > when that regional event asks for that animal.
+      >
+        A Regional Hunt
+      </a> when that regional event asks for that animal.
     </p>
   </section>
 
@@ -153,9 +154,9 @@
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">
         <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground"
-          >{getSkillGainChance().toFixed(0)}%</span
-        >
+        <span class="font-mono text-foreground">
+          {getSkillGainChance().toFixed(0)}%
+        </span>
         <span class="text-xs">(per kill)</span>
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">

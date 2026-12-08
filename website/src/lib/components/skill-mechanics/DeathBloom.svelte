@@ -18,15 +18,17 @@
     Targets another living player, or a living
     <a
       href="/mercenaries"
-      class="text-blue-600 dark:text-blue-400 hover:underline">mercenary</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      mercenary
+    </a>
     or
-    <a href="/summons" class="text-blue-600 dark:text-blue-400 hover:underline"
-      >companion</a
-    >, including your own, within {formatLinear(skill.cast_range, " yd")}. With
-    a monster selected, it heals the one that monster is attacking. It cannot
-    heal you or a familiar. You must have more Hit Points than the cost, and you
-    pay it in full even if the target is already at maximum Hit Points.
+    <a href="/summons" class="text-blue-600 dark:text-blue-400 hover:underline">
+      companion
+    </a>, including your own, within {formatLinear(skill.cast_range, " yd")}.
+    With a monster selected, it heals the one that monster is attacking. It
+    cannot heal you or a familiar. You must have more Hit Points than the cost,
+    and you pay it in full even if the target is already at maximum Hit Points.
   </p>
   <!-- Source: server-scripts/TargetHealSkill.cs:Apply — critical healing multiplies by 3 in 10% of critical heals, otherwise by 2, and is capped by missing Health. -->
   <p class="text-muted-foreground">

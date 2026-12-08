@@ -16,7 +16,9 @@
       {#if index > 0},{/if}
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/skills/{summon.id}">{summon.name}</a
-      >{/each}.
+        href="/skills/{summon.id}"
+      >
+        {summon.name}
+      </a>{/each}.
   {/if}
 </p>

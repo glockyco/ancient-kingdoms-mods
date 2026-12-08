@@ -44,8 +44,10 @@
       See
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance">resistance and avoidance</a
-      >.
+        href="/mechanics/combat#avoidance"
+      >
+        resistance and avoidance
+      </a>.
     {:else}
       The target gets no resist roll against this debuff.
     {/if}
@@ -57,8 +59,9 @@
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
         href="/mechanics/combat#damage-over-time"
-        >damage-over-time calculations</a
-      >.
+      >
+        damage-over-time calculations
+      </a>.
     </p>
   {/if}
   <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:210-236 — immunity lets through pure damage over time with an optional slow on every flagged monster, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->

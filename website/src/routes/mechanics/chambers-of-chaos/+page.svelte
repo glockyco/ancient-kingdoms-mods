@@ -56,8 +56,10 @@
 {#snippet badge(n: number)}
   <span
     class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-base ring-1 ring-border ring-inset"
-    aria-hidden="true">{n}</span
+    aria-hidden="true"
   >
+    {n}
+  </span>
 {/snippet}
 
 <Seo
@@ -506,7 +508,8 @@
     <a
       href={resolve("/zones/[id]", { id: d.zoneId })}
       class="text-blue-600 hover:underline dark:text-blue-400"
-      >Chambers of Chaos</a
-    >.
+    >
+      Chambers of Chaos
+    </a>.
   </p>
 </div>

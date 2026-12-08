@@ -503,17 +503,15 @@
       )}
     />
   {:else if cell.column.id === "level_required"}
-    <span class="ml-auto"
-      >{row.original.level_required > 0
-        ? row.original.level_required
-        : "-"}</span
-    >
+    <span class="ml-auto">
+      {row.original.level_required > 0 ? row.original.level_required : "-"}
+    </span>
   {:else if cell.column.id === "level_recommended"}
-    <span class="ml-auto"
-      >{row.original.level_recommended > 0
+    <span class="ml-auto">
+      {row.original.level_recommended > 0
         ? row.original.level_recommended
-        : "-"}</span
-    >
+        : "-"}
+    </span>
   {:else}
     {cell.getValue()}
   {/if}
@@ -572,9 +570,9 @@
     {#if row.original.faction_required > 0}
       <span class="text-purple-600 dark:text-purple-400">
         {row.original.faction_tier_name ?? "Required"}
-        <span class="text-muted-foreground font-normal"
-          >({formatNumber(row.original.faction_required)})</span
-        >
+        <span class="text-muted-foreground font-normal">
+          ({formatNumber(row.original.faction_required)})
+        </span>
       </span>
     {:else}
       <span class="text-muted-foreground">—</span>
@@ -641,9 +639,9 @@
       class="text-blue-600 dark:text-blue-400 hover:underline"
     >
       {row.original.zone_name}
-    </a>{#if row.original.sub_zone_name}<span class="text-muted-foreground"
-        >&nbsp;({row.original.sub_zone_name})</span
-      >{/if}
+    </a>{#if row.original.sub_zone_name}<span class="text-muted-foreground">
+        &nbsp;({row.original.sub_zone_name})
+      </span>{/if}
   {:else if cell.column.id === "respawn"}
     <span class="ml-auto">{formatTime(data.npc.respawn_time)}</span>
   {:else if cell.column.id === "chance"}
@@ -717,8 +715,9 @@
           {index > 0 ? ", " : ""}<a
             href="/zones/{spawn.zone_id}"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >{spawn.zone_name}</a
           >
+            {spawn.zone_name}
+          </a>
         {/each}
         only during {seasonInSentence(data.npc.season)}.
       </p>
@@ -756,9 +755,9 @@
             <User class="h-5 w-5" />
           </span>
           <span class="sr-only">Race: </span>
-          <span class="min-w-0 text-lg font-semibold break-words"
-            >{data.npc.race}</span
-          >
+          <span class="min-w-0 text-lg font-semibold break-words">
+            {data.npc.race}
+          </span>
         </div>
       {/if}
       {#if data.npc.faction}
@@ -817,13 +816,15 @@
                 <span class="flex flex-col leading-tight">
                   <span
                     class="text-sm whitespace-nowrap text-blue-600 dark:text-blue-400"
-                    >{look.name}</span
                   >
+                    {look.name}
+                  </span>
                   {#if look.race}
                     <span
                       class="text-xs whitespace-nowrap text-muted-foreground"
-                      >{look.race}</span
                     >
+                      {look.race}
+                    </span>
                   {/if}
                 </span>
               </a>
@@ -1089,8 +1090,9 @@
               <a
                 href={rules.href}
                 class="mt-1 inline-block text-sm text-blue-600 hover:underline dark:text-blue-400"
-                >{rules.label}</a
               >
+                {rules.label}
+              </a>
             {/if}
             {#if role.key === "is_renewal_sage" && data.worldBosses.length > 0}
               <div class="mt-3 rounded-md border bg-background/50 p-3">
@@ -1116,14 +1118,16 @@
                           <span class="text-muted-foreground">
                             (<a
                               href="/zones/{boss.zone_id}"
-                              class="hover:underline">{boss.zone_name}</a
-                            >)
+                              class="hover:underline"
+                            >
+                              {boss.zone_name}
+                            </a>)
                           </span>
                         {/if}
                       </div>
-                      <span class="text-muted-foreground shrink-0"
-                        >Lv {boss.level}</span
-                      >
+                      <span class="text-muted-foreground shrink-0">
+                        Lv {boss.level}
+                      </span>
                     </div>
                   {/each}
                 </div>

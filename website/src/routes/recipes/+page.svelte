@@ -193,11 +193,11 @@
   {:else if cell.column.id === "type"}
     {row.original.type}
   {:else if cell.column.id === "tier"}
-    <span class="font-medium"
-      >{row.original.arrow_batch
+    <span class="font-medium">
+      {row.original.arrow_batch
         ? "-"
-        : formatTier(row.original.type, row.original.tier)}</span
-    >
+        : formatTier(row.original.type, row.original.tier)}
+    </span>
   {:else if cell.column.id === "result_item_name"}
     <ItemLink
       itemId={row.original.result_item_id}
@@ -209,9 +209,9 @@
       variant="reference"
     />
     {#if row.original.result_amount > 1}
-      <span class="text-muted-foreground ml-1"
-        >x{formatNumber(row.original.result_amount)}</span
-      >
+      <span class="text-muted-foreground ml-1">
+        x{formatNumber(row.original.result_amount)}
+      </span>
     {/if}
   {:else if cell.column.id === "ingredient1"}
     {#if row.original.ingredients[0]}
@@ -231,8 +231,8 @@
           <span>{row.original.ingredients[0].item_name}</span>
         {/if}
         <span class="text-muted-foreground">
-          x{formatNumber(row.original.ingredients[0].amount)}</span
-        >
+          x{formatNumber(row.original.ingredients[0].amount)}
+        </span>
       </span>
     {:else}
       <span class="text-muted-foreground">-</span>
@@ -255,8 +255,8 @@
           <span>{row.original.ingredients[1].item_name}</span>
         {/if}
         <span class="text-muted-foreground">
-          x{formatNumber(row.original.ingredients[1].amount)}</span
-        >
+          x{formatNumber(row.original.ingredients[1].amount)}
+        </span>
       </span>
     {:else}
       <span class="text-muted-foreground">-</span>
@@ -279,8 +279,8 @@
           <span>{row.original.ingredients[2].item_name}</span>
         {/if}
         <span class="text-muted-foreground">
-          x{formatNumber(row.original.ingredients[2].amount)}</span
-        >
+          x{formatNumber(row.original.ingredients[2].amount)}
+        </span>
       </span>
     {:else}
       <span class="text-muted-foreground">-</span>
