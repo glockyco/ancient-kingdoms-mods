@@ -9,7 +9,8 @@
     Shield damage bypass Mana Shield. See <a
       href="/mechanics/combat#ward-and-mana-shield"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >Ward and Mana Shield</a
-    >.
+    >
+      Ward and Mana Shield
+    </a>.
   </p>
 </div>

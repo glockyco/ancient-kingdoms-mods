@@ -48,7 +48,9 @@
   <p class="text-muted-foreground">
     See <a
       href="/mechanics/combat#threat"
-      class="text-blue-600 dark:text-blue-400 hover:underline">threat</a
-    >.
+      class="text-blue-600 dark:text-blue-400 hover:underline"
+    >
+      threat
+    </a>.
   </p>
 </div>

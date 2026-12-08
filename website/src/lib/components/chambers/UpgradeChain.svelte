@@ -55,11 +55,13 @@
     </ItemTooltipCard>
     <span
       class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-      >{typeLabel}</span
     >
-    <span class="text-sm tabular-nums"
-      >{formatNumber(price)} <RedactedEntry kind="item" /></span
-    >
+      {typeLabel}
+    </span>
+    <span class="text-sm tabular-nums">
+      {formatNumber(price)}
+      <RedactedEntry kind="item" />
+    </span>
   </div>
   <p class="text-sm text-muted-foreground">
     Sold by {vendors.length} Adventurer merchants:
@@ -70,8 +72,9 @@
         : ""}<a
         href={resolve("/npcs/[id]", { id: vendor.id })}
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >{vendor.name}</a
-      >{/each}.
+      >
+        {vendor.name}
+      </a>{/each}.
   </p>
   <p class="text-sm text-muted-foreground">
     Each row runs from the Small augment to the Legendary one.

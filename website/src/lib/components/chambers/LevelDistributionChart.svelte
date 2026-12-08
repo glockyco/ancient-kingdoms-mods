@@ -33,17 +33,18 @@
 <figure class="min-w-0 {className}">
   <figcaption class="mb-2 flex flex-wrap items-baseline gap-x-2">
     <span class="font-semibold text-foreground">{title}</span>
-    <span class="text-sm tabular-nums text-muted-foreground"
-      >Level {lowest} - {highest}</span
-    >
+    <span class="text-sm tabular-nums text-muted-foreground">
+      Level {lowest} - {highest}
+    </span>
   </figcaption>
   <div class="flex h-40 items-end gap-1 border-b">
     {#each chances as row (row.level)}
       <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
         <span
           class="mb-0.5 text-[11px] font-medium tabular-nums text-foreground"
-          >{percent(row.probability)}</span
         >
+          {percent(row.probability)}
+        </span>
         <div
           class="w-full max-w-10 rounded-t-sm {tone}"
           style:height={`${(row.probability / scaleMax) * 100 * 0.8}%`}
@@ -61,9 +62,9 @@
       >
         {row.level}
         {#if row.level === entryLevel}
-          <span class="block text-[10px] font-normal leading-tight"
-            >your level</span
-          >
+          <span class="block text-[10px] font-normal leading-tight">
+            your level
+          </span>
         {/if}
       </div>
     {/each}
@@ -72,17 +73,16 @@
   <div class="sr-only">
     <table>
       <caption>{title}: chance of each enemy level</caption>
-      <thead
-        ><tr><th>Enemy Level</th><th>Levels Above Yours</th><th>Chance</th></tr
-        ></thead
-      >
+      <thead>
+        <tr><th>Enemy Level</th><th>Levels Above Yours</th><th>Chance</th></tr>
+      </thead>
       <tbody>
         {#each chances as row (row.level)}
-          <tr
-            ><td>{row.level}</td><td>{row.offset}</td><td
-              >{percent(row.probability)}</td
-            ></tr
-          >
+          <tr>
+            <td>{row.level}</td><td>{row.offset}</td><td>
+              {percent(row.probability)}
+            </td>
+          </tr>
         {/each}
       </tbody>
     </table>

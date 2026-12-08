@@ -43,8 +43,9 @@
           aria-pressed={value === option.value}
           onclick={() => (value = option.value)}
           class="rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
-          >{option.label}</button
         >
+          {option.label}
+        </button>
       {/each}
     </div>
   {/if}

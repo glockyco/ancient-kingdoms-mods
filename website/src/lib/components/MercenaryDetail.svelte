@@ -276,8 +276,9 @@
       <h1 class="text-3xl font-bold">{pet.name}</h1>
       <span
         class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-200"
-        >Mercenary</span
       >
+        Mercenary
+      </span>
     </div>
     <dl class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
       <div class="flex gap-1.5">
@@ -285,8 +286,10 @@
         <dd>
           <a
             href="/classes/{pet.classLink.class_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline">{cls}</a
+            class="text-blue-600 dark:text-blue-400 hover:underline"
           >
+            {cls}
+          </a>
         </dd>
       </div>
       <div class="flex gap-1.5">
@@ -300,8 +303,9 @@
           <a
             href="/mechanics/mercenary-stats"
             class="ml-1 text-blue-600 dark:text-blue-400 hover:underline"
-            >Race Odds and Stat Ranges</a
           >
+            Race Odds and Stat Ranges
+          </a>
         </dd>
       </div>
     </dl>
@@ -389,8 +393,9 @@
           <a
             href="/mechanics/mercenary-stats"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Compare the races</a
-          >.
+          >
+            Compare the races
+          </a>.
         </p>
       </Card.Content>
     </Card.Root>
@@ -421,8 +426,9 @@
           <a
             href="/mercenaries#how-it-works"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Hiring, orders, and resurrection</a
-          >.
+          >
+            Hiring, orders, and resurrection
+          </a>.
         </p>
       </Card.Content>
     </Card.Root>
@@ -446,21 +452,21 @@
               <th class="py-2 pr-4 font-medium">Stat</th>
               <th class="py-2 pr-4 font-medium">Gain</th>
               <th class="py-2 pr-4 text-right font-medium">At Level {level}</th>
-              <th class="hidden w-1/3 py-2 sm:table-cell"
-                ><span class="sr-only">Share of the Level 50 Value</span></th
-              >
+              <th class="hidden w-1/3 py-2 sm:table-cell">
+                <span class="sr-only">Share of the Level 50 Value</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {#each growth as g (g.name)}
               <tr class="border-b border-border/50">
                 <td class="py-2 pr-4">{g.name}</td>
-                <td class="py-2 pr-4 text-muted-foreground"
-                  >{formatStat(g.id, 1, { signed: true })} every {g.every} levels</td
-                >
-                <td class="py-2 pr-4 text-right font-medium tabular-nums"
-                  >{formatStat(g.id, g.atLevel, { signed: true })}</td
-                >
+                <td class="py-2 pr-4 text-muted-foreground">
+                  {formatStat(g.id, 1, { signed: true })} every {g.every} levels
+                </td>
+                <td class="py-2 pr-4 text-right font-medium tabular-nums">
+                  {formatStat(g.id, g.atLevel, { signed: true })}
+                </td>
                 <td class="hidden py-2 sm:table-cell">
                   <div class="h-1.5 rounded-full bg-muted">
                     <div
@@ -477,9 +483,9 @@
         {#each resistanceRows as r (r.label)}
           <p class="text-sm">
             {r.label}:
-            <span class="font-medium tabular-nums"
-              >{formatStat(r.id, r.atLevel)}</span
-            >
+            <span class="font-medium tabular-nums">
+              {formatStat(r.id, r.atLevel)}
+            </span>
             at level {level}, {formatStat(r.id, r.per_level, { signed: true })} every
             level.
           </p>
@@ -503,8 +509,9 @@
               <a
                 href="/mercenaries#skill-ranks"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >How Skill Ranks Grow</a
               >
+                How Skill Ranks Grow
+              </a>
             </p>
           </div>
           <div>
@@ -537,8 +544,9 @@
               <a
                 href="/mercenaries#how-it-works"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Veteran Bonuses Shared by All Mercenaries</a
               >
+                Veteran Bonuses Shared by All Mercenaries
+              </a>
             </p>
           </div>
         </Alert>
@@ -564,8 +572,9 @@
             <a
               href="/skills/{summon.skill_id}"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{summon.skill_name}</a
             >
+              {summon.skill_name}
+            </a>
             to keep one undead companion beside it. Your level decides which one.
           </p>
           <table class="w-full">
@@ -590,8 +599,9 @@
                     <a
                       href={petHref(companion.id, false)}
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{companion.name}</a
                     >
+                      {companion.name}
+                    </a>
                   </td>
                   <td class="py-2 tabular-nums">
                     {companion.form === "reaper"
@@ -667,8 +677,9 @@
                     <a
                       href="/skills/{skill.id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{skill.name}</a
                     >
+                      {skill.name}
+                    </a>
                   </td>
                   <td class="py-2 pr-4">{song.when}</td>
                   <td class="py-2 tabular-nums">{song.from}</td>
@@ -682,21 +693,24 @@
               <a
                 href="/skills/{cadence.id}"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >{cadence.name}</a
-              > needs level 50 and every combat song active.
+              >
+                {cadence.name}
+              </a> needs level 50 and every combat song active.
             </li>
             <li>
               Its attack priority is {cadence.name}, then
               <a
                 href="/skills/{strike.id}"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >{strike.name}</a
-              >, then
+              >
+                {strike.name}
+              </a>, then
               <a
                 href="/skills/{slash.id}"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >{slash.name}</a
-              >.
+              >
+                {slash.name}
+              </a>.
             </li>
             <li>
               Songs do not use Mana. Polyphony and song duration bonuses do not
@@ -725,8 +739,9 @@
             <a
               href="/skills/{deathSave.id}"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{deathSave.name}</a
             >
+              {deathSave.name}
+            </a>
             saves the mercenary from a lethal hit and briefly makes it invulnerable
             to attacks. It needs enough Rage and must be off cooldown.
           </p>
@@ -751,28 +766,28 @@
             {@render stat("Cooldown", formatSeconds(deathSaveInfo.cooldown))}
           </dl>
           <table class="w-full text-left">
-            <thead
-              ><tr class="border-b"
-                ><th class="py-2">Total Veteran Points</th><th class="py-2"
-                  >Duration</th
-                ><th class="py-2">Rage Cost</th></tr
-              ></thead
-            >
+            <thead>
+              <tr class="border-b">
+                <th class="py-2">Total Veteran Points</th><th class="py-2">
+                  Duration
+                </th><th class="py-2">Rage Cost</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr class="border-b"
-                ><td class="py-2">0</td><td class="py-2"
-                  >{formatSeconds(deathSaveInfo.low.seconds)}</td
-                ><td class="py-2"
-                  >{formatStat("rage", deathSaveInfo.low.rage)}</td
-                ></tr
-              >
-              <tr class="bg-muted/50"
-                ><td class="py-2">{MAX_VETERAN}</td><td class="py-2"
-                  >{formatSeconds(deathSaveInfo.high.seconds)}</td
-                ><td class="py-2"
-                  >{formatStat("rage", deathSaveInfo.high.rage)}</td
-                ></tr
-              >
+              <tr class="border-b">
+                <td class="py-2">0</td><td class="py-2">
+                  {formatSeconds(deathSaveInfo.low.seconds)}
+                </td><td class="py-2">
+                  {formatStat("rage", deathSaveInfo.low.rage)}
+                </td>
+              </tr>
+              <tr class="bg-muted/50">
+                <td class="py-2">{MAX_VETERAN}</td><td class="py-2">
+                  {formatSeconds(deathSaveInfo.high.seconds)}
+                </td><td class="py-2">
+                  {formatStat("rage", deathSaveInfo.high.rage)}
+                </td>
+              </tr>
             </tbody>
           </table>
         </Card.Content>
@@ -810,15 +825,17 @@
             <a
               href="/classes/{pet.classLink.class_id}#equipment"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{cls} gear</a
-            > only.
+            >
+              {cls} gear
+            </a> only.
           </li>
           <li>
             <a
               href="/mercenaries#equipment"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >Shared Equipment Rules</a
             >
+              Shared Equipment Rules
+            </a>
           </li>
           {#if slot13?.accepted_category === "Shield" || slot13?.accepted_category === "Instrument"}
             <!-- Source: server-scripts/EquipmentItem.cs:CanEquipMercenary — WeaponSword2H and WeaponWand2H block the off-hand shield or instrument; the export has no 2H wand. -->
@@ -847,8 +864,10 @@
             Besides these skills, it disarms traps near you automatically.
             <a
               href="/traps"
-              class="text-blue-600 dark:text-blue-400 hover:underline">Traps</a
+              class="text-blue-600 dark:text-blue-400 hover:underline"
             >
+              Traps
+            </a>
           </p>
         </Alert>
       {/if}
@@ -868,8 +887,9 @@
         <a
           href="/mercenaries#how-it-works"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Hiring, Commands, and Resurrection</a
         >
+          Hiring, Commands, and Resurrection
+        </a>
       </p>
       <RecruiterTable
         recruiters={pet.recruiters}

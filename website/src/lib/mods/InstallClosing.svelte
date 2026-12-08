@@ -22,9 +22,9 @@
     </div>
   {/each}
   <p class="text-sm text-pretty text-muted-foreground">
-    If something doesn't work, <a class="underline" href={REPORT_FORM}
-      >report it on GitHub</a
-    >, post in the #compendium channel on the
+    If something doesn't work, <a class="underline" href={REPORT_FORM}>
+      report it on GitHub
+    </a>, post in the #compendium channel on the
     <a class="underline" href={DISCORD}>game's Discord</a>, or
     <a class="underline" href={CONTACT_URL}>message wow_much</a> on Discord.
   </p>

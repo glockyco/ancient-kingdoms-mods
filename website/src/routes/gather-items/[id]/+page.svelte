@@ -562,11 +562,11 @@
         <span>Respawn: {formatDuration(resource.respawn_time)}</span>
       {/if}
       {#if resource.gathering_exp && resource.gathering_exp > 0}
-        <span
-          >Gathering XP: <MechanicsLink section="experience"
-            >{formatNumber(resource.gathering_exp)}</MechanicsLink
-          ></span
-        >
+        <span>
+          Gathering XP: <MechanicsLink section="experience">
+            {formatNumber(resource.gathering_exp)}
+          </MechanicsLink>
+        </span>
       {/if}
     </div>
   </div>

@@ -176,8 +176,9 @@
           <Table.Row>
             <Table.Head class="table-cell">Stat</Table.Head>
             {#if statsScale}
-              <Table.Head class="table-cell text-right">{statUnit} 1</Table.Head
-              >
+              <Table.Head class="table-cell text-right">
+                {statUnit} 1
+              </Table.Head>
               <Table.Head class="table-cell text-right">
                 {statUnit}
                 {pet.effective_max_level}
@@ -195,9 +196,9 @@
         <Table.Body>
           {#each pet.stats as stat, index (stat.id)}
             <Table.Row class={index % 2 === 1 ? "[&>td]:bg-muted/50" : ""}>
-              <Table.Cell class="table-cell font-medium"
-                >{statName(stat.id)}</Table.Cell
-              >
+              <Table.Cell class="table-cell font-medium">
+                {statName(stat.id)}
+              </Table.Cell>
               <Table.Cell class="table-cell text-right tabular-nums">
                 {formatStat(stat.id, stat.level1)}
               </Table.Cell>
@@ -256,8 +257,9 @@
                   <a
                     href={petHref(mercenary.id, true)}
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{mercenary.name}</a
                   >
+                    {mercenary.name}
+                  </a>
                   summons it once you reach level {MERCENARY_REAPER_OWNER_LEVEL},
                   replacing its earlier companion.
                 {:else}
@@ -265,8 +267,9 @@
                   <a
                     href={petHref(mercenary.id, true)}
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{mercenary.name}</a
                   >
+                    {mercenary.name}
+                  </a>
                   summons it while you are below level {MERCENARY_REAPER_OWNER_LEVEL}.
                   At level {MERCENARY_REAPER_OWNER_LEVEL}, another companion
                   replaces it.
@@ -303,8 +306,9 @@
                 <a
                   href="/mercenaries#skill-ranks"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >mercenary skill rank</a
                 >
+                  mercenary skill rank
+                </a>
                 for your level and total veteran points.
               </dd>
             </div>
@@ -357,8 +361,9 @@
                     <a
                       href="/summons#undead-title"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >undead companions</a
-                    >. The table above shows the stats at 200 points.
+                    >
+                      undead companions
+                    </a>. The table above shows the stats at 200 points.
                   </p>
                 </dd>
               </div>
@@ -370,8 +375,9 @@
                   Each rank of <a
                     href="/skills/symbiosis"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >Symbiosis</a
-                  > gives this companion 10% of your attributes, Armor Class, and
+                  >
+                    Symbiosis
+                  </a> gives this companion 10% of your attributes, Armor Class, and
                   each resistance when summoned.
                 </dd>
               </div>
@@ -397,8 +403,9 @@
                     <a
                       href="/skills/{passive.id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{passive.name}</a
                     >
+                      {passive.name}
+                    </a>
                     increases this companion's maximum Hit Points by
                     {formatPercent(passive.health_percent_min, {
                       decimals: 2,
@@ -437,8 +444,9 @@
                   <a
                     href="/skills/{pet.classLink.skill_id}"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{pet.classLink.skill_name}</a
-                  >.
+                  >
+                    {pet.classLink.skill_name}
+                  </a>.
                 {:else}
                   the summoning skill.
                 {/if}

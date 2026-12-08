@@ -178,18 +178,18 @@
           class="grid grid-cols-4 overflow-hidden rounded border border-border text-center"
         >
           <div class="min-w-0 border-r border-border bg-red-500/10 px-2 py-2">
-            <span class="block truncate font-medium text-foreground"
-              >Corpse</span
-            >
+            <span class="block truncate font-medium text-foreground">
+              Corpse
+            </span>
             <span class="block truncate">lootable · {formatDuration(120)}</span>
           </div>
           <div class="col-span-3 min-w-0 bg-muted/50 px-2 py-2">
-            <span class="block truncate font-medium text-foreground"
-              >Waiting to Respawn</span
-            >
-            <span class="block truncate"
-              >respawn timer · {formatDuration(360)}</span
-            >
+            <span class="block truncate font-medium text-foreground">
+              Waiting to Respawn
+            </span>
+            <span class="block truncate">
+              respawn timer · {formatDuration(360)}
+            </span>
           </div>
         </div>
         <div class="grid grid-cols-4 pt-1 font-mono">
@@ -208,18 +208,19 @@
       </p>
       <p>
         <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — respawn timers exclude corpse time; respawning enemies excluding Dummy: regular 40–1800 s, elites 480–7200 s, bosses 600–28800 s. -->
-        <span class="block"
-          >Regular monsters have respawn timers from 40 seconds to 30 minutes,
-          most often 6 minutes.</span
-        >
-        <span class="block"
-          >Elite respawn timers range from 8 minutes to 2 hours. Boss timers
+        <span class="block">
+          Regular monsters have respawn timers from 40 seconds to 30 minutes,
+          most often 6 minutes.
+        </span>
+        <span class="block">
+          Elite respawn timers range from 8 minutes to 2 hours. Boss timers
           range from 10 minutes to 8 hours (<a
             href="#bosses"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >see below</a
-          >).</span
-        >
+          >
+            see below
+          </a>).
+        </span>
       </p>
     </Card.Content>
   </Card.Root>
@@ -247,14 +248,14 @@
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:OnEnable — on zone reactivation living monsters warp to start position, heal to full, and clear target, aggro, pets, and debuffs. -->
-          <span class="block"
-            >When someone returns, living monsters move back to their original
-            locations with full Hit Points.</span
-          >
-          <span class="block"
-            >They forget their targets, lose harmful effects, and dismiss their
-            summoned pets.</span
-          >
+          <span class="block">
+            When someone returns, living monsters move back to their original
+            locations with full Hit Points.
+          </span>
+          <span class="block">
+            They forget their targets, lose harmful effects, and dismiss their
+            summoned pets.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:1124-1131 and Entity.cs:244-252 — respawn deadlines are absolute server timestamps, but the state machine that acts on them only runs while the zone object is active. -->
@@ -281,18 +282,18 @@
           </caption>
           <thead>
             <tr class="border-b border-border">
-              <th scope="col" class="py-2 pr-4 text-left font-medium"
-                >Monster</th
-              >
+              <th scope="col" class="py-2 pr-4 text-left font-medium">
+                Monster
+              </th>
               <th scope="col" class="py-2 text-left font-medium">Result</th>
             </tr>
           </thead>
           <tbody>
             {#each [["Boss or Elite with Time Left on Its Timer", "Waits for the rest, at most one full respawn timer."], ["Rare Boss or Elite Whose Timer Has Ended", "Stays hidden for one full respawn timer, then rolls its spawn chance."], ["Regular Monster", "Starts alive."], ["Regular Rare Monster", "Rolls its spawn chance."], ["Summoned or Halloween Monster", "Starts hidden."]] as row (row[0])}
               <tr class="border-b border-border/50 hover:bg-muted/30">
-                <th scope="row" class="py-2 pr-4 text-left font-medium"
-                  >{row[0]}</th
-                >
+                <th scope="row" class="py-2 pr-4 text-left font-medium">
+                  {row[0]}
+                </th>
                 <td class="py-2">{row[1]}</td>
               </tr>
             {/each}
@@ -313,8 +314,9 @@
           <a
             href="#renewal-sages"
             class="text-blue-600 hover:underline dark:text-blue-400"
-            >Renewal Sages</a
-          >.
+          >
+            Renewal Sages
+          </a>.
         </li>
       </ul>
 
@@ -329,24 +331,29 @@
               class="flex min-w-0 flex-wrap gap-x-1.5 gap-y-0.5 border-l border-border pl-4"
             >
               {#each bosses as boss, i (boss.id)}
-                <span class="max-w-full"
-                  ><a
+                <span class="max-w-full">
+                  <a
                     href="/monsters/{boss.id}"
                     class="text-blue-600 hover:underline dark:text-blue-400"
-                    >{boss.name}</a
                   >
-                  <span class="text-muted-foreground">({boss.level})</span
-                  >{#each bossNotes(boss) as note (note.text)}<span
+                    {boss.name}
+                  </a>
+                  <span class="text-muted-foreground">
+                    ({boss.level})
+                  </span>{#each bossNotes(boss) as note (note.text)}<span
                       aria-hidden="true"
-                      class="mx-1">·</span
-                    >{#if note.href}<a
+                      class="mx-1"
+                    >
+                      ·
+                    </span>{#if note.href}<a
                         href={note.href}
                         class="text-blue-600 dark:text-blue-400 hover:underline"
-                        >{note.text}</a
-                      >{:else}<span class="text-muted-foreground"
-                        >{note.text}</span
-                      >{/if}{/each}{i < bosses.length - 1 ? "," : ""}</span
-                >
+                      >
+                        {note.text}
+                      </a>{:else}<span class="text-muted-foreground">
+                        {note.text}
+                      </span>{/if}{/each}{i < bosses.length - 1 ? "," : ""}
+                </span>
               {/each}
             </div>
           </div>
@@ -371,63 +378,64 @@
           <!-- Source: server-scripts/Monster.cs:3167-3177,916-926 — a dead boss waits for its saved respawn deadline. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its respawn timer has not ended.</td>
-            <td class="py-2"
-              ><a href="#bosses" class="underline hover:text-foreground"
-                >Boss Respawn Timers</a
-              ></td
-            >
+            <td class="py-2">
+              <a href="#bosses" class="underline hover:text-foreground">
+                Boss Respawn Timers
+              </a>
+            </td>
           </tr>
           <!-- Source: server-scripts/Monster.cs:2416-2419 — respawn waits for the configured in-game time window. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its spawn window is closed.</td>
-            <td class="py-2"
-              ><a href="#spawn-windows" class="underline hover:text-foreground"
-                >Day and Night Spawns</a
-              ></td
-            >
+            <td class="py-2">
+              <a href="#spawn-windows" class="underline hover:text-foreground">
+                Day and Night Spawns
+              </a>
+            </td>
           </tr>
           <!-- Source: server-scripts/Monster.cs:2404-2410 — a failed appearance roll hides the monster and re-arms the timer. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its rare-spawn roll failed.</td>
-            <td class="py-2"
-              ><a href="#rare-spawns" class="underline hover:text-foreground"
-                >Rare Spawns</a
-              ></td
-            >
+            <td class="py-2">
+              <a href="#rare-spawns" class="underline hover:text-foreground">
+                Rare Spawns
+              </a>
+            </td>
           </tr>
           <!-- Source: server-scripts/Monster.cs:SetRespawnBosses — rare bosses wait a new full interval after restart when their saved timer is already due. -->
           <tr class="border-b border-border/50">
-            <td class="py-2 pr-4"
-              >It is a rare boss waiting for its first roll after a server
-              restart.</td
-            >
-            <td class="py-2"
-              ><a
+            <td class="py-2 pr-4">
+              It is a rare boss waiting for its first roll after a server
+              restart.
+            </td>
+            <td class="py-2">
+              <a
                 href="#bosses"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Boss Respawn Timers</a
-              ></td
-            >
+              >
+                Boss Respawn Timers
+              </a>
+            </td>
           </tr>
           <!-- Source: server-scripts/SummonMonster.cs:Update,AreAllPlaceholdersDead — after the summon dies the game must observe a living guard followed by the whole fixed group dead together. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its guards need to be killed again.</td>
-            <td class="py-2"
-              ><a href="#summons" class="underline hover:text-foreground"
-                >Kill-Triggered Summons</a
-              ></td
-            >
+            <td class="py-2">
+              <a href="#summons" class="underline hover:text-foreground">
+                Kill-Triggered Summons
+              </a>
+            </td>
           </tr>
           <!-- Source: server-scripts/Monster.cs:1800-1815,1957-1974 — a monster can return home and reset health rather than die. -->
           <tr>
-            <td class="py-2 pr-4"
-              >It chased too far, returned home, and reset to full Hit Points.</td
-            >
-            <td class="py-2"
-              ><a href="#leashing" class="underline hover:text-foreground"
-                >Chase Limits and Resets</a
-              ></td
-            >
+            <td class="py-2 pr-4">
+              It chased too far, returned home, and reset to full Hit Points.
+            </td>
+            <td class="py-2">
+              <a href="#leashing" class="underline hover:text-foreground">
+                Chase Limits and Resets
+              </a>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -605,28 +613,34 @@
             <tr>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-4 pl-2 text-left font-medium"
-                >Monster</th
               >
+                Monster
+              </th>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-4 text-right font-medium"
-                >Level</th
               >
+                Level
+              </th>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-4 text-left font-medium"
-                >Zone</th
               >
+                Zone
+              </th>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-4 text-right font-medium"
-                >Roll Interval</th
               >
+                Roll Interval
+              </th>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-4 text-right font-medium"
-                >Spawn Chance</th
               >
+                Spawn Chance
+              </th>
               <th
                 class="sticky top-0 border-b border-border bg-background py-2 pr-2 text-right font-medium"
-                >Average Wait</th
               >
+                Average Wait
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -641,21 +655,22 @@
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{zone.name}</a
                     >
+                      {zone.name}
+                    </a>
                   {:else}Unknown{/each}
                 </td>
-                <td class="py-2 pr-4 text-right font-mono"
-                  >{formatDuration(rare.respawn_time)}</td
-                >
-                <td class="py-2 pr-4 text-right font-mono"
-                  >{formatPercent(rare.respawn_probability, {
+                <td class="py-2 pr-4 text-right font-mono">
+                  {formatDuration(rare.respawn_time)}
+                </td>
+                <td class="py-2 pr-4 text-right font-mono">
+                  {formatPercent(rare.respawn_probability, {
                     decimals: 0,
-                  })}</td
-                >
-                <td class="py-2 pr-2 text-right font-mono"
-                  >{formatAverageWait(rare)}</td
-                >
+                  })}
+                </td>
+                <td class="py-2 pr-2 text-right font-mono">
+                  {formatAverageWait(rare)}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -691,9 +706,9 @@
       <!-- Source: server-scripts/Player.cs:16929-16942; Portal.cs:54-84 — renewal changes monster deadlines only, while portal keys, level and item-level requirements remain checked on entry. -->
       <p class="text-sm text-muted-foreground">
         Renewal does not remove a portal's key, level, or item-level
-        requirements. See <MechanicsLink section="world#portals"
-          >Portals and Entry Requirements</MechanicsLink
-        >.
+        requirements. See <MechanicsLink section="world#portals">
+          Portals and Entry Requirements
+        </MechanicsLink>.
       </p>
       <!-- Source: server-scripts/Player.cs:16930-16942; Monster.cs:2404-2424 — a zeroed respawn deadline does not bypass summon, chance, seasonal, or time-window spawn checks. -->
       <p class="text-sm text-muted-foreground">
@@ -705,17 +720,17 @@
 
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:16930-16942 and Monster.cs:2406-2411 — a zeroed deadline triggers the spawn roll on the next zone activation; a failed roll re-arms the full interval until the next renewal zeroes it again. -->
-        <span class="block"
-          >Buy renewal once, then enter the dungeon to trigger one rare-spawn
-          roll.</span
-        >
-        <span class="block"
-          >Buying more renewals before entering does not add more rolls.</span
-        >
-        <span class="block"
-          >After entering, you can leave, renew again, and re-enter for another
-          roll without visiting the monster's location.</span
-        >
+        <span class="block">
+          Buy renewal once, then enter the dungeon to trigger one rare-spawn
+          roll.
+        </span>
+        <span class="block">
+          Buying more renewals before entering does not add more rolls.
+        </span>
+        <span class="block">
+          After entering, you can leave, renew again, and re-enter for another
+          roll without visiting the monster's location.
+        </span>
       </p>
 
       <div class="space-y-4 text-sm">
@@ -771,8 +786,9 @@
             <span class="absolute left-[71.4%] -translate-x-1/2">5</span>
             <span
               class="absolute left-[85.7%] hidden -translate-x-1/2 sm:inline"
-              >6</span
             >
+              6
+            </span>
             <span class="absolute right-0">{formatDuration(420)}</span>
           </div>
           <p class="mt-1 text-muted-foreground">
@@ -808,9 +824,9 @@
               <tr class="border-b border-border">
                 <th class="py-2 pr-4 text-left font-medium">Rolls</th>
                 {#each RARE_ROLL_CHANCES as chance (chance)}
-                  <th class="py-2 text-right font-medium"
-                    >{formatPercent(chance, { decimals: 0 })} Chance</th
-                  >
+                  <th class="py-2 text-right font-medium">
+                    {formatPercent(chance, { decimals: 0 })} Chance
+                  </th>
                 {/each}
               </tr>
             </thead>
@@ -819,9 +835,9 @@
                 <tr class="border-b border-border/50 hover:bg-muted/30">
                   <td class="py-2 pr-4 font-mono">{rolls}</td>
                   {#each RARE_ROLL_CHANCES as chance (chance)}
-                    <td class="py-2 text-right font-mono"
-                      >{cumulativeRollChance(chance, rolls)}</td
-                    >
+                    <td class="py-2 text-right font-mono">
+                      {cumulativeRollChance(chance, rolls)}
+                    </td>
                   {/each}
                 </tr>
               {/each}
@@ -849,19 +865,20 @@
             <tbody>
               {#each data.renewalSages as sage (sage.id)}
                 <tr class="border-b border-border/50 hover:bg-muted/30">
-                  <td class="py-2 pr-4"
-                    ><a
+                  <td class="py-2 pr-4">
+                    <a
                       href="/zones/{sage.dungeon_id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{sage.dungeon_name}</a
-                    ></td
-                  >
+                    >
+                      {sage.dungeon_name}
+                    </a>
+                  </td>
                   <td class="py-2 pr-4">
                     {@render npcLink(sage.id, sage.name)}
                   </td>
-                  <td class="py-2 text-right font-mono"
-                    >{formatNumber(sage.base_fee)}</td
-                  >
+                  <td class="py-2 text-right font-mono">
+                    {formatNumber(sage.base_fee)}
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -870,8 +887,9 @@
         <!-- Source: server-scripts/Npc.cs:InteractNpc; UINpcTrading.cs:CalculatePurchaseItemPrice -->
         <p class="text-sm text-muted-foreground">
           Base fees are before your Charisma discount of up to 25%. See
-          <MechanicsLink section="inventory#merchants">Merchants</MechanicsLink
-          >.
+          <MechanicsLink section="inventory#merchants">
+            Merchants
+          </MechanicsLink>.
         </p>
       {:else}
         <p class="text-sm text-muted-foreground">No Renewal Sages found.</p>
@@ -891,23 +909,22 @@
         <!-- Source: server-scripts/Player.cs:LateUpdate — the minimap clock displays the current game hour and minute. -->
         <span class="block">The minimap clock shows game time.</span>
         <!-- Source: server-scripts/Monster.cs:EventTimeSpawn — game hour = ((server time % 3600) / 2.5) / 60, so one in-game day lasts exactly one real hour and one game hour lasts 2.5 real minutes. -->
-        <span class="block"
-          >One in-game day lasts exactly one real hour, so each game hour is 2.5
-          real minutes.</span
-        >
+        <span class="block">
+          One in-game day lasts exactly one real hour, so each game hour is 2.5
+          real minutes.
+        </span>
         <!-- Source: server-scripts/Monster.cs:2416-2419 — respawn is held while outside the spawn window. -->
         <!-- Source: server-scripts/Monster.cs:EventTimeDespawn; Monster.cs:1867-1871 — outside its window a monster with no aggro is hidden and warped home. -->
-        <span class="block"
-          >These monsters respawn only during their listed hours.</span
-        >
-        <span class="block"
-          >Outside those hours, a monster disappears if it is no longer
-          fighting.</span
-        >
-        <span class="block"
-          >A fighting monster remains until it kills its opponent or returns
-          home.</span
-        >
+        <span class="block">
+          These monsters respawn only during their listed hours.
+        </span>
+        <span class="block">
+          Outside those hours, a monster disappears if it is no longer fighting.
+        </span>
+        <span class="block">
+          A fighting monster remains until it kills its opponent or returns
+          home.
+        </span>
       </p>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
@@ -916,12 +933,12 @@
               <th class="py-2 pr-4 text-left font-medium">Monster</th>
               <th class="py-2 pr-4 text-right font-medium">Level</th>
               <th class="py-2 pr-4 text-left font-medium">Zone</th>
-              <th class="py-2 pr-4 text-left font-medium whitespace-nowrap"
-                >Window (Game Time)</th
-              >
-              <th class="py-2 text-right font-medium whitespace-nowrap"
-                >Available (Real Time)</th
-              >
+              <th class="py-2 pr-4 text-left font-medium whitespace-nowrap">
+                Window (Game Time)
+              </th>
+              <th class="py-2 text-right font-medium whitespace-nowrap">
+                Available (Real Time)
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -936,19 +953,20 @@
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{zone.name}</a
                     >
+                      {zone.name}
+                    </a>
                   {:else}Unknown{/each}
                 </td>
-                <td class="py-2 pr-4 font-mono"
-                  >{formatRange(
+                <td class="py-2 pr-4 font-mono">
+                  {formatRange(
                     formatGameHour(monster.spawn_time_start),
                     formatGameHour(monster.spawn_time_end),
-                  )}</td
-                >
-                <td class="py-2 text-right whitespace-nowrap"
-                  >{formatWindowRealTime(monster)}</td
-                >
+                  )}
+                </td>
+                <td class="py-2 text-right whitespace-nowrap">
+                  {formatWindowRealTime(monster)}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -959,13 +977,16 @@
         <a
           href="/monsters/pumpkin_head"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Pumpkin Head</a
         >
+          Pumpkin Head
+        </a>
         and
         <a
           href="/monsters/witch"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Witch</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Witch
+        </a>
         also need the Halloween event to be active.
       </p>
     </Card.Content>
@@ -1009,9 +1030,9 @@
           <div class="space-y-1">
             {#each slowClearGuards as guard (guard.label)}
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-right text-muted-foreground"
-                  >{guard.label}</span
-                >
+                <span class="w-16 shrink-0 text-right text-muted-foreground">
+                  {guard.label}
+                </span>
                 <div class="flex h-5 flex-1 overflow-hidden rounded-sm">
                   {#if guard.killedAt > 0}
                     <div
@@ -1028,9 +1049,9 @@
               </div>
             {/each}
             <div class="flex items-center gap-2">
-              <span class="w-16 shrink-0 text-right text-muted-foreground"
-                >Summon</span
-              >
+              <span class="w-16 shrink-0 text-right text-muted-foreground">
+                Summon
+              </span>
               <div
                 class="flex h-6 flex-1 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted/40"
               >
@@ -1049,8 +1070,9 @@
                 <span class="absolute left-[66.7%] -translate-x-1/2">8</span>
                 <span
                   class="absolute left-[75%] hidden -translate-x-1/2 sm:inline"
-                  >9</span
                 >
+                  9
+                </span>
                 <span class="absolute right-0">{formatDuration(720)}</span>
               </div>
             </div>
@@ -1066,9 +1088,9 @@
           <div class="space-y-1">
             {#each fastClearGuards as guard (guard.label)}
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-right text-muted-foreground"
-                  >{guard.label}</span
-                >
+                <span class="w-16 shrink-0 text-right text-muted-foreground">
+                  {guard.label}
+                </span>
                 <div class="flex h-5 flex-1 overflow-hidden rounded-sm">
                   {#if guard.killedAt > 0}
                     <div
@@ -1085,9 +1107,9 @@
               </div>
             {/each}
             <div class="flex items-center gap-2">
-              <span class="w-16 shrink-0 text-right text-muted-foreground"
-                >Summon</span
-              >
+              <span class="w-16 shrink-0 text-right text-muted-foreground">
+                Summon
+              </span>
               <div
                 class="flex h-6 flex-1 overflow-hidden rounded-sm border border-border"
               >
@@ -1154,9 +1176,9 @@
             <span class="absolute left-0">0</span>
             <span class="absolute left-[15%] -translate-x-1/2">4</span>
             <span class="absolute left-[46%] -translate-x-1/2">12</span>
-            <span class="absolute left-[86%] -translate-x-1/2"
-              >{formatDuration(1440)}</span
-            >
+            <span class="absolute left-[86%] -translate-x-1/2">
+              {formatDuration(1440)}
+            </span>
           </div>
           <p class="mt-1 text-muted-foreground">
             The roll fails at minute 4. The next chance is minute 24, provided
@@ -1190,12 +1212,12 @@
             <tr class="border-b border-border">
               <th class="py-2 pr-4 text-left font-medium">Summon</th>
               <th class="py-2 pr-4 text-left font-medium">Zone</th>
-              <th class="py-2 pr-4 text-left font-medium"
-                >Specific Guards (All Dead at Once)</th
-              >
-              <th class="py-2 pr-4 text-left font-medium"
-                >Respawn Timer and Corpse Time</th
-              >
+              <th class="py-2 pr-4 text-left font-medium">
+                Specific Guards (All Dead at Once)
+              </th>
+              <th class="py-2 pr-4 text-left font-medium">
+                Respawn Timer and Corpse Time
+              </th>
               <th class="py-2 text-right font-medium">Chance</th>
             </tr>
           </thead>
@@ -1219,8 +1241,9 @@
                   {#if trigger.zone_id}<a
                       href="/zones/{trigger.zone_id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{trigger.zone_name}</a
-                    >{:else}Unknown{/if}
+                    >
+                      {trigger.zone_name}
+                    </a>{:else}Unknown{/if}
                 </td>
                 <td class="py-2 pr-4">
                   {#each trigger.guards as guard, i (guard.id)}
@@ -1228,8 +1251,9 @@
                     <a
                       href="/monsters/{guard.id}"
                       class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >{guard.name}</a
                     >
+                      {guard.name}
+                    </a>
                     {guard.count === 1 ? "guard" : "guards"}
                   {/each}
                 </td>
@@ -1262,48 +1286,49 @@
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/Monster.cs:EventEntityTooFarToFollow,GetMaxAggroTarget,UpdateServer_MOVING,speed; website/data/compendium.db:monsters — enemy chase limits span 10–100 yd, most use 30 yd, then 40 yd; returning adds 3.5 speed. -->
-          <span class="block"
-            >Chase limits range from 10 to 100 yd. Most monsters use 30 yd, and
+          <span class="block">
+            Chase limits range from 10 to 100 yd. Most monsters use 30 yd, and
             40 yd is also common. Distance is measured from where combat
-            started, though some monsters use a fixed point.</span
-          >
-          <span class="block"
-            >If its target moves beyond the limit, the monster switches to the
+            started, though some monsters use a fixed point.
+          </span>
+          <span class="block">
+            If its target moves beyond the limit, the monster switches to the
             reachable enemy within the limit with the highest
             <MechanicsLink section="combat#threat">threat</MechanicsLink>. If it
             has no enemy to switch to, it loses harmful effects and returns home
-            with +3.5 Movement Speed.</span
-          >
+            with +3.5 Movement Speed.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:Start,EventEntityTooFarToFollow — dungeon monsters that are neither bosses nor elites skip the anchor-distance check. -->
           <!-- Source: server-scripts/Monster.cs:EventTargetUnreachable,UpdateServer_MOVING — an unreachable target is removed from threat and cleared. -->
-          <span class="block"
-            >Regular dungeon monsters have no chase-distance limit, but give up
-            if they cannot reach you.</span
-          >
-          <span class="block">Dungeon bosses and elites have chase limits.</span
-          >
+          <span class="block">
+            Regular dungeon monsters have no chase-distance limit, but give up
+            if they cannot reach you.
+          </span>
+          <span class="block">
+            Dungeon bosses and elites have chase limits.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:OnAggro,EventEntityTooFarToFollow — returning non-dungeon-normal monsters require reachability and anchor distance within followDistance * 0.8; dungeon normal mobs skip this return-specific gate, not CanAttack or normal reachability. -->
-          <span class="block"
-            >While returning home, a monster can only attack you again if it can
+          <span class="block">
+            While returning home, a monster can only attack you again if it can
             reach you and you are within 80% of its chase limit from where
-            combat started or its fixed point. For a 30 yd limit, that is 24 yd.</span
-          >
-          <span class="block"
-            >Regular dungeon monsters only need to be able to reach and attack
-            you, regardless of distance.</span
-          >
+            combat started or its fixed point. For a 30 yd limit, that is 24 yd.
+          </span>
+          <span class="block">
+            Regular dungeon monsters only need to be able to reach and attack
+            you, regardless of distance.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:1957-1974 — on arriving home the monster heals to full, restores mana, clears aggro and debuffs, and destroys its summoned pets. -->
-          <span class="block"
-            >On returning home, a monster recovers full Hit Points and Mana,
+          <span class="block">
+            On returning home, a monster recovers full Hit Points and Mana,
             forgets enemies, loses harmful effects, and dismisses its summoned
-            pets.</span
-          >
+            pets.
+          </span>
         </li>
       </ul>
     </Card.Content>
@@ -1321,22 +1346,24 @@
       <ul class="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — Large Shade Beast has a 100% Keeper Remnant replacement; spawned replacements cannot respawn. -->
-          <span class="block"
-            ><span class="font-medium text-foreground">On death:</span>
+          <span class="block">
+            <span class="font-medium text-foreground">On death:</span>
             a
             <a
               href="/monsters/large_shade_beast"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >Large Shade Beast</a
             >
+              Large Shade Beast
+            </a>
             always leaves a
             <a
               href="/monsters/keeper_remnant"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >Keeper Remnant</a
             >
-            at its corpse. The Keeper Remnant never respawns.</span
-          >
+              Keeper Remnant
+            </a>
+            at its corpse. The Keeper Remnant never respawns.
+          </span>
         </li>
         <li>
           <!-- Source: server-scripts/EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; AvatarEventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; DefaultEvent.cs:SummonMonsters; AvatarEvent.cs:SummonMonsters; Monster.cs:EventRespawnTimeElapsed; website/data/compendium.db:altars,monsters — activation consumes the required item, events spawn waves, and their monsters have respawn disabled. -->
@@ -1344,8 +1371,9 @@
           <a
             href="/altars"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Forgotten Altars, the Altar of War, and the Ancient Altar</a
           >
+            Forgotten Altars, the Altar of War, and the Ancient Altar
+          </a>
           spawn their monsters in waves when a player activates the event with the
           required item. These monsters belong to the event and do not respawn on
           their own.
@@ -1354,9 +1382,11 @@
           <!-- Source: server-scripts/Monster.cs:Start,UpdateServer_DEAD,IsHourBetween; website/data/compendium.db:monsters — Halloween monsters start hidden and require the event and a 20:00–8:00 window. -->
           <span class="font-medium text-foreground">Seasonal monsters:</span>
           Halloween monsters spawn only during the <MechanicsLink
-            section="seasonal-events#halloween">Halloween event</MechanicsLink
-          >, and only between 20:00 and 8:00 game time (see the spawn windows
-          above).
+            section="seasonal-events#halloween"
+          >
+            Halloween event
+          </MechanicsLink>, and only between 20:00 and 8:00 game time (see the
+          spawn windows above).
         </li>
       </ul>
     </Card.Content>

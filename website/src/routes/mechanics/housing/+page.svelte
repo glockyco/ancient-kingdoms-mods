@@ -45,13 +45,13 @@
               />
             </td>
             {#if showSlots}
-              <td class="py-2 pr-4 font-mono whitespace-nowrap"
-                >{slots ? `${slots[0]} to ${slots[1]}` : ""}</td
-              >
+              <td class="py-2 pr-4 font-mono whitespace-nowrap">
+                {slots ? `${slots[0]} to ${slots[1]}` : ""}
+              </td>
             {/if}
-            <td class="py-2 pr-4 text-right font-mono"
-              >{formatNumber(piece.structure_price)}</td
-            >
+            <td class="py-2 pr-4 text-right font-mono">
+              {formatNumber(piece.structure_price)}
+            </td>
           </tr>
         {/each}
       </tbody>
@@ -79,9 +79,9 @@
   <Card.Root id="return-home" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Return Home</Card.Title>
-      <Card.Description
-        >The house button in your inventory takes you to your house.</Card.Description
-      >
+      <Card.Description>
+        The house button in your inventory takes you to your house.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UIInventoryTravelSlots.cs:OpenHomes; server-scripts/Player.cs:UserCode_CmdStartHomeTravel__String,UserCode_CmdTravelHome__String,GetHomeTravelFailure — the house button casts Teleport, then moves you to the house's return point, and refuses in combat. -->
@@ -95,8 +95,9 @@
         The button stays dimmed until your account owns a house. See <a
           href="/mechanics/inventory#house-chests"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >house chests and shared storage</a
-        > for buying one.
+        >
+          house chests and shared storage
+        </a> for buying one.
       </p>
     </Card.Content>
   </Card.Root>
@@ -104,9 +105,9 @@
   <Card.Root id="furniture" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Furniture and Home Workstations</Card.Title>
-      <Card.Description
-        >Buy furniture for your account's house. Moving it costs no gold.</Card.Description
-      >
+      <Card.Description>
+        Buy furniture for your account's house. Moving it costs no gold.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/CustomStrucUI.cs:85-96,213-257 and server-scripts/StrucItemUi.cs:27-45 — the house catalog lists furniture and prices and opens only in a zone belonging to the player's account. -->
@@ -116,9 +117,9 @@
       </p>
       <p>
         See
-        <a href="/mechanics/inventory#house-chests" class={link}
-          >house chests and shared storage</a
-        > for buying a house.
+        <a href="/mechanics/inventory#house-chests" class={link}>
+          house chests and shared storage
+        </a> for buying a house.
       </p>
       <!-- Source: server-scripts/CustomStrucUI.cs:267-361 and server-scripts/Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — placement requires a footprint inside the owned buildable zone without a structure overlap; gold is deducted when the structure is created. -->
       <!-- Source: server-scripts/CustomStrucUI.cs:158-171,323-329,364-418 and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
@@ -146,9 +147,9 @@
         </p>
         <p>An Alchemy Workbench requires learned potion recipes.</p>
         <p>
-          See <MechanicsLink section="crafting#crafting"
-            >Crafting at a Station</MechanicsLink
-          >,
+          See <MechanicsLink section="crafting#crafting">
+            Crafting at a Station
+          </MechanicsLink>,
           <a href="/professions/cooking" class={link}>Cooking</a>, and
           <a href="/professions/alchemy" class={link}>Alchemy</a>.
         </p>
@@ -160,8 +161,10 @@
         <p>
           Each chest opens its own range of your <a
             href="/mechanics/inventory#house-chests"
-            class={link}>shared storage</a
-          >.
+            class={link}
+          >
+            shared storage
+          </a>.
         </p>
         {@render furnitureTable(byRole("house_chest"), true)}
       </div>
@@ -172,8 +175,10 @@
         <p>
           Rest in a placed bed for <a
             href="/skills/{data.restBuff.id}"
-            class={link}>{data.restBuff.name}</a
-          >, which lasts {formatNumber(data.restBuff.duration_seconds / 60)} minutes.
+            class={link}
+          >
+            {data.restBuff.name}
+          </a>, which lasts {formatNumber(data.restBuff.duration_seconds / 60)} minutes.
         </p>
         {@render furnitureTable(byRole("bed"))}
       </div>
@@ -181,9 +186,9 @@
       <div id="furniture-bookshelf" class="space-y-2">
         <h3 class="font-medium text-foreground">Wardrobe and Bookshelf</h3>
         <p>
-          The Wardrobe lets you select <a href="#appearance" class={link}
-            >saved appearances</a
-          >.
+          The Wardrobe lets you select <a href="#appearance" class={link}>
+            saved appearances
+          </a>.
         </p>
         <!-- Source: server-scripts/Bookcase.cs:IsInRange,OnInteractServer; UIBooks.cs:ShowLibrary; Database.cs:GetBooksReadByOtherCharacters — a placed bookcase opens within 2 yd for the owning account and lists the learned books of every character on the account by name, without the learn button. -->
         <p>
@@ -205,10 +210,10 @@
   <Card.Root id="appearance" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Barbers and Appearance</Card.Title>
-      <Card.Description
-        >Change your appearance at a barber or select saved outfits from your
-        wardrobe.</Card.Description
-      >
+      <Card.Description>
+        Change your appearance at a barber or select saved outfits from your
+        wardrobe.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/Player.cs:IsBarberSessionValid,HasActiveAppearanceIllusion,UserCode_CmdStartBarber__NetworkIdentity,UserCode_CmdApplyBarberAppearance__String__String__String__String__String — requires a living player outside combat, within 2.5 yd of a living barber, without an illusion buff or Reaper Form; 100 gold is charged on Apply. -->
@@ -216,8 +221,10 @@
         <li>
           A <a
             href="/npcs?npcs.role_keys=is_barber"
-            class="text-blue-600 dark:text-blue-400 hover:underline">barber</a
-          > changes your appearance for 100 gold.
+            class="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            barber
+          </a> changes your appearance for 100 gold.
         </li>
         <li>
           Visit while alive and out of combat, within 2.5 yd of the barber.
@@ -225,8 +232,9 @@
           <a
             href="/skills/reaper_form"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Reaper Form</a
-          > prevent a visit.
+          >
+            Reaper Form
+          </a> prevent a visit.
         </li>
         <li>Have 100 gold available. You pay only when you Apply.</li>
         <li>
@@ -261,8 +269,10 @@
         <li>
           <a
             href="/items/wardrobe"
-            class="text-blue-600 dark:text-blue-400 hover:underline">Wardrobe</a
-          > furniture lets you select or clear saved Head, Chest, and Legs appearances.
+            class="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            Wardrobe
+          </a> furniture lets you select or clear saved Head, Chest, and Legs appearances.
         </li>
         <li>
           Those appearance slots change the displayed outfit without replacing
@@ -274,26 +284,31 @@
         The <a
           href="/items/fishermans_hat"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Fisherman's Hat</a
-        >,
+        >
+          Fisherman's Hat
+        </a>,
         <a
           href="/items/fishermans_garb"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Fisherman's Garb</a
-        >, and
+        >
+          Fisherman's Garb
+        </a>, and
         <a
           href="/items/fishermans_trousers"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Fisherman's Trousers</a
-        > each add 2% to the chance of catching a fish listed for that spot after
+        >
+          Fisherman's Trousers
+        </a> each add 2% to the chance of catching a fish listed for that spot after
         a bite. Select their appearances in the wardrobe to receive the bonus.
       </p>
       <p>All three add 6% to the catch chance.</p>
       <p>
         See <a
           href="/professions/fishing"
-          class="text-blue-600 hover:underline dark:text-blue-400">Fishing</a
-        > for the separate catch checks.
+          class="text-blue-600 hover:underline dark:text-blue-400"
+        >
+          Fishing
+        </a> for the separate catch checks.
       </p>
     </Card.Content>
   </Card.Root>

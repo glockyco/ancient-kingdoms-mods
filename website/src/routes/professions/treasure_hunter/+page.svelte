@@ -147,8 +147,9 @@
             <a
               href="#treasure-maps"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{formatNumber(data.treasureMaps.length)} treasure maps</a
-            >, and each treasure map leads to a Buried Treasure Chest.
+            >
+              {formatNumber(data.treasureMaps.length)} treasure maps
+            </a>, and each treasure map leads to a Buried Treasure Chest.
           </p>
         </div>
       </div>
@@ -224,8 +225,9 @@
             <a
               href="#calculator"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >improves the chance</a
-            > that those rewards include relics.
+            >
+              improves the chance
+            </a> that those rewards include relics.
           </p>
           <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
@@ -301,9 +303,9 @@
               <th class="p-3 text-right font-medium">Baseline</th>
               <th class="p-3 text-right font-medium">At Selected Skill</th>
               <th class="p-3 text-right font-medium">
-                Change<sup class="ml-0.5 font-normal text-muted-foreground"
-                  >*</sup
-                >
+                Change<sup class="ml-0.5 font-normal text-muted-foreground">
+                  *
+                </sup>
               </th>
             </tr>
           </thead>
@@ -408,8 +410,8 @@
                   </a>
                   {#if map.destination_sub_zone_name && !sameDestination(map.destination_zone_name, map.destination_sub_zone_name)}
                     <span class="text-muted-foreground">
-                      / {map.destination_sub_zone_name}</span
-                    >
+                      / {map.destination_sub_zone_name}
+                    </span>
                   {/if}
                 </td>
                 <td class="p-3">

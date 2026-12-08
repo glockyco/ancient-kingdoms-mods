@@ -53,13 +53,15 @@
 </script>
 
 <!-- A clause wider than the line still wraps inside its own box. -->
-<span class={className}
-  >{#each clauses as clause, i (i)}{i > 0 ? " " : ""}<span
+<span class={className}>
+  {#each clauses as clause, i (i)}{i > 0 ? " " : ""}<span
       class="inline-block max-w-full"
-      >{#each parts(clause) as part, j (j)}{#if part.linked && entityHref}<a
+    >
+      {#each parts(clause) as part, j (j)}{#if part.linked && entityHref}<a
             href={entityHref}
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >{part.text}</a
-          >{:else}{part.text}{/if}{/each}</span
-    >{/each}</span
->
+          >
+            {part.text}
+          </a>{:else}{part.text}{/if}{/each}
+    </span>{/each}
+</span>

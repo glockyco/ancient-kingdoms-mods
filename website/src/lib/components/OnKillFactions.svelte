@@ -29,9 +29,9 @@
   <span>
     On Kill: {#each effects as effect, i (effect.direction)}{i > 0
         ? ", "
-        : ""}<span class={cls[effect.direction]}
-        >{sign[effect.direction]}{effect.amount}</span
-      >
+        : ""}<span class={cls[effect.direction]}>
+        {sign[effect.direction]}{effect.amount}
+      </span>
       {#each effect.factions as faction, j (faction)}{j > 0
           ? " / "
           : ""}<FactionLink
@@ -39,11 +39,13 @@
           id={factionIds[faction]}
         />{/each}{/each}{#if effects.some((effect) => effect.direction === "improve")}
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — Honesty raises positive gains only. -->
-      <span class="ml-1"
-        >(more with <a
+      <span class="ml-1">
+        (more with <a
           href={virtueHref("honesty")}
-          class="text-blue-600 dark:text-blue-400 hover:underline">Honesty</a
-        >)</span
-      >{/if}
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Honesty
+        </a>)
+      </span>{/if}
   </span>
 {/if}

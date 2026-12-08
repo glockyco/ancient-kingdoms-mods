@@ -43,24 +43,28 @@
   class={slot
     ? "inline-flex items-center gap-2 align-middle text-muted-foreground"
     : "whitespace-nowrap text-muted-foreground"}
-  >{#if slot}<span
+>
+  {#if slot}<span
       class="inline-flex size-7 shrink-0 rounded-md border border-dashed border-current opacity-60"
       aria-hidden="true"
 
     ></span>{:else}<!-- Inline in running text: a dashed box sized to the line stands where the icon would, on the surrounding baseline. --><span
       class="mr-[0.3em] inline-block size-[1.1em] rounded-[0.2em] border border-dashed border-current align-[-0.2em] opacity-60"
       aria-hidden="true"
-    ></span>{/if}<Popover.Root bind:open
-    ><Popover.Trigger
+    ></span>{/if}<Popover.Root bind:open>
+    <Popover.Trigger
       class="cursor-help underline decoration-muted-foreground decoration-dotted underline-offset-4"
       onpointerenter={hover}
-      onpointerleave={leave}>{redactedCountLabel(kind, count)}</Popover.Trigger
-    ><Popover.Content
+      onpointerleave={leave}
+    >
+      {redactedCountLabel(kind, count)}
+    </Popover.Trigger><Popover.Content
       class="w-64 p-3 text-sm leading-normal"
       onpointerenter={hover}
       onpointerleave={leave}
       onOpenAutoFocus={(event) => event.preventDefault()}
-      >{REDACTED_HOVER}</Popover.Content
-    ></Popover.Root
-  ></span
->
+    >
+      {REDACTED_HOVER}
+    </Popover.Content>
+  </Popover.Root>
+</span>

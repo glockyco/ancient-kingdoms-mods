@@ -34,26 +34,27 @@
       <p class="text-muted-foreground">
         Mordrath lets you in alone at level {overview.definition.minimumLevel} and
         up, for
-        <span class="whitespace-nowrap"
-          >1 <RedactedEntry kind="item" slot={false} /></span
-        >. You clear {overview.definition.roomCount} chambers within {overview
+        <span class="whitespace-nowrap">
+          1 <RedactedEntry kind="item" slot={false} />
+        </span>. You clear {overview.definition.roomCount} chambers within {overview
           .definition.runDurationSeconds / 60} minutes.
       </p>
       <KeeperCard keeper={overview.keeper} />
       <!-- Source: server-scripts/MadMageTowerRules.cs:Reward; MadMageTower.cs:MonsterDied — the final guardian drops the reward in an amount rolled at entry from the entry level and total veteran points. -->
       <p class="text-muted-foreground">
         The final guardian drops
-        <span class="whitespace-nowrap"
-          >{formatRange(range.minimum, range.maximum)}
-          <RedactedEntry kind="item" slot={false} /></span
-        >, depending on your level and total veteran points.
+        <span class="whitespace-nowrap">
+          {formatRange(range.minimum, range.maximum)}
+          <RedactedEntry kind="item" slot={false} />
+        </span>, depending on your level and total veteran points.
       </p>
       <p>
         <a
           href={resolve("/mechanics/chambers-of-chaos")}
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >How a run works</a
         >
+          How a run works
+        </a>
       </p>
     </div>
     {#if shot}

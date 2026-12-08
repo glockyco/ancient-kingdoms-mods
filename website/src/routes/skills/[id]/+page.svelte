@@ -349,8 +349,9 @@
         <a
           href={seasonHref(data.season)}
           class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-          >How Seasonal Events Work</a
         >
+          How Seasonal Events Work
+        </a>
       </Card.Content>
     </Card.Root>
   {/if}
@@ -371,8 +372,9 @@
                 : ", "}<a
               href="/zones/{zone.id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{zone.name}</a
-            >{/each}. It lasts 3 hours online, and its strength follows your
+            >
+              {zone.name}
+            </a>{/each}. It lasts 3 hours online, and its strength follows your
           rank in {virtue.name}.
         </p>
         <div class="overflow-x-auto">
@@ -389,12 +391,12 @@
               {#each virtue.ranks as rank (rank.rank)}
                 <tr class="border-t border-border/60">
                   <td class="py-1.5 pr-4 tabular-nums">{rank.rank}</td>
-                  <td class="py-1.5 pr-4 font-medium"
-                    >{rank.title ?? virtue.rankZeroLabel}</td
-                  >
-                  <td class="py-1.5 pr-4 tabular-nums"
-                    >{formatNumber(rank.points)}</td
-                  >
+                  <td class="py-1.5 pr-4 font-medium">
+                    {rank.title ?? virtue.rankZeroLabel}
+                  </td>
+                  <td class="py-1.5 pr-4 tabular-nums">
+                    {formatNumber(rank.points)}
+                  </td>
                   <td class="py-1.5 text-pretty">{rank.effect}</td>
                 </tr>
               {/each}
@@ -404,8 +406,9 @@
         <a
           href={virtueHref(virtue.id)}
           class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-          >How {virtue.name} Works</a
         >
+          How {virtue.name} Works
+        </a>
       </Card.Content>
     </Card.Root>
   {/if}
@@ -679,8 +682,9 @@
                   <a
                     href="/items/{item.id}"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{item.name}</a
                   >
+                    {item.name}
+                  </a>
                 </dd>
               </div>
             {/each}
@@ -728,8 +732,10 @@
                   mercenary's{/if}
                 <a
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#cast-speed">Spell Casting Haste</a
+                  href="/mechanics/combat#cast-speed"
                 >
+                  Spell Casting Haste
+                </a>
                 shortens the cast by its percentage, so 20% Spell Casting Haste turns
                 the
                 {fmt.formatSeconds(
@@ -748,16 +754,20 @@
               <p>
                 <a
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#attack-speed">Haste</a
-                > shortens the wait between your auto attacks.
+                  href="/mechanics/combat#attack-speed"
+                >
+                  Haste
+                </a> shortens the wait between your auto attacks.
               </p>
             {/if}
             {#if hasteCooldownCasters}
               <p>
                 <a
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#haste">Haste</a
+                  href="/mechanics/combat#haste"
                 >
+                  Haste
+                </a>
                 shortens this skill's cooldown for {hasteCooldownCasters}.
               </p>
             {/if}
@@ -1067,8 +1077,9 @@
                 <a
                   href="/skills/{familiarSkill.id}"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >{familiarSkill.name}</a
                 >
+                  {familiarSkill.name}
+                </a>
                 (maximum rank {familiarSkill.max_level}){index ===
                 data.familiarSkills.length - 1
                   ? "."
@@ -1113,8 +1124,10 @@
                     ? " or "
                     : ", "}{/if}<a
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="{base}/skills/{other.id}">{other.name}</a
-                >{/each}.
+                  href="{base}/skills/{other.id}"
+                >
+                  {other.name}
+                </a>{/each}.
             {:else}
               Does not stack with the {formatNumber(data.categorySkills.length)}
               other {skill.buff_category} effects.
@@ -1127,8 +1140,9 @@
             <a
               class="text-blue-600 dark:text-blue-400 hover:underline"
               href="{base}/mechanics/combat#duration-and-stacking"
-              >How Effects Stack</a
             >
+              How Effects Stack
+            </a>
           </p>
         {/if}
         {#if hasAnyBonuses}
@@ -1521,13 +1535,13 @@
               <!-- Source: server-scripts/Entity.cs:388-404 — invisibility that ignores detection hides the target from every observer; ordinary invisibility yields to a monster that sees invisibility. -->
               <!-- Source: server-scripts/Skills.cs:1035, server-scripts/UsableItem.cs:53 — casting a skill or using an item ends invisibility. -->
               <p class="text-purple-600 dark:text-purple-400">
-                <span class="block"
-                  >Grants invisibility{#if skill.ignores_see_invisibility}, even
-                    against monsters that can see invisible targets{/if}.</span
-                >
-                <span class="block"
-                  >Casting a skill or using an item ends invisibility.</span
-                >
+                <span class="block">
+                  Grants invisibility{#if skill.ignores_see_invisibility}, even
+                    against monsters that can see invisible targets{/if}.
+                </span>
+                <span class="block">
+                  Casting a skill or using an item ends invisibility.
+                </span>
               </p>
             {/if}
             {#if skill.is_mana_shield}
@@ -1570,25 +1584,29 @@
               <tr class="border-b">
                 <th
                   class="rank-cell sticky left-0 z-10 min-w-16 py-2 px-2.5 text-left font-medium text-muted-foreground"
-                  >Rank</th
                 >
+                  Rank
+                </th>
                 {#if hasScrollMasteryScaling}
                   <th
                     class="py-2 px-2.5 font-medium text-muted-foreground text-right"
-                    >Scroll Mastery Needed</th
                   >
+                    Scroll Mastery Needed
+                  </th>
                 {/if}
                 {#each scalingColumns as col (col.label)}
                   <th
                     class="py-2 px-2.5 font-medium text-muted-foreground text-right"
-                    >{col.label}</th
                   >
+                    {col.label}
+                  </th>
                 {/each}
                 {#if hasScrollDispelScaling}
                   <th
                     class="py-2 px-2.5 font-medium text-muted-foreground text-right"
-                    >Cleanse Resist Change</th
                   >
+                    Cleanse Resist Change
+                  </th>
                 {/if}
               </tr>
             </thead>
@@ -1597,17 +1615,18 @@
                 <tr class="border-b border-border/50 even:bg-muted/40">
                   <td
                     class="rank-cell sticky left-0 z-10 py-1.5 px-2.5 font-medium"
-                    >{level}</td
                   >
+                    {level}
+                  </td>
                   {#if hasScrollMasteryScaling}
-                    <td class="py-1.5 px-2.5 text-right text-muted-foreground"
-                      >{formatMasteryNeeded(level)}</td
-                    >
+                    <td class="py-1.5 px-2.5 text-right text-muted-foreground">
+                      {formatMasteryNeeded(level)}
+                    </td>
                   {/if}
                   {#each scalingColumns as col (col.label)}
-                    <td class="py-1.5 px-2.5 text-right"
-                      >{computeScalingValue(col, level)}</td
-                    >
+                    <td class="py-1.5 px-2.5 text-right">
+                      {computeScalingValue(col, level)}
+                    </td>
                   {/each}
                   {#if hasScrollDispelScaling}
                     <td class="py-1.5 px-2.5 text-right">−{level}%</td>
@@ -1711,14 +1730,15 @@
           {#each data.appliedByTraps as usage (`${usage.zone_id}-${usage.type}`)}
             <p>
               {TRAP_TYPE_LABELS[usage.type]}
-              <span class="text-muted-foreground"
-                >×{formatNumber(usage.trap_count)} in</span
-              >
+              <span class="text-muted-foreground">
+                ×{formatNumber(usage.trap_count)} in
+              </span>
               <a
                 href="/zones/{usage.zone_id}"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >{usage.zone_name}</a
               >
+                {usage.zone_name}
+              </a>
             </p>
           {/each}
         </div>

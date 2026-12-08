@@ -97,8 +97,10 @@
         <p class="text-lg text-muted-foreground">
           Version {data.version}<span class="mx-2" aria-hidden="true">·</span><a
             href="/mods/changelog"
-            class="font-medium text-brand-gold hover:underline">Changelog</a
+            class="font-medium text-brand-gold hover:underline"
           >
+            Changelog
+          </a>
         </p>
         <p class="text-lg text-pretty text-muted-foreground">
           Quality-of-life features for Ancient Kingdoms: boss timers, monster

@@ -57,17 +57,18 @@
           {#if current}
             <span
               class="ml-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
-              >Your entry</span
             >
+              Your entry
+            </span>
           {/if}
         </p>
         <p class="text-sm text-muted-foreground">{veterans(band)}</p>
       </div>
       <div class="space-y-1">
         <p class="flex flex-wrap items-center gap-x-2 text-sm tabular-nums">
-          <span class="font-semibold text-foreground"
-            >{quantityLabel(band)}</span
-          >
+          <span class="font-semibold text-foreground">
+            {quantityLabel(band)}
+          </span>
           <RedactedEntry kind="item" />
         </p>
         <div class="relative h-2 rounded-full bg-muted" aria-hidden="true">

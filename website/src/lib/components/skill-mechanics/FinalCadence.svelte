@@ -44,16 +44,16 @@
   {/if}
   <!-- Source: server-scripts/BardFinalCadenceSkill.cs:HealNearbyAllies,AddPlayerAndFollowers,AddFollower — one critical roll covers all allied healing. Eligible followers are companions and mercenaries, excluding familiars. -->
   <p class="text-muted-foreground">
-    <span class="block"
-      >Healing is critical for every ally or none. The chance is the {usedByBardMercenary
+    <span class="block">
+      Healing is critical for every ally or none. The chance is the {usedByBardMercenary
         ? "mercenary's"
-        : "Bard's"} Critical Strike.</span
-    >
+        : "Bard's"} Critical Strike.
+    </span>
     <!-- Source: server-scripts/BardFinalCadenceSkill.cs:FindEnemies — living, non-hidden, visible and attackable monsters qualify without combat, party-target or zone requirements. The IL compares speed with -50 and skips at or below it. -->
-    <span class="block"
-      >Damages every monster in range that the caster could attack, in combat or
-      not, except sleeping ones.</span
-    >
+    <span class="block">
+      Damages every monster in range that the caster could attack, in combat or
+      not, except sleeping ones.
+    </span>
     <span class="block">Final Cadence does not heal familiars.</span>
   </p>
   <!-- Source: server-scripts/BardFinalCadenceSkill.cs:HealNearbyAllies,AddHealingAggro — actual healing divided by six rounds up and adds threat to nearby monsters fighting the healed ally. -->
@@ -71,23 +71,30 @@
     See the
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#damage-pipeline">damage steps</a
-    >,
+      href="/mechanics/combat#damage-pipeline"
+    >
+      damage steps
+    </a>,
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#resistance">resistance</a
+      href="/mechanics/combat#resistance"
     >
+      resistance
+    </a>
     and
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#combat-advantage">combat advantage</a
-    >.
+      href="/mechanics/combat#combat-advantage"
+    >
+      combat advantage
+    </a>.
   </p>
   <p class="text-muted-foreground">
     See <a
       href="/mechanics/bard#cadence"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >Final Cadence and Melody</a
-    >.
+    >
+      Final Cadence and Melody
+    </a>.
   </p>
 </div>

@@ -16,28 +16,38 @@
     See
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#wild-strike">Wild Strike</a
-    >,
+      href="/mechanics/combat#wild-strike"
+    >
+      Wild Strike
+    </a>,
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#damage-pipeline">the damage steps</a
+      href="/mechanics/combat#damage-pipeline"
     >
+      the damage steps
+    </a>
     and
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#resistance">resistance</a
-    >.
+      href="/mechanics/combat#resistance"
+    >
+      resistance
+    </a>.
   </p>
   <!-- Source: server-scripts/DamageSkill.cs:TryConsumeWildStrike — the buff multiplies the completed auto-attack calculation. -->
   <p class="text-muted-foreground">
     Use the <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/skills/swift_slash#mechanics">Swift Slash</a
+      href="/skills/swift_slash#mechanics"
     >
+      Swift Slash
+    </a>
     or
     <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/skills/archer_shot#mechanics">Archer Shot</a
-    > calculator for the auto attack's damage before this bonus.
+      href="/skills/archer_shot#mechanics"
+    >
+      Archer Shot
+    </a> calculator for the auto attack's damage before this bonus.
   </p>
 </div>

@@ -148,9 +148,9 @@
       nameClass="truncate"
     />
   {:else if cell.column.id === "skill_type"}
-    <span class="text-muted-foreground truncate block"
-      >{formatSkillType(String(cell.getValue()))}</span
-    >
+    <span class="text-muted-foreground truncate block">
+      {formatSkillType(String(cell.getValue()))}
+    </span>
   {:else if cell.column.id === "effect"}
     {@const s = row.original}
     <SkillEffect

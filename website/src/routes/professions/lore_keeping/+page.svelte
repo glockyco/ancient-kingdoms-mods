@@ -117,9 +117,9 @@
       <p class="text-muted-foreground mt-1">{data.profession.description}</p>
 
       <div class="flex items-center gap-4 mt-3 text-muted-foreground">
-        <span class="whitespace-nowrap"
-          >Books: {formatNumber(data.books.length)}</span
-        >
+        <span class="whitespace-nowrap">
+          Books: {formatNumber(data.books.length)}
+        </span>
         {#if data.profession.achievement_id}
           <AchievementLink
             achievementId={data.profession.achievement_id}

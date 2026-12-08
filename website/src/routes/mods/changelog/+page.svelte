@@ -32,9 +32,9 @@
       <li id="v{release.version}" class="space-y-2">
         <h2 class="flex items-baseline gap-3">
           <span class="text-lg font-semibold">{release.version}</span>
-          <time class="text-sm text-muted-foreground" datetime={release.date}
-            >{release.date}</time
-          >
+          <time class="text-sm text-muted-foreground" datetime={release.date}>
+            {release.date}
+          </time>
         </h2>
         <ul
           class="list-disc space-y-1 pl-5 text-pretty text-muted-foreground marker:text-muted-foreground/60"

@@ -160,25 +160,25 @@
     </div>
   {/if}
   {#if result.spawnCount}
-    <span class="shrink-0 text-xs text-muted-foreground"
-      >{formatNumber(result.spawnCount)}
+    <span class="shrink-0 text-xs text-muted-foreground">
+      {formatNumber(result.spawnCount)}
       {result.category === "item" || result.category === "quest"
         ? "locations"
-        : "spawns"}</span
-    >
+        : "spawns"}
+    </span>
   {/if}
   {#if result.level != null}
     {#if isResourceTier}
-      <span class="shrink-0 text-xs text-muted-foreground"
-        >Tier {toRomanNumeral(result.level)}</span
-      >
+      <span class="shrink-0 text-xs text-muted-foreground">
+        Tier {toRomanNumeral(result.level)}
+      </span>
     {:else if result.category !== "resource" && result.level > 0}
-      <span class="shrink-0 text-xs text-muted-foreground"
-        >Lv {result.level}{result.category === "altar" ||
+      <span class="shrink-0 text-xs text-muted-foreground">
+        Lv {result.level}{result.category === "altar" ||
         result.category === "item"
           ? "+"
-          : ""}</span
-      >
+          : ""}
+      </span>
     {/if}
   {/if}
   {#if !result.bounds}

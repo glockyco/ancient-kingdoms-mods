@@ -29,8 +29,9 @@
           href="#{id}"
           aria-label="Link to {topic.title}"
           class="text-lg text-muted-foreground opacity-0 transition-opacity group-hover/topic:opacity-100 hover:text-foreground focus-visible:opacity-100"
-          >#</a
         >
+          #
+        </a>
       </div>
     {/snippet}
     {@render children()}

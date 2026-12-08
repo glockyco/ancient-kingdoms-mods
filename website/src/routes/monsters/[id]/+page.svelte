@@ -644,8 +644,10 @@
     >
       {row.original.zone_name}
     </a>{#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
-        class="text-muted-foreground">&nbsp;({row.original.sub_zone_name})</span
-      >{/if}
+        class="text-muted-foreground"
+      >
+        &nbsp;({row.original.sub_zone_name})
+      </span>{/if}
   {:else if cell.column.id === "level_min"}
     <span class="ml-auto">{row.original.level_min}</span>
   {:else if cell.column.id === "level_max"}
@@ -653,9 +655,9 @@
   {:else if cell.column.id === "respawn"}
     <span class="ml-auto">{formatDuration(respawnTime)}</span>
   {:else if cell.column.id === "chance"}
-    <span class="ml-auto"
-      >{formatPercent(data.monster.respawn_probability)}</span
-    >
+    <span class="ml-auto">
+      {formatPercent(data.monster.respawn_probability)}
+    </span>
   {:else if cell.column.id === "active"}
     <div class="ml-auto flex flex-col items-end gap-1 text-sm">
       {#if data.monster.season}
@@ -706,11 +708,11 @@
     <span class="ml-auto">{row.original.level_recommended}</span>
   {:else if cell.column.id === "objective"}
     {#if row.original.display_type === "Kill"}
-      <span
-        >Kill{#if row.original.amount > 0}&nbsp;×{formatNumber(
+      <span>
+        Kill{#if row.original.amount > 0}&nbsp;×{formatNumber(
             row.original.amount,
-          )}{/if}</span
-      >
+          )}{/if}
+      </span>
     {:else if row.original.item_id && row.original.item_name}
       {@const link = data.itemLinks[row.original.item_id]}
       <div class="flex items-center gap-1">
@@ -724,9 +726,9 @@
           fallback={Package}
         />
         {#if row.original.amount > 0}
-          <span class="text-muted-foreground"
-            >×{formatNumber(row.original.amount)}</span
-          >
+          <span class="text-muted-foreground">
+            ×{formatNumber(row.original.amount)}
+          </span>
         {/if}
       </div>
     {:else if row.original.amount > 0}
@@ -784,14 +786,14 @@
     <span class="text-sm">{cell.getValue()}</span>
   {:else if cell.column.id === "cooldown"}
     {@const val = cell.getValue() as number}
-    <span class="ml-auto"
-      >{val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}</span
-    >
+    <span class="ml-auto">
+      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}
+    </span>
   {:else if cell.column.id === "cast_time"}
     {@const val = cell.getValue() as number}
-    <span class="ml-auto"
-      >{val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}</span
-    >
+    <span class="ml-auto">
+      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}
+    </span>
   {:else}
     {cell.getValue()}
   {/if}
@@ -871,17 +873,17 @@
     </div>
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-      <span
-        >Level {data.monster.level_min === data.monster.level_max
+      <span>
+        Level {data.monster.level_min === data.monster.level_max
           ? data.monster.level_min
-          : formatRange(data.monster.level_min, data.monster.level_max)}</span
-      >
+          : formatRange(data.monster.level_min, data.monster.level_max)}
+      </span>
       {#if data.monster.base_exp > 0}
-        <span
-          >Base XP: <MechanicsLink section="experience"
-            >{formatNumber(data.monster.base_exp)}</MechanicsLink
-          ></span
-        >
+        <span>
+          Base XP: <MechanicsLink section="experience">
+            {formatNumber(data.monster.base_exp)}
+          </MechanicsLink>
+        </span>
       {/if}
       <OnKillFactions
         effects={monsterKillReputation(data.monster)}
@@ -932,9 +934,9 @@
             <Dna class="h-5 w-5" />
           </span>
           <span class="sr-only">Monster Type: </span>
-          <span class="min-w-0 text-lg font-semibold break-words"
-            >{bestiaryTypeName}</span
-          >
+          <span class="min-w-0 text-lg font-semibold break-words">
+            {bestiaryTypeName}
+          </span>
         </div>
       {/if}
       {#if bestiaryClassName}
@@ -949,9 +951,9 @@
             <Star class="h-5 w-5" />
           </span>
           <span class="sr-only">Class: </span>
-          <span class="min-w-0 text-lg font-semibold break-words"
-            >{bestiaryClassName}</span
-          >
+          <span class="min-w-0 text-lg font-semibold break-words">
+            {bestiaryClassName}
+          </span>
         </div>
       {/if}
     {/snippet}
@@ -1041,15 +1043,14 @@
                 <span>
                   This monster spawns only while {summon.kill_count > 1
                     ? `all ${formatNumber(summon.kill_count)} `
-                    : ""}</span
-                >
+                    : ""}
+                </span>
                 <a
                   href="/monsters/{summon.kill_monster_id}"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >{summon.kill_monster_name}{summon.kill_count > 1
-                    ? "s"
-                    : ""}</a
                 >
+                  {summon.kill_monster_name}{summon.kill_count > 1 ? "s" : ""}
+                </a>
                 <span> guarding it in </span>
                 <a
                   href="/zones/{summon.zone_id}"
@@ -1058,12 +1059,13 @@
                   {summon.zone_name}
                 </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
-                    >&nbsp;({summon.sub_zone_name})</span
-                  >{/if}<span
-                  >{summon.kill_count > 1
+                  >
+                    &nbsp;({summon.sub_zone_name})
+                  </span>{/if}<span>
+                  {summon.kill_count > 1
                     ? " are dead at the same time."
-                    : " is dead."}</span
-                >
+                    : " is dead."}
+                </span>
               </div>
             {/each}
           </div>
@@ -1094,12 +1096,13 @@
                   {summon.zone_name}
                 </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
-                    >&nbsp;({summon.sub_zone_name})</span
-                  >{/if}<span
-                  >{summon.kill_count > 1
+                  >
+                    &nbsp;({summon.sub_zone_name})
+                  </span>{/if}<span>
+                  {summon.kill_count > 1
                     ? " are dead at the same time."
-                    : " is dead."}</span
-                >
+                    : " is dead."}
+                </span>
               </div>
             {/each}
           </div>
@@ -1108,8 +1111,8 @@
         <!-- Spawned On Death (how this monster spawns) -->
         {#if data.spawns.placeholder}
           <div class="bg-muted/30 rounded-md border p-3">
-            <span
-              >This monster {data.spawns.placeholder.spawn_probability < 1
+            <span>
+              This monster {data.spawns.placeholder.spawn_probability < 1
                 ? "can appear"
                 : "appears"} after you kill
             </span>
@@ -1137,10 +1140,9 @@
         <!-- On Death Spawns (what spawns when this monster dies) -->
         {#if hasSpawnsOnDeath}
           <div class="bg-muted/30 rounded-md border p-3">
-            <span
-              >Killing this monster {data.monster
-                .placeholder_spawn_probability > 0 &&
-              data.monster.placeholder_spawn_probability < 1
+            <span>
+              Killing this monster {data.monster.placeholder_spawn_probability >
+                0 && data.monster.placeholder_spawn_probability < 1
                 ? "can spawn"
                 : "spawns"}
             </span>
@@ -1184,9 +1186,9 @@
                 <span> to reset this monster's respawn timer</span>
                 {#if sage.cost > 0}
                   <span> for </span>
-                  <span class="text-yellow-600 dark:text-yellow-400"
-                    >{formatNumber(sage.cost)} gold</span
-                  >
+                  <span class="text-yellow-600 dark:text-yellow-400">
+                    {formatNumber(sage.cost)} gold
+                  </span>
                 {/if}
                 <span>.</span>
               </div>
@@ -1349,8 +1351,9 @@
               <a
                 href="/mechanics/monster-spawns#leashing"
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Chase Limit</a
               >
+                Chase Limit
+              </a>
             </div>
             <div class="font-medium">
               {data.monster.chase_limit_scope === "nowhere"
@@ -1365,8 +1368,9 @@
               <a
                 href={virtueHref("honor")}
                 class="text-blue-600 dark:text-blue-400 hover:underline"
-                >Honor</a
               >
+                Honor
+              </a>
             </div>
             <div class="font-medium">
               {formatNumber(
@@ -1464,8 +1468,9 @@
             {/if}<a
               href="/items/{item.id}"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{item.name}</a
-            >{/each}.
+            >
+              {item.name}
+            </a>{/each}.
         </p>
       {/if}
 
@@ -1566,14 +1571,16 @@
             <a
               href="/mechanics/regional-events#invasion-{invasion.city}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{invasion.city_name}</a
             >
+              {invasion.city_name}
+            </a>
             in
             <a
               href="/zones/{invasion.zone_id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{invasion.zone_name}</a
             >
+              {invasion.zone_name}
+            </a>
             at level {invasion.minimum_level} to {invasion.maximum_level}{invasion.health_multiplier ===
             1
               ? ""
@@ -1587,8 +1594,9 @@
             <a
               href="/zones/{hunt.region_zone_id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{hunt.region_name}</a
-            >{players ? ` with ${players} in the region` : ""}.
+            >
+              {hunt.region_name}
+            </a>{players ? ` with ${players} in the region` : ""}.
           </li>
         {/each}
       </ul>
@@ -1616,13 +1624,15 @@
         <a
           href="/zones/{data.chambers.zoneId}"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >{data.chambers.zoneName}</a
-        >. There its level, Health, and Power follow
+        >
+          {data.chambers.zoneName}
+        </a>. There its level, Health, and Power follow
         <a
           href="/mechanics/chambers-of-chaos#scaling"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >the entry's level and veteran points</a
-        >, not the values on this page, and it has no gold or normal drops.
+        >
+          the entry's level and veteran points
+        </a>, not the values on this page, and it has no gold or normal drops.
       </p>
     </section>
   {/if}

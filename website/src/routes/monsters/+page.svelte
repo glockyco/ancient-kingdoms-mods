@@ -255,21 +255,21 @@
     </div>
   {:else if cell.column.id === "level_min"}
     {@const hasVariance = row.original.level_min !== row.original.level_max}
-    <span class="ml-auto"
-      >{row.original.level_min}<span class={hasVariance ? "" : "invisible"}
-        >+</span
-      ></span
-    >
+    <span class="ml-auto">
+      {row.original.level_min}<span class={hasVariance ? "" : "invisible"}>
+        +
+      </span>
+    </span>
   {:else if cell.column.id === "health"}
     {@const hasVariance = row.original.level_min !== row.original.level_max}
     {@const minHealth =
       row.original.health_base +
       row.original.health_per_level * (row.original.level_min - 1)}
-    <span class="ml-auto"
-      >{formatNumber(minHealth)}<span class={hasVariance ? "" : "invisible"}
-        >+</span
-      ></span
-    >
+    <span class="ml-auto">
+      {formatNumber(minHealth)}<span class={hasVariance ? "" : "invisible"}>
+        +
+      </span>
+    </span>
   {:else if cell.column.id === "damage" || cell.column.id === "magic_damage" || cell.column.id === "defense" || cell.column.id === "magic_resist" || cell.column.id === "poison_resist" || cell.column.id === "fire_resist" || cell.column.id === "cold_resist" || cell.column.id === "disease_resist"}
     <span class="ml-auto">{formatNumber(cell.getValue() as number)}</span>
   {:else if isRespawnColumn(cell.column.id)}
@@ -286,9 +286,9 @@
           {zones[0].zone_name}
         </IconBadge>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center"
-            >+{formatNumber(zones.length - 1)}</span
-          >
+          <span class="text-muted-foreground text-xs self-center">
+            +{formatNumber(zones.length - 1)}
+          </span>
         {/if}
       {:else}
         <span class="text-muted-foreground">-</span>

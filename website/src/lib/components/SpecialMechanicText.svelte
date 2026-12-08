@@ -12,7 +12,9 @@
   {#if typeof part === "string"}
     {part}{:else}<a
       href={part.href}
-      class="text-blue-600 hover:underline dark:text-blue-400">{part.label}</a
+      class="text-blue-600 hover:underline dark:text-blue-400"
     >
+      {part.label}
+    </a>
   {/if}
 {/each}

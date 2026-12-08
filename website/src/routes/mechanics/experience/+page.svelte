@@ -291,20 +291,20 @@
     <Card.Content class="space-y-6">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Experience.cs:current and GetRequiredExperience — each full experience bar consumes its own cost and advances the level, and the requirement curve changes shape at level 40. -->
-        <span class="block"
-          >Extra experience after a level-up counts toward the next level.</span
-        >
+        <span class="block">
+          Extra experience after a level-up counts toward the next level.
+        </span>
       </p>
       <Calculation calculation={levelExperience(XP_TO_NEXT_LEVEL)} />
 
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="font-semibold">Experience per Level</h3>
-          <span class="text-xs text-muted-foreground"
-            >Log scale &middot; <span class="text-emerald-500">green</span>: 18%
+          <span class="text-xs text-muted-foreground">
+            Log scale &middot; <span class="text-emerald-500">green</span>: 18%
             more XP per level after level 40 &middot; dashed: the earlier 25.8%
-            growth, continued for comparison</span
-          >
+            growth, continued for comparison
+          </span>
         </div>
         <svg
           class="level-chart"
@@ -324,16 +324,20 @@
               class="tick"
               x={CHART.left - 8}
               y={chartY(tick) + 3}
-              text-anchor="end">{formatNumber(tick)}</text
+              text-anchor="end"
             >
+              {formatNumber(tick)}
+            </text>
           {/each}
           {#each X_TICKS as tick (tick)}
             <text
               class="tick"
               x={chartX(tick)}
               y={CHART.bottom + 18}
-              text-anchor="middle">{tick}</text
+              text-anchor="middle"
             >
+              {tick}
+            </text>
           {/each}
           <line
             class="axis"
@@ -369,8 +373,10 @@
             class="tick"
             x={(CHART.left + CHART.right) / 2}
             y={CHART.h - 4}
-            text-anchor="middle">Character Level</text
+            text-anchor="middle"
           >
+            Character Level
+          </text>
         </svg>
       </div>
 
@@ -380,9 +386,9 @@
           for="level-picker"
         >
           <span class="font-semibold">At Level</span>
-          <span class="font-mono text-lg font-medium text-foreground"
-            >{pickedLevel}</span
-          >
+          <span class="font-mono text-lg font-medium text-foreground">
+            {pickedLevel}
+          </span>
         </label>
         <input
           id="level-picker"
@@ -428,29 +434,30 @@
       <details class="group">
         <summary
           class="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground"
-          >Every Level, in Full</summary
         >
+          Every Level, in Full
+        </summary>
         <div class="mt-3 overflow-x-auto">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
                 <th class="text-left p-2 font-medium">Level</th>
                 <th class="text-right p-2 font-medium">XP to Next Level</th>
-                <th class="text-right p-2 font-medium"
-                  >Total XP at Next Level</th
-                >
+                <th class="text-right p-2 font-medium">
+                  Total XP at Next Level
+                </th>
               </tr>
             </thead>
             <tbody>
               {#each LEVEL_ROWS as row (row.level)}
                 <tr class="border-b hover:bg-muted/30">
                   <td class="p-2">{row.level} &rarr; {row.level + 1}</td>
-                  <td class="p-2 text-right font-mono"
-                    >{formatNumber(row.cost)}</td
-                  >
-                  <td class="p-2 text-right font-mono"
-                    >{formatNumber(row.total)}</td
-                  >
+                  <td class="p-2 text-right font-mono">
+                    {formatNumber(row.cost)}
+                  </td>
+                  <td class="p-2 text-right font-mono">
+                    {formatNumber(row.total)}
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -469,12 +476,12 @@
       <div class="space-y-2">
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Experience.cs:349-357 — every level grants one attribute point, one skill point, and a full heal while alive. -->
-          <span class="block"
-            >Each level grants one attribute point and one class skill point.</span
-          >
-          <span class="block"
-            >If you are alive, leveling also refills your Hit Points and Mana.</span
-          >
+          <span class="block">
+            Each level grants one attribute point and one class skill point.
+          </span>
+          <span class="block">
+            If you are alive, leveling also refills your Hit Points and Mana.
+          </span>
         </p>
         <!-- Source: server-scripts/Experience.cs:current — each class-growth column applies independently when the level is divisible by its number. -->
         <p class="text-sm text-muted-foreground">
@@ -526,8 +533,9 @@
                     {#each row.links as link, i (link.href)}{i > 0 ? " " : ""}<a
                         href={link.href}
                         class="text-blue-600 dark:text-blue-400 hover:underline"
-                        >{link.text}</a
-                      >{/each}
+                      >
+                        {link.text}
+                      </a>{/each}
                   </td>
                 </tr>
               {/each}
@@ -547,18 +555,19 @@
       <div class="space-y-2">
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Experience.cs:372-390 — at the cap a filled bar grants a Veteran Point, an attribute point, a full heal, and a veteran bonus refresh for mercenaries. -->
-          <span class="block"
-            >At level {LEVEL_CAP}, filling the experience bar grants one veteran
-            point and one attribute point instead of another level.</span
-          >
+          <span class="block">
+            At level {LEVEL_CAP}, filling the experience bar grants one veteran
+            point and one attribute point instead of another level.
+          </span>
           <!-- Source: server-scripts/Experience.cs:current; server-scripts/Player.cs:LevelUpMercenaries — living players refill Health and Mana; summoned mercenaries gain their veteran bonuses and heal. -->
           <span class="block">
             If you are alive, it also refills your Hit Points and Mana. Your
             summoned mercenaries gain their <a
               href="/mercenaries#how-it-works"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >veteran bonuses</a
-            >. Living summoned mercenaries return to full Hit Points.
+            >
+              veteran bonuses
+            </a>. Living summoned mercenaries return to full Hit Points.
           </span>
         </p>
         <Calculation calculation={veteranExperience()} />
@@ -567,9 +576,9 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="font-semibold">Total XP by Total Veteran Points</h3>
-          <span class="text-xs text-muted-foreground"
-            >Dashed line: total XP from level 1 to {LEVEL_CAP}</span
-          >
+          <span class="text-xs text-muted-foreground">
+            Dashed line: total XP from level 1 to {LEVEL_CAP}
+          </span>
         </div>
         <!-- Source: server-scripts/Experience.cs:max; server-scripts/PlayerSkills.cs:GetTotalVeteranPoints — the chart sums successive point costs without ranks that cost 2 points. -->
         <svg
@@ -590,16 +599,20 @@
               class="tick"
               x={VET_CHART.left - 8}
               y={vetY(tick) + 3}
-              text-anchor="end">{millions(tick)}</text
+              text-anchor="end"
             >
+              {millions(tick)}
+            </text>
           {/each}
           {#each VET_X_TICKS as tick (tick)}
             <text
               class="tick"
               x={vetX(tick)}
               y={VET_CHART.bottom + 18}
-              text-anchor="middle">{formatNumber(tick)}</text
+              text-anchor="middle"
             >
+              {formatNumber(tick)}
+            </text>
           {/each}
           <line
             class="axis"
@@ -640,8 +653,10 @@
             class="tick"
             x={(VET_CHART.left + VET_CHART.right) / 2}
             y={VET_CHART.h - 4}
-            text-anchor="middle">Total Veteran Points</text
+            text-anchor="middle"
           >
+            Total Veteran Points
+          </text>
         </svg>
       </div>
 
@@ -651,9 +666,9 @@
           for="veteran-picker"
         >
           <span class="font-semibold">At</span>
-          <span class="font-mono text-lg font-medium text-foreground"
-            >{formatNumber(pickedVeteran)}</span
-          >
+          <span class="font-mono text-lg font-medium text-foreground">
+            {formatNumber(pickedVeteran)}
+          </span>
           <span class="font-semibold">Total Veteran Points</span>
         </label>
         <input
@@ -727,8 +742,9 @@
             <a
               href="/npcs/{data.veteranMaster.id}"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >{data.veteranMaster.name}</a
-            >, the Veteran Master,
+            >
+              {data.veteranMaster.name}
+            </a>, the Veteran Master,
           {:else}
             The Veteran Master
           {/if}
@@ -749,11 +765,11 @@
         </p>
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Experience.cs:372-407 — earning stops at 200 total points and pays out the max-level reward item instead. -->
-          <span class="block"
-            >You can earn up to {formatNumber(MAX_VETERAN_POINTS)} total veteran points.</span
-          >
-          <span class="block"
-            >At that total, each filled experience bar grants a
+          <span class="block">
+            You can earn up to {formatNumber(MAX_VETERAN_POINTS)} total veteran points.
+          </span>
+          <span class="block">
+            At that total, each filled experience bar grants a
             {#if data.maxLevelReward}
               <ItemLink
                 itemId={data.maxLevelReward.id}
@@ -767,12 +783,12 @@
             {:else}
               reward item
             {/if}
-            instead.</span
-          >
+            instead.
+          </span>
           <!-- Source: server-scripts/Experience.cs:current — the filled bar is spent before inventory capacity is checked for the reward. -->
-          <span class="block"
-            >If your inventory is full, the bar is used up without a scroll.</span
-          >
+          <span class="block">
+            If your inventory is full, the bar is used up without a scroll.
+          </span>
         </p>
       </div>
     </Card.Content>
@@ -790,22 +806,23 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Base XP</h3>
         <p class="text-sm text-muted-foreground">
-          <span class="block"
-            >Each <a
+          <span class="block">
+            Each <a
               href="/monsters"
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              >monster's page</a
-            > shows its base XP.</span
-          >
-          <span class="block"
-            >When you fight alone outside a dungeon, a same-level monster grants
-            its base XP before bonuses.</span
-          >
+            >
+              monster's page
+            </a> shows its base XP.
+          </span>
+          <span class="block">
+            When you fight alone outside a dungeon, a same-level monster grants
+            its base XP before bonuses.
+          </span>
           <!-- Source: server-scripts/Monster.cs:OnDeath — the highest-level nearby party player determines the level adjustment. -->
-          <span class="block"
-            >In a party, the highest-level nearby player determines the level
-            adjustment.</span
-          >
+          <span class="block">
+            In a party, the highest-level nearby player determines the level
+            adjustment.
+          </span>
         </p>
         <!-- Source: server-scripts/Npc.cs:CalculateRewardExp,OnDeath — NPC base XP is rounded before halving and rounding again; sharing, level, dungeon, and Double XP rules follow. -->
         <p class="text-sm text-muted-foreground">
@@ -821,8 +838,9 @@
           You share kill XP with <a
             href="/mechanics/party#shared-rewards"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >nearby party players</a
-          >. When alone, enter your own level and 1 player in the calculator.
+          >
+            nearby party players
+          </a>. When alone, enter your own level and 1 player in the calculator.
         </p>
       </div>
       <Calculation calculation={killExperience()} />
@@ -830,12 +848,12 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Level Difference Scaling</h3>
         <p class="text-sm text-muted-foreground">
-          <span class="block"
-            >Monsters 10 or more levels above you award 150% of their base XP.</span
-          >
-          <span class="block"
-            >Monsters 21 or more levels below you award no XP.</span
-          >
+          <span class="block">
+            Monsters 10 or more levels above you award 150% of their base XP.
+          </span>
+          <span class="block">
+            Monsters 21 or more levels below you award no XP.
+          </span>
         </p>
         <!-- Source: server-scripts/Experience.cs:BalanceExperienceReward — BalanceExperienceReward -->
         <svg
@@ -856,8 +874,10 @@
               class="tick"
               x={DIFF_CHART.left - 8}
               y={diffY(tick) + 3}
-              text-anchor="end">{formatPercent(tick, { decimals: 0 })}</text
+              text-anchor="end"
             >
+              {formatPercent(tick, { decimals: 0 })}
+            </text>
           {/each}
           {#each DIFF_ROWS as row, index (row.diff)}
             <rect
@@ -871,11 +891,11 @@
               width={diffBarWidth}
               height={DIFF_CHART.bottom - diffY(row.multiplier)}
             >
-              <title
-                >{row.label}: {formatPercent(row.multiplier, {
+              <title>
+                {row.label}: {formatPercent(row.multiplier, {
                   decimals: 0,
-                })}</title
-              >
+                })}
+              </title>
             </rect>
             {#if row.diff % 5 === 0}
               <text
@@ -883,8 +903,9 @@
                 x={diffX(index) + diffBarWidth / 2}
                 y={DIFF_CHART.bottom + 15}
                 text-anchor="middle"
-                >{row.diff > 0 ? `+${row.diff}` : row.diff}</text
               >
+                {row.diff > 0 ? `+${row.diff}` : row.diff}
+              </text>
             {/if}
           {/each}
           <line
@@ -905,25 +926,28 @@
             class="tick"
             x={(DIFF_CHART.left + DIFF_CHART.right) / 2}
             y={DIFF_CHART.h - 3}
-            text-anchor="middle">Your Level − Monster Level</text
+            text-anchor="middle"
           >
+            Your Level − Monster Level
+          </text>
         </svg>
 
         <details class="group">
           <summary
             class="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground"
-            >Every Step, in Full</summary
           >
+            Every Step, in Full
+          </summary>
           <div class="mt-3 overflow-x-auto">
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="border-b">
-                  <th class="text-left p-2 font-medium"
-                    >Monster Level Compared with Yours</th
-                  >
-                  <th class="text-right p-2 font-medium"
-                    >Level-Difference Percentage</th
-                  >
+                  <th class="text-left p-2 font-medium">
+                    Monster Level Compared with Yours
+                  </th>
+                  <th class="text-right p-2 font-medium">
+                    Level-Difference Percentage
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -936,8 +960,9 @@
                         : row.multiplier < 1
                           ? 'text-red-600 dark:text-red-400'
                           : ''}"
-                      >{formatPercent(row.multiplier, { decimals: 0 })}</td
                     >
+                      {formatPercent(row.multiplier, { decimals: 0 })}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -968,49 +993,53 @@
                 <td class="p-2 text-right">Adds 10% to the level adjustment</td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
-                <td class="p-2"
-                  >Monsters from a <a
+                <td class="p-2">
+                  Monsters from a <a
                     href="/altars"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >Forgotten Altar event</a
-                  ></td
-                >
+                  >
+                    Forgotten Altar event
+                  </a>
+                </td>
                 <td class="p-2 text-right">40% more XP, rounded</td>
               </tr>
               <!-- Source: server-scripts/PotionItem.cs:CanUse — a Double XP potion cannot be used while the season's Double XP buff is active. -->
               <tr class="border-b hover:bg-muted/30">
-                <td class="p-2"
-                  >Double XP buff: use an <a
+                <td class="p-2">
+                  Double XP buff: use an <a
                     href="/items/elixir_of_enlightened_learning"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >Elixir of Enlightened Learning</a
-                  > (not during Halloween or the Winter Festival)</td
-                >
+                  >
+                    Elixir of Enlightened Learning
+                  </a> (not during Halloween or the Winter Festival)
+                </td>
                 <td class="p-2 text-right">100% more XP</td>
               </tr>
               <!-- Source: server-scripts/EnviromentSystem.cs:CheckSpecialEvents; server-scripts/Player.cs:Start — during Halloween and the Winter Festival every online player gets the season's Double XP buff. -->
               <tr class="border-b hover:bg-muted/30">
-                <td class="p-2"
-                  >Double XP buff: <a
+                <td class="p-2">
+                  Double XP buff: <a
                     href="/mechanics/seasonal-events#double-xp"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >Halloween or the Winter Festival</a
-                  > gives it to all online players</td
-                >
+                  >
+                    Halloween or the Winter Festival
+                  </a> gives it to all online players
+                </td>
                 <td class="p-2 text-right">100% more XP</td>
               </tr>
               <!-- Source: server-scripts/Monster.cs:3443-3446,3480-3483; server-scripts/RegionalEvents.cs:188-195,376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% monster XP in the region and its dungeons after the other multipliers, rounded down. -->
               <tr class="hover:bg-muted/30">
-                <td class="p-2"
-                  ><a
+                <td class="p-2">
+                  <a
                     href="/mechanics/regional-events#prosperity"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >Prosperity</a
-                  > after a regional event</td
-                >
-                <td class="p-2 text-right"
-                  >15% more XP in that region and its dungeons</td
-                >
+                  >
+                    Prosperity
+                  </a> after a regional event
+                </td>
+                <td class="p-2 text-right">
+                  15% more XP in that region and its dungeons
+                </td>
               </tr>
             </tbody>
           </table>
@@ -1030,8 +1059,9 @@
           <a
             href="/mechanics/chambers-of-chaos"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Chambers of Chaos</a
           >
+            Chambers of Chaos
+          </a>
           give 3 times the dungeon XP, doubled again by a Double XP buff. Prosperity
           does not apply there. Completing a run gives a separate fixed amount of
           XP that Double XP does not change.
@@ -1045,13 +1075,13 @@
         <!-- Source: server-scripts/PlayerQuests.cs:723-724 — no double XP for quests -->
         <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15528-15531 — no double XP for zone discovery -->
         <p class="text-sm text-muted-foreground">
-          <span class="block"
-            >Double XP buffs double the XP you earn from kills, gathering,
-            alchemy, scribing, cooking, crafting, and attaching augments.</span
-          >
-          <span class="block"
-            >They give no bonus to XP scrolls, quests, or zone discovery.</span
-          >
+          <span class="block">
+            Double XP buffs double the XP you earn from kills, gathering,
+            alchemy, scribing, cooking, crafting, and attaching augments.
+          </span>
+          <span class="block">
+            They give no bonus to XP scrolls, quests, or zone discovery.
+          </span>
         </p>
       </div>
 
@@ -1079,29 +1109,33 @@
                 <td class="p-2">2</td>
                 <td
                   class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                  >112.5%</td
                 >
+                  112.5%
+                </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">3</td>
                 <td
                   class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                  >116.67%</td
                 >
+                  116.67%
+                </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">4</td>
                 <td
                   class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                  >118.75%</td
                 >
+                  118.75%
+                </td>
               </tr>
               <tr class="hover:bg-muted/30">
                 <td class="p-2">5</td>
                 <td
                   class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                  >120%</td
                 >
+                  120%
+                </td>
               </tr>
             </tbody>
           </table>
@@ -1132,8 +1166,9 @@
         <a
           href="/mechanics/death#death"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Death and Remains</a
-        > explains how to recover XP through your remains or Resurrection.
+        >
+          Death and Remains
+        </a> explains how to recover XP through your remains or Resurrection.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1169,8 +1204,9 @@
                   fallback={Package}
                 />
               </td>
-              <td class="p-2 text-right font-mono">{formatNumber(scroll.xp)}</td
-              >
+              <td class="p-2 text-right font-mono">
+                {formatNumber(scroll.xp)}
+              </td>
             </tr>
           {/each}
         </tbody>
@@ -1227,8 +1263,10 @@
         After a regional event,
         <a
           href="/mechanics/regional-events#prosperity"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Prosperity</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Prosperity
+        </a>
         gives 15% more gathering and fishing XP in that region, after Double XP and
         rounded down. Gathering and fishing in its dungeons get no bonus.
       </p>
@@ -1236,8 +1274,9 @@
         Each resource's tier is on its <a
           href="/gather-items"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Gathering Resources page</a
-        >.
+        >
+          Gathering Resources page
+        </a>.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1272,8 +1311,10 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each <a
           href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline">recipe</a
-        > shows its tier and XP.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          recipe
+        </a> shows its tier and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1296,14 +1337,16 @@
         Find scroll recipes in <a
           href="/recipes"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Crafting Recipes</a
         >
+          Crafting Recipes
+        </a>
         and their mastery requirements in
         <a
           href="/professions/scroll_mastery"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Scroll Mastery</a
-        >.
+        >
+          Scroll Mastery
+        </a>.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1339,8 +1382,10 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each <a
           href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline">recipe</a
-        > shows its tier and XP.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          recipe
+        </a> shows its tier and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1353,8 +1398,9 @@
         Experience earned by crafting items at a <a
           href="/mechanics/crafting#crafting"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Craft Station</a
-        >.
+        >
+          Craft Station
+        </a>.
       </Card.Description>
     </Card.Header>
     <Card.Content>
@@ -1378,8 +1424,10 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each <a
           href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline">recipe</a
-        > shows its tier and XP.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          recipe
+        </a> shows its tier and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1391,20 +1439,23 @@
         Experience earned by <a
           href="/mechanics/crafting#augments"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >attaching an augment</a
-        > at a Craft Station.
+        >
+          attaching an augment
+        </a> at a Craft Station.
       </Card.Description>
     </Card.Header>
     <Card.Content>
       <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String — augment quality 0–4 gives 15/150/750/3500/6000 XP; Double XP applies. -->
       <table class="w-full text-sm border-collapse">
-        <thead
-          ><tr class="border-b"
-            ><th class="text-left p-2 font-medium">Augment Quality</th><th
-              class="text-right p-2 font-medium">XP</th
-            ></tr
-          ></thead
-        >
+        <thead>
+          <tr class="border-b">
+            <th class="text-left p-2 font-medium">Augment Quality</th><th
+              class="text-right p-2 font-medium"
+            >
+              XP
+            </th>
+          </tr>
+        </thead>
         <tbody>
           {#each [15, 150, 750, 3500, 6000] as xp, index (index)}
             <tr class="border-b last:border-0 hover:bg-muted/30">
@@ -1417,8 +1468,10 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each augment's quality is shown on its <a
           href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline">item page</a
-        >.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          item page
+        </a>.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1430,8 +1483,10 @@
       <Card.Description>
         Experience earned by completing <a
           href="/quests"
-          class="text-blue-600 dark:text-blue-400 hover:underline">quests</a
-        >.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          quests
+        </a>.
       </Card.Description>
     </Card.Header>
     <Card.Content>
@@ -1473,8 +1528,9 @@
                 {index > 0 ? ", " : ""}{#if city.zoneId}<a
                     href="/zones/{city.zoneId}"
                     class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >{city.name}</a
-                  >{:else}{city.name}{/if}
+                  >
+                    {city.name}
+                  </a>{:else}{city.name}{/if}
               {/each}
               )
             </td>
@@ -1489,8 +1545,10 @@
       <p class="text-sm text-muted-foreground">
         No bonus or penalty changes zone discovery XP. See <a
           href="/zones"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Zones</a
-        > for each zone's discovery XP.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Zones
+        </a> for each zone's discovery XP.
       </p>
     </Card.Content>
   </Card.Root>

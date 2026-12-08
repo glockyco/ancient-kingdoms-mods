@@ -136,9 +136,9 @@
     <!-- Source: server-scripts/GatherItem.cs:214-256,352-375 — a growing plant is not ready and a low-skill attempt is refused. -->
     <p class="text-muted-foreground">
       <span class="block">A growing plant cannot be gathered.</span>
-      <span class="block"
-        >You need at least a 10% success chance to harvest a plant.</span
-      >
+      <span class="block">
+        You need at least a 10% success chance to harvest a plant.
+      </span>
     </p>
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
     <p class="text-muted-foreground">
@@ -152,8 +152,9 @@
       <a
         href="/mechanics/regional-events#regions"
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >The Apothecaries' Call</a
-      > while that regional event runs in your region.
+      >
+        The Apothecaries' Call
+      </a> while that regional event runs in your region.
     </p>
   </section>
 
@@ -181,9 +182,9 @@
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">
         <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground"
-          >{getSkillGainChance().toFixed(0)}%</span
-        >
+        <span class="font-mono text-foreground">
+          {getSkillGainChance().toFixed(0)}%
+        </span>
         <span class="text-xs">(per success)</span>
       </div>
     </div>
@@ -217,19 +218,19 @@
             {#if effortless || successChance < successFloorPercent}
               <span class="text-muted-foreground">—</span>
             {:else}
-              <span class="font-mono"
-                >{formatRange(
+              <span class="font-mono">
+                {formatRange(
                   `${minGain.toFixed(2)}%`,
                   `${maxGain.toFixed(2)}%`,
-                )}</span
-              >
+                )}
+              </span>
             {/if}
           </div>
           <div class="p-3 text-right border-t">
             {#if xp}
-              <MechanicsLink section="experience"
-                >{formatNumber(xp)}</MechanicsLink
-              >
+              <MechanicsLink section="experience">
+                {formatNumber(xp)}
+              </MechanicsLink>
             {:else}
               <span class="text-muted-foreground">—</span>
             {/if}

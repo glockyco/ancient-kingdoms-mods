@@ -174,22 +174,22 @@
     <h2 class="text-xl font-semibold">How Alchemy and Recipe Learning Work</h2>
     <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
     <p class="text-muted-foreground">
-      <span class="block"
-        >Learning a new potion recipe consumes one recipe item.</span
-      >
-      <span class="block"
-        >A recipe you already know cannot be learned again.</span
-      >
+      <span class="block">
+        Learning a new potion recipe consumes one recipe item.
+      </span>
+      <span class="block">
+        A recipe you already know cannot be learned again.
+      </span>
     </p>
     <!-- Source: server-scripts/Player.cs:15875-15886,15899-15919 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
     <p class="text-muted-foreground">
-      <span class="block"
-        >Brewing requires a learned recipe, room for the potion, and at least a
-        10% success chance.</span
-      >
-      <span class="block"
-        >You spend ingredients before you know whether the brew succeeds.</span
-      >
+      <span class="block">
+        Brewing requires a learned recipe, room for the potion, and at least a
+        10% success chance.
+      </span>
+      <span class="block">
+        You spend ingredients before you know whether the brew succeeds.
+      </span>
       <span class="block">A failed brew does not return them.</span>
     </p>
   </section>
@@ -296,9 +296,9 @@
                           {:else}
                             <RedactedEntry kind="item" />
                           {/if}
-                          <span class="text-muted-foreground"
-                            >×{formatNumber(item.amount)}</span
-                          >
+                          <span class="text-muted-foreground">
+                            ×{formatNumber(item.amount)}
+                          </span>
                         </span>
                       {/each}
                     </div>
@@ -321,9 +321,9 @@
                       {:else}
                         <RedactedEntry kind="item" />
                       {/if}
-                      <span class="text-muted-foreground"
-                        >×{formatNumber(quest.potion_to_brew.amount)}</span
-                      >
+                      <span class="text-muted-foreground">
+                        ×{formatNumber(quest.potion_to_brew.amount)}
+                      </span>
                     </span>
                   {:else if quest.display_type === "Find" && quest.npc_to_find}
                     <EntityLink
@@ -346,9 +346,9 @@
                 <td class="p-3">
                   <div class="flex flex-col gap-1">
                     {#if quest.reward_gold > 0}
-                      <span class="text-amber-600 dark:text-amber-400"
-                        >{formatNumber(quest.reward_gold)} Gold</span
-                      >
+                      <span class="text-amber-600 dark:text-amber-400">
+                        {formatNumber(quest.reward_gold)} Gold
+                      </span>
                     {/if}
                     {#each quest.reward_items as item (item.item_id)}
                       <ItemLink
@@ -362,10 +362,9 @@
                       />
                     {/each}
                     {#if quest.reward_alchemy_skill > 0}
-                      <span class="text-green-600 dark:text-green-400"
-                        >+{Math.round(quest.reward_alchemy_skill * 100)}%
-                        Alchemy</span
-                      >
+                      <span class="text-green-600 dark:text-green-400">
+                        +{Math.round(quest.reward_alchemy_skill * 100)}% Alchemy
+                      </span>
                     {/if}
                     {#if quest.reward_gold === 0 && quest.reward_items.length === 0 && quest.reward_alchemy_skill === 0}
                       <span class="text-muted-foreground">—</span>
@@ -405,9 +404,9 @@
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">
         <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground"
-          >{alchemySkillGainChancePercent(skillLevel).toFixed(0)}%</span
-        >
+        <span class="font-mono text-foreground">
+          {alchemySkillGainChancePercent(skillLevel).toFixed(0)}%
+        </span>
         <span class="text-xs">(per success)</span>
       </div>
     </div>
@@ -438,21 +437,21 @@
           </div>
           <div class="p-3 border-t">
             {#if skillGain}
-              <span class="font-mono"
-                >{formatRange(
+              <span class="font-mono">
+                {formatRange(
                   `${skillGain.min.toFixed(2)}%`,
                   `${skillGain.max.toFixed(2)}%`,
-                )}</span
-              >
+                )}
+              </span>
             {:else}
               <span class="text-muted-foreground">—</span>
             {/if}
           </div>
           <div class="p-3 text-right border-t">
             {#if xp}
-              <MechanicsLink section="experience"
-                >{formatNumber(xp)}</MechanicsLink
-              >
+              <MechanicsLink section="experience">
+                {formatNumber(xp)}
+              </MechanicsLink>
             {:else}
               <span class="text-muted-foreground">—</span>
             {/if}
@@ -561,9 +560,9 @@
                       imageAvailable={mat.visual_public_path}
                       quality={mat.quality}
                     />
-                    <span class="text-muted-foreground"
-                      >×{formatNumber(mat.amount)}</span
-                    >
+                    <span class="text-muted-foreground">
+                      ×{formatNumber(mat.amount)}
+                    </span>
                   </span>
                 {/each}
               </div>

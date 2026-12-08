@@ -33,8 +33,10 @@
       )} Learned execute bonuses add together. See
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#damage-over-time">damage over time</a
-      > for the full tick.
+        href="/mechanics/combat#damage-over-time"
+      >
+        damage over time
+      </a> for the full tick.
     </p>
     <RoundingDefinition />
     <p class="text-muted-foreground">

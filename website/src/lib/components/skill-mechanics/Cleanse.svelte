@@ -18,23 +18,27 @@
   <h3 class="font-semibold">
     <a
       href="/mechanics/combat#cleanse"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Cleanse</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Cleanse
+    </a>
   </h3>
   <p class="text-muted-foreground">
     {#if skill.skill_type === "area_buff"}
-      <span class="block"
-        >Removes {typeList} debuffs from you and every other visible player and pet
-        within {formatLinear(skill.cast_range, " yd")}, in your party or not.</span
-      >
+      <span class="block">
+        Removes {typeList} debuffs from you and every other visible player and pet
+        within {formatLinear(skill.cast_range, " yd")}, in your party or not.
+      </span>
     {:else}
       <span class="block">Removes {typeList} debuffs from you or an ally.</span>
     {/if}
-    <span class="block"
-      >See <a
+    <span class="block">
+      See <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#cleanse">cleanse calculations</a
-      > for layer removal and damage-over-time scaling.</span
-    >
+        href="/mechanics/combat#cleanse"
+      >
+        cleanse calculations
+      </a> for layer removal and damage-over-time scaling.
+    </span>
   </p>
 </div>

@@ -122,8 +122,9 @@
         x={xPosition(band.from) + 6}
         y={PLOT.top + plotHeight - 7}
         class="fill-muted-foreground text-sm lg:text-[9.5px]"
-        >{band.label}: no skill</text
       >
+        {band.label}: no skill
+      </text>
     {/each}
 
     {#each yTicks as tick (tick)}
@@ -140,8 +141,9 @@
         y={yPosition(tick) + 3.5}
         text-anchor="end"
         class="fill-muted-foreground text-sm lg:text-[10px]"
-        >{formatPercent(tick, { decimals: 0 })}</text
       >
+        {formatPercent(tick, { decimals: 0 })}
+      </text>
     {/each}
 
     {#each [0, 25, 50, 75, 100] as tick (tick)}
@@ -149,15 +151,19 @@
         x={xPosition(tick / 100)}
         y={PLOT.h - 28}
         text-anchor="middle"
-        class="fill-muted-foreground text-sm lg:text-[10px]">{tick}</text
+        class="fill-muted-foreground text-sm lg:text-[10px]"
       >
+        {tick}
+      </text>
     {/each}
     <text
       x={PLOT.left + plotWidth / 2}
       y={PLOT.h - 5}
       text-anchor="middle"
-      class="fill-muted-foreground text-sm lg:text-[9.5px]">{skillLabel}</text
+      class="fill-muted-foreground text-sm lg:text-[9.5px]"
     >
+      {skillLabel}
+    </text>
 
     {#if floor > 0}
       <rect
@@ -181,8 +187,10 @@
         x={PLOT.w - PLOT.right - 4}
         y={yPosition(floor) - 5}
         text-anchor="end"
-        class="fill-muted-foreground text-sm lg:text-[9.5px]">{floorLabel}</text
+        class="fill-muted-foreground text-sm lg:text-[9.5px]"
       >
+        {floorLabel}
+      </text>
     {/if}
 
     {#each curves as curve (curve.id)}

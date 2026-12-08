@@ -10,13 +10,13 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Teleport</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >Teleports you and every other living, visible player within
+    <span class="block">
+      Teleports you and every other living, visible player within
       {formatLinear(skill.cast_range, " yd")}, in your party or not, to the city
-      assigned to your current zone.</span
-    >
-    <span class="block"
-      >Each teleported player is stunned for 1 second when the spell resolves.</span
-    >
+      assigned to your current zone.
+    </span>
+    <span class="block">
+      Each teleported player is stunned for 1 second when the spell resolves.
+    </span>
   </p>
 </div>

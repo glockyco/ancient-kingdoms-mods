@@ -173,14 +173,16 @@
         <a
           href="/classes/{row.original.summoning_class_id}"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >{config.name}</a
         >
+          {config.name}
+        </a>
         skill
         <a
           href="/skills/{row.original.summoning_skill_id}"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >{row.original.summoning_skill_name}</a
         >
+          {row.original.summoning_skill_name}
+        </a>
       </span>
     {:else if row.original.summoning_mercenary && row.original.summoning_skill_id}
       {@const mercenary = row.original.summoning_mercenary}
@@ -188,14 +190,16 @@
         <a
           href={petHref(mercenary.id, true)}
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >{mercenary.name}</a
         >
+          {mercenary.name}
+        </a>
         skill
         <a
           href="/skills/{row.original.summoning_skill_id}"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >{row.original.summoning_skill_name}</a
-        >,
+        >
+          {row.original.summoning_skill_name}
+        </a>,
         {mercenary.form === "reaper"
           ? `from your level ${MERCENARY_REAPER_OWNER_LEVEL}`
           : `below your level ${MERCENARY_REAPER_OWNER_LEVEL}`}
@@ -282,9 +286,9 @@
             <h3 class="text-base font-semibold">Companions</h3>
             <p class="text-muted-foreground">Fight beside you</p>
           </div>
-          <span class="ml-auto tabular-nums text-muted-foreground"
-            >{formatNumber(kindCounts.Companion)}</span
-          >
+          <span class="ml-auto tabular-nums text-muted-foreground">
+            {formatNumber(kindCounts.Companion)}
+          </span>
         </div>
         <dl class="divide-y">
           <!-- Source: server-scripts/SummonSkill.cs:Apply — companions and familiars share NetworkactivePet; a Necromancer can replace it by casting a different non-familiar summon. -->
@@ -317,8 +321,9 @@
             Companions follow the mercenary <a
               href="/mercenaries#commands"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >commands and stances</a
-            >.
+            >
+              commands and stances
+            </a>.
           </li>
           <!-- Source: server-scripts/SummonSkill.cs:UsesPetAttackCommand,MatchesPet,Apply. -->
           <li>
@@ -332,8 +337,9 @@
                 <a
                   href="/skills/{passive.id}"
                   class="text-blue-600 hover:underline dark:text-blue-400"
-                  >{passive.name}</a
                 >
+                  {passive.name}
+                </a>
                 increases your companions' maximum Hit Points by
                 {formatNumber(
                   passive.health_percent_min * 100,
@@ -361,9 +367,9 @@
             <h3 class="text-base font-semibold">Familiars</h3>
             <p class="text-muted-foreground">Buff you, never fight</p>
           </div>
-          <span class="ml-auto tabular-nums text-muted-foreground"
-            >{formatNumber(kindCounts.Familiar)}</span
-          >
+          <span class="ml-auto tabular-nums text-muted-foreground">
+            {formatNumber(kindCounts.Familiar)}
+          </span>
         </div>
         <dl class="divide-y">
           <div class="flex justify-between gap-4 px-4 py-2.5">
@@ -393,9 +399,9 @@
             <h3 class="text-base font-semibold">Pets</h3>
             <p class="text-muted-foreground">Follow you for company</p>
           </div>
-          <span class="ml-auto tabular-nums text-muted-foreground"
-            >{formatNumber(kindCounts.Pet)}</span
-          >
+          <span class="ml-auto tabular-nums text-muted-foreground">
+            {formatNumber(kindCounts.Pet)}
+          </span>
         </div>
         <dl class="divide-y">
           <!-- Source: server-scripts/Player.cs:4674-4706 — up to three followers, keyed by whistle item, outside the summon slot. -->
@@ -429,8 +435,9 @@
             <a
               href="/mechanics/reputation#pets"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >Petting</a
-            > gives 1 - 4 faction standing.
+            >
+              Petting
+            </a> gives 1 - 4 faction standing.
           </li>
         </ul>
       </div>

@@ -50,9 +50,9 @@
       </li>
       <!-- Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply — ordinary scroll heals omit Wisdom, but mercenary-targeted scroll heals use the player caster's Wisdom, tripled for Rangers, and can be critical. -->
       <li>
-        <a href="/items/runed_scroll_of_restoration"
-          >Runed Scroll of Restoration</a
-        >
+        <a href="/items/runed_scroll_of_restoration">
+          Runed Scroll of Restoration
+        </a>
         (<a href="/skills/major_restoration">Major Restoration</a>) heals your
         mercenary using your Wisdom bonus, tripled for a player Ranger, and can
         be critical. Ordinary scroll heals omit Wisdom.

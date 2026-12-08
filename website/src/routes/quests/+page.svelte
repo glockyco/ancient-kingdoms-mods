@@ -221,17 +221,15 @@
   {:else if cell.column.id === "display_type"}
     <QuestTypeBadge type={row.original.display_type} />
   {:else if cell.column.id === "level_required"}
-    <span class="ml-auto"
-      >{row.original.level_required > 0
-        ? row.original.level_required
-        : "-"}</span
-    >
+    <span class="ml-auto">
+      {row.original.level_required > 0 ? row.original.level_required : "-"}
+    </span>
   {:else if cell.column.id === "level_recommended"}
-    <span class="ml-auto"
-      >{row.original.level_recommended > 0
+    <span class="ml-auto">
+      {row.original.level_recommended > 0
         ? row.original.level_recommended
-        : "-"}</span
-    >
+        : "-"}
+    </span>
   {:else if cell.column.id === "flags"}
     <QuestFlagBadges quest={row.original} />
   {:else if cell.column.id === "class"}
@@ -253,9 +251,9 @@
           size={28}
         />
         {#if row.original.quest_giver_count > 1}
-          <span class="text-muted-foreground"
-            >+{formatNumber(row.original.quest_giver_count - 1)}</span
-          >
+          <span class="text-muted-foreground">
+            +{formatNumber(row.original.quest_giver_count - 1)}
+          </span>
         {/if}
       </div>
     {:else}
@@ -412,8 +410,9 @@
               <a
                 href="/achievements#quests"
                 class="text-blue-600 hover:underline dark:text-blue-400"
-                >quest achievements</a
-              >. A daily quest counts once, however often you repeat it.
+              >
+                quest achievements
+              </a>. A daily quest counts once, however often you repeat it.
             </p>
           </div>
         </li>
@@ -427,15 +426,15 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b">
-            <th class="h-10 whitespace-nowrap px-4 text-left font-medium"
-              >Type</th
-            >
-            <th class="h-10 whitespace-nowrap px-4 text-left font-medium"
-              >What Counts</th
-            >
-            <th class="h-10 whitespace-nowrap px-4 text-left font-medium"
-              >At Turn-In</th
-            >
+            <th class="h-10 whitespace-nowrap px-4 text-left font-medium">
+              Type
+            </th>
+            <th class="h-10 whitespace-nowrap px-4 text-left font-medium">
+              What Counts
+            </th>
+            <th class="h-10 whitespace-nowrap px-4 text-left font-medium">
+              At Turn-In
+            </th>
           </tr>
         </thead>
         <tbody class="[&>tr:nth-child(even)>*]:bg-muted/30">
@@ -454,33 +453,33 @@
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Find" /></td>
             <td class="px-4 py-2">Done as soon as you accept</td>
-            <td class="px-4 py-2 text-muted-foreground"
-              >Talk to the completion NPC</td
-            >
+            <td class="px-4 py-2 text-muted-foreground">
+              Talk to the completion NPC
+            </td>
           </tr>
           <!-- Source: server-scripts/GatherQuest.cs:21-26,63-74; server-scripts/PlayerQuests.cs:113-121 — Gather quests record items collected after acceptance. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Gather" /></td>
             <td class="px-4 py-2">Items you gather after you accept</td>
-            <td class="px-4 py-2 text-muted-foreground"
-              >You need not keep the items</td
-            >
+            <td class="px-4 py-2 text-muted-foreground">
+              You need not keep the items
+            </td>
           </tr>
           <!-- Source: server-scripts/GatherInventoryQuest.cs:15-96 — Have checks current items without removal; Deliver removes them, taking an equipped required item when inventory has too few, and keeps stored keys. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Have" /></td>
-            <td class="px-4 py-2"
-              >Items, keys, or equipped items you hold, even from before</td
-            >
+            <td class="px-4 py-2">
+              Items, keys, or equipped items you hold, even from before
+            </td>
             <td class="px-4 py-2 text-muted-foreground">You keep the items</td>
           </tr>
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Deliver" /></td>
             <td class="px-4 py-2">Items you hold, even from before</td>
-            <td class="px-4 py-2 text-muted-foreground"
-              >The items are taken. An equipped required item is taken if
-              inventory has too few. Keys stay.</td
-            >
+            <td class="px-4 py-2 text-muted-foreground">
+              The items are taken. An equipped required item is taken if
+              inventory has too few. Keys stay.
+            </td>
           </tr>
           <!-- Source: server-scripts/EquipItemQuest.cs:9-19 — fulfilled while every listed item is equipped. -->
           <tr class="border-b last:border-0">

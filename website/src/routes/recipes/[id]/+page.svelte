@@ -107,19 +107,19 @@
       {/if}
     </div>
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-      <span
-        >Crafted at: {data.providers.length
+      <span>
+        Crafted at: {data.providers.length
           ? [...new Set(data.providers.map((provider) => provider.name))].join(
               ", ",
             )
-          : formatStationType(data.recipe.station_type)}</span
-      >
+          : formatStationType(data.recipe.station_type)}
+      </span>
       {#if data.recipe.xp > 0}
-        <span
-          >XP: <MechanicsLink section="experience"
-            >{formatNumber(data.recipe.xp)}</MechanicsLink
-          ></span
-        >
+        <span>
+          XP: <MechanicsLink section="experience">
+            {formatNumber(data.recipe.xp)}
+          </MechanicsLink>
+        </span>
       {/if}
     </div>
     {#if data.recipe.arrow_batch}
@@ -129,8 +129,9 @@
         up to 100 of them. See <a
           href="/mechanics/crafting#arrows"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >how arrow upgrades work</a
-        >.
+        >
+          how arrow upgrades work
+        </a>.
       </p>
     {/if}
   </div>
@@ -176,9 +177,9 @@
                 {:else}
                   <span>{mat.item_name}</span>
                 {/if}
-                <span class="text-muted-foreground"
-                  >x{formatNumber(mat.amount)}</span
-                >
+                <span class="text-muted-foreground">
+                  x{formatNumber(mat.amount)}
+                </span>
               </div>
             {/each}
           </div>
@@ -199,9 +200,9 @@
               fallback={Package}
             />
             {#if output.amount !== null && output.amount > 1}
-              <span class="text-muted-foreground"
-                >x{formatNumber(output.amount)}</span
-              >
+              <span class="text-muted-foreground">
+                x{formatNumber(output.amount)}
+              </span>
             {/if}
           </div>
         </div>

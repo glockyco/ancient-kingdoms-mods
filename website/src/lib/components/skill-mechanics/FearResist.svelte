@@ -23,20 +23,20 @@
           : ""}.
       </span>
     {/if}
-    <span class="block"
-      >When a fear roll succeeds, the target can still resist the fear, with a
-      chance equal to its Fear Resist.</span
-    >
+    <span class="block">
+      When a fear roll succeeds, the target can still resist the fear, with a
+      chance equal to its Fear Resist.
+    </span>
     {#if skill.fear_resist_chance_bonus_cap > 0}
-      <span class="block"
-        >This skill adds at most {formatStat(
+      <span class="block">
+        This skill adds at most {formatStat(
           "fear_resist",
           skill.fear_resist_chance_bonus_cap,
-        )} to that chance after Charisma scaling.</span
-      >
+        )} to that chance after Charisma scaling.
+      </span>
     {/if}
-    <span class="block"
-      >Total Fear Resist from all sources is capped at 100%.</span
-    >
+    <span class="block">
+      Total Fear Resist from all sources is capped at 100%.
+    </span>
   </p>
 </div>

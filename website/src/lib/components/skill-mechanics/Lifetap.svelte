@@ -22,8 +22,10 @@
       )} of each hit's damage after the target's defenses, Ward and
       <a
         href="/skills/mana_shield"
-        class="text-blue-600 dark:text-blue-400 hover:underline">Mana Shield</a
-      >, rounded down, so a {formatNumber(EXAMPLE_HIT)}-damage hit heals {formatNumber(
+        class="text-blue-600 dark:text-blue-400 hover:underline"
+      >
+        Mana Shield
+      </a>, rounded down, so a {formatNumber(EXAMPLE_HIT)}-damage hit heals {formatNumber(
         lifetapFromHit(share, skill.max_level),
       )}{fmt.scalesWithRank(share, skill.max_level)
         ? ` at rank ${skill.max_level}`
@@ -33,16 +35,22 @@
       bonuses, such as
       <a
         href="/skills/lich_shroud"
-        class="text-blue-600 dark:text-blue-400 hover:underline">Lich Shroud</a
-      >'s, multiply the healing. See
+        class="text-blue-600 dark:text-blue-400 hover:underline"
+      >
+        Lich Shroud
+      </a>'s, multiply the healing. See
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#lifetap">lifetap</a
-      >. The attacker's
+        href="/mechanics/combat#lifetap"
+      >
+        lifetap
+      </a>. The attacker's
       <a
         href={virtueHref("compassion")}
-        class="text-blue-600 dark:text-blue-400 hover:underline">Compassion</a
+        class="text-blue-600 dark:text-blue-400 hover:underline"
       >
+        Compassion
+      </a>
       blessing adds {bonusRange(compassionHealingBonus)} to the healing.
     </p>
   </div>

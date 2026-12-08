@@ -285,14 +285,16 @@
     <a
       href="/mechanics/regional-events#invasion-{row.original.city}"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >{row.original.city_name}</a
     >
+      {row.original.city_name}
+    </a>
   {:else if cell.column.id === "zone_name"}
     <a
       href="/zones/{row.original.zone_id}"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >{row.original.zone_name}</a
     >
+      {row.original.zone_name}
+    </a>
   {:else if cell.column.id === "gain"}
     {@render reputationValue(row.original.gain, true)}
   {:else}
@@ -440,8 +442,9 @@
       <a
         href="/zones/{row.original.zone_id}"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >{row.original.zone_name}</a
       >
+        {row.original.zone_name}
+      </a>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -465,8 +468,9 @@
     <a
       href="/quests/{row.original.id}"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >{row.original.name}</a
     >
+      {row.original.name}
+    </a>
   {:else if cell.column.id === "gain"}
     {@render reputationValue(row.original.gain, true)}
   {:else}
@@ -560,13 +564,13 @@
       size={28}
     />
   {:else if cell.column.id === "faction_required_to_buy"}
-    <span
-      >{row.original.faction_required_tier_name ??
-        tierFor(row.original.faction_required_to_buy)}</span
-    >
-    <span class="text-muted-foreground"
-      >&nbsp;({formatNumber(row.original.faction_required_to_buy)})</span
-    >
+    <span>
+      {row.original.faction_required_tier_name ??
+        tierFor(row.original.faction_required_to_buy)}
+    </span>
+    <span class="text-muted-foreground">
+      &nbsp;({formatNumber(row.original.faction_required_to_buy)})
+    </span>
   {:else}
     {cell.getValue()}
   {/if}
@@ -586,8 +590,9 @@
       <a
         href="/zones/{row.original.zone_id}"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >{row.original.zone_name}</a
       >
+        {row.original.zone_name}
+      </a>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -619,8 +624,9 @@
     <a
       href="/quests/{row.original.id}"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >{row.original.name}</a
     >
+      {row.original.name}
+    </a>
   {:else if cell.column.id === "giver"}
     {#if row.original.giver_id && row.original.giver_name}
       <EntityLink
@@ -679,8 +685,9 @@
       <a
         href="/mechanics/reputation"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >how reputation works</a
-      > for the tiers and formulas.
+      >
+        how reputation works
+      </a> for the tiers and formulas.
     </p>
   </div>
 

@@ -28,8 +28,7 @@ Pocket Compendium carries these and writes them into the game itself, so players
 | --- | --- |
 | [MapEnhancer](MapEnhancer/README.md) | Clears the map's fog and shows monster marks. |
 | [MapTeleporter](MapTeleporter/README.md) | Teleports to a point clicked on the map. |
-| [MonsterRespawner](MonsterRespawner/README.md) | Respawns dead monsters early. |
-| [ResourceRespawner](ResourceRespawner/README.md) | Makes gathering spots ready early. |
+| [Respawner](Respawner/README.md) | Respawns dead monsters and makes gathering spots ready early. |
 
 ## Pipeline and development mods
 

@@ -173,9 +173,9 @@
           <th scope="row">
             Healing Each Second, Base Duration at Least {seconds(60)}
           </th>
-          <td
-            >Listed healing + 30% of buff attribute above 0, <RoundedTerm /></td
-          >
+          <td>
+            Listed healing + 30% of buff attribute above 0, <RoundedTerm />
+          </td>
         </tr>
       </tbody>
     </RefTable>
@@ -230,9 +230,9 @@
     <ul>
       <!-- Source: server-scripts/BuffSkill.cs:ScaleFearResistChanceBonus — scaled Fear Resist stops at the song's fearResistChanceBonusCap. -->
       <li>
-        Fear Resist from <a href="/skills/ballad_of_courage"
-          >Ballad of Courage</a
-        >
+        Fear Resist from <a href="/skills/ballad_of_courage">
+          Ballad of Courage
+        </a>
         stops at the song's listed limit.
       </li>
       <!-- Source: server-scripts/BuffSkill.cs:ScaleHealingPerSecondBonus — Cacophony's stored Charisma coefficient adds damage after rounding and treats negative Charisma as zero. -->

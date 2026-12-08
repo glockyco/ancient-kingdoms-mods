@@ -47,9 +47,9 @@
       <li
         class="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[5.25rem_minmax(0,1fr)_9.5rem]"
       >
-        <span class="text-sm font-medium whitespace-nowrap text-foreground"
-          >{row.label}</span
-        >
+        <span class="text-sm font-medium whitespace-nowrap text-foreground">
+          {row.label}
+        </span>
         <div class="relative h-5 rounded-sm bg-muted/60" aria-hidden="true">
           <div
             class="absolute inset-y-0.5 left-0 rounded-sm opacity-85"
@@ -73,9 +73,9 @@
         <p
           class="col-start-2 text-sm tabular-nums text-muted-foreground sm:col-start-3"
         >
-          <span class="font-semibold text-foreground"
-            >{formatNumber(likely(row))}</span
-          >
+          <span class="font-semibold text-foreground">
+            {formatNumber(likely(row))}
+          </span>
           <span class="text-xs">most likely</span><br />
           {formatNumber(low(row))} - {formatNumber(high(row))}
         </p>

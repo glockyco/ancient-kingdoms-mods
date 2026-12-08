@@ -254,10 +254,9 @@
     />
   {:else if cell.column.id === "level_min"}
     {@const hasVariance = target.level_min !== target.level_max}
-    <span class="ml-auto"
-      >{target.level_min}<span class={hasVariance ? "" : "invisible"}>+</span
-      ></span
-    >
+    <span class="ml-auto">
+      {target.level_min}<span class={hasVariance ? "" : "invisible"}>+</span>
+    </span>
   {:else if cell.column.id === "map"}
     {#if target.position_x !== null && target.position_y !== null}
       <MapLink entityId={target.id} entityType="monster" compact />
@@ -282,26 +281,29 @@
         <a
           href="/altars/{target.source_altar_id}"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >{target.source_altar_name}</a
-        >{#if target.source_altar_wave !== null}, wave {target.source_altar_wave +
+        >
+          {target.source_altar_name}
+        </a>{#if target.source_altar_wave !== null}, wave {target.source_altar_wave +
             1}{/if}
       {:else if target.spawn_type === "summon" && target.source_summon_kill_monster_id && (target.source_summon_kill_count ?? 0) > 0}
         Blocked while {formatNumber(target.source_summon_kill_count ?? 0)}
         <a
           href="/monsters/{target.source_summon_kill_monster_id}"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >{target.source_summon_kill_monster_name}{(target.source_summon_kill_count ??
+        >
+          {target.source_summon_kill_monster_name}{(target.source_summon_kill_count ??
             1) > 1
             ? "s"
-            : ""}</a
-        > alive
+            : ""}
+        </a> alive
       {:else if target.spawn_type === "placeholder"}
         Appears after killing
         <a
           href="/monsters/{target.source_monster_id}"
           class="text-blue-600 hover:underline dark:text-blue-400"
-          >{target.source_monster_name}</a
-        >{#if target.source_spawn_probability !== null && target.source_spawn_probability < 1}
+        >
+          {target.source_monster_name}
+        </a>{#if target.source_spawn_probability !== null && target.source_spawn_probability < 1}
           ({(target.source_spawn_probability * 100).toFixed(0)}% chance){/if}
       {:else}
         <span class="text-muted-foreground">-</span>
@@ -373,10 +375,10 @@
     <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
     <p>
       Defeat bosses and elites to increase Slayer mastery across your account.
-      <strong class="font-semibold text-foreground"
-        >From 10% Slayer, boss and elite attacks do less damage to you, your
-        mercenaries, and your summons. At 100%, the reduction is 10%.</strong
-      >
+      <strong class="font-semibold text-foreground">
+        From 10% Slayer, boss and elite attacks do less damage to you, your
+        mercenaries, and your summons. At 100%, the reduction is 10%.
+      </strong>
     </p>
   </ProfessionHeader>
 
@@ -409,8 +411,10 @@
             credit. In a party, each nearby member also gets
             <a
               href="#mastery"
-              class="text-blue-600 hover:underline dark:text-blue-400">credit</a
-            >.
+              class="text-blue-600 hover:underline dark:text-blue-400"
+            >
+              credit
+            </a>.
           </p>
         </div>
       </li>
@@ -424,9 +428,10 @@
             <a
               href="#mastery"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >account Slayer</a
-            >. Only the first 50 kills of each target count. After that, find a
-            new target.
+            >
+              account Slayer
+            </a>. Only the first 50 kills of each target count. After that, find
+            a new target.
           </p>
         </div>
       </li>
@@ -441,8 +446,9 @@
             <a
               href="#payoff"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >less damage</a
-            > to you. The reduction grows to 10% at full mastery.
+            >
+              less damage
+            </a> to you. The reduction grows to 10% at full mastery.
           </p>
         </div>
       </li>
@@ -462,8 +468,9 @@
         <label
           for="slayer-mastery"
           class="text-xs uppercase tracking-wider text-muted-foreground"
-          >Slayer Mastery</label
         >
+          Slayer Mastery
+        </label>
         <input
           id="slayer-mastery"
           type="range"
@@ -472,9 +479,9 @@
           bind:value={slayerLevel}
           class="w-44 accent-red-500"
         />
-        <output class="w-14 text-lg font-semibold tabular-nums"
-          >{slayerLevel}%</output
-        >
+        <output class="w-14 text-lg font-semibold tabular-nums">
+          {slayerLevel}%
+        </output>
       </div>
 
       <MasteryCurve
@@ -492,16 +499,16 @@
           reduction starts at {mechanics.damageReduction.thresholdPercent}%.
         {:else}
           At {slayerLevel}% mastery, a boss or elite deals
-          <strong class="font-semibold text-foreground"
-            >{(damageReduction * 100).toFixed(1)}% less damage</strong
-          > to you.
+          <strong class="font-semibold text-foreground">
+            {(damageReduction * 100).toFixed(1)}% less damage
+          </strong> to you.
         {/if}
       </p>
 
       <details class="text-sm">
-        <summary class="w-fit cursor-pointer font-medium hover:underline"
-          >Exact Damage Rule</summary
-        >
+        <summary class="w-fit cursor-pointer font-medium hover:underline">
+          Exact Damage Rule
+        </summary>
         <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
         <div class="mt-2 space-y-2 text-pretty text-muted-foreground">
           <p>

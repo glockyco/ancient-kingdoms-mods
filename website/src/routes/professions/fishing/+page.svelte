@@ -401,8 +401,9 @@
             Carry a <a
               href="#fishing-rods"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >Fishing Rod</a
-            >.
+            >
+              Fishing Rod
+            </a>.
           </div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             If your selected rod is missing or invalid, the game selects the
@@ -418,8 +419,9 @@
             Click a <a
               href="#fishing-spots"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >Fishing Spot</a
-            >.
+            >
+              Fishing Spot
+            </a>.
           </div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             You can fish at {formatNumber(data.stats.spot_count)} spots across {formatNumber(
@@ -477,8 +479,9 @@
               instead catch a random <a
                 href="#fishing-fallback-pools"
                 class="text-blue-600 hover:underline dark:text-blue-400"
-                >fish from lower tiers</a
-              >.
+              >
+                fish from lower tiers
+              </a>.
             </span>
             <span class="block">
               Tier II spots can catch Tier I fish, Tier III spots can catch Tier
@@ -489,8 +492,10 @@
             If you catch no fish from the spot or a lower tier, you either catch
             <a
               href="#fishing-trash"
-              class="text-blue-600 hover:underline dark:text-blue-400">trash</a
-            > or the fish gets away.
+              class="text-blue-600 hover:underline dark:text-blue-400"
+            >
+              trash
+            </a> or the fish gets away.
           </p>
         </div>
       </div>
@@ -523,8 +528,9 @@
       <a
         href="/mechanics/regional-events#regions"
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >The Fishers' Request</a
-      > while that regional event runs in your region.
+      >
+        The Fishers' Request
+      </a> while that regional event runs in your region.
     </p>
   </section>
 
@@ -881,8 +887,10 @@
                               {source.name}
                             </a>
                             {#if i < visibleSources(sources).length - 1}<span
-                                class="text-muted-foreground">,</span
-                              >{/if}
+                                class="text-muted-foreground"
+                              >
+                                ,
+                              </span>{/if}
                           {/each}
                           {#if sources.length > MAX_VISIBLE_SOURCES_PER_TYPE}
                             <a

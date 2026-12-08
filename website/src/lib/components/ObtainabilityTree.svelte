@@ -128,9 +128,9 @@
     {/if}
 
     {#if displayAmount > 1}
-      <span class="text-muted-foreground text-sm"
-        >x{formatNumber(displayAmount)}</span
-      >
+      <span class="text-muted-foreground text-sm">
+        x{formatNumber(displayAmount)}
+      </span>
     {/if}
 
     {#if !hasChildren}
@@ -198,9 +198,9 @@
                   {/if}
                 {/each}
                 {#if moreCount > 0}
-                  <span class="text-muted-foreground"
-                    >+{formatNumber(moreCount)} more</span
-                  >
+                  <span class="text-muted-foreground">
+                    +{formatNumber(moreCount)} more
+                  </span>
                 {/if}
               </div>
             </div>
@@ -216,11 +216,11 @@
       {:else if hasMergeChildren}
         <div class="ml-6 py-1.5 flex items-center gap-1.5">
           <Combine class="h-4 w-4 shrink-0 text-purple-500" />
-          <span class="text-muted-foreground text-sm"
-            >{node.merge?.kind === "augment_upgrade"
+          <span class="text-muted-foreground text-sm">
+            {node.merge?.kind === "augment_upgrade"
               ? "Augment Upgrade Inputs:"
-              : "Merge Components:"}</span
-          >
+              : "Merge Components:"}
+          </span>
         </div>
         {#each node.merge?.materials ?? [] as child, index (`${child.item_id}_${index}`)}
           <ObtainabilityTree node={child} />

@@ -19,15 +19,15 @@
     </p>
   {:else}
     <p class="text-muted-foreground">
-      <span class="block"
-        >This debuff has {formatPercent(skill.prob_ignore_cleanse, {
+      <span class="block">
+        This debuff has {formatPercent(skill.prob_ignore_cleanse, {
           decimals: 2,
           preserveNonzero: true,
         })} Cleanse Resist and three layers. Cleansing removes the debuff only after
-        all three are gone.</span
-      >
-      <span class="block"
-        >A matching cleanse always removes one layer. Each of the other two
+        all three are gone.
+      </span>
+      <span class="block">
+        A matching cleanse always removes one layer. Each of the other two
         layers has an independent {formatPercent(
           1 - skill.prob_ignore_cleanse,
           {
@@ -38,14 +38,16 @@
         to 0% - 100%. At 100%, one cast removes all three layers. See
         <a
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          href="/mechanics/combat#cleanse">cleanse calculations</a
-        >.</span
-      >
-      {#if (skill.healing_per_second_bonus?.base_value ?? 0) < 0}
-        <span class="block"
-          >After a cleanse removes layers, each damage tick deals 75% with two
-          layers left and 60% with one, rounded up.</span
+          href="/mechanics/combat#cleanse"
         >
+          cleanse calculations
+        </a>.
+      </span>
+      {#if (skill.healing_per_second_bonus?.base_value ?? 0) < 0}
+        <span class="block">
+          After a cleanse removes layers, each damage tick deals 75% with two
+          layers left and 60% with one, rounded up.
+        </span>
       {/if}
     </p>
   {/if}

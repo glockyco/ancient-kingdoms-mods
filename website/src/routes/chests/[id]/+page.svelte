@@ -178,14 +178,16 @@
           <a
             href="/skills/lockpicking"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Lockpicking</a
           >
+            Lockpicking
+          </a>
           can use
           <a
             href="/items/lockpicks"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Lockpicks</a
           >
+            Lockpicks
+          </a>
           instead. After the chest's reward roll succeeds, each attempt uses one and
           succeeds 20% of the time. A failed attempt still starts the chest's respawn
           timer.
@@ -395,12 +397,12 @@
                 <div class="py-3 first:pt-1">
                   <div class="mb-2 flex items-baseline justify-between gap-3">
                     <span class="font-medium">{POOL_LABELS[group.pool]}</span>
-                    <span class="font-mono tabular-nums text-muted-foreground"
-                      >{formatPercent(group.chance, {
+                    <span class="font-mono tabular-nums text-muted-foreground">
+                      {formatPercent(group.chance, {
                         decimals: 2,
                         trailingZeros: false,
-                      })}{group.items.length > 1 ? " each" : ""}</span
-                    >
+                      })}{group.items.length > 1 ? " each" : ""}
+                    </span>
                   </div>
                   <div class="flex flex-wrap gap-x-5 gap-y-2">
                     {#each group.items as id (id)}
@@ -413,12 +415,12 @@
                 class="flex items-baseline justify-between gap-3 pt-3 text-muted-foreground"
               >
                 <span>Nothing extra</span>
-                <span class="font-mono tabular-nums"
-                  >{formatPercent(nothingChance, {
+                <span class="font-mono tabular-nums">
+                  {formatPercent(nothingChance, {
                     decimals: 2,
                     trailingZeros: false,
-                  })}</span
-                >
+                  })}
+                </span>
               </div>
             </div>
           </div>
@@ -443,9 +445,9 @@
         {/snippet}
         {@render picker()}
         <details>
-          <summary class="cursor-pointer text-sm font-medium"
-            >All Potions and Scrolls by Level</summary
-          >
+          <summary class="cursor-pointer text-sm font-medium">
+            All Potions and Scrolls by Level
+          </summary>
           <div class="mt-3">{@render tiers()}</div>
         </details>
       </div>

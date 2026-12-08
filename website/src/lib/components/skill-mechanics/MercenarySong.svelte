@@ -13,8 +13,10 @@
   <p>
     The <a
       href="/mercenaries/bard_mercenary"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Bard mercenary</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Bard mercenary
+    </a>
     keeps the song running automatically, renewing its aura every 2.5 seconds. Each
     renewal lasts {formatDuration(
       skill.duration_base,
@@ -23,48 +25,52 @@
     ends, the previous set stops renewing and lasts its remaining duration.
   </p>
   <p class="text-muted-foreground">
-    <span class="block"
-      >Out of combat, it keeps only
+    <span class="block">
+      Out of combat, it keeps only
       <a
         href="/skills/mercenary_wayfarers_rhythm"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Mercenary Wayfarer's Rhythm</a
       >
-      active.</span
-    >
-    <span class="block"
-      >In combat, it keeps
+        Mercenary Wayfarer's Rhythm
+      </a>
+      active.
+    </span>
+    <span class="block">
+      In combat, it keeps
       <a
         href="/skills/mercenary_grand_symphony"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Mercenary Grand Symphony</a
       >
+        Mercenary Grand Symphony
+      </a>
       and
       <a
         href="/skills/mercenary_march_of_celerity"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Mercenary March of Celerity</a
       >
-      active.</span
-    >
-    <span class="block"
-      >From level 40, it also keeps
+        Mercenary March of Celerity
+      </a>
+      active.
+    </span>
+    <span class="block">
+      From level 40, it also keeps
       <a
         href="/skills/mercenary_anthem_of_focus"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Mercenary Anthem of Focus</a
       >
-      active.</span
-    >
+        Mercenary Anthem of Focus
+      </a>
+      active.
+    </span>
     <!-- Source: server-scripts/BardMercenarySkills.cs:LateUpdate,StartSongCast — casts finish across combat-mode transitions and pulse once. Each completed cast has a 1-second recovery, and active songs rotate by oldest cast time. -->
-    <span class="block"
-      >It sings one song at a time, with a 1-second pause between songs. Once
-      all of its songs are playing, it refreshes the one it sang longest ago.</span
-    >
-    <span class="block"
-      >All song effects end immediately when you or the mercenary die, or when
-      the mercenary is stunned, feared, or asleep.</span
-    >
+    <span class="block">
+      It sings one song at a time, with a 1-second pause between songs. Once all
+      of its songs are playing, it refreshes the one it sang longest ago.
+    </span>
+    <span class="block">
+      All song effects end immediately when you or the mercenary die, or when
+      the mercenary is stunned, feared, or asleep.
+    </span>
   </p>
 </div>
 <div class="space-y-1">
@@ -76,12 +82,16 @@
   <p class="text-muted-foreground">
     <a
       href="/skills/polyphony"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Polyphony</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Polyphony
+    </a>
     and learned song-duration bonuses do not apply to the mercenary. See
     <a
       href="/mechanics/bard#songs"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Bard Songs</a
-    >.
+      class="text-blue-600 dark:text-blue-400 hover:underline"
+    >
+      Bard Songs
+    </a>.
   </p>
 </div>

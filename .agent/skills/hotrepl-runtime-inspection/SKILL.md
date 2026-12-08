@@ -178,4 +178,7 @@ usually decides the topic does not apply.
 - `.agent/skills/hotrepl-runtime-inspection/references/client-and-server.md`. Read this before
   reporting any figure read from a client. Without it a plain server field reads as zero rather than
   failing, and the zero is published as a measurement.
+- `.agent/skills/hotrepl-runtime-inspection/references/profiling-frames.md`. Read this before measuring
+  a stutter or a per-frame cost. Without it a single window per condition blames a mod for the game's
+  own bursts of slow frames, and frames from two sessions are compared although their pacing differs.
 

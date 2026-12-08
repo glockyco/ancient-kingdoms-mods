@@ -229,23 +229,23 @@
 {#snippet currencyNames(offers: readonly SeasonalShopOffer[])}
   {#each [...new Set(offers.map((o) => o.currency_id))] as id, i (id)}{i
       ? " and "
-      : ""}<span class="inline-flex items-baseline gap-1 whitespace-nowrap"
-      >{#if data.itemIconPaths[id]}<img
+      : ""}<span class="inline-flex items-baseline gap-1 whitespace-nowrap">
+      {#if data.itemIconPaths[id]}<img
           src="/{data.itemIconPaths[id]}"
           alt=""
           class="size-5 self-center object-contain"
-        />{/if}{plural(data.items[id].name)}</span
-    >{/each}
+        />{/if}{plural(data.items[id].name)}
+    </span>{/each}
 {/snippet}
 
 {#snippet mapLinks(links: { href: string; label: string }[])}
   <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-    <span class="inline-flex items-center gap-1"
-      ><MapPin class="size-4" aria-hidden="true" />Show on the Map:</span
-    >
-    {#each links as link (link.href)}<a href={link.href} class={LINK}
-        >{link.label}</a
-      >{/each}
+    <span class="inline-flex items-center gap-1">
+      <MapPin class="size-4" aria-hidden="true" />Show on the Map:
+    </span>
+    {#each links as link (link.href)}<a href={link.href} class={LINK}>
+        {link.label}
+      </a>{/each}
   </p>
 {/snippet}
 
@@ -286,9 +286,9 @@
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor — repair merchants add only the running season's items. -->
       <p>
-        <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}
-          >Repair merchants</a
-        >
+        <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}>
+          Repair merchants
+        </a>
         sell these during {seasonInSentence(season)} for {@render currencyNames(
           treatsOf(season),
         )}.
@@ -345,8 +345,9 @@
                   {#if current.running}
                     <span
                       class="font-medium text-emerald-600 dark:text-emerald-400"
-                      >Running now.</span
                     >
+                      Running now.
+                    </span>
                     {current.text}
                   {:else}
                     {current.text}
@@ -355,9 +356,9 @@
               </p>
             </div>
             <p>{entry.gist}</p>
-            <a href="#{SEASONS[entry.season].anchor}" class="mt-auto {LINK}"
-              >{entry.more}</a
-            >
+            <a href="#{SEASONS[entry.season].anchor}" class="mt-auto {LINK}">
+              {entry.more}
+            </a>
           </div>
         {/each}
       </div>
@@ -402,25 +403,27 @@
       <Card.Content class="text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/PlayerQuests.cs:UserCode_CmdComplete__NetworkIdentity__Int32__Int32; server-scripts/NpcTrading.cs:VisibleSaleItemsFor — tokens come from configured drops or quest rewards and buy the season's merchant items. -->
         <table class={TABLE}>
-          <thead
-            ><tr class="border-b"
-              ><th class="text-left font-medium text-foreground">Currency</th
-              ><th class="text-left font-medium text-foreground">Earned From</th
-              ><th class="text-left font-medium text-foreground">Buys</th></tr
-            ></thead
-          >
+          <thead>
+            <tr class="border-b">
+              <th class="text-left font-medium text-foreground">Currency</th><th
+                class="text-left font-medium text-foreground"
+              >
+                Earned From
+              </th><th class="text-left font-medium text-foreground">Buys</th>
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each currencies as currency (currency.id)}
               <tr class="border-b align-top last:border-0">
                 <td class="font-medium">{@render itemLink(currency.id)}</td>
-                <td class="space-y-2"
-                  >{#each currency.earned as line (line)}<p>
+                <td class="space-y-2">
+                  {#each currency.earned as line (line)}<p>
                       {line}
-                    </p>{/each}</td
-                >
-                <td class="space-y-2"
-                  >{#each currency.buys as line (line)}<p>{line}</p>{/each}</td
-                >
+                    </p>{/each}
+                </td>
+                <td class="space-y-2">
+                  {#each currency.buys as line (line)}<p>{line}</p>{/each}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -433,17 +436,19 @@
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor; server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — repair merchants add the running season's items, and pack offers deliver their contents directly. -->
         <p>
-          <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}
-            >Repair merchants</a
-          >
+          <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}>
+            Repair merchants
+          </a>
           sell these fireworks during {during(
             fireworks.flatMap((o) => o.seasons),
           )} for {@render currencyNames(fireworks)}. They also sell each event's
           treats while it runs:
           {#each data.seasons as { id: season }, i (season)}{i ? " and " : ""}<a
               href="#{SEASONS[season].anchor}-treats"
-              class={LINK}>{SEASONS[season].name} treats</a
-            >{/each}.
+              class={LINK}
+            >
+              {SEASONS[season].name} treats
+            </a>{/each}.
         </p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each fireworks as offer (offer.item_id)}
@@ -469,32 +474,38 @@
         <p>
           {#each data.monsters as monster, i (monster.id)}{i ? " and " : ""}<a
               href="/monsters/{monster.id}"
-              class={LINK}>{monster.name}</a
-            >{/each} spawn from {night.from} to {night.to} game time, which is {night.minutes}
+              class={LINK}
+            >
+              {monster.name}
+            </a>{/each} spawn from {night.from} to {night.to} game time, which is
+          {night.minutes}
           real minutes in every hour. At {night.to} they despawn once out of combat.
         </p>
         <table class={TABLE}>
-          <thead
-            ><tr class="border-b"
-              ><th class="text-left font-medium text-foreground">Zone</th><th
-                class="text-left font-medium text-foreground">Levels</th
-              >{#each data.monsters as monster (monster.id)}<th
+          <thead>
+            <tr class="border-b">
+              <th class="text-left font-medium text-foreground">Zone</th><th
+                class="text-left font-medium text-foreground"
+              >
+                Levels
+              </th>{#each data.monsters as monster (monster.id)}<th
                   class="text-right font-medium text-foreground"
-                  >{monster.name}</th
-                >{/each}</tr
-            ></thead
-          >
+                >
+                  {monster.name}
+                </th>{/each}
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each data.huntZones as zone (zone.id)}
               <tr class="border-b last:border-0">
                 <td><a href="/zones/{zone.id}" class={LINK}>{zone.name}</a></td>
-                <td class="whitespace-nowrap"
-                  >{formatRange(zone.level_min, zone.level_max)}</td
-                >
+                <td class="whitespace-nowrap">
+                  {formatRange(zone.level_min, zone.level_max)}
+                </td>
                 {#each data.monsters as monster (monster.id)}
-                  <td class="text-right tabular-nums"
-                    >{formatNumber(zone.counts[monster.id])}</td
-                  >
+                  <td class="text-right tabular-nums">
+                    {formatNumber(zone.counts[monster.id])}
+                  </td>
                 {/each}
               </tr>
             {/each}
@@ -514,15 +525,17 @@
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:OnDeath — seasonal monsters roll their configured item drops once per kill. -->
         <table class={TABLE}>
-          <thead
-            ><tr class="border-b"
-              ><th class="text-left font-medium text-foreground">Token</th
-              >{#each data.monsters as monster (monster.id)}<th
+          <thead>
+            <tr class="border-b">
+              <th class="text-left font-medium text-foreground">
+                Token
+              </th>{#each data.monsters as monster (monster.id)}<th
                   class="text-right font-medium text-foreground"
-                  >{monster.name}</th
-                >{/each}</tr
-            ></thead
-          >
+                >
+                  {monster.name}
+                </th>{/each}
+            </tr>
+          </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each tokenDrops as drop (drop.item_id)}
               <tr class="border-b last:border-0">
@@ -555,8 +568,9 @@
                     {@render itemLink(piece.item_id)}
                     {#if set.chance === null}<span
                         class="text-sm tabular-nums text-foreground"
-                        >{percent(piece.chances[set.monster.id])}</span
-                      >{/if}
+                      >
+                        {percent(piece.chances[set.monster.id])}
+                      </span>{/if}
                   </li>
                 {/each}
               </ul>
@@ -675,9 +689,9 @@
                     {#each quest.rewards as reward (reward.item_id)}<div
                         class="flex items-center gap-2"
                       >
-                        <span class="font-medium text-foreground"
-                          >{formatNumber(reward.amount)}×</span
-                        >{@render itemLink(reward.item_id)}
+                        <span class="font-medium text-foreground">
+                          {formatNumber(reward.amount)}×
+                        </span>{@render itemLink(reward.item_id)}
                       </div>{/each}
                   </div>
                 </div>

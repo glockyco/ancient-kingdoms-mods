@@ -35,8 +35,10 @@
           activeChapter === chapter.id
             ? "text-foreground"
             : "text-foreground/75",
-        ]}>{chapter.title}</a
+        ]}
       >
+        {chapter.title}
+      </a>
       {#if chapter.topics.length > 0}
         <ul class="mt-1.5 border-l border-border">
           {#each chapter.topics as topic (topic.id)}
@@ -46,8 +48,9 @@
                 onclick={onnavigate}
                 aria-current={activeId === topic.id ? "location" : undefined}
                 class="-ml-px block border-l-2 border-transparent py-1 pl-3 text-muted-foreground transition-colors hover:text-foreground aria-[current=location]:border-(--brand-gold) aria-[current=location]:text-foreground"
-                >{topic.title}</a
               >
+                {topic.title}
+              </a>
             </li>
           {/each}
         </ul>

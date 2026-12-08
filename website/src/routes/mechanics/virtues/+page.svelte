@@ -175,29 +175,31 @@
   <div class="flex items-center gap-2.5">
     <span
       class="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold text-foreground"
-      >{n}</span
     >
+      {n}
+    </span>
     <p class="font-semibold text-balance text-foreground">{title}</p>
   </div>
 {/snippet}
 
 {#snippet reward(r: Reward)}
   {#if r.reason}
-    <span class="whitespace-nowrap" title={r.reason}
-      ><span
+    <span class="whitespace-nowrap" title={r.reason}>
+      <span
         class="font-semibold text-emerald-400 underline decoration-dotted underline-offset-4"
-        >{r.value}</span
       >
-      <span class="text-sm text-muted-foreground">{r.unit}</span></span
-    >
+        {r.value}
+      </span>
+      <span class="text-sm text-muted-foreground">{r.unit}</span>
+    </span>
   {:else}
-    <span class="whitespace-nowrap"
-      ><span class="font-semibold tabular-nums text-emerald-400">{r.value}</span
-      >
-      <span class="text-sm text-muted-foreground"
-        >{r.value === "+1" ? "point" : "points"} {r.unit}</span
-      ></span
-    >
+    <span class="whitespace-nowrap">
+      <span class="font-semibold tabular-nums text-emerald-400">{r.value}</span>
+      <span class="text-sm text-muted-foreground">
+        {r.value === "+1" ? "point" : "points"}
+        {r.unit}
+      </span>
+    </span>
   {/if}
 {/snippet}
 
@@ -239,8 +241,9 @@
         <li class="flex gap-3 text-sm text-muted-foreground">
           <span
             class="flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold text-foreground"
-            >{index + 1}</span
           >
+            {index + 1}
+          </span>
           <span class="text-pretty">{step.text}</span>
         </li>
       {/each}
@@ -251,21 +254,22 @@
       {#each method.notes as note (note)}<p>{note}</p>{/each}
       {#if method.link}
         <p>
-          <a href={method.link.href} class="text-blue-400 hover:underline"
-            >{method.link.text}</a
-          >
+          <a href={method.link.href} class="text-blue-400 hover:underline">
+            {method.link.text}
+          </a>
         </p>
       {/if}
     </div>
     <div class="flex items-center gap-3 border-t bg-muted/30 px-5 py-3">
       <span
         class="hidden text-xs font-medium tracking-wide text-muted-foreground uppercase sm:inline"
-        >Reward</span
       >
+        Reward
+      </span>
       {@render virtueIcon(id, "size-6")}
-      <span class="flex flex-wrap gap-x-4 gap-y-0.5"
-        >{#each method.rewards as r (r.unit)}{@render reward(r)}{/each}</span
-      >
+      <span class="flex flex-wrap gap-x-4 gap-y-0.5">
+        {#each method.rewards as r (r.unit)}{@render reward(r)}{/each}
+      </span>
     </div>
   </div>
 {/snippet}
@@ -296,16 +300,18 @@
               <a
                 href="/zones/{shrine.zone_id}"
                 class="font-semibold text-foreground hover:underline"
-                >{shrine.zone_name}</a
               >
+                {shrine.zone_name}
+              </a>
               <p class="text-sm text-muted-foreground">{shrine.name}</p>
             </div>
             {#if shrine.x !== null}
               <a
                 href={entityRegistry.virtue_shrine.detailHref(shrine.id)}
                 class="inline-flex shrink-0 items-center gap-1 text-sm text-blue-400 hover:underline"
-                ><MapPin class="size-4" aria-hidden="true" />Map</a
               >
+                <MapPin class="size-4" aria-hidden="true" />Map
+              </a>
             {/if}
           </div>
         </div>
@@ -365,12 +371,12 @@
             level = typed;
         }}
       />
-      <span class="text-sm text-muted-foreground"
-        >{quarries.length} elites and bosses from level {Math.max(
+      <span class="text-sm text-muted-foreground">
+        {quarries.length} elites and bosses from level {Math.max(
           1,
           quarryWindow[0],
-        )} to {quarryWindow[1]}</span
-      >
+        )} to {quarryWindow[1]}
+      </span>
     </div>
     <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {#each quarries as quarry (`${quarry.id}:${quarry.zone_id}`)}
@@ -387,8 +393,9 @@
             <a
               href="/monsters/{quarry.id}"
               class="block truncate font-medium text-blue-400 hover:underline"
-              >{quarry.name}</a
             >
+              {quarry.name}
+            </a>
             <p class="text-sm text-muted-foreground">
               Lv {quarry.level} · {quarry.zone_name}
             </p>
@@ -397,8 +404,9 @@
             class="ml-auto rounded px-1.5 py-0.5 text-xs font-medium {quarry.is_boss
               ? 'bg-amber-500/15 text-amber-400'
               : 'bg-sky-500/15 text-sky-400'}"
-            >{quarry.is_boss ? "Boss" : "Elite"}</span
           >
+            {quarry.is_boss ? "Boss" : "Elite"}
+          </span>
         </li>
       {/each}
     </ul>
@@ -414,11 +422,12 @@
           <a
             href="/zones/{escort.zone_id}"
             class="block font-medium text-blue-400 hover:underline"
-            >{escort.zone_name}</a
           >
-          <span class="block text-sm tabular-nums text-muted-foreground"
-            >Lv {escort.level} · {formatNumber(escort.health)} Health</span
-          >
+            {escort.zone_name}
+          </a>
+          <span class="block text-sm tabular-nums text-muted-foreground">
+            Lv {escort.level} · {formatNumber(escort.health)} Health
+          </span>
         </li>
       {/each}
     </ul>
@@ -466,8 +475,9 @@
       <h3 class="mb-4 text-lg font-semibold">
         Ranks and Blessing <span
           class="text-sm font-normal text-muted-foreground"
-          >· {BLESSING_UNITS[virtue.id]}</span
         >
+          · {BLESSING_UNITS[virtue.id]}
+        </span>
       </h3>
       {@render rankCards(virtue)}
     </div>
@@ -517,9 +527,10 @@
       <li id="shrines" class="rounded-lg border bg-card p-4">
         {@render stepTitle(2, "Receive Its Blessing")}
         <p class="mt-2 text-sm text-pretty text-muted-foreground">
-          Press <span class="font-medium text-foreground">Receive blessing</span
-          > at one of its two shrines. Sacrifice asks for an offering instead, until
-          rank 5. Your mercenaries get it too.
+          Press <span class="font-medium text-foreground">
+            Receive blessing
+          </span> at one of its two shrines. Sacrifice asks for an offering instead,
+          until rank 5. Your mercenaries get it too.
         </p>
       </li>
       <li class="rounded-lg border bg-card p-4">
@@ -556,17 +567,21 @@
           <span class="min-w-0">
             <span
               class="block text-sm font-semibold text-foreground sm:text-base"
-              >{virtue.name}</span
             >
+              {virtue.name}
+            </span>
             <span
               class="hidden text-sm text-pretty text-muted-foreground sm:block"
-              >{EARN_SUMMARIES[virtue.id]}</span
             >
+              {EARN_SUMMARIES[virtue.id]}
+            </span>
             <span
               class="mt-1.5 hidden text-sm text-pretty sm:block {VIRTUE_TONES[
                 virtue.id
-              ].text}">{blessingSummary(virtue.id, maxRank, multipliers)}</span
+              ].text}"
             >
+              {blessingSummary(virtue.id, maxRank, multipliers)}
+            </span>
           </span>
         </button>
       {/each}

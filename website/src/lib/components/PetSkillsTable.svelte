@@ -110,9 +110,9 @@
     <span class="text-sm">{cell.getValue()}</span>
   {:else if RIGHT_ALIGNED.has(cell.column.id)}
     {@const value = cell.getValue()}
-    <span class="ml-auto"
-      >{typeof value === "number" ? formatNumber(value) : value}</span
-    >
+    <span class="ml-auto">
+      {typeof value === "number" ? formatNumber(value) : value}
+    </span>
   {:else}
     {cell.getValue()}
   {/if}

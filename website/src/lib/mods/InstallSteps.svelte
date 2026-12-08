@@ -25,8 +25,9 @@
     <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4">
       <span
         class="flex size-8 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground"
-        >{i + 1}</span
       >
+        {i + 1}
+      </span>
       <div class="space-y-2">
         <h2 class="pt-1 text-lg leading-6 font-semibold">{step.title}</h2>
         {#each step.blocks as block, b (b)}

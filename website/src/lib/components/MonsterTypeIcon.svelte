@@ -33,15 +33,9 @@
   class="inline-flex"
   title={isFabled ? "Fabled" : isBoss ? "Boss" : isElite ? "Elite" : "Regular"}
 >
-  <span class="sr-only"
-    >{isFabled
-      ? "Fabled"
-      : isBoss
-        ? "Boss"
-        : isElite
-          ? "Elite"
-          : "Regular"}</span
-  >
+  <span class="sr-only">
+    {isFabled ? "Fabled" : isBoss ? "Boss" : isElite ? "Elite" : "Regular"}
+  </span>
   {#if isFabled}
     <Star class="{className} {color}" />
   {:else if isBoss}

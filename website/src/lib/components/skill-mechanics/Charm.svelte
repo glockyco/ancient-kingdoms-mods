@@ -15,28 +15,32 @@
   <p class="text-muted-foreground">
     Charm uses the target's <a
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#avoidance">Magic Resist roll</a
-    >, without Accuracy. Each level the target is above you adds 2.5% to its
+      href="/mechanics/combat#avoidance"
+    >
+      Magic Resist roll
+    </a>, without Accuracy. Each level the target is above you adds 2.5% to its
     chance to resist. Each point of your Charisma above 0 subtracts 0.02% from
     that chance. The final chance is between 0% and 95%.
   </p>
   <!-- Source: server-scripts/BardCharmSongSkill.cs:IsValidCharmTarget,GetCharmTarget,Apply — debuff immunity blocks charm, and recasts roll resistance against the active charm. -->
   <p class="text-muted-foreground">
-    <span class="block"
-      >You cannot charm bosses, elites, training dummies, dead monsters,
-      monsters returning home or monsters immune to debuffs.</span
-    >
+    <span class="block">
+      You cannot charm bosses, elites, training dummies, dead monsters, monsters
+      returning home or monsters immune to debuffs.
+    </span>
     <span class="block">A Bard can control one charmed monster at a time.</span>
-    <span class="block"
-      >While you control a charmed monster, casting the song again targets that
+    <span class="block">
+      While you control a charmed monster, casting the song again targets that
       monster instead of your selected target and rolls its resist again. A
-      resisted recast leaves the existing charm running.</span
-    >
+      resisted recast leaves the existing charm running.
+    </span>
   </p>
   <p class="text-muted-foreground">
     See <a
       href="/mechanics/bard#charm"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Bard charm</a
-    >.
+      class="text-blue-600 dark:text-blue-400 hover:underline"
+    >
+      Bard charm
+    </a>.
   </p>
 </div>
