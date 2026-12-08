@@ -106,9 +106,6 @@ importers:
       better-sqlite3:
         specifier: ^13.0.2
         version: 13.2.0
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
       eslint:
         specifier: ^10.8.0
         version: 10.16.0(jiti@2.7.0)
@@ -145,9 +142,6 @@ importers:
       svelte-check:
         specifier: ^4.7.4
         version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)
-      tailwind-merge:
-        specifier: ^3.6.0
-        version: 3.7.3
       tailwind-variants:
         specifier: ^4.0.0
         version: 4.1.0
@@ -3300,9 +3294,6 @@ packages:
 
   tabbable@6.5.3:
     resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
-
-  tailwind-merge@3.7.3:
-    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwind-variants@4.1.0:
     resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
@@ -6647,8 +6638,6 @@ snapshots:
       - '@typescript-eslint/types'
 
   tabbable@6.5.3: {}
-
-  tailwind-merge@3.7.3: {}
 
   tailwind-variants@4.1.0: {}
 
