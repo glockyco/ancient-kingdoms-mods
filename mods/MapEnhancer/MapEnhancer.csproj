@@ -7,50 +7,11 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <Import Project="..\Shared\GameMod.props" />
+
   <ItemGroup>
-    <!-- MelonLoader -->
-    <Reference Include="MelonLoader">
-      <HintPath>$(MelonLoaderPath)\net6\MelonLoader.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <Reference Include="0Harmony">
-      <HintPath>$(MelonLoaderPath)\net6\0Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <!-- Unity Engine -->
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(Il2CppAssembliesPath)\UnityEngine.CoreModule.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <Reference Include="UnityEngine.UI">
-      <HintPath>$(Il2CppAssembliesPath)\UnityEngine.UI.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <!-- Game Assembly -->
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(Il2CppAssembliesPath)\Assembly-CSharp.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <!-- IL2CPP Dependencies -->
-    <Reference Include="Il2Cppmscorlib">
-      <HintPath>$(Il2CppAssembliesPath)\Il2Cppmscorlib.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <Reference Include="Il2CppInterop.Runtime">
-      <HintPath>$(MelonLoaderPath)\net6\Il2CppInterop.Runtime.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-
-    <Reference Include="Il2CppMirror">
-      <HintPath>$(Il2CppAssembliesPath)\Il2CppMirror.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
+    <Reference Include="0Harmony" HintPath="$(MelonLoaderPath)\net6\0Harmony.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
   </ItemGroup>
 
 </Project>

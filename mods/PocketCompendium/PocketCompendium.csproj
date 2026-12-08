@@ -9,23 +9,17 @@
     <DebugType>embedded</DebugType>
     <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..'))=/_/</PathMap>
   </PropertyGroup>
+  <Import Project="..\Shared\GameMod.props" />
   <ItemGroup>
-    <Reference Include="MelonLoader"><HintPath>$(MelonLoaderPath)\net6\MelonLoader.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="0Harmony"><HintPath>$(MelonLoaderPath)\net6\0Harmony.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(MelonLoaderPath)\net6\Il2CppInterop.Runtime.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Il2CppInterop.HarmonySupport"><HintPath>$(MelonLoaderPath)\net6\Il2CppInterop.HarmonySupport.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Assembly-CSharp"><HintPath>$(Il2CppAssembliesPath)\Assembly-CSharp.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Il2Cppmscorlib"><HintPath>$(Il2CppAssembliesPath)\Il2Cppmscorlib.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Il2CppSystem.Core"><HintPath>$(Il2CppAssembliesPath)\Il2CppSystem.Core.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Il2CppMirror"><HintPath>$(Il2CppAssembliesPath)\Il2CppMirror.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.CoreModule.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.UI"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.UI.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.UIModule"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.IMGUIModule.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.TextRenderingModule.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="UnityEngine.Physics2DModule"><HintPath>$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Unity.InputSystem"><HintPath>$(Il2CppAssembliesPath)\Unity.InputSystem.dll</HintPath><Private>False</Private></Reference>
-    <Reference Include="Unity.TextMeshPro"><HintPath>$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="0Harmony" HintPath="$(MelonLoaderPath)\net6\0Harmony.dll" />
+    <Reference Include="Il2CppSystem.Core" HintPath="$(Il2CppAssembliesPath)\Il2CppSystem.Core.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UI.dll" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.IMGUIModule.dll" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Icons\*.alpha.gz" />

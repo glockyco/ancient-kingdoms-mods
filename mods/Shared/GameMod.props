@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    The assemblies every game mod compiles against. MelonLoader and the game load their own copies,
+    so a build copies no reference into its output. A mod adds the other assemblies it uses.
+  -->
+  <ItemDefinitionGroup>
+    <Reference>
+      <Private>false</Private>
+    </Reference>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader" HintPath="$(MelonLoaderPath)\net6\MelonLoader.dll" />
+    <Reference Include="Il2CppInterop.Runtime" HintPath="$(MelonLoaderPath)\net6\Il2CppInterop.Runtime.dll" />
+    <Reference Include="Il2Cppmscorlib" HintPath="$(Il2CppAssembliesPath)\Il2Cppmscorlib.dll" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.CoreModule.dll" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Il2CppAssembliesPath)\Assembly-CSharp.dll" />
+  </ItemGroup>
+</Project>
