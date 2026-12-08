@@ -54,14 +54,16 @@ internal sealed class DungeonEntrances
         return _card.Update(hovered?.Rect, hovered?.Dungeon ?? -1, map, tracker, watchlist);
     }
 
-    // The icons of the player's zone are the only active ones, so this runs once per zone.
+    // The zone's root holds its entrance icons and the portals beside them. A search of the whole
+    // scene finds the same ones but stalls the game for about 100 ms.
     private void Find(RectTransform container, int zone, int layer)
     {
         foreach (var entrance in _entrances) entrance.Destroy();
         _entrances.Clear();
         _zone = zone;
-        var portals = Object.FindObjectsOfType<Portal>();
-        foreach (var icon in Object.FindObjectsOfType<UIMapIcon>())
+        var root = ZoneInfo.singleton.fullZones[zone];
+        var portals = root.GetComponentsInChildren<Portal>();
+        foreach (var icon in root.GetComponentsInChildren<UIMapIcon>())
         {
             if (icon.name != IconName) continue;
             int dungeon = DungeonOf(icon, portals);
