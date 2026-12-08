@@ -129,7 +129,7 @@ namespace ResourceRespawner
                 }
 
                 // A zone the player is not in is inactive, and its markers would stand where nobody looks.
-                if (gatherItem.spawnReady || gatherItem.timeToReady <= currentTime || !gatherItem.gameObject.activeInHierarchy) continue;
+                if (gatherItem.timeToReady <= currentTime || !gatherItem.gameObject.activeInHierarchy) continue;
 
                 if (!respawnMarkers.TryGetValue(gatherItem.Pointer, out var marker))
                 {
