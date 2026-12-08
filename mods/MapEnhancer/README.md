@@ -16,6 +16,8 @@ None.
 
 The game saves the cleared fog with the character, so it stays cleared after the mod is removed. Monsters the map never marks stay hidden.
 
+On someone else's server, the map shows only the monsters near you. There, and near other players in a world you host, the game still hides the marks of dead monsters.
+
 ## Requirements
 
 MelonLoader and [FieldDefaultValueHookFix](../FieldDefaultValueHookFix/README.md).

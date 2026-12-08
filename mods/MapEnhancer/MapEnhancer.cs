@@ -1,11 +1,13 @@
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppFoW;
+using Il2CppInterop.Runtime;
 using Il2CppMirror;
 using MelonLoader;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 [assembly: MelonInfo(typeof(MapEnhancer.MapEnhancer), "MapEnhancer", "0.1.0", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
@@ -14,9 +16,9 @@ namespace MapEnhancer
 {
     public class MapEnhancer : MelonMod
     {
-        // A mark goes wrong when Mirror hides its monster from the host, which HostVisibilityPatch
-        // answers at once, and when its monster dies or respawns out of the player's view, which a
-        // sweep at this interval catches.
+        // Out of the host player's view, a mark goes wrong when Mirror hides its monster, which
+        // HostVisibilityPatch answers at once, and when its monster dies or respawns, which a sweep
+        // at this interval catches.
         private const float SweepSeconds = 0.5f;
 
         private static readonly Color BossColor = new Color(0f, 1f, 1f, 1f);
@@ -25,6 +27,13 @@ namespace MapEnhancer
         // The map mark of every monster the game started, keyed by the monster's NetworkIdentity.
         // Searching the scene for the monsters instead stalls the game for about 45 ms.
         private static readonly Dictionary<IntPtr, MonsterMark> marks = new Dictionary<IntPtr, MonsterMark>();
+
+        // The marks of the bosses and elites in the host player's view. There the game hides a dead
+        // monster's mark in LateUpdate, and these marks stay shown in grey.
+        private static readonly HashSet<MonsterMark> deadShownInView = new HashSet<MonsterMark>();
+
+        // The game calls this before every frame is drawn. The field keeps the delegate alive.
+        private static UnityAction showMarksInView;
 
         private readonly List<IntPtr> destroyedMarks = new List<IntPtr>();
         private bool inWorld;
@@ -60,7 +69,9 @@ namespace MapEnhancer
                     showWhenDead = __instance.isBoss || __instance.isElite,
                     livingColor = __instance.isBoss ? BossColor : livingColor
                 };
-                marks[__instance.netIdentity.Pointer] = mark;
+                var identity = __instance.netIdentity;
+                marks[identity.Pointer] = mark;
+                if (mark.showWhenDead && SeenByHost(identity)) deadShownInView.Add(mark);
                 Apply(mark);
             }
         }
@@ -70,15 +81,23 @@ namespace MapEnhancer
         [HarmonyPatch(typeof(InterestManagement), nameof(InterestManagement.SetHostVisibility))]
         private static class HostVisibilityPatch
         {
-            private static void Postfix(NetworkIdentity identity)
+            private static void Postfix(NetworkIdentity identity, bool visible)
             {
-                if (marks.TryGetValue(identity.Pointer, out var mark)) Apply(mark);
+                if (!marks.TryGetValue(identity.Pointer, out var mark)) return;
+
+                if (mark.showWhenDead)
+                {
+                    if (visible) deadShownInView.Add(mark);
+                    else deadShownInView.Remove(mark);
+                }
+                Apply(mark);
             }
         }
 
         public override void OnInitializeMelon()
         {
-            LoggerInstance.Msg("MapEnhancer initialized!");
+            showMarksInView = DelegateSupport.ConvertDelegate<UnityAction>(new Action(ShowMarksInView));
+            Application.add_onBeforeRender(showMarksInView);
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -150,8 +169,17 @@ namespace MapEnhancer
             RemoveDestroyedMarks();
         }
 
-        // Shows living monsters, and dead bosses and elites in grey. While the player is near a dead
-        // monster, the game hides its mark again before the frame is drawn.
+        // Runs after the game's LateUpdate, so it restores the marks the game just hid. A mark that
+        // shows needs no work here: HostVisibilityPatch and the sweep keep its color.
+        private static void ShowMarksInView()
+        {
+            foreach (var mark in deadShownInView)
+            {
+                if (mark.monsterObject != null && !mark.renderer.enabled) Apply(mark);
+            }
+        }
+
+        // Shows living monsters, and dead bosses and elites in grey.
         private static void Apply(MonsterMark mark)
         {
             bool dead = mark.health.current <= 0;
@@ -167,10 +195,19 @@ namespace MapEnhancer
             }
         }
 
+        // Whether the host player's connection observes the monster. From then on SetHostVisibility
+        // reports every change.
+        private static bool SeenByHost(NetworkIdentity identity)
+        {
+            var host = NetworkServer.localConnection;
+            return host != null && identity.observers.ContainsKey(host.connectionId);
+        }
+
         private void RemoveDestroyedMarks()
         {
             foreach (var key in destroyedMarks)
             {
+                deadShownInView.Remove(marks[key]);
                 marks.Remove(key);
             }
             destroyedMarks.Clear();
