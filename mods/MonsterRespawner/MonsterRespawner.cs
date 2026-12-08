@@ -1,10 +1,11 @@
-using MelonLoader;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using HarmonyLib;
 using Il2Cpp;
 using Il2CppMirror;
+using MelonLoader;
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 [assembly: MelonInfo(typeof(MonsterRespawner.MonsterRespawner), "MonsterRespawner", "0.1.0", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
@@ -13,28 +14,43 @@ namespace MonsterRespawner
 {
     public class MonsterRespawner : MelonMod
     {
-        private Il2CppSystem.Object[] cachedMonsters = null;
-        private Il2Cpp.NetworkManagerMMO cachedNetworkManager = null;
-        private bool reportedMissingNetworkManager = false;
-        private string lastSceneName = "";
-        private Vector3 lastPlayerPosition = Vector3.zero;
-        private const float TELEPORT_DISTANCE_THRESHOLD = 50f;
+        // While Alt is held, markers follow their monsters at this interval. Countdowns tick every frame.
+        private const float RefreshSeconds = 0.5f;
 
-        private Dictionary<uint, RespawnMarker> respawnMarkers = new Dictionary<uint, RespawnMarker>();
-        private Camera mainCamera;
+        private static readonly Color BossColor = new Color(0f, 1f, 1f, 1f);
+        private static readonly Color EliteColor = new Color(0.8f, 0.4f, 1f, 1f);
+        private static readonly Color MonsterColor = new Color(0.988f, 0.192f, 0.264f, 1f);
+
+        // Every monster that can respawn, added as the game starts it. Searching the scene instead
+        // stalls the game for about 45 ms. Destroyed monsters are dropped on the next refresh.
+        private static readonly List<Monster> monsters = new List<Monster>();
+
+        private readonly Dictionary<IntPtr, RespawnMarker> respawnMarkers = new Dictionary<IntPtr, RespawnMarker>();
+        private readonly List<IntPtr> expiredMarkers = new List<IntPtr>();
+        private bool inWorld;
+        private bool markersShown;
+        private float nextRefresh;
+        private int refreshCount;
+        private bool reportedMissingNetworkManager;
 
         private class RespawnMarker
         {
-            public uint netId;
+            public Monster monster;
             public GameObject markerObject;
             public TextMesh textComponent;
-            public Vector3 position;
-            public string monsterName;
-            public int level;
-            public bool isBoss;
-            public bool isElite;
+            public string label;
             public double respawnTime;
-            public Color textColor;
+            public int shownSeconds = int.MinValue;
+            public int refreshSeen;
+        }
+
+        [HarmonyPatch(typeof(Monster), nameof(Monster.Start))]
+        private static class MonsterStartPatch
+        {
+            private static void Postfix(Monster __instance)
+            {
+                if (__instance.respawn) monsters.Add(__instance);
+            }
         }
 
         public override void OnInitializeMelon()
@@ -43,201 +59,105 @@ namespace MonsterRespawner
             LoggerInstance.Msg("Hold Alt to show respawn markers, then left-click to respawn monsters");
         }
 
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+        {
+            if (sceneName == "World") inWorld = true;
+        }
+
+        public override void OnSceneWasUnloaded(int buildIndex, string sceneName)
+        {
+            if (sceneName == "World")
+            {
+                inWorld = false;
+                markersShown = false;
+            }
+
+            // The scene took its monsters and markers with it.
+            monsters.RemoveAll(monster => monster == null);
+            foreach (var pair in respawnMarkers)
+            {
+                if (pair.Value.markerObject == null) expiredMarkers.Add(pair.Key);
+            }
+            RemoveExpiredMarkers();
+        }
+
         public override void OnUpdate()
         {
-            string currentScene = SceneManager.GetActiveScene().name;
-            if (currentScene != "World")
+            if (!inWorld) return;
+
+            var keyboard = Keyboard.current;
+            bool altHeld = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
+            if (!altHeld)
             {
-                if (lastSceneName == "World")
-                {
-                    cachedMonsters = null;
-                    cachedNetworkManager = null;
-                    ClearAllMarkers();
-                }
-                lastSceneName = currentScene;
+                if (markersShown) ShowMarkers(false);
                 return;
             }
 
-            if (mainCamera == null)
+            var networkManager = NetworkManager.singleton?.TryCast<NetworkManagerMMO>();
+            if (networkManager == null)
             {
-                mainCamera = Camera.main;
-            }
-
-            if (cachedNetworkManager == null)
-            {
-                var allNetworkManagers = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Il2Cpp.NetworkManagerMMO>());
-                if (allNetworkManagers != null && allNetworkManagers.Length > 0)
+                if (!reportedMissingNetworkManager)
                 {
-                    cachedNetworkManager = allNetworkManagers[0].Cast<Il2Cpp.NetworkManagerMMO>();
+                    LoggerInstance.Error("NetworkManagerMMO not found, so server time is unknown. Respawn markers are off.");
+                    reportedMissingNetworkManager = true;
                 }
+                return;
             }
-            if (cachedNetworkManager == null && !reportedMissingNetworkManager)
+            double currentTime = NetworkTime.time + networkManager.offsetNetworkTime;
+
+            if (!markersShown || Time.unscaledTime >= nextRefresh)
             {
-                LoggerInstance.Error("NetworkManagerMMO not found, so server time is unknown. Respawn countdowns and early respawns are off.");
-                reportedMissingNetworkManager = true;
+                RefreshMarkers(currentTime);
+                nextRefresh = Time.unscaledTime + RefreshSeconds;
             }
-
-            bool sceneChanged = lastSceneName != currentScene;
-
-            bool playerTeleported = false;
-            var player = Il2Cpp.Player.localPlayer;
-            if (player != null)
-            {
-                Vector3 currentPos = player.transform.position;
-                float distanceMoved = Vector3.Distance(currentPos, lastPlayerPosition);
-
-                if (distanceMoved > TELEPORT_DISTANCE_THRESHOLD)
-                {
-                    playerTeleported = true;
-                    lastPlayerPosition = currentPos;
-                }
-            }
-
-            if (cachedMonsters == null || sceneChanged || playerTeleported)
-            {
-                cachedMonsters = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Il2Cpp.Monster>());
-                lastSceneName = currentScene;
-
-                if (sceneChanged && player != null)
-                {
-                    lastPlayerPosition = player.transform.position;
-                }
-            }
-
-            double currentTime = 0;
-            bool hasServerTime = false;
-            if (cachedNetworkManager != null)
-            {
-                currentTime = NetworkTime.time + cachedNetworkManager.offsetNetworkTime;
-                hasServerTime = true;
-            }
-
-            UpdateRespawnMarkers();
-            if (hasServerTime)
-            {
-                UpdateMarkerText(currentTime);
-            }
-            UpdateMarkerVisibility();
-            HandleMarkerClicks();
+            if (!markersShown) ShowMarkers(true);
+            UpdateMarkerText(currentTime);
+            HandleMarkerClicks(currentTime);
         }
 
-        private void UpdateMarkerVisibility()
+        private void RefreshMarkers(double currentTime)
         {
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard == null) return;
-
-            bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
-
-            foreach (var marker in respawnMarkers.Values)
+            refreshCount++;
+            for (int i = monsters.Count - 1; i >= 0; i--)
             {
-                if (marker.markerObject != null)
+                var monster = monsters[i];
+                if (monster == null)
                 {
-                    marker.markerObject.SetActive(altHeld);
+                    // The last monster was already visited, so it can fill the gap.
+                    monsters[i] = monsters[monsters.Count - 1];
+                    monsters.RemoveAt(monsters.Count - 1);
+                    continue;
                 }
+
+                // A zone the player is not in is inactive, and its markers would stand where nobody looks.
+                if (monster.respawnTimeEnd <= currentTime || monster.health.current > 0 || !monster.gameObject.activeInHierarchy) continue;
+
+                if (!respawnMarkers.TryGetValue(monster.Pointer, out var marker))
+                {
+                    marker = CreateMarker(monster);
+                    respawnMarkers[monster.Pointer] = marker;
+                }
+                marker.respawnTime = monster.respawnTimeEnd;
+                marker.markerObject.transform.position = monster.transform.position;
+                marker.refreshSeen = refreshCount;
             }
+
+            foreach (var pair in respawnMarkers)
+            {
+                if (pair.Value.refreshSeen != refreshCount) expiredMarkers.Add(pair.Key);
+            }
+            RemoveExpiredMarkers();
         }
 
-        private void UpdateMarkerText(double currentTime)
-        {
-            foreach (var marker in respawnMarkers.Values)
-            {
-                if (marker.textComponent != null)
-                {
-                    double timeLeft = marker.respawnTime - currentTime;
-                    if (timeLeft > 0)
-                    {
-                        int minutes = (int)(timeLeft / 60);
-                        int seconds = (int)(timeLeft % 60);
-                        marker.textComponent.text = $"{marker.monsterName}\nLvl {marker.level} - {minutes:00}:{seconds:00}";
-                    }
-                    else
-                    {
-                        marker.textComponent.text = $"{marker.monsterName}\nLvl {marker.level} - Ready";
-                    }
-                }
-            }
-        }
-
-        private void UpdateRespawnMarkers()
-        {
-            var monsters = cachedMonsters;
-            if (monsters == null) return;
-
-            HashSet<uint> activeDeadMonsters = new HashSet<uint>();
-
-            Il2Cpp.NetworkManagerMMO networkManager = cachedNetworkManager;
-            double currentTime = 0;
-            bool hasServerTime = false;
-
-            if (networkManager != null)
-            {
-                currentTime = NetworkTime.time + networkManager.offsetNetworkTime;
-                hasServerTime = true;
-
-                var respawnedMarkers = respawnMarkers.Where(kvp => kvp.Value.respawnTime <= currentTime).Select(kvp => kvp.Key).ToList();
-                foreach (var id in respawnedMarkers)
-                {
-                    DestroyMarker(id);
-                }
-            }
-
-            foreach (var obj in monsters)
-            {
-                var monster = obj.Cast<Il2Cpp.Monster>();
-                bool isDead = monster.health != null && monster.health.current <= 0;
-
-                if (isDead && monster.respawn && hasServerTime && monster.respawnTimeEnd > currentTime)
-                {
-                    activeDeadMonsters.Add(monster.netId);
-
-                    if (!respawnMarkers.ContainsKey(monster.netId))
-                    {
-                        CreateMarker(monster);
-                    }
-                    else
-                    {
-                        var marker = respawnMarkers[monster.netId];
-                        marker.position = monster.transform.position;
-                        marker.respawnTime = monster.respawnTimeEnd;
-                        if (marker.markerObject != null)
-                        {
-                            marker.markerObject.transform.position = marker.position;
-                        }
-                    }
-                }
-            }
-
-            var markersToRemove = respawnMarkers.Keys.Where(id => !activeDeadMonsters.Contains(id)).ToList();
-            foreach (var id in markersToRemove)
-            {
-                DestroyMarker(id);
-            }
-        }
-
-        private void CreateMarker(Il2Cpp.Monster monster)
+        private RespawnMarker CreateMarker(Monster monster)
         {
             string monsterName = monster.name.Replace("(Clone)", "").Trim();
             int level = monster.level != null ? monster.level.current : 1;
-
-            Color textColor;
-            if (monster.isBoss)
-            {
-                textColor = new Color(0f, 1f, 1f, 1f);
-            }
-            else if (monster.isElite)
-            {
-                textColor = new Color(0.8f, 0.4f, 1f, 1f);
-            }
-            else
-            {
-                textColor = new Color(0.988f, 0.192f, 0.264f, 1f);
-            }
+            Color textColor = monster.isBoss ? BossColor : monster.isElite ? EliteColor : MonsterColor;
 
             GameObject markerObj = new GameObject($"RespawnMarker_{monster.netId}");
-            markerObj.transform.position = monster.transform.position;
 
             var textMesh = markerObj.AddComponent<TextMesh>();
-            textMesh.text = $"{monsterName}\nLvl {level}";
             textMesh.fontSize = 20;
             textMesh.color = textColor;
             textMesh.anchor = TextAnchor.MiddleCenter;
@@ -253,105 +173,75 @@ namespace MonsterRespawner
             var collider = markerObj.AddComponent<BoxCollider>();
             collider.size = new Vector3(4f, 1.2f, 0.1f);
 
-            var marker = new RespawnMarker
+            return new RespawnMarker
             {
-                netId = monster.netId,
+                monster = monster,
                 markerObject = markerObj,
                 textComponent = textMesh,
-                position = monster.transform.position,
-                monsterName = monsterName,
-                level = level,
-                isBoss = monster.isBoss,
-                isElite = monster.isElite,
-                respawnTime = monster.respawnTimeEnd,
-                textColor = textColor
+                label = $"{monsterName}\nLvl {level}"
             };
-
-            respawnMarkers[monster.netId] = marker;
         }
 
-        private void DestroyMarker(uint netId)
-        {
-            if (respawnMarkers.TryGetValue(netId, out var marker))
-            {
-                if (marker.markerObject != null)
-                {
-                    UnityEngine.Object.Destroy(marker.markerObject);
-                }
-                respawnMarkers.Remove(netId);
-            }
-        }
-
-        private void ClearAllMarkers()
+        private void UpdateMarkerText(double currentTime)
         {
             foreach (var marker in respawnMarkers.Values)
             {
-                if (marker.markerObject != null)
-                {
-                    UnityEngine.Object.Destroy(marker.markerObject);
-                }
+                double timeLeft = marker.respawnTime - currentTime;
+                int seconds = timeLeft > 0 ? (int)timeLeft : -1;
+                if (seconds == marker.shownSeconds) continue;
+
+                marker.shownSeconds = seconds;
+                marker.textComponent.text = seconds >= 0
+                    ? $"{marker.label} - {seconds / 60:00}:{seconds % 60:00}"
+                    : $"{marker.label} - Ready";
             }
-            respawnMarkers.Clear();
         }
 
-        private void HandleMarkerClicks()
+        private void ShowMarkers(bool show)
         {
+            foreach (var marker in respawnMarkers.Values)
+            {
+                marker.markerObject.SetActive(show);
+            }
+            markersShown = show;
+        }
+
+        private void RemoveExpiredMarkers()
+        {
+            foreach (var id in expiredMarkers)
+            {
+                var markerObject = respawnMarkers[id].markerObject;
+                if (markerObject != null)
+                {
+                    UnityEngine.Object.Destroy(markerObject);
+                }
+                respawnMarkers.Remove(id);
+            }
+            expiredMarkers.Clear();
+        }
+
+        private void HandleMarkerClicks(double currentTime)
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
+
+            var mainCamera = Camera.main;
             if (mainCamera == null) return;
 
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (mouse == null || keyboard == null) return;
+            Vector2 mousePos = mouse.position.ReadValue();
+            Ray ray = mainCamera.ScreenPointToRay(new Vector3(mousePos.x, mousePos.y, 0));
+            if (!Physics.Raycast(ray, out RaycastHit hit, 1000f)) return;
 
-            bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
-            if (!altHeld) return;
-
-            if (mouse.leftButton.wasPressedThisFrame)
+            foreach (var marker in respawnMarkers.Values)
             {
-                Vector2 mousePos = mouse.position.ReadValue();
-                Ray ray = mainCamera.ScreenPointToRay(new Vector3(mousePos.x, mousePos.y, 0));
-
-                RaycastHit hit;
-                if (Physics.Raycast(ray, out hit, 1000f))
+                if (marker.markerObject == hit.collider.gameObject)
                 {
-                    foreach (var marker in respawnMarkers.Values)
-                    {
-                        if (marker.markerObject == hit.collider.gameObject)
-                        {
-                            RespawnMonster(marker.netId);
-                            return;
-                        }
-                    }
+                    // respawnTimeEnd is a server-clock deadline, the same clock the marker
+                    // countdowns read. Backdating it by a second makes the monster eligible
+                    // on the next respawn check.
+                    marker.monster.respawnTimeEnd = currentTime - 1.0;
+                    return;
                 }
-            }
-        }
-
-        private void RespawnMonster(uint netId)
-        {
-            var monsters = cachedMonsters;
-            if (monsters == null) return;
-
-            Il2Cpp.Monster targetMonster = null;
-            foreach (var obj in monsters)
-            {
-                var monster = obj.Cast<Il2Cpp.Monster>();
-                if (monster.netId == netId)
-                {
-                    targetMonster = monster;
-                    break;
-                }
-            }
-
-            if (targetMonster == null) return;
-
-            if (targetMonster.respawn)
-            {
-                if (cachedNetworkManager == null) return;
-
-                // respawnTimeEnd is a server-clock deadline, the same clock the marker
-                // countdowns read. Backdating it by a second makes the monster eligible
-                // on the next respawn check.
-                targetMonster.respawnTimeEnd =
-                    NetworkTime.time + cachedNetworkManager.offsetNetworkTime - 1.0;
             }
         }
     }

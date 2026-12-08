@@ -1,9 +1,11 @@
-using MelonLoader;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using HarmonyLib;
 using Il2Cpp;
-using Il2CppInterop.Runtime.InteropTypes;
 using Il2CppFoW;
+using Il2CppMirror;
+using MelonLoader;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 [assembly: MelonInfo(typeof(MapEnhancer.MapEnhancer), "MapEnhancer", "0.1.0", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
@@ -12,35 +14,100 @@ namespace MapEnhancer
 {
     public class MapEnhancer : MelonMod
     {
-        private Il2CppSystem.Object[] cachedMonsters = null;
-        private string lastSceneName = "";
-        private Vector3 lastPlayerPosition = Vector3.zero;
-        private const float TELEPORT_DISTANCE_THRESHOLD = 50f;
-        private bool fogAttempted = false;
+        // A mark goes wrong when Mirror hides its monster from the host, which HostVisibilityPatch
+        // answers at once, and when its monster dies or respawns out of the player's view, which a
+        // sweep at this interval catches.
+        private const float SweepSeconds = 0.5f;
+
+        private static readonly Color BossColor = new Color(0f, 1f, 1f, 1f);
+        private static readonly Color DeadColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
+
+        // The map mark of every monster the game started, keyed by the monster's NetworkIdentity.
+        // Searching the scene for the monsters instead stalls the game for about 45 ms.
+        private static readonly Dictionary<IntPtr, MonsterMark> marks = new Dictionary<IntPtr, MonsterMark>();
+
+        private readonly List<IntPtr> destroyedMarks = new List<IntPtr>();
+        private bool inWorld;
+        private bool fogAttempted;
+        private float nextSweep;
+
+        private class MonsterMark
+        {
+            public GameObject monsterObject;
+            public Health health;
+            public SpriteRenderer renderer;
+            public bool showWhenDead;
+            public Color livingColor;
+            public bool? coloredDead;
+        }
+
+        [HarmonyPatch(typeof(Monster), nameof(Monster.Start))]
+        private static class MonsterStartPatch
+        {
+            private static void Postfix(Monster __instance)
+            {
+                if (!__instance.hasMinimapMark || __instance.minimapMark == null) return;
+
+                var renderer = __instance.minimapMark;
+                // The game never sets a mark's color, so this is its prefab color.
+                Color livingColor = renderer.color;
+                livingColor.a = 1f;
+                var mark = new MonsterMark
+                {
+                    monsterObject = __instance.gameObject,
+                    health = __instance.health,
+                    renderer = renderer,
+                    showWhenDead = __instance.isBoss || __instance.isElite,
+                    livingColor = __instance.isBoss ? BossColor : livingColor
+                };
+                marks[__instance.netIdentity.Pointer] = mark;
+                Apply(mark);
+            }
+        }
+
+        // Mirror switches every renderer of a monster off when it leaves the host player's view and
+        // on when it returns, the map mark included.
+        [HarmonyPatch(typeof(InterestManagement), nameof(InterestManagement.SetHostVisibility))]
+        private static class HostVisibilityPatch
+        {
+            private static void Postfix(NetworkIdentity identity)
+            {
+                if (marks.TryGetValue(identity.Pointer, out var mark)) Apply(mark);
+            }
+        }
 
         public override void OnInitializeMelon()
         {
             LoggerInstance.Msg("MapEnhancer initialized!");
         }
 
-        public override void OnUpdate()
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            // Only run in the World scene
-            string currentScene = SceneManager.GetActiveScene().name;
-            if (currentScene != "World")
+            if (sceneName == "World") inWorld = true;
+        }
+
+        public override void OnSceneWasUnloaded(int buildIndex, string sceneName)
+        {
+            if (sceneName == "World")
             {
-                // Clear cache when leaving World scene
-                if (lastSceneName == "World")
-                {
-                    cachedMonsters = null;
-                    fogAttempted = false;
-                }
-                lastSceneName = currentScene;
-                return;
+                inWorld = false;
+                fogAttempted = false;
             }
 
+            // The scene took its monsters with it.
+            foreach (var pair in marks)
+            {
+                if (pair.Value.monsterObject == null) destroyedMarks.Add(pair.Key);
+            }
+            RemoveDestroyedMarks();
+        }
+
+        public override void OnUpdate()
+        {
+            if (!inWorld) return;
+
             // Enable Veteran Awareness and remove fog of war
-            var player = Il2Cpp.Player.localPlayer;
+            var player = Player.localPlayer;
             if (player != null)
             {
                 if (!player.hasVeteranAwareness)
@@ -65,90 +132,48 @@ namespace MapEnhancer
                 }
             }
 
-            // Refresh cache on scene change or teleport
-            bool sceneChanged = lastSceneName != currentScene;
+            if (Time.unscaledTime < nextSweep) return;
+            nextSweep = Time.unscaledTime + SweepSeconds;
 
-            bool playerTeleported = false;
-            if (player != null)
+            foreach (var pair in marks)
             {
-                Vector3 currentPos = player.transform.position;
-                float distanceMoved = Vector3.Distance(currentPos, lastPlayerPosition);
-
-                if (distanceMoved > TELEPORT_DISTANCE_THRESHOLD)
+                var mark = pair.Value;
+                if (mark.monsterObject == null)
                 {
-                    playerTeleported = true;
-                    lastPlayerPosition = currentPos;
+                    destroyedMarks.Add(pair.Key);
+                }
+                else if (mark.monsterObject.activeInHierarchy)
+                {
+                    Apply(mark);
                 }
             }
+            RemoveDestroyedMarks();
+        }
 
-            if (cachedMonsters == null || sceneChanged || playerTeleported)
+        // Shows living monsters, and dead bosses and elites in grey. While the player is near a dead
+        // monster, the game hides its mark again before the frame is drawn.
+        private static void Apply(MonsterMark mark)
+        {
+            bool dead = mark.health.current <= 0;
+            bool show = !dead || mark.showWhenDead;
+            if (mark.renderer.enabled != show)
             {
-                cachedMonsters = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Il2Cpp.Monster>());
-                lastSceneName = currentScene;
-
-                if (sceneChanged && player != null)
-                {
-                    lastPlayerPosition = player.transform.position;
-                }
+                mark.renderer.enabled = show;
             }
-
-            // Enable map marks for all monsters with color coding
-            var monsters = cachedMonsters;
-
-            foreach (var obj in monsters)
+            if (mark.coloredDead != dead)
             {
-                var monster = obj.Cast<Il2Cpp.Monster>();
-
-                if (monster.hasMinimapMark && monster.minimapMark != null)
-                {
-                    bool isDead = monster.health != null && monster.health.current <= 0;
-                    bool isBossOrElite = monster.isBoss || monster.isElite;
-
-                    // Show dead bosses/elites with greyed out icon, hide regular dead monsters
-                    if (isDead)
-                    {
-                        if (isBossOrElite)
-                        {
-                            monster.minimapMark.enabled = true;
-                            monster.minimapMark.gameObject.SetActive(true);
-                            monster.minimapMark.color = new Color(0.3f, 0.3f, 0.3f, 0.5f); // Grey
-                        }
-                        else
-                        {
-                            monster.minimapMark.enabled = false;
-                        }
-                        continue;
-                    }
-
-                    // Force everything to be visible
-                    monster.minimapMark.enabled = true;
-                    monster.minimapMark.gameObject.SetActive(true);
-
-                    // Enable parent if it exists
-                    if (monster.minimapMark.transform.parent != null)
-                    {
-                        monster.minimapMark.transform.parent.gameObject.SetActive(true);
-                    }
-
-                    // Set color based on monster type
-                    Color color;
-                    if (monster.isBoss)
-                    {
-                        color = new Color(0f, 1f, 1f, 1f); // Cyan for bosses
-                    }
-                    else if (monster.isElite)
-                    {
-                        color = monster.minimapMark.color;
-                        color.a = 1f;
-                    }
-                    else
-                    {
-                        color = monster.minimapMark.color;
-                        color.a = 1f;
-                    }
-                    monster.minimapMark.color = color;
-                }
+                mark.renderer.color = dead ? DeadColor : mark.livingColor;
+                mark.coloredDead = dead;
             }
+        }
+
+        private void RemoveDestroyedMarks()
+        {
+            foreach (var key in destroyedMarks)
+            {
+                marks.Remove(key);
+            }
+            destroyedMarks.Clear();
         }
     }
 }

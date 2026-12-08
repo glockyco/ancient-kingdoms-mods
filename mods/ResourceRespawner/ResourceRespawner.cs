@@ -1,10 +1,11 @@
-using MelonLoader;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using HarmonyLib;
 using Il2Cpp;
 using Il2CppMirror;
+using MelonLoader;
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 [assembly: MelonInfo(typeof(ResourceRespawner.ResourceRespawner), "ResourceRespawner", "0.1.0", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
@@ -13,28 +14,8 @@ namespace ResourceRespawner
 {
     public class ResourceRespawner : MelonMod
     {
-        private Il2CppSystem.Object[] cachedGatherItems = null;
-        private Il2Cpp.NetworkManagerMMO cachedNetworkManager = null;
-        private bool reportedMissingNetworkManager = false;
-        private string lastSceneName = "";
-        private Vector3 lastPlayerPosition = Vector3.zero;
-        private const float TELEPORT_DISTANCE_THRESHOLD = 50f;
-
-        private Dictionary<int, RespawnMarker> respawnMarkers = new Dictionary<int, RespawnMarker>();
-        private Camera mainCamera;
-        private double lastKnownServerTime = 0;
-
-        private class RespawnMarker
-        {
-            public int instanceId;
-            public GameObject markerObject;
-            public TextMesh textComponent;
-            public Vector3 position;
-            public string resourceName;
-            public string resourceType;
-            public double respawnTime;
-            public Color textColor;
-        }
+        // While Alt is held, markers follow their spots at this interval. Countdowns tick every frame.
+        private const float RefreshSeconds = 0.5f;
 
         private static readonly Color COLOR_PLANT = new Color(0.518f, 0.8f, 0.086f, 1f);
         private static readonly Color COLOR_MINERAL = new Color(0.42f, 0.45f, 0.5f, 1f);
@@ -42,144 +23,134 @@ namespace ResourceRespawner
         private static readonly Color COLOR_CHEST = new Color(0.918f, 0.702f, 0.224f, 1f);
         private static readonly Color COLOR_OTHER = new Color(0.612f, 0.639f, 0.686f, 1f);
 
+        // Every gathering spot, added as the game starts it. Searching the scene instead stalls the
+        // game for about 45 ms. Destroyed spots are dropped on the next refresh.
+        private static readonly List<GatherItem> gatherItems = new List<GatherItem>();
+
+        private readonly Dictionary<IntPtr, RespawnMarker> respawnMarkers = new Dictionary<IntPtr, RespawnMarker>();
+        private readonly List<IntPtr> expiredMarkers = new List<IntPtr>();
+        private bool inWorld;
+        private bool markersShown;
+        private float nextRefresh;
+        private int refreshCount;
+        private bool reportedMissingNetworkManager;
+
+        private class RespawnMarker
+        {
+            public GatherItem gatherItem;
+            public GameObject markerObject;
+            public TextMesh textComponent;
+            public string label;
+            public double respawnTime;
+            public int shownSeconds = int.MinValue;
+            public int refreshSeen;
+        }
+
+        [HarmonyPatch(typeof(GatherItem), nameof(GatherItem.Start))]
+        private static class GatherItemStartPatch
+        {
+            private static void Postfix(GatherItem __instance) => gatherItems.Add(__instance);
+        }
+
         public override void OnInitializeMelon()
         {
             LoggerInstance.Msg("ResourceRespawner initialized!");
             LoggerInstance.Msg("Hold Alt to show resource respawn markers, then left-click to respawn");
         }
 
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+        {
+            if (sceneName == "World") inWorld = true;
+        }
+
+        public override void OnSceneWasUnloaded(int buildIndex, string sceneName)
+        {
+            if (sceneName == "World")
+            {
+                inWorld = false;
+                markersShown = false;
+            }
+
+            // The scene took its spots and markers with it.
+            gatherItems.RemoveAll(gatherItem => gatherItem == null);
+            foreach (var pair in respawnMarkers)
+            {
+                if (pair.Value.markerObject == null) expiredMarkers.Add(pair.Key);
+            }
+            RemoveExpiredMarkers();
+        }
+
         public override void OnUpdate()
         {
-            string currentScene = SceneManager.GetActiveScene().name;
-            if (currentScene != "World")
+            if (!inWorld) return;
+
+            var keyboard = Keyboard.current;
+            bool altHeld = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
+            if (!altHeld)
             {
-                if (lastSceneName == "World")
-                {
-                    cachedGatherItems = null;
-                    cachedNetworkManager = null;
-                    ClearAllMarkers();
-                }
-                lastSceneName = currentScene;
+                if (markersShown) ShowMarkers(false);
                 return;
             }
 
-            if (mainCamera == null)
+            var networkManager = NetworkManager.singleton?.TryCast<NetworkManagerMMO>();
+            if (networkManager == null)
             {
-                mainCamera = Camera.main;
-            }
-
-            if (cachedNetworkManager == null)
-            {
-                var allNetworkManagers = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Il2Cpp.NetworkManagerMMO>());
-                if (allNetworkManagers != null && allNetworkManagers.Length > 0)
+                if (!reportedMissingNetworkManager)
                 {
-                    cachedNetworkManager = allNetworkManagers[0].Cast<Il2Cpp.NetworkManagerMMO>();
+                    LoggerInstance.Error("NetworkManagerMMO not found, so server time is unknown. Cooldown markers are off.");
+                    reportedMissingNetworkManager = true;
                 }
+                return;
             }
-            if (cachedNetworkManager == null && !reportedMissingNetworkManager)
+            double currentTime = NetworkTime.time + networkManager.offsetNetworkTime;
+
+            if (!markersShown || Time.unscaledTime >= nextRefresh)
             {
-                LoggerInstance.Error("NetworkManagerMMO not found, so server time is unknown. Cooldown markers are off.");
-                reportedMissingNetworkManager = true;
+                RefreshMarkers(currentTime);
+                nextRefresh = Time.unscaledTime + RefreshSeconds;
             }
-
-            bool sceneChanged = lastSceneName != currentScene;
-
-            bool playerTeleported = false;
-            var player = Il2Cpp.Player.localPlayer;
-            if (player != null)
-            {
-                Vector3 currentPos = player.transform.position;
-                float distanceMoved = Vector3.Distance(currentPos, lastPlayerPosition);
-
-                if (distanceMoved > TELEPORT_DISTANCE_THRESHOLD)
-                {
-                    playerTeleported = true;
-                    lastPlayerPosition = currentPos;
-                }
-            }
-
-            if (cachedGatherItems == null || sceneChanged || playerTeleported)
-            {
-                cachedGatherItems = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Il2Cpp.GatherItem>());
-                lastSceneName = currentScene;
-
-                if (sceneChanged && player != null)
-                {
-                    lastPlayerPosition = player.transform.position;
-                }
-            }
-
-            double currentTime = 0;
-            bool hasServerTime = false;
-            if (cachedNetworkManager != null)
-            {
-                currentTime = NetworkTime.time + cachedNetworkManager.offsetNetworkTime;
-                hasServerTime = true;
-                lastKnownServerTime = currentTime;
-            }
-
-            UpdateRespawnMarkers(currentTime, hasServerTime);
-            if (hasServerTime)
-            {
-                UpdateMarkerText(currentTime);
-            }
-            UpdateMarkerVisibility();
-            HandleMarkerClicks();
+            if (!markersShown) ShowMarkers(true);
+            UpdateMarkerText(currentTime);
+            HandleMarkerClicks(currentTime);
         }
 
-        private void UpdateRespawnMarkers(double currentTime, bool hasServerTime)
+        private void RefreshMarkers(double currentTime)
         {
-            var gatherItems = cachedGatherItems;
-            if (gatherItems == null) return;
-
-            HashSet<int> activeCooldownItems = new HashSet<int>();
-
-            if (hasServerTime)
+            refreshCount++;
+            for (int i = gatherItems.Count - 1; i >= 0; i--)
             {
-                var respawnedMarkers = respawnMarkers.Where(kvp => kvp.Value.respawnTime <= currentTime).Select(kvp => kvp.Key).ToList();
-                foreach (var id in respawnedMarkers)
+                var gatherItem = gatherItems[i];
+                if (gatherItem == null)
                 {
-                    DestroyMarker(id);
+                    // The last spot was already visited, so it can fill the gap.
+                    gatherItems[i] = gatherItems[gatherItems.Count - 1];
+                    gatherItems.RemoveAt(gatherItems.Count - 1);
+                    continue;
                 }
-            }
 
-            foreach (var obj in gatherItems)
-            {
-                var gatherItem = obj.Cast<Il2Cpp.GatherItem>();
-                bool onCooldown = hasServerTime && !gatherItem.spawnReady && gatherItem.timeToReady > 0.0 && gatherItem.timeToReady > currentTime;
+                // A zone the player is not in is inactive, and its markers would stand where nobody looks.
+                if (gatherItem.spawnReady || gatherItem.timeToReady <= currentTime || !gatherItem.gameObject.activeInHierarchy) continue;
 
-                if (onCooldown)
+                if (!respawnMarkers.TryGetValue(gatherItem.Pointer, out var marker))
                 {
-                    int instanceId = gatherItem.GetInstanceID();
-                    activeCooldownItems.Add(instanceId);
-
-                    if (!respawnMarkers.ContainsKey(instanceId))
-                    {
-                        CreateMarker(gatherItem, instanceId);
-                    }
-                    else
-                    {
-                        var marker = respawnMarkers[instanceId];
-                        marker.position = gatherItem.transform.position;
-                        marker.respawnTime = gatherItem.timeToReady;
-                        if (marker.markerObject != null)
-                        {
-                            marker.markerObject.transform.position = marker.position;
-                        }
-                    }
+                    marker = CreateMarker(gatherItem);
+                    respawnMarkers[gatherItem.Pointer] = marker;
                 }
+                marker.respawnTime = gatherItem.timeToReady;
+                marker.markerObject.transform.position = gatherItem.transform.position;
+                marker.refreshSeen = refreshCount;
             }
 
-            var markersToRemove = respawnMarkers.Keys.Where(id => !activeCooldownItems.Contains(id)).ToList();
-            foreach (var id in markersToRemove)
+            foreach (var pair in respawnMarkers)
             {
-                DestroyMarker(id);
+                if (pair.Value.refreshSeen != refreshCount) expiredMarkers.Add(pair.Key);
             }
+            RemoveExpiredMarkers();
         }
 
-        private void CreateMarker(Il2Cpp.GatherItem gatherItem, int instanceId)
+        private RespawnMarker CreateMarker(GatherItem gatherItem)
         {
-            string name = string.IsNullOrEmpty(gatherItem.nameGatherItem) 
+            string name = string.IsNullOrEmpty(gatherItem.nameGatherItem)
                 ? gatherItem.name.Replace("(Clone)", "").Trim()
                 : gatherItem.nameGatherItem;
 
@@ -212,11 +183,9 @@ namespace ResourceRespawner
                 textColor = COLOR_OTHER;
             }
 
-            GameObject markerObj = new GameObject($"ResourceRespawnMarker_{instanceId}");
-            markerObj.transform.position = gatherItem.transform.position;
+            GameObject markerObj = new GameObject($"ResourceRespawnMarker_{gatherItem.GetInstanceID()}");
 
             var textMesh = markerObj.AddComponent<TextMesh>();
-            textMesh.text = $"{name}\n{resourceType}";
             textMesh.fontSize = 20;
             textMesh.color = textColor;
             textMesh.anchor = TextAnchor.MiddleCenter;
@@ -232,132 +201,75 @@ namespace ResourceRespawner
             var collider = markerObj.AddComponent<BoxCollider>();
             collider.size = new Vector3(4f, 1.2f, 0.1f);
 
-            var marker = new RespawnMarker
+            return new RespawnMarker
             {
-                instanceId = instanceId,
+                gatherItem = gatherItem,
                 markerObject = markerObj,
                 textComponent = textMesh,
-                position = gatherItem.transform.position,
-                resourceName = name,
-                resourceType = resourceType,
-                respawnTime = gatherItem.timeToReady,
-                textColor = textColor
+                label = $"{name}\n{resourceType}"
             };
-
-            respawnMarkers[instanceId] = marker;
         }
 
         private void UpdateMarkerText(double currentTime)
         {
             foreach (var marker in respawnMarkers.Values)
             {
-                if (marker.textComponent != null)
-                {
-                    double timeLeft = marker.respawnTime - currentTime;
-                    if (timeLeft > 0)
-                    {
-                        int minutes = (int)(timeLeft / 60);
-                        int seconds = (int)(timeLeft % 60);
-                        marker.textComponent.text = $"{marker.resourceName}\n{marker.resourceType} - {minutes:00}:{seconds:00}";
-                    }
-                    else
-                    {
-                        marker.textComponent.text = $"{marker.resourceName}\n{marker.resourceType} - Ready";
-                    }
-                }
+                double timeLeft = marker.respawnTime - currentTime;
+                int seconds = timeLeft > 0 ? (int)timeLeft : -1;
+                if (seconds == marker.shownSeconds) continue;
+
+                marker.shownSeconds = seconds;
+                marker.textComponent.text = seconds >= 0
+                    ? $"{marker.label} - {seconds / 60:00}:{seconds % 60:00}"
+                    : $"{marker.label} - Ready";
             }
         }
 
-        private void UpdateMarkerVisibility()
+        private void ShowMarkers(bool show)
         {
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard == null) return;
-
-            bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
-
             foreach (var marker in respawnMarkers.Values)
             {
-                if (marker.markerObject != null)
-                {
-                    marker.markerObject.SetActive(altHeld);
-                }
+                marker.markerObject.SetActive(show);
             }
+            markersShown = show;
         }
 
-        private void HandleMarkerClicks()
+        private void RemoveExpiredMarkers()
         {
+            foreach (var id in expiredMarkers)
+            {
+                var markerObject = respawnMarkers[id].markerObject;
+                if (markerObject != null)
+                {
+                    UnityEngine.Object.Destroy(markerObject);
+                }
+                respawnMarkers.Remove(id);
+            }
+            expiredMarkers.Clear();
+        }
+
+        private void HandleMarkerClicks(double currentTime)
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
+
+            var mainCamera = Camera.main;
             if (mainCamera == null) return;
 
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (mouse == null || keyboard == null) return;
+            Vector2 mousePos = mouse.position.ReadValue();
+            Ray ray = mainCamera.ScreenPointToRay(new Vector3(mousePos.x, mousePos.y, 0));
+            if (!Physics.Raycast(ray, out RaycastHit hit, 1000f)) return;
 
-            bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
-            if (!altHeld) return;
-
-            if (mouse.leftButton.wasPressedThisFrame)
-            {
-                Vector2 mousePos = mouse.position.ReadValue();
-                Ray ray = mainCamera.ScreenPointToRay(new Vector3(mousePos.x, mousePos.y, 0));
-
-                RaycastHit hit;
-                if (Physics.Raycast(ray, out hit, 1000f))
-                {
-                    foreach (var marker in respawnMarkers.Values)
-                    {
-                        if (marker.markerObject == hit.collider.gameObject)
-                        {
-                            RespawnResource(marker.instanceId);
-                            return;
-                        }
-                    }
-                }
-            }
-        }
-
-        private void RespawnResource(int instanceId)
-        {
-            var gatherItems = cachedGatherItems;
-            if (gatherItems == null) return;
-
-            Il2Cpp.GatherItem targetGatherItem = null;
-            foreach (var obj in gatherItems)
-            {
-                var gatherItem = obj.Cast<Il2Cpp.GatherItem>();
-                if (gatherItem.GetInstanceID() == instanceId)
-                {
-                    targetGatherItem = gatherItem;
-                    break;
-                }
-            }
-
-            if (targetGatherItem == null) return;
-
-            targetGatherItem.NetworktimeToReady = lastKnownServerTime - 1.0;
-        }
-
-        private void DestroyMarker(int instanceId)
-        {
-            if (respawnMarkers.TryGetValue(instanceId, out var marker))
-            {
-                if (marker.markerObject != null)
-                {
-                    UnityEngine.Object.Destroy(marker.markerObject);
-                }
-                respawnMarkers.Remove(instanceId);
-            }
-        }
-
-        private void ClearAllMarkers()
-        {
             foreach (var marker in respawnMarkers.Values)
             {
-                if (marker.markerObject != null)
+                if (marker.markerObject == hit.collider.gameObject)
                 {
-                    UnityEngine.Object.Destroy(marker.markerObject);
+                    // timeToReady is a server-clock deadline. Backdating it makes the spot ready
+                    // on the game's next check.
+                    marker.gatherItem.NetworktimeToReady = currentTime - 1.0;
+                    return;
                 }
             }
-            respawnMarkers.Clear();
         }
     }
 }
