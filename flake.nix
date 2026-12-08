@@ -50,7 +50,7 @@
             # pnpm 10 cannot switch to pnpm 12, because it skips the install
             # script that puts pnpm 12's native binary in place, and the locked
             # nixpkgs stops at pnpm 11.
-            pkgs.nodejs_24
+            pkgs.nodejs_26
             pkgs.pnpm_11
 
             # Ad-hoc inspection of website/data/compendium.db.
