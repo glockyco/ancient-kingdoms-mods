@@ -14,22 +14,24 @@
 <div class="space-y-1">
   <h3 class="font-semibold">{statName("block_chance")}</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >{amount < 0 ? "Subtracts" : "Adds"}
+    <span class="block">
+      {amount < 0 ? "Subtracts" : "Adds"}
       {formatStat("block_chance", Math.abs(amount))}
       {amount < 0 ? "from" : "to"} the affected character's Block Chance at rank
       {skill.max_level}{skill.scales_with_charisma
         ? ", before Charisma scaling"
         : ""}. Total Block Chance {amount < 0
         ? "cannot fall below 0%"
-        : "cannot exceed 80%"}. It applies only to physical hits.</span
-    >
-    <span class="block"
-      >See <a
+        : "cannot exceed 80%"}. It applies only to physical hits.
+    </span>
+    <span class="block">
+      See <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance">resistance and avoidance</a
+        href="/mechanics/combat#avoidance"
       >
-      for how level difference and Accuracy change the final chance.</span
-    >
+        resistance and avoidance
+      </a>
+      for how level difference and Accuracy change the final chance.
+    </span>
   </p>
 </div>

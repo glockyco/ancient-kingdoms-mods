@@ -47,13 +47,13 @@
       <p class="text-muted-foreground mt-1">{data.profession.description}</p>
 
       <div class="flex flex-wrap items-center gap-4 mt-3 text-muted-foreground">
-        <span
-          >Each new area adds {formatNumber(
+        <span>
+          Each new area adds {formatNumber(
             100 / (data.profession.tracking_denominator ?? data.areas.length),
             { decimals: 2 },
           )}% Exploring, rounded. Discover {data.profession
-            .tracking_denominator} areas to reach 100%.</span
-        >
+            .tracking_denominator} areas to reach 100%.
+        </span>
         {#if data.profession.achievement_id}
           <AchievementLink
             achievementId={data.profession.achievement_id}
@@ -119,9 +119,9 @@
               </td>
               <td class="p-3 text-right">
                 {#if area.discovery_exp}
-                  <MechanicsLink section="experience"
-                    >{formatNumber(area.discovery_exp)}</MechanicsLink
-                  >
+                  <MechanicsLink section="experience">
+                    {formatNumber(area.discovery_exp)}
+                  </MechanicsLink>
                 {:else}
                   <span class="text-muted-foreground">—</span>
                 {/if}

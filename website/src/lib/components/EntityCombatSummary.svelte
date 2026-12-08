@@ -82,8 +82,9 @@
             <Skull class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("poison_resist")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(poisonResist)}</span
-          >
+          <span class="text-lg font-semibold">
+            {formatNumber(poisonResist)}
+          </span>
         </div>
         <div class="flex items-center gap-3" title="Fire Resist">
           <span
@@ -113,9 +114,9 @@
             <Skull class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("disease_resist")}: </span>
-          <span class="text-lg font-semibold"
-            >{formatNumber(diseaseResist)}</span
-          >
+          <span class="text-lg font-semibold">
+            {formatNumber(diseaseResist)}
+          </span>
         </div>
       </div>
 
@@ -169,9 +170,9 @@
             <Sparkles class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("spell_power")}: </span>
-          <span class="min-w-0 text-lg font-semibold break-words"
-            >{formatNumber(magicDamage)}</span
-          >
+          <span class="min-w-0 text-lg font-semibold break-words">
+            {formatNumber(magicDamage)}
+          </span>
         </div>
         <div
           class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"

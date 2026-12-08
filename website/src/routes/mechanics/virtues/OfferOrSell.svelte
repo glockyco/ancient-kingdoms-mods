@@ -61,8 +61,10 @@
           y={H - pad.b + 19}
           display={t > 8 ? "none" : undefined}
           text-anchor="middle"
-          class="fill-muted-foreground text-[16px]">{t}</text
+          class="fill-muted-foreground text-[16px]"
         >
+          {t}
+        </text>
         <line
           y1={y(t)}
           y2={y(t)}
@@ -74,8 +76,10 @@
           x={pad.l - 8}
           y={y(t) + 4}
           text-anchor="end"
-          class="fill-muted-foreground text-[16px]">{t}</text
+          class="fill-muted-foreground text-[16px]"
         >
+          {t}
+        </text>
       {/each}
       <line
         x1={x(0.02)}
@@ -94,38 +98,45 @@
           fill="currentColor"
           fill-opacity="0.8"
           class={getQualityTextColorClass(p.quality)}
-          ><title
-            >{p.name}: {formatNumber(p.offered, { decimals: 2 })} offered, {formatNumber(
+        >
+          <title>
+            {p.name}: {formatNumber(p.offered, { decimals: 2 })} offered, {formatNumber(
               p.sold,
               { decimals: 2 },
-            )} sold</title
-          ></circle
-        >
+            )} sold
+          </title>
+        </circle>
       {/each}
       <text
         x={x(0.03)}
         y={y(25)}
-        class="fill-pink-400 text-[17px] font-semibold">Offering Wins</text
+        class="fill-pink-400 text-[17px] font-semibold"
       >
+        Offering Wins
+      </text>
       <text
         x={x(7)}
         y={y(0.05)}
         text-anchor="end"
-        class="fill-amber-400 text-[17px] font-semibold">Selling Wins</text
+        class="fill-amber-400 text-[17px] font-semibold"
       >
+        Selling Wins
+      </text>
       <text
         x={(pad.l + W - pad.r) / 2}
         y={H - 6}
         text-anchor="middle"
         class="fill-muted-foreground text-[16px]"
-        >Points If You Sell It and Offer the Gold</text
       >
+        Points If You Sell It and Offer the Gold
+      </text>
       <text
         transform="translate(12 {(pad.t + H - pad.b) / 2}) rotate(-90)"
         text-anchor="middle"
         class="fill-muted-foreground text-[16px]"
-        >Points If You Offer the Item</text
       >
+        Points If You Offer the Item
+      </text>
     </svg>
     <figcaption class="text-center text-sm text-muted-foreground">
       Selling assumes the full 25% Charisma bonus. Hover a dot for its item.

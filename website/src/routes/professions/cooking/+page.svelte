@@ -170,12 +170,12 @@
     <!-- Source: server-scripts/Player.cs:16181-16183,16207-16223,16246-16249,15129-15156 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
     <p class="text-muted-foreground">
       <span class="block">Baking needs room for the food.</span>
-      <span class="block"
-        >You spend ingredients before you know whether baking succeeds.</span
-      >
-      <span class="block"
-        >A failed bake shows burned food in the oven, but gives you no food.</span
-      >
+      <span class="block">
+        You spend ingredients before you know whether baking succeeds.
+      </span>
+      <span class="block">
+        A failed bake shows burned food in the oven, but gives you no food.
+      </span>
     </p>
     <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
     <p class="text-muted-foreground">
@@ -189,8 +189,9 @@
       <a
         href="/mechanics/regional-events#invasions"
         class="text-blue-600 hover:underline dark:text-blue-400"
-        >cooking request</a
-      > while that regional event runs.
+      >
+        cooking request
+      </a> while that regional event runs.
     </p>
   </section>
 
@@ -263,9 +264,9 @@
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">
         <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground"
-          >{cookingSkillGainChancePercent(skillLevel).toFixed(0)}%</span
-        >
+        <span class="font-mono text-foreground">
+          {cookingSkillGainChancePercent(skillLevel).toFixed(0)}%
+        </span>
         <span class="text-xs">(per success)</span>
       </div>
     </div>
@@ -296,21 +297,21 @@
           </div>
           <div class="p-3 border-t">
             {#if skillGain}
-              <span class="font-mono"
-                >{formatRange(
+              <span class="font-mono">
+                {formatRange(
                   `${skillGain.min.toFixed(2)}%`,
                   `${skillGain.max.toFixed(2)}%`,
-                )}</span
-              >
+                )}
+              </span>
             {:else}
               <span class="text-muted-foreground">—</span>
             {/if}
           </div>
           <div class="p-3 text-right border-t">
             {#if xp}
-              <MechanicsLink section="experience"
-                >{formatNumber(xp)}</MechanicsLink
-              >
+              <MechanicsLink section="experience">
+                {formatNumber(xp)}
+              </MechanicsLink>
             {:else}
               <span class="text-muted-foreground">—</span>
             {/if}
@@ -422,9 +423,9 @@
                       imageAvailable={mat.visual_public_path}
                       quality={mat.quality}
                     />
-                    <span class="text-muted-foreground"
-                      >×{formatNumber(mat.amount)}</span
-                    >
+                    <span class="text-muted-foreground">
+                      ×{formatNumber(mat.amount)}
+                    </span>
                   </span>
                 {/each}
               </div>

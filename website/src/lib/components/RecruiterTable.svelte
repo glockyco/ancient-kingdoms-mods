@@ -60,9 +60,9 @@
       {#if row.original.preferred_race && classCanBe(cls, row.original.preferred_race)}
         {row.original.preferred_race}
       {:else}
-        <span class="text-muted-foreground"
-          >Any race available to this class</span
-        >
+        <span class="text-muted-foreground">
+          Any race available to this class
+        </span>
       {/if}
     {:else if row.original.preferred_race}
       {row.original.preferred_race}
@@ -73,8 +73,9 @@
     <a
       href="/zones/{row.original.zone_id}"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >{row.original.zone_name}</a
     >
+      {row.original.zone_name}
+    </a>
   {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.npc_id} entityType="npc" compact={true} />
   {:else}

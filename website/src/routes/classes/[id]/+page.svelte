@@ -558,9 +558,9 @@
       class="whitespace-nowrap"
     />
   {:else if cell.column.id === "category"}
-    <span class="text-muted-foreground"
-      >{getSkillCategoryDisplay(row.original)}</span
-    >
+    <span class="text-muted-foreground">
+      {getSkillCategoryDisplay(row.original)}
+    </span>
   {:else if cell.column.id === "level_required"}
     <span class="ml-auto">
       {#if row.original.level_required > 0}
@@ -579,14 +579,15 @@
           {row.original.prerequisite_skill_name ??
             row.original.prerequisite_skill_id}
         </a>
-        <span class="text-muted-foreground"
-          >rank {row.original.prerequisite_level}</span
-        >
+        <span class="text-muted-foreground">
+          rank {row.original.prerequisite_level}
+        </span>
       {/if}
       {#if row.original.prerequisite2_skill_id}
         {#if row.original.prerequisite_skill_id}<span
             class="text-muted-foreground"
-            >,
+          >
+            ,
           </span>{/if}
         <a
           href="/skills/{row.original.prerequisite2_skill_id}"
@@ -595,9 +596,9 @@
           {row.original.prerequisite2_skill_name ??
             row.original.prerequisite2_skill_id}
         </a>
-        <span class="text-muted-foreground"
-          >rank {row.original.prerequisite2_level}</span
-        >
+        <span class="text-muted-foreground">
+          rank {row.original.prerequisite2_level}
+        </span>
       {/if}
       {#if !row.original.prerequisite_skill_id && !row.original.prerequisite2_skill_id}
         <span class="text-muted-foreground">—</span>
@@ -612,9 +613,9 @@
       {/if}
     </span>
   {:else if cell.column.id === "skill_type"}
-    <span class="text-muted-foreground"
-      >{formatSkillType(String(cell.getValue()))}</span
-    >
+    <span class="text-muted-foreground">
+      {formatSkillType(String(cell.getValue()))}
+    </span>
   {:else if cell.column.id === "cost"}
     <span class="ml-auto">
       {#if cell.getValue() === "—"}
@@ -974,8 +975,9 @@
         <a
           href="/mercenaries/{data.class.id}_mercenary"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >{data.class.name} Mercenary</a
-        > page.
+        >
+          {data.class.name} Mercenary
+        </a> page.
       </p>
     {/if}
   </div>
@@ -1024,8 +1026,9 @@
         <a
           href="/mechanics/character#attributes"
           class="mt-3 inline-block text-blue-600 dark:text-blue-400 hover:underline"
-          >Attribute Rules</a
         >
+          Attribute Rules
+        </a>
       </div>
       <div class="rounded-lg border bg-muted/30 p-4">
         <h3 class="font-semibold">Off-Hand</h3>
@@ -1049,8 +1052,9 @@
                 <a
                   href={rule.href}
                   class="mt-1 block w-fit text-blue-600 dark:text-blue-400 hover:underline"
-                  >{rule.linkText}</a
                 >
+                  {rule.linkText}
+                </a>
               {/if}
             </li>
           {/each}

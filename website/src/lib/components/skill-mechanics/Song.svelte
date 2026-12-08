@@ -28,8 +28,9 @@
     <a
       href="/skills/lingering_melody"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >Lingering Melody</a
     >
+      Lingering Melody
+    </a>
     lengthens this duration.
   </p>
 </div>
@@ -37,25 +38,29 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Active Song Limit</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >A Bard sustains two songs by default (the Active Songs value in your
-      character window).</span
-    >
-    <span class="block"
-      >Starting another song at the limit ends the song you renewed longest ago.</span
-    >
-    <span class="block"
-      >Learning
+    <span class="block">
+      A Bard sustains two songs by default (the Active Songs value in your
+      character window).
+    </span>
+    <span class="block">
+      Starting another song at the limit ends the song you renewed longest ago.
+    </span>
+    <span class="block">
+      Learning
       <a
         href="/skills/polyphony"
-        class="text-blue-600 dark:text-blue-400 hover:underline">Polyphony</a
+        class="text-blue-600 dark:text-blue-400 hover:underline"
       >
-      removes the limit.</span
-    >
+        Polyphony
+      </a>
+      removes the limit.
+    </span>
     See
     <a
       href="/mechanics/bard#songs"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Bard Songs</a
-    >.
+      class="text-blue-600 dark:text-blue-400 hover:underline"
+    >
+      Bard Songs
+    </a>.
   </p>
 </div>

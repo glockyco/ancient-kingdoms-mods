@@ -267,8 +267,9 @@
                 />
               {:else if obj.type === "deliver" && obj.targetId}
                 <span class="text-muted-foreground">Deliver</span>
-                {#if obj.amount > 0}<span>{formatNumber(obj.amount)}×</span
-                  >{/if}
+                {#if obj.amount > 0}<span>
+                    {formatNumber(obj.amount)}×
+                  </span>{/if}
                 <MapItemLink
                   itemId={obj.targetId}
                   itemName={obj.targetName}
@@ -315,16 +316,15 @@
                     {obj.targetName}{obj.zoneName ? ` in ${obj.zoneName}` : ""}
                   </button>
                 {:else}
-                  <span
-                    >{obj.targetName}{obj.zoneName
-                      ? ` in ${obj.zoneName}`
-                      : ""}</span
-                  >
+                  <span>
+                    {obj.targetName}{obj.zoneName ? ` in ${obj.zoneName}` : ""}
+                  </span>
                 {/if}
               {:else}
                 <span class="text-muted-foreground">{obj.type}</span>
-                {#if obj.amount > 1}<span>{formatNumber(obj.amount)}×</span
-                  >{/if}
+                {#if obj.amount > 1}<span>
+                    {formatNumber(obj.amount)}×
+                  </span>{/if}
                 <span class="truncate">{obj.targetName}</span>
               {/if}
             </div>
@@ -409,9 +409,9 @@
                 class="truncate"
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-muted-foreground"
-                >{item.classSpecific}</span
-              >
+              <span class="shrink-0 text-muted-foreground">
+                {item.classSpecific}
+              </span>
             </div>
           {/each}
         </div>

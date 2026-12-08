@@ -119,7 +119,8 @@
     <a
       href="/mechanics/reputation"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >how reputation works</a
-    > for the tiers and formulas.
+    >
+      how reputation works
+    </a> for the tiers and formulas.
   </p>
 </div>

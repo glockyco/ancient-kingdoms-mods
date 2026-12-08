@@ -28,15 +28,15 @@
   <div
     class="flex items-center justify-between gap-3 text-xs text-muted-foreground"
   >
-    <span class="flex items-center gap-1.5"
-      ><DoorOpen class="size-3.5" aria-hidden="true" /> Chamber 1 opens</span
-    >
-    <span class="hidden text-center sm:block"
-      >One timer for all {roomCount} chambers</span
-    >
-    <span class="flex items-center gap-1.5"
-      ><Hourglass class="size-3.5" aria-hidden="true" /> Time is up</span
-    >
+    <span class="flex items-center gap-1.5">
+      <DoorOpen class="size-3.5" aria-hidden="true" /> Chamber 1 opens
+    </span>
+    <span class="hidden text-center sm:block">
+      One timer for all {roomCount} chambers
+    </span>
+    <span class="flex items-center gap-1.5">
+      <Hourglass class="size-3.5" aria-hidden="true" /> Time is up
+    </span>
   </div>
   <div
     class="relative h-4 overflow-hidden rounded-full bg-muted"
@@ -60,8 +60,10 @@
             : '-translate-x-1/2'} {index % 2 === 1 && index !== marks.length - 1
           ? 'hidden sm:block'
           : ''}"
-        style:left={`${(mark / seconds) * 100}%`}>{clock(mark)}</span
+        style:left={`${(mark / seconds) * 100}%`}
       >
+        {clock(mark)}
+      </span>
     {/each}
   </div>
   <p class="text-sm text-muted-foreground sm:hidden">
@@ -75,9 +77,9 @@
   <!-- Source: server-scripts/MadMageTower.cs:StartTrial,Expired — the timer starts when chamber 1 begins and stops ending the run once the guardian's reward has been given. -->
   <p class="flex items-start gap-2 text-sm">
     <Flag class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-    <span
-      >Kill the final guardian before {clock(seconds)}. After it dies the timer
-      no longer ends your run.</span
-    >
+    <span>
+      Kill the final guardian before {clock(seconds)}. After it dies the timer
+      no longer ends your run.
+    </span>
   </p>
 </div>

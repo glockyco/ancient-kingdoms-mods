@@ -104,8 +104,10 @@
         -->{@const monster =
           entity as MonsterMapEntity}<!--
         -->{#if typeName}<span
-            class="ml-1">Lv. {monster.level}</span
-          >{:else}Lv. {monster.level}{/if}<!--
+            class="ml-1"
+          >
+            Lv. {monster.level}
+          </span>{:else}Lv. {monster.level}{/if}<!--
       -->{:else if entity.type === "gathering_plant" || entity.type === "gathering_mineral" || entity.type === "gathering_fish"}<!--
         -->{@const gathering =
           entity as GatheringMapEntity}<!--

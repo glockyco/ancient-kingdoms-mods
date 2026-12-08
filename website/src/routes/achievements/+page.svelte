@@ -122,9 +122,9 @@
                 class="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-foreground/75 hover:bg-amber-500/10 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-amber-300"
               >
                 <span>{group.name}</span>
-                <span class="text-xs tabular-nums"
-                  >{formatNumber(group.achievements.length)}</span
-                >
+                <span class="text-xs tabular-nums">
+                  {formatNumber(group.achievements.length)}
+                </span>
               </a>
             </li>
           {/each}

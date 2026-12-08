@@ -43,13 +43,15 @@
 
 <div class={className}>
   <table class="w-full border-collapse text-sm">
-    <thead
-      ><tr class="border-b"
-        ><th class="p-2 text-left font-medium text-foreground">Group</th><th
-          class="p-2 text-left font-medium text-foreground">Guards</th
-        ><th class="p-2 text-left font-medium text-foreground">Support</th></tr
-      ></thead
-    >
+    <thead>
+      <tr class="border-b">
+        <th class="p-2 text-left font-medium text-foreground">Group</th><th
+          class="p-2 text-left font-medium text-foreground"
+        >
+          Guards
+        </th><th class="p-2 text-left font-medium text-foreground">Support</th>
+      </tr>
+    </thead>
     <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
       {#each groups as group (group.name)}
         <tr class="border-b align-middle last:border-0">

@@ -256,11 +256,11 @@
               <div
                 class="flex items-center gap-2 shrink-0 text-sm text-muted-foreground"
               >
-                <span
-                  >Lv {dropper.levelMin}{dropper.levelMax !== dropper.levelMin
+                <span>
+                  Lv {dropper.levelMin}{dropper.levelMax !== dropper.levelMin
                     ? `-${dropper.levelMax}`
-                    : ""}</span
-                >
+                    : ""}
+                </span>
                 <span>
                   <DropChance
                     chance={dropper.dropRate}
@@ -338,8 +338,9 @@
                     onSelect={() => onSelectNpc(vendor.npcId)}
                     onHoverStart={() => onHoverNpc?.(vendor.npcId)}
                     onHoverEnd={() => onHoverNpc?.(null)}
-                    >{vendor.npcName}</MapEntityLink
                   >
+                    {vendor.npcName}
+                  </MapEntityLink>
                 </div>
               {/each}
             </div>
@@ -359,9 +360,9 @@
                 itemName={pack.itemName}
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-muted-foreground"
-                >{formatNumber(pack.resultAmount)}x</span
-              >
+              <span class="shrink-0 text-muted-foreground">
+                {formatNumber(pack.resultAmount)}x
+              </span>
             </div>
           {/each}
         </div>
@@ -571,9 +572,9 @@
           {#each details.craftingSources as recipe, recipeIndex (recipeIndex)}
             {#each recipe.materials as material, materialIndex (materialIndex)}
               <div class="flex items-center gap-1">
-                <span class="text-muted-foreground"
-                  >{formatNumber(material.amount)}x</span
-                >
+                <span class="text-muted-foreground">
+                  {formatNumber(material.amount)}x
+                </span>
                 <MapItemLink
                   itemId={material.itemId}
                   itemName={material.itemName}

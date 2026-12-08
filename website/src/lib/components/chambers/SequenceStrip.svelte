@@ -53,8 +53,8 @@
         >
           <span class="font-semibold">Chamber {chamber}/{roomCount}</span>
           <span class="text-muted-foreground">
-            {chamber === roomCount ? final.label : "Trial"}</span
-          >
+            {chamber === roomCount ? final.label : "Trial"}
+          </span>
         </span>
       </li>
     {/each}

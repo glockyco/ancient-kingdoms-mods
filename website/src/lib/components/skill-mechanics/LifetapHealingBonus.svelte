@@ -28,8 +28,10 @@
       included, add together. See
       <a
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#lifetap">lifetap</a
-      >.
+        href="/mechanics/combat#lifetap"
+      >
+        lifetap
+      </a>.
     </p>
   </div>
 {/if}

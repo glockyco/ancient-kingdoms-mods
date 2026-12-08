@@ -756,11 +756,9 @@
 </script>
 
 {#snippet number(value: string | number)}
-  <span class="ml-auto tabular-nums"
-    >{typeof value === "number"
-      ? formatNumber(value, { decimals: 20 })
-      : value}</span
-  >
+  <span class="ml-auto tabular-nums">
+    {typeof value === "number" ? formatNumber(value, { decimals: 20 }) : value}
+  </span>
 {/snippet}
 
 {#snippet percent(value: number)}
@@ -769,9 +767,9 @@
 
 {#snippet zoneLink(zoneId: string | null | undefined, zoneName: string | null)}
   {#if zoneId && zoneName}
-    <a href={resolve("/zones/[id]", { id: zoneId })} class={styles.link}
-      >{zoneName}</a
-    >
+    <a href={resolve("/zones/[id]", { id: zoneId })} class={styles.link}>
+      {zoneName}
+    </a>
   {:else if zoneName}
     {zoneName}
   {/if}
@@ -850,9 +848,9 @@
     {#each materials as material (material.item_id)}
       <li class="flex flex-wrap items-center gap-x-1.5">
         {@render itemReference(material.item_id, material.item_name)}
-        <span class="tabular-nums text-muted-foreground"
-          >×{formatNumber(material.amount)}</span
-        >
+        <span class="tabular-nums text-muted-foreground">
+          ×{formatNumber(material.amount)}
+        </span>
       </li>
     {/each}
   </ul>
@@ -908,8 +906,10 @@
   {#if cell.column.id === "altar_name"}
     <a
       href={resolve("/altars/[id]", { id: altar.altar_id })}
-      class={styles.link}>{altar.altar_name}</a
+      class={styles.link}
     >
+      {altar.altar_name}
+    </a>
   {:else if cell.column.id === "drop_rate"}
     {@render percent(altar.drop_rate)}
   {:else if cell.column.id === "tier"}
@@ -943,8 +943,10 @@
         {formatNumber(vendor.price)}
         <a
           href={resolve("/items/[id]", { id: vendor.currency_item_id })}
-          class={styles.link}>{vendor.currency_item_name}</a
+          class={styles.link}
         >
+          {vendor.currency_item_name}
+        </a>
       {:else if vendor.currency_item_name}
         {formatNumber(vendor.price)}
         <RedactedEntry kind="item" />
@@ -952,9 +954,9 @@
         {formatNumber(vendor.price)}g
       {/if}
       {#if vendor.amount && vendor.amount > 1}
-        <span class="text-muted-foreground"
-          >for {formatNumber(vendor.amount)}</span
-        >
+        <span class="text-muted-foreground">
+          for {formatNumber(vendor.amount)}
+        </span>
       {/if}
     </span>
   {:else if cell.column.id === "requirement"}
@@ -966,9 +968,9 @@
     {/if}
   {:else if cell.column.id === "zone"}
     {#if vendor.roams}
-      <a href="/mechanics/adventurers#merchants" class={styles.link}
-        >Roams the open world</a
-      >
+      <a href="/mechanics/adventurers#merchants" class={styles.link}>
+        Roams the open world
+      </a>
     {:else}
       {@render zoneList(vendor.zones)}
     {/if}
@@ -993,8 +995,10 @@
       <div class="flex items-center gap-1.5">
         <a
           href={resolve("/quests/[id]", { id: quest.quest_id })}
-          class={styles.link}>{quest.quest_name}</a
+          class={styles.link}
         >
+          {quest.quest_name}
+        </a>
         <!-- Few quests repeat, so a marker beside the name replaces a column of "Once". -->
         {#if quest.is_repeatable}
           <span class="inline-flex shrink-0 p-0.5" title="Repeatable">
@@ -1057,8 +1061,10 @@
   {#if cell.column.id === "gather_item_name"}
     <a
       href={resolve("/gather-items/[id]", { id: gather.gather_item_id })}
-      class={styles.link}>{gather.gather_item_name}</a
+      class={styles.link}
     >
+      {gather.gather_item_name}
+    </a>
   {:else if cell.column.id === "rate"}
     <span class="ml-auto max-w-48 whitespace-normal text-right tabular-nums">
       {gather.rate_note ??
@@ -1091,8 +1097,10 @@
   {#if cell.column.id === "zone_name"}
     <a
       href={resolve("/chests/[id]", { id: chest.chest_id })}
-      class={styles.link}>{chestName(chest.zone_name)}</a
+      class={styles.link}
     >
+      {chestName(chest.zone_name)}
+    </a>
   {:else if cell.column.id === "rate"}
     {@render percent(chest.rate)}
   {:else if cell.column.id === "key_name"}
@@ -1146,9 +1154,9 @@
   {#if cell.column.id === "sub_zone_name"}
     {station.sub_zone_name ?? "-"}
   {:else if cell.column.id === "zone_name"}
-    <a href="/zones/{station.zone_id}" class={styles.link}
-      >{station.zone_name}</a
-    >
+    <a href="/zones/{station.zone_id}" class={styles.link}>
+      {station.zone_name}
+    </a>
   {/if}
 {/snippet}
 
@@ -1172,9 +1180,9 @@
     <a
       href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
       class={styles.link}
-      >{recipe.recipe_type.charAt(0).toUpperCase() +
-        recipe.recipe_type.slice(1)} recipe</a
     >
+      {recipe.recipe_type.charAt(0).toUpperCase() + recipe.recipe_type.slice(1)} recipe
+    </a>
   {/if}
 {/snippet}
 
@@ -1207,8 +1215,10 @@
   {#if cell.column.id === "altar_name"}
     <a
       href={resolve("/altars/[id]", { id: altar.altar_id })}
-      class={styles.link}>{altar.altar_name}</a
+      class={styles.link}
     >
+      {altar.altar_name}
+    </a>
   {:else if cell.column.id === "zone_name"}
     {@render zoneLink(altar.zone_id, altar.zone_name)}
   {/if}
@@ -1240,15 +1250,17 @@
   {#if cell.column.id === "zone_name"}
     <a
       href={resolve("/chests/[id]", { id: chest.chest_id })}
-      class={styles.link}>{chestName(chest.zone_name)}</a
+      class={styles.link}
     >
+      {chestName(chest.zone_name)}
+    </a>
   {:else if cell.column.id === "gold_min"}
     {#if chest.gold_max > 0}
-      <span class="ml-auto tabular-nums {styles.valueCurrency}"
-        >{chest.gold_min === chest.gold_max
+      <span class="ml-auto tabular-nums {styles.valueCurrency}">
+        {chest.gold_min === chest.gold_max
           ? formatNumber(chest.gold_min)
-          : formatRange(chest.gold_min, chest.gold_max)}</span
-      >
+          : formatRange(chest.gold_min, chest.gold_max)}
+      </span>
     {/if}
   {:else if cell.column.id === "item_reward_name"}
     {#if chest.item_reward_id}
@@ -1258,11 +1270,11 @@
           chest.item_reward_id,
           chest.item_reward_name ?? chest.item_reward_id,
         )}
-        <span class="tabular-nums text-muted-foreground"
-          >×{chest.item_reward_amount > 1
+        <span class="tabular-nums text-muted-foreground">
+          ×{chest.item_reward_amount > 1
             ? formatRange(1, chest.item_reward_amount)
-            : 1}</span
-        >
+            : 1}
+        </span>
       </span>
     {/if}
   {/if}
@@ -1291,14 +1303,18 @@
         Cooking it at an oven in {request.city_name} counts toward the city's
         <a
           href="/mechanics/regional-events#invasion-{request.city}"
-          class={styles.link}>regional cooking request</a
-        >.
+          class={styles.link}
+        >
+          regional cooking request
+        </a>.
       {:else}
         Dishes made from it count toward {request.city_name}'s
         <a
           href="/mechanics/regional-events#invasion-{request.city}"
-          class={styles.link}>regional cooking request</a
-        >.
+          class={styles.link}
+        >
+          regional cooking request
+        </a>.
       {/if}
     </p>
   {/each}
@@ -1510,11 +1526,11 @@
                     class="flex items-center justify-between gap-2 p-2 rounded bg-muted"
                   >
                     <span>{statName(bonus.stat_id as StatId, "item")}</span>
-                    <span class={styles.valuePositive}
-                      >{formatStat(bonus.stat_id as StatId, bonus.bonus, {
+                    <span class={styles.valuePositive}>
+                      {formatStat(bonus.stat_id as StatId, bonus.bonus, {
                         signed: true,
-                      })}</span
-                    >
+                      })}
+                    </span>
                   </div>
                 {/each}
               </div>
@@ -1705,9 +1721,9 @@
               <div class={styles.fact}>
                 <dt class={styles.label}>Essence Value</dt>
                 <dd>
-                  <a href="/items/primal_essence" class={styles.link}
-                    >{formatNumber(data.item.primal_essence_value)} Primal Essence</a
-                  >
+                  <a href="/items/primal_essence" class={styles.link}>
+                    {formatNumber(data.item.primal_essence_value)} Primal Essence
+                  </a>
                 </dd>
               </div>
             {/if}
@@ -1719,10 +1735,10 @@
               <div class={styles.fact}>
                 <dt class={styles.label}>Sacrifice Value</dt>
                 <dd>
-                  <a href={virtueHref("sacrifice")} class={styles.link}
-                    >{formatNumber(points, { decimals: 2 })}
-                    {points === 1 ? "point" : "points"}</a
-                  >
+                  <a href={virtueHref("sacrifice")} class={styles.link}>
+                    {formatNumber(points, { decimals: 2 })}
+                    {points === 1 ? "point" : "points"}
+                  </a>
                 </dd>
               </div>
             {/if}
@@ -1739,9 +1755,10 @@
                   <a
                     href="/recipes?recipes.type={data.workstation.type}"
                     class={styles.link}
-                    >{formatNumber(data.workstation.recipeCount)}
-                    {data.workstation.type.toLowerCase()}</a
                   >
+                    {formatNumber(data.workstation.recipeCount)}
+                    {data.workstation.type.toLowerCase()}
+                  </a>
                 </dd>
               </div>
             {/if}
@@ -1831,10 +1848,10 @@
             <div class={styles.fact}>
               <dt class={styles.label}>Activates</dt>
               <dd>
-                <a href="/skills/{data.item.relic_buff_id}" class={styles.link}
-                  >{data.item.relic_buff_name ||
-                    data.item.relic_buff_id.replace(/_/g, " ")}</a
-                >
+                <a href="/skills/{data.item.relic_buff_id}" class={styles.link}>
+                  {data.item.relic_buff_name ||
+                    data.item.relic_buff_id.replace(/_/g, " ")}
+                </a>
               </dd>
             </div>
           {/if}
@@ -1844,8 +1861,10 @@
               <dd>
                 <a
                   href="/skills/{data.item.scroll_skill_id}"
-                  class={styles.link}>{data.item.scroll_skill_name}</a
+                  class={styles.link}
                 >
+                  {data.item.scroll_skill_name}
+                </a>
               </dd>
             </div>
           {/if}
@@ -1863,24 +1882,27 @@
         <!-- Source: server-scripts/FoodItem.cs:Use; server-scripts/PassiveSkill.cs:GetFoodAndDrinkBuffDurationBonus — Tavern Spirit lengthens food and drink buffs. -->
         {#if data.foodBuffUsesTavernSpirit}
           <p class="mt-4 text-sm text-muted-foreground">
-            <a href="/skills/tavern_spirit" class={styles.link}>Tavern Spirit</a
-            >
+            <a href="/skills/tavern_spirit" class={styles.link}>
+              Tavern Spirit
+            </a>
             lengthens food and drink buffs.
           </p>
           <!-- Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — learned Elixir Endurance sets a potion buff's rank to 1 + its own rank, except for bandages. -->
         {:else if data.item.potion_buff_id && data.item.cooldown_category !== "Bandages"}
           <p class="mt-4 text-sm text-muted-foreground">
-            <a href="/skills/elixir_endurance" class={styles.link}
-              >Elixir Endurance</a
-            > raises this buff's rank to one more than its own rank.
+            <a href="/skills/elixir_endurance" class={styles.link}>
+              Elixir Endurance
+            </a> raises this buff's rank to one more than its own rank.
           </p>
         {/if}
         {#if data.blockedDuringSeasons}
           <p class="mt-2 text-sm text-muted-foreground">
             Cannot be used during <a
               href="/mechanics/seasonal-events#double-xp"
-              class={styles.link}>Halloween or the Winter Festival</a
-            >, when everyone already has Double XP.
+              class={styles.link}
+            >
+              Halloween or the Winter Festival
+            </a>, when everyone already has Double XP.
           </p>
         {/if}
       </Card.Content>
@@ -1891,9 +1913,9 @@
     <Card.Root class="@container bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Permanent Stat Gains</Card.Title>
-        <Card.Description
-          >Reading this book permanently increases the attributes listed below.</Card.Description
-        >
+        <Card.Description>
+          Reading this book permanently increases the attributes listed below.
+        </Card.Description>
       </Card.Header>
       <Card.Content>
         <dl class={styles.factList}>
@@ -1951,8 +1973,10 @@
             >
               <a
                 href="/zones/{data.treasureLocation.zone_id}"
-                class={styles.link}>{data.treasureLocation.zone_name}</a
+                class={styles.link}
               >
+                {data.treasureLocation.zone_name}
+              </a>
               <MapLink
                 entityId={data.treasureLocation.location_id}
                 entityType="treasure"
@@ -2021,10 +2045,10 @@
             <dt class={styles.label}>An Enemy Area Skill Targets You</dt>
             <dd>
               15% chance to
-              <span class={styles.valuePositive}
-                >cancel the skill for everyone it targets</span
-              >. When several targets carry Radiant Aether, each has a smaller
-              chance: 10% with two, 8.3% with three, 6.25% with four.
+              <span class={styles.valuePositive}>
+                cancel the skill for everyone it targets
+              </span>. When several targets carry Radiant Aether, each has a
+              smaller chance: 10% with two, 8.3% with three, 6.25% with four.
               <p class="mt-1 text-sm italic text-muted-foreground">
                 "Radiant Aether flares brightly - your party withstand [skill
                 name]!"
@@ -2043,9 +2067,9 @@
       </Card.Header>
       <Card.Content>
         <p class="text-sm text-muted-foreground">
-          Rogues with the <a href="/skills/lockpicking" class={styles.link}
-            >Lockpicking</a
-          > veteran skill can open locked chests without their keys. Each attempt
+          Rogues with the <a href="/skills/lockpicking" class={styles.link}>
+            Lockpicking
+          </a> veteran skill can open locked chests without their keys. Each attempt
           uses one lockpick and has a 20% success chance.
         </p>
       </Card.Content>
@@ -2088,9 +2112,9 @@
             </div>
           </div>
           <p class={styles.label}>
-            See <a href="/mechanics/crafting#augments" class={styles.link}
-              >augment rules</a
-            > for which equipment accepts an augment.
+            See <a href="/mechanics/crafting#augments" class={styles.link}>
+              augment rules
+            </a> for which equipment accepts an augment.
           </p>
         </div>
       </Card.Content>
@@ -2396,8 +2420,10 @@
         <p class={styles.label}>
           Every <a
             href="/npcs?npcs.role_keys=can_repair_equipment"
-            class={styles.link}>repair merchant</a
-          > sells it while the event runs.
+            class={styles.link}
+          >
+            repair merchant
+          </a> sells it while the event runs.
         </p>
       </Card.Content>
     </Card.Root>
@@ -2457,8 +2483,10 @@
                 {#if computed.craftedFrom.length > 1}
                   <a
                     href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
-                    class="mt-1 block text-sm {styles.link}">View the Recipe</a
+                    class="mt-1 block text-sm {styles.link}"
                   >
+                    View the Recipe
+                  </a>
                 {/if}
               </dd>
             </div>
@@ -2480,8 +2508,10 @@
             href={resolve("/recipes/[id]", {
               id: computed.craftedFrom[0].recipe_id,
             })}
-            class="mt-4 inline-block text-sm {styles.link}">View the Recipe</a
+            class="mt-4 inline-block text-sm {styles.link}"
           >
+            View the Recipe
+          </a>
         {/if}
         {@render cookingRequests("dish")}
       </Card.Content>
@@ -2536,8 +2566,10 @@
           href={resolve("/recipes/[id]", {
             id: computed.craftedFrom[0].recipe_id,
           })}
-          class="mt-4 inline-block text-sm {styles.link}">View the Recipe</a
+          class="mt-4 inline-block text-sm {styles.link}"
         >
+          View the Recipe
+        </a>
       </Card.Content>
     </Card.Root>
   {/if}
@@ -2844,13 +2876,13 @@
   {/if}
   {#if data.augmentChains}
     <Card.Root class="bg-muted/30">
-      <Card.Header
-        ><Card.Title level={2}
-          >{data.augmentChains.currentId
+      <Card.Header>
+        <Card.Title level={2}>
+          {data.augmentChains.currentId
             ? "Augment Upgrades"
-            : "Augment Upgrade Uses"}</Card.Title
-        ></Card.Header
-      >
+            : "Augment Upgrade Uses"}
+        </Card.Title>
+      </Card.Header>
       <Card.Content>
         <AugmentUpgradeChains
           catalyst={data.augmentChains.catalyst}

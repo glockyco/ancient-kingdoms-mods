@@ -213,8 +213,9 @@
         class="flex"
       />
       {#if row.original.is_notable}
-        <IconBadge icon={Sparkles} iconClass="text-amber-500">Notable</IconBadge
-        >
+        <IconBadge icon={Sparkles} iconClass="text-amber-500">
+          Notable
+        </IconBadge>
       {/if}
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
@@ -236,9 +237,9 @@
           {zones[0].zone_name}
         </IconBadge>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center"
-            >+{formatNumber(zones.length - 1)}</span
-          >
+          <span class="text-muted-foreground text-xs self-center">
+            +{formatNumber(zones.length - 1)}
+          </span>
         {/if}
       {:else}
         <span class="text-muted-foreground">-</span>

@@ -61,22 +61,27 @@
         effects.<br />
         <a
           href="/skills/polyphony"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Polyphony</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Polyphony
+        </a>
         removes the limit. Each song still ends when its duration runs out.
       </p>
       <!-- Source: server-scripts/BardVirtuositySkill.cs:IsDamageBonusActive; BardFinalCadenceSkill.cs:HasRequiredSongsActive — both check for at least three active songs. -->
       <p>
         <a
           href="/skills/virtuosity"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Virtuosity</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Virtuosity
+        </a>
         and
         <a
           href="#cadence"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Final Cadence</a
-        > need at least three active songs.
+        >
+          Final Cadence
+        </a> need at least three active songs.
       </p>
       <!-- Source: server-scripts/PlayerSkills.cs:1494-1538,1764-1775,1786-1805,1887-1899 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
       <p>
@@ -96,9 +101,9 @@
           <tbody>
             <!-- Source: server-scripts/BardSongSkill.cs:78-117 — living, visible, nearby Bard and same-zone party members and their active non-familiar pets and mercenaries are candidates. -->
             <tr class="border-b border-border/50">
-              <th class="py-3 pr-5 text-left font-medium text-foreground"
-                >Beneficial</th
-              >
+              <th class="py-3 pr-5 text-left font-medium text-foreground">
+                Beneficial
+              </th>
               <td class="py-3">
                 The Bard, living party members within the song's tooltip range
                 in the same zone, and their active companions and mercenaries.<br
@@ -111,9 +116,9 @@
             <!-- Source: server-scripts/PlayerSkills.cs:1541-1556 — fresh casts call RefreshBardSongAura with freshCast true. -->
             <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; AreaDebuffSkill.cs:ApplyToCandidates — a newly reached monster gets the Bard's threat and targets the Bard if it had no target. -->
             <tr class="border-b border-border/50">
-              <th class="py-3 pr-5 text-left font-medium text-foreground"
-                >Harmful</th
-              >
+              <th class="py-3 pr-5 text-left font-medium text-foreground">
+                Harmful
+              </th>
               <td class="py-3">
                 Enemy monsters within the song's range that are in combat with
                 anyone, not only your party. The song reaches a monster within
@@ -121,14 +126,16 @@
                 <a
                   href="/skills/cacophony"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >Cacophony</a
                 >
+                  Cacophony
+                </a>
                 also hits monsters that are not fighting yet, unless they are
                 <a
                   href="/mechanics/combat#sleep"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >asleep</a
-                >. Cacophony can start fights with them.
+                >
+                  asleep
+                </a>. Cacophony can start fights with them.
               </td>
             </tr>
           </tbody>
@@ -144,9 +151,11 @@
         start fresh instead.<br />
         <a
           href="/skills/aegis_aria"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Aegis Aria</a
-        > resumes with the Ward and time it had left. A Ward that is used up or runs
-        out stays gone until your next cast.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Aegis Aria
+        </a> resumes with the Ward and time it had left. A Ward that is used up or
+        runs out stays gone until your next cast.
       </p>
       <!-- Source: server-scripts/PlayerSkills.cs:BeginBardSong,CompleteBardSongCast; Skills.cs:ApplyFinishedCast — automatic repeats apply a fresh cast and clear attempted recipients. -->
       <p>
@@ -168,8 +177,10 @@
       <p>
         <a
           href="/mechanics/character#attributes"
-          class="text-blue-600 dark:text-blue-400 hover:underline">Charisma</a
+          class="text-blue-600 dark:text-blue-400 hover:underline"
         >
+          Charisma
+        </a>
         normally increases song power by 0.1% per point above 0, up to a 200% bonus.
         Discordant Verse receives half that bonus. Wisdom and Intelligence do not
         strengthen songs.<br />
@@ -182,15 +193,16 @@
   </Card.Root>
 
   <Card.Root id="cadence" class="bg-muted/30">
-    <Card.Header
-      ><Card.Title
-        ><a
+    <Card.Header>
+      <Card.Title>
+        <a
           href="/skills/final_cadence"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Final Cadence</a
-        ></Card.Title
-      ></Card.Header
-    >
+        >
+          Final Cadence
+        </a>
+      </Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-5 text-sm text-muted-foreground">
       <!-- Source: server-scripts/BardFinalCadenceSkill.cs:HasRequiredSongsActive,Apply,ToolTip,FormatScaledValue — a player Bard needs three active songs, and the tooltip includes Charisma scaling before Melody is applied. -->
       <p>
@@ -233,8 +245,9 @@
         Melody counts your active songs when the cast finishes. <a
           href="/mercenaries/bard_mercenary"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Bard mercenaries</a
-        > receive no Melody bonus.
+        >
+          Bard mercenaries
+        </a> receive no Melody bonus.
       </p>
       <!-- Source: server-scripts/BardFinalCadenceSkill.cs:FindEnemies — living, non-hidden, visible and attackable monsters qualify without combat, party-target or zone requirements. The IL compares speed with -50 and skips at or below it. -->
       <p>
@@ -242,21 +255,24 @@
         combat or not, except
         <a
           href="/mechanics/combat#sleep"
-          class="text-blue-600 dark:text-blue-400 hover:underline">sleeping</a
-        > ones.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          sleeping
+        </a> ones.
       </p>
     </Card.Content>
   </Card.Root>
 
   <Card.Root id="charm" class="bg-muted/30">
     <Card.Header>
-      <Card.Title
-        >Bard Charm: <a
+      <Card.Title>
+        Bard Charm: <a
           href="/skills/verse_of_beguilement"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >Verse of Beguilement</a
-        ></Card.Title
-      >
+        >
+          Verse of Beguilement
+        </a>
+      </Card.Title>
       <!-- Source: server-scripts/BardCharmSongSkill.cs:90-134, server-scripts/Monster.cs:BeginBardCharm — a successful charm changes one monster into a Bard-controlled ally. -->
       <Card.Description>
         Charm turns one monster into a temporary ally.
@@ -276,8 +292,9 @@
         <a
           href="/monsters"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >monster page</a
-        >.
+        >
+          monster page
+        </a>.
       </p>
       <Calculation calculation={bardCharmResistance()} />
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; BardCharmSongSkill.cs:GetCharmedDamageMultiplier; uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier — the Charm multiplier applies to every damage type. -->
@@ -302,8 +319,10 @@
       <p>
         Charm uses a song slot and follows the <a
           href="#songs"
-          class="text-blue-600 dark:text-blue-400 hover:underline">song limit</a
-        > above.
+          class="text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          song limit
+        </a> above.
       </p>
       <!-- Source: server-scripts/BardCharmSongSkill.cs:33-59, PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2429-2465 — repeated casts keep the original charm target and require range and visibility to renew it. -->
       <p>
@@ -323,8 +342,9 @@
         <a
           href="/mechanics/monster-spawns#leashing"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >chase limit</a
         >
+          chase limit
+        </a>
         (20 yd by default).<br />
         Changing zones or using a portal releases the creature peacefully and frees
         the charm's song slot.

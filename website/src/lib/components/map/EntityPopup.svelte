@@ -462,8 +462,9 @@
         {#each roles as role (role)}
           <span
             class="rounded bg-blue-500/20 px-1.5 py-0.5 text-xs text-blue-400"
-            >{role}</span
           >
+            {role}
+          </span>
         {/each}
       </div>
     {/if}
@@ -632,12 +633,12 @@
           <span class="text-cyan-200">{monster.sourceMonsterName}</span>
         {/if}
         {#if monster.sourceSpawnProbability && monster.sourceSpawnProbability < 1}
-          <span class="text-cyan-400"
-            >({formatPercent(monster.sourceSpawnProbability, {
+          <span class="text-cyan-400">
+            ({formatPercent(monster.sourceSpawnProbability, {
               decimals: 1,
               trailingZeros: true,
-            })})</span
-          >
+            })})
+          </span>
         {/if}
       </div>
     {/if}
@@ -646,19 +647,19 @@
     {#if monster.isPatrolling && monster.patrolWaypoints?.length}
       <div class="flex items-center gap-2 border-t pt-2">
         <span class="inline-block h-2 w-2 rounded-full bg-yellow-400"></span>
-        <span class="text-muted-foreground"
-          >Patrol route has {formatNumber(monster.patrolWaypoints.length)} point{monster
+        <span class="text-muted-foreground">
+          Patrol route has {formatNumber(monster.patrolWaypoints.length)} point{monster
             .patrolWaypoints.length === 1
             ? ""
-            : "s"}</span
-        >
+            : "s"}
+        </span>
       </div>
     {:else if monster.moveDistance > 0}
       <div class="flex items-center gap-2 border-t pt-2">
         <span class="inline-block h-2 w-2 rounded-full bg-blue-400"></span>
-        <span class="text-muted-foreground"
-          >Wanders {formatNumber(monster.moveDistance, { decimals: 0 })} yd</span
-        >
+        <span class="text-muted-foreground">
+          Wanders {formatNumber(monster.moveDistance, { decimals: 0 })} yd
+        </span>
       </div>
     {/if}
 
@@ -781,9 +782,9 @@
               </MapEntityLink>
               <span class="shrink-0 text-xs">
                 {#if sage.cost > 0}
-                  <span class="text-muted-foreground"
-                    >{formatNumber(sage.cost)} gold</span
-                  >
+                  <span class="text-muted-foreground">
+                    {formatNumber(sage.cost)} gold
+                  </span>
                 {:else}
                   <span class="text-muted-foreground">Free</span>
                 {/if}
@@ -829,9 +830,9 @@
       {#if npc.teleportPrice > 0}
         <div class="flex justify-between">
           <span class="text-muted-foreground">Cost</span>
-          <span class="text-yellow-500"
-            >{formatNumber(npc.teleportPrice)} gold</span
-          >
+          <span class="text-yellow-500">
+            {formatNumber(npc.teleportPrice)} gold
+          </span>
         </div>
       {/if}
     {/if}
@@ -874,9 +875,9 @@
               >
                 {boss.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground"
-                >Lv {boss.level}</span
-              >
+              <span class="shrink-0 text-xs text-muted-foreground">
+                Lv {boss.level}
+              </span>
             </div>
           {/each}
         </div>
@@ -887,19 +888,19 @@
     {#if npc.isPatrolling && npc.patrolWaypoints?.length}
       <div class="flex items-center gap-2 border-t pt-2">
         <span class="inline-block h-2 w-2 rounded-full bg-yellow-400"></span>
-        <span class="text-muted-foreground"
-          >Patrol route has {npc.patrolWaypoints.length} point{npc
+        <span class="text-muted-foreground">
+          Patrol route has {npc.patrolWaypoints.length} point{npc
             .patrolWaypoints.length === 1
             ? ""
-            : "s"}</span
-        >
+            : "s"}
+        </span>
       </div>
     {:else if npc.moveDistance > 0}
       <div class="flex items-center gap-2 border-t pt-2">
         <span class="inline-block h-2 w-2 rounded-full bg-blue-400"></span>
-        <span class="text-muted-foreground"
-          >Wanders {formatNumber(npc.moveDistance, { decimals: 0 })} yd</span
-        >
+        <span class="text-muted-foreground">
+          Wanders {formatNumber(npc.moveDistance, { decimals: 0 })} yd
+        </span>
       </div>
     {/if}
 
@@ -921,9 +922,9 @@
               >
                 {quest.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground"
-                >Lv {quest.levelRecommended}</span
-              >
+              <span class="shrink-0 text-xs text-muted-foreground">
+                Lv {quest.levelRecommended}
+              </span>
             </div>
           {/each}
         </div>
@@ -1016,9 +1017,9 @@
   {#if entity.type === "portal"}
     {@const portal = entity as PortalMapEntity}
     {#if portal.isClosed}
-      <span class="rounded bg-red-500/20 px-1.5 py-0.5 text-red-400"
-        >Closed</span
-      >
+      <span class="rounded bg-red-500/20 px-1.5 py-0.5 text-red-400">
+        Closed
+      </span>
     {:else}
       {#if portal.destinationZoneName}
         <div class="flex justify-between">
@@ -1084,10 +1085,11 @@
                   <a
                     href="/mechanics/world#portals"
                     class="block text-muted-foreground hover:underline"
-                    >{portal.requiresEveryoneKey
-                      ? "Each player needs their own"
-                      : "Any online party member's works"}</a
                   >
+                    {portal.requiresEveryoneKey
+                      ? "Each player needs their own"
+                      : "Any online party member's works"}
+                  </a>
                 </div>
               </div>
             {/if}
@@ -1172,11 +1174,12 @@
                       type="button"
                       onclick={() => onSelectItem(outcome.itemId)}
                       class="cursor-pointer text-blue-400 underline hover:opacity-80"
-                      >{outcome.itemName}{j <
+                    >
+                      {outcome.itemName}{j <
                       Math.min(drop.randomItemOutcomes.length, 3) - 1
                         ? ","
-                        : ""}</button
-                    >
+                        : ""}
+                    </button>
                   {/each}
                   {#if drop.randomItemOutcomes.length > 3}...{/if}
                 </div>
@@ -1259,9 +1262,9 @@
     {#if trap.areaPaths}
       <div class="flex items-center gap-2 border-t pt-2">
         <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
-        <span class="text-muted-foreground"
-          >Trap area: {formatTrapArea(trap.areaPaths)}</span
-        >
+        <span class="text-muted-foreground">
+          Trap area: {formatTrapArea(trap.areaPaths)}
+        </span>
       </div>
     {/if}
   {/if}
@@ -1306,8 +1309,11 @@
               onmouseenter={() => onHoverMonster?.(altar.finalBossIds[i])}
               onmouseleave={() => onHoverMonster?.(null)}
               class="cursor-pointer text-red-200 underline hover:opacity-80"
-              >{bossName}</button
-            >{:else}<span class="text-red-200">{bossName}</span>{/if}{/each}
+            >
+              {bossName}
+            </button>{:else}<span class="text-red-200">
+              {bossName}
+            </span>{/if}{/each}
       </div>
     {/if}
 
@@ -1317,9 +1323,9 @@
         <span
           class="inline-block h-2 w-2 rounded-full border border-orange-400 bg-orange-400/20"
         ></span>
-        <span class="text-muted-foreground"
-          >Event radius {altar.radiusEvent} yd</span
-        >
+        <span class="text-muted-foreground">
+          Event radius {altar.radiusEvent} yd
+        </span>
       </div>
     {/if}
     {#if altar.eventSpawnPositions.length > 0}
@@ -1438,8 +1444,9 @@
       {/if}
       <div class="flex justify-between">
         <span class="text-muted-foreground">Respawn</span>
-        <span>{formatGatheringRespawn(entity.type, gathering.respawnTime)}</span
-        >
+        <span>
+          {formatGatheringRespawn(entity.type, gathering.respawnTime)}
+        </span>
       </div>
     {/if}
 

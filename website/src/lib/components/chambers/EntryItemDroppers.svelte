@@ -26,9 +26,9 @@
 <figure class="space-y-3 {className}">
   <figcaption class="text-sm text-balance text-muted-foreground">
     These elite monsters drop
-    <span class="whitespace-nowrap"
-      >1 <RedactedEntry kind="item" slot={false} /></span
-    >.
+    <span class="whitespace-nowrap">
+      1 <RedactedEntry kind="item" slot={false} />
+    </span>.
   </figcaption>
   <div class="max-h-[26rem] overflow-y-auto rounded-lg border">
     <table class="w-full text-sm">
@@ -56,9 +56,9 @@
               />
             </td>
             <td class="p-2 text-right tabular-nums">{dropper.level}</td>
-            <td class="p-2 text-right tabular-nums"
-              >{formatPercent(dropper.chance, { decimals: 1 })}</td
-            >
+            <td class="p-2 text-right tabular-nums">
+              {formatPercent(dropper.chance, { decimals: 1 })}
+            </td>
           </tr>
         {/each}
       </tbody>

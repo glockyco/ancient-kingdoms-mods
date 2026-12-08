@@ -405,11 +405,9 @@
   {:else if cell.column.id === "level_required"}
     <span class="ml-auto">{row.original.level_required || "-"}</span>
   {:else if cell.column.id === "slot"}
-    <span class={row.original.slot ? "" : "text-muted-foreground"}
-      >{row.original.slot
-        ? formatEquipmentCategory(row.original.slot)
-        : "-"}</span
-    >
+    <span class={row.original.slot ? "" : "text-muted-foreground"}>
+      {row.original.slot ? formatEquipmentCategory(row.original.slot) : "-"}
+    </span>
   {:else if cell.column.id === "class"}
     {@const classes = itemClassKeys[row.original.id] ?? []}
     {#if classes.length === allClasses.length}

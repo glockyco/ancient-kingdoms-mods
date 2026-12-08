@@ -207,11 +207,11 @@
                   size={28}
                 />
               </td>
-              <td class="px-4 py-2.5 font-medium {resourceClass[row.resource]}"
-                >{row.resource === "Songs"
+              <td class="px-4 py-2.5 font-medium {resourceClass[row.resource]}">
+                {row.resource === "Songs"
                   ? row.resource
-                  : statName(row.resource)}</td
-              >
+                  : statName(row.resource)}
+              </td>
               <!-- Source: server-scripts/Pet.cs:2358,2541,4913,5113 — hasHeals and hasBuffs switch on the pet AI heal and buff checks. -->
               <td class="px-4 py-2.5 text-center">
                 {@render mark(row.has_heals)}
@@ -219,9 +219,9 @@
               <td class="px-4 py-2.5 text-center">
                 {#if row.type_monster === "Bard"}
                   <!-- Source: server-scripts/BardMercenarySkills.cs:LateUpdate,RefreshAura — Bard songs buff allies outside the pet buff AI. -->
-                  <a href="{petHref(row.id, true)}#songs-title" class={link}
-                    >Songs</a
-                  >
+                  <a href="{petHref(row.id, true)}#songs-title" class={link}>
+                    Songs
+                  </a>
                 {:else}
                   {@render mark(row.has_buffs)}
                 {/if}
@@ -232,8 +232,9 @@
                     href="{petHref(row.id, true)}#death-save-title"
                     class="inline-flex align-middle"
                     aria-label="{row.type_monster} death save"
-                    ><Check class="h-4 w-4 text-emerald-500" /></a
                   >
+                    <Check class="h-4 w-4 text-emerald-500" />
+                  </a>
                 {:else}
                   {@render mark(false)}
                 {/if}
@@ -286,8 +287,10 @@
                 <td
                   class="px-4 py-2.5 text-right tabular-nums {every === 2
                     ? 'font-semibold text-foreground'
-                    : 'text-muted-foreground'}">{every}</td
+                    : 'text-muted-foreground'}"
                 >
+                  {every}
+                </td>
               {/each}
             </tr>
           {/each}
@@ -311,9 +314,9 @@
         <div class="text-sm text-muted-foreground">1</div>
         <div>
           <div>
-            Hire a mercenary at a <a href="#recruiters" class={link}
-              >recruiter</a
-            >.
+            Hire a mercenary at a <a href="#recruiters" class={link}>
+              recruiter
+            </a>.
           </div>
           <div class="mt-1 space-y-2 text-sm leading-6 text-muted-foreground">
             <!-- Source: server-scripts/Npc.cs:1924-1935, UIMercenaries.cs:CalculatePriceMercenaryLevel, Charisma.cs:17-20, UINpcTrading.cs:931-938, Utils.cs:GetRandomChar -->
@@ -322,17 +325,17 @@
               more as your level and veteran points rise. Charisma lowers the
               price. For a particular race, choose a recruiter that prefers it
               and check that your class allows it.
-              <a href="/mechanics/mercenary-stats" class={link}
-                >Compare races and hiring odds</a
-              >.
+              <a href="/mechanics/mercenary-stats" class={link}>
+                Compare races and hiring odds
+              </a>.
             </p>
             <Calculation calculation={mercenaryPrice()} />
             <p id="total-veteran-points">
               {TOTAL_VETERAN_POINTS_NOTE}
               See
-              <a href="/mechanics/experience#veteran-points" class={link}
-                >Veteran points</a
-              >
+              <a href="/mechanics/experience#veteran-points" class={link}>
+                Veteran points
+              </a>
               for the counting and reset rules.
             </p>
           </div>
@@ -375,23 +378,23 @@
         <div>
           <div>Manage your roster.</div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            <span class="block"
-              >Dismissing a mercenary sends it back to your roster.</span
-            >
-            <span class="block"
-              >A dead mercenary must be resurrected before you can summon it
-              again.</span
-            >
-            <span class="block"
-              >Dismiss an active mercenary before renaming it.</span
-            >
-            <span class="block"
-              >Remove the mercenary's equipped gear before permanently deleting
-              it.</span
-            >
-            <span class="block"
-              >Retrieve supplies before deletion if you want to keep them.</span
-            >
+            <span class="block">
+              Dismissing a mercenary sends it back to your roster.
+            </span>
+            <span class="block">
+              A dead mercenary must be resurrected before you can summon it
+              again.
+            </span>
+            <span class="block">
+              Dismiss an active mercenary before renaming it.
+            </span>
+            <span class="block">
+              Remove the mercenary's equipped gear before permanently deleting
+              it.
+            </span>
+            <span class="block">
+              Retrieve supplies before deletion if you want to keep them.
+            </span>
           </p>
         </div>
       </div>
@@ -430,9 +433,9 @@
               </p>
             </div>
             <p>
-              <a href={petHref("bard_mercenary", true)} class={link}
-                >Bard Songs and Level Unlocks</a
-              >
+              <a href={petHref("bard_mercenary", true)} class={link}>
+                Bard Songs and Level Unlocks
+              </a>
             </p>
             <Alert variant="info">
               <Info />
@@ -465,113 +468,113 @@
           <div class="overflow-x-auto">
             <table class="w-full min-w-[36rem] text-left text-sm leading-6">
               <thead class="border-b text-foreground">
-                <tr
-                  ><th class="py-2 pr-5">Order</th><th class="py-2">Effect</th
-                  ></tr
-                >
+                <tr>
+                  <th class="py-2 pr-5">Order</th><th class="py-2">Effect</th>
+                </tr>
               </thead>
               <tbody class="text-muted-foreground">
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Aggressive</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >Your mercenaries and companion attack the enemies you are
-                      fighting.</span
-                    ><span class="block">They still heal and buff.</span></td
-                  ></tr
-                >
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Defensive</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >Stop attacking but continue healing and buffing.</span
-                    ></td
-                  ></tr
-                >
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Group Stance</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >Switch everyone to defensive stance if anyone is
-                      aggressive. Otherwise, switch everyone to aggressive.</span
-                    ></td
-                  ></tr
-                >
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Group Attack</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >A Warrior mercenary attacks first.</span
-                    ><span class="block"
-                      >Other aggressive mercenaries and your companion join 1.5
-                      seconds later.</span
-                    ><span class="block"
-                      >A defensive mercenary or companion takes the target but
-                      waits until you make it aggressive.</span
-                    ></td
-                  ></tr
-                >
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Aggressive
+                  </th><td class="py-2">
+                    <span class="block">
+                      Your mercenaries and companion attack the enemies you are
+                      fighting.
+                    </span><span class="block">They still heal and buff.</span>
+                  </td>
+                </tr>
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Defensive
+                  </th><td class="py-2">
+                    <span class="block">
+                      Stop attacking but continue healing and buffing.
+                    </span>
+                  </td>
+                </tr>
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Group Stance
+                  </th><td class="py-2">
+                    <span class="block">
+                      Switch everyone to defensive stance if anyone is
+                      aggressive. Otherwise, switch everyone to aggressive.
+                    </span>
+                  </td>
+                </tr>
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Group Attack
+                  </th><td class="py-2">
+                    <span class="block">
+                      A Warrior mercenary attacks first.
+                    </span><span class="block">
+                      Other aggressive mercenaries and your companion join 1.5
+                      seconds later.
+                    </span><span class="block">
+                      A defensive mercenary or companion takes the target but
+                      waits until you make it aggressive.
+                    </span>
+                  </td>
+                </tr>
                 <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep. -->
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Individual Attack</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >In aggressive stance, the selected mercenary or companion
-                      attacks your target and stops holding position.</span
-                    ><span class="block"
-                      >The order interrupts its current action.</span
-                    ><span class="block"
-                      >It ends <a href="/mechanics/combat#sleep" class={link}
-                        >Sleep</a
-                      > on the target.</span
-                    ></td
-                  ></tr
-                >
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Hold Position</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >Mercenaries and companions stay in place until you order
-                      Follow or an attack.</span
-                    ></td
-                  ></tr
-                >
-                <tr class="border-b"
-                  ><th class="py-2 pr-5 font-medium text-foreground">Follow</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >Mercenaries and companions return to you and stop holding
-                      position.</span
-                    ></td
-                  ></tr
-                >
-                <tr
-                  ><th class="py-2 pr-5 font-medium text-foreground"
-                    >Come Here</th
-                  ><td class="py-2"
-                    ><span class="block"
-                      >The selected mercenary or companion drops its target,
-                      stops casting, and moves next to you.</span
-                    ><span class="block"
-                      >The order does not work while it is feared, stunned, or
-                      rooted.</span
-                    ></td
-                  ></tr
-                >
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Individual Attack
+                  </th><td class="py-2">
+                    <span class="block">
+                      In aggressive stance, the selected mercenary or companion
+                      attacks your target and stops holding position.
+                    </span><span class="block">
+                      The order interrupts its current action.
+                    </span><span class="block">
+                      It ends <a href="/mechanics/combat#sleep" class={link}>
+                        Sleep
+                      </a> on the target.
+                    </span>
+                  </td>
+                </tr>
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Hold Position
+                  </th><td class="py-2">
+                    <span class="block">
+                      Mercenaries and companions stay in place until you order
+                      Follow or an attack.
+                    </span>
+                  </td>
+                </tr>
+                <tr class="border-b">
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Follow
+                  </th><td class="py-2">
+                    <span class="block">
+                      Mercenaries and companions return to you and stop holding
+                      position.
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="py-2 pr-5 font-medium text-foreground">
+                    Come Here
+                  </th><td class="py-2">
+                    <span class="block">
+                      The selected mercenary or companion drops its target,
+                      stops casting, and moves next to you.
+                    </span><span class="block">
+                      The order does not work while it is feared, stunned, or
+                      rooted.
+                    </span>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
           <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParseCompanionOrder; server-scripts/UISkillbar.cs:ExecuteCompanionMacro — macros send attack, stance, hold and follow orders to named mercenaries, all of them, or the combat pet. -->
           <p class="text-sm leading-6 text-muted-foreground">
-            <a href="/mechanics/character#macros" class={link}
-              >Skillbar macros</a
-            >
+            <a href="/mechanics/character#macros" class={link}>
+              Skillbar macros
+            </a>
             can give these orders to one mercenary by name, to all of them, or to
             your companion.
           </p>
@@ -596,8 +599,10 @@
                       ? " and "
                       : ""}<a
                       href="{petHref(c.id, true)}#death-save-title"
-                      class={link}>{c.type_monster}</a
-                    >{/each} mercenaries can survive a hit that would kill them.
+                      class={link}
+                    >
+                      {c.type_monster}
+                    </a>{/each} mercenaries can survive a hit that would kill them.
                 </span>
               {/if}
             </p>
@@ -606,37 +611,38 @@
               <table class="text-sm">
                 <thead>
                   <tr class="text-left">
-                    <th class="py-1.5 pr-6 font-medium text-foreground"
-                      >Recovery Method</th
-                    >
-                    <th class="py-1.5 pr-6 font-medium text-foreground">When</th
-                    >
-                    <th class="py-1.5 font-medium text-foreground"
-                      >Maximum Hit Points Restored</th
-                    >
+                    <th class="py-1.5 pr-6 font-medium text-foreground">
+                      Recovery Method
+                    </th>
+                    <th class="py-1.5 pr-6 font-medium text-foreground">
+                      When
+                    </th>
+                    <th class="py-1.5 font-medium text-foreground">
+                      Maximum Hit Points Restored
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="border-t">
-                    <td class="py-1.5 pr-6 text-foreground"
-                      >A resurrect skill or scroll</td
-                    >
+                    <td class="py-1.5 pr-6 text-foreground">
+                      A resurrect skill or scroll
+                    </td>
                     <td class="py-1.5 pr-6">While the corpse stays</td>
                     <td class="py-1.5">10%</td>
                   </tr>
                   <tr class="border-t">
-                    <td class="py-1.5 pr-6 text-foreground"
-                      >A recruiter, for a fee</td
-                    >
+                    <td class="py-1.5 pr-6 text-foreground">
+                      A recruiter, for a fee
+                    </td>
                     <td class="py-1.5 pr-6">At any time</td>
-                    <td class="py-1.5"
-                      >10%, or full at the next summon if the corpse is gone</td
-                    >
+                    <td class="py-1.5">
+                      10%, or full at the next summon if the corpse is gone
+                    </td>
                   </tr>
                   <tr class="border-t">
-                    <td class="py-1.5 pr-6 text-foreground"
-                      >Your respawn, for a fee each</td
-                    >
+                    <td class="py-1.5 pr-6 text-foreground">
+                      Your respawn, for a fee each
+                    </td>
                     <td class="py-1.5 pr-6">When you respawn</td>
                     <td class="py-1.5">10%</td>
                   </tr>
@@ -645,13 +651,13 @@
             </div>
             <!-- Source: server-scripts/UIMercenaries.cs:OnResurrectClicked,ResurrectAll — recruiter resurrection handles one dead mercenary or all dead roster members, charging the full combined fee. -->
             <p>
-              <span class="block"
-                >A recruiter can resurrect one dead mercenary or all dead
-                mercenaries in your roster.</span
-              >
-              <span class="block"
-                >Resurrecting all requires enough gold for the complete group.</span
-              >
+              <span class="block">
+                A recruiter can resurrect one dead mercenary or all dead
+                mercenaries in your roster.
+              </span>
+              <span class="block">
+                Resurrecting all requires enough gold for the complete group.
+              </span>
             </p>
             <!-- Source: server-scripts/Player.cs:GetMercenaryResurrectionPrice -->
             <Calculation calculation={mercenaryPrice(true)} />
@@ -659,14 +665,14 @@
             <!-- Source: the export's items.json — scroll_of_resurrection has level_required 30. -->
             <!-- Source: server-scripts/Pet.cs:5429-5445 — mercenary healing AI skips resurrection skills. -->
             <p>
-              <span class="block"
-                >A <a href="/items/scroll_of_resurrection" class={link}
-                  >Scroll of Resurrection</a
-                > requires level 30.</span
-              >
-              <span class="block"
-                >Healer mercenaries do not cast resurrection automatically.</span
-              >
+              <span class="block">
+                A <a href="/items/scroll_of_resurrection" class={link}>
+                  Scroll of Resurrection
+                </a> requires level 30.
+              </span>
+              <span class="block">
+                Healer mercenaries do not cast resurrection automatically.
+              </span>
             </p>
           </div>
         </div>
@@ -692,9 +698,9 @@
             </span>
             <!-- Source: server-scripts/UIRespawn.cs:30-63 — the paid mercenary return is available only through non-Hardcore respawn. -->
             <span class="block">
-              <a href="/mechanics/world#game-modes" class={link}
-                >Hardcore characters</a
-              >
+              <a href="/mechanics/world#game-modes" class={link}>
+                Hardcore characters
+              </a>
               cannot respawn.
             </span>
           </p>
@@ -707,41 +713,41 @@
     <h2 class="text-xl font-semibold">Equipping a Mercenary</h2>
     <!-- Source: server-scripts/UITarget.cs:477-481; EquipmentItem.cs:176-238; MercenaryEquipment.cs:51-116 — the target-panel helmet icon opens equipment, with owner-level, class, slot, and two-handed checks. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Open the selected mercenary's equipment with the helmet icon.</span
-      >
-      <span class="block"
-        >Each item must fit its slot and the mercenary's class.</span
-      >
+      <span class="block">
+        Open the selected mercenary's equipment with the helmet icon.
+      </span>
+      <span class="block">
+        Each item must fit its slot and the mercenary's class.
+      </span>
       <span class="block">Your level must meet its level requirement.</span>
-      <span class="block"
-        >With a two-handed weapon in the main hand, the off-hand cannot hold a
-        shield or instrument.</span
-      >
+      <span class="block">
+        With a two-handed weapon in the main hand, the off-hand cannot hold a
+        shield or instrument.
+      </span>
     </p>
     <!-- Source: server-scripts/MercenaryEquipment.cs:MaxEquipmentTemplates,UserCode_CmdSelectMercenaryTemplate__Int32__Boolean,ExchangeWithStorage,InheritEmptySlots; PlayerEquipment.cs:GetEquipmentTemplateUnlockPrice — a mercenary unlocks up to three templates at the player prices, a new template copies the current gear, each template's gear stays stored on the mercenary, and switching fills empty slots with compatible gear from the current template. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Each mercenary can keep up to three
-        <a href="/mechanics/inventory#equipment-templates" class={link}
-          >equipment templates</a
-        >.</span
-      >
-      <span class="block"
-        >The second costs {formatNumber(mercenaryTemplateCosts[1])} gold and the third
-        {formatNumber(mercenaryTemplateCosts[2])} gold.</span
-      >
-      <span class="block"
-        >A new template starts with the mercenary's current gear.</span
-      >
-      <span class="block"
-        >Each template keeps its gear on the mercenary, so switching does not
-        use your bags.</span
-      >
-      <span class="block"
-        >Switching fills the new template's empty slots with compatible gear
-        from the current template.</span
-      >
+      <span class="block">
+        Each mercenary can keep up to three
+        <a href="/mechanics/inventory#equipment-templates" class={link}>
+          equipment templates
+        </a>.
+      </span>
+      <span class="block">
+        The second costs {formatNumber(mercenaryTemplateCosts[1])} gold and the third
+        {formatNumber(mercenaryTemplateCosts[2])} gold.
+      </span>
+      <span class="block">
+        A new template starts with the mercenary's current gear.
+      </span>
+      <span class="block">
+        Each template keeps its gear on the mercenary, so switching does not use
+        your bags.
+      </span>
+      <span class="block">
+        Switching fills the new template's empty slots with compatible gear from
+        the current template.
+      </span>
     </p>
     <!-- Source: server-scripts/Pet.cs:OnDeath; Combat.cs:828-844. -->
     <p class="text-sm leading-6 text-muted-foreground">
@@ -750,35 +756,37 @@
     </p>
     <!-- Source: server-scripts/MercenaryEquipment.cs:OnEquipmentChanged,AdjustItemAttributes,AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,ModifyEquipmentAttributes — only durable items and augments grant attributes; three active matching pieces give attribute bonuses, with no five-piece skill bonus. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Equipment and augments increase a mercenary's attributes.</span
-      >
-      <span class="block"
-        >Three matching, unbroken <a
+      <span class="block">
+        Equipment and augments increase a mercenary's attributes.
+      </span>
+      <span class="block">
+        Three matching, unbroken <a
           href="/mechanics/inventory#armor-sets"
-          class={link}>armor-set pieces</a
+          class={link}
         >
-        give the set's attribute bonus.</span
-      >
-      <span class="block"
-        >Mercenaries do not receive the five-piece skill bonus.</span
-      >
+          armor-set pieces
+        </a>
+        give the set's attribute bonus.
+      </span>
+      <span class="block">
+        Mercenaries do not receive the five-piece skill bonus.
+      </span>
       <span class="block">Broken gear gives no active attribute bonus.</span>
     </p>
     <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast; UIEquipmentMercenary.cs:204-212; MercenaryEquipment.cs:641-680 — repair kits select an owned mercenary target and helmet visibility changes the appearance. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >A repair kit restores equipped gear up to the kit's quality.</span
-      >
-      <span class="block"
-        >Target your mercenary first, or the kit repairs your own gear.</span
-      >
+      <span class="block">
+        A repair kit restores equipped gear up to the kit's quality.
+      </span>
+      <span class="block">
+        Target your mercenary first, or the kit repairs your own gear.
+      </span>
       <span class="block">A hidden helmet remains equipped.</span>
     </p>
     <p class="text-sm leading-6">
-      <a href="#auto-consume" class={link}
-        >Auto-Consume Supplies and Thresholds</a
-      >
+      <a href="#auto-consume" class={link}>
+        Auto-Consume Supplies and Thresholds
+      </a>
     </p>
   </section>
 
@@ -786,77 +794,78 @@
     <h2 class="text-xl font-semibold">Auto-Consume</h2>
     <!-- Source: server-scripts/Pet.cs:300-314,2271-2336,TryUseUtilityPotion; UIEquipmentMercenary.cs:215-218,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:786-793 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Each mercenary has food, utility potion, healing potion, and resource
-        potion slots.</span
-      >
-      <span class="block"
-        >Supplies in your backpack do not fill these slots.</span
-      >
-      <span class="block"
-        >The Auto-Consume toggle is saved separately for each mercenary.</span
-      >
+      <span class="block">
+        Each mercenary has food, utility potion, healing potion, and resource
+        potion slots.
+      </span>
+      <span class="block">
+        Supplies in your backpack do not fill these slots.
+      </span>
+      <span class="block">
+        The Auto-Consume toggle is saved separately for each mercenary.
+      </span>
       <span class="block">Supplies are used while you are in combat.</span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer — integer Random.Range checks food and utility potions every 5–9 seconds, Health and resource potions every 1–2 seconds, with 15-second reuse and 90% efficiency gates. -->
     <div class="overflow-x-auto">
       <table class="w-full min-w-[32rem] text-left text-sm leading-6">
         <thead class="border-b text-foreground">
-          <tr
-            ><th class="py-2 pr-5">Supply</th><th class="py-2"
-              >Automatic-Use Condition</th
-            ></tr
-          >
+          <tr>
+            <th class="py-2 pr-5">Supply</th><th class="py-2">
+              Automatic-Use Condition
+            </th>
+          </tr>
         </thead>
         <tbody class="text-muted-foreground">
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground">Food</th><td
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">Food</th><td
               class="py-2"
-              ><span class="block">When no food buff is active.</span></td
-            ></tr
-          >
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >Utility Potion</th
-            ><td class="py-2"
-              ><span class="block"
-                >When neither the potion's buff nor another buff of its category
-                is active. Bandages go in this slot.</span
-              ><span class="block"
-                >Bandages are used only below full Hit Points, at most once per
-                their cooldown for each mercenary.</span
-              ></td
-            ></tr
-          >
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >Healing Potion</th
-            ><td class="py-2"
-              ><span class="block"
-                >Below 50% Hit Points, if at least 90% of the potion's healing
-                would be used.</span
-              ></td
-            ></tr
-          >
-          <tr
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >Resource Potion</th
-            ><td class="py-2"
-              ><span class="block"
-                >Below 25% Rage for Warriors and Rogues, or 25% Mana for Mana
+            >
+              <span class="block">When no food buff is active.</span>
+            </td>
+          </tr>
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">
+              Utility Potion
+            </th><td class="py-2">
+              <span class="block">
+                When neither the potion's buff nor another buff of its category
+                is active. Bandages go in this slot.
+              </span><span class="block">
+                Bandages are used only below full Hit Points, at most once per
+                their cooldown for each mercenary.
+              </span>
+            </td>
+          </tr>
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">
+              Healing Potion
+            </th><td class="py-2">
+              <span class="block">
+                Below 50% Hit Points, if at least 90% of the potion's healing
+                would be used.
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th class="py-2 pr-5 font-medium text-foreground">
+              Resource Potion
+            </th><td class="py-2">
+              <span class="block">
+                Below 25% Rage for Warriors and Rogues, or 25% Mana for Mana
                 users other than Bards, if at least 90% of the potion would be
-                used.</span
-              ></td
-            ></tr
-          >
+                used.
+              </span>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
     <!-- Source: server-scripts/Pet.cs:2297-2336 — healing and resource potions each have a 15-second reuse timer. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Healing and resource potions each have a 15-second reuse delay.</span
-      >
+      <span class="block">
+        Healing and resource potions each have a 15-second reuse delay.
+      </span>
     </p>
   </section>
 
@@ -864,53 +873,57 @@
     <h2 class="text-xl font-semibold">Healers, Taunts, and Area Attacks</h2>
     <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5033-5048,5503-5541,5543-5589; PetSkills.cs:163-214,268-275 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Cleric and Druid healers consider you, your mercenaries and companion,
+      <span class="block">
+        Cleric and Druid healers consider you, your mercenaries and companion,
         and other party members within 12 yd of the healer or 20 yd of you,
-        along with those members' mercenaries and companions.</span
-      >
-      <span class="block"
-        >Healers prioritize allies with fewer Hit Points, allies under attack,
-        and Warriors.</span
-      >
-      <span class="block"
-        >Healers reserve 35% of maximum Mana rather than spend it on attacks.</span
-      >
+        along with those members' mercenaries and companions.
+      </span>
+      <span class="block">
+        Healers prioritize allies with fewer Hit Points, allies under attack,
+        and Warriors.
+      </span>
+      <span class="block">
+        Healers reserve 35% of maximum Mana rather than spend it on attacks.
+      </span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer_CASTING,HasFrontalAttackSkill,GetPreferredRangedAreaClearance — Rogues and Bards seek the back of any target; Rangers, Wizards and Necromancers add bosses and elites; ranged classes count a frontal damage skill only within its cast range plus 1, and frontal projectiles always; ranged mercenaries hold a distance outside cast-time area attacks that their range allows. -->
     <div class="overflow-x-auto rounded-lg border">
       <table class="w-full text-left text-sm">
-        <thead
-          ><tr class="border-b"
-            ><th class="px-4 py-2">Class</th><th class="px-4 py-2"
-              >Moves Behind the Target After Attacks</th
-            ></tr
-          ></thead
-        >
+        <thead>
+          <tr class="border-b">
+            <th class="px-4 py-2">Class</th><th class="px-4 py-2">
+              Moves Behind the Target After Attacks
+            </th>
+          </tr>
+        </thead>
         <tbody>
-          <tr class="border-b"
-            ><th class="px-4 py-2 font-medium">Rogue, Bard</th><td
-              class="px-4 py-2">Against any target</td
-            ></tr
-          >
-          <tr class="border-b bg-muted/50"
-            ><th class="px-4 py-2 font-medium">Ranger, Wizard, Necromancer</th
-            ><td class="px-4 py-2"
-              >Against bosses, elites, and monsters with frontal attacks that
-              can reach them</td
-            ></tr
-          >
-          <tr class="border-b"
-            ><th class="px-4 py-2 font-medium">Cleric, Druid</th><td
+          <tr class="border-b">
+            <th class="px-4 py-2 font-medium">Rogue, Bard</th><td
               class="px-4 py-2"
-              >Against monsters with frontal attacks that can reach them</td
-            ></tr
-          >
-          <tr class="bg-muted/50"
-            ><th class="px-4 py-2 font-medium">Warrior</th><td class="px-4 py-2"
-              >Does not move behind the target</td
-            ></tr
-          >
+            >
+              Against any target
+            </td>
+          </tr>
+          <tr class="border-b bg-muted/50">
+            <th class="px-4 py-2 font-medium">
+              Ranger, Wizard, Necromancer
+            </th><td class="px-4 py-2">
+              Against bosses, elites, and monsters with frontal attacks that can
+              reach them
+            </td>
+          </tr>
+          <tr class="border-b">
+            <th class="px-4 py-2 font-medium">Cleric, Druid</th><td
+              class="px-4 py-2"
+            >
+              Against monsters with frontal attacks that can reach them
+            </td>
+          </tr>
+          <tr class="bg-muted/50">
+            <th class="px-4 py-2 font-medium">Warrior</th><td class="px-4 py-2">
+              Does not move behind the target
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -922,93 +935,93 @@
     <div class="overflow-x-auto">
       <table class="w-full min-w-[32rem] text-left text-sm leading-6">
         <thead class="border-b text-foreground">
-          <tr
-            ><th class="py-2 pr-5">Healing Choice</th><th class="py-2"
-              >Threshold</th
-            ></tr
-          >
+          <tr>
+            <th class="py-2 pr-5">Healing Choice</th><th class="py-2">
+              Threshold
+            </th>
+          </tr>
         </thead>
         <tbody class="text-muted-foreground">
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >When Healing Starts</th
-            ><td class="py-2"
-              >Below 90% Hit Points. Below 40%, healing can interrupt an
-              offensive cast.</td
-            ></tr
-          >
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >Heal-over-Time Buff</th
-            ><td class="py-2"
-              >Below 70% Hit Points, without that buff already active.</td
-            ></tr
-          >
-          <tr class="border-b"
-            ><th class="py-2 pr-5 font-medium text-foreground">Area Heal</th><td
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">
+              When Healing Starts
+            </th><td class="py-2">
+              Below 90% Hit Points. Below 40%, healing can interrupt an
+              offensive cast.
+            </td>
+          </tr>
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">
+              Heal-over-Time Buff
+            </th><td class="py-2">
+              Below 70% Hit Points, without that buff already active.
+            </td>
+          </tr>
+          <tr class="border-b">
+            <th class="py-2 pr-5 font-medium text-foreground">Area Heal</th><td
               class="py-2"
-              >At least 3 allies below 60% Hit Points within healing range.</td
-            ></tr
-          >
-          <tr
-            ><th class="py-2 pr-5 font-medium text-foreground"
-              >Single-Target Heal</th
-            ><td class="py-2"
-              ><span class="block"
-                >At 75% Hit Points or lower, or 85% with full Mana. Above that,
-                the ally must need at least half the heal.</span
-              ></td
-            ></tr
-          >
+            >
+              At least 3 allies below 60% Hit Points within healing range.
+            </td>
+          </tr>
+          <tr>
+            <th class="py-2 pr-5 font-medium text-foreground">
+              Single-Target Heal
+            </th><td class="py-2">
+              <span class="block">
+                At 75% Hit Points or lower, or 85% with full Mana. Above that,
+                the ally must need at least half the heal.
+              </span>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
     <!-- Source: server-scripts/Pet.cs:4816-4863,4911-4954,5267-5308 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
     <!-- Source: server-scripts/Pet.cs:TryQueueHealSkill; website/data/compendium.db pet_skills, skills.is_cleanse — healer cleansing takes priority, using each class's cleanse skill. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Healers cleanse before healing when their cleanse skill is ready:
+      <span class="block">
+        Healers cleanse before healing when their cleanse skill is ready:
         <a href="/skills/radiant_cleansing" class={link}>Radiant Cleansing</a>
         for Clerics or
         <a href="/skills/puritys_touch" class={link}>Purity's Touch</a>
-        for Druids.</span
-      >
-      <span class="block"
-        >Healers with the same owner avoid duplicate direct heals unless the
-        target is below 40% Hit Points.</span
-      >
+        for Druids.
+      </span>
+      <span class="block">
+        Healers with the same owner avoid duplicate direct heals unless the
+        target is below 40% Hit Points.
+      </span>
     </p>
     <!-- Source: server-scripts/PetSkills.cs:163-178,217-224; Pet.cs:1422-1535 — Warrior Challenge is chosen first; Battle Shout needs two nearby valid monsters already attacking party members. -->
     <p class="text-sm leading-6 text-muted-foreground">
-      <span class="block"
-        >Warriors prioritize <a href="/skills/challenge" class={link}
-          >Challenge</a
-        >
-        over other attacks.</span
-      >
-      <span class="block"
-        >In aggressive stance, <a href="/skills/battle_shout" class={link}
-          >Battle Shout</a
-        > takes priority against groups attacking your party. At least two monsters
-        must be within 20 yd of you and close enough to hit together.</span
-      >
+      <span class="block">
+        Warriors prioritize <a href="/skills/challenge" class={link}>
+          Challenge
+        </a>
+        over other attacks.
+      </span>
+      <span class="block">
+        In aggressive stance, <a href="/skills/battle_shout" class={link}>
+          Battle Shout
+        </a> takes priority against groups attacking your party. At least two monsters
+        must be within 20 yd of you and close enough to hit together.
+      </span>
     </p>
     <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2908-2915,3020-3041 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors are excluded; healers can cast at the escape point. -->
     <!-- Source: server-scripts/MonsterSkills.cs:GetBestEscapePosition; Pet.cs:TryEvaluateMercenaryRepositioningPath — a mercenary prefers an escape path clear of other monsters' aggro range, and takes the best other path when none is clear. -->
     <p class="text-sm leading-6 text-pretty text-muted-foreground">
-      <span class="block"
-        >Mercenaries try to dodge every area attack that has a cast time, and
-        run to the nearest safe spot they can reach in time. They prefer a route
+      <span class="block">
+        Mercenaries try to dodge every area attack that has a cast time, and run
+        to the nearest safe spot they can reach in time. They prefer a route
         that does not pull more monsters, but take one that does when no other
-        escape exists.</span
-      >
-      <span class="block"
-        >Companions only dodge area attacks with cast times of at least 1
-        second.</span
-      >
-      <span class="block"
-        >Familiars and aggressive Warriors do not try this escape.</span
-      >
+        escape exists.
+      </span>
+      <span class="block">
+        Companions only dodge area attacks with cast times of at least 1 second.
+      </span>
+      <span class="block">
+        Familiars and aggressive Warriors do not try this escape.
+      </span>
       <span class="block">Healers can keep supporting you from safety.</span>
     </p>
   </section>

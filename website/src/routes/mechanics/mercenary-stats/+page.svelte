@@ -385,8 +385,10 @@
       </p>
       <p>
         Warriors and Rogues use Rage, and Bards use songs instead of Mana. See <a
-          href="/mercenaries#how-it-works">mercenary growth and skill ranks</a
-        >.
+          href="/mercenaries#how-it-works"
+        >
+          mercenary growth and skill ranks
+        </a>.
       </p>
       <Calculation
         calculation={mercenaryStats(cd, level, veteran, data.curves, cRace)}
@@ -425,15 +427,19 @@
               active.clear();
               for (const cls of CLASS_NAMES) active.add(cls);
             }
-          }}>All</button
+          }}
         >
+          All
+        </button>
         {#each CLASS_NAMES as cls (cls)}
           <button
             type="button"
             class="chip"
             aria-pressed={active.has(cls)}
-            onclick={() => toggleClass(cls)}>{cls}</button
+            onclick={() => toggleClass(cls)}
           >
+            {cls}
+          </button>
         {/each}
       </div>
     </div>
@@ -447,21 +453,21 @@
         <div class="class-head">
           <div class="class-id">
             <span class="class-name">{c.cls}</span>
-            <span class={`resource ${c.role === "energy" ? "rage" : "mana"}`}
-              >{c.resource === "Songs"
-                ? c.resource
-                : statName(c.resource)}</span
-            >
+            <span class={`resource ${c.role === "energy" ? "rage" : "mana"}`}>
+              {c.resource === "Songs" ? c.resource : statName(c.resource)}
+            </span>
           </div>
           <div class="class-meta">
-            <span class="basehp"
-              >Base {statName("health")}
-              <b class="tnum">{formatStat("health", c.hpCurve)}</b></span
-            >
+            <span class="basehp">
+              Base {statName("health")}
+              <b class="tnum">{formatStat("health", c.hpCurve)}</b>
+            </span>
             <span class="attrs">
-              {#each Object.entries(ATTRS) as [key, id] (key)}<span class="attr"
-                  >{statName(id)}<b>{formatStat(id, c.attrs[key])}</b></span
-                >{/each}
+              {#each Object.entries(ATTRS) as [key, id] (key)}<span
+                  class="attr"
+                >
+                  {statName(id)}<b>{formatStat(id, c.attrs[key])}</b>
+                </span>{/each}
             </span>
           </div>
         </div>
@@ -471,10 +477,10 @@
               <tr>
                 <th>Race</th>
                 {#each cols as k (k)}
-                  <th title={RANGE_NOTE}
-                    ><span class="colmark" style={`background:${STAT_HUE[k]}`}
-                    ></span>{statName(STAT_IDS[k])}</th
-                  >
+                  <th title={RANGE_NOTE}>
+                    <span class="colmark" style={`background:${STAT_HUE[k]}`}
+                    ></span>{statName(STAT_IDS[k])}
+                  </th>
                 {/each}
               </tr>
             </thead>
@@ -482,17 +488,19 @@
               {#each RACE_ORDER as race (race)}
                 {@const r = c.rows.find((x) => x.race === race)!}
                 <tr class:ineligible={!r.eligible}>
-                  <td class="race"
-                    >{race}{#if r.eligible && !listedByClass[c.cls].includes(race)}<span
+                  <td class="race">
+                    {race}{#if r.eligible && !listedByClass[c.cls].includes(race)}<span
                         class="racenote"
                         title="No recruiter hires this race."
-                        >cannot be hired</span
-                      >{:else if r.preferredOnly}<span
+                      >
+                        cannot be hired
+                      </span>{:else if r.preferredOnly}<span
                         class="racenote"
                         title="Only a recruiter that prefers this race can hire it for this class."
-                        >recruiter only</span
-                      >{/if}</td
-                  >
+                      >
+                        recruiter only
+                      </span>{/if}
+                  </td>
                   {#if r.eligible}
                     {#each cols as k (k)}
                       {@const cell = statRange(r, k)}
@@ -536,44 +544,45 @@
     <div class="cost-grid">
       <div class="cost-inputs">
         <div class="field-grid">
-          <label class="field"
-            ><span>Class</span>
+          <label class="field">
+            <span>Class</span>
             <select
               value={cCls}
               onchange={(e) => onClassChange(e.currentTarget.value)}
             >
-              {#each CLASS_NAMES as cls (cls)}<option value={cls}>{cls}</option
-                >{/each}
+              {#each CLASS_NAMES as cls (cls)}<option value={cls}>
+                  {cls}
+                </option>{/each}
             </select>
           </label>
-          <label class="field"
-            ><span>Race</span>
+          <label class="field">
+            <span>Race</span>
             <select
               value={cRace}
               onchange={(e) => onRaceChange(e.currentTarget.value)}
             >
-              {#each classRaceOptions as race (race)}<option value={race}
-                  >{race}</option
-                >{/each}
+              {#each classRaceOptions as race (race)}<option value={race}>
+                  {race}
+                </option>{/each}
             </select>
           </label>
-          <label class="field span2"
-            ><span>Recruiter</span>
+          <label class="field span2">
+            <span>Recruiter</span>
             <select
               value={recruiter}
               onchange={(e) => onRecruiterChange(e.currentTarget.value)}
             >
               {#each data.taverns as tavern (tavern.npc_name)}
-                <option value={tavern.npc_name}
-                  >{tavern.zone_name} · {tavern.npc_name} ({recruiterSpecialty(
+                <option value={tavern.npc_name}>
+                  {tavern.zone_name} · {tavern.npc_name} ({recruiterSpecialty(
                     tavern.preferred_race,
-                  )})</option
-                >
+                  )})
+                </option>
               {/each}
             </select>
           </label>
-          <label class="field"
-            ><span>Your Charisma</span>
+          <label class="field">
+            <span>Your Charisma</span>
             <input
               class="num-in"
               type="number"
@@ -586,14 +595,14 @@
             />
           </label>
           <div class="field">
-            <span>Hire Discount</span><span class="disc-val"
-              >{discount > 0
+            <span>Hire Discount</span><span class="disc-val">
+              {discount > 0
                 ? `−${formatPercent(discount, {
                     decimals: 2,
                     preserveNonzero: true,
                   })}`
-                : "No discount"}</span
-            >
+                : "No discount"}
+            </span>
           </div>
         </div>
         <div class="targets">
@@ -601,16 +610,16 @@
             {@const read = targetReadout[k]}
             <div class="target">
               <div class="target-head">
-                <span class="name"
-                  ><span class="colmark" style={`background:${STAT_HUE[k]}`}
-                  ></span>{TARGET_LABELS[k]}</span
-                >
-                <span class="top"
-                  >top {formatPercent(read.p, {
+                <span class="name">
+                  <span class="colmark" style={`background:${STAT_HUE[k]}`}
+                  ></span>{TARGET_LABELS[k]}
+                </span>
+                <span class="top">
+                  top {formatPercent(read.p, {
                     decimals: 2,
                     preserveNonzero: true,
-                  })}</span
-                >
+                  })}
+                </span>
               </div>
               <RangeSlider
                 value={Math.round((frac[k] ?? 0) * 1000)}
@@ -637,26 +646,26 @@
       <div class="cost-outputs">
         <div class="stats3">
           <div class="stat3">
-            <span class="k">Qualifying Hire Chance</span><span class="v"
-              >{formatPercent(pTotal, {
+            <span class="k">Qualifying Hire Chance</span><span class="v">
+              {formatPercent(pTotal, {
                 decimals: 2,
                 preserveNonzero: true,
-              })}</span
-            >
+              })}
+            </span>
           </div>
           <div class="stat3">
-            <span class="k">Expected Hires</span><span class="v"
-              >{Number.isFinite(avgHires)
+            <span class="k">Expected Hires</span><span class="v">
+              {Number.isFinite(avgHires)
                 ? `about ${formatNumber(avgHires, { decimals: 1 })}`
-                : "∞"}</span
-            >
+                : "∞"}
+            </span>
           </div>
           <div class="stat3">
-            <span class="k">Expected Gold</span><span class="v"
-              >{Number.isFinite(avgGold)
+            <span class="k">Expected Gold</span><span class="v">
+              {Number.isFinite(avgGold)
                 ? `about ${formatNumber(Math.round(avgGold))}`
-                : "∞"}</span
-            >
+                : "∞"}
+            </span>
           </div>
         </div>
         {#if pRace === 0 && impossibleText}
@@ -670,16 +679,16 @@
           <!-- eslint-disable-next-line svelte/no-at-html-tags — drawChart returns static SVG assembled from numeric inputs and fixed labels. -->
           <div id="c-chart">{@html chartSvg}</div>
           <p class="chart-cap">
-            <span class="block"
-              >Average gold cost to get your chosen race with at least these
-              stats.</span
-            >
-            <span class="block"
-              >Lower percentages demand stronger hires. At 25%, you accept only
+            <span class="block">
+              Average gold cost to get your chosen race with at least these
+              stats.
+            </span>
+            <span class="block">
+              Lower percentages demand stronger hires. At 25%, you accept only
               the best quarter of each stat roll. The dot marks the single
               percentage that gives your overall stat-roll chance when applied
-              to every roll, so it may not line up with any one slider.</span
-            >
+              to every roll, so it may not line up with any one slider.
+            </span>
           </p>
         {/if}
       </div>

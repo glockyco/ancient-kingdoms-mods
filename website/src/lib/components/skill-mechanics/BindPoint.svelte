@@ -4,16 +4,17 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Bind Point</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >You respawn at your bind point and a Gate Scroll takes you there.</span
-    >
-    <span class="block"
-      >After a death in the <a
+    <span class="block">
+      You respawn at your bind point and a Gate Scroll takes you there.
+    </span>
+    <span class="block">
+      After a death in the <a
         href="/mechanics/chambers-of-chaos"
         class="text-blue-600 dark:text-blue-400 hover:underline"
-        >Chambers of Chaos</a
-      >, you respawn where you entered instead. A Gate Scroll used there still
-      takes you to your bind point and ends the run.</span
-    >
+      >
+        Chambers of Chaos
+      </a>, you respawn where you entered instead. A Gate Scroll used there
+      still takes you to your bind point and ends the run.
+    </span>
   </p>
 </div>

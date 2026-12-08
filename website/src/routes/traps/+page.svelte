@@ -159,9 +159,9 @@
       teleportZoneName={row.original.teleport_zone_name}
     />
     {#if row.original.count > 1}
-      <span class="text-muted-foreground"
-        >&nbsp;({formatNumber(row.original.count)} traps)</span
-      >
+      <span class="text-muted-foreground">
+        &nbsp;({formatNumber(row.original.count)} traps)
+      </span>
     {/if}
   {:else if cell.column.id === "mechanics"}
     <TrapMechanics
@@ -206,13 +206,17 @@
     Disarmable traps trigger when you step on them. A Rogue with
     <a
       href="/skills/detect_traps"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Detect Traps</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Detect Traps
+    </a>
     or a Bard with
     <a
       href="/skills/sharp_senses"
-      class="text-blue-600 dark:text-blue-400 hover:underline">Sharp Senses</a
+      class="text-blue-600 dark:text-blue-400 hover:underline"
     >
+      Sharp Senses
+    </a>
     can disarm them. An active Rogue or Bard mercenary disarms them automatically.
   </p>
 

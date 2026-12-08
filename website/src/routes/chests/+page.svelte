@@ -283,11 +283,11 @@
         variant="reference"
         fallback={Package}
       />
-      <span class="text-muted-foreground ml-1"
-        >×{row.original.item_reward_amount > 1
+      <span class="text-muted-foreground ml-1">
+        ×{row.original.item_reward_amount > 1
           ? formatRange(1, row.original.item_reward_amount)
-          : 1}</span
-      >
+          : 1}
+      </span>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

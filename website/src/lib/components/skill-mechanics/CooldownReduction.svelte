@@ -11,15 +11,15 @@
 <div class="space-y-1">
   <h3 class="font-semibold">{statName("cooldown_reduction")}</h3>
   <p class="text-muted-foreground">
-    <span class="block"
-      >Casting this instantly shortens each of your skills' remaining cooldowns
+    <span class="block">
+      Casting this instantly shortens each of your skills' remaining cooldowns
       by
       {formatStat(
         "cooldown_reduction",
         fmt.atRank(skill.cooldown_reduction_percent!, skill.max_level),
       )}
-      at rank {skill.max_level}, by at most 30 seconds per skill.</span
-    >
+      at rank {skill.max_level}, by at most 30 seconds per skill.
+    </span>
     <span class="block">It leaves no buff.</span>
   </p>
 </div>

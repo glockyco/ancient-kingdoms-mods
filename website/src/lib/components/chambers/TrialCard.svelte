@@ -29,9 +29,9 @@
   <div class="space-y-2 text-muted-foreground">
     <h3 class="text-lg font-semibold text-foreground">
       {label}
-      <span class="block text-sm font-normal text-muted-foreground"
-        >{phrase}</span
-      >
+      <span class="block text-sm font-normal text-muted-foreground">
+        {phrase}
+      </span>
     </h3>
     {@render children()}
   </div>

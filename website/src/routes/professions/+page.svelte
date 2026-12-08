@@ -224,12 +224,12 @@
                       <iconConfig.icon class="h-6 w-6 {iconConfig.color}" />
                     </div>
                     <div>
-                      <Card.Title class="group-hover:underline"
-                        >{profession.name}</Card.Title
-                      >
-                      <Card.Description
-                        >{profession.description}</Card.Description
-                      >
+                      <Card.Title class="group-hover:underline">
+                        {profession.name}
+                      </Card.Title>
+                      <Card.Description>
+                        {profession.description}
+                      </Card.Description>
                     </div>
                   </div>
                 </Card.Header>

@@ -12,5 +12,6 @@
 <a
   href="/mechanics/{section}"
   class="text-blue-600 hover:underline dark:text-blue-400"
-  >{@render children()}</a
 >
+  {@render children()}
+</a>

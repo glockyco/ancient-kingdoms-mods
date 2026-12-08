@@ -17,8 +17,9 @@
     <a
       href="/mercenaries#skill-ranks"
       class="text-blue-600 dark:text-blue-400 hover:underline"
-      >Mercenary Skill Ranks</a
-    >.
+    >
+      Mercenary Skill Ranks
+    </a>.
   </p>
   <Calculation
     calculation={mercenaryRank(skill.max_level, usedByRankOneMercenary)}

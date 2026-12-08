@@ -137,8 +137,9 @@
             <a
               href={link.href}
               aria-current={isCurrent(link.href) ? "page" : undefined}
-              >{link.label}</a
             >
+              {link.label}
+            </a>
           </li>
         {/each}
       </ul>
@@ -159,8 +160,9 @@
                     class="mobile-heading"
                     aria-expanded={expanded === group.id}
                     onclick={(event) => toggleGroup(group.id, event)}
-                    >{group.label}</button
                   >
+                    {group.label}
+                  </button>
                 </h2>
                 <ul>
                   {#each group.links as link (link.href)}
@@ -185,9 +187,9 @@
                   {/each}
                 </ul>
                 {#if group.more}
-                  <a class="more" href={group.more.href}
-                    >{group.more.label}<span aria-hidden="true">→</span></a
-                  >
+                  <a class="more" href={group.more.href}>
+                    {group.more.label}<span aria-hidden="true">→</span>
+                  </a>
                 {/if}
               </section>
             {/each}

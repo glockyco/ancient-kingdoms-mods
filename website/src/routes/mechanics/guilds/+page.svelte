@@ -32,64 +32,65 @@
   <Card.Root id="membership" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Guild Membership</Card.Title>
-      <Card.Description
-        >Create a guild at a Guild Registrar. It holds up to 10 members,
-        including its leader.</Card.Description
-      >
+      <Card.Description>
+        Create a guild at a Guild Registrar. It holds up to 10 members,
+        including its leader.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/Player.cs:UserCode_CmdCreateGuild__String; Database.cs:CreateGuild; Database.cs:TryNormalizeGuildName — registrar creation costs 10,000 gold, needs a guildless character and account without an owned guild; names have 3–20 permitted characters. -->
       <p>
-        <span class="block"
-          >At a <a
+        <span class="block">
+          At a <a
             href="/npcs?npcs.role_keys=is_guild_management"
             class="text-blue-600 dark:text-blue-400 hover:underline"
-            >Guild Registrar</a
-          >, you can create a guild for 10&#8239;000 gold if your character
-          belongs to no guild and your account leads no other guild.</span
-        >
-        <span class="block"
-          >Guild names can use 3 to 20 letters, numbers, spaces, apostrophes,
-          hyphens, or underscores.</span
-        >
+          >
+            Guild Registrar
+          </a>, you can create a guild for 10&#8239;000 gold if your character
+          belongs to no guild and your account leads no other guild.
+        </span>
+        <span class="block">
+          Guild names can use 3 to 20 letters, numbers, spaces, apostrophes,
+          hyphens, or underscores.
+        </span>
       </p>
       <!-- Source: server-scripts/GuildSystem.cs:17; Database.cs:1095-1112 — at most 10 member characters, counted from guild_members rows. -->
       <p>A guild holds up to 10 member characters, not 10 accounts.</p>
       <!-- Source: server-scripts/Database.cs:1082-1093,1128-1140,1342-1384 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
       <p>
-        <span class="block"
-          >Every guild member on the leader's account has leader permissions.</span
-        >
-        <span class="block"
-          >Another character on that account can join the guild if it has room.</span
-        >
+        <span class="block">
+          Every guild member on the leader's account has leader permissions.
+        </span>
+        <span class="block">
+          Another character on that account can join the guild if it has room.
+        </span>
       </p>
       <!-- Source: server-scripts/Player.cs:14286-14321 and server-scripts/Database.cs:1252-1295 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
-        <span class="block"
-          >The leader can invite an online guildless character by name at the
-          registrar.</span
-        >
+        <span class="block">
+          The leader can invite an online guildless character by name at the
+          registrar.
+        </span>
         <span class="block">A full guild cannot invite another member.</span>
       </p>
       <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14253-14271,14309-14320 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
       <p>
         <span class="block">An invitation expires after 5 minutes.</span>
-        <span class="block"
-          >Declining stops that guild from inviting any character on your
-          account for 3 hours, or until the server restarts.</span
-        >
+        <span class="block">
+          Declining stops that guild from inviting any character on your account
+          for 3 hours, or until the server restarts.
+        </span>
       </p>
       <!-- Source: server-scripts/Player.cs:14337-14352 and server-scripts/Database.cs:1387-1420,1727-1741 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
-        <span class="block"
-          >Leaving at the registrar removes only that character and clears its
-          guild points.</span
-        >
-        <span class="block"
-          >If the leader's character leaves, the member who joined first becomes
-          leader.</span
-        >
+        <span class="block">
+          Leaving at the registrar removes only that character and clears its
+          guild points.
+        </span>
+        <span class="block">
+          If the leader's character leaves, the member who joined first becomes
+          leader.
+        </span>
         <span class="block">An empty guild is deleted.</span>
       </p>
     </Card.Content>
@@ -98,10 +99,10 @@
   <Card.Root id="guild-points" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Guild Points</Card.Title>
-      <Card.Description
-        >The character credited with a boss kill earns guild points if they
-        belong to a guild.</Card.Description
-      >
+      <Card.Description>
+        The character credited with a boss kill earns guild points if they
+        belong to a guild.
+      </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/GuildSystem.cs:AwardBossKillGuildPoints; server-scripts/UIGuildManagement.cs:Refresh; server-scripts/Database.cs:GetGuildManagementText — boss kills grant character-specific points, displayed for the player and as GP beside each member. -->
@@ -111,16 +112,17 @@
         Only the character with <a
           href="/mechanics/party#shared-rewards"
           class="text-blue-600 dark:text-blue-400 hover:underline"
-          >kill credit</a
-        > earns points, not the whole party. The highest-threat participant gets credit,
-        not necessarily the last hitter. Your mercenary, companion or charmed monster
-        credits you.
+        >
+          kill credit
+        </a> earns points, not the whole party. The highest-threat participant gets
+        credit, not necessarily the last hitter. Your mercenary, companion or charmed
+        monster credits you.
       </p>
       <!-- Source: server-scripts/GuildSystem.cs:27-29,266-279 — reward is ceil(max(1, boss level) / 5), at least one; non-boss elites are excluded. -->
       <p>
-        <span class="block"
-          >A boss grants 1 guild point per 5 boss levels, rounded up.</span
-        >
+        <span class="block">
+          A boss grants 1 guild point per 5 boss levels, rounded up.
+        </span>
       </p>
       <!-- Source: server-scripts/GuildSystem.cs:GetBossGuildPointReward; website/data/compendium.db:monsters — examples use the displayed levels of real bosses. -->
       <div class="overflow-x-auto">
@@ -156,10 +158,10 @@
       </div>
       <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1166-1194,1308-1326,1387-1409 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
       <p>
-        <span class="block"
-          >Points belong to the credited character, not guildmates or your other
-          characters.</span
-        >
+        <span class="block">
+          Points belong to the credited character, not guildmates or your other
+          characters.
+        </span>
         <span class="block">A new member starts at 0.</span>
       </p>
     </Card.Content>

@@ -81,9 +81,9 @@
         tooltipHtml={data.resource.reward_tooltip_html}
         imageAvailable={data.resource.reward_visual_public_path}
       />.
-      <strong class="font-semibold text-foreground"
-        >Your Aether chance increases from 5% at 0 skill to 25% at 100.</strong
-      >
+      <strong class="font-semibold text-foreground">
+        Your Aether chance increases from 5% at 0 skill to 25% at 100.
+      </strong>
     </p>
   </ProfessionHeader>
 
@@ -151,8 +151,9 @@
         <label
           for="radiant-skill"
           class="text-xs uppercase tracking-wider text-muted-foreground"
-          >Radiant Seeker Skill</label
         >
+          Radiant Seeker Skill
+        </label>
         <input
           id="radiant-skill"
           type="range"
@@ -161,9 +162,9 @@
           bind:value={skillLevel}
           class="w-44 accent-yellow-500"
         />
-        <output class="w-14 text-lg font-semibold tabular-nums"
-          >{skillLevel}%</output
-        >
+        <output class="w-14 text-lg font-semibold tabular-nums">
+          {skillLevel}%
+        </output>
       </div>
 
       <MasteryCurve
@@ -177,9 +178,9 @@
 
       <p class="text-pretty text-sm text-muted-foreground">
         At {skillLevel}% skill, each spark has a
-        <strong class="font-semibold text-foreground"
-          >{(aetherChance * 100).toFixed(1)}% chance</strong
-        >
+        <strong class="font-semibold text-foreground">
+          {(aetherChance * 100).toFixed(1)}% chance
+        </strong>
         to give Radiant Aether.
         {#if skillLevel < mechanics.capPercent}
           The chance to add 0.10% to 0.30% Radiant Seeker skill from a spark is {(
@@ -219,11 +220,12 @@
             <a
               href="/zones/{zone.zone_id}"
               class="text-blue-600 hover:underline dark:text-blue-400"
-              >{zone.zone_name}</a
             >
-            <span class="tabular-nums text-muted-foreground"
-              >{formatNumber(zone.node_count)}</span
-            >
+              {zone.zone_name}
+            </a>
+            <span class="tabular-nums text-muted-foreground">
+              {formatNumber(zone.node_count)}
+            </span>
           </div>
           <div class="h-1.5 overflow-hidden rounded-full bg-muted">
             <div
@@ -265,8 +267,9 @@
           </div>
           <span
             class="pl-7 text-xs font-medium tabular-nums text-rose-500 sm:pl-0"
-            >15% activation</span
           >
+            15% activation
+          </span>
         </div>
         <h3 class="mt-2 font-semibold">Deal 3× Damage Instead of 1.5×</h3>
         <p class="mt-1 text-pretty text-sm text-muted-foreground">
@@ -286,8 +289,9 @@
           </div>
           <span
             class="pl-7 text-xs font-medium tabular-nums text-emerald-500 sm:pl-0"
-            >15% activation</span
           >
+            15% activation
+          </span>
         </div>
         <h3 class="mt-2 font-semibold">
           Take No Damage and Return to Full Health
@@ -303,14 +307,14 @@
         >
           <div class="flex min-w-0 items-center gap-2 text-muted-foreground">
             <Shield class="h-5 w-5 shrink-0 text-sky-500" />
-            <span
-              >When Hostile Area Damage or a Debuff Targets Players Carrying
-              Aether</span
-            >
+            <span>
+              When Hostile Area Damage or a Debuff Targets Players Carrying
+              Aether
+            </span>
           </div>
-          <span class="pl-7 text-xs font-medium text-sky-500 sm:pl-0"
-            >Chance depends on the number of eligible Aether carriers</span
-          >
+          <span class="pl-7 text-xs font-medium text-sky-500 sm:pl-0">
+            Chance depends on the number of eligible Aether carriers
+          </span>
         </div>
         <h3 class="mt-2 font-semibold">Cancel the Area Skill for Everyone</h3>
         <p class="mt-1 text-pretty text-sm text-muted-foreground">
@@ -320,8 +324,9 @@
         <details class="mt-3 text-sm">
           <summary
             class="w-fit cursor-pointer font-medium text-foreground hover:underline"
-            >How Group Activation Is Calculated</summary
           >
+            How Group Activation Is Calculated
+          </summary>
           <dl
             class="mt-2 max-w-lg divide-y divide-border text-muted-foreground"
           >
