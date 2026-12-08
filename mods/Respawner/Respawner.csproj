@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <AssemblyName>MonsterRespawner</AssemblyName>
-    <RootNamespace>MonsterRespawner</RootNamespace>
+    <AssemblyName>Respawner</AssemblyName>
+    <RootNamespace>Respawner</RootNamespace>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
@@ -13,6 +13,7 @@
     <Reference Include="0Harmony" HintPath="$(MelonLoaderPath)\net6\0Harmony.dll" />
     <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
     <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
     <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.PhysicsModule.dll" />
     <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.TextRenderingModule.dll" />
   </ItemGroup>
