@@ -19,15 +19,11 @@ namespace HierarchyLogger
 
         public override void OnUpdate()
         {
-            // Only run in the World scene
-            string currentScene = SceneManager.GetActiveScene().name;
-            if (currentScene != "World")
-            {
-                return;
-            }
+            // Press F9 in the World scene to dump hierarchy
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.f9Key.wasPressedThisFrame) return;
 
-            // Press F9 to dump hierarchy
-            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
+            if (SceneManager.GetActiveScene().name == "World")
             {
                 DumpHierarchy();
             }
