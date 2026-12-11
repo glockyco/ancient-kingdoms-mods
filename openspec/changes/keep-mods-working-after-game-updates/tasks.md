@@ -32,7 +32,7 @@
 
 ## 5. Build canary
 
-- [ ] 5.1 Add a scheduled workflow that compares the public build id of app 2241380 with the last exported build and opens or updates one issue when they differ; verify with a manual run against a stored older build id
+- [x] 5.1 Add a scheduled workflow that compares the public build id of app 2241380 with the last exported build and opens or updates one issue when they differ; verify with a manual run against a stored older build id
 
 ## 6. Release
 
