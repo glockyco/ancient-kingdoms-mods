@@ -37,6 +37,7 @@ DOMAIN_DIRECTORIES = {
     "chest": "chests",
     "zone": "zones",
     "virtue_shrine": "virtue_shrines",
+    "market": "markets",
     "world": "world",
 }
 
@@ -55,6 +56,7 @@ DOMAIN_TABLES: dict[str, str | None] = {
     "chest": "chests",
     "zone": "zones",
     "virtue_shrine": "virtue_shrines",
+    "market": "market_definitions",
     "world": None,
 }
 

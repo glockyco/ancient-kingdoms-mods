@@ -8,7 +8,9 @@ from PIL import Image
 from compendium.db import create_database
 from compendium.visual_assets import reconcile
 from compendium.zone_artwork import (
+    MARKET_MAP_SIZE,
     SHRINE_MAP_BACKGROUND,
+    _area_map,
     _shrine_map,
     _thumbnail,
     _zone_crop_box,
@@ -175,6 +177,22 @@ class ZoneArtworkTests(unittest.TestCase):
         # high game Z is at the top of the image.
         self.assertEqual((10, 99, 0), shrine_map.getpixel((120, 67)))
         self.assertEqual(SHRINE_MAP_BACKGROUND, shrine_map.getpixel((0, 67)))
+
+    def test_market_map_keeps_the_screenshot_scale_around_the_fountain(self):
+        # Two pixels per yard, so the map is twice its window in yards and not resampled.
+        source = Image.new("RGB", (400, 400))
+        for y in range(400):
+            for x in range(400):
+                source.putpixel((x, y), (x % 256, y % 256, 0))
+        bounds = {"min_x": 0, "max_x": 200, "min_z": 0, "max_z": 200}
+
+        market_map = _area_map("market", 100, 120, MARKET_MAP_SIZE, source, bounds)
+
+        width, depth = MARKET_MAP_SIZE
+        self.assertEqual((int(width * 2), int(depth * 2)), market_map.size)
+        # The fountain at x 100, z 120 is source column 200 and row 160.
+        centre = (market_map.width // 2, market_map.height // 2)
+        self.assertEqual((200 % 256, 160, 0), market_map.getpixel(centre))
 
 
 if __name__ == "__main__":

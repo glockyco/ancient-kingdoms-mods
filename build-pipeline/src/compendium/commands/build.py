@@ -23,7 +23,11 @@ from compendium.redactions.config import load_redactions
 from compendium.redactions.references import resolve
 from compendium.session import resolve_export_session
 from compendium.visual_assets import reconcile
-from compendium.zone_artwork import publish_shrine_maps, publish_zone_thumbnails
+from compendium.zone_artwork import (
+    publish_market_maps,
+    publish_shrine_maps,
+    publish_zone_thumbnails,
+)
 from compendium.zone_shots import publish_zone_shots
 
 console = Console()
@@ -99,6 +103,7 @@ def run(config: dict) -> None:
             subject = denormalize_all(conn)
             publish_zone_thumbnails(conn, session_dir, export_root, stage_static_dir)
             publish_shrine_maps(conn, session_dir, export_root, stage_static_dir)
+            publish_market_maps(conn, session_dir, export_root, stage_static_dir)
             publish_zone_shots(
                 conn,
                 export_root,
