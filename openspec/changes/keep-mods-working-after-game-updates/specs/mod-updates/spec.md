@@ -4,7 +4,7 @@
 
 ### Requirement: Automatic installs cover the fixed MelonLoader
 
-With "Install updates for me", the updater SHALL install a MelonLoader build that the signed mod list names when its build number is higher than the installed one. Files MelonLoader loads after plugins SHALL apply in the same start. The other files SHALL apply from the next start, and a start that needs them to load mods SHALL run without mods and show "A fixed MelonLoader is installed. Restart the game to load mods." With other answers the updater SHALL install no MelonLoader build.
+With "Install updates for me", the updater SHALL install a MelonLoader build that the signed mod list names when its build number is higher than the installed one. Files MelonLoader loads after plugins SHALL apply in the same start. The other files SHALL apply from the next start, and a start that needs them to load mods SHALL run without mods and show "Pocket Compendium updated MelonLoader. The game starts without mods this time. Start it again to load them." With other answers the updater SHALL install no MelonLoader build.
 
 #### Scenario: A Cpp2IL fix
 

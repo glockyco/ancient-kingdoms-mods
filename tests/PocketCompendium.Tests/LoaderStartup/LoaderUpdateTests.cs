@@ -166,6 +166,6 @@ public sealed class LoaderUpdateTests : IDisposable
         Assert.True(first.ShowDialog);
         Assert.True(second.ShowDialog);
         Assert.Null(first.State.Pending);
-        Assert.Equal("A fixed MelonLoader is installed. Restart the game to load mods.", StartupDialogs.Text(StartupReason.Restart, installsUpdates: true));
+        Assert.Equal("Pocket Compendium updated MelonLoader. The game starts without mods this time. Start it again to load them.", StartupDialogs.Text(StartupReason.Restart, installsUpdates: true));
     }
 }

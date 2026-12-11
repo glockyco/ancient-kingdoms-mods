@@ -18,7 +18,7 @@ internal static class StartupDialogs
         StartupReason.SafeMode =>
             "The game closed unexpectedly twice in a row with mods, so it starts without them until Ancient Kingdoms, MelonLoader or a mod is updated.",
         StartupReason.Restart =>
-            "A fixed MelonLoader is installed. Restart the game to load mods.",
+            "Pocket Compendium updated MelonLoader. The game starts without mods this time. Start it again to load them.",
         _ => throw new System.ArgumentOutOfRangeException(nameof(reason), reason, "Only a start without mods for a reason the player should hear has a dialog."),
     };
 }

@@ -13,7 +13,7 @@ Download the fixed MelonLoader (40 MB zip) and Pocket Compendium (PocketCompend
 
 ## Install MelonLoader
 
-Extract the zip. Copy its MelonLoader folder and version.dll into the game folder, next to ancientkingdoms.exe. Copy its Mods folder there too. If the game folder already has a Mods folder, copy only the FieldDefaultValueHookFix.dll inside the zip's Mods folder into it instead, and replace the old copy.
+Extract the zip. Copy its MelonLoader folder, its Plugins folder and version.dll into the game folder, next to ancientkingdoms.exe, and replace any that are already there. Copy its Mods folder there too. If the game folder already has a Mods folder, copy only the FieldDefaultValueHookFix.dll inside the zip's Mods folder into it instead, and replace the old copy.
 
 - Mac with CrossOver: in CrossOver, select the game's bottle and click Wine Configuration under Control Panels. On the Libraries tab, type version, click Add, check that the list shows "version (native, builtin)", and click OK.
 - Steam Deck or Linux: in Steam, right-click Ancient Kingdoms, choose Properties, and set the Launch Options to `WINEDLLOVERRIDES="version=n,b" %command%`
@@ -29,3 +29,5 @@ The first start takes about a minute longer, and so does the first start after a
 ---
 
 Don't run the official MelonLoader installer afterwards. It replaces the fixed files, and MelonLoader stops working.
+
+To start the game once without mods, hold Shift when you click Play until the game window opens.

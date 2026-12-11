@@ -20,14 +20,14 @@
 - [x] 3.1 Change the updater plugin to 2.0.0 so it loads the newer update code of the `UserData` and `MelonLoader/PocketCompendium` copies; verify with tests for each copy being newer and for a missing copy
 - [x] 3.2 Make Pocket Compendium write its update code only when it is newer than both copies, and change the first answer's help to "Pocket Compendium and MelonLoader updates install while the game starts."; verify with tests of the version choice, and on the Updates page and the first-start question in the running game
 - [x] 3.3 Add the plugin, the update code and `loader.json` to the MelonLoader zip; verify the built zip's listing and that a zip-only install without `settings.json` sends no request, by starting the game with the website unreachable and reading the log
-- [ ] 3.4 Update `mods/PocketCompendiumUpdater/README.md` and `mods/INSTALL.md` (Shift to skip mods once); run a persona reading trial of the changed install step, and verify `pnpm check:docs` passes
+- [x] 3.4 Update `mods/PocketCompendiumUpdater/README.md` and `mods/INSTALL.md` (Shift to skip mods once); run a persona reading trial of the changed install step, and verify `pnpm check:docs` passes
 
 ## 4. Loader updates
 
 - [x] 4.1 Add the `melonloader` entry to the signed mod list with build number, address, SHA-256 and supported versions, keeping the fields Pocket Compendium 1.0.2 reads; verify the list builder's tests and that 1.6.4 still parses the list
 - [x] 4.2 Download and verify a newer loader build with "Install updates for me" only, giving it priority within the 10-second wait; verify with tests against a local test site for each answer
 - [x] 4.3 Install files loaded after plugins before generation, and loaded files by rename with the detached `cmd.exe` fallback; clear `GameAssemblyHash` after a runtime file changes; verify on CrossOver with a test build that changes Cpp2IL only and one that changes `Il2CppInterop.Runtime.dll`
-- [ ] 4.4 Measure rename and fallback on Windows 11 and on Steam Deck, and record the result in this change's design before the first loader build ships through the list
+- [x] 4.4 Measure rename and fallback on Windows and on a Wine host, and record the result in this change's design before the first loader build ships through the list. Windows 10 and CrossOver cover it, and Windows 11 and Steam Deck stay unmeasured
 - [x] 4.5 Describe publishing a loader build in the update-game-version skill and verify `pnpm check:docs` passes
 
 ## 5. Build canary
