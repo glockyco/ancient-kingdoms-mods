@@ -89,7 +89,7 @@
 
 <Seo
   title="Milldenn Market - Ancient Kingdoms"
-  description="Where the Milldenn Market's traders stand, what they sell, what it costs, and how long to wait for each item."
+  description="Where the Milldenn Market's traders stand, what they sell, what it costs, and the average wait for each item."
   path="/mechanics/milldenn-market"
 />
 
@@ -176,8 +176,9 @@
     <Card.Header>
       <Card.Title>What They Sell</Card.Title>
       <Card.Description>
-        Average Wait is how long until some trader offers an item, counting only
-        time the market is open, if nobody buys the lots first.
+        Average Wait is an average over many waits for a trader to offer an
+        item, counting only time the market is open and assuming nobody buys the
+        lots first. A single wait can be much shorter or longer.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">

@@ -962,7 +962,8 @@
 
 {#snippet marketNote()}
   <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders sell one random
-  lot at a time. The wait counts only time a player spends in Crescent Coast.
+  lot at a time. The wait is an average that counts only time a player spends in Crescent
+  Coast. A single wait can be much shorter or longer.
 {/snippet}
 
 {#snippet renderMarketCell({
@@ -2444,19 +2445,6 @@
       rightAligned={["price"]}
     />
   {/if}
-  <!-- Milldenn Market -->
-  {#if data.sources.market.length > 0}
-    <RelationTable
-      title="Milldenn Market"
-      mapTarget={marketMapTarget}
-      rows={data.sources.market}
-      columns={marketColumns}
-      cell={renderMarketCell}
-      urlKey="item-{data.item.id}-market"
-      rightAligned={["expectedMarketHours", "lotChance", "price", "lot"]}
-      description={marketNote}
-    />
-  {/if}
   <!-- Seasonal Shop -->
   {#if data.sources.seasonal.length > 0}
     <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor — repair merchants add the seasonal items to their stock while the season runs. -->
@@ -2780,6 +2768,20 @@
       urlKey="item-{data.item.id}-random-loot"
       initialSorting={[{ id: "probability", desc: true }]}
       rightAligned={["probability"]}
+    />
+  {/if}
+  <!-- Milldenn Market -->
+  {#if data.sources.market.length > 0}
+    <RelationTable
+      title="Milldenn Market"
+      mapTarget={marketMapTarget}
+      rows={data.sources.market}
+      columns={marketColumns}
+      cell={renderMarketCell}
+      urlKey="item-{data.item.id}-market"
+      rightAligned={["expectedMarketHours", "lotChance", "price", "lot"]}
+      description={marketNote}
+      counted={data.sources.market.length > 1}
     />
   {/if}
 

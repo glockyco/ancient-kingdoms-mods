@@ -32,6 +32,7 @@
     description,
     mapTarget,
     count,
+    counted = true,
   }: {
     title: string;
     rows: TData[];
@@ -48,6 +49,8 @@
     mapTarget?: (row: TData) => MapTarget | null;
     /** How many entries the relation has, when one row stands for several. */
     count?: number;
+    /** False for a relation that holds one entry by nature, where a count tells the reader nothing. */
+    counted?: boolean;
   } = $props();
 
   // The Map column closes each row, and appears only when some row has a place on the map.
@@ -89,7 +92,7 @@
 
 <section class="space-y-3">
   <h2 id="{urlKey}-title" class="font-semibold leading-none">
-    {title} ({formatNumber(count ?? rows.length)})
+    {title}{counted ? ` (${formatNumber(count ?? rows.length)})` : ""}
   </h2>
   {#if description}
     <div class="text-sm text-muted-foreground">{@render description()}</div>

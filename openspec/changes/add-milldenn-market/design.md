@@ -62,7 +62,7 @@ The event is `lot`, and the result carries both assumptions. Skipping the last f
 
 ### Surfaces
 
-- **Item page:** a "Milldenn Market" relation table after "Sold By" whose map link targets the stalls. Map popups, `meta-description.ts` and `item-source-summary.ts` gain the market source.
+- **Item page:** a "Milldenn Market" relation table after every other source, because a random lot is the least reliable way to get an item, whose map link targets the stalls. Map popups, `meta-description.ts` and `item-source-summary.ts` gain the market source.
 - **Mechanics page:** a new `/mechanics/milldenn-market` page, with a server load from the market tables and a `.db.test.ts`. Sections: How It Works with a map crop of the fountain square and numbered stalls, then What They Sell: a finder, Rare Finds and Shelves. Every item is in the HTML, and the finder narrows every list, as Bloodline Compendium's zone finder does. Folded shelves were rejected because they hide items. It is registered in `mechanics.ts` and `mechanics-sections.ts`, with a sitemap fingerprint case. The map crop is a pipeline visual asset, like the shrine maps.
 - **Zone page:** a short Milldenn Market section on `/zones/[id]` when the zone has market stalls, beside Regional Events: one paragraph, a link to the mechanics page and a map button.
 - **Map:** a `market_stalls` marker group, modelled on `houses`. Stalls form a map-only entity family that is searchable in map search and stays out of the palette. Selecting a stall highlights all stalls, so every map link to the market shows the whole market.
