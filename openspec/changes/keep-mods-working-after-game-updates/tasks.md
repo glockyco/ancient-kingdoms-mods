@@ -37,4 +37,4 @@
 ## 6. Release
 
 - [x] 6.1 Build the zip and Pocket Compendium 1.6.5, and verify on CrossOver: an unsupported metadata version starts without mods and shows the dialog once, a supported one loads mods, and an update from 1.6.4 with "Install updates for me" brings the protection
-- [ ] 6.2 Send the v112 Cpp2IL patch upstream and record the pull request's address in this file
+- [x] 6.2 Send the v112 Cpp2IL patch upstream and record the pull request's address in this file: https://github.com/SamboyCoding/Cpp2IL/pull/636
