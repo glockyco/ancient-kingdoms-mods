@@ -82,6 +82,22 @@ public sealed class UpdateClientTests
     }
 
     [Fact]
+    public async Task A_loader_build_downloads_from_its_own_address_and_must_match_the_list()
+    {
+        var (site, key) = Site();
+        byte[] zip = Encoding.ASCII.GetBytes("pretend loader zip");
+        site.Files["/owner/repo/releases/download/tag/loader.zip"] = zip;
+        using var client = new UpdateClient("https://example.test", key.Public, site);
+        var listed = new ListedLoader(2, "https://github.test/owner/repo/releases/download/tag/loader.zip", zip.Length, UpdateTestData.Sha256(zip), new[] { 112 }, new[] { "6000.7" });
+
+        Assert.Equal(zip, await client.FetchLoaderAsync(listed, TestContext.Current.CancellationToken));
+        Assert.Equal("github.test", site.Requests[^1].RequestUri!.Host);
+
+        var other = new ListedLoader(2, listed.DownloadAddress, zip.Length, UpdateTestData.Sha256(new byte[] { 1 }), listed.Metadata, listed.Unity);
+        await Assert.ThrowsAsync<UpdateException>(() => client.FetchLoaderAsync(other, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Requests_ask_for_their_file_and_send_nothing_about_the_player()
     {
         var (site, key) = Site();

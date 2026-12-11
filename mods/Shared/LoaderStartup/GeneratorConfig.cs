@@ -27,9 +27,23 @@ internal sealed class GeneratorConfig
 
     public static GeneratorConfig Parse(string text) => new(Value(text, "GameAssemblyHash"), Value(text, "UnityVersion"));
 
+    /// <summary>
+    /// Empties the saved game hash, so the next start generates again even for the same game build, as it
+    /// must after a loader update changed the generator or the runtime it generates for.
+    /// </summary>
+    public static void ClearGameAssemblyHash(string path)
+    {
+        if (!File.Exists(path)) return;
+        string text = File.ReadAllText(path);
+        string cleared = Line("GameAssemblyHash").Replace(text, "GameAssemblyHash = \"\"");
+        if (cleared != text) File.WriteAllText(path, cleared);
+    }
+
     private static string? Value(string text, string key)
     {
         var match = Regex.Match(text, $@"^\s*{key}\s*=\s*""(?<value>[^""]*)""\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
         return match.Success && match.Groups["value"].Length > 0 ? match.Groups["value"].Value : null;
     }
+
+    private static Regex Line(string key) => new($@"^\s*{key}\s*=.*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 }

@@ -1,6 +1,10 @@
 using System;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using AncientKingdomsMods.Shared;
+using AncientKingdomsMods.Shared.LoaderStartup;
 using AncientKingdomsMods.Shared.Updates;
 using MelonLoader;
 using MelonLoader.Utils;
@@ -9,11 +13,13 @@ namespace PocketCompendium.UpdateCore;
 
 /// <summary>
 /// The update code the Pocket Compendium Updater plugin loads. <see cref="Start"/> runs as plugins
-/// initialize: it settles the Mods folder, which installs a download an earlier start left, lets
-/// <see cref="StartupGuard"/> decide whether this start loads mods, and with "Install updates for me"
-/// starts the check. <see cref="BeforeMods"/> runs just before MelonLoader loads mods, waits for the check
-/// and settles again, so the game loads a new version in this start. MelonLoader loads no mod until it
-/// returns, so the wait holds the start. A start without mods never calls it.
+/// initialize, before MelonLoader generates assemblies: it settles the Mods folder, which installs a
+/// download an earlier start left, and with "Install updates for me" starts the check. A newer loader build
+/// comes first: the start waits for its download and installs it, so a fixed Cpp2IL applies before this
+/// start generates. Then <see cref="StartupGuard"/> decides whether this start loads mods.
+/// <see cref="BeforeMods"/> runs just before MelonLoader loads mods, waits for the rest of the check and
+/// settles again, so the game loads a new Pocket Compendium in this start. Both waits share one limit,
+/// and MelonLoader loads no mod until they return. A start without mods never calls <see cref="BeforeMods"/>.
 /// </summary>
 public static class Startup
 {
@@ -22,6 +28,8 @@ public static class Startup
     private static MelonLogger.Instance _log;
     private static UpdateFiles _files;
     private static Task<Checked> _check;
+    private static readonly TaskCompletionSource _loaderChecked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static DateTime _waitEnds;
     private static bool _updated;
     private static string _failure;
 
@@ -29,12 +37,23 @@ public static class Startup
     {
         _log = new MelonLogger.Instance("Pocket Compendium Updater");
         _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory, MelonEnvironment.MelonLoaderDirectory);
+        _waitEnds = DateTime.UtcNow + MaxWait;
         Settle();
+        RemoveOldLoaderFiles();
         var answer = UpdateSettings.Load(_files.Settings).Answer;
-        StartupGuard.Run(_files, answer, _log);
         // A player who deleted Pocket Compendium and left this plugin wants nothing checked or installed.
-        if (_failure == null && _files.Copies().Count > 0 && answer == UpdateAnswer.Install)
+        bool installs = _failure == null && _files.Copies().Count > 0 && answer == UpdateAnswer.Install;
+        bool restartNeeded = false;
+        if (installs)
+        {
             _check = Task.Run(Check);
+            // A download still running may be writing the file an install would read, so it waits.
+            if (_loaderChecked.Task.Wait(Remaining()))
+                restartNeeded = InstallLoader();
+            else
+                _log.Msg("The update check is still running. A new MelonLoader it finds installs at the next start.");
+        }
+        StartupGuard.Run(_files, answer, restartNeeded, _log);
     }
 
     public static void BeforeMods()
@@ -50,6 +69,12 @@ public static class Startup
 
         if (_failure == null) Settle();
         Publish(_check?.Result, late: false);
+    }
+
+    private static TimeSpan Remaining()
+    {
+        var left = _waitEnds - DateTime.UtcNow;
+        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
     }
 
     // The report always goes out, so Pocket Compendium can tell that the updater ran in this start.
@@ -95,8 +120,86 @@ public static class Startup
     // A check that throws counts as finished, and its result says why.
     private static bool Finished(Task<Checked> check)
     {
-        try { return check.Wait(MaxWait); }
+        try { return check.Wait(Remaining()); }
         catch (AggregateException) { return true; }
+    }
+
+    /// <summary>
+    /// Installs a verified loader build an earlier check left, when it is newer than the installed one.
+    /// Returns whether it replaced files MelonLoader already loaded, so this start must run without mods.
+    /// </summary>
+    private static bool InstallLoader()
+    {
+        try
+        {
+            var staged = LoaderUpdate.StagedDownload(_files);
+            if (staged is not { } download) return false;
+            int installed = InstalledLoader();
+            if (download.Build <= installed)
+            {
+                LoaderUpdate.DiscardDownload(_files);
+                return false;
+            }
+
+            var changes = LoaderUpdate.Changes(download.Zip, _files.GameFolder);
+            var result = LoaderUpdate.Install(download.Build, changes, _files, StartHelper);
+            if (result.Error != null)
+            {
+                _log.Warning($"Could not install MelonLoader build {download.Build}: {result.Error}. The next start tries again.");
+                return result.NeedsRestart;
+            }
+            LoaderUpdate.DiscardDownload(_files);
+            _log.Msg($"Installed MelonLoader build {download.Build} in place of build {installed}: {result.Written.Count} files now, "
+                + $"{result.Swapped.Count} from the next start, {result.Deferred.Count} once the game has closed.");
+            return result.NeedsRestart;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            _log.Warning("Could not install the downloaded MelonLoader: " + e.Message);
+            return false;
+        }
+    }
+
+    private static int InstalledLoader()
+    {
+        try { return LoaderBuild.Load(Path.Combine(_files.LoaderFolder, LoaderBuild.FileName)).Number; }
+        catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { return LoaderBuild.Undeclared.Number; }
+    }
+
+    // Detached, so it keeps running after the game closes, which it waits for.
+    private static void StartHelper(string script)
+    {
+        using var helper = Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"\"{script}\"\"") { UseShellExecute = false, CreateNoWindow = true });
+    }
+
+    private static void RemoveOldLoaderFiles()
+    {
+        try { LoaderUpdate.RemoveOld(_files); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log.Warning("Could not remove the files a MelonLoader update replaced: " + e.Message);
+        }
+    }
+
+    // Downloads a newer loader build first, because without a working loader no Pocket Compendium loads.
+    private static async Task CheckLoader(UpdateClient client, ModList list)
+    {
+        var listed = list.Loader;
+        if (listed == null || listed.Build <= InstalledLoader() || LoaderUpdate.StagedBuild(_files) == listed.Build) return;
+        try
+        {
+            byte[] zip = await client.FetchLoaderAsync(listed).ConfigureAwait(false);
+            LoaderUpdate.StageDownload(_files, listed.Build, zip, listed.Sha256);
+            _log.Msg($"Downloaded MelonLoader build {listed.Build}.");
+        }
+        catch (UpdateException e)
+        {
+            _log.Warning("Could not update MelonLoader: " + e.Message);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log.Warning("Could not keep the new MelonLoader: " + e.Message);
+        }
     }
 
     // Never throws: every failure becomes the outcome the report carries.
@@ -107,7 +210,15 @@ public static class Startup
         try
         {
             using var client = new UpdateClient(UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
-            list = await client.FetchListAsync().ConfigureAwait(false);
+            try
+            {
+                list = await client.FetchListAsync().ConfigureAwait(false);
+                await CheckLoader(client, list.List).ConfigureAwait(false);
+            }
+            finally
+            {
+                _loaderChecked.TrySetResult();
+            }
             listed = list.List.Find(ModList.PocketCompendiumId);
             var installed = Installed();
             // A copy without a readable version is broken, and the listed version replaces it.

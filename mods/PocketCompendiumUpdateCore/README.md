@@ -4,7 +4,11 @@ The update code that [PocketCompendiumUpdater](../PocketCompendiumUpdater/README
 
 Pocket Compendium embeds this DLL and writes it to `UserData/PocketCompendium/Updates/` when its copy has a higher assembly version than both installed copies, the one written earlier and the one the MelonLoader zip carries in `MelonLoader/PocketCompendium/`. The plugin runs the higher of the two, so raise `<Version>` in `PocketCompendiumUpdateCore.csproj` with every change. The logic it shares with Pocket Compendium lives in `mods/Shared/Updates/`.
 
-A build with `-p:UpdateTest=true -p:UpdateKeyFile=<public key file>` verifies with a test key and reads the website's address from `POCKET_COMPENDIUM_TEST_SITE`, for tests against a local server.
+A build with `-p:UpdateTest=true -p:UpdateKeyFile=<public key file>` verifies with a test key and reads the website's address from `POCKET_COMPENDIUM_TEST_SITE`, for tests against a local server. Such a build also accepts a loader address on the local machine over plain HTTP.
+
+## Loader updates
+
+With "Install updates for me", the update code also installs a newer fixed MelonLoader that the mod list names in its `melonloader` entry, before Pocket Compendium and before MelonLoader generates. It waits for the list and that download within the same 10 seconds, and a download that takes longer installs at the next start. `mods/Shared/LoaderStartup/LoaderUpdate.cs` writes the files MelonLoader loads after plugins in place, renames loaded files to `.old` and writes them anew, and hands files it can't rename to a `cmd.exe` script that moves them once the game has closed. When it replaced a loaded file, the start runs without mods and asks for a restart. The download, the script and the list of `.old` files live in `UserData/PocketCompendium/Updates/loader/`.
 
 ## Start-up checks
 
@@ -16,8 +20,9 @@ A start runs without mods when:
 - The loader build doesn't list the game's IL2CPP metadata version and Unity version. `MelonLoader/PocketCompendium/loader.json` in the MelonLoader zip declares the build number and what it supports. Without the file, the build counts as build 0, which supports Unity 6000.7 only.
 - Generation for the same game build, loader build and mods ended without saving its result at two starts in a row.
 - Two starts in a row with mods closed before the player entered the world or quit. Mods then stay off until the game, the loader build or a DLL in `Mods` changes.
+- A loader update in this start replaced files MelonLoader had already loaded. Mods load from the next start.
 
-The last two reasons and an unsupported build show a dialog before the game window, once per game build and loader build. The texts are in `mods/Shared/LoaderStartup/StartupDialogs.cs`.
+Safe mode and an unsupported build show a dialog before the game window, once per game build and loader build, and a loader update shows one each time. The texts are in `mods/Shared/LoaderStartup/StartupDialogs.cs`.
 
 When mods load, the guard keeps the generator offline, so it never contacts MelonLoader's web API or GitHub. When MelonLoader needs Unity files for a Unity version it hasn't set up, the guard builds `UnityDependencies_<version>.zip` from the game's `server/server_Data/Managed` folder, which ships the same Unity version. When the server folder has another version, the start runs without mods.
 

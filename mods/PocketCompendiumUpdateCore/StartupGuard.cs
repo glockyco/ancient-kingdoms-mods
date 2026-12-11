@@ -24,7 +24,8 @@ internal static class StartupGuard
     private static MelonLogger.Instance _log;
     private static string _statePath;
 
-    public static void Run(UpdateFiles files, UpdateAnswer? answer, MelonLogger.Instance log)
+    /// <param name="restartNeeded">Whether a loader update in this start replaced files MelonLoader had loaded.</param>
+    public static void Run(UpdateFiles files, UpdateAnswer? answer, bool restartNeeded, MelonLogger.Instance log)
     {
         _log = log;
         _statePath = Path.Combine(files.Folder, StartupState.FileName);
@@ -38,14 +39,14 @@ internal static class StartupGuard
         string unity = GameFiles.UnityVersion(MelonEnvironment.UnityGameDataDirectory);
         int? metadata = GameFiles.MetadataVersion(Path.Combine(MelonEnvironment.Il2CppDataDirectory, "Metadata", "global-metadata.dat"));
         var build = Build(Path.Combine(files.LoaderFolder, LoaderBuild.FileName));
-        var config = GeneratorConfig.Load(Path.Combine(MelonEnvironment.Il2CppAssemblyGeneratorDirectory, "Config.cfg"));
+        var config = GeneratorConfig.Load(files.GeneratorConfig);
         var setup = new Setup(
             MelonUtils.ComputeSimpleSHA512Hash(Path.Combine(MelonEnvironment.GameRootDirectory, "GameAssembly.dll")),
             build.Number,
             GameFiles.ModsFingerprint(MelonEnvironment.ModsDirectory));
         bool supported = build.Supports(metadata, unity) && (config.GameAssemblyHash == setup.Game || UnityFilesReady(config, unity));
 
-        var decision = StartupDecision.Decide(new StartupInput(setup, config.GameAssemblyHash, supported, ShiftHeld()), StartupState.Load(_statePath));
+        var decision = StartupDecision.Decide(new StartupInput(setup, config.GameAssemblyHash, supported, ShiftHeld(), restartNeeded), StartupState.Load(_statePath));
         if (decision.LoadMods) KeepGeneratorOffline();
         else if (!TurnModsOff()) return;
         Save(decision.State);
@@ -55,7 +56,8 @@ internal static class StartupGuard
             StartupReason.None => $"Loader build {build.Number}, Unity {unity}, metadata {metadata}: mods load.",
             StartupReason.Shift => "Shift is held, so this start runs without mods.",
             StartupReason.Unsupported => $"Loader build {build.Number} can't load mods for Unity {unity} with metadata {metadata}, so this start runs without mods.",
-            _ => "Two starts in a row closed before the world, so starts run without mods until the game, the loader or a mod changes.",
+            StartupReason.SafeMode => "Two starts in a row closed before the world, so starts run without mods until the game, the loader or a mod changes.",
+            _ => "A loader update replaced files MelonLoader had already loaded, so mods load from the next start.",
         });
         if (decision.ShowDialog)
             MessageBoxW(IntPtr.Zero, StartupDialogs.Text(decision.Reason, answer == UpdateAnswer.Install), StartupDialogs.Title, InformationIcon | SetForeground);

@@ -63,6 +63,36 @@ public sealed class ModListTests
         Assert.Empty(list.Find("field-default-value-hook-fix")!.Releases);
     }
 
+    private static string LoaderEntry(string address) => $$"""
+        { "mods": [ {
+          "id": "melonloader", "name": "Fixed MelonLoader", "version": "0.7.3", "description": "Fixes.",
+          "fileName": "loader.zip", "downloadPath": "{{address}}", "sizeBytes": 40, "sha256": "ab",
+          "build": 2, "metadata": [112, 113], "unity": ["6000.7", "6000.8"]
+        } ] }
+        """;
+
+    [Fact]
+    public void The_list_names_the_loader_build_with_its_absolute_address()
+    {
+        var list = ModList.Parse(Encoding.UTF8.GetBytes(LoaderEntry("https://github.com/owner/repo/releases/download/tag/loader.zip")));
+
+        var loader = list.Loader!;
+        Assert.Equal(2, loader.Build);
+        Assert.Equal("https://github.com/owner/repo/releases/download/tag/loader.zip", loader.DownloadAddress);
+        Assert.Equal(new[] { 112, 113 }, loader.Metadata);
+        Assert.Equal(new[] { "6000.7", "6000.8" }, loader.Unity);
+        Assert.NotNull(list.Find(ModList.LoaderId));
+        Assert.Null(ModList.Parse(UpdateTestData.ListBytes()).Loader);
+    }
+
+    [Theory]
+    [InlineData("http://example.com/loader.zip")]
+    [InlineData("/mods/loader.zip")]
+    public void A_loader_outside_https_is_a_format_error(string address)
+    {
+        Assert.Throws<FormatException>(() => ModList.Parse(Encoding.UTF8.GetBytes(LoaderEntry(address))));
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{}")]

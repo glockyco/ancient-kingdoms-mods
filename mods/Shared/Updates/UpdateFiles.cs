@@ -21,6 +21,8 @@ internal sealed class UpdateFiles
         Installed = Path.Combine(modsDirectory, ModFile);
         Plugin = Path.Combine(pluginsDirectory, PluginFile);
         LoaderFolder = Path.Combine(melonLoaderDirectory, "PocketCompendium");
+        GameFolder = Path.GetDirectoryName(Path.GetFullPath(melonLoaderDirectory));
+        GeneratorConfig = Path.Combine(melonLoaderDirectory, "Dependencies", "Il2CppAssemblyGenerator", "Config.cfg");
     }
 
     public string ModsFolder { get; }
@@ -59,6 +61,30 @@ internal sealed class UpdateFiles
 
     /// <summary>The update code the MelonLoader zip carries.</summary>
     public string LoaderUpdateCode => Path.Combine(LoaderFolder, UpdateCodeCopies.FileName);
+
+    /// <summary>The game folder, which holds <c>MelonLoader</c>, <c>Plugins</c> and <c>version.dll</c>.</summary>
+    public string GameFolder { get; }
+
+    /// <summary>MelonLoader's assembly generator state.</summary>
+    public string GeneratorConfig { get; }
+
+    /// <summary>Where a loader build waits and what installing it leaves for later.</summary>
+    public string LoaderUpdates => Path.Combine(Folder, "loader");
+
+    /// <summary>A verified loader zip waiting to be installed.</summary>
+    public string StagedLoader => Path.Combine(LoaderUpdates, "melonloader.zip");
+
+    /// <summary>The build number and SHA-256 the signed list named for <see cref="StagedLoader"/>.</summary>
+    public string StagedLoaderInfo => Path.Combine(LoaderUpdates, "melonloader.json");
+
+    /// <summary>Loaded files an install renamed to <c>.old</c>, which the next start deletes.</summary>
+    public string LoaderOldFiles => Path.Combine(LoaderUpdates, "old-files.txt");
+
+    /// <summary>Files the helper moves into place once the game has closed.</summary>
+    public string LoaderPending => Path.Combine(LoaderUpdates, "pending");
+
+    /// <summary>The helper script that moves <see cref="LoaderPending"/> into place.</summary>
+    public string LoaderHelper => Path.Combine(LoaderUpdates, "install.cmd");
 
     /// <summary>Where an update puts Pocket Compendium, under its usual name.</summary>
     public string Installed { get; }

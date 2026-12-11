@@ -50,9 +50,13 @@ Alternative: shipping the archive in the zip. It is derived from Unity's assembl
 
 ### Loader updates
 
-The signed mod list gains an entry with `id` `melonloader`, the build number, the zip's SHA-256, its address and its supported versions. The update code downloads it with the same client and verification as Pocket Compendium. It writes files MelonLoader loads later (`Dependencies/Il2CppAssemblyGenerator/**`, `Cpp2IL/**`, `loader.json`) before generation. For the files already loaded, it renames each loaded file to `<name>.old`, writes the new file under the old name and deletes `.old` files at the next start. When a rename fails, it stages the files in `UserData/PocketCompendium/Updates/loader` and starts a detached `cmd.exe` that waits for the game process to end and moves them into place. After a runtime file changes, the update code clears `GameAssemblyHash` so the next start regenerates with the new runtime.
+`loader/release.json` names the published zip: its build number, its GitHub release address, its size and SHA-256, and its supported versions. `build-tool package-loader --release <tag>` writes it from the zip it built, and `publish-mods` turns it into an entry of the signed mod list with `id` `melonloader`. That entry keeps every field a mod's entry has, because Pocket Compendium 1.6.4 and older read them from every entry. The install guide links the same address, so the guide and the updater name one file.
 
-Within the 10-second wait, a loader download takes priority over a Pocket Compendium download, because without the loader no Pocket Compendium version loads.
+With "Install updates for me", the update code downloads a listed build that is newer than the one `loader.json` names, verifies it against the list's SHA-256 and keeps it in `UserData/PocketCompendium/Updates/loader`. Installing compares each file of the zip with the installed one and leaves out `Config.cfg`, `README.txt` and `Source/`. It writes files MelonLoader loads after plugins (`Dependencies/Il2CppAssemblyGenerator/**`, `MelonLoader/PocketCompendium/**`, `Mods/**`) in place, so a Cpp2IL fix applies in the same start. It renames every other changed file to `<name>.old`, writes the new file under the old name and deletes the `.old` files at the next start. When a rename fails, it stages the rest in `UserData/PocketCompendium/Updates/loader/pending` and starts a detached `cmd.exe` script that retries the rename every two seconds, which succeeds once the game has closed, and then moves the staged file into place. `loader.json` is written last, or handed to the script, so the installed build number never runs ahead of its files. When a file under `MelonLoader` outside `MelonLoader/PocketCompendium` changed, the update code clears `GameAssemblyHash`, so the next generation uses the new loader. When a loaded file changed, the start runs without mods and says "A fixed MelonLoader is installed. Restart the game to load mods."
+
+Within the 10-second wait, a loader download takes priority over a Pocket Compendium download, because without the loader no Pocket Compendium version loads. `Start` waits for the list and the loader download, and `BeforeMods` waits for the rest of the same 10 seconds. A loader download that outlasts the wait installs at the next start.
+
+Measured on 2026-12-11. Windows 10 22H2 (19045) with .NET 6.0.36: a managed assembly loaded with `AssemblyLoadContext.LoadFromAssemblyPath` and a native DLL loaded with `LoadLibrary` could both be renamed and written anew while loaded. A file held without delete sharing could not be renamed, and the script moved its new copy in after the holder released it, then deleted itself and the `.old` file. CrossOver 26.3: the update code installed a build that changed only Cpp2IL and loaded mods in the same start, and a build that changed `Il2CppInterop.Runtime.dll` renamed it, showed the restart dialog, and loaded mods at the next start. Windows 11 and Steam Deck were not measured.
 
 ### The update code can come from the zip
 
@@ -79,7 +83,7 @@ A scheduled GitHub Actions job reads the public branch's build id of app 2241380
 ## Risks / Trade-offs
 
 - [Reflection on `Core._success` breaks silently on another MelonLoader version] → the version check above, and a test that loads MelonLoader 0.7.3 and finds the field.
-- [Renaming a loaded DLL fails on Windows] → the detached `cmd.exe` fallback. Measure both on Windows 11 and Proton before the first loader update ships, because CrossOver allows more than Windows.
+- [Renaming a loaded DLL fails on Windows] → the detached `cmd.exe` fallback. Windows 10 and CrossOver behave as the measurement above records. Windows 11 and Steam Deck are not measured yet.
 - [A wrong `loader.json` turns mods off for players whose build would have worked] → the release check compares `loader.json` with the metadata and Unity versions the build was tested on.
 - [Safe mode triggers after two power cuts] → mods come back with the next game or loader update. The dialog says so.
 - [The server folder disappears from a future game build] → the start falls back to a missing archive, which the support check reports as unsupported.
@@ -88,6 +92,6 @@ A scheduled GitHub Actions job reads the public branch's build id of app 2241380
 
 1. Ship Cpp2IL's patch, the 2.0.0 stub, the update code and `loader.json` in a new zip, and Pocket Compendium 1.6.5 with the same update code.
 2. Players of 1.6.4 with "Install updates for me" get 1.6.5 and its update code at their next start, and the protection from the start after.
-3. Ship the first loader build through the mod list only after the rename measurement.
+3. Ship the first loader build through the mod list only after the rename measurement. `loader/release.json` names the published 6000.7 zip as build 0 until then, which no install is older than.
 
-Rollback: remove the `melonloader` entry from the mod list. The start-up checks stay, because they only turn mods off when they could not load.
+Rollback: point `loader/release.json` back at the earlier release, so installs that have not taken the faulty build stop receiving it, and publish a fixed build with a higher number for those that have. The start-up checks stay, because they only turn mods off when they could not load.

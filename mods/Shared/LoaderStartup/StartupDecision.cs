@@ -17,6 +17,9 @@ internal enum StartupReason
 
     /// <summary>Two starts in a row with the same setup closed before the world or a quit.</summary>
     SafeMode,
+
+    /// <summary>A loader update replaced files MelonLoader had already loaded, so mods load from the next start.</summary>
+    Restart,
 }
 
 /// <summary>What one start knows before MelonLoader generates assemblies.</summary>
@@ -24,7 +27,8 @@ internal enum StartupReason
 /// <param name="GeneratedGame">The game hash the generator last finished for, or null.</param>
 /// <param name="Supported">Whether the loader build can load mods for this game build.</param>
 /// <param name="ShiftHeld">Whether the player holds Shift.</param>
-internal sealed record StartupInput(Setup Setup, string? GeneratedGame, bool Supported, bool ShiftHeld);
+/// <param name="RestartNeeded">Whether a loader update in this start replaced files MelonLoader had loaded.</param>
+internal sealed record StartupInput(Setup Setup, string? GeneratedGame, bool Supported, bool ShiftHeld, bool RestartNeeded = false);
 
 /// <summary>The decision for one start and the state to keep for the next.</summary>
 internal sealed record StartupDecision(StartupReason Reason, bool ShowDialog, StartupState State)
@@ -42,7 +46,8 @@ internal sealed record StartupDecision(StartupReason Reason, bool ShowDialog, St
         var safeMode = state.SafeMode == setup ? setup : null;
 
         StartupReason reason;
-        if (input.ShiftHeld) reason = StartupReason.Shift;
+        if (input.RestartNeeded) reason = StartupReason.Restart;
+        else if (input.ShiftHeld) reason = StartupReason.Shift;
         else if (safeMode != null || failed?.Crashes >= Limit) reason = StartupReason.SafeMode;
         else if (!input.Supported || failed?.FailedGenerations >= Limit) reason = StartupReason.Unsupported;
         else reason = StartupReason.None;
@@ -51,10 +56,11 @@ internal sealed record StartupDecision(StartupReason Reason, bool ShowDialog, St
         var pending = reason == StartupReason.None ? new PendingStart(setup, Generates: input.GeneratedGame != setup.Game) : null;
 
         // Only dialogs for this game build are kept, because a game update never returns to an old build.
+        // The restart dialog shows each time, because the next start no longer needs it.
         var shown = state.Shown.Where(dialog => dialog.Game == setup.Game).ToList();
-        bool showDialog = reason is StartupReason.Unsupported or StartupReason.SafeMode
-            && !shown.Contains(new ShownDialog(setup.Game, setup.Loader, reason));
-        if (showDialog) shown.Add(new ShownDialog(setup.Game, setup.Loader, reason));
+        bool showDialog = reason == StartupReason.Restart
+            || (reason is StartupReason.Unsupported or StartupReason.SafeMode && !shown.Contains(new ShownDialog(setup.Game, setup.Loader, reason)));
+        if (showDialog && reason != StartupReason.Restart) shown.Add(new ShownDialog(setup.Game, setup.Loader, reason));
 
         return new StartupDecision(reason, showDialog, new StartupState(pending, failed, safeMode, shown));
     }

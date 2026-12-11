@@ -90,5 +90,22 @@ internal sealed class UpdateClient : IDisposable
         return file;
     }
 
+    /// <summary>The loader build's zip, after its SHA-256 matched the one the verified list names.</summary>
+    public async Task<byte[]> FetchLoaderAsync(ListedLoader loader, CancellationToken cancellation = default)
+    {
+        byte[] file;
+        try
+        {
+            file = await _http.GetByteArrayAsync(loader.DownloadAddress, cancellation).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            throw new UpdateException($"MelonLoader build {loader.Build} could not be downloaded: " + e.Message, e);
+        }
+        if (!string.Equals(ListSignature.Sha256(file), loader.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new UpdateException($"the downloaded MelonLoader build {loader.Build} differs from the one the mod list names");
+        return file;
+    }
+
     public void Dispose() => _http.Dispose();
 }

@@ -17,6 +17,8 @@ internal static class StartupDialogs
             Unsupported + "When a fixed MelonLoader is out, download it from ancient-kingdoms.compendiums.org/mods/install.",
         StartupReason.SafeMode =>
             "The game closed unexpectedly twice in a row with mods, so it starts without them until Ancient Kingdoms, MelonLoader or a mod is updated.",
+        StartupReason.Restart =>
+            "A fixed MelonLoader is installed. Restart the game to load mods.",
         _ => throw new System.ArgumentOutOfRangeException(nameof(reason), reason, "Only a start without mods for a reason the player should hear has a dialog."),
     };
 }
