@@ -39,6 +39,13 @@
     formatNumber,
     formatRange,
   } from "$lib/utils/format";
+  import {
+    MARKET_LIST_NAMES,
+    MARKET_PAGE,
+    formatLotChance,
+    formatMarketWait,
+    marketListHref,
+  } from "$lib/data/milldenn-market";
   import { ALL_CLASS_IDS, formatClassName } from "$lib/utils/classes";
   import { FISHING_RANGE_ASSUMPTIONS } from "$lib/utils/fishing";
   import type { StatId } from "$lib/generated/stat-vocabulary";
@@ -595,6 +602,32 @@
     { accessorKey: "zone_name", header: "Zone", minSize: TEXT },
   ];
 
+  type MarketRow = (typeof data.sources.market)[number];
+  // The wait comes second, so a phone shows it beside the list without scrolling.
+  const marketColumns: ColumnDef<MarketRow>[] = [
+    { accessorKey: "listId", header: "Stock", minSize: TEXT },
+    { accessorKey: "expectedMarketHours", header: "Average Wait", size: 124 },
+    { accessorKey: "lotChance", header: "Chance per Lot", minSize: 144 },
+    { id: "price", header: "Lot Price", minSize: 144, enableSorting: false },
+    { id: "lot", header: "Lot", minSize: 88, enableSorting: false },
+  ];
+  const marketMapTarget = (row: MarketRow) => {
+    const stall = row.stallIds.find((id) =>
+      data.mapLinks.market_stall.includes(id),
+    );
+    return stall
+      ? {
+          entityId: stall,
+          entityType: "market_stall" as const,
+          name: "Milldenn Market stalls",
+        }
+      : null;
+  };
+  const marketRange = (range: { min: number; max: number }) =>
+    range.min === range.max
+      ? formatNumber(range.min)
+      : formatRange(range.min, range.max);
+
   type VendorRow = (typeof computed.soldBy)[number];
   const vendorColumns = $derived<ColumnDef<VendorRow>[]>([
     { accessorKey: "npc_name", header: "NPC", minSize: TEXT },
@@ -924,6 +957,38 @@
     {/if}
   {:else if cell.column.id === "zone_name"}
     {@render zoneLink(altar.zone_id, altar.zone_name)}
+  {/if}
+{/snippet}
+
+{#snippet marketNote()}
+  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders sell one random
+  lot at a time. The wait counts only time a player spends in Crescent Coast.
+{/snippet}
+
+{#snippet renderMarketCell({
+  cell,
+  row,
+}: {
+  cell: Cell<MarketRow, unknown>;
+  row: Row<MarketRow>;
+})}
+  {@const lot = row.original}
+  {#if cell.column.id === "listId"}
+    <a href={marketListHref(lot.listId)} class={styles.link}>
+      {MARKET_LIST_NAMES[lot.listId] ?? lot.listId}
+    </a>
+  {:else if cell.column.id === "expectedMarketHours"}
+    <span class="ml-auto tabular-nums">
+      {formatMarketWait(lot.expectedMarketHours)}
+    </span>
+  {:else if cell.column.id === "lotChance"}
+    <span class="ml-auto tabular-nums">{formatLotChance(lot.lotChance)}</span>
+  {:else if cell.column.id === "price"}
+    <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
+      {marketRange(lot.price)}g
+    </span>
+  {:else if cell.column.id === "lot"}
+    <span class="ml-auto tabular-nums">{marketRange(lot.quantity)}</span>
   {/if}
 {/snippet}
 
@@ -2377,6 +2442,19 @@
       cell={renderVendorCell}
       urlKey="item-{data.item.id}-vendors"
       rightAligned={["price"]}
+    />
+  {/if}
+  <!-- Milldenn Market -->
+  {#if data.sources.market.length > 0}
+    <RelationTable
+      title="Milldenn Market"
+      mapTarget={marketMapTarget}
+      rows={data.sources.market}
+      columns={marketColumns}
+      cell={renderMarketCell}
+      urlKey="item-{data.item.id}-market"
+      rightAligned={["expectedMarketHours", "lotChance", "price", "lot"]}
+      description={marketNote}
     />
   {/if}
   <!-- Seasonal Shop -->

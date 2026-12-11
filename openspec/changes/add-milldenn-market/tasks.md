@@ -19,12 +19,12 @@
 
 ## 4. Reader-facing surfaces
 
-- [ ] 4.1 Compare the item-page row, the zone section and the mechanics page layout and wording through `skill://compare-options`, and record the approved variants
-- [ ] 4.2 Build the item-page "Milldenn Market" table with map links to the stalls; the item-page test and a browser check on Ferryman's Knot and a two-shelf item pass
-- [ ] 4.3 Build `/mechanics/milldenn-market` with source citations, register it in navigation, sections and the sitemap manifest, and add its `.db.test.ts`; `discoverability.test.ts` and a browser check pass
-- [ ] 4.4 Build the Crescent Coast market section; a browser check shows it with working links
+- [x] 4.1 Compare the item-page row, the zone section and the mechanics page layout and wording through `skill://compare-options`, and record the approved variants
+- [x] 4.2 Build the item-page "Milldenn Market" table with map links to the stalls; the item-page test and a browser check on Ferryman's Knot and a two-shelf item pass. No item is on two lists in 0.10.7.0, so the browser check covered Ferryman's Knot and Iron Ore, and the acquisition tests cover the two-shelf case
+- [x] 4.3 Build `/mechanics/milldenn-market` with source citations, register it in navigation, sections and the sitemap manifest, and add its `.db.test.ts`; `discoverability.test.ts` and a browser check pass
+- [x] 4.4 Build the Crescent Coast market section; a browser check shows it with working links
 - [x] 4.5 Add the market-stall marker group, map search and selection wiring; the marker-registry, golden, selection and viewport tests pass, and a browser check shows eight stalls with staffing tooltips
-- [ ] 4.6 Link the new page from the NPC Adventurers page, check the judged "Milldenn" search query, and run `uv run compendium citations check`
+- [x] 4.6 Link the new page from the NPC Adventurers page, check the judged "Milldenn" search query, and run `uv run compendium citations check`
 
 ## 5. Integration
 

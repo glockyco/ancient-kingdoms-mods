@@ -423,10 +423,18 @@ function resolveMarketStallSelection(
 ): ResolvedSelection {
   const stall = entityData.market_stalls.find((row) => row.id === stallId);
   if (!stall) return { popup: null, highlight: null };
+  // A stall stands for the market: a link to it shows all of its stalls.
+  const stallIds = entityData.market_stalls
+    .filter((row) => row.position)
+    .map((row) => row.id);
   return {
     popup: { type: "entity", entity: stall },
     highlight: stall.position
-      ? { entityId: stallId, entityType: "market_stall" }
+      ? {
+          entityId: stallId,
+          entityType: "market_stall",
+          overrideGroups: [{ ids: stallIds, category: "market_stall" }],
+        }
       : null,
   };
 }

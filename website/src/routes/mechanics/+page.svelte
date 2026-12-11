@@ -18,6 +18,7 @@
   import PartyPopper from "@lucide/svelte/icons/party-popper";
   import Shield from "@lucide/svelte/icons/shield";
   import Skull from "@lucide/svelte/icons/skull";
+  import Store from "@lucide/svelte/icons/store";
   import Swords from "@lucide/svelte/icons/swords";
   import TrendingUp from "@lucide/svelte/icons/trending-up";
   import UserRound from "@lucide/svelte/icons/user-round";
@@ -41,6 +42,7 @@
     "/mechanics/world": Globe,
     "/mechanics/regional-events": Globe,
     "/mechanics/adventurers": Footprints,
+    "/mechanics/milldenn-market": Store,
     "/mechanics/chambers-of-chaos": DoorOpen,
     "/mechanics/seasonal-events": PartyPopper,
     "/mechanics/monster-spawns": Skull,

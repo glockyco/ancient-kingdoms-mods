@@ -18,56 +18,47 @@ The compendium SHALL publish the Milldenn Market mechanics page, the market sect
 - **WHEN** a player searches for "Milldenn Market"
 - **THEN** the mechanics page is a result
 
-### Requirement: Traders and stalls are explained from exported data
+### Requirement: The page explains the market in player terms
 
-The mechanics page SHALL state the stall count range, the chance that each stall is staffed, the trader level range, that a killed trader is replaced, and that the market runs only while a player is in Crescent Coast. It SHALL show the stalls on a map.
+The mechanics page SHALL open with how the market works: it is open only while a player is in Crescent Coast, five to eight traders stand at its stalls, the always staffed stalls, that each trader sells one lot at a time, how often a lot changes with and without a sale, that a player talks to a trader to buy, and the lot price as multiples of the item's normal price. It SHALL show the stalls on a map cropped from the world screenshot and link them on the interactive map. Trader levels, buying range, combat conditions and call timing SHALL stay out of the page text.
 
-#### Scenario: Reading who sells
+#### Scenario: Reading how it works
 
-- **WHEN** a player reads the traders section
-- **THEN** it states that five to eight of eight stalls are staffed, that the first five are always staffed and the others three, two and one time in four, and that traders are level 10 to 50
-
-### Requirement: Lots, timing and buying are explained
-
-The page SHALL explain that each trader offers one lot at a time, how long a lot stays, the empty time after a sale, how often traders call their lots, and the conditions for buying.
-
-#### Scenario: A lot sells
-
-- **WHEN** a player reads what happens after a purchase
-- **THEN** the page states that the stall stays empty for two to five minutes and then draws a new lot
-
-#### Scenario: Buying is refused
-
-- **WHEN** a player reads the buying conditions
-- **THEN** the page states the range to the trader, that the player must be idle and out of combat, and that the lot needs inventory space
+- **WHEN** a player reads How It Works
+- **THEN** it states that five to eight traders stand at the stalls, that stalls 1 to 5 always have one, and that a new lot comes every 3 to 5 minutes, or 2 to 5 minutes after a sale
+- **AND** a map shows the numbered stalls around the fountain
 
 ### Requirement: Prices follow the game's lot price rule
 
-The page SHALL state that a lot costs its item's buy price times its quantity times a random 200 to 500 percent, rounded up to whole gold. It SHALL NOT present one fixed price.
+The page SHALL state that a lot costs 2 to 5 times the item's normal price and show one worked example from the data. Every listed item SHALL show its lot price range. The page SHALL NOT present one fixed price.
 
 #### Scenario: Pricing a stack
 
 - **WHEN** a player reads the price of a three-item lot of an item that costs 10 gold
 - **THEN** the page's rule gives 60 to 150 gold
 
-### Requirement: Stock is listed by shelf with its share of lots
+### Requirement: Rare finds come before the shelves
 
-The page SHALL list each shelf with its name, its share of regular lots, its lot quantity and every item it holds. Shares SHALL count only shelves with items, and an item on two shelves SHALL appear on both.
-
-#### Scenario: Reading the gem shelf
-
-- **WHEN** a player reads the gem shelf
-- **THEN** it shows the shelf's share of regular lots, a quantity of one to three, and links to each gem it holds
-
-### Requirement: Rare finds state their chances and expected waits
-
-The page SHALL list the boss-accessory finds and the market-only items. For each list it SHALL give the per-lot chance under its stated timing assumption, and an expected wait in market hours for the list and for one item. It SHALL state that stalls only draw while the market runs.
+The page SHALL list the boss-accessory finds and the market-only items before the shelves, each item with its lot price. For each list it SHALL give the average wait for any of its items and for one item, counting only time the market is open, if nobody buys the lots first.
 
 #### Scenario: Waiting for a market-only item
 
 - **WHEN** a player reads the market-only list
-- **THEN** it gives the per-lot chance of any market-only item, the expected hours for the market to offer one, and the expected hours for one named item
-- **AND** it names the assumptions: lots that nobody buys, and the expected number of staffed stalls
+- **THEN** it gives the average wait for any market-only item and for one in particular
+
+### Requirement: Stock is listed by shelf and every item can be found
+
+The page SHALL list each shelf with its name, its share of lots, its lot quantity and every item it holds, each with its lot price. Shares SHALL count only shelves with items, and an item on two shelves SHALL appear on both. Every item SHALL be in the page's HTML. A finder SHALL narrow the rare lists and the shelves to the items whose names match.
+
+#### Scenario: Reading the gem shelf
+
+- **WHEN** a player reads the gem shelf
+- **THEN** it shows the shelf's share of lots, a quantity of one to three, and links to each gem it holds
+
+#### Scenario: Finding an item
+
+- **WHEN** a player types part of an item's name into the finder
+- **THEN** only the lists that hold a matching item stay, each showing only its matching items
 
 ### Requirement: The Crescent Coast page shows the market
 

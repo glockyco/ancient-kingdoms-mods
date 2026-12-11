@@ -60,10 +60,16 @@
     "AmbientWorldPopulation.cs:IsUnobserved": {
       "span": 0
     },
+    "AmbientWorldPopulation.cs:MarketZoneActiveChanged": {
+      "span": 0
+    },
     "AmbientWorldPopulation.cs:PopulateMarketStands": {
       "span": 0
     },
     "AmbientWorldPopulation.cs:Spawn": {
+      "span": 0
+    },
+    "AmbientWorldPopulation.cs:TickMilldennMarket": {
       "span": 0
     },
     "AmbientWorldPopulation.cs:TickServer": {

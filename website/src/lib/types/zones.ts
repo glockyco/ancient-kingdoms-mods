@@ -194,6 +194,11 @@ export interface ZoneDetailData {
   chambers: ChambersOverview | null;
   /** The stranded adventurer of a dungeon, from its ordinary monsters. */
   escort: { level: number; health: number } | null;
+  /** A market in the zone: a stall to open on the map and its price range as multiples of the normal price. */
+  market: {
+    stallId: string;
+    priceMultiplier: { min: number; max: number };
+  } | null;
 }
 
 export interface ZoneEventRegion {

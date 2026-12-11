@@ -2,7 +2,7 @@
 
 ### Requirement: A market good names its Milldenn Market source
 
-An item a market trader can sell SHALL show a Milldenn Market row under Sources for each list that holds it. The row SHALL give the lot quantity, the price range, the chance per lot with its assumptions and the expected market hours until a lot offers the item. It SHALL link the mechanics page and the market stalls on the map.
+An item a market trader can sell SHALL show a Milldenn Market relation table after Sold By, with one row for each list that holds it. A row SHALL give the list, the average wait, the chance per lot, the lot price range and the lot quantity, in that order, so a phone shows the list and the wait without scrolling. A note above the table SHALL say only that traders sell one random lot at a time and that the wait counts only time a player spends in Crescent Coast. The list SHALL link its place on the mechanics page, and the row SHALL link the market stalls on the map.
 
 #### Scenario: A market-only item
 

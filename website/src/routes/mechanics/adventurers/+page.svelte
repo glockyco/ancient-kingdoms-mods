@@ -102,12 +102,17 @@
 
   <Card.Root id="merchants" class="bg-muted/30">
     <Card.Header><Card.Title>Wandering Merchants</Card.Title></Card.Header>
-    <Card.Content class="text-sm text-muted-foreground">
+    <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:Spawn; server-scripts/AmbientAdventurer.cs:HasCustomer — a merchant's level is within 2 of the player it appears for, and it stops while a nearby player targets it. -->
       <p>
         A <a href="/npcs/wandering_merchant" class={link}>Wandering Merchant</a>
         sells arrows, bandages and potions. Each one has a random name and a level
         within 2 of yours. Target it, and it stops so you can trade.
+      </p>
+      <!-- Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — market traders are ambient adventurers initialized at level Random.Range(10, 51). -->
+      <p>
+        Around the fountain in Milldenn, adventurers of level 10 to 50 run the
+        <a href="/mechanics/milldenn-market" class={link}>Milldenn Market</a>.
       </p>
     </Card.Content>
   </Card.Root>

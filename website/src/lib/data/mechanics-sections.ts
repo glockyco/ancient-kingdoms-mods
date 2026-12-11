@@ -116,6 +116,11 @@ export const MECHANICS_SECTIONS: Record<MechanicsHref, readonly PageSection[]> =
       { id: "prosperity", label: "Prosperity" },
       { id: "invasions", label: "City Invasions" },
     ],
+    "/mechanics/milldenn-market": [
+      { id: "how", label: "How It Works" },
+      { id: "rare-finds", label: "Rare Finds" },
+      { id: "shelves", label: "Shelves" },
+    ],
     "/mechanics/chambers-of-chaos": [
       { id: "enter", label: "Enter" },
       { id: "time-limit", label: "Time Limit" },

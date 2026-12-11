@@ -58,18 +58,14 @@ Each pair of an item and a list (a shelf, the finds or the market-only items) be
 - **Per-lot chance at a staffed stall:** `(1 - 1.25 E[p]) * w_s / W * k / n_s` for a shelf, `E[p] * k / n_f` for a find and `0.25 E[p] * k / n_m` for a market-only item. `W` sums only the weights of shelves with items, `k` is the item's multiplicity in the list, and `E[p]` averages `p(dt)` over `dt` uniform on 180 to 300 seconds, which is the no-purchase assumption. If a find list is empty, its share moves to the shelves.
 - **Expected market hours until a lot offers the item:** `1 / (P_lot * (3600 / E[dt]) * E[staffed stalls])`. `E[staffed stalls]` is 6.5 for a uniform 5 to 8.
 
-The event is `lot`, and the result carries both assumptions. Skipping the last five items does not change the long-run share by symmetry. The display says that successive lots at one stall are not independent.
+The event is `lot`, and the result carries both assumptions. Skipping the last five items does not change the long-run share by symmetry. Pages state the assumptions only as far as a player acts on them: the wait counts time while the market is open, if nobody buys the lots first.
 
 ### Surfaces
 
 - **Item page:** a "Milldenn Market" relation table after "Sold By" whose map link targets the stalls. Map popups, `meta-description.ts` and `item-source-summary.ts` gain the market source.
-- **Mechanics page:** a new `/mechanics/milldenn-market` page, with a server load from the market tables and a `.db.test.ts`. Sections: traders and stalls, lots and timing, buying, prices, shelves, rare finds and when the market runs. It is registered in `mechanics.ts` and `mechanics-sections.ts`, with a sitemap fingerprint case.
-- **Zone page:** a `MarketZoneOverview` section on `/zones/[id]` when the zone has market stalls, modelled on `ChambersZoneOverview`.
-- **Map:** a `market_stalls` marker group, modelled on `houses`. Stalls form a map-only entity family that is searchable in map search and stays out of the palette.
-
-### Copy goes through comparison
-
-The new page, the zone section and the item row are new reader-facing surfaces. Their wording and layout go through `skill://compare-options` before they ship.
+- **Mechanics page:** a new `/mechanics/milldenn-market` page, with a server load from the market tables and a `.db.test.ts`. Sections: How It Works with a map crop of the fountain square and numbered stalls, then What They Sell: a finder, Rare Finds and Shelves. Every item is in the HTML, and the finder narrows every list, as Bloodline Compendium's zone finder does. Folded shelves were rejected because they hide items. It is registered in `mechanics.ts` and `mechanics-sections.ts`, with a sitemap fingerprint case. The map crop is a pipeline visual asset, like the shrine maps.
+- **Zone page:** a short Milldenn Market section on `/zones/[id]` when the zone has market stalls, beside Regional Events: one paragraph, a link to the mechanics page and a map button.
+- **Map:** a `market_stalls` marker group, modelled on `houses`. Stalls form a map-only entity family that is searchable in map search and stays out of the palette. Selecting a stall highlights all stalls, so every map link to the market shows the whole market.
 
 ## Risks / Trade-offs
 

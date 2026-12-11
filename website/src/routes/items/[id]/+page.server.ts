@@ -65,7 +65,14 @@ export const entries: EntryGenerator = () => {
 };
 
 type MapLinks = Record<
-  "monster" | "npc" | "altar" | "chest" | "portal" | "resource" | "quest",
+  | "monster"
+  | "npc"
+  | "altar"
+  | "chest"
+  | "portal"
+  | "resource"
+  | "quest"
+  | "market_stall",
   string[]
 >;
 
@@ -345,6 +352,7 @@ export const load: PageServerLoad = async ({
     portal: [],
     resource: [],
     quest: [],
+    market_stall: [],
   };
   for (const location of mapLocations) {
     const category = MAP_PROVIDER_CATEGORY[location.provider.kind];

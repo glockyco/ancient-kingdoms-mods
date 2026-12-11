@@ -1,3 +1,4 @@
+import type Database from "better-sqlite3";
 import { acquisitionQuery } from "$lib/server/acquisition";
 import { getDb } from "$lib/db.server";
 import {
@@ -523,5 +524,31 @@ export const load: PageServerLoad = async ({
     eventRegion: getZoneEventRegion(zone.id),
     prosperityRegion: getProsperityRegion(zone.id),
     chambers: loadChambersOverview(db, zone.id),
+    market: loadZoneMarket(db, zone.id),
   };
 };
+
+function loadZoneMarket(
+  db: Database.Database,
+  zoneId: string,
+): ZoneDetailData["market"] {
+  const row = db
+    .prepare(
+      `SELECT s.id AS stall_id, d.price_percent_min, d.price_percent_max
+         FROM market_stalls s JOIN market_definitions d ON d.id = s.market_id
+        WHERE s.zone_id = ? AND s.position_x IS NOT NULL
+        ORDER BY s.stall_index LIMIT 1`,
+    )
+    .get(zoneId) as
+    | { stall_id: string; price_percent_min: number; price_percent_max: number }
+    | undefined;
+  return row
+    ? {
+        stallId: row.stall_id,
+        priceMultiplier: {
+          min: row.price_percent_min / 100,
+          max: row.price_percent_max / 100,
+        },
+      }
+    : null;
+}

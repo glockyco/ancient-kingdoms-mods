@@ -444,6 +444,7 @@ function zonePayload(db, id, context) {
     ["chests", "chests", "zone_id"],
     ["gatheringResourceSpawns", "gathering_resource_spawns", "zone_id"],
     ["houses", "houses", "zone_id"],
+    ["marketStalls", "market_stalls", "zone_id"],
     ["monsterSpawns", "monster_spawns", "zone_id"],
     ["npcSpawns", "npc_spawns", "zone_id"],
     ["portalsFrom", "portals", "from_zone_id"],
@@ -452,6 +453,11 @@ function zonePayload(db, id, context) {
     ["zoneTriggers", "zone_triggers", "zone_id"],
   ])
     entries[name] = rowsByColumn(db, table, column, id);
+  entries.markets = rowsByIds(
+    db,
+    "market_definitions",
+    entries.marketStalls.map((row) => row.market_id),
+  );
   const providers = [
     ...entries.monsterSpawns.map((row) => ({
       kind: "monster_spawns",
@@ -1044,6 +1050,22 @@ async function addMechanicsHashes(db, addHash, context) {
           }),
         };
         break;
+      case "milldenn-market": {
+        const listItems = tableRows(db, "market_list_items");
+        rows = {
+          definitions: tableRows(db, "market_definitions"),
+          stalls: tableRows(db, "market_stalls"),
+          lists: tableRows(db, "market_lists"),
+          listItems,
+          items: rowsByIds(
+            db,
+            "items",
+            listItems.map((row) => row.item_id),
+          ),
+          map: tableRows(db, "visual_assets", "WHERE domain = 'market'"),
+        };
+        break;
+      }
       default:
         if (existsSync(join("src/routes/mechanics", slug, "+page.server.ts")))
           throw new Error(

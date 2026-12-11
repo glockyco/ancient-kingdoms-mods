@@ -992,6 +992,12 @@
     "k": 1
   },
   {
+    "q": "Milldenn Market",
+    "intent": "exact",
+    "expect": ["/mechanics/milldenn-market"],
+    "k": 1
+  },
+  {
     "q": "Alaenanore Village",
     "intent": "subzone",
     "expect": ["/zones/twilight_forest"],

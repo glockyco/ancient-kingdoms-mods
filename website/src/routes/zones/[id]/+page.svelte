@@ -62,6 +62,8 @@
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import Megaphone from "@lucide/svelte/icons/megaphone";
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
+  import Store from "@lucide/svelte/icons/store";
+  import { MARKET_PAGE } from "$lib/data/milldenn-market";
   import {
     hostsHerbRequests,
     hostsOreRequests,
@@ -1061,6 +1063,39 @@
             </ul>
           </div>
         {/if}
+      </div>
+    </section>
+  {/if}
+
+  {#if data.market}
+    <section id="milldenn-market">
+      <div class="mb-4 flex items-center gap-2">
+        <h2 class="flex items-center gap-2 text-xl font-semibold">
+          <Store class="h-5 w-5 text-emerald-500" />
+          Milldenn Market
+        </h2>
+        <a
+          href={MARKET_PAGE}
+          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+        >
+          <CircleHelp class="h-4 w-4" />
+          How the Market Works
+        </a>
+      </div>
+      <div class="space-y-3 rounded-md border bg-muted/30 p-4">
+        <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,RollFind — random shelf goods at 200 to 500 percent of the buy price, and rare boss accessories and market-only items. -->
+        <p class="text-muted-foreground">
+          Traders around the fountain in Milldenn sell random goods at {formatNumber(
+            data.market.priceMultiplier.min,
+          )} to {formatNumber(data.market.priceMultiplier.max)} times their normal
+          price. Now and then one offers a boss accessory or an item sold nowhere
+          else.
+        </p>
+        <MapLink
+          entityId={data.market.stallId}
+          entityType="market_stall"
+          name="Milldenn Market stalls"
+        />
       </div>
     </section>
   {/if}
