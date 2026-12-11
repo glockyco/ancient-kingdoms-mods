@@ -1,6 +1,6 @@
 ## Get the Files
 
-Download the fixed MelonLoader (37 MB zip) and Pocket Compendium (PocketCompendium.dll). The official MelonLoader doesn't work with the current game.
+Download the fixed MelonLoader zip and Pocket Compendium (PocketCompendium.dll). The official MelonLoader doesn't work with the current game.
 
 - After a game update: if MelonLoader shows an error when the game starts, such as "Failed to Download UnityDependencies", download the zip again and follow the steps below. Pocket Compendium and its settings stay, and so do the Wine setting or Launch Options from your first install, so skip those.
 

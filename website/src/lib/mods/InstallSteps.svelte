@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Download from "@lucide/svelte/icons/download";
+  import { formatNumber } from "$lib/utils/format";
   import type { InstallGuide } from "./install-steps";
   import Cta from "./Cta.svelte";
   import InstallText from "./InstallText.svelte";
@@ -14,10 +15,14 @@
   }: {
     guide: InstallGuide;
     system: SystemId;
-    melonLoaderZip: string;
+    melonLoaderZip: { url: string; sizeBytes: number };
     /** Content under a step, by its index. */
     after?: Snippet<[number]>;
   } = $props();
+
+  const zipMegabytes = $derived(
+    formatNumber(melonLoaderZip.sizeBytes / 1_000_000, { decimals: 0 }),
+  );
 </script>
 
 <ol class="space-y-8">
@@ -59,12 +64,11 @@
           <!-- Both outlined, because the step needs both, and the mods page's gold button is the mod's own download. -->
           <div class="flex flex-wrap gap-3 pt-2">
             <Cta
-              href={melonLoaderZip}
+              href={melonLoaderZip.url}
               variant="secondary"
               class="w-full sm:w-auto"
             >
-              <Download class="size-5" aria-hidden="true" />MelonLoader
-              (40&nbsp;MB)
+              <Download class="size-5" aria-hidden="true" />MelonLoader ({zipMegabytes}&nbsp;MB)
             </Cta>
             <Cta
               href="/mods/PocketCompendium.dll"
