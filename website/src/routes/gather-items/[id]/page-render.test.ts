@@ -52,6 +52,7 @@ function createPageData(isFishingSpot: boolean): PageData {
       details: {
         kill: [],
         vendor: [],
+        market: [],
         quest: [],
         recipe: [],
         resource: [],
@@ -82,6 +83,7 @@ function createPageData(isFishingSpot: boolean): PageData {
         classes: [],
         treasure_locations: [],
         chambers: [],
+        market_stalls: [],
       },
     },
   } satisfies PageData;

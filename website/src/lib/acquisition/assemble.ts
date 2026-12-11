@@ -15,6 +15,8 @@ import type {
   Repeatability,
   Phase,
   CostGroupRow,
+  MarketListRow,
+  MarketLot,
 } from "./types";
 import {
   dataError,
@@ -23,6 +25,7 @@ import {
   detachedScalarRowOwnership,
 } from "./queries";
 import { composeRequirements, predicate, combine } from "./conditions";
+import { marketLotPrice, marketLotQuantity, marketStallName } from "./market";
 import {
   calculateMethodProbabilities,
   methodProbabilityFactors,
@@ -34,6 +37,7 @@ import { SEASONS, type Season } from "../data/seasonal-events";
 const DETAIL_KIND: Record<MethodRow["kind"], string> = {
   kill: "kill",
   vendor: "vendor",
+  market: "market",
   quest_accept: "quest",
   quest_complete: "quest",
   altar_activate: "altar",
@@ -62,6 +66,7 @@ const RULES: Record<MethodRow["kind"], readonly string[]> = {
     "lootless",
   ],
   vendor: ["vendor"],
+  market: ["market"],
   quest_accept: ["quest_accept"],
   quest_complete: ["quest_complete"],
   altar_activate: ["altar_activate"],
@@ -84,6 +89,7 @@ const RULES: Record<MethodRow["kind"], readonly string[]> = {
 const PHASES: Record<MethodRow["kind"], Phase> = {
   kill: "loot",
   vendor: "purchase",
+  market: "purchase",
   quest_accept: "accept",
   quest_complete: "complete",
   altar_activate: "activate",
@@ -236,6 +242,7 @@ export function assembleAcquisitionModel(
       "fixed",
       "all_carried",
       "quest_completion",
+      "market_lot",
     ]);
     enumField(group as unknown as Record<string, unknown>, "consumption_rule", [
       "on_success",
@@ -302,6 +309,7 @@ export function assembleAcquisitionModel(
       "extra_gather",
       "radiant",
       "pool",
+      "market_lot",
     ]);
     enumField(row, "delivery", [
       "inventory",
@@ -676,6 +684,12 @@ export function assembleAcquisitionModel(
           break;
         case "chambers":
           reference("chambers_id", "chambers_definitions");
+          break;
+        case "market":
+          reference("market_id", "market_definitions");
+          reference("list_id", "market_lists");
+          reference("offered_item_id", "items");
+          integer(detail, "multiplicity", 1);
           break;
         case "augment_upgrade":
           reference("catalyst_item_id", "items", true);
@@ -1156,6 +1170,7 @@ export function assembleAcquisitionModel(
         break;
       }
       case "kill":
+      case "market":
       case "portable_chest":
       case "pack_use":
       case "merge":
@@ -1222,7 +1237,9 @@ export function assembleAcquisitionModel(
             ? "Chest"
             : domain === "treasure_locations"
               ? "Treasure site"
-              : String(entity.name ?? parent?.name ?? providerId);
+              : domain === "market_stalls"
+                ? marketStallName(Number(entity.stall_index))
+                : String(entity.name ?? parent?.name ?? providerId);
         const physical = !["items", "classes", "chambers"].includes(domain);
         const placements =
           domain === "npcs" ? (npcSpawnsByNpc.get(providerId) ?? []) : [entity];
@@ -1240,7 +1257,7 @@ export function assembleAcquisitionModel(
         for (const placement of placements) {
           const x = placement.position_x,
             y = placement.position_y,
-            z = placement.position_z;
+            z = domain === "market_stalls" ? 0 : placement.position_z;
           const incoming =
             (domain === "monster_spawns"
               ? monsterTriggers.get(placement.id)
@@ -1323,6 +1340,15 @@ export function assembleAcquisitionModel(
             offerIndex: offerIndex as number | null,
             location,
             requirements: providerRequirements,
+            ...(domain === "market_stalls"
+              ? {
+                  staffedProbability: numeric(
+                    entity,
+                    "staffed_probability",
+                    providerId,
+                  )!,
+                }
+              : {}),
           });
         }
       }
@@ -1404,6 +1430,42 @@ export function assembleAcquisitionModel(
       repeatability = { kind: "state_dependent", basis: "world_state" };
     else if (method.kind === "cap_xp")
       repeatability = { kind: "state_dependent", basis: "xp_cycle" };
+    let marketLot: MarketLot | undefined;
+    if (method.kind === "market") {
+      const list = get("market_lists", detail.list_id) as MarketListRow;
+      const definition = get("market_definitions", detail.market_id)!;
+      const item = get("items", detail.offered_item_id)!;
+      const output = outputsByMethod
+        .get(id)
+        ?.find((row) => row.yield_rule === "market_lot");
+      const cost = costsByMethod
+        .get(id)
+        ?.find((group) => group.quantity_rule === "market_lot");
+      const gold = cost
+        ? inputsByGroup
+            .get(cost.id)
+            ?.find((input) => input.resource_kind === "gold")
+        : undefined;
+      if (
+        !output ||
+        output.amount_min === null ||
+        output.amount_max === null ||
+        !gold
+      )
+        dataError(id, "missing market lot quantity or price");
+      const quantity = marketLotQuantity(
+        { min: output.amount_min, max: output.amount_max },
+        numeric(item, "max_stack", item.id)!,
+      );
+      marketLot = {
+        listId: list.id,
+        listKind: list.kind,
+        listOrder: list.list_order,
+        category: list.category,
+        quantity,
+        price: marketLotPrice(gold.amount, quantity, definition),
+      };
+    }
     const outputViews = (outputsByMethod.get(id) ?? [])
       .slice()
       .sort((a, b) => a.ordinal - b.ordinal)
@@ -1455,7 +1517,12 @@ export function assembleAcquisitionModel(
         }
         return {
           ...output,
-          quantity: evaluateOutputQuantity(output),
+          quantity:
+            marketLot && output.yield_rule === "market_lot"
+              ? marketLot.quantity.min === marketLot.quantity.max
+                ? { kind: "exact" as const, value: marketLot.quantity.min }
+                : { kind: "range" as const, ...marketLot.quantity }
+              : evaluateOutputQuantity(output),
           requirements: outputRequirements,
         };
       });
@@ -1484,6 +1551,7 @@ export function assembleAcquisitionModel(
       rooted: method.rooted === 1,
       sourceLevelHint: method.source_level_hint,
       detail,
+      ...(marketLot ? { marketLot } : {}),
     });
     methodViews.set(id, view);
     pending.delete(id);

@@ -11,8 +11,64 @@ import {
   projectMethodSeasons,
 } from "./projections";
 import { SEASONS } from "../data/seasonal-events";
+import { itemSourcesFromModel } from "../server/item-sources";
+import { itemSourceSummariesFromModel } from "../server/item-source-summary";
+import { itemDescription } from "../server/meta-description";
+import type { Item } from "../queries/items";
 
 describe("canonical model over the built database", () => {
+  it("projects market-only and shelf lots with their actual prices and chances", async () => {
+    const db = new Database(DB_SOURCE_PATH, { readonly: true });
+    try {
+      const execute: AcquisitionQuery = async (sql, params) =>
+        db.prepare<unknown[], Record<string, unknown>>(sql).all(...params);
+      const model = assembleAcquisitionModel(
+        await queryAcquisitionRows(execute, {
+          kind: "items",
+          itemIds: ["ferrymans_knot", "minor_potion_of_healing"],
+        }),
+      );
+      const [knot] = itemSourcesFromModel(model, "ferrymans_knot").market;
+      expect(knot).toMatchObject({
+        listKind: "market_finds",
+        quantity: { min: 1, max: 1 },
+        price: { min: 7200, max: 18000 },
+        stallIds: Array.from({ length: 8 }, (_, i) => `market_stall_${i}`),
+        zones: [{ zone_id: "crescent_coast", zone_name: "Crescent Coast" }],
+        assumptions: { expectedStaffedStalls: 6.5, timing: "no_purchases" },
+      });
+      const p =
+        Array.from(
+          { length: 121 },
+          (_, i) => 1 - Math.exp(-(180 + i) / 35100),
+        ).reduce((a, b) => a + b, 0) / 121;
+      expect(knot.lotChance).toBeCloseTo((p * 0.25) / 20, 12);
+      expect(knot.expectedMarketHours).toBeCloseTo(
+        1 / (knot.lotChance * 15 * 6.5),
+      );
+      expect(itemSourceSummariesFromModel(model, ["ferrymans_knot"])).toEqual([
+        expect.objectContaining({ type: "market", name: "Milldenn Market" }),
+      ]);
+
+      const sources = itemSourcesFromModel(model, "minor_potion_of_healing");
+      const [potion] = sources.market;
+      expect(potion).toMatchObject({
+        listId: "potions",
+        quantity: { min: 1, max: 4 },
+        price: { min: 20, max: 200 },
+      });
+      expect(potion.lotChance).toBeCloseTo(
+        ((1 - 1.25 * p) * 13) / 100 / 27,
+        12,
+      );
+      expect(
+        itemDescription({ item_type: "potion" } as Item, { sources }),
+      ).toContain("Sold at Milldenn Market.");
+    } finally {
+      db.close();
+    }
+  });
+
   it("projects every exported skill with its native learning range and distinct NPC casters", async () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {

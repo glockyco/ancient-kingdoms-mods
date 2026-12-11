@@ -87,6 +87,9 @@ export function itemSourceSummariesFromModel(
           else add(method, "vendor", String(d.npc_id), name("npcs", d.npc_id));
           break;
         }
+        case "market":
+          add(method, "market", "milldenn-market", "Milldenn Market");
+          break;
         case "quest_accept":
         case "quest_complete":
           add(method, "quest", String(d.quest_id), name("quests", d.quest_id));

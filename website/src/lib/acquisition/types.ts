@@ -8,6 +8,7 @@ export type AcquisitionQuery = (
 export const METHOD_KINDS = [
   "kill",
   "vendor",
+  "market",
   "quest_accept",
   "quest_complete",
   "altar_activate",
@@ -41,6 +42,7 @@ export const PROVIDER_TABLES = {
   classes: "class_id",
   treasure_locations: "treasure_location_id",
   chambers: "chambers_id",
+  market_stalls: "market_stall_id",
 } as const;
 export type ProviderDomain = keyof typeof PROVIDER_TABLES;
 export type ProviderRef = {
@@ -237,6 +239,32 @@ export interface CreationDetailRow extends DataRow {
 export interface HousingDetailRow extends DataRow {
   readonly structure_item_id: string;
 }
+export interface MarketDetailRow extends DataRow {
+  readonly market_id: string;
+  readonly list_id: string;
+  readonly offered_item_id: string;
+  readonly multiplicity: number;
+}
+export type MarketListKind = "shelf" | "finds" | "market_finds";
+export interface MarketListRow extends DataRow {
+  readonly market_id: string;
+  readonly kind: MarketListKind;
+  readonly list_order: number;
+  readonly category: number;
+  readonly item_count: number;
+}
+export interface MarketRange {
+  readonly min: number;
+  readonly max: number;
+}
+export interface MarketLot {
+  readonly listId: string;
+  readonly listKind: MarketListKind;
+  readonly listOrder: number;
+  readonly category: number;
+  readonly quantity: MarketRange;
+  readonly price: MarketRange;
+}
 export interface CapXpDetailRow extends DataRow {
   readonly reward_item_id: string;
 }
@@ -246,6 +274,7 @@ export interface AltarDetailRow extends DataRow {
 export interface DetailRowMap {
   readonly kill: KillDetailRow;
   readonly vendor: VendorDetailRow;
+  readonly market: MarketDetailRow;
   readonly quest: QuestDetailRow;
   readonly recipe: RecipeDetailRow;
   readonly resource: ResourceDetailRow;
@@ -539,6 +568,12 @@ export type ProbabilityTarget =
   /** A drop whose item is redacted, named by its first entry's ordinal in the pool. */
   | { kind: "withheld_item"; ordinal: number; delivery: Delivery }
   | { kind: "gold"; delivery: "inventory" | "corpse" };
+export interface MarketDrawAssumptions {
+  readonly timing: "no_purchases";
+  readonly lotSeconds: MarketRange;
+  readonly expectedStaffedStalls: number;
+  readonly independentLots: false;
+}
 export interface ProbabilityAssumptions {
   readonly scenario: "baseline" | "entered";
   readonly questNeed: "none" | "unknown" | "specified";
@@ -555,6 +590,7 @@ export interface ProbabilityAssumptions {
   readonly activatorLevel?: number | null;
   readonly totalVeteranPoints?: number | null;
   readonly chestAccess?: "key" | "lockpick" | "unknown";
+  readonly market?: MarketDrawAssumptions;
 }
 export interface ProbabilityResult {
   readonly methodId: string;
@@ -568,11 +604,13 @@ export interface ProbabilityResult {
     | "attempt"
     | "successful_opening"
     | "opening"
-    | "parent_award";
+    | "parent_award"
+    | "lot";
   readonly quantityMeaning:
     "at_least_one" | "expected_units" | "fixed_units" | "range";
   readonly probability: number | null;
   readonly expectedQuantity: number | null;
+  readonly expectedMarketHours?: number | null;
   readonly assumptions: ProbabilityAssumptions;
 }
 export interface DirectLocation {
@@ -596,6 +634,7 @@ export interface ProviderView {
   readonly offerIndex: number | null;
   readonly location: DirectLocation | null;
   readonly requirements: readonly RequirementRoot[];
+  readonly staffedProbability?: number;
 }
 export interface CostGroupView extends CostGroupRow {
   readonly inputs: readonly InputRow[];
@@ -639,6 +678,7 @@ export interface MethodView {
   readonly rooted: boolean;
   readonly sourceLevelHint: number | null;
   readonly detail: DataRow;
+  readonly marketLot?: MarketLot;
 }
 export interface InspectedOutcome {
   readonly itemId: string | null;

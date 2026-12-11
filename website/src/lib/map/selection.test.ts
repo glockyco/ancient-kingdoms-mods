@@ -45,6 +45,7 @@ function mapData(gathering: GatheringMapEntity[]): MapEntityData {
     gathering,
     crafting: [],
     houses: [],
+    market_stalls: [],
     shrines: [],
     subZones: [],
     parentZones: [],
@@ -58,6 +59,34 @@ function mapData(gathering: GatheringMapEntity[]): MapEntityData {
 }
 
 describe("map selection", () => {
+  test("a market stall can be selected both directly and as an item source", () => {
+    const data = mapData([]);
+    data.market_stalls.push({
+      id: "market_stall_7",
+      type: "market_stall",
+      name: "Milldenn Market Stall 8",
+      position: [1, 2],
+      zoneId: "crescent_coast",
+      zoneName: "Crescent Coast",
+      staffedProbability: 0.25,
+    });
+    const index = createEntityIndex(data);
+    const selected = resolvePhysicalSelection(
+      "market_stall",
+      "market_stall_7",
+      data,
+    );
+    expect(selected).toMatchObject({
+      popup: { type: "entity", entity: data.market_stalls[0] },
+      highlight: { entityId: "market_stall_7", entityType: "market_stall" },
+    });
+    expect(
+      computeSelectionFromGroups(index, [
+        { category: "market_stall", ids: ["market_stall_7"] },
+      ]),
+    ).toEqual(data.market_stalls);
+  });
+
   test("item loot overrides highlight one eligible placement rather than every matching template", () => {
     const northern: MonsterMapEntity = {
       id: "northern",

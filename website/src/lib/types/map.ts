@@ -26,6 +26,7 @@ export type EntityType =
   | "crafting_station"
   | "scribing_table"
   | "house"
+  | "market_stall"
   | "shrine";
 
 /**
@@ -197,6 +198,11 @@ export interface HouseMapEntity extends MapEntity {
   subZoneName: string | null;
 }
 
+export interface MarketStallMapEntity extends MapEntity {
+  type: "market_stall";
+  staffedProbability: number;
+}
+
 /**
  * A virtue's shrine, where players receive its blessing
  */
@@ -305,6 +311,7 @@ export type AnyMapEntity =
   | GatheringMapEntity
   | CraftingMapEntity
   | HouseMapEntity
+  | MarketStallMapEntity
   | ShrineMapEntity;
 
 /**
@@ -352,6 +359,7 @@ export interface LayerVisibility {
   altars: boolean;
   traps: boolean;
   houses: boolean;
+  market_stalls: boolean;
   shrines: boolean;
   alchemyTables: boolean;
   forges: boolean;
@@ -427,6 +435,7 @@ export interface MapEntityData {
   gathering: GatheringMapEntity[];
   crafting: CraftingMapEntity[];
   houses: HouseMapEntity[];
+  market_stalls: MarketStallMapEntity[];
   shrines: ShrineMapEntity[];
   subZones: ZoneBoundary[];
   parentZones: ParentZoneBoundary[];
@@ -460,6 +469,7 @@ export interface FilteredMapData {
   cookingOvens: CraftingMapEntity[];
   scribingTables: CraftingMapEntity[];
   houses: HouseMapEntity[];
+  market_stalls: MarketStallMapEntity[];
   shrines: ShrineMapEntity[];
   portalsWithDestinations: PortalMapEntity[];
   teleportersWithDestinations: NpcMapEntity[];

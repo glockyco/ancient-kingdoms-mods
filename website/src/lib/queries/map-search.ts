@@ -25,6 +25,7 @@ export type MapSearchCategory =
   | "treasure"
   | "altar"
   | "house"
+  | "market_stall"
   | "shrine"
   | "trap"
   | "crafting"
@@ -46,6 +47,7 @@ export const SEARCH_CATEGORY_ORDER: MapSearchCategory[] = [
   "chest",
   "treasure",
   "house",
+  "market_stall",
   "trap",
   "portal",
 ];
@@ -101,6 +103,7 @@ const ENTITY_CATEGORY: Partial<Record<SearchKind, MapEntityCategory>> = {
   alchemy_table: "crafting",
   scribing_table: "crafting",
   house: "house",
+  market_stall: "market_stall",
   virtue_shrine: "shrine",
   trap: "trap",
   portal: "portal",
@@ -190,6 +193,13 @@ const GEOMETRY_QUERY: Partial<Record<SearchKind, string>> = {
       NULL roles, NULL renewal_dungeon_name, NULL quality, h.name display_name
     FROM houses h LEFT JOIN zones z ON z.id = h.zone_id
     WHERE h.id IN (/*IDS*/)
+  `,
+  market_stall: `
+    SELECT s.id, s.position_x min_x, s.position_x max_x,
+      s.position_y min_y, s.position_y max_y, s.zone_id, z.name zone_name,
+      NULL level, 1 spawn_count
+    FROM market_stalls s JOIN zones z ON z.id = s.zone_id
+    WHERE s.id IN (/*IDS*/)
   `,
   virtue_shrine: `
     SELECT s.id, s.position_x min_x, s.position_x max_x,

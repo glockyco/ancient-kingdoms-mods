@@ -10,7 +10,7 @@
     GatheringMapEntity,
     CraftingMapEntity,
   } from "$lib/types/map";
-  import { toRomanNumeral } from "$lib/utils/format";
+  import { formatPercent, toRomanNumeral } from "$lib/utils/format";
   import { redactedLabel } from "$lib/utils/redacted";
   import {
     calculateTooltipPosition,
@@ -152,6 +152,10 @@
     {#if chest.keyRequiredName}
       <div class="text-sm text-amber-400">Key: {chest.keyRequiredName}</div>
     {/if}
+  {:else if entity.type === "market_stall"}
+    <div class="text-sm text-muted-foreground">
+      Staffed: {formatPercent(entity.staffedProbability, { decimals: 0 })}
+    </div>
   {:else if entity.type === "altar"}
     {@const altar = entity as AltarMapEntity}
     {#if altar.activationItemName}

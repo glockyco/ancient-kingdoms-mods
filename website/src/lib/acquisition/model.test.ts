@@ -27,6 +27,11 @@ import { BASELINE_ASSUMPTIONS, calculateMethodProbabilities } from "./rules";
 import { itemSourcesFromModel } from "../server/item-sources";
 import { itemUsagesFromModel } from "../server/item-usages";
 import { monsterFatecharm } from "../utils/fatecharm";
+import {
+  marketDrawScenario,
+  marketLotPrice,
+  marketLotQuantity,
+} from "./market";
 
 const require = createRequire(import.meta.url);
 const schema = readFileSync(
@@ -377,6 +382,218 @@ function poolEntry(
     ...extra,
   });
 }
+
+describe("market lots", () => {
+  const definition = {
+    id: "milldenn_market",
+    lot_seconds_min: 2,
+    lot_seconds_max: 4,
+    find_dt_max_seconds: 4,
+    find_time_constant_seconds: 12,
+    market_find_factor: 1.5,
+    price_percent_min: 205,
+    price_percent_max: 490,
+  };
+  const stalls = [
+    { id: "one", staffed_probability: 1 },
+    { id: "two", staffed_probability: 0.5 },
+  ];
+  const shelf = { id: "plants", kind: "shelf", weight: 3, item_count: 4 };
+  const otherShelf = { id: "ores", kind: "shelf", weight: 1, item_count: 9 };
+  const emptyShelf = { id: "empty", kind: "shelf", weight: 90, item_count: 0 };
+  const finds = { id: "finds", kind: "finds", item_count: 2 };
+  const marketFinds = {
+    id: "market_finds",
+    kind: "market_finds",
+    item_count: 3,
+  };
+  const p = 1 - (Math.exp(-2 / 12) + Math.exp(-3 / 12) + Math.exp(-4 / 12)) / 3;
+
+  it("uses the mean pre-roll across integer lot times and shares it between the find lists", () => {
+    const draw = marketDrawScenario(
+      definition,
+      [shelf, otherShelf, emptyShelf, finds, marketFinds],
+      stalls,
+    );
+    expect(draw.listChance(shelf)).toBeCloseTo(((1 - 1.5 * p) * 3) / 4, 12);
+    expect(draw.listChance(finds)).toBeCloseTo(p, 12);
+    expect(draw.listChance(marketFinds)).toBeCloseTo(0.5 * p, 12);
+    expect(draw.expectedHours(draw.listChance(marketFinds) / 3)).toBeCloseTo(
+      1 / (((0.5 * p) / 3) * 1200 * 1.5),
+      12,
+    );
+  });
+
+  it.each([
+    [0, 3, 0.5],
+    [2, 0, 1],
+    [0, 0, 0],
+  ])(
+    "returns an empty find list's share to the shelves (%d, %d)",
+    (findCount, marketFindCount, retained) => {
+      const draw = marketDrawScenario(
+        definition,
+        [
+          shelf,
+          otherShelf,
+          emptyShelf,
+          { ...finds, item_count: findCount },
+          { ...marketFinds, item_count: marketFindCount },
+        ],
+        stalls,
+      );
+      expect(draw.listChance(shelf)).toBeCloseTo(
+        ((1 - retained * p) * 3) / 4,
+        12,
+      );
+    },
+  );
+
+  it("uses multiplicity and computes the expected units and total price of capped lots", async () => {
+    const f = fixture();
+    try {
+      f.insert("zone_triggers", { id: "town", name: "Milldenn", zone_id: 1 });
+      f.insert("market_definitions", {
+        ...definition,
+        zone_id: "zone",
+        sub_zone_id: "town",
+        stall_count_min: 1,
+        stall_count_max: 2,
+        trader_level_min: 10,
+        trader_level_max: 20,
+        sold_seconds_min: 1,
+        sold_seconds_max: 2,
+        corpse_seconds: 1,
+        call_seconds_min: 1,
+        call_seconds_max: 2,
+        find_dt_first_seconds: 3,
+        buy_range: 2,
+      });
+      for (const [stall_index, stall] of stalls.entries())
+        f.insert("market_stalls", {
+          ...stall,
+          stall_index,
+          market_id: definition.id,
+          zone_id: "zone",
+          sub_zone_id: "town",
+          position_x: stall_index,
+          position_y: -2,
+        });
+      for (const [list_order, list] of [
+        shelf,
+        otherShelf,
+        finds,
+        marketFinds,
+      ].entries())
+        f.insert("market_lists", {
+          ...list,
+          market_id: definition.id,
+          list_order,
+          category: 1,
+          shelf_index: list.kind === "shelf" ? list_order : null,
+          quantity_min: list.kind === "shelf" ? 3 : 1,
+          quantity_max: list.kind === "shelf" ? 7 : 1,
+        });
+      f.db.prepare("UPDATE items SET max_stack = 5 WHERE id = 'iron'").run();
+      f.method("market-iron", "market");
+      f.insert("acquisition_market_details", {
+        id: "market-iron",
+        market_id: definition.id,
+        list_id: shelf.id,
+        offered_item_id: "iron",
+        multiplicity: 2,
+      });
+      for (const stall of stalls)
+        f.insert("acquisition_providers_market_stalls", {
+          id: stall.id,
+          method_id: "market-iron",
+          market_stall_id: stall.id,
+        });
+      f.output("iron-lot", "market-iron", "iron", 3, {
+        amount_max: 7,
+        yield_rule: "market_lot",
+      });
+      f.insert("acquisition_cost_groups", {
+        id: "market-gold",
+        method_id: "market-iron",
+        phase: "purchase",
+        quantity_rule: "market_lot",
+        consumption_rule: "on_success",
+        selection_rule: "always",
+      });
+      f.insert("acquisition_inputs", {
+        id: "gold-per-unit",
+        cost_group_id: "market-gold",
+        ordinal: 0,
+        resource_kind: "gold",
+        amount: 11,
+        role: "currency",
+      });
+      const request = { kind: "items", itemIds: ["iron"] } as const;
+      const model = await f.model(request);
+      const method = model.methodViews.get("market-iron")!;
+      expect(method.marketLot).toMatchObject({
+        quantity: { min: 3, max: 5 },
+        price: { min: 68, max: 270 },
+      });
+      expect(method.outputs[0].quantity).toEqual({
+        kind: "range",
+        min: 3,
+        max: 5,
+      });
+      const [result] = method.probabilityResults;
+      const probability = ((((1 - 1.5 * p) * 3) / 4) * 2) / 4;
+      expect(result).toMatchObject({
+        event: "lot",
+        assumptions: {
+          market: {
+            timing: "no_purchases",
+            lotSeconds: { min: 2, max: 4 },
+            expectedStaffedStalls: 1.5,
+            independentLots: false,
+          },
+        },
+      });
+      expect(result.probability).toBeCloseTo(probability, 12);
+      expect(result.expectedQuantity).toBeCloseTo(
+        (probability * (3 + 4 + 5 + 5 + 5)) / 5,
+        12,
+      );
+      expect(result.expectedMarketHours).toBeCloseTo(
+        1 / (probability * 1200 * 1.5),
+        12,
+      );
+      const tree = await expandAcquisition(f.execute, {
+        itemId: "iron",
+        amount: 1,
+        maxDepth: 0,
+        maxNodes: 1,
+      });
+      expect(
+        tree.branches.find((branch) => branch.method.kind === "market")
+          ?.ingredients[0]?.amount,
+      ).toEqual({ kind: "range", min: 68, max: 270 });
+      const fingerprint = publicAcquisitionFingerprint(model, request);
+      f.db
+        .prepare("UPDATE market_definitions SET price_percent_max = 600")
+        .run();
+      expect(
+        publicAcquisitionFingerprint(await f.model(request), request),
+      ).not.toEqual(fingerprint);
+    } finally {
+      f.db.close();
+    }
+  });
+
+  it("caps both endpoints when the stack holds less than the smallest roll", () => {
+    const quantity = marketLotQuantity({ min: 3, max: 9 }, 1);
+    expect(quantity).toEqual({ min: 1, max: 1 });
+    expect(marketLotPrice(11, quantity, definition)).toEqual({
+      min: 23,
+      max: 54,
+    });
+  });
+});
 
 describe("canonical source, inspection and provider behavior", () => {
   it("delivers pack contents without advertising the offered pack as carried inventory", async () => {

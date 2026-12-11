@@ -140,7 +140,7 @@ export function isAltarTierReward(method: MethodView, itemId: string): boolean {
   );
 }
 
-/** Zones of the spawns, altars or NPCs that provide a method, sorted by name. */
+/** Zones of the method's providers, sorted by name. */
 function methodZones(
   model: AcquisitionModel,
   method: MethodView,
@@ -245,7 +245,7 @@ export function loadBestPickaxe(db: Database.Database): BestPickaxe {
   return row ?? { quality: 0, successBonus: 0 };
 }
 
-/** Adapt the canonical methods to the existing item tables without introducing new sections. */
+/** Adapt the canonical methods to the item source rows. */
 export function itemSourcesFromModel(
   model: AcquisitionModel,
   itemId: string,
@@ -255,6 +255,7 @@ export function itemSourcesFromModel(
   const result: ItemSources = {
     monsters: [],
     vendors: [],
+    market: [],
     quests: [],
     altars: [],
     recipes: [],
@@ -279,6 +280,20 @@ export function itemSourcesFromModel(
   );
   for (const method of methods.values()) {
     const detail = method.detail;
+    if (method.marketLot) {
+      const [draw] = method.probabilityResults;
+      result.market.push({
+        ...method.marketLot,
+        stallIds: method.providers
+          .filter((provider) => provider.ref.kind === "market_stalls")
+          .map((provider) => provider.ref.id),
+        zones: methodZones(model, method),
+        lotChance: draw.probability!,
+        expectedMarketHours: draw.expectedMarketHours ?? null,
+        assumptions: draw.assumptions.market!,
+      });
+      continue;
+    }
     const chance = itemProbability(method.probabilityResults, itemId);
     const rate = configuredRate(model, method, itemId);
     const output = method.outputs.find((output) => output.item_id === itemId);
@@ -780,6 +795,7 @@ export function itemSourcesFromModel(
   result.seasonal = [...seasonal.values()].sort(
     (a, b) => SEASON_ORDER[a.season] - SEASON_ORDER[b.season],
   );
+  result.market.sort((a, b) => a.listOrder - b.listOrder);
   for (const key of Object.keys(result) as (keyof ItemSources)[])
     (result[key] as unknown[]) = unique(result[key] as unknown[]);
   result.monsters.sort(

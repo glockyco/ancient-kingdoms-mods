@@ -16,6 +16,7 @@ import {
   projectItemSeasons,
   projectQuestSeasons,
 } from "$lib/acquisition/projections";
+import { marketStallName } from "$lib/acquisition/market";
 
 /** Text of one entity before its destination and artwork are resolved. */
 interface EntityText {
@@ -320,6 +321,20 @@ const builders: Record<SearchableEntityId, Builder> = {
   profession: tableBuilder("professions", ["description"]),
   trap: tableBuilder("traps", ["description"]),
   house: tableBuilder("houses", ["description"]),
+  market_stall: (db) =>
+    rowsToText(
+      db
+        .prepare<[], { id: string; stall_index: number; detail: string }>(
+          `
+        SELECT s.id, s.stall_index, ${LOCATION_SQL} AS detail
+        FROM market_stalls s JOIN zones z ON z.id = s.zone_id
+        LEFT JOIN zone_triggers t ON t.id = s.sub_zone_id
+        ORDER BY s.stall_index
+      `,
+        )
+        .all()
+        .map((row) => ({ ...row, name: marketStallName(row.stall_index) })),
+    ),
   // Each virtue has two shrines of one name, so the zone tells them apart.
   virtue_shrine: (db) =>
     rowsToText(

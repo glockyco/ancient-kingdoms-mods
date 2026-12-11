@@ -86,6 +86,7 @@
     treasure: "Dig sites",
     altar: "Altars",
     house: "Houses",
+    market_stall: "Market Stalls",
     shrine: "Shrines",
     trap: "Traps",
     crafting: "Crafting Stations",

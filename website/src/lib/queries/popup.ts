@@ -304,6 +304,7 @@ export interface ItemPopupDetails {
   droppers: ItemPopupDropper[];
   altarSources: ItemPopupAltarSource[];
   vendors: ItemPopupVendor[];
+  availableAtMarket: boolean;
   questRewards: ItemPopupQuestReward[];
   gatheringSources: ItemPopupGatherSource[];
   chestSources: ItemPopupChestSource[];
@@ -1380,6 +1381,7 @@ export async function loadItemPopupDetails(
     ),
     altarSources,
     vendors: vendors.sort((a, b) => a.npcName.localeCompare(b.npcName)),
+    availableAtMarket: methods.some((method) => method.kind === "market"),
     questRewards,
     gatheringSources,
     chestSources,

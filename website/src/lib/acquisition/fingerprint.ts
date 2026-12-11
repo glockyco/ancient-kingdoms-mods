@@ -334,6 +334,9 @@ function createProjector(
     "gold_probability",
     "npc_id",
     "offered_item_id",
+    "market_id",
+    "list_id",
+    "multiplicity",
     "season",
     "quest_id",
     "phase",
@@ -463,6 +466,7 @@ function createProjector(
       ruleInputs,
       rooted: view.rooted,
       sourceLevelHint: view.sourceLevelHint,
+      ...(view.marketLot ? { marketLot: view.marketLot } : {}),
       setupMethod: view.setupMethod ? method(view.setupMethod) : null,
       providers: sorted(
         view.providers.map((provider) => ({
@@ -470,6 +474,9 @@ function createProjector(
           name: provider.name,
           location: provider.location ? geometry(provider.location) : null,
           requirements: provider.requirements.map(requirement),
+          ...(provider.staffedProbability !== undefined
+            ? { staffedProbability: provider.staffedProbability }
+            : {}),
         })),
       ),
       homeProviders: sorted(
@@ -540,6 +547,9 @@ function createProjector(
           probability: result.probability,
           expectedQuantity: result.expectedQuantity,
           assumptions: result.assumptions,
+          ...(result.expectedMarketHours !== undefined
+            ? { expectedMarketHours: result.expectedMarketHours }
+            : {}),
         })),
       ),
     };

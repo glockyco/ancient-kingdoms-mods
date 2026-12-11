@@ -27,6 +27,19 @@ const db = new Database("data/compendium.db", { readonly: true });
 afterAll(() => db.close());
 
 describe("compact map popups on canonical acquisition", () => {
+  test("Ferryman's Knot names the market as a source and can focus on its stalls", async () => {
+    const popup = await loadItemPopupDetails("ferrymans_knot");
+    expect(popup).toMatchObject({ availableAtMarket: true, canFocus: true });
+    const resolved = await resolveVirtualSelection("item", "ferrymans_knot");
+    expect(resolved.highlight?.overrideGroups).toEqual([
+      {
+        category: "market_stall",
+        ids: Array.from({ length: 8 }, (_, i) => `market_stall_${i}`),
+        exactPlacement: false,
+      },
+    ]);
+  });
+
   test("Festive Cookie keeps all seasonal merchants and eligible focus geometry", async () => {
     const popup = await loadItemPopupDetails("festive_cookie");
     expect(popup).not.toBeNull();

@@ -177,12 +177,18 @@ export async function expandAcquisition(
       for (const group of method.costGroups) {
         for (const input of group.inputs) {
           const count: EvaluatedQuantity =
-            group.quantity_rule === "all_carried"
-              ? { kind: "unknown" }
-              : {
-                  kind: "exact",
-                  value: input.amount * (plannedExecutions ?? 1),
-                };
+            group.quantity_rule === "market_lot" && method.marketLot
+              ? {
+                  kind: "range",
+                  min: method.marketLot.price.min * (plannedExecutions ?? 1),
+                  max: method.marketLot.price.max * (plannedExecutions ?? 1),
+                }
+              : group.quantity_rule === "all_carried"
+                ? { kind: "unknown" }
+                : {
+                    kind: "exact",
+                    value: input.amount * (plannedExecutions ?? 1),
+                  };
           let acquisition: AcquisitionTree | null = null;
           if (input.item_id && !input.withheld && !cyclicMethod) {
             const ingredientAmount =

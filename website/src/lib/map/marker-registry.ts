@@ -17,6 +17,7 @@ import {
   Shovel,
   Sparkles,
   Star,
+  Store,
   Sword,
   Scroll,
   TriangleAlert,
@@ -32,6 +33,7 @@ import {
   type CraftingMapEntity,
   type GatheringMapEntity,
   type HouseMapEntity,
+  type MarketStallMapEntity,
   type ShrineMapEntity,
   type FilteredMapData,
   type MonsterMapEntity,
@@ -409,6 +411,7 @@ type AnyMarkerDef =
   | MarkerDef<GatheringMapEntity>
   | MarkerDef<CraftingMapEntity>
   | MarkerDef<HouseMapEntity>
+  | MarkerDef<MarketStallMapEntity>
   | MarkerDef<ShrineMapEntity>;
 
 export const markerRegistry = {
@@ -668,6 +671,27 @@ export const markerRegistry = {
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "house",
+  }),
+  market_stalls: simpleMarker<MarketStallMapEntity>({
+    id: "market_stalls",
+    entity: "market_stall",
+    source: "interactables",
+    label: "Market Stall",
+    pluralLabel: "Market Stalls",
+    color: [16, 185, 129],
+    icon: Store,
+    iconType: "market_stall",
+    iconSize: { base: 22, min: 20, max: 48 },
+    fallbackRadius: 6,
+    borderClass: "border-l-emerald-500",
+    z: 1350,
+    layer: {
+      id: "market-stalls",
+      visibilityKey: "market_stalls",
+      filter: "zone",
+      sidebarSection: "interactables",
+    },
+    match: (row) => row.type === "market_stall",
   }),
   // Pink is a color no marker that is on by default uses.
   shrines: simpleMarker<ShrineMapEntity>({

@@ -5,6 +5,7 @@ import type {
   AcquisitionRequest,
   AcquisitionRows,
   DataRow,
+  DetailRowMap,
   MethodRow,
   CostGroupRow,
   InputRow,
@@ -16,6 +17,7 @@ import type {
 export const DETAIL_TABLES = {
   kill: "acquisition_kill_details",
   vendor: "acquisition_vendor_details",
+  market: "acquisition_market_details",
   quest: "acquisition_quest_details",
   recipe: "acquisition_recipe_details",
   resource: "acquisition_resource_details",
@@ -29,7 +31,7 @@ export const DETAIL_TABLES = {
   housing: "acquisition_housing_details",
   cap_xp: "acquisition_cap_xp_details",
   altar: "acquisition_altar_details",
-} as const;
+} as const satisfies Record<keyof DetailRowMap, string>;
 const ENTITY_TABLES = [
   "items",
   "monsters",
@@ -59,6 +61,9 @@ const ENTITY_TABLES = [
   "scribing_recipes",
   "progression_rules",
   "chambers_definitions",
+  "market_definitions",
+  "market_lists",
+  "market_stalls",
 ] as const;
 const FACT_TABLES = [
   "quest_objectives",
@@ -286,6 +291,7 @@ export async function queryAcquisitionRows(
     for (const [table, column] of [
       [DETAIL_TABLES.item, "item_id"],
       [DETAIL_TABLES.vendor, "offered_item_id"],
+      [DETAIL_TABLES.market, "offered_item_id"],
       [DETAIL_TABLES.recipe, "declared_result_item_id"],
       [DETAIL_TABLES.treasure, "map_item_id"],
       [DETAIL_TABLES.housing, "structure_item_id"],
@@ -536,6 +542,8 @@ export async function queryAcquisitionRows(
     predecessor_skill_id: "skills",
     treasure_location_id: "treasure_locations",
     chambers_id: "chambers_definitions",
+    market_id: "market_definitions",
+    market_stall_id: "market_stalls",
     zone_id: "zones",
     loot_zone_id: "zones",
     from_zone_id: "zones",
@@ -595,6 +603,10 @@ export async function queryAcquisitionRows(
       next.forEach((id) => seen.add(id));
       await select(table, "id", next);
       if (table === "zones") await select("luck_tokens", "zone_id", next);
+      if (table === "market_definitions") {
+        await select("market_lists", "market_id", next);
+        await select("market_stalls", "market_id", next);
+      }
       if (table === "loot_pools") {
         await select("loot_pool_entries", "pool_id", next);
         await select("loot_monster_rules", "pool_id", next);

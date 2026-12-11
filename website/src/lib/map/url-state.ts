@@ -245,6 +245,7 @@ export function urlStateToLayerVisibility(
     altars: urlLayers.includes("altars"),
     traps: urlLayers.includes("traps"),
     houses: urlLayers.includes("houses"),
+    market_stalls: urlLayers.includes("market_stalls"),
     shrines: urlLayers.includes("shrines"),
     alchemyTables: urlLayers.includes("alchemyTables"),
     forges: urlLayers.includes("forges"),

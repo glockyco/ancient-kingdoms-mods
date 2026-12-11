@@ -25,6 +25,7 @@ export const MAP_PROVIDER_CATEGORY = {
   classes: null,
   chambers: null,
   treasure_locations: "treasure",
+  market_stalls: "market_stall",
   portals: "portal",
 } as const;
 

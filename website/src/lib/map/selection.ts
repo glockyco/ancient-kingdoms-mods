@@ -76,6 +76,7 @@ export interface EntityIndex {
   altars: Map<string, AnyMapEntity[]>;
   traps: Map<string, AnyMapEntity[]>;
   houses: Map<string, AnyMapEntity[]>;
+  market_stalls: Map<string, AnyMapEntity[]>;
   shrines: Map<string, AnyMapEntity[]>;
   gathering: Map<string, AnyMapEntity[]>;
   crafting: Map<string, AnyMapEntity[]>;
@@ -123,6 +124,7 @@ type SelectionIndexKey =
   | "altars"
   | "traps"
   | "houses"
+  | "market_stalls"
   | "shrines"
   | "gathering"
   | "crafting";
@@ -137,6 +139,7 @@ const ENTITY_INDEX_KEY_BY_ENTITY: Partial<Record<EntityId, SelectionIndexKey>> =
     altar: "altars",
     trap: "traps",
     house: "houses",
+    market_stall: "market_stalls",
     virtue_shrine: "shrines",
     gathering_resource: "gathering",
     crafting_station: "crafting",
@@ -256,6 +259,7 @@ export function createEntityIndex(data: MapEntityData): EntityIndex {
     gatheringById: indexEntities(data.gathering),
     crafting: indexEntities(data.crafting),
     houses: indexEntities(data.houses),
+    market_stalls: indexEntities(data.market_stalls),
     shrines: indexEntities(data.shrines),
   };
 }

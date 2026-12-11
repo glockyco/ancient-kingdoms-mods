@@ -23,6 +23,7 @@ import {
   ChefHat,
   Scroll,
   Home,
+  Store,
   Fish,
   TriangleAlert,
   Landmark,
@@ -68,6 +69,7 @@ const ENTITY_ICONS: Record<
   treasure: { icon: Shovel, markerId: "treasure" },
   scribing_table: { icon: Scroll, markerId: "scribingTables" },
   house: { icon: Home, markerId: "houses" },
+  market_stall: { icon: Store, markerId: "market_stalls" },
   shrine: { icon: Landmark, markerId: "shrines" },
 };
 

@@ -3,6 +3,7 @@ import type { ChestRewardRow } from "$lib/queries/chest-rewards";
 import type { CalculatedChestReward } from "$lib/calculation/chest-rewards";
 import type { FatecharmItem } from "$lib/utils/fatecharm";
 import type { Season } from "$lib/data/seasonal-events";
+import type { MarketDrawAssumptions, MarketLot } from "$lib/acquisition/types";
 
 /** Page-facing source and usage rows assembled from the canonical acquisition model. */
 
@@ -14,6 +15,7 @@ import type { Season } from "$lib/data/seasonal-events";
 export type ItemSourceType =
   | "monster"
   | "vendor"
+  | "market"
   | "quest"
   | "altar"
   | "recipe"
@@ -32,6 +34,7 @@ export type ZoneSourceType = Extract<
   ItemSourceType,
   | "monster"
   | "vendor"
+  | "market"
   | "altar"
   | "gather"
   | "chest"
@@ -102,6 +105,14 @@ export interface VendorSource {
   required_reputation_tier: number | null;
   amount?: number;
   required_reputation_name?: string | null;
+}
+
+export interface MarketSource extends MarketLot {
+  stallIds: readonly string[];
+  zones: readonly { zone_id: string; zone_name: string }[];
+  lotChance: number;
+  expectedMarketHours: number | null;
+  assumptions: MarketDrawAssumptions;
 }
 
 /**
@@ -386,6 +397,7 @@ export interface AugmentUpgradeTransformation {
 export interface ItemSources {
   monsters: MonsterSource[];
   vendors: VendorSource[];
+  market: MarketSource[];
   quests: QuestSource[];
   altars: AltarSource[];
   recipes: RecipeSource[];

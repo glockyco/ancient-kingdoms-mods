@@ -16,8 +16,11 @@ import type {
 import { query } from "$lib/db";
 import type { EntityId } from "$lib/entities/registry";
 import { resolveMapEntityType } from "./selection";
-import { loadBrowserAcquisition, itemMapLocations } from "./acquisition";
-import type { LocationRef } from "$lib/acquisition/types";
+import {
+  loadBrowserAcquisition,
+  itemMapLocations,
+  MAP_PROVIDER_CATEGORY,
+} from "./acquisition";
 
 // ============================================================================
 // Types
@@ -50,6 +53,7 @@ export type HighlightCategory =
   | "chest"
   | "treasure"
   | "house"
+  | "market_stall"
   | "resource"
   | "crafting";
 
@@ -104,22 +108,6 @@ export function resolvePhysicalSelection(
   return resolved;
 }
 
-/** Map highlight category for each kind of acquisition provider. */
-const PROVIDER_CATEGORIES: Partial<
-  Record<LocationRef["kind"], HighlightCategory>
-> = {
-  monster_spawns: "monster",
-  npcs: "npc",
-  resource_spawns: "resource",
-  chests: "chest",
-  altars: "altar",
-  treasure_locations: "treasure",
-  crafting_stations: "crafting",
-  alchemy_tables: "crafting",
-  scribing_tables: "crafting",
-  portals: "portal",
-};
-
 /** Highlight groups for every place on the map where the items are obtained or used. */
 function itemOverrideGroups(
   model: Awaited<ReturnType<typeof loadBrowserAcquisition>>,
@@ -128,8 +116,8 @@ function itemOverrideGroups(
   const groups = new Map<HighlightCategory, Set<string>>();
   for (const itemId of itemIds) {
     for (const location of itemMapLocations(model, itemId)) {
-      const category = PROVIDER_CATEGORIES[location.provider.kind];
-      if (!category) continue;
+      const category = MAP_PROVIDER_CATEGORY[location.provider.kind];
+      if (!category || category === "item") continue;
       const ids = groups.get(category) ?? new Set<string>();
       if (category === "monster" && location.approximate) {
         for (const methodId of location.methodIds) {
@@ -429,6 +417,20 @@ function resolveHouseSelection(
   };
 }
 
+function resolveMarketStallSelection(
+  stallId: string,
+  entityData: MapEntityData,
+): ResolvedSelection {
+  const stall = entityData.market_stalls.find((row) => row.id === stallId);
+  if (!stall) return { popup: null, highlight: null };
+  return {
+    popup: { type: "entity", entity: stall },
+    highlight: stall.position
+      ? { entityId: stallId, entityType: "market_stall" }
+      : null,
+  };
+}
+
 /**
  * Resolve shrine selection.
  */
@@ -549,6 +551,7 @@ const PHYSICAL_SELECTION_BY_ENTITY: Partial<
   chest: resolveChestSelection,
   treasure: resolveTreasureSelection,
   house: resolveHouseSelection,
+  market_stall: resolveMarketStallSelection,
   virtue_shrine: resolveShrineSelection,
   gathering_resource: resolveGatheringSelection,
   crafting_station: resolveCraftingSelection,

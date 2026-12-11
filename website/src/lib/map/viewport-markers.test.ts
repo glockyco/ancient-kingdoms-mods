@@ -6,7 +6,11 @@ import type {
   NpcMapEntity,
 } from "$lib/types/map";
 import { createFilteredData } from "./layers";
-import { getDefaultLayerVisibility, getDefaultLevelFilter } from "./url-state";
+import {
+  getDefaultLayerVisibility,
+  getDefaultLevelFilter,
+  urlStateToLayerVisibility,
+} from "./url-state";
 import { markersInViewport, VIEWPORT_MARKER_LIMIT } from "./viewport-markers";
 
 const chest = (id: string, x: number, zoneId = "zone"): ChestMapEntity => ({
@@ -35,6 +39,7 @@ function data(overrides: Partial<MapEntityData> = {}): MapEntityData {
     gathering: [],
     crafting: [],
     houses: [],
+    market_stalls: [],
     shrines: [],
     subZones: [],
     parentZones: [],
@@ -53,6 +58,42 @@ const levels = getDefaultLevelFilter();
 const visibility = { ...getDefaultLayerVisibility(), chests: true };
 
 describe("accessible viewport markers", () => {
+  test("shows only positioned market stalls when their layer is enabled", () => {
+    const stall = {
+      id: "market_stall_0",
+      type: "market_stall",
+      name: "Milldenn Market Stall 1",
+      zoneId: "zone",
+      zoneName: "Zone",
+      staffedProbability: 1,
+    } as const;
+    const filtered = createFilteredData(
+      data({
+        market_stalls: [
+          { ...stall, position: [1, 2] },
+          { ...stall, id: "suppressed", position: null },
+        ],
+      }),
+    );
+    expect(
+      markersInViewport(
+        filtered,
+        getDefaultLayerVisibility(),
+        levels,
+        null,
+        viewport,
+      ).total,
+    ).toBe(0);
+    const enabled = markersInViewport(
+      filtered,
+      urlStateToLayerVisibility(["market_stalls"]),
+      levels,
+      null,
+      viewport,
+    );
+    expect(enabled.markers.map((row) => row.entity.id)).toEqual([stall.id]);
+  });
+
   test("orders individual placements by distance and caps the list", () => {
     const chests = Array.from(
       { length: VIEWPORT_MARKER_LIMIT + 5 },

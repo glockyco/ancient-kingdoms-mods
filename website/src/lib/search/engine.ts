@@ -55,6 +55,7 @@ export const PLACEMENT_KINDS: ReadonlySet<SearchKind> = new Set<SearchKind>([
   "alchemy_table",
   "scribing_table",
   "house",
+  "market_stall",
   "treasure",
 ]);
 

@@ -313,6 +313,7 @@ async function buildTree(
           "merge",
           "drop",
           "vendor",
+          "market",
           "seasonal",
           "quest",
           "altar",

@@ -39,6 +39,7 @@ export interface SourceTypeConfig {
 export type ItemSourceType =
   | "drop"
   | "vendor"
+  | "market"
   | "quest"
   | "altar"
   | "recipe"
@@ -69,6 +70,12 @@ export const SOURCE_TYPE_CONFIG: Record<ItemSourceType, SourceTypeConfig> = {
     color: "text-green-500",
     label: "Vendor",
     linkPrefix: "/npcs/",
+  },
+  market: {
+    icon: Store,
+    color: "text-green-500",
+    label: "Market",
+    linkPrefix: "/mechanics/",
   },
   quest: {
     icon: ScrollText,

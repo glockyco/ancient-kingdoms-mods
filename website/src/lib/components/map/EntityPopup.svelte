@@ -356,6 +356,8 @@
         return `/professions/treasure_hunter`;
       case "house":
         return `/mechanics/inventory#house-chests`;
+      case "market_stall":
+        return "/mechanics/milldenn-market";
       case "shrine":
         return virtueHref(entity.virtueId);
       default:
@@ -518,6 +520,13 @@
         <span>{formatNumber(house.factionRequired)}</span>
       </div>
     {/if}
+  {/if}
+
+  {#if entity.type === "market_stall"}
+    <div class="flex justify-between border-t pt-2">
+      <span class="text-muted-foreground">Chance of being staffed</span>
+      <span>{formatPercent(entity.staffedProbability, { decimals: 0 })}</span>
+    </div>
   {/if}
 
   {#if entity.type === "shrine"}

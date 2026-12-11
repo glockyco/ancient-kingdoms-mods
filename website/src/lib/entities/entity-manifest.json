@@ -260,6 +260,19 @@
     "sitemap": false
   },
   {
+    "id": "market_stall",
+    "label": "Market Stall",
+    "pluralLabel": "Market Stalls",
+    "order": 202,
+    "overviewHref": "/map",
+    "detailPrefix": "/map",
+    "table": "market_stalls",
+    "searchable": true,
+    "imageDomain": null,
+    "imageKind": null,
+    "sitemap": false
+  },
+  {
     "id": "virtue_shrine",
     "label": "Shrine",
     "pluralLabel": "Shrines",

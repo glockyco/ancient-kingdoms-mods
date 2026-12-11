@@ -25,6 +25,11 @@ import type {
   EvaluatedQuantity,
 } from "./types";
 import { dataError } from "./queries";
+import {
+  marketDrawScenario,
+  marketLotQuantity,
+  type MarketDrawScenario,
+} from "./market";
 
 export const CODE_DEFINED_RULES = ruleData;
 export const BASELINE_ASSUMPTIONS: ProbabilityAssumptions = Object.freeze({
@@ -149,6 +154,7 @@ interface RuleIndex {
   fishingBindings: Map<string, DataRow>;
   entities: Map<string, Map<string, DataRow>>;
   luckTokens: Map<string, DataRow>;
+  marketDraws: Map<string, MarketDrawScenario>;
 }
 const ruleIndexes = new WeakMap<AcquisitionRows, RuleIndex>();
 function ruleIndex(rows: AcquisitionRows): RuleIndex {
@@ -183,6 +189,7 @@ function ruleIndex(rows: AcquisitionRows): RuleIndex {
     luckTokens: new Map(
       (rows.facts.luck_tokens ?? []).map((row) => [String(row.zone_id), row]),
     ),
+    marketDraws: new Map(),
   };
   for (const entry of rows.poolEntries) {
     const entries = index.entries.get(entry.pool_id) ?? [];
@@ -210,7 +217,7 @@ export function methodProbabilityFactors(
   method: MethodRow,
   detail: DataRow,
 ): readonly ProbabilityFactor[] {
-  if (method.rule_id === "lootless") return [];
+  if (method.rule_id === "lootless" || method.rule_id === "market") return [];
   const index = ruleIndex(rows),
     outputs = index.outputs.get(method.id) ?? [],
     factors: ProbabilityFactor[] = [];
@@ -300,6 +307,64 @@ export function calculateMethodProbabilities(
 ): readonly ProbabilityResult[] {
   const index = ruleIndex(rows);
   const outputs = index.outputs.get(method.id) ?? [];
+  if (method.rule_id === "market") {
+    const itemId = String(detail.offered_item_id);
+    if (scenario.itemIds && !scenario.itemIds.has(itemId)) return [];
+    const marketId = String(detail.market_id);
+    const definition = index.entities.get("market_definitions")?.get(marketId);
+    const list = index.entities
+      .get("market_lists")
+      ?.get(String(detail.list_id));
+    const item = index.entities.get("items")?.get(itemId);
+    const output = outputs.find((row) => row.yield_rule === "market_lot");
+    if (
+      !definition ||
+      !list ||
+      !item ||
+      !output ||
+      output.amount_min === null ||
+      output.amount_max === null
+    )
+      dataError(method.id, "missing market draw inputs");
+    let draw = index.marketDraws.get(marketId);
+    if (!draw) {
+      draw = marketDrawScenario(
+        definition,
+        rows.entities.market_lists.filter((row) => row.market_id === marketId),
+        rows.entities.market_stalls.filter((row) => row.market_id === marketId),
+      );
+      index.marketDraws.set(marketId, draw);
+    }
+    const probability =
+      (draw.listChance(list) * Number(detail.multiplicity)) /
+      Number(list.item_count);
+    const { min, max } = marketLotQuantity(
+      { min: output.amount_min, max: output.amount_max },
+      Number(item.max_stack),
+    );
+    // Rolls above the stack cap all yield the capped quantity.
+    const rollCount = output.amount_max - output.amount_min + 1;
+    const expected =
+      (min + max) / 2 +
+      ((output.amount_max - max) * (max - min)) / (2 * rollCount);
+    return [
+      {
+        methodId: method.id,
+        outcomeKey: `item:${itemId}:${output.delivery}`,
+        target: { kind: "item", itemId, delivery: output.delivery },
+        event: "lot",
+        quantityMeaning: min === max ? "fixed_units" : "range",
+        probability,
+        expectedQuantity: probability * expected,
+        expectedMarketHours: draw.expectedHours(probability),
+        assumptions: {
+          ...BASELINE_ASSUMPTIONS,
+          ...scenario.assumptions,
+          market: draw.assumptions,
+        },
+      },
+    ];
+  }
   const tier =
     method.rule_id === "altar_final_loot"
       ? (outputs.find((output) => output.condition_slot !== null)

@@ -172,6 +172,7 @@ export function itemDescription(item: Item, ctx: ItemMetaContext = {}): string {
   ].join("");
   return (
     description +
+    (ctx.sources?.market.length ? " Sold at Milldenn Market." : "") +
     upgradePhrase +
     (upgrades.length
       ? " Targets must be loose inventory augments with no augment of their own. The result needs inventory space, which consumed inputs or an eligible stack can provide."

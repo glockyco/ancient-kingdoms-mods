@@ -14,8 +14,8 @@
 
 ## 3. Acquisition model on the website
 
-- [ ] 3.1 Add the `market` kind, detail and provider types, queries, fingerprints and the `market` probability rule with a `lot` event, the no-purchase assumption and the expected-hours scenario; `model.test.ts` covers the chance formulas, empty-find fall-through and the price and quantity rules
-- [ ] 3.2 Wire item sources, the source summary, the source type, obtainability ordering, map popups and the meta description; `model.db.test.ts` checks Ferryman's Knot and a shelf item against the built database
+- [x] 3.1 Add the `market` kind, detail and provider types, queries, fingerprints and the `market` probability rule with a `lot` event, the no-purchase assumption and the expected-hours scenario; `model.test.ts` covers the chance formulas, empty-find fall-through and the price and quantity rules
+- [x] 3.2 Wire item sources, the source summary, the source type, obtainability ordering, map popups and the meta description; `model.db.test.ts` checks Ferryman's Knot and a shelf item against the built database
 
 ## 4. Reader-facing surfaces
 
@@ -23,7 +23,7 @@
 - [ ] 4.2 Build the item-page "Milldenn Market" table with map links to the stalls; the item-page test and a browser check on Ferryman's Knot and a two-shelf item pass
 - [ ] 4.3 Build `/mechanics/milldenn-market` with source citations, register it in navigation, sections and the sitemap manifest, and add its `.db.test.ts`; `discoverability.test.ts` and a browser check pass
 - [ ] 4.4 Build the Crescent Coast market section; a browser check shows it with working links
-- [ ] 4.5 Add the market-stall marker group, map search and selection wiring; the marker-registry, golden, selection and viewport tests pass, and a browser check shows eight stalls with staffing tooltips
+- [x] 4.5 Add the market-stall marker group, map search and selection wiring; the marker-registry, golden, selection and viewport tests pass, and a browser check shows eight stalls with staffing tooltips
 - [ ] 4.6 Link the new page from the NPC Adventurers page, check the judged "Milldenn" search query, and run `uv run compendium citations check`
 
 ## 5. Integration

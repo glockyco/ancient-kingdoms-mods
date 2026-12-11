@@ -6,6 +6,7 @@ import { getDb } from "$lib/db.server";
 import type Database from "better-sqlite3";
 import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
 import type { Season } from "$lib/data/seasonal-events";
+import { marketStallName } from "$lib/acquisition/market";
 import type {
   MapEntityData,
   MonsterMapEntity,
@@ -18,6 +19,7 @@ import type {
   GatheringMapEntity,
   CraftingMapEntity,
   HouseMapEntity,
+  MarketStallMapEntity,
   ShrineMapEntity,
   ZoneBoundary,
   ParentZoneBoundary,
@@ -72,6 +74,7 @@ export async function loadAllMapEntitiesServer(): Promise<MapEntityData> {
   const gathering = loadGatheringSpawnsServer(db);
   const crafting = loadCraftingStationsServer(db);
   const houses = loadHousesServer(db);
+  const marketStalls = loadMarketStallsServer(db);
   const shrines = loadShrinesServer(db);
   const subZones = loadZoneTriggersServer(db);
   const parentZones = loadZoneBoundsServer(db);
@@ -135,6 +138,7 @@ export async function loadAllMapEntitiesServer(): Promise<MapEntityData> {
     gathering,
     crafting,
     houses,
+    market_stalls: marketStalls,
     shrines,
     subZones,
     parentZones,
@@ -1310,6 +1314,42 @@ function loadHousesServer(db: Database.Database): HouseMapEntity[] {
     factionRequired: row.faction_required,
     subZoneId: row.sub_zone_id,
     subZoneName: row.sub_zone_name,
+  }));
+}
+
+function loadMarketStallsServer(db: Database.Database): MarketStallMapEntity[] {
+  const rows = db
+    .prepare<
+      [],
+      {
+        id: string;
+        stall_index: number;
+        position_x: number | null;
+        position_y: number | null;
+        zone_id: string;
+        zone_name: string;
+        staffed_probability: number;
+      }
+    >(
+      `
+    SELECT s.id, s.stall_index, s.position_x, s.position_y, s.zone_id,
+      z.name AS zone_name, s.staffed_probability
+    FROM market_stalls s JOIN zones z ON z.id = s.zone_id
+    ORDER BY s.stall_index
+  `,
+    )
+    .all();
+  return rows.map((row) => ({
+    id: row.id,
+    type: "market_stall",
+    name: marketStallName(row.stall_index),
+    position:
+      row.position_x !== null && row.position_y !== null
+        ? [row.position_x, -row.position_y]
+        : null,
+    zoneId: row.zone_id,
+    zoneName: row.zone_name,
+    staffedProbability: row.staffed_probability,
   }));
 }
 

@@ -56,6 +56,7 @@ export type RecipeType = "Alchemy" | "Cooking" | "Crafting" | "Scribing";
 export type ObtainabilitySourceType =
   | "drop"
   | "vendor"
+  | "market"
   | "seasonal"
   | "quest"
   | "altar"

@@ -17,6 +17,7 @@ import {
   type AltarMapEntity,
   type TrapMapEntity,
   type HouseMapEntity,
+  type MarketStallMapEntity,
   type ShrineMapEntity,
 } from "$lib/types/map";
 import type { ZoneFocusedData } from "./zone-filter";
@@ -97,6 +98,7 @@ export function createFilteredData(data: MapEntityData): FilteredMapData {
     ...data.gathering,
     ...data.crafting,
     ...data.houses,
+    ...data.market_stalls,
     ...data.shrines,
   ];
   const grouped = Object.fromEntries(
@@ -147,6 +149,7 @@ export function createFilteredData(data: MapEntityData): FilteredMapData {
     cookingOvens: markerRows<CraftingMapEntity>("cookingOvens"),
     scribingTables: markerRows<CraftingMapEntity>("scribingTables"),
     houses: markerRows<HouseMapEntity>("houses"),
+    market_stalls: markerRows<MarketStallMapEntity>("market_stalls"),
     shrines: markerRows<ShrineMapEntity>("shrines"),
     portalsWithDestinations: renderablePortals.filter(
       (portal) => portal.destination !== null && !portal.isClosed,

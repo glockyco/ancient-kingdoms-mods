@@ -266,6 +266,7 @@ describe("search scopes", () => {
       "treasure",
       "altar",
       "house",
+      "market_stall",
       "trap",
       "crafting_station",
       "alchemy_table",
@@ -289,6 +290,19 @@ describe("search scopes", () => {
       (doc) => doc.kind === "house",
     );
     expect(houses.length).toBeGreaterThan(0);
+  });
+
+  test("finds all eight Milldenn Market stalls only in map search", () => {
+    const text = "Milldenn Market Stall";
+    expect(
+      search(text, "palette", 50).some((doc) => doc.kind === "market_stall"),
+    ).toBe(false);
+    const stalls = search(text, "map", 20).filter(
+      (doc) => doc.kind === "market_stall",
+    );
+    expect(stalls.map((doc) => doc.id).sort()).toEqual(
+      Array.from({ length: 8 }, (_, i) => `market_stall_${i}`),
+    );
   });
 });
 

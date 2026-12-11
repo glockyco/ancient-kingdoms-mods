@@ -309,6 +309,18 @@
       </div>
     {/if}
 
+    {#if details.availableAtMarket}
+      <div
+        class={details.droppers.length > 0 || details.vendors.length > 0
+          ? "border-t pt-2"
+          : ""}
+      >
+        <a href="/mechanics/milldenn-market" class="text-sm hover:underline">
+          Milldenn Market
+        </a>
+      </div>
+    {/if}
+
     {#if shopGroups.length > 0}
       <div class="border-t pt-2 text-sm">
         <div class="mb-1 font-medium text-muted-foreground">Seasonal Shop</div>
@@ -372,7 +384,9 @@
     <!-- Gathered from -->
     {#if details.gatheringSources.length > 0}
       <div
-        class={details.droppers.length > 0 || details.vendors.length > 0
+        class={details.droppers.length > 0 ||
+        details.vendors.length > 0 ||
+        details.availableAtMarket
           ? "border-t pt-2"
           : ""}
       >
@@ -434,6 +448,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0
           ? "border-t pt-2"
           : ""}
@@ -485,6 +500,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0
           ? "border-t pt-2"
@@ -521,6 +537,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0 ||
         details.chestSources.length > 0
@@ -558,6 +575,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0 ||
         details.chestSources.length > 0 ||
@@ -592,6 +610,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0 ||
         details.chestSources.length > 0 ||
@@ -647,6 +666,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0 ||
         details.chestSources.length > 0 ||
@@ -712,6 +732,7 @@
       <div
         class={details.droppers.length > 0 ||
         details.vendors.length > 0 ||
+        details.availableAtMarket ||
         details.gatheringSources.length > 0 ||
         details.altarSources.length > 0 ||
         details.chestSources.length > 0 ||

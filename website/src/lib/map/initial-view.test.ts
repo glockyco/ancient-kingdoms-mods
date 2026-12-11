@@ -57,6 +57,7 @@ function mapData(gathering: GatheringMapEntity[]): MapEntityData {
     gathering,
     crafting: [],
     houses: [],
+    market_stalls: [],
     shrines: [],
     subZones: [],
     parentZones: [],
@@ -70,6 +71,24 @@ function mapData(gathering: GatheringMapEntity[]): MapEntityData {
 }
 
 describe("createInitialViewState", () => {
+  test("fits the item view to the highlighted stalls", () => {
+    const data = mapData([]);
+    data.market_stalls = [0, 1].map((index) => ({
+      id: `market_stall_${index}`,
+      type: "market_stall",
+      name: `Milldenn Market Stall ${index + 1}`,
+      position: [600 + index * 10, -330 + index * 5],
+      zoneId: "crescent_coast",
+      zoneName: "Crescent Coast",
+      staffedProbability: 1,
+    }));
+    expect(
+      boundsFromOverrideGroups(createEntityIndex(data), [
+        { category: "market_stall", ids: ["market_stall_0", "market_stall_1"] },
+      ]),
+    ).toEqual({ minX: 600, maxX: 610, minY: -330, maxY: -325 });
+  });
+
   test("uses explicit URL coordinates when present", () => {
     expect(
       createInitialViewState({

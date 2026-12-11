@@ -52,6 +52,7 @@
     treasure: "treasure",
     altar: "altar",
     house: "house",
+    market_stall: "market_stall",
     shrine: "virtue_shrine",
     trap: "trap",
     crafting: "crafting_station",
