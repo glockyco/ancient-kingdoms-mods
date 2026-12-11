@@ -49,6 +49,7 @@ public static class ExportConfig
     <Reference Include="Unity.Localization" HintPath="$(Il2CppAssembliesPath)\Unity.Localization.dll" />
     <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
     <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
+    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ManagedKernelModule.dll" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
