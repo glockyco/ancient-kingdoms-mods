@@ -1,0 +1,56 @@
+name: Game build canary
+
+on:
+  schedule:
+    - cron: '27 9 * * *'
+  workflow_dispatch:
+    inputs:
+      recorded:
+        description: Recorded Steam build ID override
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: game-build-canary
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: build-pipeline
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: build-pipeline/uv.lock
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lib32gcc-s1
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl --fail --silent --show-error --location https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz |
+            tar -xz -C "$RUNNER_TEMP/steamcmd"
+          # The first run downloads SteamCMD's own update and can end with a non-zero status. The check
+          # below runs it again and fails on its own when SteamCMD doesn't work.
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" +quit || true
+      - name: Check Steam's public build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORDED: ${{ inputs.recorded }}
+        run: |
+          args=(--steamcmd "$RUNNER_TEMP/steamcmd/steamcmd.sh")
+          if [[ -n "$RECORDED" ]]; then
+            args+=(--recorded "$RECORDED")
+          fi
+          uv run compendium game-build check "${args[@]}"

@@ -25,6 +25,7 @@ class SnapshotIdentity:
 
     game_version: str | None
     ilspycmd_version: str | None
+    steam_build_id: str | None
     assembly_sha256: str | None
     generated_at: str | None
 
@@ -68,12 +69,13 @@ class Snapshot:
         """Read snapshot metadata, or return unknown identity when absent."""
         metadata_path = self.root / "SNAPSHOT.toml"
         if not metadata_path.exists():
-            return SnapshotIdentity(None, None, None, None)
+            return SnapshotIdentity(None, None, None, None, None)
         with metadata_path.open("rb") as handle:
             metadata = tomllib.load(handle)
         return SnapshotIdentity(
             metadata.get("game_version"),
             metadata.get("ilspycmd_version"),
+            metadata.get("steam_build_id"),
             metadata.get("assembly_sha256"),
             metadata.get("generated_at"),
         )

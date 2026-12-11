@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+LOCKFILE_NAME = "citations.lock.json"
+
 
 @dataclass(frozen=True)
 class LockEntry:
@@ -37,11 +39,13 @@ class Lockfile:
         version: int = 1,
         game_version: str | None = None,
         ilspycmd_version: str | None = None,
+        steam_build_id: str | None = None,
         targets: dict[str, LockEntry] | None = None,
     ) -> None:
         self.version = version
         self.game_version = game_version
         self.ilspycmd_version = ilspycmd_version
+        self.steam_build_id = steam_build_id
         self.targets = targets or {}
 
     @classmethod
@@ -57,6 +61,7 @@ class Lockfile:
             version=int(value.get("version", 1)),
             game_version=snapshot.get("game_version"),
             ilspycmd_version=snapshot.get("ilspycmd_version"),
+            steam_build_id=snapshot.get("steam_build_id"),
             targets=targets,
         )
 
@@ -66,6 +71,7 @@ class Lockfile:
             "snapshot": {
                 "game_version": self.game_version,
                 "ilspycmd_version": self.ilspycmd_version,
+                "steam_build_id": self.steam_build_id,
             },
             "targets": {
                 key: entry.to_dict() for key, entry in sorted(self.targets.items())

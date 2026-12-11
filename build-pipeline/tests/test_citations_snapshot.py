@@ -20,7 +20,9 @@ class SnapshotTests(unittest.TestCase):
         )
         (root / "nested" / "Other.cs").write_text("one\ntwo\nthree\n", encoding="utf-8")
         (root / "SNAPSHOT.toml").write_text(
-            'game_version = "0.9.26.0"\nilspycmd_version = "10.1.1.8388"\n',
+            'game_version = "0.9.26.0"\n'
+            'ilspycmd_version = "10.1.1.8388"\n'
+            'steam_build_id = "27311325"\n',
             encoding="utf-8",
         )
         return root
@@ -29,6 +31,7 @@ class SnapshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             snapshot = Snapshot(self.make_snapshot(directory))
             self.assertEqual(snapshot.identity.game_version, "0.9.26.0")
+            self.assertEqual(snapshot.identity.steam_build_id, "27311325")
             self.assertEqual(snapshot.resolve("Player.cs"), "Player.cs")
             self.assertEqual(snapshot.resolve("nested/Other.cs"), "nested/Other.cs")
 

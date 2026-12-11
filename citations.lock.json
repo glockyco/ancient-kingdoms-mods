@@ -1,7 +1,8 @@
 {
   "snapshot": {
     "game_version": "0.10.7.0",
-    "ilspycmd_version": "10.1.1.8388"
+    "ilspycmd_version": "10.1.1.8388",
+    "steam_build_id": "27311325"
   },
   "targets": {
     "AlchemyQuest.cs:13-16": {

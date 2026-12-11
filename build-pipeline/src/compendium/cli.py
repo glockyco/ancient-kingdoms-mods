@@ -28,8 +28,8 @@ def main(
     ),
 ):
     """Ancient Kingdoms Compendium build pipeline."""
-    # Documentation checks read the checkout only and run in CI without config.toml.
-    if ctx.invoked_subcommand == "docs":
+    # These commands read the checkout only and run in CI without config.toml.
+    if ctx.invoked_subcommand in {"docs", "game-build"}:
         return
 
     # Load configuration and store in context for commands
@@ -111,6 +111,35 @@ def citations_suggest(ctx: typer.Context):
     from compendium.commands import citations as citations_cmd
 
     raise typer.Exit(citations_cmd.run(ctx.obj, "suggest"))
+
+
+game_build_app = typer.Typer(help="Check whether Steam has released a new game build.")
+app.add_typer(game_build_app, name="game-build")
+
+
+@game_build_app.command("check")
+def game_build_check(
+    public: str | None = typer.Option(
+        None, "--public", help="Use this public build ID instead of querying Steam."
+    ),
+    recorded: str | None = typer.Option(
+        None, "--recorded", help="Use this recorded build ID instead of the lockfile."
+    ),
+    steamcmd: str = typer.Option(
+        "steamcmd", "--steamcmd", help="Path to the steamcmd executable."
+    ),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Print the alert without calling GitHub."
+    ),
+):
+    """Report a new public build in the open game-update issue."""
+    from compendium.commands import game_build as game_build_cmd
+
+    raise typer.Exit(
+        game_build_cmd.run(
+            public=public, recorded=recorded, steamcmd=steamcmd, dry_run=dry_run
+        )
+    )
 
 
 classes_app = typer.Typer(

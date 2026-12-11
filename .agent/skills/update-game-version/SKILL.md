@@ -12,6 +12,8 @@ Do the update in this session, because handing parts of it to subagents loses co
 
 See `scripts/update-server-scripts.sh` for the evidence-acquisition commands and snapshot behavior.
 
+The build canary opens or updates a `game-update` issue when Steam's public build differs from the build in `citations.lock.json`. Start this procedure from that issue.
+
 Read the target version's Steam build ID from the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/), which names each released version's build. A stale client reports the old build as current, so only that ID proves the update arrived.
 
 The Steam application manifest proves which build is installed. If it stays on the old build after `build-tool update`, inspect `content_log.txt`. No new activity means the request reached a stale client. Do not repeat the request.

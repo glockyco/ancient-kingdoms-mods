@@ -23,11 +23,11 @@ from compendium.citations import (
     iter_citation_files,
     parse_file,
 )
+from compendium.citations.lockfile import LOCKFILE_NAME
 from compendium.config import get_repo_root
 
 console = Console()
 
-LOCKFILE_NAME = "citations.lock.json"
 # The citation path. A symlink to the current entry in the store below.
 SNAPSHOT_DIR = "server-scripts"
 # One entry per decompiled assembly, named `steam-<build id>-<digest>`.
@@ -432,6 +432,7 @@ def _sync(repo_root: Path, game_version: str | None) -> int:
     lock = Lockfile(
         game_version=game_version,
         ilspycmd_version=identity.ilspycmd_version,
+        steam_build_id=identity.steam_build_id,
         targets={
             target.key: LockEntry(target.sha256, target.span, target.suspect)
             for target in targets

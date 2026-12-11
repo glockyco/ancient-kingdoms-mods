@@ -241,7 +241,9 @@ class SyncGuardTests(unittest.TestCase):
         scripts = root / "server-scripts"
         scripts.mkdir()
         (scripts / "SNAPSHOT.toml").write_text(
-            'game_version = "1.2.3"\nilspycmd_version = "10.1.1.8388"\n',
+            'game_version = "1.2.3"\n'
+            'ilspycmd_version = "10.1.1.8388"\n'
+            'steam_build_id = "27311325"\n',
             encoding="utf-8",
         )
         (scripts / "Player.cs").write_text(body, encoding="utf-8")
@@ -256,6 +258,7 @@ class SyncGuardTests(unittest.TestCase):
         Lockfile(
             game_version="1.2.3",
             ilspycmd_version="10.1.1.8388",
+            steam_build_id="27000000",
             targets={f"Player.cs:{locator}": LockEntry(digest(["beta"]), 1, None)},
         ).save(root / "citations.lock.json")
 
@@ -315,7 +318,9 @@ class SyncGuardTests(unittest.TestCase):
                 code = _sync(root, "1.2.3")
 
             self.assertEqual(code, 0)
-            self.assertIn("Player.cs:3", Lockfile.load(lock_path).targets)
+            lock = Lockfile.load(lock_path)
+            self.assertIn("Player.cs:3", lock.targets)
+            self.assertEqual(lock.steam_build_id, "27311325")
 
 
 class FixTests(unittest.TestCase):
@@ -329,7 +334,9 @@ class FixTests(unittest.TestCase):
             scripts = root / "server-scripts"
             scripts.mkdir()
             (scripts / "SNAPSHOT.toml").write_text(
-                'game_version = "1.2.3"\nilspycmd_version = "10.1.1.8388"\n',
+                'game_version = "1.2.3"\n'
+                'ilspycmd_version = "10.1.1.8388"\n'
+                'steam_build_id = "27311325"\n',
                 encoding="utf-8",
             )
             # alpha moved from line 1 to 2, onto the line beta left for line 3.
@@ -347,6 +354,7 @@ class FixTests(unittest.TestCase):
             Lockfile(
                 game_version="1.2.3",
                 ilspycmd_version="10.1.1.8388",
+                steam_build_id="27000000",
                 targets={
                     "Player.cs:1": LockEntry(digest(["alpha"]), 1, None),
                     "Player.cs:2": LockEntry(digest(["beta"]), 1, None),
@@ -360,7 +368,9 @@ class FixTests(unittest.TestCase):
                 code = _fix(root)
 
             self.assertEqual(code, 0)
-            targets = Lockfile.load(lock_path).targets
+            lock = Lockfile.load(lock_path)
+            self.assertEqual(lock.steam_build_id, "27000000")
+            targets = lock.targets
             self.assertEqual(set(targets), {"Player.cs:2", "Player.cs:3"})
             self.assertEqual(targets["Player.cs:2"].sha256, digest(["alpha"]))
             self.assertEqual(targets["Player.cs:3"].sha256, digest(["beta"]))
