@@ -290,7 +290,7 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
   "virtues.compassion": {
     href: "/mechanics/virtues#compassion",
     reviewedBodySha256:
-      "5a1e47835f82eedd97f18b53d19e35fb40f92b344b929a52d467720663b5e602",
+      "5a367e43b50dbe4274f13ed42dbf772245e3fed5fd68966483bdcca390f41fe4",
   },
   "virtues.honesty": {
     href: "/mechanics/virtues#honesty",

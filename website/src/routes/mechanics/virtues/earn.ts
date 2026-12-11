@@ -73,10 +73,10 @@ export function earnMethods(
             icon: Swords,
             text: "Fight a monster near your level or stronger until it flees",
           },
-          // Source: server-scripts/VirtueCombat.cs:OnNaturalFlee,HostileAction,ResolveMercy,Tick — after it flees, 10 seconds without a new attack from you award the points, even if it fights again.
+          // Source: server-scripts/VirtueCombat.cs:OnNaturalFlee,HostileAction,ResolveMercy,Tick — after it flees, 10 seconds without a new attack from you, your pets or a monster you charmed award the points, even if it fights again.
           {
             icon: Timer,
-            text: "Stop attacking it for 10 seconds",
+            text: "Call off your mercenaries and companions, and stop attacking it for 10 seconds",
           },
         ],
         rewards: [
