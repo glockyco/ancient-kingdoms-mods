@@ -9,10 +9,11 @@ namespace PocketCompendium.UpdateCore;
 
 /// <summary>
 /// The update code the Pocket Compendium Updater plugin loads. <see cref="Start"/> runs as plugins
-/// initialize: it settles the Mods folder, which installs a download an earlier start left, and with
-/// "Install updates for me" starts the check. <see cref="BeforeMods"/> runs just before MelonLoader
-/// loads mods, waits for the check and settles again, so the game loads a new version in this start.
-/// MelonLoader loads no mod until it returns, so the wait holds the start.
+/// initialize: it settles the Mods folder, which installs a download an earlier start left, lets
+/// <see cref="StartupGuard"/> decide whether this start loads mods, and with "Install updates for me"
+/// starts the check. <see cref="BeforeMods"/> runs just before MelonLoader loads mods, waits for the check
+/// and settles again, so the game loads a new version in this start. MelonLoader loads no mod until it
+/// returns, so the wait holds the start. A start without mods never calls it.
 /// </summary>
 public static class Startup
 {
@@ -27,10 +28,12 @@ public static class Startup
     public static void Start()
     {
         _log = new MelonLogger.Instance("Pocket Compendium Updater");
-        _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory);
+        _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory, MelonEnvironment.MelonLoaderDirectory);
         Settle();
+        var answer = UpdateSettings.Load(_files.Settings).Answer;
+        StartupGuard.Run(_files, answer, _log);
         // A player who deleted Pocket Compendium and left this plugin wants nothing checked or installed.
-        if (_failure == null && _files.Copies().Count > 0 && UpdateSettings.Load(_files.Settings).Answer == UpdateAnswer.Install)
+        if (_failure == null && _files.Copies().Count > 0 && answer == UpdateAnswer.Install)
             _check = Task.Run(Check);
     }
 

@@ -15,12 +15,13 @@ internal sealed class UpdateFiles
     public const string PluginFile = "PocketCompendiumUpdater.dll";
     public const string UpdateCodeFile = "PocketCompendium.UpdateCore.dll";
 
-    public UpdateFiles(string userDataDirectory, string modsDirectory, string pluginsDirectory)
+    public UpdateFiles(string userDataDirectory, string modsDirectory, string pluginsDirectory, string melonLoaderDirectory)
     {
         Folder = Path.Combine(userDataDirectory, "PocketCompendium", "Updates");
         ModsFolder = modsDirectory;
         Installed = Path.Combine(modsDirectory, ModFile);
         Plugin = Path.Combine(pluginsDirectory, PluginFile);
+        LoaderFolder = Path.Combine(melonLoaderDirectory, "PocketCompendium");
     }
 
     public string ModsFolder { get; }
@@ -50,6 +51,12 @@ internal sealed class UpdateFiles
 
     /// <summary>The update code the plugin loads, which Pocket Compendium keeps current.</summary>
     public string UpdateCode => Path.Combine(Folder, UpdateCodeFile);
+
+    /// <summary>
+    /// What the MelonLoader zip adds for Pocket Compendium, such as the loader build's <c>loader.json</c>.
+    /// Only the zip and a loader update write there.
+    /// </summary>
+    public string LoaderFolder { get; }
 
     /// <summary>Where an update puts Pocket Compendium, under its usual name.</summary>
     public string Installed { get; }

@@ -8,12 +8,12 @@
 ## 2. Start-up checks in the update code
 
 - [ ] 2.1 Add `loader.json` to the MelonLoader zip build with the build number and supported metadata and Unity versions, and verify the zip for 6000.7 lists metadata 112 and Unity 6000.7
-- [ ] 2.2 Read the metadata version from `global-metadata.dat` and the Unity version from MelonLoader, decide whether the start loads mods, and set `Core._success` to false when it does not; verify with unit tests for supported, unsupported and missing `loader.json`, and with a test that finds `Core._success` in MelonLoader 0.7.3
-- [ ] 2.3 Record generation attempts and skip a start whose previous generation for the same game hash and loader build failed; verify with tests for failed, finished and changed-build cases
-- [ ] 2.4 Build `UnityDependencies_<version>.zip` from `server/server_Data/Managed` with the file set of LavaGang's 6000.6 archive, and set `force_offline_generation`; verify on the CrossOver install with no archive present that generation finishes and mods load
-- [ ] 2.5 Show the dialogs with `MessageBoxW`, once per game hash and loader build, in the wording the mod-loader-startup spec gives for each update answer; verify each dialog in the running game on CrossOver
-- [ ] 2.6 Add safe mode and Shift: count starts in `Start`, reset the count in Pocket Compendium at world entry and quit; verify with unit tests for the count and, in the running game, that two killed starts turn mods off and two quits from the start screen do not
-- [ ] 2.7 Document the start-up checks, files and dialogs in `mods/PocketCompendiumUpdateCore/README.md` and verify `pnpm check:docs` passes
+- [x] 2.2 Read the metadata version from `global-metadata.dat` and the Unity version from `globalgamemanagers`, decide whether the start loads mods, and set `Core._success` to false when it does not; verify with unit tests for supported, unsupported and missing `loader.json`, and with a test that finds `Core._success` in MelonLoader 0.7.3
+- [x] 2.3 Record generation attempts and skip a start whose previous two generations for the same game hash, loader build and mods failed; verify with tests for failed, finished and changed-build cases
+- [x] 2.4 Build `UnityDependencies_<version>.zip` from the engine assemblies in `server/server_Data/Managed`, and keep the generator offline; verify on the CrossOver install with no archive present that generation finishes, mods load and the world loads
+- [x] 2.5 Show the dialogs with `MessageBoxW`, once per game hash and loader build, in the wording the mod-loader-startup spec gives for each update answer; verify each dialog in the running game on CrossOver
+- [x] 2.6 Add safe mode and Shift: record starts in `Start`, clear the record in the update code at world entry and quit; verify with unit tests for the count and, in the running game, that two killed starts turn mods off and two quits from the start screen do not
+- [x] 2.7 Document the start-up checks, files and dialogs in `mods/PocketCompendiumUpdateCore/README.md` and verify `pnpm check:docs` passes
 
 ## 3. The update code reaches every install
 

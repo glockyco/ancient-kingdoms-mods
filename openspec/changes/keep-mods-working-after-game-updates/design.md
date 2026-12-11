@@ -30,21 +30,21 @@ Evidence for MelonLoader 0.7.3's start-up is in `.local/research/2026-12-11-load
 
 Alternatives: forking MelonLoader to add a supported switch would need every player to reinstall the zip before it helps, and would make each later MelonLoader version a merge. Harmony patches on `MelonLoader.dll` are blocked by its `PatchShield`. `[loader] disable` in `Loader.cfg` acts only at the next start and also disables the updater.
 
-The reflection reads `Core._success` by name and checks that MelonLoader's version is 0.7.3. On any other version the update code does nothing at start-up, so a newer MelonLoader keeps its own behaviour.
+The reflection finds `Core._success` and the internal setter of `LoaderConfig.Current.UnityEngine.ForceOfflineGeneration` by name and checks that MelonLoader's version is 0.7.3. On any other version the update code does nothing at start-up, so a newer MelonLoader keeps its own behaviour.
 
 ### Support is declared by the loader build
 
-The zip carries `MelonLoader/PocketCompendium/loader.json` with the build number and the supported metadata versions and Unity major-minor versions. The update code reads the metadata version from the header of `ancientkingdoms_Data/il2cpp_data/Metadata/global-metadata.dat` and the Unity version from MelonLoader's `UnityInformationHandler.EngineVersion`. A build without the file counts as build 0 and supports nothing past Unity 6000.7.
+The zip carries `MelonLoader/PocketCompendium/loader.json` with the build number and the supported metadata versions and Unity major-minor versions. The update code reads the metadata version from the header of `ancientkingdoms_Data/il2cpp_data/Metadata/global-metadata.dat` and the Unity version from the header of `ancientkingdoms_Data/globalgamemanagers`. A build without the file counts as build 0, the 6000.7 zip, and supports metadata 112 and Unity 6000.7 only.
 
 Alternative: trying generation and reacting to its failure. That costs a minute or a hang at every start, and the plugin gets no call after a failed generation.
 
 ### A failed generation is detected at the next start
 
-Before letting generation run, the update code writes `generation-attempt.json` in `UserData/PocketCompendium/Updates` with the SHA-512 of `GameAssembly.dll` and the loader build. At the next start, if that file names the current hash and build while `Config.cfg` holds a different hash, generation failed, and the start skips it. The dialog then shows as for an unsupported version.
+Before letting mods load, the update code records the start in `startup.json` in `UserData/PocketCompendium/Updates`, with the game hash, the loader build, the Mods folder's fingerprint and whether the start generates. When the next start finds that record, the start ended before the world or a quit. If it generated and `Config.cfg` still holds another hash, the generation failed. Otherwise the game closed. Two failed generations in a row with the same setup turn mods off as for an unsupported version, so one generation the player closed while it ran does not.
 
 ### The Unity archive is built from the server folder
 
-When `Config.cfg` names a different `UnityVersion` than the game's and no `UnityDependencies_<version>.zip` exists, the update code reads the Unity version from `server/server_Data/globalgamemanagers` the same way `UnityDependenciesPreflight` reads it, and zips the `UnityEngine*.dll` files of `server/server_Data/Managed` under the name MelonLoader looks for. The generator then extracts it as if it had downloaded it. The update code also sets `force_offline_generation = true` under `[unityengine]` in `UserData/Loader.cfg`, so the web API cannot replace Cpp2IL or add a deobfuscation map that this game does not need.
+When `Config.cfg` names a different `UnityVersion` than the game's and no `UnityDependencies_<version>.zip` exists, the update code reads the Unity version from `server/server_Data/globalgamemanagers`, and when it matches the game's, zips the engine assemblies of `server/server_Data/Managed` (`UnityEngine.dll`, `UnityEngine.*Module.dll` and `Unity.Scripting.dll`) under the name MelonLoader looks for. The generator then extracts it as if it had downloaded it. The server folder ships ten modules more than LavaGang's 6000.6 archive. Generation with them finished, and the world loaded with all mods. When mods load, the update code also sets `ForceOfflineGeneration` in MelonLoader's loaded configuration, so the web API cannot replace Cpp2IL or add a deobfuscation map that this game does not need, and the player's `Loader.cfg` stays as it is.
 
 Alternative: shipping the archive in the zip. It is derived from Unity's assemblies, grows the zip by every Unity version, and would still miss the first days after an update.
 
@@ -62,11 +62,11 @@ The zip carries the stub as `Plugins/PocketCompendiumUpdater.dll`. Without an an
 
 ### Safe mode and Shift
 
-`Start` adds one to `failed-starts` in the updates folder before letting mods load. Pocket Compendium sets it to zero when the player enters the world and when the game quits. When it reaches 2, `Start` records the game hash and loader build, turns mods off and shows the dialog, and keeps them off until either changes. Shift is read with `GetAsyncKeyState(VK_SHIFT)` in `Start`. A Shift start does not count.
+Each start with mods is recorded as above. The record is cleared when the player enters the world and when the game quits, through MelonLoader's scene and quit events, so it works without Pocket Compendium. When two starts in a row with the same setup ended otherwise, `Start` records the setup, turns mods off and shows the dialog, and keeps them off until the game, the loader build or a DLL in `Mods` changes, because a mod update can fix the crash as well. Shift is read with `GetAsyncKeyState(VK_SHIFT)` in `Start`. A Shift start is not recorded.
 
 ### Dialogs
 
-The update code shows dialogs with `user32` `MessageBoxW` and no owner window, as MelonLoader's own failure box does. `shown-dialogs.json` records the game hash and loader build each dialog was shown for.
+The update code shows dialogs with `user32` `MessageBoxW` and no owner window, as MelonLoader's own failure box does. `startup.json` records the game hash, loader build and reason of each dialog shown, and keeps only those for the current game hash.
 
 ### Cpp2IL
 

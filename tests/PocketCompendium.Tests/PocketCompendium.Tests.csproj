@@ -16,6 +16,12 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.16" />
+    <!-- The MelonLoader the loader zip ships, read as metadata by MelonLoaderInternalsTests. -->
+    <PackageDownload Include="LavaGang.MelonLoader" Version="[0.7.3]" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(NuGetPackageRoot)lavagang.melonloader/0.7.3/lib/net6.0/MelonLoader.dll" Link="MelonLoader-0.7.3/MelonLoader.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- Sources without game references, compiled directly. -->
@@ -64,6 +70,7 @@
     <Compile Include="..\..\mods\PocketCompendium\Features\Professions\Model\*.cs" Link="Sources\Professions\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\Shared\Updates\*.cs" Link="Sources\Updates\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\Shared\MelonInfoReader.cs" Link="Sources\Updates\MelonInfoReader.cs" />
+    <Compile Include="..\..\mods\Shared\LoaderStartup\*.cs" Link="Sources\LoaderStartup\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Fixtures\skill-effect-parity.json" LogicalName="skill-effect-parity.json" />

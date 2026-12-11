@@ -63,7 +63,7 @@ internal sealed class UpdateService
     {
         Current = this;
         Running = ModVersion.Parse(version);
-        _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory);
+        _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory, MelonEnvironment.MelonLoaderDirectory);
         _publicKey = ListSignature.EmbeddedKey(typeof(UpdateService).Assembly);
         _settings = UpdateSettings.Load(_files.Settings);
         RemoveOldNotice();

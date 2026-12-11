@@ -19,7 +19,7 @@ public sealed class StagingTests : IDisposable
     public StagingTests()
     {
         _mods = Path.Combine(_root, "Mods");
-        _files = new UpdateFiles(Path.Combine(_root, "UserData"), _mods, Path.Combine(_root, "Plugins"));
+        _files = new UpdateFiles(Path.Combine(_root, "UserData"), _mods, Path.Combine(_root, "Plugins"), Path.Combine(_root, "MelonLoader"));
         Directory.CreateDirectory(_mods);
     }
 

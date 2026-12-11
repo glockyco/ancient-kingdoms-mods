@@ -11,5 +11,8 @@
   <ItemGroup>
     <Reference Include="MelonLoader"><HintPath>$(MelonLoaderPath)\net6\MelonLoader.dll</HintPath><Private>False</Private></Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\LoaderStartup\*.cs" Link="Linked\LoaderStartup\%(Filename)%(Extension)" />
+  </ItemGroup>
   <Import Project="..\Shared\Updates\Updates.props" />
 </Project>
