@@ -12,7 +12,7 @@
 
   // Too large for the site's own files, so the download comes straight from the GitHub release.
   const MELONLOADER_ZIP =
-    "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-0.7.3-unity6000.6/AncientKingdoms-MelonLoader-Unity6000.6.zip";
+    "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-0.7.3-unity6000.7/AncientKingdoms-MelonLoader-Unity6000.7.zip";
 
   // mods/INSTALL.md holds the steps, so this page and the MelonLoader zip's README.txt agree.
   const guide = parseInstallGuide(installText);
