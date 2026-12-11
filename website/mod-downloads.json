@@ -14,6 +14,14 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.6.5",
+          "date": "2026-12-11",
+          "changes": [
+            "When a game update stops MelonLoader from loading mods, the game now starts without them and says why, instead of showing an error.",
+            "With \"Install updates for me\", MelonLoader updates now install as the game starts, like Pocket Compendium's."
+          ]
+        },
+        {
           "version": "1.6.4",
           "date": "2026-12-11",
           "changes": [
