@@ -5378,6 +5378,9 @@
       "sha256": "28c31b713d4a956aa34a5cf281ec21fd61d81a4db7eb074f6333384ff4d0bbf4",
       "span": 35
     },
+    "ScriptableQuest.cs:RecommendedLevelLabel": {
+      "span": 0
+    },
     "ScriptableQuest.cs:factionsRequirements": {
       "span": 0
     },
