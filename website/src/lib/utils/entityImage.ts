@@ -11,6 +11,7 @@ const DOMAIN_DIRECTORIES = {
   chest: "chests",
   zone: "zones",
   virtue_shrine: "virtue_shrines",
+  market: "markets",
   world: "world",
 } as const;
 
