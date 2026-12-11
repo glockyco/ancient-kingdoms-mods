@@ -1,0 +1,683 @@
+From 753846ef92269a716cec144e74e399debc7049fe Mon Sep 17 00:00:00 2001
+From: local <local@local>
+Date: Fri, 11 Dec 2026 17:34:32 +0100
+Subject: [PATCH 1/2] Support IL2CPP metadata v112 (Unity 6000.7)
+
+Unity 6000.7 stops storing member tokens and moves method return and
+parameter types into a methodSigs blob. Rebuild tokens from each member's
+position in its image, read signatures from the blob, and map type-local
+method indices around methods IL2CPP generates, following libil2cpp's
+GlobalMetadata.cpp.
+---
+ LibCpp2IL/Metadata/Il2CppEventDefinition.cs   |   9 +-
+ LibCpp2IL/Metadata/Il2CppFieldDefinition.cs   |   3 +-
+ .../Metadata/Il2CppGeneratedMethodTypeInfo.cs |  19 ++
+ .../Metadata/Il2CppGlobalMetadataHeader.cs    |  14 ++
+ LibCpp2IL/Metadata/Il2CppImageDefinition.cs   |  14 ++
+ LibCpp2IL/Metadata/Il2CppMetadata.cs          | 175 +++++++++++++++++-
+ LibCpp2IL/Metadata/Il2CppMethodDefinition.cs  |  79 ++++++--
+ .../Metadata/Il2CppParameterDefinition.cs     |  34 +++-
+ .../Metadata/Il2CppPropertyDefinition.cs      |   7 +-
+ LibCpp2IL/Metadata/Il2CppTypeDefinition.cs    |  25 ++-
+ 10 files changed, 350 insertions(+), 29 deletions(-)
+ create mode 100644 LibCpp2IL/Metadata/Il2CppGeneratedMethodTypeInfo.cs
+
+diff --git a/LibCpp2IL/Metadata/Il2CppEventDefinition.cs b/LibCpp2IL/Metadata/Il2CppEventDefinition.cs
+index a3648e4..eecaa80 100644
+--- a/LibCpp2IL/Metadata/Il2CppEventDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppEventDefinition.cs
+@@ -37,11 +37,11 @@ public class Il2CppEventDefinition : ReadableClass
+ 
+     public EventAttributes EventAttributes => (EventAttributes)RawType!.Attrs;
+ 
+-    public Il2CppMethodDefinition? Adder => add.IsNull || DeclaringType == null ? null : OwningContext.Metadata.GetMethodDefinitionFromIndex(DeclaringType.FirstMethodIdx + add);
++    public Il2CppMethodDefinition? Adder => add.IsNull || DeclaringType == null ? null : DeclaringType.GetMethodAtLocalIndex(add.Value);
+ 
+-    public Il2CppMethodDefinition? Remover => remove.IsNull || DeclaringType == null ? null : OwningContext.Metadata.GetMethodDefinitionFromIndex(DeclaringType.FirstMethodIdx + remove);
++    public Il2CppMethodDefinition? Remover => remove.IsNull || DeclaringType == null ? null : DeclaringType.GetMethodAtLocalIndex(remove.Value);
+ 
+-    public Il2CppMethodDefinition? Invoker => raise.IsNull || DeclaringType == null ? null : OwningContext.Metadata.GetMethodDefinitionFromIndex(DeclaringType.FirstMethodIdx + raise);
++    public Il2CppMethodDefinition? Invoker => raise.IsNull || DeclaringType == null ? null : DeclaringType.GetMethodAtLocalIndex(raise.Value);
+ 
+     public bool IsStatic
+     {
+@@ -71,6 +71,7 @@ public class Il2CppEventDefinition : ReadableClass
+         raise = Il2CppVariableWidthIndex<Il2CppMethodDefinition>.Read(reader);
+         if (IsAtMost(24f))
+             customAttributeIndex = reader.ReadInt32();
+-        token = reader.ReadUInt32();
++        if (IsLessThan(112)) //v112+: computed from the image's event start by Il2CppMetadata
++            token = reader.ReadUInt32();
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppFieldDefinition.cs b/LibCpp2IL/Metadata/Il2CppFieldDefinition.cs
+index 5d38087..dec9141 100644
+--- a/LibCpp2IL/Metadata/Il2CppFieldDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppFieldDefinition.cs
+@@ -70,6 +70,7 @@ public class Il2CppFieldDefinition : ReadableClass
+         typeIndex = Il2CppVariableWidthIndex<Il2CppType>.Read(reader);
+         if (IsAtMost(24f))
+             customAttributeIndex = reader.ReadInt32();
+-        token = reader.ReadUInt32();
++        if (IsLessThan(112)) //v112+: computed from the image's field start by Il2CppMetadata
++            token = reader.ReadUInt32();
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppGeneratedMethodTypeInfo.cs b/LibCpp2IL/Metadata/Il2CppGeneratedMethodTypeInfo.cs
+new file mode 100644
+index 0000000..a3876cb
+--- /dev/null
++++ b/LibCpp2IL/Metadata/Il2CppGeneratedMethodTypeInfo.cs
+@@ -0,0 +1,19 @@
++namespace LibCpp2IL.Metadata;
++
++/// <summary>
++/// v112+: one entry per type that has methods injected by IL2CPP. The injected methods sit after all original methods in the global method table.
++/// libil2cpp binary-searches this section as raw structs, so its fields are fixed 32-bit values, not variable-width indices.
++/// </summary>
++public class Il2CppGeneratedMethodTypeInfo : ReadableClass
++{
++    public int typeIndex;
++    public int generatedMethodStart;
++    public uint generatedMethodCount;
++
++    public override void Read(ClassReadingBinaryReader reader)
++    {
++        typeIndex = reader.ReadInt32();
++        generatedMethodStart = reader.ReadInt32();
++        generatedMethodCount = reader.ReadUInt32();
++    }
++}
+diff --git a/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs b/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
+index 2fefa89..c41d3e9 100644
+--- a/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
++++ b/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
+@@ -12,6 +12,7 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+     public Il2CppGlobalMetadataSectionHeader @string; // string data for metadata
+     public Il2CppGlobalMetadataSectionHeader events; // Il2CppEventDefinition
+     public Il2CppGlobalMetadataSectionHeader properties; // Il2CppPropertyDefinition
++    [Version(Min = 112)] public Il2CppGlobalMetadataSectionHeader methodSigs; // return TypeIndex + compressed parameter count + parameter TypeIndex[], per method
+     public Il2CppGlobalMetadataSectionHeader methods; // Il2CppMethodDefinition
+     public Il2CppGlobalMetadataSectionHeader parameterDefaultValues; // Il2CppParameterDefaultValue
+     public Il2CppGlobalMetadataSectionHeader fieldDefaultValues; // Il2CppFieldDefaultValue
+@@ -29,6 +30,7 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+     public Il2CppGlobalMetadataSectionHeader typeDefinitions; // Il2CppTypeDefinition
+ 
+     [Version(Min = 104f)] public Il2CppGlobalMetadataSectionHeader typeInlineArrays; // Il2CppInlineArrayLength
++    [Version(Min = 112)] public Il2CppGlobalMetadataSectionHeader typeExplicitSizes; // Il2CppTypeIndexAndLength
+ 
+     [Version(Max = 24.15f)] public Il2CppGlobalMetadataSectionHeader rgctxEntries; // Il2CppRGCTXDefinition
+ 
+@@ -67,6 +69,8 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+     [Version(Min = 108)] public Il2CppGlobalMetadataSectionHeader rgctxRanges; // Il2CppTokenRangePair (token + global start + length), per image in image order
+     [Version(Min = 108)] public Il2CppGlobalMetadataSectionHeader rgctxValues; // Il2CppRGCTXDefinition (byte type + int32 data)
+     [Version(Min = 108)] public Il2CppGlobalMetadataSectionHeader staticConstructorTypeIndices; // TypeDefinitionIndex per eager-init type, per image in image order
++    [Version(Min = 112)] public Il2CppGlobalMetadataSectionHeader generatedMethodTypeInfos; // Il2CppGeneratedMethodTypeInfo, one per type with IL2CPP-generated methods, sorted by type index
++    [Version(Min = 112)] public Il2CppGlobalMetadataSectionHeader generatedMethodTokens; // uint32 token per generated method, in global method order
+ 
+ #nullable restore
+ 
+@@ -80,6 +84,8 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+         @string = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+         events = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+         properties = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
++        if (IsAtLeast(112))
++            methodSigs = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+         methods = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+         parameterDefaultValues = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+         fieldDefaultValues = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+@@ -98,6 +104,8 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+ 
+         if (IsAtLeast(104f))
+             typeInlineArrays = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
++        if (IsAtLeast(112))
++            typeExplicitSizes = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+ 
+         if (IsAtMost(24.15f))
+             rgctxEntries = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+@@ -146,6 +154,12 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+             rgctxRanges = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+             rgctxValues = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+             staticConstructorTypeIndices = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
++
++            if (IsAtLeast(112))
++            {
++                generatedMethodTypeInfos = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
++                generatedMethodTokens = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
++            }
+         }
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppImageDefinition.cs b/LibCpp2IL/Metadata/Il2CppImageDefinition.cs
+index cbe5452..b36164f 100644
+--- a/LibCpp2IL/Metadata/Il2CppImageDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppImageDefinition.cs
+@@ -29,6 +29,12 @@ public class Il2CppImageDefinition : ReadableClass
+ 
+     [Version(Min = 108)] public uint staticConstructorCount;
+ 
++    //v112 stops storing member tokens. These global indices of the image's first member rebuild them.
++    [Version(Min = 112)] public int fieldStart;
++    [Version(Min = 112)] public int propertyStart;
++    [Version(Min = 112)] public int eventStart;
++    [Version(Min = 112)] public Il2CppVariableWidthIndex<Il2CppMethodDefinition> methodStart;
++
+     public string? Name => OwningContext.Metadata.GetStringFromIndex(nameIndex);
+ 
+     public Il2CppTypeDefinition[] Types => Enumerable
+@@ -79,6 +85,14 @@ public class Il2CppImageDefinition : ReadableClass
+             rgctxRangesCount = reader.ReadUInt32();
+             staticConstructorStart = Il2CppVariableWidthIndex<Il2CppTypeDefinition>.Read(reader);
+             staticConstructorCount = reader.ReadUInt32();
++
++            if (IsAtLeast(112))
++            {
++                fieldStart = reader.ReadInt32();
++                propertyStart = reader.ReadInt32();
++                eventStart = reader.ReadInt32();
++                methodStart = Il2CppVariableWidthIndex<Il2CppMethodDefinition>.Read(reader);
++            }
+         }
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppMetadata.cs b/LibCpp2IL/Metadata/Il2CppMetadata.cs
+index b1f5fe9..28a9b3c 100644
+--- a/LibCpp2IL/Metadata/Il2CppMetadata.cs
++++ b/LibCpp2IL/Metadata/Il2CppMetadata.cs
+@@ -67,6 +67,9 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+ 
+     public int[] referencedAssemblies;
+ 
++    public Il2CppGeneratedMethodTypeInfo[]? GeneratedMethodTypeInfos; //v112+
++    public uint[]? GeneratedMethodTokens; //v112+
++
+ #nullable disable
+     /// <summary>
+     /// Set by <see cref="LibCpp2IlContextBuilder"/> after construction.
+@@ -101,9 +104,9 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+         }
+ 
+         var version = BitConverter.ToInt32(bytes, 4);
+-        if (version is < 23 or > 108)
++        if (version is < 23 or > 112 or > 108 and < 112)
+         {
+-            throw new FormatException("Unsupported metadata version found! We support 23-108, got " + version);
++            throw new FormatException("Unsupported metadata version found! We support 23-108 and 112, got " + version);
+         }
+ 
+         LibLogger.VerboseNewline($"\tIL2CPP Metadata Declares its version as {version}");
+@@ -210,6 +213,10 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+             //  - invoker pointers, rgctx, static constructor type indices from metareg => metadata
+             //  - generic method table, and method specs from codereg => metadata
+             //  - generic inst index, generic method index, method pointer table index, invoker table index, adjustor thunk index all variable size
++            //6.7.0 => v112
++            //  - drops the token from type, field, method, parameter, property and event definitions. Tokens are rebuilt from the member's position in its image (new image fieldStart/propertyStart/eventStart/methodStart)
++            //  - moves method return type and parameter count, and parameter types, into a new methodSigs blob referenced by the method's methodSigOffset
++            //  - adds typeExplicitSizes, generatedMethodTypeInfos and generatedMethodTokens sections. Methods injected by IL2CPP go after all original methods and carry stored tokens
+             actualVersion = version;
+         }
+ 
+@@ -566,6 +573,19 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+                 LibLogger.VerboseNewline($"OK ({(DateTime.Now - start).TotalMilliseconds} ms)");
+             }
+ 
++            //v112 stopped storing tokens and method signatures per member
++            if (MetadataVersion >= 112)
++            {
++                LibLogger.Verbose("\tRebuilding member tokens and method signatures...");
++                start = DateTime.Now;
++                GeneratedMethodTypeInfos = ReadMetadataClassArray<Il2CppGeneratedMethodTypeInfo>(metadataHeader.generatedMethodTypeInfos);
++                GeneratedMethodTokens = metadataHeader.generatedMethodTokens.Count > 0
++                    ? ReadClassArrayAtRawAddr<uint>(metadataHeader.generatedMethodTokens.Offset, metadataHeader.generatedMethodTokens.Count)
++                    : [];
++                RebuildMembersFromImages(typeIndexSize);
++                LibLogger.VerboseNewline($"OK ({(DateTime.Now - start).TotalMilliseconds} ms)");
++            }
++
+             LibLogger.Verbose("\tBuilding Lookup Table for field defaults...");
+             start = DateTime.Now;
+             for (var i = 0; i < fieldDefaultValues.Length; i++)
+@@ -607,6 +627,149 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+             Il2CppVariableWidthIndex<Il2CppAdjustorThunkTableDummy>.EndReadSession();
+         }
+     }
++
++    private const uint TypeDefTokenType = 0x02000000;
++    private const uint FieldDefTokenType = 0x04000000;
++    private const uint MethodDefTokenType = 0x06000000;
++    private const uint EventTokenType = 0x14000000;
++    private const uint PropertyTokenType = 0x17000000;
++
++    /// <summary>
++    /// v112+: rebuilds what the metadata no longer stores per member, following libil2cpp's GlobalMetadata.cpp: tokens from each member's position in its image,
++    /// method return and parameter types from the methodSigs blob, and each type's method list, which is split when IL2CPP generated some of its methods.
++    /// </summary>
++    private void RebuildMembersFromImages(int typeIndexSize)
++    {
++        var signatures = metadataHeader.methodSigs.Size > 0
++            ? ReadByteArrayAtRawAddress(metadataHeader.methodSigs.Offset, metadataHeader.methodSigs.Size)
++            : [];
++        var generatedTokens = GeneratedMethodTokens!;
++        var generatedMethodsStart = methodDefs.Length - generatedTokens.Length;
++        var generatedByType = GeneratedMethodTypeInfos!.ToDictionary(info => info.typeIndex);
++
++        foreach (var image in imageDefinitions)
++        {
++            var firstType = image.firstTypeIndex.Value;
++            for (var typeIndex = firstType; typeIndex < firstType + image.typeCount; typeIndex++)
++            {
++                var type = typeDefs[typeIndex];
++                type.Token = TypeDefTokenType | (uint)(typeIndex - firstType + 1);
++
++                for (var i = 0; i < type.FieldCount; i++)
++                {
++                    var fieldIndex = type.FirstFieldIdx.Value + i;
++                    fieldDefs[fieldIndex].token = FieldDefTokenType | (uint)(fieldIndex - image.fieldStart + 1);
++                }
++
++                for (var i = 0; i < type.PropertyCount; i++)
++                {
++                    var propertyIndex = type.FirstPropertyId.Value + i;
++                    propertyDefs[propertyIndex].token = PropertyTokenType | (uint)(propertyIndex - image.propertyStart + 1);
++                }
++
++                for (var i = 0; i < type.EventCount; i++)
++                {
++                    var eventIndex = type.FirstEventId.Value + i;
++                    eventDefs[eventIndex].token = EventTokenType | (uint)(eventIndex - image.eventStart + 1);
++                }
++
++                Il2CppGeneratedMethodTypeInfo? generated = null;
++                if (type.HasGeneratedMethods && !generatedByType.TryGetValue(typeIndex, out generated))
++                    throw new FormatException($"Type definition {typeIndex} is flagged as having generated methods but has no generatedMethodTypeInfos entry");
++
++                var originalCount = type.MethodCount - (int)(generated?.generatedMethodCount ?? 0);
++                var methods = new Il2CppMethodDefinition[type.MethodCount];
++                for (var localIndex = 0; localIndex < methods.Length; localIndex++)
++                {
++                    var isGenerated = localIndex >= originalCount;
++                    var methodIndex = isGenerated
++                        ? generated!.generatedMethodStart + (localIndex - originalCount)
++                        : type.FirstMethodIdx.Value + localIndex;
++                    var methodToken = isGenerated
++                        ? generatedTokens[methodIndex - generatedMethodsStart]
++                        : MethodDefTokenType | (uint)(methodIndex - image.methodStart.Value + 1);
++
++                    var method = methodDefs[methodIndex];
++                    var (returnType, parameterTypes) = ReadMethodSignature(signatures, method.methodSigOffset, typeIndexSize);
++                    method.ApplySignature(returnType, parameterTypes, methodToken, parameterDefs);
++                    methods[localIndex] = method;
++                }
++
++                type.MethodsByLocalIndex = methods;
++            }
++        }
++
++        var unreached = methodDefs.Count(m => m.ParametersFromSignature == null);
++        if (unreached > 0)
++            throw new FormatException($"{unreached} method definitions belong to no type definition, so their tokens and signatures could not be rebuilt");
++    }
++
++    private static (Il2CppVariableWidthIndex<Il2CppType> returnType, Il2CppVariableWidthIndex<Il2CppType>[] parameterTypes) ReadMethodSignature(byte[] signatures, int offset, int typeIndexSize)
++    {
++        var position = offset;
++        var returnType = ReadTypeIndex(signatures, ref position, typeIndexSize);
++        var parameterCount = ReadCompressedUInt32(signatures, ref position);
++        var parameterTypes = new Il2CppVariableWidthIndex<Il2CppType>[parameterCount];
++        for (var i = 0; i < parameterTypes.Length; i++)
++            parameterTypes[i] = ReadTypeIndex(signatures, ref position, typeIndexSize);
++
++        return (returnType, parameterTypes);
++    }
++
++    private static Il2CppVariableWidthIndex<Il2CppType> ReadTypeIndex(byte[] bytes, ref int position, int width)
++    {
++        int value;
++        switch (width)
++        {
++            case 1:
++                value = bytes[position] == byte.MaxValue ? -1 : bytes[position];
++                break;
++            case 2:
++                var value16 = BitConverter.ToUInt16(bytes, position);
++                value = value16 == ushort.MaxValue ? -1 : value16;
++                break;
++            case 4:
++                value = BitConverter.ToInt32(bytes, position);
++                break;
++            default:
++                throw new FormatException($"Invalid type index width {width}");
++        }
++
++        position += width;
++        return value < 0 ? Il2CppVariableWidthIndex<Il2CppType>.Null : Il2CppVariableWidthIndex<Il2CppType>.MakeTemporaryForFixedWidthUsage(value);
++    }
++
++    //Ref libil2cpp utils/MemoryRead.cpp ReadCompressedUInt32: the 2- and 4-byte forms are big-endian after the length prefix
++    private static uint ReadCompressedUInt32(byte[] bytes, ref int position)
++    {
++        var first = bytes[position++];
++        if ((first & 0x80) == 0)
++            return first;
++
++        if ((first & 0xC0) == 0x80)
++            return (uint)((first & ~0x80) << 8 | bytes[position++]);
++
++        if ((first & 0xE0) == 0xC0)
++        {
++            var value = (uint)(first & ~0xC0) << 24 | (uint)bytes[position] << 16 | (uint)bytes[position + 1] << 8 | bytes[position + 2];
++            position += 3;
++            return value;
++        }
++
++        switch (first)
++        {
++            case 0xF0:
++                var large = BitConverter.ToUInt32(bytes, position);
++                position += 4;
++                return large;
++            case 0xFE:
++                return uint.MaxValue - 1;
++            case 0xFF:
++                return uint.MaxValue;
++            default:
++                throw new FormatException($"Invalid compressed integer prefix 0x{first:X2}");
++        }
++    }
+ #pragma warning restore 8618
+ 
+     internal void SetOwningContext(LibCpp2IlContext context)
+@@ -629,6 +792,14 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+         SetOwningContext(stringLiterals, context);
+         SetOwningContext(fieldRefs, context);
+ 
++        //v112+ methods whose parameters have no definitions get unnamed stand-ins, which are not in parameterDefs
++        if (MetadataVersion >= 112)
++        {
++            foreach (var method in methodDefs)
++            foreach (var parameter in method.ParametersFromSignature!)
++                parameter.OwningContext = context;
++        }
++
+         if (RgctxDefinitions != null)
+             SetOwningContext(RgctxDefinitions, context);
+ 
+diff --git a/LibCpp2IL/Metadata/Il2CppMethodDefinition.cs b/LibCpp2IL/Metadata/Il2CppMethodDefinition.cs
+index 9bdf019..f794eac 100644
+--- a/LibCpp2IL/Metadata/Il2CppMethodDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppMethodDefinition.cs
+@@ -10,8 +10,8 @@ public class Il2CppMethodDefinition : ReadableClass
+ {
+     public int nameIndex;
+     public Il2CppVariableWidthIndex<Il2CppTypeDefinition> declaringTypeIdx;
+-    public Il2CppVariableWidthIndex<Il2CppType> returnTypeIdx;
+-    [Version(Min = 31)] public uint returnParameterToken;
++    public Il2CppVariableWidthIndex<Il2CppType> returnTypeIdx; //v112+: read from the method signature blob by Il2CppMetadata
++    [Version(Min = 31)] public uint returnParameterToken; //v112+: computed by Il2CppMetadata
+     public Il2CppVariableWidthIndex<Il2CppParameterDefinition> parameterStart;
+     [Version(Max = 24)] public int customAttributeIndex;
+     public Il2CppVariableWidthIndex<Il2CppGenericContainer> genericContainerIndex;
+@@ -20,11 +20,22 @@ public class Il2CppMethodDefinition : ReadableClass
+     [Version(Max = 24.15f)] public int delegateWrapperIndex;
+     [Version(Max = 24.15f)] public int rgctxStartIndex;
+     [Version(Max = 24.15f)] public int rgctxCount;
+-    public uint token;
++    public uint token; //v112+: computed by Il2CppMetadata
+     public ushort flags;
+     public ushort iflags;
+     public ushort slot;
+-    public ushort parameterCount;
++    public ushort parameterCount; //v112+: read from the method signature blob by Il2CppMetadata
++    [Version(Min = 112)] public int methodSigOffset;
++
++    /// <summary>
++    /// v112 marks a method whose return parameter has a parameter definition (at parameterStart - 1) with this iflags bit. It is stripped from <see cref="iflags"/>.
++    /// </summary>
++    internal const ushort HasReturnParameterDefFlag = 0x4000;
++
++    /// <summary>
++    /// v112+: the parameters with the types and tokens from the method signature. Set by Il2CppMetadata.
++    /// </summary>
++    internal Il2CppParameterDefinition[]? ParametersFromSignature;
+ 
+     public MethodAttributes Attributes => (MethodAttributes)flags;
+ 
+@@ -121,6 +132,9 @@ public class Il2CppMethodDefinition : ReadableClass
+     {
+         get
+         {
++            if (ParametersFromSignature != null)
++                return ParametersFromSignature;
++
+             if (parameterStart.IsNull || parameterCount == 0)
+                 return [];
+ 
+@@ -153,13 +167,13 @@ public class Il2CppMethodDefinition : ReadableClass
+                     {
+                         var paramType = OwningContext.Binary.GetType(paramDef.typeIndex);
+                         var paramFlags = (ParameterAttributes)paramType.Attrs;
+-                        var paramDefaultData = (paramFlags & ParameterAttributes.HasDefault) != 0 
++                        var paramDefaultData = (paramFlags & ParameterAttributes.HasDefault) != 0 && parameterStart.IsNonNull
+                             ? OwningContext.Metadata.GetParameterDefaultValueFromIndex(Il2CppVariableWidthIndex<Il2CppParameterDefinition>.MakeTemporaryForFixedWidthUsage(parameterStart.Value + idx)) //DynamicWidth: value is computed so temp usage is ok
+                             : null;
+                         return new Il2CppParameterReflectionData
+                         {
+                             Type = LibCpp2ILUtils.GetTypeReflectionData(paramType)!,
+-                            ParameterName = OwningContext.Metadata.GetStringFromIndex(paramDef.nameIndex),
++                            ParameterName = paramDef.nameIndex < 0 ? string.Empty : OwningContext.Metadata.GetStringFromIndex(paramDef.nameIndex),
+                             Attributes = paramFlags,
+                             RawType = paramType,
+                             DefaultValue = paramDefaultData == null ? null : LibCpp2ILUtils.GetDefaultValue(paramDefaultData.dataIndex, paramDefaultData.typeIndex, OwningContext),
+@@ -193,10 +207,14 @@ public class Il2CppMethodDefinition : ReadableClass
+         reader.Position = pos;
+ 
+         declaringTypeIdx = Il2CppVariableWidthIndex<Il2CppTypeDefinition>.Read(reader);
+-        returnTypeIdx = Il2CppVariableWidthIndex<Il2CppType>.Read(reader);
+ 
+-        if (IsAtLeast(31))
+-            returnParameterToken = reader.ReadUInt32();
++        if (IsLessThan(112))
++        {
++            returnTypeIdx = Il2CppVariableWidthIndex<Il2CppType>.Read(reader);
++
++            if (IsAtLeast(31))
++                returnParameterToken = reader.ReadUInt32();
++        }
+ 
+         parameterStart = Il2CppVariableWidthIndex<Il2CppParameterDefinition>.Read(reader);
+ 
+@@ -214,11 +232,50 @@ public class Il2CppMethodDefinition : ReadableClass
+             rgctxCount = reader.ReadInt32();
+         }
+ 
+-        token = reader.ReadUInt32();
++        if (IsLessThan(112))
++            token = reader.ReadUInt32();
+ 
+         flags = reader.ReadUInt16();
+         iflags = reader.ReadUInt16();
+         slot = reader.ReadUInt16();
+-        parameterCount = reader.ReadUInt16();
++
++        if (IsLessThan(112))
++            parameterCount = reader.ReadUInt16();
++        else
++            methodSigOffset = reader.ReadInt32();
++    }
++
++    /// <summary>
++    /// v112+: fills the fields that the metadata no longer stores per method, from the signature blob and the method's global position.
++    /// </summary>
++    internal void ApplySignature(Il2CppVariableWidthIndex<Il2CppType> returnType, Il2CppVariableWidthIndex<Il2CppType>[] parameterTypes, uint methodToken, Il2CppParameterDefinition[] parameterDefs)
++    {
++        returnTypeIdx = returnType;
++        parameterCount = (ushort)parameterTypes.Length;
++        token = methodToken;
++
++        const uint paramDefTokenType = 0x08000000;
++        var hasReturnParameterDef = (iflags & HasReturnParameterDefFlag) != 0;
++        iflags = (ushort)(iflags & ~HasReturnParameterDefFlag);
++        returnParameterToken = hasReturnParameterDef ? paramDefTokenType | (uint)parameterStart.Value : paramDefTokenType;
++
++        var parameters = new Il2CppParameterDefinition[parameterTypes.Length];
++        for (var i = 0; i < parameterTypes.Length; i++)
++        {
++            //Parameter tokens are rebuilt from the global parameter index, as the runtime does
++            var parameterToken = paramDefTokenType | (uint)(parameterStart.Value + i + 1);
++            if (parameterStart.IsNull)
++            {
++                parameters[i] = Il2CppParameterDefinition.CreateUnnamed(MetadataVersion, parameterTypes[i], parameterToken);
++                continue;
++            }
++
++            var definition = parameterDefs[parameterStart.Value + i];
++            definition.typeIndex = parameterTypes[i];
++            definition.token = parameterToken;
++            parameters[i] = definition;
++        }
++
++        ParametersFromSignature = parameters;
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppParameterDefinition.cs b/LibCpp2IL/Metadata/Il2CppParameterDefinition.cs
+index a0b69f6..2cb9da8 100644
+--- a/LibCpp2IL/Metadata/Il2CppParameterDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppParameterDefinition.cs
+@@ -5,9 +5,9 @@ namespace LibCpp2IL.Metadata;
+ public class Il2CppParameterDefinition : ReadableClass, IIl2CppTokenProvider
+ {
+     public int nameIndex;
+-    public uint token;
++    [Version(Max = 108)] public uint token; //v112+: computed from the parameter's global index by Il2CppMetadata
+     [Version(Max = 24)] public int customAttributeIndex;
+-    public Il2CppVariableWidthIndex<Il2CppType> typeIndex;
++    [Version(Max = 108)] public Il2CppVariableWidthIndex<Il2CppType> typeIndex; //v112+: read from the declaring method's signature by Il2CppMetadata
+ 
+     public uint Token => token;
+ 
+@@ -15,14 +15,36 @@ public class Il2CppParameterDefinition : ReadableClass, IIl2CppTokenProvider
+ 
+     public string? Name { get; private set; }
+ 
++    /// <summary>
++    /// v112+ methods may have parameters without a parameter definition (parameterStart is null). This creates an unnamed stand-in carrying the type and token from the method signature.
++    /// </summary>
++    internal static Il2CppParameterDefinition CreateUnnamed(float metadataVersion, Il2CppVariableWidthIndex<Il2CppType> typeIndex, uint token) => new()
++    {
++        MetadataVersion = metadataVersion,
++        nameIndex = -1,
++        Name = string.Empty,
++        typeIndex = typeIndex,
++        token = token,
++    };
++
+     public override void Read(ClassReadingBinaryReader reader)
+     {
+         nameIndex = reader.ReadInt32();
+ 
+-        //Cache name now
+-        var pos = reader.Position;
+-        Name = ((Il2CppMetadata)reader).ReadStringFromIndexNoReadLock(nameIndex);
+-        reader.Position = pos;
++        //Cache name now. v112 writes -1 for a parameter without a name.
++        if (nameIndex < 0)
++        {
++            Name = string.Empty;
++        }
++        else
++        {
++            var pos = reader.Position;
++            Name = ((Il2CppMetadata)reader).ReadStringFromIndexNoReadLock(nameIndex);
++            reader.Position = pos;
++        }
++
++        if (IsAtLeast(112))
++            return;
+ 
+         token = reader.ReadUInt32();
+ 
+diff --git a/LibCpp2IL/Metadata/Il2CppPropertyDefinition.cs b/LibCpp2IL/Metadata/Il2CppPropertyDefinition.cs
+index b447905..553e756 100644
+--- a/LibCpp2IL/Metadata/Il2CppPropertyDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppPropertyDefinition.cs
+@@ -33,9 +33,9 @@ public class Il2CppPropertyDefinition : ReadableClass, IIl2CppTokenProvider
+ 
+     public string? Name { get; private set; }
+ 
+-    public Il2CppMethodDefinition? Getter => get.IsNull || DeclaringType == null ? null : OwningContext.Metadata.GetMethodDefinitionFromIndex(DeclaringType.FirstMethodIdx + get);
++    public Il2CppMethodDefinition? Getter => get.IsNull || DeclaringType == null ? null : DeclaringType.GetMethodAtLocalIndex(get.Value);
+ 
+-    public Il2CppMethodDefinition? Setter => set.IsNull || DeclaringType == null ? null : OwningContext.Metadata.GetMethodDefinitionFromIndex(DeclaringType.FirstMethodIdx + set);
++    public Il2CppMethodDefinition? Setter => set.IsNull || DeclaringType == null ? null : DeclaringType.GetMethodAtLocalIndex(set.Value);
+ 
+     public Il2CppTypeReflectionData? PropertyType => Getter == null ? Setter!.Parameters![0].Type : Getter!.ReturnType;
+ 
+@@ -60,6 +60,7 @@ public class Il2CppPropertyDefinition : ReadableClass, IIl2CppTokenProvider
+         if (IsAtMost(24f))
+             customAttributeIndex = reader.ReadInt32();
+ 
+-        token = reader.ReadUInt32();
++        if (IsLessThan(112)) //v112+: computed from the image's property start by Il2CppMetadata
++            token = reader.ReadUInt32();
+     }
+ }
+diff --git a/LibCpp2IL/Metadata/Il2CppTypeDefinition.cs b/LibCpp2IL/Metadata/Il2CppTypeDefinition.cs
+index 3d5d750..e7499c8 100644
+--- a/LibCpp2IL/Metadata/Il2CppTypeDefinition.cs
++++ b/LibCpp2IL/Metadata/Il2CppTypeDefinition.cs
+@@ -60,8 +60,17 @@ public class Il2CppTypeDefinition : ReadableClass
+     // 13-16 - One of nine possible PackingSize values (0, 1, 2, 4, 8, 16, 32, 64, or 128) - the specified packing size (even for explicit layouts)
+     // 17 - is_byref_like
+     // 18 - has_inline_array
++    // 19 - has_idynamic_interface_castable (v112+)
++    // 20 - has_generated_methods (v112+): some of the type's methods were injected by IL2CPP and live after all original methods in the global table
+     public uint Bitfield;
+-    public uint Token;
++    public uint Token; //v112+: computed by Il2CppMetadata
++
++    public bool HasGeneratedMethods => IsAtLeast(112) && (Bitfield >> 19 & 0x1) == 1;
++
++    /// <summary>
++    /// v112+: the type's methods in type-local order. A type with generated methods keeps its original methods at <see cref="FirstMethodIdx"/> and its generated methods elsewhere, so the range is no longer contiguous. Set by Il2CppMetadata.
++    /// </summary>
++    internal Il2CppMethodDefinition[]? MethodsByLocalIndex;
+ 
+     public bool IsValueType => (Bitfield >> 0 & 0x1) == 1;
+     public bool IsEnumType => (Bitfield >> 1 & 0x1) == 1;
+@@ -285,6 +294,9 @@ public class Il2CppTypeDefinition : ReadableClass
+     {
+         get
+         {
++            if (MethodsByLocalIndex != null)
++                return MethodsByLocalIndex;
++
+             if (FirstMethodIdx.IsNull || MethodCount == 0)
+                 return [];
+ 
+@@ -292,6 +304,14 @@ public class Il2CppTypeDefinition : ReadableClass
+         }
+     }
+ 
++    /// <summary>
++    /// Resolves a type-local method index, such as a property accessor or event method index, to its method definition.
++    /// </summary>
++    public Il2CppMethodDefinition GetMethodAtLocalIndex(int localIndex)
++        => MethodsByLocalIndex != null
++            ? MethodsByLocalIndex[localIndex]
++            : OwningContext.Metadata.GetMethodDefinitionFromIndex(Il2CppVariableWidthIndex<Il2CppMethodDefinition>.MakeTemporaryForFixedWidthUsage(FirstMethodIdx.Value + localIndex));
++
+     public Il2CppPropertyDefinition[]? Properties
+     {
+         get
+@@ -412,6 +432,7 @@ public class Il2CppTypeDefinition : ReadableClass
+         InterfaceOffsetsCount = reader.ReadUInt16();
+ 
+         Bitfield = reader.ReadUInt32();
+-        Token = reader.ReadUInt32();
++        if (IsLessThan(112)) //v112+: computed from the image's type start by Il2CppMetadata
++            Token = reader.ReadUInt32();
+     }
+ }
+-- 
+2.54.0
+

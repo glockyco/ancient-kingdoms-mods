@@ -24,6 +24,10 @@
   <ItemGroup>
     <!-- The updater reads a staged DLL's version the same way publish-mods checks a tag's build. -->
     <Compile Include="..\mods\Shared\MelonInfoReader.cs" Link="Linked\MelonInfoReader.cs" />
+    <!-- package-loader checks the zip's loader.json against the install the way the update code reads both. -->
+    <Compile Include="..\mods\Shared\LoaderStartup\LoaderBuild.cs" Link="Linked\LoaderStartup\LoaderBuild.cs" />
+    <Compile Include="..\mods\Shared\LoaderStartup\GameFiles.cs" Link="Linked\LoaderStartup\GameFiles.cs" />
+    <Compile Include="..\mods\Shared\LoaderStartup\MelonLoaderInternals.cs" Link="Linked\LoaderStartup\MelonLoaderInternals.cs" />
   </ItemGroup>
 
 </Project>

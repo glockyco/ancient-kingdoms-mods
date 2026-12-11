@@ -21,6 +21,7 @@ public class CommandRegistrationTests
                 "deploy-host",
                 "export",
                 "launch",
+                "package-loader",
                 "publish-mods",
                 "setup",
                 "update",
@@ -65,6 +66,7 @@ public class CommandRegistrationTests
     [InlineData("deploy-host")]
     [InlineData("export")]
     [InlineData("launch")]
+    [InlineData("package-loader")]
     [InlineData("publish-mods")]
     [InlineData("setup")]
     [InlineData("update")]

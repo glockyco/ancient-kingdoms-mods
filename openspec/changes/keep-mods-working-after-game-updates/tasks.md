@@ -2,12 +2,12 @@
 
 ## 1. Cpp2IL exits instead of waiting
 
-- [ ] 1.1 Add a patch to the Cpp2IL patch set that removes every `Console.ReadLine` from `Program.Main`, and verify that the patched Cpp2IL, given a metadata file with version 999, exits non-zero without input
-- [ ] 1.2 Record the patch in the update-game-version skill's Cpp2IL section and verify `pnpm check:docs` passes
+- [x] 1.1 Add a patch to the Cpp2IL patch set that removes every `Console.ReadLine` from `Program.Main`, and verify that the patched Cpp2IL, given a metadata file with version 999, exits non-zero without input
+- [x] 1.2 Record the patch in the update-game-version skill's Cpp2IL section and verify `pnpm check:docs` passes
 
 ## 2. Start-up checks in the update code
 
-- [ ] 2.1 Add `loader.json` to the MelonLoader zip build with the build number and supported metadata and Unity versions, and verify the zip for 6000.7 lists metadata 112 and Unity 6000.7
+- [x] 2.1 Add `loader.json` to the MelonLoader zip build, which `build-tool package-loader` now makes, with the build number and supported metadata and Unity versions, and verify the zip for 6000.7 lists metadata 112 and Unity 6000.7
 - [x] 2.2 Read the metadata version from `global-metadata.dat` and the Unity version from `globalgamemanagers`, decide whether the start loads mods, and set `Core._success` to false when it does not; verify with unit tests for supported, unsupported and missing `loader.json`, and with a test that finds `Core._success` in MelonLoader 0.7.3
 - [x] 2.3 Record generation attempts and skip a start whose previous two generations for the same game hash, loader build and mods failed; verify with tests for failed, finished and changed-build cases
 - [x] 2.4 Build `UnityDependencies_<version>.zip` from the engine assemblies in `server/server_Data/Managed`, and keep the generator offline; verify on the CrossOver install with no archive present that generation finishes, mods load and the world loads
@@ -19,7 +19,7 @@
 
 - [x] 3.1 Change the updater plugin to 2.0.0 so it loads the newer update code of the `UserData` and `MelonLoader/PocketCompendium` copies; verify with tests for each copy being newer and for a missing copy
 - [x] 3.2 Make Pocket Compendium write its update code only when it is newer than both copies, and change the first answer's help to "Pocket Compendium and MelonLoader updates install while the game starts."; verify with tests of the version choice, and on the Updates page and the first-start question in the running game
-- [ ] 3.3 Add the plugin, the update code and `loader.json` to the MelonLoader zip; verify the built zip's listing and that a zip-only install without `settings.json` sends no request, by starting the game with the website unreachable and reading the log
+- [x] 3.3 Add the plugin, the update code and `loader.json` to the MelonLoader zip; verify the built zip's listing and that a zip-only install without `settings.json` sends no request, by starting the game with the website unreachable and reading the log
 - [ ] 3.4 Update `mods/PocketCompendiumUpdater/README.md` and `mods/INSTALL.md` (Shift to skip mods once); run a persona reading trial of the changed install step, and verify `pnpm check:docs` passes
 
 ## 4. Loader updates
