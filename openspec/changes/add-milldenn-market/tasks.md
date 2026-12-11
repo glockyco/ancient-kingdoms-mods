@@ -28,4 +28,4 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Rebuild the database, run the website type check, the acquisition, map and mechanics test suites and the release gate in `CONTRIBUTING.md`, and confirm each spec scenario in the browser
+- [x] 5.1 Rebuild the database, run the website type check, the acquisition, map and mechanics test suites and the release gate in `CONTRIBUTING.md`, and confirm each spec scenario in the browser
