@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The plugin Pocket Compendium writes into the game's Plugins folder. It never changes, see UpdaterPlugin. -->
+  <!-- The plugin Pocket Compendium writes into the game's Plugins folder and the MelonLoader zip carries. See UpdaterPlugin. -->
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>PocketCompendiumUpdater</AssemblyName>
@@ -10,5 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="MelonLoader"><HintPath>$(MelonLoaderPath)\net6\MelonLoader.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\Updates\UpdateCodeCopies.cs" Link="Linked\UpdateCodeCopies.cs" />
   </ItemGroup>
 </Project>

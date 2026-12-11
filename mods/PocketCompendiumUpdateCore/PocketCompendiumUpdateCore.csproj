@@ -1,10 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The update code the plugin loads. Pocket Compendium carries it and rewrites it when it changes. -->
+  <!--
+    The update code the plugin loads. Pocket Compendium carries one copy and the MelonLoader zip another,
+    and the plugin runs the one with the higher Version, so raise it with every change.
+  -->
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>PocketCompendium.UpdateCore</AssemblyName>
     <RootNamespace>PocketCompendium.UpdateCore</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <Version>1.1.0</Version>
     <DebugType>embedded</DebugType>
     <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..'))=/_/</PathMap>
   </PropertyGroup>

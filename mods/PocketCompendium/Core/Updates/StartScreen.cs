@@ -17,7 +17,7 @@ internal sealed class StartScreen
 {
     private const float CardWidth = 404f;
     private const float CardTextX = 66f;
-    private const float QuestionWidth = 500f;
+    private const float QuestionWidth = 570f;
     private const float Pad = 24f;
 
     private readonly UpdateService _updates;

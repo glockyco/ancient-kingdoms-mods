@@ -13,7 +13,6 @@ internal sealed class UpdateFiles
     public const string ModFile = "PocketCompendium.dll";
     public const string ModName = "Pocket Compendium";
     public const string PluginFile = "PocketCompendiumUpdater.dll";
-    public const string UpdateCodeFile = "PocketCompendium.UpdateCore.dll";
 
     public UpdateFiles(string userDataDirectory, string modsDirectory, string pluginsDirectory, string melonLoaderDirectory)
     {
@@ -49,14 +48,17 @@ internal sealed class UpdateFiles
     /// <summary>The SHA-256 the signed list named for <see cref="Staged"/>.</summary>
     public string StagedHash => Path.Combine(Folder, ModFile + ".sha256");
 
-    /// <summary>The update code the plugin loads, which Pocket Compendium keeps current.</summary>
-    public string UpdateCode => Path.Combine(Folder, UpdateCodeFile);
+    /// <summary>The update code Pocket Compendium writes when its copy is newer than the installed ones.</summary>
+    public string UpdateCode => Path.Combine(Folder, UpdateCodeCopies.FileName);
 
     /// <summary>
-    /// What the MelonLoader zip adds for Pocket Compendium, such as the loader build's <c>loader.json</c>.
-    /// Only the zip and a loader update write there.
+    /// What the MelonLoader zip adds for Pocket Compendium: its own copy of the update code and the loader
+    /// build's <c>loader.json</c>. Only the zip and a loader update write there.
     /// </summary>
     public string LoaderFolder { get; }
+
+    /// <summary>The update code the MelonLoader zip carries.</summary>
+    public string LoaderUpdateCode => Path.Combine(LoaderFolder, UpdateCodeCopies.FileName);
 
     /// <summary>Where an update puts Pocket Compendium, under its usual name.</summary>
     public string Installed { get; }

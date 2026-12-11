@@ -1,7 +1,7 @@
 # PocketCompendiumUpdater
 
-The MelonLoader plugin that lets Pocket Compendium install a new version in the same game start. Players don't download it. Pocket Compendium carries it and writes it into the game's `Plugins` folder when the player chooses "Install updates for me" or clicks Install.
+The MelonLoader plugin that runs Pocket Compendium's update code before MelonLoader generates assemblies and loads mods. Players don't download it on its own. The MelonLoader zip carries it in `Plugins`, and Pocket Compendium writes it there when it is missing and the player chooses "Install updates for me" or clicks Install.
 
-MelonLoader runs plugins before it loads mods. This plugin loads the update code in [PocketCompendiumUpdateCore](../PocketCompendiumUpdateCore/README.md) from `UserData/PocketCompendium/Updates/` and runs it there. The plugin itself never changes, because its file stays locked while the game runs, so a new key or a fix reaches players through the update code, which Pocket Compendium keeps current.
+The plugin loads the update code in [PocketCompendiumUpdateCore](../PocketCompendiumUpdateCore/README.md) as bytes and runs it. Two copies can exist: `UserData/PocketCompendium/Updates/PocketCompendium.UpdateCore.dll`, which Pocket Compendium writes, and `MelonLoader/PocketCompendium/PocketCompendium.UpdateCore.dll`, which the zip carries. The plugin runs the one with the higher assembly version. Its own file stays locked while the game runs, so fixes reach players through the update code, and the plugin changes only when the contract with the update code changes: the type `PocketCompendium.UpdateCore.Startup` with `Start` and `BeforeMods`.
 
 `build-tool deploy` leaves it out of `Mods`, where MelonLoader would load it as a mod.

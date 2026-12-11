@@ -15,7 +15,7 @@ internal static class UpdateWords
     /// <summary>The answers in <see cref="AncientKingdomsMods.Shared.Updates.UpdateAnswer"/> order: label and help.</summary>
     public static readonly (string Label, string Help)[] Answers =
     {
-        ("Install updates for me", "Updates install while the game starts."),
+        ("Install updates for me", "Pocket Compendium and MelonLoader updates install while the game starts."),
         ("Only tell me about updates", "You decide when to install each one."),
         ("Don't check for updates", "Pocket Compendium never contacts the website."),
     };

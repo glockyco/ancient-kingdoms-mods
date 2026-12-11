@@ -1,18 +1,19 @@
 using System;
 using System.IO;
 using System.Reflection;
+using AncientKingdomsMods.Shared.Updates;
 using MelonLoader;
 using MelonLoader.Utils;
 
-[assembly: MelonInfo(typeof(PocketCompendiumUpdater.UpdaterPlugin), "Pocket Compendium Updater", "1.0.0", "WoW_Much")]
+[assembly: MelonInfo(typeof(PocketCompendiumUpdater.UpdaterPlugin), "Pocket Compendium Updater", "2.0.0", "WoW_Much")]
 
 namespace PocketCompendiumUpdater;
 
 /// <summary>
 /// Runs Pocket Compendium's update code before MelonLoader loads mods. A loaded plugin's file can't be
-/// replaced while the game runs, so this plugin never changes: it loads the update code from a file
-/// Pocket Compendium keeps current, as bytes, which leaves that file free to replace. The path, the type
-/// and its two methods are the contract every later update code keeps.
+/// replaced while the game runs, so this plugin stays as small as it can: it loads the newer copy of the
+/// update code as bytes, which leaves that file free to replace. The type and its two methods are the
+/// contract every update code keeps.
 /// </summary>
 public sealed class UpdaterPlugin : MelonPlugin
 {
@@ -21,10 +22,12 @@ public sealed class UpdaterPlugin : MelonPlugin
 
     public override void OnPreInitialization()
     {
-        string path = Path.Combine(MelonEnvironment.UserDataDirectory, "PocketCompendium", "Updates", "PocketCompendium.UpdateCore.dll");
         try
         {
-            if (!File.Exists(path)) return;
+            string path = UpdateCodeCopies.Newer(
+                Path.Combine(MelonEnvironment.UserDataDirectory, "PocketCompendium", "Updates", UpdateCodeCopies.FileName),
+                Path.Combine(MelonEnvironment.MelonLoaderDirectory, "PocketCompendium", UpdateCodeCopies.FileName));
+            if (path == null) return;
             _code = Assembly.Load(File.ReadAllBytes(path)).GetType(CodeType);
             Call("Start");
         }

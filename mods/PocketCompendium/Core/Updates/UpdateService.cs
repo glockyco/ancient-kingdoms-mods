@@ -367,9 +367,9 @@ internal sealed class UpdateService
     private void CheckFailed() => Show(UpdateStatus.CheckFailed, null, UpdateCard.None);
 
     /// <summary>
-    /// Writes the updater plugin when it is missing and the update code when it differs from this
-    /// version's. The plugin's file is locked while the game runs it, and it never changes, so an
-    /// existing one stays.
+    /// Writes the updater plugin when it is missing, and the update code when this version's copy is newer
+    /// than both installed copies, the one written earlier and the one the MelonLoader zip carries. The
+    /// plugin's file is locked while the game runs it, so an existing one stays.
     /// </summary>
     private void WriteUpdater()
     {
@@ -377,7 +377,7 @@ internal sealed class UpdateService
         {
             if (!File.Exists(_files.Plugin)) UpdateFiles.WriteAtomically(_files.Plugin, Resource(PluginResource));
             byte[] code = Resource(CodeResource);
-            if (!File.Exists(_files.UpdateCode) || ListSignature.Sha256(File.ReadAllBytes(_files.UpdateCode)) != ListSignature.Sha256(code))
+            if (UpdateCodeCopies.IsNewer(UpdateCodeCopies.VersionOf(code), _files.UpdateCode, _files.LoaderUpdateCode))
                 UpdateFiles.WriteAtomically(_files.UpdateCode, code);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
