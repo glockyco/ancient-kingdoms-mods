@@ -8,9 +8,9 @@
 
 ## 2. Load and normalise
 
-- [ ] 2.1 Add the pydantic models, the `milldenn_market` dataset, the public `market_stalls`, `market_lists`, `market_list_items` and `market_rules` tables, and the private staging; `uv run pytest tests/test_market.py` covers round trip, a missing file and bad references
-- [ ] 2.2 Add the `market` method kind, `acquisition_market_details`, `acquisition_providers_market_stalls`, the `market_lot` quantity and yield rules and the normalizer, validation and level hint; acquisition derivation tests cover a shelf item, a find, a market-only item, an item on two shelves and a single-stack item
-- [ ] 2.3 Add redaction references, provider columns and position suppression for stalls; `uv run compendium redactions check` explains every new row, and `tests/test_redaction_acquisition.py` passes
+- [x] 2.1 Add the pydantic models, the `milldenn_market` dataset, the public `market_stalls`, `market_lists`, `market_list_items` and `market_definitions` tables, and the private staging. `uv run pytest tests/test_market.py` covers round trip, a missing file and bad references
+- [x] 2.2 Add the `market` method kind, `acquisition_market_details`, `acquisition_providers_market_stalls`, the `market_lot` quantity and yield rules and the normalizer, validation and level hint. Acquisition derivation tests cover a shelf item, a find, a market-only item, an item on two shelves and a single-stack item
+- [x] 2.3 Add redaction references, provider columns and position suppression for stalls. `uv run compendium redactions check` explains every new row, and `tests/test_redaction_acquisition.py` passes
 
 ## 3. Acquisition model on the website
 
