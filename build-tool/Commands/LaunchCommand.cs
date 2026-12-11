@@ -292,7 +292,8 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         + $"URL: {result.ReleaseUrl}. Unity version detected: {result.UnityVersion}. "
         + "Upstream publishes these releases on a weekly cadence, so it will likely appear "
         + "within days. Pass --unity-version <version> to override with a different published "
-        + "version at the cost of generating against mismatched reference assemblies.";
+        + "version at the cost of generating against mismatched reference assemblies, or place "
+        + $"UnityDependencies_{result.UnityVersion}.zip in MelonLoader's Il2CppAssemblyGenerator directory.";
 
     private static string? GetOptionValue(string[] args, string name)
     {

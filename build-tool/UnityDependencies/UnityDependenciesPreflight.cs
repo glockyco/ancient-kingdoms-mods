@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -31,6 +32,11 @@ public sealed class UnityDependenciesPreflight
     private static readonly Regex UnityVersionLine = new(
         @"^\s*UnityVersion\s*=\s*""(?<version>[^""]+)""\s*$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    // A serialized file header carries the full editor version, such as 6000.7.0f1. MelonLoader names
+    // the dependency release without the release-type suffix.
+    private static readonly Regex SerializedUnityVersion = new(
+        @"(?<version>\d{4,}\.\d+\.\d+)[abfpx]\d+\0",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private readonly HttpClient _httpClient;
 
     public UnityDependenciesPreflight(HttpClient? httpClient = null)
@@ -45,26 +51,41 @@ public sealed class UnityDependenciesPreflight
         string melonLoaderPath,
         CancellationToken cancellationToken = default)
     {
-        var configPath = Path.Combine(
-            melonLoaderPath,
-            "Dependencies",
-            "Il2CppAssemblyGenerator",
-            "Config.cfg");
+        var generatorPath = Path.Combine(melonLoaderPath, "Dependencies", "Il2CppAssemblyGenerator");
+        var configPath = Path.Combine(generatorPath, "Config.cfg");
 
-        string? unityVersion;
+        // Config.cfg names the Unity version whose dependencies are installed, which stays the old
+        // version after an engine update. The game's own data names the version MelonLoader will need.
+        string? installedVersion;
+        string? gameVersion;
         try
         {
-            unityVersion = ReadUnityVersion(configPath);
+            installedVersion = ReadUnityVersion(configPath);
+            gameVersion = ReadGameUnityVersion(Path.GetDirectoryName(Path.GetFullPath(melonLoaderPath))!);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return new(
                 UnityDependenciesPreflightStatus.CheckInconclusive,
-                Detail: $"Could not read {configPath}: {ex.Message}");
+                Detail: $"Could not read the Unity version: {ex.Message}");
         }
 
+        var unityVersion = gameVersion ?? installedVersion;
         if (unityVersion is null)
             return new(UnityDependenciesPreflightStatus.Unknown);
+
+        // MelonLoader reuses installed dependencies for the same version, and extracts an archive
+        // already in its generator directory instead of downloading one. Either covers a Unity
+        // version that has no upstream release yet.
+        var dependenciesPath = Path.Combine(generatorPath, "UnityDependencies");
+        if (installedVersion == unityVersion
+            && Directory.Exists(dependenciesPath)
+            && Directory.EnumerateFileSystemEntries(dependenciesPath).Any())
+            return new(UnityDependenciesPreflightStatus.ReleaseAvailable, unityVersion, dependenciesPath);
+
+        var localArchive = Path.Combine(generatorPath, $"UnityDependencies_{unityVersion}.zip");
+        if (File.Exists(localArchive))
+            return new(UnityDependenciesPreflightStatus.ReleaseAvailable, unityVersion, localArchive);
 
         var releaseUrl = string.Format(
             ReleaseUrlTemplate,
@@ -126,6 +147,22 @@ public sealed class UnityDependenciesPreflight
                 releaseUrl,
                 ex.Message);
         }
+    }
+
+    private static string? ReadGameUnityVersion(string gamePath)
+    {
+        var dataPath = Directory.Exists(gamePath)
+            ? Directory.EnumerateDirectories(gamePath, "*_Data").FirstOrDefault(
+                path => File.Exists(Path.Combine(path, "globalgamemanagers")))
+            : null;
+        if (dataPath is null)
+            return null;
+
+        using var stream = File.OpenRead(Path.Combine(dataPath, "globalgamemanagers"));
+        var header = new byte[256];
+        var read = stream.Read(header, 0, header.Length);
+        var match = SerializedUnityVersion.Match(System.Text.Encoding.ASCII.GetString(header, 0, read));
+        return match.Success ? match.Groups["version"].Value : null;
     }
 
     private static string? ReadUnityVersion(string configPath)
