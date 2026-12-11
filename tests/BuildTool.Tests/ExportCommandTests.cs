@@ -97,7 +97,10 @@ public class ExportCommandTests
         var result = await command.RunAsync(new ExportCommand.Settings(), TestContext.Current.CancellationToken);
 
         Assert.Equal(ExitCodes.ReadinessFailed, result);
-        Assert.Contains("UnityDependencies_6000.3.17.zip", resultStore.ErrorDetails?.ToString());
+        var message = resultStore.ErrorDetails?.ToString();
+        Assert.Contains("UnityDependencies_6000.3.17.zip", message);
+        Assert.Contains("starts without mods", message);
+        Assert.Contains("[Pocket_Compendium_Updater] lines in MelonLoader/Latest.log", message);
         Directory.Delete(tempRoot, recursive: true);
     }
 

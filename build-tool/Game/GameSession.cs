@@ -7,7 +7,6 @@ using BuildTool.Abstractions;
 using BuildTool.Configuration;
 using BuildTool.HotRepl;
 using BuildTool.Output;
-using BuildTool.UnityDependencies;
 
 namespace BuildTool.Game;
 
@@ -28,9 +27,6 @@ internal sealed record GameSessionRequest
     /// <summary>Ask Steam to bring the game current before launching.</summary>
     public bool RunSteamUpdate { get; init; }
 
-    /// <summary>Override the Unity version MelonLoader generates against.</summary>
-    public string? UnityVersionOverride { get; init; }
-
     /// <summary>What the session is for, used in the banner it prints.</summary>
     public required string Purpose { get; init; }
 }
@@ -50,20 +46,17 @@ internal sealed class GameSession
 
     private readonly LocalConfig _config;
     private readonly IProcessRunner _runner;
-    private readonly UnityDependenciesPreflight _unityDependenciesPreflight;
     private readonly Func<Uri, CancellationToken, Task<bool>> _endpointAnswers;
     private readonly Func<string, bool> _relevantProcessExists;
 
     internal GameSession(
         LocalConfig config,
         IProcessRunner runner,
-        UnityDependenciesPreflight? unityDependenciesPreflight = null,
         Func<Uri, CancellationToken, Task<bool>>? endpointAnswers = null,
         Func<string, bool>? relevantProcessExists = null)
     {
         _config = config;
         _runner = runner;
-        _unityDependenciesPreflight = unityDependenciesPreflight ?? new UnityDependenciesPreflight();
         _endpointAnswers = endpointAnswers ?? ((endpoint, cancellationToken) =>
             HotReplEndpointProbe.AnswersAsync(
                 endpoint, TimeSpan.FromSeconds(1), cancellationToken));
@@ -145,13 +138,6 @@ internal sealed class GameSession
                 }
             }
 
-            var preflightFailure = await CheckUnityDependenciesAsync(request, cancellationToken);
-            if (preflightFailure != null)
-            {
-                failure = preflightFailure;
-                goto FinishSession;
-            }
-
             var preLaunchFailure = await RefuseIfOccupiedAsync(
                 endpoint, cancellationToken, checkProcess: true);
             if (preLaunchFailure is not null)
@@ -164,10 +150,8 @@ internal sealed class GameSession
             ProcessRequest launch;
             try
             {
-                var gameArgs = request.UnityVersionOverride is null
-                    ? Array.Empty<string>()
-                    : new[] { "--melonloader.unityversion", request.UnityVersionOverride };
-                launch = AddSessionToken(GameLauncher.BuildLaunchRequest(_config, gameArgs), sessionToken);
+                launch = AddSessionToken(
+                    GameLauncher.BuildLaunchRequest(_config, Array.Empty<string>()), sessionToken);
             }
             catch (InvalidOperationException exception)
             {
@@ -346,34 +330,6 @@ internal sealed class GameSession
 
     private async Task<int> UpdateCommandBridge(CancellationToken cancellationToken)
         => await Commands.UpdateCommand.RunSteamUpdateAsync(_config, _runner, cancellationToken);
-
-    private async Task<GameSessionFailure?> CheckUnityDependenciesAsync(
-        GameSessionRequest request, CancellationToken cancellationToken)
-    {
-        if (request.UnityVersionOverride is not null)
-        {
-            Console.Error.WriteLine(
-                $"WARNING: --unity-version {request.UnityVersionOverride} override supplied. "
-                + "MelonLoader reference assemblies may not match the running game.");
-            return null;
-        }
-
-        var preflight = await _unityDependenciesPreflight.CheckAsync(
-            _config.MelonLoaderPath, cancellationToken);
-
-        if (preflight.Status == UnityDependenciesPreflightStatus.ReleaseMissing)
-            return new GameSessionFailure(ExitCodes.Unreachable, MissingReleaseMessage(preflight));
-
-        if (preflight.Status == UnityDependenciesPreflightStatus.CheckInconclusive)
-        {
-            Console.Error.WriteLine(
-                "Warning: Could not verify the MelonLoader UnityDependencies release "
-                + $"{preflight.UnityVersion ?? "for the detected Unity version"}; proceeding. "
-                + (preflight.Detail ?? "The upstream check was inconclusive."));
-        }
-
-        return null;
-    }
 
     /// <summary>Empties the log so streaming shows only this session.</summary>
     private string TruncateLog()
@@ -569,33 +525,27 @@ internal sealed class GameSession
 
     private static string? TryDetectFatalMelonLoaderError(string logText)
     {
+        const string guidance = "The Pocket Compendium update code builds this archive from the game's "
+            + "server folder when it ships the same Unity version as the game. If it does not, the game "
+            + "starts without mods. Check the [Pocket_Compendium_Updater] lines in MelonLoader/Latest.log "
+            + "for the reason.";
+
         if (logText.Contains("UnityDependencies_", StringComparison.OrdinalIgnoreCase)
             && logText.Contains("does not Exist!", StringComparison.OrdinalIgnoreCase))
         {
             var match = Regex.Match(logText, @"UnityDependencies_[^\\/\s]+\.zip",
                 RegexOptions.IgnoreCase);
-            var dependency = match.Success ? match.Value : "UnityDependencies_<unity-version>.zip";
+            var dependency = match.Success ? match.Value : "UnityDependencies_*.zip";
             return "MelonLoader failed before HotRepl startup: missing Unity dependency "
-                + $"{dependency}. Download Managed.zip from the matching "
-                + "LavaGang/MelonLoader.UnityDependencies release and save it with that filename "
-                + "under MelonLoader/Dependencies/Il2CppAssemblyGenerator, then rerun.";
+                + $"{dependency}. {guidance}";
         }
 
         if (logText.Contains("Failed to Process UnityDependencies", StringComparison.OrdinalIgnoreCase))
         {
-            return "MelonLoader failed before HotRepl startup while processing Unity dependencies. "
-                + "Refresh the matching UnityDependencies_<unity-version>.zip from "
-                + "LavaGang/MelonLoader.UnityDependencies, then rerun.";
+            return "MelonLoader failed before HotRepl startup while processing the UnityDependencies_*.zip "
+                + $"archive. {guidance}";
         }
 
         return null;
     }
-
-    private static string MissingReleaseMessage(UnityDependenciesPreflightResult result) =>
-        "MelonLoader UnityDependencies release check returned 404. "
-        + $"URL: {result.ReleaseUrl}. Unity version detected: {result.UnityVersion}. "
-        + "Upstream publishes these releases on a weekly cadence, so it will likely appear "
-        + "within days. Pass --unity-version <version> to override with a different published "
-        + "version at the cost of generating against mismatched reference assemblies, or place "
-        + $"UnityDependencies_{result.UnityVersion}.zip in MelonLoader's Il2CppAssemblyGenerator directory.";
 }

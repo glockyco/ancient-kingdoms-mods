@@ -101,7 +101,7 @@ public sealed class GameSessionTests : IDisposable
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
-    public async Task RefusesEndpointOccupiedAfterOwnershipOrPreflight(int occupiedProbe)
+    public async Task RefusesEndpointOccupiedAfterOwnershipOrBeforeLaunch(int occupiedProbe)
     {
         var runner = new FakeProcessRunner();
         var endpointCalls = 0;
@@ -273,7 +273,6 @@ public sealed class GameSessionTests : IDisposable
     private static GameSessionRequest Request() => new()
     {
         Purpose = "test session",
-        UnityVersionOverride = "6000.3.23f1",
     };
 
     private static FakeProcessRunner BlockingRunner(out Func<bool> wasCancelled)

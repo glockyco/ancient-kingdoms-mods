@@ -8,7 +8,6 @@ using BuildTool.Configuration;
 using BuildTool.Game;
 using BuildTool.HotRepl;
 using BuildTool.Output;
-using BuildTool.UnityDependencies;
 using Spectre.Console.Cli;
 
 namespace BuildTool.Commands;
@@ -19,7 +18,6 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
     private readonly LocalConfig _config;
     private readonly IProcessRunner _runner;
     private readonly CommandResultStore _resultStore;
-    private readonly UnityDependenciesPreflight _unityDependenciesPreflight;
     private readonly Func<HotReplRunnerOptions, CancellationToken, Task<ExportRunnerResult>> _exportRunner;
     private readonly Func<Uri, CancellationToken, Task<bool>>? _endpointAnswers;
     private readonly Func<string, bool>? _relevantProcessExists;
@@ -32,8 +30,7 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
             LocalConfigLoader.Load(
                 Path.Combine(Directory.GetCurrentDirectory(), "Local.props")),
             new CliWrapProcessRunner(),
-            new CommandResultStore(),
-            unityDependenciesPreflight: new UnityDependenciesPreflight())
+            new CommandResultStore())
     {
     }
 
@@ -45,7 +42,6 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         TimeSpan? hotReplReadinessTimeout = null,
         TimeSpan? hotReplPollInterval = null,
         Func<HotReplRunnerOptions, CancellationToken, Task<ExportRunnerResult>>? exportRunner = null,
-        UnityDependenciesPreflight? unityDependenciesPreflight = null,
         Func<Uri, CancellationToken, Task<bool>>? endpointAnswers = null,
         Func<string, bool>? relevantProcessExists = null)
     {
@@ -53,7 +49,6 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         _config                     = config;
         _runner                     = runner;
         _resultStore                = resultStore ?? new CommandResultStore();
-        _unityDependenciesPreflight = unityDependenciesPreflight ?? new UnityDependenciesPreflight();
         _hotReplReadinessTimeout    = hotReplReadinessTimeout;
         _hotReplPollInterval        = hotReplPollInterval;
         _exportRunner               = exportRunner ?? RunHotReplExportAsync;
@@ -70,10 +65,6 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         [CommandOption("--update")]
         [Description("Ask Steam to bring the game current before exporting.")]
         public bool Update { get; set; }
-
-        [CommandOption("--unity-version <VERSION>")]
-        [Description("Override the Unity version used for MelonLoader reference assemblies.")]
-        public string? UnityVersion { get; set; }
     }
 
     internal Task<int> RunAsync(Settings settings, CancellationToken cancellationToken = default) =>
@@ -94,12 +85,11 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         };
 
         var session = new GameSession(
-            _config, _runner, _unityDependenciesPreflight, _endpointAnswers, _relevantProcessExists);
+            _config, _runner, _endpointAnswers, _relevantProcessExists);
         var outcome = await session.RunAsync(
             new GameSessionRequest
             {
                 RunSteamUpdate = settings.Update,
-                UnityVersionOverride = settings.UnityVersion,
                 Purpose = "HotRepl export",
             },
             ct => _exportRunner(runnerOptions, ct),
