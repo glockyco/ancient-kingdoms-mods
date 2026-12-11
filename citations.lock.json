@@ -11,6 +11,9 @@
     "AmbientAdventurer.cs:ApplyStats": {
       "span": 0
     },
+    "AmbientAdventurer.cs:CmdBuyMarketLot": {
+      "span": 0
+    },
     "AmbientAdventurer.cs:FinishGatheringActivity": {
       "span": 0
     },
@@ -24,6 +27,9 @@
       "span": 0
     },
     "AmbientAdventurer.cs:OnInteract": {
+      "span": 0
+    },
+    "AmbientAdventurer.cs:TickMarketStall": {
       "span": 0
     },
     "AmbientAdventurer.cs:UserCode_CmdGreetTraveler__NetworkConnectionToClient": {
@@ -51,6 +57,9 @@
       "span": 0
     },
     "AmbientWorldPopulation.cs:IsUnobserved": {
+      "span": 0
+    },
+    "AmbientWorldPopulation.cs:PopulateMarketStands": {
       "span": 0
     },
     "AmbientWorldPopulation.cs:Spawn": {
@@ -2399,6 +2408,18 @@
       "span": 0
     },
     "MercenarySummonSkill.cs:UsesReaper": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:Draw": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:Pick": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:RollFind": {
+      "span": 0
+    },
+    "MilldennMarketLot.cs:AfterSale": {
       "span": 0
     },
     "Monster.cs:1043-1063": {

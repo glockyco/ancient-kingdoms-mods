@@ -1,0 +1,159 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Il2Cpp;
+using MelonLoader;
+using Newtonsoft.Json.Linq;
+using DataExporter.Models;
+using NativeBestiary = Il2CppSystem.Collections.Generic.IReadOnlyList<Il2Cpp.Monster>;
+using NativeItems = Il2CppSystem.Collections.Generic.List<Il2Cpp.ScriptableItem>;
+using Random = UnityEngine.Random;
+
+namespace DataExporter.Exporters;
+
+internal sealed class MilldennMarketExporter : BaseExporter
+{
+    private static readonly string[] ShelfIds =
+    {
+        "potions", "plants", "ores", "gems", "equipment_quality_0", "equipment_quality_1",
+        "equipment_quality_2", "equipment_quality_3", "provisions", "sundries",
+    };
+
+    public MilldennMarketExporter(MelonLogger.Instance logger, string exportPath) : base(logger, exportPath) { }
+
+    public override void Export()
+    {
+        var bosses = GameManager.singleton?.elitesBosses;
+        if (bosses == null || bosses.Count == 0)
+            throw new InvalidOperationException("Milldenn Market requires the loaded boss bestiary.");
+        var bestiary = bosses.Cast<NativeBestiary>();
+
+        var stands = AmbientWorldPopulation.marketStands;
+        var fountain = AmbientWorldPopulation.marketFountain;
+        // The fountain's authored zone boundary identifies the market's zone and sub-zone.
+        var zone = GetZoneInfoFromPosition(fountain);
+        if (string.IsNullOrEmpty(zone.ZoneId) || string.IsNullOrEmpty(zone.SubZoneId))
+            throw new InvalidOperationException("Milldenn Market fountain has no zone or sub-zone.");
+        var data = new MilldennMarketData(zone.ZoneId, zone.SubZoneId, new Point2(fountain.x, fountain.y), stands.Length);
+        if (stands.Length < data.stall_count_min)
+            throw new InvalidOperationException($"Milldenn Market has only {stands.Length} stands.");
+        for (var i = 0; i < stands.Length; i++)
+        {
+            var stand = stands[i];
+            data.stalls.Add(new(i, stand.x, stand.y,
+                MilldennMarketRows.StaffedProbability(i, data.stall_count_min, data.stall_count_max)));
+        }
+
+        var items = ReadItems();
+        var savedRandom = Random.state;
+        try
+        {
+            MilldennMarketGoods.ResetCatalog();
+            var shelves = MilldennMarketGoods.BuildCatalog(bestiary);
+            var weights = MilldennMarketGoods.weights;
+            if (shelves.Length != ShelfIds.Length || weights.Length != shelves.Length)
+                throw new InvalidOperationException($"Milldenn Market expected {ShelfIds.Length} shelves with weights, got {shelves.Length} shelves and {weights.Length} weights.");
+            for (var i = 0; i < shelves.Length; i++)
+                data.lists.Add(ReadList(ShelfIds[i], MilldennMarketRows.Shelf, i,
+                    MilldennMarketRules.ShelfCategory(i), weights[i], shelves[i]));
+            data.lists.Add(ReadList(MilldennMarketRows.Finds, MilldennMarketRows.Finds, null,
+                MilldennMarketRules.FindCategory, null, MilldennMarketGoods.finds));
+            data.lists.Add(ReadList(MilldennMarketRows.MarketFinds, MilldennMarketRows.MarketFinds, null,
+                MilldennMarketRules.FindCategory, null, MilldennMarketGoods.marketFinds));
+            MilldennMarketRows.ValidateReferences(data, items);
+            VerifyDraws(data, items, bestiary);
+        }
+        finally
+        {
+            Random.state = savedRandom;
+            MilldennMarketGoods.ResetCatalog();
+        }
+        WriteJson(data, "milldenn_market.json");
+    }
+
+    private static MilldennMarketList ReadList(string id, string kind, int? index, int category, int? weight, NativeItems stock)
+    {
+        if (stock == null)
+            throw new InvalidOperationException($"Milldenn Market list '{id}' is missing.");
+        var items = new List<string>(stock.Count);
+        for (var i = 0; i < stock.Count; i++)
+        {
+            var item = stock[i];
+            if (item == null || string.IsNullOrEmpty(item.name))
+                throw new InvalidOperationException($"Milldenn Market list '{id}' has an unnamed item at index {i}.");
+            items.Add(SanitizeId(item.name));
+        }
+        var (min, max) = MilldennMarketRules.QuantityRange(category);
+        return new MilldennMarketList(id, kind, index, category, weight, min, max, items);
+    }
+
+    private Dictionary<string, MilldennMarketRows.Item> ReadItems()
+    {
+        var rows = JArray.Parse(File.ReadAllText(Path.Combine(ExportPath, "items.json")));
+        var items = new Dictionary<string, MilldennMarketRows.Item>(rows.Count, StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            var id = row.Value<string>("id") ?? throw new InvalidOperationException("items.json: missing entity id.");
+            var stack = row.Value<int?>("max_stack") ?? throw new InvalidOperationException($"items.json: '{id}' has no stack limit.");
+            var price = row.Value<long?>("buy_price") ?? throw new InvalidOperationException($"items.json: '{id}' has no buy price.");
+            items.Add(id, new(stack, price));
+        }
+        return items;
+    }
+
+    private void VerifyDraws(MilldennMarketData data, IReadOnlyDictionary<string, MilldennMarketRows.Item> items, NativeBestiary bestiary)
+    {
+        const int ordinarySeeds = 8, maxSeeds = 4096;
+        var untestedFinds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var list in data.lists)
+            if (list.kind != MilldennMarketRows.Shelf && list.item_ids.Count > 0)
+                untestedFinds.Add(list.kind);
+        var checkedSeeds = 0;
+        for (var seed = 0; seed < maxSeeds && (seed < ordinarySeeds || untestedFinds.Count != 0); seed++)
+        {
+            Random.InitState(seed);
+            var kind = MilldennMarketRows.FindKind(data, data.find_dt_first_seconds, Random.value);
+            var coversFind = kind != null && untestedFinds.Remove(kind);
+            if (seed >= ordinarySeeds && !coversFind)
+                continue;
+            VerifySeed(data, items, bestiary, seed, seed < ordinarySeeds ? 8 : 1);
+            checkedSeeds++;
+        }
+        if (untestedFinds.Count != 0)
+            throw new InvalidOperationException($"Milldenn Market parity found no seed in 0..{maxSeeds - 1} for: {string.Join(", ", untestedFinds)}.");
+        Logger.Msg($"Milldenn Market draw parity passed for {checkedSeeds} seeds, including every non-empty find list.");
+    }
+
+    private static void VerifySeed(MilldennMarketData data, IReadOnlyDictionary<string, MilldennMarketRows.Item> items,
+        NativeBestiary bestiary, int seed, int draws)
+    {
+        var expected = new MilldennMarketRows.Lot[draws];
+        MilldennMarketGoods.ResetCatalog();
+        Random.InitState(seed);
+        double now = 0;
+        var version = 0;
+        for (var i = 0; i < draws; i++)
+        {
+            var lot = MilldennMarketGoods.Draw(0, version, now, bestiary, out var category);
+            if (!GameManager.cacheItems.TryGetValue(lot.itemHash, out var item) || item == null)
+                throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game returned unknown item hash {lot.itemHash}.");
+            expected[i] = new(category, SanitizeId(item.name), lot.quantity, lot.gold, lot.endsAt);
+            version = lot.version;
+            now = lot.endsAt;
+        }
+
+        MilldennMarketGoods.ResetCatalog();
+        Random.InitState(seed);
+        var stock = new MilldennMarketRows.Stock();
+        now = 0;
+        for (var i = 0; i < draws; i++)
+        {
+            var actual = stock.Draw(data, items, now, static () => Random.value, Random.Range);
+            if (actual != expected[i])
+                throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game {expected[i]}, model {actual}.");
+            now = expected[i].EndsAt;
+        }
+    }
+}

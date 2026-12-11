@@ -2,9 +2,9 @@
 
 ## 1. Export the market
 
-- [ ] 1.1 Add `MilldennMarketData` and the pure `MilldennMarketRows` (validation and the draw model on an injected random source) with `MilldennMarketRowsTests`: reference round trip, missing item, empty shelf, duplicate entries, a single-stack quantity cap and empty-find fall-through; `dotnet test tests/DataExporter.Tests` passes
-- [ ] 1.2 Add `MilldennMarketExporter`: build the game's catalog, read stands, weights, finds and market-only items, declare the literal rule values with citations, run the seeded parity probe that restores `Random.state` and resets the catalog, and register `milldenn_market.json` in `CreateCatalog`; a real `build-tool export --update` writes the file and its manifest entry, and the probe passes
-- [ ] 1.3 Record the reference to the market file in `skill://export-game-data` only if the registration contract changes; otherwise verify that no document names the file list
+- [x] 1.1 Add `MilldennMarketData` and the pure `MilldennMarketRows` (validation and the draw model on an injected random source) with `MilldennMarketRowsTests`: reference round trip, missing item, empty shelf, duplicate entries, a single-stack quantity cap and empty-find fall-through; `dotnet test tests/DataExporter.Tests` passes
+- [x] 1.2 Add `MilldennMarketExporter`: build the game's catalog, read stands, weights, finds and market-only items, declare the literal rule values with citations, run the seeded parity probe that restores `Random.state` and resets the catalog, and register `milldenn_market.json` in `CreateCatalog`; a real `build-tool export --update` writes the file and its manifest entry, and the probe passes
+- [x] 1.3 Record the reference to the market file in `skill://export-game-data` only if the registration contract changes; otherwise verify that no document names the file list
 
 ## 2. Load and normalise
 
