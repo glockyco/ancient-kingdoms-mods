@@ -2,6 +2,8 @@
 
 Download the fixed MelonLoader (40 MB zip) and Pocket Compendium (PocketCompendium.dll). The official MelonLoader doesn't work with the current game.
 
+- After a game update: if MelonLoader shows an error when the game starts, such as "Failed to Download UnityDependencies", download the zip again and follow the steps below. Pocket Compendium and its settings stay, and so do the Wine setting or Launch Options from your first install, so skip those.
+
 ## Open the Game Folder
 
 - Windows, Steam Deck or Linux: close the game. In Steam, right-click Ancient Kingdoms, then choose Manage, then Browse local files.
@@ -11,14 +13,14 @@ Download the fixed MelonLoader (40 MB zip) and Pocket Compendium (PocketCompend
 
 ## Install MelonLoader
 
-Extract the zip and copy everything inside it into the game folder, so that MelonLoader, Mods and version.dll sit next to ancientkingdoms.exe. If you are asked, merge the Mods folders.
+Extract the zip. Copy its MelonLoader folder and version.dll into the game folder, next to ancientkingdoms.exe. Copy its Mods folder there too. If the game folder already has a Mods folder, copy only the FieldDefaultValueHookFix.dll inside the zip's Mods folder into it instead, and replace the old copy.
 
 - Mac with CrossOver: in CrossOver, select the game's bottle and click Wine Configuration under Control Panels. On the Libraries tab, type version, click Add, check that the list shows "version (native, builtin)", and click OK.
 - Steam Deck or Linux: in Steam, right-click Ancient Kingdoms, choose Properties, and set the Launch Options to `WINEDLLOVERRIDES="version=n,b" %command%`
 
 ## Add Pocket Compendium
 
-Copy PocketCompendium.dll into the Mods folder. The zip already put FieldDefaultValueHookFix.dll there, which stops a crash when you enter the world, so keep it. If the Mods folder has BossTracker.dll, BossSkillTracker.dll or BetterBestiary.dll, delete them.
+Copy PocketCompendium.dll into the Mods folder, unless it is already there. The zip already put FieldDefaultValueHookFix.dll there, which stops a crash when you enter the world, so keep it. If the Mods folder has BossTracker.dll, BossSkillTracker.dll or BetterBestiary.dll, delete them.
 
 ## Start the Game
 
