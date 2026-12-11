@@ -1858,11 +1858,72 @@ CREATE TABLE pet_skills (
     PRIMARY KEY (pet_id, skill_id, skill_index)
 );
 
+CREATE TABLE market_definitions (
+    id TEXT PRIMARY KEY CHECK (id = 'milldenn_market'),
+    zone_id TEXT NOT NULL REFERENCES zones(id),
+    sub_zone_id TEXT NOT NULL REFERENCES zone_triggers(id),
+    fountain_x REAL,
+    fountain_y REAL,
+    stall_count_min INTEGER NOT NULL,
+    stall_count_max INTEGER NOT NULL,
+    trader_level_min INTEGER NOT NULL,
+    trader_level_max INTEGER NOT NULL,
+    lot_seconds_min INTEGER NOT NULL,
+    lot_seconds_max INTEGER NOT NULL,
+    sold_seconds_min INTEGER NOT NULL,
+    sold_seconds_max INTEGER NOT NULL,
+    corpse_seconds INTEGER NOT NULL,
+    call_seconds_min INTEGER NOT NULL,
+    call_seconds_max INTEGER NOT NULL,
+    price_percent_min INTEGER NOT NULL,
+    price_percent_max INTEGER NOT NULL,
+    find_time_constant_seconds INTEGER NOT NULL,
+    find_dt_max_seconds INTEGER NOT NULL,
+    find_dt_first_seconds INTEGER NOT NULL,
+    market_find_factor REAL NOT NULL,
+    buy_range REAL NOT NULL
+);
+CREATE TABLE market_stalls (
+    id TEXT PRIMARY KEY,
+    market_id TEXT NOT NULL REFERENCES market_definitions(id),
+    stall_index INTEGER NOT NULL CHECK (stall_index >= 0),
+    position_x REAL,
+    position_y REAL,
+    zone_id TEXT NOT NULL REFERENCES zones(id),
+    sub_zone_id TEXT NOT NULL REFERENCES zone_triggers(id),
+    staffed_probability REAL NOT NULL CHECK (staffed_probability BETWEEN 0 AND 1),
+    UNIQUE (market_id, stall_index)
+);
+CREATE TABLE market_lists (
+    id TEXT PRIMARY KEY,
+    market_id TEXT NOT NULL REFERENCES market_definitions(id),
+    kind TEXT NOT NULL CHECK (kind IN ('shelf','finds','market_finds')),
+    list_order INTEGER NOT NULL CHECK (list_order >= 0),
+    shelf_index INTEGER CHECK (shelf_index >= 0),
+    category INTEGER NOT NULL,
+    weight INTEGER CHECK (weight > 0),
+    quantity_min INTEGER NOT NULL CHECK (quantity_min > 0),
+    quantity_max INTEGER NOT NULL CHECK (quantity_max >= quantity_min),
+    item_count INTEGER NOT NULL CHECK (item_count >= 0),
+    UNIQUE (market_id, list_order),
+    UNIQUE (market_id, shelf_index),
+    CHECK ((kind='shelf' AND shelf_index IS NOT NULL AND weight IS NOT NULL AND item_count > 0)
+        OR (kind!='shelf' AND shelf_index IS NULL AND weight IS NULL AND quantity_max=1))
+);
+CREATE TABLE market_list_items (
+    list_id TEXT NOT NULL REFERENCES market_lists(id),
+    ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
+    item_id TEXT NOT NULL REFERENCES items(id),
+    PRIMARY KEY (list_id, ordinal)
+);
+CREATE INDEX idx_market_stalls_zone ON market_stalls(zone_id);
+CREATE INDEX idx_market_list_items_item ON market_list_items(item_id);
+
 -- Canonical acquisition facts. Private staging is consumed before closure.
 CREATE TABLE acquisition_methods (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
-    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    kind TEXT NOT NULL CHECK (kind IN ('kill','vendor','market','quest_accept','quest_complete','altar_activate','recipe','gather','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
+    rule_id TEXT NOT NULL CHECK (rule_id IN ('monster_loot','boss_loot','altar_final_loot','placeholder_loot','lootless','vendor','market','quest_accept','quest_complete','altar_activate','crafting','cooking','alchemy','scribing','herbalism','mining','fishing','radiant','gather_fixed','world_chest','portable_chest','pack_use','merge','fragment','augment_upgrade','chambers_guardian','treasure_dig','blessing','essence','creation','housing','cap_xp')),
     setup_method_id TEXT REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     rooted INTEGER NOT NULL DEFAULT 0 CHECK (rooted IN (0,1)),
     source_level_hint INTEGER
@@ -1871,7 +1932,7 @@ CREATE TABLE acquisition_cost_groups (
     id TEXT PRIMARY KEY,
     method_id TEXT NOT NULL REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     phase TEXT NOT NULL CHECK (phase IN ('activate','purchase','accept','complete','attempt','use','exchange','entry')),
-    quantity_rule TEXT NOT NULL CHECK (quantity_rule IN ('fixed','all_carried','quest_completion')),
+    quantity_rule TEXT NOT NULL CHECK (quantity_rule IN ('fixed','all_carried','quest_completion','market_lot')),
     consumption_rule TEXT NOT NULL CHECK (consumption_rule IN ('on_success','before_roll','after_outer_success','quest_inventory_then_equipped','replace_carried_stack')),
     selection_rule TEXT NOT NULL DEFAULT 'always' CHECK (selection_rule IN ('always','chest_key_first','chest_lockpick_fallback'))
 );
@@ -1895,7 +1956,7 @@ CREATE TABLE acquisition_outputs (
     item_id TEXT REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED,
     amount_min INTEGER,
     amount_max INTEGER,
-    yield_rule TEXT NOT NULL CHECK (yield_rule IN ('fixed','uniform_inclusive','uniform_upper_exclusive','all_carried','extra_gather','radiant','pool')),
+    yield_rule TEXT NOT NULL CHECK (yield_rule IN ('fixed','uniform_inclusive','uniform_upper_exclusive','all_carried','extra_gather','radiant','pool','market_lot')),
     delivery TEXT NOT NULL CHECK (delivery IN ('inventory','keyring','equipment','corpse','placed_structure','quest_progress')),
     slot INTEGER,
     condition_slot INTEGER,
@@ -1903,6 +1964,7 @@ CREATE TABLE acquisition_outputs (
     UNIQUE (method_id,ordinal),
     CHECK (resource_kind != 'gold' OR (item_id IS NULL AND withheld=0)),
     CHECK (yield_rule != 'fixed' OR (amount_min IS NOT NULL AND amount_max IS NOT NULL AND amount_min > 0 AND amount_min=amount_max)),
+    CHECK (yield_rule != 'market_lot' OR (amount_min IS NOT NULL AND amount_max IS NOT NULL AND amount_min > 0 AND amount_max >= amount_min)),
     CHECK (slot IS NULL OR (delivery='equipment' AND slot>=0)),
     CHECK (condition_slot IS NULL OR condition_slot>=0)
 );
@@ -2088,6 +2150,14 @@ CREATE TABLE acquisition_housing_details (
     id TEXT PRIMARY KEY REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     structure_item_id TEXT NOT NULL REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED
 );
+CREATE TABLE acquisition_market_details (
+    id TEXT PRIMARY KEY REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
+    market_id TEXT NOT NULL REFERENCES market_definitions(id) DEFERRABLE INITIALLY DEFERRED,
+    list_id TEXT NOT NULL REFERENCES market_lists(id) DEFERRABLE INITIALLY DEFERRED,
+    offered_item_id TEXT NOT NULL REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED,
+    multiplicity INTEGER NOT NULL CHECK (multiplicity > 0),
+    UNIQUE (list_id, offered_item_id)
+);
 CREATE TABLE acquisition_cap_xp_details (
     id TEXT PRIMARY KEY REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     reward_item_id TEXT NOT NULL REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED
@@ -2161,6 +2231,13 @@ CREATE TABLE acquisition_providers_chambers (
     method_id TEXT NOT NULL REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
     chambers_id TEXT NOT NULL REFERENCES chambers_definitions(id) DEFERRABLE INITIALLY DEFERRED,
     offer_index INTEGER CHECK (offer_index IS NULL OR offer_index >= 0)
+);
+CREATE TABLE acquisition_providers_market_stalls (
+    id TEXT PRIMARY KEY,
+    method_id TEXT NOT NULL REFERENCES acquisition_methods(id) DEFERRABLE INITIALLY DEFERRED,
+    market_stall_id TEXT NOT NULL REFERENCES market_stalls(id) DEFERRABLE INITIALLY DEFERRED,
+    offer_index INTEGER CHECK (offer_index IS NULL),
+    UNIQUE (method_id, market_stall_id)
 );
 CREATE TABLE acquisition_providers_treasure_locations (
     id TEXT PRIMARY KEY,
@@ -2391,6 +2468,9 @@ CREATE TABLE _acquisition_input_game_config (
 CREATE TABLE _acquisition_input_chambers (
     id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
 );
+CREATE TABLE _acquisition_input_market (
+    id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
+);
 
 CREATE INDEX idx_acquisition_methods_setup ON acquisition_methods(setup_method_id);
 CREATE INDEX idx_acquisition_cost_groups_method ON acquisition_cost_groups(method_id);
@@ -2431,6 +2511,7 @@ CREATE INDEX idx_acquisition_treasure_details_location ON acquisition_treasure_d
 CREATE INDEX idx_acquisition_treasure_details_map ON acquisition_treasure_details(map_item_id);
 CREATE INDEX idx_acquisition_creation_details_class ON acquisition_creation_details(class_id);
 CREATE INDEX idx_acquisition_housing_details_item ON acquisition_housing_details(structure_item_id);
+CREATE INDEX idx_acquisition_market_details_item ON acquisition_market_details(offered_item_id);
 CREATE INDEX idx_acquisition_cap_xp_details_item ON acquisition_cap_xp_details(reward_item_id);
 CREATE INDEX idx_acquisition_altar_details_altar ON acquisition_altar_details(altar_id);
 CREATE INDEX idx_acquisition_providers_monster_spawns_method ON acquisition_providers_monster_spawns(method_id);
@@ -2453,6 +2534,7 @@ CREATE INDEX idx_acquisition_providers_items_method ON acquisition_providers_ite
 CREATE INDEX idx_acquisition_providers_items_target ON acquisition_providers_items(item_id);
 CREATE INDEX idx_acquisition_providers_classes_method ON acquisition_providers_classes(method_id);
 CREATE INDEX idx_acquisition_providers_classes_target ON acquisition_providers_classes(class_id);
+CREATE INDEX idx_acquisition_providers_market_stalls_target ON acquisition_providers_market_stalls(market_stall_id);
 CREATE INDEX idx_acquisition_providers_treasure_locations_method ON acquisition_providers_treasure_locations(method_id);
 CREATE INDEX idx_acquisition_providers_treasure_locations_target ON acquisition_providers_treasure_locations(treasure_location_id);
 CREATE INDEX idx_acquisition_home_providers_method ON acquisition_home_providers(method_id);

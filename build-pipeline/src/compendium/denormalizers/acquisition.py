@@ -24,6 +24,7 @@ STAGING_FAMILIES = (
     "scribing_tables",
     "game_config",
     "chambers",
+    "market",
 )
 RULES = {
     "kill": {
@@ -39,6 +40,7 @@ RULES = {
         kind: {kind}
         for kind in (
             "vendor",
+            "market",
             "quest_accept",
             "quest_complete",
             "altar_activate",
@@ -73,10 +75,12 @@ PROVIDERS = {
     "classes": "class_id",
     "treasure_locations": "treasure_location_id",
     "chambers": "chambers_id",
+    "market_stalls": "market_stall_id",
 }
 DETAILS = {
     "kill": "kill",
     "vendor": "vendor",
+    "market": "market",
     "quest_accept": "quest",
     "quest_complete": "quest",
     "altar_activate": "altar",
@@ -1490,6 +1494,41 @@ class _Normalizer:
                 condition=ordinal,
             )
 
+    def market_lots(self) -> None:
+        stalls = defaultdict(list)
+        for market, stall in self.conn.execute(
+            "SELECT market_id,id FROM market_stalls ORDER BY stall_index"
+        ):
+            stalls[market].append(stall)
+        for stock in self.inputs["market"]:
+            market, list_id = stock["market_id"], stock["id"]
+            for item, multiplicity in stock["multiplicities"].items():
+                method = self.method("market", [list_id, item])
+                self.detail(
+                    "market",
+                    method,
+                    market_id=market,
+                    list_id=list_id,
+                    offered_item_id=item,
+                    multiplicity=multiplicity,
+                )
+                for stall in stalls[market]:
+                    self.provider("market_stalls", method, stall)
+                self.cost(
+                    method,
+                    "purchase",
+                    [(None, self.items[item]["buy_price"], "currency")],
+                    quantity="market_lot",
+                )
+                self.output(
+                    method,
+                    item,
+                    stock["quantity_min"],
+                    stock["quantity_max"],
+                    rule="market_lot",
+                    delivery="inventory",
+                )
+
     def gathering(self) -> None:
         methods: dict[tuple[str, str], str] = {}
         placed_resources = {
@@ -1727,6 +1766,7 @@ def normalize(conn: sqlite3.Connection) -> None:
     normalizer.global_grants()
     normalizer.monsters_and_events()
     normalizer.chambers_run()
+    normalizer.market_lots()
     normalizer.gathering()
     for family in STAGING_FAMILIES:
         conn.execute(f'DROP TABLE "_acquisition_input_{family}"')
@@ -1979,6 +2019,16 @@ def _physical_seeds(conn: sqlite3.Connection) -> tuple[set[str], dict[str, int]]
     """,
     ):
         add(row["method_id"], row["minimum_level"])
+    for method, level in conn.execute(
+        """
+        SELECT p.method_id,d.trader_level_min
+        FROM acquisition_providers_market_stalls p
+        JOIN market_stalls s ON s.id=p.market_stall_id
+        JOIN market_definitions d ON d.id=s.market_id
+        GROUP BY p.method_id,d.trader_level_min
+        """
+    ):
+        add(method, level)
     return rooted, hints
 
 
@@ -2411,6 +2461,65 @@ def derive(conn: sqlite3.Connection) -> None:
             )
 
 
+def _validate_market(conn: sqlite3.Connection) -> None:
+    # The published list keeps its original size even if redaction hides an item.
+    missing = conn.execute(
+        """
+        SELECT mi.list_id,mi.item_id
+        FROM market_list_items mi
+        LEFT JOIN acquisition_market_details d
+            ON d.list_id=mi.list_id AND d.offered_item_id=mi.item_id
+        WHERE d.id IS NULL LIMIT 1
+        """
+    ).fetchone()
+    if missing:
+        raise ValueError(f"Market stock {missing}: missing acquisition method")
+    invalid = conn.execute(
+        """
+        SELECT d.id FROM acquisition_market_details d
+        JOIN market_lists l ON l.id=d.list_id
+        JOIN items i ON i.id=d.offered_item_id
+        JOIN acquisition_methods m ON m.id=d.id
+        WHERE d.market_id!=l.market_id OR m.setup_method_id IS NOT NULL
+           OR d.multiplicity!=(
+               SELECT count(*) FROM market_list_items mi
+               WHERE mi.list_id=d.list_id AND mi.item_id=d.offered_item_id
+           )
+           OR (
+               SELECT count(*) FROM acquisition_providers_market_stalls p WHERE p.method_id=d.id
+           )!=(
+               SELECT count(*) FROM market_stalls s WHERE s.market_id=d.market_id
+           )
+           OR EXISTS(
+               SELECT 1 FROM acquisition_providers_market_stalls p
+               JOIN market_stalls s ON s.id=p.market_stall_id
+               WHERE p.method_id=d.id AND s.market_id!=d.market_id
+           )
+           OR (SELECT count(*) FROM acquisition_cost_groups g WHERE g.method_id=d.id)!=1
+           OR NOT EXISTS(
+               SELECT 1 FROM acquisition_cost_groups g
+               JOIN acquisition_inputs c ON c.cost_group_id=g.id
+               WHERE g.method_id=d.id AND g.phase='purchase' AND g.quantity_rule='market_lot'
+                 AND g.consumption_rule='on_success' AND g.selection_rule='always'
+                 AND c.ordinal=0 AND c.resource_kind='gold' AND c.role='currency'
+                 AND c.amount=i.buy_price
+                 AND (SELECT count(*) FROM acquisition_inputs a WHERE a.cost_group_id=g.id)=1
+           )
+           OR (SELECT count(*) FROM acquisition_outputs o WHERE o.method_id=d.id)!=1
+           OR NOT EXISTS(
+               SELECT 1 FROM acquisition_outputs o
+               WHERE o.method_id=d.id AND o.ordinal=0 AND o.yield_rule='market_lot'
+                 AND o.item_id=i.id AND o.resource_kind='item' AND o.withheld=0
+                 AND o.delivery='inventory' AND o.condition_slot IS NULL
+                 AND o.amount_min=l.quantity_min AND o.amount_max=l.quantity_max
+           )
+        LIMIT 1
+        """
+    ).fetchone()
+    if invalid:
+        raise ValueError(f"Acquisition method {invalid[0]}: invalid market lot")
+
+
 def validate(conn: sqlite3.Connection) -> None:
     """Reject unsupported rule dispatch, damaged process bindings and stale indexes."""
     staging = conn.execute(
@@ -2638,6 +2747,7 @@ def validate(conn: sqlite3.Connection) -> None:
             raise ValueError(
                 f"Acquisition method {identity}: invalid fishing rule binding"
             )
+    _validate_market(conn)
     expected = _expected_pool_outputs(conn)
     actual = {
         (row["method_id"], row["item_id"], row["delivery"])
@@ -2732,6 +2842,7 @@ def validate(conn: sqlite3.Connection) -> None:
                (m.kind!='world_chest' OR g.consumption_rule!='after_outer_success'))
            OR (g.quantity_rule='all_carried' AND m.kind!='blessing')
            OR (g.quantity_rule='quest_completion' AND m.kind!='quest_complete')
+           OR (g.quantity_rule='market_lot' AND m.kind!='market')
            OR NOT EXISTS(SELECT 1 FROM acquisition_inputs i WHERE i.cost_group_id=g.id)
     """,
     ):

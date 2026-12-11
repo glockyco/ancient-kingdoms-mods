@@ -88,7 +88,8 @@ export interface OutputRow {
     | "all_carried"
     | "extra_gather"
     | "radiant"
-    | "pool";
+    | "pool"
+    | "market_lot";
   readonly delivery: Delivery;
   readonly slot: number | null;
   readonly condition_slot: number | null;
@@ -128,7 +129,8 @@ export interface CostGroupRow {
     | "use"
     | "exchange"
     | "entry";
-  readonly quantity_rule: "fixed" | "all_carried" | "quest_completion";
+  readonly quantity_rule:
+    "fixed" | "all_carried" | "quest_completion" | "market_lot";
   readonly consumption_rule:
     | "on_success"
     | "before_roll"

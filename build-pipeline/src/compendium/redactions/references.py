@@ -93,6 +93,7 @@ PROVIDES: frozenset[tuple[str, str]] = frozenset(
         ("chests", "supplies_id"),
         ("chest_supply_items", "item_id"),
         ("luck_tokens", "boss_luck_token_id"),
+        ("market_list_items", "item_id"),
         ("luck_tokens", "fragment_token_id"),
         # A season gives its buff to every online player while it runs.
         ("seasons", "buff_skill_id"),
@@ -157,7 +158,13 @@ JSON_PROVIDES: frozenset[tuple[str, str]] = frozenset(
 # A virtue's ranks belong to it, so reaching the virtue reaches them, and a
 # chest's supplies reach the items in their pools.
 PROVIDED_BY: frozenset[tuple[str, str]] = frozenset(
-    {("virtue_ranks", "virtue_id"), ("chest_supply_items", "supplies_id")}
+    {
+        ("virtue_ranks", "virtue_id"),
+        ("chest_supply_items", "supplies_id"),
+        ("market_stalls", "market_id"),
+        ("market_lists", "market_id"),
+        ("market_list_items", "list_id"),
+    }
 )
 
 # An armour set bonus is reached by wearing its pieces, so the pieces provide it.
@@ -186,6 +193,7 @@ PROVIDER_COLUMNS = {
     "classes": "class_id",
     "treasure_locations": "treasure_location_id",
     "chambers": "chambers_id",
+    "market_stalls": "market_stall_id",
 }
 
 # Parent ownership is backwards. Targets of costs, gates and lookups are never
@@ -330,6 +338,7 @@ DETAIL_TARGETS = {
     "service": (),
     "creation": ("class_id",),
     "housing": ("structure_item_id",),
+    "market": ("market_id", "list_id", "offered_item_id"),
     "cap_xp": ("reward_item_id",),
     "altar": ("altar_id",),
 }

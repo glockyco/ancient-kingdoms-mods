@@ -1402,6 +1402,116 @@ class ChambersExportData(BaseModel):
     rune_puzzles: list[ChambersRunePuzzleData] = Field(min_length=1)
 
 
+class MarketPointData(Point2):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class MarketStallData(MarketPointData):
+    index: int = Field(ge=0)
+    staffed_probability: float = Field(ge=0, le=1)
+
+
+_MARKET_SHELF_IDS = (
+    "potions",
+    "plants",
+    "ores",
+    "gems",
+    "equipment_quality_0",
+    "equipment_quality_1",
+    "equipment_quality_2",
+    "equipment_quality_3",
+    "provisions",
+    "sundries",
+)
+
+
+class MarketListData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    kind: Literal["shelf", "finds", "market_finds"]
+    shelf_index: int | None
+    category: int
+    weight: int | None = Field(ge=1)
+    quantity_min: int = Field(ge=1)
+    quantity_max: int = Field(ge=1)
+    item_ids: list[str]
+
+    @model_validator(mode="after")
+    def _check_lot(self) -> "MarketListData":
+        if self.quantity_min > self.quantity_max:
+            raise ValueError(f"{self.id}: lot quantity range is reversed")
+        if self.kind == "shelf":
+            if self.weight is None or not self.item_ids:
+                raise ValueError(f"{self.id}: shelf needs a weight and stock")
+        elif self.weight is not None or self.quantity_max != 1:
+            raise ValueError(f"{self.id}: finds must be unweighted single-item lots")
+        return self
+
+
+class MilldennMarketData(BaseModel):
+    """The whole of milldenn_market.json."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    zone_id: str = Field(min_length=1)
+    sub_zone_id: str = Field(min_length=1)
+    fountain: MarketPointData
+    stalls: list[MarketStallData] = Field(min_length=8, max_length=8)
+    stall_count_min: int = Field(ge=1)
+    stall_count_max: int = Field(ge=1)
+    trader_level_min: int = Field(ge=1)
+    trader_level_max: int = Field(ge=1)
+    lot_seconds_min: int = Field(ge=1)
+    lot_seconds_max: int = Field(ge=1)
+    sold_seconds_min: int = Field(ge=1)
+    sold_seconds_max: int = Field(ge=1)
+    corpse_seconds: int = Field(ge=1)
+    call_seconds_min: int = Field(ge=1)
+    call_seconds_max: int = Field(ge=1)
+    price_percent_min: int = Field(ge=1)
+    price_percent_max: int = Field(ge=1)
+    find_time_constant_seconds: int = Field(ge=1)
+    find_dt_max_seconds: int = Field(ge=1)
+    find_dt_first_seconds: int = Field(ge=0)
+    market_find_factor: float = Field(ge=1)
+    buy_range: float = Field(gt=0)
+    lists: list[MarketListData]
+
+    @model_validator(mode="after")
+    def _check_market(self) -> "MilldennMarketData":
+        if self.stall_count_max != len(self.stalls) or sorted(
+            stall.index for stall in self.stalls
+        ) != list(range(len(self.stalls))):
+            raise ValueError("stalls must cover every index up to the maximum count")
+        for name, low, high in (
+            ("stall count", self.stall_count_min, self.stall_count_max),
+            ("trader level", self.trader_level_min, self.trader_level_max),
+            ("lot time", self.lot_seconds_min, self.lot_seconds_max),
+            ("sold time", self.sold_seconds_min, self.sold_seconds_max),
+            ("call time", self.call_seconds_min, self.call_seconds_max),
+            ("price percent", self.price_percent_min, self.price_percent_max),
+            (
+                "first find interval",
+                self.find_dt_first_seconds,
+                self.find_dt_max_seconds,
+            ),
+        ):
+            if low > high:
+                raise ValueError(f"{name} range is reversed")
+        expected = [
+            (shelf_id, "shelf", index, index - 2 if index >= 8 else min(index, 4))
+            for index, shelf_id in enumerate(_MARKET_SHELF_IDS)
+        ] + [("finds", "finds", None, 5), ("market_finds", "market_finds", None, 5)]
+        if [
+            (row.id, row.kind, row.shelf_index, row.category) for row in self.lists
+        ] != expected:
+            raise ValueError(
+                "market lists must follow the declared shelf and find order"
+            )
+        return self
+
+
 # =============================================================================
 # Portal Models
 # =============================================================================

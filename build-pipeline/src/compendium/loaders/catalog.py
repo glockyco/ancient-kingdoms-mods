@@ -13,7 +13,7 @@ Adding a dataset:
   staging. Declare it with `model`. It needs no loader function.
 - Anything else is a custom dataset: several inputs or tables, derived columns,
   checks against other tables, junction rows, or published files. Write its
-  loader in `core.py` and declare it with `handler`.
+  loader in a loader module and declare it with `handler`.
 
 Either way, list in `after` every dataset whose tables it reads.
 `tests/test_registration.py` checks that `after` covers the foreign keys of the
@@ -63,6 +63,8 @@ from compendium.loaders.core import (
     record_achievements,
     record_visual_assets,
 )
+from compendium.loaders.market import EXPORT_NAME as MARKET_EXPORT_NAME
+from compendium.loaders.market import load_market
 from compendium.models import (
     AltarData,
     EquipmentSlotData,
@@ -354,6 +356,19 @@ DATASETS: tuple[Dataset, ...] = (
         ),
         after=("zones", "items", "monsters", "npcs", "progression"),
         handler=_plain(load_chambers),
+    ),
+    Dataset(
+        "milldenn_market",
+        (MARKET_EXPORT_NAME,),
+        (
+            "market_definitions",
+            "market_stalls",
+            "market_lists",
+            "market_list_items",
+            "_acquisition_input_market",
+        ),
+        after=("items", "zones", "zone_triggers"),
+        handler=_plain(load_market),
     ),
     Dataset(
         "summon_triggers",
