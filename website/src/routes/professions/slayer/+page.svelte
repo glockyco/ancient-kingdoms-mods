@@ -85,8 +85,8 @@
   );
 
   // Source: server-scripts/EventAltar.cs:205-217; server-scripts/DefaultEvent.cs:200-213 — altar activation starts the event that spawns each wave.
-  // Source: server-scripts/Monster.cs:838-849,2404-2424 — summonable monsters start hidden and wait for readiness.
-  // Source: server-scripts/Monster.cs:3205-3214 — a slain monster can spawn its configured placeholder.
+  // Source: server-scripts/Monster.cs:838-849,2405-2425 — summonable monsters start hidden and wait for readiness.
+  // Source: server-scripts/Monster.cs:3206-3215 — a slain monster can spawn its configured placeholder.
   function requirementText(target: SlayerTarget): string {
     if (target.spawn_type === "altar") {
       const wave =
@@ -394,7 +394,7 @@
             Only these {formatNumber(data.targets.length)} targets give Slayer mastery.
             When you come near one, your Bestiary adds it with zero kills.
           </p>
-          <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16317-16324; server-scripts/UIBestiaryDetail.cs:159-163 — approach discovery and loot discovery are separate records. -->
+          <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16487-16494; server-scripts/UIBestiaryDetail.cs:159-163 — approach discovery and loot discovery are separate records. -->
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             Finding a boss does not reveal its drops. You discover loot
             separately.

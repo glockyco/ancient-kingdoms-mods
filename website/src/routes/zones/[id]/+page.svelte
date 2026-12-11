@@ -760,8 +760,8 @@
         Renewal Sage
       </h2>
       <div class="bg-muted/30 rounded-md border p-4">
-        <!-- Source: server-scripts/Npc.cs:1764-1770; server-scripts/Player.cs:16914-16941 — renewal uses gold when priced and resets respawn timers for monsters that can return. -->
-        <!-- Source: server-scripts/UINpcTrading.cs:931-939 — Charisma can reduce the ordinary dungeon fee by up to 25%. -->
+        <!-- Source: server-scripts/Npc.cs:1769-1775; server-scripts/Player.cs:17084-17111 — renewal uses gold when priced and resets respawn timers for monsters that can return. -->
+        <!-- Source: server-scripts/UINpcTrading.cs:1027-1035 — Charisma can reduce the ordinary dungeon fee by up to 25%. -->
         <p class="flex flex-wrap items-center gap-x-1 gap-y-2">
           <EntityLink
             href="/npcs/{data.renewalSage.id}"

@@ -167,7 +167,7 @@
 
   <section id="how-it-works" class="rounded-lg border p-5 space-y-3">
     <h2 class="text-xl font-semibold">How Cooking Works</h2>
-    <!-- Source: server-scripts/Player.cs:16181-16183,16207-16223,16246-16249,15129-15156 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
+    <!-- Source: server-scripts/Player.cs:16351-16353,16377-16393,16416-16419,15277-15304 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
     <p class="text-muted-foreground">
       <span class="block">Baking needs room for the food.</span>
       <span class="block">

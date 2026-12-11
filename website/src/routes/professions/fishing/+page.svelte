@@ -385,13 +385,13 @@
 
   <section id="how-it-works" class="rounded-lg border p-5">
     <h2 class="text-xl font-semibold">How Fishing Works</h2>
-    <!-- Source: server-scripts/Utils.cs:577-586 — Fishing spot success chance per tier. -->
+    <!-- Source: server-scripts/Utils.cs:582-591 — Fishing spot success chance per tier. -->
     <!-- Source: server-scripts/GatherItem.cs:718-726 — < 0.2 spot success hard-blocks fishing. -->
     <!-- Source: server-scripts/GatherItem.cs:726-748,750-761,763-780,782-798,800-817 — successful spot rolls pick one configured fish; a failed primary roll gives tier-specific trash / lower-tier fish / escape. -->
     <!-- Source: server-scripts/GatherItem.cs:730-745 — selected fish chance = drop rate + Fishing/2 + 2pp per Fisherman costume piece. -->
     <!-- Source: server-scripts/GatherItem.cs:819-850 — Fishing mastery gain and XP table. -->
     <!-- Source: server-scripts/GatherItem.cs:1126-1140 — click-window length per tier and valid response. -->
-    <!-- Source: server-scripts/Player.cs:12317-12331; server-scripts/PlayerInventory.cs:818-832 — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
+    <!-- Source: server-scripts/Player.cs:12449-12463; server-scripts/PlayerInventory.cs:818-832 — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
 
     <div class="mt-4 divide-y">
       <div class="grid gap-3 py-4 first:pt-0 md:grid-cols-[2rem_1fr]">

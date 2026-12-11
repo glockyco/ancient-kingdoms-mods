@@ -236,7 +236,7 @@
     <Card.Content class="space-y-3 text-sm text-muted-foreground">
       <p>
         <!-- Source: server-scripts/ZoneInfo.cs:189-205 — zones with no online player inside are deactivated. -->
-        <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD; Player.cs:6139,15678; NetworkManagerMMO.cs:DoServerDisconnect — zone cleanup runs 5 seconds after respawn, portal travel, or resurrection and on disconnect. -->
+        <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD; Player.cs:6162,15843; NetworkManagerMMO.cs:DoServerDisconnect — zone cleanup runs 5 seconds after respawn, portal travel, or resurrection and on disconnect. -->
         The zone switches off about 5 seconds after the last player leaves, or at
         once when the last player logs out.
       </p>
@@ -375,7 +375,7 @@
           </tr>
         </thead>
         <tbody class="text-muted-foreground">
-          <!-- Source: server-scripts/Monster.cs:3167-3177,916-926 — a dead boss waits for its saved respawn deadline. -->
+          <!-- Source: server-scripts/Monster.cs:3168-3178,916-926 — a dead boss waits for its saved respawn deadline. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its respawn timer has not ended.</td>
             <td class="py-2">
@@ -384,7 +384,7 @@
               </a>
             </td>
           </tr>
-          <!-- Source: server-scripts/Monster.cs:2416-2419 — respawn waits for the configured in-game time window. -->
+          <!-- Source: server-scripts/Monster.cs:2417-2420 — respawn waits for the configured in-game time window. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its spawn window is closed.</td>
             <td class="py-2">
@@ -393,7 +393,7 @@
               </a>
             </td>
           </tr>
-          <!-- Source: server-scripts/Monster.cs:2404-2410 — a failed appearance roll hides the monster and re-arms the timer. -->
+          <!-- Source: server-scripts/Monster.cs:2405-2411 — a failed appearance roll hides the monster and re-arms the timer. -->
           <tr class="border-b border-border/50">
             <td class="py-2 pr-4">Its rare-spawn roll failed.</td>
             <td class="py-2">
@@ -452,7 +452,7 @@
     </Card.Header>
     <Card.Content class="space-y-4">
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Monster.cs:2406-2411 — a failed spawn roll keeps the monster hidden and re-arms the timer for another full interval. -->
+        <!-- Source: server-scripts/Monster.cs:2407-2412 — a failed spawn roll keeps the monster hidden and re-arms the timer for another full interval. -->
         <!-- Source: server-scripts/Monster.cs:Start,SetRespawnBosses — regular rares can roll at server start; rare bosses and elites instead wait for a timer. -->
         A failed roll means another full interval of waiting. If the zone is empty
         when a roll is due, it waits for someone to enter. Missed rolls do not accumulate.
@@ -690,27 +690,27 @@
     <Card.Content class="space-y-4">
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
-          <!-- Source: server-scripts/Player.cs:16929-16941 — the renewal zeroes every respawn-enabled monster deadline in the dungeon and persists cleared boss and elite deadlines. -->
+          <!-- Source: server-scripts/Player.cs:17099-17111 — the renewal zeroes every respawn-enabled monster deadline in the dungeon and persists cleared boss and elite deadlines. -->
           Renewal ends the wait for dead regular monsters, elites, and bosses that
           can respawn in the dungeon.
         </li>
         <li>
-          <!-- Source: server-scripts/Player.cs:16930-16942 — the renewal only changes respawn deadlines, leaving living monsters untouched. -->
+          <!-- Source: server-scripts/Player.cs:17100-17112 — the renewal only changes respawn deadlines, leaving living monsters untouched. -->
           Living monsters are unaffected, including bosses and rares.
         </li>
         <li>
-          <!-- Source: server-scripts/Player.cs:16914-16927 — renewal checks every online player in the dungeon and refuses while any is inside, regardless of party; it also refuses insufficient gold. -->
+          <!-- Source: server-scripts/Player.cs:17084-17097 — renewal checks every online player in the dungeon and refuses while any is inside, regardless of party; it also refuses insufficient gold. -->
           Every player must leave before renewal, including anyone outside your party.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:16929-16942; Portal.cs:54-84 — renewal changes monster deadlines only, while portal keys, level and item-level requirements remain checked on entry. -->
+      <!-- Source: server-scripts/Player.cs:17099-17112; Portal.cs:54-84 — renewal changes monster deadlines only, while portal keys, level and item-level requirements remain checked on entry. -->
       <p class="text-sm text-muted-foreground">
         Renewal does not remove a portal's key, level, or item-level
         requirements. See <MechanicsLink section="world#portals">
           Portals and Entry Requirements
         </MechanicsLink>.
       </p>
-      <!-- Source: server-scripts/Player.cs:16930-16942; Monster.cs:2404-2424 — a zeroed respawn deadline does not bypass summon, chance, seasonal, or time-window spawn checks. -->
+      <!-- Source: server-scripts/Player.cs:17100-17112; Monster.cs:2405-2425 — a zeroed respawn deadline does not bypass summon, chance, seasonal, or time-window spawn checks. -->
       <p class="text-sm text-muted-foreground">
         After renewal, summoned monsters need their guards dead together and
         rare monsters must pass their spawn roll. Monsters with limited spawn
@@ -719,7 +719,7 @@
       </p>
 
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Player.cs:16930-16942 and Monster.cs:2406-2411 — a zeroed deadline triggers the spawn roll on the next zone activation; a failed roll re-arms the full interval until the next renewal zeroes it again. -->
+        <!-- Source: server-scripts/Player.cs:17100-17112 and Monster.cs:2407-2412 — a zeroed deadline triggers the spawn roll on the next zone activation; a failed roll re-arms the full interval until the next renewal zeroes it again. -->
         <span class="block">
           Buy renewal once, then enter the dungeon to trigger one rare-spawn
           roll.
@@ -913,7 +913,7 @@
           One in-game day lasts exactly one real hour, so each game hour is 2.5
           real minutes.
         </span>
-        <!-- Source: server-scripts/Monster.cs:2416-2419 — respawn is held while outside the spawn window. -->
+        <!-- Source: server-scripts/Monster.cs:2417-2420 — respawn is held while outside the spawn window. -->
         <!-- Source: server-scripts/Monster.cs:EventTimeDespawn; Monster.cs:1867-1871 — outside its window a monster with no aggro is hidden and warped home. -->
         <span class="block">
           These monsters respawn only during their listed hours.
@@ -973,7 +973,7 @@
         </table>
       </div>
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Monster.cs:2412-2415 — Halloween monsters additionally only respawn while the Halloween event is active. -->
+        <!-- Source: server-scripts/Monster.cs:2413-2416 — Halloween monsters additionally only respawn while the Halloween event is active. -->
         <a
           href="/monsters/pumpkin_head"
           class="text-blue-600 dark:text-blue-400 hover:underline"
@@ -1012,7 +1012,7 @@
         roll succeeds. Many summons announce their arrival to the zone.
       </p>
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Monster.cs:2406-2411 — summons with a spawn chance below 100% roll on the check; a failed roll re-arms the timer for a full interval. -->
+        <!-- Source: server-scripts/Monster.cs:2407-2412 — summons with a spawn chance below 100% roll on the check; a failed roll re-arms the timer for a full interval. -->
         If the spawn roll fails, the summon waits another full interval before rolling
         again. Its guard group must be dead together for that next roll.
       </p>

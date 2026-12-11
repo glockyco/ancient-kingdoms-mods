@@ -269,7 +269,7 @@
       : null;
   }
 
-  // Source: server-scripts/Utils.cs:617-633 — adventurer quest order uses Unity/Mono's seeded System.Random with a Fisher-Yates shuffle.
+  // Source: server-scripts/Utils.cs:622-638 — adventurer quest order uses Unity/Mono's seeded System.Random with a Fisher-Yates shuffle.
   function shuffleWithDotNetRandom<T>(items: T[], seed: number): T[] {
     const shuffled = [...items];
     const random = new DotNetRandom(seed);
@@ -463,7 +463,7 @@
       </div>
       {#if hasClassRewards}
         <div class="flex flex-wrap gap-1">
-          <!-- Source: server-scripts/ScriptableQuest.cs:130-164 — quest rewards cover all eight playable classes -->
+          <!-- Source: server-scripts/ScriptableQuest.cs:142-176 — quest rewards cover all eight playable classes -->
           {#each ALL_CLASS_IDS as playerClass (playerClass)}
             {@const config = CLASS_CONFIG[playerClass]}
             <button

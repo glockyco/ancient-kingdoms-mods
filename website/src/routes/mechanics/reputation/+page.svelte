@@ -258,7 +258,7 @@
         points. A total of 15&#8239;000 reads Friendly 14&#8239;000 /
         20&#8239;000.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1745-1749; PlayerQuests.cs:144-156; ScriptableQuest.cs:43 — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
+      <!-- Source: server-scripts/Npc.cs:1750; PlayerQuests.cs:144-156; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
       <p>
         Quests may require reputation with a faction other than their quest
         giver's. See <a
@@ -354,7 +354,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Npc.cs:1594-1626 and 1641-1673 — party and solo faction changes on an NPC death. -->
+      <!-- Source: server-scripts/Npc.cs:1599-1631 and 1646-1678 — party and solo faction changes on an NPC death. -->
       <!-- Source: server-scripts/Npc.cs:OnDeath; website/data/compendium.db npcs.is_notable — Notable NPC kill changes use each NPC's faction lists. -->
       <ul class="list-disc space-y-2 pl-5">
         {#each data.notableNpcs as npc (npc.id)}
@@ -522,7 +522,7 @@
           the faction panel).
         </li>
         <li>
-          <!-- Source: server-scripts/UINpcTrading.cs:454-458 — per-item faction requirement against the vendor's faction. -->
+          <!-- Source: server-scripts/UINpcTrading.cs:550-554 — per-item faction requirement against the vendor's faction. -->
           <strong class="text-foreground">Some items</strong> require additional reputation
           with the selling NPC's faction, even when the NPC opens their shop.
         </li>
@@ -543,7 +543,7 @@
           the quest up.
         </li>
         <li>
-          <!-- Source: server-scripts/Npc.cs:1745-1749 — faction values below -500 select the lowFactionMessages branch instead of services. -->
+          <!-- Source: server-scripts/Npc.cs:1750-1752 — faction values below -500 select the lowFactionMessages branch instead of services. -->
           <strong class="text-foreground">Below −500</strong> reputation, NPCs of
           that faction refuse to talk to you, so you cannot shop, take quests, or
           use their services.
@@ -571,7 +571,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:15826-15830, Monster.cs:3485-3497, Npc.cs:1648-1658, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:15996-16000, Monster.cs:3486-3498, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.

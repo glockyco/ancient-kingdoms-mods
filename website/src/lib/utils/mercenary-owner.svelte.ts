@@ -12,7 +12,7 @@ export interface MercenaryOwner {
   charisma: number;
 }
 
-/** Source: server-scripts/NetworkManagerMMO.cs:835-838 — the player level cap is 50. */
+/** Source: server-scripts/NetworkManagerMMO.cs:836-839 — the player level cap is 50. */
 export const MAX_LEVEL = 50;
 /** Charisma above 125 gives no more discount. The limit matches the Mercenary Stats calculator. */
 export const MAX_CHARISMA = 200;

@@ -120,7 +120,7 @@ export function reputationExample(
   );
 }
 
-// Source: server-scripts/Npc.cs:1594-1595,1620-1630,1653-1663 — factionGain is level × 1.5, × 60 when isNotableNPC, while losses subtract level × 5.
+// Source: server-scripts/Npc.cs:1599-1600,1625-1635,1658-1668 — factionGain is level × 1.5, × 60 when isNotableNPC, while losses subtract level × 5.
 // Source: website/data/compendium.db npcs table — King Darin's level is 60.
 export function npcReputation(level = 60, notable = true): Calculation {
   const baseGain = multiplyF32(level, 1.5);

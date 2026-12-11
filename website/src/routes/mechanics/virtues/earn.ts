@@ -2,10 +2,8 @@
 import Coins from "@lucide/svelte/icons/coins";
 import Crosshair from "@lucide/svelte/icons/crosshair";
 import DoorOpen from "@lucide/svelte/icons/door-open";
-import Footprints from "@lucide/svelte/icons/footprints";
 import Hand from "@lucide/svelte/icons/hand";
 import Handshake from "@lucide/svelte/icons/handshake";
-import HeartPulse from "@lucide/svelte/icons/heart-pulse";
 import Landmark from "@lucide/svelte/icons/landmark";
 import Route from "@lucide/svelte/icons/route";
 import Search from "@lucide/svelte/icons/search";
@@ -14,6 +12,7 @@ import ShieldOff from "@lucide/svelte/icons/shield-off";
 import Skull from "@lucide/svelte/icons/skull";
 import Swords from "@lucide/svelte/icons/swords";
 import Target from "@lucide/svelte/icons/target";
+import Timer from "@lucide/svelte/icons/timer";
 import UserRound from "@lucide/svelte/icons/user-round";
 import type { Component } from "svelte";
 import {
@@ -74,14 +73,10 @@ export function earnMethods(
             icon: Swords,
             text: "Fight a monster near your level or stronger until it flees",
           },
-          // Source: server-scripts/VirtueCombat.cs:Tick — you stay within 60 yd while it recovers.
+          // Source: server-scripts/VirtueCombat.cs:OnNaturalFlee,HostileAction,ResolveMercy,Tick — after it flees, 10 seconds without a new attack from you award the points, even if it fights again.
           {
-            icon: Footprints,
-            text: "Stop attacking and stay within 60\u00a0yd",
-          },
-          {
-            icon: HeartPulse,
-            text: "Wait until it leaves combat and recovers fully",
+            icon: Timer,
+            text: "Stop attacking it for 10 seconds",
           },
         ],
         rewards: [

@@ -299,7 +299,7 @@
     <Card.Content class="space-y-5">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:421 — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:15997-16022 and 16032-16060 — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:16167-16192 and 16202-16230 — bank gold withdraw and deposit commands. -->
         <span class="block">
           New characters start with bank tab 1 unlocked.
         </span>
@@ -311,7 +311,7 @@
           Withdrawing transfers vault gold back to your character.
         </span>
       </p>
-      <!-- Source: server-scripts/Npc.cs:1739,1776-1781 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
+      <!-- Source: server-scripts/Npc.cs:1744,1781-1786 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
       <p class="text-sm text-muted-foreground">
         Open the bank at a banker while alive and out of combat.
       </p>
@@ -418,7 +418,7 @@
         <p>
           <span class="block">
             <!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
-            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15747-15759 — move mode hides the structure, then repositions the same one without charging gold. -->
+            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15917-15929 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
@@ -435,7 +435,7 @@
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
-          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12743-12776 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
+          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12875-12908 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
           <span class="block">
             You can destroy an individual chest and get its full price back.
           </span>
@@ -642,7 +642,7 @@
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />
-      <!-- Source: server-scripts/UINpcTrading.cs:156-163 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:240-247 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
       <p>
         <span class="block">Selling augmented gear triggers a warning.</span>
         <span class="block">
@@ -780,7 +780,7 @@
           Switching applies saved choices to all 16 equipment slots.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,529-551 and server-scripts/Database.cs:3427-3429 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
+          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,529-551 and server-scripts/Database.cs:3470-3472 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
           Template 1 starts out holding the gear your character was created with.
         </li>
         <!-- Source: server-scripts/PlayerEquipment.cs:282-289,554-564,610-617,1650-1664 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
@@ -818,7 +818,7 @@
           cannot use, or that pairs a two-handed weapon with an off-hand item.
         </li>
         <li>
-          <!-- Source: server-scripts/Database.cs:448-453,734,2712-2720 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
+          <!-- Source: server-scripts/Database.cs:455-460,743,2755-2763 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
           Templates belong to one character and do not carry across your other characters.
         </li>
       </ul>
@@ -926,7 +926,7 @@
           </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5063-5066 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
+      <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5086-5089 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
@@ -1061,7 +1061,7 @@
         run out.
         <!-- Source: server-scripts/PlayerInventory.cs:615-620 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
       </p>
-      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3563-3621 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3586-3644 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
       <p>
         Moving, losing your target, starting a skill, changing or removing the
         casting item, stun, fear, death, trading, or cancelling the action

@@ -1,6 +1,6 @@
-<!-- Source: server-scripts/Player.cs:4004-4035 — a respawn in zone 26 returns to the remembered Chambers entrance instead of the bind point. -->
+<!-- Source: server-scripts/Player.cs:4027-4058 — a respawn in zone 26 returns to the remembered Chambers entrance instead of the bind point. -->
 <!-- Source: server-scripts/TravelItem.cs:Use — Gate Scroll is refused only in zone 23, so inside the Chambers it still travels to the bind point. -->
-<!-- Source: server-scripts/Player.cs:6163-6172 — leaving zone 26 through a portal finishes the run. -->
+<!-- Source: server-scripts/Player.cs:6186-6195 — leaving zone 26 through a portal finishes the run. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Bind Point</h3>
   <p class="text-muted-foreground">

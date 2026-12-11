@@ -68,7 +68,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:994; Skills.cs:2018; Monster.cs:3343,3369 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
+      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:994; Skills.cs:2018; Monster.cs:3344,3370 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
       <p>
         <span class="block">
           Each player in the world after the first, up to four more, makes
@@ -87,7 +87,7 @@
         The Hardcore option unlocks once one of your characters reaches level
         50, or once you have a Hardcore character.
       </p>
-      <!-- Source: server-scripts/Player.cs:4604-4611,12113-12116 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
+      <!-- Source: server-scripts/Player.cs:4627-4634,12245-12248 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block">
           Hardcore death deletes that character instead of allowing a normal
@@ -135,7 +135,7 @@
           </a> shows mapped places and entrances.
         </span>
       </p>
-      <!-- Source: server-scripts/Monster.cs:1382-1388,2415-2418 — some monsters only spawn within their configured in-game hour window. -->
+      <!-- Source: server-scripts/Monster.cs:1382-1388,2416-2419 — some monsters only spawn within their configured in-game hour window. -->
       <p>
         <span class="block">
           Some monsters appear only during specific in-game hours.
@@ -229,7 +229,7 @@
       <!-- Source: server-scripts/UsableItem.cs:30-39 — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
       <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget — a bind scroll is refused in a dungeon. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:955-959 — a bind spell is refused in a dungeon. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:989-993 — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block">
           <a
@@ -260,7 +260,7 @@
           them. Travel scrolls work in every other dungeon.
         </span>
       </p>
-      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16602-16614 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
+      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16772-16784 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
       <p>
         <span class="block">
           A <a
@@ -343,7 +343,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Player.cs:6126-6141,4038-4040, server-scripts/Skills.cs:1510-1530, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
+      <!-- Source: server-scripts/Player.cs:6149-6164,4061-4063, server-scripts/Skills.cs:1510-1530, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
       <p>
         <span class="block">
           Passing through a portal ends invisibility, including Resurrection

@@ -67,7 +67,7 @@ export function wildStrikeHit(rank: number): number {
   return wildStrikeDamage(EXAMPLE_HIT, rank);
 }
 
-// Source: server-scripts/PlayerSkills.cs:1496,1845-1855 — learned song-duration bonuses add, then multiply the base duration.
+// Source: server-scripts/PlayerSkills.cs:1526,1875-1885 — learned song-duration bonuses add, then multiply the base duration.
 export function songDuration(baseSeconds: number, bonus: number): number {
   return multiplyF32(baseSeconds, addF32(1, bonus));
 }

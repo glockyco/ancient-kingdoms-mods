@@ -2094,7 +2094,7 @@
           </div>
           <div>
             <div class={styles.label}>Removing</div>
-            <!-- Source: server-scripts/UINpcTrading.cs:285-291,352-357 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold -->
+            <!-- Source: server-scripts/UINpcTrading.cs:381-387,448-453 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold -->
             <div class={styles.value}>
               Visit an Augmenter to remove a socketed augment. Removal costs {formatNumber(
                 5000,
@@ -2277,7 +2277,7 @@
         {/if}
         {#if isPet}
           <div class="space-y-2 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:4675-4705 — using the item summons the pet, or dismisses the one it already summoned. -->
+            <!-- Source: server-scripts/Player.cs:4698-4728 — using the item summons the pet, or dismisses the one it already summoned. -->
             <p>
               Use the whistle to summon the pet. Using it again dismisses that
               pet. Three pets can follow you at once.
@@ -2792,7 +2792,7 @@
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Cost</dt>
-            <!-- Source: server-scripts/Utils.cs:priceResetVeteranSkills (priceResetVeteranSkills = 10000), Npc.cs:1846-1856 -->
+            <!-- Source: server-scripts/Utils.cs:priceResetVeteranSkills (priceResetVeteranSkills = 10000), Npc.cs:1851-1861 -->
             <dd>{formatNumber(10000)}g + Token of Redemption</dd>
           </div>
           <div class={styles.fact}>

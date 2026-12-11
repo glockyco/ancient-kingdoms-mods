@@ -54,9 +54,9 @@
           hyphens, or underscores.
         </span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:17; Database.cs:1095-1112 — at most 10 member characters, counted from guild_members rows. -->
+      <!-- Source: server-scripts/GuildSystem.cs:MaxGuildMembers; Database.cs:GetGuildMemberCount,1115-1120 — at most 10 member characters, counted from guild_members rows. -->
       <p>A guild holds up to 10 member characters, not 10 accounts.</p>
-      <!-- Source: server-scripts/Database.cs:1082-1093,1128-1140,1342-1384 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
+      <!-- Source: server-scripts/Database.cs:1091-1102,1137-1149,1351-1393 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
       <p>
         <span class="block">
           Every guild member on the leader's account has leader permissions.
@@ -65,7 +65,7 @@
           Another character on that account can join the guild if it has room.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14286-14321 and server-scripts/Database.cs:1252-1295 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
+      <!-- Source: server-scripts/Player.cs:14418-14453 and server-scripts/Database.cs:1261-1304 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
         <span class="block">
           The leader can invite an online guildless character by name at the
@@ -73,7 +73,7 @@
         </span>
         <span class="block">A full guild cannot invite another member.</span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14253-14271,14309-14320 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
+      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14385-14403,14441-14452 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
       <p>
         <span class="block">An invitation expires after 5 minutes.</span>
         <span class="block">
@@ -81,7 +81,7 @@
           for 3 hours, or until the server restarts.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14337-14352 and server-scripts/Database.cs:1387-1420,1727-1741 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
+      <!-- Source: server-scripts/Player.cs:14469-14484 and server-scripts/Database.cs:1396-1429,1736-1750 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
         <span class="block">
           Leaving at the registrar removes only that character and clears its
@@ -107,7 +107,7 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/GuildSystem.cs:AwardBossKillGuildPoints; server-scripts/UIGuildManagement.cs:Refresh; server-scripts/Database.cs:GetGuildManagementText — boss kills grant character-specific points, displayed for the player and as GP beside each member. -->
       <p>The guild window lists each member's contribution as GP.</p>
-      <!-- Source: server-scripts/Monster.cs:3216-3232,3245-3257 and server-scripts/GuildSystem.cs:266-279 — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
+      <!-- Source: server-scripts/Monster.cs:3217-3233,3246-3258 and server-scripts/GuildSystem.cs:266-279 — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
       <p>
         Only the character with <a
           href="/mechanics/party#shared-rewards"
@@ -156,7 +156,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1166-1194,1308-1326,1387-1409 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
+      <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1175-1203,1317-1335,1396-1418 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
       <p>
         <span class="block">
           Points belong to the credited character, not guildmates or your other

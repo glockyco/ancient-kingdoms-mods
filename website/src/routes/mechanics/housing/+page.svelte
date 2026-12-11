@@ -140,7 +140,7 @@
 
       <div id="furniture-workstations" class="space-y-2">
         <h3 class="font-medium text-foreground">Workstations</h3>
-        <!-- Source: server-scripts/HousingManager.cs:18-19 and server-scripts/CustomStrucUI.cs:85-96 and server-scripts/CraftingStation.cs:9,19,52-65 and server-scripts/Player.cs:15861-15878,16167-16213 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
+        <!-- Source: server-scripts/HousingManager.cs:18-19 and server-scripts/CustomStrucUI.cs:85-96 and server-scripts/CraftingStation.cs:9,19,52-65 and server-scripts/Player.cs:16031-16048,16337-16383 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
         <p>
           Home workstations use the same ingredients and recipes as stations
           elsewhere. Each workstation's page lists its recipes.
@@ -190,11 +190,14 @@
             saved appearances
           </a>.
         </p>
-        <!-- Source: server-scripts/Bookcase.cs:IsInRange,OnInteractServer; UIBooks.cs:ShowLibrary; Database.cs:GetBooksReadByOtherCharacters — a placed bookcase opens within 2 yd for the owning account and lists the learned books of every character on the account by name, without the learn button. -->
+        <!-- Source: server-scripts/Bookcase.cs:IsInRange,TryGetLibrary,SelectTitles,BooksPerShelf; Database.cs:GetHouseLibraryBooks; Player.cs:UserCode_CmdBrowseBookcase__NetworkIdentity__String,LearnBook; BookItem.cs:libraryDifficulty — any player within 2 yd of a bookcase in its owner's house sees up to 6 books per bookcase the owner placed there, taken from the owner's account library in libraryDifficulty order, and can learn a listed book they have not read. -->
         <p>
-          The Bookshelf lets you reread every book any of your characters has
-          learned, listed by name. Only characters on the house owner's account
-          can open it, from within 2 yd.
+          Each Bookshelf holds up to 6 of the books that characters on the house
+          owner's account have read, so more shelves show more books. The
+          shelves fill with the easiest books to find first. Any character,
+          including a visitor, can open a shelf from within 2 yd and read a book
+          there that it has not read yet, which grants the book's attribute
+          bonus.
         </p>
         {@render furnitureTable(byRole("wardrobe", "bookcase"))}
       </div>
@@ -243,7 +246,7 @@
           yd from the barber cancels the session.
         </li>
       </ul>
-      <!-- Source: server-scripts/BarberAppearanceOptions.cs:8-75 and server-scripts/Player.cs:11719-11742 — race and gender determine available hair, secondary styles, and colors; only hair, beard, and eye appearance fields change. -->
+      <!-- Source: server-scripts/BarberAppearanceOptions.cs:8-75 and server-scripts/Player.cs:11851-11874 — race and gender determine available hair, secondary styles, and colors; only hair, beard, and eye appearance fields change. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Style choices depend on your current race and gender.</li>
         <li>
@@ -254,17 +257,17 @@
           Every race except Felarii and Drassar can change hair and eye colors.
         </li>
       </ul>
-      <!-- Source: server-scripts/UIBarber.cs:503-519,530-562 and server-scripts/Player.cs:7404-7446 — the preview changes the local appearance, hair color updates beard color, and Cancel restores the prior appearance without payment. -->
+      <!-- Source: server-scripts/UIBarber.cs:503-519,530-562 and server-scripts/Player.cs:7521-7563 — the preview changes the local appearance, hair color updates beard color, and Cancel restores the prior appearance without payment. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Hair color changes beard color at the same time.</li>
         <li>Preview is free. Cancel keeps your previous appearance.</li>
       </ul>
-      <!-- Source: server-scripts/EquipmentItem.cs:330-342, server-scripts/Player.cs:16966-16977 and server-scripts/Database.cs:2064-2080 — using costume equipment consumes the item and stores its appearance for that character. -->
+      <!-- Source: server-scripts/EquipmentItem.cs:330-342, server-scripts/Player.cs:17136-17147 and server-scripts/Database.cs:2073-2089 — using costume equipment consumes the item and stores its appearance for that character. -->
       <p>
         Using a costume item consumes it and saves its appearance to your
         character's wardrobe.
       </p>
-      <!-- Source: server-scripts/Structure.cs:154-161 and server-scripts/UIWardrobe.cs:38-57,97-118,146-180 and server-scripts/Player.cs:17035-17053 — wardrobe furniture opens the saved appearances, with independent head, chest, and leg skin slots that can be cleared. -->
+      <!-- Source: server-scripts/Structure.cs:154-161 and server-scripts/UIWardrobe.cs:38-57,97-118,146-180 and server-scripts/Player.cs:17205-17223 — wardrobe furniture opens the saved appearances, with independent head, chest, and leg skin slots that can be cleared. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           <a

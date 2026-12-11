@@ -219,11 +219,13 @@
             />
           {/if}
         {/snippet}
-        <!-- Source: server-scripts/MadMageTower.cs:Spawn,SelectHuntTarget — with more than 30 guardians the game picks one monster type that has at most 20 copies, and only that type counts, up to 20 kills. -->
+        <!-- Source: server-scripts/MadMageTower.cs:Spawn,SelectHuntTarget — with more than 30 guardians the game picks a monster type with at least min(8, largest group) copies and requires half its copies, up to 20 kills. When no type repeats, any guardian counts toward half the guardians, up to 20. -->
         <p>
           Defeat every guardian. If more than {d.maximumClearTargets} appear, the
-          tracker names one monster to hunt, such as "Hunt: Skeleton". Only that monster
-          counts, up to {d.maximumHuntTargets} kills.
+          tracker names one of the most common monsters to hunt, such as "Hunt: Skeleton".
+          Only that monster counts, and you need half of its copies, up to {d.maximumHuntTargets}
+          kills. If every guardian is a different monster, any of them counts toward
+          half of the guardians.
         </p>
       </TrialCard>
 
@@ -416,11 +418,17 @@
       level {view.entryLevel}. The amount follows your level when the final
       guardian dies.
     </p>
+    <!-- Source: server-scripts/MadMageTowerRules.cs:CompletionGold; MadMageTower.cs:Begin,MonsterDied — from entry level 40 the final guardian's loot gets 500 gold, plus 50 per entry level above 40 up to 50, plus 5 per total veteran point at entry. -->
+    <p class="text-muted-foreground">
+      From level 40, the final guardian also drops 500 gold, plus 50 for each
+      level above 40 up to level 50, plus 5 for each veteran point. Both count
+      when you enter.
+    </p>
     <!-- Source: server-scripts/MadMageTower.cs:AwardKillExperience,Spawn — kills give experience to the owner only, three times the dungeon-balanced amount, doubled by Double XP. Gold and drop tables are cleared. -->
     <p class="text-muted-foreground">
       Each kill gives you {d.combatExperienceMultiplier} times the usual dungeon experience,
-      and Double XP doubles that. Apart from the page and the reward, nothing drops,
-      and there is no gold.
+      and Double XP doubles that. Apart from the page, the reward and the final guardian's
+      gold, nothing drops.
     </p>
   </section>
 

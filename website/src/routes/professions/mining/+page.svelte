@@ -159,7 +159,7 @@
               pickaxe
             </a> can improve it. A broken pickaxe does not work.
           </p>
-          <!-- Source: server-scripts/Player.cs:12289-12294; server-scripts/PlayerInventory.cs:802-816 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
+          <!-- Source: server-scripts/Player.cs:12421-12426; server-scripts/PlayerInventory.cs:802-816 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             If no usable pickaxe is selected, the game selects the best one in
             your inventory.

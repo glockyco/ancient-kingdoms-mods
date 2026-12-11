@@ -497,7 +497,7 @@ function relicDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function bookDescription(item: Item): string {
-  // Source: server-scripts/BookItem.cs:28-32; Player.cs:5872-5907 — one-time read,
+  // Source: server-scripts/BookItem.cs:32-36; Player.cs:5895-5930 — one-time read,
   // permanent attribute increase, then consumed.
   const gains: string[] = [];
   if (item.book_strength_gain > 0)
@@ -611,7 +611,7 @@ function randomDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function augmentDescription(item: Item): string {
-  // Source: server-scripts/AugmentItem.cs:nameArmorSet; Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String; UINpcTrading.cs:285-291 — set augments grant set bonuses,
+  // Source: server-scripts/AugmentItem.cs:nameArmorSet; Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String; UINpcTrading.cs:381-387 — set augments grant set bonuses,
   // socketable augments are consumed at a crafting station, and Augmenter NPCs remove them for 5,000g, 10,000g, 15,000g or 20,000g by quality.
   const q = quality(item);
   if (item.augment_armor_set_name) {
@@ -673,7 +673,7 @@ function mergeDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function structureDescription(item: Item): string {
-  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15306-15310,14252-14267
+  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15454-15458,14384-14399
   // — players buy a named house, then place CustomStructureItems inside it.
   const price =
     item.structure_price > 0
@@ -1717,7 +1717,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   // Source: server-scripts/NecromancerDeathBloomSkill.cs:CorrectedTarget — another living Player or non-familiar Pet only.
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet — owned living combat pet, not a familiar or mercenary.
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — toggles the form buff.
-  // Source: server-scripts/PlayerSkills.cs:826-849 — using a toggle stance again ends it.
+  // Source: server-scripts/PlayerSkills.cs:883-894 — using a toggle stance again ends it.
   // Source: server-scripts/SummonSkill.cs:56 — Necromancer non-familiar summons can replace an active pet when MatchesPet is false.
   const typeLabel = skill.is_necromancer_death_bloom
     ? "Hit Points-sacrificing heal for another player or non-familiar pet"
@@ -1747,7 +1747,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   //   regular character level, available veteran points, and spent points.
   // Source: server-scripts/PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32 — subtracts upgradeRequiredSkillPoints
   //   available veteran points before increasing the skill level.
-  // Source: server-scripts/Player.cs:8192-8202 and ScriptableSkill.cs:433-435
+  // Source: server-scripts/Player.cs:8319-8329 and ScriptableSkill.cs:433-435
   //   — requiredSpentPoints means already-spent veteran points, not veteran
   //   level.
   // Veteran-tree skills with no player classes are mercenary-side veteran
@@ -1800,7 +1800,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
 // Pets
 // =============================================================================
 //
-// Source: server-scripts/SummonSkill.cs:100; Player.cs:12918-12932,UpdateMercStatsByLevel — familiar level follows
+// Source: server-scripts/SummonSkill.cs:100; Player.cs:13050-13064,UpdateMercStatsByLevel — familiar level follows
 // summoning skill rank, companions match the summoner up to Level.max, and
 // mercenaries hire at player level and gain attributes per level.
 
@@ -1856,7 +1856,7 @@ function petOriginPhrase(input: PetDescriptionInput): string {
       }
       return ` Summoned by a class skill. Its level matches yours, up to level ${input.level_max}.`;
     case "Mercenary":
-      // Source: server-scripts/Player.cs:12918-12932; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
+      // Source: server-scripts/Player.cs:13050-13064; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
       return " Hire one from any Mercenary Recruiter. Its level matches yours.";
   }
 }
@@ -1936,7 +1936,7 @@ export function altarDescription(altar: AltarDescriptionInput): string {
 // =============================================================================
 //
 // Role labels come from curated class metadata.
-// Source: server-scripts/Player.cs:1811-1837 — classes display Mana, Rage or Active Songs.
+// Source: server-scripts/Player.cs:1812-1838 — classes display Mana, Rage or Active Songs.
 
 interface ClassDescriptionInput {
   name: string;

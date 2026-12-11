@@ -49,7 +49,7 @@ export function levelExperience(costs: readonly number[]): Calculation {
   };
 }
 
-// Source: server-scripts/Experience.cs:45-53; server-scripts/PlayerSkills.cs:1989-1999 — the maximum-level bar grows with unspent veteran points plus learned base ranks.
+// Source: server-scripts/Experience.cs:45-53; server-scripts/PlayerSkills.cs:2019-2029 — the maximum-level bar grows with unspent veteran points plus learned base ranks.
 export function veteranExperience(): Calculation {
   return {
     note: TOTAL_VETERAN_POINTS_NOTE,
@@ -197,7 +197,7 @@ export function killExperience(): Calculation {
   };
 }
 
-// Source: server-scripts/Experience.cs:588-597; server-scripts/Player.cs:4599-4600 — round 10% of the bar requirement, then cap by current XP.
+// Source: server-scripts/Experience.cs:588-597; server-scripts/Player.cs:4622-4623 — round 10% of the bar requirement, then cap by current XP.
 export function deathExperience(): Calculation {
   return {
     steps: [

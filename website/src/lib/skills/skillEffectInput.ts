@@ -665,7 +665,7 @@ export function skillEffectInput(
     damage_over_time_execute_bonus: skill.damage_over_time_execute_bonus,
   };
 
-  // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:12; Npc.cs:847-850 — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.
+  // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:12; Npc.cs:852-855 — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.
   // A potion buff's rank is its buff level, which Elixir Endurance raises, so its duration keeps its rank formula.
   const resolvedLevel =
     runtimeLevel ??
