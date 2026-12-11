@@ -2540,6 +2540,52 @@ describe("remaining canonical method and definition families", () => {
     }
   });
 
+  it("gates only the daily adventurer offer on the recommended level and veteran points", async () => {
+    const f = fixture();
+    try {
+      for (const [id, adventurer, required, recommended, veteran] of [
+        ["story", 0, 10, 50, 60],
+        ["daily", 1, 40, 45, 20],
+      ] as const)
+        f.insert("quests", {
+          id,
+          name: id,
+          quest_type: "kill",
+          is_adventurer_quest: adventurer,
+          level_required: required,
+          level_recommended: recommended,
+          veteran_level_recommended: veteran,
+        });
+      const model = await f.model({
+        kind: "requirements",
+        entities: [
+          { kind: "quest", id: "story" },
+          { kind: "quest", id: "daily" },
+        ],
+      });
+      const metrics = (id: string) => {
+        const { expression } = model.requirements
+          .get(`quest:${id}`)!
+          .find((root) => root.phase === "accept")!;
+        const operands =
+          expression.kind === "all" ? expression.operands : [expression];
+        return operands.flatMap((operand) =>
+          operand.kind === "predicate" &&
+          operand.predicate.kind === "metric_at_least"
+            ? [[operand.predicate.metric, operand.predicate.amount]]
+            : [],
+        );
+      };
+      expect(metrics("story")).toEqual([["level", 10]]);
+      expect(metrics("daily")).toEqual([
+        ["level", 45],
+        ["total_veteran_points", 20],
+      ]);
+    } finally {
+      f.db.close();
+    }
+  });
+
   it("fingerprints recipe teaching membership and displayed teaching-item facts", async () => {
     const f = fixture();
     try {

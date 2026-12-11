@@ -1061,13 +1061,24 @@ export function composeRequirements(
   }
   for (const quest of rows.entities.quests ?? []) {
     const parts: RequirementExpression[] = [];
-    threshold(parts, quest, "level_required", "level");
+    // Source: server-scripts/PlayerQuests.cs:CanAcceptInternal — accepting a quest needs its required level.
+    // Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily adventurer offer also needs the recommended level and total veteran points. Other quests only recommend them.
+    const offerLevel =
+      quest.is_adventurer_quest &&
+      Number(quest.level_recommended) > Number(quest.level_required);
     threshold(
       parts,
       quest,
-      "veteran_level_recommended",
-      "total_veteran_points",
+      offerLevel ? "level_recommended" : "level_required",
+      "level",
     );
+    if (quest.is_adventurer_quest)
+      threshold(
+        parts,
+        quest,
+        "veteran_level_recommended",
+        "total_veteran_points",
+      );
     for (const [table, kind] of [
       ["quest_class_requirements", "class"],
       ["quest_race_requirements", "race"],
