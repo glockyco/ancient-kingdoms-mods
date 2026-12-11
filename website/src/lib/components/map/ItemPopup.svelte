@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import { SvelteMap } from "svelte/reactivity";
   import PopupCard from "./PopupCard.svelte";
   import ItemTooltip from "$lib/components/ItemTooltip.svelte";
@@ -562,7 +563,10 @@
                 {@render rowSeasons(quest.seasons)}
               </div>
               <span class="shrink-0 text-sm text-muted-foreground">
-                Lv {quest.levelRecommended}
+                Lv {formatRecommendedLevel(
+                  quest.levelRecommended,
+                  quest.veteranLevelRecommended,
+                )}
               </span>
             </div>
           {/each}

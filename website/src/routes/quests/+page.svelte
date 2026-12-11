@@ -20,7 +20,11 @@
   import { formatClassName } from "$lib/utils/classes";
   import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
-  import { QUEST_FLAG_CONFIG } from "$lib/utils/quests";
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+    QUEST_FLAG_CONFIG,
+  } from "$lib/utils/quests";
   import SeasonIcons from "$lib/components/SeasonIcons.svelte";
   import { SEASONS } from "$lib/data/seasonal-events";
 
@@ -143,6 +147,7 @@
     },
     {
       accessorKey: "level_recommended",
+      sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
       size: 140,
     },
     {
@@ -227,7 +232,10 @@
   {:else if cell.column.id === "level_recommended"}
     <span class="ml-auto">
       {row.original.level_recommended > 0
-        ? row.original.level_recommended
+        ? formatRecommendedLevel(
+            row.original.level_recommended,
+            row.original.veteran_level_recommended,
+          )
         : "-"}
     </span>
   {:else if cell.column.id === "flags"}

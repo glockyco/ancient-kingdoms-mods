@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+  } from "$lib/utils/quests";
   import { statName } from "$lib/stats";
   import { formatNumber, formatRange } from "$lib/utils/format";
   import {
@@ -262,6 +266,7 @@
         name: "",
         level_required: 0,
         level_recommended: 0,
+        veteran_level_recommended: 0,
         is_adventurer_quest: false,
         is_main_quest: false,
         is_epic_quest: false,
@@ -330,6 +335,7 @@
       },
       {
         accessorKey: "level_recommended",
+        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
         header: "Rec. Level",
         size: 130,
       },
@@ -509,7 +515,10 @@
   {:else if cell.column.id === "level_recommended"}
     <span class="ml-auto">
       {row.original.level_recommended > 0
-        ? row.original.level_recommended
+        ? formatRecommendedLevel(
+            row.original.level_recommended,
+            row.original.veteran_level_recommended,
+          )
         : "-"}
     </span>
   {:else}

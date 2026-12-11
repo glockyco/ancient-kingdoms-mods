@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+  } from "$lib/utils/quests";
   import { base } from "$app/paths";
   import { formatNumber, formatRange } from "$lib/utils/format";
   import {
@@ -207,6 +211,7 @@
     { accessorKey: "name", header: "Quest", minSize: 260 },
     {
       accessorKey: "level_recommended",
+      sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
       header: "Rec. Level",
       size: 180,
     },
@@ -473,6 +478,11 @@
     </a>
   {:else if cell.column.id === "gain"}
     {@render reputationValue(row.original.gain, true)}
+  {:else if cell.column.id === "level_recommended"}
+    {formatRecommendedLevel(
+      row.original.level_recommended,
+      row.original.veteran_level_recommended,
+    )}
   {:else}
     {cell.getValue()}
   {/if}

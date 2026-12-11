@@ -127,6 +127,7 @@ export interface MonsterQuest {
   name: string;
   level_required: number;
   level_recommended: number;
+  veteran_level_recommended: number;
   /** Display type: Kill, Gather, Deliver, Have, etc. */
   display_type: string;
   /** For kill quests: number of kills required. For item quests: number of items required. */

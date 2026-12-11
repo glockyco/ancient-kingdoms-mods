@@ -1,5 +1,31 @@
 import { describe, expect, test } from "vitest";
-import { shareRewardsGivenToEveryClass } from "./quests";
+import {
+  compareRecommendedLevels,
+  formatRecommendedLevel,
+  shareRewardsGivenToEveryClass,
+} from "./quests";
+
+describe("formatRecommendedLevel", () => {
+  test.each([0, -1])("omits a veteran level of %i", (veteranLevel) => {
+    expect(formatRecommendedLevel(50, veteranLevel)).toBe("50");
+  });
+
+  test("appends a positive veteran level", () => {
+    expect(formatRecommendedLevel(50, 60)).toBe("50 (VT 60)");
+  });
+});
+
+test("sorts by recommended level, then by recommended veteran level", () => {
+  const first = { level_recommended: 45, veteran_level_recommended: 90 };
+  const second = { level_recommended: 50, veteran_level_recommended: 20 };
+  const third = { level_recommended: 50, veteran_level_recommended: 60 };
+
+  expect([third, second, first].sort(compareRecommendedLevels)).toEqual([
+    first,
+    second,
+    third,
+  ]);
+});
 
 interface Reward {
   item: string;

@@ -181,7 +181,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
       reward_experience
     FROM quests
     WHERE is_adventurer_quest = 1
-    ORDER BY level_recommended, name
+    ORDER BY level_recommended, veteran_level_recommended, name
   `,
     )
     .all() as RawQuest[];

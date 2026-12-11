@@ -817,18 +817,20 @@ export const load: PageServerLoad = async ({
     .prepare(
       `
     SELECT q.id, q.name, q.level_required, q.level_recommended,
+      q.veteran_level_recommended,
       q.is_main_quest, q.is_epic_quest, q.is_adventurer_quest, q.is_repeatable,
       'Kill' AS display_type, o.amount, NULL AS item_id, NULL AS item_name, NULL AS quality
     FROM quest_objectives o JOIN quest_objective_monsters target ON target.id = o.id
     JOIN quests q ON q.id = o.quest_id WHERE target.monster_id = ?
     UNION ALL
     SELECT q.id, q.name, q.level_required, q.level_recommended,
+      q.veteran_level_recommended,
       q.is_main_quest, q.is_epic_quest, q.is_adventurer_quest, q.is_repeatable,
       q.display_type, o.amount, i.id AS item_id, i.name AS item_name, i.quality
     FROM quest_objectives o JOIN quest_objective_items target ON target.id = o.id
     JOIN items i ON i.id = target.item_id JOIN quests q ON q.id = o.quest_id
     WHERE target.item_id IN (SELECT DISTINCT value FROM json_each(?))
-    ORDER BY level_recommended, name
+    ORDER BY level_recommended, veteran_level_recommended, name
   `,
     )
     .all(

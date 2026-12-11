@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import PopupCard from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
@@ -135,7 +136,10 @@
 {:else if details}
   <PopupCard
     title={details.name}
-    subtitle="Quest · Lv {details.levelRecommended}"
+    subtitle="Quest · Lv {formatRecommendedLevel(
+      details.levelRecommended,
+      details.veteranLevelRecommended,
+    )}"
     detailsUrl="/quests/{details.id}"
     {onClose}
     {onFocusClick}

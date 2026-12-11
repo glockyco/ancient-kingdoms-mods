@@ -8,6 +8,7 @@ import {
   projectMethodSeasons,
 } from "../acquisition/projections";
 import type { Season } from "../data/seasonal-events";
+import { compareRecommendedLevels } from "../utils/quests";
 
 export interface SeasonalItem {
   id: string;
@@ -300,6 +301,7 @@ export async function getSeasonalEvents(db: Database.Database) {
         id,
         name: String(q.name),
         level_recommended: Number(q.level_recommended),
+        veteran_level_recommended: Number(q.veteran_level_recommended),
         xp: Number(q.reward_experience),
         completer_id: npc.id,
         completer_name: String(npc.name),
@@ -330,7 +332,7 @@ export async function getSeasonalEvents(db: Database.Database) {
         ],
       };
     })
-    .sort((a, b) => a.level_recommended - b.level_recommended);
+    .sort(compareRecommendedLevels);
   const itemIds = new Set([
     ...offers.flatMap((o) => [o.item_id, o.received_id, o.currency_id]),
     ...quests.flatMap((q) =>

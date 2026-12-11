@@ -79,7 +79,8 @@ export const load: PageServerLoad = async () => {
       `WITH RECURSIVE chain(id) AS (
       SELECT id FROM quests WHERE id='the_alchemist_apprentice_i'
       UNION SELECT p.quest_id FROM quest_predecessors p JOIN chain c ON p.predecessor_quest_id=c.id
-    ) SELECT q.* FROM quests q JOIN chain c ON c.id=q.id ORDER BY q.level_recommended, q.name, q.id`,
+    ) SELECT q.* FROM quests q JOIN chain c ON c.id=q.id
+      ORDER BY q.level_recommended, q.veteran_level_recommended, q.name, q.id`,
     )
     .all() as {
     id: string;
@@ -87,6 +88,7 @@ export const load: PageServerLoad = async () => {
     display_type: string;
     level_required: number;
     level_recommended: number;
+    veteran_level_recommended: number;
     is_main_quest: number;
     is_epic_quest: number;
     is_adventurer_quest: number;
@@ -142,6 +144,7 @@ export const load: PageServerLoad = async () => {
     display_type: q.display_type,
     level_required: q.level_required,
     level_recommended: q.level_recommended,
+    veteran_level_recommended: q.veteran_level_recommended,
     is_main_quest: Boolean(q.is_main_quest),
     is_epic_quest: Boolean(q.is_epic_quest),
     is_adventurer_quest: Boolean(q.is_adventurer_quest),

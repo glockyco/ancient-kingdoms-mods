@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+  } from "$lib/utils/quests";
   import { statName } from "$lib/stats";
   import { base } from "$app/paths";
   import {
@@ -532,6 +536,7 @@
       },
       {
         accessorKey: "level_recommended",
+        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
         header: "Level",
         size: 100,
       },
@@ -705,7 +710,12 @@
       {row.original.name}
     </a>
   {:else if cell.column.id === "level_recommended"}
-    <span class="ml-auto">{row.original.level_recommended}</span>
+    <span class="ml-auto">
+      {formatRecommendedLevel(
+        row.original.level_recommended,
+        row.original.veteran_level_recommended,
+      )}
+    </span>
   {:else if cell.column.id === "objective"}
     {#if row.original.display_type === "Kill"}
       <span>

@@ -76,6 +76,21 @@ def tooltips_for(conn):
     )
 
 
+@pytest.mark.parametrize(("veteran_level", "label"), [(0, "50"), (60, "50 (VT 60)")])
+def test_tooltips_show_the_recommended_level_label(conn, veteran_level, label):
+    add_classes(conn)
+    add_quest(conn, tooltip="<b>Recommended Level {RECOMMENDEDLEVEL}</b>")
+    conn.execute(
+        "UPDATE quests SET level_recommended = 50, veteran_level_recommended = ?",
+        (veteran_level,),
+    )
+
+    tooltips.run(conn)
+
+    expected = {"_default": f"<b>Recommended Level {label}</b>"}
+    assert tooltips_for(conn) == (expected, expected)
+
+
 @pytest.mark.parametrize("names", [CLASS_NAMES[:2], CLASS_NAMES])
 def test_shared_and_class_slots_keep_distinct_native_placeholders(conn, names):
     add_classes(conn, names)

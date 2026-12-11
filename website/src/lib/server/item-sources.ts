@@ -418,6 +418,10 @@ export function itemSourcesFromModel(
         quest_name: str(quest, "name"),
         quest_level_required: num(quest, "level_required"),
         quest_level_recommended: num(quest, "level_recommended"),
+        quest_veteran_level_recommended: num(
+          quest,
+          "veteran_level_recommended",
+        ),
         source_type: method.kind === "quest_accept" ? "provided" : "reward",
         class_restriction: classes.length ? JSON.stringify(classes) : null,
         is_repeatable: Boolean(

@@ -121,10 +121,16 @@ def _parse_quest_tooltip(
     reward_exp = quest["reward_experience"]
     objectives = quest.get("objectives", ())
 
+    # Source: server-scripts/ScriptableQuest.cs:RecommendedLevelLabel — append the veteran level when it is positive.
+    recommended_level_label = str(quest.get("level_recommended", 0))
+    veteran_level = quest.get("veteran_level_recommended", 0)
+    if veteran_level > 0:
+        recommended_level_label += f" (VT {veteran_level})"
+
     # Base replacements (from ScriptableQuest)
     replacements: dict[str, str] = {
         "NAME": quest.get("name", ""),
-        "RECOMMENDEDLEVEL": str(quest.get("level_recommended", 0)),
+        "RECOMMENDEDLEVEL": recommended_level_label,
         "REWARDGOLD": f"{reward_gold:,}",
         "REWARDEXPERIENCE": f"{reward_exp:,}",
         "REWARDITEM": reward_item_text,
@@ -227,6 +233,7 @@ def run(conn: sqlite3.Connection) -> None:
             name,
             quest_type,
             level_recommended,
+            veteran_level_recommended,
             tooltip,
             tooltip_complete,
             reward_gold,

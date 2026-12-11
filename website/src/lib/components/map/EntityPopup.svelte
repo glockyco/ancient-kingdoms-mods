@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import { base } from "$app/paths";
   import PopupCard from "$lib/components/map/PopupCard.svelte";
   import DropChance from "$lib/components/DropChance.svelte";
@@ -932,7 +933,10 @@
                 {quest.name}
               </MapEntityLink>
               <span class="shrink-0 text-xs text-muted-foreground">
-                Lv {quest.levelRecommended}
+                Lv {formatRecommendedLevel(
+                  quest.levelRecommended,
+                  quest.veteranLevelRecommended,
+                )}
               </span>
             </div>
           {/each}

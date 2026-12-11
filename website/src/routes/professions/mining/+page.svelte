@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import ProfessionHeader from "$lib/components/professions/ProfessionHeader.svelte";
@@ -588,7 +589,10 @@
                   </span>
                 </td>
                 <td class="p-3 text-right tabular-nums text-muted-foreground">
-                  {quest.level_recommended}
+                  {formatRecommendedLevel(
+                    quest.level_recommended,
+                    quest.veteran_level_recommended,
+                  )}
                 </td>
               </tr>
             {/each}

@@ -59,6 +59,7 @@ export interface FactionQuestGrantRow {
   id: string;
   name: string;
   level_recommended: number;
+  veteran_level_recommended: number;
   gain: number;
 }
 
@@ -327,14 +328,14 @@ export function getFactionDetail(id: string): FactionDetail | null {
   );
 
   const questGrants = query<FactionQuestGrantRow>(
-    `SELECT DISTINCT q.id, q.name, q.level_recommended, e.delta AS gain
+    `SELECT DISTINCT q.id, q.name, q.level_recommended, q.veteran_level_recommended, e.delta AS gain
      FROM quests q
      JOIN acquisition_quest_details d ON d.quest_id = q.id AND d.phase = 'complete'
      JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
      JOIN acquisition_faction_effects e ON e.method_id = am.id
      JOIN factions f ON f.id = e.faction_id
      WHERE f.name = ? AND e.delta > 0
-     ORDER BY q.level_recommended, q.name`,
+     ORDER BY q.level_recommended, q.veteran_level_recommended, q.name`,
     [name],
   );
 

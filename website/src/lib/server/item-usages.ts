@@ -84,6 +84,11 @@ export function itemUsagesFromModel(
         quest_name: name("quests", id),
         quest_level_required: number("quests", id, "level_required"),
         quest_level_recommended: number("quests", id, "level_recommended"),
+        quest_veteran_level_recommended: number(
+          "quests",
+          id,
+          "veteran_level_recommended",
+        ),
         purpose,
         amount,
         is_repeatable: Boolean(

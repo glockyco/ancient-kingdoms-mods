@@ -70,6 +70,7 @@ interface OreQuest {
   amount: number;
   purpose: string;
   level_recommended: number;
+  veteran_level_recommended: number;
 }
 
 interface OreVendor {
@@ -324,14 +325,15 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
         WHEN 'equipped' THEN 'Equip'
         ELSE CASE WHEN q.remove_items_on_complete THEN 'Deliver' ELSE 'Have' END
       END AS purpose,
-      q.level_recommended
+      q.level_recommended,
+      q.veteran_level_recommended
     FROM quest_objectives objective
     JOIN quest_objective_items item ON item.id = objective.id
     JOIN quests q ON q.id = objective.quest_id
     JOIN items i ON i.id = item.item_id
     WHERE objective.withheld = 0
       AND item.item_id IN (SELECT output.item_id FROM acquisition_outputs output JOIN acquisition_resource_details d ON d.id = output.method_id JOIN gathering_resources gr ON gr.id = d.resource_id WHERE gr.is_mineral = 1 AND output.yield_rule != 'pool' AND output.withheld = 0)
-    ORDER BY q.level_recommended, q.name
+    ORDER BY q.level_recommended, q.veteran_level_recommended, q.name
   `,
     )
     .all() as OreQuest[];

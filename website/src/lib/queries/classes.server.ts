@@ -281,6 +281,7 @@ export interface ClassQuest {
   display_type: string;
   level_required: number;
   level_recommended: number;
+  veteran_level_recommended: number;
   is_main_quest: boolean;
   is_epic_quest: boolean;
   is_adventurer_quest: boolean;
@@ -299,6 +300,7 @@ export function getClassQuests(classId: string): ClassQuest[] {
       display_type,
       level_required,
       level_recommended,
+      veteran_level_recommended,
       is_main_quest,
       is_epic_quest,
       is_adventurer_quest,

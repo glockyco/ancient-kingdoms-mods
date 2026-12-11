@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import { formatNumber, formatRange } from "$lib/utils/format";
   import Seo from "$lib/components/Seo.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
@@ -371,7 +372,12 @@
                     {/if}
                   </div>
                 </td>
-                <td class="p-3 text-right">{quest.level_recommended}</td>
+                <td class="p-3 text-right">
+                  {formatRecommendedLevel(
+                    quest.level_recommended,
+                    quest.veteran_level_recommended,
+                  )}
+                </td>
               </tr>
             {/each}
           </tbody>

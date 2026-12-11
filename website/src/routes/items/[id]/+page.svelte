@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+  } from "$lib/utils/quests";
   import * as Card from "$lib/components/ui/card";
   import { base, resolve } from "$app/paths";
   import type { Cell, ColumnDef, Row } from "$lib/components/ui/data-table";
@@ -235,6 +239,7 @@
           .map((q) => ({
             ...q,
             level_recommended: q.quest_level_recommended,
+            veteran_level_recommended: q.quest_veteran_level_recommended,
             level_required: q.quest_level_required,
             class_restrictions: q.class_restriction
               ? JSON.parse(q.class_restriction)
@@ -247,6 +252,7 @@
           .map((q) => ({
             ...q,
             level_recommended: q.quest_level_recommended,
+            veteran_level_recommended: q.quest_veteran_level_recommended,
             level_required: q.quest_level_required,
             class_restrictions: q.class_restriction
               ? JSON.parse(q.class_restriction)
@@ -411,6 +417,7 @@
         ...(data.usages.quests?.map((q) => ({
           ...q,
           level_recommended: q.quest_level_recommended,
+          veteran_level_recommended: q.quest_veteran_level_recommended,
           level_required: q.quest_level_required,
           class_restrictions: q.class_restrictions
             ? JSON.parse(q.class_restrictions)
@@ -422,6 +429,7 @@
                 quest_id: "",
                 quest_name: "",
                 level_recommended: 0,
+                veteran_level_recommended: 0,
                 class_restrictions: null,
                 is_repeatable: false,
                 redacted: data.redactedQuests,
@@ -661,6 +669,7 @@
     quest_id: string;
     quest_name: string;
     level_recommended: number;
+    veteran_level_recommended: number;
     class_restrictions: string[] | null;
     is_repeatable: boolean;
     seasons?: readonly Season[];
@@ -678,6 +687,7 @@
         : []),
       {
         accessorKey: "level_recommended",
+        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
         header: "Rec. Level",
         size: NUMBER,
       },
@@ -1091,7 +1101,12 @@
       .filter(Boolean)
       .join(" ")}
   {:else if cell.column.id === "level_recommended"}
-    {@render number(quest.level_recommended)}
+    {@render number(
+      formatRecommendedLevel(
+        quest.level_recommended,
+        quest.veteran_level_recommended,
+      ),
+    )}
   {:else if cell.column.id === "classes"}
     <span class={styles.wrapCell}>
       {hasSpecificClassRestriction(quest.class_restrictions)

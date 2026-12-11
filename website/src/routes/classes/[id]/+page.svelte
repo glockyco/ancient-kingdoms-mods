@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    compareRecommendedLevels,
+    formatRecommendedLevel,
+  } from "$lib/utils/quests";
   import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
   import { base } from "$app/paths";
   import EntityIcon from "$lib/components/EntityIcon.svelte";
@@ -510,7 +514,11 @@
           return true;
         },
       },
-      { accessorKey: "level_recommended", header: "Rec. Level" },
+      {
+        accessorKey: "level_recommended",
+        header: "Rec. Level",
+        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
+      },
     );
 
     return cols;
@@ -872,7 +880,14 @@
     >
       {row.original.name}
     </a>
-  {:else if cell.column.id === "level_required" || cell.column.id === "level_recommended"}
+  {:else if cell.column.id === "level_recommended"}
+    <span class="ml-auto">
+      {formatRecommendedLevel(
+        row.original.level_recommended,
+        row.original.veteran_level_recommended,
+      )}
+    </span>
+  {:else if cell.column.id === "level_required"}
     <span class="ml-auto">{cell.getValue()}</span>
   {:else}
     {cell.getValue()}

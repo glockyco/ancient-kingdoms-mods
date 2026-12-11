@@ -83,6 +83,7 @@ export interface PopupQuestInfo {
   id: string;
   name: string;
   levelRecommended: number;
+  veteranLevelRecommended: number;
 }
 
 export interface PopupItemSoldInfo {
@@ -230,6 +231,7 @@ export interface ItemPopupQuestReward {
   questId: string;
   questName: string;
   levelRecommended: number;
+  veteranLevelRecommended: number;
   seasons: readonly Season[];
 }
 
@@ -354,6 +356,7 @@ export interface QuestPopupDetails {
   id: string;
   name: string;
   levelRecommended: number;
+  veteranLevelRecommended: number;
   displayType: string;
   isMainQuest: boolean;
   isEpicQuest: boolean;
@@ -724,9 +727,11 @@ export async function loadNpcPopupDetails(
     [npcId],
   );
   const quests = await query<PopupQuestInfo>(
-    `SELECT DISTINCT q.id,q.name,q.level_recommended levelRecommended
+    `SELECT DISTINCT q.id,q.name,q.level_recommended levelRecommended,
+       q.veteran_level_recommended veteranLevelRecommended
      FROM npc_quest_memberships m JOIN quests q ON q.id=m.quest_id
-     WHERE m.npc_id=? AND m.role='offer' ORDER BY q.level_recommended,q.name`,
+     WHERE m.npc_id=? AND m.role='offer'
+     ORDER BY q.level_recommended,q.veteran_level_recommended,q.name`,
     [npcId],
   );
   // A vendor row is the offered item, as the trade window shows it. The game's
@@ -1187,6 +1192,7 @@ export async function loadItemPopupDetails(
           questId: quest.id,
           questName: String(quest.name),
           levelRecommended: Number(quest.level_recommended),
+          veteranLevelRecommended: Number(quest.veteran_level_recommended),
           seasons: projectMethodSeasons(model, method),
         });
     } else if (method.kind === "gather") {
@@ -1593,6 +1599,7 @@ export async function loadQuestPopupDetailsBatch(
       id: quest.id,
       name: String(quest.name),
       levelRecommended: Number(quest.level_recommended),
+      veteranLevelRecommended: Number(quest.veteran_level_recommended),
       displayType: String(quest.display_type),
       isMainQuest: Boolean(quest.is_main_quest),
       isEpicQuest: Boolean(quest.is_epic_quest),

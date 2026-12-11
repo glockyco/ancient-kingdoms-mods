@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { compareRecommendedLevels } from "$lib/utils/quests";
   import { formatNumber, formatRange } from "$lib/utils/format";
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
@@ -161,10 +162,7 @@
       }
 
       if (selectedSort === "level") {
-        return (
-          a.level_recommended - b.level_recommended ||
-          a.name.localeCompare(b.name)
-        );
+        return compareRecommendedLevels(a, b) || a.name.localeCompare(b.name);
       }
 
       if (selectedSort === "adventuring") {

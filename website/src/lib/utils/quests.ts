@@ -2,6 +2,30 @@
  * Quest type and flag configuration for display throughout the site.
  */
 
+// Source: server-scripts/ScriptableQuest.cs:RecommendedLevelLabel — the quest text appends the veteran level when it is positive.
+export function formatRecommendedLevel(
+  level: number,
+  veteranLevel: number,
+): string {
+  return veteranLevel <= 0 ? String(level) : `${level} (VT ${veteranLevel})`;
+}
+
+type RecommendedLevels = {
+  level_recommended: number;
+  veteran_level_recommended: number;
+};
+
+// Source: server-scripts/UIQuests.cs:RefreshQuests — the quest log sorts by recommended level, then recommended veteran level.
+export function compareRecommendedLevels(
+  a: RecommendedLevels,
+  b: RecommendedLevels,
+): number {
+  return (
+    a.level_recommended - b.level_recommended ||
+    a.veteran_level_recommended - b.veteran_level_recommended
+  );
+}
+
 /** Quest display type (derived from quest_type in denormalization) */
 export type QuestDisplayType =
   | "Kill"

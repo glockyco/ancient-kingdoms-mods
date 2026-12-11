@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import { onMount } from "svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Package from "@lucide/svelte/icons/package";
@@ -680,7 +681,10 @@
                 </div>
                 <div class="space-y-3 text-sm sm:border-l sm:pl-4">
                   <p class="text-foreground">
-                    Rec. Level {quest.level_recommended}
+                    Rec. Level {formatRecommendedLevel(
+                      quest.level_recommended,
+                      quest.veteran_level_recommended,
+                    )}
                   </p>
                   <p class="font-medium text-foreground">
                     {formatNumber(quest.xp)} XP

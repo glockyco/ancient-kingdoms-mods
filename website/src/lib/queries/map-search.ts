@@ -64,6 +64,7 @@ export interface MapSearchResult {
   zoneId?: string;
   zoneName?: string;
   level?: number;
+  veteranLevelRecommended?: number;
   /** Number of physical source locations on the map. */
   spawnCount?: number;
   keywords?: string;
@@ -80,6 +81,7 @@ type GeometryRow = {
   zone_id: string | null;
   zone_name: string | null;
   level: number | null;
+  veteran_level_recommended?: number;
   spawn_count: number | null;
   subcategory?: string | null;
   keywords?: string | null;
@@ -265,6 +267,7 @@ const GEOMETRY_QUERY: Partial<Record<SearchKind, string>> = {
       MIN(ns.position_x) min_x, MAX(ns.position_x) max_x,
       MIN(ns.position_y) min_y, MAX(ns.position_y) max_y,
       ns.zone_id, z.name zone_name, q.level_recommended level,
+      q.veteran_level_recommended,
       COUNT(ns.id) spawn_count, q.display_type subcategory,
       NULL keywords, NULL roles, NULL renewal_dungeon_name, NULL quality,
       NULL display_name
@@ -454,6 +457,7 @@ function toMapSearchResult(
     zoneId: row?.zone_id ?? undefined,
     zoneName: row?.zone_name ?? undefined,
     level: level != null && level > 0 ? level : undefined,
+    veteranLevelRecommended: row?.veteran_level_recommended,
     spawnCount:
       row?.spawn_count != null && row.spawn_count > 1
         ? row.spawn_count

@@ -137,6 +137,7 @@ export interface QuestSource {
   quest_name: string;
   quest_level_required: number;
   quest_level_recommended: number;
+  quest_veteran_level_recommended: number;
   source_type: "reward" | "provided";
   class_restriction: string | null; // JSON array of class names
   is_repeatable: boolean;
@@ -298,6 +299,7 @@ export interface QuestUsage {
   quest_name: string;
   quest_level_required: number;
   quest_level_recommended: number;
+  quest_veteran_level_recommended: number;
   purpose: string; // "gather", "required", "equip", "have"
   amount: number;
   is_repeatable: boolean;

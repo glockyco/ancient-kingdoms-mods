@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import { virtueHref } from "$lib/virtues/display";
   import { formatNumber } from "$lib/utils/format";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
@@ -185,12 +186,11 @@
           <span>Required Level: {data.quest.level_required}</span>
         {/if}
         {#if data.quest.level_recommended > 0}
-          <!-- Source: server-scripts/ScriptableQuest.cs:RecommendedLevelLabel — the quest text adds the recommended veteran level when it is set. -->
           <span>
-            Recommended Level: {data.quest.level_recommended}{data.quest
-              .veteran_level_recommended > 0
-              ? ` with ${data.quest.veteran_level_recommended} veteran points`
-              : ""}
+            Recommended Level: {formatRecommendedLevel(
+              data.quest.level_recommended,
+              data.quest.veteran_level_recommended,
+            )}
           </span>
         {/if}
       {/if}

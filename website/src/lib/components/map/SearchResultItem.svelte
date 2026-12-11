@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "$lib/utils/quests";
   import type { EntityId } from "$lib/entities/registry";
   import { entityRegistry } from "$lib/entities/registry";
   import EntityIcon from "$lib/components/EntityIcon.svelte";
@@ -175,7 +176,12 @@
       </span>
     {:else if result.category !== "resource" && result.level > 0}
       <span class="shrink-0 text-xs text-muted-foreground">
-        Lv {result.level}{result.category === "altar" ||
+        Lv {result.category === "quest"
+          ? formatRecommendedLevel(
+              result.level,
+              result.veteranLevelRecommended ?? 0,
+            )
+          : result.level}{result.category === "altar" ||
         result.category === "item"
           ? "+"
           : ""}
