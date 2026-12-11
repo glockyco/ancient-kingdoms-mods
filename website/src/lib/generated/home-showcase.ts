@@ -84,7 +84,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       label: "Weapons",
       href: "/items?items.item_type=weapon",
-      count: 189,
+      count: 190,
       icon: {
         src: "/images/items/imperial_executioner/icon.webp",
         width: 30,
@@ -94,7 +94,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       label: "Equipment",
       href: "/items?items.item_type=equipment",
-      count: 852,
+      count: 871,
       icon: {
         src: "/images/items/valorathian_minstrel_breastplate/icon.webp",
         width: 30,
@@ -396,8 +396,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/herbalism",
           icon: {
             src: "/images/professions/herbalism/icon.webp",
-            width: 37,
-            height: 34,
+            width: 19,
+            height: 18,
           },
         },
         {
@@ -407,8 +407,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/mining",
           icon: {
             src: "/images/professions/mining/icon.webp",
-            width: 37,
-            height: 36,
+            width: 19,
+            height: 19,
           },
         },
         {
@@ -418,8 +418,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/radiant_seeker",
           icon: {
             src: "/images/professions/radiant_seeker/icon.webp",
-            width: 42,
-            height: 43,
+            width: 22,
+            height: 22,
           },
         },
       ],
@@ -434,8 +434,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/alchemy",
           icon: {
             src: "/images/professions/alchemy/icon.webp",
-            width: 36,
-            height: 43,
+            width: 19,
+            height: 24,
           },
         },
         {
@@ -445,8 +445,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/cooking",
           icon: {
             src: "/images/professions/cooking/icon.webp",
-            width: 36,
-            height: 28,
+            width: 20,
+            height: 14,
           },
         },
         {
@@ -456,8 +456,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/scroll_mastery",
           icon: {
             src: "/images/professions/scroll_mastery/icon.webp",
-            width: 36,
-            height: 37,
+            width: 20,
+            height: 19,
           },
         },
       ],
@@ -472,8 +472,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/adventuring",
           icon: {
             src: "/images/professions/adventuring/icon.webp",
-            width: 36,
-            height: 31,
+            width: 18,
+            height: 16,
           },
         },
         {
@@ -483,8 +483,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/hunter",
           icon: {
             src: "/images/professions/hunter/icon.webp",
-            width: 36,
-            height: 34,
+            width: 20,
+            height: 17,
           },
         },
         {
@@ -494,8 +494,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/slayer",
           icon: {
             src: "/images/professions/slayer/icon.webp",
-            width: 37,
-            height: 37,
+            width: 19,
+            height: 19,
           },
         },
       ],
@@ -510,8 +510,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/exploring",
           icon: {
             src: "/images/professions/exploring/icon.webp",
-            width: 33,
-            height: 36,
+            width: 18,
+            height: 19,
           },
         },
         {
@@ -521,8 +521,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/lore_keeping",
           icon: {
             src: "/images/professions/lore_keeping/icon.webp",
-            width: 25,
-            height: 36,
+            width: 13,
+            height: 19,
           },
         },
         {
@@ -532,8 +532,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
           href: "/professions/treasure_hunter",
           icon: {
             src: "/images/professions/treasure_hunter/icon.webp",
-            width: 31,
-            height: 30,
+            width: 16,
+            height: 16,
           },
         },
       ],
