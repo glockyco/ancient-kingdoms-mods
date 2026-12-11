@@ -86,7 +86,7 @@ internal sealed class BossListPanel
 
         _empty = HudFactory.Label("empty", _content, 12.5f, Theme.Dim, Align.Center);
         _footer = HudFactory.Label("footer", root, 11.5f, Theme.Dim, Align.Left);
-        _footer.Text.enableWordWrapping = true;
+        _footer.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         _footer.Value = "~ marks an estimate. This server does not send respawn times.";
 
         BuildHeader();

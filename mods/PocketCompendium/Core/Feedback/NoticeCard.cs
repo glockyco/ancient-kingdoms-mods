@@ -100,7 +100,7 @@ internal sealed class NoticeCard
         _body = HudFactory.Rect("card", _host.Rect).GetComponent<RectTransform>();
         float textWidth = Width - TextX - CrossSpace;
         var lineLabel = HudFactory.Label("line", _body, 13f, Theme.Muted, Align.Left);
-        lineLabel.Text.enableWordWrapping = true;
+        lineLabel.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         lineLabel.Value = line;
         float lineHeight = lineLabel.Text.GetPreferredValues(line, textWidth, 0f).y;
         float height = 18f + 22f + 4f + lineHeight + 14f + 30f + 18f;

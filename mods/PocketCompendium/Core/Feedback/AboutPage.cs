@@ -176,7 +176,7 @@ public sealed class AboutPage : ISettingsContent
     private static Label Wrapped(string name, RectTransform parent, string text, float x, float y, float width, float size, Color color)
     {
         var label = HudFactory.Label(name, parent, size, color, Align.Left);
-        label.Text.enableWordWrapping = true;
+        label.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         label.Text.overflowMode = Il2CppTMPro.TextOverflowModes.Overflow;
         label.Text.alignment = Il2CppTMPro.TextAlignmentOptions.TopLeft;
         label.Value = text;

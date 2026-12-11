@@ -41,7 +41,7 @@ internal static class UpdateUi
         var label = HudFactory.Label("text", parent, size, color, Align.Left, bold);
         if (wrap)
         {
-            label.Text.enableWordWrapping = true;
+            label.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
             label.Text.overflowMode = Il2CppTMPro.TextOverflowModes.Overflow;
             label.Text.alignment = Il2CppTMPro.TextAlignmentOptions.TopLeft;
             // No line ends with one word alone.

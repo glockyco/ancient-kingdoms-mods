@@ -528,7 +528,7 @@ public sealed class SettingsWindow
     private float WrappedText(string name, string text, float x, float y, float width, float size, Color color, out Label label, RectTransform parent = null)
     {
         label = HudFactory.Label(name, parent ?? _content, size, color, Align.Left);
-        label.Text.enableWordWrapping = true;
+        label.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         label.Text.overflowMode = Il2CppTMPro.TextOverflowModes.Overflow;
         label.Text.alignment = Il2CppTMPro.TextAlignmentOptions.TopLeft;
         // No line of a summary, help or note ends with one word alone.

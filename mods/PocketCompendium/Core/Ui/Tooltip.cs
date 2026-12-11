@@ -338,7 +338,7 @@ public static class Tooltip
         HudFactory.Place(accent, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -2f), Vector2.zero);
         var label = HudFactory.Label("text", _panel, 13f, Theme.Text, Align.Left);
         _panelText = label.Text;
-        _panelText.enableWordWrapping = true;
+        _panelText.textWrappingMode = TextWrappingModes.Normal;
         _panelText.overflowMode = TextOverflowModes.Overflow;
         HudFactory.Place(label.Rect, Vector2.zero, Vector2.one, new Vector2(PanelPadX, PanelPadY), new Vector2(-PanelPadX, -PanelPadY));
         _panel.gameObject.SetActive(false);

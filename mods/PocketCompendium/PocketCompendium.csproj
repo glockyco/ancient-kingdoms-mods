@@ -20,6 +20,7 @@
     <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
     <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
     <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
+    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ManagedKernelModule.dll" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Icons\*.alpha.gz" />

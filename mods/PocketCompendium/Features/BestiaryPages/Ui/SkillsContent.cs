@@ -213,7 +213,7 @@ internal static class SkillsContent
         if (name.PreferredWidth > nameWidth)
         {
             // A long name such as "North Guardian Offhand Attack" takes a second line.
-            name.Text.enableWordWrapping = true;
+            name.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
             name.Text.overflowMode = Il2CppTMPro.TextOverflowModes.Overflow;
             name.Text.alignment = Il2CppTMPro.TextAlignmentOptions.TopLeft;
             name.LocalizedValue = Wrapping.KeepLastWordsTogether(entry.Name);
@@ -279,7 +279,7 @@ internal static class SkillsContent
         if (wrap)
         {
             text = Wrapping.KeepLastWordsTogether(text);
-            label.Text.enableWordWrapping = true;
+            label.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
             label.Text.overflowMode = Il2CppTMPro.TextOverflowModes.Overflow;
             label.Text.alignment = Il2CppTMPro.TextAlignmentOptions.TopLeft;
         }

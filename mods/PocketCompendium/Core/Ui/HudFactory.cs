@@ -216,7 +216,7 @@ public static class HudFactory
         text.fontSize = size;
         text.color = color;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Ellipsis;
         text.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
         text.extraPadding = false;
