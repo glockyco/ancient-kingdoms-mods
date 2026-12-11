@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "node-html-parser";
 import { getPlatformProxy } from "wrangler";
 import { checkListPages } from "./crawlable-pagination.mjs";
+
+// The databases ship only as the content-hashed gzip copies that
+// compress-databases.mjs makes. A database file among the assets would be
+// published verbatim at a stable URL.
+const assetDirectory = fileURLToPath(
+  new URL("../.svelte-kit/cloudflare", import.meta.url),
+);
+const databases = readdirSync(assetDirectory, { recursive: true }).filter(
+  (path) => /\.(?:db|sqlite3?)$/i.test(path),
+);
+assert.deepEqual(
+  databases,
+  [],
+  `Database files among the built assets: ${databases.join(", ")}. Keep databases in website/data.`,
+);
 
 // Use the platform's asset manifest rules, including the generated exclusions.
 const platform = await getPlatformProxy({
