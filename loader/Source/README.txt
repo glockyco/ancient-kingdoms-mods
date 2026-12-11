@@ -29,9 +29,10 @@ Il2CppInterop (LGPL-3.0)
   MelonLoader 0.7.3) with the patches in Il2CppInterop-patches/ applied in
   order:
   https://github.com/BepInEx/Il2CppInterop/commit/f03c8f4
-  Patches 0001 and 0002 are upstream pull requests #266 and #267. Patches
-  0003 to 0007 are the commits of the open pull request #292. Patch 0008 adds
-  the Unity 6000.6 Il2CppClass layout, which Unity 6000.7 keeps.
+  Patches 0001 and 0002 are upstream pull requests #266 and #267, which
+  Il2CppInterop merged. Patches 0003 to 0007 are the commits of pull request
+  #292, which Il2CppInterop closed as resolved by #298. Patch 0008 adds the
+  Unity 6000.6 Il2CppClass layout, which Unity 6000.7 keeps.
   The DLLs report version 1.5.1+25d8e6e because they were built from the
   working tree before patch 0008 was committed. They contain patch 0008.
 

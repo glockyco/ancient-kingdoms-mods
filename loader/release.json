@@ -1,9 +1,9 @@
 {
-  "build": 0,
+  "build": 1,
   "version": "0.7.3",
-  "url": "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-0.7.3-unity6000.7/AncientKingdoms-MelonLoader-Unity6000.7.zip",
-  "sizeBytes": 40791337,
-  "sha256": "6332cecbe3698620eaa249b2657e1013bfd226bde430b7a0a44ec8435f22dbb2",
+  "url": "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-build-1/AncientKingdoms-MelonLoader-Unity6000.7.zip",
+  "sizeBytes": 36902492,
+  "sha256": "f8a351deda42924134faba6abd1e2e4442cfee41a998f2264d206df07cde47fb",
   "metadata": [
     112
   ],
