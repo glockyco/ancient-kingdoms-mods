@@ -159,13 +159,6 @@ export const MECHANICS_GROUPS = [
         summary: "Roaming adventurers",
       },
       {
-        title: "Milldenn Market",
-        href: "/mechanics/milldenn-market",
-        description:
-          "Traders, rare finds, prices, and how long each item takes to come up",
-        summary: "Random traders",
-      },
-      {
         title: "Seasonal Events",
         href: "/mechanics/seasonal-events",
         description:
@@ -195,6 +188,13 @@ export const MECHANICS_GROUPS = [
         href: "/mechanics/housing",
         description: "Return Home, furniture, wardrobe, and barbers",
         summary: "Furniture and wardrobe",
+      },
+      {
+        title: "Milldenn Market",
+        href: "/mechanics/milldenn-market",
+        description:
+          "Traders, rare finds, prices, and the average wait for each item",
+        summary: "Random traders",
       },
     ],
   },
