@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AncientKingdomsMods.Shared;
 using BuildTool.Abstractions;
+using BuildTool.Loader;
 using BuildTool.Output;
 using Spectre.Console.Cli;
 
@@ -20,6 +21,10 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
 {
     private const int RegistrySchemaVersion = 1;
     private const int ManifestSchemaVersion = 2;
+
+    // The loader's id in the mod list, which the update code looks for.
+    private const string LoaderId = "melonloader";
+
     private readonly string _repoRoot;
     private readonly IProcessRunner _runner;
     private readonly CommandResultStore _resultStore;
@@ -147,6 +152,9 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
                 }
             }
 
+            var loader = LoaderRelease.Load(Path.Combine(_repoRoot, "loader", LoaderRelease.FileName));
+            if (loader != null) artifacts.Add(Listed(loader));
+
             WriteManifest(
                 stagingDir,
                 artifacts,
@@ -204,6 +212,24 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
 
         return mod.Releases.Where(release => ParseReleaseVersion(release.Version) <= version).ToList();
     }
+
+    /// <summary>
+    /// The loader's entry in the mod list. It carries every field a mod's entry has, because Pocket
+    /// Compendium 1.6.4 and older read them from every entry, and its address is absolute, because the
+    /// zip is a GitHub release asset.
+    /// </summary>
+    internal static PublishedMod Listed(LoaderRelease loader) => new(
+        LoaderId,
+        "Fixed MelonLoader",
+        loader.Version,
+        "MelonLoader with the fixes Ancient Kingdoms needs.",
+        Path.GetFileName(new Uri(loader.Url).LocalPath),
+        loader.Url,
+        loader.SizeBytes,
+        loader.Sha256,
+        Build: loader.Build,
+        Metadata: loader.Metadata,
+        Unity: loader.Unity);
 
     internal static string SerializeManifest(List<PublishedMod> artifacts) =>
         JsonSerializer.Serialize(new DownloadManifest(ManifestSchemaVersion, artifacts), JsonOptions) + Environment.NewLine;
@@ -325,6 +351,8 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
                 throw new InvalidDataException($"Mod '{mod.Id}' needs a name.");
             if (string.IsNullOrWhiteSpace(mod.Description))
                 throw new InvalidDataException($"Mod '{mod.Id}' needs a description.");
+            if (mod.Id == LoaderId)
+                throw new InvalidDataException($"Mod id '{LoaderId}' belongs to the loader, which loader/release.json describes.");
             if (!ids.Add(mod.Id))
                 throw new InvalidDataException($"Duplicate mod id '{mod.Id}'.");
             if (!projects.Add(mod.Project))
@@ -422,5 +450,8 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         string DownloadPath,
         long SizeBytes,
         string Sha256,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<RegistryRelease>? Releases = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<RegistryRelease>? Releases = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Build = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<int>? Metadata = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Unity = null);
 }

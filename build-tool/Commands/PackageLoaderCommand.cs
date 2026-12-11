@@ -46,6 +46,10 @@ public sealed class PackageLoaderCommand : AsyncCommand<PackageLoaderCommand.Set
         [CommandOption("--output <PATH>")]
         [Description("Where to write the zip. Defaults to .local/loader/AncientKingdoms-MelonLoader-Unity<version>.zip.")]
         public string? Output { get; set; }
+
+        [CommandOption("--release <TAG>")]
+        [Description("Record the zip in loader/release.json as the asset of this GitHub release tag, which publish-mods lists.")]
+        public string? Release { get; set; }
     }
 
     internal Task<int> RunAsync(Settings settings, CancellationToken cancellationToken = default) =>
@@ -84,9 +88,18 @@ public sealed class PackageLoaderCommand : AsyncCommand<PackageLoaderCommand.Set
         {
             string output = settings.Output ?? DefaultOutput();
             var package = LoaderPackage.Build(inputs, Path.GetFullPath(output, _repoRoot));
-            _resultStore.SetData(package);
             Console.WriteLine($"Loader build {package.Build}: {package.Path}");
             Console.WriteLine($"  {package.SizeBytes} bytes, SHA-256 {package.Sha256}");
+            if (settings.Release != null)
+            {
+                var build = LoaderBuild.Load(Path.Combine(_repoRoot, "loader", LoaderBuild.FileName));
+                var pinned = MelonLoaderInternals.Pinned;
+                var release = LoaderRelease.Of(package, $"{pinned.Major}.{pinned.Minor}.{pinned.Build}", build.Metadata, build.Unity, settings.Release);
+                string path = Path.Combine(_repoRoot, "loader", LoaderRelease.FileName);
+                release.Save(path);
+                Console.WriteLine($"  Recorded as {release.Url} in {path}");
+            }
+            _resultStore.SetData(package);
             return ExitCodes.Success;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or UnauthorizedAccessException)

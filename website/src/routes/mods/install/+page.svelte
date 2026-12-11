@@ -10,9 +10,7 @@
   import SystemSwitch from "$lib/mods/SystemSwitch.svelte";
   import { detectSystem, type SystemId } from "$lib/mods/install-systems";
 
-  // Too large for the site's own files, so the download comes straight from the GitHub release.
-  const MELONLOADER_ZIP =
-    "https://github.com/glockyco/ancient-kingdoms-mods/releases/download/melonloader-0.7.3-unity6000.7/AncientKingdoms-MelonLoader-Unity6000.7.zip";
+  let { data } = $props();
 
   // mods/INSTALL.md holds the steps, so this page and the MelonLoader zip's README.txt agree.
   const guide = parseInstallGuide(installText);
@@ -45,7 +43,7 @@
 
   <div class="mt-8 space-y-10">
     <SystemSwitch bind:value={system} />
-    <InstallSteps {guide} {system} melonLoaderZip={MELONLOADER_ZIP}>
+    <InstallSteps {guide} {system} melonLoaderZip={data.melonLoaderZip}>
       {#snippet after(i)}
         {#if i === guide.steps.length - 1}
           <img

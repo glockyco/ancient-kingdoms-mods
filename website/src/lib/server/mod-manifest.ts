@@ -10,6 +10,7 @@ export interface ModRelease {
 interface PublishedMod {
   id: string;
   version: string;
+  downloadPath: string;
   releases?: ModRelease[];
 }
 
@@ -18,19 +19,33 @@ interface DownloadManifest {
 }
 
 /**
- * Pocket Compendium's entry in the mod list. build-tool publish-mods writes the list from the DLLs
- * it publishes and the registry's releases, before every dev server and build, so the pages name
- * the version the download holds and the changes the mod itself shows.
+ * An entry of the mod list. build-tool publish-mods writes the list from the DLLs it publishes, the
+ * registry's releases and loader/release.json, before every dev server and build, so the pages name
+ * the files the downloads hold.
  */
-export function pocketCompendium(): Required<PublishedMod> {
+function published(id: string): PublishedMod {
   const manifest = JSON.parse(
     readFileSync(resolvePath("static/mods/manifest.json"), "utf8"),
   ) as DownloadManifest;
-  const mod = manifest.mods.find((entry) => entry.id === "pocket-compendium");
+  const mod = manifest.mods.find((entry) => entry.id === id);
   if (!mod) {
-    throw new Error(
-      "static/mods/manifest.json lists no pocket-compendium download.",
-    );
+    throw new Error(`static/mods/manifest.json lists no ${id} download.`);
   }
-  return { ...mod, releases: mod.releases ?? [] };
+  return mod;
+}
+
+/** Pocket Compendium's entry, so the pages name its version and the changes the mod itself shows. */
+export function pocketCompendium(): Required<
+  Omit<PublishedMod, "downloadPath">
+> {
+  const mod = published("pocket-compendium");
+  return { id: mod.id, version: mod.version, releases: mod.releases ?? [] };
+}
+
+/**
+ * The fixed MelonLoader zip's address, the same release asset the update code installs. It is a GitHub
+ * release asset, because the zip is too large for the site's own files.
+ */
+export function melonLoaderZip(): string {
+  return published("melonloader").downloadPath;
 }
