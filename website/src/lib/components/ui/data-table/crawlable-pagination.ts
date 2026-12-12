@@ -1,7 +1,7 @@
 import type {
   ColumnFiltersState,
   SortingState,
-  VisibilityState,
+  ColumnVisibilityState as VisibilityState,
 } from "@tanstack/table-core";
 import { serializeTableUrlState, type TableUrlState } from "./url-state";
 

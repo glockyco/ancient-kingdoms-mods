@@ -1,4 +1,5 @@
-<script lang="ts" generics="TData">
+<script lang="ts" generics="TData extends RowData">
+  import type { RowData } from "@tanstack/table-core";
   import { onMount, tick, untrack } from "svelte";
   import { afterNavigate } from "$app/navigation";
   import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
@@ -11,28 +12,21 @@
     tablePageUrl,
     type CrawlablePagination,
   } from "./crawlable-pagination";
-  import {
-    getCoreRowModel,
-    getSortedRowModel,
-    getPaginationRowModel,
-    getFilteredRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    type ColumnDef,
-    type SortingState,
-    type PaginationState,
-    type ColumnFiltersState,
-    type VisibilityState,
-    type ColumnPinningState,
-    type Cell,
-    type Row,
-    type Header,
-    type Table as TanstackTable,
+  import type {
+    SortingState,
+    PaginationState,
+    ColumnFiltersState,
+    ColumnVisibilityState as VisibilityState,
   } from "@tanstack/table-core";
   import {
     createSvelteTable,
     nextSortDescending,
     toggleSingleColumnSorting,
+    type Cell,
+    type ColumnDef,
+    type Header,
+    type Row,
+    type TanstackTable,
   } from "./create-table.js";
   import FlexRender from "./flex-render.svelte";
   import {
@@ -133,7 +127,6 @@
   let columnVisibility = $state<VisibilityState>(
     untrack(() => initialColumnVisibility),
   );
-  let columnPinning = $state<ColumnPinningState>({ left: [], right: [] });
   let globalFilter = $state("");
   let isHydrated = $state(false);
 
@@ -440,18 +433,11 @@
     createSvelteTable({
       data,
       columns,
-      getCoreRowModel: getCoreRowModel(),
-      getSortedRowModel: getSortedRowModel(),
-      getPaginationRowModel: getPaginationRowModel(),
-      getFilteredRowModel: getFilteredRowModel(),
-      getFacetedRowModel: getFacetedRowModel(),
-      getFacetedUniqueValues: getFacetedUniqueValues(),
       state: {
         sorting,
         pagination,
         columnFilters,
         columnVisibility,
-        columnPinning,
         globalFilter,
       },
       onSortingChange: (updater) => {
@@ -489,7 +475,7 @@
 
   const headerGroups = $derived(table.getHeaderGroups());
   const rowModel = $derived(table.getRowModel());
-  const allRowModel = $derived(table.getPrePaginationRowModel());
+  const allRowModel = $derived(table.getPrePaginatedRowModel());
   const paginationCount = $derived(
     crawlable && defaultPagination
       ? crawlable.total

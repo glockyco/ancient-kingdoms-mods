@@ -2,7 +2,7 @@ import type {
   ColumnFiltersState,
   PaginationState,
   SortingState,
-  VisibilityState,
+  ColumnVisibilityState as VisibilityState,
 } from "@tanstack/table-core";
 
 const RANGE_NUMBER = "-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:e[+-]?\\d+)?";

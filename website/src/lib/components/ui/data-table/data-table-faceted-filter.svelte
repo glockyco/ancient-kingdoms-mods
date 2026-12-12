@@ -1,8 +1,9 @@
-<script lang="ts" generics="TData, TValue">
+<script lang="ts" generics="TData extends RowData, TValue">
+  import type { RowData } from "@tanstack/table-core";
   import CirclePlusIcon from "@lucide/svelte/icons/circle-plus";
   import CheckIcon from "@lucide/svelte/icons/check";
   import XIcon from "@lucide/svelte/icons/x";
-  import type { Column } from "@tanstack/table-core";
+  import type { Column } from "./create-table.js";
   import { SvelteSet } from "svelte/reactivity";
   import * as Command from "#lib/components/ui/command/index.ts";
   import * as Popover from "#lib/components/ui/popover/index.ts";

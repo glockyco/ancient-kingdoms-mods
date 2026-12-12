@@ -197,7 +197,7 @@
       header: "Key",
       minSize: 200,
       accessorFn: (row) => row.key_required_name || "",
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         const a = rowA.original.key_required_name;
         const b = rowB.original.key_required_name;
         if (a === null && b === null) return 0;
@@ -217,7 +217,7 @@
       header: "Reward Chance",
       size: 170,
       accessorFn: (row) => chestRewardChance(row),
-      sortingFn: "basic",
+      sortFn: "basic",
     },
     {
       id: "drops",

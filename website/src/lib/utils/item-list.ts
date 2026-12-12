@@ -1,8 +1,4 @@
-import {
-  getCoreRowModel,
-  getSortedRowModel,
-  type SortingState,
-} from "@tanstack/table-core";
+import type { SortingState } from "@tanstack/table-core";
 import { createSvelteTable } from "#lib/components/ui/data-table/create-table.ts";
 import type { ItemListViewClient, ItemZoneInfo } from "#lib/types/items.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
@@ -45,11 +41,9 @@ export function pageItems(
     data: payload.items,
     columns: [
       { accessorKey: "item_level" },
-      { accessorKey: "name", sortingFn: ITEMS_NAME_SORTING_FN },
+      { accessorKey: "name", sortFn: ITEMS_NAME_SORTING_FN },
     ],
     state: { sorting: ITEMS_INITIAL_SORTING },
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
   const items = table
     .getSortedRowModel()

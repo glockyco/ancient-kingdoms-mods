@@ -536,7 +536,7 @@
       { accessorKey: "name", header: "Name", minSize: 220 },
       {
         accessorKey: "level_recommended",
-        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
+        sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
         header: "Level",
         size: 100,
       },

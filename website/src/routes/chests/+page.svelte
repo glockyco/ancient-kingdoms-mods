@@ -113,7 +113,7 @@
         }
         return 0;
       },
-      sortingFn: "basic",
+      sortFn: "basic",
     },
     {
       id: "item",
@@ -124,7 +124,7 @@
       id: "chance",
       size: 150,
       accessorFn: (row) => chestRewardChance(row),
-      sortingFn: "basic",
+      sortFn: "basic",
     },
     {
       id: "drops",

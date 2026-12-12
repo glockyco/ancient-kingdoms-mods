@@ -1,5 +1,6 @@
-<script lang="ts" generics="TData, TValue">
-  import type { Column } from "@tanstack/table-core";
+<script lang="ts" generics="TData extends RowData, TValue">
+  import type { RowData } from "@tanstack/table-core";
+  import type { Column } from "./create-table.js";
   import { SvelteSet } from "svelte/reactivity";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";

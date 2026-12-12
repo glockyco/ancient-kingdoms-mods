@@ -1,4 +1,5 @@
-<script lang="ts" generics="TData">
+<script lang="ts" generics="TData extends RowData">
+  import type { RowData } from "@tanstack/table-core";
   import type { ComponentProps, Snippet } from "svelte";
   import {
     DataTable,

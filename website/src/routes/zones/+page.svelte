@@ -55,7 +55,7 @@
     {
       accessorKey: "level_median",
       size: 210,
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         const a = rowA.original.level_median;
         const b = rowB.original.level_median;
         if (a === null && b === null) return 0;

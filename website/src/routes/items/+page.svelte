@@ -227,7 +227,7 @@
     {
       accessorKey: "name",
       enableHiding: false,
-      sortingFn: ITEMS_NAME_SORTING_FN,
+      sortFn: ITEMS_NAME_SORTING_FN,
       minSize: 350,
     },
     // Each stat chosen in the Stats filter shows its values beside the name.

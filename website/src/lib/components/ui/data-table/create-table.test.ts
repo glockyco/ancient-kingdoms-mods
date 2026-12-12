@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  getCoreRowModel,
-  getSortedRowModel,
-  type SortingState,
-} from "@tanstack/table-core";
+import type { SortingState } from "@tanstack/table-core";
 import { createSvelteTable, toggleSingleColumnSorting } from "./create-table";
 
 describe("single-column header sorting", () => {
@@ -15,7 +11,6 @@ describe("single-column header sorting", () => {
     const table = createSvelteTable({
       data: [{ name: "Example", level: 10 }],
       columns: [{ accessorKey: "level" }, { accessorKey: "name" }],
-      getCoreRowModel: getCoreRowModel(),
       state: { sorting },
       onSortingChange: (updater) => {
         sorting = typeof updater === "function" ? updater(sorting) : updater;
@@ -43,8 +38,6 @@ it("formats default numeric cells without changing numeric sorting values", () =
   const table = createSvelteTable({
     data: [{ amount: 10000 }, { amount: 999 }, { amount: 1234.56789 }],
     columns: [{ accessorKey: "amount" }],
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     state: { sorting: [{ id: "amount", desc: false }] },
   });
   const cells = table.getRowModel().rows.map((row) => row.getAllCells()[0]);
