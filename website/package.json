@@ -32,7 +32,6 @@
     "cf-deploy:demo": "pnpm build && wrangler deploy --env demo"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20260729.1",
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^10.0.1",
     "@internationalized/date": "^3.12.2",
