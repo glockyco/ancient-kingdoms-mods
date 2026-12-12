@@ -1,13 +1,13 @@
 import { error } from "@sveltejs/kit";
-import { getDb, query } from "$lib/db.server";
+import { getDb, query } from "#lib/db.server.ts";
 import {
   getFactionDetail,
   getFactionNav,
   getReputationTiers,
-} from "$lib/queries/factions.server";
-import { factionDescription } from "$lib/server/meta-description";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
-import { reputationTierName } from "$lib/utils/reputation";
+} from "#lib/queries/factions.server.ts";
+import { factionDescription } from "#lib/server/meta-description.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
+import { reputationTierName } from "#lib/utils/reputation.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = true;

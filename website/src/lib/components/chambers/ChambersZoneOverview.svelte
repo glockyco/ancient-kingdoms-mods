@@ -1,14 +1,7 @@
-<!--
-  The Chambers of Chaos zone overview. The zone has no world map, spawn rows or enemy
-  counts, because every run generates its own rooms, so the overview shows a real capture,
-  how to enter, what the final guardian drops, and the monsters that fill the chambers.
-  The entry item and the reward are excluded from the compendium and show as the
-  existing "Redacted item" placeholder.
--->
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import { formatRange } from "$lib/utils/format";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import { formatRange } from "#lib/utils/format.ts";
   import CaptureFigure from "./CaptureFigure.svelte";
   import KeeperCard from "./KeeperCard.svelte";
   import PoolList from "./PoolList.svelte";
@@ -21,6 +14,14 @@
   );
   const range = $derived(overview.rewardRange);
 </script>
+
+<!--
+  The Chambers of Chaos zone overview. The zone has no world map, spawn rows or enemy
+  counts, because every run generates its own rooms, so the overview shows a real capture,
+  how to enter, what the final guardian drops, and the monsters that fill the chambers.
+  The entry item and the reward are excluded from the compendium and show as the
+  existing "Redacted item" placeholder.
+-->
 
 <section class="space-y-6" aria-label="Chambers of Chaos overview">
   <div class="grid items-center gap-6 lg:grid-cols-2">
@@ -50,7 +51,7 @@
       </p>
       <p>
         <a
-          href={resolve("/mechanics/chambers-of-chaos")}
+          href={resolve("mechanics/chambers-of-chaos")}
           class="text-blue-600 hover:underline dark:text-blue-400"
         >
           How a run works

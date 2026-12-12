@@ -1,4 +1,4 @@
-import type { LinearValue } from "$lib/types/skills";
+import type { LinearValue } from "#lib/types/skills.ts";
 
 /**
  * Parse a LinearInt or LinearFloat column from the database. The column holds

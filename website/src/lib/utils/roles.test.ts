@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { NPC_ROLE_BITS } from "$lib/types/map";
-import type { NpcRoles } from "$lib/types/npcs";
-import { getNpcRoles } from "$lib/utils/tooltip";
-import { missingAnchors } from "$lib/testing/route-anchors";
-import { npcDescription } from "$lib/server/meta-description";
-import { NPC_FACETS } from "$lib/map/marker-registry";
-import { FILTERED_LISTS } from "$lib/search/lists";
+import { NPC_ROLE_BITS } from "#lib/types/map.ts";
+import type { NpcRoles } from "#lib/types/npcs.ts";
+import { getNpcRoles } from "#lib/utils/tooltip.ts";
+import { missingAnchors } from "#lib/testing/route-anchors.ts";
+import { npcDescription } from "#lib/server/meta-description.ts";
+import { NPC_FACETS } from "#lib/map/marker-registry.ts";
+import { FILTERED_LISTS } from "#lib/search/lists.ts";
 import {
   normalizeRoles,
   ROLE_CONFIG,

@@ -1,16 +1,16 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import Calculation from "$lib/components/Calculation.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     bardCharmResistance,
     finalCadenceMelody,
-  } from "$lib/calculation/bard";
+  } from "#lib/calculation/bard.ts";
 </script>
 
 <Seo

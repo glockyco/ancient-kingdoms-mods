@@ -4,7 +4,7 @@ import type {
   SkillDetailView,
   SkillMechanicsSpec,
   SkillPet,
-} from "$lib/types/skills";
+} from "#lib/types/skills.ts";
 import { mechanicsSections } from "./mechanics-sections";
 import { skillFacts } from "./skill-facts";
 

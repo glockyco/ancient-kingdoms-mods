@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { valorDamageBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import RefTable from "$lib/components/reference/RefTable.svelte";
-  import SeeAlso from "$lib/components/reference/SeeAlso.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
-  import VariantPicker from "$lib/components/reference/VariantPicker.svelte";
+  import { valorDamageBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
+  import VariantPicker from "#lib/components/reference/VariantPicker.svelte";
   import {
     DEFENSE_RATES,
     avoidanceCalculation,
     mitigate,
     mitigationCalculation,
-  } from "$lib/calculation/combat";
-  import { formatPercent } from "$lib/calculation/format";
+  } from "#lib/calculation/combat.ts";
+  import { formatPercent } from "#lib/calculation/format.ts";
   import {
     COLD_RESIST,
     DEFENSE,
@@ -21,8 +21,8 @@
     FIRE_RESIST,
     MAGIC_RESIST,
     POISON_RESIST,
-  } from "$lib/calculation/inputs";
-  import { statName } from "$lib/stats";
+  } from "#lib/calculation/inputs.ts";
+  import { statName } from "#lib/stats.ts";
 
   const DEFENSE_STATS = [
     { input: DEFENSE, id: "armor_class" },

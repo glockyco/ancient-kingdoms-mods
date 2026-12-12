@@ -1,7 +1,7 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
-import type { RespawnInfo } from "$lib/types/respawn";
-import { loadAcquisition } from "$lib/server/acquisition";
+import type { RespawnInfo } from "#lib/types/respawn.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
 
 export interface SlayerTarget extends RespawnInfo {
   id: string;

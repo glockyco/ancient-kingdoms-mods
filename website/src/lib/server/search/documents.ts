@@ -4,19 +4,19 @@ import {
   searchableEntities,
   type EntityDef,
   type SearchableEntityId,
-} from "$lib/entities/registry";
-import { MECHANICS_GROUPS } from "$lib/data/mechanics";
-import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-import type { IndexedDoc } from "$lib/search/engine";
-import { FILTERED_LISTS, listHref, listTableLabel } from "$lib/search/lists";
-import { nameKey } from "$lib/search/normalize";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { SEASONS, seasonHref, type Season } from "$lib/data/seasonal-events";
+} from "#lib/entities/registry.ts";
+import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
+import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+import type { IndexedDoc } from "#lib/search/engine.ts";
+import { FILTERED_LISTS, listHref, listTableLabel } from "#lib/search/lists.ts";
+import { nameKey } from "#lib/search/normalize.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { SEASONS, seasonHref, type Season } from "#lib/data/seasonal-events.ts";
 import {
   projectItemSeasons,
   projectQuestSeasons,
-} from "$lib/acquisition/projections";
-import { marketStallName } from "$lib/acquisition/market";
+} from "#lib/acquisition/projections.ts";
+import { marketStallName } from "#lib/acquisition/market.ts";
 
 /** Text of one entity before its destination and artwork are resolved. */
 interface EntityText {

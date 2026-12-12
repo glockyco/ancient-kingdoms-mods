@@ -1,5 +1,5 @@
-import { addF32, clamp, multiplyF32 } from "$lib/calculation/unity-math";
-import { STATS } from "$lib/generated/stat-vocabulary";
+import { addF32, clamp, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { STATS } from "#lib/generated/stat-vocabulary.ts";
 
 // monster-stats.ts — Pure stat math for a monster or NPC spawn.
 // Source citations refer to Ancient Kingdoms server-scripts/*.cs.

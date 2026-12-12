@@ -1,21 +1,21 @@
 <script lang="ts">
   import Package from "@lucide/svelte/icons/package";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { repairCost, merchantPrice } from "$lib/calculation/inventory";
-  import { EQUIPMENT_TEMPLATE_COSTS } from "$lib/data/equipment-templates";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { repairCost, merchantPrice } from "#lib/calculation/inventory.ts";
+  import { EQUIPMENT_TEMPLATE_COSTS } from "#lib/data/equipment-templates.ts";
   import {
     SOURCE_TYPE_CONFIG,
     type ItemSourceType,
-  } from "$lib/constants/source-types";
-  import { formatNumber, getQualityTextColorClass } from "$lib/utils/format";
-  import { reputationTierName } from "$lib/utils/reputation";
+  } from "#lib/constants/source-types.ts";
+  import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
+  import { reputationTierName } from "#lib/utils/reputation.ts";
   import type {
     BackpackSource,
     HouseStorageLocation,

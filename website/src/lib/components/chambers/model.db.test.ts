@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { describe, expect, test } from "vitest";
-import type { AcquisitionQuery } from "$lib/acquisition/types";
-import { loadChambersRules } from "$lib/chambers/rules";
+import type { AcquisitionQuery } from "#lib/acquisition/types.ts";
+import { loadChambersRules } from "#lib/chambers/rules.ts";
 import { bandCovers, quantityLabel, scalingView, trialDraws } from "./model";
 
 // Expected values are the game's own results for these entries, called through the

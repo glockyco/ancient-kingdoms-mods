@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { MercenaryLink } from "$lib/types/pets";
-  import { petHref } from "$lib/utils/pets";
+  import type { MercenaryLink } from "#lib/types/pets.ts";
+  import { petHref } from "#lib/utils/pets.ts";
 
   interface Props {
     /** Every mercenary archetype, in the site-wide class order. */

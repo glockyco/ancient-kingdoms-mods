@@ -2,27 +2,27 @@
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
-  } from "$lib/utils/quests";
-  import { base } from "$app/paths";
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  } from "#lib/utils/quests.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import {
     DataTable,
     type Cell,
     type ColumnDef,
     type Row,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import RoleBadges from "$lib/components/RoleBadges.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import RoleBadges from "#lib/components/RoleBadges.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import {
     FACTION_ACCENTS,
     FACTION_ACCENT_FALLBACK,
-  } from "$lib/constants/factions";
+  } from "#lib/constants/factions.ts";
   import type {
     FactionChestRow,
     FactionGatedItemRow,
@@ -34,13 +34,13 @@
     FactionQuestGrantRow,
     FactionQuestRequirementRow,
     FactionVendorRow,
-  } from "$lib/queries/factions.server";
+  } from "#lib/queries/factions.server.ts";
   import {
     monsterKillReputation,
     npcKillReputation,
     type KillReputationDirection,
-  } from "$lib/utils/killReputation";
-  import { reputationTierName } from "$lib/utils/reputation";
+  } from "#lib/utils/killReputation.ts";
+  import { reputationTierName } from "#lib/utils/reputation.ts";
   import Box from "@lucide/svelte/icons/box";
   import KeyRound from "@lucide/svelte/icons/key-round";
   import Scroll from "@lucide/svelte/icons/scroll";
@@ -435,7 +435,7 @@
     >
       <EntityIcon
         src={row.original.visual_public_path
-          ? `${base}/${row.original.visual_public_path}`
+          ? generatedImageAsset(row.original.visual_public_path)
           : null}
         alt=""
         fallback={Box}

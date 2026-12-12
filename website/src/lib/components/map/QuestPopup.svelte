@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import PopupCard from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
-  import { buildEntityUrl } from "$lib/map/url-state";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
+  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import {
     loadQuestPopupDetails,
     loadMapItemIconPaths,
     type QuestPopupDetails,
-  } from "$lib/queries/popup";
-  import { getQualityTextColorClass, formatNumber } from "$lib/utils/format";
+  } from "#lib/queries/popup.ts";
+  import { getQualityTextColorClass, formatNumber } from "#lib/utils/format.ts";
 
   interface Props {
     questId: string;

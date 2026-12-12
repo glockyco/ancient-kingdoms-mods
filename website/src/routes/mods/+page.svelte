@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import Download from "@lucide/svelte/icons/download";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import Cta from "$lib/mods/Cta.svelte";
+  import Cta from "#lib/mods/Cta.svelte";
 
   let { data } = $props();
 

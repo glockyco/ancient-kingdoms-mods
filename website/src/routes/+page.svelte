@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import TitleScreenHero from "$lib/components/home/TitleScreenHero.svelte";
-  import ClassicHome from "$lib/components/home/ClassicHome.svelte";
-  import EntityGlyph from "$lib/components/EntityGlyph.svelte";
-  import { HOME_COUNTS } from "$lib/generated/home-counts";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import TitleScreenHero from "#lib/components/home/TitleScreenHero.svelte";
+  import ClassicHome from "#lib/components/home/ClassicHome.svelte";
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import { HOME_COUNTS } from "#lib/generated/home-counts.ts";
   import {
     HOME_SHOWCASE,
     type ShowcaseImage,
-  } from "$lib/generated/home-showcase";
-  import { MECHANICS_GROUPS } from "$lib/data/mechanics";
-  import { entityRegistry, type EntityId } from "$lib/entities/registry";
+  } from "#lib/generated/home-showcase.ts";
+  import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
+  import { entityRegistry, type EntityId } from "#lib/entities/registry.ts";
 
   let { data } = $props();
 

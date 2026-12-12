@@ -4,7 +4,7 @@ import type {
   MapEntityData,
   GatheringMapEntity,
   NpcMapEntity,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 import { createFilteredData } from "./layers";
 import {
   getDefaultLayerVisibility,

@@ -3,7 +3,7 @@ import type {
   GatheringMapEntity,
   MapEntityData,
   MonsterMapEntity,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 import {
   computeSelectionData,
   computeSelectionFromGroups,

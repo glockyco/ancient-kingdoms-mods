@@ -8,11 +8,11 @@ import type {
   TimingModel,
   DebuffBonusAttrKind,
   SkillMechanicsSpec,
-} from "$lib/types/skills";
-import type { SkillCasterPet, SkillCasters } from "$lib/skills/skillDetail";
-import { weaponProcClasses } from "$lib/skills/skill-facts";
-import { ALL_CLASS_IDS } from "$lib/utils/classes";
-import { hasNonZeroField } from "$lib/utils/formatSkillEffect";
+} from "#lib/types/skills.ts";
+import type { SkillCasterPet, SkillCasters } from "#lib/skills/skillDetail.ts";
+import { weaponProcClasses } from "#lib/skills/skill-facts.ts";
+import { ALL_CLASS_IDS } from "#lib/utils/classes.ts";
+import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
 
 /** Group (caster, rule) pairs by rule, in first-seen order, keeping each group's first pair for its rule fields. */
 function groupCasters<P extends { caster: Caster }>(

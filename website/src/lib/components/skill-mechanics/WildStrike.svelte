@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
 </script>
 
 <!-- Source: server-scripts/DamageSkill.cs:49-72 (TryConsumeWildStrike) -->

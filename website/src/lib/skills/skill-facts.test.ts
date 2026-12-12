@@ -5,7 +5,7 @@ import type {
   SkillPet,
   SkillItemSource,
   TimingModel,
-} from "$lib/types/skills";
+} from "#lib/types/skills.ts";
 import {
   immuneDebuffBypass,
   skillFacts,

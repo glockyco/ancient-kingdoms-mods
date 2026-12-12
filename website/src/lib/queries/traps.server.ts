@@ -1,5 +1,5 @@
-import { query } from "$lib/db.server";
-import type { TrapType } from "$lib/constants/traps";
+import { query } from "#lib/db.server.ts";
+import type { TrapType } from "#lib/constants/traps.ts";
 
 export interface TrapListView {
   id: string;

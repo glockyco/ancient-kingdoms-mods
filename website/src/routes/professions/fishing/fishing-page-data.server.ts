@@ -1,16 +1,16 @@
 import type Database from "better-sqlite3";
-import { loadAcquisition } from "$lib/server/acquisition";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
   groupItemSourceSummaries,
   type ItemSourceSummary,
-} from "$lib/server/item-source-summary";
+} from "#lib/server/item-source-summary.ts";
 import {
   loadAcquisitionItems,
   type AcquisitionItem,
-} from "$lib/acquisition/items";
-import type { AcquisitionRows, MethodView } from "$lib/acquisition/types";
+} from "#lib/acquisition/items.ts";
+import type { AcquisitionRows, MethodView } from "#lib/acquisition/types.ts";
 
 interface FishingSpot {
   id: string;

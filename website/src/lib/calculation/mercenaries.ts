@@ -1,11 +1,11 @@
-import type { Calculation } from "$lib/types/calculation";
-import { ceilToInt, iround, multiplyF32 } from "$lib/calculation/unity-math";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { ceilToInt, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
   charismaDiscount,
   hirePrice,
   resurrectionPrice,
-} from "$lib/utils/merc-stats";
-import { formatNumber, formatPercent } from "$lib/utils/format";
+} from "#lib/utils/merc-stats.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 import {
   CHARISMA,
   situational,

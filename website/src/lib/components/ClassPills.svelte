@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getClassConfig } from "$lib/utils/classes";
+  import { getClassConfig } from "#lib/utils/classes.ts";
 
   interface Props {
     /** Array of class IDs (lowercase, e.g., ["warrior", "cleric"]) */

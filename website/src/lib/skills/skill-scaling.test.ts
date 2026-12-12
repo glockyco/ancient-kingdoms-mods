@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { SkillDetailView } from "$lib/types/skills";
+import type { SkillDetailView } from "#lib/types/skills.ts";
 import {
   scalingColumns,
   computeScalingValue,

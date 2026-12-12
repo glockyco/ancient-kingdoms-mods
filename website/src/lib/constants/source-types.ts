@@ -21,7 +21,7 @@ import Sparkles from "@lucide/svelte/icons/sparkles";
 import Fish from "@lucide/svelte/icons/fish";
 import Backpack from "@lucide/svelte/icons/backpack";
 import PartyPopper from "@lucide/svelte/icons/party-popper";
-import { SEASONAL_EVENTS_HREF } from "$lib/data/seasonal-events";
+import { SEASONAL_EVENTS_HREF } from "#lib/data/seasonal-events.ts";
 
 export interface SourceTypeConfig {
   icon: Component;

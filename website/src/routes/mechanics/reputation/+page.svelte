@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { honestyGainBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import { formatNumber } from "$lib/utils/format";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import Calculation from "$lib/components/Calculation.svelte";
+  import { honestyGainBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     reputationExample,
     npcReputation,
-  } from "$lib/calculation/reputation";
+  } from "#lib/calculation/reputation.ts";
   import {
     FACTION_ACCENTS,
     FACTION_ACCENT_FALLBACK,
-  } from "$lib/constants/factions";
+  } from "#lib/constants/factions.ts";
   import type { ReputationMechanicsPageData } from "./+page.server";
 
   let { data }: { data: ReputationMechanicsPageData } = $props();

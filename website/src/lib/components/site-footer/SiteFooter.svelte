@@ -7,7 +7,7 @@
   import {
     OTHER_COMPENDIUMS,
     compendiumIconUrl,
-  } from "$lib/constants/compendiums";
+  } from "#lib/constants/compendiums.ts";
   import {
     AK_MONITOR_DISCORD_URL,
     DISCORD_URL,
@@ -15,8 +15,8 @@
     KOFI_URL,
     STEAM_GUIDE_URL,
     STEAM_STORE_URL,
-  } from "$lib/constants/links";
-  import { COMPENDIUM_VERSION } from "$lib/constants/version";
+  } from "#lib/constants/links.ts";
+  import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
 
   const siteLinks = [
     { label: "Map", href: "/map" },

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatPercent } from "$lib/utils/format";
+  import { formatPercent } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

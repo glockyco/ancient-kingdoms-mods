@@ -1,4 +1,4 @@
-import { getAllClasses } from "$lib/queries/classes.server";
+import { getAllClasses } from "#lib/queries/classes.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

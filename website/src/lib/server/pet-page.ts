@@ -2,19 +2,19 @@ import {
   getMercenaryDetail,
   getPetById,
   getPetVisualAsset,
-} from "$lib/queries/pets.server";
+} from "#lib/queries/pets.server.ts";
 import { error } from "@sveltejs/kit";
 import {
   petDescription,
   type PetDescriptionInput,
-} from "$lib/server/meta-description";
-import { getMercenaryLinks } from "$lib/queries/mercenaries.server";
+} from "#lib/server/meta-description.ts";
+import { getMercenaryLinks } from "#lib/queries/mercenaries.server.ts";
 import type {
   MercenaryDetailView,
   MercenaryLink,
   PetDetailView,
-} from "$lib/types/pets";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
+} from "#lib/types/pets.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 
 export interface PetPageData {
   pet: PetDetailView;

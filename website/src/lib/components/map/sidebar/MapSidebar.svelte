@@ -14,29 +14,29 @@
   import Menu from "@lucide/svelte/icons/menu";
   import Search from "@lucide/svelte/icons/search";
   import type { IconNode } from "lucide";
-  import EntityGlyph from "$lib/components/EntityGlyph.svelte";
-  import * as Drawer from "$lib/components/ui/drawer";
-  import { Button } from "$lib/components/ui/button";
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import * as Drawer from "#lib/components/ui/drawer/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
   import MapSidebarContent from "./MapSidebarContent.svelte";
   import type {
     LayerVisibility,
     LevelFilter,
     LevelRanges,
     ZoneListItem,
-  } from "$lib/types/map";
+  } from "#lib/types/map.ts";
   import {
     MARKER_COLORS,
     markerRegistry,
     type MarkerId,
-  } from "$lib/map/marker-registry";
+  } from "#lib/map/marker-registry.ts";
   import {
     toggleLayerVisibility,
     isAnyNpcTypeVisible,
     isAnyCraftingTypeVisible,
     toggleAllNpcTypes,
     toggleAllCraftingTypes,
-  } from "$lib/map/visibility";
-  import { writeStoredSidebarCollapsed } from "$lib/map/sidebar-state";
+  } from "#lib/map/visibility.ts";
+  import { writeStoredSidebarCollapsed } from "#lib/map/sidebar-state.ts";
 
   interface Props {
     visibility: LayerVisibility;

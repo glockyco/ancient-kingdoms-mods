@@ -1,6 +1,6 @@
-import { getSummonIds } from "$lib/queries/pets.server";
-import { loadSummonPage } from "$lib/server/pet-page";
-import { getPetHealthPassives } from "$lib/queries/pet-passives.server";
+import { getSummonIds } from "#lib/queries/pets.server.ts";
+import { loadSummonPage } from "#lib/server/pet-page.ts";
+import { getPetHealthPassives } from "#lib/queries/pet-passives.server.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 
 export const prerender = true;

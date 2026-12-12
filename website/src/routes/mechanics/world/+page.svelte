@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import { seasonDates } from "$lib/data/seasonal-events";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import { seasonDates } from "#lib/data/seasonal-events.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
 </script>
 
 <Seo

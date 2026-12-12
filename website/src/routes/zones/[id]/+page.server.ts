@@ -1,12 +1,12 @@
 import type Database from "better-sqlite3";
-import { acquisitionQuery } from "$lib/server/acquisition";
-import { getDb } from "$lib/db.server";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
+import { getDb } from "#lib/db.server.ts";
 import {
   getItemLinkData,
   type ItemLinkData,
-} from "$lib/server/entity-image-paths";
-import { loadChambersOverview } from "$lib/queries/chambers.server";
-import { loadDungeonEscorts } from "$lib/queries/virtues.server";
+} from "#lib/server/entity-image-paths.ts";
+import { loadChambersOverview } from "#lib/queries/chambers.server.ts";
+import { loadDungeonEscorts } from "#lib/queries/virtues.server.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
@@ -20,19 +20,19 @@ import type {
   ZoneConnection,
   ZoneSubZone,
   ZoneRenewalSage,
-} from "$lib/types/zones";
-import { normalizeRoles } from "$lib/utils/roles";
-import { zoneDescription } from "$lib/server/meta-description";
+} from "#lib/types/zones.ts";
+import { normalizeRoles } from "#lib/utils/roles.ts";
+import { zoneDescription } from "#lib/server/meta-description.ts";
 import { fishingSpotBaseId } from "../../../../scripts/gathering-resource-ids.mjs";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { loadAcquisitionItems } from "$lib/acquisition/items";
-import { projectProviderMethods } from "$lib/acquisition/projections";
-import { chestRewardFields } from "$lib/server/world-acquisition";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
+import { projectProviderMethods } from "#lib/acquisition/projections.ts";
+import { chestRewardFields } from "#lib/server/world-acquisition.ts";
 import {
   getProsperityRegion,
   getZoneEventRegion,
-} from "$lib/queries/regional-events.server";
-import type { Season } from "$lib/data/seasonal-events";
+} from "#lib/queries/regional-events.server.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 export const prerender = true;
 

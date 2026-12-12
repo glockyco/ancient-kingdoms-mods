@@ -1,10 +1,10 @@
 import type Database from "better-sqlite3";
-import type { AcquisitionModel } from "$lib/acquisition/types";
+import type { AcquisitionModel } from "#lib/acquisition/types.ts";
 import {
   projectItemUsages,
   projectMethodSeasons,
-} from "$lib/acquisition/projections";
-import type { ItemUsages } from "$lib/types/item-sources";
+} from "#lib/acquisition/projections.ts";
+import type { ItemUsages } from "#lib/types/item-sources.ts";
 import {
   augmentUpgradeTransformation,
   loadItemSourceModel,

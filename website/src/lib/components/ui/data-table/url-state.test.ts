@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILTERED_LISTS, listHref } from "$lib/search/lists";
+import { FILTERED_LISTS, listHref } from "#lib/search/lists.ts";
 import { parseTableUrlState, serializeTableUrlState } from "./url-state";
 
 describe("table URL filters", () => {

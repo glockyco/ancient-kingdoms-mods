@@ -1,4 +1,4 @@
-import type { AltarThresholds } from "$lib/calculation/altar";
+import type { AltarThresholds } from "#lib/calculation/altar.ts";
 import type { LinkedAchievement } from "./achievements";
 
 // Wave monster info (parsed from waves JSON)

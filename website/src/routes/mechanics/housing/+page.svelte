@@ -1,14 +1,14 @@
 <script lang="ts">
   import Package from "@lucide/svelte/icons/package";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import { HOUSE_CHEST_SLOT_RANGES } from "$lib/inventory/house-chests";
-  import { formatNumber } from "$lib/utils/format";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { HOUSE_CHEST_SLOT_RANGES } from "#lib/inventory/house-chests.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

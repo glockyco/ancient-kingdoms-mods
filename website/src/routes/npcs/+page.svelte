@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import Users from "@lucide/svelte/icons/users";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
-  import { SEASONS } from "$lib/data/seasonal-events";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
+  import { SEASONS } from "#lib/data/seasonal-events.ts";
   import { SvelteMap } from "svelte/reactivity";
   import {
     DataTable,
@@ -13,19 +13,19 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import { IconBadge } from "$lib/components/ui/icon-badge";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import RoleBadges from "$lib/components/RoleBadges.svelte";
-  import type { NpcZoneInfo } from "$lib/types/npcs";
+  } from "#lib/components/ui/data-table/index.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import RoleBadges from "#lib/components/RoleBadges.svelte";
+  import type { NpcZoneInfo } from "#lib/types/npcs.ts";
   import {
     ROLE_CONFIG,
     getActiveRoles,
     getActiveRoleKeys,
-  } from "$lib/utils/roles";
+  } from "#lib/utils/roles.ts";
   import Castle from "@lucide/svelte/icons/castle";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Trees from "@lucide/svelte/icons/trees";

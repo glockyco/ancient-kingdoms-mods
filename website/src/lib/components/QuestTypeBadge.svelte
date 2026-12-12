@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getQuestTypeConfig } from "$lib/utils/quests";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  import { getQuestTypeConfig } from "#lib/utils/quests.ts";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Skull from "@lucide/svelte/icons/skull";
   import Leaf from "@lucide/svelte/icons/leaf";
   import Package from "@lucide/svelte/icons/package";

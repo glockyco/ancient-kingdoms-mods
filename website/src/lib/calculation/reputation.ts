@@ -1,13 +1,16 @@
-import { statName } from "$lib/stats";
+import { statName } from "#lib/stats.ts";
 import type {
   Calculation,
   CalculationExample,
   CalculationInput,
   CalculationStep,
-} from "$lib/types/calculation";
-import { divideF32, iround, multiplyF32 } from "$lib/calculation/unity-math";
-import { applyHonestyGain, honestyGainBonus } from "$lib/calculation/virtues";
-import { formatNumber } from "$lib/utils/format";
+} from "#lib/types/calculation.ts";
+import { divideF32, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import {
+  applyHonestyGain,
+  honestyGainBonus,
+} from "#lib/calculation/virtues.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 
 const percent = (fraction: number) => `${Math.round(fraction * 1000) / 10}%`;
 

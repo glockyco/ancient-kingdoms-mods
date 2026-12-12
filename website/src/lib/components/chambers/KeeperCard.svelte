@@ -4,8 +4,8 @@
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import { getRoleLabel } from "$lib/utils/roles";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import { getRoleLabel } from "#lib/utils/roles.ts";
 
   let {
     keeper,

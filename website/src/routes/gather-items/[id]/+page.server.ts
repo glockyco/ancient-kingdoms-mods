@@ -1,23 +1,23 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import {
   getFishingSpotVariantDetails,
   getGatheringResourceByIdFromDb,
   getGatheringResourceDropsFromDb,
   getGatheringResourceSpawnsFromDb,
-} from "$lib/queries/gather-items.server";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { getItemLinkData } from "$lib/server/entity-image-paths";
-import { buildObtainabilityTree } from "$lib/server/obtainability";
-import type { ObtainabilityNode } from "$lib/types/recipes";
+} from "#lib/queries/gather-items.server.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
+import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
+import type { ObtainabilityNode } from "#lib/types/recipes.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import { gatheringResourceDescription } from "$lib/server/meta-description";
+import { gatheringResourceDescription } from "#lib/server/meta-description.ts";
 import { gatheringResourcePageIds } from "../../../../scripts/gathering-resource-ids.mjs";
 import {
   PROFESSION_MECHANICS,
   linearProcChance,
-} from "$lib/data/professions/mechanics";
-import { commonItemProbability } from "$lib/utils/primary-rewards";
+} from "#lib/data/professions/mechanics.ts";
+import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
 
 export const prerender = true;
 

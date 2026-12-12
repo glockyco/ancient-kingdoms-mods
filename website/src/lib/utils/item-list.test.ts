@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ItemListViewClient } from "$lib/types/items";
+import type { ItemListViewClient } from "#lib/types/items.ts";
 import { pageItems, type ItemListPayload } from "./item-list";
 
 function item(id: string, name: string, level: number): ItemListViewClient {

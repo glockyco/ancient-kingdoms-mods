@@ -1,21 +1,21 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
-import { entityImageUrl } from "$lib/utils/entityImage";
+import { entityImageUrl } from "#lib/utils/entityImage.ts";
 import {
   achievementGroupDetails,
   achievementGroupOrder,
   achievementGroups,
   achievementOrderIndex,
   type AchievementGroupId,
-} from "$lib/data/achievements/catalog";
+} from "#lib/data/achievements/catalog.ts";
 import {
   achievementAnchor,
   achievementNotes,
   achievementRelationships,
   type AchievementRelationship,
-} from "$lib/data/achievements/relationships";
+} from "#lib/data/achievements/relationships.ts";
 
-export { achievementGroupOrder } from "$lib/data/achievements/catalog";
+export { achievementGroupOrder } from "#lib/data/achievements/catalog.ts";
 
 export interface AchievementPageRecord {
   id: string;

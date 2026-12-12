@@ -1,8 +1,8 @@
 import Database from "better-sqlite3";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { calculateChestRewards } from "$lib/calculation/chest-rewards";
-import type { ChestRewardRow } from "$lib/queries/chest-rewards";
+import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
+import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
 import {
   aggregateChestRewards,
   getItemSources,

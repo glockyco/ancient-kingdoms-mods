@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import type { Calculation } from "$lib/types/calculation";
+import type { Calculation } from "#lib/types/calculation.ts";
 import type {
   Caster,
   DamageFormulaKind,
   SkillDetailView,
-} from "$lib/types/skills";
+} from "#lib/types/skills.ts";
 import {
   damageCalculation,
   cadenceCalculation,

@@ -1,4 +1,4 @@
-import type { TrapType } from "$lib/constants/traps";
+import type { TrapType } from "#lib/constants/traps.ts";
 
 /**
  * Linear scaling value (base + bonus_per_level * (level - 1))

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatPercent } from "$lib/utils/format";
+  import { formatPercent } from "#lib/utils/format.ts";
   import {
     EXAMPLE_SONG_SECONDS,
     passiveSongDuration,
-  } from "$lib/skills/worked-examples";
-  import * as fmt from "$lib/calculation/format";
+  } from "#lib/skills/worked-examples.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

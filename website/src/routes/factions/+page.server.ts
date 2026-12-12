@@ -1,4 +1,4 @@
-import { getFactionsList } from "$lib/queries/factions.server";
+import { getFactionsList } from "#lib/queries/factions.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

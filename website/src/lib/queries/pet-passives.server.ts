@@ -1,4 +1,4 @@
-import { query } from "$lib/db.server";
+import { query } from "#lib/db.server.ts";
 
 export interface PetHealthPassive {
   id: string;

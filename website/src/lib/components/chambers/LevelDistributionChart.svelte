@@ -4,8 +4,8 @@
   tall as an equal chance in another.
 -->
 <script lang="ts">
-  import { formatPercent } from "$lib/utils/format";
-  import type { EnemyLevelChance } from "$lib/calculation/chambers";
+  import { formatPercent } from "#lib/utils/format.ts";
+  import type { EnemyLevelChance } from "#lib/calculation/chambers.ts";
 
   let {
     title,

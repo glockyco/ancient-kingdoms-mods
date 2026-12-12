@@ -1,10 +1,10 @@
-import { getDb } from "$lib/db.server";
-import { createListPagination } from "$lib/server/list-pagination";
+import { getDb } from "#lib/db.server.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
-import type { QuestsPageData, QuestListView } from "$lib/types/quests";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { projectQuestSeasons } from "$lib/acquisition/projections";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+import type { QuestsPageData, QuestListView } from "#lib/types/quests.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { projectQuestSeasons } from "#lib/acquisition/projections.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

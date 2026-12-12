@@ -32,10 +32,9 @@ const config: KnipConfig = {
         "src/app.{ts,html,css,d.ts}",
         // Build and maintenance scripts are also invoked directly with node.
         "scripts/*.{mjs,ts}",
-        "wrangler.toml",
+        "cloudflare.config.ts",
         "wrangler.redirect.toml",
-        // Note: vite.config.ts, svelte.config.js, src/service-worker.ts are handled
-        // automatically by knip's SvelteKit plugin; listing them here is redundant.
+        "src/env.ts",
       ],
       project: ["src/**/*.{ts,svelte,css}", "scripts/**/*.{mjs,ts}"],
       // postcss: optional peer dep for eslint-plugin-svelte via postcss-load-config

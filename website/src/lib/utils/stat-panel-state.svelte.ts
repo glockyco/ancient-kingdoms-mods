@@ -1,7 +1,7 @@
 /* eslint-disable svelte/prefer-svelte-reactivity */
 /* eslint-disable svelte/no-navigation-without-resolve */
-import { afterNavigate, replaceState } from "$app/navigation";
-import { getNormalizedUrlSearch } from "$lib/utils/url";
+import { afterNavigate, goto } from "$app/navigation";
+import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
 
 const URL_KEY = "statsPanel";
 
@@ -13,7 +13,9 @@ export function createStatPanelState(storageKey: string): { open: boolean } {
   let open = $state(false);
   let routerReady = $state(false);
 
-  afterNavigate(() => {
+  afterNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
+
     if (!routerReady) {
       const urlValue = new URLSearchParams(getNormalizedUrlSearch()).get(
         URL_KEY,
@@ -50,7 +52,7 @@ export function createStatPanelState(storageKey: string): { open: boolean } {
     } else {
       url.searchParams.delete(URL_KEY);
     }
-    replaceState(url, {});
+    goto(url, { shallow: true, replace: true });
   });
 
   return {

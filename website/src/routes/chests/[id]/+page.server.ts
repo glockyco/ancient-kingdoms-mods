@@ -1,16 +1,16 @@
-import { getDb, queryOne } from "$lib/db.server";
+import { getDb, queryOne } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import {
   getChestById,
   getChestDrops,
   getChestSupplies,
-} from "$lib/queries/gather-items.server";
-import { buildObtainabilityTree } from "$lib/server/obtainability";
+} from "#lib/queries/gather-items.server.ts";
+import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import type { ObtainabilityNode } from "$lib/types/recipes";
-import { chestDescription } from "$lib/server/meta-description";
-import { chestRewardChance } from "$lib/utils/chest-reward";
-import { getItemLinkData } from "$lib/server/entity-image-paths";
+import type { ObtainabilityNode } from "#lib/types/recipes.ts";
+import { chestDescription } from "#lib/server/meta-description.ts";
+import { chestRewardChance } from "#lib/utils/chest-reward.ts";
+import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

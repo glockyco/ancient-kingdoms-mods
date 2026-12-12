@@ -4,13 +4,13 @@ import type {
   SkillItemSource,
   SkillMechanicsSpec,
   TimingModel,
-} from "$lib/types/skills";
-import { hasNonZeroField } from "$lib/utils/formatSkillEffect";
+} from "#lib/types/skills.ts";
+import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
 import { hasLinearValue } from "./skill-format";
-import { ALL_CLASS_IDS } from "$lib/utils/classes";
-import { atRank } from "$lib/calculation/format";
-import type { LinearValue } from "$lib/types/skills";
-import { statName } from "$lib/stats";
+import { ALL_CLASS_IDS } from "#lib/utils/classes.ts";
+import { atRank } from "#lib/calculation/format.ts";
+import type { LinearValue } from "#lib/types/skills.ts";
+import { statName } from "#lib/stats.ts";
 
 /** Bonuses a debuff may not carry and still bypass a boss's debuff immunity. */
 const BOSS_DOT_ZERO_FIELDS = [

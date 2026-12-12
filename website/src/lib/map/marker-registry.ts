@@ -24,7 +24,7 @@ import {
   User,
   type IconNode,
 } from "lucide";
-import { type EntityId } from "$lib/entities/registry";
+import { type EntityId } from "#lib/entities/registry.ts";
 import {
   NPC_ROLE_BITS,
   type AltarMapEntity,
@@ -42,7 +42,7 @@ import {
   type TrapMapEntity,
   type TreasureMapEntity,
   type LayerVisibility,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 
 export type MarkerSource =
   "monsters" | "npcs" | "portals" | "interactables" | "resources";

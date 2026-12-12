@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import type { Season } from "$lib/data/seasonal-events";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import type { Season } from "#lib/data/seasonal-events.ts";
 
   /** The seasons of a table row, as icons that stay beside the row's name. */
   let { seasons }: { seasons: readonly Season[] } = $props();

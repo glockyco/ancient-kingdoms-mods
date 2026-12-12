@@ -6,17 +6,17 @@
   theme's tokens.
 -->
 <script lang="ts">
-  import GameVersionBanner from "$lib/components/GameVersionBanner.svelte";
-  import HomeSearch from "$lib/components/HomeSearch.svelte";
-  import type { GameVersionResult } from "$lib/steam-news-parser";
+  import GameVersionBanner from "#lib/components/GameVersionBanner.svelte";
+  import HomeSearch from "#lib/components/HomeSearch.svelte";
+  import type { GameVersionResult } from "#lib/steam-news-parser.ts";
   import MapIcon from "@lucide/svelte/icons/map";
   import Gem from "@lucide/svelte/icons/gem";
   import Pause from "@lucide/svelte/icons/pause";
   import Play from "@lucide/svelte/icons/play";
   import Puzzle from "@lucide/svelte/icons/puzzle";
-  import titleScreenAnimated from "$lib/assets/home/title-screen-animated.webp";
-  import titleScreenStill from "$lib/assets/home/title-screen.webp";
-  import gameTitle from "$lib/assets/home/title.png";
+  import titleScreenAnimated from "#lib/assets/home/title-screen-animated.webp";
+  import titleScreenStill from "#lib/assets/home/title-screen.webp";
+  import gameTitle from "#lib/assets/home/title.png";
 
   let { live, checkedAt }: { live: GameVersionResult; checkedAt: string } =
     $props();

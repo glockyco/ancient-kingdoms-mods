@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
-import { queryOne } from "$lib/db.server";
-import type { PetStatCurves, PetStatId } from "$lib/types/pets";
+import { queryOne } from "#lib/db.server.ts";
+import type { PetStatCurves, PetStatId } from "#lib/types/pets.ts";
 import {
   petDescription,
   type PetDescriptionInput,
-} from "$lib/server/meta-description";
+} from "#lib/server/meta-description.ts";
 import {
   getPetById,
   getPetStatSnapshots,
@@ -13,7 +13,7 @@ import {
   type PetVeteranRates,
 } from "./pets.server";
 
-vi.mock("$lib/db.server", () => ({
+vi.mock("#lib/db.server.ts", () => ({
   query: vi.fn(() => []),
   queryOne: vi.fn(),
 }));

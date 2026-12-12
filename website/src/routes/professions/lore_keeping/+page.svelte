@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";

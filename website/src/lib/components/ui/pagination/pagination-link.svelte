@@ -1,11 +1,11 @@
 <script lang="ts">
   import { Pagination as PaginationPrimitive } from "bits-ui";
-  import { cn } from "$lib/utils.js";
-  import { formatNumber } from "$lib/utils/format";
+  import { cn } from "#lib/utils.js";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     type Props,
     buttonVariants,
-  } from "$lib/components/ui/button/index.js";
+  } from "#lib/components/ui/button/index.js";
   import PaginationAnchor from "./pagination-anchor.svelte";
 
   let {

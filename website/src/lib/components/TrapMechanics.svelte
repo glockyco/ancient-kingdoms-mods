@@ -3,7 +3,7 @@
     TRAP_TYPE_DESCRIPTIONS,
     TRAP_TYPE_LABELS,
     type TrapType,
-  } from "$lib/constants/traps";
+  } from "#lib/constants/traps.ts";
 
   interface Props {
     type: TrapType;

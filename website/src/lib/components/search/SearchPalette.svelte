@@ -1,24 +1,24 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import * as Command from "$lib/components/ui/command";
-  import { linkActiveDescendant } from "$lib/components/ui/command/link-active-descendant";
-  import { scrollSelectedIntoView } from "$lib/components/ui/command/scroll-selected-into-view";
-  import { entityRegistry, type EntityId } from "$lib/entities/registry";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import { linkActiveDescendant } from "#lib/components/ui/command/link-active-descendant.ts";
+  import { scrollSelectedIntoView } from "#lib/components/ui/command/scroll-selected-into-view.ts";
+  import { entityRegistry, type EntityId } from "#lib/entities/registry.ts";
   import {
     searchPalette,
     setSearchPaletteInput,
-  } from "$lib/search/palette-state.svelte";
+  } from "#lib/search/palette-state.svelte.ts";
   import {
     loadRecentSearches,
     rememberSearch,
-  } from "$lib/search/recent-searches";
+  } from "#lib/search/recent-searches.ts";
   import {
     preloadSearchIndex,
     searchEntities,
     type SearchKind,
     type SearchResult,
-  } from "$lib/search/search";
+  } from "#lib/search/search.ts";
   import Clock from "@lucide/svelte/icons/clock";
   import { FileText, ListFilter, type IconNode } from "lucide";
 

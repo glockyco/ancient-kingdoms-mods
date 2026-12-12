@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet, Component } from "svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   type Props = {

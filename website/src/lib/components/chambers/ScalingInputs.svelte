@@ -6,8 +6,8 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { loadRemembered } from "$lib/calculation/remembered.svelte";
-  import NumberField from "$lib/components/NumberField.svelte";
+  import { loadRemembered } from "#lib/calculation/remembered.svelte.ts";
+  import NumberField from "#lib/components/NumberField.svelte";
   import type { Planner } from "./planner.svelte";
 
   let { planner, class: className = "" }: { planner: Planner; class?: string } =

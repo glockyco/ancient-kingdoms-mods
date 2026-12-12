@@ -1,25 +1,25 @@
 <script lang="ts">
   import Package from "@lucide/svelte/icons/package";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import { achievementAnchor } from "$lib/data/achievements/relationships";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import * as Card from "$lib/components/ui/card";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import {
     getQualityTextColorClass,
     formatNumber,
     formatPercent,
-  } from "$lib/utils/format";
-  import { getQualityName } from "$lib/constants/quality";
-  import Calculation from "$lib/components/Calculation.svelte";
+  } from "#lib/utils/format.ts";
+  import { getQualityName } from "#lib/constants/quality.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     levelExperience,
     veteranExperience,
     killExperience,
     deathExperience,
-  } from "$lib/calculation/experience";
+  } from "#lib/calculation/experience.ts";
 
   let { data } = $props();
 

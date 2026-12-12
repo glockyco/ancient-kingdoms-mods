@@ -241,6 +241,9 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@cloudflare/build-output-utils':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@eslint/compat':
         specifier: ^2.1.0
         version: 2.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -280,6 +283,9 @@ importers:
       better-sqlite3:
         specifier: ^13.0.2
         version: 13.2.0
+      cf:
+        specifier: ^1.0.0
+        version: 1.0.0(@types/node@26.6.11)
       eslint:
         specifier: ^10.8.0
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -311,10 +317,10 @@ importers:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.11)
       svelte:
-        specifier: ^5.56.8
+        specifier: ^5.57.1
         version: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-check:
-        specifier: ^4.7.4
+        specifier: ^4.7.5
         version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
       tailwind-variants:
         specifier: ^4.0.0
@@ -2255,6 +2261,11 @@ packages:
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
+
+  cf@1.0.0:
+    resolution: {integrity: sha512-sTyJsNgozO6yHI7l5U1pNdshUXbiHB/bsY7RgPp2Nxx5d3tAkKkyV25+Ql5bXIRw30y5ucX1UY+Sy5qCihmyFg==}
+    engines: {node: ^22.23.0 || ^24.22.0 || ^26.12.0}
+    hasBin: true
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -5491,6 +5502,18 @@ snapshots:
       function-bind: 1.1.2
 
   callsites@3.1.0: {}
+
+  cf@1.0.0(@types/node@26.6.11):
+    dependencies:
+      '@cloudflare/build-output-utils': 1.0.0
+      '@cloudflare/config': 1.0.0
+      '@cloudflare/runtime-types': 1.0.1(@types/node@26.6.11)
+      miniflare: 5.20261207.1(@types/node@26.6.11)
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
 
   chai@6.3.0: {}
 

@@ -1,8 +1,8 @@
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 import type { ItemListPayload } from "./item-list";
 
 /** The complete item list, which the item overview's head also preloads. */
-export const ITEM_LIST_URL = `${base}/items/list.json`;
+export const ITEM_LIST_URL = resolve(`items/list.json`);
 
 let request: Promise<ItemListPayload> | null = null;
 

@@ -13,7 +13,7 @@ const STEAM_NEWS_RSS_URL =
  *
  * Called from the home page's server load function (`+page.server.ts`) so the
  * version is server-rendered into the initial HTML — no client fetch, no
- * load flash. Lives under `$lib/server/` so SvelteKit guarantees it never
+ * load flash. Lives under `#lib/server/` so SvelteKit guarantees it never
  * gets bundled into client code.
  *
  * The `cf` field on RequestInit is a Cloudflare Workers extension that lets

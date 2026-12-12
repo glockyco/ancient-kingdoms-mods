@@ -1,6 +1,6 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import { loadHumilityMultipliers } from "$lib/queries/virtues.server";
+import { loadHumilityMultipliers } from "#lib/queries/virtues.server.ts";
 
 export const prerender = true;
 

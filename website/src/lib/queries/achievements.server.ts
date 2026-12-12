@@ -1,6 +1,6 @@
-import { query } from "$lib/db.server";
-import { achievementIdsLinkingTo } from "$lib/data/achievements/relationships";
-import type { LinkedAchievement } from "$lib/types/achievements";
+import { query } from "#lib/db.server.ts";
+import { achievementIdsLinkingTo } from "#lib/data/achievements/relationships.ts";
+import type { LinkedAchievement } from "#lib/types/achievements.ts";
 
 /** The achievements that point at a page, in the game's display order. */
 export function getAchievementsLinkingTo(href: string): LinkedAchievement[] {

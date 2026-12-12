@@ -1,7 +1,7 @@
-import { addF32, multiplyF32 } from "$lib/calculation/unity-math";
-import type { CalculationInput } from "$lib/types/calculation";
-import type { LinearValue } from "$lib/types/skills";
-import { formatNumber } from "$lib/utils/format";
+import { addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import type { CalculationInput } from "#lib/types/calculation.ts";
+import type { LinearValue } from "#lib/types/skills.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 
 /**
  * 0.125 → "12.5%". Two decimals, trailing zeros dropped. A nonzero value too

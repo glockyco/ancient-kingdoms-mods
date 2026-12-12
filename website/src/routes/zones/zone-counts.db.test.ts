@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { load as loadZones } from "./+page.server";
 import { load as loadZone } from "./[id]/+page.server";
-import type { ZoneDetailData, ZonesPageData } from "$lib/types/zones";
+import type { ZoneDetailData, ZonesPageData } from "#lib/types/zones.ts";
 
 test("zone totals count the bosses and elites each zone page lists, including altar and placeholder spawns", async () => {
   const { zones } = (await loadZones({} as never)) as ZonesPageData;

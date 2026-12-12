@@ -1,21 +1,21 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import { achievementAnchor } from "$lib/data/achievements/relationships";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import {
     formatDuration,
     formatNumber,
     formatPercent as formatFraction,
-  } from "$lib/utils/format";
-  import type { AltarWave } from "$lib/types/altars";
+  } from "#lib/utils/format.ts";
+  import type { AltarWave } from "#lib/types/altars.ts";
   import {
     altarVeteranLevelBonus,
     formatAltarRequirement,
-  } from "$lib/calculation/altar";
+  } from "#lib/calculation/altar.ts";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Swords from "@lucide/svelte/icons/swords";
   import Gift from "@lucide/svelte/icons/gift";
@@ -25,7 +25,7 @@
   import Users from "@lucide/svelte/icons/users";
   import Crown from "@lucide/svelte/icons/crown";
   import Shield from "@lucide/svelte/icons/shield";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
 
   let { data } = $props();
 

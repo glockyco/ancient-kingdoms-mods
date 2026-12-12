@@ -1,6 +1,6 @@
-import type { ColumnDef } from "$lib/components/ui/data-table";
-import type { RespawnInfo } from "$lib/types/respawn";
-import { formatRange } from "$lib/utils/format";
+import type { ColumnDef } from "#lib/components/ui/data-table/index.ts";
+import type { RespawnInfo } from "#lib/types/respawn.ts";
+import { formatRange } from "#lib/utils/format.ts";
 
 /**
  * Creates respawn-related column definitions for monster tables.

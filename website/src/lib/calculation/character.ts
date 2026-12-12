@@ -1,7 +1,7 @@
-import { statName } from "$lib/stats";
-import type { Calculation } from "$lib/types/calculation";
-import { floorToInt, multiplyF32 } from "$lib/calculation/unity-math";
-import { formatNumber } from "$lib/utils/format";
+import { statName } from "#lib/stats.ts";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { floorToInt, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 
 // Source: server-scripts/Combat.cs:1292-1300,1303-1381 — Mystic Spark calculates Mana from the pre-shield hit, capped by pre-hit Health, before wards and Mana Shield absorb damage.
 export function mysticSparkMana(hit = 200, targetHealth = 150): Calculation {

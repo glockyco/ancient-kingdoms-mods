@@ -3,7 +3,7 @@ import type {
   EvaluatedQuantity,
   MethodView,
   ProbabilityResult,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 
 export interface PrimaryReward {
   resourceKind: "item" | "gold";

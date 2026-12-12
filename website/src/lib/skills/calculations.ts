@@ -1,14 +1,14 @@
-import { formatStat, statName } from "$lib/stats";
+import { formatStat, statName } from "#lib/stats.ts";
 import {
   atRank,
   describeRankScaling,
   formatSeconds as seconds,
   rankWorkingLines,
-} from "$lib/calculation/format";
+} from "#lib/calculation/format.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
+} from "#lib/utils/format.ts";
 import {
   INTELLIGENCE,
   MAX_HEALTH,
@@ -16,16 +16,16 @@ import {
   SPELL_HASTE,
   rankInput,
   situational,
-} from "$lib/calculation/inputs";
+} from "#lib/calculation/inputs.ts";
 import {
   addF32,
   ceilToInt,
   floorToInt,
   iround,
   multiplyF32,
-} from "$lib/calculation/unity-math";
-import type { Calculation } from "$lib/types/calculation";
-import type { LinearValue, SkillDetailView } from "$lib/types/skills";
+} from "#lib/calculation/unity-math.ts";
+import type { Calculation } from "#lib/types/calculation.ts";
+import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
 
 // Source: server-scripts/UICharacterInfo.cs:Update — Mana is shown as current / maximum.
 const CURRENT_MANA = situational("currentMana", "Current Mana", 400);

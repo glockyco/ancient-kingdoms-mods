@@ -1,4 +1,4 @@
-import { openFocused } from "$lib/components/ui/command/open-focused";
+import { openFocused } from "#lib/components/ui/command/open-focused.ts";
 
 /** Whether the site search palette is open. */
 export const searchPalette = $state({ open: false });

@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { Component } from "svelte";
-  import type { MechanicsSectionId } from "$lib/skills/mechanics-sections";
+  import type { MechanicsSectionId } from "#lib/skills/mechanics-sections.ts";
   import Accuracy from "./Accuracy.svelte";
   import Aggro from "./Aggro.svelte";
   import Assassination from "./Assassination.svelte";
@@ -117,9 +117,9 @@
 </script>
 
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import type { MechanicsContext } from "$lib/skills/mechanics-sections";
+  import type { MechanicsContext } from "#lib/skills/mechanics-sections.ts";
   import { setMechanicsContext } from "./context";
 
   interface Props extends MechanicsContext {

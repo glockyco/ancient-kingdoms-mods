@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { base } from "$app/paths";
-  import type { EntityVisualAsset } from "$lib/types/visual-assets";
-  import { parseItemTooltip } from "$lib/utils/itemTooltip";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+  import { parseItemTooltip } from "#lib/utils/itemTooltip.ts";
 
   interface Props {
     tooltipHtml: string | null;
@@ -23,7 +23,7 @@
       aria-hidden="true"
     >
       <img
-        src="{base}/{visualAsset.public_path}"
+        src={generatedImageAsset(visualAsset.public_path)}
         width={visualAsset.width ?? undefined}
         height={visualAsset.height ?? undefined}
         alt=""

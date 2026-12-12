@@ -1,8 +1,8 @@
-import type { AltarRewardTier } from "$lib/calculation/altar";
-import type { SkillListRow } from "$lib/skills/skillListRow";
-import type { Skill as SkillEffectInput } from "$lib/utils/formatSkillEffect";
-import type { Season } from "$lib/data/seasonal-events";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
+import type { AltarRewardTier } from "#lib/calculation/altar.ts";
+import type { SkillListRow } from "#lib/skills/skillListRow.ts";
+import type { Skill as SkillEffectInput } from "#lib/utils/formatSkillEffect.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { RespawnInfo } from "./respawn";
 
 /**

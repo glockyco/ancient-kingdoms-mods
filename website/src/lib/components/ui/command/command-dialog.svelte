@@ -4,9 +4,9 @@
   import type { Snippet } from "svelte";
   import XIcon from "@lucide/svelte/icons/x";
   import Command from "./command.svelte";
-  import * as Dialog from "$lib/components/ui/dialog/index.js";
-  import type { WithoutChildrenOrChild } from "$lib/utils.js";
-  import { trackVisualViewport } from "$lib/utils/visual-viewport";
+  import * as Dialog from "#lib/components/ui/dialog/index.js";
+  import type { WithoutChildrenOrChild } from "#lib/utils.js";
+  import { trackVisualViewport } from "#lib/utils/visual-viewport.ts";
 
   let {
     open = $bindable(false),

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Sparkles from "@lucide/svelte/icons/sparkles";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -9,15 +9,15 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import { getClassConfig } from "$lib/utils/classes";
-  import { petHref } from "$lib/utils/pets";
-  import { formatNumber, formatSkillType } from "$lib/utils/format";
-  import SkillEffect from "$lib/components/SkillEffect.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import { getClassConfig } from "#lib/utils/classes.ts";
+  import { petHref } from "#lib/utils/pets.ts";
+  import { formatNumber, formatSkillType } from "#lib/utils/format.ts";
+  import SkillEffect from "#lib/components/SkillEffect.svelte";
 
   let { data } = $props();
 

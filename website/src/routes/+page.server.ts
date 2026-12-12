@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types";
-import { fetchGameVersion } from "$lib/server/game-version";
-import type { GameVersionResult } from "$lib/steam-news-parser";
+import { fetchGameVersion } from "#lib/server/game-version.ts";
+import type { GameVersionResult } from "#lib/steam-news-parser.ts";
 
 // Opt out of prerendering so the live game version is fetched fresh on each
 // edge cache miss instead of being baked in at build time.

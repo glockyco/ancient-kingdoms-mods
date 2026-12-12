@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as fmt from "$lib/calculation/format";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

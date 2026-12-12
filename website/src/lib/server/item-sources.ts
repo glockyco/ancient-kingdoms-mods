@@ -4,31 +4,31 @@ import type {
   DataRow,
   MethodView,
   ProbabilityResult,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 import {
   projectItemSources,
   projectItemSeasons,
   projectMethodSeasons,
-} from "$lib/acquisition/projections";
+} from "#lib/acquisition/projections.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
   professionAttempt,
-} from "$lib/acquisition/rules";
+} from "#lib/acquisition/rules.ts";
 import { loadAcquisition } from "./acquisition";
-import type { ItemSources } from "$lib/types/item-sources";
+import type { ItemSources } from "#lib/types/item-sources.ts";
 import {
   CHEST_REWARDS_QUERY,
   assembleChests,
   type ChestRewardRow,
-} from "$lib/queries/chest-rewards";
+} from "#lib/queries/chest-rewards.ts";
 import {
   calculateChestRewards,
   type CalculatedChestReward,
-} from "$lib/calculation/chest-rewards";
-import { lowestCatchableSkillPercent } from "$lib/utils/fishing";
-import { monsterFatecharm } from "$lib/utils/fatecharm";
-import { SEASON_ORDER } from "$lib/data/seasonal-events";
+} from "#lib/calculation/chest-rewards.ts";
+import { lowestCatchableSkillPercent } from "#lib/utils/fishing.ts";
+import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
+import { SEASON_ORDER } from "#lib/data/seasonal-events.ts";
 
 export async function loadItemSourceModel(
   db: Database.Database,

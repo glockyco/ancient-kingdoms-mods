@@ -3,9 +3,9 @@
   layer color. Lists use it so that a row can be matched to its marker.
 -->
 <script lang="ts">
-  import EntityGlyph from "$lib/components/EntityGlyph.svelte";
-  import { markerGlyph } from "$lib/map/icons";
-  import type { MarkerDef } from "$lib/map/marker-registry";
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import { markerGlyph } from "#lib/map/icons.ts";
+  import type { MarkerDef } from "#lib/map/marker-registry.ts";
 
   interface Props {
     marker: MarkerDef;

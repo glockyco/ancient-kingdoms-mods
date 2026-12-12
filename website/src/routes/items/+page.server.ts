@@ -1,6 +1,6 @@
-import { createListPagination } from "$lib/server/list-pagination";
-import { getItemListPayload } from "$lib/queries/items.server";
-import { pageItems, ITEMS_PAGE_SIZE } from "$lib/utils/item-list";
+import { createListPagination } from "#lib/server/list-pagination.ts";
+import { getItemListPayload } from "#lib/queries/items.server.ts";
+import { pageItems, ITEMS_PAGE_SIZE } from "#lib/utils/item-list.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

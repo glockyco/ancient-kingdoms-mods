@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAnchorAttributes } from "svelte/elements";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
 
   interface Props extends Omit<HTMLAnchorAttributes, "children"> {
     /** Link destination - if provided, renders as <a>, otherwise <span> */

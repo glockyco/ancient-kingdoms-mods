@@ -1,5 +1,8 @@
-import { remember, rememberedValue } from "$lib/calculation/remembered.svelte";
-import { MAX_VETERAN, MERC_MIN_LEVEL } from "$lib/utils/merc-stats";
+import {
+  remember,
+  rememberedValue,
+} from "#lib/calculation/remembered.svelte.ts";
+import { MAX_VETERAN, MERC_MIN_LEVEL } from "#lib/utils/merc-stats.ts";
 
 /**
  * The player values that change mercenary numbers: level, total veteran

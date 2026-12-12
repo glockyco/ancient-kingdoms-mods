@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { afterAll, describe, expect, test } from "vitest";
-import { getSeasonalEvents } from "$lib/queries/seasonal-events.server";
+import { getSeasonalEvents } from "#lib/queries/seasonal-events.server.ts";
 
 const db = new Database("data/compendium.db", { readonly: true });
 afterAll(() => db.close());

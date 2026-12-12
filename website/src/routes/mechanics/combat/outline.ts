@@ -8,11 +8,11 @@ import Shield from "@lucide/svelte/icons/shield";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import Swords from "@lucide/svelte/icons/swords";
 import Timer from "@lucide/svelte/icons/timer";
-import type { ReferenceOutline } from "$lib/components/reference/outline";
+import type { ReferenceOutline } from "#lib/components/reference/outline.ts";
 import {
   COMBAT_CHAPTERS,
   type CombatChapterId,
-} from "$lib/data/combat-outline";
+} from "#lib/data/combat-outline.ts";
 
 const ICONS: Record<CombatChapterId, Component> = {
   targeting: Crosshair,

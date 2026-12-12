@@ -1,11 +1,11 @@
 import {
   applyCompassion,
   compassionHealingBonus,
-} from "$lib/calculation/virtues";
-import type { Calculation, CalculationInput } from "$lib/types/calculation";
-import { STATS } from "$lib/generated/stat-vocabulary";
-import type { StatId } from "$lib/generated/stat-vocabulary";
-import { statName, formatStat } from "$lib/stats";
+} from "#lib/calculation/virtues.ts";
+import type { Calculation, CalculationInput } from "#lib/types/calculation.ts";
+import { STATS } from "#lib/generated/stat-vocabulary.ts";
+import type { StatId } from "#lib/generated/stat-vocabulary.ts";
+import { statName, formatStat } from "#lib/stats.ts";
 import {
   addF32,
   multiplyF32,
@@ -15,7 +15,7 @@ import {
   ceilToInt,
   floorToInt,
   clamp,
-} from "$lib/calculation/unity-math";
+} from "#lib/calculation/unity-math.ts";
 import {
   WISDOM,
   INTELLIGENCE,
@@ -24,15 +24,15 @@ import {
   HASTE,
   SPELL_HASTE,
   situational,
-} from "$lib/calculation/inputs";
+} from "#lib/calculation/inputs.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
+} from "#lib/utils/format.ts";
 import {
   formatPercent as rate,
   formatSeconds as seconds,
-} from "$lib/calculation/format";
+} from "#lib/calculation/format.ts";
 
 const blockPerArmorClass = STATS.block_chance.perPointOf.find(
   (term) => term.stat === "armor_class",

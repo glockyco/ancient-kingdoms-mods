@@ -4,9 +4,9 @@ import {
   getMercenaryLinks,
   getTaverns,
   type Tavern,
-} from "$lib/queries/mercenaries.server";
-import type { MercenaryLink } from "$lib/types/pets";
-import type { Curves } from "$lib/utils/merc-stats";
+} from "#lib/queries/mercenaries.server.ts";
+import type { MercenaryLink } from "#lib/types/pets.ts";
+import type { Curves } from "#lib/utils/merc-stats.ts";
 
 export const prerender = true;
 

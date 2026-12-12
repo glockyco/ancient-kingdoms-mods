@@ -7,13 +7,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { getDb } from "$lib/db.server";
-import { queryAcquisitionRows } from "$lib/acquisition/queries";
+import { getDb } from "#lib/db.server.ts";
+import { queryAcquisitionRows } from "#lib/acquisition/queries.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
-import type { DataRow, MethodRow, PoolEntry } from "$lib/acquisition/types";
+} from "#lib/acquisition/rules.ts";
+import type { DataRow, MethodRow, PoolEntry } from "#lib/acquisition/types.ts";
 
 const db = getDb();
 // UIBestiaryDetail's journal targets are bosses and elites, including fabled elites.

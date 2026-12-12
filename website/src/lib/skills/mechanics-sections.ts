@@ -1,4 +1,4 @@
-import type { SkillDetailView, SkillMechanicsSpec } from "$lib/types/skills";
+import type { SkillDetailView, SkillMechanicsSpec } from "#lib/types/skills.ts";
 import type { SkillFacts } from "./skill-facts";
 import { hasLinearValue } from "./skill-format";
 
@@ -32,7 +32,7 @@ interface MechanicsSectionRule {
 
 /**
  * The skill page's mechanics sections in display order, each with the rule for whether a skill
- * shows it. Every id has a component in `$lib/components/skill-mechanics`.
+ * shows it. Every id has a component in `#lib/components/skill-mechanics`.
  */
 const MECHANICS_SECTIONS = [
   { id: "blood-pact", shows: ({ skill }) => skill.is_necromancer_blood_pact },

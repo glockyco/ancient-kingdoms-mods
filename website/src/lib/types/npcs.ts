@@ -1,5 +1,5 @@
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import type { Season } from "$lib/data/seasonal-events";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 export interface NpcRoles {
   is_merchant: boolean;
   is_barber: boolean;

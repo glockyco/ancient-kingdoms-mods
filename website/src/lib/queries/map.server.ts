@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 /**
  * Server-side map queries using better-sqlite3 for prerendering.
  * Acquisition-backed counts are assembled before serializing the map entities.
  */
 import type Database from "better-sqlite3";
-import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
-import type { Season } from "$lib/data/seasonal-events";
-import { marketStallName } from "$lib/acquisition/market";
+import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import { marketStallName } from "#lib/acquisition/market.ts";
 import type {
   MapEntityData,
   MonsterMapEntity,
@@ -25,20 +25,20 @@ import type {
   ParentZoneBoundary,
   LevelRanges,
   ZoneListItem,
-} from "$lib/types/map";
-import { parseTrapAreaRings } from "$lib/utils/trapArea";
-import { loadAcquisition } from "$lib/server/acquisition";
+} from "#lib/types/map.ts";
+import { parseTrapAreaRings } from "#lib/utils/trapArea.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
 import type {
   AcquisitionModel,
   MethodView,
   ProviderRef,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 import {
   projectMethodSeasons,
   projectProviderMethods,
-} from "$lib/acquisition/projections";
-import type { VirtueId } from "$lib/calculation/virtues";
-import { blessingSummary } from "$lib/virtues/display";
+} from "#lib/acquisition/projections.ts";
+import type { VirtueId } from "#lib/calculation/virtues.ts";
+import { blessingSummary } from "#lib/virtues/display.ts";
 
 /**
  * Compute level ranges from loaded entity data

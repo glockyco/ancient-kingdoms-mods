@@ -1,8 +1,8 @@
 <script lang="ts">
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import { COMPENDIUM_VERSION } from "$lib/constants/version";
-  import { compareVersions } from "$lib/version-compare";
-  import type { GameVersionResult } from "$lib/steam-news-parser";
+  import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
+  import { compareVersions } from "#lib/version-compare.ts";
+  import type { GameVersionResult } from "#lib/steam-news-parser.ts";
 
   // Fed by the home page's server load. Server-rendered into the initial
   // HTML, so there is no fetch and no flash — the live segment is part of

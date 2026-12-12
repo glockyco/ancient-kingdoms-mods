@@ -1,11 +1,11 @@
-import { getDb } from "$lib/db.server";
-import { createListPagination } from "$lib/server/list-pagination";
+import { getDb } from "#lib/db.server.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
 import type {
   MonstersPageData,
   MonsterListView,
   MonsterZoneInfo,
-} from "$lib/types/monsters";
+} from "#lib/types/monsters.ts";
 
 export const prerender = true;
 

@@ -1,7 +1,7 @@
 import type { PageServerLoad } from "./$types";
-import { getReputationTiers } from "$lib/queries/factions.server";
-import type { ReputationTier } from "$lib/utils/reputation";
-import { query } from "$lib/db.server";
+import { getReputationTiers } from "#lib/queries/factions.server.ts";
+import type { ReputationTier } from "#lib/utils/reputation.ts";
+import { query } from "#lib/db.server.ts";
 
 export const prerender = true;
 

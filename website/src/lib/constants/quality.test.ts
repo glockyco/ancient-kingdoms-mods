@@ -8,7 +8,7 @@ import {
 import {
   getQualityColorClass,
   getQualityTextColorClass,
-} from "$lib/utils/format";
+} from "#lib/utils/format.ts";
 
 describe("item quality constants", () => {
   it("maps game quality 5 to Mythic", () => {

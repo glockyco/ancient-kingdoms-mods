@@ -1,23 +1,23 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MercenaryNav from "$lib/components/MercenaryNav.svelte";
-  import NumberField from "$lib/components/NumberField.svelte";
-  import RangeSlider from "$lib/components/RangeSlider.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import Calculation from "$lib/components/Calculation.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MercenaryNav from "#lib/components/MercenaryNav.svelte";
+  import NumberField from "#lib/components/NumberField.svelte";
+  import RangeSlider from "#lib/components/RangeSlider.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     mercenaryStats,
     mercenaryHiringOdds,
-  } from "$lib/calculation/mercenary-stats";
-  import { formatPercent, formatNumber } from "$lib/utils/format";
-  import { statName, formatStat } from "$lib/stats";
-  import type { StatId } from "$lib/generated/stat-vocabulary";
+  } from "#lib/calculation/mercenary-stats.ts";
+  import { formatPercent, formatNumber } from "#lib/utils/format.ts";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import {
     OWNER_LIMITS,
     mercenaryOwner,
     setMercenaryOwner,
-  } from "$lib/utils/mercenary-owner.svelte";
-  import { loadRemembered } from "$lib/calculation/remembered.svelte";
+  } from "#lib/utils/mercenary-owner.svelte.ts";
+  import { loadRemembered } from "#lib/calculation/remembered.svelte.ts";
   import { onMount } from "svelte";
   import {
     CLASSES,
@@ -33,7 +33,7 @@
     pRaceAtRecruiter,
     type ClassResult,
     type MercRow,
-  } from "$lib/utils/merc-stats";
+  } from "#lib/utils/merc-stats.ts";
   import { SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
 

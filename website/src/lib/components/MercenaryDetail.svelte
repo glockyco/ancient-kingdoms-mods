@@ -1,21 +1,25 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
-  import { Alert } from "$lib/components/ui/alert";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MercenaryNav from "$lib/components/MercenaryNav.svelte";
-  import NumberField from "$lib/components/NumberField.svelte";
-  import PetSkillsTable from "$lib/components/PetSkillsTable.svelte";
-  import RecruiterTable from "$lib/components/RecruiterTable.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import { detailTitle } from "$lib/seo/title";
-  import { formatSeconds } from "$lib/calculation/format";
-  import { formatPercent, formatNumber, formatRange } from "$lib/utils/format";
-  import { statName, formatStat } from "$lib/stats";
-  import type { StatId } from "$lib/generated/stat-vocabulary";
-  import { iround, multiplyF32 } from "$lib/calculation/unity-math";
-  import { TOTAL_VETERAN_POINTS_NOTE } from "$lib/calculation/inputs";
-  import type { ClassSkill } from "$lib/queries/classes.server";
-  import type { MercenaryDetailView, MercenaryLink } from "$lib/types/pets";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { Alert } from "#lib/components/ui/alert/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MercenaryNav from "#lib/components/MercenaryNav.svelte";
+  import NumberField from "#lib/components/NumberField.svelte";
+  import PetSkillsTable from "#lib/components/PetSkillsTable.svelte";
+  import RecruiterTable from "#lib/components/RecruiterTable.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import { detailTitle } from "#lib/seo/title.ts";
+  import { formatSeconds } from "#lib/calculation/format.ts";
+  import {
+    formatPercent,
+    formatNumber,
+    formatRange,
+  } from "#lib/utils/format.ts";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import type { StatId } from "#lib/generated/stat-vocabulary.ts";
+  import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+  import { TOTAL_VETERAN_POINTS_NOTE } from "#lib/calculation/inputs.ts";
+  import type { ClassSkill } from "#lib/queries/classes.server.ts";
+  import type { MercenaryDetailView, MercenaryLink } from "#lib/types/pets.ts";
   import {
     CLASSES,
     DEATH_SAVE_MIN_LEVEL,
@@ -33,16 +37,16 @@
     resurrectionPrice,
     MERCENARY_COMPANION_SPELL_POWER_SHARE,
     MERCENARY_REAPER_OWNER_LEVEL,
-  } from "$lib/utils/merc-stats";
+  } from "#lib/utils/merc-stats.ts";
   import {
     OWNER_LIMITS,
     mercenaryOwner,
     setMercenaryOwner,
-  } from "$lib/utils/mercenary-owner.svelte";
-  import { loadRemembered } from "$lib/calculation/remembered.svelte";
-  import { linearAt, requireLinearValue } from "$lib/utils/linear-value";
-  import { formatEquipmentCategory } from "$lib/utils/format";
-  import { petHref } from "$lib/utils/pets";
+  } from "#lib/utils/mercenary-owner.svelte.ts";
+  import { loadRemembered } from "#lib/calculation/remembered.svelte.ts";
+  import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
+  import { formatEquipmentCategory } from "#lib/utils/format.ts";
+  import { petHref } from "#lib/utils/pets.ts";
   import { onMount } from "svelte";
   import Info from "@lucide/svelte/icons/info";
   import MapPin from "@lucide/svelte/icons/map-pin";

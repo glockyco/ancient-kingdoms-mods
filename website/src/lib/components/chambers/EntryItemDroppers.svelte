@@ -4,9 +4,9 @@
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import { formatPercent } from "$lib/utils/format";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import { formatPercent } from "#lib/utils/format.ts";
   import Skull from "@lucide/svelte/icons/skull";
 
   export interface Dropper {

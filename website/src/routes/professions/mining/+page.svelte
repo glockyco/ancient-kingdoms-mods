@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ProfessionHeader from "$lib/components/professions/ProfessionHeader.svelte";
-  import MasteryCurve from "$lib/components/professions/MasteryCurve.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
-  import ItemSourceLinks from "$lib/components/ItemSourceLinks.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
+  import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
   import {
     formatGatheringRespawn,
     formatNumber,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import {
     DWARF_STARTING_MINING_PERCENT,
     MINING_SUCCESS_FLOOR,
@@ -24,7 +24,7 @@
     miningSkillGainRange,
     miningSuccessPercent,
     rawMiningSuccessChance,
-  } from "$lib/utils/mining";
+  } from "#lib/utils/mining.ts";
 
   let { data } = $props();
 

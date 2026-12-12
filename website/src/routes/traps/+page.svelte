@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -8,15 +8,15 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import { IconBadge } from "$lib/components/ui/icon-badge";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import TrapMechanics from "$lib/components/TrapMechanics.svelte";
-  import TrapEffect from "$lib/components/TrapEffect.svelte";
-  import { TRAP_TYPE_LABELS, type TrapType } from "$lib/constants/traps";
-  import type { TrapListRow as TrapRow } from "$lib/queries/traps.server";
+  } from "#lib/components/ui/data-table/index.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import TrapMechanics from "#lib/components/TrapMechanics.svelte";
+  import TrapEffect from "#lib/components/TrapEffect.svelte";
+  import { TRAP_TYPE_LABELS, type TrapType } from "#lib/constants/traps.ts";
+  import type { TrapListRow as TrapRow } from "#lib/queries/traps.server.ts";
   import Castle from "@lucide/svelte/icons/castle";
   import Trees from "@lucide/svelte/icons/trees";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";

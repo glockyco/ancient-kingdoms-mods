@@ -15,20 +15,20 @@ import {
   formatSkillType,
   formatPercent,
   formatRange,
-} from "$lib/utils/format";
+} from "#lib/utils/format.ts";
 
-import { QUALITY_NAMES } from "$lib/constants/quality";
-import { ALL_CLASS_IDS, getResourceDisplayName } from "$lib/utils/classes";
+import { QUALITY_NAMES } from "#lib/constants/quality.ts";
+import { ALL_CLASS_IDS, getResourceDisplayName } from "#lib/utils/classes.ts";
 import {
   formatStat,
   formatStatField,
   statFieldName,
   statFieldPhraseName,
   statName,
-} from "$lib/stats";
-import { ITEM_STAT_FIELDS } from "$lib/constants/items";
-import type { StatId } from "$lib/generated/stat-vocabulary";
-import { getRoleLabel } from "$lib/utils/roles";
+} from "#lib/stats.ts";
+import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
+import type { StatId } from "#lib/generated/stat-vocabulary.ts";
+import { getRoleLabel } from "#lib/utils/roles.ts";
 
 // =============================================================================
 // Items
@@ -40,9 +40,9 @@ import { getRoleLabel } from "$lib/utils/roles";
 // do, not what marketing names suggest.
 // =============================================================================
 
-import type { Item } from "$lib/queries/items";
-import type { ItemSources, ItemUsages } from "$lib/types/item-sources";
-import { seasonInSentence, type Season } from "$lib/data/seasonal-events";
+import type { Item } from "#lib/queries/items.ts";
+import type { ItemSources, ItemUsages } from "#lib/types/item-sources.ts";
+import { seasonInSentence, type Season } from "#lib/data/seasonal-events.ts";
 
 /** Optional pre-loaded data the description may incorporate. */
 export interface ItemMetaContext {

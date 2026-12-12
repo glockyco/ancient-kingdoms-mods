@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { formatPercent, formatNumber } from "$lib/utils/format";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import { EXAMPLE_HIT, executeTick } from "$lib/skills/worked-examples";
-  import * as fmt from "$lib/calculation/format";
+  import { formatPercent, formatNumber } from "#lib/utils/format.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import { EXAMPLE_HIT, executeTick } from "#lib/skills/worked-examples.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

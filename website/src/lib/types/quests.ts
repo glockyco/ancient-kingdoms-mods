@@ -1,6 +1,6 @@
 import type { LinkedAchievement } from "./achievements";
 import type { ObtainabilityNode } from "./recipes";
-import type { Season } from "$lib/data/seasonal-events";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 // Quest reward item
 export interface QuestRewardItem {

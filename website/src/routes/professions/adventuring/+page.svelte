@@ -1,25 +1,25 @@
 <script lang="ts">
-  import { compareRecommendedLevels } from "$lib/utils/quests";
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  import { compareRecommendedLevels } from "#lib/utils/quests.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import Package from "@lucide/svelte/icons/package";
   import Skull from "@lucide/svelte/icons/skull";
   import User from "@lucide/svelte/icons/user";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import {
     ALL_CLASS_IDS,
     CLASS_CONFIG,
     type ClassName,
-  } from "$lib/utils/classes";
+  } from "#lib/utils/classes.ts";
   import Backpack from "@lucide/svelte/icons/backpack";
   import Scroll from "@lucide/svelte/icons/scroll";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import Users from "@lucide/svelte/icons/users";
   import Store from "@lucide/svelte/icons/store";
 

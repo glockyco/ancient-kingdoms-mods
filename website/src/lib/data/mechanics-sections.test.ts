@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { missingAnchors } from "$lib/testing/route-anchors";
+import { missingAnchors } from "#lib/testing/route-anchors.ts";
 import { MECHANICS_SECTIONS } from "./mechanics-sections";
 
 describe("mechanics page contents", () => {

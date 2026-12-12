@@ -1,49 +1,52 @@
-import { acquisitionQuery } from "$lib/server/acquisition";
-import { getDb } from "$lib/db.server";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
+import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
-import { formatNumber } from "$lib/utils/format";
+import { formatNumber } from "#lib/utils/format.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import type { ItemDetailPageData } from "$lib/types/items";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import { ITEM_DETAIL_SELECT, type Item } from "$lib/queries/items";
+import type { ItemDetailPageData } from "#lib/types/items.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import { ITEM_DETAIL_SELECT, type Item } from "#lib/queries/items.ts";
 import {
   loadItemSourceModel,
   aggregateChestRewards,
   getItemSourcesFromModel,
   sourceEntity,
-} from "$lib/server/item-sources";
+} from "#lib/server/item-sources.ts";
 import {
   projectDefinitionInspection,
   projectItemSources,
   projectItemSeasons,
-} from "$lib/acquisition/projections";
-import { loadAcquisitionItems } from "$lib/acquisition/items";
-import { itemDescription, itemTitle } from "$lib/server/meta-description";
-import { itemUsagesFromModel } from "$lib/server/item-usages";
-import { getRecipeDefinitions } from "$lib/server/obtainability";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+} from "#lib/acquisition/projections.ts";
+import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
+import { itemDescription, itemTitle } from "#lib/server/meta-description.ts";
+import { itemUsagesFromModel } from "#lib/server/item-usages.ts";
+import { getRecipeDefinitions } from "#lib/server/obtainability.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import {
   getEntityImagePaths,
   getItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 import {
   loadAugmentChains,
   type AugmentChains,
-} from "$lib/server/augment-chains";
-import { itemMapLocations, MAP_PROVIDER_CATEGORY } from "$lib/map/acquisition";
-import { skillEffectInputs } from "$lib/skills/skillEffects.server";
-import { formatSkillEffect } from "$lib/utils/formatSkillEffect";
+} from "#lib/server/augment-chains.ts";
+import {
+  itemMapLocations,
+  MAP_PROVIDER_CATEGORY,
+} from "#lib/map/acquisition.ts";
+import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
+import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
 import {
   getItemRegionalCooking,
   type ItemRegionalCooking,
-} from "$lib/queries/regional-events.server";
+} from "#lib/queries/regional-events.server.ts";
 
-import { calculateChestRewards } from "$lib/calculation/chest-rewards";
+import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
 import {
   CHEST_REWARDS_QUERY,
   assembleChests,
   type ChestRewardRow,
-} from "$lib/queries/chest-rewards";
+} from "#lib/queries/chest-rewards.ts";
 
 const FISHERMAN_COSTUME_IDS = new Set([
   "fishermans_hat",

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { charmDamageCalculation } from "$lib/skills/damage-calculations";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { charmDamageCalculation } from "#lib/skills/damage-calculations.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

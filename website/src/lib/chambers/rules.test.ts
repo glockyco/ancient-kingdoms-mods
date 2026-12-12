@@ -7,8 +7,8 @@ import {
   enemyLevelDistribution,
   enemyScaling,
   rewardBands,
-} from "$lib/calculation/chambers";
-import type { AcquisitionQuery } from "$lib/acquisition/types";
+} from "#lib/calculation/chambers.ts";
+import type { AcquisitionQuery } from "#lib/acquisition/types.ts";
 import { loadChambersRules } from "./rules";
 
 const schema = readFileSync(

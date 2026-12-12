@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ObtainabilityNode } from "$lib/types/recipes";
-  import { SOURCE_TYPE_CONFIG } from "$lib/constants/source-types";
+  import type { ObtainabilityNode } from "#lib/types/recipes.ts";
+  import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
   import ObtainabilityTree from "./ObtainabilityTree.svelte";
   import ItemLink from "./ItemLink.svelte";
   import SeasonLabel from "./SeasonLabel.svelte";
@@ -9,7 +9,7 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Combine from "@lucide/svelte/icons/combine";
   import BookOpen from "@lucide/svelte/icons/book-open";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   interface Props {
     node: ObtainabilityNode;

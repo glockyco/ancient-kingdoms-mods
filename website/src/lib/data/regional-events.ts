@@ -1,4 +1,4 @@
-import { formatRange } from "$lib/utils/format";
+import { formatRange } from "#lib/utils/format.ts";
 
 // Code rules that the export cannot carry. The export holds what the game
 // discovers per region: fishing, hunting and cooking requests.

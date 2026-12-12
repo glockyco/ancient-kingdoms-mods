@@ -4,11 +4,11 @@
 -->
 <script lang="ts">
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import ItemTooltipCard from "$lib/components/ItemTooltipCard.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import ItemTooltipCard from "#lib/components/ItemTooltipCard.svelte";
   import { resolve } from "$app/paths";
-  import { getQualityBorderClass } from "$lib/utils/format";
-  import type { ChainFamily } from "$lib/components/chambers/model";
+  import { getQualityBorderClass } from "#lib/utils/format.ts";
+  import type { ChainFamily } from "#lib/components/chambers/model.ts";
 
   let { families }: { families: readonly ChainFamily[] } = $props();
 </script>

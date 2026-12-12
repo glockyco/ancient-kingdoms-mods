@@ -1,7 +1,7 @@
-import { query } from "$lib/db.server";
-import type { MercenaryLink } from "$lib/types/pets";
-import { ALL_CLASS_IDS } from "$lib/utils/classes";
-import type { Curve } from "$lib/utils/merc-stats";
+import { query } from "#lib/db.server.ts";
+import type { MercenaryLink } from "#lib/types/pets.ts";
+import { ALL_CLASS_IDS } from "#lib/utils/classes.ts";
+import type { Curve } from "#lib/utils/merc-stats.ts";
 
 /**
  * Every mercenary archetype, in the site-wide class order. The mercenary pages

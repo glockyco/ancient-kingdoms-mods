@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -9,24 +9,24 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import User from "@lucide/svelte/icons/user";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import ClassPills from "$lib/components/ClassPills.svelte";
-  import { formatClassName } from "$lib/utils/classes";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import ClassPills from "#lib/components/ClassPills.svelte";
+  import { formatClassName } from "#lib/utils/classes.ts";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
     QUEST_FLAG_CONFIG,
-  } from "$lib/utils/quests";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
-  import { SEASONS } from "$lib/data/seasonal-events";
+  } from "#lib/utils/quests.ts";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
+  import { SEASONS } from "#lib/data/seasonal-events.ts";
 
   let { data } = $props();
 

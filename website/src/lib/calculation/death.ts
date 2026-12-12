@@ -1,7 +1,7 @@
-import { statName } from "$lib/stats";
-import type { Calculation } from "$lib/types/calculation";
-import { iround, multiplyF32 } from "$lib/calculation/unity-math";
-import { formatNumber } from "$lib/utils/format";
+import { statName } from "#lib/stats.ts";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 import { MAX_HEALTH, MAX_MANA, situational } from "./inputs";
 
 // Source: server-scripts/Player.cs:15832-15839,17023-17027; server-scripts/EnergyResource.cs:22-36 — XP fractions and resurrection resources round to even, restored Mana is capped independently.

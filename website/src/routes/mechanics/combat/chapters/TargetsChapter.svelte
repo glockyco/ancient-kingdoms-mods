@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import SeeAlso from "$lib/components/reference/SeeAlso.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
 </script>
 
 <Chapter id="targeting">

@@ -7,13 +7,13 @@
     "clean:workerd": "pkill -P 1 -f 'workerd serve --binary --experimental' || true",
     "predev": "pnpm publish:mods && pnpm clean:workerd && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
     "dev": "vite dev",
-    "build": "vite build && node scripts/check-deployment-assets.mjs",
+    "build": "node scripts/build.mjs",
     "prebuild": "pnpm publish:mods && node scripts/generate-og-image.mjs && pnpm gen:home-counts && pnpm gen:stat-vocabulary && pnpm gen:home-showcase && node --import tsx scripts/build-sitemap-manifest.mjs && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
     "publish:mods": "dotnet run --project ../build-tool publish-mods",
     "generate-og": "node scripts/generate-og-image.mjs",
     "preview": "vite preview",
-    "prepare": "svelte-kit sync || echo ''",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "prepare": "svelte-kit sync",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --project src/service-worker/tsconfig.json --noEmit",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -27,11 +27,12 @@
     "gen:skill-effect-parity": "tsx scripts/gen-skill-effect-parity.ts",
     "gen:drop-chance-parity": "tsx scripts/gen-drop-chance-parity.ts",
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
-    "cf-deploy": "pnpm build && node scripts/check-mod-signature.mjs && wrangler deploy",
+    "cf-deploy": "pnpm build && node scripts/check-mod-signature.mjs && cf deploy --prebuilt",
     "cf-deploy:redirect": "wrangler deploy --config wrangler.redirect.toml",
-    "cf-deploy:demo": "pnpm build && wrangler deploy --env demo"
+    "cf-deploy:demo": "pnpm build demo && cf deploy --prebuilt --mode demo"
   },
   "devDependencies": {
+    "@cloudflare/build-output-utils": "^1.0.0",
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^10.0.1",
     "@internationalized/date": "^3.12.2",
@@ -45,6 +46,7 @@
     "@types/node": "^26.1.2",
     "@types/sql.js": "^1.4.9",
     "better-sqlite3": "^13.0.2",
+    "cf": "^1.0.0",
     "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-svelte": "^3.22.0",
@@ -55,8 +57,8 @@
     "prettier": "3.10.2",
     "prettier-plugin-svelte": "4.2.0",
     "sharp": "0.35.6",
-    "svelte": "^5.56.8",
-    "svelte-check": "^4.7.4",
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.7.5",
     "tailwind-variants": "^4.0.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.1",
@@ -79,5 +81,8 @@
     "lucide": "^1.27.0",
     "minisearch": "^7.2.0",
     "sql.js-fts5": "^1.4.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }

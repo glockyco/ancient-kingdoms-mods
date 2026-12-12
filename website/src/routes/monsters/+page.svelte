@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import { statName } from "$lib/stats";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import { statName } from "#lib/stats.ts";
   import Skull from "@lucide/svelte/icons/skull";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
-  import { SEASONS } from "$lib/data/seasonal-events";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
+  import { SEASONS } from "#lib/data/seasonal-events.ts";
   import { SvelteMap } from "svelte/reactivity";
   import {
     DataTable,
@@ -15,19 +15,19 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import { IconBadge } from "$lib/components/ui/icon-badge";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
-  import type { MonsterZoneInfo } from "$lib/types/monsters";
+  } from "#lib/components/ui/data-table/index.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import type { MonsterZoneInfo } from "#lib/types/monsters.ts";
   import {
     createRespawnColumns,
     isRespawnColumn,
     RespawnCells,
-  } from "$lib/components/monster-table";
+  } from "#lib/components/monster-table/index.ts";
   import Castle from "@lucide/svelte/icons/castle";
   import Trees from "@lucide/svelte/icons/trees";
 

@@ -1,17 +1,17 @@
 <script lang="ts" generics="TData, TValue">
   import type { Column } from "@tanstack/table-core";
   import { SvelteSet } from "svelte/reactivity";
-  import * as Tabs from "$lib/components/ui/tabs";
-  import { Button } from "$lib/components/ui/button";
-  import { cn } from "$lib/utils.js";
-  import { STAT_CATEGORIES, ALL_STAT_KEYS } from "$lib/constants/stats";
-  import { statField, statFieldName } from "$lib/stats";
-  import { formatNumber } from "$lib/utils/format";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { cn } from "#lib/utils.js";
+  import { STAT_CATEGORIES, ALL_STAT_KEYS } from "#lib/constants/stats.ts";
+  import { statField, statFieldName } from "#lib/stats.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     getStatCounts,
     getMatchingItemIds,
     getStatDeltas,
-  } from "$lib/queries/item-stats";
+  } from "#lib/queries/item-stats.ts";
 
   interface StatFilterValue {
     stats: string[];

@@ -4,12 +4,12 @@ import {
   describeRankScaling,
   formatSeconds as seconds,
   rankWorkingLines,
-} from "$lib/calculation/format";
+} from "#lib/calculation/format.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
-import { hasNonZeroField } from "$lib/utils/formatSkillEffect";
+} from "#lib/utils/format.ts";
+import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
 import {
   WISDOM,
   CONSTITUTION,
@@ -19,13 +19,13 @@ import {
   DEXTERITY,
   MAX_HEALTH,
   situational,
-} from "$lib/calculation/inputs";
-import { multiplyF32, iround } from "$lib/calculation/unity-math";
+} from "#lib/calculation/inputs.ts";
+import { multiplyF32, iround } from "#lib/calculation/unity-math.ts";
 import type {
   Calculation,
   CalculationInput,
   CalculationStep,
-} from "$lib/types/calculation";
+} from "#lib/types/calculation.ts";
 import type {
   SkillDetailView,
   BuffBonusAttrSource,
@@ -33,7 +33,7 @@ import type {
   HealBonusKind,
   LinearSkillField,
   LinearValue,
-} from "$lib/types/skills";
+} from "#lib/types/skills.ts";
 import { casterInputs } from "./damage-calculations";
 import { casterRankInputs } from "./example-ranks";
 import {
@@ -45,8 +45,8 @@ import {
   bardBonus,
   buffSongPower,
   wisdomHeal,
-} from "$lib/calculation/combat";
-import { hitThreat } from "$lib/calculation/combat-rules";
+} from "#lib/calculation/combat.ts";
+import { hitThreat } from "#lib/calculation/combat-rules.ts";
 import {
   formatStat,
   statName,
@@ -54,8 +54,8 @@ import {
   statFieldName,
   statFieldPhraseName,
   formatStatField,
-} from "$lib/stats";
-import { STATS } from "$lib/generated/stat-vocabulary";
+} from "#lib/stats.ts";
+import { STATS } from "#lib/generated/stat-vocabulary.ts";
 
 const zero = { base_value: 0, bonus_per_level: 0 };
 function linear(skill: SkillDetailView, key: LinearSkillField): LinearValue {

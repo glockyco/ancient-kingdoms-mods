@@ -5,13 +5,13 @@
 
 <script lang="ts">
   import type { Component } from "svelte";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import { MediaQuery } from "svelte/reactivity";
-  import * as HoverCard from "$lib/components/ui/hover-card";
-  import { cn } from "$lib/utils.js";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
-  import { entityImageUrl } from "$lib/utils/entityImage";
+  import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
+  import { cn } from "#lib/utils.js";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import ItemTooltip from "#lib/components/ItemTooltip.svelte";
+  import { entityImageUrl } from "#lib/utils/entityImage.ts";
 
   interface Props {
     itemId: string;

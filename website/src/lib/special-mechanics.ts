@@ -1,4 +1,4 @@
-import { formatNumber } from "$lib/utils/format";
+import { formatNumber } from "#lib/utils/format.ts";
 
 export interface SpecialMechanicLink {
   href: string;

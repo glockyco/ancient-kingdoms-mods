@@ -3,14 +3,14 @@ import {
   marketDrawScenario,
   marketLotPrice,
   marketLotQuantity,
-} from "$lib/acquisition/market";
+} from "#lib/acquisition/market.ts";
 import type {
   DataRow,
   MarketListKind,
   MarketRange,
-} from "$lib/acquisition/types";
-import { MARKET_LIST_NAMES } from "$lib/data/milldenn-market";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+} from "#lib/acquisition/types.ts";
+import { MARKET_LIST_NAMES } from "#lib/data/milldenn-market.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 
 export interface MarketGood {
   id: string;

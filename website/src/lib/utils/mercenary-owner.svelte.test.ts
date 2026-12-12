@@ -3,7 +3,7 @@ import {
   forget,
   loadRemembered,
   rememberedValue,
-} from "$lib/calculation/remembered.svelte";
+} from "#lib/calculation/remembered.svelte.ts";
 import { mercenaryOwner, setMercenaryOwner } from "./mercenary-owner.svelte";
 
 let storage: Map<string, string>;

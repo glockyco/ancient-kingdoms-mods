@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { valorDamageBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import { formatLinear } from "$lib/skills/skill-format";
+  import { valorDamageBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import { formatLinear } from "#lib/skills/skill-format.ts";
   import { getMechanicsContext } from "./context";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   const mechanics = getMechanicsContext();
   const { skill } = $derived(mechanics);

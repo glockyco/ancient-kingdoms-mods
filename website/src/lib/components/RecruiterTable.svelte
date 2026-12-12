@@ -4,11 +4,11 @@
     type ColumnDef,
     type Cell,
     type Row,
-  } from "$lib/components/ui/data-table";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import type { PetRecruiter } from "$lib/types/pets";
-  import { classCanBe } from "$lib/utils/merc-stats";
+  } from "#lib/components/ui/data-table/index.ts";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import type { PetRecruiter } from "#lib/types/pets.ts";
+  import { classCanBe } from "#lib/utils/merc-stats.ts";
   import User from "@lucide/svelte/icons/user";
 
   interface Props {

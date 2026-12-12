@@ -1,5 +1,5 @@
 import MiniSearch, { type AsPlainObject, type Query } from "minisearch";
-import type { EntityId } from "$lib/entities/registry";
+import type { EntityId } from "#lib/entities/registry.ts";
 import { isAdjacentSwap, nameKey, singular, tokenize } from "./normalize";
 import { SYNONYMS } from "./synonyms";
 

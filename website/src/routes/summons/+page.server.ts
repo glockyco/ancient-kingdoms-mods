@@ -1,6 +1,6 @@
-import { createListPagination } from "$lib/server/list-pagination";
-import { getAllSummons, getWhistlePets } from "$lib/queries/pets.server";
-import { getPetHealthPassives } from "$lib/queries/pet-passives.server";
+import { createListPagination } from "#lib/server/list-pagination.ts";
+import { getAllSummons, getWhistlePets } from "#lib/queries/pets.server.ts";
+import { getPetHealthPassives } from "#lib/queries/pet-passives.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

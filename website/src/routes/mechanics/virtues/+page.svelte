@@ -4,12 +4,12 @@
   import Info from "@lucide/svelte/icons/info";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import X from "@lucide/svelte/icons/x";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import OfferOrSell from "./OfferOrSell.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import { Input } from "$lib/components/ui/input";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
   import {
     MAX_VIRTUE_POINTS,
     SACRIFICE_GOLD_PER_POINT,
@@ -18,18 +18,18 @@
     sacrificeOfferingPoints,
     valorQuarryLevels,
     type VirtueId,
-  } from "$lib/calculation/virtues";
-  import { entityRegistry } from "$lib/entities/registry";
-  import type { VirtueView } from "$lib/queries/virtues.server";
-  import type { Calculation as CalculationDef } from "$lib/types/calculation";
-  import { formatNumber } from "$lib/utils/format";
+  } from "#lib/calculation/virtues.ts";
+  import { entityRegistry } from "#lib/entities/registry.ts";
+  import type { VirtueView } from "#lib/queries/virtues.server.ts";
+  import type { Calculation as CalculationDef } from "#lib/types/calculation.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     BLESSING_UNITS,
     VIRTUE_TONES,
     blessingIcon,
     blessingSummary,
     rankEffect,
-  } from "$lib/virtues/display";
+  } from "#lib/virtues/display.ts";
   import {
     EARN_SUMMARIES,
     VIRTUE_RULES,

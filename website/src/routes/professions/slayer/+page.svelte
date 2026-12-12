@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MasteryCurve from "$lib/components/professions/MasteryCurve.svelte";
-  import ProfessionHeader from "$lib/components/professions/ProfessionHeader.svelte";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { slayerMasteryCalculation } from "$lib/calculation/slayer";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { slayerMasteryCalculation } from "#lib/calculation/slayer.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -18,16 +18,16 @@
     type Header,
     type Row,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
+  } from "#lib/components/ui/data-table/index.ts";
   import {
     createRespawnColumns,
     isRespawnColumn,
     RespawnCells,
-  } from "$lib/components/monster-table";
+  } from "#lib/components/monster-table/index.ts";
   import {
     PROFESSION_MECHANICS,
     thresholdedDamageReduction,
-  } from "$lib/data/professions/mechanics";
+  } from "#lib/data/professions/mechanics.ts";
   import type { SlayerTarget } from "./slayer-page-data.server";
   import Skull from "@lucide/svelte/icons/skull";
 

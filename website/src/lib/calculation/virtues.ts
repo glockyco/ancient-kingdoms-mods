@@ -2,7 +2,7 @@
 // Thresholds, titles, effect texts, Humility multipliers and the escort and
 // return points come from the export instead.
 
-import { f32, iround, multiplyF32 } from "$lib/calculation/unity-math";
+import { f32, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 
 export const VIRTUE_IDS = [
   "compassion",

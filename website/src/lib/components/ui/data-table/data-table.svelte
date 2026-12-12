@@ -1,8 +1,8 @@
 <script lang="ts" generics="TData">
   import { onMount, tick, untrack } from "svelte";
   import { afterNavigate } from "$app/navigation";
-  import { getNormalizedUrlSearch } from "$lib/utils/url";
-  import { formatNumber } from "$lib/utils/format";
+  import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import { parseTableUrlState } from "./url-state";
   import {
     isDefaultPaginationState,
@@ -38,12 +38,12 @@
   import {
     FADE_WIDTH,
     fadeHiddenOverflow,
-  } from "$lib/actions/fade-hidden-overflow";
-  import * as Table from "$lib/components/ui/table";
-  import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
-  import * as Pagination from "$lib/components/ui/pagination";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
+  } from "#lib/actions/fade-hidden-overflow.ts";
+  import * as Table from "#lib/components/ui/table/index.ts";
+  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
+  import * as Pagination from "#lib/components/ui/pagination/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
   import ChevronUp from "@lucide/svelte/icons/chevron-up";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
@@ -108,10 +108,12 @@
 
   function getColumnLabel(columnId: string): string {
     if (columnLabels[columnId]) return columnLabels[columnId];
+
     const col = columns.find(
       (c) =>
         c.id === columnId || ("accessorKey" in c && c.accessorKey === columnId),
     );
+
     if (col && typeof col.header === "string" && col.header.trim()) {
       return col.header;
     }
@@ -330,7 +332,8 @@
   // A link to the same page with other filters, such as a search result that
   // opens a filtered list, keeps this component mounted. Apply the new URL
   // state, and reset what the URL no longer sets.
-  afterNavigate(({ type }) => {
+  afterNavigate(({ type, shallow }) => {
+    if (shallow && type === "goto") return;
     if (!urlKey || !isHydrated || type === "enter") return;
     const state = readUrlState();
     globalFilter = state.search ?? "";
@@ -500,7 +503,6 @@
       .find((column) => column.id === "name" || column.id.endsWith("_name"))
       ?.id ?? table.getVisibleLeafColumns()[0]?.id,
   );
-
   const toggleableColumns = $derived(
     allColumns.filter((col) => col.getCanHide()),
   );
@@ -627,8 +629,7 @@
       .filter((col) => {
         const id = "accessorKey" in col ? col.accessorKey : col.id;
         return visibleColumnIds.has(id as string);
-      })
-      // A minSize column grows to its content. Equal 1fr shares would widen every
+      }) // A minSize column grows to its content. Equal 1fr shares would widen every
       // flexible column to the widest one's content. Its cells carry the minimum width,
       // so the track never shrinks below a cell that cannot wrap and the table scrolls
       // instead of letting text run into the next column.
@@ -667,6 +668,7 @@
       const id = "accessorKey" in col ? col.accessorKey : col.id;
       return visibleColumnIds.has(id as string);
     });
+
     const identifierIndex = visible.findIndex(
       (col) =>
         ("accessorKey" in col ? col.accessorKey : col.id) ===
