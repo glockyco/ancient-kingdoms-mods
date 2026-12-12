@@ -40,16 +40,16 @@
             <p class="text-pretty text-muted-foreground">
               <InstallText text={block.text} />
             </p>
+          {:else if block.kind === "list"}
+            <ul class="list-disc space-y-1 pl-5 text-muted-foreground">
+              {#each block.items as item (item)}
+                <li class="text-pretty"><InstallText text={item} /></li>
+              {/each}
+            </ul>
           {:else}
+            <!-- The chosen system's notes read as plain text and other systems' are left out. -->
             {#each block.notes as note (note.label)}
-              {@const systems = noteSystems(note.label)}
-              <!-- The chosen system's notes read as plain text and other systems' are left out. A note for a situation, such as an older install, keeps its label. -->
-              {#if systems.length === 0}
-                <p class="text-pretty text-muted-foreground">
-                  <span class="font-medium text-foreground">{note.label}:</span>
-                  <InstallText text={note.text} />
-                </p>
-              {:else if systems.includes(system)}
+              {#if noteSystems(note.label).includes(system)}
                 <p class="text-pretty text-muted-foreground">
                   <InstallText
                     text={note.text.charAt(0).toUpperCase() +

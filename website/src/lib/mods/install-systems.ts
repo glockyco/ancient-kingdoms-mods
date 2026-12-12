@@ -6,7 +6,7 @@ export const SYSTEMS = [
 
 export type SystemId = (typeof SYSTEMS)[number]["id"];
 
-/** The systems a note's label names. A note for a situation, such as an older install, names none. */
+/** The systems a note's label names, none for a label that isn't a system. */
 export function noteSystems(label: string): SystemId[] {
   return SYSTEMS.filter((s) => s.keys.some((key) => label.includes(key))).map(
     (s) => s.id,

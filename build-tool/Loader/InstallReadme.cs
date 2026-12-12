@@ -8,8 +8,9 @@ namespace BuildTool.Loader;
 /// <summary>
 /// Writes the MelonLoader zip's README.txt from <c>mods/INSTALL.md</c>, the one source of the install
 /// steps, which the website's install guide also reads (<c>website/src/lib/mods/install-steps.ts</c>).
-/// Each <c>## </c> heading is a numbered step, plain paragraphs are its text, <c>- Label: text</c> lines
-/// are notes, and paragraphs after a <c>---</c> line close the guide.
+/// Each <c>## </c> heading is a numbered step, plain paragraphs are its text, <c>- </c> lines are a list,
+/// whose notes for one system keep their <c>Label: </c>, and paragraphs after a <c>---</c> line close the
+/// guide.
 /// </summary>
 public static class InstallReadme
 {
@@ -51,12 +52,12 @@ public static class InstallReadme
                 throw new InvalidDataException($"Install text before the first step: {block}");
             if (block.StartsWith("- ", StringComparison.Ordinal))
             {
-                foreach (var line in block.Split('\n'))
+                foreach (var text in block.Split('\n'))
                 {
-                    string note = line.Trim();
-                    if (!note.StartsWith("- ", StringComparison.Ordinal) || !note.Contains(": ", StringComparison.Ordinal))
-                        throw new InvalidDataException($"Install note without a label: {line}");
-                    Paragraph(output, Inline(note[2..]), "   - ", "     ");
+                    string line = text.Trim();
+                    if (!line.StartsWith("- ", StringComparison.Ordinal))
+                        throw new InvalidDataException($"Install list line without \"- \": {text}");
+                    Paragraph(output, Inline(line[2..]), "   - ", "     ");
                 }
                 continue;
             }

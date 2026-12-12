@@ -149,11 +149,11 @@ public sealed class LoaderPackageTests : IDisposable
     }
 
     [Fact]
-    public void The_readme_numbers_the_steps_and_wraps_notes()
+    public void The_readme_numbers_the_steps_and_wraps_lists_and_notes()
     {
         string readme = InstallReadme.Render(
             "Title\n\n{install}\n\nEnd.\n",
-            "## Open the Game Folder\n\nClose the game.\n\n- Mac with CrossOver: in CrossOver, click Open C: Drive on the game's bottle, then open Program Files (x86), Steam, steamapps, common, Ancient Kingdoms.\n- Steam Deck: set `version=n,b`.\n\n## Start\n\nStart it.\n\n---\n\nDon't run the installer.\n");
+            "## Open the Game Folder\n\nClose the game.\n\n- the MelonLoader folder\n- version.dll\n\n- Mac with CrossOver: in CrossOver, click Open C: Drive on the game's bottle, then open Program Files (x86), Steam, steamapps, common, Ancient Kingdoms.\n- Steam Deck: set `version=n,b`.\n\n## Start\n\nStart it.\n\n---\n\nDon't run the installer.\n");
 
         Assert.Equal(string.Join("\r\n",
             "Title",
@@ -161,6 +161,10 @@ public sealed class LoaderPackageTests : IDisposable
             "1. Open the Game Folder",
             "",
             "   Close the game.",
+            "",
+            "   - the MelonLoader folder",
+            "",
+            "   - version.dll",
             "",
             "   - Mac with CrossOver: in CrossOver, click Open C: Drive on the game's",
             "     bottle, then open Program Files (x86), Steam, steamapps, common, Ancient",
