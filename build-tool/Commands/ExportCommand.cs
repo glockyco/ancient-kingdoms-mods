@@ -24,6 +24,7 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
 
     private readonly TimeSpan? _hotReplReadinessTimeout;
     private readonly TimeSpan? _hotReplPollInterval;
+
     public ExportCommand()
         : this(
             Directory.GetCurrentDirectory(),
@@ -45,15 +46,15 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         Func<Uri, CancellationToken, Task<bool>>? endpointAnswers = null,
         Func<string, bool>? relevantProcessExists = null)
     {
-        _repoRoot                   = repoRoot;
-        _config                     = config;
-        _runner                     = runner;
-        _resultStore                = resultStore ?? new CommandResultStore();
-        _hotReplReadinessTimeout    = hotReplReadinessTimeout;
-        _hotReplPollInterval        = hotReplPollInterval;
-        _exportRunner               = exportRunner ?? RunHotReplExportAsync;
-        _endpointAnswers            = endpointAnswers;
-        _relevantProcessExists = relevantProcessExists;
+        _repoRoot                = repoRoot;
+        _config                  = config;
+        _runner                  = runner;
+        _resultStore             = resultStore ?? new CommandResultStore();
+        _hotReplReadinessTimeout = hotReplReadinessTimeout;
+        _hotReplPollInterval     = hotReplPollInterval;
+        _exportRunner            = exportRunner ?? RunHotReplExportAsync;
+        _endpointAnswers         = endpointAnswers;
+        _relevantProcessExists   = relevantProcessExists;
     }
 
     public sealed class Settings : BaseSettings
