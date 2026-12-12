@@ -18,8 +18,9 @@ Cpp2IL (MIT)
   Patch 0001 reads IL2CPP metadata version 112, which Unity 6000.7 writes.
   Cpp2IL pull request #636 proposes the same support upstream:
   https://github.com/SamboyCoding/Cpp2IL/pull/636
-  Patch 0002 makes Cpp2IL exit with an error instead of waiting for Enter,
-  because MelonLoader runs it without a visible console.
+  Patch 0002 makes Cpp2IL exit with an error instead of waiting for Enter.
+  On Windows, Cpp2IL reads Enter from MelonLoader's console, so without the
+  patch a failed run holds the game's start until someone presses Enter there.
   Cpp2IL.exe is published as a win-x64 self-contained single file.
   MelonLoader's log shows the version named in Config.cfg,
   2022.1.0-pre-release.21, so that it does not download a different Cpp2IL.
