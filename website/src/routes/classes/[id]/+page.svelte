@@ -251,7 +251,7 @@
       header: "Category",
       accessorFn: (row) =>
         getSkillCategoryKey(row, skillProgressionBounds.lastTierPosition),
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         const categoryOrder = [
           "Base",
           "Core",
@@ -518,7 +518,7 @@
       {
         accessorKey: "level_recommended",
         header: "Rec. Level",
-        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
+        sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
       },
     );
 

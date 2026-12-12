@@ -148,7 +148,7 @@
     {
       accessorKey: "respawn_time",
       size: 120,
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         // Radiant sparks have random 100-3600s respawn regardless of database value
         // Use midpoint (1850s) for sorting
         const getEffectiveRespawn = (row: Row<ResourceWithZonesAndDrops>) => {

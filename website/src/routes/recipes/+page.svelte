@@ -126,7 +126,7 @@
         if (!filterValue || filterValue.length === 0) return true;
         return filterValue.includes(value);
       },
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         return rowA.original.type_order - rowB.original.type_order;
       },
     },

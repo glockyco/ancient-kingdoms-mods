@@ -709,7 +709,7 @@
 
       {
         accessorKey: "level_recommended",
-        sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
+        sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
         header: "Rec. Level",
         size: NUMBER,
       },

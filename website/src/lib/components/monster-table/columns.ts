@@ -43,7 +43,7 @@ export function createRespawnColumns<T extends RespawnInfo>(): ColumnDef<T>[] {
         if (row.special_spawn_type === "placeholder") return "On Death";
         return "";
       },
-      sortingFn: (rowA, rowB) => {
+      sortFn: (rowA, rowB) => {
         const order = (row: RespawnInfo) => {
           if (row.spawn_time_start !== 0 || row.spawn_time_end !== 0) return 1;
           if (row.special_spawn_type === "altar") return 2;

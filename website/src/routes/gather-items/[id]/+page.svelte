@@ -395,7 +395,7 @@
     {
       id: "drop_rate",
       accessorFn: (drop) => getDisplayedDropChance(drop),
-      sortingFn: "basic",
+      sortFn: "basic",
       header: resource.is_fishing_spot ? "Chance per Cast" : "Drop Chance",
       size: 140,
     },
