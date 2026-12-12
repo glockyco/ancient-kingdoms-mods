@@ -53,7 +53,13 @@ To release a mod, set the version in its `MelonInfo` attribute and add that vers
 
 `pnpm -C website cf-deploy:demo` deploys the same build to a separate demo Worker on workers.dev, and `pnpm -C website cf-deploy:redirect` deploys the Worker that redirects the old workers.dev hostname to the site.
 
-The site deploys through the Cloudflare CLI. Run `pnpm -C website exec cf auth login` before the first production or demo deploy. The redirect Worker still uses Wrangler and its separate login.
+The site deploys through the Cloudflare CLI. Log in once before the first production or demo deploy:
+
+```sh
+pnpm -C website exec cf auth login --scopes account:read user:read zone:read workers:write workers_scripts:write workers_routes:write workers_deployments:read ssl_certs:write
+```
+
+Without `--scopes`, the login asks for every permission the CLI knows, including creating API tokens. The listed scopes cover a production deploy with its assets and custom domain. The redirect Worker still uses Wrangler and its separate login.
 
 ### Inspect the running game
 
