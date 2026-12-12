@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { QuestChainGraph } from "$lib/types/quests";
-  import { getQuestTypeConfig } from "$lib/utils/quests";
+  import type { QuestChainGraph } from "#lib/types/quests.ts";
+  import { getQuestTypeConfig } from "#lib/utils/quests.ts";
   import Skull from "@lucide/svelte/icons/skull";
   import Leaf from "@lucide/svelte/icons/leaf";
   import Package from "@lucide/svelte/icons/package";

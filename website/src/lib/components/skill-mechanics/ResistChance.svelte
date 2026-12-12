@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
 
   let { stat, resists }: { stat: string; resists: string } = $props();
   const rates = DEFENSE_RATES;

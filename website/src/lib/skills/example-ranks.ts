@@ -1,6 +1,6 @@
-import { rankInput } from "$lib/calculation/inputs";
-import type { CalculationInput } from "$lib/types/calculation";
-import type { Caster, SkillDetailView } from "$lib/types/skills";
+import { rankInput } from "#lib/calculation/inputs.ts";
+import type { CalculationInput } from "#lib/types/calculation.ts";
+import type { Caster, SkillDetailView } from "#lib/types/skills.ts";
 
 // Source: server-scripts/PetSkills.cs:RefreshSkillLevels — the example's level and total veteran points determine the mercenary rank before the skill cap.
 export function casterRankInputs(

@@ -2,7 +2,7 @@
   import {
     listPageUrl,
     type CrawlablePagination,
-  } from "$lib/components/ui/data-table/crawlable-pagination";
+  } from "#lib/components/ui/data-table/crawlable-pagination.ts";
   import {
     OG_IMAGE_ALT,
     OG_IMAGE_HEIGHT,
@@ -11,7 +11,7 @@
     SITE_NAME,
     canonicalUrl,
     ogImageUrl,
-  } from "$lib/seo/site";
+  } from "#lib/seo/site.ts";
 
   interface Props {
     /** Page <title>. Should already include the brand suffix per page conventions. */

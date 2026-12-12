@@ -1,11 +1,11 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import {
   getRecipeDefinitions,
   buildRecipeObtainabilityTree,
-} from "$lib/server/obtainability";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+} from "#lib/server/obtainability.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

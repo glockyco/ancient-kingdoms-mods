@@ -1,13 +1,13 @@
 <script lang="ts">
-  import * as Command from "$lib/components/ui/command";
-  import { openFocused } from "$lib/components/ui/command/open-focused";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import { openFocused } from "#lib/components/ui/command/open-focused.ts";
   import {
     searchMapEntities,
     type MapSearchCategory,
     type MapSearchResult,
-  } from "$lib/queries/map-search";
-  import { linkActiveDescendant } from "$lib/components/ui/command/link-active-descendant";
-  import { scrollSelectedIntoView } from "$lib/components/ui/command/scroll-selected-into-view";
+  } from "#lib/queries/map-search.ts";
+  import { linkActiveDescendant } from "#lib/components/ui/command/link-active-descendant.ts";
+  import { scrollSelectedIntoView } from "#lib/components/ui/command/scroll-selected-into-view.ts";
   import SearchResultItem from "./SearchResultItem.svelte";
 
   interface Props {

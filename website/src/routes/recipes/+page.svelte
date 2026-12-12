@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -8,15 +8,15 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import ExternalLink from "@lucide/svelte/icons/external-link";
   import Package from "@lucide/svelte/icons/package";
-  import { getItemTooltips } from "$lib/queries/items";
+  import { getItemTooltips } from "#lib/queries/items.ts";
 
   let { data } = $props();
 

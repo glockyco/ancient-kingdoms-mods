@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { base } from "$app/paths";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import { seasonHref, seasonInSentence } from "$lib/data/seasonal-events";
-  import { virtueHref } from "$lib/virtues/display";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import * as Card from "$lib/components/ui/card";
+  import { resolve } from "$app/paths";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import { seasonHref, seasonInSentence } from "#lib/data/seasonal-events.ts";
+  import { virtueHref } from "#lib/virtues/display.ts";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import type { PageData } from "./$types";
   import {
     formatMasteryNeeded,
@@ -15,19 +16,23 @@
     formatDuration,
     hasLinearValue,
     convertTooltip,
-  } from "$lib/skills/skill-format";
-  import { formatNumber, formatPercent, formatRange } from "$lib/utils/format";
-  import { spellInterval } from "$lib/calculation/combat";
-  import { skillFacts } from "$lib/skills/skill-facts";
-  import { mechanicsSections } from "$lib/skills/mechanics-sections";
-  import MechanicsCard from "$lib/components/skill-mechanics/MechanicsCard.svelte";
+  } from "#lib/skills/skill-format.ts";
+  import {
+    formatNumber,
+    formatPercent,
+    formatRange,
+  } from "#lib/utils/format.ts";
+  import { spellInterval } from "#lib/calculation/combat.ts";
+  import { skillFacts } from "#lib/skills/skill-facts.ts";
+  import { mechanicsSections } from "#lib/skills/mechanics-sections.ts";
+  import MechanicsCard from "#lib/components/skill-mechanics/MechanicsCard.svelte";
   import {
     scalingColumns as getScalingColumns,
     computeScalingValue,
     healthTickName,
     showLevelScaling as getShowLevelScaling,
-  } from "$lib/skills/skill-scaling";
-  import * as Tabs from "$lib/components/ui/tabs";
+  } from "#lib/skills/skill-scaling.ts";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import ImageIcon from "@lucide/svelte/icons/image";
   import Clock from "@lucide/svelte/icons/clock";
@@ -38,23 +43,26 @@
   import ScrollText from "@lucide/svelte/icons/scroll-text";
   import Gem from "@lucide/svelte/icons/gem";
   import Package from "@lucide/svelte/icons/package";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import DungeonRestrictionBadge from "$lib/components/DungeonRestrictionBadge.svelte";
-  import SkillEffect from "$lib/components/SkillEffect.svelte";
-  import * as fmt from "$lib/calculation/format";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
+  import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
+  import SkillEffect from "#lib/components/SkillEffect.svelte";
+  import * as fmt from "#lib/calculation/format.ts";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import Skull from "@lucide/svelte/icons/skull";
   import Cat from "@lucide/svelte/icons/cat";
   import Star from "@lucide/svelte/icons/star";
   import Ghost from "@lucide/svelte/icons/ghost";
   import TrendingUp from "@lucide/svelte/icons/trending-up";
-  import { petHref } from "$lib/utils/pets";
-  import { formatEquipmentCategory, formatSkillType } from "$lib/utils/format";
-  import { formatClassName } from "$lib/utils/classes";
-  import Seo from "$lib/components/Seo.svelte";
-  import { TRAP_TYPE_LABELS } from "$lib/constants/traps";
-  import { statField, statFieldName } from "$lib/stats";
+  import { petHref } from "#lib/utils/pets.ts";
+  import {
+    formatEquipmentCategory,
+    formatSkillType,
+  } from "#lib/utils/format.ts";
+  import { formatClassName } from "#lib/utils/classes.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
+  import { statField, statFieldName } from "#lib/stats.ts";
 
   let { data }: { data: PageData } = $props();
 
@@ -82,9 +90,11 @@
   }
 
   const skill = $derived(data.skill);
+
   const skillIconSrc = $derived(
-    data.visualAsset ? `${base}/${data.visualAsset.public_path}` : null,
+    data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
   );
+
   const facts = $derived(
     skillFacts(
       skill,
@@ -95,6 +105,7 @@
       data.usedByNpcs.length > 0,
     ),
   );
+
   const {
     losesVeteranPoints,
     hasScrollMasteryScaling,
@@ -123,6 +134,7 @@
       data.usedByPets.some((pet) => pet.is_mercenary)) ||
       data.categorySkills.some((other) => other.mercenaryAreaBuff),
   );
+
   const mechanicsSectionIds = $derived(
     mechanicsSections({
       skill,
@@ -131,6 +143,7 @@
       attackPowerExample: data.attackPowerExample,
     }),
   );
+
   const showCostTiming = $derived(
     !granted &&
       Boolean(
@@ -318,7 +331,7 @@
         <span>Max. Rank {skill.max_level}</span>
         <a
           class="underline underline-offset-4 hover:text-foreground"
-          href="{base}/mechanics/character#skills-and-specializations"
+          href={resolve("mechanics/character#skills-and-specializations")}
         >
           How Ranks Are Learned
         </a>
@@ -1124,10 +1137,11 @@
                     ? " or "
                     : ", "}{/if}<a
                   class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="{base}/skills/{other.id}"
+                  href={resolve("/skills/[id]", { id: other.id })}
                 >
                   {other.name}
-                </a>{/each}.
+                </a>
+              {/each}.
             {:else}
               Does not stack with the {formatNumber(data.categorySkills.length)}
               other {skill.buff_category} effects.
@@ -1139,7 +1153,7 @@
             {/if}
             <a
               class="text-blue-600 dark:text-blue-400 hover:underline"
-              href="{base}/mechanics/combat#duration-and-stacking"
+              href={resolve("mechanics/combat#duration-and-stacking")}
             >
               How Effects Stack
             </a>

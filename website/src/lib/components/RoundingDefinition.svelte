@@ -4,7 +4,7 @@
   uses on the same page render nothing.
 -->
 <script lang="ts">
-  import { claimRoundingDefinition } from "$lib/calculation/rounding";
+  import { claimRoundingDefinition } from "#lib/calculation/rounding.ts";
 
   const first = claimRoundingDefinition();
 </script>

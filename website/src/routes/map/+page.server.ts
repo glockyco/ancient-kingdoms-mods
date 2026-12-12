@@ -1,7 +1,7 @@
 import {
   loadAllMapEntitiesServer,
   loadZoneListServer,
-} from "$lib/queries/map.server";
+} from "#lib/queries/map.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

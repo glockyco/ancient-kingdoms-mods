@@ -4,15 +4,15 @@
   import XIcon from "@lucide/svelte/icons/x";
   import type { Column } from "@tanstack/table-core";
   import { SvelteSet } from "svelte/reactivity";
-  import * as Command from "$lib/components/ui/command";
-  import * as Popover from "$lib/components/ui/popover";
-  import { keepKeyboardClosedAfterTouch } from "$lib/components/ui/popover/touch-auto-focus";
-  import { Button } from "$lib/components/ui/button";
-  import { cn } from "$lib/utils.js";
-  import { Separator } from "$lib/components/ui/separator";
-  import { Badge } from "$lib/components/ui/badge";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { keepKeyboardClosedAfterTouch } from "#lib/components/ui/popover/touch-auto-focus.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { cn } from "#lib/utils.js";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import type { Component } from "svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   let {
     column,

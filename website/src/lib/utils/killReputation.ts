@@ -1,5 +1,5 @@
-import { formatNumber, formatRange } from "$lib/utils/format";
-import { iround } from "$lib/calculation/unity-math";
+import { formatNumber, formatRange } from "#lib/utils/format.ts";
+import { iround } from "#lib/calculation/unity-math.ts";
 
 export type KillReputationDirection = "improve" | "decrease";
 

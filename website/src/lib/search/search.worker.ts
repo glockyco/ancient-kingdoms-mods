@@ -1,4 +1,4 @@
-import { inflatedBytes } from "$lib/gzip";
+import { inflatedBytes } from "#lib/gzip.ts";
 import {
   loadSearchIndex,
   rankSearch,

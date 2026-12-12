@@ -1,6 +1,6 @@
-import { formatNumber } from "$lib/utils/format";
-import { STAT_FIELDS } from "$lib/generated/stat-vocabulary";
-import { formatStat, formatStatField } from "$lib/stats";
+import { formatNumber } from "#lib/utils/format.ts";
+import { STAT_FIELDS } from "#lib/generated/stat-vocabulary.ts";
+import { formatStat, formatStatField } from "#lib/stats.ts";
 
 const skillStatFields = new Map(
   STAT_FIELDS.filter((field) => field.source === "skill").map((field) => [
@@ -8,10 +8,10 @@ const skillStatFields = new Map(
     field,
   ]),
 );
-import { getDb, query, queryOne } from "$lib/db.server";
+import { getDb, query, queryOne } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
-import { skillDescription } from "$lib/server/meta-description";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+import { skillDescription } from "#lib/server/meta-description.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
   SkillDetailView,
@@ -20,28 +20,28 @@ import type {
   SkillPet,
   SkillTrapUsage,
   SkillMechanicsSpec,
-} from "$lib/types/skills";
-import { formatSkillEffect } from "$lib/utils/formatSkillEffect";
-import { skillEffectInput } from "$lib/skills/skillEffectInput";
+} from "#lib/types/skills.ts";
+import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
+import { skillEffectInput } from "#lib/skills/skillEffectInput.ts";
 import {
   SKILL_DETAIL_COLUMNS,
   SKILL_DETAIL_JOINS,
   skillCastersFromRow,
   skillDetailFromRow,
-} from "$lib/skills/skillDetail";
-import { skillMechanicsSpec } from "$lib/utils/skillMechanics";
-import type { AttackPowerExample } from "$lib/skills/mechanics-sections";
-import { linearAt, requireLinearValue } from "$lib/utils/linear-value";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import { getSkillCategoryKey } from "$lib/utils/skill-category";
-import { skillLearningAtRank } from "$lib/acquisition/conditions";
-import type { Season } from "$lib/data/seasonal-events";
+} from "#lib/skills/skillDetail.ts";
+import { skillMechanicsSpec } from "#lib/utils/skillMechanics.ts";
+import type { AttackPowerExample } from "#lib/skills/mechanics-sections.ts";
+import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
+import { skillLearningAtRank } from "#lib/acquisition/conditions.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 import {
   loadShrines,
   loadVirtueRules,
   loadVirtues,
   type VirtueView,
-} from "$lib/queries/virtues.server";
+} from "#lib/queries/virtues.server.ts";
 
 export const prerender = true;
 

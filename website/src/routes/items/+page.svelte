@@ -1,8 +1,8 @@
 <script lang="ts">
   import Package from "@lucide/svelte/icons/package";
   import { onMount } from "svelte";
-  import { browser } from "$app/environment";
-  import { createStatPanelState } from "$lib/utils/stat-panel-state.svelte";
+  import { browser } from "$app/env";
+  import { createStatPanelState } from "#lib/utils/stat-panel-state.svelte.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -14,35 +14,35 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import ClassPills from "$lib/components/ClassPills.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import ClassPills from "#lib/components/ClassPills.svelte";
   import {
     formatEquipmentCategory,
     formatItemType,
     formatNumber,
-  } from "$lib/utils/format";
-  import { formatClassName } from "$lib/utils/classes";
-  import type { ItemListViewClient } from "$lib/types/items";
+  } from "#lib/utils/format.ts";
+  import { formatClassName } from "#lib/utils/classes.ts";
+  import type { ItemListViewClient } from "#lib/types/items.ts";
   import {
     ITEMS_INITIAL_SORTING,
     ITEMS_NAME_SORTING_FN,
     ITEMS_PAGE_SIZE,
     type ItemListPayload,
-  } from "$lib/utils/item-list";
-  import { getItemTooltips } from "$lib/queries/items";
+  } from "#lib/utils/item-list.ts";
+  import { getItemTooltips } from "#lib/queries/items.ts";
   import {
     ITEM_LIST_URL,
     loadItemList,
     loadedItemList,
-  } from "$lib/utils/item-list-client";
-  import { formatStatField, statField, statFieldName } from "$lib/stats";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
-  import { SEASONS } from "$lib/data/seasonal-events";
+  } from "#lib/utils/item-list-client.ts";
+  import { formatStatField, statField, statFieldName } from "#lib/stats.ts";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
+  import { SEASONS } from "#lib/data/seasonal-events.ts";
 
   let { data } = $props();
 
@@ -112,7 +112,7 @@
 
   const itemStatKeys = $derived(list.itemStatKeys);
 
-  import { QUALITY_NAMES, QUALITY_IDS } from "$lib/constants/quality";
+  import { QUALITY_NAMES, QUALITY_IDS } from "#lib/constants/quality.ts";
 
   // Quality display names and colors (derive from central constant)
   const qualities = QUALITY_NAMES.map((name, value) => ({ name, value }));
@@ -232,10 +232,7 @@
     },
     // Each stat chosen in the Stats filter shows its values beside the name.
     ...statColumns,
-    {
-      accessorKey: "item_level",
-      size: 150,
-    },
+    { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "level_required",
       size: 100,

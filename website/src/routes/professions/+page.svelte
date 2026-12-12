@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import * as Card from "$lib/components/ui/card";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   // Category icons
   import Hammer from "@lucide/svelte/icons/hammer";

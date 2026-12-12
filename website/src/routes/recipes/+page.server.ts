@@ -1,8 +1,8 @@
-import { getDb } from "$lib/db.server";
-import { createListPagination } from "$lib/server/list-pagination";
+import { getDb } from "#lib/db.server.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
-import type { RecipesPageData, RecipeType } from "$lib/types/recipes";
-import { getRecipeDefinitions } from "$lib/server/obtainability";
+import type { RecipesPageData, RecipeType } from "#lib/types/recipes.ts";
+import { getRecipeDefinitions } from "#lib/server/obtainability.ts";
 
 export const prerender = true;
 

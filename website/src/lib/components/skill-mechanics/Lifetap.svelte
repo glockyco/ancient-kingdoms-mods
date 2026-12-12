@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { compassionHealingBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import { formatPercent, formatNumber } from "$lib/utils/format";
-  import { EXAMPLE_HIT, lifetapFromHit } from "$lib/skills/worked-examples";
-  import * as fmt from "$lib/calculation/format";
+  import { compassionHealingBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import { formatPercent, formatNumber } from "#lib/utils/format.ts";
+  import { EXAMPLE_HIT, lifetapFromHit } from "#lib/skills/worked-examples.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

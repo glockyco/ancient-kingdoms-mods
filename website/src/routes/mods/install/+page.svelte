@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import installText from "../../../../../mods/INSTALL.md?raw";
-  import { parseInstallGuide } from "$lib/mods/install-steps";
-  import InstallSteps from "$lib/mods/InstallSteps.svelte";
-  import InstallClosing from "$lib/mods/InstallClosing.svelte";
-  import SystemSwitch from "$lib/mods/SystemSwitch.svelte";
-  import { detectSystem, type SystemId } from "$lib/mods/install-systems";
+  import { parseInstallGuide } from "#lib/mods/install-steps.ts";
+  import InstallSteps from "#lib/mods/InstallSteps.svelte";
+  import InstallClosing from "#lib/mods/InstallClosing.svelte";
+  import SystemSwitch from "#lib/mods/SystemSwitch.svelte";
+  import { detectSystem, type SystemId } from "#lib/mods/install-systems.ts";
 
   let { data } = $props();
 
@@ -16,7 +16,7 @@
   const guide = parseInstallGuide(installText);
   // The page is prerendered for Windows and switches to the reader's system once it runs.
   let system = $state<SystemId>("windows");
-  onMount(() => (system = detectSystem(page.url)));
+  onMount(() => (system = detectSystem(new URL(page.url.href))));
 </script>
 
 <Seo

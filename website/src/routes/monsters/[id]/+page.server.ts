@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import {
   getItemLinkData,
   type ItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 import { error } from "@sveltejs/kit";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
+import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
 import type {
   MonsterDetailData,
   MonsterInfo,
@@ -19,36 +19,36 @@ import type {
   MonsterQuest,
   SummonsInfo,
   MonsterSpawnCombatStats,
-} from "$lib/types/monsters";
-import type { Season } from "$lib/data/seasonal-events";
-import { monsterDescription } from "$lib/server/meta-description";
-import { formatNumber, formatPercent } from "$lib/utils/format";
-import { getFactionIdsByName } from "$lib/queries/factions.server";
-import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
-import { MONSTER_ABILITIES_QUERY } from "$lib/skills/monsterAbilitiesQuery";
-import { skillEffectInputs } from "$lib/skills/skillEffects.server";
-import { statAtLevel } from "$lib/utils/monster-stats";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { evaluateOutputQuantity } from "$lib/acquisition/rules";
-import { projectMonsterLoot } from "$lib/acquisition/projections";
-import { contextualMonsterDrops } from "$lib/server/world-acquisition";
-import { monsterFatecharm } from "$lib/utils/fatecharm";
+} from "#lib/types/monsters.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import { monsterDescription } from "#lib/server/meta-description.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
+import { getFactionIdsByName } from "#lib/queries/factions.server.ts";
+import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
+import { MONSTER_ABILITIES_QUERY } from "#lib/skills/monsterAbilitiesQuery.ts";
+import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
+import { statAtLevel } from "#lib/utils/monster-stats.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { evaluateOutputQuantity } from "#lib/acquisition/rules.ts";
+import { projectMonsterLoot } from "#lib/acquisition/projections.ts";
+import { contextualMonsterDrops } from "#lib/server/world-acquisition.ts";
+import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
 import {
   formatAltarRequirement,
   type AltarThresholds,
-} from "$lib/calculation/altar";
+} from "#lib/calculation/altar.ts";
 import {
   altarOutcomeSemantics,
   consolidateAltarTiers,
-} from "$lib/server/altar-tier-summaries";
-import { loadMonsterChambers } from "$lib/queries/chambers.server";
+} from "#lib/server/altar-tier-summaries.ts";
+import { loadMonsterChambers } from "#lib/queries/chambers.server.ts";
 import {
   getMonsterRegionalHunts,
   getMonsterRegionalInvasions,
   type RegionalHuntTarget,
   type RegionalInvasion,
-} from "$lib/queries/regional-events.server";
-import type { LinkedAchievement } from "$lib/types/achievements";
+} from "#lib/queries/regional-events.server.ts";
+import type { LinkedAchievement } from "#lib/types/achievements.ts";
 
 export const prerender = true;
 

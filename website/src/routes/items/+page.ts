@@ -1,5 +1,5 @@
-import { browser } from "$app/environment";
-import { loadItemList } from "$lib/utils/item-list-client";
+import { browser } from "$app/env";
+import { loadItemList } from "#lib/utils/item-list-client.ts";
 import type { PageLoad } from "./$types";
 
 // Start the complete list when the overview is requested, which includes a

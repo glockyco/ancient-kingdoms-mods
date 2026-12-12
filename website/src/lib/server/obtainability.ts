@@ -14,7 +14,7 @@ import type {
   RecipeIngredient,
   RecipeType,
   SourceSummary,
-} from "$lib/types/recipes";
+} from "#lib/types/recipes.ts";
 
 export interface RecipeDefinition extends RecipeDetailInfo {
   method_id: string;

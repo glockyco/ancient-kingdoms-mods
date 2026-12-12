@@ -1,5 +1,5 @@
-import { getDb } from "$lib/db.server";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getDb } from "#lib/db.server.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

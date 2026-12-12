@@ -6,12 +6,12 @@ import {
   getRegionalHuntTargets,
   getRegionalInvasions,
   getRegionalInvasionAttackers,
-} from "$lib/queries/regional-events.server";
-import { getDb } from "$lib/db.server";
+} from "#lib/queries/regional-events.server.ts";
+import { getDb } from "#lib/db.server.ts";
 import {
   getEntityImagePaths,
   getItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

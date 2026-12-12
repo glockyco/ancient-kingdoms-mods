@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { formatLinear } from "$lib/skills/skill-format";
-  import { cleanseTypes } from "$lib/utils/formatSkillEffect";
+  import { formatLinear } from "#lib/skills/skill-format.ts";
+  import { cleanseTypes } from "#lib/utils/formatSkillEffect.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

@@ -1,4 +1,4 @@
-import type { FilteredMapData } from "$lib/types/map";
+import type { FilteredMapData } from "#lib/types/map.ts";
 
 /**
  * Combined data passed to deck.gl layers. Entity rows are pre-filtered and

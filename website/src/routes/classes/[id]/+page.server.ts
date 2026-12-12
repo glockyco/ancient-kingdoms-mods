@@ -4,12 +4,12 @@ import {
   getClassItemsWithSources,
   getClassQuests,
   getClassVisualAsset,
-} from "$lib/queries/classes.server";
-import { CLASS_GUIDES } from "$lib/data/classes/guide";
-import type { ClassName } from "$lib/utils/classes";
+} from "#lib/queries/classes.server.ts";
+import { CLASS_GUIDES } from "#lib/data/classes/guide.ts";
+import type { ClassName } from "#lib/utils/classes.ts";
 import { error } from "@sveltejs/kit";
-import { validateClassName } from "$lib/utils/validateClassName";
-import { classDescription } from "$lib/server/meta-description";
+import { validateClassName } from "#lib/utils/validateClassName.ts";
+import { classDescription } from "#lib/server/meta-description.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

@@ -9,9 +9,9 @@ import {
   recipeDescription,
   skillDescription,
 } from "./meta-description.ts";
-import type { Item } from "$lib/queries/items";
-import type { ItemUsages } from "$lib/types/item-sources";
-import { detailTitle } from "$lib/seo/title";
+import type { Item } from "#lib/queries/items.ts";
+import type { ItemUsages } from "#lib/types/item-sources.ts";
+import { detailTitle } from "#lib/seo/title.ts";
 
 const skill = {
   name: "Avatar of War",

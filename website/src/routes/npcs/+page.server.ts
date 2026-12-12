@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
-import { createListPagination } from "$lib/server/list-pagination";
+import { getDb } from "#lib/db.server.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
 import type {
   NpcsPageData,
   NpcListView,
   NpcZoneInfo,
   NpcRoles,
-} from "$lib/types/npcs";
+} from "#lib/types/npcs.ts";
 
 export const prerender = true;
 

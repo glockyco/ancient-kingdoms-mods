@@ -1,12 +1,12 @@
 <script lang="ts">
   import CheckIcon from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-  import * as Command from "$lib/components/ui/command";
-  import * as Popover from "$lib/components/ui/popover";
-  import { keepKeyboardClosedAfterTouch } from "$lib/components/ui/popover/touch-auto-focus";
-  import { Button } from "$lib/components/ui/button";
-  import { cn } from "$lib/utils.js";
-  import type { ZoneListItem } from "$lib/types/map";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { keepKeyboardClosedAfterTouch } from "#lib/components/ui/popover/touch-auto-focus.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { cn } from "#lib/utils.js";
+  import type { ZoneListItem } from "#lib/types/map.ts";
 
   interface Props {
     zones: ZoneListItem[];

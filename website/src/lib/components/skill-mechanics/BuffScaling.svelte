@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     calculationCasters,
     calculationCasterLabel,
     isMercenaryGroup,
-  } from "$lib/skills/damage-calculations";
-  import { effectScalingCalculation } from "$lib/skills/effect-calculations";
+  } from "#lib/skills/damage-calculations.ts";
+  import { effectScalingCalculation } from "#lib/skills/effect-calculations.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

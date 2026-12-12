@@ -4,7 +4,7 @@
  * lands on the filtered list. Names are reviewed plurals in the game's terms;
  * `aliases` are extra words that should find the list.
  */
-import { SEASONS, type Season } from "$lib/data/seasonal-events";
+import { SEASONS, type Season } from "#lib/data/seasonal-events.ts";
 
 export type ListFilter =
   | { readonly kind: "item-slot"; readonly value: string }

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { NpcRoles } from "$lib/types/npcs";
+  import type { NpcRoles } from "#lib/types/npcs.ts";
   import {
     getActiveRoles,
     ROLE_RULES,
     type RoleCategory,
-  } from "$lib/utils/roles";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  } from "#lib/utils/roles.ts";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Scroll from "@lucide/svelte/icons/scroll";
   import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
   import Wrench from "@lucide/svelte/icons/wrench";

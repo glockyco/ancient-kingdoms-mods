@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
-import { canonicalUrl } from "$lib/seo/site";
-import { listPageUrl } from "$lib/components/ui/data-table/crawlable-pagination";
+import { canonicalUrl } from "#lib/seo/site.ts";
+import { listPageUrl } from "#lib/components/ui/data-table/crawlable-pagination.ts";
 import { _pagination as altars } from "../altars/+page.server";
 import { _pagination as chests } from "../chests/+page.server";
 import { _pagination as gatherItems } from "../gather-items/+page.server";

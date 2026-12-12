@@ -1,10 +1,14 @@
-import { browser } from "$app/environment";
-import { pushState, replaceState } from "$app/navigation";
-import { base } from "$app/paths";
-import type { LayerVisibility, LevelFilter, LevelRanges } from "$lib/types/map";
+import { browser } from "$app/env";
+import { goto } from "$app/navigation";
+import { resolve } from "$app/paths";
+import type {
+  LayerVisibility,
+  LevelFilter,
+  LevelRanges,
+} from "#lib/types/map.ts";
 import { INITIAL_VIEW_STATE } from "./config";
 import { MARKER_DEFAULT_VISIBILITY } from "./marker-registry";
-import { getNormalizedUrlSearch } from "$lib/utils/url";
+import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
 
 /**
  * Fallback level filter values (used before data is loaded)
@@ -110,7 +114,7 @@ export function buildEntityUrl(
     params.set("x", position.x.toFixed(1));
     params.set("y", position.y.toFixed(1));
   }
-  return `${base}/map?${params.toString()}`;
+  return resolve(`map?${params.toString()}`);
 }
 
 /**
@@ -373,7 +377,7 @@ function buildUrl(params: UrlStateParams): string {
     urlParams.set("szone", params.selectedZoneId);
   }
 
-  return `${base}/map?${urlParams.toString()}`;
+  return resolve(`map?${urlParams.toString()}`);
 }
 
 /**
@@ -440,7 +444,7 @@ export const urlManager = {
     viewSyncTimer = setTimeout(() => {
       const url = buildUrl(params);
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- static route
-      replaceState(url, {});
+      goto(url, { shallow: true, replace: true });
       viewSyncTimer = null;
     }, delay);
   },
@@ -455,7 +459,7 @@ export const urlManager = {
     cancelViewSync();
     const url = buildUrl(params);
     // eslint-disable-next-line svelte/no-navigation-without-resolve -- static route
-    replaceState(url, {});
+    goto(url, { shallow: true, replace: true });
   },
 
   /**
@@ -480,7 +484,7 @@ export const urlManager = {
     cancelViewSync();
     const url = buildUrl(params);
     // eslint-disable-next-line svelte/no-navigation-without-resolve -- static route
-    pushState(url, {});
+    goto(url, { shallow: true });
 
     // Update tracking
     lastSelection = { entityId, entityType, zoneId };

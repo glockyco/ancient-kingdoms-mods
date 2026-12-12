@@ -1,6 +1,6 @@
 import { Map as MapGlyph, type IconNode } from "lucide";
-import { entityRegistry, type EntityId } from "$lib/entities/registry";
-import { MECHANICS_GROUPS, type MechanicsPage } from "$lib/data/mechanics";
+import { entityRegistry, type EntityId } from "#lib/entities/registry.ts";
+import { MECHANICS_GROUPS, type MechanicsPage } from "#lib/data/mechanics.ts";
 
 /** A destination. The Browse panel shows `description` as the entry's second line. */
 export interface NavigationLink {

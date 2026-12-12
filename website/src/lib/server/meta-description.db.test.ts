@@ -1,11 +1,11 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { itemDescription } from "./meta-description.ts";
-import { ITEM_DETAIL_SELECT, type Item } from "$lib/queries/items";
+import { ITEM_DETAIL_SELECT, type Item } from "#lib/queries/items.ts";
 import Database from "better-sqlite3";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import { getItemSourcesFromModel, loadItemSourceModel } from "./item-sources";
-import { projectItemSeasons } from "$lib/acquisition/projections";
+import { projectItemSeasons } from "#lib/acquisition/projections.ts";
 
 for (const [id, expected] of [
   [

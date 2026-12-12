@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import {
     DataTable,
     type ColumnDef,
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import type { ZoneListView } from "$lib/types/zones";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import type { ZoneListView } from "#lib/types/zones.ts";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Crown from "@lucide/svelte/icons/crown";
   import Shield from "@lucide/svelte/icons/shield";
   import Flame from "@lucide/svelte/icons/flame";

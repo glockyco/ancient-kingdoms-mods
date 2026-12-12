@@ -1,4 +1,4 @@
-import type { AcquisitionModel, MethodView } from "$lib/acquisition/types";
+import type { AcquisitionModel, MethodView } from "#lib/acquisition/types.ts";
 
 export interface FatecharmItem {
   id: string;

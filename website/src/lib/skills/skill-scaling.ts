@@ -1,7 +1,7 @@
-import type { LinearValue, SkillDetailView } from "$lib/types/skills";
-import { formatNumber, formatPercent } from "$lib/utils/format";
-import type { StatField } from "$lib/generated/stat-vocabulary";
-import { statField, statFieldName, formatStatField } from "$lib/stats";
+import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
+import type { StatField } from "#lib/generated/stat-vocabulary.ts";
+import { statField, statFieldName, formatStatField } from "#lib/stats.ts";
 
 // Level scaling table: columns for fields with non-zero bonus_per_level
 export interface ScalingColumn {

@@ -25,8 +25,8 @@ import {
   Zap,
   type IconNode,
 } from "lucide";
-import { achievementAnchor } from "$lib/data/achievements/relationships";
-import { guideCoverage } from "$lib/data/game-guide/coverage";
+import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
+import { guideCoverage } from "#lib/data/game-guide/coverage.ts";
 import manifest from "./entity-manifest.json";
 
 export type EntityImageKind =

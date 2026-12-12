@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { MECHANICS_GROUPS } from "$lib/data/mechanics";
+import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
 
 function source(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8");

@@ -6,7 +6,7 @@ import {
   type Table,
   type SortingState,
 } from "@tanstack/table-core";
-import { formatNumber } from "$lib/utils/format";
+import { formatNumber } from "#lib/utils/format.ts";
 
 /**
  * Creates a TanStack Table instance for Svelte.

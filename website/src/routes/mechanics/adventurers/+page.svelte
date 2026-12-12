@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
 
   const link = "text-blue-600 hover:underline dark:text-blue-400";
   // Source: server-scripts/AmbientWorldPlacement.cs:IsExteriorZone — adventurers appear only in these six open-world zones.

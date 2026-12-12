@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { compassionHealingBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import RoundedTerm from "$lib/components/RoundedTerm.svelte";
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import SeeAlso from "$lib/components/reference/SeeAlso.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
-  import VariantPicker from "$lib/components/reference/VariantPicker.svelte";
+  import { compassionHealingBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import RoundedTerm from "#lib/components/RoundedTerm.svelte";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
+  import VariantPicker from "#lib/components/reference/VariantPicker.svelte";
   import {
     healingCalculation,
     lifetapCalculation,
-  } from "$lib/calculation/combat";
+  } from "#lib/calculation/combat.ts";
 
   let healer = $state<"ordinary" | "ranger">("ordinary");
 </script>

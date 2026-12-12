@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
-import { adventuringSkillGain } from "$lib/calculation/adventuring";
+import { adventuringSkillGain } from "#lib/calculation/adventuring.ts";
 import {
   getEntityImagePaths,
   getItemLinkData,
   type ItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

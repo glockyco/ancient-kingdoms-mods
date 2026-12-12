@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import Skull from "@lucide/svelte/icons/skull";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import Crosshair from "@lucide/svelte/icons/crosshair";
 

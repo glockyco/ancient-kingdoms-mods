@@ -1,8 +1,8 @@
 import Database from "better-sqlite3";
 import { readFileSync } from "node:fs";
-import { buildSearchDocuments } from "$lib/server/search/documents";
-import { ROLE_CONFIG } from "$lib/utils/roles";
-import { missingAnchors } from "$lib/testing/route-anchors";
+import { buildSearchDocuments } from "#lib/server/search/documents.ts";
+import { ROLE_CONFIG } from "#lib/utils/roles.ts";
+import { missingAnchors } from "#lib/testing/route-anchors.ts";
 import { describe, expect, test } from "vitest";
 import {
   createSearchPayload,

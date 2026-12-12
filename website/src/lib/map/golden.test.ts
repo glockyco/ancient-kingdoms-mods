@@ -6,7 +6,7 @@ import {
   EMPTY_SELECTION,
 } from "./selection";
 import { getDefaultLayerVisibility } from "./url-state";
-import type { MapEntityData, NpcMapEntity } from "$lib/types/map";
+import type { MapEntityData, NpcMapEntity } from "#lib/types/map.ts";
 import type { ZoneFocusedData } from "./zone-filter";
 
 // This array is a golden baseline: layer order is deck.gl paint order, so a diff

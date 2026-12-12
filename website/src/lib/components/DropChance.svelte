@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import * as Popover from "$lib/components/ui/popover";
-  import { formatPercent } from "$lib/utils/format";
-  import type { FatecharmItem } from "$lib/utils/fatecharm";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { formatPercent } from "#lib/utils/format.ts";
+  import type { FatecharmItem } from "#lib/utils/fatecharm.ts";
 
   let {
     chance,

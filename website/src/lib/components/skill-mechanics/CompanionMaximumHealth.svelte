@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { statFieldName, statField, formatStatField } from "$lib/stats";
-  import * as fmt from "$lib/calculation/format";
+  import { statFieldName, statField, formatStatField } from "#lib/stats.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

@@ -5,8 +5,8 @@
   marked.
 -->
 <script lang="ts">
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import type { ChambersRewardBand } from "$lib/calculation/chambers";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import type { ChambersRewardBand } from "#lib/calculation/chambers.ts";
   import { bandCovers, quantityLabel } from "./model";
 
   let {

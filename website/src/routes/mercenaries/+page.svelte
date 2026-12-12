@@ -1,21 +1,24 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     EQUIPMENT_TEMPLATE_COSTS,
     MERCENARY_EQUIPMENT_TEMPLATES,
-  } from "$lib/data/equipment-templates";
-  import { statName } from "$lib/stats";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import MercenaryNav from "$lib/components/MercenaryNav.svelte";
-  import RecruiterTable from "$lib/components/RecruiterTable.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import { Alert } from "$lib/components/ui/alert";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { mercenaryPrice, mercenaryRank } from "$lib/calculation/mercenaries";
-  import { TOTAL_VETERAN_POINTS_NOTE } from "$lib/calculation/inputs";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
+  } from "#lib/data/equipment-templates.ts";
+  import { statName } from "#lib/stats.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import MercenaryNav from "#lib/components/MercenaryNav.svelte";
+  import RecruiterTable from "#lib/components/RecruiterTable.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import { Alert } from "#lib/components/ui/alert/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import {
+    mercenaryPrice,
+    mercenaryRank,
+  } from "#lib/calculation/mercenaries.ts";
+  import { TOTAL_VETERAN_POINTS_NOTE } from "#lib/calculation/inputs.ts";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import {
     CLASSES,
     DEATH_SAVE_MIN_LEVEL,
@@ -24,8 +27,8 @@
     MERC_MIN_LEVEL,
     activeMercenaryLimit,
     mercenaryResource,
-  } from "$lib/utils/merc-stats";
-  import { petHref } from "$lib/utils/pets";
+  } from "#lib/utils/merc-stats.ts";
+  import { petHref } from "#lib/utils/pets.ts";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Calculator from "@lucide/svelte/icons/calculator";
   import Check from "@lucide/svelte/icons/check";

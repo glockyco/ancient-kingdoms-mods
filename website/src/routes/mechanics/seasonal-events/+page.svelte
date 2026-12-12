@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { onMount } from "svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Package from "@lucide/svelte/icons/package";
   import Skull from "@lucide/svelte/icons/skull";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import User from "@lucide/svelte/icons/user";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
     SEASON_ORDER,
     SEASONS,
@@ -23,15 +23,15 @@
     seasonInSentence,
     seasonOccurrence,
     type Season,
-  } from "$lib/data/seasonal-events";
+  } from "#lib/data/seasonal-events.ts";
   import {
     formatNumber,
     formatSpawnTimeWindow,
     getQualityTextColorClass,
     spawnWindowRealMinutes,
     formatRange,
-  } from "$lib/utils/format";
-  import type { SeasonalShopOffer } from "$lib/queries/seasonal-events.server";
+  } from "#lib/utils/format.ts";
+  import type { SeasonalShopOffer } from "#lib/queries/seasonal-events.server.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

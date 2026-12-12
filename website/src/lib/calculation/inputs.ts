@@ -1,6 +1,6 @@
-import type { CalculationInput } from "$lib/types/calculation";
-import { statName } from "$lib/stats";
-import { STATS, type StatId } from "$lib/generated/stat-vocabulary";
+import type { CalculationInput } from "#lib/types/calculation.ts";
+import { statName } from "#lib/stats.ts";
+import { STATS, type StatId } from "#lib/generated/stat-vocabulary.ts";
 
 /*
  * Inputs every calculation shares. A remembered input describes the reader's

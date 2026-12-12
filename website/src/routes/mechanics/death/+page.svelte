@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { deathRecovery } from "$lib/calculation/death";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { deathRecovery } from "#lib/calculation/death.ts";
 </script>
 
 <Seo

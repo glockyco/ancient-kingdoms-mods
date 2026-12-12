@@ -2,28 +2,28 @@
   import {
     honestyDamageOverTimeReduction,
     valorDamageBonus,
-  } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import { statName } from "$lib/stats";
-  import RoundedTerm from "$lib/components/RoundedTerm.svelte";
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import RefTable from "$lib/components/reference/RefTable.svelte";
-  import SeeAlso from "$lib/components/reference/SeeAlso.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
-  import VariantPicker from "$lib/components/reference/VariantPicker.svelte";
+  } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import { statName } from "#lib/stats.ts";
+  import RoundedTerm from "#lib/components/RoundedTerm.svelte";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
+  import VariantPicker from "#lib/components/reference/VariantPicker.svelte";
   import {
     BUFF_EFFECTS,
     buffCalculation,
     songCalculation,
     type BuffEffect,
-  } from "$lib/calculation/combat";
+  } from "#lib/calculation/combat.ts";
   import {
     cleanseCalculation,
     damageOverTimeCalculation,
     dispelCalculation,
-  } from "$lib/calculation/combat-rules";
-  import { formatSeconds as seconds } from "$lib/calculation/format";
+  } from "#lib/calculation/combat-rules.ts";
+  import { formatSeconds as seconds } from "#lib/calculation/format.ts";
 
   let buffEffect = $state<BuffEffect>("armorClass");
   const buffEffectOptions = (

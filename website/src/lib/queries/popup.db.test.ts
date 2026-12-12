@@ -10,16 +10,19 @@ import {
   loadQuestPopupDetails,
   loadQuestPopupDetailsBatch,
 } from "./popup";
-import { loadBrowserAcquisition, itemMapLocations } from "$lib/map/acquisition";
+import {
+  loadBrowserAcquisition,
+  itemMapLocations,
+} from "#lib/map/acquisition.ts";
 import { getItemMapBounds } from "./map-search";
-import { resolveVirtualSelection } from "$lib/map/resolve-selection";
+import { resolveVirtualSelection } from "#lib/map/resolve-selection.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
-import { getMonsterSources } from "$lib/server/item-sources";
+} from "#lib/acquisition/rules.ts";
+import { getMonsterSources } from "#lib/server/item-sources.ts";
 
-vi.mock("$lib/db", () => ({
+vi.mock("#lib/db.ts", () => ({
   query: async (sql: string, params: unknown[] = []) =>
     db.prepare(sql).all(...params),
 }));

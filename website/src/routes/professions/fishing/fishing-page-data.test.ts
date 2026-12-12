@@ -5,8 +5,8 @@ import { loadFishingPageData } from "./fishing-page-data.server";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
-import { fishDropChancePerSuccessfulHook } from "$lib/utils/fishing";
+} from "#lib/acquisition/rules.ts";
+import { fishDropChancePerSuccessfulHook } from "#lib/utils/fishing.ts";
 
 function createDb() {
   const db = new Database(":memory:");

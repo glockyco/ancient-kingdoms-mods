@@ -6,7 +6,7 @@
   picture.
 -->
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import type { ChamberScaling } from "./model";
 
   let {

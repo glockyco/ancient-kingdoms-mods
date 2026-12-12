@@ -11,22 +11,22 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import RoundedText from "$lib/components/RoundedText.svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import RoundedText from "#lib/components/RoundedText.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     forget,
     loadRemembered,
     remember,
     rememberedValue,
-  } from "$lib/calculation/remembered.svelte";
+  } from "#lib/calculation/remembered.svelte.ts";
   import type {
     Calculation,
     CalculationInput,
     CalculationStep,
-  } from "$lib/types/calculation";
+  } from "#lib/types/calculation.ts";
 
   interface Props {
     calculation: Calculation;

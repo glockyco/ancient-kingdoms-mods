@@ -1,25 +1,25 @@
 <script lang="ts">
   import "../app.css";
-  import JsonLd from "$lib/components/JsonLd.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
   import {
     buildOrganization,
     buildPerson,
     buildWebSite,
-  } from "$lib/seo/jsonld";
+  } from "#lib/seo/jsonld.ts";
   import { ModeWatcher, setMode } from "mode-watcher";
   import { beforeNavigate } from "$app/navigation";
   import { page } from "$app/state";
-  import SearchPalette from "$lib/components/search/SearchPalette.svelte";
+  import SearchPalette from "#lib/components/search/SearchPalette.svelte";
   import {
     openSearchPalette,
     searchPalette,
-  } from "$lib/search/palette-state.svelte";
-  import LoadingOverlay from "$lib/components/LoadingOverlay.svelte";
+  } from "#lib/search/palette-state.svelte.ts";
+  import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
   import { onMount } from "svelte";
-  import { getNormalizedUrlSearch } from "$lib/utils/url";
-  import SiteHeader from "$lib/components/site-header/SiteHeader.svelte";
-  import SiteFooter from "$lib/components/site-footer/SiteFooter.svelte";
-  import RoundingScope from "$lib/components/RoundingScope.svelte";
+  import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
+  import SiteHeader from "#lib/components/site-header/SiteHeader.svelte";
+  import SiteFooter from "#lib/components/site-footer/SiteFooter.svelte";
+  import RoundingScope from "#lib/components/RoundingScope.svelte";
 
   let { children } = $props();
 
@@ -68,7 +68,8 @@
   }
 
   // Auto-update service worker on navigation
-  beforeNavigate(async () => {
+  beforeNavigate(async ({ shallow, type }) => {
+    if (shallow && type === "goto") return;
     if (!("serviceWorker" in navigator)) return;
     const registration = await navigator.serviceWorker.ready;
     if (registration.waiting) {

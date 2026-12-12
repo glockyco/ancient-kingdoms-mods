@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import type { Component } from "svelte";
   import Axe from "@lucide/svelte/icons/axe";
   import Backpack from "@lucide/svelte/icons/backpack";
@@ -23,7 +23,7 @@
   import TrendingUp from "@lucide/svelte/icons/trending-up";
   import UserRound from "@lucide/svelte/icons/user-round";
   import Users from "@lucide/svelte/icons/users";
-  import { MECHANICS_GROUPS, type MechanicsHref } from "$lib/data/mechanics";
+  import { MECHANICS_GROUPS, type MechanicsHref } from "#lib/data/mechanics.ts";
 
   const ICONS: Record<MechanicsHref, Component> = {
     "/mechanics/character": UserRound,

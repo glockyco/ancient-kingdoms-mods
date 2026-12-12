@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import Leaf from "@lucide/svelte/icons/leaf";
   import {
@@ -11,7 +11,7 @@
     rawTierSuccessChance,
     isEffortlessAtTier,
     skillGainChance,
-  } from "$lib/data/professions/mechanics";
+  } from "#lib/data/professions/mechanics.ts";
 
   let { data } = $props();
 

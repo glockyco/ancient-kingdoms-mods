@@ -1,8 +1,8 @@
-import { createListPagination } from "$lib/server/list-pagination";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import {
   getTrapsList,
   groupPositionlessTraps,
-} from "$lib/queries/traps.server";
+} from "#lib/queries/traps.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

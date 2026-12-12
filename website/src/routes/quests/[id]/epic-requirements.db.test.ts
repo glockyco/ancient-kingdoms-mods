@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import Database from "better-sqlite3";
 import { load } from "./+page.server";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
-import type { QuestDetailPageData } from "$lib/types/quests";
-import { getItemUsages } from "$lib/server/item-usages";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
+import type { QuestDetailPageData } from "#lib/types/quests.ts";
+import { getItemUsages } from "#lib/server/item-usages.ts";
 
 async function loadQuest(id: string): Promise<QuestDetailPageData> {
   return (await load({ params: { id } } as Parameters<

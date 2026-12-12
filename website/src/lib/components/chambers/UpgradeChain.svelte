@@ -4,12 +4,12 @@
   "Redacted item" placeholder. Legendary augments are only reachable by this chain.
 -->
 <script lang="ts">
-  import AugmentFamilyGrid from "$lib/components/AugmentFamilyGrid.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import ItemTooltipCard from "$lib/components/ItemTooltipCard.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
+  import AugmentFamilyGrid from "#lib/components/AugmentFamilyGrid.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import ItemTooltipCard from "#lib/components/ItemTooltipCard.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import { resolve } from "$app/paths";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import type { ChainFamily, ChainItem, Vendor } from "./model";
   import Package from "@lucide/svelte/icons/package";
 

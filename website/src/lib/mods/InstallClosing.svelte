@@ -1,6 +1,6 @@
 <script lang="ts">
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import { CONTACT_URL } from "$lib/constants/links";
+  import { CONTACT_URL } from "#lib/constants/links.ts";
 
   const REPORT_FORM =
     "https://github.com/glockyco/ancient-kingdoms-mods/issues/new?template=pocket-compendium-problem.yml";

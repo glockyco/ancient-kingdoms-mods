@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { statField, formatStatField } from "$lib/stats";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import { formatLinearPercent } from "$lib/skills/skill-format";
-  import { drainMagnitude } from "$lib/skills/worked-examples";
-  import * as fmt from "$lib/calculation/format";
+  import { statField, formatStatField } from "#lib/stats.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import { formatLinearPercent } from "#lib/skills/skill-format.ts";
+  import { drainMagnitude } from "#lib/skills/worked-examples.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

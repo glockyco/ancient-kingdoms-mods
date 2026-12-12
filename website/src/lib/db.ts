@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import type { SqlValue } from "sql.js-fts5";
 import { COMPENDIUM_DB_URL } from "./database-assets";
 
@@ -7,7 +7,6 @@ interface QueryResponse<T = unknown> {
   rows?: T[];
   error?: string;
 }
-
 interface PendingQuery<T> {
   resolve: (rows: T[]) => void;
   reject: (error: Error) => void;

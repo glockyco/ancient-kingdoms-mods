@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
-import { createListPagination } from "$lib/server/list-pagination";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+import { getDb } from "#lib/db.server.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad } from "./$types";
 import type {
   AltarsPageData,
   AltarListView,
   AltarWave,
-} from "$lib/types/altars";
+} from "#lib/types/altars.ts";
 
 export const prerender = true;
 

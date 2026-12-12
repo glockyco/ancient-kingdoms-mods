@@ -1,7 +1,7 @@
-import { statName } from "$lib/stats";
-import type { PageSection } from "$lib/components/page-sections";
-import { COMBAT_CHAPTERS } from "$lib/data/combat-outline";
-import type { MechanicsHref } from "$lib/data/mechanics";
+import { statName } from "#lib/stats.ts";
+import type { PageSection } from "#lib/components/page-sections.ts";
+import { COMBAT_CHAPTERS } from "#lib/data/combat-outline.ts";
+import type { MechanicsHref } from "#lib/data/mechanics.ts";
 
 /**
  * The contents of each mechanics page, in page order. A page renders its

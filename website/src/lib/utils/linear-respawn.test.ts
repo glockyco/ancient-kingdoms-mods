@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RespawnInfo } from "$lib/types/respawn";
+import type { RespawnInfo } from "#lib/types/respawn.ts";
 import { requireLinearValue, linearAt } from "./linear-value";
 import { parseLinear } from "./parseLinear";
 import { formatRespawnTime, formatRespawnChance } from "./respawn";

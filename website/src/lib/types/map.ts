@@ -1,9 +1,9 @@
 /**
  * Entity types that can appear on the map
  */
-import type { TrapType } from "$lib/constants/traps";
-import type { Season } from "$lib/data/seasonal-events";
-import type { VirtueId } from "$lib/calculation/virtues";
+import type { TrapType } from "#lib/constants/traps.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import type { VirtueId } from "#lib/calculation/virtues.ts";
 
 export type EntityType =
   | "monster"

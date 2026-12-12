@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import { detailTitle } from "$lib/seo/title";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import { detailTitle } from "#lib/seo/title.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import Compass from "@lucide/svelte/icons/compass";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Castle from "@lucide/svelte/icons/castle";
   import Trees from "@lucide/svelte/icons/trees";

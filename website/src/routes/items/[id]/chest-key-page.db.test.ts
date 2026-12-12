@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { load } from "./+page.server";
-import type { ItemDetailPageData } from "$lib/types/items";
+import type { ItemDetailPageData } from "#lib/types/items.ts";
 
 test("a chest key page retains its distinct physical targets and metadata quantities", async () => {
   const data = (await load({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { query } from "$lib/db.server";
-import type { Season } from "$lib/data/seasonal-events";
+import { query } from "#lib/db.server.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 import { load as monsterLoader } from "../../monsters/[id]/+page.server";
 import { load as npcLoader } from "../../npcs/[id]/+page.server";
 import { load as questLoader } from "../../quests/[id]/+page.server";
@@ -9,10 +9,10 @@ import {
   type SkillDetailPageData,
 } from "../../skills/[id]/+page.server";
 import { load as zoneLoader } from "./+page.server";
-import type { MonsterDetailData } from "$lib/types/monsters";
-import type { NpcDetailPageData } from "$lib/types/npcs";
-import type { QuestDetailPageData } from "$lib/types/quests";
-import type { ZoneDetailData } from "$lib/types/zones";
+import type { MonsterDetailData } from "#lib/types/monsters.ts";
+import type { NpcDetailPageData } from "#lib/types/npcs.ts";
+import type { QuestDetailPageData } from "#lib/types/quests.ts";
+import type { ZoneDetailData } from "#lib/types/zones.ts";
 
 const loadMonster = monsterLoader as (
   event: Parameters<typeof monsterLoader>[0],

@@ -1,19 +1,19 @@
 <script lang="ts">
   import Package from "@lucide/svelte/icons/package";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
     formatLotChance,
     formatMarketWait,
     marketListId,
-  } from "$lib/data/milldenn-market";
-  import type { MarketGood, MarketList } from "$lib/server/milldenn-market";
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  } from "#lib/data/milldenn-market.ts";
+  import type { MarketGood, MarketList } from "#lib/server/milldenn-market.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

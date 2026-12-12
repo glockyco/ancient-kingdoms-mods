@@ -1,5 +1,5 @@
-import { getDb } from "$lib/db.server";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+import { getDb } from "#lib/db.server.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

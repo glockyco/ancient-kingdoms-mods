@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 import type Database from "better-sqlite3";
-import type { ChainFamily, ChainItem } from "$lib/components/chambers/model";
+import type { ChainFamily, ChainItem } from "#lib/components/chambers/model.ts";
 
 interface ItemRow {
   id: string;

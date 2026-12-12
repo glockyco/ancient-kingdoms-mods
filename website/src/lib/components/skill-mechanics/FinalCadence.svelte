@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { cadenceCalculation } from "$lib/skills/damage-calculations";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { cadenceCalculation } from "#lib/skills/damage-calculations.ts";
   import { getMechanicsContext } from "./context";
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
   import ResistChance from "./ResistChance.svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   const mechanics = getMechanicsContext();
   const { skill } = $derived(mechanics);

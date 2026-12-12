@@ -26,8 +26,8 @@
 </script>
 
 <script lang="ts">
-  import { formatPercent } from "$lib/utils/format";
-  import { fadeHiddenOverflow } from "$lib/actions/fade-hidden-overflow";
+  import { formatPercent } from "#lib/utils/format.ts";
+  import { fadeHiddenOverflow } from "#lib/actions/fade-hidden-overflow.ts";
 
   let {
     series,

@@ -1,18 +1,18 @@
-import { getDb, query, queryOne } from "$lib/db.server";
-import type { Class } from "$lib/types/classes";
-import type { SkillListRow } from "$lib/skills/skillListRow";
+import { getDb, query, queryOne } from "#lib/db.server.ts";
+import type { Class } from "#lib/types/classes.ts";
+import type { SkillListRow } from "#lib/skills/skillListRow.ts";
 import {
   SKILL_LIST_COLUMNS,
   SKILL_LIST_JOINS,
-} from "$lib/skills/skillsListQuery";
-import { skillEffectSummaries } from "$lib/skills/skillEffects.server";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
+} from "#lib/skills/skillsListQuery.ts";
+import { skillEffectSummaries } from "#lib/skills/skillEffects.server.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
   groupItemSourceSummaries,
   type ItemSourceSummary,
-} from "$lib/server/item-source-summary";
+} from "#lib/server/item-source-summary.ts";
 
 /**
  * Get all player classes (server-side, for prerendering)

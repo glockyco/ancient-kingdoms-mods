@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import { calculateChestRewards } from "$lib/calculation/chest-rewards";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import MapIcon from "@lucide/svelte/icons/map";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

@@ -1,13 +1,9 @@
-<!--
-  Shows an item's game tooltip when its trigger is hovered, as ItemLink does for named
-  links, so an icon on its own can carry the same tooltip. Small screens get no hover card.
--->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import { MediaQuery } from "svelte/reactivity";
-  import * as HoverCard from "$lib/components/ui/hover-card";
-  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
+  import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
+  import ItemTooltip from "#lib/components/ItemTooltip.svelte";
 
   let {
     tooltipHtml,
@@ -15,13 +11,14 @@
     iconWidth = null,
     iconHeight = null,
     trigger,
+
+    /** Public path of the item's icon, with a leading slash, or null. */
+    /** Renders the trigger; spread `props` onto its root element. */
   }: {
     tooltipHtml: string | null;
-    /** Public path of the item's icon, with a leading slash, or null. */
     icon: string | null;
     iconWidth?: number | null;
     iconHeight?: number | null;
-    /** Renders the trigger; spread `props` onto its root element. */
     trigger: Snippet<[{ props: Record<string, unknown> }]>;
   } = $props();
 
@@ -37,6 +34,11 @@
       : null,
   );
 </script>
+
+<!--
+  Shows an item's game tooltip when its trigger is hovered, as ItemLink does for named
+  links, so an icon on its own can carry the same tooltip. Small screens get no hover card.
+-->
 
 {#if show}
   <HoverCard.Root openDelay={200} closeDelay={0}>

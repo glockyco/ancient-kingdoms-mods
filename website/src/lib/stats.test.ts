@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { STATS } from "$lib/generated/stat-vocabulary";
+import { STATS } from "#lib/generated/stat-vocabulary.ts";
 import { formatStat, formatStatField, statField } from "./stats";
 
 describe("formatStat", () => {

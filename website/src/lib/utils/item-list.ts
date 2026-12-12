@@ -3,9 +3,9 @@ import {
   getSortedRowModel,
   type SortingState,
 } from "@tanstack/table-core";
-import { createSvelteTable } from "$lib/components/ui/data-table/create-table";
-import type { ItemListViewClient, ItemZoneInfo } from "$lib/types/items";
-import type { Season } from "$lib/data/seasonal-events";
+import { createSvelteTable } from "#lib/components/ui/data-table/create-table.ts";
+import type { ItemListViewClient, ItemZoneInfo } from "#lib/types/items.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 /** Rows per page in the item overview. */
 export const ITEMS_PAGE_SIZE = 20;

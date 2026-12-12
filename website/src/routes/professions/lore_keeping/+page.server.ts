@@ -1,12 +1,15 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
-import { formatNumber } from "$lib/utils/format";
+import { formatNumber } from "#lib/utils/format.ts";
 import type { PageServerLoad } from "./$types";
-import type { ObtainabilityNode } from "$lib/types/recipes";
-import { buildObtainabilityTree } from "$lib/server/obtainability";
-import { getMonsterSources, getQuestSources } from "$lib/server/item-sources";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { projectItemSources } from "$lib/acquisition/projections";
+import type { ObtainabilityNode } from "#lib/types/recipes.ts";
+import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
+import {
+  getMonsterSources,
+  getQuestSources,
+} from "#lib/server/item-sources.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { projectItemSources } from "#lib/acquisition/projections.ts";
 
 export const prerender = true;
 

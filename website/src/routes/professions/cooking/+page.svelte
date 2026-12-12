@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
   import ChefHat from "@lucide/svelte/icons/chef-hat";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
@@ -19,8 +19,8 @@
     cookingSkillGainChancePercent,
     cookingSkillGainRange,
     cookingSuccessPercent,
-  } from "$lib/utils/cooking";
-  import { Input } from "$lib/components/ui/input";
+  } from "#lib/utils/cooking.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
 
   let { data } = $props();
 

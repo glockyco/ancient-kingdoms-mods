@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { valorDamageBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
-  import { mechanicsSections } from "$lib/skills/mechanics-sections";
+  import { valorDamageBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
+  import { mechanicsSections } from "#lib/skills/mechanics-sections.ts";
   import { getMechanicsContext } from "./context";
-  import { statName } from "$lib/stats";
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
-  import type { StatId } from "$lib/generated/stat-vocabulary";
+  import { statName } from "#lib/stats.ts";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
+  import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
   const mitigationStats: Record<string, StatId> = {
     Physical: "armor_class",

@@ -7,7 +7,7 @@ import {
 } from "./initial-view";
 import type { Bounds } from "./flyto";
 import type { MapUrlState } from "./url-state";
-import type { GatheringMapEntity, MapEntityData } from "$lib/types/map";
+import type { GatheringMapEntity, MapEntityData } from "#lib/types/map.ts";
 import { createEntityIndex } from "./selection";
 
 const bounds: Bounds = {

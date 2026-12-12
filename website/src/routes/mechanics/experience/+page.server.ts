@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import type { PageServerLoad } from "./$types";
-import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
-import type { LinkedAchievement } from "$lib/types/achievements";
+import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
+import type { LinkedAchievement } from "#lib/types/achievements.ts";
 import {
   getItemLinkData,
   type ItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 
 export const prerender = true;
 

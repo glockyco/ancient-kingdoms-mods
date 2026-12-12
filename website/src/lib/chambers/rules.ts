@@ -3,13 +3,13 @@
 // get the same values. Use `loadChambersRules(acquisitionQuery(db))` on the server and
 // `loadChambersRules(browserAcquisitionQuery)` in the browser.
 
-import type { AcquisitionQuery } from "$lib/acquisition/types";
+import type { AcquisitionQuery } from "#lib/acquisition/types.ts";
 import {
   scalingKey,
   type ChambersRewardBand,
   type ChambersRules,
   type ChambersScalingValue,
-} from "$lib/calculation/chambers";
+} from "#lib/calculation/chambers.ts";
 
 type Row = Record<string, unknown>;
 

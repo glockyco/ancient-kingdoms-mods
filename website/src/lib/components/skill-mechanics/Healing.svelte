@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { calculationCasterLabel } from "$lib/skills/damage-calculations";
-  import { healingCalculation } from "$lib/skills/effect-calculations";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { calculationCasterLabel } from "#lib/skills/damage-calculations.ts";
+  import { healingCalculation } from "#lib/skills/effect-calculations.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

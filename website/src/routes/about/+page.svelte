@@ -1,17 +1,17 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import {
     OTHER_COMPENDIUMS,
     compendiumIconUrl,
-  } from "$lib/constants/compendiums";
+  } from "#lib/constants/compendiums.ts";
   import {
     DISCORD_URL,
     GITHUB_URL,
     KOFI_URL,
     STEAM_GUIDE_URL,
     STEAM_STORE_URL,
-  } from "$lib/constants/links";
+  } from "#lib/constants/links.ts";
 </script>
 
 <Seo

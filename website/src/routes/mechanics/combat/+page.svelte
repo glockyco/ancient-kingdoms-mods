@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import ReferencePage from "$lib/components/reference/ReferencePage.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import ReferencePage from "#lib/components/reference/ReferencePage.svelte";
   import BuffsChapter from "./chapters/BuffsChapter.svelte";
   import ClassMechanicsChapter from "./chapters/ClassMechanicsChapter.svelte";
   import CrowdControlChapter from "./chapters/CrowdControlChapter.svelte";

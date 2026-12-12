@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { expect, test } from "vitest";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import { getItemSources } from "./item-sources";
 import { getItemUsages } from "./item-usages";
 

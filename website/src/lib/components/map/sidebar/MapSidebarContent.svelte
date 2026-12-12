@@ -17,19 +17,19 @@
     LevelFilter as LevelFilterType,
     LevelRanges,
     ZoneListItem,
-  } from "$lib/types/map";
-  import { ZONE_COLORS } from "$lib/map/config";
+  } from "#lib/types/map.ts";
+  import { ZONE_COLORS } from "#lib/map/config.ts";
   import {
     MARKER_COLORS,
     NPC_FACETS,
     markerRegistry,
     type MarkerSidebarSection,
-  } from "$lib/map/marker-registry";
+  } from "#lib/map/marker-registry.ts";
   import {
     toggleLayerVisibility,
     getToggleState,
     setAllLayers,
-  } from "$lib/map/visibility";
+  } from "#lib/map/visibility.ts";
 
   interface Props {
     visibility: LayerVisibility;

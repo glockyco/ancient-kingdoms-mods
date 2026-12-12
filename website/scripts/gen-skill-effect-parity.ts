@@ -18,11 +18,11 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { query } from "$lib/db.server";
-import { formatSkillEffect, type Skill } from "$lib/utils/formatSkillEffect";
-import { skillEffectInputs } from "$lib/skills/skillEffects.server";
-import { SKILLS_LIST_QUERY } from "$lib/skills/skillsListQuery";
-import type { SkillEffectParityCase } from "$lib/skills/skillEffectParity";
+import { query } from "#lib/db.server.ts";
+import { formatSkillEffect, type Skill } from "#lib/utils/formatSkillEffect.ts";
+import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
+import { SKILLS_LIST_QUERY } from "#lib/skills/skillsListQuery.ts";
+import type { SkillEffectParityCase } from "#lib/skills/skillEffectParity.ts";
 
 /** Numeric fields whose 0 the formatter reads differently from an absent value. */
 const MEANINGFUL_ZEROS = new Set<string>([

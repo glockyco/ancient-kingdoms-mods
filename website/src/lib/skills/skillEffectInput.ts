@@ -8,7 +8,7 @@ import type {
   LinearValue,
   SkillDetailView,
   SkillMechanicsSpec,
-} from "$lib/types/skills";
+} from "#lib/types/skills.ts";
 import {
   hasNonZeroField,
   NOTED_FIELDS,
@@ -16,22 +16,22 @@ import {
   type NotedField,
   type Skill,
   type SummaryNotes,
-} from "$lib/utils/formatSkillEffect";
+} from "#lib/utils/formatSkillEffect.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
-import { melodyBonus } from "$lib/calculation/bard";
+} from "#lib/utils/format.ts";
+import { melodyBonus } from "#lib/calculation/bard.ts";
 import {
   RANGER_ATTRIBUTE_MULTIPLIER,
   SONG_POWER_PER_CHARISMA,
   WISDOM_HEAL_OVER_TIME_SHARE,
-} from "$lib/calculation/combat";
+} from "#lib/calculation/combat.ts";
 import {
   damageFormulaStats,
   monsterDamageStats,
   skillMechanicsSpec,
-} from "$lib/utils/skillMechanics";
+} from "#lib/utils/skillMechanics.ts";
 import { damageDeductions } from "./damage-calculations";
 import {
   effectScalings,

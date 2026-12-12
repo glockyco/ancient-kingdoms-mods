@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { describe, expect, test } from "vitest";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import { getRadiantSeekerPageData } from "./radiant-seeker-page-data.server";
 
 describe("Radiant Seeker page data", () => {

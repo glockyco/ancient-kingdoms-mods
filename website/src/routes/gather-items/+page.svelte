@@ -9,23 +9,23 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import type {
     GatherItemListView,
     ResourceDropListView,
-  } from "$lib/types/gather-items";
-  import type { ResourceZoneInfo } from "$lib/queries/gather-items.server";
+  } from "#lib/types/gather-items.ts";
+  import type { ResourceZoneInfo } from "#lib/queries/gather-items.server.ts";
   import {
     formatGatheringRespawn,
     formatNumber,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
 
   let { data } = $props();
 

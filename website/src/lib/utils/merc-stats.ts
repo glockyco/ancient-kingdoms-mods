@@ -5,8 +5,8 @@ import {
   floorToInt,
   iround,
   multiplyF32,
-} from "$lib/calculation/unity-math";
-import type { StatId } from "$lib/generated/stat-vocabulary";
+} from "#lib/calculation/unity-math.ts";
+import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
 // merc-stats.ts — Pure mercenary stat-range math and hiring-cost helpers.
 // Source citations refer to Ancient Kingdoms server-scripts/*.cs.
@@ -76,7 +76,7 @@ export interface ClassDef {
 
 // Source: server-scripts/Utils.cs:GetRandomChar — class race pools.
 // Source: server-scripts/Player.cs:UpdateMercStatsByLevel — per-class attribute divisors.
-// Keys follow the site-wide class order (ALL_CLASS_IDS in $lib/utils/classes).
+// Keys follow the site-wide class order (ALL_CLASS_IDS in #lib/utils/classes.ts).
 export const CLASSES: Record<string, ClassDef> = {
   Warrior: {
     type: "Warrior",

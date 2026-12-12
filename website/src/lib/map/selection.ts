@@ -5,10 +5,10 @@ import type {
   NpcMapEntity,
   GatheringMapEntity,
   PortalMapEntity,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 import type { OverrideGroup, HighlightCategory } from "./resolve-selection";
 import { markerRegistry } from "./marker-registry";
-import type { EntityId } from "$lib/entities/registry";
+import type { EntityId } from "#lib/entities/registry.ts";
 
 /**
  * Stable empty array - use this instead of [] to avoid creating new references

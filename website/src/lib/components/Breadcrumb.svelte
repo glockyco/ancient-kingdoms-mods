@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { RouteId } from "$app/types";
 
-  import { canonicalUrl } from "$lib/seo/site";
+  import { canonicalUrl } from "#lib/seo/site.ts";
 
   export interface BreadcrumbItem {
     label: string;
@@ -53,7 +53,7 @@
 
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { serializeJsonLd } from "$lib/seo/jsonld";
+  import { serializeJsonLd } from "#lib/seo/jsonld.ts";
 
   let { items }: BreadcrumbProps = $props();
 

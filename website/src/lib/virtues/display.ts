@@ -10,7 +10,7 @@ import {
   sacrificeHealthBonus,
   valorDamageBonus,
   type VirtueId,
-} from "$lib/calculation/virtues";
+} from "#lib/calculation/virtues.ts";
 
 export interface VirtueTone {
   ring: string;

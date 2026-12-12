@@ -1,9 +1,9 @@
-import { acquisitionQuery } from "$lib/server/acquisition";
-import { getDb } from "$lib/db.server";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { loadAcquisitionItems } from "$lib/acquisition/items";
-import { summarizePrimaryRewards } from "$lib/utils/primary-rewards";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
+import { summarizePrimaryRewards } from "#lib/utils/primary-rewards.ts";
 
 interface SparkZone {
   zone_id: string;

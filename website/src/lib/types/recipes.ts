@@ -1,4 +1,4 @@
-import type { Season } from "$lib/data/seasonal-events";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 /**
  * Ingredient in a recipe

@@ -24,9 +24,9 @@ import {
   valorPoints,
   valorQuarryLevels,
   type VirtueId,
-} from "$lib/calculation/virtues";
-import type { VirtueRules } from "$lib/queries/virtues.server";
-import { formatNumber } from "$lib/utils/format";
+} from "#lib/calculation/virtues.ts";
+import type { VirtueRules } from "#lib/queries/virtues.server.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 
 export interface Reward {
   value: string;

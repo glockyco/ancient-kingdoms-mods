@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { query } from "$lib/db.server";
-import { formatSkillEffect } from "$lib/utils/formatSkillEffect";
+import { query } from "#lib/db.server.ts";
+import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
 import { skillEffectInputs, skillEffectSummaries } from "./skillEffects.server";
 
 function summary(id: string): string {

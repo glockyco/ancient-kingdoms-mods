@@ -1,14 +1,14 @@
-import { getDb, query, queryOne } from "$lib/db.server";
+import { getDb, query, queryOne } from "#lib/db.server.ts";
 import { ITEM_DETAIL_SELECT, type Item } from "./items";
-import type { ItemListView, ItemZoneInfo } from "$lib/types/items";
-import { itemListType } from "$lib/utils/format";
-import type { ItemListPayload } from "$lib/utils/item-list";
-import { loadAcquisition } from "$lib/server/acquisition";
+import type { ItemListView, ItemZoneInfo } from "#lib/types/items.ts";
+import { itemListType } from "#lib/utils/format.ts";
+import type { ItemListPayload } from "#lib/utils/item-list.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
 import {
   projectDirectGeometry,
   projectItemSeasons,
-} from "$lib/acquisition/projections";
-import type { Season } from "$lib/data/seasonal-events";
+} from "#lib/acquisition/projections.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 /**
  * Get all items with fields for list view (server-side, for prerendering).

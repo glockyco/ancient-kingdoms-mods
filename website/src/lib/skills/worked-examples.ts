@@ -1,14 +1,14 @@
-import { atRank } from "$lib/calculation/format";
-import { MAX_HEALTH } from "$lib/calculation/inputs";
-import { lifetapHeal, wildStrikeDamage } from "$lib/calculation/combat";
-import { damageOverTimeBonuses } from "$lib/calculation/combat-rules";
+import { atRank } from "#lib/calculation/format.ts";
+import { MAX_HEALTH } from "#lib/calculation/inputs.ts";
+import { lifetapHeal, wildStrikeDamage } from "#lib/calculation/combat.ts";
+import { damageOverTimeBonuses } from "#lib/calculation/combat-rules.ts";
 import {
   addF32,
   clamp,
   iround,
   multiplyF32,
-} from "$lib/calculation/unity-math";
-import type { LinearValue } from "$lib/types/skills";
+} from "#lib/calculation/unity-math.ts";
+import type { LinearValue } from "#lib/types/skills.ts";
 
 /*
  * Worked numbers for the skill rules that take one operation. The skill page

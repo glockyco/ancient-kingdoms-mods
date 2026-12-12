@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Database from "better-sqlite3";
-import { professionAttempt } from "$lib/acquisition/rules";
+import { professionAttempt } from "#lib/acquisition/rules.ts";
 import {
   assembleFishingRangeData,
   resolveFishingSourceRange,

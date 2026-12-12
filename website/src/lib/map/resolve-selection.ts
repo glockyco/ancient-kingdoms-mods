@@ -12,9 +12,9 @@ import type {
   AnyMapEntity,
   ParentZoneBoundary,
   GatheringMapEntity,
-} from "$lib/types/map";
-import { query } from "$lib/db";
-import type { EntityId } from "$lib/entities/registry";
+} from "#lib/types/map.ts";
+import { query } from "#lib/db.ts";
+import type { EntityId } from "#lib/entities/registry.ts";
 import { resolveMapEntityType } from "./selection";
 import {
   loadBrowserAcquisition,

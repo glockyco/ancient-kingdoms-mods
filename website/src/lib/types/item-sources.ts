@@ -1,9 +1,12 @@
-import type { AltarThresholds } from "$lib/calculation/altar";
-import type { ChestRewardRow } from "$lib/queries/chest-rewards";
-import type { CalculatedChestReward } from "$lib/calculation/chest-rewards";
-import type { FatecharmItem } from "$lib/utils/fatecharm";
-import type { Season } from "$lib/data/seasonal-events";
-import type { MarketDrawAssumptions, MarketLot } from "$lib/acquisition/types";
+import type { AltarThresholds } from "#lib/calculation/altar.ts";
+import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
+import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
+import type { FatecharmItem } from "#lib/utils/fatecharm.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import type {
+  MarketDrawAssumptions,
+  MarketLot,
+} from "#lib/acquisition/types.ts";
 
 /** Page-facing source and usage rows assembled from the canonical acquisition model. */
 

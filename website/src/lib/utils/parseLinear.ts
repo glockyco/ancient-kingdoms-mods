@@ -1,4 +1,4 @@
-import type { LinearValue } from "$lib/types/skills";
+import type { LinearValue } from "#lib/types/skills.ts";
 
 /** Parse a JSON TEXT column into a LinearValue. Returns null for absent, invalid, or all-zero values. */
 export function parseLinear(value: unknown): LinearValue | null {

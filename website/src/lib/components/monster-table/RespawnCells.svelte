@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { RespawnInfo } from "$lib/types/respawn";
+  import type { RespawnInfo } from "#lib/types/respawn.ts";
   import {
     formatRespawnTime,
     formatRespawnChance,
     formatSpecialSpawn,
-  } from "$lib/utils/respawn";
+  } from "#lib/utils/respawn.ts";
 
   interface Props {
     columnId: string;

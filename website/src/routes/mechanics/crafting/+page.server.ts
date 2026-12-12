@@ -1,9 +1,9 @@
-import { getDb } from "$lib/db.server";
-import { CODE_DEFINED_RULES } from "$lib/acquisition/rules";
+import { getDb } from "#lib/db.server.ts";
+import { CODE_DEFINED_RULES } from "#lib/acquisition/rules.ts";
 import {
   getItemLinkData,
   type ItemLinkData,
-} from "$lib/server/entity-image-paths";
+} from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

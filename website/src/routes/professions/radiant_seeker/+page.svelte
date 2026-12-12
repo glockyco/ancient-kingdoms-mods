@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import MasteryCurve from "$lib/components/professions/MasteryCurve.svelte";
-  import ProfessionHeader from "$lib/components/professions/ProfessionHeader.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import {
     PROFESSION_MECHANICS,
     linearProcChance,
     skillGainChance,
-  } from "$lib/data/professions/mechanics";
+  } from "#lib/data/professions/mechanics.ts";
   import HeartPulse from "@lucide/svelte/icons/heart-pulse";
   import Shield from "@lucide/svelte/icons/shield";
   import Sparkles from "@lucide/svelte/icons/sparkles";

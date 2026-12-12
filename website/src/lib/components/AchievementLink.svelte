@@ -1,6 +1,6 @@
 <script lang="ts">
   import Trophy from "@lucide/svelte/icons/trophy";
-  import { achievementAnchor } from "$lib/data/achievements/relationships";
+  import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
 
   let {
     achievementId,

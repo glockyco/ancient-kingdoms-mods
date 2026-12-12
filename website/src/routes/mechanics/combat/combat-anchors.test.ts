@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { expect, test } from "vitest";
-import { outlineIds } from "$lib/components/reference/outline";
+import { outlineIds } from "#lib/components/reference/outline.ts";
 import { COMBAT_OUTLINE } from "./outline";
 
 const here = new URL(".", import.meta.url).pathname;

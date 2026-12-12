@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
-  import { formatNumber, formatRange } from "$lib/utils/format";
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
@@ -25,8 +25,8 @@
     alchemySkillGainChancePercent,
     alchemySkillGainRange,
     alchemySuccessPercent,
-  } from "$lib/utils/alchemy";
-  import { Input } from "$lib/components/ui/input";
+  } from "#lib/utils/alchemy.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
 
   let { data } = $props();
 

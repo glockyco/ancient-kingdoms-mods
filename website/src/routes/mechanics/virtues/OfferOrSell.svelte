@@ -2,9 +2,9 @@
   import {
     SACRIFICE_GOLD_PER_POINT,
     sacrificeItemPoints,
-  } from "$lib/calculation/virtues";
-  import type { OfferableItem } from "$lib/queries/virtues.server";
-  import { formatNumber, getQualityTextColorClass } from "$lib/utils/format";
+  } from "#lib/calculation/virtues.ts";
+  import type { OfferableItem } from "#lib/queries/virtues.server.ts";
+  import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
 
   let { items }: { items: OfferableItem[] } = $props();
 

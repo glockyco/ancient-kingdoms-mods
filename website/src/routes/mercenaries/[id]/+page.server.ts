@@ -1,5 +1,5 @@
-import { getMercenaryIds } from "$lib/queries/pets.server";
-import { loadMercenaryPage } from "$lib/server/pet-page";
+import { getMercenaryIds } from "#lib/queries/pets.server.ts";
+import { loadMercenaryPage } from "#lib/server/pet-page.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 
 export const prerender = true;

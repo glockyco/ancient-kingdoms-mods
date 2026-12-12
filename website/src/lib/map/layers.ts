@@ -19,7 +19,7 @@ import {
   type HouseMapEntity,
   type MarketStallMapEntity,
   type ShrineMapEntity,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 import type { ZoneFocusedData } from "./zone-filter";
 import { isAnyNpcTypeVisible } from "./visibility";
 import {

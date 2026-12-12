@@ -1,9 +1,9 @@
-import { statName } from "$lib/stats";
-import type { Calculation } from "$lib/types/calculation";
-import { f32, iround, multiplyF32 } from "$lib/calculation/unity-math";
-import { CLASSES, RACES } from "$lib/utils/merc-stats";
-import type { ClassResult, Curves } from "$lib/utils/merc-stats";
-import { formatNumber, formatPercent } from "$lib/utils/format";
+import { statName } from "#lib/stats.ts";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { f32, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { CLASSES, RACES } from "#lib/utils/merc-stats.ts";
+import type { ClassResult, Curves } from "#lib/utils/merc-stats.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 
 // Source: server-scripts/Player.cs:12968-13023,13377-13397,UpdateMercStatsByLevel; server-scripts/Health.cs:MaxBeforeRealmScaling; server-scripts/Mana.cs:28-41; server-scripts/Strength.cs:15-17; server-scripts/Intelligence.cs:36-38 — saved multipliers and shared combat rolls combine with current attributes and veteran totals.
 export function mercenaryStats(

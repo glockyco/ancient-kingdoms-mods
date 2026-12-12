@@ -5,42 +5,42 @@
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import { calculateMethodProbabilities } from "$lib/acquisition/rules";
-  import { commonItemProbability } from "$lib/utils/primary-rewards";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import { calculateMethodProbabilities } from "#lib/acquisition/rules.ts";
+  import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
   import type {
     GatheringResourceDrop,
     GatheringResourceSpawn,
-  } from "$lib/types/gather-items";
+  } from "#lib/types/gather-items.ts";
   import {
     formatPercent as formatFraction,
     formatDuration,
     formatNumber,
     getQualityTextColorClass,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import {
     fishFallbackPoolForSpotTier,
     fishingMasteryGainChance,
     fishingMasteryGainRange,
     fishingSpotSuccessChance,
     type FishPoolItem,
-  } from "$lib/utils/fishing";
+  } from "#lib/utils/fishing.ts";
   import {
     PROFESSION_MECHANICS,
     isEffortlessAtTier,
     linearProcChance,
     rawTierSuccessChance,
     skillGainChance,
-  } from "$lib/data/professions/mechanics";
-  import { rawMiningSuccessChance } from "$lib/utils/mining";
-  import { QUALITY_NAMES } from "$lib/constants/quality";
+  } from "#lib/data/professions/mechanics.ts";
+  import { rawMiningSuccessChance } from "#lib/utils/mining.ts";
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
   import Key from "@lucide/svelte/icons/key";
   import Package from "@lucide/svelte/icons/package";
   import ListTree from "@lucide/svelte/icons/list-tree";

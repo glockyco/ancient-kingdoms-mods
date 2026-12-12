@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { statName } from "$lib/stats";
-  import RoundedTerm from "$lib/components/RoundedTerm.svelte";
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import RefTable from "$lib/components/reference/RefTable.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
+  import { statName } from "#lib/stats.ts";
+  import RoundedTerm from "#lib/components/RoundedTerm.svelte";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
   import {
     advantageCalculation,
     characterDamageCalculation,
     pipelineCalculation,
-  } from "$lib/calculation/combat-rules";
+  } from "#lib/calculation/combat-rules.ts";
   import {
     compassionHealingBonus,
     valorDamageBonus,
-  } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
+  } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
 </script>
 
 <Chapter id="damage">

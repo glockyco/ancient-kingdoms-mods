@@ -2,7 +2,7 @@
   import { toggleMode, mode } from "mode-watcher";
   import Sun from "@lucide/svelte/icons/sun";
   import Moon from "@lucide/svelte/icons/moon";
-  import { Button } from "$lib/components/ui/button";
+  import { Button } from "#lib/components/ui/button/index.ts";
 </script>
 
 <Button

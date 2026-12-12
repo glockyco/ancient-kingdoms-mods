@@ -1,10 +1,13 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import { getClassConfig, getResourceDisplayName } from "$lib/utils/classes";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import {
+    getClassConfig,
+    getResourceDisplayName,
+  } from "#lib/utils/classes.ts";
   import Shield from "@lucide/svelte/icons/shield";
   import Swords from "@lucide/svelte/icons/swords";
   import BookOpen from "@lucide/svelte/icons/book-open";
@@ -13,8 +16,8 @@
   import Music from "@lucide/svelte/icons/music";
   import Crosshair from "@lucide/svelte/icons/crosshair";
   import Skull from "@lucide/svelte/icons/skull";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import { base } from "$app/paths";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
 
   let { data } = $props();
 
@@ -97,7 +100,7 @@
               >
                 <EntityIcon
                   src={classData.visual_public_path
-                    ? `${base}/${classData.visual_public_path}`
+                    ? generatedImageAsset(classData.visual_public_path)
                     : null}
                   alt={`${classData.name} class icon`}
                   fallback={ClassIcon}

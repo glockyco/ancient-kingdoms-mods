@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { formatLinear } from "$lib/skills/skill-format";
-  import { deathBloomCalculation } from "$lib/skills/calculations";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { formatLinear } from "#lib/skills/skill-format.ts";
+  import { deathBloomCalculation } from "#lib/skills/calculations.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

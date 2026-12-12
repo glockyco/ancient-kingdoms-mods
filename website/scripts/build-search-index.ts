@@ -11,9 +11,9 @@
 import Database from "better-sqlite3";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createSearchPayload } from "$lib/search/engine";
-import { tokenize } from "$lib/search/normalize";
-import { buildSearchDocuments } from "$lib/server/search/documents";
+import { createSearchPayload } from "#lib/search/engine.ts";
+import { tokenize } from "#lib/search/normalize.ts";
+import { buildSearchDocuments } from "#lib/server/search/documents.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const source = new Database(resolve(root, "data/compendium.db"), {

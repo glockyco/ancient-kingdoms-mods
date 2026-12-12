@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatPercent } from "$lib/utils/format";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
+  import { formatPercent } from "#lib/utils/format.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import {
     EXAMPLE_SCROLL_MASTERY,
     scrollRank,
-  } from "$lib/skills/worked-examples";
+  } from "#lib/skills/worked-examples.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

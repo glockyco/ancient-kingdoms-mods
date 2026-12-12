@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import Hammer from "@lucide/svelte/icons/hammer";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import ChefHat from "@lucide/svelte/icons/chef-hat";

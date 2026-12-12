@@ -1,13 +1,13 @@
 import type Database from "better-sqlite3";
-import { getDb, query } from "$lib/db.server";
-import { loadAcquisition } from "$lib/server/acquisition";
-import type { ProviderRef } from "$lib/acquisition/types";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getDb, query } from "#lib/db.server.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import type { ProviderRef } from "#lib/acquisition/types.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import {
   chestRewardFields,
   primaryRewardFields,
-} from "$lib/server/world-acquisition";
-import { commonItemProbability } from "$lib/utils/primary-rewards";
+} from "#lib/server/world-acquisition.ts";
+import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
 import type {
   GatherItemListView,
   GatheringResource,
@@ -16,7 +16,7 @@ import type {
   Chest,
   GatherItemDetail,
   ResourceDropListView,
-} from "$lib/types/gather-items";
+} from "#lib/types/gather-items.ts";
 
 function hasVisualAssetsTable(db: Database.Database): boolean {
   return Boolean(

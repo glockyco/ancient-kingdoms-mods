@@ -1,8 +1,8 @@
 <!-- Source: server-scripts/Combat.cs:damage — Attack Power debuffs such as Gouge scale the target's Attack Power. -->
 <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — a skill adds its listed damage to that Attack Power afterwards, so the debuff never reduces the added damage. -->
 <script lang="ts">
-  import { iround, multiplyF32 } from "$lib/calculation/unity-math";
-  import { formatNumber as number } from "$lib/utils/format";
+  import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+  import { formatNumber as number } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

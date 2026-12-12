@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import * as Card from "$lib/components/ui/card";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import {
     FACTION_ACCENTS,
     FACTION_ACCENT_FALLBACK,
-  } from "$lib/constants/factions";
+  } from "#lib/constants/factions.ts";
 
   let { data } = $props();
 
