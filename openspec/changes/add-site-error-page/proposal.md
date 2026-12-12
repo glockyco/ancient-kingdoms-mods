@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-`website/src/routes/+error.svelte`, the shared layout and search interface, and the Cloudflare adapter's static-asset/Worker boundary. Changes to Wrangler routing are needed only if a built and deployed error-path check shows that document misses do not reach SvelteKit.
+`website/src/routes/+error.svelte`, the shared layout and search interface, and the Cloudflare adapter's static-asset and Worker boundary. Change asset routing only if checks against the build or the deployment show that document misses do not reach SvelteKit.

@@ -5,6 +5,6 @@
 
 ## 2. Delivery and status
 
-- [ ] 2.1 Build the Cloudflare adapter output and inspect `website/wrangler.toml`, its asset manifest, and Worker routing. Request a never-existing path and a previously valid but now absent HTML path. Verify each serves the root error interface with HTTP 404 after the asset miss, without forcing all assets through the Worker.
-- [ ] 2.2 Exercise a controlled Worker-rendered 500 and confirm its safe message and original status. Verify missing JS and image assets remain resource 404s, not HTML documents.
+- [ ] 2.1 Inspect `website/cloudflare.config.ts` and the generated `worker.config.json` and `bundle/index.js` under `website/.cloudflare/output/v1/workers/default`. In the built preview, navigate to a never-existing URL and a previously valid but now absent document URL. Verify each returns the root error interface with HTTP 404 and matching assets still bypass the Worker.
+- [ ] 2.2 Exercise a controlled Worker-rendered 500 and confirm its safe message and original status. Verify missing JavaScript, CSS, and image subresources return non-HTML 404s using browser requests with the corresponding fetch destinations.
 - [ ] 2.3 Add a focused regression check for the observable 404/500 response and no-JavaScript navigation. Run only that check, then verify the unknown-path HTTP response on the deployed custom domain before closing the change.

@@ -21,4 +21,4 @@ None.
 
 ## Impact
 
-`website/svelte.config.js`, `website/src/app.html`, `website/_headers`, the Worker response boundary, and security verification. The apex directory site is read-only evidence for frame permissions; it is not changed.
+`website/vite.config.ts`, `website/src/app.html`, `website/_headers`, the SvelteKit server response boundary, and security verification. Use the apex directory site only to check frame permissions.
