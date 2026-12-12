@@ -86,7 +86,7 @@ jobs:
           path: HotRepl
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.x
+          dotnet-version: 11.x
       - name: Build HotRepl Core
         run: dotnet build HotRepl/src/HotRepl.Core/HotRepl.Core.csproj --framework netstandard2.1
       - name: Tests
