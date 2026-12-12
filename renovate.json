@@ -10,10 +10,15 @@
       "allowedVersions": "<7.0.0 || >=7.1.0"
     },
     {
-      "description": "deck.gl and luma.gl release as one rendering suite. pnpm-workspace.yaml pins luma.gl because deck.gl 9.3 accepts luma.gl 9.4, which fails its shader assertions, so both must move in one update.",
+      "description": "Update deck.gl and luma.gl together so the luma.gl overrides in pnpm-workspace.yaml stay compatible with deck.gl.",
       "groupName": "deck.gl",
       "matchManagers": ["npm"],
       "matchPackageNames": ["/^@deck\\.gl\\//", "/^@luma\\.gl\\//"]
+    },
+    {
+      "description": "deck.gl 9.4 requires luma.gl 9.4. The site build fails with luma.gl 10 because glTF 9.4 imports MaterialFactory from luma.gl engine. Remove this rule when a stable deck.gl release supports luma.gl 10, and update the suites together (https://github.com/visgl/deck.gl/releases).",
+      "matchPackageNames": ["/^@luma\\.gl\\//"],
+      "allowedVersions": "<10.0.0-0"
     }
   ]
 }
