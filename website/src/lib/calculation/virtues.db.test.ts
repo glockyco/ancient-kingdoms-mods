@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Database from "better-sqlite3";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import {
   VIRTUE_IDS,
   compassionHealingBonus,

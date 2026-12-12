@@ -1,26 +1,29 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
-  import { virtueHref } from "$lib/virtues/display";
-  import { formatNumber } from "$lib/utils/format";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import type { QuestItemTarget, RedactedQuestTarget } from "$lib/types/quests";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import AchievementReward from "$lib/components/AchievementReward.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import ClassPills from "$lib/components/ClassPills.svelte";
-  import FactionLink from "$lib/components/FactionLink.svelte";
-  import QuestChainGraph from "$lib/components/QuestChainGraph.svelte";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import { seasonInSentence } from "$lib/data/seasonal-events";
-  import * as Tabs from "$lib/components/ui/tabs";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import { virtueHref } from "#lib/virtues/display.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import type {
+    QuestItemTarget,
+    RedactedQuestTarget,
+  } from "#lib/types/quests.ts";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import AchievementReward from "#lib/components/AchievementReward.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import ClassPills from "#lib/components/ClassPills.svelte";
+  import FactionLink from "#lib/components/FactionLink.svelte";
+  import QuestChainGraph from "#lib/components/QuestChainGraph.svelte";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import { seasonInSentence } from "#lib/data/seasonal-events.ts";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import Scroll from "@lucide/svelte/icons/scroll";
   import Target from "@lucide/svelte/icons/target";
   import Gift from "@lucide/svelte/icons/gift";

@@ -1,4 +1,4 @@
-import { formatDuration, formatPercent } from "$lib/utils/format";
+import { formatDuration, formatPercent } from "#lib/utils/format.ts";
 
 /** Reader-facing names of the market's lists, keyed by exported list id. */
 export const MARKET_LIST_NAMES: Readonly<Record<string, string>> = {

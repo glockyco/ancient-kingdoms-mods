@@ -1,5 +1,5 @@
-import type { Calculation } from "$lib/types/calculation";
-import { formatDuration, formatPercent } from "$lib/utils/format";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { formatDuration, formatPercent } from "#lib/utils/format.ts";
 import { situational } from "./inputs";
 
 // Source: server-scripts/Monster.cs:UpdateServer_DEAD,OnDeath — failed independent rolls restart the respawn timer; the first deadline also includes corpse time. Odds and average waits are derived from these rolls for non-summoned rares in an active zone.

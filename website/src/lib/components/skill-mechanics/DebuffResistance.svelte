@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { immuneDebuffBypass } from "$lib/skills/skill-facts";
+  import { immuneDebuffBypass } from "#lib/skills/skill-facts.ts";
   import { getMechanicsContext } from "./context";
-  import { statName } from "$lib/stats";
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
+  import { statName } from "#lib/stats.ts";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
   import ResistChance from "./ResistChance.svelte";
 
   const mechanics = getMechanicsContext();

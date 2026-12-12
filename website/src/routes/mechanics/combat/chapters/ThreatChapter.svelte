@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import { threatCalculation } from "$lib/calculation/combat-rules";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import { threatCalculation } from "#lib/calculation/combat-rules.ts";
 </script>
 
 <Chapter id="threat">

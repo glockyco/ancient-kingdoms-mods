@@ -1,6 +1,6 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import type { ZonesPageData, ZoneListView } from "$lib/types/zones";
+import type { ZonesPageData, ZoneListView } from "#lib/types/zones.ts";
 import { fishingSpotBaseId } from "../../../scripts/gathering-resource-ids.mjs";
 
 export const prerender = true;

@@ -1,21 +1,21 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { loadBestPickaxe } from "$lib/server/item-sources";
-import { loadAcquisitionItems } from "$lib/acquisition/items";
-import type { MethodView } from "$lib/acquisition/types";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { loadBestPickaxe } from "#lib/server/item-sources.ts";
+import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
+import type { MethodView } from "#lib/acquisition/types.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
   groupItemSourceSummaries,
   type ItemSourceSummary,
-} from "$lib/server/item-source-summary";
-import { summarizePrimaryRewards } from "$lib/utils/primary-rewards";
+} from "#lib/server/item-source-summary.ts";
+import { summarizePrimaryRewards } from "#lib/utils/primary-rewards.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
+} from "#lib/acquisition/rules.ts";
 
 export const prerender = true;
 

@@ -1,7 +1,7 @@
-import type { ClassSkill } from "$lib/queries/classes.server";
-import type { Curves } from "$lib/utils/merc-stats";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import type { StatId } from "$lib/generated/stat-vocabulary";
+import type { ClassSkill } from "#lib/queries/classes.server.ts";
+import type { Curves } from "#lib/utils/merc-stats.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
 export type PetKind = "Mercenary" | "Companion" | "Familiar";
 

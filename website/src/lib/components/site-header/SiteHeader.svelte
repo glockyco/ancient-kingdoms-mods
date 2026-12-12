@@ -1,26 +1,24 @@
-<!--
-  The site bar: the compendium mark, the most visited destinations, and one
-  Browse panel that names every overview page. Browse is a native disclosure, so
-  the menu works without JavaScript. With JavaScript, Escape, an outside click,
-  focus leaving the menu, or a navigation closes it.
--->
 <script lang="ts">
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import { tick } from "svelte";
-  import EntityGlyph from "$lib/components/EntityGlyph.svelte";
-  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
-  import SteamIcon from "$lib/components/SteamIcon.svelte";
-  import DiscordIcon from "$lib/components/DiscordIcon.svelte";
-  import KofiIcon from "$lib/components/KofiIcon.svelte";
-  import SearchButton from "$lib/components/search/SearchButton.svelte";
-  import HomeLayoutToggle from "$lib/components/home/HomeLayoutToggle.svelte";
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
+  import SteamIcon from "#lib/components/SteamIcon.svelte";
+  import DiscordIcon from "#lib/components/DiscordIcon.svelte";
+  import KofiIcon from "#lib/components/KofiIcon.svelte";
+  import SearchButton from "#lib/components/search/SearchButton.svelte";
+  import HomeLayoutToggle from "#lib/components/home/HomeLayoutToggle.svelte";
   import CompendiumSwitcher from "./CompendiumSwitcher.svelte";
-  import { DISCORD_URL, KOFI_URL, STEAM_GUIDE_URL } from "$lib/constants/links";
+  import {
+    DISCORD_URL,
+    KOFI_URL,
+    STEAM_GUIDE_URL,
+  } from "#lib/constants/links.ts";
   import {
     BROWSE_GROUPS,
     PRIMARY_LINKS,
-  } from "$lib/navigation/site-navigation";
+  } from "#lib/navigation/site-navigation.ts";
 
   /**
    * `search` is false on a page that shows its own search field, so a page
@@ -114,9 +112,17 @@
   // The first load counts as a navigation too. It keeps a menu that a reader
   // opened before the page became interactive.
   afterNavigate((navigation) => {
+    if (navigation.shallow && navigation.type === "goto") return;
     if (navigation.type !== "enter") closeBrowse();
   });
 </script>
+
+<!--
+  The site bar: the compendium mark, the most visited destinations, and one
+  Browse panel that names every overview page. Browse is a native disclosure, so
+  the menu works without JavaScript. With JavaScript, Escape, an outside click,
+  focus leaving the menu, or a navigation closes it.
+-->
 
 <header class="bar">
   <!-- The bar shares the container of the overview pages, so the brand lines

@@ -1,6 +1,6 @@
-import type { Calculation } from "$lib/types/calculation";
-import { addF32, clamp, multiplyF32 } from "$lib/calculation/unity-math";
-import { formatNumber, formatPercent } from "$lib/utils/format";
+import type { Calculation } from "#lib/types/calculation.ts";
+import { addF32, clamp, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 import { situational } from "./inputs";
 
 // Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount — each target adds 0.0002 × min(50, account kills) in float, and the sum is clamped between 0 and 1.

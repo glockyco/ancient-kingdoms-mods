@@ -1,11 +1,11 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import type { ObtainabilityNode } from "$lib/types/recipes";
+import type { ObtainabilityNode } from "#lib/types/recipes.ts";
 import {
   getRecipeDefinitions,
   buildRecipeObtainabilityTree,
-} from "$lib/server/obtainability";
-import { statField, statFieldName } from "$lib/stats";
+} from "#lib/server/obtainability.ts";
+import { statField, statFieldName } from "#lib/stats.ts";
 
 export const prerender = true;
 

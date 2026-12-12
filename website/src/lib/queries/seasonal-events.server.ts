@@ -1,4 +1,4 @@
-import { acquisitionQuery } from "$lib/server/acquisition";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import type Database from "better-sqlite3";
 import type { DataRow, MethodView } from "../acquisition/types";
 import { loadAcquisition } from "../server/acquisition";

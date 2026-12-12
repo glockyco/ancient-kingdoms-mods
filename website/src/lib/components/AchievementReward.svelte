@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { achievementAnchor } from "$lib/data/achievements/relationships";
-  import type { LinkedAchievement } from "$lib/types/achievements";
+  import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
+  import type { LinkedAchievement } from "#lib/types/achievements.ts";
 
   let { achievements }: { achievements: LinkedAchievement[] } = $props();
 </script>

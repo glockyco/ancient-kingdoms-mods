@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getActiveQuestFlags, type QuestFlag } from "$lib/utils/quests";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  import { getActiveQuestFlags, type QuestFlag } from "#lib/utils/quests.ts";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Star from "@lucide/svelte/icons/star";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import CalendarClock from "@lucide/svelte/icons/calendar-clock";

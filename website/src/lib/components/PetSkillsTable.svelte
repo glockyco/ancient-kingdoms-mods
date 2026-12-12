@@ -5,15 +5,15 @@
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import Zap from "@lucide/svelte/icons/zap";
   import {
     formatLinearDuration,
     formatLinearValue,
-  } from "$lib/utils/formatSkillEffect";
-  import type { ClassSkill } from "$lib/queries/classes.server";
-  import { formatNumber } from "$lib/utils/format";
+  } from "#lib/utils/formatSkillEffect.ts";
+  import type { ClassSkill } from "#lib/queries/classes.server.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   let { skills, urlKey }: { skills: ClassSkill[]; urlKey: string } = $props();
 

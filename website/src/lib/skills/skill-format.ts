@@ -1,10 +1,10 @@
-import { formatPercent as formatCalculationPercent } from "$lib/calculation/format";
-import type { LinearValue } from "$lib/types/skills";
+import { formatPercent as formatCalculationPercent } from "#lib/calculation/format.ts";
+import type { LinearValue } from "#lib/types/skills.ts";
 import {
   formatLinearDuration as formatSkillLinearDuration,
   formatLinearPercent as formatSkillLinearPercent,
   formatLinearValueWithUnit,
-} from "$lib/utils/formatSkillEffect";
+} from "#lib/utils/formatSkillEffect.ts";
 
 // Source: server-scripts/ScrollItem.cs:UseAfterCast — exact half-ranks round to even, so odd ranks require mastery above the half-rank threshold.
 export function formatMasteryNeeded(rank: number): string {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MercenaryDetail from "$lib/components/MercenaryDetail.svelte";
+  import MercenaryDetail from "#lib/components/MercenaryDetail.svelte";
 
   let { data } = $props();
 </script>

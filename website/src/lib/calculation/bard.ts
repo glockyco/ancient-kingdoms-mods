@@ -1,12 +1,12 @@
-import type { Calculation, CalculationInput } from "$lib/types/calculation";
+import type { Calculation, CalculationInput } from "#lib/types/calculation.ts";
 import {
   addF32,
   clamp,
   f32,
   iround,
   multiplyF32,
-} from "$lib/calculation/unity-math";
-import { formatNumber, formatPercent } from "$lib/utils/format";
+} from "#lib/calculation/unity-math.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 import {
   DEFENSE_RATES,
   LEVEL_TERM_PER_LEVEL,

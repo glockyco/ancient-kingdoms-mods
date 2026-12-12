@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import { SOURCE_TYPE_CONFIG } from "$lib/constants/source-types";
-  import type { Season } from "$lib/data/seasonal-events";
+  import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
+  import type { Season } from "#lib/data/seasonal-events.ts";
 
   export interface SourceLinkGroup {
     type: keyof typeof SOURCE_TYPE_CONFIG;
@@ -10,7 +10,7 @@
 
 <script lang="ts">
   import SeasonLabel from "./SeasonLabel.svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   interface Props {
     groups: SourceLinkGroup[];
     /**

@@ -1,10 +1,10 @@
-import { getDb } from "$lib/db.server";
-import { getItemLinkData } from "$lib/server/entity-image-paths";
-import { createListPagination } from "$lib/server/list-pagination";
+import { getDb } from "#lib/db.server.ts";
+import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
+import { createListPagination } from "#lib/server/list-pagination.ts";
 import {
   getChestsList,
   getAllChestDrops,
-} from "$lib/queries/gather-items.server";
+} from "#lib/queries/gather-items.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

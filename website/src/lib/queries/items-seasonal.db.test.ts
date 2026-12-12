@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getItemListPayload } from "./items.server";
-import { pageItems, ITEMS_PAGE_SIZE } from "$lib/utils/item-list";
+import { pageItems, ITEMS_PAGE_SIZE } from "#lib/utils/item-list.ts";
 
 const payload = await getItemListPayload();
 

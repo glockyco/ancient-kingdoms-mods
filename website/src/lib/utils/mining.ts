@@ -3,7 +3,7 @@ import {
   isEffortlessAtTier,
   rawTierSuccessChance,
   skillGainChance,
-} from "$lib/data/professions/mechanics";
+} from "#lib/data/professions/mechanics.ts";
 
 const mechanics = PROFESSION_MECHANICS.mining;
 

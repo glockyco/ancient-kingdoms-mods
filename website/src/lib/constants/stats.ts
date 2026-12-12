@@ -1,5 +1,5 @@
-import type { StatId } from "$lib/generated/stat-vocabulary";
-import { ITEM_STAT_FIELDS } from "$lib/constants/items";
+import type { StatId } from "#lib/generated/stat-vocabulary.ts";
+import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
 
 const ITEM_FIELDS_BY_STAT = Object.fromEntries(
   ITEM_STAT_FIELDS.map((field) => [field.stat, field.field]),

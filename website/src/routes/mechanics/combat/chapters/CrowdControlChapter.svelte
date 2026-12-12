@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Panel from "$lib/components/reference/Panel.svelte";
-  import RefTable from "$lib/components/reference/RefTable.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Panel from "#lib/components/reference/Panel.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
 </script>
 
 <Chapter id="crowd-control">

@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import type { CrawlablePagination } from "$lib/components/ui/data-table/crawlable-pagination";
+import type { CrawlablePagination } from "#lib/components/ui/data-table/crawlable-pagination.ts";
 
 interface ListRouteEvent {
   params: Record<string, string | undefined>;

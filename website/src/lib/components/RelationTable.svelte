@@ -7,9 +7,9 @@
     type Header,
     type Row,
     type SortingState,
-  } from "$lib/components/ui/data-table";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import { formatNumber } from "$lib/utils/format";
+  } from "#lib/components/ui/data-table/index.ts";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   type MapTarget = Pick<
     ComponentProps<typeof MapLink>,

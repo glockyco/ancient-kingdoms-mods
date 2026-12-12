@@ -4,7 +4,7 @@
   even number.
 -->
 <script lang="ts">
-  import * as Popover from "$lib/components/ui/popover";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
 
   let { text = "rounded" }: { text?: string } = $props();
 

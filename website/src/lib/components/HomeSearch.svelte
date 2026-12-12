@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SearchShortcut from "$lib/components/search/SearchShortcut.svelte";
-  import { openSearchPalette } from "$lib/search/palette-state.svelte";
+  import SearchShortcut from "#lib/components/search/SearchShortcut.svelte";
+  import { openSearchPalette } from "#lib/search/palette-state.svelte.ts";
   import Search from "@lucide/svelte/icons/search";
 </script>
 

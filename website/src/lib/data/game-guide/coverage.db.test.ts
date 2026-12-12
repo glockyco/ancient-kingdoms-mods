@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { createHash } from "node:crypto";
-import { missingAnchors } from "$lib/testing/route-anchors";
+import { missingAnchors } from "#lib/testing/route-anchors.ts";
 import { describe, expect, test } from "vitest";
 import { guideCoverage } from "./coverage";
 

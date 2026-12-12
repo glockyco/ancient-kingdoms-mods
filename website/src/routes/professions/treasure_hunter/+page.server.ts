@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import {
   CHEST_REWARDS_QUERY,
   assembleChests,
   type ChestRewardRow,
-} from "$lib/queries/chest-rewards";
-import type { ChestDefinition } from "$lib/calculation/chest-rewards";
+} from "#lib/queries/chest-rewards.ts";
+import type { ChestDefinition } from "#lib/calculation/chest-rewards.ts";
 
 export const prerender = true;
 

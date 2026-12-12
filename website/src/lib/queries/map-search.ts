@@ -1,13 +1,16 @@
-import { query } from "$lib/db";
-import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
-import { TRAP_TYPE_LABELS, type TrapType } from "$lib/constants/traps";
+import { query } from "#lib/db.ts";
+import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
+import { TRAP_TYPE_LABELS, type TrapType } from "#lib/constants/traps.ts";
 import {
   searchEntities,
   type SearchKind,
   type SearchResult,
-} from "$lib/search/search";
-import { loadBrowserAcquisition, itemMapLocations } from "$lib/map/acquisition";
-import { projectMonsterLoot } from "$lib/acquisition/projections";
+} from "#lib/search/search.ts";
+import {
+  loadBrowserAcquisition,
+  itemMapLocations,
+} from "#lib/map/acquisition.ts";
+import { projectMonsterLoot } from "#lib/acquisition/projections.ts";
 
 export interface MapSearchBounds {
   minX: number;

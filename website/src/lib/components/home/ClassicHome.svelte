@@ -4,11 +4,11 @@
   site header; see HomeLayoutToggle.
 -->
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
-  import GameVersionBanner from "$lib/components/GameVersionBanner.svelte";
-  import HomeSearch from "$lib/components/HomeSearch.svelte";
-  import { HOME_COUNTS } from "$lib/generated/home-counts";
-  import { MECHANICS_GROUPS } from "$lib/data/mechanics";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import GameVersionBanner from "#lib/components/GameVersionBanner.svelte";
+  import HomeSearch from "#lib/components/HomeSearch.svelte";
+  import { HOME_COUNTS } from "#lib/generated/home-counts.ts";
+  import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
   import Gem from "@lucide/svelte/icons/gem";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Skull from "@lucide/svelte/icons/skull";
@@ -30,7 +30,7 @@
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import Shield from "@lucide/svelte/icons/shield";
 
-  import type { GameVersionResult } from "$lib/steam-news-parser";
+  import type { GameVersionResult } from "#lib/steam-news-parser.ts";
 
   let { live, checkedAt }: { live: GameVersionResult; checkedAt: string } =
     $props();

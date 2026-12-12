@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { describe, expect, test } from "vitest";
-import { calculateChestRewards } from "$lib/calculation/chest-rewards";
+import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
 import {
   assembleChests,
   CHEST_REWARDS_QUERY,

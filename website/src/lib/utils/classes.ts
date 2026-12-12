@@ -1,4 +1,4 @@
-import { statName } from "$lib/stats";
+import { statName } from "#lib/stats.ts";
 
 /**
  * Player class configuration for display throughout the site.

@@ -1,5 +1,5 @@
-import { query, queryOne } from "$lib/db.server";
-import type { ZoneEventRegion } from "$lib/types/zones";
+import { query, queryOne } from "#lib/db.server.ts";
+import type { ZoneEventRegion } from "#lib/types/zones.ts";
 
 export interface RegionalEventSettings {
   enabled: number;

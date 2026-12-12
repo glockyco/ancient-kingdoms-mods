@@ -1,11 +1,11 @@
 <script lang="ts">
   import Skull from "@lucide/svelte/icons/skull";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

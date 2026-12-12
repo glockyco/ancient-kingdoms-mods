@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatLinear } from "$lib/skills/skill-format";
+  import { formatLinear } from "#lib/skills/skill-format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

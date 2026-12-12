@@ -8,7 +8,7 @@ import {
   seasonIncludes,
   seasonInSentence,
 } from "../data/seasonal-events";
-import { formatNumber, toRomanNumeral } from "$lib/utils/format";
+import { formatNumber, toRomanNumeral } from "#lib/utils/format.ts";
 import type {
   AcquisitionRows,
   DataRow,

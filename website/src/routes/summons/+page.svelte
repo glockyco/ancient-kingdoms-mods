@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -7,16 +7,16 @@
     type Cell,
     type Row,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import { getClassConfig } from "$lib/utils/classes";
-  import { MERCENARY_REAPER_OWNER_LEVEL } from "$lib/utils/merc-stats";
-  import { petHref } from "$lib/utils/pets";
-  import type { SummonListView } from "$lib/types/pets";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import { getClassConfig } from "#lib/utils/classes.ts";
+  import { MERCENARY_REAPER_OWNER_LEVEL } from "#lib/utils/merc-stats.ts";
+  import { petHref } from "#lib/utils/pets.ts";
+  import type { SummonListView } from "#lib/types/pets.ts";
   import PawPrint from "@lucide/svelte/icons/paw-print";
   import Swords from "@lucide/svelte/icons/swords";
   import Sparkles from "@lucide/svelte/icons/sparkles";

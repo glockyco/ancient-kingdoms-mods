@@ -2,20 +2,20 @@
   function formatPercent(value: number, digits = 1): string {
     return `${(value * 100).toFixed(digits)}%`;
   }
-  import Seo from "$lib/components/Seo.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
-  import MapLink from "$lib/components/MapLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
   import Fish from "@lucide/svelte/icons/fish";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import ChefHat from "@lucide/svelte/icons/chef-hat";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { SOURCE_TYPE_CONFIG } from "$lib/constants/source-types";
+  import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
   import {
     fishFallbackPoolForSpotTier,
     fishOutcomeRowsForSpot,
@@ -27,13 +27,13 @@
     fishingSpotSuccessChance,
     type FishingOutcomeRow,
     type FishPoolItem,
-  } from "$lib/utils/fishing";
+  } from "#lib/utils/fishing.ts";
   import {
     formatNumber,
     getQualityTextColorClass,
     toRomanNumeral,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

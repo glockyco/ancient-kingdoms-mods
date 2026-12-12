@@ -4,8 +4,8 @@ import {
   type StatField,
   type StatId,
   type StatSource,
-} from "$lib/generated/stat-vocabulary";
-import { formatNumber, formatPercent } from "$lib/utils/format";
+} from "#lib/generated/stat-vocabulary.ts";
+import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 
 /**
  * Where a stat is named. A character context uses the character window's name, and an item stat

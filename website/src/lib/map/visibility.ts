@@ -1,4 +1,4 @@
-import type { LayerVisibility } from "$lib/types/map";
+import type { LayerVisibility } from "#lib/types/map.ts";
 import { NPC_FACETS, markerRegistry } from "./marker-registry";
 
 /**

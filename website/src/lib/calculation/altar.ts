@@ -1,5 +1,5 @@
-import { iround } from "$lib/calculation/unity-math";
-import { formatRange } from "$lib/utils/format";
+import { iround } from "#lib/calculation/unity-math.ts";
+import { formatRange } from "#lib/utils/format.ts";
 
 export type AltarRewardTier = "common" | "magic" | "epic" | "legendary";
 

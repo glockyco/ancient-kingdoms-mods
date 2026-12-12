@@ -1,4 +1,4 @@
-import { achievementOrder } from "$lib/data/achievements/catalog";
+import { achievementOrder } from "#lib/data/achievements/catalog.ts";
 import { describe, expect, it } from "vitest";
 import {
   achievementGroupOrder,

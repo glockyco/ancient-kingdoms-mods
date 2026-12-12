@@ -2,7 +2,7 @@
   import ImageIcon from "@lucide/svelte/icons/image";
   import type { IconNode } from "lucide";
   import type { Component } from "svelte";
-  import EntityGlyph from "$lib/components/EntityGlyph.svelte";
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
 
   interface Props {
     src: string | null;

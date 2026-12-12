@@ -20,7 +20,7 @@ import type {
   MonsterMapEntity,
   NpcMapEntity,
   PortalMapEntity,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 
 const monster = (flags: Partial<MonsterMapEntity> = {}): MonsterMapEntity => ({
   id: "spawn",

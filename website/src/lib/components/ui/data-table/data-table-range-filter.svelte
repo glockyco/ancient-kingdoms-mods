@@ -1,13 +1,13 @@
 <script lang="ts" generics="TData, TValue">
-  import { formatRange } from "$lib/utils/format";
+  import { formatRange } from "#lib/utils/format.ts";
   import CirclePlusIcon from "@lucide/svelte/icons/circle-plus";
   import XIcon from "@lucide/svelte/icons/x";
   import type { Column } from "@tanstack/table-core";
-  import * as Popover from "$lib/components/ui/popover";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import { Separator } from "$lib/components/ui/separator";
-  import { Badge } from "$lib/components/ui/badge";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Input } from "#lib/components/ui/input/index.ts";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
 
   let {
     column,

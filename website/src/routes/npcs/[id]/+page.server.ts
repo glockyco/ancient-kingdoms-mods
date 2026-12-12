@@ -1,5 +1,5 @@
-import { getDb } from "$lib/db.server";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
+import { getDb } from "#lib/db.server.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
@@ -11,20 +11,20 @@ import type {
   NpcSpawnLocation,
   NpcSkill,
   NpcRollRules,
-} from "$lib/types/npcs";
-import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
-import { npcDescription } from "$lib/server/meta-description";
-import { npcKillReputation } from "$lib/utils/killReputation";
-import { distinctSubzoneName, formatNumber } from "$lib/utils/format";
-import { getFactionIdsByName } from "$lib/queries/factions.server";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import { loadAcquisition } from "$lib/server/acquisition";
-import type { Season } from "$lib/data/seasonal-events";
-import { SEASON_ORDER } from "$lib/data/seasonal-events";
+} from "#lib/types/npcs.ts";
+import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
+import { npcDescription } from "#lib/server/meta-description.ts";
+import { npcKillReputation } from "#lib/utils/killReputation.ts";
+import { distinctSubzoneName, formatNumber } from "#lib/utils/format.ts";
+import { getFactionIdsByName } from "#lib/queries/factions.server.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import { SEASON_ORDER } from "#lib/data/seasonal-events.ts";
 import {
   projectMethodSeasons,
   projectQuestSeasons,
-} from "$lib/acquisition/projections";
+} from "#lib/acquisition/projections.ts";
 
 export const prerender = true;
 

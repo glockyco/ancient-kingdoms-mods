@@ -1,4 +1,4 @@
-import { formatRange } from "$lib/utils/format";
+import { formatRange } from "#lib/utils/format.ts";
 
 /** A calendar date without a year, in UTC. */
 interface MonthDay {

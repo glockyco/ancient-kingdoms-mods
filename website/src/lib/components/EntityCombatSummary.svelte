@@ -7,8 +7,8 @@
   import Snowflake from "@lucide/svelte/icons/snowflake";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Sword from "@lucide/svelte/icons/sword";
-  import { formatNumber } from "$lib/utils/format";
-  import { statName } from "$lib/stats";
+  import { formatNumber } from "#lib/utils/format.ts";
+  import { statName } from "#lib/stats.ts";
 
   interface Props {
     titleId: string;

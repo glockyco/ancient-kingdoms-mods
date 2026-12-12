@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
-  import type { EntityId } from "$lib/entities/registry";
-  import { entityRegistry } from "$lib/entities/registry";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import type { EntityId } from "#lib/entities/registry.ts";
+  import { entityRegistry } from "#lib/entities/registry.ts";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
   import {
     getQualityTextColorClass,
     toRomanNumeral,
     formatNumber,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import {
     getActiveRoles,
     normalizeRoles,
     type RoleCategory,
-  } from "$lib/utils/roles";
+  } from "#lib/utils/roles.ts";
   import type { Component } from "svelte";
   import type { IconNode } from "lucide";
   import {
@@ -37,7 +37,7 @@
   import type {
     MapSearchCategory,
     MapSearchResult,
-  } from "$lib/queries/map-search";
+  } from "#lib/queries/map-search.ts";
 
   interface Props {
     result: MapSearchResult;

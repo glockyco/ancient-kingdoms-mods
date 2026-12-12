@@ -1,16 +1,16 @@
-import { browserAcquisitionQuery } from "$lib/acquisition/browser";
-import { queryAcquisitionRows } from "$lib/acquisition/queries";
-import { assembleAcquisitionModel } from "$lib/acquisition/assemble";
+import { browserAcquisitionQuery } from "#lib/acquisition/browser.ts";
+import { queryAcquisitionRows } from "#lib/acquisition/queries.ts";
+import { assembleAcquisitionModel } from "#lib/acquisition/assemble.ts";
 import {
   projectDirectGeometry,
   projectDefinitionInspection,
   projectItemUsages,
-} from "$lib/acquisition/projections";
+} from "#lib/acquisition/projections.ts";
 import type {
   AcquisitionRequest,
   AcquisitionModel,
   DirectLocation,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 
 export const MAP_PROVIDER_CATEGORY = {
   monster_spawns: "monster",

@@ -4,12 +4,12 @@
 -->
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import * as Popover from "$lib/components/ui/popover";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
   import {
     REDACTED_HOVER,
     redactedCountLabel,
     type RedactedKind,
-  } from "$lib/utils/redacted";
+  } from "#lib/utils/redacted.ts";
 
   let {
     kind,

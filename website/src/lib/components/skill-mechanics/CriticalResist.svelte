@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { statName, formatStat } from "$lib/stats";
-  import { atRank } from "$lib/calculation/format";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import { atRank } from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
-  import { honorCriticalResistBonus } from "$lib/calculation/virtues";
-  import { bonusRange, virtueHref } from "$lib/virtues/display";
+  import { honorCriticalResistBonus } from "#lib/calculation/virtues.ts";
+  import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
 
   const mechanics = getMechanicsContext();
   const { skill } = $derived(mechanics);

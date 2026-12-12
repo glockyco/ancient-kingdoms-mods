@@ -1,18 +1,18 @@
 import type Database from "better-sqlite3";
-import type { ItemSourceType } from "$lib/constants/source-types";
-import type { AcquisitionModel, MethodView } from "$lib/acquisition/types";
+import type { ItemSourceType } from "#lib/constants/source-types.ts";
+import type { AcquisitionModel, MethodView } from "#lib/acquisition/types.ts";
 import {
   projectItemSources,
   projectItemSeasons,
   projectMethodSeasons,
-} from "$lib/acquisition/projections";
+} from "#lib/acquisition/projections.ts";
 import {
   isAltarTierReward,
   loadItemSourceModel,
   sourceEntity,
 } from "./item-sources";
-import { SEASONS, type Season } from "$lib/data/seasonal-events";
-import { formatNumber } from "$lib/utils/format";
+import { SEASONS, type Season } from "#lib/data/seasonal-events.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 
 export interface ItemSourceSummary {
   item_id: string;

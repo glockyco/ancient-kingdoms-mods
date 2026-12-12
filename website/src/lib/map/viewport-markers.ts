@@ -3,7 +3,7 @@ import type {
   FilteredMapData,
   LayerVisibility,
   LevelFilter,
-} from "$lib/types/map";
+} from "#lib/types/map.ts";
 import { NPC_FACETS, markerRegistry, type MarkerDef } from "./marker-registry";
 
 export interface MarkerViewport {

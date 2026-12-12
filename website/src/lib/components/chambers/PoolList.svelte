@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import Skull from "@lucide/svelte/icons/skull";
 
   interface Monster {

@@ -1,6 +1,6 @@
-import { query, queryOne } from "$lib/db.server";
-import type { NpcRoles } from "$lib/types/npcs";
-import type { ReputationTier } from "$lib/utils/reputation";
+import { query, queryOne } from "#lib/db.server.ts";
+import type { NpcRoles } from "#lib/types/npcs.ts";
+import type { ReputationTier } from "#lib/utils/reputation.ts";
 
 export interface FactionListView {
   id: string;

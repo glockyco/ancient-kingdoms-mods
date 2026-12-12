@@ -2,54 +2,54 @@
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
-  } from "$lib/utils/quests";
-  import { statName } from "$lib/stats";
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  } from "#lib/utils/quests.ts";
+  import { statName } from "#lib/stats.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import {
     DataTable,
     type ColumnDef,
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import {
     SEASON_ORDER,
     SEASONAL_EVENTS_HREF,
     seasonInSentence,
     type Season,
-  } from "$lib/data/seasonal-events";
-  import { base } from "$app/paths";
-  import EntityCombatSummary from "$lib/components/EntityCombatSummary.svelte";
-  import RoleBadges from "$lib/components/RoleBadges.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import OnKillFactions from "$lib/components/OnKillFactions.svelte";
-  import FactionLink from "$lib/components/FactionLink.svelte";
-  import { npcKillReputation } from "$lib/utils/killReputation";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
+  } from "#lib/data/seasonal-events.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
+  import RoleBadges from "#lib/components/RoleBadges.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import OnKillFactions from "#lib/components/OnKillFactions.svelte";
+  import FactionLink from "#lib/components/FactionLink.svelte";
+  import { npcKillReputation } from "#lib/utils/killReputation.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type {
     NpcQuestOffered,
     NpcItemSold,
     NpcDrop,
     NpcSpawnLocation,
-  } from "$lib/types/npcs";
+  } from "#lib/types/npcs.ts";
   import {
     getActiveRoles,
     ROLE_DESCRIPTIONS,
     ROLE_RULES,
     type RoleConfig,
     type RoleCategory,
-  } from "$lib/utils/roles";
-  import ClassPills from "$lib/components/ClassPills.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
+  } from "#lib/utils/roles.ts";
+  import ClassPills from "#lib/components/ClassPills.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Scroll from "@lucide/svelte/icons/scroll";
   import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
   import Gem from "@lucide/svelte/icons/gem";
@@ -63,12 +63,15 @@
   import Shield from "@lucide/svelte/icons/shield";
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import Compass from "@lucide/svelte/icons/compass";
-  import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
-  import SpecialMechanicText from "$lib/components/SpecialMechanicText.svelte";
-  import { getNpcSpecialMechanics } from "$lib/special-mechanics";
+  import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
+  import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
+  import { getNpcSpecialMechanics } from "#lib/special-mechanics.ts";
   import Cog from "@lucide/svelte/icons/cog";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
-  import { effectiveBlockChance, statAtLevel } from "$lib/utils/monster-stats";
+  import {
+    effectiveBlockChance,
+    statAtLevel,
+  } from "#lib/utils/monster-stats.ts";
 
   const categoryColors: Record<RoleCategory, string> = {
     quest: "text-orange-500",
@@ -83,7 +86,7 @@
   let { data } = $props();
 
   const npcImageSrc = $derived(
-    data.visualAsset ? `${base}/${data.visualAsset.public_path}` : null,
+    data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
   );
 
   // Get active roles for this NPC
@@ -813,7 +816,7 @@
                 <span class="flex h-10 w-6 shrink-0 justify-center">
                   {#if look.image}
                     <img
-                      src="{base}/{look.image.public_path}"
+                      src={generatedImageAsset(look.image.public_path)}
                       alt=""
                       width={look.image.width}
                       height={look.image.height}

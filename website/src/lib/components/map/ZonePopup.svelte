@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "$lib/utils/format";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import PopupCard from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
-  import { buildEntityUrl } from "$lib/map/url-state";
-  import type { ParentZoneBoundary } from "$lib/types/map";
+  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import type { ParentZoneBoundary } from "#lib/types/map.ts";
   import {
     loadZonePopupDetails,
     type ZonePopupDetails,
-  } from "$lib/queries/popup";
-  import { boundsFromPolygon, type Bounds } from "$lib/map/flyto";
+  } from "#lib/queries/popup.ts";
+  import { boundsFromPolygon, type Bounds } from "#lib/map/flyto.ts";
 
   interface Props {
     zone: ParentZoneBoundary;

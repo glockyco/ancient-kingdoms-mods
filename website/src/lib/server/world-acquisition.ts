@@ -1,17 +1,17 @@
 import type Database from "better-sqlite3";
-import type { AcquisitionModel, MethodView } from "$lib/acquisition/types";
-import type { MonsterDrop } from "$lib/types/monsters";
-import { evaluateOutputQuantity } from "$lib/acquisition/rules";
+import type { AcquisitionModel, MethodView } from "#lib/acquisition/types.ts";
+import type { MonsterDrop } from "#lib/types/monsters.ts";
+import { evaluateOutputQuantity } from "#lib/acquisition/rules.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
+} from "#lib/acquisition/rules.ts";
 import {
   formatAltarRequirement,
   type AltarThresholds,
-} from "$lib/calculation/altar";
-import { monsterFatecharm } from "$lib/utils/fatecharm";
-import { redactedLabel } from "$lib/utils/redacted";
+} from "#lib/calculation/altar.ts";
+import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
+import { redactedLabel } from "#lib/utils/redacted.ts";
 
 export function contextualMonsterDrops(
   db: Database.Database,

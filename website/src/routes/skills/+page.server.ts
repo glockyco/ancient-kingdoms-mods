@@ -1,10 +1,10 @@
-import { createListPagination } from "$lib/server/list-pagination";
-import { query } from "$lib/db.server";
+import { createListPagination } from "#lib/server/list-pagination.ts";
+import { query } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import type { SkillListView } from "$lib/types/skills";
-import { skillEffectSummaries } from "$lib/skills/skillEffects.server";
-import { SKILLS_LIST_QUERY } from "$lib/skills/skillsListQuery";
-import type { SkillListRow } from "$lib/skills/skillListRow";
+import type { SkillListView } from "#lib/types/skills.ts";
+import { skillEffectSummaries } from "#lib/skills/skillEffects.server.ts";
+import { SKILLS_LIST_QUERY } from "#lib/skills/skillsListQuery.ts";
+import type { SkillListRow } from "#lib/skills/skillListRow.ts";
 
 export const prerender = true;
 

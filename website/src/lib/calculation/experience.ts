@@ -1,4 +1,4 @@
-import type { Calculation } from "$lib/types/calculation";
+import type { Calculation } from "#lib/types/calculation.ts";
 import {
   addF32,
   ceilToInt,
@@ -6,8 +6,8 @@ import {
   f32,
   iround,
   multiplyF32,
-} from "$lib/calculation/unity-math";
-import { formatNumber, formatPercent, formatRange } from "$lib/utils/format";
+} from "#lib/calculation/unity-math.ts";
+import { formatNumber, formatPercent, formatRange } from "#lib/utils/format.ts";
 import {
   situational,
   TOTAL_VETERAN_POINTS,

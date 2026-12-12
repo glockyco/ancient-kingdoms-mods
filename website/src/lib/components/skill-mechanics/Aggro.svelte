@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { aggroCalculation } from "$lib/skills/effect-calculations";
-  import { atRank, describeRankScaling } from "$lib/calculation/format";
-  import { formatNumber } from "$lib/utils/format";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { aggroCalculation } from "#lib/skills/effect-calculations.ts";
+  import { atRank, describeRankScaling } from "#lib/calculation/format.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

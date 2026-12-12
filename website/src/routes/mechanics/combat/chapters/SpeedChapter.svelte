@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Chapter from "$lib/components/reference/Chapter.svelte";
-  import Formula from "$lib/components/reference/Formula.svelte";
-  import RefTable from "$lib/components/reference/RefTable.svelte";
-  import Topic from "$lib/components/reference/Topic.svelte";
-  import { timingCalculation } from "$lib/calculation/combat";
+  import Chapter from "#lib/components/reference/Chapter.svelte";
+  import Formula from "#lib/components/reference/Formula.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
+  import Topic from "#lib/components/reference/Topic.svelte";
+  import { timingCalculation } from "#lib/calculation/combat.ts";
 </script>
 
 <Chapter id="timing">

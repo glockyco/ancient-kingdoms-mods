@@ -1,22 +1,22 @@
 <script lang="ts">
-  import { statName } from "$lib/stats";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import PageSections from "$lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "$lib/data/mechanics-sections";
-  import Seo from "$lib/components/Seo.svelte";
-  import * as Card from "$lib/components/ui/card";
-  import Calculation from "$lib/components/Calculation.svelte";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import { mysticSparkMana } from "$lib/calculation/character";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import { getQualityTextColorClass } from "$lib/utils/format";
+  import { statName } from "#lib/stats.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import { mysticSparkMana } from "#lib/calculation/character.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import { getQualityTextColorClass } from "#lib/utils/format.ts";
   import {
     honorAccuracyBonus,
     honorCriticalResistBonus,
     sacrificeHealthBonus,
-  } from "$lib/calculation/virtues";
-  import { bonusRange, rankEffect, virtueHref } from "$lib/virtues/display";
+  } from "#lib/calculation/virtues.ts";
+  import { bonusRange, rankEffect, virtueHref } from "#lib/virtues/display.ts";
 
   let { data } = $props();
 </script>

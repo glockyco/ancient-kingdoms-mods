@@ -1,25 +1,28 @@
-<!--
-  Switches to another game compendium. The logo stays the link home, so
-  switching has a control of its own. The panel is placed against the bar, like
-  Browse, so it stays on the screen at every width. Escape, an outside click,
-  or a navigation closes it.
--->
 <script lang="ts">
   import { afterNavigate } from "$app/navigation";
   import {
     COMPENDIUMS,
     THIS_COMPENDIUM,
     compendiumIconUrl,
-  } from "$lib/constants/compendiums";
+  } from "#lib/constants/compendiums.ts";
 
   let open = $state(false);
   let root = $state<HTMLElement>();
   let toggle = $state<HTMLButtonElement>();
 
-  afterNavigate(() => {
+  afterNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
+
     open = false;
   });
 </script>
+
+<!--
+  Switches to another game compendium. The logo stays the link home, so
+  switching has a control of its own. The panel is placed against the bar, like
+  Browse, so it stays on the screen at every width. Escape, an outside click,
+  or a navigation closes it.
+-->
 
 <svelte:window
   onpointerdown={(event) => {
@@ -45,10 +48,10 @@
     onclick={() => (open = !open)}
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
+      <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="14" width="7" height="7" rx="1"></rect>
     </svg>
   </button>
   <div id="compendium-switcher" class="panel" hidden={!open}>
@@ -65,8 +68,9 @@
                 height="128"
               />
               <span>{compendium.name}</span>
+
               <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m5 12 5 5 9-10" />
+                <path d="m5 12 5 5 9-10"></path>
               </svg>
             </a>
           {:else}

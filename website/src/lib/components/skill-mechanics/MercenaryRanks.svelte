@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Calculation from "$lib/components/Calculation.svelte";
-  import { mercenaryRank } from "$lib/calculation/mercenaries";
+  import Calculation from "#lib/components/Calculation.svelte";
+  import { mercenaryRank } from "#lib/calculation/mercenaries.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

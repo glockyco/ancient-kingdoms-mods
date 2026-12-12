@@ -1,15 +1,15 @@
 <script lang="ts">
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import Calculation from "$lib/components/Calculation.svelte";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import Calculation from "#lib/components/Calculation.svelte";
   import {
     damageCalculation,
     calculationCasters,
     calculationCasterLabel,
     damageStatInputs,
     isMercenaryGroup,
-  } from "$lib/skills/damage-calculations";
-  import { DAMAGE, MAGIC_DAMAGE } from "$lib/calculation/inputs";
-  import { DEFENSE_RATES } from "$lib/calculation/combat";
+  } from "#lib/skills/damage-calculations.ts";
+  import { DAMAGE, MAGIC_DAMAGE } from "#lib/calculation/inputs.ts";
+  import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
   import ResistChance from "./ResistChance.svelte";
   import { getMechanicsContext } from "./context";
 

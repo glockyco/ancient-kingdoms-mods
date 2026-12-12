@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
-  import { base } from "$app/paths";
-  import PopupCard from "$lib/components/map/PopupCard.svelte";
-  import DropChance from "$lib/components/DropChance.svelte";
-  import MapItemLink from "$lib/components/map/MapItemLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import MapEntityLink from "$lib/components/map/MapEntityLink.svelte";
-  import { buildEntityUrl } from "$lib/map/url-state";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import { SEASON_ORDER, type Season } from "$lib/data/seasonal-events";
-  import { formatAltarRewardTier } from "$lib/calculation/altar";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import DropChance from "#lib/components/DropChance.svelte";
+  import MapItemLink from "#lib/components/map/MapItemLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
+  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
+  import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import {
     toRomanNumeral,
     formatDuration,
@@ -19,11 +19,11 @@
     formatGatheringRespawn,
     formatNumber,
     formatRange,
-  } from "$lib/utils/format";
-  import { statName, formatStat } from "$lib/stats";
-  import { hasNpcRole, getNpcRoles } from "$lib/utils/tooltip";
-  import { formatTrapArea } from "$lib/utils/trapArea";
-  import { scheduleDeferredTask } from "$lib/utils/defer";
+  } from "#lib/utils/format.ts";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import { hasNpcRole, getNpcRoles } from "#lib/utils/tooltip.ts";
+  import { formatTrapArea } from "#lib/utils/trapArea.ts";
+  import { scheduleDeferredTask } from "#lib/utils/defer.ts";
   import {
     type AnyMapEntity,
     type MonsterMapEntity,
@@ -37,7 +37,7 @@
     type CraftingMapEntity,
     type HouseMapEntity,
     type ShrineMapEntity,
-  } from "$lib/types/map";
+  } from "#lib/types/map.ts";
   import {
     loadMonsterPopupDetails,
     loadMapItemIconPaths,
@@ -51,12 +51,12 @@
     type ChestPopupDetails,
     type GatheringPopupDetails,
     type AltarPopupDetails,
-  } from "$lib/queries/popup";
-  import type { PopupDropItem } from "$lib/queries/popup";
-  import { TRAP_TYPE_LABELS } from "$lib/constants/traps";
-  import { markerRegistry, resolveMarker } from "$lib/map/marker-registry";
-  import { FISHING_RANGE_ASSUMPTIONS } from "$lib/utils/fishing";
-  import { virtueHref } from "$lib/virtues/display";
+  } from "#lib/queries/popup.ts";
+  import type { PopupDropItem } from "#lib/queries/popup.ts";
+  import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
+  import { markerRegistry, resolveMarker } from "#lib/map/marker-registry.ts";
+  import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
+  import { virtueHref } from "#lib/virtues/display.ts";
   interface Props {
     entity: AnyMapEntity;
     onClose: () => void;
@@ -390,6 +390,7 @@
     }
     if (entity.type === "trap") {
       const trap = entity as TrapMapEntity;
+
       return (
         trap.effectSkillName ??
         (trap.teleportZoneName
@@ -430,7 +431,7 @@
       >
         {#if monsterVisualAsset}
           <img
-            src={`${base}/${monsterVisualAsset.publicPath}`}
+            src={generatedImageAsset(monsterVisualAsset.publicPath)}
             alt={`${getDisplayName(entity)} monster image`}
             width={monsterVisualAsset.width}
             height={monsterVisualAsset.height}
@@ -447,7 +448,7 @@
     {@const npcVisualAsset = npcDetails.visualAsset}
     <div class="flex justify-center pb-2">
       <img
-        src={`${base}/${npcVisualAsset.publicPath}`}
+        src={generatedImageAsset(npcVisualAsset.publicPath)}
         alt={`${getDisplayName(entity)} NPC portrait`}
         width={npcVisualAsset.width}
         height={npcVisualAsset.height}

@@ -1,5 +1,5 @@
-import { query, queryOne } from "$lib/db.server";
-import { escortStats, type VirtueId } from "$lib/calculation/virtues";
+import { query, queryOne } from "#lib/db.server.ts";
+import { escortStats, type VirtueId } from "#lib/calculation/virtues.ts";
 
 export interface VirtueRank {
   rank: number;

@@ -1,4 +1,4 @@
-import { NPC_ROLE_BITS } from "$lib/types/map";
+import { NPC_ROLE_BITS } from "#lib/types/map.ts";
 
 /**
  * Calculate tooltip position with screen edge detection.

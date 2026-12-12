@@ -1,24 +1,24 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import ObtainabilityTree from "$lib/components/ObtainabilityTree.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import {
     formatDuration,
     formatNumber,
     formatPercent as formatFraction,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import Key from "@lucide/svelte/icons/key";
   import ListTree from "@lucide/svelte/icons/list-tree";
   import Gem from "@lucide/svelte/icons/gem";
   import Dices from "@lucide/svelte/icons/dices";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import Package from "@lucide/svelte/icons/package";
-  import { chestRewardChance } from "$lib/utils/chest-reward";
+  import { chestRewardChance } from "#lib/utils/chest-reward.ts";
   import type { PageData } from "./$types";
-  import { supplyChances } from "$lib/utils/chest-supplies";
+  import { supplyChances } from "#lib/utils/chest-supplies.ts";
 
   let { data }: { data: PageData } = $props();
   const rewardChance = $derived(chestRewardChance(data.chest));

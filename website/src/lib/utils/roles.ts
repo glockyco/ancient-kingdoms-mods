@@ -2,8 +2,8 @@
  * NPC role configuration for display throughout the site.
  */
 
-import type { NpcRoles } from "$lib/types/npcs";
-import { formatNumber, formatRange } from "$lib/utils/format";
+import type { NpcRoles } from "#lib/types/npcs.ts";
+import { formatNumber, formatRange } from "#lib/utils/format.ts";
 
 /** Role category for icon grouping */
 export type RoleCategory =

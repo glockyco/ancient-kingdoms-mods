@@ -1,7 +1,7 @@
 <script lang="ts">
   import MapPin from "@lucide/svelte/icons/map-pin";
-  import { base } from "$app/paths";
-  import type { EntityId } from "$lib/entities/registry";
+  import { resolve } from "$app/paths";
+  import type { EntityId } from "#lib/entities/registry.ts";
 
   // EntityId supplies canonical registry families; resource remains a legacy
   // map URL alias used by gathering-resource pages.
@@ -19,9 +19,9 @@
 
   const mapUrl = $derived.by(() => {
     if (entityType === "zone") {
-      return `${base}/map?szone=${entityId}`;
+      return resolve(`map?szone=${entityId}`);
     }
-    return `${base}/map?entity=${entityId}&etype=${entityType}`;
+    return resolve(`map?entity=${entityId}&etype=${entityType}`);
   });
 </script>
 

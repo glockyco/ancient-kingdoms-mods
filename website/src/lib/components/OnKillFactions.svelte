@@ -2,9 +2,9 @@
   import type {
     KillReputationDirection,
     KillReputationEffect,
-  } from "$lib/utils/killReputation";
-  import FactionLink from "$lib/components/FactionLink.svelte";
-  import { virtueHref } from "$lib/virtues/display";
+  } from "#lib/utils/killReputation.ts";
+  import FactionLink from "#lib/components/FactionLink.svelte";
+  import { virtueHref } from "#lib/virtues/display.ts";
 
   interface Props {
     /** Reputation changes applied when the entity is killed */

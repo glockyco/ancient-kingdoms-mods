@@ -5,12 +5,13 @@
     ZoneAltar,
     ZoneChest,
     ZoneTrap,
-  } from "$lib/types/zones";
+  } from "#lib/types/zones.ts";
   import {
     createRespawnColumns,
     isRespawnColumn,
     RespawnCells,
-  } from "$lib/components/monster-table";
+  } from "#lib/components/monster-table/index.ts";
+
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -18,23 +19,23 @@
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ChambersZoneOverview from "$lib/components/chambers/ChambersZoneOverview.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import RoleBadges from "$lib/components/RoleBadges.svelte";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ChambersZoneOverview from "#lib/components/chambers/ChambersZoneOverview.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import RoleBadges from "#lib/components/RoleBadges.svelte";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import {
     SEASONAL_EVENTS_HREF,
     SEASONS,
     seasonInSentence,
     type Season,
-  } from "$lib/data/seasonal-events";
-  import { ROLE_CONFIG, getActiveRoles } from "$lib/utils/roles";
+  } from "#lib/data/seasonal-events.ts";
+  import { ROLE_CONFIG, getActiveRoles } from "#lib/utils/roles.ts";
   import Crown from "@lucide/svelte/icons/crown";
   import Shield from "@lucide/svelte/icons/shield";
   import Sword from "@lucide/svelte/icons/sword";
@@ -63,25 +64,25 @@
   import Megaphone from "@lucide/svelte/icons/megaphone";
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
   import Store from "@lucide/svelte/icons/store";
-  import { MARKET_PAGE } from "$lib/data/milldenn-market";
+  import { MARKET_PAGE } from "#lib/data/milldenn-market.ts";
   import {
     hostsHerbRequests,
     hostsOreRequests,
     huntPlayers,
     needsLevel35Player,
-  } from "$lib/data/regional-events";
+  } from "#lib/data/regional-events.ts";
   import {
     formatDuration,
     formatNumber,
     formatPercent as formatFraction,
     formatRange,
-  } from "$lib/utils/format";
-  import { chestRewardChance } from "$lib/utils/chest-reward";
-  import { base } from "$app/paths";
-  import Seo from "$lib/components/Seo.svelte";
-  import TrapMechanics from "$lib/components/TrapMechanics.svelte";
-  import TrapEffect from "$lib/components/TrapEffect.svelte";
-  import { virtueHref } from "$lib/virtues/display";
+  } from "#lib/utils/format.ts";
+  import { chestRewardChance } from "#lib/utils/chest-reward.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import Seo from "#lib/components/Seo.svelte";
+  import TrapMechanics from "#lib/components/TrapMechanics.svelte";
+  import TrapEffect from "#lib/components/TrapEffect.svelte";
+  import { virtueHref } from "#lib/virtues/display.ts";
 
   let { data } = $props();
   // Source: server-scripts/WeatherType.cs:1-10 — the zone weather kinds; None shows no weather line.
@@ -154,11 +155,7 @@
 
   // Altar column definitions
   const altarColumns: ColumnDef<ZoneAltar>[] = [
-    {
-      accessorKey: "name",
-      header: "Name",
-      size: 220,
-    },
+    { accessorKey: "name", header: "Name", size: 220 },
     {
       accessorKey: "required_activation_item_name",
       header: "Activation Item",
@@ -178,11 +175,7 @@
 
   // NPC column definitions
   const npcColumns: ColumnDef<ZoneNpc>[] = [
-    {
-      accessorKey: "name",
-      header: "Name",
-      size: 220,
-    },
+    { accessorKey: "name", header: "Name", size: 220 },
     {
       id: "roles",
       header: "Roles",
@@ -198,11 +191,7 @@
 
   // Chest column definitions
   const chestColumns: ColumnDef<ZoneChest>[] = [
-    {
-      id: "name",
-      header: "Icon",
-      size: 80,
-    },
+    { id: "name", header: "Icon", size: 80 },
     {
       id: "key",
       header: "Key",
@@ -484,7 +473,7 @@
     >
       <EntityIcon
         src={row.original.visual_public_path
-          ? `${base}/${row.original.visual_public_path}`
+          ? generatedImageAsset(row.original.visual_public_path)
           : null}
         alt=""
         fallback={Box}

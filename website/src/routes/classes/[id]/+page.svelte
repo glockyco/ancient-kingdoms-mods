@@ -2,10 +2,10 @@
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
-  } from "$lib/utils/quests";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import { base } from "$app/paths";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
+  } from "#lib/utils/quests.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
   import { untrack } from "svelte";
   import {
     DataTable,
@@ -18,47 +18,48 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import { createStatPanelState } from "$lib/utils/stat-panel-state.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import { createStatPanelState } from "#lib/utils/stat-panel-state.svelte.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import {
     SOURCE_TYPE_CONFIG,
     type ItemSourceType,
-  } from "$lib/constants/source-types";
+  } from "#lib/constants/source-types.ts";
+
   import {
     getClassConfig,
     getRaceDisplayName,
     getResourceDisplayName,
     ALL_CLASS_IDS,
-  } from "$lib/utils/classes";
-  import { QUALITY_NAMES } from "$lib/constants/quality";
-  import Seo from "$lib/components/Seo.svelte";
+  } from "#lib/utils/classes.ts";
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
+  import Seo from "#lib/components/Seo.svelte";
   import {
     formatEquipmentCategory,
     formatSkillType,
     formatNumber,
     getQualityTextColorClass,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import {
     formatLinearDuration,
     formatLinearValue,
-  } from "$lib/utils/formatSkillEffect";
-  import { getSkillCategoryKey } from "$lib/utils/skill-category";
-  import { getItemTooltips } from "$lib/queries/items";
+  } from "#lib/utils/formatSkillEffect.ts";
+  import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
+  import { getItemTooltips } from "#lib/queries/items.ts";
   import type {
     ClassSkill,
     ClassItem,
     ClassQuest,
-  } from "$lib/queries/classes.server";
+  } from "#lib/queries/classes.server.ts";
   import Zap from "@lucide/svelte/icons/zap";
   import Package from "@lucide/svelte/icons/package";
   import Gem from "@lucide/svelte/icons/gem";
   import Scroll from "@lucide/svelte/icons/scroll";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import { Alert } from "$lib/components/ui/alert";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import { Alert } from "#lib/components/ui/alert/index.ts";
   import Info from "@lucide/svelte/icons/info";
 
   let { data } = $props();
@@ -262,6 +263,7 @@
           "Utility",
           "Veteran",
         ];
+
         const categoryDifference =
           categoryOrder.indexOf(
             getSkillCategoryKey(
@@ -275,6 +277,7 @@
               skillProgressionBounds.lastTierPosition,
             ),
           );
+
         return (
           categoryDifference ||
           rowA.original.class_skill_position -
@@ -314,10 +317,7 @@
           .filter(Boolean)
           .join(", "),
     },
-    {
-      accessorKey: "max_level",
-      header: "Max. Rank",
-    },
+    { accessorKey: "max_level", header: "Max. Rank" },
     {
       accessorKey: "effect",
       header: "Effect",
@@ -336,6 +336,7 @@
               ),
           },
         ]),
+
     {
       id: "cooldown",
       header: "Cooldown",
@@ -1023,7 +1024,9 @@
   <section id="class-guide" class="scroll-mt-24">
     <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
       <EntityIcon
-        src={data.classIcon ? `${base}/${data.classIcon.public_path}` : null}
+        src={data.classIcon
+          ? generatedImageAsset(data.classIcon.public_path)
+          : null}
         alt=""
         size={24}
         bordered={false}

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { serializeJsonLd, type JsonLdNode } from "$lib/seo/jsonld";
+  import { serializeJsonLd, type JsonLdNode } from "#lib/seo/jsonld.ts";
 
   export interface JsonLdProps {
     node: JsonLdNode;

@@ -1,9 +1,9 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import {
   getRecipeDefinitions,
   buildRecipeObtainabilityTree,
-} from "$lib/server/obtainability";
+} from "#lib/server/obtainability.ts";
 
 export const prerender = true;
 

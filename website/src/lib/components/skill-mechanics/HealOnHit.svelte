@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { statName, formatStat } from "$lib/stats";
-  import RoundingDefinition from "$lib/components/RoundingDefinition.svelte";
-  import * as fmt from "$lib/calculation/format";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

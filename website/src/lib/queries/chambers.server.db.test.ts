@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import { loadChambersOverview, loadMonsterChambers } from "./chambers.server";
 import { getProsperityRegion } from "./regional-events.server";
 

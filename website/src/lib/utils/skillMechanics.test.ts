@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Caster, SkillDetailView, SkillPet } from "$lib/types/skills";
+import type { Caster, SkillDetailView, SkillPet } from "#lib/types/skills.ts";
 import { computeMechanicsSpec } from "./skillMechanics";
 
 const player = (classId: string): Caster => ({ kind: "player", classId });

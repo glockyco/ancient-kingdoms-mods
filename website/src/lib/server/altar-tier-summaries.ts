@@ -3,7 +3,7 @@ import type {
   OutputView,
   ProbabilityResult,
   RequirementRoot,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 
 export const isAltarTierRoot = (root: RequirementRoot) =>
   root.expression.kind === "predicate" &&

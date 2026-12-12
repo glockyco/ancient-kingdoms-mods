@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Download from "@lucide/svelte/icons/download";
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import type { InstallGuide } from "./install-steps";
   import Cta from "./Cta.svelte";
   import InstallText from "./InstallText.svelte";

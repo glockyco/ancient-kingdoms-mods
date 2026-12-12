@@ -1,5 +1,5 @@
-import { statName } from "$lib/stats";
-import type { Calculation } from "$lib/types/calculation";
+import { statName } from "#lib/stats.ts";
+import type { Calculation } from "#lib/types/calculation.ts";
 import {
   addF32,
   divideF32,
@@ -8,13 +8,13 @@ import {
   ceilToInt,
   floorToInt,
   clamp,
-} from "$lib/calculation/unity-math";
+} from "#lib/calculation/unity-math.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
-import { formatSeconds as seconds } from "$lib/calculation/format";
-import { mitigate } from "$lib/calculation/combat";
+} from "#lib/utils/format.ts";
+import { formatSeconds as seconds } from "#lib/calculation/format.ts";
+import { mitigate } from "#lib/calculation/combat.ts";
 
 // Source: server-scripts/Combat.cs:damage,magicDamage; Strength.cs:GetDamageBonus; Intelligence.cs:GetMagicDamageBonus — percentage damage applies to the full flat stat; only the Intelligence addition and percentage addition round, not the flat-stat sum.
 // Source: website/data/compendium.db classes.base_damage_value,base_damage_per_level,base_magic_damage_value,base_magic_damage_per_level: all player classes have zero base Attack Power and Spell Power.

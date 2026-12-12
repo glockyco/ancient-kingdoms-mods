@@ -1,11 +1,6 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
-import { build, version } from "$service-worker";
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
+import { version } from "$app/env";
+import { immutable } from "$app/manifest";
+import { self as sw } from "$app/service-worker";
 
 /**
  * The database and search index URLs are content-hashed, so the cache does not need the build
@@ -19,8 +14,12 @@ const sw = self as unknown as ServiceWorkerGlobalScope;
  * src/lib/database-assets.ts owns the only import.
  */
 const DB_CACHE_NAME = "db-cache";
-const DB_URLS = build.filter((url) =>
-  /\/(compendium\.db|search-index\.json)[.-][\w-]+\.gz$/.test(url),
+const dbPaths = new Set(
+  immutable
+    .filter(({ path }) =>
+      /\/(compendium\.db|search-index\.json)[.-][\w-]+\.gz$/.test(path),
+    )
+    .map(({ path }) => new URL(path, sw.location.href).pathname),
 );
 
 // Tile URLs are not content-hashed, so this cache is still keyed by build.
@@ -108,7 +107,7 @@ sw.addEventListener("activate", (event) => {
       const cached = await dbCache.keys();
       await Promise.all(
         cached
-          .filter((request) => !DB_URLS.includes(new URL(request.url).pathname))
+          .filter((request) => !dbPaths.has(new URL(request.url).pathname))
           .map((request) => dbCache.delete(request)),
       );
 
@@ -125,7 +124,7 @@ sw.addEventListener("fetch", (event) => {
 
   // Database: cache-first. The URL carries a content hash, so a cache hit is
   // always the right bytes and never needs revalidation.
-  if (DB_URLS.includes(url.pathname)) {
+  if (dbPaths.has(url.pathname)) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(DB_CACHE_NAME);

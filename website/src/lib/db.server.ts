@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 
 let shared: { db: Database.Database; file: string } | null = null;
 

@@ -1,14 +1,14 @@
-import { query, queryOne } from "$lib/db.server";
+import { query, queryOne } from "#lib/db.server.ts";
 import type { ClassSkill } from "./classes.server";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import { iround, multiplyF32 } from "$lib/calculation/unity-math";
-import { STATS } from "$lib/generated/stat-vocabulary";
-import { statField } from "$lib/stats";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { STATS } from "#lib/generated/stat-vocabulary.ts";
+import { statField } from "#lib/stats.ts";
 import {
   SKILL_LIST_COLUMNS,
   SKILL_LIST_JOINS,
-} from "$lib/skills/skillsListQuery";
-import { skillEffectSummaries } from "$lib/skills/skillEffects.server";
+} from "#lib/skills/skillsListQuery.ts";
+import { skillEffectSummaries } from "#lib/skills/skillEffects.server.ts";
 import type {
   MercenaryCompanion,
   MercenaryDetailView,
@@ -24,11 +24,11 @@ import type {
   PetStatId,
   PetStatCurves,
   PetStatSnapshot,
-} from "$lib/types/pets";
+} from "#lib/types/pets.ts";
 import {
   getMercenaryCurves,
   getMercenaryLinks,
-} from "$lib/queries/mercenaries.server";
+} from "#lib/queries/mercenaries.server.ts";
 
 const PET_STATS = [
   "health",

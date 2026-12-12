@@ -1,8 +1,8 @@
-import type { ChambersOverview } from "$lib/components/chambers/model";
+import type { ChambersOverview } from "#lib/components/chambers/model.ts";
 import type { RespawnInfo } from "./respawn";
 import type { NpcRoles } from "./npcs";
-import type { TrapType } from "$lib/constants/traps";
-import type { Season } from "$lib/data/seasonal-events";
+import type { TrapType } from "#lib/constants/traps.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 /**
  * Zone data as displayed in the zones overview table

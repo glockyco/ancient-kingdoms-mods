@@ -1,4 +1,4 @@
-import type { RespawnInfo } from "$lib/types/respawn";
+import type { RespawnInfo } from "#lib/types/respawn.ts";
 import { formatDuration, formatRange } from "./format";
 
 /**

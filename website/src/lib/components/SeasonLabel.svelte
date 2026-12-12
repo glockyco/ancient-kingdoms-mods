@@ -2,13 +2,13 @@
   import type { Component } from "svelte";
   import Ghost from "@lucide/svelte/icons/ghost";
   import Snowflake from "@lucide/svelte/icons/snowflake";
-  import { ICON_BADGE } from "$lib/styles/badge";
+  import { ICON_BADGE } from "#lib/styles/badge.ts";
   import {
     SEASONS,
     seasonDates,
     seasonHref,
     type Season,
-  } from "$lib/data/seasonal-events";
+  } from "#lib/data/seasonal-events.ts";
 
   interface Props {
     season: Season;

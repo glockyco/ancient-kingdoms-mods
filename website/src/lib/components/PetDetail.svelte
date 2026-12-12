@@ -1,29 +1,29 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
-  import * as Table from "$lib/components/ui/table";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import * as Table from "#lib/components/ui/table/index.ts";
   import {
     DataTable,
     type ColumnDef,
     type Cell,
     type Row,
-  } from "$lib/components/ui/data-table";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import PetSkillsTable from "$lib/components/PetSkillsTable.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import { detailTitle } from "$lib/seo/title";
-  import { getClassConfig } from "$lib/utils/classes";
+  } from "#lib/components/ui/data-table/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PetSkillsTable from "#lib/components/PetSkillsTable.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import { detailTitle } from "#lib/seo/title.ts";
+  import { getClassConfig } from "#lib/utils/classes.ts";
   import {
     MERCENARY_COMPANION_SPELL_POWER_SHARE,
     MERCENARY_REAPER_OWNER_LEVEL,
-  } from "$lib/utils/merc-stats";
-  import type { PetClassLink, PetDetailView } from "$lib/types/pets";
-  import { statName, formatStat } from "$lib/stats";
-  import { formatPercent } from "$lib/utils/format";
-  import type { PetHealthPassive } from "$lib/queries/pet-passives.server";
-  import { petHref } from "$lib/utils/pets";
-  import { base } from "$app/paths";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import type { EntityVisualAsset } from "$lib/types/visual-assets";
+  } from "#lib/utils/merc-stats.ts";
+  import type { PetClassLink, PetDetailView } from "#lib/types/pets.ts";
+  import { statName, formatStat } from "#lib/stats.ts";
+  import { formatPercent } from "#lib/utils/format.ts";
+  import type { PetHealthPassive } from "#lib/queries/pet-passives.server.ts";
+  import { petHref } from "#lib/utils/pets.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import PawPrint from "@lucide/svelte/icons/paw-print";
   import Zap from "@lucide/svelte/icons/zap";
@@ -42,7 +42,7 @@
   } = $props();
 
   const spriteSrc = $derived(
-    visualAsset ? `${base}/${visualAsset.public_path}` : null,
+    visualAsset ? generatedImageAsset(visualAsset.public_path) : null,
   );
 
   const summonedByColumns = $derived<ColumnDef<PetClassLink>[]>([
@@ -179,6 +179,7 @@
               <Table.Head class="table-cell text-right">
                 {statUnit} 1
               </Table.Head>
+
               <Table.Head class="table-cell text-right">
                 {statUnit}
                 {pet.effective_max_level}

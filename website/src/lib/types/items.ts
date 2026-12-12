@@ -1,8 +1,8 @@
-import type { CalculatedChestReward } from "$lib/calculation/chest-rewards";
-import type { ChestRewardRow } from "$lib/queries/chest-rewards";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import type { Item } from "$lib/queries/items";
-import type { ItemSources, ItemUsages } from "$lib/types/item-sources";
+import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
+import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import type { Item } from "#lib/queries/items.ts";
+import type { ItemSources, ItemUsages } from "#lib/types/item-sources.ts";
 
 /**
  * Full item data from SQL query (includes JSON fields for parsing)

@@ -1,12 +1,12 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import type { RecipeDetailPageData } from "$lib/types/recipes";
+import type { RecipeDetailPageData } from "#lib/types/recipes.ts";
 import {
   getRecipeDefinitions,
   buildRecipeObtainabilityTree,
-} from "$lib/server/obtainability";
-import { recipeDescription } from "$lib/server/meta-description";
+} from "#lib/server/obtainability.ts";
+import { recipeDescription } from "#lib/server/meta-description.ts";
 
 export const prerender = true;
 

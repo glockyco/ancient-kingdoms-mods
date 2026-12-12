@@ -1,4 +1,4 @@
-import type { MonsterContext, Skill } from "$lib/utils/formatSkillEffect";
+import type { MonsterContext, Skill } from "#lib/utils/formatSkillEffect.ts";
 
 /**
  * One golden parity case for Pocket Compendium's C# `formatSkillEffect` port.

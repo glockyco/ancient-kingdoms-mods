@@ -4,7 +4,7 @@
 # Worker name; renaming would orphan inbound links and indexed pages.
 #
 # Deploy with: pnpm -C website cf-deploy:redirect
-# Deploy this ONLY after the new custom domain (see wrangler.toml) is verified.
+# Deploy only after verifying the custom domain in cloudflare.config.ts.
 name = "ancient-kingdoms-compendium"
 main = "redirect-worker.ts"
 compatibility_date = "2025-11-27"

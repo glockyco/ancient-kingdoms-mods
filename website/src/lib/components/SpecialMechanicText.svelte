@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SpecialMechanicText } from "$lib/special-mechanics";
+  import type { SpecialMechanicText } from "#lib/special-mechanics.ts";
 
   interface Props {
     parts: SpecialMechanicText;

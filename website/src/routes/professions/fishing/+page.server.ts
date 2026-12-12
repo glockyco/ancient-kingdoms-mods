@@ -1,7 +1,7 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { loadFishingPageData } from "./fishing-page-data.server";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 export const prerender = true;
 
 export const load: PageServerLoad = async () => {

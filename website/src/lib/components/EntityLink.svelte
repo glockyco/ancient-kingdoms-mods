@@ -1,14 +1,14 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAnchorAttributes } from "svelte/elements";
-  import { base } from "$app/paths";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
   import {
     entityImageUrl,
     type EntityImageDomain,
-  } from "$lib/utils/entityImage";
-  import { cn } from "$lib/utils.js";
-  import { getQualityBorderClass } from "$lib/utils/format";
+  } from "#lib/utils/entityImage.ts";
+  import { cn } from "#lib/utils.js";
+  import { getQualityBorderClass } from "#lib/utils/format.ts";
 
   /**
    * A link to an entity with an explicit presentation contract.
@@ -81,10 +81,14 @@
     const resolvedEntityId =
       entityId ?? hrefPath.split("/").filter(Boolean).pop();
     if (!resolvedEntityId) return null;
+
     const kind =
       imageKind ??
       (domain === "item" || domain === "skill" ? "icon" : "primary");
-    return `${base}${entityImageUrl(domain, resolvedEntityId, kind)}`;
+
+    return generatedImageAsset(
+      entityImageUrl(domain, resolvedEntityId, kind).slice(1),
+    );
   });
 
   const renderedTrailing = $derived(trailing ?? children);

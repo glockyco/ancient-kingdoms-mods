@@ -1,5 +1,5 @@
-import { browser } from "$app/environment";
-import { SEARCH_INDEX_URL } from "$lib/database-assets";
+import { browser } from "$app/env";
+import { SEARCH_INDEX_URL } from "#lib/database-assets.ts";
 import type { SearchDoc, SearchScope } from "./engine";
 import type {
   SearchWorkerRequest,
@@ -39,6 +39,7 @@ function workerClient(): Worker {
     const request = pending.get(response.id);
     if (!request) return;
     pending.delete(response.id);
+
     if (response.error) request.reject(new Error(response.error));
     else request.resolve([...(response.results ?? [])]);
   };

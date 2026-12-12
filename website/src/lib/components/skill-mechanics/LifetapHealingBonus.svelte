@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { formatPercent, formatNumber } from "$lib/utils/format";
-  import { EXAMPLE_HIT, lifetapWithBonus } from "$lib/skills/worked-examples";
-  import * as fmt from "$lib/calculation/format";
+  import { formatPercent, formatNumber } from "#lib/utils/format.ts";
+  import {
+    EXAMPLE_HIT,
+    lifetapWithBonus,
+  } from "#lib/skills/worked-examples.ts";
+  import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

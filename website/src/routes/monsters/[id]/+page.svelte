@@ -2,40 +2,43 @@
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
-  } from "$lib/utils/quests";
-  import { statName } from "$lib/stats";
-  import { base } from "$app/paths";
+  } from "#lib/utils/quests.ts";
+  import { statName } from "#lib/stats.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import {
     DataTable,
     type ColumnDef,
     type Cell,
     type Row,
     type Header,
-  } from "$lib/components/ui/data-table";
-  import { effectiveBlockChance, statAtLevel } from "$lib/utils/monster-stats";
-  import { honorPointsAtLevel } from "$lib/calculation/virtues";
-  import { virtueHref } from "$lib/virtues/display";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import EntityCombatSummary from "$lib/components/EntityCombatSummary.svelte";
-  import { distinctSubzoneName } from "$lib/utils/format";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import AchievementReward from "$lib/components/AchievementReward.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MechanicsLink from "$lib/components/MechanicsLink.svelte";
-  import QuestTypeBadge from "$lib/components/QuestTypeBadge.svelte";
-  import OnKillFactions from "$lib/components/OnKillFactions.svelte";
-  import QuestFlagBadges from "$lib/components/QuestFlagBadges.svelte";
-  import SpecialMechanicText from "$lib/components/SpecialMechanicText.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import {
+    effectiveBlockChance,
+    statAtLevel,
+  } from "#lib/utils/monster-stats.ts";
+  import { honorPointsAtLevel } from "#lib/calculation/virtues.ts";
+  import { virtueHref } from "#lib/virtues/display.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
+  import { distinctSubzoneName } from "#lib/utils/format.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import AchievementReward from "#lib/components/AchievementReward.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
+  import OnKillFactions from "#lib/components/OnKillFactions.svelte";
+  import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
+  import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import type {
     MonsterDrop,
     MonsterSkill,
     MonsterSpawnZone,
     MonsterQuest,
-  } from "$lib/types/monsters";
-  import type { LinearValue } from "$lib/types/skills";
+  } from "#lib/types/monsters.ts";
+  import type { LinearValue } from "#lib/types/skills.ts";
   import {
     formatPercent as formatFraction,
     formatDuration,
@@ -44,19 +47,19 @@
     formatSpawnTimeWindow,
     spawnWindowRealMinutes,
     formatRange,
-  } from "$lib/utils/format";
-  import { formatSkillEffect } from "$lib/utils/formatSkillEffect";
-  import { getMonsterSpecialMechanics } from "$lib/special-mechanics";
-  import { monsterKillReputation } from "$lib/utils/killReputation";
+  } from "#lib/utils/format.ts";
+  import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
+  import { getMonsterSpecialMechanics } from "#lib/special-mechanics.ts";
+  import { monsterKillReputation } from "#lib/utils/killReputation.ts";
   import Sword from "@lucide/svelte/icons/sword";
   import Gem from "@lucide/svelte/icons/gem";
   import DoorOpen from "@lucide/svelte/icons/door-open";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Megaphone from "@lucide/svelte/icons/megaphone";
-  import { huntPlayers } from "$lib/data/regional-events";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import { seasonInSentence } from "$lib/data/seasonal-events";
+  import { huntPlayers } from "#lib/data/regional-events.ts";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import { seasonInSentence } from "#lib/data/seasonal-events.ts";
   import Scroll from "@lucide/svelte/icons/scroll";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import Star from "@lucide/svelte/icons/star";
@@ -116,7 +119,7 @@
   ]);
 
   const monsterImageSrc = $derived(
-    data.visualAsset ? `${base}/${data.visualAsset.public_path}` : null,
+    data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
   );
 
   const bestiaryTypeName = $derived(
@@ -272,6 +275,7 @@
       defense: displayDefense,
     }),
   );
+
   const displayCriticalChance = $derived(
     data.monster.critical_chance_base +
       data.monster.critical_chance_per_level * (combatDisplayLevel - 1),
@@ -300,11 +304,7 @@
 
   // Skill columns for the abilities table
   const skillColumns: ColumnDef<DisplayMonsterSkill>[] = [
-    {
-      accessorKey: "name",
-      header: "Skill",
-      enableSorting: false,
-    },
+    { accessorKey: "name", header: "Skill", enableSorting: false },
     {
       accessorKey: "skill_type",
       header: "Type",
@@ -348,7 +348,11 @@
   // Special combat abilities
   const abilities = $derived(
     [
-      { flag: data.monster.see_invisibility, label: "Sees Invisibility" },
+      {
+        flag: data.monster.see_invisibility,
+        label: "Sees Invisibility",
+      },
+
       {
         flag: data.monster.is_immune_debuffs,
         label: "Debuff Immunity (Some Skills Bypass)",
@@ -529,11 +533,7 @@
     }
 
     cols.push(
-      {
-        accessorKey: "name",
-        header: "Name",
-        minSize: 220,
-      },
+      { accessorKey: "name", header: "Name", minSize: 220 },
       {
         accessorKey: "level_recommended",
         sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
@@ -1259,7 +1259,7 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="m6 9 6 6 6-6" />
+                <path d="m6 9 6 6 6-6"></path>
               </svg>
             </div>
             <button

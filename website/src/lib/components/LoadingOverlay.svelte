@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { navigating } from "$app/stores";
+  import { navigating } from "$app/state";
 
   // Delay showing the spinner to avoid flash on fast navigations
   const DELAY_MS = 150;
@@ -8,7 +8,7 @@
   // Each navigation change cancels the pending timer, so a timer started by a
   // navigation that a second one replaced cannot show the spinner afterwards.
   $effect(() => {
-    if (!$navigating) {
+    if (!navigating.to) {
       showSpinner = false;
       return;
     }

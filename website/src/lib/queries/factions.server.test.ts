@@ -1,9 +1,9 @@
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { query, queryOne } from "$lib/db.server";
+import { query, queryOne } from "#lib/db.server.ts";
 import { getFactionDetail } from "./factions.server";
 
-vi.mock("$lib/db.server", () => ({ query: vi.fn(), queryOne: vi.fn() }));
+vi.mock("#lib/db.server.ts", () => ({ query: vi.fn(), queryOne: vi.fn() }));
 
 let db: Database.Database;
 beforeEach(() => {

@@ -1,6 +1,6 @@
 import Database from "better-sqlite3";
 import { expect, test } from "vitest";
-import { DB_SOURCE_PATH } from "$lib/constants/constants";
+import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import { getItemSourceSummaries } from "./item-source-summary";
 
 test("summaries retain seasons on drops, quest rewards and containing packs", async () => {

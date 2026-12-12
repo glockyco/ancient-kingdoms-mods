@@ -1,11 +1,11 @@
 <script lang="ts">
   import SwordsIcon from "@lucide/svelte/icons/swords";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-  import { Button } from "$lib/components/ui/button";
-  import { Badge } from "$lib/components/ui/badge";
-  import { Separator } from "$lib/components/ui/separator";
-  import { cn } from "$lib/utils.js";
-  import { formatNumber } from "$lib/utils/format";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import { cn } from "#lib/utils.js";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   let {
     open = $bindable(false),

@@ -1,5 +1,5 @@
-import type { ClassName } from "$lib/utils/classes";
-import type { ClassGuide } from "$lib/types/classes";
+import type { ClassName } from "#lib/utils/classes.ts";
+import type { ClassGuide } from "#lib/types/classes.ts";
 
 // Each fact carries its own Source citation, which the citation check reads from this file.
 export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {

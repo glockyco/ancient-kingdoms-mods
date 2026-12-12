@@ -1,5 +1,5 @@
 import type { PageServerLoad } from "./$types";
-import { queryOne } from "$lib/db.server";
+import { queryOne } from "#lib/db.server.ts";
 import {
   loadDungeonEscorts,
   loadOfferableItems,
@@ -7,7 +7,7 @@ import {
   loadValorQuarries,
   loadVirtueRules,
   loadVirtues,
-} from "$lib/queries/virtues.server";
+} from "#lib/queries/virtues.server.ts";
 
 export const prerender = true;
 

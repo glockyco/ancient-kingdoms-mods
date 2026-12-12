@@ -1,5 +1,5 @@
-import { query } from "$lib/db.server";
-import { formatSkillEffect, type Skill } from "$lib/utils/formatSkillEffect";
+import { query } from "#lib/db.server.ts";
+import { formatSkillEffect, type Skill } from "#lib/utils/formatSkillEffect.ts";
 import {
   SKILL_DETAIL_COLUMNS,
   SKILL_DETAIL_JOINS,

@@ -1,13 +1,13 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import { altarDescription } from "$lib/server/meta-description";
-import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
-import { distinctSubzoneName } from "$lib/utils/format";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { contextualMonsterDrops } from "$lib/server/world-acquisition";
+import { altarDescription } from "#lib/server/meta-description.ts";
+import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
+import { distinctSubzoneName } from "#lib/utils/format.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { contextualMonsterDrops } from "#lib/server/world-acquisition.ts";
 import type {
   AltarDetailPageData,
   AltarInfo,
@@ -15,7 +15,7 @@ import type {
   AltarReward,
   AltarBoss,
   AltarBossDrop,
-} from "$lib/types/altars";
+} from "#lib/types/altars.ts";
 
 export const prerender = true;
 

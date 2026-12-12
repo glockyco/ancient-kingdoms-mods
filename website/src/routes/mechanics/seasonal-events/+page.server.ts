@@ -1,13 +1,13 @@
 import type { PageServerLoad } from "./$types";
-import { getDb } from "$lib/db.server";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
+import { getDb } from "#lib/db.server.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import {
   getEntityImagePaths,
   getItemLinkData,
-} from "$lib/server/entity-image-paths";
-import { getSeasonalEvents } from "$lib/queries/seasonal-events.server";
-import { skillEffectInputs } from "$lib/skills/skillEffects.server";
-import { formatSkillEffect } from "$lib/utils/formatSkillEffect";
+} from "#lib/server/entity-image-paths.ts";
+import { getSeasonalEvents } from "#lib/queries/seasonal-events.server.ts";
+import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
+import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
 
 export const prerender = true;
 

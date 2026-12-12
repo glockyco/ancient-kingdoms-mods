@@ -1,6 +1,6 @@
 <script lang="ts">
-  import RangeSlider from "$lib/components/RangeSlider.svelte";
-  import { formatNumber } from "$lib/utils/format";
+  import RangeSlider from "#lib/components/RangeSlider.svelte";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   let {
     label,

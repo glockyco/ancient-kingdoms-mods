@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { query } from "$lib/db.server";
-import type { SkillDetailView } from "$lib/types/skills";
+import { query } from "#lib/db.server.ts";
+import type { SkillDetailView } from "#lib/types/skills.ts";
 import {
   _fillSkillTooltip,
   load,

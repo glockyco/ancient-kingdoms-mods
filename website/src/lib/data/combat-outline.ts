@@ -1,5 +1,5 @@
-import { statName } from "$lib/stats";
-import type { ReferenceChapterText } from "$lib/components/reference/outline";
+import { statName } from "#lib/stats.ts";
+import type { ReferenceChapterText } from "#lib/components/reference/outline.ts";
 
 /**
  * The combat page's chapters and topics, in page order. Headings, both

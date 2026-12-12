@@ -1,14 +1,14 @@
-import { getDb } from "$lib/db.server";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
-import type { ItemSourceType } from "$lib/constants/source-types";
-import { HOUSE_CHEST_SLOT_RANGES } from "$lib/inventory/house-chests";
-import type { ReputationTier } from "$lib/utils/reputation";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import type { ItemSourceType } from "#lib/constants/source-types.ts";
+import { HOUSE_CHEST_SLOT_RANGES } from "#lib/inventory/house-chests.ts";
+import type { ReputationTier } from "#lib/utils/reputation.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
   groupItemSourceSummaries,
-} from "$lib/server/item-source-summary";
+} from "#lib/server/item-source-summary.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;

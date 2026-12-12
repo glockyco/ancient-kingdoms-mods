@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mercenaryStats, mercenaryHiringOdds } from "./mercenary-stats";
-import type { Curves } from "$lib/utils/merc-stats";
-import { computeAll } from "$lib/utils/merc-stats";
+import type { Curves } from "#lib/utils/merc-stats.ts";
+import { computeAll } from "#lib/utils/merc-stats.ts";
 
 const curves: Curves = {
   Warrior: { hp_base: 110, hp_per: 110, mana_base: 0, mana_per: 0 },

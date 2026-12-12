@@ -1,7 +1,7 @@
 import type {
   ChestDefinition,
   ChestReward,
-} from "$lib/calculation/chest-rewards";
+} from "#lib/calculation/chest-rewards.ts";
 
 export interface ChestRewardRow extends ChestReward {
   chest_item_id: string;

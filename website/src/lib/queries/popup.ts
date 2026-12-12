@@ -1,10 +1,13 @@
-import { query } from "$lib/db";
-import type { EntityVisualAsset } from "$lib/types/visual-assets";
-import type { AltarThresholds } from "$lib/calculation/altar";
-import { WORLD_BOSS_DUNGEON_ID } from "$lib/constants/constants";
-import { monsterFatecharm, type FatecharmItem } from "$lib/utils/fatecharm";
-import { triggerAreaRing } from "$lib/map/trigger-area";
-import { loadBrowserAcquisition, itemMapLocations } from "$lib/map/acquisition";
+import { query } from "#lib/db.ts";
+import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import type { AltarThresholds } from "#lib/calculation/altar.ts";
+import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
+import { monsterFatecharm, type FatecharmItem } from "#lib/utils/fatecharm.ts";
+import { triggerAreaRing } from "#lib/map/trigger-area.ts";
+import {
+  loadBrowserAcquisition,
+  itemMapLocations,
+} from "#lib/map/acquisition.ts";
 import {
   projectItemSources,
   projectItemUsages,
@@ -12,11 +15,11 @@ import {
   projectProviderMethods,
   projectMethodSeasons,
   projectItemSeasons,
-} from "$lib/acquisition/projections";
+} from "#lib/acquisition/projections.ts";
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-} from "$lib/acquisition/rules";
+} from "#lib/acquisition/rules.ts";
 import type {
   AcquisitionModel,
   DataRow,
@@ -24,17 +27,17 @@ import type {
   ProbabilityAssumptions,
   ProbabilityResult,
   ProviderRef,
-} from "$lib/acquisition/types";
+} from "#lib/acquisition/types.ts";
 import {
   lowestCatchableSkillPercent,
   fishingSpotSuccessChance,
   fishTrashChancePerHook,
   fishEscapeChancePerHook,
   fishLowerTierFishChancePerHook,
-} from "$lib/utils/fishing";
-import type { Season } from "$lib/data/seasonal-events";
-import { shareRewardsGivenToEveryClass } from "$lib/utils/quests";
-import { redactedLabel, type RedactedKind } from "$lib/utils/redacted";
+} from "#lib/utils/fishing.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
+import { shareRewardsGivenToEveryClass } from "#lib/utils/quests.ts";
+import { redactedLabel, type RedactedKind } from "#lib/utils/redacted.ts";
 
 const itemIconPathCache = new Map<string, string | null>();
 export async function loadMapItemIconPaths(

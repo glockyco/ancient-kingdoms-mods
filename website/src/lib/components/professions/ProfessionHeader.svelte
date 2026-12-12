@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { Component, Snippet } from "svelte";
-  import type { PageSection } from "$lib/components/page-sections";
+  import type { PageSection } from "#lib/components/page-sections.ts";
 
   export interface ProfessionHeaderData {
     name: string;
@@ -22,8 +22,8 @@
 </script>
 
 <script lang="ts">
-  import PageSections from "$lib/components/PageSections.svelte";
-  import AchievementLink from "$lib/components/AchievementLink.svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
+  import AchievementLink from "#lib/components/AchievementLink.svelte";
 
   let {
     profession,

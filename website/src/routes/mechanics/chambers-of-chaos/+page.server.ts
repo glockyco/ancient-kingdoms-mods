@@ -1,17 +1,17 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { getDb } from "$lib/db.server";
-import { acquisitionQuery } from "$lib/server/acquisition";
-import { loadChambersRules } from "$lib/chambers/rules";
+import { getDb } from "#lib/db.server.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
+import { loadChambersRules } from "#lib/chambers/rules.ts";
 import {
   DEFAULT_VETERAN_POINTS,
   trialDraws,
   type Vendor,
-} from "$lib/components/chambers/model";
-import { loadChambersOverview } from "$lib/queries/chambers.server";
-import { loadAugmentChains } from "$lib/server/augment-chains";
-import { formatItemType } from "$lib/utils/format";
-import type { Dropper } from "$lib/components/chambers/EntryItemDroppers.svelte";
+} from "#lib/components/chambers/model.ts";
+import { loadChambersOverview } from "#lib/queries/chambers.server.ts";
+import { loadAugmentChains } from "#lib/server/augment-chains.ts";
+import { formatItemType } from "#lib/utils/format.ts";
+import type { Dropper } from "#lib/components/chambers/EntryItemDroppers.svelte";
 
 export const prerender = true;
 

@@ -2,7 +2,7 @@
 // rule reader: this module only arranges the game's own results for display, so the
 // prerendered defaults and the browser recalculation share it.
 
-import { TOTAL_VETERAN_POINTS } from "$lib/calculation/inputs";
+import { TOTAL_VETERAN_POINTS } from "#lib/calculation/inputs.ts";
 import {
   completionExperience,
   enemyLevelDistribution,
@@ -11,7 +11,7 @@ import {
   type ChambersRewardBand,
   type ChambersRules,
   type EnemyLevelChance,
-} from "$lib/calculation/chambers";
+} from "#lib/calculation/chambers.ts";
 
 export const DEFAULT_ENTRY_LEVEL = 50;
 /** The default every calculation on the site shares for total veteran points. */

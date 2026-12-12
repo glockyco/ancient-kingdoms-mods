@@ -2,39 +2,44 @@
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
-  } from "$lib/utils/quests";
-  import * as Card from "$lib/components/ui/card";
-  import { base, resolve } from "$app/paths";
-  import type { Cell, ColumnDef, Row } from "$lib/components/ui/data-table";
-  import RelationTable from "$lib/components/RelationTable.svelte";
-  import { formatAltarRewardTier } from "$lib/calculation/altar";
-  import { SEASON_ORDER, type Season } from "$lib/data/seasonal-events";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import SeasonIcons from "$lib/components/SeasonIcons.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
-  import RedactedEntry from "$lib/components/RedactedEntry.svelte";
-  import type { RecipeUsage } from "$lib/types/item-sources";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import ItemSourceLinks from "$lib/components/ItemSourceLinks.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
-  import EntityLink from "$lib/components/EntityLink.svelte";
+  } from "#lib/utils/quests.ts";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { resolve } from "$app/paths";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import type {
+    Cell,
+    ColumnDef,
+    Row,
+  } from "#lib/components/ui/data-table/index.ts";
+  import RelationTable from "#lib/components/RelationTable.svelte";
+  import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
+  import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import SeasonIcons from "#lib/components/SeasonIcons.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
+  import type { RecipeUsage } from "#lib/types/item-sources.ts";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import Skull from "@lucide/svelte/icons/skull";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
-  import DungeonRestrictionBadge from "$lib/components/DungeonRestrictionBadge.svelte";
-  import SpecialMechanicText from "$lib/components/SpecialMechanicText.svelte";
-  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
-  import DropChance from "$lib/components/DropChance.svelte";
+  import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
+  import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
+  import ItemTooltip from "#lib/components/ItemTooltip.svelte";
+  import DropChance from "#lib/components/DropChance.svelte";
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import {
     sacrificeItemLevel,
     sacrificeItemPoints,
-  } from "$lib/calculation/virtues";
-  import { virtueHref } from "$lib/virtues/display";
+  } from "#lib/calculation/virtues.ts";
+  import { virtueHref } from "#lib/virtues/display.ts";
   import FishIcon from "@lucide/svelte/icons/fish";
-  import { ITEM_STAT_FIELDS } from "$lib/constants/items";
+  import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
   import {
     formatEquipmentCategory,
     formatItemType,
@@ -42,24 +47,24 @@
     formatPercent,
     formatNumber,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
   import {
     MARKET_LIST_NAMES,
     MARKET_PAGE,
     formatLotChance,
     formatMarketWait,
     marketListHref,
-  } from "$lib/data/milldenn-market";
-  import { ALL_CLASS_IDS, formatClassName } from "$lib/utils/classes";
-  import { FISHING_RANGE_ASSUMPTIONS } from "$lib/utils/fishing";
-  import type { StatId } from "$lib/generated/stat-vocabulary";
+  } from "#lib/data/milldenn-market.ts";
+  import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
+  import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
+  import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import {
     formatStat,
     formatStatField,
     statFieldName,
     statName,
-  } from "$lib/stats";
-  import { getItemSpecialMechanics } from "$lib/special-mechanics";
+  } from "#lib/stats.ts";
+  import { getItemSpecialMechanics } from "#lib/special-mechanics.ts";
   import type { PageData } from "./$types";
 
   const itemStatFields = Object.fromEntries(
@@ -68,8 +73,8 @@
 
   let { data }: { data: PageData } = $props();
 
-  import { QUALITY_NAMES, QUALITY_IDS } from "$lib/constants/quality";
-  import AugmentUpgradeChains from "$lib/components/AugmentUpgradeChains.svelte";
+  import { QUALITY_NAMES, QUALITY_IDS } from "#lib/constants/quality.ts";
+  import AugmentUpgradeChains from "#lib/components/AugmentUpgradeChains.svelte";
 
   const qualityColors = QUALITY_IDS.map((id) => `bg-quality-${id}`);
   const specialMechanics = $derived(getItemSpecialMechanics(data.item.id));
@@ -148,7 +153,9 @@
   const isPet = $derived(data.item.item_type === "pet");
 
   const petSpriteSrc = $derived(
-    data.petVisualAsset ? `${base}/${data.petVisualAsset.public_path}` : null,
+    data.petVisualAsset
+      ? generatedImageAsset(data.petVisualAsset.public_path)
+      : null,
   );
   const isHouseChestStructure = $derived(data.furnitureRole === "house_chest");
   const isFurniture = $derived(data.furnitureRole !== undefined);
@@ -159,6 +166,7 @@
   const showsAugmentNote = $derived(
     isAugment && !isArmorSetMetadata && data.augmenters.length === 0,
   );
+
   const hasMechanicsNotes = $derived(
     isBackpack ||
       isFurniture ||
@@ -423,6 +431,7 @@
             ? JSON.parse(q.class_restrictions)
             : null,
         })) || []),
+
         ...(data.redactedQuests > 0
           ? [
               {
@@ -554,6 +563,7 @@
       data.item.weapon_category ?? "",
     ),
   );
+
   const unlistedAttackDelay = $derived(
     data.item.weapon_delay > 0 &&
       !isTool &&
@@ -582,8 +592,19 @@
   const dropChance = (drop: DropRow) => drop.per_kill_chance ?? drop.drop_rate;
   const dropColumns: ColumnDef<DropRow>[] = [
     { id: "type", header: "", size: 40, enableSorting: false },
-    { accessorKey: "monster_name", header: "Monster", minSize: TEXT },
-    { id: "chance", accessorFn: dropChance, header: "Chance", size: NUMBER },
+    {
+      accessorKey: "monster_name",
+      header: "Monster",
+      minSize: TEXT,
+    },
+
+    {
+      id: "chance",
+      accessorFn: dropChance,
+      header: "Chance",
+      size: NUMBER,
+    },
+
     {
       id: "level",
       accessorFn: (drop) => drop.monster_level_min,
@@ -685,6 +706,7 @@
       ...(withNeed
         ? [{ id: "need", header: "Needs", size: 128, enableSorting: false }]
         : []),
+
       {
         accessorKey: "level_recommended",
         sortingFn: (a, b) => compareRecommendedLevels(a.original, b.original),
@@ -718,14 +740,27 @@
     computed.gatheredFrom.every((g) => g.is_fishing_spot),
   );
   const gatherColumns = $derived<ColumnDef<GatherRow>[]>([
-    { accessorKey: "gather_item_name", header: "Resource", minSize: TEXT },
+    {
+      accessorKey: "gather_item_name",
+      header: "Resource",
+      minSize: TEXT,
+    },
+
     {
       accessorKey: "rate",
       header: fishingOnly ? "Chance per Cast" : "Chance",
       size: 160,
     },
+
     ...(computed.gatheredFrom.some((g) => (g.amount_max ?? 0) > 0)
-      ? [{ id: "amount", header: "Amount", size: NUMBER, enableSorting: false }]
+      ? [
+          {
+            id: "amount",
+            header: "Amount",
+            size: NUMBER,
+            enableSorting: false,
+          },
+        ]
       : []),
     zoneColumn<GatherRow>(),
   ]);

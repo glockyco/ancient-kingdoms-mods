@@ -9,21 +9,21 @@
     TrapMapEntity,
     GatheringMapEntity,
     CraftingMapEntity,
-  } from "$lib/types/map";
-  import { formatPercent, toRomanNumeral } from "$lib/utils/format";
-  import { redactedLabel } from "$lib/utils/redacted";
+  } from "#lib/types/map.ts";
+  import { formatPercent, toRomanNumeral } from "#lib/utils/format.ts";
+  import { redactedLabel } from "#lib/utils/redacted.ts";
   import {
     calculateTooltipPosition,
     getNpcRoles,
     hasNpcRole,
-  } from "$lib/utils/tooltip";
+  } from "#lib/utils/tooltip.ts";
   import {
     markerRegistry,
     resolveMarker,
     trapDisplayName,
-  } from "$lib/map/marker-registry";
-  import { TRAP_TYPE_LABELS } from "$lib/constants/traps";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
+  } from "#lib/map/marker-registry.ts";
+  import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
 
   interface Props {
     entity: AnyMapEntity;

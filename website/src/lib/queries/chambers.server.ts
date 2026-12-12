@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import type Database from "better-sqlite3";
-import type { ChambersOverview } from "$lib/components/chambers/model";
-import { entityImageUrl } from "$lib/utils/entityImage";
+import type { ChambersOverview } from "#lib/components/chambers/model.ts";
+import { entityImageUrl } from "#lib/utils/entityImage.ts";
 
 interface DefinitionRow {
   id: string;

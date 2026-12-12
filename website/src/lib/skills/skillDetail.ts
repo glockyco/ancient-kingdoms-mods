@@ -1,5 +1,5 @@
-import type { SkillDetailView, SkillPet } from "$lib/types/skills";
-import { parseLinear } from "$lib/utils/parseLinear";
+import type { SkillDetailView, SkillPet } from "#lib/types/skills.ts";
+import { parseLinear } from "#lib/utils/parseLinear.ts";
 
 /**
  * Columns describing who casts a skill, as JSON or counts, so a projection can

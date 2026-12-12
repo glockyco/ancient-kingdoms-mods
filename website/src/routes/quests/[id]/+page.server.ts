@@ -1,5 +1,5 @@
-import { acquisitionQuery } from "$lib/server/acquisition";
-import { getDb } from "$lib/db.server";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
+import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad, EntryGenerator } from "./$types";
@@ -16,19 +16,19 @@ import type {
   QuestChainGraph,
   QuestGraphNode,
   QuestGraphEdge,
-} from "$lib/types/quests";
-import { buildObtainabilityTree } from "$lib/server/obtainability";
-import { distinctSubzoneName } from "$lib/utils/format";
-import { shareRewardsGivenToEveryClass } from "$lib/utils/quests";
-import { loadAcquisition } from "$lib/server/acquisition";
-import { loadAcquisitionItems } from "$lib/acquisition/items";
-import { questDescription } from "$lib/server/meta-description";
-import { getFactionIdsByName } from "$lib/queries/factions.server";
-import { getAchievementsLinkingTo } from "$lib/queries/achievements.server";
-import { getItemIconPaths } from "$lib/server/item-icon-paths";
-import { getEntityImagePaths } from "$lib/server/entity-image-paths";
-import { projectQuestSeasons } from "$lib/acquisition/projections";
-import type { Season } from "$lib/data/seasonal-events";
+} from "#lib/types/quests.ts";
+import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
+import { distinctSubzoneName } from "#lib/utils/format.ts";
+import { shareRewardsGivenToEveryClass } from "#lib/utils/quests.ts";
+import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
+import { questDescription } from "#lib/server/meta-description.ts";
+import { getFactionIdsByName } from "#lib/queries/factions.server.ts";
+import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
+import { projectQuestSeasons } from "#lib/acquisition/projections.ts";
+import type { Season } from "#lib/data/seasonal-events.ts";
 
 export const prerender = true;
 

@@ -4,11 +4,14 @@
 // for the default entry. Another veteran value loads its rows from the browser copy of
 // the database through the same rule reader.
 
-import { browserAcquisitionQuery } from "$lib/acquisition/browser";
-import type { ChambersRules } from "$lib/calculation/chambers";
-import { remember, rememberedValue } from "$lib/calculation/remembered.svelte";
-import { TOTAL_VETERAN_POINTS } from "$lib/calculation/inputs";
-import { loadChambersRules } from "$lib/chambers/rules";
+import { browserAcquisitionQuery } from "#lib/acquisition/browser.ts";
+import type { ChambersRules } from "#lib/calculation/chambers.ts";
+import {
+  remember,
+  rememberedValue,
+} from "#lib/calculation/remembered.svelte.ts";
+import { TOTAL_VETERAN_POINTS } from "#lib/calculation/inputs.ts";
+import { loadChambersRules } from "#lib/chambers/rules.ts";
 import {
   DEFAULT_ENTRY_LEVEL,
   DEFAULT_VETERAN_POINTS,

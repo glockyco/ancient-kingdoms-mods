@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatDuration } from "$lib/skills/skill-format";
+  import { formatDuration } from "#lib/skills/skill-format.ts";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();

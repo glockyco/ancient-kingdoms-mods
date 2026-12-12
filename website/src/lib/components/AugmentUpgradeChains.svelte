@@ -5,12 +5,15 @@
 -->
 <script lang="ts">
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import AugmentFamilyGrid from "$lib/components/AugmentFamilyGrid.svelte";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import ItemTooltipCard from "$lib/components/ItemTooltipCard.svelte";
+  import AugmentFamilyGrid from "#lib/components/AugmentFamilyGrid.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import ItemTooltipCard from "#lib/components/ItemTooltipCard.svelte";
   import { resolve } from "$app/paths";
-  import { getQualityBorderClass } from "$lib/utils/format";
-  import type { ChainFamily, ChainItem } from "$lib/components/chambers/model";
+  import { getQualityBorderClass } from "#lib/utils/format.ts";
+  import type {
+    ChainFamily,
+    ChainItem,
+  } from "#lib/components/chambers/model.ts";
 
   let {
     catalyst,

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Slider } from "$lib/components/ui/slider";
-  import { toRomanNumeral, formatRange } from "$lib/utils/format";
+  import { Slider } from "#lib/components/ui/slider/index.ts";
+  import { toRomanNumeral, formatRange } from "#lib/utils/format.ts";
 
   interface Props {
     label: string;

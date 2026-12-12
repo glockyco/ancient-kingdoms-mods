@@ -1,30 +1,30 @@
 <script lang="ts">
-  import { formatNumber } from "$lib/utils/format";
+  import { formatNumber } from "#lib/utils/format.ts";
   import { tick } from "svelte";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import {
     MapSidebar,
     SIDEBAR_WIDTH_EXPANDED,
     SIDEBAR_WIDTH_COLLAPSED,
-  } from "$lib/components/map/sidebar";
+  } from "#lib/components/map/sidebar/index.ts";
 
   // Popup width (w-80 = 320px) + right margin (right-4 = 16px)
   const POPUP_WIDTH = 336;
-  import MapTooltip from "$lib/components/map/MapTooltip.svelte";
-  import EntityPopup from "$lib/components/map/EntityPopup.svelte";
-  import ZonePopup from "$lib/components/map/ZonePopup.svelte";
-  import ItemPopup from "$lib/components/map/ItemPopup.svelte";
-  import QuestPopup from "$lib/components/map/QuestPopup.svelte";
-  import MapSearch from "$lib/components/map/MapSearch.svelte";
-  import MapMarkerIcon from "$lib/components/map/MapMarkerIcon.svelte";
-  import * as Drawer from "$lib/components/ui/drawer";
+  import MapTooltip from "#lib/components/map/MapTooltip.svelte";
+  import EntityPopup from "#lib/components/map/EntityPopup.svelte";
+  import ZonePopup from "#lib/components/map/ZonePopup.svelte";
+  import ItemPopup from "#lib/components/map/ItemPopup.svelte";
+  import QuestPopup from "#lib/components/map/QuestPopup.svelte";
+  import MapSearch from "#lib/components/map/MapSearch.svelte";
+  import MapMarkerIcon from "#lib/components/map/MapMarkerIcon.svelte";
+  import * as Drawer from "#lib/components/ui/drawer/index.ts";
   import type { PageData } from "./$types";
   import {
     createLayers,
     createFilteredData,
     type IconAtlasData,
-  } from "$lib/map/layers";
-  import { createIconAtlas } from "$lib/map/icons";
+  } from "#lib/map/layers.ts";
+  import { createIconAtlas } from "#lib/map/icons.ts";
   import {
     computeSelectionData,
     computeSelectionFromGroups,
@@ -34,21 +34,21 @@
     createEntityIndex,
     EMPTY_SELECTION,
     EMPTY_RELATION_ARCS,
-  } from "$lib/map/selection";
-  import { createZoneFocusedData } from "$lib/map/zone-filter";
-  import { INITIAL_VIEW_STATE } from "$lib/map/config";
+  } from "#lib/map/selection.ts";
+  import { createZoneFocusedData } from "#lib/map/zone-filter.ts";
+  import { INITIAL_VIEW_STATE } from "#lib/map/config.ts";
   import {
     flyToBounds,
     boundsFromPositions,
     boundsFromPolygon,
     type Bounds,
-  } from "$lib/map/flyto";
+  } from "#lib/map/flyto.ts";
   import {
     boundsFromOverrideGroups,
     createInitialViewState,
-  } from "$lib/map/initial-view";
-  import { MAP_EVENT_RECOGNIZER_OPTIONS } from "$lib/map/interaction";
-  import { markersInViewport } from "$lib/map/viewport-markers";
+  } from "#lib/map/initial-view.ts";
+  import { MAP_EVENT_RECOGNIZER_OPTIONS } from "#lib/map/interaction.ts";
+  import { markersInViewport } from "#lib/map/viewport-markers.ts";
   import {
     parseUrlState,
     urlStateToLayerVisibility,
@@ -56,9 +56,9 @@
     getDefaultLevelFilter,
     getDefaultLayerVisibility,
     type UrlStateParams,
-  } from "$lib/map/url-state";
-  import { readStoredSidebarCollapsed } from "$lib/map/sidebar-state";
-  import { getNormalizedUrlSearch } from "$lib/utils/url";
+  } from "#lib/map/url-state.ts";
+  import { readStoredSidebarCollapsed } from "#lib/map/sidebar-state.ts";
+  import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
   import type {
     LayerVisibility,
     LevelFilter,
@@ -66,17 +66,17 @@
     ParentZoneBoundary,
     GatheringMapEntity,
     MonsterMapEntity,
-  } from "$lib/types/map";
-  import type { MapSearchResult } from "$lib/queries/map-search";
+  } from "#lib/types/map.ts";
+  import type { MapSearchResult } from "#lib/queries/map-search.ts";
   import {
     resolvePhysicalSelection,
     resolveVirtualSelection,
     type ResolvedSelection,
     type OverrideGroup,
     type HighlightCategory,
-  } from "$lib/map/resolve-selection";
-  import { preloadDb } from "$lib/db";
-  import Seo from "$lib/components/Seo.svelte";
+  } from "#lib/map/resolve-selection.ts";
+  import { preloadDb } from "#lib/db.ts";
+  import Seo from "#lib/components/Seo.svelte";
 
   // Prerendered data from server
   let { data }: { data: PageData } = $props();
@@ -106,6 +106,7 @@
   let sidebarCollapsed = $state(
     browser ? readStoredSidebarCollapsed(localStorage) : false,
   );
+
   const sidebarWidth = $derived(
     sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
   );
@@ -396,6 +397,7 @@
     if (!hoverEntityId || hoverEntityCategory !== "zone" || !entityData) {
       return null;
     }
+
     return (
       entityData.parentZones.find((z) => z.zoneId === hoverEntityId) ?? null
     );
@@ -798,7 +800,7 @@
         // Load deck.gl only when the map initializes.
         if (!deckModules) {
           const [modules, atlas] = await Promise.all([
-            import("$lib/map/deck-layers"),
+            import("#lib/map/deck-layers.ts"),
             createIconAtlas(),
           ]);
 
@@ -849,10 +851,7 @@
           );
           if (zone) {
             applySelection(
-              {
-                popup: { type: "zone", zone },
-                highlight: null,
-              },
+              { popup: { type: "zone", zone }, highlight: null },
               true, // skipUrlUpdate during init
             );
           }
@@ -1010,18 +1009,15 @@
           onAfterRender: () => {
             finishLoadingWhenCanvasSized();
           },
+
           onViewStateChange: ({
             viewState,
           }: {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            viewState: any;
+            viewState: import("@deck.gl/core").OrthographicViewState;
           }) => {
-            if (viewState.target) {
-              batchedUpdateViewState(
-                viewState.target[0],
-                viewState.target[1],
-                viewState.zoom,
-              );
+            const { target, zoom } = viewState;
+            if (target && typeof zoom === "number") {
+              batchedUpdateViewState(target[0], target[1], zoom);
             }
           },
         });
@@ -1478,7 +1474,7 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <path d="m18 15-6-6-6 6" />
+            <path d="m18 15-6-6-6 6"></path>
           </svg>
         </button>
       {/if}

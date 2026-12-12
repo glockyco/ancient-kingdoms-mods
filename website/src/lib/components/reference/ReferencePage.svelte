@@ -9,7 +9,7 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import ListTree from "@lucide/svelte/icons/list-tree";
   import ReferenceToc from "./ReferenceToc.svelte";
-  import { provideRoundingTerms } from "$lib/calculation/rounding";
+  import { provideRoundingTerms } from "#lib/calculation/rounding.ts";
   import {
     outlineIds,
     setReferenceOutline,

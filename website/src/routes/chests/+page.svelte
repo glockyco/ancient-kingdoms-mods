@@ -8,18 +8,18 @@
     type Row,
     type Header,
     type TanstackTable,
-  } from "$lib/components/ui/data-table";
-  import { IconBadge } from "$lib/components/ui/icon-badge";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import JsonLd from "$lib/components/JsonLd.svelte";
-  import { buildCollectionPage } from "$lib/seo/jsonld";
-  import MapLink from "$lib/components/MapLink.svelte";
-  import ItemLink from "$lib/components/ItemLink.svelte";
+  } from "#lib/components/ui/data-table/index.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import JsonLd from "#lib/components/JsonLd.svelte";
+  import { buildCollectionPage } from "#lib/seo/jsonld.ts";
+  import MapLink from "#lib/components/MapLink.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
   import type {
     ChestListView,
     ChestDropListView,
-  } from "$lib/queries/gather-items.server";
+  } from "#lib/queries/gather-items.server.ts";
   import Box from "@lucide/svelte/icons/box";
   import Package from "@lucide/svelte/icons/package";
   import Trees from "@lucide/svelte/icons/trees";
@@ -29,10 +29,10 @@
     formatNumber,
     formatPercent as formatFraction,
     formatRange,
-  } from "$lib/utils/format";
-  import { chestRewardChance } from "$lib/utils/chest-reward";
-  import EntityIcon from "$lib/components/EntityIcon.svelte";
-  import { base } from "$app/paths";
+  } from "#lib/utils/format.ts";
+  import { chestRewardChance } from "#lib/utils/chest-reward.ts";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
 
   let { data } = $props();
 
@@ -89,11 +89,7 @@
   );
 
   const columns: ColumnDef<ChestWithDrops>[] = [
-    {
-      id: "name",
-      enableHiding: false,
-      size: 80,
-    },
+    { id: "name", enableHiding: false, size: 80 },
     {
       id: "key",
       minSize: 180,
@@ -135,10 +131,7 @@
       size: 150,
       accessorFn: (row) => row.drops.length,
     },
-    {
-      accessorKey: "respawn_time",
-      size: 100,
-    },
+    { accessorKey: "respawn_time", size: 100 },
     {
       id: "zone",
       minSize: 150,
@@ -237,7 +230,7 @@
     >
       <EntityIcon
         src={row.original.visual_public_path
-          ? `${base}/${row.original.visual_public_path}`
+          ? generatedImageAsset(row.original.visual_public_path)
           : null}
         alt=""
         fallback={Box}

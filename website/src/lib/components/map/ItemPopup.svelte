@@ -1,28 +1,28 @@
 <script lang="ts">
-  import { formatRecommendedLevel } from "$lib/utils/quests";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { SvelteMap } from "svelte/reactivity";
   import PopupCard from "./PopupCard.svelte";
-  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
-  import DropChance from "$lib/components/DropChance.svelte";
+  import ItemTooltip from "#lib/components/ItemTooltip.svelte";
+  import DropChance from "#lib/components/DropChance.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
-  import { buildEntityUrl } from "$lib/map/url-state";
-  import { formatAltarRewardTier } from "$lib/calculation/altar";
-  import MonsterTypeIcon from "$lib/components/MonsterTypeIcon.svelte";
-  import SeasonLabel from "$lib/components/SeasonLabel.svelte";
-  import { SEASON_ORDER, type Season } from "$lib/data/seasonal-events";
+  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
+  import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import SeasonLabel from "#lib/components/SeasonLabel.svelte";
+  import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
   import {
     loadItemPopupDetails,
     loadMapItemIconPaths,
     type ItemPopupDetails,
     type ItemPopupVendor,
-  } from "$lib/queries/popup";
+  } from "#lib/queries/popup.ts";
   import {
     getQualityTextColorClass,
     formatPercent,
     formatNumber,
     formatRange,
-  } from "$lib/utils/format";
+  } from "#lib/utils/format.ts";
 
   interface Props {
     itemId: string;

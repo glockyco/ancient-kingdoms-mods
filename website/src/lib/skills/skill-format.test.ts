@@ -6,7 +6,7 @@ import {
   isNegativeLinear,
   convertTooltip,
 } from "./skill-format";
-import { formatSeconds } from "$lib/calculation/format";
+import { formatSeconds } from "#lib/calculation/format.ts";
 
 describe("skill display formatting", () => {
   test.each([

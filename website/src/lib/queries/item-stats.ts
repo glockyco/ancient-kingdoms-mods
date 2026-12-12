@@ -1,5 +1,5 @@
-import { ITEM_STAT_FIELDS } from "$lib/constants/items";
-import { query } from "$lib/db";
+import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
+import { query } from "#lib/db.ts";
 
 const STAT_FIELDS_SQL = `(${ITEM_STAT_FIELDS.map((field) => `'${field.field}'`).join(", ")})`;
 

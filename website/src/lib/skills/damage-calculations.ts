@@ -3,43 +3,47 @@ import {
   describeInput,
   describeRankScaling,
   rankWorkingLines,
-} from "$lib/calculation/format";
+} from "#lib/calculation/format.ts";
 import {
   formatNumber as number,
   formatPercent as percent,
-} from "$lib/utils/format";
+} from "#lib/utils/format.ts";
 import {
   DAMAGE,
   MAGIC_DAMAGE,
   DEXTERITY,
   CHARISMA,
   situational,
-} from "$lib/calculation/inputs";
+} from "#lib/calculation/inputs.ts";
 import {
   addF32,
   multiplyF32,
   iround,
   ceilToInt,
   clamp,
-} from "$lib/calculation/unity-math";
+} from "#lib/calculation/unity-math.ts";
 import type {
   Calculation,
   CalculationInput,
   CalculationStep,
-} from "$lib/types/calculation";
+} from "#lib/types/calculation.ts";
 import type {
   Caster,
   DamageContext,
   DamageDeduction,
   DamageFormulaKind,
   SkillDetailView,
-} from "$lib/types/skills";
-import { ACTIVE_SONGS, melodyBonus } from "$lib/calculation/bard";
-import { bardBonus, buffSongPower, songValue } from "$lib/calculation/combat";
-import { ALL_CLASS_IDS, formatClassName } from "$lib/utils/classes";
-import { hasNonZeroField } from "$lib/utils/formatSkillEffect";
-import { damageFormulaStats } from "$lib/utils/skillMechanics";
-import { formatStat, statName } from "$lib/stats";
+} from "#lib/types/skills.ts";
+import { ACTIVE_SONGS, melodyBonus } from "#lib/calculation/bard.ts";
+import {
+  bardBonus,
+  buffSongPower,
+  songValue,
+} from "#lib/calculation/combat.ts";
+import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
+import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
+import { damageFormulaStats } from "#lib/utils/skillMechanics.ts";
+import { formatStat, statName } from "#lib/stats.ts";
 import { casterRankInputs, fixedCasterExampleRank } from "./example-ranks";
 
 /** Attribute a calculation's quantities to a mercenary instead of the reader, so its values are labelled as the mercenary's and never remembered as the reader's. */
