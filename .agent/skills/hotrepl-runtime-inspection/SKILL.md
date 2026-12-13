@@ -11,9 +11,8 @@ description: Inspect or control the running Ancient Kingdoms game through HotRep
 2. Launch the game and wait for the bootstrap. See `build-tool/Commands/LaunchCommand.cs:LaunchCommand`.
 3. Query the running game from another terminal with `pnpm exec hotrepl`.
 
-HotRepl accepts one WebSocket client. A new client disconnects the existing client, including one that only requests a handshake.
+HotRepl's [connection rules](https://github.com/glockyco/HotRepl#choose-process-specific-settings) apply: one client at a time, and a free port for each game.
 Do not run `pnpm exec hotrepl info` or another client while `build-tool export` owns the connection.
-Use a TCP connection without a WebSocket handshake to check whether the endpoint is occupied.
 
 ```sh
 dotnet run --project build-tool deploy-host --hotrepl-repo <HotRepl-repo>
@@ -126,17 +125,11 @@ with scratch setup after the refusal.
 
 ## One endpoint for each instance
 
-Two instances on one port do not both serve. The first keeps the endpoint, so every later command
-answers from the older process while the newer window is the one on screen. Give a second instance a
-different `HOTREPL_PORT`. `build-tool launch` passes it to the game, and every `build-tool` command
+Give a second instance a different `HOTREPL_PORT`. `build-tool launch` passes it to the game, and every `build-tool` command
 connects its own client to the same port (`build-tool/Configuration/LocalConfigLoader.cs:ResolveHotReplEndpoint`).
-For the CLI, set `HOTREPL_URL` to match. The default endpoint is documented in
-`node_modules/@hotrepl/cli/README.md`.
-
-Other programs on the machine may already serve HotRepl on that port, such as another project's game
-or a sim worker. Wine lets a second process bind the same port, so a client then reaches either one,
-and two clients displace each other. Check the port with `lsof -nP -iTCP:<port> -sTCP:LISTEN` before
-launching, and use a free one.
+For the CLI, set `HOTREPL_URL` to match. Another project's game or a sim worker may already serve
+HotRepl on the default port, so check the port before launching as HotRepl's
+[connection rules](https://github.com/glockyco/HotRepl#choose-process-specific-settings) describe.
 
 Before relaunching, check for an orphaned `ancientkingdoms.exe` process.
 
