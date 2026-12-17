@@ -36,6 +36,13 @@ internal static class BestiaryLootRenderer
         var key = EntityNameLocalization.LocaleCode + "|" +
                   (player != null ? player.level.current + "|" + player.className : "-") + "|" +
                   (charm != null ? charm.nameItem : "-") + "|" + armed + "|" + chances + "|" + undiscovered;
+        // The game's Show narrows the spacing of a large page, also of a page drawn already.
+        var grid = Grid(detail);
+        if (grid != null && grid.spacing != GameSpacing(detail, grid))
+        {
+            grid.spacing = GameSpacing(detail, grid);
+            _renderedFor = null;
+        }
         if (monster == _renderedMonster && key == _renderedFor)
             return;
 
@@ -73,7 +80,7 @@ internal static class BestiaryLootRenderer
             // The game's own page shows no chances, so the marks go with the layout.
             foreach (var slot in BestiaryLootSlots.From(detail))
                 if (slot != null) DropMarks.Clear(slot);
-            ApplyCell(detail, LootGridLayout.VanillaCell, VanillaColumns(detail));
+            RestoreGameGrid(detail);
         }
         Shown.Clear();
         _renderedMonster = null;
@@ -322,13 +329,29 @@ internal static class BestiaryLootRenderer
         _appliedCell = cell;
     }
 
-    private static int VanillaColumns(UIBestiaryDetail detail)
+    private static Vector2 GameSpacing(UIBestiaryDetail detail, GridLayoutGroup grid) =>
+        detail.originalColumns > 0 ? detail.originalSpacing : grid.spacing;
+
+    // Source: server-scripts/UIBestiaryDetail.cs:Show — more drops than two rows of the page's
+    // columns get seven columns with a spacing of 1; the page's own layout otherwise.
+    private static void RestoreGameGrid(UIBestiaryDetail detail)
     {
         var grid = Grid(detail);
         if (grid == null)
-            return 6;
-        var area = grid.GetComponent<RectTransform>().rect;
-        return LootGridLayout.For(0, area.width, area.height, grid.spacing.x, grid.spacing.y).Columns;
+            return;
+        var columns = detail.originalColumns;
+        if (columns <= 0)
+        {
+            var area = grid.GetComponent<RectTransform>().rect;
+            columns = LootGridLayout.For(0, area.width, area.height, grid.spacing.x, grid.spacing.y).Columns;
+            ApplyCell(detail, LootGridLayout.VanillaCell, columns);
+            return;
+        }
+        var drops = detail.finalDropChancesList;
+        var wide = drops != null && drops.Count > columns * 2;
+        var spacing = detail.originalSpacing;
+        grid.spacing = wide ? new Vector2(1f, spacing.y) : spacing;
+        ApplyCell(detail, LootGridLayout.VanillaCell, wide ? 7 : columns);
     }
 
     private static GridLayoutGroup Grid(UIBestiaryDetail detail) =>
@@ -344,7 +367,7 @@ internal static class BestiaryLootRenderer
         if (slot.imageItem != null)
         {
             slot.imageItem.sprite = item.image;
-            // Source: UIBestiaryDetail.cs:159-163. The game's look for a drop not found yet.
+            // Source: UIBestiaryDetail.cs:161,181. The game's look for a drop not found yet.
             slot.imageItem.color = hidden ? Color.black : Color.white;
         }
 
