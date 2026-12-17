@@ -41,7 +41,7 @@ The page SHALL state that a lot costs 2 to 5 times the item's normal price, that
 
 ### Requirement: Rare finds come before the shelves
 
-The page SHALL list the boss equipment finds, the Temple of Valaark and Old Valorath equipment finds and the market-only items before the shelves, and state that a restock with a find has no other equipment, each item with its lot price. For each list it SHALL give the average wait for any of its items and for one item, counting only time the market is open, if nobody buys the lots first.
+The page SHALL list the boss equipment finds, the Temple of Valaark and Old Valorath equipment finds and the market-only items before the shelves, each item with its lot price. For each list it SHALL give the average wait for any of its items and for one item, counting only time the market is open, if nobody buys the lots first.
 
 #### Scenario: Waiting for a market-only item
 
@@ -50,7 +50,7 @@ The page SHALL list the boss equipment finds, the Temple of Valaark and Old Valo
 
 ### Requirement: Stock is listed by shelf and every item can be found
 
-The page SHALL state that a restock takes at most one lot from each shelf group, the equipment shelves forming one group, and that epic equipment is only ever the first lot. It SHALL list each shelf with its name, its chance per restock, its lot quantity and every item it holds, each with its lot price. Chances SHALL count only shelves with items, and an item on two shelves SHALL appear on both. Every item SHALL be in the page's HTML. A finder SHALL narrow the rare lists and the shelves to the items whose names match.
+The page SHALL list each shelf with its name, its chance per restock, its lot quantity and every item it holds, each with its lot price. Chances SHALL count only shelves with items, and an item on two shelves SHALL appear on both. Every item SHALL be in the page's HTML. A finder SHALL narrow the rare lists and the shelves to the items whose names match.
 
 #### Scenario: Reading the gem shelf
 

@@ -207,10 +207,7 @@
       <!-- Source: server-scripts/MilldennMarketGoods.cs:RollFind,Draw — a time-based roll can start a restock with boss equipment, dungeon equipment or a market-only item, and that restock has no equipment shelf lot. -->
       <section id="rare-finds" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
-        <p>
-          Now and then a restock starts with a rare find. That restock has no
-          other equipment.
-        </p>
+        <p>Now and then a restock starts with a rare find.</p>
         {#each finds.filter((list) => matching(list).length > 0) as list (list.id)}
           <div id={marketListId(list.id)} class="space-y-2">
             <h3 class="font-medium text-foreground">{list.name}</h3>
@@ -229,11 +226,7 @@
       <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
       <section id="shelves" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Shelves</h2>
-        <p>
-          The other lots come from shelves. A restock takes at most one lot from
-          potions, plants, ores, gems, food and drink, sundries and equipment
-          each. Epic equipment is only ever the first lot.
-        </p>
+        <p>The other lots come from different shelves.</p>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-sm">
             <thead>

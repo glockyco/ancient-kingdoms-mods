@@ -54,10 +54,7 @@
       replaces the other.
     </p>
     <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — a grouped Ward is refused while an active Ward of its group has more capacity left, or as much from another skill or caster. -->
-    <p>
-      Wards are the exception. A new Ward does not replace a Ward that has more
-      capacity left, or as much from another skill or caster.
-    </p>
+    <p>A new Ward does not replace a stronger one.</p>
     <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff -->
     <ul>
       <li>Effects in different groups, or without a group, stack.</li>

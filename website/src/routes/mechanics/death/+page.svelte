@@ -99,11 +99,7 @@
           </a>. You respawn with 50% of maximum Hit Points, rounded.
         </p>
         <!-- Source: server-scripts/UIRespawn.cs:ShowDestinations; Player.cs:UpdateServer_DEAD; ZoneInfo.cs:CanReviveAtEntrance,TryDungeonRespawn — in a dungeon other than the Chambers, the respawn window also offers the dungeon's entrance: outside the portal you came in through, or another portal out of the dungeon, and the respawn fails when no safe spot is found there. -->
-        <p>
-          If you die in a dungeon, you can also respawn at its entrance, just
-          outside the portal you came in through. If no safe spot is found
-          there, you stay dead and can choose again.
-        </p>
+        <p>If you die in a dungeon, you can also respawn at its entrance.</p>
         <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD — in zone 26 respawn creates no remains, returns the player to the remembered Chambers entrance instead of the bind point, and finishes the run. -->
         <p>
           A death in the

@@ -10,11 +10,7 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Song Category: {skill.buff_category}</h3>
   {#if skill.buff_category === "Ward"}
-    <p>
-      Another Ward, from a song or not, replaces this song only when it is
-      larger than what this song's Ward has left. This song replaces other Wards
-      the same way.
-    </p>
+    <p>Only a stronger Ward replaces this song.</p>
   {:else}
     <p class="text-muted-foreground">
       A target keeps one song of each category, including songs from other Bards

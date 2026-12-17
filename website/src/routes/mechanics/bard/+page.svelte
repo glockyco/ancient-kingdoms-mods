@@ -168,8 +168,8 @@
         Two Bards' March of Celerity, Anthem of Focus, Grand Symphony, or
         Wayfarer's Rhythm (including a Bard mercenary's version) do not stack.
         The stronger wins, and an equal effect already present stays.<br />
-        A second Bard's Aegis Aria replaces one already present only when its Ward
-        is larger than what the present one has left.<br />
+        A second Bard's Aegis Aria replaces one already present only if it is stronger.<br
+        />
         Every other song replaces another Bard's copy of the same song on an ally
         at each cast, including an automatic repeat. Different songs stack.
       </p>
