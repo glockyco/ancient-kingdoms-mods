@@ -84,7 +84,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       label: "Weapons",
       href: "/items?items.item_type=weapon",
-      count: 190,
+      count: 191,
       icon: {
         src: "/images/items/imperial_executioner/icon.webp",
         width: 30,
@@ -94,11 +94,11 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       label: "Equipment",
       href: "/items?items.item_type=equipment",
-      count: 871,
+      count: 891,
       icon: {
-        src: "/images/items/valorathian_minstrel_breastplate/icon.webp",
+        src: "/images/items/sunward_chestplate/icon.webp",
         width: 30,
-        height: 29,
+        height: 28,
       },
     },
     {
@@ -246,7 +246,7 @@ export const HOME_SHOWCASE: HomeShowcase = {
     {
       type: "Crafting",
       href: "/recipes?recipes.type=Crafting",
-      count: 111,
+      count: 112,
       icon: {
         src: "/images/skills/crafting/icon.webp",
         width: 32,
