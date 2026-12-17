@@ -8,10 +8,10 @@ describe("item icon availability", () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {
       const paths = getItemIconPaths(db, [
-        "helm_of_the_twilight",
+        "cobalt_armor_bonus_set",
         "frostheart",
       ]);
-      expect(paths.helm_of_the_twilight).toBeNull();
+      expect(paths.cobalt_armor_bonus_set).toBeNull();
       expect(paths.frostheart).toBe("images/items/frostheart/icon.webp");
     } finally {
       db.close();

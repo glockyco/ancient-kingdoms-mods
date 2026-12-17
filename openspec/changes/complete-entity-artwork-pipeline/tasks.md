@@ -2,7 +2,7 @@
 
 - [x] 1.1 In a current world-state game session, inspect `UIProfessions.singleton` and all 13 `UIProfessionSlot.Image.sprite` slots from `mods/DataExporter/Exporters/ProfessionExporter.cs:184-235`; repeat after opening the profession panel. Record each slot's sprite or exact missing source.
 - [x] 1.2 Export the same game build and UI state twice. Compare profession manifest identities, source names, source dimensions, and PNG content hashes; prove either stable real output or the precise absence of each unavailable sprite.
-- [ ] 1.3 Inspect `helm_of_the_twilight` in the live item and `FantasyHeroes` icon collection. Compare its direct sprite, `Basic/BanditArmor2` lookup, and default icon; record the result and reproduce any exporter gap before changing code.
+- [x] 1.3 Inspect `helm_of_the_twilight` in the live item and `FantasyHeroes` icon collection. Game 0.10.7.2 fixed the item's icon ("Fixed bug with Helm of the Twilight icon"), and the 0.10.7.4 export publishes it, so no exporter gap remains.
 
 ## 2. Publish only verified profession images
 
