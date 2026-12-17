@@ -405,7 +405,7 @@ export type BuffBonusAttrSource =
   | "player_wis" // WIS (TargetBuffSkill non-Ranger, or any AreaBuffSkill player) — e.g. inspiration
   | "merc_wis" // merc's own WIS — e.g. spirit_of_wolf
   | "merc_cha" // Bard mercenary songs multiply eligible buff values by the mercenary's Charisma. Source: server-scripts/BardMercenarySkills.cs:RefreshAura
-  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:58 — ordinary mercenary buffs average Wisdom and Constitution.
+  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:62 — ordinary mercenary buffs average Wisdom and Constitution.
   | "player_wis_con_cha_half" // round((WIS+CON+CHA)/2) for Leadership. Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus — Leadership adds Charisma before dividing by two.
   | "player_level" // Source: server-scripts/AreaBuffSkill.cs:38-41 — relic skills use caster level times ten.
   | "none"; // monster/NPC: 0 (only shown when player/merc also casts the skill)
@@ -422,7 +422,7 @@ export type TimingModel =
   // Warrior and Rogue generate Rage; all other classes use Mana.
   | "player_auto" // e.g. crush_strike
   // interval = cast_time × (1 − spellHaste) + 0.75s refractory; spell haste is bounded to −50%–50%.
-  // Source: server-scripts/Skills.cs:947-956, server-scripts/Player.cs:3317, server-scripts/Player.cs:refractoryPeriodSkill
+  // Source: server-scripts/Skills.cs:947-956, server-scripts/Player.cs:3348, server-scripts/Player.cs:refractoryPeriodSkill
   | "player_spell" // e.g. fire_blast, wind_shock, smite, mystic_spark
   | "companion" // flat cooldown: familiars, spells, and combat-pet skills other than index 0
   | "companion_auto" // non-familiar combat pet non-spell skill index 0: haste-reduced cooldown

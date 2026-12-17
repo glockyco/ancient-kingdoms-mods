@@ -7,7 +7,6 @@ Defects in this repository do not belong here. Fix those in the code that owns t
 | Report | Effect on a player | Reproduced |
 |---|---|---|
 | [A mercenary's energy multiplier never affects its energy](mercenary-energy-multiplier-is-never-used.md) | A Warrior or Rogue mercenary gains nothing from its resource quality roll and nothing from veteran progression, while a mana user gains up to 50 percent at the veteran cap. | Yes |
-| [Choosing Fire Goblin silently changes a selected Druid to Warrior](fire-goblin-silently-changes-druid-to-warrior.md) | A player who picks the class before the race can create a Warrior while intending a Druid. Fire Goblin allows Druid, so nothing marks the change. | Yes |
 | [The Adventurer's Guide joins a skill's cast time and cooldown into one word](adventurers-guide-joins-cast-time-and-cooldown.md) | 190 of the 474 skill pages in the in-game guide (0.9.35.0) show text such as `0.5s cast45s cooldown`, so the two values read as one. | Yes |
 | [Moving the only equipped backpack into its first storage slot hides the backpack](moving-the-only-backpack-into-its-first-storage-slot-hides-it.md) | A player who drops their only equipped backpack onto the first storage slot loses sight of it: neither inventory window shows it, and the game gives no message. | Yes |
 | [Resurrection calculates restored Mana from maximum Health](resurrection-restores-mana-from-maximum-health.md) | A character's Health pool, rather than Mana pool, determines how much Mana resurrection restores. | Yes |

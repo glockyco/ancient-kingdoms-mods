@@ -3,8 +3,8 @@
 </script>
 
 <!-- Source: server-scripts/DamageSkill.cs:49-72 (TryConsumeWildStrike) -->
-<!-- Source: server-scripts/TargetDamageSkill.cs:244,291 (ApplyDamage) -->
-<!-- Source: server-scripts/TargetProjectileSkill.cs:307-308,351-356 (Apply) -->
+<!-- Source: server-scripts/TargetDamageSkill.cs:250,297 (ApplyDamage) -->
+<!-- Source: server-scripts/TargetProjectileSkill.cs:313-314,361-366 (Apply) -->
 <!-- Source: server-scripts/Combat.cs:DealDamageAt — Magic Resist reduces the converted hit by 0.0005 per point, at most 90%. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Wild Strike</h3>

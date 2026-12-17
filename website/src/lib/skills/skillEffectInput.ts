@@ -58,7 +58,7 @@ interface AttributeSource {
   song: boolean;
 }
 
-// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute,GetDebuffPowerAttribute; TargetBuffSkill.cs:456-467; AreaBuffSkill.cs:16-18,33-58 — the attribute each caster contributes.
+// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute,GetDebuffPowerAttribute; TargetBuffSkill.cs:456-467; AreaBuffSkill.cs:16-18,33-62 — the attribute each caster contributes.
 function attributeSource(
   source: BuffBonusAttrSource | DebuffBonusAttrKind,
 ): AttributeSource | null {

@@ -1,4 +1,4 @@
-<!-- Source: server-scripts/Combat.cs:DealDamageAt; Skills.cs:ApplyWardToDoTDamage — Mana Shield absorbs direct hits after Ward and ends only when remaining damage exceeds current Mana; ticks and Damage Shield bypass it. -->
+<!-- Source: server-scripts/Combat.cs:DealDamageAt; Skills.cs:AbsorbWithWards — Mana Shield absorbs direct hits after Ward and ends only when remaining damage exceeds current Mana; ticks and Damage Shield bypass it. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Mana Shield</h3>
   <p class="text-muted-foreground">

@@ -14,7 +14,7 @@ import {
   TOTAL_VETERAN_POINTS_NOTE,
 } from "./inputs";
 
-// Source: server-scripts/Experience.cs:26-36,466-472; server-scripts/ExponentialLong.cs:11-14 — level costs use float powers and nearest-even rounding.
+// Source: server-scripts/Experience.cs:26-36,495-501; server-scripts/ExponentialLong.cs:11-14 — level costs use float powers and nearest-even rounding.
 export function levelExperience(costs: readonly number[]): Calculation {
   return {
     steps: [
@@ -49,7 +49,7 @@ export function levelExperience(costs: readonly number[]): Calculation {
   };
 }
 
-// Source: server-scripts/Experience.cs:45-53; server-scripts/PlayerSkills.cs:2019-2029 — the maximum-level bar grows with unspent veteran points plus learned base ranks.
+// Source: server-scripts/Experience.cs:45-53; server-scripts/PlayerSkills.cs:2525-2535 — the maximum-level bar grows with unspent veteran points plus learned base ranks.
 export function veteranExperience(): Calculation {
   return {
     note: TOTAL_VETERAN_POINTS_NOTE,
@@ -79,7 +79,7 @@ const LOWER_LEVEL_REWARDS = [
   1, 0.99, 0.97, 0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.14,
   0.13, 0.12, 0.11, 0.1, 0.08, 0.05,
 ];
-// Source: server-scripts/Experience.cs:542-585 — divide and round up before balancing, then round the party bonus separately.
+// Source: server-scripts/Experience.cs:571-614 — divide and round up before balancing, then round the party bonus separately.
 export function evaluateKillExperience(
   base: number,
   level: number,
@@ -197,7 +197,7 @@ export function killExperience(): Calculation {
   };
 }
 
-// Source: server-scripts/Experience.cs:588-597; server-scripts/Player.cs:4622-4623 — round 10% of the bar requirement, then cap by current XP.
+// Source: server-scripts/Experience.cs:617-626; server-scripts/Player.cs:4646-4647 — round 10% of the bar requirement, then cap by current XP.
 export function deathExperience(): Calculation {
   return {
     steps: [

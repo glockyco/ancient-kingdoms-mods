@@ -36,7 +36,7 @@ export function drainMagnitude(value: LinearValue): LinearValue {
   };
 }
 
-// Source: server-scripts/Skills.cs:1728-1747 — Reaper Form drains RoundToInt(max(0, −rate) × maximum Health) each recovery tick.
+// Source: server-scripts/Skills.cs:1749-1768 — Reaper Form drains RoundToInt(max(0, −rate) × maximum Health) each recovery tick.
 export function reaperDrain(rate: LinearValue, rank: number): number {
   const share = Math.max(0, -atRank(rate, rank));
   return iround(multiplyF32(MAX_HEALTH.value, share));
@@ -47,7 +47,7 @@ export function executeTick(bonus: LinearValue, rank: number): number {
   return damageOverTimeBonuses(EXAMPLE_HIT, 3, 0, atRank(bonus, rank)).total;
 }
 
-// Source: server-scripts/Combat.cs:1395-1411 — lifetap healing is FloorToInt(share × damage × (1 + summed bonuses)).
+// Source: server-scripts/Combat.cs:1443-1459 — lifetap healing is FloorToInt(share × damage × (1 + summed bonuses)).
 export function lifetapFromHit(share: LinearValue, rank: number): number {
   return lifetapHeal(EXAMPLE_HIT, atRank(share, rank), 0);
 }
@@ -57,7 +57,7 @@ export function lifetapWithBonus(bonus: LinearValue, rank: number): number {
   return lifetapHeal(EXAMPLE_HIT, 1, atRank(bonus, rank));
 }
 
-// Source: server-scripts/Combat.cs:998-1013 — each victim effect heals the attacker RoundToInt(share × damage after mitigation and critical hits).
+// Source: server-scripts/Combat.cs:1024-1039 — each victim effect heals the attacker RoundToInt(share × damage after mitigation and critical hits).
 export function healOnHit(share: LinearValue, rank: number): number {
   return iround(multiplyF32(atRank(share, rank), EXAMPLE_HIT));
 }
@@ -67,7 +67,7 @@ export function wildStrikeHit(rank: number): number {
   return wildStrikeDamage(EXAMPLE_HIT, rank);
 }
 
-// Source: server-scripts/PlayerSkills.cs:1526,1875-1885 — learned song-duration bonuses add, then multiply the base duration.
+// Source: server-scripts/PlayerSkills.cs:2031,2380-2390 — learned song-duration bonuses add, then multiply the base duration.
 export function songDuration(baseSeconds: number, bonus: number): number {
   return multiplyF32(baseSeconds, addF32(1, bonus));
 }
@@ -77,7 +77,7 @@ export function passiveSongDuration(perRank: number, rank: number): number {
   return songDuration(EXAMPLE_SONG_SECONDS, multiplyF32(perRank, rank));
 }
 
-// Source: server-scripts/ScrollItem.cs:127 — a scroll casts at RoundToInt(mastery × 20), between rank 1 and the skill's maximum.
+// Source: server-scripts/ScrollItem.cs:165 — a scroll casts at RoundToInt(mastery × 20), between rank 1 and the skill's maximum.
 export function scrollRank(maxRank: number): number {
   return clamp(iround(multiplyF32(EXAMPLE_SCROLL_MASTERY, 20)), 1, maxRank);
 }

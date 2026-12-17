@@ -252,7 +252,7 @@ export function cadenceCalculation(
   };
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:223-232; FrontalDamageSkill.cs:62-95; TargetProjectileSkill.cs:Apply — a Ranger's single-target and frontal melee lose the bow's Base Damage, a Rogue's single-target melee half the off-hand's (rounded up), and a player's bow shot the main-hand weapon's, each only while that weapon has durability.
+// Source: server-scripts/TargetDamageSkill.cs:228-237; FrontalDamageSkill.cs:62-95; TargetProjectileSkill.cs:Apply — a Ranger's single-target and frontal melee lose the bow's Base Damage, a Rogue's single-target melee half the off-hand's (rounded up), and a player's bow shot the main-hand weapon's, each only while that weapon has durability.
 /** The Base Damage deductions a damage formula applies for these casters. */
 export function damageDeductions(
   skill: Pick<SkillDetailView, "skill_type" | "is_scroll">,
@@ -276,7 +276,7 @@ export function damageDeductions(
   ];
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:156-242; TargetProjectileSkill.cs:267-305; FrontalDamageSkill.cs:62-104; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120,162 — handler-specific character contribution and skill amount.
+// Source: server-scripts/TargetDamageSkill.cs:161-247; TargetProjectileSkill.cs:273-311; FrontalDamageSkill.cs:62-104; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120,162 — handler-specific character contribution and skill amount.
 export function damageCalculation(
   skill: SkillDetailView,
   context: DamageContext,
@@ -334,7 +334,7 @@ export function damageCalculation(
     multiplied &&
     (atRank(skill.damage_percent!, 1) <= 0 ||
       atRank(skill.damage_percent!, skill.max_level) <= 0);
-  // Source: server-scripts/PlayerSkills.cs:StartCast,UpdateChannel; TargetDamageSkill.cs:245-248 — only a player channels; each pulse deals the full damage divided by the pulse count, and the first (damage mod pulses) pulses deal 1 more.
+  // Source: server-scripts/PlayerSkills.cs:StartCast,UpdateChannel; TargetDamageSkill.cs:251-254 — only a player channels; each pulse deals the full damage divided by the pulse count, and the first (damage mod pulses) pulses deal 1 more.
   const pulses = casters.every(
     (caster) => caster.kind === "player" || caster.kind === "any_player",
   )

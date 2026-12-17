@@ -35,13 +35,13 @@
   <Card.Root id="songs" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Bard Songs and Moving Auras</Card.Title>
-      <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:1516-1568 — a selected song recasts and renews its active duration. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2021-2073 — a selected song recasts and renews its active duration. -->
       <Card.Description>
         Your selected song recasts automatically, renewing its duration.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-5 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerSkills.cs:1300-1309,1352-1447,2482-2518 — song casts repeat during movement or ordinary casting while the Bard can continue. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:1805-1814,1857-1952,3045-3081 — song casts repeat during movement or ordinary casting while the Bard can continue. -->
       <p>
         A song keeps repeating while you move or cast other skills.<br />
         Selecting another song changes which song repeats.
@@ -52,9 +52,9 @@
         a barber, or unequip your instrument.<br />
         Click a song's icon in your buff bar to remove its effects and stop it repeating.
       </p>
-      <!-- Source: server-scripts/ScriptableSkill.cs:102-137, PlayerSkills.cs:CanContinueBardSong; PlayerSkills.cs:2482-2518 — Instrument requirements are checked before starting and during continued performance. -->
+      <!-- Source: server-scripts/ScriptableSkill.cs:102-141, PlayerSkills.cs:CanContinueBardSong; PlayerSkills.cs:3045-3081 — Instrument requirements are checked before starting and during continued performance. -->
       <p>Bard songs require an equipped instrument.</p>
-      <!-- Source: server-scripts/PlayerSkills.cs:1524-1568,1858-1873,1888-1900,1917-1929 — the default limit is two, an unlimited passive removes it, and at a limit a new song displaces the oldest refreshed entry. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2029-2073,2363-2378,2393-2405,2422-2434 — the default limit is two, an unlimited passive removes it, and at a limit a new song displaces the oldest refreshed entry. -->
       <p>
         You can keep two songs active at once by default.<br />
         A new song at the limit removes the least recently refreshed song and its
@@ -83,7 +83,7 @@
           Final Cadence
         </a> need at least three active songs.
       </p>
-      <!-- Source: server-scripts/PlayerSkills.cs:1524-1568,1794-1805,1816-1835,1917-1929 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2029-2073,2299-2310,2321-2340,2422-2434 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
       <p>
         Earlier songs keep their effects when you switch songs or the repeating
         cast stops. They end when they expire, you stop them, or a new song
@@ -99,7 +99,7 @@
             </tr>
           </thead>
           <tbody>
-            <!-- Source: server-scripts/BardSongSkill.cs:78-117 — living, visible, nearby Bard and same-zone party members and their active non-familiar pets and mercenaries are candidates. -->
+            <!-- Source: server-scripts/BardSongSkill.cs:82-134 — living, visible, nearby Bard and same-zone party members and their active non-familiar pets and mercenaries are candidates. -->
             <tr class="border-b border-border/50">
               <th class="py-3 pr-5 text-left font-medium text-foreground">
                 Beneficial
@@ -112,8 +112,8 @@
               </td>
             </tr>
             <!-- Source: server-scripts/BardAreaSongSkill.cs:CollectAuraCandidates — Cacophony removes Monsters with speed at most -50, other songs remove Monsters with aggroList.Count == 0. -->
-            <!-- Source: server-scripts/PlayerSkills.cs:1288-1295 — RefreshBardSongAura runs every 0.5 seconds. -->
-            <!-- Source: server-scripts/PlayerSkills.cs:1578-1583 — fresh casts call RefreshBardSongAura with freshCast true. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:1793-1800 — RefreshBardSongAura runs every 0.5 seconds. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:2083-2088 — fresh casts call RefreshBardSongAura with freshCast true. -->
             <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; AreaDebuffSkill.cs:ApplyToCandidates — a newly reached monster gets the Bard's threat and targets the Bard if it had no target. -->
             <tr class="border-b border-border/50">
               <th class="py-3 pr-5 text-left font-medium text-foreground">
@@ -142,7 +142,7 @@
         </table>
       </div>
 
-      <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; Combat.cs:1327-1347; website/data/compendium.db skills.buff_category — categorized songs apply fresh effects, a Ward song applies once per cast and restores a suspended Ward with time and absorption left, and other songs restore suspended effects. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; Skills.cs:AbsorbWithWards; website/data/compendium.db skills.buff_category — categorized songs apply fresh effects, a Ward song applies once per cast and restores a suspended Ward with time and absorption left, and other songs restore suspended effects. -->
       <p>
         Leaving range removes the aura. Most songs resume with the same strength
         and time left when you return, including any weakening from cleansing.<br
@@ -162,13 +162,14 @@
         The song tries to apply a resisted or removed aura again on its next
         cast, including an automatic repeat.
       </p>
-      <!-- Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff,GetStackingStrength; website/data/compendium.db skills.buff_category — same-category songs compare speed, damage, haste and accuracy bonuses across Bards and mercenary versions, and an existing song of at least equal strength stays. Aegis Aria (category Ward) has none of those bonuses, so one already present always stays. -->
+      <!-- Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff,GetStackingStrength; website/data/compendium.db skills.buff_category — same-category songs compare speed, damage, haste and accuracy bonuses across Bards and mercenary versions, and an existing song of at least equal strength stays. Skills.cs:TryAddOrRefreshBuff — Aegis Aria (category Ward) instead compares Ward capacity, and a present Ward stays unless the new one is larger. -->
       <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; Skills.cs:AddOrRefreshBuff — an uncategorized song skips another Bard's copy between casts, and a fresh cast re-adds it by name, replacing that copy; songs with different names are added separately. -->
       <p>
         Two Bards' March of Celerity, Anthem of Focus, Grand Symphony, or
         Wayfarer's Rhythm (including a Bard mercenary's version) do not stack.
         The stronger wins, and an equal effect already present stays.<br />
-        A second Bard's Aegis Aria never replaces one already present.<br />
+        A second Bard's Aegis Aria replaces one already present only when its Ward
+        is larger than what the present one has left.<br />
         Every other song replaces another Bard's copy of the same song on an ally
         at each cast, including an automatic repeat. Different songs stack.
       </p>
@@ -315,7 +316,7 @@
         from you. To change creatures, first release yours by clicking the
         charm's song icon in your buff bar.
       </p>
-      <!-- Source: server-scripts/BardCharmSongSkill.cs:121-134, PlayerSkills.cs:1516-1568,1903-1910 — a successful charm is tracked as an active Bard song and occupies a slot. -->
+      <!-- Source: server-scripts/BardCharmSongSkill.cs:121-134, PlayerSkills.cs:2021-2073,2408-2415 — a successful charm is tracked as an active Bard song and occupies a slot. -->
       <p>
         Charm uses a song slot and follows the <a
           href="#songs"
@@ -324,12 +325,12 @@
           song limit
         </a> above.
       </p>
-      <!-- Source: server-scripts/BardCharmSongSkill.cs:33-59, PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2482-2518 — repeated casts keep the original charm target and require range and visibility to renew it. -->
+      <!-- Source: server-scripts/BardCharmSongSkill.cs:33-59, PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:3045-3081 — repeated casts keep the original charm target and require range and visibility to renew it. -->
       <p>
         Repeating the song renews your existing charm, regardless of your
         selection. Keep the creature visible and within cast range.
       </p>
-      <!-- Source: server-scripts/Monster.cs:2673-2692,2798-2814,3140-3143, PlayerSkills.cs:1816-1835,1888-1900,2001-2005; ZoneTrigger.cs:94-101 — charm ends on removal or expiry, monster death, Bard death, zone separation, or leaving the server. -->
+      <!-- Source: server-scripts/Monster.cs:2673-2692,2798-2814,3140-3143, PlayerSkills.cs:2321-2340,2393-2405,2506-2511; ZoneTrigger.cs:94-101 — charm ends on removal or expiry, monster death, Bard death, zone separation, or leaving the server. -->
       <p>
         Charm ends if its effect expires or is removed, or if the creature dies.<br
         />

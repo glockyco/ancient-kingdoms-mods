@@ -6,14 +6,14 @@
 </script>
 
 <!-- Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff,GetStackingStrength -->
-<!-- Source: server-scripts/Buff.cs:ScaleWithCharisma,speedBonus; server-scripts/Skills.cs:AddOrRefreshBuff — percentage bonuses scale with the singer's Charisma; non-song buffs also overwrite a matching category. -->
+<!-- Source: server-scripts/Buff.cs:ScaleWithCharisma,speedBonus; server-scripts/Skills.cs:AddOrRefreshBuff,TryAddOrRefreshBuff — percentage bonuses scale with the singer's Charisma; non-song buffs also overwrite a matching category, and a Ward replaces a Ward only when it is larger than what is left. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Song Category: {skill.buff_category}</h3>
   {#if skill.buff_category === "Ward"}
-    <p>Another Ward song cannot replace this song while it is active.</p>
-    <p class="text-muted-foreground">
-      Non-song Ward buffs and this song replace each other, regardless of
-      capacity.
+    <p>
+      Another Ward, from a song or not, replaces this song only when it is
+      larger than what this song's Ward has left. This song replaces other Wards
+      the same way.
     </p>
   {:else}
     <p class="text-muted-foreground">

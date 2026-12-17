@@ -174,7 +174,7 @@
               </td>
             </tr>
             <!-- Source: server-scripts/Wisdom.cs:GetHealBonus — direct heals gain 0.3% per Wisdom point, tripled for Rangers and capped at 500%. -->
-            <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:456-467; server-scripts/AreaBuffSkill.cs:33-45 — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
+            <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:456-467; server-scripts/AreaBuffSkill.cs:33-49 — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Wisdom</th>
               <td class="p-2">
@@ -272,7 +272,7 @@
         </table>
       </div>
       <RoundingDefinition />
-      <!-- Source: server-scripts/Experience.cs:114-352 — levels award one allocatable attribute point and class-dependent automatic attribute growth. -->
+      <!-- Source: server-scripts/Experience.cs:114-381 — levels award one allocatable attribute point and class-dependent automatic attribute growth. -->
       <p>
         <span class="block">
           Each level grants one attribute point to allocate. Your class also
@@ -285,12 +285,12 @@
         </span>
       </p>
       <!-- Source: server-scripts/PlayerEquipment.cs:286-317,355-381 — equipment and augments apply attribute bonuses. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:2039-2061 — passive skills apply attribute bonuses. -->
-      <!-- Source: server-scripts/Skills.cs:1586-1618 — active buffs can change attribute values. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2549-2571 — passive skills apply attribute bonuses. -->
+      <!-- Source: server-scripts/Skills.cs:1607-1639 — active buffs can change attribute values. -->
       <p>
         Equipment, augments, passive skills, and buffs can also change your
         attributes.
-        <!-- Source: server-scripts/Player.cs:6875-6910 — reading attribute books permanently raises their listed attributes. -->
+        <!-- Source: server-scripts/Player.cs:6931-6966 — reading attribute books permanently raises their listed attributes. -->
         Reading certain
         <a
           href="/professions/lore_keeping"
@@ -373,7 +373,7 @@
           <tbody>
             <!-- Source: server-scripts/Mana.cs:28-54 — max mana and mana recovery have distinct calculations. -->
             <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:25-33,100-103 — Intelligence adds pool but neither attribute adds recovery. -->
-            <!-- Source: server-scripts/Player.cs:1812-1823 — Cleric, Druid, Ranger, Wizard and Necromancer use Mana. -->
+            <!-- Source: server-scripts/Player.cs:1826-1838 — Cleric, Druid, Ranger, Wizard and Necromancer use Mana. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Mana</th>
               <td class="p-2">Cleric, Druid, Necromancer, Ranger, Wizard</td>
@@ -388,7 +388,7 @@
               </td>
             </tr>
             <!-- Source: server-scripts/Energy.cs:12-17,27-51 and server-scripts/Strength.cs:80-87 — rage capacity scales with Strength and baseline recovery is zero. -->
-            <!-- Source: server-scripts/Combat.cs:1134-1145,1150-1165,1533-1551,1457-1461,1580-1586 — damaging auto attacks and received single-target physical skill hits generate rage, with no melee-range check. -->
+            <!-- Source: server-scripts/Combat.cs:1166-1177,1585-1600,1297-1315,1533-1537,1577-1583 — damaging auto attacks and received single-target physical skill hits generate rage, with no melee-range check. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Rage</th>
               <td class="p-2">Warrior, Rogue</td>
@@ -406,7 +406,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/PlayerSkills.cs:38-47,141-142 and server-scripts/ScriptableSkill.cs:120-138 — Bard uses limited active songs that require an instrument. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:38-46,87,193-194 and server-scripts/ScriptableSkill.cs:120-142 — Bard uses limited active songs that require an instrument. -->
             <tr>
               <th class="p-2 font-medium text-foreground">Songs</th>
               <td class="p-2">Bard</td>
@@ -427,8 +427,8 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Combat.cs:1292-1300 — Wizard Mystic Spark restores floor(35% times min(hit damage, target health before hit)) as mana. -->
-      <!-- Source: server-scripts/Combat.cs:1351-1381 — Mana Shield spends one mana per point of damage absorbed. -->
+      <!-- Source: server-scripts/Combat.cs:1341-1349 — Wizard Mystic Spark restores floor(35% times min(hit damage, target health before hit)) as mana. -->
+      <!-- Source: server-scripts/Combat.cs:1385-1415 — Mana Shield spends one mana per point of damage absorbed. -->
       <p>
         <span class="block">
           <a
@@ -465,7 +465,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Experience.cs:349-352 — each regular level awards one class skill point. -->
+      <!-- Source: server-scripts/Experience.cs:378-381 — each regular level awards one class skill point. -->
       <p>
         <span class="block">
           Each regular level grants one class skill point.
@@ -479,14 +479,14 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Learning Skills</h3>
         <!-- Source: server-scripts/ScriptableSkill.cs:53-70 — requirements include spent points, up to two ranked predecessors, level, and tier. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2186-2244 — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2700-2760 — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
         <p>
           Skill ranks may require a level, enough points, earlier spending in
           the same skill tree, and up to two prerequisite skills. Armor-set
           bonuses do not count toward prerequisite ranks.
         </p>
-        <!-- Source: server-scripts/PlayerSkills.cs:2007-2016 — prerequisite checks exclude armor-set bonus levels. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2212-2244 — new choices are limited by tier, but existing choices can be upgraded. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2513-2522 — prerequisite checks exclude armor-set bonus levels. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2728-2760 — new choices are limited by tier, but existing choices can be upgraded. -->
         <p>
           <span class="block">
             You can choose up to two different skills in tiers 1 and 3.
@@ -499,8 +499,8 @@
       </div>
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Veteran Skills</h3>
-        <!-- Source: server-scripts/Experience.cs:38-38,45-53,366-408 — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:59-68,2199-2210,2673-2695,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
+        <!-- Source: server-scripts/Experience.cs:38-38,45-53,395-437 — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:99-108,2714-2725,3236-3258,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
         <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill; website/data/compendium.db skills.tier — all veteran skills have tier 0, which allows every choice. -->
         <p>
           <span class="block">
@@ -533,7 +533,7 @@
           <span class="block">You must wait 10 minutes between switches.</span>
         </p>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetCurrentSpec__Int32__List_00601__List_00601 — switching loads the chosen class-skill ranks and its skillbar, removes the pet, and leaves veteran ranks untouched. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2032-2080 — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2538-2590 — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
         <p>
           Each specialization has its own class skills and skillbar, but both
           share veteran skills. Switching removes your pet and stops Bard songs.
@@ -557,7 +557,7 @@
             Veteran point counting and reset losses
           </a> explains how the game miscounts ranks that cost 2 veteran points.
         </p>
-        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17797-17800 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
+        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17884-17887 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
         <p>
           On some saved characters, the first specialization switch resets
           assigned attributes for free.
@@ -594,8 +594,8 @@
           resets your assigned attribute points for the same price, but not while
           a debuff is on you.
         </p>
-        <!-- Source: server-scripts/Player.cs:13548-13554,13580-13614 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2032-2126 — each reset returns points only for its own skill pool. -->
+        <!-- Source: server-scripts/Player.cs:13630-13636,13662-13696 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2538-2640 — each reset returns points only for its own skill pool. -->
         <p>
           <span class="block">
             Resetting class skills refunds class skill points but leaves veteran

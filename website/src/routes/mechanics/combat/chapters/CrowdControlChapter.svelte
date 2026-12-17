@@ -95,7 +95,7 @@
         Equipment and skills add Fear Resist up to 100%, which makes you immune.
         Fear dismounts a player.
       </li>
-      <!-- Source: server-scripts/Combat.cs:1206-1211; Monster.cs:speed; Npc.cs:speed — Necromancer-player fear sets fearSlowsMovement and halves positive Monster/Npc speed in FEAR. -->
+      <!-- Source: server-scripts/Combat.cs:1220-1225; Monster.cs:speed; Npc.cs:speed — Necromancer-player fear sets fearSlowsMovement and halves positive Monster/Npc speed in FEAR. -->
       <li>
         A monster or NPC feared by a Necromancer player runs at half its
         Movement Speed.
@@ -160,7 +160,7 @@
       Movement Speed bonus below −10, except damage over time with no other
       effect besides a slow.
     </p>
-    <!-- Source: server-scripts/Monster.cs:501-513; Skills.cs:1289-1326 — bosses and immune monsters ignore all slows, elites ignore speed bonuses at most -10, and these monsters skip the strong-slow movement reset. -->
+    <!-- Source: server-scripts/Monster.cs:501-513; Skills.cs:1289-1342 — bosses and immune monsters ignore all slows, elites ignore speed bonuses at most -10, and these monsters skip the strong-slow movement reset. -->
     <p>
       Bosses and monsters with Immune to Debuffs ignore every slow. Elite
       monsters ignore Movement Speed bonuses of −10 or lower.

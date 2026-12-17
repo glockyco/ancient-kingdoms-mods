@@ -123,7 +123,7 @@
           </a> requires a learned recipe and rolls for success.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:16337-16351,16420-16436 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
+      <!-- Source: server-scripts/Player.cs:16424-16438,16507-16523 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Crafted equipment starts at its maximum durability.</li>
         <li>
@@ -131,7 +131,7 @@
           instead of giving you a pack to open.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:15213-15226 and server-scripts/UIJournal.cs:120-127,389-422 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
+      <!-- Source: server-scripts/Player.cs:15300-15313 and server-scripts/UIJournal.cs:120-127,389-422 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Your Crafting journal records successful crafts.</li>
         <li>
@@ -139,7 +139,7 @@
           successful crafts.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:15328-15334 — after each result, Craft All crafts again while the station panel stays open. -->
+      <!-- Source: server-scripts/Player.cs:15415-15421 — after each result, Craft All crafts again while the station panel stays open. -->
       <!-- Source: server-scripts/UICraftingStation.cs:464-514 — a craft stops when no recipe matches the materials or the result does not fit in the inventory. -->
       <p>
         Craft All repeats while the station is open, until you run out of
@@ -156,7 +156,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UICraftingStation.cs:69-85,158-175,323-350 and server-scripts/Player.cs:16251-16293 — two station materials trigger attachment, equipment and augment must be in inventory, and the client checks defensive category compatibility. -->
+      <!-- Source: server-scripts/UICraftingStation.cs:69-85,158-175,323-350 and server-scripts/Player.cs:16338-16380 — two station materials trigger attachment, equipment and augment must be in inventory, and the client checks defensive category compatibility. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           Put an augment and an equipment piece from your inventory into a
@@ -175,7 +175,7 @@
           </span>
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:16266-16293 and server-scripts/Inventory.cs:67-92 — attaching requires an unaugmented copy, consumes the loose augment, and returns the equipment with maximum durability. -->
+      <!-- Source: server-scripts/Player.cs:16353-16380 and server-scripts/Inventory.cs:67-92 — attaching requires an unaugmented copy, consumes the loose augment, and returns the equipment with maximum durability. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Attaching consumes the augment.</li>
         <li>
@@ -188,7 +188,7 @@
         Augments grant their bonuses only while the equipment is worn and has
         durability above zero.
       </p>
-      <!-- Source: server-scripts/UINpcTrading.cs:370-388,436-454 and server-scripts/PlayerNpcTrading.cs:565-586 — the removal service lists carried and equipped items; its price depends on augment quality, and it needs space for the returned augment. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:382-400,448-466 and server-scripts/PlayerNpcTrading.cs:565-586 — the removal service lists carried and equipped items; its price depends on augment quality, and it needs space for the returned augment. -->
       <div class="space-y-2">
         <p>
           An <a
@@ -245,7 +245,7 @@
           inventory. Leave room for it.
         </p>
       </div>
-      <!-- Source: server-scripts/UINpcTrading.cs:240-247 — selling augmented equipment displays an attached-augment warning. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:252-259 — selling augmented equipment displays an attached-augment warning. -->
       <p>Remove an augment before selling if you want to keep it.</p>
       <p>
         For general equipment repair, see <MechanicsLink
@@ -258,7 +258,7 @@
   </Card.Root>
 
   <!-- Source: server-scripts/ArrowBatch.cs:Resolve,Cost; Player.cs:AtArrowBench — at a station that is not a cooking oven, an ore sets the grade and a reagent the damage type, one of each per 100 arrows. -->
-  <!-- Source: server-scripts/TargetProjectileSkill.cs:309-321; AmmoItem.cs:CanUse,Use; MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32 — a readied stack adds 2% per grade to Archer Shot and replaces its damage type; only a Ranger readies one, and a Ranger mercenary uses the stack picked for it. -->
+  <!-- Source: server-scripts/TargetProjectileSkill.cs:315-327; AmmoItem.cs:CanUse,Use; MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32 — a readied stack adds 2% per grade to Archer Shot and replaces its damage type; only a Ranger readies one, and a Ranger mercenary uses the stack picked for it. -->
   <Card.Root id="arrows" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Upgrading Arrows</Card.Title>

@@ -56,7 +56,7 @@
   }
 
   // Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — isScribingTable craft path
-  // Source: server-scripts/ScrollItem.cs:110-126 — scroll use path
+  // Source: server-scripts/ScrollItem.cs:148-164 — scroll use path
   // Both paths share the same gain chance:
   //   Mathf.Lerp(0.9, 0.02, scrollMasteryLevel^2) > Random.value, only while level < 1.
   function getMasteryGainChance(): number {
@@ -67,7 +67,7 @@
   }
 
   // Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — crafting: Random.Range(5, 10) / 10000f
-  // Source: server-scripts/ScrollItem.cs:112 — use: Random.Range(10, 20) / 10000f
+  // Source: server-scripts/ScrollItem.cs:150 — use: Random.Range(10, 20) / 10000f
   const CRAFT_MASTERY_GAIN_MIN = 0.05;
   const CRAFT_MASTERY_GAIN_MAX = 0.09;
   const USE_MASTERY_GAIN_MIN = 0.1;
@@ -189,7 +189,7 @@
         <div>
           <div>Craft scrolls.</div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:16069-16089,16128-16133; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. -->
+            <!-- Source: server-scripts/Player.cs:16156-16176,16215-16220; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. -->
             All current scroll recipes have 100% crafting success chance. Crafting
             grants
             <MechanicsLink section="experience#scribing-xp">
@@ -204,7 +204,7 @@
         <div>
           <div>Use scrolls.</div>
           <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. -->
-          <!-- Source: server-scripts/ScrollItem.cs:127 — RoundToInt rounds an exact half to the even rank. -->
+          <!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. -->
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Scrolls cast skills without teaching them. Scaling scrolls cast at
             one rank per 5% Scroll Mastery, rounded, from rank 1 up to the
@@ -214,7 +214,7 @@
             one charge unless the scroll has infinite charges. Mastery gains
             also occur on completion.
           </p>
-          <!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,39-138 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. -->
+          <!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. -->
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Most scrolls take 1 second to cast. A few, such as fireworks, work
             instantly. An interrupted scroll uses no charge and starts no
@@ -290,7 +290,7 @@
             Gain Amount per Increase
           </div>
           <div class="text-sm leading-6">
-            <!-- Source: server-scripts/Player.cs:16092; server-scripts/ScrollItem.cs:110 — crafting and use stop granting Scroll Mastery at the cap. -->
+            <!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
             {#if skillLevel >= 100}
               <div>No further skill gain</div>
             {:else}

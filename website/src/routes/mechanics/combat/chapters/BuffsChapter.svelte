@@ -53,6 +53,11 @@
       <a href="/skills/shield_of_faith">Shield of Faith</a> share a group, so each
       replaces the other.
     </p>
+    <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — a grouped Ward is refused while an active Ward of its group has more capacity left, or as much from another skill or caster. -->
+    <p>
+      Wards are the exception. A new Ward does not replace a Ward that has more
+      capacity left, or as much from another skill or caster.
+    </p>
     <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff -->
     <ul>
       <li>Effects in different groups, or without a group, stack.</li>
@@ -115,7 +120,7 @@
         </tr>
       </tbody>
     </RefTable>
-    <!-- Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1030-1043 — positive non-song effects add the selected attribute, with per-effect rounding. -->
+    <!-- Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1056-1075 — positive non-song effects add the selected attribute, with per-effect rounding. -->
     <!-- Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus — Leadership adds its stored buff attribute to both listed damage bonuses. -->
     <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
     <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 180% for maximum Health and 13.5% for Armor Class. -->
@@ -406,7 +411,7 @@
         Damage based on a percentage of the target's maximum Hit Points gets
         neither bonus and is never critical.
       </li>
-      <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT,ApplyWardToDoTDamage: Ward absorbs the final tick after percentage-of-maximum-Health damage is added. -->
+      <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT,AbsorbWithWards: Ward absorbs the final tick after percentage-of-maximum-Health damage is added. -->
       <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT; VirtueCombat.cs:ApplyValor — Valor raises each tick on an elite or boss, including maximum-Health damage. -->
       <li>
         On an elite or boss, the caster's active
@@ -433,7 +438,7 @@
       cannot be cleansed. Each debuff starts with three layers and ends when the
       last one is removed.
     </p>
-    <!-- Source: server-scripts/Skills.cs:2005-2010 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
+    <!-- Source: server-scripts/Skills.cs:2026-2031 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
     <p>
       A debuff deals 75% of its <a href="#damage-over-time">damage over time</a>
       with two layers left and 60% with one, rounded up.

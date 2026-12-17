@@ -182,7 +182,7 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
-// Source: server-scripts/ScriptableSkill.cs:410-425 — name, level, costs, range, cast time and cooldown use the selected skill level.
+// Source: server-scripts/ScriptableSkill.cs:414-429 — name, level, costs, range, cast time and cooldown use the selected skill level.
 // Source: server-scripts/DamageSkill.cs:74-96 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
 // Source: server-scripts/BonusSkill.cs:85-116 — bonus tokens use signed attributes and absolute stat magnitudes.
 // Source: server-scripts/BuffSkill.cs:298-332 — Charisma-scaled buff tooltips include player-specific bonuses.
@@ -286,7 +286,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
   let text = template
     .replaceAll("{CASTTIME} cast", castText)
     .replaceAll("{CASTTIME}", castText);
-  // Source: server-scripts/ScriptableSkill.cs:359-367 — resource-cost tooltips pad the range token.
+  // Source: server-scripts/ScriptableSkill.cs:363-371 — resource-cost tooltips pad the range token.
   if (/\{(?:MANACOSTS|ENERGYCOSTS)\}/.test(text)) {
     text = text.replace(/(\S)(\{CASTRANGE\})/g, "$1 $2");
   }

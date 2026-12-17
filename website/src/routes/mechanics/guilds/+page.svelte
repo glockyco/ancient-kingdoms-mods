@@ -65,7 +65,7 @@
           Another character on that account can join the guild if it has room.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14418-14453 and server-scripts/Database.cs:1261-1304 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
+      <!-- Source: server-scripts/Player.cs:14500-14535 and server-scripts/Database.cs:1261-1304 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
         <span class="block">
           The leader can invite an online guildless character by name at the
@@ -73,7 +73,7 @@
         </span>
         <span class="block">A full guild cannot invite another member.</span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14385-14403,14441-14452 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
+      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14467-14485,14523-14534 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
       <p>
         <span class="block">An invitation expires after 5 minutes.</span>
         <span class="block">
@@ -81,7 +81,7 @@
           for 3 hours, or until the server restarts.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14469-14484 and server-scripts/Database.cs:1396-1429,1736-1750 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
+      <!-- Source: server-scripts/Player.cs:14551-14566 and server-scripts/Database.cs:1396-1429,1736-1750 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
         <span class="block">
           Leaving at the registrar removes only that character and clears its

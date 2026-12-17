@@ -806,10 +806,10 @@ function formatBuffDebuffStats(
   }
   // A buff carrying illusionRace redraws the wearer as that race until it ends.
   // Source: server-scripts/BuffSkill.cs:illusionRace,90-100 (illusionRace, HasAppearanceIllusion),
-  // server-scripts/Player.cs:7720-7730 (ReSkinPlayer picks the illusion race)
+  // server-scripts/Player.cs:7776-7786 (ReSkinPlayer picks the illusion race)
   if (skill.illusion_race) parts.push(`${skill.illusion_race} illusion`);
   if (skill.is_mana_shield) parts.push("mana shield");
-  // Source: server-scripts/BuffSkill.cs:HasAppearanceIllusion; Player.cs:2147-2150,2163 — undeadIlussion redraws a player as undead.
+  // Source: server-scripts/BuffSkill.cs:HasAppearanceIllusion; Player.cs:2162-2165,2178 — undeadIlussion redraws a player as undead.
   if (skill.is_undead_illusion) parts.push("undead illusion");
 
   // 2. Movement (matches game tooltip order)
@@ -858,7 +858,7 @@ function formatBuffDebuffStats(
   );
 
   const lifetapHealing = parseLinearValue(skill.lifetap_healing_percent_bonus);
-  // Source: server-scripts/Combat.cs:1395-1406 — lifetapPercent healing multiplies by 1 + lifetapHealingPercentBonus.Get(buff.level).
+  // Source: server-scripts/Combat.cs:1443-1454 — lifetapPercent healing multiplies by 1 + lifetapHealingPercentBonus.Get(buff.level).
   if (lifetapHealing) {
     parts.push(
       `+${formatLinearPercent(lifetapHealing, options)} lifetap healing`,
@@ -959,7 +959,7 @@ function formatBuffDebuffStats(
   }
 
   // 10. Regen / DoT
-  // Source: server-scripts/Skills.cs:1752 — a negative regeneration value ticks as damage on whoever wears the buff.
+  // Source: server-scripts/Skills.cs:1773 — a negative regeneration value ticks as damage on whoever wears the buff.
   const hps = parseLinearValue(skill.healing_per_second_bonus);
   if (hps && hps.base_value !== 0) {
     if (hps.base_value > 0) {
@@ -981,7 +981,7 @@ function formatBuffDebuffStats(
     }
   }
 
-  // Source: server-scripts/Skills.cs:1728-1747,1975-1990 — a negative healthPercentPerSecondBonus removes that share of maximum Health each second, after resists and DoT bonuses.
+  // Source: server-scripts/Skills.cs:1749-1768,1996-2011 — a negative healthPercentPerSecondBonus removes that share of maximum Health each second, after resists and DoT bonuses.
   const hpPct = parseLinearValue(skill.health_percent_per_second_bonus);
   if (hpPct && hpPct.base_value !== 0) {
     if (hpPct.base_value > 0) {
@@ -1070,7 +1070,7 @@ function formatBuffDebuffStats(
 const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/Combat.cs:DealDamageAt — learned Improved Backstab raises the from-behind bonus from 10% to 25% of the damage.
   improved_backstab: "from-behind bonus dmg 25% instead of 10%",
-  // Source: server-scripts/TargetBuffSkill.cs:Apply; Player.cs:UserCode_CmdBindPlayer,4040-4049; TravelItem.cs:25-30 — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
+  // Source: server-scripts/TargetBuffSkill.cs:Apply; Player.cs:UserCode_CmdBindPlayer,4047-4052; TravelItem.cs:25-30 — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
   bind_affinity:
     "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   binding:
@@ -1092,7 +1092,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   alchemy: "craft potions and elixirs",
   baking: "craft food and consumables",
   crafting: "craft equipment and items",
-  // Source: server-scripts/TableUI.cs:96-97; Player.cs:3725-3728 — the scribing table cast.
+  // Source: server-scripts/TableUI.cs:96-97; Player.cs:3742-3745 — the scribing table cast.
   crafting_scroll: "scribe scrolls",
   digging: "dig for buried treasure",
   // Source: server-scripts/Player.cs:CmdFishing — the fishing cast.
@@ -1113,7 +1113,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/Player.cs:HasDetectTraps; server-scripts/Trap.cs:142-146,182-199,204-217;
   // server-scripts/TrapDetection.cs:Update — Detect Traps lets Rogue players disarm traps. Active Rogue and Bard mercenaries detect and disarm them.
   detect_traps: "reveal and disarm traps",
-  // Source: server-scripts/Player.cs:9952-9969 — Sharp Senses uses the same trap-detection gate.
+  // Source: server-scripts/Player.cs:10008-10025 — Sharp Senses uses the same trap-detection gate.
   sharp_senses: "reveal and disarm traps",
   // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — while active, a Rogue's
   // followupDefaultAttack skill, Stab, switches to Poison damage and adds the rounded 250% Dexterity
@@ -1122,7 +1122,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
     "Stab deals poison dmg & adds 250% of DEX, resisted by poison res, 10s",
   // Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
   wild_strike: "next auto attack deals +20% × rank dmg as magic dmg, 5s",
-  // Source: server-scripts/Combat.cs:540-559,791 — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
+  // Source: server-scripts/Combat.cs:545-564,805 — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
   evasion: "avoid the next area or frontal attack, 5s",
   // Source: server-scripts/TargetBuffSkill.cs:261-300 — isCallHeroes teleports all
   // active mercenaries to player position and clears their fear; returns before
@@ -1134,7 +1134,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // stats are in the DB but the gap-closer behavior is hardcoded.
   charge:
     "charge toward target, removes roots, +3.5 speed, +100% accuracy, +5% rage/s, 2s",
-  // Source: server-scripts/PlayerInventory.cs:2844-2858; Player.cs:3738-3745 — the cast before a travel item takes effect, refused in combat.
+  // Source: server-scripts/PlayerInventory.cs:2844-2858; Player.cs:3755-3762 — the cast before a travel item takes effect, refused in combat.
   teleport: "use travel items (out of combat)",
   // Source: server-scripts/Combat.cs:137 — isResourceDepending passive: damage_percent_bonus × (energy.current / energy.max)
   razor_of_wrath:
@@ -1258,7 +1258,7 @@ export function formatSkillEffect(
     if (!skill.is_manaburn_skill) {
       parts.push(...formatDamage(skill, options, notes));
     }
-    // Source: server-scripts/TargetDamageSkill.cs:245-248 — pulseCount partitions finalDamage across pulses.
+    // Source: server-scripts/TargetDamageSkill.cs:251-254 — pulseCount partitions finalDamage across pulses.
     if (skill.channel_pulses && skill.channel_pulses > 0) {
       parts.push(`channeled over ${skill.channel_pulses} pulses`);
     }
@@ -1275,7 +1275,7 @@ export function formatSkillEffect(
   // Only monsters enrage from a passive: DealDamageAt scans monster and NPC skill
   // lists alone, and no NPC carries a skill, so a player passive with the flag
   // changes no damage.
-  // Source: server-scripts/Combat.cs:903-946 (enrage scan and damage bonus, non-spell hits only)
+  // Source: server-scripts/Combat.cs:926-969 (enrage scan and damage bonus, non-spell hits only)
   if (skill.skill_type === "passive" && skill.is_enrage) {
     parts.push(`+${formatRange("50%", "75%")} non-spell dmg below 10% hp`);
   }
@@ -1317,7 +1317,7 @@ export function formatSkillEffect(
 
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — RemoveBuff when GetBuffIndexByName(nameSkill) >= 0; otherwise applies the buff.
   if (skill.is_necromancer_reaper_form) parts.push("toggle form");
-  // Source: server-scripts/PlayerSkills.cs:883-894; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
+  // Source: server-scripts/PlayerSkills.cs:1379-1389; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
   if (skill.is_toggle_stance) parts.push("toggle stance");
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.
   if (skill.is_necromancer_pet_buff) {

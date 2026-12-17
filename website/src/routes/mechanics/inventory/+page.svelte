@@ -299,7 +299,7 @@
     <Card.Content class="space-y-5">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:421 — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:16167-16192 and 16202-16230 — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:16254-16279 and 16289-16317 — bank gold withdraw and deposit commands. -->
         <span class="block">
           New characters start with bank tab 1 unlocked.
         </span>
@@ -418,7 +418,7 @@
         <p>
           <span class="block">
             <!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
-            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15917-15929 — move mode hides the structure, then repositions the same one without charging gold. -->
+            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:16004-16016 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
@@ -435,7 +435,7 @@
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
-          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12875-12908 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
+          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12957-12990 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
           <span class="block">
             You can destroy an individual chest and get its full price back.
           </span>
@@ -642,7 +642,7 @@
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />
-      <!-- Source: server-scripts/UINpcTrading.cs:240-247 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:252-259 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
       <p>
         <span class="block">Selling augmented gear triggers a warning.</span>
         <span class="block">
@@ -755,12 +755,12 @@
     <Card.Header>
       <Card.Title>Equipment Templates</Card.Title>
       <Card.Description>
-        <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,485-492,1679-1685 — each character can use up to five equipment templates and switch between stored loadouts. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,490-497,1684-1690 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:566-575 — template 2 through 5 unlock prices. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:571-580 — template 2 through 5 unlock prices. -->
       <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {#each EQUIPMENT_TEMPLATE_ROWS as row (row.template)}
           <div
@@ -776,14 +776,14 @@
 
       <ul class="list-disc space-y-1 pl-5">
         <li>
-          <!-- Source: server-scripts/EquipmentTemplateSlot.cs:4-9; server-scripts/PlayerEquipment.cs:610-659 — template entries store the gear itself, and switching applies all sixteen stored equipment slots. -->
+          <!-- Source: server-scripts/EquipmentTemplateSlot.cs:4-9; server-scripts/PlayerEquipment.cs:615-664 — template entries store the gear itself, and switching applies all sixteen stored equipment slots. -->
           Switching applies saved choices to all 16 equipment slots.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,529-551 and server-scripts/Database.cs:3470-3472 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
+          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,534-556 and server-scripts/Database.cs:3492-3494 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
           Template 1 starts out holding the gear your character was created with.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:282-289,554-564,610-617,1650-1664 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:282-289,559-569,615-622,1655-1669 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
         <li>
           <span class="block">
             Changing gear updates your active template automatically.
@@ -793,7 +793,7 @@
             the new template.
           </span>
         </li>
-        <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1037-1073 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
+        <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:73-111; server-scripts/PlayerEquipment.cs:1042-1078 — gear stays in template records rather than bag slots. Replacing a piece that other templates also hold keeps it there, and taking it off returns it to the bag and clears it from every template. -->
         <li>
           <span class="block">
             Templates store their gear without taking up bag space.
@@ -808,11 +808,11 @@
           </span>
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:151-164; server-scripts/PlayerEquipment.cs:641 — switching fills the new template's empty slots with wearable gear from the template being left. -->
+          <!-- Source: server-scripts/PlayerEquipmentWardrobe.cs:56-71; server-scripts/Equipment.cs:151-164; server-scripts/PlayerEquipment.cs:646 — switching fills the new template's empty slots with wearable gear from the template being left. -->
           Switching fills the new template's empty slots with compatible gear from
           your current template.
         </li>
-        <!-- Source: server-scripts/PlayerEquipment.cs:619-639 — gear above your level, gear your class cannot use, and two-handed weapons paired with an off-hand item refuse the entire switch. -->
+        <!-- Source: server-scripts/PlayerEquipment.cs:624-644 — gear above your level, gear your class cannot use, and two-handed weapons paired with an off-hand item refuse the entire switch. -->
         <li>
           You cannot switch to a template that holds gear your level or class
           cannot use, or that pairs a two-handed weapon with an off-hand item.
@@ -872,7 +872,7 @@
           ({Math.round(skill.break_armor_prob * 100)}%)
         {/each}.
       </p>
-      <!-- Source: server-scripts/Equipment.cs:166-218 and server-scripts/PlayerEquipment.cs:290-415,1624-1635 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
+      <!-- Source: server-scripts/Equipment.cs:166-218 and server-scripts/PlayerEquipment.cs:290-415,1629-1640 — gear at zero durability gives no equipment or attached augment attribute bonuses and no longer counts toward its armor set. -->
       <p>
         <span class="block">
           At zero durability, gear stays equipped but provides no equipment or
@@ -880,7 +880,7 @@
         </span>
         <span class="block">It stops counting toward armor set bonuses.</span>
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:39-93 — a repair kit restores damaged equipped items up to its quality; targeting an owned mercenary redirects it, and no qualifying item leaves the kit unused. -->
+      <!-- Source: server-scripts/ScrollItem.cs:77-131 — a repair kit restores damaged equipped items up to its quality; targeting an owned mercenary redirects it, and no qualifying item leaves the kit unused. -->
       <p>
         <span class="block">
           A <a
@@ -926,7 +926,7 @@
           </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:50-84, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5086-5089 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
+      <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5110-5113 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
@@ -966,7 +966,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1624-1635; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1629-1640; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -991,7 +991,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/PlayerEquipment.cs:1590-1605,1624-1635 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:1595-1610,1629-1640 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
         <span class="block">
@@ -1026,7 +1026,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PotionItem.cs:107-116,150-175, server-scripts/FoodItem.cs:14-36 and server-scripts/ScrollItem.cs:95-130 — potions restore resources or apply buffs, food and drink apply buffs, and spell scrolls invoke skills. -->
+      <!-- Source: server-scripts/PotionItem.cs:99-108,142-167, server-scripts/FoodItem.cs:14-36 and server-scripts/ScrollItem.cs:133-168 — potions restore resources or apply buffs, food and drink apply buffs, and spell scrolls invoke skills. -->
       <p>
         <span class="block">Potions restore resources or apply buffs.</span>
         <span class="block">Food and drink apply buffs.</span>
@@ -1045,7 +1045,7 @@
         5 and round to the nearest whole number. The minimum is rank 1 and the
         maximum is the skill's highest rank.
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:7,13,15-37,93-138; PlayerInventory.cs:StartScrollCast,UpdateScrollCast; UsableItem.cs:Use — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls cast for 1 second. Successful use applies the effect, item cooldown and charge consumption. -->
+      <!-- Source: server-scripts/ScrollItem.cs:7,13,15-75,131-176; PlayerInventory.cs:StartScrollCast,UpdateScrollCast; UsableItem.cs:Use — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls cast for 1 second. Successful use applies the effect, item cooldown and charge consumption. -->
       <p id="scroll-casting">
         Most scrolls take 1 second to cast, and starting one cancels the skill
         you are casting and any queued skills. A few, such as the
@@ -1061,7 +1061,7 @@
         run out.
         <!-- Source: server-scripts/PlayerInventory.cs:615-620 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
       </p>
-      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3586-3644 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3603-3661 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
       <p>
         Moving, losing your target, starting a skill, changing or removing the
         casting item, stun, fear, death, trading, or cancelling the action
@@ -1118,7 +1118,7 @@
           </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/UsableItem.cs:14-26,30-56 — items with the same cooldown category share a cooldown; an unset category defaults to the item name, and use removes invisibility. -->
+      <!-- Source: server-scripts/UsableItem.cs:14-26,72-98 — items with the same cooldown category share a cooldown; an unset category defaults to the item name, and use removes invisibility. -->
       <p>
         <span class="block">
           Items that share a cooldown cannot be used until that cooldown ends.

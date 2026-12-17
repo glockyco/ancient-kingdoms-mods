@@ -182,7 +182,7 @@
         A recipe you already know cannot be learned again.
       </span>
     </p>
-    <!-- Source: server-scripts/Player.cs:16045-16056,16069-16089 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
+    <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
     <p class="text-muted-foreground">
       <span class="block">
         Brewing requires a learned recipe, room for the potion, and at least a

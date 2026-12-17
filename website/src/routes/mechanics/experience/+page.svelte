@@ -27,7 +27,7 @@
   const LATE_GAME_START = 40;
   const XP_BASE_GROWTH = 1.258;
 
-  // Source: server-scripts/Experience.cs:26-36,464-472 and server-scripts/ExponentialLong.cs:11-14
+  // Source: server-scripts/Experience.cs:26-36,493-501 and server-scripts/ExponentialLong.cs:11-14
   // — required XP is Convert.ToInt64(78 * 1.258^(level-1)) up to level 40, then the
   // level-40 value grown by 1.18 per level. The game evaluates both in 32-bit floats,
   // so the values are listed rather than recomputed in double precision.
@@ -122,7 +122,7 @@
   ]);
 
   // Source: server-scripts/Experience.cs:UserCode_TargetShowLevelUpChat__Int32__Int32__Int32 — leveling to 10, 30 and 50 unlocks these achievements.
-  // Source: server-scripts/Experience.cs:372-394 — each veteran point unlocks VETERAN_EDGE, so the first one earns it.
+  // Source: server-scripts/Experience.cs:401-423 — each veteran point unlocks VETERAN_EDGE, so the first one earns it.
   const MILESTONE_ACHIEVEMENTS: Record<
     string,
     { level: number; lead: string }
@@ -153,7 +153,7 @@
     })),
   );
 
-  // Source: server-scripts/Experience.cs:38,51-52,372-407 — experience cost per Veteran Point.
+  // Source: server-scripts/Experience.cs:38,51-52,401-436 — experience cost per Veteran Point.
   const MAX_VETERAN_POINTS = $derived(data.maxVeteranPoints);
   const VETERAN_BASE_COST = 1_000_000;
   const VETERAN_COST_PER_POINT = 20_000;
@@ -475,7 +475,7 @@
     <Card.Content class="space-y-6">
       <div class="space-y-2">
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Experience.cs:349-357 — every level grants one attribute point, one skill point, and a full heal while alive. -->
+          <!-- Source: server-scripts/Experience.cs:378-386 — every level grants one attribute point, one skill point, and a full heal while alive. -->
           <span class="block">
             Each level grants one attribute point and one class skill point.
           </span>
@@ -554,7 +554,7 @@
     <Card.Content class="space-y-6">
       <div class="space-y-2">
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Experience.cs:372-390 — at the cap a filled bar grants a Veteran Point, an attribute point, a full heal, and a veteran bonus refresh for mercenaries. -->
+          <!-- Source: server-scripts/Experience.cs:401-419 — at the cap a filled bar grants a Veteran Point, an attribute point, a full heal, and a veteran bonus refresh for mercenaries. -->
           <span class="block">
             At level {LEVEL_CAP}, filling the experience bar grants one veteran
             point and one attribute point instead of another level.
@@ -737,7 +737,7 @@
           20&#8239;000 XP. Resetting refunds only 1 of the 2 points.
         </p>
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Player.cs:13580-13615; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2083-2110 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
+          <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2593-2624 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}
             <a
               href="/npcs/{data.veteranMaster.id}"
@@ -764,7 +764,7 @@
           {/if}.
         </p>
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Experience.cs:372-407 — earning stops at 200 total points and pays out the max-level reward item instead. -->
+          <!-- Source: server-scripts/Experience.cs:401-436 — earning stops at 200 total points and pays out the max-level reward item instead. -->
           <span class="block">
             You can earn up to {formatNumber(MAX_VETERAN_POINTS)} total veteran points.
           </span>
@@ -977,7 +977,7 @@
           Dungeon kills, the Forgotten Altar event, and Double XP buffs change
           the level-scaled XP award:
         </p>
-        <!-- Source: server-scripts/Experience.cs:573-577 — dungeon +10% bonus -->
+        <!-- Source: server-scripts/Experience.cs:602-606 — dungeon +10% bonus -->
         <!-- Source: server-scripts/Monster.cs:OnDeath — Double XP applies once to solo and party kills, before the Forgotten Altar multiplier of 1.4 is rounded. -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -1068,12 +1068,12 @@
         </p>
         <!-- Source: server-scripts/Monster.cs:OnDeath — double XP applies to kills -->
         <!-- Source: server-scripts/GatherItem.cs:659,845 — double XP applies to gathering -->
-        <!-- Source: server-scripts/Player.cs:16120-16133 — double XP applies to alchemy -->
-        <!-- Source: server-scripts/Player.cs:16128-16133 — double XP applies to scribing -->
+        <!-- Source: server-scripts/Player.cs:16207-16220 — double XP applies to alchemy -->
+        <!-- Source: server-scripts/Player.cs:16215-16220 — double XP applies to scribing -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — double XP applies to crafting and cooking -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String — Double XP applies to attaching augments. -->
         <!-- Source: server-scripts/PlayerQuests.cs:723-724 — no double XP for quests -->
-        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15676-15679 — no double XP for zone discovery -->
+        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15763-15766 — no double XP for zone discovery -->
         <p class="text-sm text-muted-foreground">
           <span class="block">
             Double XP buffs double the XP you earn from kills, gathering,
@@ -1291,7 +1291,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16120-16127 — alchemy XP by recipe tier -->
+      <!-- Source: server-scripts/Player.cs:16207-16214 — alchemy XP by recipe tier -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1361,8 +1361,8 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16368-16374 — cooking XP by item quality (same table as crafting) -->
-      <!-- Source: server-scripts/Player.cs:16384-16419 — cooking branch awards XP on success only -->
+      <!-- Source: server-scripts/Player.cs:16455-16461 — cooking XP by item quality (same table as crafting) -->
+      <!-- Source: server-scripts/Player.cs:16471-16506 — cooking branch awards XP on success only -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1404,7 +1404,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16368-16374 — crafting XP by item quality -->
+      <!-- Source: server-scripts/Player.cs:16455-16461 — crafting XP by item quality -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1505,7 +1505,7 @@
       <Card.Description>
         Experience earned the first time you discover a zone.
       </Card.Description>
-      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15676-15679 — no multipliers apply to zone discovery XP -->
+      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15763-15766 — no multipliers apply to zone discovery XP -->
     </Card.Header>
     <Card.Content class="space-y-4">
       <!-- Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — discovery XP amounts -->

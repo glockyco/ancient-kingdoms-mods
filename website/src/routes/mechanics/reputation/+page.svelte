@@ -522,7 +522,7 @@
           the faction panel).
         </li>
         <li>
-          <!-- Source: server-scripts/UINpcTrading.cs:550-554 — per-item faction requirement against the vendor's faction. -->
+          <!-- Source: server-scripts/UINpcTrading.cs:562-566 — per-item faction requirement against the vendor's faction. -->
           <strong class="text-foreground">Some items</strong> require additional reputation
           with the selling NPC's faction, even when the NPC opens their shop.
         </li>
@@ -571,7 +571,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:15996-16000, Monster.cs:3486-3498, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:16083-16087, Monster.cs:3486-3498, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.

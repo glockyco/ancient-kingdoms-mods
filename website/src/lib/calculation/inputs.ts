@@ -39,7 +39,7 @@ export const DAMAGE = characterStat("damage", "attack_power", 200);
 /** The Magic Damage the character window shows (`Combat.magicDamage`). */
 export const MAGIC_DAMAGE = characterStat("magicDamage", "spell_power", 200);
 
-// Source: server-scripts/Combat.cs:350-360; Player.cs:3317-3322; Pet.cs:2389-2394 — spell haste is the summed bonus clamped between -50% and 50%, and player and mercenary casts use that value.
+// Source: server-scripts/Combat.cs:355-365; Player.cs:3348-3353; Pet.cs:2389-2394 — spell haste is the summed bonus clamped between -50% and 50%, and player and mercenary casts use that value.
 export const SPELL_HASTE: CalculationInput = {
   key: "spellHaste",
   label: statName("spell_haste"),
@@ -51,7 +51,7 @@ export const SPELL_HASTE: CalculationInput = {
   remember: true,
 };
 
-// Source: server-scripts/Combat.cs:336-347 — haste is the summed bonus clamped between -80% and 80%.
+// Source: server-scripts/Combat.cs:341-352 — haste is the summed bonus clamped between -80% and 80%.
 export const HASTE: CalculationInput = {
   key: "haste",
   label: statName("haste"),

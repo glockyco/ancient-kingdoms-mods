@@ -1,8 +1,8 @@
 {
   "snapshot": {
-    "game_version": "0.10.7.0",
+    "game_version": "0.10.7.4",
     "ilspycmd_version": "10.1.1.8388",
-    "steam_build_id": "27311325"
+    "steam_build_id": "27455029"
   },
   "targets": {
     "AlchemyQuest.cs:13-16": {
@@ -10,9 +10,6 @@
       "span": 4
     },
     "AmbientAdventurer.cs:ApplyStats": {
-      "span": 0
-    },
-    "AmbientAdventurer.cs:CmdBuyMarketLot": {
       "span": 0
     },
     "AmbientAdventurer.cs:FinishGatheringActivity": {
@@ -31,6 +28,9 @@
       "span": 0
     },
     "AmbientAdventurer.cs:TickMarketStall": {
+      "span": 0
+    },
+    "AmbientAdventurer.cs:UserCode_CmdBuyMilldennOffer__Int32__Int32__NetworkConnectionToClient": {
       "span": 0
     },
     "AmbientAdventurer.cs:UserCode_CmdGreetTraveler__NetworkConnectionToClient": {
@@ -94,20 +94,20 @@
       "sha256": "07d3ca4f05e26d24f69bc4fbcd86457001866bd1411bc4259e31276b463df39a",
       "span": 3
     },
-    "AreaBuffSkill.cs:33-45": {
-      "sha256": "25c73de3892df8a1466f7ff02e40b645e5baf48098a588aa075057581077ab39",
-      "span": 13
+    "AreaBuffSkill.cs:33-49": {
+      "sha256": "eaead8771d4a698b313dbf54eed14b9ee0e753bc3eb3935538ebc82fbdf98ff8",
+      "span": 17
     },
-    "AreaBuffSkill.cs:33-58": {
-      "sha256": "372f6983752c21777c3d103925ee6addeeb24c74b47f42735becf0952aba8f37",
-      "span": 26
+    "AreaBuffSkill.cs:33-62": {
+      "sha256": "f6bd4b48dc55355b2d912160be6aec841383202933507d42819833925c7affd2",
+      "span": 30
     },
     "AreaBuffSkill.cs:38-41": {
       "sha256": "1b7ccaa28d0d37a9d31b0c6edf70f1f1b88397b23791585304fdc1351c5bfbc3",
       "span": 4
     },
-    "AreaBuffSkill.cs:58": {
-      "sha256": "f89a753c1bd4ed910e42a530e0bc10fc7393c7e31be90d35f58d10c497b6228b",
+    "AreaBuffSkill.cs:62": {
+      "sha256": "a55aca73b0aae18428b48866b7a7718656da816e5facb553d4e6cd944f5ddf5e",
       "span": 1
     },
     "AreaBuffSkill.cs:Apply": {
@@ -155,15 +155,15 @@
       "span": 1
     },
     "AreaDebuffSkill.cs:197-250": {
-      "sha256": "8369a313131b44e1bef162c33810f331074e791cc8306fe000f6bb7bcda0c2b5",
+      "sha256": "610aca011df55485027b8cfa6fd72371abd494e74d0d995920dc9f8a124a8edb",
       "span": 54
     },
     "AreaDebuffSkill.cs:253-299": {
-      "sha256": "c6165a577ce54d791741a9bd56129e1bcacdb97024c05158e55929e77b575eb5",
+      "sha256": "4068a114468b808684b14e55e021b79aa14991176f55de3953fe86bb88f859c6",
       "span": 47
     },
     "AreaDebuffSkill.cs:302-340": {
-      "sha256": "184e0623f90e1659ada42fed0ecefc2ba9a68ab6e8a463152ff0c5d826cac628",
+      "sha256": "2b87c3c2bef9364fa6d7c2679970c38727b56d610e1727bfa6d3d7a45cb68eff",
       "span": 39
     },
     "AreaDebuffSkill.cs:354-378": {
@@ -176,16 +176,16 @@
     "AreaDebuffSkill.cs:ApplyToCandidates": {
       "span": 0
     },
-    "AreaHealSkill.cs:106-127": {
-      "sha256": "358e71f108c14851bd91cee7bbe899bc27daa875ade78c1f706157512f12b092",
-      "span": 22
+    "AreaHealSkill.cs:106-131": {
+      "sha256": "799819f452405082554bc25dd0fb70b9a61ef241bef612b0abc2d377760644cc",
+      "span": 26
     },
     "AreaHealSkill.cs:114-116": {
       "sha256": "312824dc086b70acbd283e153475e27a0cb6d876f6021be48fe5026893a98243",
       "span": 3
     },
-    "AreaHealSkill.cs:135-160": {
-      "sha256": "d0fe5e647dd0c50c270a01464c6eea9212ed08b86a3f1a5fc704c2903469665e",
+    "AreaHealSkill.cs:139-164": {
+      "sha256": "b8ad89b82c747c9087e64d1c83cd32c9861f72269fd02481dacae8605da65953",
       "span": 26
     },
     "AreaHealSkill.cs:78-101": {
@@ -367,9 +367,9 @@
       "sha256": "1009a6e3a904a91407745e62cd643094244e0915a7b43495d0cfb9fce85e9ec5",
       "span": 1
     },
-    "BardSongSkill.cs:78-117": {
-      "sha256": "63bb65436f29cbf1b10d093a74d078b31d44eee8338b21b3e5e81c6eda02d275",
-      "span": 40
+    "BardSongSkill.cs:82-134": {
+      "sha256": "67b107ef55917b71f47e5e42a2b481ef06daa2defd369cd26007ff3568c2c567",
+      "span": 53
     },
     "BardSongSkill.cs:Apply": {
       "span": 0
@@ -439,7 +439,7 @@
       "span": 1
     },
     "Buff.cs:371-381": {
-      "sha256": "a9429d888638baf4e4ef3bb95b1be9adde66eaa0b0eaf50c0353b8e55ac78e05",
+      "sha256": "c259cd38d4ccb297d162615e06cbad5e82cec9d6cd2bc0eb488e65e343b8e51d",
       "span": 11
     },
     "Buff.cs:56-237": {
@@ -642,333 +642,329 @@
       "sha256": "b450020d973a263232ceb9e0884c962a4786653a341c0d4d21be3e4beab12705",
       "span": 18
     },
-    "Combat.cs:1030-1043": {
-      "sha256": "5c3289497df2beac67bab3523070781755cf5ba9c43986e6fa580396e761a70c",
-      "span": 14
+    "Combat.cs:1001-1018": {
+      "sha256": "b3e09d5576e297d7c8b02182600b03d008f99b26c9ceada06eea6b8db2905026",
+      "span": 18
     },
-    "Combat.cs:1035-1037": {
-      "sha256": "98a6610097fc91bc873779ebe6fa1284ee4fb6e08440a4e447f81e6d7edbda75",
-      "span": 3
+    "Combat.cs:1020": {
+      "sha256": "1360346c7ba1d4b49e98970760763f7427bc65d056723593cec882ae6d5a3b6a",
+      "span": 1
     },
-    "Combat.cs:1035-1063": {
-      "sha256": "1da9755eec156e1afdcff5f6513dfa9c74f78d8bab5025fa1f9431d526a8845d",
-      "span": 29
-    },
-    "Combat.cs:1094-1105": {
-      "sha256": "784ccc017832ba598f9af20d4feb7d3f1cd72340fb33f8cf65ccf5bc8cc15215",
-      "span": 12
-    },
-    "Combat.cs:1134-1145": {
-      "sha256": "376d40676c69da3bdff0bf989911b05326a993d7327b5bae27b047f9ea3be8c5",
-      "span": 12
-    },
-    "Combat.cs:1150-1165": {
-      "sha256": "550ae136d1c6746038357cc750a41e9b8a2ec6e5813eeb59ea0c09c24d3a93b8",
+    "Combat.cs:1024-1039": {
+      "sha256": "4d6a641e44cb07e5c846b5bbcbff80567646ecf2ac5d2e8c0a6c7dac095e5842",
       "span": 16
     },
-    "Combat.cs:1167-1205": {
-      "sha256": "b58dc3c30643e4d2b5d945c17b90e87c553c0d7556e36362c4d5ccec7ec307dc",
+    "Combat.cs:1024-1058": {
+      "sha256": "34ad8297eea265a9498d5b9678bbc64ce4519f57d0148684cecac3d38643f061",
+      "span": 35
+    },
+    "Combat.cs:1056-1075": {
+      "sha256": "c73ab9ca2aed4adefe915e62922deed40531b425ac96a38ce007694572639fca",
+      "span": 20
+    },
+    "Combat.cs:1067-1069": {
+      "sha256": "78cbe6c15f5be8ba5695c04c155f3c919462c0e947a89cd6636579d3898566f0",
+      "span": 3
+    },
+    "Combat.cs:1067-1095": {
+      "sha256": "1f9b1869b25b76524e3a23770a15971cf5e948c6254ef037b4fcacdf5e989ec7",
+      "span": 29
+    },
+    "Combat.cs:1126-1137": {
+      "sha256": "67f36cbb7b793def0b92252f1d4a8837301584d03680caa992fbc1a6f1cf1c20",
+      "span": 12
+    },
+    "Combat.cs:1166-1177": {
+      "sha256": "289d7416e2fe3daa71a57a076e528eda7f867a7d478bbfb763f789bb29bb730a",
+      "span": 12
+    },
+    "Combat.cs:1181-1219": {
+      "sha256": "c8f9abf3ee1b2aaaf00175f8fd6d4b725f38c148c6e3dafb2aff650c936a8ab5",
       "span": 39
     },
-    "Combat.cs:1206-1210": {
-      "sha256": "8ef858eff7ecc12fdf61adac4959facce787db4ea4c4db32b2294901f84d932a",
+    "Combat.cs:1220-1224": {
+      "sha256": "c9e99ee0d674a9c80ce570825a390d956bf69028bc0cf1dadde4d9323349337f",
       "span": 5
     },
-    "Combat.cs:1206-1211": {
-      "sha256": "9cb675db278915e72671f2b9a694b8bfa174ce474e765b50d3dec6c1a0be68ef",
+    "Combat.cs:1220-1225": {
+      "sha256": "286403f5a714f93ee0d462c4d8e7850793c6f3d3ab521651bf39ae6a5620ec85",
       "span": 6
     },
-    "Combat.cs:1206-1247": {
-      "sha256": "ad06aee57cba88556fb65fb02b79c5c5b991b50a21ed841139e5645e30fe691c",
+    "Combat.cs:1220-1261": {
+      "sha256": "47b200d15d762424ef750410c9441844c14b776140da8713328ba6cd0949c2f0",
       "span": 42
     },
-    "Combat.cs:1248-1268": {
-      "sha256": "d86dd6f11451b00c8b8fe6c608fc42cbeaddde5fbc0cd56752a941908d05ee32",
+    "Combat.cs:1262-1282": {
+      "sha256": "c876b54d13f678406dda5342e616a3f89d23e56bc2a24e800cfbc28b8751384f",
       "span": 21
     },
-    "Combat.cs:1285-1290": {
-      "sha256": "4ef82b5c8f1f38084a6be7a8111c38a56a87eb044cdda41de42775272db04590",
-      "span": 6
+    "Combat.cs:1297-1303": {
+      "sha256": "4ab4bb25b23a57d556f337422e4e0db6df820a2fafc119865ca71241ade4c67d",
+      "span": 7
     },
-    "Combat.cs:1292-1300": {
-      "sha256": "9e4fb71d48942d7cfd239c0bc3a4ea62b2ee725400f031766a999f99c4d1b87c",
+    "Combat.cs:1297-1315": {
+      "sha256": "2da996f0184b8f9380fdde72913f8cc03f5045c1bc045685f6175ccaf8c03e9e",
+      "span": 19
+    },
+    "Combat.cs:1341-1349": {
+      "sha256": "da2900a16dac450b2cdff1fdae66c6f5a6ba12a230c81a1d50a7b137d70099d8",
       "span": 9
     },
-    "Combat.cs:1292-1381": {
-      "sha256": "986c216764a1790441683a174b62806ada87e0b8f6b21d2a20a78886c3e10c7c",
-      "span": 90
+    "Combat.cs:1341-1415": {
+      "sha256": "2cbf9a472d71b2cebaf93a6d40bc9d7e067b254f3653ca17b18f6486f8743053",
+      "span": 75
     },
-    "Combat.cs:1301-1350": {
-      "sha256": "303a54299723ce42b39c6f3ee322e8fa1bd5f29ba6cf17508624e1569b6bd033",
-      "span": 50
+    "Combat.cs:1350-1384": {
+      "sha256": "bc9fab423c0680857b8f86cf1dcf4282e40af540931b17c2b89978de1d925c20",
+      "span": 35
     },
-    "Combat.cs:1301-1381": {
-      "sha256": "e8c6e430806bc6efc35f9753dd2315a7e83146316c7ac74bde40d71265409347",
-      "span": 81
+    "Combat.cs:1350-1415": {
+      "sha256": "6be3a98c239104bc01dd5006330c26ca2971e99e00d53bc0c394d323fdf97124",
+      "span": 66
     },
-    "Combat.cs:1303-1381": {
-      "sha256": "fcef5c5dbbfcd8a69a815f28f4f2fc88121fb58331e553ee11f08bdea5e0e4df",
-      "span": 79
-    },
-    "Combat.cs:1327-1347": {
-      "sha256": "44ba6cf47d5cb53b70026f915e7cd6683e074ee612ae2a59c54297e72bdfd9be",
-      "span": 21
-    },
-    "Combat.cs:1351-1381": {
-      "sha256": "d48d7c8bc2cb08d329191815523b96dc68a4734d172f8424f0d830390c164e45",
-      "span": 31
+    "Combat.cs:1354-1415": {
+      "sha256": "29ded54b9277d0cdf4fb9beac8af22bbea0c90dd37351a266e68a1762d4f5a91",
+      "span": 62
     },
     "Combat.cs:137": {
       "sha256": "60341a68106a604ccb947cdba580ed4145e19e1f0817a94c94387b748c100b18",
       "span": 1
     },
-    "Combat.cs:1388-1394": {
+    "Combat.cs:1385-1415": {
+      "sha256": "117e4fbd9948536b9a6c9a100d2c3db38205dcadc61c8591533a781befb4ddf9",
+      "span": 31
+    },
+    "Combat.cs:1436-1442": {
       "sha256": "babf43a586df3bf2a82ffe25572b6af121455f0ebc57d619f32ebe12b8197476",
       "span": 7
     },
-    "Combat.cs:1388-1411": {
-      "sha256": "166aac400f9131047e08d6ab5a890fb7084d16dada44bba01330ef61e517677f",
+    "Combat.cs:1436-1459": {
+      "sha256": "e42b74e394814a68df5f449c64bd73d10731e26e1e3dc9eb59534c3c08adfa81",
       "span": 24
     },
-    "Combat.cs:1395-1406": {
-      "sha256": "1eb229b857a67e65cbcc11563beff4048dad3e00836dfd2470d6fd6df545c35d",
+    "Combat.cs:1443-1454": {
+      "sha256": "43e6daa23443543ce1fe0060271b27ad845aec0b8ed72fc79f3f5498add2ef6d",
       "span": 12
     },
-    "Combat.cs:1395-1411": {
-      "sha256": "3fbb2448cd72d92328b404c41e7da7c14aae5b374ee2cb873364c2420ee0922e",
+    "Combat.cs:1443-1459": {
+      "sha256": "2ca14e137540321aa1e8f314b6fc5266ec9ee450893fa6ffe7b52dd4f1e93024",
       "span": 17
     },
-    "Combat.cs:1412-1421": {
-      "sha256": "fd3cb5775de1b6a965e80bb16a545a802eaad61351465c7003141371c59b4ef4",
+    "Combat.cs:1460-1469": {
+      "sha256": "52edbde96f116d67e980a9e8c836a60fadeb9a5c3fdb67719be6a9b6760f0c99",
       "span": 10
     },
-    "Combat.cs:1422-1441": {
-      "sha256": "ac0f855822412544026c5a15fec65f9bee7658e747d6dcb50271e5c527445547",
+    "Combat.cs:1470-1489": {
+      "sha256": "fd4f8840c5ecab3a72a5536393c30ea827ff8fbd2644b7dfbcfca0e42b2ed63e",
       "span": 20
     },
-    "Combat.cs:1442-1453": {
-      "sha256": "0065eae2c07000212a4c83c884e800a19a4aeab90e520b81a826844d2e8e35cc",
-      "span": 12
-    },
-    "Combat.cs:1456-1474": {
-      "sha256": "8416a77d08e102af8fe79bb5a1ed98705ab8f56b5f9055cdb0fa64215e45e7d7",
+    "Combat.cs:1532-1550": {
+      "sha256": "8bab680685094ad6a67a33eb4fd5f18d9a372bf72b17ab2506365278c8530c4b",
       "span": 19
     },
-    "Combat.cs:1457-1461": {
-      "sha256": "97f70ad38e36fe7da023964104fe220a377570b19ce07156bdf204e3cda39423",
+    "Combat.cs:1533-1537": {
+      "sha256": "64f1d12d1c44c83dafe956d0010afd5eddd7932f43cbf997658a367c47f189f6",
       "span": 5
     },
-    "Combat.cs:1476": {
-      "sha256": "7466bf6f91f95b2e58103feaa66c2c858ede9e29c30953c892ed4a9d07a8a955",
-      "span": 1
-    },
-    "Combat.cs:1476-1492": {
-      "sha256": "639ddeb9cadde7cd809f7bb637de3084688be366cb181731376b50a3dc5e7c31",
-      "span": 17
-    },
-    "Combat.cs:1476-1497": {
-      "sha256": "3106de4c31af83394d5460e49542cb3ad7185110b4c3851832fdf00df48c7865",
-      "span": 22
-    },
-    "Combat.cs:1476-1506": {
-      "sha256": "0e064b5fefba93c095f8a6b6dbabaf9943f9dde1a49879c5ca0d10027d533022",
-      "span": 31
-    },
-    "Combat.cs:1478": {
-      "sha256": "34e1254f26ce678c4a21ab41c6902d6df0826050eee17ec317a666bf0c1c3abf",
-      "span": 1
-    },
-    "Combat.cs:1478-1484": {
-      "sha256": "2b59c461349d3f07a8340edd7748b786e43ec5d4fcd7ed45dd13ca5d853f21ef",
+    "Combat.cs:1577-1583": {
+      "sha256": "a864ced47d3502f10042a7d6ddd3e511a4dc10e90beb33013cc7b4861efcb6b8",
       "span": 7
     },
-    "Combat.cs:1482": {
+    "Combat.cs:1585-1600": {
+      "sha256": "75e120a6896e8a735277694a6363bc9ec443c350b7f418ff034302b7e64cf02b",
+      "span": 16
+    },
+    "Combat.cs:1602": {
+      "sha256": "3dd700f41e950042f24732c9a1266bd59c367d01050137d93b437f8807fe69ee",
+      "span": 1
+    },
+    "Combat.cs:1602-1618": {
+      "sha256": "5d3e7730e64274d2da4d7b43aa470ee88f880edef441146108a9b08c6db8cf97",
+      "span": 17
+    },
+    "Combat.cs:1602-1623": {
+      "sha256": "04f8d43ee9a1d82553457a02cd854d870d789fddd603c954bdb1124849d7f405",
+      "span": 22
+    },
+    "Combat.cs:1602-1632": {
+      "sha256": "3aaf3e343816bc5e7564937ecb5370bb8586b4603d0ee20bf36bbe41307feed5",
+      "span": 31
+    },
+    "Combat.cs:1604": {
+      "sha256": "e7e73c13791fbbe1a21a45e0b485a5259c35b793d32354b81295ed95c8a6affc",
+      "span": 1
+    },
+    "Combat.cs:1604-1610": {
+      "sha256": "580ee90e2d60768108b807d43e3898bf78b902f3fc353d87bd06be32ea466001",
+      "span": 7
+    },
+    "Combat.cs:1608": {
       "sha256": "95b1c94c3901b4c43b41fa8fae67e37a4ddf6372d50effd8158ed0f2d81cf8a4",
       "span": 1
     },
-    "Combat.cs:1533-1539": {
-      "sha256": "d74d4c957b4c1bd15424b142da3a36521f88bd2231a897dbc71f7e4fc3827b92",
-      "span": 7
+    "Combat.cs:1616-1627": {
+      "sha256": "f52328d679dbf1c1968db4d10b07a6f05e95297550858ea3c37cc3ba555d7e65",
+      "span": 12
     },
-    "Combat.cs:1533-1551": {
-      "sha256": "da6e03a5f055a5d1abdfc2744151ff62ab21e832f67c66087c8da49e4b56c504",
-      "span": 19
-    },
-    "Combat.cs:1580-1586": {
-      "sha256": "d88ee974c3ea6c68b29f06a985bfcb8ceb5c5431ece500e000aadde7552d15ec",
-      "span": 7
+    "Combat.cs:1634-1639": {
+      "sha256": "2443b26b3d57cdd80bd746d761c866c164808956dd5f8e62f06822cfa2cbbefc",
+      "span": 6
     },
     "Combat.cs:169": {
       "sha256": "6deaa39cf5b8ab2e0d403e0ebb6f82bb5a5f3a6b887db6ad553c68d0ebdae218",
       "span": 1
     },
-    "Combat.cs:1708-1752": {
-      "sha256": "36bb32a9a6138a90844b90e87a3f79c9068a7ef6e778a84c324a2c6405fd9c5f",
+    "Combat.cs:1774-1818": {
+      "sha256": "3961601acefcd0c2a095647065b12e7d2b32fe3d2fa20bd58daa20c25cad3d1f",
       "span": 45
     },
-    "Combat.cs:1713-1754": {
-      "sha256": "1a7cbda4de396c4fe9754f878ae35c55ddb6cf2488c9db98cfacc4e137ed21bc",
+    "Combat.cs:1779-1820": {
+      "sha256": "aa1c4510cadc8e153b31d70a7c7995a0122b0cc4b12d579a4206c73a0f1fe53f",
       "span": 42
     },
-    "Combat.cs:1714-1741": {
-      "sha256": "9b0842b14d2ce46030e5fffeb143379a7a0a1013386df2f399fc4ea989a59f1d",
+    "Combat.cs:1780-1807": {
+      "sha256": "abcfaf93af78fa9c648f61064a62434cf133fcd2a5b5984356dfc645d442d6a1",
       "span": 28
     },
-    "Combat.cs:1771-1777": {
+    "Combat.cs:1837-1843": {
       "sha256": "17a5815b99012d1b8fd508a3ef98f4b11578159f5fb35c443dcde32587952d33",
       "span": 7
     },
-    "Combat.cs:294-306": {
+    "Combat.cs:295-307": {
       "sha256": "b747fd6f0e8775a3436564ebb7a2b7051f0132c662f100d56bcc94a7ed6d4ea7",
       "span": 13
     },
-    "Combat.cs:308-320": {
-      "sha256": "d33f51c716c69013c5217e70978df7b99cd432b85f3467941dec4f8c16c8bda8",
-      "span": 13
+    "Combat.cs:309-325": {
+      "sha256": "7920994a128775a61d24fa167304f3fbef4612ba04f3d8b9462705081e85a10c",
+      "span": 17
     },
-    "Combat.cs:336-347": {
+    "Combat.cs:341-352": {
       "sha256": "d6f5a11e8d7e30ce7c916edd4b0a270133e7bb992eadc21d96d060631d107d51",
       "span": 12
     },
-    "Combat.cs:336-360": {
+    "Combat.cs:341-365": {
       "sha256": "4688c122b5c592b0564d269aeae266746ef429d7cc471a6857b6932b60436a5f",
       "span": 25
     },
-    "Combat.cs:340-346": {
+    "Combat.cs:345-351": {
       "sha256": "e20d76332d231bca84b25ea7d8b19fe105f686bad67275527182552b398a73e0",
       "span": 7
     },
-    "Combat.cs:350-360": {
+    "Combat.cs:355-365": {
       "sha256": "96055aa74d5045fae2c6430ff46f7c06a70e38fa01b62f25b305852b5612994f",
       "span": 11
     },
-    "Combat.cs:534-539": {
+    "Combat.cs:539-544": {
       "sha256": "2c28c16b76b5b3c955840d7b3dfbea25b08b875097a41a95219cecc5aec37541",
       "span": 6
     },
-    "Combat.cs:540-559": {
+    "Combat.cs:545-564": {
       "sha256": "17019799897c82a5b9e8df1b5557ee563450fa98135ddf51b57a50a80adc7ae6",
       "span": 20
     },
-    "Combat.cs:627-631": {
+    "Combat.cs:632-636": {
       "sha256": "2a43a3ace8db82b926a20e8141d2bd11499998ea4c7516f27a52ca810ba77276",
       "span": 5
     },
-    "Combat.cs:663-677": {
-      "sha256": "07a7880427317ad5001cb04b1730c00469b0d148a5472b95ea64fb64317497d4",
-      "span": 15
+    "Combat.cs:693-712": {
+      "sha256": "f12cb7b6070d3dcce042fa3878a75d381caf203282e253ec228cfc174ce92fc7",
+      "span": 20
     },
-    "Combat.cs:663-687": {
-      "sha256": "afd90269083a505069ce6429139cae5fe0cf1c7698b5690e094622b65532d7d2",
-      "span": 25
+    "Combat.cs:693-722": {
+      "sha256": "f9124a45154e8cae3da48595333751b5d10aa946cf64332b3d34f373a7e8834a",
+      "span": 30
     },
-    "Combat.cs:755-776": {
-      "sha256": "a3a0bd58e52b19c7de0122f28fe3aaf31cb7f80616c7d3300d0562921739ca30",
+    "Combat.cs:766-787": {
+      "sha256": "c8f5eb8932f491569403f2af9438f238d911b06440c8d50802dbb5a7b1af44ea",
       "span": 22
     },
-    "Combat.cs:755-782": {
-      "sha256": "26f07d05fa26e1fd0b0ed29fff7707b75509dc2479ad192cdfeb408953fe26ab",
+    "Combat.cs:766-793": {
+      "sha256": "43bb653f2fe0d3731e1c95011a31887d821b6371844fb7f5dd3aac2d3abd7864",
       "span": 28
     },
-    "Combat.cs:755-821": {
-      "sha256": "9bf20e01e0b236342132c7d38ffff40fc159368a338670c2618dc50dabd4142f",
-      "span": 67
+    "Combat.cs:766-833": {
+      "sha256": "542e619ca2a0439e6c87be70a6f750e14cba86c35107021cc4b763c3ad79a3b0",
+      "span": 68
     },
-    "Combat.cs:757": {
+    "Combat.cs:768": {
       "sha256": "151287ab9218a23c60b64969299988ddebd3116c0c03da5babd6edd3ca76b42b",
       "span": 1
     },
-    "Combat.cs:758-767": {
-      "sha256": "597cfe4442c59b68245553dc60f9961f5cfefda8733dac5da041ef75fb101126",
+    "Combat.cs:769-778": {
+      "sha256": "18755c39ceb2e82ed038f7a42c15a5206c3659c1c1356f164fcbb6a39027a6ce",
       "span": 10
     },
-    "Combat.cs:772-775": {
+    "Combat.cs:783-786": {
       "sha256": "753f5ca091128dcdc02aa40e47ac3a584a56ab454b76a42a8c5422545579f8fb",
       "span": 4
     },
-    "Combat.cs:776-780": {
+    "Combat.cs:787-791": {
       "sha256": "6d078d77b1d10c9f362dc516e9a19439e9a90fa5e3ad7f50bfde7426e556f50b",
       "span": 5
     },
-    "Combat.cs:787-790": {
+    "Combat.cs:798-801": {
       "sha256": "d38c2ee744c59bb1d462392e9f47556f8ea04cb2c5b93c4c7278dcd707436638",
       "span": 4
     },
-    "Combat.cs:791": {
+    "Combat.cs:805": {
       "sha256": "f526cc57c7c7ffaa76653bcd81d6a69592512fefb26d2105d0f9a3c68e032cc1",
       "span": 1
     },
-    "Combat.cs:791-821": {
-      "sha256": "de3751059619aba3fb1b12c91fb9358e89161d2333519969edfbe68daa81e9d7",
-      "span": 31
+    "Combat.cs:805-833": {
+      "sha256": "2313d7f564a66ea9155fb84e5446ef9701ee830a3ee73206e06de23d96e83cb9",
+      "span": 29
     },
-    "Combat.cs:828-844": {
-      "sha256": "24167489d5a293de6bf3a3376c41ba3fed1a36266e4a8176aca0e8f40d316ffd",
+    "Combat.cs:851-867": {
+      "sha256": "45cc5b8d4b70a4edf43aaa2d92c89854ee74d0eca7850cd5fb522b1b6057653c",
       "span": 17
-    },
-    "Combat.cs:848-853": {
-      "sha256": "01bcf7d709677499bbced98e9ee482d40f64574da505eae7cb31e8dc25860763",
-      "span": 6
     },
     "Combat.cs:87": {
       "sha256": "c4bca877dd1c566fbb8cd4634f68ecadcf5ef70341efd018e3e63ada8a967668",
       "span": 1
     },
-    "Combat.cs:881": {
-      "sha256": "1f003cfd7baac216e54a0e7f9cd3b45dd2d9abe1ab31a018b6c22cd646020854",
-      "span": 1
-    },
-    "Combat.cs:881-886": {
-      "sha256": "9f0ff6f0b0dccede10127944297cdadabc169e597eb8ee1223e4149de1ed15c4",
+    "Combat.cs:871-876": {
+      "sha256": "01bcf7d709677499bbced98e9ee482d40f64574da505eae7cb31e8dc25860763",
       "span": 6
-    },
-    "Combat.cs:887": {
-      "sha256": "f68301c3725ef49b70bd130f1158c4cbdadc9998018efd1214f861a5a7b62cd8",
-      "span": 1
-    },
-    "Combat.cs:888-902": {
-      "sha256": "bd009d3e002e7302576d52197de94c307893251d613c7c0744d7c84c215f4e8b",
-      "span": 15
     },
     "Combat.cs:89": {
       "sha256": "12b4a5cb8c3083e2e92b100b71e85fef716a11e7f5c567831d46b99eff89bac5",
       "span": 1
     },
-    "Combat.cs:903-946": {
-      "sha256": "f042201b9e48569610471f688efbc25550d582c891063e8fc08b8bb7f7ef9441",
-      "span": 44
-    },
-    "Combat.cs:947-986": {
-      "sha256": "527d9f3fa58ffea3785d0a02ddda6aa115ca39549b21b1c47be21c5b946333da",
-      "span": 40
-    },
-    "Combat.cs:953-973": {
-      "sha256": "174d7b3a92c7b637c28f44b0e6e96bde3f382fe9f56e3af792babebe14246e36",
-      "span": 21
-    },
-    "Combat.cs:955-972": {
-      "sha256": "27346174649e7bdde412da23759b741d997bb760c098ff679ad875a1dd5daf85",
-      "span": 18
-    },
-    "Combat.cs:965-980": {
-      "sha256": "1ad404b5a61084946fb0534fd3af80d4f80230403a78b1668a83def9536cd745",
-      "span": 16
-    },
-    "Combat.cs:975-992": {
-      "sha256": "bba70e6d94ca9131fcb93fa2cad3872c2e73aebd91195af75dca12548be889f3",
-      "span": 18
-    },
-    "Combat.cs:994": {
-      "sha256": "1360346c7ba1d4b49e98970760763f7427bc65d056723593cec882ae6d5a3b6a",
+    "Combat.cs:904": {
+      "sha256": "1f003cfd7baac216e54a0e7f9cd3b45dd2d9abe1ab31a018b6c22cd646020854",
       "span": 1
     },
-    "Combat.cs:998-1013": {
-      "sha256": "38d26a04aa31037d47a0e2d90792958b0b2c4e5a9ae55a03e4c6a9760b33ea80",
-      "span": 16
+    "Combat.cs:904-909": {
+      "sha256": "0a99a3b85c40a1eaa0fde86e5ee052d08ba62b900d641edaadf20ec494b691b5",
+      "span": 6
     },
-    "Combat.cs:998-1032": {
-      "sha256": "7a89b7412b940f5c04a9d62b79bb037adc79bf7418277362323cfd3bf49d60d6",
-      "span": 35
+    "Combat.cs:910": {
+      "sha256": "f68301c3725ef49b70bd130f1158c4cbdadc9998018efd1214f861a5a7b62cd8",
+      "span": 1
+    },
+    "Combat.cs:911-925": {
+      "sha256": "3602f5fff7b4a4267aff3038541c1a5399000b6d6f3ddd4d5ea05e70cd2ef846",
+      "span": 15
+    },
+    "Combat.cs:926-969": {
+      "sha256": "b0a2a2e4c7d5d90c69e1eea507fe1c32dec5b9e67187f7a18bcc7b0c5b8af587",
+      "span": 44
+    },
+    "Combat.cs:970-1011": {
+      "sha256": "3168bdd3da6e71b748f53d4d461353c36688e4d4df959e2e80126e0bdeb6f902",
+      "span": 42
+    },
+    "Combat.cs:976-999": {
+      "sha256": "b4df5670d1ce01fc484d179f5f29dfd272107ee901106d331f220154a6bed257",
+      "span": 24
+    },
+    "Combat.cs:978-998": {
+      "sha256": "3543ae3caaa82bd56fbfad5f6e85520ee2a216075b57f2acfc161717f5803bb4",
+      "span": 21
+    },
+    "Combat.cs:991-1006": {
+      "sha256": "b05e3aaead546dbc8eb0c528bf7bf8176fd4531bf54603e76cfc03bb40e0aa98",
+      "span": 16
     },
     "Combat.cs:ApplyCriticalResistToMultiplier": {
       "span": 0
@@ -1238,7 +1234,7 @@
       "sha256": "e88b9aa0fdb63e89646211368ec464f67830234cd34ebb1c7026df2924ab8c05",
       "span": 9
     },
-    "Database.cs:3470-3472": {
+    "Database.cs:3492-3494": {
       "sha256": "9e75f8070cbea5ef7a1af9644df5d95c60556c72b3a42c8439381ab0b30ae0d8",
       "span": 3
     },
@@ -1494,49 +1490,33 @@
     "EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity": {
       "span": 0
     },
-    "Experience.cs:114-352": {
-      "sha256": "4e9dde9d03b99e1a8457a354fc251cddb3f99046be3a91eacfee3099093d620d",
-      "span": 239
-    },
-    "Experience.cs:232-260": {
-      "sha256": "108c9c498839faf98e4b874fd2b8018577daaa54cf63579ea44100e4bf8783e5",
-      "span": 29
+    "Experience.cs:114-381": {
+      "sha256": "b59eb0a67817617b3b3c3ce1228cb106757fe5057a2c600386618cda2797510e",
+      "span": 268
     },
     "Experience.cs:26-36": {
       "sha256": "46f4a08d530647b7645b3f328be7d6b90718fb93de8e3287321478d3e7d15491",
       "span": 11
     },
-    "Experience.cs:319-349": {
-      "sha256": "9e00769b18e5ca4c747dc4205eb7f4c1f2070081f9f5aafa073cca9ce569b740",
-      "span": 31
+    "Experience.cs:261-289": {
+      "sha256": "28664ea3c918227fb500b0146eb2002c1712bb0ed8dfc4452e0e635cbd94a490",
+      "span": 29
     },
     "Experience.cs:32": {
       "sha256": "300a95586fb36bd9cf2c7aa7eae7225b21f04008e853a18f79923a56d5667510",
       "span": 1
     },
-    "Experience.cs:349-352": {
+    "Experience.cs:348-378": {
+      "sha256": "9e00769b18e5ca4c747dc4205eb7f4c1f2070081f9f5aafa073cca9ce569b740",
+      "span": 31
+    },
+    "Experience.cs:378-381": {
       "sha256": "6903b18335846e18c4c4fc1729199d2ed6d7bdde4f0d8bad93eeb4419bb65b90",
       "span": 4
     },
-    "Experience.cs:349-357": {
+    "Experience.cs:378-386": {
       "sha256": "c3a314117943430e39e36f80b1c7cc9b47cff314b0a22aafe5e8fec3d37f9057",
       "span": 9
-    },
-    "Experience.cs:366-408": {
-      "sha256": "e179b2104af9174f22f3ebc879f0d2ce20a9175f7096e5d6dd6c3aa317b10bce",
-      "span": 43
-    },
-    "Experience.cs:372-390": {
-      "sha256": "5845a8509bb5e7dbb68db2d5c5fe95c744d7601615720e0a4d1b1458cf199cfa",
-      "span": 19
-    },
-    "Experience.cs:372-394": {
-      "sha256": "249413aa24db4fa88c1a661e5f138952699c15f0ebc3850b22486deb78ac41e4",
-      "span": 23
-    },
-    "Experience.cs:372-407": {
-      "sha256": "d1c434a4a04c85ab6f9937e5219f46e54984ea279ed3b234425becbfc71a3b95",
-      "span": 36
     },
     "Experience.cs:38": {
       "sha256": "46f3f63b8816effb5b28cdc20519ec81cb330377f5f7aabe070bcdccf1041230",
@@ -1546,7 +1526,23 @@
       "sha256": "46f3f63b8816effb5b28cdc20519ec81cb330377f5f7aabe070bcdccf1041230",
       "span": 1
     },
-    "Experience.cs:380": {
+    "Experience.cs:395-437": {
+      "sha256": "e179b2104af9174f22f3ebc879f0d2ce20a9175f7096e5d6dd6c3aa317b10bce",
+      "span": 43
+    },
+    "Experience.cs:401-419": {
+      "sha256": "5845a8509bb5e7dbb68db2d5c5fe95c744d7601615720e0a4d1b1458cf199cfa",
+      "span": 19
+    },
+    "Experience.cs:401-423": {
+      "sha256": "249413aa24db4fa88c1a661e5f138952699c15f0ebc3850b22486deb78ac41e4",
+      "span": 23
+    },
+    "Experience.cs:401-436": {
+      "sha256": "d1c434a4a04c85ab6f9937e5219f46e54984ea279ed3b234425becbfc71a3b95",
+      "span": 36
+    },
+    "Experience.cs:409": {
       "sha256": "578f5f1f7f98ce7c4b6e0df8515b12fb7d222de4ad925ff524fb19561e235348",
       "span": 1
     },
@@ -1554,31 +1550,31 @@
       "sha256": "d7f4e008ff5aa1517097202cb8892e5cc31188ff78dc24d8c5a592492ea382aa",
       "span": 9
     },
-    "Experience.cs:464-472": {
-      "sha256": "e9a9eaa238d9deac2cf1086a2deb56d464ad0e5845355d7f576f581083e7a8fa",
-      "span": 9
-    },
-    "Experience.cs:466-472": {
-      "sha256": "fa09bdb9c1cfdfe1f8672386b7407b2c987acb4ad2df59890479e489e4d31e47",
-      "span": 7
-    },
     "Experience.cs:49-51": {
       "sha256": "706c4cc02633881f5c847ce9460c2385d4dbccd1f3939a833ff2cfba0add0983",
       "span": 3
+    },
+    "Experience.cs:493-501": {
+      "sha256": "e9a9eaa238d9deac2cf1086a2deb56d464ad0e5845355d7f576f581083e7a8fa",
+      "span": 9
+    },
+    "Experience.cs:495-501": {
+      "sha256": "fa09bdb9c1cfdfe1f8672386b7407b2c987acb4ad2df59890479e489e4d31e47",
+      "span": 7
     },
     "Experience.cs:51-52": {
       "sha256": "ff39d764c706d0a00d3a260506d3a5a9f08f796a81ca419b853ad970f166e8ef",
       "span": 2
     },
-    "Experience.cs:542-585": {
+    "Experience.cs:571-614": {
       "sha256": "d5c21ba9bb9e7b94d5b81f7cc1da4ab855d75a0417798a7e13bf002f9f5b0129",
       "span": 44
     },
-    "Experience.cs:573-577": {
+    "Experience.cs:602-606": {
       "sha256": "181231f2d7fe12fa49950fe68f96c8bd58b202190b5631da5cfd8bf6a5c5dbf7",
       "span": 5
     },
-    "Experience.cs:588-597": {
+    "Experience.cs:617-626": {
       "sha256": "76b7eedea901fc1ef9cc181c9ada361f91188ad8908585462e886784d92972f5",
       "span": 10
     },
@@ -2417,7 +2413,13 @@
     "MercenarySummonSkill.cs:UsesReaper": {
       "span": 0
     },
+    "MilldennMarketGoods.cs:Category": {
+      "span": 0
+    },
     "MilldennMarketGoods.cs:Draw": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:MakeLot": {
       "span": 0
     },
     "MilldennMarketGoods.cs:Pick": {
@@ -2426,7 +2428,7 @@
     "MilldennMarketGoods.cs:RollFind": {
       "span": 0
     },
-    "MilldennMarketLot.cs:AfterSale": {
+    "MilldennMarketStock.cs:AfterSale": {
       "span": 0
     },
     "Monster.cs:1043-1063": {
@@ -2882,19 +2884,19 @@
     "NecromancerReaperFormSkill.cs:Apply": {
       "span": 0
     },
-    "NetworkManagerMMO.cs:141": {
+    "NetworkManagerMMO.cs:146": {
       "sha256": "7083d40a8ef4d1b3110132150c906081eceae1f83c4cd883b4d9fb876015b3ff",
       "span": 1
     },
-    "NetworkManagerMMO.cs:740-752": {
-      "sha256": "97f5b50a7884f5c6ddc64e622b24c016395e1ff5e13f8638387165a77161316e",
-      "span": 13
+    "NetworkManagerMMO.cs:803": {
+      "sha256": "a22b87195a19b4c7efec399b8fb157d47dd318b1f0bb811acc506d614867f3eb",
+      "span": 1
     },
-    "NetworkManagerMMO.cs:836-839": {
+    "NetworkManagerMMO.cs:888-891": {
       "sha256": "f08f72ef67d723703b504070cea9495410bfe8628df20bb2d0d3a6f4ad5e9cff",
       "span": 4
     },
-    "NetworkManagerMMO.cs:840-844": {
+    "NetworkManagerMMO.cs:892-896": {
       "sha256": "3b0a728fa36a626f9cefd148c95a504ccf8c6ecbc84dbec87fdf7bc8842e87b3",
       "span": 5
     },
@@ -3326,487 +3328,479 @@
     "PetSkills.cs:RefreshSkillLevels": {
       "span": 0
     },
-    "Player.cs:11180": {
+    "Player.cs:10008-10025": {
+      "sha256": "1c4104be15264be2613972c6577c07b9ff4b659f74c1fbe9ac819e7e30287523",
+      "span": 18
+    },
+    "Player.cs:11236": {
       "sha256": "f241593ce399ae5e09efe163f2c05f3b16daeadc13488f8d4e8434aaa06a11cc",
       "span": 1
     },
-    "Player.cs:11778-11780": {
+    "Player.cs:11852-11854": {
       "sha256": "9f3b0d7bfac9a8c3ebe3de8f3d15eb1d49d5ea1528e4473ace5b895ea026d47d",
       "span": 3
     },
-    "Player.cs:11851-11874": {
+    "Player.cs:11925-11948": {
       "sha256": "944cb4951035c359f934d203ccd3e393b4a50d197917b2777b64c0f5d014e36f",
       "span": 24
-    },
-    "Player.cs:12245-12248": {
-      "sha256": "364678227fcbd9aaadec6650b523ce40fad5ef36e84720d3e532a52028229f6e",
-      "span": 4
-    },
-    "Player.cs:12288-12305": {
-      "sha256": "d587808f469c9792684562c805e4cd33f4db4bfe9b70dc81ac9bc771eb71d9bd",
-      "span": 18
     },
     "Player.cs:123-131": {
       "sha256": "a521440e9642f9879a618a93dc6e0ebd3acb8777af03a22cd39c3398b7c01751",
       "span": 9
     },
-    "Player.cs:12421-12426": {
+    "Player.cs:12319-12322": {
+      "sha256": "364678227fcbd9aaadec6650b523ce40fad5ef36e84720d3e532a52028229f6e",
+      "span": 4
+    },
+    "Player.cs:12362-12379": {
+      "sha256": "d587808f469c9792684562c805e4cd33f4db4bfe9b70dc81ac9bc771eb71d9bd",
+      "span": 18
+    },
+    "Player.cs:12495-12500": {
       "sha256": "3b418300bf58ada4476a1fe905c610cae53256388f3ad4a844010bb251677b93",
       "span": 6
     },
-    "Player.cs:12449-12463": {
+    "Player.cs:12523-12537": {
       "sha256": "701605f153875f5b9aabfaff3bab40d5b20e65595d5883bf6b08b60ee525ed19",
       "span": 15
     },
-    "Player.cs:12789-12813": {
-      "sha256": "7f70a6154f13f323a3f878c4b12eb8aac7456999171349e082520c7d9689589f",
-      "span": 25
-    },
-    "Player.cs:12875-12908": {
+    "Player.cs:12957-12990": {
       "sha256": "9ad9dba9506188716e3e663a7d0208afd60ee567114d6ba3e6f72bac75838c9a",
       "span": 34
     },
-    "Player.cs:12963-12964": {
+    "Player.cs:13045-13046": {
       "sha256": "cc33e2410b7eb948488cab00028339c7be6cfee6e81ba3da33c8a68321cc6f37",
       "span": 2
     },
-    "Player.cs:12963-13023": {
+    "Player.cs:13045-13105": {
       "sha256": "b0f8874cd663e74ebb30a7026396bd83dbd70690e456fc8193a5f5bb2a4021eb",
       "span": 61
     },
-    "Player.cs:12968-13023": {
+    "Player.cs:13050-13105": {
       "sha256": "138f39cafdb084f2373eefd28fd3feee3e75f7579c4a385d46e583945d02df47",
       "span": 56
     },
-    "Player.cs:13024-13025": {
+    "Player.cs:13106-13107": {
       "sha256": "a0413ee2e554e6ab95f1eaf5759456b34810bd7eabf214a6ff058ea88a3fc82c",
       "span": 2
     },
-    "Player.cs:13024-13029": {
+    "Player.cs:13106-13111": {
       "sha256": "74a16fad4d690046ddcbafc548836759715c1f20a68fd202570bc2eff86943c4",
       "span": 6
     },
-    "Player.cs:13050-13062": {
+    "Player.cs:13132-13144": {
       "sha256": "8817d6fa5874e272b3b1c254bb2b4e2fab69ce1acfb75c678f6a9471dfc86c23",
       "span": 13
     },
-    "Player.cs:13050-13064": {
+    "Player.cs:13132-13146": {
       "sha256": "5730e62cf11d4053ddd8eaf721172d355b86cb8caad94e11401dbb1d04eb4c2d",
       "span": 15
     },
-    "Player.cs:13061-13067": {
+    "Player.cs:13143-13149": {
       "sha256": "1b9365ebecc524deb34117381d0de0dd31da159d8d0a16c65b05f6408948661f",
       "span": 7
     },
-    "Player.cs:13064-13080": {
+    "Player.cs:13146-13162": {
       "sha256": "d165c521aac3be946ef463c923abbfd8d7603ea896c73ff676710821df2c6f32",
       "span": 17
     },
-    "Player.cs:13167-13186": {
+    "Player.cs:13249-13268": {
       "sha256": "d51c3effed3b067cbd64a0e7550803b5c7c73ae8484f6ae6c14317142dfd3bb9",
       "span": 20
     },
-    "Player.cs:13317-13336": {
+    "Player.cs:13399-13418": {
       "sha256": "a46bac6a84f3b0f45699100bb941b1a4fb69345e5ad8eeb1c7cf39bedcb9e1c3",
       "span": 20
     },
-    "Player.cs:13367-13386": {
+    "Player.cs:13449-13468": {
       "sha256": "35ce3888c6d24aa3014963cf1585eca0c522f2f8d379c545dff8ec9606cde364",
       "span": 20
     },
-    "Player.cs:13367-13396": {
+    "Player.cs:13449-13478": {
       "sha256": "5ed61277df4549ecfe73a7e6e8fd97cf0250e664b0c8105a373d7d3d1bb10b4e",
       "span": 30
     },
-    "Player.cs:13367-13397": {
+    "Player.cs:13449-13479": {
       "sha256": "8b9cf087afc4b72eac556d03b69b797be22e3cd7319403f55a2f67e5ea7c1e2f",
       "span": 31
     },
-    "Player.cs:13368-13376": {
+    "Player.cs:13450-13458": {
       "sha256": "573e3b012fa3abd78890989aa26cc64e2887246ed92c431294013ab97fa5174a",
       "span": 9
     },
-    "Player.cs:13374-13389": {
+    "Player.cs:13456-13471": {
       "sha256": "6feac216c8b3d5627c499a9da85cb83a1e3364a78e3cf33dd326b538acd99758",
       "span": 16
     },
-    "Player.cs:13377-13384": {
+    "Player.cs:13459-13466": {
       "sha256": "def6048de1d3d5e5b56191fea8bd3ae3f902f2af7c1638277df9ef900a2c61c4",
       "span": 8
     },
-    "Player.cs:13377-13397": {
+    "Player.cs:13459-13479": {
       "sha256": "c62e834e4ebf426e4f7275833e92bcd8b58564ed067e34edc97affe9a0958a81",
       "span": 21
     },
-    "Player.cs:13381-13397": {
+    "Player.cs:13463-13479": {
       "sha256": "1d5c5a5202dab6a1c61aed380798d9cb8f70baade484a1eb0257c311717b9835",
       "span": 17
     },
-    "Player.cs:13419": {
+    "Player.cs:13501": {
       "sha256": "f95e77890403b4cf598bdef078a2550aec07a44ba4bcb808c8633d6bd086b57d",
       "span": 1
     },
-    "Player.cs:13512-13534": {
+    "Player.cs:13594-13616": {
       "sha256": "8f509ff90bc464bd2eca8816a22ba0cd1e9ab59b3e8cdac5569d6b3a74b5687b",
       "span": 23
     },
-    "Player.cs:13548-13554": {
+    "Player.cs:13630-13636": {
       "sha256": "a3f6c4de4ec66e0a32376498dff63f94c012243d7223bc84d99bcd9d60b14aed",
       "span": 7
     },
-    "Player.cs:13580-13614": {
+    "Player.cs:13662-13696": {
       "sha256": "879280b9de98b7130c70500b3d9819446d761c22250b087dcdbac12416e981de",
       "span": 35
     },
-    "Player.cs:13580-13615": {
+    "Player.cs:13662-13697": {
       "sha256": "ca1d2469230762267161b1d3d4c2870af0d198961c89612bfd31bb2a7e2b0919",
       "span": 36
     },
-    "Player.cs:13665-13683": {
+    "Player.cs:13747-13765": {
       "sha256": "7da1db0db8095a816801e1ecb8c6a702007cda4308c36cd65c81d2d89dab15d4",
       "span": 19
     },
-    "Player.cs:13978-13990": {
+    "Player.cs:14060-14072": {
       "sha256": "488f8059086224105c9350a8717f697438176977b3c3edff141b474f83b9ae91",
       "span": 13
     },
-    "Player.cs:14249-14278": {
+    "Player.cs:14331-14360": {
       "sha256": "8aacce02ea28ab54a904eb7c276793c8d05f5978fe5f597ae838ab20bf8b33ca",
       "span": 30
     },
-    "Player.cs:14280-14288": {
+    "Player.cs:14362-14370": {
       "sha256": "91d4c359df35716ecf8f2af1ed0bfcf5e5133018c463ad92bdc9f456538f56cc",
       "span": 9
     },
-    "Player.cs:14384-14399": {
+    "Player.cs:14466-14481": {
       "sha256": "dcc00f402cfe746ca29ba65cb33ab32c2b21eef89ad8b7cf28594b0a0c828c49",
       "span": 16
     },
-    "Player.cs:14385-14403": {
+    "Player.cs:14467-14485": {
       "sha256": "7f300f558c8adbe23f436c9ca029585d0fda55fbd77ee10354fa6367013c7719",
       "span": 19
     },
-    "Player.cs:14418-14453": {
+    "Player.cs:14500-14535": {
       "sha256": "ccb8ba2fb5bdad65ed17d19b65067f02e8d335b8709a2a13423b2f45491c1362",
       "span": 36
     },
-    "Player.cs:14441-14452": {
+    "Player.cs:14523-14534": {
       "sha256": "4faf60414dcb32a6d3eb9bacdf41a5d28593be07582ef71fa773d9253c041ecb",
       "span": 12
     },
-    "Player.cs:14469-14484": {
+    "Player.cs:14551-14566": {
       "sha256": "211d2a05c07ba7aef024ee804dfd9db467cdaaf3d786e8ab7506d5e3e1c73d75",
       "span": 16
     },
-    "Player.cs:14496-14503": {
+    "Player.cs:14578-14585": {
       "sha256": "f82cfed35b232e8e2ca5237c34b789287d1d8078b39b8d33983800aa19d915f3",
       "span": 8
     },
-    "Player.cs:15213-15226": {
+    "Player.cs:15300-15313": {
       "sha256": "2faafae183fb39ce0e8c60cc386852204cfd7075a8082fea34279972f4633ca7",
       "span": 14
     },
-    "Player.cs:15277-15304": {
+    "Player.cs:15364-15391": {
       "sha256": "1729fb4d67c0fdf5ff0586c7fcf31f351ae07f2d9c3dc0769559849021a858ab",
       "span": 28
     },
-    "Player.cs:15328-15334": {
+    "Player.cs:15415-15421": {
       "sha256": "35f1506afc79caab00c67d58e9806fc3f8c0580fad935e94f1f2d41078892461",
       "span": 7
     },
-    "Player.cs:15454-15458": {
+    "Player.cs:15541-15545": {
       "sha256": "93a48315e4fff0bb6c76d21eb6913d04cff2442bbc67b247d06f4e5423d5b36d",
       "span": 5
     },
-    "Player.cs:15676-15679": {
+    "Player.cs:15763-15766": {
       "sha256": "f122871ff76e784a8b63814ab1a876640af3de3e49de45f2eb0eb1a1bb5406ca",
       "span": 4
     },
-    "Player.cs:15806-15843": {
+    "Player.cs:15893-15930": {
       "sha256": "c5b38d5030233ea4372c74376c1b5dcc7dfc51f155601fdfaa84b351009133ad",
       "span": 38
     },
-    "Player.cs:15832-15833": {
+    "Player.cs:15919-15920": {
       "sha256": "b800e04600454e06f522fe7392fcb37e59c94441ed1ca2311fb5cc2d81ef7918",
       "span": 2
     },
-    "Player.cs:15832-15836": {
+    "Player.cs:15919-15923": {
       "sha256": "dd4fe4e09859262fc38da5ac089e2275828cf19afca42b394e7270a1a88ccab4",
       "span": 5
     },
-    "Player.cs:15832-15839": {
+    "Player.cs:15919-15926": {
       "sha256": "1d7828775034b43d1e452bf04a6283e08af3bcbee3826b164c91cc4f7398722f",
       "span": 8
     },
-    "Player.cs:15843": {
+    "Player.cs:15930": {
       "sha256": "e5823f42ae8281ab01a68884d64e76585bb830180793533869ba1b78a5d7fb47",
       "span": 1
     },
-    "Player.cs:15917-15929": {
+    "Player.cs:16004-16016": {
       "sha256": "ac8a8aa1c73bc093f762ebc009351584efdb584d6781581cdd22aa905c26e46b",
       "span": 13
     },
-    "Player.cs:15995-15999": {
+    "Player.cs:16082-16086": {
       "sha256": "665956d46d73a21b913fc3fb7243ca8aace5da8d504d52ec43291b6927d928bf",
       "span": 5
     },
-    "Player.cs:15996-16000": {
+    "Player.cs:16083-16087": {
       "sha256": "466e0cc64abeca0e3417a3460ee6de085fbea95e2388ec99a0c87a837b4a3d62",
       "span": 5
     },
-    "Player.cs:16031-16048": {
+    "Player.cs:16118-16135": {
       "sha256": "125404a6b40c04119fd3a99ef7fcb624fa925d5d9cfa2e3aba18ef647ee1e426",
       "span": 18
     },
-    "Player.cs:16045-16056": {
+    "Player.cs:16132-16143": {
       "sha256": "aec1bdad5b5487fe3953eb887bf4679d3322ca7fe522284987f4e147b725a0c1",
       "span": 12
     },
-    "Player.cs:16045-16086": {
+    "Player.cs:16132-16173": {
       "sha256": "ccaaf885b46dcf63a33f7cba33f95b289dc89bbe3b8119ea19cf75ef25c2e617",
       "span": 42
     },
-    "Player.cs:16069-16088": {
+    "Player.cs:16156-16175": {
       "sha256": "21a9787e4c2878b3ae9d3cd1a7e4d3802f9b38a3f88020692a5132d4f8cdea5e",
       "span": 20
     },
-    "Player.cs:16069-16089": {
+    "Player.cs:16156-16176": {
       "sha256": "6253b7821443f7271289f9e44398b3a1a47b65b0f3467a6f53200e41208ebaf9",
       "span": 21
     },
-    "Player.cs:16072-16075": {
+    "Player.cs:16159-16162": {
       "sha256": "32997cd4147ffefc95e56abd259bff225ffb93d0d1621f5fe684df6d1f8cd36f",
       "span": 4
     },
-    "Player.cs:16092": {
+    "Player.cs:16179": {
       "sha256": "fc7d15a4ac62598138fcf9cc2f50687d1df21b72d8b9924f1f45946839084b86",
       "span": 1
     },
-    "Player.cs:16103": {
+    "Player.cs:16190": {
       "sha256": "7f75ad40d7768d47fe1420fd9bc612a6ba7478776d07d506a7d74cd6fffda251",
       "span": 1
     },
-    "Player.cs:16105-16108": {
+    "Player.cs:16192-16195": {
       "sha256": "b7603d66c9166f07e60ca45e76b41ce4a26d1dee24ee7adce994359cb1964c21",
       "span": 4
     },
-    "Player.cs:16109-16111": {
+    "Player.cs:16196-16198": {
       "sha256": "70820cb6ee7b940a08d9df0ef13cb206cefae919749230fcbae8e01ddf3f246e",
       "span": 3
     },
-    "Player.cs:16111": {
+    "Player.cs:16198": {
       "sha256": "004ed169341daf2954fb2bf45e18780dd60339db52f9dfa227934ceec379e111",
       "span": 1
     },
-    "Player.cs:16120-16127": {
+    "Player.cs:16207-16214": {
       "sha256": "5d19432cbe24e5d2c74c87f33eb4edd6208b5994dda3b65635994b15bd19b16f",
       "span": 8
     },
-    "Player.cs:16120-16133": {
+    "Player.cs:16207-16220": {
       "sha256": "1a246fc3b6f0d53673e7638620620ecc4c263ab074d1682e58a03cb2ba77129d",
       "span": 14
     },
-    "Player.cs:16128-16133": {
+    "Player.cs:16215-16220": {
       "sha256": "65c6e5bfcbc1b54f1b7bb2fca0c0403d8377ec656a3471ef4326ad8b735e8ce9",
       "span": 6
     },
-    "Player.cs:16136-16151": {
+    "Player.cs:16223-16238": {
       "sha256": "6453db9bf53122865e13680416900a4ff88b8769e8f52aa942b33a9ebd97f4f6",
       "span": 16
     },
-    "Player.cs:16167-16192": {
+    "Player.cs:16254-16279": {
       "sha256": "d958428f89965f24b25583fa531f4f4b630289395c42b475b6ad8458b48f6a81",
       "span": 26
     },
-    "Player.cs:16202-16230": {
+    "Player.cs:16289-16317": {
       "sha256": "327f11d048f751aaa613d9eebe3ae14dc614dc6df4e05785f98ee30365496fc6",
       "span": 29
     },
-    "Player.cs:16251-16293": {
+    "Player.cs:16338-16380": {
       "sha256": "a42568fea5fc58894d7650a8b5155e1897a92e9fe10fa614134fad6f97856419",
       "span": 43
     },
-    "Player.cs:16266-16293": {
+    "Player.cs:16353-16380": {
       "sha256": "cf0f0de5c4baa49e50fbd48b33bb420d5718526d184a3a650a00bef10e1e0502",
       "span": 28
     },
-    "Player.cs:16337-16351": {
+    "Player.cs:16424-16438": {
       "sha256": "4562ec668fd28c33f91aef424c0fefedb61dfb80f6f11260940cc8c6db0a02fd",
       "span": 15
     },
-    "Player.cs:16337-16383": {
+    "Player.cs:16424-16470": {
       "sha256": "244d57f57fabf2f4019ae28dddaed880b5ade3cbaf8cdf9434f845a20ab79294",
       "span": 47
     },
-    "Player.cs:16351-16353": {
+    "Player.cs:16438-16440": {
       "sha256": "70186d9a8e18a9d31cca1deb9064b80fc57e3cb1d83c72b06cf2ffb9504db18c",
       "span": 3
     },
-    "Player.cs:16368-16374": {
+    "Player.cs:16455-16461": {
       "sha256": "40bf47f3280b5df25b0489a2f612fd6272fd7832943370cc0cc93e193d7a9077",
       "span": 7
     },
-    "Player.cs:16377-16393": {
+    "Player.cs:16464-16480": {
       "sha256": "4ae86da901b00e42b6d746bc64aa30015a5a82f888b55b84fa97d236f0dca53a",
       "span": 17
     },
-    "Player.cs:16384-16411": {
+    "Player.cs:16471-16498": {
       "sha256": "8c14583015b06438f4623f5e028cd7f1b23e4299fb6073073e943cb3f420cc04",
       "span": 28
     },
-    "Player.cs:16384-16419": {
+    "Player.cs:16471-16506": {
       "sha256": "62d6291e75b615f0a641b808ab1f687f688f0687354b0205bb055b3faae0680f",
       "span": 36
     },
-    "Player.cs:16384-16440": {
+    "Player.cs:16471-16527": {
       "sha256": "4d37995db45c3fc93aec0bc2439585a64082478d3a1b25a66ceefc9cf3212273",
       "span": 57
     },
-    "Player.cs:16395": {
+    "Player.cs:16482": {
       "sha256": "d1cab32c23f0c0a67ec4dd6984f1d23570443d325738bec76dcf80e3630eb862",
       "span": 1
     },
-    "Player.cs:16396-16399": {
+    "Player.cs:16483-16486": {
       "sha256": "8ddc467ec570237a4c8e376a74f7893360886215f71f62f2a794af46eec23bb8",
       "span": 4
     },
-    "Player.cs:16401-16403": {
+    "Player.cs:16488-16490": {
       "sha256": "471a0a3240cae4e0502d1e1871b921c5651aae2a0a3e41afe57a851df8a014ea",
       "span": 3
     },
-    "Player.cs:16412-16414": {
+    "Player.cs:16499-16501": {
       "sha256": "7929f8444c5cc02576de6bf2e38ab682d46fde23c5fbd9d81f0d8a7ecbf8cdb2",
       "span": 3
     },
-    "Player.cs:16416-16419": {
+    "Player.cs:16503-16506": {
       "sha256": "a727cafd0424083f8d549f0b121cfefa5de42a675c999ea9d94dddf48fd4918b",
       "span": 4
     },
-    "Player.cs:16420-16436": {
+    "Player.cs:16507-16523": {
       "sha256": "6682d017881c536f93cca67b3b7c25acd87c0e20e6ccfb75c755d6ae1d632dcd",
       "span": 17
     },
-    "Player.cs:16435-16439": {
+    "Player.cs:16522-16526": {
       "sha256": "4c4198faef33f58cf411e4f19e83f84fd5d0645474dbe3fc6e7aeb3577af2265",
       "span": 5
     },
-    "Player.cs:16487-16494": {
+    "Player.cs:16574-16581": {
       "sha256": "b8a389e3afa33317dc511ab44d0dfc347d9e21753835db6ac8ea2e470fc9518e",
       "span": 8
     },
-    "Player.cs:16525-16531": {
+    "Player.cs:16612-16618": {
       "sha256": "b27cb4fdc8568de78e5988eb0b2103a5a1cd419611bf1a20294aac26b2fd6bf9",
       "span": 7
     },
-    "Player.cs:16772-16784": {
+    "Player.cs:16859-16871": {
       "sha256": "e7c48c2905fbe995d827ec072e7496723f6a3d86dd436e712ef826ff8a53ef58",
       "span": 13
     },
-    "Player.cs:17023-17027": {
+    "Player.cs:17110-17114": {
       "sha256": "480cc76985758ad63ac70003b407aa28587062b0a3295e7ac6f6d672a253191c",
       "span": 5
     },
-    "Player.cs:17023-17032": {
+    "Player.cs:17110-17119": {
       "sha256": "a57b0e0fc760782fe3ecbc53adf593569400465bbb4f4786dfcb8394600e0b2b",
       "span": 10
     },
-    "Player.cs:17084-17097": {
+    "Player.cs:17171-17184": {
       "sha256": "8c6b1eb34b9ff8901df2b4c59c05454310ef4e700bc4a37b3d304eeb32b5242b",
       "span": 14
     },
-    "Player.cs:17084-17111": {
+    "Player.cs:17171-17198": {
       "sha256": "b58c78408afb32e229b7e1c75be53cbdf11921a072a6ab0294446ae3c6a52f00",
       "span": 28
     },
-    "Player.cs:17099-17111": {
+    "Player.cs:17186-17198": {
       "sha256": "2a466bd01a3f751acde6027fc81e7dee9e1738c4503f54d55727c344bbac0843",
       "span": 13
     },
-    "Player.cs:17099-17112": {
+    "Player.cs:17186-17199": {
       "sha256": "0a4c946a914c13ffa8fba8f0c1ca043d2bdaae310fc129c971b12953e8ab877b",
       "span": 14
     },
-    "Player.cs:17100-17112": {
+    "Player.cs:17187-17199": {
       "sha256": "ae19631a19f3c040bf548137a91d37648806a0199e1d8a8c65b3f02c7788415f",
       "span": 13
     },
-    "Player.cs:17136-17147": {
+    "Player.cs:17223-17234": {
       "sha256": "f41ed9ad6928c0d8ab334e7e9f8add17abfffa6f7dd2c8f0625b1d4673a0b391",
       "span": 12
     },
-    "Player.cs:17205-17223": {
+    "Player.cs:17292-17310": {
       "sha256": "0c568eae175f95118b9dd7ef360ac3752a52aa4a19c20e54e0711e1188689fe8",
       "span": 19
     },
-    "Player.cs:17797-17800": {
+    "Player.cs:17884-17887": {
       "sha256": "068ce8df3e3dfb51f87a00730f8f157392fa6e93e468d2eb0fcabeb17e18593c",
       "span": 4
     },
-    "Player.cs:1812-1823": {
-      "sha256": "49fa49609ec1c9744d62cba776a4176c08a11d5d0fbc3861907e0a6777314622",
-      "span": 12
+    "Player.cs:1826-1838": {
+      "sha256": "0db77904737009ffdb603f8cd1698b36b151cf09a1909ea26fb6fab169781175",
+      "span": 13
     },
-    "Player.cs:1812-1838": {
-      "sha256": "ac918b674497c3e0fbe29aee61722d0d5363fb7570d44a6b81a0f831bf99d49e",
-      "span": 27
+    "Player.cs:1826-1853": {
+      "sha256": "025848896ad2371160f8b7b855990db156ffeaffd188a90e9dcbd773a053094d",
+      "span": 28
     },
-    "Player.cs:1828-1842": {
+    "Player.cs:1843-1857": {
       "sha256": "9aafd6a1ffefb79954d122bb524e4b19699eff3f44bbbc4178ca7ce82161172a",
       "span": 15
     },
-    "Player.cs:2147-2150": {
+    "Player.cs:2162-2165": {
       "sha256": "e8dbd501a1c3464e0d76583994706ed18b775e5632338c2ae8c5ff7311aa17a3",
       "span": 4
     },
-    "Player.cs:2163": {
+    "Player.cs:2178": {
       "sha256": "d55d2ba972b8b60e2816635dfc71c8df3b1fbf6e0cbdf2d6d512c12e9dbcc110",
       "span": 1
     },
-    "Player.cs:3317": {
-      "sha256": "177162940821da0c551149d02486fd0f1d9a5722473dfcadd0aa8bd867402fea",
+    "Player.cs:3348": {
+      "sha256": "bd2f193e00d132d4f8c496f6fa169e8a70cba1111e93ac03f1c0231bddac6dd5",
       "span": 1
     },
-    "Player.cs:3317-3322": {
-      "sha256": "a59ae51b86da8650364c34c3165fdf44fb607e4debcfa202dbbfd0854e5df1af",
+    "Player.cs:3348-3353": {
+      "sha256": "4273a92e4fd2de0ca77f553a0ff08576f2c26b48aef8d5afa7c1d4d3fa6c477c",
       "span": 6
     },
-    "Player.cs:3586-3644": {
+    "Player.cs:3603-3661": {
       "sha256": "18c8fc991c4ffb10d6ee716c0cf27a8a6c65874b4196602cb7545ba2ecddc0ea",
       "span": 59
     },
-    "Player.cs:3725-3728": {
+    "Player.cs:3742-3745": {
       "sha256": "8fe35fe4be04b64f7b1cebd46571082c167ca0b9d91ddb69cbb26a987492d32c",
       "span": 4
     },
-    "Player.cs:3738-3745": {
+    "Player.cs:3755-3762": {
       "sha256": "2646ae2f4d20778fe895473070d237ad4c791ff1d6287457ce60bc4f81e0ad5c",
       "span": 8
     },
-    "Player.cs:3834": {
+    "Player.cs:3851": {
       "sha256": "1b627fbaa170918d3e32f3e3c8d09195e71d7bb63e7382aca98d72d9a8969e70",
       "span": 1
     },
-    "Player.cs:3861-3902": {
+    "Player.cs:3878-3919": {
       "sha256": "76640d6abeae3f1e18aa3973ad08acea913153b96dcc6cf2d4cf62208f4011b0",
       "span": 42
     },
-    "Player.cs:3865-3902": {
+    "Player.cs:3882-3919": {
       "sha256": "556582287f0149b76554b01aa2c4868c077c073cea79868f902845609562e182",
       "span": 38
     },
-    "Player.cs:4027-4058": {
-      "sha256": "098ded0acdbf9833f113320565d142f1205dd22d34157e78cc291beb685208a9",
-      "span": 32
+    "Player.cs:4047-4052": {
+      "sha256": "0cd042d3403700fc823a093f31aea0d16eeceabdfd33d3772c7fc187736b27fe",
+      "span": 6
     },
-    "Player.cs:4027-4060": {
-      "sha256": "db424bc1b15ab747ca443641e7bb7ed913b0fc9cdf16d65487675f51d0817c94",
-      "span": 34
-    },
-    "Player.cs:4040-4049": {
-      "sha256": "a1b06bdb7f2d24a0aff217dce23ffc98f4dc57c2631f3b2c885a4f1040d62706",
-      "span": 10
-    },
-    "Player.cs:4061-4063": {
+    "Player.cs:4085-4087": {
       "sha256": "2a65bfce13c36cfbebaa381b0b3d0fd42650e923b2e10b64fb276e2d987c9431",
       "span": 3
     },
@@ -3814,47 +3808,47 @@
       "sha256": "ced6a03b15098def37cffab704445943de90c50732476be5bb55cc77d90db4c4",
       "span": 1
     },
-    "Player.cs:4402-4422": {
+    "Player.cs:4426-4446": {
       "sha256": "750589773590c1c746e94cc1db83d79f14e0c255de9ca243f9b127e96eb4fa00",
       "span": 21
     },
-    "Player.cs:4425-4448": {
+    "Player.cs:4449-4472": {
       "sha256": "f7e8f89428beda3aea49f3f25a3623314c8f6983a527e221e3389c61e2e5aa06",
       "span": 24
     },
-    "Player.cs:4452-4484": {
+    "Player.cs:4476-4508": {
       "sha256": "f6a34583a34d61637b72e48042d3f0030babf3d31e28af37b1de482f086152d5",
       "span": 33
     },
-    "Player.cs:4485-4506": {
+    "Player.cs:4509-4530": {
       "sha256": "f30e88bddf580fa6d9ebe4c7501a02143c33278f7cc142c53840320b130df7a7",
       "span": 22
     },
-    "Player.cs:4587-4590": {
+    "Player.cs:4611-4614": {
       "sha256": "a9f2dfe04086a969a873f08f3ef5ece4f51082623ccc86b918ab93b4a6ede11e",
       "span": 4
     },
-    "Player.cs:4592-4624": {
+    "Player.cs:4616-4648": {
       "sha256": "8f0dab3dcf86f1305466ca3bc44cda16a1f2abc70e2817fbda8fc2cf329587f7",
       "span": 33
     },
-    "Player.cs:4614-4621": {
+    "Player.cs:4638-4645": {
       "sha256": "b36791a509be1bdb60452e089a851bb19307233188f94a4a81a79d20b87056ee",
       "span": 8
     },
-    "Player.cs:4622-4623": {
+    "Player.cs:4646-4647": {
       "sha256": "384634d5e1a0f15c233f6590796942a73adbe3e1a7c5ac0a9770f57f02d4fa7d",
       "span": 2
     },
-    "Player.cs:4627-4634": {
+    "Player.cs:4651-4658": {
       "sha256": "665dab4b4f3a70a0a37af93d2f0b649c0242aaa49c9161491283d3f498bc0bec",
       "span": 8
     },
-    "Player.cs:4697-4729": {
+    "Player.cs:4721-4753": {
       "sha256": "c68bcf1fbbb6f35aa3b521a8862d73f25bc837e805f1deb17ecfc307eac27ed9",
       "span": 33
     },
-    "Player.cs:4698-4728": {
+    "Player.cs:4722-4752": {
       "sha256": "9465f7d5eae3e3a7ffa4841cb8f89d8c0e1cd6c10b75597eb61fb5113a837ca9",
       "span": 31
     },
@@ -3862,77 +3856,73 @@
       "sha256": "72ea8e37b5c9735a6d56e38fa4055e4c56c22f923421016bfda13cb0e3eb5a55",
       "span": 1
     },
-    "Player.cs:4939-4949": {
+    "Player.cs:4963-4973": {
       "sha256": "c146d50d7c92549919d8f0c737fd3bc95a2c526da079e3a50d220c37d8fab9ed",
       "span": 11
     },
-    "Player.cs:5086-5089": {
+    "Player.cs:5110-5113": {
       "sha256": "be9fbb71d1d37ff035a04a8be9e090f774504cae80d0c8a5b850355b5ae03457",
       "span": 4
     },
-    "Player.cs:5267-5292": {
+    "Player.cs:5291-5316": {
       "sha256": "4f550d40d5c105b717654b323d207d9d6ff9df224f5502bc17843241cb9d2f4a",
       "span": 26
     },
-    "Player.cs:5763-5778": {
+    "Player.cs:5787-5802": {
       "sha256": "2abf04d08449725a84c54263c6862259e0d3a08965076113c2c41035de9b8a35",
       "span": 16
     },
-    "Player.cs:5839-5872": {
+    "Player.cs:5863-5896": {
       "sha256": "b7714ffd84bce7c179c16e5120f69ec0d31d620bc4e9f675eb12b6b538aa4737",
       "span": 34
     },
-    "Player.cs:5895-5930": {
+    "Player.cs:5942-5977": {
       "sha256": "e33740fc28cd74de8510ebd91e39d8de35d8714d6f6b1335a8fc21e8f8420cbc",
       "span": 36
     },
-    "Player.cs:6149-6164": {
-      "sha256": "ed61b1b0661d10be9b1116a0c9d5b751cf7eaba0c898a25bd1b1ae006ddab38d",
-      "span": 16
+    "Player.cs:6196-6221": {
+      "sha256": "4e6808076edf35ca13c7ec85f6449cdc759f403d76a23cf6a68e8f4abca8a87d",
+      "span": 26
     },
-    "Player.cs:6158-6164": {
+    "Player.cs:6214-6220": {
       "sha256": "249b20fdb41d1190ea9e4e35d1f9ed3c49e714a41b3f4990725987a6318d980d",
       "span": 7
     },
-    "Player.cs:6162": {
-      "sha256": "68093533f95080c1964ea6a0fcf08a3310d5cd27dc0c86d59ec217dd99138085",
-      "span": 1
-    },
-    "Player.cs:6186-6195": {
+    "Player.cs:6242-6251": {
       "sha256": "0c27098b278111933df7b6acf609ffcc790aee6226d9fbb16c91b0e82649107e",
       "span": 10
     },
-    "Player.cs:653-657": {
+    "Player.cs:6246": {
+      "sha256": "645311e217c53539db846ec2e76c26009e85a42b465928ad78540017f7ab7f0b",
+      "span": 1
+    },
+    "Player.cs:661-665": {
       "sha256": "36816a7f97d0c52715ea71141ce1e67a2522479e4bdac8731756f377cb172c97",
       "span": 5
     },
-    "Player.cs:6865-6869": {
+    "Player.cs:6921-6925": {
       "sha256": "51e1a28d959028b022399cfb4666affb45b4207e6a99cb89d7e5facbe7f4a10b",
       "span": 5
     },
-    "Player.cs:6875-6910": {
+    "Player.cs:6931-6966": {
       "sha256": "b9e561078523bbe616a99d4a2fcab73eb1057acdcd8eff62dd84a4b924281a8f",
       "span": 36
     },
-    "Player.cs:7521-7563": {
+    "Player.cs:7577-7619": {
       "sha256": "8c53a924829f673ee2de16028b98fd96564f8cbef4e17a223e22b31e3f0451bb",
       "span": 43
     },
-    "Player.cs:7720-7730": {
+    "Player.cs:7776-7786": {
       "sha256": "3c10c423fdf6f784fda2e2e1c9c488f5418a1c0846640bf5a57e69d634549806",
       "span": 11
     },
-    "Player.cs:8319-8329": {
+    "Player.cs:8375-8385": {
       "sha256": "22cc9d2d51bdba8f539e111d815a5d0543fad0a0c9b6d7b871ece50f54d87b67",
       "span": 11
     },
-    "Player.cs:9510-9517": {
+    "Player.cs:9566-9573": {
       "sha256": "9f47d3de65660bc4b1789c01d20e9c5986aef9f5d0b67d73d64a79fb2da0176e",
       "span": 8
-    },
-    "Player.cs:9952-9969": {
-      "sha256": "1c4104be15264be2613972c6577c07b9ff4b659f74c1fbe9ac819e7e30287523",
-      "span": 18
     },
     "Player.cs:AddSleepBuff": {
       "span": 0
@@ -4126,6 +4116,9 @@
     "Player.cs:UserCode_CmdRebirth__Int32__Int32__String": {
       "span": 0
     },
+    "Player.cs:UserCode_CmdRemoveBuff__String": {
+      "span": 0
+    },
     "Player.cs:UserCode_CmdRemoveInvencibleValaark__Int32": {
       "span": 0
     },
@@ -4215,31 +4208,31 @@
       "sha256": "819bc2588bcae03000adcce1d30e93d9a5f66f447ce38584606f1eaff348637b",
       "span": 20
     },
-    "PlayerChat.cs:27-93": {
+    "PlayerChat.cs:28-94": {
       "sha256": "d42b94768fe961a39e2132e59da035ff23074b8509acfaa4c87d8118380d1362",
       "span": 67
     },
-    "PlayerChat.cs:38-41": {
+    "PlayerChat.cs:39-42": {
       "sha256": "7ec55e7a00780c21890413943a3a13e4d7c7be1f808d8a6e7ed78dcd778bb02b",
       "span": 4
     },
-    "PlayerChat.cs:479-587": {
+    "PlayerChat.cs:484-592": {
       "sha256": "67a88109175bcb5099f1b2818ce8ebe1dbc017d2e8c8102bafa0767c128b3429",
       "span": 109
     },
-    "PlayerChat.cs:481": {
+    "PlayerChat.cs:486": {
       "sha256": "0087955b123b8ae823e1b718ede9504f12568a886bdeb728e948bf03001771bc",
       "span": 1
     },
-    "PlayerChat.cs:501": {
+    "PlayerChat.cs:506": {
       "sha256": "7b63be3e800038d04ca094c7da4118e0b8f46e4bb9726ba745459e30f601f3c4",
       "span": 1
     },
-    "PlayerChat.cs:529": {
+    "PlayerChat.cs:534": {
       "sha256": "ad9507a82ba2da031b8780c8b5c2a16eb2cba656cef555da518fad9c29a4c70c",
       "span": 1
     },
-    "PlayerChat.cs:584": {
+    "PlayerChat.cs:589": {
       "sha256": "7533e0123eb1ec248604c1a46b2dfdce670e2e281c086dbc5caafec1cc481d5b",
       "span": 1
     },
@@ -4310,7 +4303,7 @@
     "PlayerDead.cs:Start": {
       "span": 0
     },
-    "PlayerEquipment.cs:1037-1073": {
+    "PlayerEquipment.cs:1042-1078": {
       "sha256": "339db85534d3968090d5c7df481e2dd135ee170f2b9060c33d1dd544db30d7b4",
       "span": 37
     },
@@ -4318,19 +4311,19 @@
       "sha256": "c58fdafe87bbd35e65563497476f9eb280b736b753293a88a12344454e8ea559",
       "span": 8
     },
-    "PlayerEquipment.cs:1590-1605": {
+    "PlayerEquipment.cs:1595-1610": {
       "sha256": "3023755ec771ba0750220a11f59a04e45c3ad35d3366d5dc7362eb36f90c4913",
       "span": 16
     },
-    "PlayerEquipment.cs:1624-1635": {
+    "PlayerEquipment.cs:1629-1640": {
       "sha256": "1dcf0b870db57899db1e741bbbe387a3506984dc811122a5ee08d8f1b22ccb41",
       "span": 12
     },
-    "PlayerEquipment.cs:1650-1664": {
+    "PlayerEquipment.cs:1655-1669": {
       "sha256": "97de510f28b0398d474f3f96dc710e517ed62e77dc29417d20611c7e9998d3e1",
       "span": 15
     },
-    "PlayerEquipment.cs:1679-1685": {
+    "PlayerEquipment.cs:1684-1690": {
       "sha256": "d28709d31a10eef48299bb89f7fcd27b958799a10e7e95b98680f887b2820ab2",
       "span": 7
     },
@@ -4370,35 +4363,35 @@
       "sha256": "4b9b9b492e21c2982be9bb43aaddefcc507c14e3b566cfe2cd6b5aca0b29d197",
       "span": 7
     },
-    "PlayerEquipment.cs:418-424": {
+    "PlayerEquipment.cs:423-429": {
       "sha256": "d0788552b89b0d390603c93db5e95be9f018bf8a119d4d08aff7de07895213ff",
       "span": 7
     },
-    "PlayerEquipment.cs:485-492": {
+    "PlayerEquipment.cs:490-497": {
       "sha256": "3019c8fe120024841f5668f9acd6077b998b7fbbf759311f5f4b5b24a148c24d",
       "span": 8
     },
-    "PlayerEquipment.cs:529-551": {
+    "PlayerEquipment.cs:534-556": {
       "sha256": "23c876d5719970858d1d5ae7002ade26623e126f284764075e669ded8b9272f3",
       "span": 23
     },
-    "PlayerEquipment.cs:554-564": {
+    "PlayerEquipment.cs:559-569": {
       "sha256": "157ab66f59607c6214db522a0609d8019cbf173caf2c615e62834abda7ec013c",
       "span": 11
     },
-    "PlayerEquipment.cs:566-575": {
+    "PlayerEquipment.cs:571-580": {
       "sha256": "13f0def552ab2898e2c9779e4c81f9043d343c1b7cb2be429a6ec65378ad3fb1",
       "span": 10
     },
-    "PlayerEquipment.cs:610-617": {
+    "PlayerEquipment.cs:615-622": {
       "sha256": "32aff500de483d625d2072bc3f3a20cabace20e50384ccd1981ced92b3800064",
       "span": 8
     },
-    "PlayerEquipment.cs:610-659": {
+    "PlayerEquipment.cs:615-664": {
       "sha256": "c5d2dd562d4971fb2eac262cdaa664b8413f8e7a4ad63f12fce35219b95b3c29",
       "span": 50
     },
-    "PlayerEquipment.cs:619-639": {
+    "PlayerEquipment.cs:624-644": {
       "sha256": "c6156c065131e8349502f64cd6e03ddbc723035c216b7cfcab6e29bcbef058fa",
       "span": 21
     },
@@ -4406,19 +4399,19 @@
       "sha256": "ef9272f0c56fa6c11e6d7b31b9b9dcef08215dfc251fb2fdfa054ad08f8a50f4",
       "span": 2
     },
-    "PlayerEquipment.cs:641": {
+    "PlayerEquipment.cs:646": {
       "sha256": "ebc7ae9c580832b7d2b5126a6107e19d5935228d94cf05f5d46ddac796c32ea9",
       "span": 1
     },
-    "PlayerEquipment.cs:782-787": {
+    "PlayerEquipment.cs:787-792": {
       "sha256": "4ac1bd33b158393f0c6d7029e2df40af3f96f4f920457e3f9acf5a63414a9d55",
       "span": 6
     },
-    "PlayerEquipment.cs:824-829": {
+    "PlayerEquipment.cs:829-834": {
       "sha256": "1b1bbfec0ac61a9ae65914a9183240f63f0c63269e4e9f0eeb9bf7a2e87d542f",
       "span": 6
     },
-    "PlayerEquipment.cs:847-890": {
+    "PlayerEquipment.cs:852-895": {
       "sha256": "db68bd7827452976aee50dfc5948acf2ff5688f7c8639a0a511380d37398d5d7",
       "span": 44
     },
@@ -4504,7 +4497,7 @@
       "span": 21
     },
     "PlayerInventory.cs:606-630": {
-      "sha256": "18cc431e2f83a7d6677b6d6fe7a76eaa8bee18377035a75088813d11e4740139",
+      "sha256": "73f7d2115cf304cf859233abaf99acf06ad8cf623aab02e0f614a4e772957ad8",
       "span": 25
     },
     "PlayerInventory.cs:615-620": {
@@ -4763,205 +4756,209 @@
     "PlayerSkillbar.cs:SaveMacro": {
       "span": 0
     },
-    "PlayerSkills.cs:1018-1055": {
-      "sha256": "8e55a9af8131883f237c5ea9f108f661fa3cf16d928bfda3eebeca90eef97e51",
-      "span": 38
-    },
-    "PlayerSkills.cs:1056-1075": {
-      "sha256": "54d44f69a4b8defb3299fab54bbdf262f4cc98a2c8a2b686131531af253e27b5",
-      "span": 20
-    },
-    "PlayerSkills.cs:1076-1109": {
-      "sha256": "279201dcf70cb4dacf9214a1438a64f5b51e0d8aeb4c02bb393fa2593a22cf7a",
-      "span": 34
-    },
-    "PlayerSkills.cs:1197-1267": {
-      "sha256": "f59152ba40b8e566a3e374e260e280a97dd9ea6ce8babbf869ade5585612dde1",
-      "span": 71
-    },
-    "PlayerSkills.cs:1234-1237": {
-      "sha256": "765f32516300e49ca0397a5b2f0b09946c4a766dbd4a0b8581e40a712abdb717",
-      "span": 4
-    },
-    "PlayerSkills.cs:1288-1295": {
-      "sha256": "1542aee5d7c4ba8e7940bd788a268ffaa18eb956a519202b02f513ae5d1cc0a1",
-      "span": 8
-    },
-    "PlayerSkills.cs:1300-1309": {
-      "sha256": "0c0085c5468b6b941d327017e24146899514c05d38db4af84926a31a090963ac",
-      "span": 10
-    },
-    "PlayerSkills.cs:1352-1447": {
-      "sha256": "831d3ee169491add50f74500948ddc63e5ca2fe2a9681297b9173f20a57d65c9",
-      "span": 96
-    },
-    "PlayerSkills.cs:141-142": {
-      "sha256": "ef3656a6257777c1e6f8c357da00f0de43f00cd9d9340891a4f7321d598c71cd",
-      "span": 2
-    },
-    "PlayerSkills.cs:1411-1447": {
-      "sha256": "e9e49590b622921172b4d5f63e6807cb9cec455615efdb30e1da5e2be0c73e93",
-      "span": 37
-    },
-    "PlayerSkills.cs:1516-1568": {
-      "sha256": "91ace3194d62eb86dbb7dc34f0af3cf8eb278d4df6220ae071923096de98d93f",
-      "span": 53
-    },
-    "PlayerSkills.cs:1524-1568": {
-      "sha256": "5023c2c715a4edd02c1f7e0c0500f8b3fd5467db9b787005cfaed3d7e908542f",
-      "span": 45
-    },
-    "PlayerSkills.cs:1526": {
-      "sha256": "f80efb3adf978cbb5e34a943ea189af7f31a589c6d7d857f3a066e363358870a",
-      "span": 1
-    },
-    "PlayerSkills.cs:1533-1567": {
-      "sha256": "e9be81a05edd23ffaa51961aef64c7edc5006b31f43d89cffed3f0481cdf90e5",
-      "span": 35
-    },
-    "PlayerSkills.cs:1578-1583": {
-      "sha256": "d4544c8e918009a202634e586a7db6a974cdbde8d1c2b5eaf2b0ecd1be7196c9",
-      "span": 6
-    },
-    "PlayerSkills.cs:1794-1805": {
-      "sha256": "2db1e18f2a5418f064c80a9de5f243ecd215b63682209290e5afd01cbf54fdd3",
-      "span": 12
-    },
-    "PlayerSkills.cs:1816-1835": {
-      "sha256": "350dd8ad841450cc88fdf50ab2e3b7db697011c970c9b13ee4b63e0b5d25fc96",
-      "span": 20
-    },
-    "PlayerSkills.cs:1838-1855": {
-      "sha256": "82b880cbe6f84c074b704cd43e2e80c44a760a4bc86994c4022bbb32a2a37855",
-      "span": 18
-    },
-    "PlayerSkills.cs:1858-1873": {
-      "sha256": "479e96870ab4cd68223e1cb901c58e1064505f114a562a6a3e417de816768640",
-      "span": 16
-    },
-    "PlayerSkills.cs:1875-1885": {
-      "sha256": "eae3b8bdf8822e34e6e8af3882bff9f885bde06e2dee0cfec9a6e0f4041efbf9",
-      "span": 11
-    },
-    "PlayerSkills.cs:1888-1900": {
-      "sha256": "fdb240589de0cb4e03e8ce77f0367ba6dfbf994557327d5c5cc98320f7f51618",
-      "span": 13
-    },
-    "PlayerSkills.cs:1903-1910": {
-      "sha256": "5555cd35fe5117f0bdce56af1ffb85d90e86d82ff0013caf9eeed8a347eca328",
-      "span": 8
-    },
-    "PlayerSkills.cs:1917-1929": {
-      "sha256": "37cf5c7a63acdbc1ebdca9ee47b09bdb87ffeeb4065c6544450158f4f606cc43",
-      "span": 13
-    },
-    "PlayerSkills.cs:2001-2005": {
-      "sha256": "cc6fcf153eeb0f5c8ab43b10782b99b98eaf065dce0246229531b453a3a013d9",
+    "PlayerSkills.cs:1196-1200": {
+      "sha256": "7ef6c02afba4175de57dfea0bf2fdcf3a59f44c4d94b419cea06155d9eb24efa",
       "span": 5
     },
-    "PlayerSkills.cs:2007-2016": {
-      "sha256": "9cce708b8034425f1c65a222e509c89456b8a4f1a4cf43398adc4f86136e27ce",
-      "span": 10
-    },
-    "PlayerSkills.cs:2019-2029": {
-      "sha256": "b29e15ecbe6940988a82e17799178d710430ab081d60f05e43067a30cf7e813a",
+    "PlayerSkills.cs:1379-1389": {
+      "sha256": "c2f8aa81f581ba553e32bef8dfce4a63fd582075b14e6e17cd5934df0a71be49",
       "span": 11
     },
-    "PlayerSkills.cs:2032-2080": {
-      "sha256": "a53062296efcf7723fe10957afa28706e60b4bfc4e75574899f128d1df81c8be",
-      "span": 49
-    },
-    "PlayerSkills.cs:2032-2126": {
-      "sha256": "defa11aa4f3d44b67d26fba41bd3e8faee0036d951cf1e4a4dbe9c1020bfc9e8",
-      "span": 95
-    },
-    "PlayerSkills.cs:2039-2061": {
-      "sha256": "1eb62b8a23cc72976aeb66a73ae6464db6dedbabcf351a217b3c1210ad3ea73b",
-      "span": 23
-    },
-    "PlayerSkills.cs:2083-2110": {
-      "sha256": "31cdff2da50f0bdc56c12af6b628a579edd7520efe2c4c6fa694e1b4f535c08f",
-      "span": 28
-    },
-    "PlayerSkills.cs:2083-2123": {
-      "sha256": "c627a625ec962710a25b4de5e6c13a186e08ec0655063a6e05d9b90b9470093e",
-      "span": 41
-    },
-    "PlayerSkills.cs:2186-2244": {
-      "sha256": "a14485553e7d2b5fa7b542cc35a7b934bbb9634991a3ed52920e0496921a8bb0",
-      "span": 59
-    },
-    "PlayerSkills.cs:2199-2210": {
-      "sha256": "205cd112a0caed898be15b21b8784edd546f05407c452b57be4979957f2461d0",
-      "span": 12
-    },
-    "PlayerSkills.cs:2212-2244": {
-      "sha256": "3d856dd6e2c15f06e0d952e4b987cc5e764a717b419c1f23778b5d4bb5c19f81",
-      "span": 33
-    },
-    "PlayerSkills.cs:2449-2456": {
-      "sha256": "0ead52dd1fe47a6730be8bbbcbfce6c794bb7490fc22ce4dfb863cd819d125c2",
-      "span": 8
-    },
-    "PlayerSkills.cs:2482-2518": {
-      "sha256": "632cc7935363bbf2070f8bf7473e198e391dedc9db6ddcd1d45815b2656e8b13",
-      "span": 37
-    },
-    "PlayerSkills.cs:2673-2695": {
-      "sha256": "9783a4bf7e975bcea4c1b8d9789174751f7db0ec26146dabeacf25dd751ff5a6",
-      "span": 23
-    },
-    "PlayerSkills.cs:2692-2695": {
-      "sha256": "bd471dbd0fb13085d9afb6b7a205c181b4a78e119d0dc2af153340109e9bf7e4",
-      "span": 4
-    },
-    "PlayerSkills.cs:38-47": {
-      "sha256": "ec02292c476ed7ed91ef749dfa85c38b8d56237810e14f2621a159b15714eb83",
-      "span": 10
-    },
-    "PlayerSkills.cs:420-421": {
-      "sha256": "a839fdcd7f1f68fe6de153a8c26b5352bcd84b9b2ca4d3bbee94cae42574b136",
-      "span": 2
-    },
-    "PlayerSkills.cs:457-467": {
-      "sha256": "fa4aa50334f00ea1c1c8c6e83fb9431223f098ef3c7b4b11b88acfa8b7e95b61",
-      "span": 11
-    },
-    "PlayerSkills.cs:557-600": {
-      "sha256": "22ba7c8e2a179fa3525bcb27dc2d7f8aa75dc1c35aeef043f9023fb1400c7adb",
-      "span": 44
-    },
-    "PlayerSkills.cs:59-68": {
-      "sha256": "15a35cbd309ab815e9a55c228a381f31cc1718dea75e8c358a4a16d21feae56b",
-      "span": 10
-    },
-    "PlayerSkills.cs:747-751": {
-      "sha256": "91ae0464768585359beb77c454b42a4c4c5d30795707b0fd429c8cecfa92ce00",
-      "span": 5
-    },
-    "PlayerSkills.cs:883-894": {
-      "sha256": "4ddb2ac0fc947c4a79bbdd0a51b2c8c840cfc2fef54a40561d4f36bb3fb675a5",
-      "span": 12
-    },
-    "PlayerSkills.cs:890-894": {
+    "PlayerSkills.cs:1385-1389": {
       "sha256": "e4222206061090257e596c0648455208d82269aa809ce02bfc5fefb82432f1f2",
       "span": 5
     },
-    "PlayerSkills.cs:900-905": {
+    "PlayerSkills.cs:1395-1400": {
       "sha256": "6264e6d506b82d5e07d5f70332f89693e62ffc96696d697c18396eec875e14b9",
       "span": 6
     },
-    "PlayerSkills.cs:980-987": {
+    "PlayerSkills.cs:1475-1482": {
       "sha256": "d765b50818e42876d0fc3307edf8839e0385aec1d50d9fb66de8133362beecfc",
       "span": 8
     },
-    "PlayerSkills.cs:989-993": {
+    "PlayerSkills.cs:1484-1488": {
       "sha256": "d9fe1bf9dedb470b1447b7d5ff9fe562ddf9db22032e3cdeb7ac071086402ba0",
       "span": 5
     },
-    "PlayerSkills.cs:994-1017": {
+    "PlayerSkills.cs:1489-1512": {
       "sha256": "a72e67f07f4eb5e21dbd906dd983bc65624e05b0b6b5d1575c7c317dddff3cf9",
       "span": 24
+    },
+    "PlayerSkills.cs:1513-1550": {
+      "sha256": "8e55a9af8131883f237c5ea9f108f661fa3cf16d928bfda3eebeca90eef97e51",
+      "span": 38
+    },
+    "PlayerSkills.cs:1551-1570": {
+      "sha256": "54d44f69a4b8defb3299fab54bbdf262f4cc98a2c8a2b686131531af253e27b5",
+      "span": 20
+    },
+    "PlayerSkills.cs:1571-1604": {
+      "sha256": "a60bf57070270a8c57b03d314137d4f614e9bf3ac13a62cdc9ca028a9465da30",
+      "span": 34
+    },
+    "PlayerSkills.cs:1698-1768": {
+      "sha256": "f59152ba40b8e566a3e374e260e280a97dd9ea6ce8babbf869ade5585612dde1",
+      "span": 71
+    },
+    "PlayerSkills.cs:1735-1738": {
+      "sha256": "765f32516300e49ca0397a5b2f0b09946c4a766dbd4a0b8581e40a712abdb717",
+      "span": 4
+    },
+    "PlayerSkills.cs:1793-1800": {
+      "sha256": "1542aee5d7c4ba8e7940bd788a268ffaa18eb956a519202b02f513ae5d1cc0a1",
+      "span": 8
+    },
+    "PlayerSkills.cs:1805-1814": {
+      "sha256": "0c0085c5468b6b941d327017e24146899514c05d38db4af84926a31a090963ac",
+      "span": 10
+    },
+    "PlayerSkills.cs:1857-1952": {
+      "sha256": "831d3ee169491add50f74500948ddc63e5ca2fe2a9681297b9173f20a57d65c9",
+      "span": 96
+    },
+    "PlayerSkills.cs:1916-1952": {
+      "sha256": "e9e49590b622921172b4d5f63e6807cb9cec455615efdb30e1da5e2be0c73e93",
+      "span": 37
+    },
+    "PlayerSkills.cs:193-194": {
+      "sha256": "ef3656a6257777c1e6f8c357da00f0de43f00cd9d9340891a4f7321d598c71cd",
+      "span": 2
+    },
+    "PlayerSkills.cs:2021-2073": {
+      "sha256": "91ace3194d62eb86dbb7dc34f0af3cf8eb278d4df6220ae071923096de98d93f",
+      "span": 53
+    },
+    "PlayerSkills.cs:2029-2073": {
+      "sha256": "5023c2c715a4edd02c1f7e0c0500f8b3fd5467db9b787005cfaed3d7e908542f",
+      "span": 45
+    },
+    "PlayerSkills.cs:2031": {
+      "sha256": "f80efb3adf978cbb5e34a943ea189af7f31a589c6d7d857f3a066e363358870a",
+      "span": 1
+    },
+    "PlayerSkills.cs:2038-2072": {
+      "sha256": "e9be81a05edd23ffaa51961aef64c7edc5006b31f43d89cffed3f0481cdf90e5",
+      "span": 35
+    },
+    "PlayerSkills.cs:2083-2088": {
+      "sha256": "d4544c8e918009a202634e586a7db6a974cdbde8d1c2b5eaf2b0ecd1be7196c9",
+      "span": 6
+    },
+    "PlayerSkills.cs:2299-2310": {
+      "sha256": "2db1e18f2a5418f064c80a9de5f243ecd215b63682209290e5afd01cbf54fdd3",
+      "span": 12
+    },
+    "PlayerSkills.cs:2321-2340": {
+      "sha256": "350dd8ad841450cc88fdf50ab2e3b7db697011c970c9b13ee4b63e0b5d25fc96",
+      "span": 20
+    },
+    "PlayerSkills.cs:2343-2360": {
+      "sha256": "82b880cbe6f84c074b704cd43e2e80c44a760a4bc86994c4022bbb32a2a37855",
+      "span": 18
+    },
+    "PlayerSkills.cs:2363-2378": {
+      "sha256": "479e96870ab4cd68223e1cb901c58e1064505f114a562a6a3e417de816768640",
+      "span": 16
+    },
+    "PlayerSkills.cs:2380-2390": {
+      "sha256": "eae3b8bdf8822e34e6e8af3882bff9f885bde06e2dee0cfec9a6e0f4041efbf9",
+      "span": 11
+    },
+    "PlayerSkills.cs:2393-2405": {
+      "sha256": "fdb240589de0cb4e03e8ce77f0367ba6dfbf994557327d5c5cc98320f7f51618",
+      "span": 13
+    },
+    "PlayerSkills.cs:2408-2415": {
+      "sha256": "5555cd35fe5117f0bdce56af1ffb85d90e86d82ff0013caf9eeed8a347eca328",
+      "span": 8
+    },
+    "PlayerSkills.cs:2422-2434": {
+      "sha256": "37cf5c7a63acdbc1ebdca9ee47b09bdb87ffeeb4065c6544450158f4f606cc43",
+      "span": 13
+    },
+    "PlayerSkills.cs:2506-2511": {
+      "sha256": "5bfa2e47b58f0dd3b974e6fe63506a3469f6535cff196be5d3ed24f0a5798efe",
+      "span": 6
+    },
+    "PlayerSkills.cs:2513-2522": {
+      "sha256": "9cce708b8034425f1c65a222e509c89456b8a4f1a4cf43398adc4f86136e27ce",
+      "span": 10
+    },
+    "PlayerSkills.cs:2525-2535": {
+      "sha256": "b29e15ecbe6940988a82e17799178d710430ab081d60f05e43067a30cf7e813a",
+      "span": 11
+    },
+    "PlayerSkills.cs:2538-2590": {
+      "sha256": "a36e68036f12a7f8366dc7f31640ea941ed2fbe743287dcb6f131951c85b67af",
+      "span": 53
+    },
+    "PlayerSkills.cs:2538-2640": {
+      "sha256": "2e5d16a02d85542b8b5792120226bb1a0f669930f7191513055179a13d709acf",
+      "span": 103
+    },
+    "PlayerSkills.cs:2549-2571": {
+      "sha256": "1eb62b8a23cc72976aeb66a73ae6464db6dedbabcf351a217b3c1210ad3ea73b",
+      "span": 23
+    },
+    "PlayerSkills.cs:2593-2624": {
+      "sha256": "f9f73e647d5bebd697698f4b98a59d4cc665de68db4a337cd994177f5a602ea3",
+      "span": 32
+    },
+    "PlayerSkills.cs:2593-2637": {
+      "sha256": "e1bbf7d852d5c13abcc43138e3b388d7c077a819a2efc9da7dcf73f9f4e96683",
+      "span": 45
+    },
+    "PlayerSkills.cs:2700-2760": {
+      "sha256": "ffa94e906f054e616662b56bb30df554be490fd36f8572a3037e8146a3400a95",
+      "span": 61
+    },
+    "PlayerSkills.cs:2714-2725": {
+      "sha256": "994479eeb7a211d2cdb7c0d18d487c1e4ec1b36abc43c4256618e7f2b0825f22",
+      "span": 12
+    },
+    "PlayerSkills.cs:2728-2760": {
+      "sha256": "3d856dd6e2c15f06e0d952e4b987cc5e764a717b419c1f23778b5d4bb5c19f81",
+      "span": 33
+    },
+    "PlayerSkills.cs:3012-3019": {
+      "sha256": "0ead52dd1fe47a6730be8bbbcbfce6c794bb7490fc22ce4dfb863cd819d125c2",
+      "span": 8
+    },
+    "PlayerSkills.cs:3045-3081": {
+      "sha256": "632cc7935363bbf2070f8bf7473e198e391dedc9db6ddcd1d45815b2656e8b13",
+      "span": 37
+    },
+    "PlayerSkills.cs:3236-3258": {
+      "sha256": "9783a4bf7e975bcea4c1b8d9789174751f7db0ec26146dabeacf25dd751ff5a6",
+      "span": 23
+    },
+    "PlayerSkills.cs:3255-3258": {
+      "sha256": "bd471dbd0fb13085d9afb6b7a205c181b4a78e119d0dc2af153340109e9bf7e4",
+      "span": 4
+    },
+    "PlayerSkills.cs:38-46": {
+      "sha256": "7848191213e6c69b89379813f2dd6aec659b3be945a1b4bfc28567bbd8fd36d1",
+      "span": 9
+    },
+    "PlayerSkills.cs:852-853": {
+      "sha256": "a839fdcd7f1f68fe6de153a8c26b5352bcd84b9b2ca4d3bbee94cae42574b136",
+      "span": 2
+    },
+    "PlayerSkills.cs:87": {
+      "sha256": "ab7570498ff318996a91f00b41b276a32c5c26aee3c13655b84de93439d87da3",
+      "span": 1
+    },
+    "PlayerSkills.cs:894-904": {
+      "sha256": "fa4aa50334f00ea1c1c8c6e83fb9431223f098ef3c7b4b11b88acfa8b7e95b61",
+      "span": 11
+    },
+    "PlayerSkills.cs:99-108": {
+      "sha256": "15a35cbd309ab815e9a55c228a381f31cc1718dea75e8c358a4a16d21feae56b",
+      "span": 10
+    },
+    "PlayerSkills.cs:996-1039": {
+      "sha256": "22ba7c8e2a179fa3525bcb27dc2d7f8aa75dc1c35aeef043f9023fb1400c7adb",
+      "span": 44
     },
     "PlayerSkills.cs:ApplyPurchasedRank": {
       "span": 0
@@ -5070,19 +5067,15 @@
     "Portal.cs:OnTriggerEnter2D": {
       "span": 0
     },
-    "PotionItem.cs:107-116": {
-      "sha256": "652c9c1b9f982a52209e2338de9e0437ef12dd5decf0f3661d2af3df1366cc8e",
-      "span": 10
-    },
-    "PotionItem.cs:150-175": {
+    "PotionItem.cs:142-167": {
       "sha256": "22b28fa2335ef82304ee130480e0f52e94af7989dfb693767a02653709c8885d",
       "span": 26
     },
-    "PotionItem.cs:169-173": {
+    "PotionItem.cs:161-165": {
       "sha256": "3e5baf955aa06b67997399ca44ffbece573945527fc1403f7857dc2c8dcedd44",
       "span": 5
     },
-    "PotionItem.cs:174-176": {
+    "PotionItem.cs:166-168": {
       "sha256": "77945c11926a3e318b4aa58a541f1fa031b689f504a467b0f2c4ad4a37e2896a",
       "span": 3
     },
@@ -5090,12 +5083,16 @@
       "sha256": "6599aa1d3a0adc00beede35d7c166f51f2104cf7a14a67c1f60fc64def1808b1",
       "span": 16
     },
-    "PotionItem.cs:62-155": {
-      "sha256": "c1c45a9e742f2c97e1c9baa4303c39e3c33c6002faf0dc910288fd069d4af7dd",
-      "span": 94
+    "PotionItem.cs:62-147": {
+      "sha256": "21471dec2b3aa959f47af0f61f0ae0194102accce57c0f276af0731c46cbb410",
+      "span": 86
     },
     "PotionItem.cs:8-17": {
       "sha256": "eb0ff0b508e63345f4fc1392c7c403dc8afc58711dc6e124752bfa954961089f",
+      "span": 10
+    },
+    "PotionItem.cs:99-108": {
+      "sha256": "652c9c1b9f982a52209e2338de9e0437ef12dd5decf0f3661d2af3df1366cc8e",
       "span": 10
     },
     "PotionItem.cs:CanUse": {
@@ -5374,9 +5371,9 @@
     "ScriptableItem.cs:ToolTip": {
       "span": 0
     },
-    "ScriptableQuest.cs:142-176": {
-      "sha256": "28c31b713d4a956aa34a5cf281ec21fd61d81a4db7eb074f6333384ff4d0bbf4",
-      "span": 35
+    "ScriptableQuest.cs:144-177": {
+      "sha256": "d6d2a1b70dcd52590523aab6eb6d0f2a50c9e10134b7284710bdc56c4f14805e",
+      "span": 34
     },
     "ScriptableQuest.cs:RecommendedLevelLabel": {
       "span": 0
@@ -5384,43 +5381,43 @@
     "ScriptableQuest.cs:factionsRequirements": {
       "span": 0
     },
-    "ScriptableSkill.cs:102-137": {
-      "sha256": "db5aa927fa1877e9e2ea73817db211305e2cb4581847fbf376b34a2b0926bcea",
-      "span": 36
+    "ScriptableSkill.cs:102-141": {
+      "sha256": "c83139e9e41bc52b5b5b7abf1daa5ee20adc085d37ada8bd565c0d3d5fe00181",
+      "span": 40
     },
-    "ScriptableSkill.cs:102-145": {
-      "sha256": "4f2dc51131318dc50e0afd26d2385d685480381b1c60c0941409e0b7a9844c57",
-      "span": 44
+    "ScriptableSkill.cs:102-149": {
+      "sha256": "fc2c7bae731f920d7a9067b90dde8ca32a4d645fd6d3d84a2f179a76a61a5962",
+      "span": 48
     },
-    "ScriptableSkill.cs:120-138": {
-      "sha256": "f6388fd96d4fe8833966d483e278e01eeb2b58cac2ce419a9bceeb1868e828ea",
-      "span": 19
+    "ScriptableSkill.cs:120-142": {
+      "sha256": "71dfc575bc8b8f2ff89797538c88e3ba7719c99be7542bb7de38ada868864e13",
+      "span": 23
     },
-    "ScriptableSkill.cs:120-143": {
-      "sha256": "724542c3513273db9349d2e30a35c22a0f8851d6d26609ed9a41e36fef0ba4c4",
-      "span": 24
+    "ScriptableSkill.cs:120-147": {
+      "sha256": "822b01b876d7bcee6cea4cf339ac9e70547e4ace91a05adea2c5ce2de2893a77",
+      "span": 28
     },
-    "ScriptableSkill.cs:130-138": {
+    "ScriptableSkill.cs:134-142": {
       "sha256": "6464ef1f9aedcd340980a0f3ca2c21307cc1641572d0b55058690e1a032c19ee",
       "span": 9
     },
-    "ScriptableSkill.cs:139-143": {
+    "ScriptableSkill.cs:143-147": {
       "sha256": "d15f2e9e33fc7cd40f571dcb3139f0a58dd6a8eacd6a36fb366a0455f256be3a",
       "span": 5
     },
-    "ScriptableSkill.cs:143": {
+    "ScriptableSkill.cs:147": {
       "sha256": "53b8ec9dab3ceebb53c1ff0627c30cd30bbafcd77d0d2e54c529f65f641baf66",
       "span": 1
     },
-    "ScriptableSkill.cs:359-367": {
+    "ScriptableSkill.cs:363-371": {
       "sha256": "8e40e5080cb09b988004c95374d98da18fdd3e9ec53b593cb5f7e26e198c2d51",
       "span": 9
     },
-    "ScriptableSkill.cs:410-425": {
+    "ScriptableSkill.cs:414-429": {
       "sha256": "fac7186e03f9510946b242c8c6e080d93d87913fba9651853ef8669a4231772d",
       "span": 16
     },
-    "ScriptableSkill.cs:433-435": {
+    "ScriptableSkill.cs:437-439": {
       "sha256": "64a42d078f915d5e9539173d7a73fb59824a9a98c6bbf95e9d3ba97def0b88d7",
       "span": 3
     },
@@ -5438,57 +5435,57 @@
       "sha256": "5f4830fe4853f99d5501edf26ab18dfd69b1f3851ebe95ef1f22eaebf06d0fe0",
       "span": 1
     },
-    "ScrollItem.cs:110": {
-      "sha256": "a1b7b60c769aeb26a25befd5e2935080cb9aad74405a71f4316a2a8eb46a081c",
-      "span": 1
-    },
-    "ScrollItem.cs:110-126": {
-      "sha256": "44c75192671f0e15b365b1b07b462a76e0fbc23581340a1804435252f24f0397",
-      "span": 17
-    },
-    "ScrollItem.cs:112": {
-      "sha256": "12508829dbcad93e34ae7218d2037a1e2608da9013845c2813a701793a338c61",
-      "span": 1
-    },
-    "ScrollItem.cs:127": {
-      "sha256": "ac1f39a1d4d189dcd25d5cfd0f6072d4d7b85d338b46c8c5cde42aecd731f728",
-      "span": 1
-    },
     "ScrollItem.cs:13": {
       "sha256": "76e9462d1e85bcac5da6f892bba9e4c5fb7618a031ebd3218611cb712561b3c9",
       "span": 1
     },
-    "ScrollItem.cs:15-37": {
-      "sha256": "ba29966179385f052fee0434559f7ed207444b62a71d8d04a40444095149427e",
-      "span": 23
+    "ScrollItem.cs:131-176": {
+      "sha256": "4942e4db8f83b42029212f51532523de8ca1c1867db6f58b36f7835ea2759c30",
+      "span": 46
     },
-    "ScrollItem.cs:39-138": {
-      "sha256": "bd5088fe1cb3c1641e3ea5dc5e4d89808d505c95d7fec88ce4798b11eb56aa5b",
-      "span": 100
+    "ScrollItem.cs:133-168": {
+      "sha256": "0ac219041455a2e40103877343ef492f3089f836ab1432ed67e7bafd990e169b",
+      "span": 36
     },
-    "ScrollItem.cs:39-41": {
-      "sha256": "d420578ddd321f2b3e4353dd6350fcaedcb1bfec6f006b5d9938011edd9ce119",
-      "span": 3
+    "ScrollItem.cs:148": {
+      "sha256": "a1b7b60c769aeb26a25befd5e2935080cb9aad74405a71f4316a2a8eb46a081c",
+      "span": 1
     },
-    "ScrollItem.cs:39-93": {
-      "sha256": "b0fc99162e71a2d16d64b84fb26349da592ab30efd80171334f040765d95dac2",
-      "span": 55
+    "ScrollItem.cs:148-164": {
+      "sha256": "44c75192671f0e15b365b1b07b462a76e0fbc23581340a1804435252f24f0397",
+      "span": 17
     },
-    "ScrollItem.cs:50-84": {
-      "sha256": "e7fb417bf97a7b54027d7ee782dacd35f685cb9583b79f4e019f97072ffadd0f",
-      "span": 35
+    "ScrollItem.cs:15-75": {
+      "sha256": "a655a66c76377ea356a4138e5390fe901d76163ab830fefdfa194a9f55ca24a7",
+      "span": 61
+    },
+    "ScrollItem.cs:150": {
+      "sha256": "12508829dbcad93e34ae7218d2037a1e2608da9013845c2813a701793a338c61",
+      "span": 1
+    },
+    "ScrollItem.cs:165": {
+      "sha256": "ac1f39a1d4d189dcd25d5cfd0f6072d4d7b85d338b46c8c5cde42aecd731f728",
+      "span": 1
     },
     "ScrollItem.cs:7": {
       "sha256": "01b8f590af5cf51f089600317a920b7d5e97155e9924b3bdd69a07f58e530ea1",
       "span": 1
     },
-    "ScrollItem.cs:93-138": {
-      "sha256": "4942e4db8f83b42029212f51532523de8ca1c1867db6f58b36f7835ea2759c30",
-      "span": 46
+    "ScrollItem.cs:77-131": {
+      "sha256": "b0fc99162e71a2d16d64b84fb26349da592ab30efd80171334f040765d95dac2",
+      "span": 55
     },
-    "ScrollItem.cs:95-130": {
-      "sha256": "0ac219041455a2e40103877343ef492f3089f836ab1432ed67e7bafd990e169b",
-      "span": 36
+    "ScrollItem.cs:77-176": {
+      "sha256": "bd5088fe1cb3c1641e3ea5dc5e4d89808d505c95d7fec88ce4798b11eb56aa5b",
+      "span": 100
+    },
+    "ScrollItem.cs:77-79": {
+      "sha256": "d420578ddd321f2b3e4353dd6350fcaedcb1bfec6f006b5d9938011edd9ce119",
+      "span": 3
+    },
+    "ScrollItem.cs:88-122": {
+      "sha256": "e7fb417bf97a7b54027d7ee782dacd35f685cb9583b79f4e019f97072ffadd0f",
+      "span": 35
     },
     "ScrollItem.cs:CheckCastTarget": {
       "span": 0
@@ -5549,51 +5546,51 @@
       "sha256": "dc56f1cf9fbd8eee0d1534ed3a51e7f1b1af20e94d0f460bc9bcfbd97b6e01a8",
       "span": 1
     },
-    "Skills.cs:1289-1326": {
-      "sha256": "bde19cdf639d8277b2b7df70590eca6c0b14ef96fd5c964296f198107b8c8ca2",
-      "span": 38
+    "Skills.cs:1289-1342": {
+      "sha256": "9e25f1e643f64f9b95f56ae7976c638b4b54cf5413136189461c0163f4af4b1a",
+      "span": 54
     },
-    "Skills.cs:1363-1365": {
+    "Skills.cs:1379-1381": {
       "sha256": "06485cb714fee867b915d4fbbca7b8ce07907b050972dd1a26da84ba1293e5bc",
       "span": 3
     },
-    "Skills.cs:1510-1530": {
+    "Skills.cs:1527-1547": {
       "sha256": "40b8c41733eec2b0745cab4d51d7b887879e60df472b4e28e89627366985ed93",
       "span": 21
     },
-    "Skills.cs:1586-1618": {
-      "sha256": "4c6cada3ccad03c180b74849b17652da323ffb2ab67ede0185f952f57126ac7a",
+    "Skills.cs:1607-1639": {
+      "sha256": "410d308a90e57e5dc588288cba335e88f3b9f6c929111bf0acd0c77974d0169f",
       "span": 33
     },
-    "Skills.cs:1694-1699": {
+    "Skills.cs:1715-1720": {
       "sha256": "f73967f3a8dd8dfd5eac61f7debddd62f17b191b6bac210ada3a5b4c44948f35",
       "span": 6
     },
-    "Skills.cs:1694-1711": {
+    "Skills.cs:1715-1732": {
       "sha256": "05c86ffad6c1e5f7c813f598e6ce605f709c6ebe05b27b9cd9c62a6744056f73",
       "span": 18
-    },
-    "Skills.cs:1728-1747": {
-      "sha256": "c50c52afdf411eb1ad623886586ba06c6710f0d552c9a55bd52d5db9e356d7b6",
-      "span": 20
     },
     "Skills.cs:174-185": {
       "sha256": "4d478065bb5ee05495dffb912a69f48be1c6d0c29fc055b9ab6a0c100f1fffcb",
       "span": 12
     },
-    "Skills.cs:1752": {
+    "Skills.cs:1749-1768": {
+      "sha256": "c50c52afdf411eb1ad623886586ba06c6710f0d552c9a55bd52d5db9e356d7b6",
+      "span": 20
+    },
+    "Skills.cs:1773": {
       "sha256": "f0f7500e1aa4e20e163ce33f0245c2f0e9c5522771bb2d351a08e300fc21865e",
       "span": 1
     },
-    "Skills.cs:1975-1990": {
+    "Skills.cs:1996-2011": {
       "sha256": "ea0792062e6a151066f74f37856bc67bca52d5f52a6e713290481b09dffabe0f",
       "span": 16
     },
-    "Skills.cs:2005-2010": {
+    "Skills.cs:2026-2031": {
       "sha256": "222af009841bac951facc8e812a3fd65a2146c77ea5f5e511f6de8dc8cd734cd",
       "span": 6
     },
-    "Skills.cs:2018": {
+    "Skills.cs:2039": {
       "sha256": "d787183b6b1835eb106f5d5d13f5befc8f413690a3b20b5fb3a432abef08b0ea",
       "span": 1
     },
@@ -5622,8 +5619,11 @@
       "span": 30
     },
     "Skills.cs:947-956": {
-      "sha256": "8d0d278e895fc229834918376c17813908f0e3f351c00fb3414817f2cb645415",
+      "sha256": "55a1c6cdba5652a45b43c372c776c2fab05f4b41dbc0b1624dccd2446865a75a",
       "span": 10
+    },
+    "Skills.cs:AbsorbWithWards": {
+      "span": 0
     },
     "Skills.cs:AddOrRefreshBuff": {
       "span": 0
@@ -5635,9 +5635,6 @@
       "span": 0
     },
     "Skills.cs:ApplyFinishedCast": {
-      "span": 0
-    },
-    "Skills.cs:ApplyWardToDoTDamage": {
       "span": 0
     },
     "Skills.cs:BreakMezz": {
@@ -5683,6 +5680,9 @@
       "span": 0
     },
     "Skills.cs:StartCast": {
+      "span": 0
+    },
+    "Skills.cs:TryAddOrRefreshBuff": {
       "span": 0
     },
     "Skills.cs:TrySpellCastWeaponProc": {
@@ -5850,60 +5850,60 @@
     "TargetBuffSkill.cs:isToggleStance": {
       "span": 0
     },
-    "TargetDamageSkill.cs:132-159": {
-      "sha256": "5b26c18a6711e8b801cc2432710bdb844d3344918830355133f7256979ef5c1a",
+    "TargetDamageSkill.cs:137-164": {
+      "sha256": "9b778d1c04f35ab386280151e9614559caee6bbc8d47cd92055673c2511b6f9b",
       "span": 28
     },
-    "TargetDamageSkill.cs:132-160": {
-      "sha256": "3b9d1b67ae00da41bc4929ce1dd3925bbb463dc45f94fcfc60881ddebbcd70d2",
+    "TargetDamageSkill.cs:137-165": {
+      "sha256": "e3cf78a4ee4e2b82c56ab7696b694ee40804c62140abf31199c2fa90b76d4f40",
       "span": 29
     },
-    "TargetDamageSkill.cs:156-242": {
-      "sha256": "7372d9a03806b14c94714a92f6a63568131db8e9f48e3b701cee364704860cfd",
+    "TargetDamageSkill.cs:161-247": {
+      "sha256": "12842a94b6e95dcde0a5e13b403dd00e8bc2ecf3821c298d5f61789abd97c882",
       "span": 87
     },
-    "TargetDamageSkill.cs:167-195": {
-      "sha256": "e40279197df7b8ad3faa0f54e07419cdb96a88432d77d8c5c7fd0003d50eb4f9",
+    "TargetDamageSkill.cs:172-200": {
+      "sha256": "050b8b17b061488211b94c2b084afb1ebf07f30ad62fbff9037d486a0c830a04",
       "span": 29
     },
-    "TargetDamageSkill.cs:180-215": {
-      "sha256": "929c21caf199afd13b3e88d08cce47449397b660dc51b7773da4d32f96c55d52",
+    "TargetDamageSkill.cs:185-220": {
+      "sha256": "63e64a44bd313a70aeaab984d5f3de25a5ee3e116c6b46031500a6b0c3fb883f",
       "span": 36
     },
-    "TargetDamageSkill.cs:180-236": {
-      "sha256": "1177a3ff724d48971a6e2ff76bbd3b56af34c63e68c3234bfc2b18277499ca49",
+    "TargetDamageSkill.cs:185-241": {
+      "sha256": "d7dece0df42b299d02ce547df0ab99f10e3d06dadc853538034417e262e58282",
       "span": 57
     },
-    "TargetDamageSkill.cs:188-203": {
-      "sha256": "21e8a8d8f03dd674bfc9fcb60124fb24d24f686fcd209de376100e963be67489",
+    "TargetDamageSkill.cs:193-208": {
+      "sha256": "82ef88f9f2876a9f725c45271e12a77bd4ffe3e3aa6a027a359593ee9fb1b4f5",
       "span": 16
     },
-    "TargetDamageSkill.cs:223-232": {
-      "sha256": "09c442664d39d452c75a8d5bdbb8d5d176ea31ad35d878760a6d487e678b6a33",
+    "TargetDamageSkill.cs:228-237": {
+      "sha256": "3fdc8b3d0efc9acbdfdd9afce560be5ddcc929f9609c09b58427d16e350d2963",
       "span": 10
     },
-    "TargetDamageSkill.cs:228-231": {
-      "sha256": "07e369d766e76f096ec6a173d05e7c8880ad2dd8e7927bf1016adebd29b5520c",
+    "TargetDamageSkill.cs:233-236": {
+      "sha256": "2f168faabe6ecfcf25832df6295e657880e762287f33a78e8c46085e7c5b569d",
       "span": 4
     },
-    "TargetDamageSkill.cs:244": {
-      "sha256": "558733c5ec920748d1cb5453c6c9754a3b012725a9197b83e5b41f314c95680d",
+    "TargetDamageSkill.cs:250": {
+      "sha256": "f5918d66702075079882c8769edc04b8bbe6ea4ebfce883f5589efc86de87dda",
       "span": 1
     },
-    "TargetDamageSkill.cs:245-248": {
-      "sha256": "46a3025e79ff0ddff60658bfd6ad7ed31f57c15b667da8e9e8c2586ccb098363",
+    "TargetDamageSkill.cs:251-254": {
+      "sha256": "e8b2ec22e86592f881afef670ce5d7b5641849a8b862df6a58ada0bf3172ae41",
       "span": 4
     },
-    "TargetDamageSkill.cs:246-288": {
-      "sha256": "260b08276d5be81371c9c668b2202cfd3cf9539d4527067c3fd29387732e5fba",
+    "TargetDamageSkill.cs:252-294": {
+      "sha256": "54269ab23e20774df805b34a4cd014b556dc54c2273fc6aecd1b159f232b35d4",
       "span": 43
     },
-    "TargetDamageSkill.cs:249": {
-      "sha256": "a11f321c696e64c6ab4180ee34feeb7a932a73ff811860804657acd22ddd8476",
+    "TargetDamageSkill.cs:255": {
+      "sha256": "4c7fd909bc3f14dbb93f831f20ffdaa787f338ef84187af7af6d01d782a9c35b",
       "span": 1
     },
-    "TargetDamageSkill.cs:291": {
-      "sha256": "b461db9bf044cbf2945cf6a233c88d605cc09c3d3c8e8eee6d8e3b12e1eb761d",
+    "TargetDamageSkill.cs:297": {
+      "sha256": "25ad96103737a9107223ec52dea0556dad8d2ded1efb3eb0037d273807dfc2be",
       "span": 1
     },
     "TargetDamageSkill.cs:Apply": {
@@ -5929,15 +5929,15 @@
       "span": 1
     },
     "TargetDebuffSkill.cs:189-242": {
-      "sha256": "8022bc242d544514f38d6aa011def582a83aa0c3bc3c9d7507b169c84de1e2a9",
+      "sha256": "7b35ad92d39caf078a36aa9384ae085dcc2d354b735764524e90dfc0ab7909be",
       "span": 54
     },
     "TargetDebuffSkill.cs:245-291": {
-      "sha256": "890fdd024c2454571a6a60fbd0ca86443b506ce7aa1abe08f60b6b7432fa18b9",
+      "sha256": "62a78f81d070fc741bf4094de73fe26f213bbc76d8acb4ad8d47fb248e18e4ee",
       "span": 47
     },
     "TargetDebuffSkill.cs:294-333": {
-      "sha256": "63748b34fafa5a45a7a78508595827c5ff596bdcec8eb884e817df23a0a18181",
+      "sha256": "ce830e56fde742af893b321813f9af3b9c41e5557494b18a62379f241231af2a",
       "span": 40
     },
     "TargetDebuffSkill.cs:347-366": {
@@ -5978,13 +5978,13 @@
       "sha256": "98f640c5571abe8d151bb8015050530e5755abe3746b3f627f9f72f2e49a0ad8",
       "span": 22
     },
-    "TargetHealSkill.cs:308-311": {
-      "sha256": "730d957dcd596b0607ad1a501fadaf15e7d5fbeab91d405a24ca71814c87f6d9",
-      "span": 4
+    "TargetHealSkill.cs:308-315": {
+      "sha256": "47ebe913b014b82b570ce64044e6810256824acf79a771b3a7d2870643c8ce8a",
+      "span": 8
     },
-    "TargetHealSkill.cs:308-320": {
-      "sha256": "0269861234c17a184fb9755cd550cd37b59a4ec005092556e2d85a2208eefeb3",
-      "span": 13
+    "TargetHealSkill.cs:308-328": {
+      "sha256": "7be796c2f1ca19bda1643a5e392540cd56ee3673cfb607458be907eff298839e",
+      "span": 21
     },
     "TargetHealSkill.cs:Apply": {
       "span": 0
@@ -6001,43 +6001,43 @@
     "TargetHealSkill.cs:GetHealingAmount": {
       "span": 0
     },
-    "TargetProjectileSkill.cs:267-305": {
+    "TargetProjectileSkill.cs:273-311": {
       "sha256": "dd082554a949cfced2f9f823dede53dfcd3be955b822a66c1c3841905e4dd709",
       "span": 39
     },
-    "TargetProjectileSkill.cs:270-277": {
+    "TargetProjectileSkill.cs:276-283": {
       "sha256": "762c33e27d8e593037682ab52de399f1f98792373d221cb61d4b0c0b6332ba78",
       "span": 8
     },
-    "TargetProjectileSkill.cs:270-290": {
+    "TargetProjectileSkill.cs:276-296": {
       "sha256": "4e3cf2ac7b6669f5c06d21560e78ec8e0effaf3dccc4b4396c810a5c209fb8db",
       "span": 21
     },
-    "TargetProjectileSkill.cs:275-277": {
+    "TargetProjectileSkill.cs:281-283": {
       "sha256": "ceb22520eb40a8d421f774ede59e775f47c051016e11394a617e9a9be05abb5a",
       "span": 3
     },
-    "TargetProjectileSkill.cs:277": {
+    "TargetProjectileSkill.cs:283": {
       "sha256": "677ef9cebbb6bd260965590cf242e7d10aee1185ee27510bff8d562969d54acf",
       "span": 1
     },
-    "TargetProjectileSkill.cs:297-306": {
+    "TargetProjectileSkill.cs:303-312": {
       "sha256": "96f7e8b41b7a70002c924a56eca9889058a82607cb49e3475f94713134ee24f7",
       "span": 10
     },
-    "TargetProjectileSkill.cs:302-305": {
+    "TargetProjectileSkill.cs:308-311": {
       "sha256": "38757478909b63773f8c30e3ae29ae0316a02c7d88e331ec91f4db052df70ee5",
       "span": 4
     },
-    "TargetProjectileSkill.cs:307-308": {
+    "TargetProjectileSkill.cs:313-314": {
       "sha256": "4da39aadeb5c0c9543beb065b027a476a9c053e695cdc32907f92ca81be69795",
       "span": 2
     },
-    "TargetProjectileSkill.cs:309-321": {
+    "TargetProjectileSkill.cs:315-327": {
       "sha256": "e6a6bc6a9731003b78d6ecaad3e25842b2b769972c2d64fe1c9e85885e832762",
       "span": 13
     },
-    "TargetProjectileSkill.cs:351-356": {
+    "TargetProjectileSkill.cs:361-366": {
       "sha256": "38493f7a8b528479891afcb153f1106dc06cab32068cd949333b2c5406ab1303",
       "span": 6
     },
@@ -6146,9 +6146,19 @@
       "sha256": "bf99baa67283e1936c3dee05e2d15538ff8685160be5f5a8ca14eef07c2c0bbc",
       "span": 33
     },
-    "UIBestiaryDetail.cs:159-163": {
-      "sha256": "a56a445ac66a493b2a208e8221f9343f667d2113607430e459464bb381615995",
-      "span": 5
+    "UIBestiaryDetail.cs:161": {
+      "sha256": "084dab75559ff7bf9884c37637e70122aa300a51a40ab2166688881bdd8be6b4",
+      "span": 1
+    },
+    "UIBestiaryDetail.cs:181": {
+      "sha256": "4eb1ffdde8ab6de68eb74383c4c981c6054a4672cade3f2e6b6d2d2b6d8a4a76",
+      "span": 1
+    },
+    "UIBestiaryDetail.cs:Awake": {
+      "span": 0
+    },
+    "UIBestiaryDetail.cs:Show": {
+      "span": 0
     },
     "UIBigBackpack.cs:320-332": {
       "sha256": "6b2a53d35fc4b7a4046c2166c374af8b525e074a6abc5757ce78bce18b092ec1",
@@ -6157,48 +6167,23 @@
     "UIBigBackpack.cs:ShowBigBackpack": {
       "span": 0
     },
-    "UIBuffs.cs:340-360": {
-      "sha256": "407851aebd01ab058c78fad487220592492ce3055b9875e651d7fcace2f5fdb4",
-      "span": 21
+    "UIBuffs.cs:294-319": {
+      "sha256": "29c9c8dbcbf841c385dc70beaeb0354e20cf6af900eb7607a5f9ad8d14b1ed38",
+      "span": 26
     },
     "UIBuffs.cs:Update": {
       "span": 0
     },
-    "UICharacterEditor.cs:1789-1805": {
-      "sha256": "8b194b097de49c5c7169dd4cf372743fc11a4df3d6b4eea37705f5981e37dc82",
-      "span": 17
-    },
-    "UICharacterEditor.cs:RaceAllowsNecromancer": {
+    "UICharacterEditor.cs:CacheCharacterCreationControls": {
       "span": 0
     },
-    "UICharacterEditor.cs:changeClassDruid": {
+    "UICharacterEditor.cs:CanChooseClass": {
       "span": 0
     },
-    "UICharacterEditor.cs:changeClassNecromancer": {
+    "UICharacterEditor.cs:SelectRace": {
       "span": 0
     },
-    "UICharacterEditor.cs:changeRaceDarkElf": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceDrassar": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceDwarf": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceElf": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceFelarii": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceFireGoblin": {
-      "span": 0
-    },
-    "UICharacterEditor.cs:changeRaceHuman": {
-      "span": 0
-    },
-    "UICharacterInfo.cs:307-315": {
+    "UICharacterInfo.cs:358-366": {
       "sha256": "8275ccf95eb4dde208a2317d2f743018835456c82f8e13c9456725dc9ca9885e",
       "span": 9
     },
@@ -6481,39 +6466,39 @@
     "UIMercenaries.cs:ResurrectAll": {
       "span": 0
     },
-    "UINpcTrading.cs:1027-1034": {
+    "UINpcTrading.cs:1039-1046": {
       "sha256": "24e56e21fddf789f66c37d4edbc80b08b48ab59613d323894dc1cf8ad944e251",
       "span": 8
     },
-    "UINpcTrading.cs:1027-1035": {
+    "UINpcTrading.cs:1039-1047": {
       "sha256": "164875a119a56d5bee40b674d1d5793ee66f32e033204855312b287a5491ab09",
       "span": 9
     },
-    "UINpcTrading.cs:240-247": {
+    "UINpcTrading.cs:252-259": {
       "sha256": "650a9179befa432c5bf4366b71c4e65a17aa42921c800151bb4f283591075502",
       "span": 8
     },
-    "UINpcTrading.cs:370-388": {
+    "UINpcTrading.cs:382-400": {
       "sha256": "22aa5e84cf5fbdb162a6e468dbc8ea98ca8126c7c84f4344bb53394daf8f1462",
       "span": 19
     },
-    "UINpcTrading.cs:381-387": {
+    "UINpcTrading.cs:393-399": {
       "sha256": "72f8fdfa028600573e7df75fccdedd3f761d381a8428cd4a1712ab8db28006d2",
       "span": 7
     },
-    "UINpcTrading.cs:436-454": {
+    "UINpcTrading.cs:448-466": {
       "sha256": "d8cbe064a44c05e38f7388979a72842707ba23a42eabc4dc0f6fc6cf4411fe03",
       "span": 19
     },
-    "UINpcTrading.cs:448-453": {
+    "UINpcTrading.cs:460-465": {
       "sha256": "c88779600a354c51c0c601a895d889d726a0fa5caf9e396f1ae08008534fcb4d",
       "span": 6
     },
-    "UINpcTrading.cs:550-554": {
+    "UINpcTrading.cs:562-566": {
       "sha256": "3e4b1f461a2b1736fb19b2cc02f9b82a63258b8ab73df0625dee6bf970813bf5",
       "span": 5
     },
-    "UINpcTrading.cs:678-687": {
+    "UINpcTrading.cs:690-699": {
       "sha256": "5fbfb67ff232b5f3cd4420ff6b5ea635eed1cfb460a58be68497c25f03387183",
       "span": 10
     },
@@ -6545,11 +6530,14 @@
     "UIRebirth.cs:Refresh": {
       "span": 0
     },
-    "UIRespawn.cs:30-63": {
-      "sha256": "b68f40453bbf3835c5f3ba9ede225f57b007fef358e30efae0e5c880505b86a9",
-      "span": 34
+    "UIRespawn.cs:105-151": {
+      "sha256": "7706f46b816130694bf6f32b6ff462e0fb0b15a001448be8e0fc0027dd60cc11",
+      "span": 47
     },
     "UIRespawn.cs:Respawn": {
+      "span": 0
+    },
+    "UIRespawn.cs:ShowDestinations": {
       "span": 0
     },
     "UIRollForItem.cs:62-69": {
@@ -6645,12 +6633,12 @@
     "UISkills.cs:DualSpecButton2": {
       "span": 0
     },
-    "UITarget.cs:477-481": {
-      "sha256": "342b8a4857029bcb6990b66349eafcc46d31541c588cca1e2a3afd927ce988a9",
+    "UITarget.cs:357-361": {
+      "sha256": "4f3bdcdda7bdf5d30dd25f649d3fc157563e33183cec3ee1fab9ebf25b731cd0",
       "span": 5
     },
-    "UITarget.cs:477-502": {
-      "sha256": "34707ac54c9a3bb945aa8b663ade2f41a5d60ce41d3871075763fab408835e1e",
+    "UITarget.cs:357-382": {
+      "sha256": "aad1a4df5bcffc8df60a9f6887ef801eb1e8decb08cf88e1d46df2d9dca6704a",
       "span": 26
     },
     "UIWardrobe.cs:146-180": {
@@ -6669,15 +6657,15 @@
       "sha256": "6ad7845b12eb4be2b20351bd93fe4f6e4564cd9050b92633a953dd0da48b4755",
       "span": 13
     },
-    "UsableItem.cs:30-39": {
+    "UsableItem.cs:72-81": {
       "sha256": "262210f235e472e13bec441d9c12c98211a2a4725a23721e1ea15e96f0c2c306",
       "span": 10
     },
-    "UsableItem.cs:30-56": {
+    "UsableItem.cs:72-98": {
       "sha256": "1ffe0f82f80f5d8f335b02e12f6fb054928e5bb8c1b87606d50ad72751db7086",
       "span": 27
     },
-    "UsableItem.cs:53": {
+    "UsableItem.cs:95": {
       "sha256": "5abb686461e6e67964da66a5c56418ee9b4662da8795266b72619142ccc69410",
       "span": 1
     },
@@ -6716,7 +6704,7 @@
       "sha256": "6cd6ae938b9b3d53e19c74ab64ec911b03622bff6ecf51554735bfc91d1bec5e",
       "span": 17
     },
-    "Utils.cs:655-671": {
+    "Utils.cs:683-699": {
       "sha256": "216b70dde6066414db95a6cb2db971bba8868f2412972996fec54a904f69fd24",
       "span": 17
     },
@@ -6966,7 +6954,13 @@
       "sha256": "a603e5bc17255aa41bc285081328b92a1d3ad779d2a96a00e2bf86d5896f3fca",
       "span": 17
     },
+    "ZoneInfo.cs:CanReviveAtEntrance": {
+      "span": 0
+    },
     "ZoneInfo.cs:GetEvacuateIdZone": {
+      "span": 0
+    },
+    "ZoneInfo.cs:TryDungeonRespawn": {
       "span": 0
     },
     "ZoneTrigger.cs:122-125": {

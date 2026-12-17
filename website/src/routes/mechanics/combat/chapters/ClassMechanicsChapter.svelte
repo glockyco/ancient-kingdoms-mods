@@ -52,9 +52,9 @@
       rank, <RoundedTerm />, so rank 5 deals 200%. It adds no flat Attack Power.
     </p>
     <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — a melee follow-up passes the magic damage override to DealDamageAt. -->
-    <!-- Source: server-scripts/TargetProjectileSkill.cs:307-308,351-356 — Apply consumes the override for a bow follow-up and passes it to the projectile effect. -->
+    <!-- Source: server-scripts/TargetProjectileSkill.cs:313-314,361-366 — Apply consumes the override for a bow follow-up and passes it to the projectile effect. -->
     <!-- Source: server-scripts/Combat.cs:DealDamageAt — DealDamageAt runs the common pipeline, mitigates Magic once, and instantiates the override effect. -->
-    <!-- Source: server-scripts/TargetProjectileSkill.cs:309-321 — a readied elemental arrow replaces the damage type after Wild Strike sets Magic. -->
+    <!-- Source: server-scripts/TargetProjectileSkill.cs:315-327 — a readied elemental arrow replaces the damage type after Wild Strike sets Magic. -->
     <p>
       The whole hit deals magic damage. On Archer Shot, a readied
       <a href="/mechanics/crafting#arrows">elemental arrow</a> overrides it with its

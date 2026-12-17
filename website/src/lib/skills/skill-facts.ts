@@ -95,14 +95,14 @@ export function immuneDebuffBypass(
 /**
  * How each damage type is mitigated and avoided, mirroring the game one row per type.
  *
- * `stat` is the stat that reduces the damage. Source: server-scripts/Combat.cs:955-972 — the
+ * `stat` is the stat that reduces the damage. Source: server-scripts/Combat.cs:978-998 — the
  * per-damage-type switch, each read multiplied by 0.0005.
- * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:758-767 —
+ * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:769-778 —
  * Normal damage goes to GetProbResistMeleeDamage, every other type to its own GetProbResist*.
  *
  * Physical is the one type whose stat does double duty. `defense` reduces the damage at 0.0005
  * per point, and it also feeds the block roll at 0.0001 per point, because blockChance is
- * derived from it. Source: server-scripts/Combat.cs:308-320. Both physical formulas refer
+ * derived from it. Source: server-scripts/Combat.cs:309-325. Both physical formulas refer
  * to Defense.
  *
  * Stat names are looked up here and never assembled from a fragment. Appending "Resist" to a
@@ -334,7 +334,7 @@ export function skillFacts(
   );
 
   // "Weapon" means any melee weapon (StartsWith match) — not a meaningful restriction.
-  // Source: server-scripts/ScriptableSkill.cs:143 — CheckWeapon matches the equipped weapon category by prefix.
+  // Source: server-scripts/ScriptableSkill.cs:147 — CheckWeapon matches the equipped weapon category by prefix.
   const meaningfulWeapon =
     !!skill.required_weapon_category &&
     skill.required_weapon_category !== "Weapon";
@@ -411,7 +411,7 @@ export function skillFacts(
   const isDebuffType =
     skill.skill_type === "target_debuff" || skill.skill_type === "area_debuff";
 
-  // Source: server-scripts/Combat.cs:1708-1752 — melee debuffs resist with Defense, the others with their matching resistance.
+  // Source: server-scripts/Combat.cs:1774-1818 — melee debuffs resist with Defense, the others with their matching resistance.
   const debuffResistance = skill.is_melee_debuff
     ? statName("armor_class")
     : skill.is_poison_debuff

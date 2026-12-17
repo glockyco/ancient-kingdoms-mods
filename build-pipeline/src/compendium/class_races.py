@@ -5,12 +5,14 @@ creation takes both as independent strings and cross-checks neither, and no runt
 structure lists the races a class allows. The rule exists only in the character
 creator, which enables or disables one class button per race.
 
-- Source: server-scripts/UICharacterEditor.cs:changeRaceHuman,changeRaceFelarii,changeRaceDrassar,changeRaceElf,changeRaceDarkElf,changeRaceDwarf,changeRaceFireGoblin — one race selection method per race
-- Source: server-scripts/UICharacterEditor.cs:RaceAllowsNecromancer — a switch on the selected race
-- Source: server-scripts/UICharacterEditor.cs:changeClassNecromancer — one changeClass method per class
+- Source: server-scripts/UICharacterEditor.cs:CacheCharacterCreationControls — the race and class button order
+- Source: server-scripts/UICharacterEditor.cs:CanChooseClass — a switch on the class button index
+- Source: server-scripts/UICharacterEditor.cs:SelectRace — applies CanChooseClass to every class button
 
-The class list comes from the creator's `changeClass*` methods rather than from this
-module, so a class that a patch adds is checked instead of skipped.
+The class and race lists come from the creator's button tables rather than from
+this module, so a class that a patch adds is checked instead of skipped. A class
+that no race may choose, such as one the creator still hides, is not offered at
+character creation and needs no published entry.
 
 `compatible_races` is curated pipeline input. The explicit check compares it with
 the character creator whenever the game updates.
@@ -19,23 +21,38 @@ the character creator whenever the game updates.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-_CLASS_METHOD = re.compile(r"public void changeClass(\w+)\s*\(")
-_RACE_METHOD = re.compile(r"public void changeRace(\w+)\s*\(")
+_CLASS_OPTIONS = re.compile(
+    r"classOptions = new\([^)]*\)\[\d+\]\s*\{(.*?)\};", re.DOTALL
+)
+_CLASS_OPTION = re.compile(r"\((\w+)Button,")
+_RACE_OPTIONS = re.compile(r"raceOptions = new\([^)]*\)\[\d+\]\s*\{(.*?)\};", re.DOTALL)
+_RACE_OPTION = re.compile(r'\("([^"]+)",')
+_RULE_SIGNATURE = "bool CanChooseClass(string race, int classIndex)"
 _MEMBER = re.compile(r"^\t(?:public|private|protected|internal)\s")
-_BUTTON_STATE = re.compile(r"(\w+)Button\.interactable = (true|false)")
-_BARD_STATE = re.compile(r"SetBardAvailability\(raceAllowsBard:\s*(true|false)\)")
-# A race method that defers to `RaceAllows<Class>()` through this refresh call.
-_REFRESH_STATE = re.compile(r"Refresh(\w+)Availability\(\)")
 
-# The statements a decompiled `RaceAllows<Class>()` switch consists of. The reader
-# refuses any other statement rather than guessing what it does.
-_CASE_LABEL = re.compile(r'^case "([^"]+)":$')
-_ALLOW = "return true;"
-_REFUSE = "return false;"
-_IGNORED = frozenset({"{", "}", "switch (raceSelected)"})
+# The statements a decompiled `CanChooseClass` case consists of. The reader refuses
+# any other statement rather than guessing what it does.
+_INDEX_LABEL = re.compile(r"^case (\d+):$")
+_RACE_LABEL = re.compile(r'^case "([^"]+)":$')
+_RACE_COMPARE = re.compile(r'^return race (==|!=) "([^"]+)";$')
+_RACE_EQUALS = re.compile(r'race == "([^"]+)"')
+_RESULT_FROM_RACES = re.compile(
+    r'^bool result = \(\((race == "[^"]+"(?: \|\| race == "[^"]+")*)\) \? true : false\);$'
+)
+_IGNORED = frozenset(
+    {"{", "}", "break;", "switch (classIndex)", "switch (race)", "bool result;"}
+)
+
+Rule = Callable[[str], bool]
+
+# Classes the game defines but the character creator offers to no race. The site
+# hides these classes and their skills and publishes their items with a note
+# that the class is not playable yet. `classes check-races` verifies the list.
+UNOFFERED_CLASS_IDS = frozenset({"paladin"})
 
 
 class PairingUnreadableError(RuntimeError):
@@ -51,12 +68,7 @@ class Pairing:
     classes_by_race: dict[str, list[str]]
 
 
-def race_identifier(method_suffix: str) -> str:
-    """Turn a creator method suffix such as `DarkElf` into `dark_elf`."""
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", method_suffix).lower()
-
-
-def _race_name_identifier(name: str) -> str:
+def race_identifier(name: str) -> str:
     """Turn a creator race name such as `Dark Elf` into `dark_elf`."""
     return name.lower().replace(" ", "_")
 
@@ -74,91 +86,137 @@ def _member_body(lines: list[str], start: int) -> list[str]:
     return lines[start:end]
 
 
-def _races_allowed(lines: list[str], class_name: str) -> frozenset[str]:
-    """Race identifiers that `RaceAllows<class_name>()` accepts."""
-    signature = f"bool RaceAllows{class_name}()"
-    start = next((index for index, line in enumerate(lines) if signature in line), None)
-    if start is None:
-        raise PairingUnreadableError(f"RaceAllows{class_name} was not found.")
+def _case_rule(index: str, statements: list[str]) -> Rule:
+    """The race predicate one `CanChooseClass` case returns."""
+    if statements == ["return true;"]:
+        return lambda _race: True
+    if statements == ["return false;"]:
+        return lambda _race: False
+    if len(statements) == 1 and (match := _RACE_COMPARE.match(statements[0])):
+        operator, name = match.groups()
+        return (
+            (lambda race: race == name)
+            if operator == "=="
+            else (lambda race: race != name)
+        )
 
-    body = [line.strip() for line in _member_body(lines, start)[1:]]
-    allowed: set[str] = set()
-    pending: list[str] = []
-    pending_default = False
-    for statement in body:
+    *setup, final = statements or ["<empty>"]
+    if final not in ("return result;", "return !result;"):
+        raise PairingUnreadableError(
+            f"CanChooseClass case {index} ends with a statement this reader does not "
+            f"know: {final!r}"
+        )
+    matching: set[str] = set()
+    if len(setup) == 1 and (match := _RESULT_FROM_RACES.match(setup[0])):
+        matching.update(_RACE_EQUALS.findall(match.group(1)))
+    else:
+        pending: list[str] = []
+        for statement in setup:
+            if match := _RACE_LABEL.match(statement):
+                pending.append(match.group(1))
+            elif statement == "result = true;":
+                matching.update(pending)
+                pending = []
+            elif statement == "result = false;":
+                pending = []
+            elif statement == "default:":
+                # A default that sets true would cover races no label names.
+                pending = ["<default>"]
+            else:
+                raise PairingUnreadableError(
+                    f"CanChooseClass case {index} has a statement this reader does "
+                    f"not know: {statement!r}"
+                )
+        if "<default>" in matching:
+            raise PairingUnreadableError(
+                f"CanChooseClass case {index} allows every race it does not name."
+            )
+    inverted = final == "return !result;"
+    return lambda race: (race in matching) != inverted
+
+
+def _class_rules(lines: list[str]) -> tuple[dict[int, Rule], Rule]:
+    """The rule of each class index in `CanChooseClass`, and its default."""
+    start = next(
+        (index for index, line in enumerate(lines) if _RULE_SIGNATURE in line), None
+    )
+    if start is None:
+        raise PairingUnreadableError("CanChooseClass was not found.")
+
+    rules: dict[int, Rule] = {}
+    labels: list[str] = []
+    statements: list[str] = []
+    default: Rule | None = None
+
+    def close() -> None:
+        nonlocal default
+        if not labels:
+            return
+        rule = _case_rule("/".join(labels), statements)
+        for label in labels:
+            if label == "default":
+                default = rule
+            else:
+                rules[int(label)] = rule
+
+    for raw in _member_body(lines, start)[2:]:
+        statement = raw.strip()
         if not statement or statement in _IGNORED:
             continue
-        if statement == "default:":
-            pending_default = True
-        elif match := _CASE_LABEL.match(statement):
-            pending.append(match.group(1))
-        elif statement == _ALLOW:
-            # A default that returns true covers races no label names, and the
-            # creator has no race list to work them out from.
-            if pending_default:
-                raise PairingUnreadableError(
-                    f"RaceAllows{class_name} allows every race it does not name."
-                )
-            allowed.update(pending)
-            pending = []
-        elif statement == _REFUSE:
-            pending = []
-            pending_default = False
-        else:
-            raise PairingUnreadableError(
-                f"RaceAllows{class_name} has a statement this reader does not know: "
-                f"{statement!r}"
-            )
-    return frozenset(_race_name_identifier(name) for name in allowed)
+        # Class labels sit at the class switch's depth; nested race switches sit deeper.
+        if raw.startswith("\t\t") and not raw.startswith("\t\t\t"):
+            match = _INDEX_LABEL.match(statement)
+            if match or statement == "default:":
+                if statements:
+                    close()
+                    labels, statements = [], []
+                labels.append(match.group(1) if match else "default")
+                continue
+        statements.append(statement)
+    close()
+
+    if default is None:
+        raise PairingUnreadableError("CanChooseClass has no default case.")
+    if default("<any race>"):
+        raise PairingUnreadableError(
+            "CanChooseClass allows every class it does not name."
+        )
+    return rules, default
 
 
 def read_pairing(source: str) -> Pairing:
     """Read the class and race pairing from `UICharacterEditor` source text.
 
-    Each `changeRace*` method decides every class button's state. It sets the
-    button's `interactable` directly, calls the Bard helper with a constant, or
-    calls `Refresh<Class>Availability()`, which applies `RaceAllows<Class>()` to the
-    selected race. A class is allowed for that race when its button is enabled.
+    `SelectRace` enables each class button whose index `CanChooseClass` accepts for
+    the selected race. The button tables give the class and race names.
     """
     lines = source.split("\n")
-    classes = tuple(
-        dict.fromkeys(
-            match.group(1) for line in lines if (match := _CLASS_METHOD.search(line))
+    class_table = _CLASS_OPTIONS.search(source)
+    if class_table is None:
+        raise PairingUnreadableError("The classOptions table was not found.")
+    classes = tuple(_CLASS_OPTION.findall(class_table.group(1)))
+    race_table = _RACE_OPTIONS.search(source)
+    if race_table is None:
+        raise PairingUnreadableError("The raceOptions table was not found.")
+    races = _RACE_OPTION.findall(race_table.group(1))
+    if not classes or not races:
+        raise PairingUnreadableError("The class or race table is empty.")
+
+    rules, default = _class_rules(lines)
+    unknown = sorted(index for index in rules if index >= len(classes))
+    if unknown:
+        raise PairingUnreadableError(
+            f"CanChooseClass names class indexes without a button: {unknown}."
         )
-    )
-    if not classes:
-        raise PairingUnreadableError("No changeClass method was found.")
 
-    starts = [
-        (index, match.group(1))
-        for index, line in enumerate(lines)
-        if (match := _RACE_METHOD.search(line))
-    ]
-    if not starts:
-        raise PairingUnreadableError("No changeRace method was found.")
-
-    rules: dict[str, frozenset[str]] = {}
-    classes_by_race: dict[str, list[str]] = {}
-    for index, suffix in starts:
-        race = race_identifier(suffix)
-        body = "\n".join(_member_body(lines, index))
-        states = {name: state == "true" for name, state in _BUTTON_STATE.findall(body)}
-        bard_state = _BARD_STATE.search(body)
-        if bard_state is not None:
-            states["Bard"] = bard_state.group(1) == "true"
-        for name in _REFRESH_STATE.findall(body):
-            if name not in rules:
-                rules[name] = _races_allowed(lines, name)
-            states[name] = race in rules[name]
-
-        missing = [name for name in classes if name not in states]
-        if missing:
-            raise PairingUnreadableError(
-                f"changeRace{suffix} does not set {', '.join(missing)}."
-            )
-
-        classes_by_race[race] = [name for name in classes if states[name]]
-
+    classes_by_race = {
+        race_identifier(race): [
+            name
+            for index, name in enumerate(classes)
+            if rules.get(index, default)(race)
+        ]
+        for race in races
+    }
     races_by_class = {
         name: sorted(
             race for race, allowed in classes_by_race.items() if name in allowed
@@ -184,16 +242,20 @@ def compare(published: dict[str, list[str]], pairing: Pairing) -> list[str]:
     """Differences between published races per class and the game's own rule.
 
     Returns one message for each class that disagrees. An empty list means the
-    published table matches the game.
+    published table matches the game. A class no race may choose needs no entry.
     """
     problems: list[str] = []
     for name in pairing.classes:
-        if name not in published:
-            problems.append(f"{name}: absent from the published table")
-            continue
         expected = set(pairing.races_by_class[name])
+        if name not in published:
+            if expected:
+                problems.append(f"{name}: absent from the published table")
+            continue
         actual = set(published[name])
         if expected == actual:
+            continue
+        if not expected:
+            problems.append(f"{name}: the character creator offers it to no race")
             continue
         missing = sorted(expected - actual)
         extra = sorted(actual - expected)
@@ -206,4 +268,13 @@ def compare(published: dict[str, list[str]], pairing: Pairing) -> list[str]:
 
     for name in sorted(set(published) - set(pairing.classes)):
         problems.append(f"{name}: not a class the game defines")
+    unoffered = {
+        name.lower() for name in pairing.classes if not pairing.races_by_class[name]
+    }
+    if unoffered != UNOFFERED_CLASS_IDS:
+        problems.append(
+            "UNOFFERED_CLASS_IDS lists "
+            f"{', '.join(sorted(UNOFFERED_CLASS_IDS)) or 'nothing'}, the creator hides "
+            f"{', '.join(sorted(unoffered)) or 'nothing'}"
+        )
     return problems

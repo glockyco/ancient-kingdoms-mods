@@ -94,9 +94,9 @@
       <Calculation calculation={block.calculation} />
     </div>
   {/each}
-  <!-- Source: server-scripts/Combat.cs:758-767,955-972 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
+  <!-- Source: server-scripts/Combat.cs:769-778,978-998 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
   {#if skill.is_manaburn_skill}
-    <!-- Source: server-scripts/Combat.cs:787-790,947-986 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
+    <!-- Source: server-scripts/Combat.cs:798-801,970-1011 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
     <p class="text-muted-foreground">
       This skill bypasses avoidance, Armor Class and resistance. It still gets
       random variance, Combat Advantage, the level adjustment and critical hits.
@@ -108,7 +108,7 @@
       </a>.
     </p>
   {:else if damageMechanics}
-    <!-- Source: server-scripts/Combat.cs:308-320,955-972,1713-1754 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
+    <!-- Source: server-scripts/Combat.cs:309-325,978-998,1779-1820 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
     <p class="text-muted-foreground">
       {#if damageMechanics.avoidance === "block"}
         The target's Armor Class reduces this damage by {DEFENSE_RATES.reductionPerPoint}
@@ -147,7 +147,7 @@
     </p>
   {/if}
   {#if skill.followup_default_attack && skill.skill_type === "target_damage" && skill.player_classes.includes("rogue")}
-    <!-- Source: server-scripts/TargetDamageSkill.cs:167-195 — Master Poisoner changes the Rogue auto attack's damage type before damage is computed. -->
+    <!-- Source: server-scripts/TargetDamageSkill.cs:172-200 — Master Poisoner changes the Rogue auto attack's damage type before damage is computed. -->
     <p class="text-muted-foreground">
       With <a
         href="/skills/master_poisoner"

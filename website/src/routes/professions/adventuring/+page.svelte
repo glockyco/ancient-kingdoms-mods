@@ -461,7 +461,7 @@
       </div>
       {#if hasClassRewards}
         <div class="flex flex-wrap gap-1">
-          <!-- Source: server-scripts/ScriptableQuest.cs:142-176 — quest rewards cover all eight playable classes -->
+          <!-- Source: server-scripts/ScriptableQuest.cs:144-177 — quest rewards cover all eight playable classes -->
           {#each ALL_CLASS_IDS as playerClass (playerClass)}
             {@const config = CLASS_CONFIG[playerClass]}
             <button

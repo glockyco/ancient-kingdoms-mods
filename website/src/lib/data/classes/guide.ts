@@ -18,12 +18,12 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Taking off your shield immediately ends Relentless Guard and Avatar of War.",
         source:
-          "Source: server-scripts/PlayerEquipment.cs:418-424 — shield removal clears both buffs",
+          "Source: server-scripts/PlayerEquipment.cs:423-429 — shield removal clears both buffs",
       },
       {
         text: "You gain Rage when your auto attacks deal damage and when a single-target physical melee hit damages you.",
         source:
-          "Source: server-scripts/Combat.cs:1150-1165,1533-1539,1457-1461 — Rage gain from targeted physical melee hits and auto attacks",
+          "Source: server-scripts/Combat.cs:1585-1600,1297-1303,1533-1537 — Rage gain from targeted physical melee hits and auto attacks",
         href: "/mechanics/combat#rage-generation",
         linkText: "Rage Formulas",
       },
@@ -72,7 +72,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "You cannot cast Spirit of Wolf in a dungeon, and entering a dungeon ends it.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:989-993,1234-1237; server-scripts/Player.cs:6158-6164 — dungeon casting restriction and buff removal",
+          "Source: server-scripts/PlayerSkills.cs:1484-1488,1735-1738; server-scripts/Player.cs:6214-6220 — dungeon casting restriction and buff removal",
       },
       {
         text: "Companion Spirit cannot summon its bear while you already have an active pet.",
@@ -92,7 +92,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your bow goes in the off-hand slot. Your main-hand weapon stays available for melee skills.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:120-143; server-scripts/PlayerEquipment.cs:847-890 — bow slot and main-hand weapon",
+        "Source: server-scripts/ScriptableSkill.cs:120-147; server-scripts/PlayerEquipment.cs:852-895 — bow slot and main-hand weapon",
     },
     rules: [
       {
@@ -118,18 +118,18 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a second weapon. Weapon skills still need a weapon in your main hand.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:782-787,824-829; server-scripts/ScriptableSkill.cs:139-143 — dual wield and main-hand check",
+        "Source: server-scripts/PlayerEquipment.cs:787-792,829-834; server-scripts/ScriptableSkill.cs:143-147 — dual wield and main-hand check",
     },
     rules: [
       {
         text: "Rogue skills need a light one-handed weapon, such as a dagger or spear, in your main hand.",
         source:
-          "Source: server-scripts/ScriptableSkill.cs:102-145 — a required weapon category prevents casting with the wrong weapon",
+          "Source: server-scripts/ScriptableSkill.cs:102-149 — a required weapon category prevents casting with the wrong weapon",
       },
       {
         text: "Rage does not regenerate on its own. You gain it when your auto attacks deal damage and when a single-target physical melee hit damages you. Passive skills and buffs can add regeneration.",
         source:
-          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:463-481; server-scripts/Combat.cs:1150-1165,1533-1539,1457-1461 — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
+          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:463-481; server-scripts/Combat.cs:1585-1600,1297-1303,1533-1537 — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
         href: "/mechanics/character#resources",
         linkText: "Resource Rules",
       },
@@ -150,19 +150,19 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Mystic Spark costs no Mana and gives back 35% of its damage as Mana, rounded down. Damage beyond the target's remaining Hit Points does not count.",
         source:
-          "Source: server-scripts/Combat.cs:1292-1300,1301-1350 — Mystic Spark caps mana return by target health and restores it before ward absorption",
+          "Source: server-scripts/Combat.cs:1341-1349,1350-1384 — Mystic Spark caps mana return by target health and restores it before ward absorption",
       },
       {
         text: "Mana Shield spends 1 Mana per damage point absorbed. Damage beyond your remaining Mana reaches your Hit Points and ends the shield.",
         source:
-          "Source: server-scripts/Combat.cs:1351-1381 — mana.current >= num absorbs damage without removal; insufficient mana removes Mana Shield",
+          "Source: server-scripts/Combat.cs:1385-1415 — mana.current >= num absorbs damage without removal; insufficient mana removes Mana Shield",
         href: "/skills/mana_shield",
         linkText: "Mana Shield",
       },
       {
         text: "Damaging a target that Enthrall put to sleep wakes it up.",
         source:
-          "Source: server-scripts/Combat.cs:848-853; server-scripts/Skills.cs:1694-1711 — damage ends movement-lock sleep effects",
+          "Source: server-scripts/Combat.cs:871-876; server-scripts/Skills.cs:1715-1732 — damage ends movement-lock sleep effects",
       },
     ],
   },
@@ -175,20 +175,20 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds your instrument. Songs need it, so you cannot use a two-handed weapon.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:130-138; server-scripts/EquipmentItem.cs:119-137,146-160 — instrument casting and two-handed restriction",
+        "Source: server-scripts/ScriptableSkill.cs:134-142; server-scripts/EquipmentItem.cs:119-137,146-160 — instrument casting and two-handed restriction",
     },
     rules: [
       {
         text: "You can keep two songs active at once. Polyphony removes this limit.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:1858-1873 — base two-song limit plus passive slots, removed by an unlimited passive",
+          "Source: server-scripts/PlayerSkills.cs:2363-2378 — base two-song limit plus passive slots, removed by an unlimited passive",
         href: "/mechanics/bard#songs",
         linkText: "Song Rules",
       },
       {
         text: "Without Polyphony, a new song replaces the oldest one when both slots are full.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:1533-1567 — active songs refresh or displace the oldest while a limit applies",
+          "Source: server-scripts/PlayerSkills.cs:2038-2072 — active songs refresh or displace the oldest while a limit applies",
       },
       {
         text: "Virtuosity and Final Cadence need at least three active songs, so they require Polyphony.",
