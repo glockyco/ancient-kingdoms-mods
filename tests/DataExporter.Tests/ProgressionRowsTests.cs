@@ -107,11 +107,19 @@ public sealed class ProgressionRowsTests
     [Fact]
     public void AnUnmodelledRuntimeClassIsRefused()
     {
-        var classes = Classes.Append("paladin");
+        var classes = Classes.Append("monk");
 
         var error = Assert.Throws<InvalidOperationException>(() =>
             ProgressionRows.Create(50, 200, classes));
 
-        Assert.Contains("unexpected: paladin", error.Message, StringComparison.Ordinal);
+        Assert.Contains("unexpected: monk", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AClassTheCreatorDoesNotOfferGetsNoProgression()
+    {
+        var progression = ProgressionRows.Create(50, 200, Classes.Append("paladin"));
+
+        Assert.DoesNotContain(progression.class_levels, row => row.class_id == "paladin");
     }
 }

@@ -1,6 +1,38 @@
 {
   "hidden_crafting": {},
   "removed": {
+    "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"11_iron_for_a_doorstop\\\"]\",\"complete\",\"always\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"11_iron_for_a_doorstop\"]"
+      ]
+    },
+    "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"3_seven_at_the_hearth\\\"]\",\"complete\",\"always\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"3_seven_at_the_hearth\"]"
+      ]
+    },
+    "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"5_a_hinge_of_gold\\\"]\",\"complete\",\"always\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"5_a_hinge_of_gold\"]"
+      ]
+    },
+    "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"7_what_the_cold_kept\\\"]\",\"complete\",\"always\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"7_what_the_cold_kept\"]"
+      ]
+    },
     "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"recipe\\\",\\\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\\\"]\",\"attempt\",\"always\"]": {
       "mechanism": "cascade",
       "pass": 0,
@@ -47,6 +79,62 @@
       "reason": "required definition parent was removed",
       "via": [
         "acquisition_methods:[\"method\",\"recipe\",\"665f1029cc89813401173e837be3544ba5a357c6841575d566b69b3e279eeaf8\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"11_iron_for_a_doorstop\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"11_iron_for_a_doorstop\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"3_seven_at_the_hearth\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"3_seven_at_the_hearth\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"3_seven_at_the_hearth\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",1]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"3_seven_at_the_hearth\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"5_a_hinge_of_gold\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"5_a_hinge_of_gold\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"5_a_hinge_of_gold\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",1]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"5_a_hinge_of_gold\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"7_what_the_cold_kept\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"7_what_the_cold_kept\\\"]\",\"complete\",\"always\"]"
+      ]
+    },
+    "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"quest_complete\\\\\\\",\\\\\\\"7_what_the_cold_kept\\\\\\\"]\\\",\\\"complete\\\",\\\"always\\\"]\",1]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"7_what_the_cold_kept\\\"]\",\"complete\",\"always\"]"
       ]
     },
     "acquisition_inputs:[\"input\",\"[\\\"cost\\\",\\\"[\\\\\\\"method\\\\\\\",\\\\\\\"recipe\\\\\\\",\\\\\\\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\\\\\\\"]\\\",\\\"attempt\\\",\\\"always\\\"]\",0]": {
@@ -113,6 +201,230 @@
         "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"recipe\\\",\\\"665f1029cc89813401173e837be3544ba5a357c6841575d566b69b3e279eeaf8\\\"]\",\"attempt\",\"always\"]"
       ]
     },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"10_the_other_side_of_the_gate\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"10_the_other_side_of_the_gate\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"11_iron_for_a_doorstop\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"11_iron_for_a_doorstop\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"12_a_breach_for_the_living\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"12_a_breach_for_the_living\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"13_one_share_unclaimed\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"13_one_share_unclaimed\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"14_until_the_last_comes_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"14_until_the_last_comes_home\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"1_a_light_facing_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"1_a_light_facing_home\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"2_the_last_wagon\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"2_the_last_wagon\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"3_seven_at_the_hearth\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"3_seven_at_the_hearth\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"4_a_paladins_rest\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"4_a_paladins_rest\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"5_a_hinge_of_gold\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"5_a_hinge_of_gold\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"6_tracks_beside_the_sled\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"6_tracks_beside_the_sled\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"7_what_the_cold_kept\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"7_what_the_cold_kept\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"8_names_beneath_the_ice\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"8_names_beneath_the_ice\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_accept\",\"9_the_physicians_hand\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_accept\",\"9_the_physicians_hand\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"10_the_other_side_of_the_gate\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"10_the_other_side_of_the_gate\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"11_iron_for_a_doorstop\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"11_iron_for_a_doorstop\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"12_a_breach_for_the_living\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"12_a_breach_for_the_living\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"13_one_share_unclaimed\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"13_one_share_unclaimed\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"14_until_the_last_comes_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"14_until_the_last_comes_home\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"1_a_light_facing_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"1_a_light_facing_home\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"2_the_last_wagon\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"2_the_last_wagon\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"3_seven_at_the_hearth\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"3_seven_at_the_hearth\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"4_a_paladins_rest\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"4_a_paladins_rest\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"5_a_hinge_of_gold\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"5_a_hinge_of_gold\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"6_tracks_beside_the_sled\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"6_tracks_beside_the_sled\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"7_what_the_cold_kept\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"7_what_the_cold_kept\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"8_names_beneath_the_ice\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"8_names_beneath_the_ice\"]"
+      ]
+    },
+    "acquisition_methods:[\"method\",\"quest_complete\",\"9_the_physicians_hand\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_quest_details:[\"method\",\"quest_complete\",\"9_the_physicians_hand\"]"
+      ]
+    },
     "acquisition_methods:[\"method\",\"recipe\",\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\"]": {
       "mechanism": "cascade",
       "pass": 0,
@@ -135,6 +447,14 @@
       "reason": "required definition parent was removed",
       "via": [
         "acquisition_recipe_details:[\"method\",\"recipe\",\"665f1029cc89813401173e837be3544ba5a357c6841575d566b69b3e279eeaf8\"]"
+      ]
+    },
+    "acquisition_outputs:[\"output\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"14_until_the_last_comes_home\\\"]\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"14_until_the_last_comes_home\"]"
       ]
     },
     "acquisition_outputs:[\"output\",\"[\\\"method\\\",\\\"recipe\\\",\\\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\\\"]\",0]": {
@@ -353,6 +673,454 @@
         "acquisition_methods:[\"method\",\"recipe\",\"665f1029cc89813401173e837be3544ba5a357c6841575d566b69b3e279eeaf8\"]"
       ]
     },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"10_the_other_side_of_the_gate\\\"]\",\"zink_firegaze\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"10_the_other_side_of_the_gate\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"11_iron_for_a_doorstop\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"11_iron_for_a_doorstop\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"12_a_breach_for_the_living\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"12_a_breach_for_the_living\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"13_one_share_unclaimed\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"13_one_share_unclaimed\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"14_until_the_last_comes_home\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"14_until_the_last_comes_home\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"1_a_light_facing_home\\\"]\",\"nekhala_goldenshield\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"1_a_light_facing_home\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"2_the_last_wagon\\\"]\",\"regal_shutsk\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"2_the_last_wagon\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"3_seven_at_the_hearth\\\"]\",\"regal_shutsk\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"3_seven_at_the_hearth\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"4_a_paladins_rest\\\"]\",\"nekhala_goldenshield\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"4_a_paladins_rest\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"5_a_hinge_of_gold\\\"]\",\"harbid_mudshoulder\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"5_a_hinge_of_gold\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"6_tracks_beside_the_sled\\\"]\",\"harbid_mudshoulder\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"6_tracks_beside_the_sled\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"7_what_the_cold_kept\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"7_what_the_cold_kept\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"8_names_beneath_the_ice\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"8_names_beneath_the_ice\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_accept\\\",\\\"9_the_physicians_hand\\\"]\",\"zink_firegaze\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_accept\",\"9_the_physicians_hand\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"10_the_other_side_of_the_gate\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"10_the_other_side_of_the_gate\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"11_iron_for_a_doorstop\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"11_iron_for_a_doorstop\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"12_a_breach_for_the_living\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"12_a_breach_for_the_living\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"13_one_share_unclaimed\\\"]\",\"krazhiss\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"13_one_share_unclaimed\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"14_until_the_last_comes_home\\\"]\",\"nekhala_goldenshield\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"14_until_the_last_comes_home\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"1_a_light_facing_home\\\"]\",\"regal_shutsk\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"1_a_light_facing_home\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"2_the_last_wagon\\\"]\",\"regal_shutsk\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"2_the_last_wagon\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"3_seven_at_the_hearth\\\"]\",\"nekhala_goldenshield\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"3_seven_at_the_hearth\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"4_a_paladins_rest\\\"]\",\"harbid_mudshoulder\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"4_a_paladins_rest\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"5_a_hinge_of_gold\\\"]\",\"harbid_mudshoulder\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"5_a_hinge_of_gold\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"6_tracks_beside_the_sled\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"6_tracks_beside_the_sled\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"7_what_the_cold_kept\\\"]\",\"maeri_sunstripe\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"7_what_the_cold_kept\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"8_names_beneath_the_ice\\\"]\",\"zink_firegaze\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"8_names_beneath_the_ice\"]"
+      ]
+    },
+    "acquisition_providers_npcs:[\"provider\",\"npcs\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"9_the_physicians_hand\\\"]\",\"zink_firegaze\",null]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_methods:[\"method\",\"quest_complete\",\"9_the_physicians_hand\"]"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"10_the_other_side_of_the_gate\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"11_iron_for_a_doorstop\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"12_a_breach_for_the_living\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"13_one_share_unclaimed\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"14_until_the_last_comes_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"1_a_light_facing_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:1_a_light_facing_home"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"2_the_last_wagon\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"3_seven_at_the_hearth\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"4_a_paladins_rest\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"5_a_hinge_of_gold\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"6_tracks_beside_the_sled\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"7_what_the_cold_kept\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"8_names_beneath_the_ice\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_accept\",\"9_the_physicians_hand\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"10_the_other_side_of_the_gate\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"11_iron_for_a_doorstop\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"12_a_breach_for_the_living\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"13_one_share_unclaimed\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"14_until_the_last_comes_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"1_a_light_facing_home\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:1_a_light_facing_home"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"2_the_last_wagon\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"3_seven_at_the_hearth\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"4_a_paladins_rest\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"5_a_hinge_of_gold\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"6_tracks_beside_the_sled\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"7_what_the_cold_kept\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"8_names_beneath_the_ice\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "acquisition_quest_details:[\"method\",\"quest_complete\",\"9_the_physicians_hand\"]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
     "acquisition_recipe_details:[\"method\",\"recipe\",\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\"]": {
       "mechanism": "cascade",
       "pass": 0,
@@ -553,6 +1321,14 @@
         "items:deathcallers_phylactery"
       ]
     },
+    "item_class_requirements:[\"item_class\",\"drazzarks_lantern_heart\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "items:drazzarks_lantern_heart"
+      ]
+    },
     "item_class_requirements:[\"item_class\",\"imperial_marshals_seal\",0]": {
       "mechanism": "cascade",
       "pass": 6,
@@ -609,6 +1385,14 @@
         "items:sanctified_reliquary"
       ]
     },
+    "item_class_requirements:[\"item_class\",\"unpowered_lastlight\",0]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "items:unpowered_lastlight"
+      ]
+    },
     "items:chaos_token": {
       "mechanism": "ignore_journal",
       "reason": "the game marks the item ignore_journal"
@@ -618,6 +1402,10 @@
       "reason": "the game marks the item ignore_journal"
     },
     "items:divine_essence": {
+      "mechanism": "ignore_journal",
+      "reason": "the game marks the item ignore_journal"
+    },
+    "items:drazzarks_lantern_heart": {
       "mechanism": "ignore_journal",
       "reason": "the game marks the item ignore_journal"
     },
@@ -705,6 +1493,14 @@
       "mechanism": "ignore_journal",
       "reason": "the game marks the item ignore_journal"
     },
+    "items:unpowered_lastlight": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "acquisition_outputs:[\"output\",\"[\\\"method\\\",\\\"quest_complete\\\",\\\"14_until_the_last_comes_home\\\"]\",0]"
+      ]
+    },
     "items:valaark_ancient_coin": {
       "mechanism": "ignore_journal",
       "reason": "the game marks the item ignore_journal"
@@ -712,6 +1508,230 @@
     "items:valaarks_corrupted_seal": {
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"
+    },
+    "npc_quest_memberships:[\"quest_member\",\"harbid_mudshoulder\",\"complete\",25]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"harbid_mudshoulder\",\"complete\",26]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"harbid_mudshoulder\",\"offer\",26]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"harbid_mudshoulder\",\"offer\",27]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"complete\",5]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"complete\",7]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"complete\",8]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"offer\",6]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"offer\",8]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"krazhiss\",\"offer\",9]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"complete\",16]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"complete\",17]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"complete\",19]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"offer\",17]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"offer\",18]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"maeri_sunstripe\",\"offer\",20]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"nekhala_goldenshield\",\"complete\",17]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"nekhala_goldenshield\",\"complete\",19]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"nekhala_goldenshield\",\"offer\",16]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:1_a_light_facing_home"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"nekhala_goldenshield\",\"offer\",18]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"regal_shutsk\",\"complete\",5]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:1_a_light_facing_home"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"regal_shutsk\",\"complete\",6]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"regal_shutsk\",\"offer\",6]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"regal_shutsk\",\"offer\",7]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"zink_firegaze\",\"complete\",7]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"zink_firegaze\",\"complete\",8]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"zink_firegaze\",\"offer\",8]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "npc_quest_memberships:[\"quest_member\",\"zink_firegaze\",\"offer\",9]": {
+      "mechanism": "cascade",
+      "pass": 0,
+      "reason": "required definition parent was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
     },
     "npc_skills:[\"npc_skill\",\"ambient_adventurer\",0]": {
       "mechanism": "cascade",
@@ -729,13 +1749,1021 @@
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"
     },
+    "quest_book_requirements:[\"quest_fact\",\"book_requirements\",\"10_the_other_side_of_the_gate\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"11_iron_for_a_doorstop\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"11_iron_for_a_doorstop\",0]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"14_until_the_last_comes_home\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"14_until_the_last_comes_home\",0]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"3_seven_at_the_hearth\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",0]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"3_seven_at_the_hearth\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",1]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"5_a_hinge_of_gold\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"5_a_hinge_of_gold\",0]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"5_a_hinge_of_gold\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"5_a_hinge_of_gold\",1]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"7_what_the_cold_kept\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",0]"
+      ]
+    },
+    "quest_objective_items:[\"objective\",\"7_what_the_cold_kept\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",1]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"10_the_other_side_of_the_gate\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",0]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"10_the_other_side_of_the_gate\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",1]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"10_the_other_side_of_the_gate\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"10_the_other_side_of_the_gate\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"11_iron_for_a_doorstop\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"11_iron_for_a_doorstop\",1]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"12_a_breach_for_the_living\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"13_one_share_unclaimed\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"13_one_share_unclaimed\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"14_until_the_last_comes_home\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"14_until_the_last_comes_home\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"2_the_last_wagon\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"2_the_last_wagon\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"2_the_last_wagon\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"2_the_last_wagon\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"3_seven_at_the_hearth\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"3_seven_at_the_hearth\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"4_a_paladins_rest\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"4_a_paladins_rest\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"4_a_paladins_rest\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"4_a_paladins_rest\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"6_tracks_beside_the_sled\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"6_tracks_beside_the_sled\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"7_what_the_cold_kept\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"8_names_beneath_the_ice\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"8_names_beneath_the_ice\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"9_the_physicians_hand\",2]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"9_the_physicians_hand\",2]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"9_the_physicians_hand\",3]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"9_the_physicians_hand\",3]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"9_the_physicians_hand\",4]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"9_the_physicians_hand\",4]"
+      ]
+    },
+    "quest_objective_locations:[\"objective\",\"9_the_physicians_hand\",5]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"9_the_physicians_hand\",5]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"12_a_breach_for_the_living\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"12_a_breach_for_the_living\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",1]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"13_one_share_unclaimed\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"13_one_share_unclaimed\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"2_the_last_wagon\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"2_the_last_wagon\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"4_a_paladins_rest\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"4_a_paladins_rest\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"6_tracks_beside_the_sled\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"6_tracks_beside_the_sled\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"8_names_beneath_the_ice\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",0]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"8_names_beneath_the_ice\",1]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",1]"
+      ]
+    },
+    "quest_objective_monsters:[\"objective\",\"9_the_physicians_hand\",0]": {
+      "mechanism": "cascade",
+      "pass": 6,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quest_objectives:[\"objective\",\"9_the_physicians_hand\",0]"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"10_the_other_side_of_the_gate\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"11_iron_for_a_doorstop\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"11_iron_for_a_doorstop\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"12_a_breach_for_the_living\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"13_one_share_unclaimed\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"13_one_share_unclaimed\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"14_until_the_last_comes_home\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"14_until_the_last_comes_home\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"2_the_last_wagon\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"2_the_last_wagon\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"2_the_last_wagon\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"3_seven_at_the_hearth\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"4_a_paladins_rest\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"4_a_paladins_rest\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"4_a_paladins_rest\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"5_a_hinge_of_gold\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"5_a_hinge_of_gold\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"6_tracks_beside_the_sled\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"6_tracks_beside_the_sled\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"7_what_the_cold_kept\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",1]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"8_names_beneath_the_ice\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"9_the_physicians_hand\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"9_the_physicians_hand\",2]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"9_the_physicians_hand\",3]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"9_the_physicians_hand\",4]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_objectives:[\"objective\",\"9_the_physicians_hand\",5]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"10_the_other_side_of_the_gate\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:10_the_other_side_of_the_gate"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"11_iron_for_a_doorstop\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"12_a_breach_for_the_living\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:12_a_breach_for_the_living"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"13_one_share_unclaimed\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:13_one_share_unclaimed"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"14_until_the_last_comes_home\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"2_the_last_wagon\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:2_the_last_wagon"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"3_seven_at_the_hearth\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"4_a_paladins_rest\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:4_a_paladins_rest"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"5_a_hinge_of_gold\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"6_tracks_beside_the_sled\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:6_tracks_beside_the_sled"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"7_what_the_cold_kept\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"8_names_beneath_the_ice\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:8_names_beneath_the_ice"
+      ]
+    },
+    "quest_predecessors:[\"quest_fact\",\"predecessors\",\"9_the_physicians_hand\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:9_the_physicians_hand"
+      ]
+    },
+    "quest_profession_requirements:[\"quest_fact\",\"profession_requirements\",\"11_iron_for_a_doorstop\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:11_iron_for_a_doorstop"
+      ]
+    },
+    "quest_profession_requirements:[\"quest_fact\",\"profession_requirements\",\"3_seven_at_the_hearth\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:3_seven_at_the_hearth"
+      ]
+    },
+    "quest_profession_requirements:[\"quest_fact\",\"profession_requirements\",\"5_a_hinge_of_gold\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:5_a_hinge_of_gold"
+      ]
+    },
+    "quest_profession_requirements:[\"quest_fact\",\"profession_requirements\",\"7_what_the_cold_kept\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:7_what_the_cold_kept"
+      ]
+    },
+    "quest_reward_slots:[\"quest_reward\",\"14_until_the_last_comes_home\",0]": {
+      "mechanism": "cascade",
+      "pass": 5,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "quests:14_until_the_last_comes_home"
+      ]
+    },
+    "quests:10_the_other_side_of_the_gate": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:11_iron_for_a_doorstop": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:12_a_breach_for_the_living": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:13_one_share_unclaimed": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:14_until_the_last_comes_home": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:1_a_light_facing_home": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:2_the_last_wagon": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:3_seven_at_the_hearth": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:4_a_paladins_rest": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:5_a_hinge_of_gold": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:6_tracks_beside_the_sled": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:7_what_the_cold_kept": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:8_names_beneath_the_ice": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "quests:9_the_physicians_hand": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"aegis_of_light\",0]": {
+      "mechanism": "cascade",
+      "pass": 8,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "skills:aegis_of_light"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"aura_of_retribution\",0]": {
+      "mechanism": "cascade",
+      "pass": 1,
+      "reason": "every member it is composed of was removed",
+      "via": [
+        "skills:aura_of_retribution"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"aura_of_sanctuary\",0]": {
+      "mechanism": "cascade",
+      "pass": 1,
+      "reason": "every member it is composed of was removed",
+      "via": [
+        "skills:aura_of_sanctuary"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"chorus_of_mercy\",0]": {
+      "mechanism": "cascade",
+      "pass": 8,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "skills:chorus_of_mercy"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"dawncleave\",0]": {
+      "mechanism": "cascade",
+      "pass": 1,
+      "reason": "every member it is composed of was removed",
+      "via": [
+        "skills:dawncleave"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"divine_sacrifice\",0]": {
+      "mechanism": "cascade",
+      "pass": 9,
+      "reason": "every source that made it reachable was removed",
+      "via": [
+        "skills:divine_sacrifice"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"last_sanctuary\",0]": {
+      "mechanism": "cascade",
+      "pass": 1,
+      "reason": "every member it is composed of was removed",
+      "via": [
+        "skills:last_sanctuary"
+      ]
+    },
+    "skill_predecessors:[\"skill_predecessor\",\"sunsteel_verdict\",0]": {
+      "mechanism": "cascade",
+      "pass": 1,
+      "reason": "every member it is composed of was removed",
+      "via": [
+        "skills:sunsteel_verdict"
+      ]
+    },
+    "skills:aegis_of_light": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:aura_of_devotion": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:aura_of_mercy": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:aura_of_retribution": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:aura_of_sanctuary": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:beacon_strike": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:brand_of_censure": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:chorus_of_mercy": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:consecration": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:dawncleave": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:divine_resonance": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:divine_sacrifice": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:hallowed_edge": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:hold_the_line": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:intercession": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:keeper_of_the_flame": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:kindled_mercy": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:last_sanctuary": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:lay_on_hands": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:merciful_light": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
     "skills:new_skill_placeholder": {
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"
+    },
+    "skills:oath_strike": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:radiant_reprisal": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:rekindle": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:shield_of_judgment": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:shield_rebuke": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:sunsteel_verdict": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:vigil_of_dawn": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
+    "skills:vow_of_valor": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
     }
   },
   "snapshot": {
-    "game_version": "0.10.7.0",
+    "game_version": "0.10.7.4",
     "keys": "placement"
   },
   "suppressed_positions": {

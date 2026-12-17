@@ -12,6 +12,9 @@ public static class ProgressionRows
         "warrior", "ranger", "cleric", "rogue", "wizard", "druid", "bard", "necromancer",
     };
 
+    // Source: server-scripts/UICharacterEditor.cs:CanChooseClass — the character creator offers Paladin to no race, so no character has its progression.
+    private static readonly string[] UnofferedClassIds = { "paladin" };
+
     public static ProgressionData Create(
         int maxLevel,
         int maxVeteranPoints,
@@ -25,6 +28,7 @@ public static class ProgressionRows
             throw new ArgumentNullException(nameof(runtimeClassIds));
 
         var actualClasses = runtimeClassIds.ToHashSet(StringComparer.Ordinal);
+        actualClasses.ExceptWith(UnofferedClassIds);
         var expectedClasses = ClassIds.ToHashSet(StringComparer.Ordinal);
         var missing = expectedClasses.Except(actualClasses).OrderBy(id => id).ToArray();
         var unexpected = actualClasses.Except(expectedClasses).OrderBy(id => id).ToArray();
@@ -76,14 +80,14 @@ public static class ProgressionRows
         "rogue" => Attributes(level / 3, level / 4, level / 2, level / 5, level / 6, level / 6),
         "wizard" => Attributes(level / 6, level / 5, level / 3, level / 2, level / 4, level / 6),
         "druid" => Attributes(level / 6, level / 5, level / 4, level / 3, level / 2, level / 6),
-        // Source: server-scripts/Experience.cs:319-349
+        // Source: server-scripts/Experience.cs:348-378
         "bard" => Attributes(level / 3, level / 5, level / 4, level / 6, level / 6, level / 2),
-        // Source: server-scripts/Experience.cs:232-260
+        // Source: server-scripts/Experience.cs:261-289
         "necromancer" => Attributes(level / 6, level / 3, level / 5, level / 2, level / 4, level / 6),
         _ => throw new ArgumentOutOfRangeException(nameof(classId)),
     };
 
-    // Source: server-scripts/Player.cs:5839-5872 — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
+    // Source: server-scripts/Player.cs:5863-5896 — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
     private static IReadOnlyList<RaceProgressionData> RaceStartingAttributes() =>
         new RaceProgressionData[]
         {

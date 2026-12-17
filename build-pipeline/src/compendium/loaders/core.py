@@ -12,6 +12,7 @@ from pathlib import Path
 
 from rich.console import Console
 
+from compendium.class_races import UNOFFERED_CLASS_IDS
 from compendium.db import insert_acquisition_input, insert_model, serialize_value
 from compendium.models import (
     AchievementData,
@@ -332,6 +333,9 @@ def load_classes(
     _require_export(combat_filepath)
     with open(combat_filepath, "r", encoding="utf-8") as f:
         combat_data = json.load(f)
+    combat_data = [
+        entry for entry in combat_data if entry["id"] not in UNOFFERED_CLASS_IDS
+    ]
     combat_by_id = {entry["id"]: entry for entry in combat_data}
     curated_ids = [entry["id"] for entry in data]
     combat_ids = [entry["id"] for entry in combat_data]

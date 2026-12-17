@@ -1,9 +1,11 @@
 """Build public read models after canonical normalization and redaction."""
 
+import json
 import sqlite3
 
 from rich.console import Console
 
+from compendium.class_races import UNOFFERED_CLASS_IDS
 from compendium.denormalizers import (
     acquisition,
     altars,
@@ -29,6 +31,55 @@ from compendium.redactions.config import RedactionConfig, load_redactions
 console = Console()
 
 
+def _withdraw_unoffered_classes(
+    conn: sqlite3.Connection, redactions: RedactionConfig
+) -> None:
+    """Remove what only an unoffered class has and drop the class from shared skills.
+
+    Closure removes the quests and skills that only such a class has. The staged
+    quests still name their classes, which normalization drops. The class's
+    equipment slots and its Adventurer's Guide article are removed here.
+    """
+    quests = {
+        quest_id
+        for quest_id, payload in conn.execute(
+            "SELECT id, payload FROM _acquisition_input_quests"
+        )
+        if (classes := json.loads(payload)["class_requirements"])
+        and all(name.lower() in UNOFFERED_CLASS_IDS for name in classes)
+    }
+    skills: set[str] = set()
+    for skill_id, classes_json, positions_json in conn.execute(
+        "SELECT id, player_classes, class_skill_positions FROM skills"
+    ).fetchall():
+        classes = json.loads(classes_json or "[]")
+        kept = [name for name in classes if name not in UNOFFERED_CLASS_IDS]
+        if kept == classes:
+            continue
+        if not kept:
+            skills.add(skill_id)
+            continue
+        positions = {
+            name: position
+            for name, position in json.loads(positions_json or "{}").items()
+            if name not in UNOFFERED_CLASS_IDS
+        }
+        conn.execute(
+            "UPDATE skills SET player_classes=?, class_skill_positions=? WHERE id=?",
+            (json.dumps(kept), json.dumps(positions), skill_id),
+        )
+    redactions.unoffered_class_ids = {"quests": quests, "skills": skills}
+    # Facts keyed by class rather than by a closure entity go directly.
+    for class_id in UNOFFERED_CLASS_IDS:
+        conn.execute(
+            "DELETE FROM equipment_slots WHERE owner_type='player' AND owner_id=?",
+            (class_id,),
+        )
+        conn.execute(
+            "DELETE FROM game_guide_articles WHERE id=?", (f"classes.{class_id}",)
+        )
+
+
 def run_before_closure(
     conn: sqlite3.Connection,
 ) -> tuple[RedactionConfig, dict[str, int], dict[str, int], dict[str, int]]:
@@ -51,6 +102,8 @@ def run_before_closure(
 
     # Enrich altar waves with monster boss/elite info (before altar data is read)
     altars.run_waves(conn)
+
+    _withdraw_unoffered_classes(conn, redactions)
 
     # Canonical process inputs and identified requirements must exist before
     # reachability removes any identity or scrubs a required target.

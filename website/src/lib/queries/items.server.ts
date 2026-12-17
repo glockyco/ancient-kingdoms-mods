@@ -27,7 +27,7 @@ export function getItems(): ItemListView[] {
       slot,
       backpack_slots,
       backpack_is_unique,
-      (SELECT json_group_array(CASE WHEN cr.withheld = 1 THEN 'withheld' ELSE cr.class_id END)
+      (SELECT json_group_array(CASE WHEN cr.withheld = 1 THEN 'withheld' WHEN cr.unoffered_class_name IS NOT NULL THEN 'unoffered:' || cr.unoffered_class_name ELSE cr.class_id END)
        FROM item_class_requirements cr
        WHERE cr.item_id = i.id) AS class_required,
       (SELECT MIN(d.tier) FROM acquisition_recipe_details d

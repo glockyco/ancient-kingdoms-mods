@@ -915,7 +915,8 @@ export function composeRequirements(
     const classes = matching("item_class_requirements", "item_id", item.id)
       .sort((a, b) => Number(a.ordinal) - Number(b.ordinal))
       .map((row) =>
-        row.withheld
+        // A class the creator does not offer yet has no published identity.
+        row.withheld || row.unoffered_class_name
           ? predicate(
               { kind: "withheld", reason: "unpublished_target" },
               subject,

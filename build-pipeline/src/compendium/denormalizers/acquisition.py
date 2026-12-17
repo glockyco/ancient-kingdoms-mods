@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from compendium.class_races import UNOFFERED_CLASS_IDS
+
 STAGING_FAMILIES = (
     "items",
     "skills",
@@ -430,14 +432,16 @@ class _Normalizer:
             for ordinal, class_name in enumerate(item["class_required"]):
                 if class_name.lower() == "all":
                     continue
+                unoffered = class_name.lower() in UNOFFERED_CLASS_IDS
                 _insert(
                     self.conn,
                     "item_class_requirements",
                     id=_key("item_class", item_id, ordinal),
                     item_id=item_id,
                     ordinal=ordinal,
-                    class_id=self.classes[class_name],
+                    class_id=None if unoffered else self.classes[class_name],
                     withheld=0,
+                    unoffered_class_name=class_name if unoffered else None,
                 )
         merges: dict[tuple[str, tuple[str, ...]], list[str]] = defaultdict(list)
         for item in self.items.values():
@@ -738,6 +742,7 @@ class _Normalizer:
                         self.classes[name]
                         for name in quest["class_requirements"]
                         if name.lower() != "all"
+                        and name.lower() not in UNOFFERED_CLASS_IDS
                     ],
                 ),
                 (

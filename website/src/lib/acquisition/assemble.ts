@@ -450,6 +450,14 @@ export function assembleAcquisitionModel(
       flag(row, "withheld");
       integer(row, "ordinal", 0);
       if (
+        table === "item_class_requirements" &&
+        typeof row.unoffered_class_name === "string"
+      ) {
+        if (row.withheld || row.class_id !== null)
+          dataError(row.id, "unoffered class with a class identity");
+        continue;
+      }
+      if (
         row.withheld
           ? row[definition.target] !== null
           : typeof row[definition.target] !== "string"

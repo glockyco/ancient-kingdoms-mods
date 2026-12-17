@@ -73,18 +73,23 @@ export const ALL_CLASS_IDS = [
   "necromancer",
 ] as const;
 
+/** Marks a class requirement on a class the character creator does not offer yet. */
+export const UNOFFERED_CLASS_PREFIX = "unoffered:";
+
 /**
  * Format class name for display (capitalizes first letter).
  */
 export function formatClassName(classId: string): string {
+  if (classId.startsWith(UNOFFERED_CLASS_PREFIX))
+    return `${classId.slice(UNOFFERED_CLASS_PREFIX.length)} (not playable yet)`;
   const config = CLASS_CONFIG[classId.toLowerCase() as ClassName];
   return config?.name ?? classId.charAt(0).toUpperCase() + classId.slice(1);
 }
 
 /**
  * Resource type mapping (database ID -> display name)
- * Source: server-scripts/EquipmentItem.cs:751-759, UICharacterInfo.cs:307-315 — energy is displayed as "Rage".
- * Source: server-scripts/Player.cs:1828-1842 — Bard uses an "Active Songs" counter.
+ * Source: server-scripts/EquipmentItem.cs:751-759, UICharacterInfo.cs:358-366 — energy is displayed as "Rage".
+ * Source: server-scripts/Player.cs:1843-1857 — Bard uses an "Active Songs" counter.
  */
 const RESOURCE_DISPLAY_NAMES: Record<string, string> = {
   energy: statName("rage"),

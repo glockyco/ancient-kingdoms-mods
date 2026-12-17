@@ -49,6 +49,7 @@ MECHANISM_ZONE = "unreleased_zone"
 MECHANISM_MANUAL = "manual"
 MECHANISM_JOURNAL = "ignore_journal"
 MECHANISM_CASCADE = "cascade"
+MECHANISM_UNOFFERED_CLASS = "unoffered_class"
 
 
 @dataclass
@@ -335,6 +336,17 @@ def _seeds(conn: sqlite3.Connection, redactions: RedactionConfig) -> list[Remova
                 reason="the game marks the item ignore_journal",
             )
         )
+
+    for table, ids in sorted(redactions.unoffered_class_ids.items()):
+        for entity_id in sorted(ids):
+            seeds.append(
+                Removal(
+                    table=table,
+                    entity_id=entity_id,
+                    mechanism=MECHANISM_UNOFFERED_CLASS,
+                    reason="only a class the character creator does not offer has it",
+                )
+            )
 
     for entity_id in sorted(redactions.exclude_entity_ids):
         for table in ("items", "skills", "monsters", "quests", "npcs"):

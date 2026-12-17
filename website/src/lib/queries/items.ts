@@ -133,7 +133,7 @@ export interface Item {
 }
 
 export const ITEM_DETAIL_SELECT = `SELECT i.*,
-  (SELECT json_group_array(CASE WHEN r.withheld = 1 THEN 'withheld' ELSE r.class_id END)
+  (SELECT json_group_array(CASE WHEN r.withheld = 1 THEN 'withheld' WHEN r.unoffered_class_name IS NOT NULL THEN 'unoffered:' || r.unoffered_class_name ELSE r.class_id END)
    FROM item_class_requirements r WHERE r.item_id = i.id ORDER BY r.ordinal) AS class_required,
   (SELECT MIN(d.tier) FROM acquisition_recipe_details d
    WHERE d.display_kind = 'alchemy' AND (d.declared_result_item_id = i.id OR d.declared_result_item_id = i.recipe_potion_learned_id)) AS alchemy_recipe_level_required,

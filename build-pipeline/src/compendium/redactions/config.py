@@ -45,6 +45,10 @@ class RedactionConfig:
     exclude_entity_ids: set[str] = field(default_factory=set)
     allowances: list[Allowance] = field(default_factory=list)
     challenge_policy: dict[str, frozenset[str]] = field(default_factory=dict)
+    # Quests and skills only an unoffered class has, keyed by table. The build
+    # fills it from the data, because no character can have them until the
+    # character creator offers the class.
+    unoffered_class_ids: dict[str, set[str]] = field(default_factory=dict)
 
 
 def load_redactions(config_path: Path | None = None) -> RedactionConfig:

@@ -528,6 +528,9 @@ def validate_semantics(
                     condition = " AND resource_kind='item'"
                 if ref.table == "quest_reward_slots" and ref.column == "class_id":
                     condition = " AND slot_kind='class'"
+                if ref.table == "item_class_requirements":
+                    # A class the creator does not offer is named, not identified.
+                    condition = " AND unoffered_class_name IS NULL"
                 statement = f'SELECT id FROM "{ref.table}" WHERE (("{ref.column}" IS NULL AND "{flag}"<>1) OR ("{ref.column}" IS NOT NULL AND "{flag}"<>0)){condition}'
         else:
             continue
