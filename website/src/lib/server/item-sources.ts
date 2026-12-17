@@ -288,7 +288,7 @@ export function itemSourcesFromModel(
           .filter((provider) => provider.ref.kind === "market_stalls")
           .map((provider) => provider.ref.id),
         zones: methodZones(model, method),
-        lotChance: draw.probability!,
+        stockChance: draw.probability!,
         expectedMarketHours: draw.expectedMarketHours ?? null,
         assumptions: draw.assumptions.market!,
       });

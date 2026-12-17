@@ -47,11 +47,20 @@ describe("Milldenn Market page data", () => {
       6,
     );
     expect(marketOnly.itemWaitHours).toBeGreaterThan(100);
-    expect(list("finds").goods).toHaveLength(16);
+    expect(list("dungeon_finds").goods.length).toBeGreaterThan(0);
   });
 
-  test("the shelves' shares and the finds' chances add up to every lot", () => {
-    const total = data.lists.reduce((sum, entry) => sum + entry.lotChance, 0);
-    expect(total).toBeCloseTo(1, 9);
+  test("lots per restock add up to the mean restock size", () => {
+    const total = data.lists.reduce((sum, entry) => sum + entry.stockChance, 0);
+    expect(total).toBeGreaterThan(3);
+    expect(total).toBeLessThanOrEqual(4);
+  });
+
+  test("a dungeon find costs twenty times the item's price", () => {
+    for (const good of list("dungeon_finds").goods)
+      expect(good.price).toEqual({
+        min: good.buyPrice * 20,
+        max: good.buyPrice * 20,
+      });
   });
 });

@@ -12,7 +12,8 @@ export const MARKET_LIST_NAMES: Readonly<Record<string, string>> = {
   equipment_quality_3: "Epic Equipment",
   provisions: "Food and Drink",
   sundries: "Sundries",
-  finds: "Boss Accessories",
+  finds: "Boss Equipment",
+  dungeon_finds: "Temple of Valaark and Old Valorath Equipment",
   market_finds: "Market-Only Items",
 };
 
@@ -29,10 +30,10 @@ export function marketListHref(listId: string): string {
 }
 
 /**
- * A chance per lot: one decimal from 1%, two significant digits below it, so the
+ * A chance per restock: one decimal from 1%, two significant digits below it, so the
  * rare lists keep a figure that a fixed number of decimals would round to 0.
  */
-export function formatLotChance(chance: number): string {
+export function formatStockChance(chance: number): string {
   const percent = chance * 100;
   const decimals =
     percent >= 1 ? 1 : 1 - Math.floor(Math.log10(Math.max(percent, 1e-9)));

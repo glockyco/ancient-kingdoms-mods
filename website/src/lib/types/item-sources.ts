@@ -113,7 +113,7 @@ export interface VendorSource {
 export interface MarketSource extends MarketLot {
   stallIds: readonly string[];
   zones: readonly { zone_id: string; zone_name: string }[];
-  lotChance: number;
+  stockChance: number;
   expectedMarketHours: number | null;
   assumptions: MarketDrawAssumptions;
 }

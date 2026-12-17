@@ -878,7 +878,7 @@ export function assembleAcquisitionModel(
             );
           if (classes.length) parts.push(combine("any", classes));
         }
-        // Source: server-scripts/Player.cs:16045-16086; server-scripts/TableUI.cs:71-98.
+        // Source: server-scripts/Player.cs:16132-16173; server-scripts/TableUI.cs:71-98.
         // Scribing uses Alchemy success but does not require learning the recipe.
         if (method.rule_id === "alchemy")
           parts.push(
@@ -1463,7 +1463,7 @@ export function assembleAcquisitionModel(
         listOrder: list.list_order,
         category: list.category,
         quantity,
-        price: marketLotPrice(gold.amount, quantity, definition),
+        price: marketLotPrice(gold.amount, quantity, definition, list),
       };
     }
     const outputViews = (outputsByMethod.get(id) ?? [])

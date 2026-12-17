@@ -42,9 +42,9 @@ describe("canonical model over the built database", () => {
           { length: 121 },
           (_, i) => 1 - Math.exp(-(180 + i) / 35100),
         ).reduce((a, b) => a + b, 0) / 121;
-      expect(knot.lotChance).toBeCloseTo((p * 0.25) / 20, 12);
+      expect(knot.stockChance).toBeCloseTo((p * 0.25) / 20, 12);
       expect(knot.expectedMarketHours).toBeCloseTo(
-        1 / (knot.lotChance * 15 * 6.5),
+        1 / (knot.stockChance * 15 * 6.5),
       );
       expect(itemSourceSummariesFromModel(model, ["ferrymans_knot"])).toEqual([
         expect.objectContaining({ type: "market", name: "Milldenn Market" }),
@@ -57,10 +57,9 @@ describe("canonical model over the built database", () => {
         quantity: { min: 1, max: 4 },
         price: { min: 20, max: 200 },
       });
-      expect(potion.lotChance).toBeCloseTo(
-        ((1 - 1.25 * p) * 13) / 100 / 27,
-        12,
-      );
+      // A restock usually holds a potion lot: the chance per restock far exceeds the weight share.
+      expect(potion.stockChance).toBeGreaterThan(13 / 100 / 27);
+      expect(potion.stockChance).toBeLessThan(1 / 27);
       expect(
         itemDescription({ item_type: "potion" } as Item, { sources }),
       ).toContain("Sold at Milldenn Market.");

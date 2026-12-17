@@ -386,11 +386,15 @@ function poolEntry(
 describe("market lots", () => {
   const definition = {
     id: "milldenn_market",
-    lot_seconds_min: 2,
-    lot_seconds_max: 4,
+    stock_lots_min: 2,
+    stock_lots_max: 2,
+    stock_seconds_min: 2,
+    stock_seconds_max: 4,
     find_dt_max_seconds: 4,
     find_time_constant_seconds: 12,
     market_find_factor: 1.5,
+    dungeon_find_share: 0.25,
+    find_blocks_category: 4,
     price_percent_min: 205,
     price_percent_max: 490,
   };
@@ -398,25 +402,65 @@ describe("market lots", () => {
     { id: "one", staffed_probability: 1 },
     { id: "two", staffed_probability: 0.5 },
   ];
-  const shelf = { id: "plants", kind: "shelf", weight: 3, item_count: 4 };
-  const otherShelf = { id: "ores", kind: "shelf", weight: 1, item_count: 9 };
-  const emptyShelf = { id: "empty", kind: "shelf", weight: 90, item_count: 0 };
-  const finds = { id: "finds", kind: "finds", item_count: 2 };
+  // Two equipment shelves share category 4; the epic one may only open a restock.
+  const shelf = {
+    id: "plants",
+    kind: "shelf",
+    category: 1,
+    weight: 2,
+    item_count: 4,
+  };
+  const magic = {
+    id: "magic",
+    kind: "shelf",
+    category: 4,
+    weight: 3,
+    item_count: 9,
+  };
+  const epic = {
+    id: "epic",
+    kind: "shelf",
+    category: 4,
+    weight: 1,
+    item_count: 2,
+    first_lot_only: 1,
+  };
+  const emptyShelf = {
+    id: "empty",
+    kind: "shelf",
+    category: 0,
+    weight: 90,
+    item_count: 0,
+  };
+  const finds = { id: "finds", kind: "finds", category: 5, item_count: 2 };
+  const dungeonFinds = {
+    id: "dungeon_finds",
+    kind: "dungeon_finds",
+    category: 5,
+    item_count: 1,
+    price_multiplier: 20,
+  };
   const marketFinds = {
     id: "market_finds",
     kind: "market_finds",
+    category: 5,
     item_count: 3,
   };
   const p = 1 - (Math.exp(-2 / 12) + Math.exp(-3 / 12) + Math.exp(-4 / 12)) / 3;
+  const lists = [
+    shelf,
+    magic,
+    epic,
+    emptyShelf,
+    finds,
+    dungeonFinds,
+    marketFinds,
+  ];
 
-  it("uses the mean pre-roll across integer lot times and shares it between the find lists", () => {
-    const draw = marketDrawScenario(
-      definition,
-      [shelf, otherShelf, emptyShelf, finds, marketFinds],
-      stalls,
-    );
-    expect(draw.listChance(shelf)).toBeCloseTo(((1 - 1.5 * p) * 3) / 4, 12);
-    expect(draw.listChance(finds)).toBeCloseTo(p, 12);
+  it("splits the mean find roll across integer restock times between the find lists", () => {
+    const draw = marketDrawScenario(definition, lists, stalls);
+    expect(draw.listChance(finds)).toBeCloseTo(0.75 * p, 12);
+    expect(draw.listChance(dungeonFinds)).toBeCloseTo(0.25 * p, 12);
     expect(draw.listChance(marketFinds)).toBeCloseTo(0.5 * p, 12);
     expect(draw.expectedHours(draw.listChance(marketFinds) / 3)).toBeCloseTo(
       1 / (((0.5 * p) / 3) * 1200 * 1.5),
@@ -424,30 +468,25 @@ describe("market lots", () => {
     );
   });
 
-  it.each([
-    [0, 3, 0.5],
-    [2, 0, 1],
-    [0, 0, 0],
-  ])(
-    "returns an empty find list's share to the shelves (%d, %d)",
-    (findCount, marketFindCount, retained) => {
-      const draw = marketDrawScenario(
-        definition,
-        [
-          shelf,
-          otherShelf,
-          emptyShelf,
-          { ...finds, item_count: findCount },
-          { ...marketFinds, item_count: marketFindCount },
-        ],
-        stalls,
-      );
-      expect(draw.listChance(shelf)).toBeCloseTo(
-        ((1 - retained * p) * 3) / 4,
-        12,
-      );
-    },
-  );
+  it("takes one shelf per category, keeps epic equipment first, and gives a find's restock no equipment", () => {
+    const draw = marketDrawScenario(definition, lists, stalls);
+    const none = 1 - 1.5 * p;
+    // Without a find: magic first (3/6), epic first (1/6), or plants first and
+    // then magic, because epic cannot follow.
+    expect(draw.listChance(magic)).toBeCloseTo(none * (3 / 6 + 2 / 6), 12);
+    expect(draw.listChance(epic)).toBeCloseTo(none / 6, 12);
+    expect(draw.listChance(shelf)).toBeCloseTo(1, 12);
+    expect(draw.listChance(emptyShelf)).toBe(0);
+  });
+
+  it("gives an empty dungeon list's share to boss finds", () => {
+    const draw = marketDrawScenario(
+      definition,
+      [shelf, { ...dungeonFinds, item_count: 0 }, finds],
+      stalls,
+    );
+    expect(draw.listChance(finds)).toBeCloseTo(p, 12);
+  });
 
   it("uses multiplicity and computes the expected units and total price of capped lots", async () => {
     const f = fixture();
@@ -461,8 +500,6 @@ describe("market lots", () => {
         stall_count_max: 2,
         trader_level_min: 10,
         trader_level_max: 20,
-        sold_seconds_min: 1,
-        sold_seconds_max: 2,
         corpse_seconds: 1,
         call_seconds_min: 1,
         call_seconds_max: 2,
@@ -479,17 +516,14 @@ describe("market lots", () => {
           position_x: stall_index,
           position_y: -2,
         });
-      for (const [list_order, list] of [
-        shelf,
-        otherShelf,
-        finds,
-        marketFinds,
-      ].entries())
+      const marketLists = [shelf, magic, finds, marketFinds];
+      for (const [list_order, list] of marketLists.entries())
         f.insert("market_lists", {
+          first_lot_only: 0,
+          price_multiplier: null,
           ...list,
           market_id: definition.id,
           list_order,
-          category: 1,
           shelf_index: list.kind === "shelf" ? list_order : null,
           quantity_min: list.kind === "shelf" ? 3 : 1,
           quantity_max: list.kind === "shelf" ? 7 : 1,
@@ -542,13 +576,16 @@ describe("market lots", () => {
         max: 5,
       });
       const [result] = method.probabilityResults;
-      const probability = ((((1 - 1.5 * p) * 3) / 4) * 2) / 4;
+      const probability =
+        (marketDrawScenario(definition, marketLists, stalls).listChance(shelf) *
+          2) /
+        4;
       expect(result).toMatchObject({
         event: "lot",
         assumptions: {
           market: {
             timing: "no_purchases",
-            lotSeconds: { min: 2, max: 4 },
+            stockSeconds: { min: 2, max: 4 },
             expectedStaffedStalls: 1.5,
             independentLots: false,
           },
@@ -588,10 +625,16 @@ describe("market lots", () => {
   it("caps both endpoints when the stack holds less than the smallest roll", () => {
     const quantity = marketLotQuantity({ min: 3, max: 9 }, 1);
     expect(quantity).toEqual({ min: 1, max: 1 });
-    expect(marketLotPrice(11, quantity, definition)).toEqual({
+    expect(marketLotPrice(11, quantity, definition, shelf)).toEqual({
       min: 23,
       max: 54,
     });
+  });
+
+  it("prices a dungeon find at its fixed multiple without a roll", () => {
+    expect(
+      marketLotPrice(11, { min: 1, max: 1 }, definition, dungeonFinds),
+    ).toEqual({ min: 220, max: 220 });
   });
 });
 

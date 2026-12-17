@@ -45,10 +45,10 @@ def export():
         "stall_count_max": 8,
         "trader_level_min": 10,
         "trader_level_max": 50,
-        "lot_seconds_min": 180,
-        "lot_seconds_max": 300,
-        "sold_seconds_min": 120,
-        "sold_seconds_max": 300,
+        "stock_lots_min": 3,
+        "stock_lots_max": 5,
+        "stock_seconds_min": 180,
+        "stock_seconds_max": 300,
         "corpse_seconds": 30,
         "call_seconds_min": 65,
         "call_seconds_max": 105,
@@ -58,6 +58,8 @@ def export():
         "find_dt_max_seconds": 300,
         "find_dt_first_seconds": 240,
         "market_find_factor": 1.25,
+        "dungeon_find_share": 0.05,
+        "find_blocks_category": 4,
         "buy_range": 2.4,
         "lists": [
             {
@@ -68,6 +70,8 @@ def export():
                 "weight": weight,
                 "quantity_min": minimum,
                 "quantity_max": maximum,
+                "first_lot_only": shelf == "equipment_quality_3",
+                "price_multiplier": None,
                 "item_ids": stock,
             }
             for index, (shelf, category, weight, minimum, maximum, stock) in enumerate(
@@ -83,9 +87,15 @@ def export():
                 "weight": None,
                 "quantity_min": 1,
                 "quantity_max": 1,
+                "first_lot_only": False,
+                "price_multiplier": multiplier,
                 "item_ids": [stock],
             }
-            for kind, stock in (("finds", "boss_accessory"), ("market_finds", "knot"))
+            for kind, stock, multiplier in (
+                ("finds", "boss_accessory", None),
+                ("dungeon_finds", "dungeon_crown", 20),
+                ("market_finds", "knot", None),
+            )
         ],
     }
 
@@ -98,6 +108,7 @@ def conn(tmp_path: Path) -> Iterator[Connection]:
         item("rod", buy_price=30, max_stack=1),
         item("filler", buy_price=7, max_stack=20),
         item("boss_accessory", buy_price=600, max_stack=1),
+        item("dungeon_crown", buy_price=900, max_stack=1),
         item("knot", buy_price=3600, max_stack=1),
         item("cap_reward"),
     ]
@@ -130,7 +141,7 @@ def test_market_export_round_trips_positions_rules_and_ordered_stock(conn, tmp_p
     load(conn, tmp_path)
 
     assert conn.execute("""
-        SELECT id,zone_id,sub_zone_id,fountain_x,fountain_y,lot_seconds_min,lot_seconds_max,
+        SELECT id,zone_id,sub_zone_id,fountain_x,fountain_y,stock_seconds_min,stock_seconds_max,
                price_percent_min,price_percent_max,find_time_constant_seconds,market_find_factor
         FROM market_definitions
     """).fetchall() == [
@@ -155,12 +166,15 @@ def test_market_export_round_trips_positions_rules_and_ordered_stock(conn, tmp_p
         for index, probability in enumerate((1, 1, 1, 1, 1, 0.75, 0.5, 0.25))
     ]
     assert conn.execute("""
-        SELECT kind,shelf_index,category,weight,quantity_min,quantity_max,item_count
-        FROM market_lists WHERE list_order IN (0,10,11) ORDER BY list_order
+        SELECT kind,shelf_index,category,weight,quantity_min,quantity_max,first_lot_only,
+               price_multiplier,item_count
+        FROM market_lists WHERE list_order IN (0,7,10,11,12) ORDER BY list_order
     """).fetchall() == [
-        ("shelf", 0, 0, 13, 1, 4, 3),
-        ("finds", None, 5, None, 1, 1, 1),
-        ("market_finds", None, 5, None, 1, 1, 1),
+        ("shelf", 0, 0, 13, 1, 4, 0, None, 3),
+        ("shelf", 7, 4, 1, 1, 1, 1, None, 1),
+        ("finds", None, 5, None, 1, 1, 0, None, 1),
+        ("dungeon_finds", None, 5, None, 1, 1, 0, 20, 1),
+        ("market_finds", None, 5, None, 1, 1, 0, None, 1),
     ]
     assert conn.execute("""
         SELECT ordinal,item_id FROM market_list_items WHERE list_id='potions' ORDER BY ordinal
@@ -247,6 +261,7 @@ def test_market_lots_derive_an_offer_per_item_and_stock_list(conn, tmp_path):
         )
         for identity, shelf, count, price, minimum, maximum, stack in (
             ("boss_accessory", "finds", 1, 600, 1, 1, 1),
+            ("dungeon_crown", "dungeon_finds", 1, 900, 1, 1, 1),
             ("knot", "market_finds", 1, 3600, 1, 1, 1),
             ("plant", "plants", 1, 4, 3, 9, 20),
             ("plant", "sundries", 1, 4, 1, 3, 20),
@@ -264,7 +279,7 @@ def test_market_lots_derive_an_offer_per_item_and_stock_list(conn, tmp_path):
 
 def test_market_coordinates_are_suppressed_without_losing_offers(conn, tmp_path):
     payload = export()
-    payload["lists"][-2]["item_ids"].clear()
+    payload["lists"][-3]["item_ids"].clear()
     (tmp_path / EXPORT_NAME).write_text(json.dumps(payload))
     load(conn, tmp_path)
     normalize(conn)

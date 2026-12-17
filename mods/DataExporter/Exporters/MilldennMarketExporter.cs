@@ -57,9 +57,13 @@ internal sealed class MilldennMarketExporter : BaseExporter
                 throw new InvalidOperationException($"Milldenn Market expected {ShelfIds.Length} shelves with weights, got {shelves.Length} shelves and {weights.Length} weights.");
             for (var i = 0; i < shelves.Length; i++)
                 data.lists.Add(ReadList(ShelfIds[i], MilldennMarketRows.Shelf, i,
-                    MilldennMarketRules.ShelfCategory(i), weights[i], shelves[i]));
+                    MilldennMarketRules.ShelfCategory(i), weights[i], shelves[i],
+                    firstLotOnly: i == MilldennMarketRules.FirstLotOnlyShelf));
             data.lists.Add(ReadList(MilldennMarketRows.Finds, MilldennMarketRows.Finds, null,
-                MilldennMarketRules.FindCategory, null, MilldennMarketGoods.finds));
+                MilldennMarketRules.FindCategory, null, MilldennMarketGoods.bossFinds));
+            data.lists.Add(ReadList(MilldennMarketRows.DungeonFinds, MilldennMarketRows.DungeonFinds, null,
+                MilldennMarketRules.FindCategory, null, MilldennMarketGoods.dungeonFinds,
+                priceMultiplier: MilldennMarketRules.DungeonFindPriceMultiplier));
             data.lists.Add(ReadList(MilldennMarketRows.MarketFinds, MilldennMarketRows.MarketFinds, null,
                 MilldennMarketRules.FindCategory, null, MilldennMarketGoods.marketFinds));
             MilldennMarketRows.ValidateReferences(data, items);
@@ -73,7 +77,8 @@ internal sealed class MilldennMarketExporter : BaseExporter
         WriteJson(data, "milldenn_market.json");
     }
 
-    private static MilldennMarketList ReadList(string id, string kind, int? index, int category, int? weight, NativeItems stock)
+    private static MilldennMarketList ReadList(string id, string kind, int? index, int category, int? weight, NativeItems stock,
+        bool firstLotOnly = false, int? priceMultiplier = null)
     {
         if (stock == null)
             throw new InvalidOperationException($"Milldenn Market list '{id}' is missing.");
@@ -86,7 +91,7 @@ internal sealed class MilldennMarketExporter : BaseExporter
             items.Add(SanitizeId(item.name));
         }
         var (min, max) = MilldennMarketRules.QuantityRange(category);
-        return new MilldennMarketList(id, kind, index, category, weight, min, max, items);
+        return new MilldennMarketList(id, kind, index, category, weight, min, max, firstLotOnly, priceMultiplier, items);
     }
 
     private Dictionary<string, MilldennMarketRows.Item> ReadItems()
@@ -105,7 +110,9 @@ internal sealed class MilldennMarketExporter : BaseExporter
 
     private void VerifyDraws(MilldennMarketData data, IReadOnlyDictionary<string, MilldennMarketRows.Item> items, NativeBestiary bestiary)
     {
-        const int ordinarySeeds = 8, maxSeeds = 4096;
+        // A dungeon find needs a roll in the lowest 5% of the boss find interval, so its first
+        // seed can lie far beyond the ordinary ones.
+        const int ordinarySeeds = 8, maxSeeds = 1 << 18;
         var untestedFinds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var list in data.lists)
             if (list.kind != MilldennMarketRows.Shelf && list.item_ids.Count > 0)
@@ -114,6 +121,7 @@ internal sealed class MilldennMarketExporter : BaseExporter
         for (var seed = 0; seed < maxSeeds && (seed < ordinarySeeds || untestedFinds.Count != 0); seed++)
         {
             Random.InitState(seed);
+            Random.Range(data.stock_lots_min, data.stock_lots_max + 1);
             var kind = MilldennMarketRows.FindKind(data, data.find_dt_first_seconds, Random.value);
             var coversFind = kind != null && untestedFinds.Remove(kind);
             if (seed >= ordinarySeeds && !coversFind)
@@ -129,29 +137,37 @@ internal sealed class MilldennMarketExporter : BaseExporter
     private static void VerifySeed(MilldennMarketData data, IReadOnlyDictionary<string, MilldennMarketRows.Item> items,
         NativeBestiary bestiary, int seed, int draws)
     {
-        var expected = new MilldennMarketRows.Lot[draws];
+        var expected = new MilldennMarketRows.Drawn[draws];
         MilldennMarketGoods.ResetCatalog();
         Random.InitState(seed);
         double now = 0;
         var version = 0;
         for (var i = 0; i < draws; i++)
         {
-            var lot = MilldennMarketGoods.Draw(0, version, now, bestiary, out var category);
-            if (!GameManager.cacheItems.TryGetValue(lot.itemHash, out var item) || item == null)
-                throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game returned unknown item hash {lot.itemHash}.");
-            expected[i] = new(category, SanitizeId(item.name), lot.quantity, lot.gold, lot.endsAt);
-            version = lot.version;
-            now = lot.endsAt;
+            var stock = MilldennMarketGoods.Draw(0, version, now, bestiary);
+            if (stock.Count == 0)
+                throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game drew an empty stock.");
+            var lots = new List<MilldennMarketRows.Lot>(stock.Count);
+            for (var j = 0; j < stock.Count; j++)
+            {
+                var lot = stock.lots[j];
+                if (!GameManager.cacheItems.TryGetValue(lot.itemHash, out var item) || item == null)
+                    throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game returned unknown item hash {lot.itemHash}.");
+                lots.Add(new(lot.category, SanitizeId(item.name), lot.quantity, lot.gold));
+            }
+            expected[i] = new(lots, stock.endsAt);
+            version = stock.version;
+            now = stock.endsAt;
         }
 
         MilldennMarketGoods.ResetCatalog();
         Random.InitState(seed);
-        var stock = new MilldennMarketRows.Stock();
+        var model = new MilldennMarketRows.Stock();
         now = 0;
         for (var i = 0; i < draws; i++)
         {
-            var actual = stock.Draw(data, items, now, static () => Random.value, Random.Range);
-            if (actual != expected[i])
+            var actual = model.Draw(data, items, now, static () => Random.value, Random.Range);
+            if (actual == null || !actual.Equals(expected[i]))
                 throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game {expected[i]}, model {actual}.");
             now = expected[i].EndsAt;
         }

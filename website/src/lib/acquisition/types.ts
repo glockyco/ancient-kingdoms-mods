@@ -245,7 +245,8 @@ export interface MarketDetailRow extends DataRow {
   readonly offered_item_id: string;
   readonly multiplicity: number;
 }
-export type MarketListKind = "shelf" | "finds" | "market_finds";
+export type MarketListKind =
+  "shelf" | "finds" | "dungeon_finds" | "market_finds";
 export interface MarketListRow extends DataRow {
   readonly market_id: string;
   readonly kind: MarketListKind;
@@ -570,7 +571,7 @@ export type ProbabilityTarget =
   | { kind: "gold"; delivery: "inventory" | "corpse" };
 export interface MarketDrawAssumptions {
   readonly timing: "no_purchases";
-  readonly lotSeconds: MarketRange;
+  readonly stockSeconds: MarketRange;
   readonly expectedStaffedStalls: number;
   readonly independentLots: false;
 }

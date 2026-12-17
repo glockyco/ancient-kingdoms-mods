@@ -1868,10 +1868,10 @@ CREATE TABLE market_definitions (
     stall_count_max INTEGER NOT NULL,
     trader_level_min INTEGER NOT NULL,
     trader_level_max INTEGER NOT NULL,
-    lot_seconds_min INTEGER NOT NULL,
-    lot_seconds_max INTEGER NOT NULL,
-    sold_seconds_min INTEGER NOT NULL,
-    sold_seconds_max INTEGER NOT NULL,
+    stock_lots_min INTEGER NOT NULL,
+    stock_lots_max INTEGER NOT NULL,
+    stock_seconds_min INTEGER NOT NULL,
+    stock_seconds_max INTEGER NOT NULL,
     corpse_seconds INTEGER NOT NULL,
     call_seconds_min INTEGER NOT NULL,
     call_seconds_max INTEGER NOT NULL,
@@ -1881,6 +1881,8 @@ CREATE TABLE market_definitions (
     find_dt_max_seconds INTEGER NOT NULL,
     find_dt_first_seconds INTEGER NOT NULL,
     market_find_factor REAL NOT NULL,
+    dungeon_find_share REAL NOT NULL,
+    find_blocks_category INTEGER NOT NULL,
     buy_range REAL NOT NULL
 );
 CREATE TABLE market_stalls (
@@ -1897,18 +1899,21 @@ CREATE TABLE market_stalls (
 CREATE TABLE market_lists (
     id TEXT PRIMARY KEY,
     market_id TEXT NOT NULL REFERENCES market_definitions(id),
-    kind TEXT NOT NULL CHECK (kind IN ('shelf','finds','market_finds')),
+    kind TEXT NOT NULL CHECK (kind IN ('shelf','finds','dungeon_finds','market_finds')),
     list_order INTEGER NOT NULL CHECK (list_order >= 0),
     shelf_index INTEGER CHECK (shelf_index >= 0),
     category INTEGER NOT NULL,
     weight INTEGER CHECK (weight > 0),
     quantity_min INTEGER NOT NULL CHECK (quantity_min > 0),
     quantity_max INTEGER NOT NULL CHECK (quantity_max >= quantity_min),
+    first_lot_only BOOLEAN NOT NULL,
+    price_multiplier INTEGER CHECK (price_multiplier > 0),
     item_count INTEGER NOT NULL CHECK (item_count >= 0),
     UNIQUE (market_id, list_order),
     UNIQUE (market_id, shelf_index),
     CHECK ((kind='shelf' AND shelf_index IS NOT NULL AND weight IS NOT NULL AND item_count > 0)
-        OR (kind!='shelf' AND shelf_index IS NULL AND weight IS NULL AND quantity_max=1))
+        OR (kind!='shelf' AND shelf_index IS NULL AND weight IS NULL AND quantity_max=1 AND NOT first_lot_only)),
+    CHECK ((price_multiplier IS NOT NULL) = (kind='dungeon_finds'))
 );
 CREATE TABLE market_list_items (
     list_id TEXT NOT NULL REFERENCES market_lists(id),
@@ -2383,6 +2388,8 @@ CREATE TABLE item_class_requirements (
     ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
     class_id TEXT REFERENCES classes(id) DEFERRABLE INITIALLY DEFERRED,
     withheld INTEGER NOT NULL DEFAULT 0 CHECK (withheld IN (0,1)),
+    -- A class the game defines but the character creator does not offer yet.
+    unoffered_class_name TEXT CHECK (unoffered_class_name IS NULL OR (class_id IS NULL AND withheld = 0)),
     UNIQUE (item_id,ordinal)
 );
 -- Items that a removed recipe makes or consumes, counted in recipes, whether

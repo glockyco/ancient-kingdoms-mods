@@ -8,10 +8,29 @@ namespace DataExporter.Exporters;
 
 internal static class MilldennMarketRows
 {
-    public const string Shelf = "shelf", Finds = "finds", MarketFinds = "market_finds";
+    public const string Shelf = "shelf", Finds = "finds", DungeonFinds = "dungeon_finds", MarketFinds = "market_finds";
 
     public readonly record struct Item(int MaxStack, long BuyPrice);
-    public readonly record struct Lot(int Category, string ItemId, int Quantity, long Gold, double EndsAt);
+    public readonly record struct Lot(int Category, string ItemId, int Quantity, long Gold);
+
+    /// <summary>One restock: its lots in offer order and the time it ends.</summary>
+    public sealed record Drawn(IReadOnlyList<Lot> Lots, double EndsAt)
+    {
+        public override string ToString() => $"[{string.Join(", ", Lots)}] until {EndsAt}";
+
+        public bool Equals(Drawn? other) =>
+            other != null && EndsAt.Equals(other.EndsAt) && SameLots(Lots, other.Lots);
+
+        public override int GetHashCode() => HashCode.Combine(Lots.Count, EndsAt);
+
+        private static bool SameLots(IReadOnlyList<Lot> a, IReadOnlyList<Lot> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (var i = 0; i < a.Count; i++)
+                if (a[i] != b[i]) return false;
+            return true;
+        }
+    }
 
     public static double StaffedProbability(int index, int minimum, int maximum) =>
         (maximum - Math.Max(index, minimum - 1)) / (double)(maximum - minimum + 1);
@@ -28,11 +47,17 @@ internal static class MilldennMarketRows
         }
     }
 
+    /// <summary>The find list kind a find roll selects, or null for none.</summary>
     public static string? FindKind(MilldennMarketData data, double dt, float roll)
     {
         var probability = 1 - Math.Exp(-dt / data.find_time_constant_seconds);
         if (roll < probability)
-            return Finds;
+        {
+            var dungeon = data.lists.Find(list => list.kind == DungeonFinds);
+            return dungeon is { item_ids.Count: > 0 } && roll < probability * data.dungeon_find_share
+                ? DungeonFinds
+                : Finds;
+        }
         return roll < probability * data.market_find_factor ? MarketFinds : null;
     }
 
@@ -42,35 +67,60 @@ internal static class MilldennMarketRows
         private int _cursor;
         private double _lastDraw = double.NaN;
 
-        public Lot? Draw(MilldennMarketData data, IReadOnlyDictionary<string, Item> items,
+        public Drawn? Draw(MilldennMarketData data, IReadOnlyDictionary<string, Item> items,
             double now, Func<float> value, Func<int, int, int> range)
         {
+            var size = range(data.stock_lots_min, data.stock_lots_max + 1);
+            var lots = new List<Lot>(size);
+            var usedCategories = 0;
+
             var dt = double.IsNaN(_lastDraw) ? data.find_dt_first_seconds : Math.Clamp(now - _lastDraw, 0, data.find_dt_max_seconds);
             _lastDraw = now;
             var kind = FindKind(data, dt, value());
-            MilldennMarketList? list = kind == null ? null : data.lists.Find(candidate => candidate.kind == kind);
-            if (list == null || list.item_ids.Count == 0)
-                list = PickShelf(data.lists, range);
-            if (list == null)
-                return null;
+            var find = kind == null ? null : data.lists.Find(candidate => candidate.kind == kind);
+            if (find is { item_ids.Count: > 0 })
+            {
+                lots.Add(MakeLot(data, items, find, PickItem(find.item_ids, range), range));
+                usedCategories |= 1 << data.find_blocks_category;
+            }
 
-            var id = PickItem(list.item_ids, range);
+            while (lots.Count < size)
+            {
+                var shelf = PickShelf(data.lists, usedCategories, lots.Count == 0, range);
+                if (shelf == null)
+                    break;
+                usedCategories |= 1 << shelf.category;
+                var lot = MakeLot(data, items, shelf, PickItem(shelf.item_ids, range), range);
+                if (!lots.Exists(existing => existing.ItemId == lot.ItemId))
+                    lots.Add(lot);
+            }
+
+            if (lots.Count == 0)
+                return null;
+            return new Drawn(lots, now + range(data.stock_seconds_min, data.stock_seconds_max + 1));
+        }
+
+        private static Lot MakeLot(MilldennMarketData data, IReadOnlyDictionary<string, Item> items,
+            MilldennMarketList list, string id, Func<int, int, int> range)
+        {
             var item = items[id];
             var quantity = Math.Min(item.MaxStack, list.quantity_min == list.quantity_max
                 ? list.quantity_min : range(list.quantity_min, list.quantity_max + 1));
-            var percent = range(data.price_percent_min, data.price_percent_max + 1);
-            var gold = (item.BuyPrice * quantity * percent + 99) / 100;
-            var endsAt = now + range(data.lot_seconds_min, data.lot_seconds_max + 1);
-            return new Lot(list.category, id, quantity, gold, endsAt);
+            var gold = list.price_multiplier is int multiplier
+                ? item.BuyPrice * multiplier
+                : (item.BuyPrice * quantity * range(data.price_percent_min, data.price_percent_max + 1) + 99) / 100;
+            return new Lot(list.category, id, quantity, gold);
         }
 
-        private static MilldennMarketList? PickShelf(List<MilldennMarketList> lists, Func<int, int, int> range)
+        private static MilldennMarketList? PickShelf(List<MilldennMarketList> lists, int usedCategories,
+            bool firstLot, Func<int, int, int> range)
         {
             MilldennMarketList? chosen = null;
             var total = 0;
             foreach (var list in lists)
             {
-                if (list.weight is not int weight || list.item_ids.Count == 0)
+                if (list.weight is not int weight || list.item_ids.Count == 0
+                    || (usedCategories & (1 << list.category)) != 0 || (list.first_lot_only && !firstLot))
                     continue;
                 total += weight;
                 if (range(0, total) < weight)

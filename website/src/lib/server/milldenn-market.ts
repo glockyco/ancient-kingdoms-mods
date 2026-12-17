@@ -21,7 +21,8 @@ export interface MarketGood {
   buyPrice: number;
   quantity: MarketRange;
   price: MarketRange;
-  lotChance: number;
+  /** The chance that one restock of one stall offers this item. */
+  stockChance: number;
   averageWaitHours: number | null;
 }
 
@@ -29,8 +30,8 @@ export interface MarketList {
   id: string;
   kind: MarketListKind;
   name: string;
-  /** Share of lots at a staffed stall that come from this list. */
-  lotChance: number;
+  /** The chance that one restock of one stall offers a lot from this list. */
+  stockChance: number;
   quantity: MarketRange;
   /** Until a stall offers any item of the list. */
   averageWaitHours: number | null;
@@ -61,8 +62,10 @@ export interface MarketMap {
 export interface MilldennMarket {
   priceMultiplier: MarketRange;
   stallCount: MarketRange;
-  lotMinutes: MarketRange;
-  soldMinutes: MarketRange;
+  stockMinutes: MarketRange;
+  stockLots: MarketRange;
+  /** The fixed price multiple of a dungeon find. */
+  dungeonPriceMultiplier: number | null;
   stalls: MarketStall[];
   lists: MarketList[];
   map: MarketMap | null;
@@ -115,7 +118,7 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
       min: row.quantity_min as number,
       max: row.quantity_max as number,
     };
-    const lotChance = scenario.listChance(row);
+    const stockChance = scenario.listChance(row);
     const entries = goodRows.filter((good) => good.list_id === row.id);
     // Source: server-scripts/MilldennMarketGoods.cs:Draw — a list draws each entry alike, so an item listed twice comes up twice as often.
     const multiplicity = new Map<string, number>();
@@ -125,7 +128,7 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
       .map(([, entry]) => {
         const lot = marketLotQuantity(quantity, Math.max(1, entry.max_stack));
         const chance =
-          (lotChance * multiplicity.get(entry.id)!) / entries.length;
+          (stockChance * multiplicity.get(entry.id)!) / entries.length;
         return {
           id: entry.id,
           name: entry.name,
@@ -133,8 +136,8 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
           tooltipHtml: entry.tooltip_html,
           buyPrice: entry.buy_price,
           quantity: lot,
-          price: marketLotPrice(entry.buy_price, lot, definition),
-          lotChance: chance,
+          price: marketLotPrice(entry.buy_price, lot, definition, row),
+          stockChance: chance,
           averageWaitHours: scenario.expectedHours(chance),
         };
       })
@@ -148,9 +151,9 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
       id: row.id,
       kind: row.kind as MarketListKind,
       name: MARKET_LIST_NAMES[row.id] ?? row.id,
-      lotChance,
+      stockChance,
       quantity,
-      averageWaitHours: scenario.expectedHours(lotChance),
+      averageWaitHours: scenario.expectedHours(stockChance),
       itemWaitHours,
       goods,
     };
@@ -175,14 +178,17 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
       min: definition.stall_count_min as number,
       max: definition.stall_count_max as number,
     },
-    lotMinutes: {
-      min: (definition.lot_seconds_min as number) / 60,
-      max: (definition.lot_seconds_max as number) / 60,
+    stockMinutes: {
+      min: (definition.stock_seconds_min as number) / 60,
+      max: (definition.stock_seconds_max as number) / 60,
     },
-    soldMinutes: {
-      min: (definition.sold_seconds_min as number) / 60,
-      max: (definition.sold_seconds_max as number) / 60,
+    stockLots: {
+      min: definition.stock_lots_min as number,
+      max: definition.stock_lots_max as number,
     },
+    dungeonPriceMultiplier:
+      (listRows.find((row) => row.kind === "dungeon_finds")
+        ?.price_multiplier as number | null | undefined) ?? null,
     stalls: stallRows.map((row) => ({
       id: row.id,
       index: row.stall_index as number,

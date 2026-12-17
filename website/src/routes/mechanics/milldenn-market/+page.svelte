@@ -8,7 +8,7 @@
   import * as Card from "#lib/components/ui/card/index.ts";
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
-    formatLotChance,
+    formatStockChance,
     formatMarketWait,
     marketListId,
   } from "#lib/data/milldenn-market.ts";
@@ -124,12 +124,13 @@
           data.stalls.filter((stall) => stall.alwaysStaffed).length,
         )} always have one.
       </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw; server-scripts/MilldennMarketLot.cs:AfterSale; server-scripts/AmbientAdventurer.cs:OnInteract — an unsold lot lasts 180 to 300 seconds, a sale empties the stall for 120 to 300 seconds, and interacting with a trader opens its stall. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw; server-scripts/MilldennMarketStock.cs:AfterSale; server-scripts/AmbientAdventurer.cs:TickMarketStall,OnInteract — a restock holds 3 to 5 lots and lasts 180 to 300 seconds, a sale removes only its lot, and interacting with a trader opens its stall. -->
       <p>
-        Each trader sells one lot at a time: one item or a small stack. Talk to
-        a trader to see and buy it. A new lot comes every {proseRange(
-          data.lotMinutes,
-        )} minutes, or {proseRange(data.soldMinutes)} minutes after a sale.
+        Each trader offers {proseRange(data.stockLots)} lots at once, each one item
+        or a small stack. Talk to a trader to see and buy them. Every {proseRange(
+          data.stockMinutes,
+        )} minutes the trader restocks with new lots. A lot you buy stays gone until
+        then.
       </p>
       <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw — gold = ceil(buyPrice * quantity * Range(200, 501) / 100). -->
       <p>
@@ -137,6 +138,9 @@
           data.priceMultiplier.max,
         )} times the item's normal price. {example
           ? `${formatNumber(example.count)} ${example.name}, normally ${formatNumber(example.buyPrice)} gold each, cost ${formatNumber(example.min)} to ${formatNumber(example.max)} gold.`
+          : ""}
+        {data.dungeonPriceMultiplier
+          ? `A dungeon find costs ${formatNumber(data.dungeonPriceMultiplier)} times its normal price.`
           : ""}
       </p>
       {#if data.map}
@@ -200,10 +204,13 @@
         {/if}
       </div>
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:RollFind — a time-based roll before the shelf pick offers a boss accessory or a market-only item. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:RollFind,Draw — a time-based roll can start a restock with boss equipment, dungeon equipment or a market-only item, and that restock has no equipment shelf lot. -->
       <section id="rare-finds" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
-        <p>Now and then a trader offers a rare find instead of a shelf item.</p>
+        <p>
+          Now and then a restock starts with a rare find. That restock has no
+          other equipment.
+        </p>
         {#each finds.filter((list) => matching(list).length > 0) as list (list.id)}
           <div id={marketListId(list.id)} class="space-y-2">
             <h3 class="font-medium text-foreground">{list.name}</h3>
@@ -219,19 +226,22 @@
         {/each}
       </section>
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw — otherwise a weighted shelf, then an item from it, capped at its stack size. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
       <section id="shelves" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Shelves</h2>
         <p>
-          Every other lot comes from one shelf, and shelves with a bigger share
-          come up more often.
+          The other lots come from shelves. A restock takes at most one lot from
+          potions, plants, ores, gems, food and drink, sundries and equipment
+          each. Epic equipment is only ever the first lot.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border text-foreground">
                 <th class="py-2 pr-4 text-left font-medium">Shelf</th>
-                <th class="py-2 pr-4 text-right font-medium">Share of Lots</th>
+                <th class="py-2 pr-4 text-right font-medium">
+                  Chance per Restock
+                </th>
                 <th class="py-2 pr-4 text-right font-medium">Lot</th>
                 <th class="py-2 pr-4 text-right font-medium">Items</th>
               </tr>
@@ -245,7 +255,7 @@
                     </a>
                   </td>
                   <td class="py-2 pr-4 text-right font-mono">
-                    {formatLotChance(list.lotChance)}
+                    {formatStockChance(list.stockChance)}
                   </td>
                   <td class="py-2 pr-4 text-right font-mono whitespace-nowrap">
                     {range(list.quantity)}
@@ -262,7 +272,7 @@
           <div id={marketListId(list.id)} class="space-y-2">
             <h3 class="font-medium text-foreground">{list.name}</h3>
             <p>
-              {formatLotChance(list.lotChance)} of lots, {proseRange(
+              In {formatStockChance(list.stockChance)} of restocks, {proseRange(
                 list.quantity,
               )} per lot. {list.itemWaitHours === null
                 ? ""

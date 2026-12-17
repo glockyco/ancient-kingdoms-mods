@@ -346,7 +346,7 @@ The export SHALL distinguish catalyst items as `item_type: "augment_upgrade"`. A
 
 ### Requirement: Market goods come from the game's catalog
 
-The export SHALL read the Milldenn Market's shelves, finds and market-only items from the catalog the game builds from its own data. It SHALL preserve shelf order, weights and duplicate entries. A missing or empty shelf or an item reference absent from the item export SHALL fail the export.
+The export SHALL read the Milldenn Market's shelves, boss finds, dungeon finds and market-only items from the catalog the game builds from its own data. It SHALL preserve shelf order, weights and duplicate entries. A missing or empty shelf or an item reference absent from the item export SHALL fail the export.
 
 #### Scenario: A boss drop leaves the sundries shelf
 
@@ -361,7 +361,7 @@ The export SHALL read the Milldenn Market's shelves, finds and market-only items
 
 ### Requirement: Market rule values use game data
 
-The export SHALL take stall positions, the staffing range, trader levels, lot and sale timing, the price multiplier range, lot quantities and find constants from the game. A seeded parity probe SHALL compare the published draw model with the game's own draws and fail on a mismatch. The probe SHALL leave the game's random state and catalog as it found them.
+The export SHALL take stall positions, the staffing range, trader levels, restock size and timing, the price multiplier range and the dungeon find price, lot quantities, the shelf that may only open a restock, and find constants from the game. A seeded parity probe SHALL compare the published draw model with the game's own draws and fail on a mismatch. The probe SHALL leave the game's random state and catalog as it found them.
 
 #### Scenario: The game changes a shelf weight
 
@@ -370,5 +370,5 @@ The export SHALL take stall positions, the staffing range, trader levels, lot an
 
 #### Scenario: The draw model disagrees with the game
 
-- **WHEN** a seeded game draw selects a different item or quantity than the exported model predicts for that seed
+- **WHEN** a seeded game restock holds a different lot, item or quantity than the exported model predicts for that seed
 - **THEN** export fails with the seed and both results

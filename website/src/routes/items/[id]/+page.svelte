@@ -51,7 +51,7 @@
   import {
     MARKET_LIST_NAMES,
     MARKET_PAGE,
-    formatLotChance,
+    formatStockChance,
     formatMarketWait,
     marketListHref,
   } from "#lib/data/milldenn-market.ts";
@@ -636,7 +636,7 @@
   const marketColumns: ColumnDef<MarketRow>[] = [
     { accessorKey: "listId", header: "Stock", minSize: TEXT },
     { accessorKey: "expectedMarketHours", header: "Average Wait", size: 124 },
-    { accessorKey: "lotChance", header: "Chance per Lot", minSize: 144 },
+    { accessorKey: "stockChance", header: "Chance per Restock", minSize: 168 },
     { id: "price", header: "Lot Price", minSize: 144, enableSorting: false },
     { id: "lot", header: "Lot", minSize: 88, enableSorting: false },
   ];
@@ -1006,9 +1006,9 @@
 {/snippet}
 
 {#snippet marketNote()}
-  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders sell one random
-  lot at a time. The wait is an average that counts only time a player spends in Crescent
-  Coast. A single wait can be much shorter or longer.
+  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders restock every
+  few minutes with a few random lots. The wait is an average that counts only time
+  a player spends in Crescent Coast. A single wait can be much shorter or longer.
 {/snippet}
 
 {#snippet renderMarketCell({
@@ -1027,8 +1027,10 @@
     <span class="ml-auto tabular-nums">
       {formatMarketWait(lot.expectedMarketHours)}
     </span>
-  {:else if cell.column.id === "lotChance"}
-    <span class="ml-auto tabular-nums">{formatLotChance(lot.lotChance)}</span>
+  {:else if cell.column.id === "stockChance"}
+    <span class="ml-auto tabular-nums">
+      {formatStockChance(lot.stockChance)}
+    </span>
   {:else if cell.column.id === "price"}
     <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
       {marketRange(lot.price)}g
@@ -2210,7 +2212,7 @@
           </div>
           <div>
             <div class={styles.label}>Removing</div>
-            <!-- Source: server-scripts/UINpcTrading.cs:381-387,448-453 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold -->
+            <!-- Source: server-scripts/UINpcTrading.cs:393-399,460-465 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold -->
             <div class={styles.value}>
               Visit an Augmenter to remove a socketed augment. Removal costs {formatNumber(
                 5000,
@@ -2393,7 +2395,7 @@
         {/if}
         {#if isPet}
           <div class="space-y-2 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:4698-4728 — using the item summons the pet, or dismisses the one it already summoned. -->
+            <!-- Source: server-scripts/Player.cs:4722-4752 — using the item summons the pet, or dismisses the one it already summoned. -->
             <p>
               Use the whistle to summon the pet. Using it again dismisses that
               pet. Three pets can follow you at once.
@@ -2829,7 +2831,7 @@
       columns={marketColumns}
       cell={renderMarketCell}
       urlKey="item-{data.item.id}-market"
-      rightAligned={["expectedMarketHours", "lotChance", "price", "lot"]}
+      rightAligned={["expectedMarketHours", "stockChance", "price", "lot"]}
       description={marketNote}
       counted={data.sources.market.length > 1}
     />

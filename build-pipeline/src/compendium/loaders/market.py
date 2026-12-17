@@ -72,7 +72,8 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
     )
     conn.executemany(
         "INSERT INTO market_lists (id,market_id,kind,list_order,shelf_index,category,"
-        "weight,quantity_min,quantity_max,item_count) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        "weight,quantity_min,quantity_max,first_lot_only,price_multiplier,item_count) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             (
                 row.id,
@@ -84,6 +85,8 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
                 row.weight,
                 row.quantity_min,
                 row.quantity_max,
+                row.first_lot_only,
+                row.price_multiplier,
                 len(row.item_ids),
             )
             for ordinal, row in enumerate(export.lists)

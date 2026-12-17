@@ -1429,12 +1429,14 @@ class MarketListData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    kind: Literal["shelf", "finds", "market_finds"]
+    kind: Literal["shelf", "finds", "dungeon_finds", "market_finds"]
     shelf_index: int | None
     category: int
     weight: int | None = Field(ge=1)
     quantity_min: int = Field(ge=1)
     quantity_max: int = Field(ge=1)
+    first_lot_only: bool
+    price_multiplier: int | None = Field(ge=1)
     item_ids: list[str]
 
     @model_validator(mode="after")
@@ -1444,8 +1446,12 @@ class MarketListData(BaseModel):
         if self.kind == "shelf":
             if self.weight is None or not self.item_ids:
                 raise ValueError(f"{self.id}: shelf needs a weight and stock")
-        elif self.weight is not None or self.quantity_max != 1:
+        elif self.weight is not None or self.quantity_max != 1 or self.first_lot_only:
             raise ValueError(f"{self.id}: finds must be unweighted single-item lots")
+        if (self.price_multiplier is not None) != (self.kind == "dungeon_finds"):
+            raise ValueError(
+                f"{self.id}: only dungeon finds have a fixed price multiplier"
+            )
         return self
 
 
@@ -1462,10 +1468,10 @@ class MilldennMarketData(BaseModel):
     stall_count_max: int = Field(ge=1)
     trader_level_min: int = Field(ge=1)
     trader_level_max: int = Field(ge=1)
-    lot_seconds_min: int = Field(ge=1)
-    lot_seconds_max: int = Field(ge=1)
-    sold_seconds_min: int = Field(ge=1)
-    sold_seconds_max: int = Field(ge=1)
+    stock_lots_min: int = Field(ge=1)
+    stock_lots_max: int = Field(ge=1)
+    stock_seconds_min: int = Field(ge=1)
+    stock_seconds_max: int = Field(ge=1)
     corpse_seconds: int = Field(ge=1)
     call_seconds_min: int = Field(ge=1)
     call_seconds_max: int = Field(ge=1)
@@ -1475,6 +1481,8 @@ class MilldennMarketData(BaseModel):
     find_dt_max_seconds: int = Field(ge=1)
     find_dt_first_seconds: int = Field(ge=0)
     market_find_factor: float = Field(ge=1)
+    dungeon_find_share: float = Field(gt=0, lt=1)
+    find_blocks_category: int = Field(ge=0)
     buy_range: float = Field(gt=0)
     lists: list[MarketListData]
 
@@ -1487,8 +1495,8 @@ class MilldennMarketData(BaseModel):
         for name, low, high in (
             ("stall count", self.stall_count_min, self.stall_count_max),
             ("trader level", self.trader_level_min, self.trader_level_max),
-            ("lot time", self.lot_seconds_min, self.lot_seconds_max),
-            ("sold time", self.sold_seconds_min, self.sold_seconds_max),
+            ("stock size", self.stock_lots_min, self.stock_lots_max),
+            ("stock time", self.stock_seconds_min, self.stock_seconds_max),
             ("call time", self.call_seconds_min, self.call_seconds_max),
             ("price percent", self.price_percent_min, self.price_percent_max),
             (
@@ -1500,11 +1508,21 @@ class MilldennMarketData(BaseModel):
             if low > high:
                 raise ValueError(f"{name} range is reversed")
         expected = [
-            (shelf_id, "shelf", index, index - 2 if index >= 8 else min(index, 4))
+            (
+                shelf_id,
+                "shelf",
+                index,
+                index - 2 if index >= 8 else min(index, 4),
+                shelf_id == "equipment_quality_3",
+            )
             for index, shelf_id in enumerate(_MARKET_SHELF_IDS)
-        ] + [("finds", "finds", None, 5), ("market_finds", "market_finds", None, 5)]
+        ] + [
+            (kind, kind, None, 5, False)
+            for kind in ("finds", "dungeon_finds", "market_finds")
+        ]
         if [
-            (row.id, row.kind, row.shelf_index, row.category) for row in self.lists
+            (row.id, row.kind, row.shelf_index, row.category, row.first_lot_only)
+            for row in self.lists
         ] != expected:
             raise ValueError(
                 "market lists must follow the declared shelf and find order"
