@@ -55,14 +55,16 @@ function inputsVersion() {
   return hash.digest("hex").slice(0, 16);
 }
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [
     tailwindcss(),
     sveltekit({
       preprocess: vitePreprocess(),
       // Cloudflare serves prerendered pages as static assets without running
       // the Worker. Only routes that opt out of prerendering need the runtime.
-      adapter: adapter({}),
+      // `vite dev` runs without the adapter, because its Cloudflare runtime
+      // cannot load the native database that every other page reads.
+      adapter: command === "build" || isPreview ? adapter({}) : undefined,
       version: { name: inputsVersion() },
       prerender: {
         // A list that fits on one page has no numbered pages to prerender. The
@@ -98,4 +100,4 @@ export default defineConfig({
   test: {
     include: ["*.test.ts", "src/**/*.test.ts", "scripts/**/*.test.mjs"],
   },
-});
+}));

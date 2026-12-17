@@ -4,8 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "clean:workerd": "pkill -P 1 -f 'workerd serve --binary --experimental' || true",
-    "predev": "pnpm publish:mods && pnpm clean:workerd && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
+    "predev": "pnpm publish:mods && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
     "dev": "vite dev",
     "build": "node scripts/build.mjs",
     "prebuild": "pnpm publish:mods && node scripts/generate-og-image.mjs && pnpm gen:home-counts && pnpm gen:stat-vocabulary && pnpm gen:home-showcase && node --import tsx scripts/build-sitemap-manifest.mjs && pnpm exec tsx scripts/build-search-index.ts && node scripts/compress-databases.mjs",
