@@ -39,6 +39,27 @@ try {
     }
   }
 
+  async function checkChartLabels(charts) {
+    const sizes = await charts.evaluateAll(async (elements) => {
+      await document.fonts.ready;
+      return elements.map((svg) =>
+        Math.min(
+          ...Array.from(
+            svg.querySelectorAll("text"),
+            (text) =>
+              parseFloat(getComputedStyle(text).fontSize) *
+              text.getScreenCTM().d,
+          ),
+        ),
+      );
+    });
+    assert(
+      sizes.length > 0 &&
+        sizes.every((size) => Number.isFinite(size) && size >= 14),
+      "Rendered label sizes " + sizes,
+    );
+  }
+
   async function checkTarget(control) {
     await control.waitFor();
     const rect = await control.boundingBox();
@@ -492,23 +513,42 @@ try {
           await page.goto("/mechanics/experience");
           const charts = page.locator("svg.level-chart");
           assert.equal(await charts.count(), 3);
-          const sizes = await charts.evaluateAll(async (elements) => {
-            await document.fonts.ready;
-            return elements.map((svg) =>
-              Math.min(
-                ...Array.from(
-                  svg.querySelectorAll("text"),
-                  (text) =>
-                    parseFloat(getComputedStyle(text).fontSize) *
-                    text.getScreenCTM().d,
-                ),
-              ),
-            );
-          });
-          assert(
-            sizes.every((size) => Number.isFinite(size) && size >= 14),
-            "Rendered label sizes " + sizes,
+          await checkChartLabels(charts);
+        },
+        { colorScheme, viewport },
+      );
+      await check(
+        colorScheme + " hiring curve at " + viewport.width,
+        async (page) => {
+          await page.goto("/mechanics/mercenary-stats");
+          await page.waitForFunction(() => window.__sitebooted);
+          const plot = page.getByRole("group", { name: "Hiring cost chart" });
+          await checkChartLabels(
+            plot.getByRole("img", {
+              name: "Expected gold versus demanded roll quality",
+            }),
           );
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          if (viewport.width === phone.width) {
+            assert(await plot.evaluate((e) => e.scrollWidth > e.clientWidth));
+            await plot.focus();
+            await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(
+              (e) => e.scrollLeft > 0,
+              await plot.elementHandle(),
+            );
+            await page.keyboard.press("Tab");
+            assert(await plot.evaluate((e) => e !== document.activeElement));
+          } else {
+            await page.waitForFunction(
+              (e) => e.tabIndex === -1,
+              await plot.elementHandle(),
+            );
+          }
         },
         { colorScheme, viewport },
       );
