@@ -47,6 +47,7 @@
   import Gem from "@lucide/svelte/icons/gem";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import Calculator from "@lucide/svelte/icons/calculator";
+  import { resourceProfessions } from "#lib/data/professions/resource-links.ts";
   import FishIcon from "@lucide/svelte/icons/fish";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
@@ -532,15 +533,15 @@
       >
         {resourceType}
       </span>
-      {#if resource.is_fishing_spot}
+      {#each resourceProfessions(resource) as profession (profession.id)}
         <a
-          href="/professions/fishing"
-          class="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-sm font-medium text-cyan-700 transition-colors hover:bg-cyan-500/20 dark:text-cyan-300"
+          href="/professions/{profession.id}"
+          class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <FishIcon class="h-4 w-4" />
-          Fishing
+          {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
+          {profession.name}
         </a>
-      {/if}
+      {/each}
     </div>
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
