@@ -40,6 +40,7 @@
   import { createZoneFocusedData } from "#lib/map/zone-filter.ts";
   import { INITIAL_VIEW_STATE } from "#lib/map/config.ts";
   import {
+    flyTo,
     flyToBounds,
     boundsFromPositions,
     boundsFromPolygon,
@@ -168,6 +169,9 @@
 
   // Mobile drawer state (separate from selection so drawer can be dismissed without clearing selection)
   let mobileDrawerOpen = $state(false);
+  let expanded = $state(false);
+  let drawer = $state<HTMLDivElement | null>(null);
+  let followSelection = $state(false);
 
   // Right padding for flyToBounds (popup width when popup is open, on desktop only)
   let flyToRightPadding = $derived(hasSelection && isDesktop ? POPUP_WIDTH : 0);
@@ -199,6 +203,8 @@
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
     lookup = null;
+    expanded = false;
+    followSelection = !!resolved.popup && !skipUrlUpdate;
     itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
@@ -577,17 +583,60 @@
     flyToBounds(deckInstance, bounds, { rightPadding: flyToRightPadding });
   }
 
-  /** Frame everything the selection highlights, including a quest's discovery area. */
-  function handleFocusHighlighted() {
+  function highlightedBounds() {
     const positions = [
       ...selectionData
         .map((e) => e.position)
         .filter((p): p is [number, number] => p !== null),
       ...(discoveryArea ?? []),
     ];
-    const bounds = boundsFromPositions(positions);
+    return boundsFromPositions(positions);
+  }
+
+  function handleFocusHighlighted() {
+    const bounds = highlightedBounds();
     if (bounds) handleFocusBounds(bounds);
   }
+
+  // Fit only while the compact sheet owns the camera. Measuring its settled
+  // layout also accounts for late details, text wrapping and rotation.
+  $effect(() => {
+    if (
+      isLoading ||
+      isDesktop ||
+      !mobileDrawerOpen ||
+      !drawer ||
+      expanded ||
+      !followSelection
+    )
+      return;
+    const sheet = drawer;
+    const bounds = selectedZone?.polygon
+      ? boundsFromPolygon(selectedZone.polygon)
+      : highlightedBounds();
+    if (!bounds) return;
+    const width = mapWidth;
+    const height = mapHeight;
+    const observer = new ResizeObserver(() => {
+      if (!deckInstance || !width || !height || !followSelection) return;
+      const view = flyToBounds(deckInstance, bounds, {
+        bottomPadding: sheet.offsetHeight,
+        duration: 0,
+      });
+      if (view) {
+        currentViewState = view;
+        urlManager.syncViewState(
+          buildUrlParams(
+            selectedEntityId,
+            selectedEntityType,
+            selectedZone?.zoneId ?? null,
+          ),
+        );
+      }
+    });
+    observer.observe(sheet);
+    return () => observer.disconnect();
+  });
 
   function handleSelectMonster(monsterId: string) {
     if (!entityData) return;
@@ -774,6 +823,11 @@
   function initDeckMap(container: HTMLDivElement) {
     if (!browser) return;
 
+    function hasCamera() {
+      const params = new URLSearchParams(getNormalizedUrlSearch());
+      return params.has("x") || params.has("y") || params.has("z");
+    }
+
     // Start database download immediately in background
     preloadDb();
 
@@ -801,9 +855,7 @@
       const urlState = parseUrlState();
 
       // Check if URL has explicit position params
-      const urlParams = new URLSearchParams(getNormalizedUrlSearch());
-      const hasPositionParams =
-        urlParams.has("x") || urlParams.has("y") || urlParams.has("z");
+      const hasPositionParams = hasCamera();
 
       // Initialize state from URL if present
       if (urlState) {
@@ -889,6 +941,7 @@
           }
         }
 
+        followSelection = !hasPositionParams && hasSelection;
         // Sync URL manager's tracking to match initial state
         urlManager.setLastSelection(
           selectedEntityId,
@@ -1118,6 +1171,14 @@
           focusedZoneId = null;
         }
 
+        if (urlState && hasCamera()) {
+          flyTo(deckInstance, urlState.x, urlState.y, urlState.zoom, {
+            duration: 0,
+          });
+        } else {
+          followSelection = hasSelection;
+        }
+
         // Sync URL manager's tracking to match restored state
         urlManager.setLastSelection(
           selectedEntityId,
@@ -1139,6 +1200,7 @@
       destroy() {
         destroyed = true;
         lookup = null;
+        if (rafId !== null) cancelAnimationFrame(rafId);
         window.removeEventListener("popstate", handlePopState);
         if (deckInstance) {
           deckInstance.finalize();
@@ -1174,7 +1236,11 @@
     {#if request.failed}
       <RetryDetails
         message="Locations couldn’t load. Check your connection and try again."
-        retry={() => void selectVirtual(request.type, request.id, true)}
+        retry={() => {
+          const follow = followSelection;
+          void selectVirtual(request.type, request.id, true);
+          followSelection = follow;
+        }}
       />
     {:else}
       <p role="status">Loading locations…</p>
@@ -1209,6 +1275,8 @@
     class="absolute inset-0 map-container"
     class:invisible={isLoading}
     style="--sidebar-width: {sidebarWidth}px"
+    onpointerdown={() => (followSelection = false)}
+    onwheel={() => (followSelection = false)}
     onmouseleave={() => (hoveredEntity = null)}
   ></div>
 
@@ -1386,10 +1454,24 @@
     {:else}
       <!-- Mobile: show popups in a bottom drawer -->
       <Drawer.Root bind:open={mobileDrawerOpen}>
-        <Drawer.Content class="max-h-[85vh]">
+        <Drawer.Content
+          overlayClass={expanded ? undefined : "bg-black/15"}
+          bind:ref={drawer}
+          class={expanded
+            ? "data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
+            : "data-[vaul-drawer-direction=bottom]:max-h-[36dvh]"}
+        >
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>
           </Drawer.Header>
+          <button
+            type="button"
+            class="mx-auto min-h-10 shrink-0 px-4 text-sm font-medium text-primary underline underline-offset-4"
+            aria-expanded={expanded}
+            onclick={() => (expanded = !expanded)}
+          >
+            {expanded ? "Show more map" : "Expand details"}
+          </button>
           <div class="overflow-y-auto px-4 pb-4">
             {#if lookup}
               {@render lookupStatus(lookup, "drawer")}
@@ -1408,6 +1490,7 @@
               />
             {:else if selectedEntity}
               <EntityPopup
+                compact={!expanded}
                 entity={selectedEntity}
                 onClose={() => {
                   mobileDrawerOpen = false;
@@ -1482,7 +1565,10 @@
         <button
           type="button"
           class="fixed bottom-4 right-4 z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg transition-colors hover:bg-secondary/80"
-          onclick={() => (mobileDrawerOpen = true)}
+          onclick={() => {
+            expanded = true;
+            mobileDrawerOpen = true;
+          }}
           aria-label="Show details"
         >
           <svg

@@ -145,6 +145,8 @@ export interface FitBoundsToViewStateOptions {
   maxZoom?: number;
   /** Pixels reserved on right side (e.g., popup width). Shifts center left. */
   rightPadding?: number;
+  /** Height of the bottom sheet in CSS pixels. */
+  bottomPadding?: number;
 }
 
 export interface FlyToBoundsOptions {
@@ -153,6 +155,8 @@ export interface FlyToBoundsOptions {
   maxZoom?: number;
   /** Pixels reserved on right side (e.g., popup width). Shifts center left. */
   rightPadding?: number;
+  /** Height of the bottom sheet in CSS pixels. */
+  bottomPadding?: number;
 }
 
 /**
@@ -168,10 +172,15 @@ export function fitBoundsToViewState(
     padding = FLY_TO_CONFIG.padding,
     maxZoom: fitMaxZoom = FLY_TO_CONFIG.maxZoom,
     rightPadding = 0,
+    bottomPadding = 0,
   } = options;
 
+  const effectiveHeight = height - bottomPadding;
   const effectiveWidth = width - rightPadding;
   if (
+    !Number.isFinite(effectiveHeight) ||
+    effectiveHeight <= 0 ||
+    bottomPadding < 0 ||
     !Number.isFinite(width) ||
     !Number.isFinite(height) ||
     !Number.isFinite(effectiveWidth) ||
@@ -183,7 +192,7 @@ export function fitBoundsToViewState(
   }
 
   let centerX = (bounds.minX + bounds.maxX) / 2;
-  const centerY = (bounds.minY + bounds.maxY) / 2;
+  let centerY = (bounds.minY + bounds.maxY) / 2;
 
   const boundsWidth = (bounds.maxX - bounds.minX) * padding;
   const boundsHeight = (bounds.maxY - bounds.minY) * padding;
@@ -191,11 +200,12 @@ export function fitBoundsToViewState(
   const zoomX =
     boundsWidth > 0 ? Math.log2(effectiveWidth / boundsWidth) : fitMaxZoom;
   const zoomY =
-    boundsHeight > 0 ? Math.log2(height / boundsHeight) : fitMaxZoom;
+    boundsHeight > 0 ? Math.log2(effectiveHeight / boundsHeight) : fitMaxZoom;
   let zoom = Math.min(zoomX, zoomY);
 
   zoom = Math.max(INITIAL_VIEW_STATE.minZoom, Math.min(zoom, fitMaxZoom));
 
+  centerY += bottomPadding / 2 / Math.pow(2, zoom);
   if (rightPadding > 0) {
     centerX += rightPadding / 2 / Math.pow(2, zoom);
   }

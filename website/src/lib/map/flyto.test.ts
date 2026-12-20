@@ -47,6 +47,25 @@ describe("fitBoundsToViewState", () => {
     });
   });
 
+  test("centers a vertical selection above the measured phone drawer", () => {
+    const viewport = {
+      width: 390,
+      height: 844,
+      bottomPadding: 284,
+      padding: 1,
+      maxZoom: 10,
+    };
+    const view = fitBoundsToViewState(
+      { minX: 0, maxX: 0, minY: 0, maxY: 280 },
+      viewport,
+    );
+    expect(view?.zoom).toBe(1);
+    expect(view?.target).toEqual([0, 211, 0]);
+    expect(
+      fitBoundsToViewState(bounds, { ...viewport, bottomPadding: 844 }),
+    ).toBeNull();
+  });
+
   test("refuses invalid viewport dimensions", () => {
     expect(fitBoundsToViewState(bounds, { width: 0, height: 200 })).toBeNull();
     expect(fitBoundsToViewState(bounds, { width: 400, height: 0 })).toBeNull();

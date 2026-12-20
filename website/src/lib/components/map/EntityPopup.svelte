@@ -73,6 +73,7 @@
     onHoverNpc?: (npcId: string | null) => void;
     onHoverAltar?: (altarId: string | null) => void;
     onHoverZone?: (zoneId: string | null) => void;
+    compact?: boolean;
     mode?: "card" | "drawer";
   }
 
@@ -90,6 +91,7 @@
     onHoverNpc,
     onHoverAltar,
     onHoverZone,
+    compact = false,
     mode = "card",
   }: Props = $props();
 
@@ -438,7 +440,7 @@
       retry={() => attempt++}
     />
   {/if}
-  {#if isMonster(entity) && (!failed || monsterVisualAsset) && monsterImageLayout && monsterImageReservedHeight}
+  {#if !compact && isMonster(entity) && (!failed || monsterVisualAsset) && monsterImageLayout && monsterImageReservedHeight}
     <div class="flex justify-center pb-2">
       <div
         class="flex w-full items-center justify-center"
@@ -459,7 +461,7 @@
     </div>
   {/if}
 
-  {#if entity.type === "npc" && npcDetails?.visualAsset}
+  {#if !compact && entity.type === "npc" && npcDetails?.visualAsset}
     {@const npcVisualAsset = npcDetails.visualAsset}
     <div class="flex justify-center pb-2">
       <img
