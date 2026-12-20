@@ -49,12 +49,6 @@ export type MarkerSource =
 export type MarkerRow = AnyMapEntity;
 export type RGB = readonly [number, number, number];
 
-export interface IconSize {
-  base: number;
-  min: number;
-  max: number;
-}
-
 export interface SelectionTarget {
   entityId: string;
   entityType: string;
@@ -110,7 +104,7 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   color: RGB;
   icon: IconNode;
   iconType: string;
-  iconSize: IconSize;
+  iconSize: number;
   fallbackRadius: number;
   borderClass: string;
   selection: SelectionStrategy<TRow>;
@@ -163,35 +157,35 @@ const MONSTER_ICON_TYPES = {
 const MONSTER_PRESENTATION = {
   creatures: {
     borderClass: "border-l-red-500",
-    iconSize: { base: 18, min: 16, max: 40 },
+    iconSize: 18,
     fallbackRadius: 4,
     precedence: 100,
     z: 100,
   },
   bosses: {
     borderClass: "border-l-cyan-500",
-    iconSize: { base: 32, min: 28, max: 64 },
+    iconSize: 32,
     fallbackRadius: 10,
     precedence: 400,
     z: 2100,
   },
   fabled: {
     borderClass: "border-l-emerald-500",
-    iconSize: { base: 28, min: 26, max: 60 },
+    iconSize: 28,
     fallbackRadius: 7,
     precedence: 500,
     z: 2000,
   },
   elites: {
     borderClass: "border-l-purple-500",
-    iconSize: { base: 26, min: 24, max: 56 },
+    iconSize: 26,
     fallbackRadius: 6,
     precedence: 300,
     z: 1900,
   },
   hunts: {
     borderClass: "border-l-yellow-500",
-    iconSize: { base: 18, min: 16, max: 40 },
+    iconSize: 18,
     fallbackRadius: 4,
     precedence: 200,
     z: 1100,
@@ -338,7 +332,7 @@ interface SimpleMarkerOptions<TRow extends MarkerRow> {
   iconType: string;
   fallbackRadius: number;
   borderClass: string;
-  iconSize: IconSize;
+  iconSize: number;
   defaultVisible?: boolean;
   z: number;
   filteredDataKey?: keyof FilteredMapData;
@@ -366,7 +360,7 @@ const simpleMarker = <TRow extends MarkerRow>({
   iconType,
   fallbackRadius,
   borderClass,
-  iconSize = { base: 20, min: 18, max: 44 },
+  iconSize = 20,
   defaultVisible = false,
   z,
   filteredDataKey = id as keyof FilteredMapData,
@@ -472,7 +466,7 @@ export const markerRegistry = {
     color: [245, 158, 11],
     icon: Sparkles,
     iconType: "notable_npc",
-    iconSize: { base: 22, min: 20, max: 48 },
+    iconSize: 22,
     fallbackRadius: 6,
     borderClass: "border-l-amber-500",
     selection: {
@@ -501,7 +495,7 @@ export const markerRegistry = {
     color: [59, 130, 246],
     icon: User,
     iconType: "npc",
-    iconSize: { base: 18, min: 16, max: 40 },
+    iconSize: 18,
     fallbackRadius: 5,
     borderClass: "border-l-blue-500",
     selection: {
@@ -531,7 +525,7 @@ export const markerRegistry = {
     color: [34, 197, 94],
     icon: CircleDot,
     iconType: "portal",
-    iconSize: { base: 22, min: 20, max: 48 },
+    iconSize: 22,
     fallbackRadius: 6,
     borderClass: "border-l-green-500",
     selection: {
@@ -571,7 +565,7 @@ export const markerRegistry = {
     color: [14, 165, 233],
     icon: Box,
     iconType: "chest",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-sky-500",
     z: 1200,
@@ -593,7 +587,7 @@ export const markerRegistry = {
     color: [20, 184, 166],
     icon: Shovel,
     iconType: "treasure",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-teal-500",
     z: 1400,
@@ -614,7 +608,7 @@ export const markerRegistry = {
     color: [249, 115, 22],
     icon: Flame,
     iconType: "altar",
-    iconSize: { base: 26, min: 24, max: 56 },
+    iconSize: 26,
     fallbackRadius: 7,
     borderClass: "border-l-orange-500",
     defaultVisible: true,
@@ -637,7 +631,7 @@ export const markerRegistry = {
     color: [225, 29, 72],
     icon: TriangleAlert,
     iconType: "trap",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-rose-600",
     defaultVisible: true,
@@ -660,7 +654,7 @@ export const markerRegistry = {
     color: [245, 158, 11],
     icon: Home,
     iconType: "house",
-    iconSize: { base: 22, min: 20, max: 48 },
+    iconSize: 22,
     fallbackRadius: 6,
     borderClass: "border-l-amber-500",
     z: 1300,
@@ -681,7 +675,7 @@ export const markerRegistry = {
     color: [16, 185, 129],
     icon: Store,
     iconType: "market_stall",
-    iconSize: { base: 22, min: 20, max: 48 },
+    iconSize: 22,
     fallbackRadius: 6,
     borderClass: "border-l-emerald-500",
     z: 1350,
@@ -703,7 +697,7 @@ export const markerRegistry = {
     color: [236, 72, 153],
     icon: Landmark,
     iconType: "shrine",
-    iconSize: { base: 26, min: 24, max: 56 },
+    iconSize: 26,
     fallbackRadius: 7,
     borderClass: "border-l-pink-500",
     defaultVisible: true,
@@ -726,7 +720,7 @@ export const markerRegistry = {
     icon: Leaf,
     iconType: "gathering_plant",
     filteredDataKey: "plants",
-    iconSize: { base: 16, min: 14, max: 36 },
+    iconSize: 16,
     fallbackRadius: 3,
     borderClass: "border-l-lime-500",
     z: 200,
@@ -749,7 +743,7 @@ export const markerRegistry = {
     icon: Pickaxe,
     iconType: "gathering_mineral",
     filteredDataKey: "minerals",
-    iconSize: { base: 16, min: 14, max: 36 },
+    iconSize: 16,
     fallbackRadius: 3,
     borderClass: "border-l-blue-950",
     z: 300,
@@ -772,7 +766,7 @@ export const markerRegistry = {
     icon: Sparkles,
     iconType: "gathering_spark",
     filteredDataKey: "sparks",
-    iconSize: { base: 16, min: 14, max: 36 },
+    iconSize: 16,
     fallbackRadius: 3,
     borderClass: "border-l-purple-500",
     z: 500,
@@ -795,7 +789,7 @@ export const markerRegistry = {
     icon: Fish,
     iconType: "gathering_fish",
     filteredDataKey: "fishingSpots",
-    iconSize: { base: 16, min: 14, max: 36 },
+    iconSize: 16,
     fallbackRadius: 3,
     borderClass: "border-l-cyan-500",
     z: 400,
@@ -822,7 +816,7 @@ export const markerRegistry = {
     icon: Package,
     iconType: "gathering_other",
     filteredDataKey: "otherGathering",
-    iconSize: { base: 16, min: 14, max: 36 },
+    iconSize: 16,
     fallbackRadius: 3,
     borderClass: "border-l-gray-400",
     z: 600,
@@ -844,7 +838,7 @@ export const markerRegistry = {
     color: [139, 92, 246],
     icon: FlaskConical,
     iconType: "alchemy_table",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 700,
@@ -865,7 +859,7 @@ export const markerRegistry = {
     color: [139, 92, 246],
     icon: Hammer,
     iconType: "crafting_station",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 800,
@@ -886,7 +880,7 @@ export const markerRegistry = {
     color: [139, 92, 246],
     icon: ChefHat,
     iconType: "cooking_oven",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 900,
@@ -907,7 +901,7 @@ export const markerRegistry = {
     color: [139, 92, 246],
     icon: Scroll,
     iconType: "scribing_table",
-    iconSize: { base: 20, min: 18, max: 44 },
+    iconSize: 20,
     fallbackRadius: 5,
     borderClass: "border-l-purple-500",
     z: 1000,

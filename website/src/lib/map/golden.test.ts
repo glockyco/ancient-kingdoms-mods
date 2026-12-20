@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
   EMPTY_PATROL_DATA,
@@ -82,6 +83,41 @@ const emptyLevelFilter = {
 };
 
 describe("map golden invariants", () => {
+  test("overview scales the existing pickable layers without changing marker membership", () => {
+    const cell = { x: 0, y: 0, width: 64, height: 64, mask: false };
+    const markers = Object.values(markerRegistry);
+    const layers: StubLayer[] = createLayers({
+      filtered: emptyFilteredData,
+      visibility: getDefaultLayerVisibility(),
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: null,
+      focusedZoneId: null,
+      iconAtlas: {
+        atlas: {} as HTMLCanvasElement,
+        mapping: Object.fromEntries(
+          markers.map((marker) => [marker.iconType, cell]),
+        ),
+      },
+    });
+    for (const marker of markers) {
+      const layer = layers.find((layer) => layer.id === marker.layer.id);
+      expect(layer?.props).toMatchObject({
+        getSize: marker.iconSize,
+        sizeUnits: "common",
+        sizeMinPixels: marker.iconSize / 2,
+        sizeMaxPixels: marker.iconSize,
+        pickable: true,
+        onClick: emptyCallbacks.onClick,
+      });
+      expect(layer?.props.data).toBe(emptyFilteredData[marker.filteredDataKey]);
+    }
+    expect(
+      layers.find((layer) => layer.id === "primary-selection-highlight")?.props,
+    ).toMatchObject({ radiusUnits: "pixels" });
+  });
+
   test("createLayers preserves deck.gl paint order", () => {
     const layers = createLayers({
       filtered: emptyFilteredData,

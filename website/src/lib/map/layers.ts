@@ -383,7 +383,7 @@ export function createLayers(context: LayerContext): any[] {
       number,
     ];
 
-    const sizeConfig = MARKER_ICON_SIZES[config.markerId];
+    const diameter = MARKER_ICON_SIZES[config.markerId];
 
     if (iconAtlas) {
       if (!iconAtlas.mapping[iconType]) {
@@ -396,10 +396,13 @@ export function createLayers(context: LayerContext): any[] {
         iconAtlas: iconAtlas.atlas,
         iconMapping: iconAtlas.mapping,
         getIcon: () => iconType,
-        getSize: sizeConfig.base,
-        sizeUnits: "pixels",
-        sizeMinPixels: sizeConfig.min,
-        sizeMaxPixels: sizeConfig.max,
+        // Orthographic common units project to 2 ** zoom CSS pixels.
+        // Let the GPU scale the atlas without rebuilding layers on pan or
+        // zoom. Keep each placement pickable and full size from zoom 0.
+        getSize: diameter,
+        sizeUnits: "common",
+        sizeMinPixels: diameter / 2,
+        sizeMaxPixels: diameter,
       });
     } else {
       return new ScatterplotLayer({
@@ -938,12 +941,13 @@ export function createLayers(context: LayerContext): any[] {
     pickable: false,
   });
 
-  // Ring radius = half the icon diameter (so ring matches icon circle size)
+  // Rings retain the inspection diameter so a selection stays prominent
+  // even when overview icons shrink.
   const getRingRadius = (d: AnyMapEntity): number => {
     const markerId =
       resolveMarker(d) ?? (d.type === "portal" ? "portals" : null);
-    if (!markerId) return MARKER_ICON_SIZES.creatures.base / 2;
-    return MARKER_ICON_SIZES[markerId].base / 2;
+    if (!markerId) return MARKER_ICON_SIZES.creatures / 2;
+    return MARKER_ICON_SIZES[markerId] / 2;
   };
 
   // Outline layer for selection highlight (dark shadow for visibility on bright backgrounds)
