@@ -42,7 +42,7 @@
     yTicks = [0, 0.25, 0.5, 0.75, 1],
   }: Props = $props();
 
-  const PLOT = { w: 720, h: 280, left: 46, right: 18, top: 16, bottom: 48 };
+  const PLOT = { w: 720, h: 280, left: 52, right: 18, top: 16, bottom: 48 };
   const plotWidth = PLOT.w - PLOT.left - PLOT.right;
   const plotHeight = PLOT.h - PLOT.top - PLOT.bottom;
   const xPosition = (fraction: number) => PLOT.left + fraction * plotWidth;
@@ -85,7 +85,7 @@
   );
 </script>
 
-<!-- Below lg the chart keeps a readable size and scrolls, so keyboard users need focus to scroll it. -->
+<!-- In narrow containers the chart keeps a readable size and scrolls, so keyboard users need focus to scroll it. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   use:fadeHiddenOverflow
@@ -96,7 +96,7 @@
 >
   <svg
     viewBox="0 0 {PLOT.w} {PLOT.h}"
-    class="w-full max-lg:min-w-[720px]"
+    class="w-full min-w-[720px]"
     role="img"
     aria-label={ariaLabel}
   >
@@ -121,7 +121,7 @@
       <text
         x={xPosition(band.from) + 6}
         y={PLOT.top + plotHeight - 7}
-        class="fill-muted-foreground text-sm lg:text-[9.5px]"
+        class="fill-muted-foreground text-sm"
       >
         {band.label}: no skill
       </text>
@@ -140,7 +140,7 @@
         x={PLOT.left - 7}
         y={yPosition(tick) + 3.5}
         text-anchor="end"
-        class="fill-muted-foreground text-sm lg:text-[10px]"
+        class="fill-muted-foreground text-sm"
       >
         {formatPercent(tick, { decimals: 0 })}
       </text>
@@ -151,7 +151,7 @@
         x={xPosition(tick / 100)}
         y={PLOT.h - 28}
         text-anchor="middle"
-        class="fill-muted-foreground text-sm lg:text-[10px]"
+        class="fill-muted-foreground text-sm"
       >
         {tick}
       </text>
@@ -160,7 +160,7 @@
       x={PLOT.left + plotWidth / 2}
       y={PLOT.h - 5}
       text-anchor="middle"
-      class="fill-muted-foreground text-sm lg:text-[9.5px]"
+      class="fill-muted-foreground text-sm"
     >
       {skillLabel}
     </text>
@@ -187,7 +187,7 @@
         x={PLOT.w - PLOT.right - 4}
         y={yPosition(floor) - 5}
         text-anchor="end"
-        class="fill-muted-foreground text-sm lg:text-[9.5px]"
+        class="fill-muted-foreground text-sm"
       >
         {floorLabel}
       </text>
@@ -243,7 +243,7 @@
   {#each curves as curve (curve.id)}
     <span
       class="flex items-center gap-1.5"
-      class:opacity-50={curve.effortless || !curve.available}
+      class:text-muted-foreground={curve.effortless || !curve.available}
     >
       <span
         class="inline-block h-2 w-2 rounded-[2px]"
