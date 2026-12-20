@@ -9,6 +9,8 @@ export interface ClassConfig {
   abbrev: string;
   /** Background color for pills */
   color: string;
+  /** Foreground paired with the pill background in both themes. */
+  pillText: "black" | "white";
   /** Full display name */
   name: string;
 }
@@ -32,21 +34,47 @@ export type ClassName =
  * TypeScript will error if any class is missing from the config.
  */
 export const CLASS_CONFIG: Record<ClassName, ClassConfig> = {
-  warrior: { abbrev: "WAR", color: "#702a21", name: "Warrior" },
-  ranger: { abbrev: "RNG", color: "#7a3a16", name: "Ranger" },
-  cleric: { abbrev: "CLR", color: "#b8993a", name: "Cleric" },
-  rogue: { abbrev: "ROG", color: "#74498c", name: "Rogue" },
-  wizard: { abbrev: "WIZ", color: "#2a5073", name: "Wizard" },
-  druid: { abbrev: "DRU", color: "#4a8f58", name: "Druid" },
-  bard: { abbrev: "BRD", color: "#8f4a6f", name: "Bard" },
+  warrior: {
+    abbrev: "WAR",
+    color: "#702a21",
+    pillText: "white",
+    name: "Warrior",
+  },
+  ranger: {
+    abbrev: "RNG",
+    color: "#7a3a16",
+    pillText: "white",
+    name: "Ranger",
+  },
+  cleric: {
+    abbrev: "CLR",
+    color: "#b8993a",
+    pillText: "black",
+    name: "Cleric",
+  },
+  rogue: { abbrev: "ROG", color: "#74498c", pillText: "white", name: "Rogue" },
+  wizard: {
+    abbrev: "WIZ",
+    color: "#2a5073",
+    pillText: "white",
+    name: "Wizard",
+  },
+  druid: { abbrev: "DRU", color: "#4a8f58", pillText: "black", name: "Druid" },
+  bard: { abbrev: "BRD", color: "#8f4a6f", pillText: "white", name: "Bard" },
   // Site-chosen teal keeps the Necromancer pill distinct with readable white text.
-  necromancer: { abbrev: "NEC", color: "#2f6b6b", name: "Necromancer" },
+  necromancer: {
+    abbrev: "NEC",
+    color: "#2f6b6b",
+    pillText: "white",
+    name: "Necromancer",
+  },
 };
 
 /** Default config for unknown classes */
 export const DEFAULT_CLASS_CONFIG: ClassConfig = {
   abbrev: "???",
   color: "#6b6b6b",
+  pillText: "white",
   name: "Unknown",
 };
 
