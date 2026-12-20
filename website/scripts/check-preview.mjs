@@ -38,21 +38,22 @@ try {
     // The database request originates in a dedicated worker.
     await page.context().route(requestPattern, (route) => {
       attempts++;
-      return fail ? route.abort() : route.continue();
+      return fail ? route.abort("internetdisconnected") : route.continue();
     });
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const retry = page.getByRole("button", { name: "Retry", exact: true });
     await retry.waitFor();
     assert(attempts > 0, "Failure must come from an intercepted request");
     await checkFallback(page);
-    // Fail the next demand in the browser's offline network stack.
-    fail = false;
+    // Chromium can still serve dedicated worker requests while its page
+    // is offline. Keep intercepting until the connection is restored.
     await page.context().setOffline(true);
     const before = attempts;
     await retry.click();
     await retry.waitFor();
     assert(attempts > before, "Retry must issue a new request");
     await page.context().setOffline(false);
+    fail = false;
     await retry.focus();
     await page.keyboard.press("Enter");
     await retry.waitFor({ state: "detached" });
