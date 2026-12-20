@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { Button } from "#lib/components/ui/button/index.ts";
   import Package from "@lucide/svelte/icons/package";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { browser } from "$app/env";
   import { createStatPanelState } from "#lib/utils/stat-panel-state.svelte.ts";
   import {
@@ -51,8 +52,27 @@
   // It stays raw because a deep reactive proxy over every item made reading
   // the rows, which every column, filter and sort does, slow.
   let full = $state.raw<ItemListPayload | null>(loadedItemList);
+  let status = $state<"loading" | "failed" | "ready">(
+    loadedItemList ? "ready" : "loading",
+  );
+  let listRegion: HTMLDivElement;
+  async function fetchCatalog(retry = false) {
+    status = "loading";
+    try {
+      full = await loadItemList();
+      status = "ready";
+    } catch {
+      status = "failed";
+    }
+    if (retry) {
+      await tick();
+      listRegion
+        .querySelector<HTMLElement>(status === "failed" ? "button" : "input")
+        ?.focus();
+    }
+  }
   onMount(() => {
-    if (!full) loadItemList().then((payload) => (full = payload));
+    if (!full) void fetchCatalog();
   });
   const list = $derived(full ?? data.initial);
 
@@ -551,11 +571,20 @@
   <JsonLd node={collectionNode} />
 {/if}
 
-<div class="container mx-auto p-8 space-y-6">
+<div class="container mx-auto p-8 space-y-6" bind:this={listRegion}>
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Items" }]} />
 
   <h1 class="text-3xl font-bold">Items</h1>
 
+  {#if status === "failed"}
+    <div class="space-y-2">
+      <p role="alert">
+        The full item list couldn’t load. You can browse this page, but search,
+        filters and sorting are unavailable.
+      </p>
+      <Button onclick={() => fetchCatalog(true)}>Retry</Button>
+    </div>
+  {/if}
   <DataTable
     crawlable={data.crawlable}
     data={dataWithVirtual}
@@ -584,7 +613,7 @@
     showColumnToggle={true}
     zebraStripe={true}
     paginateStaticHtml={true}
-    complete={full !== null}
+    loadState={status}
     searchPlaceholder="Search items..."
     class="bg-muted/30"
     onVisibleRowsChange={handleVisibleRowsChange}

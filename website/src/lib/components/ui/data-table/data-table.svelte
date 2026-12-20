@@ -61,8 +61,8 @@
     paginateStaticHtml?: boolean;
     /** A list page with its own URL, and the list's total while only that page's rows are loaded. */
     crawlable?: CrawlablePagination;
-    /** False while `data` holds only the requested page's rows, until the complete list arrives. */
-    complete?: boolean;
+    /** Only enhance the server page once the full list arrives. */
+    loadState?: "loading" | "failed" | "ready";
     persistentScrollbar?: boolean;
     /** Id of the heading that names the table for assistive technology. */
     labelledBy?: string;
@@ -89,7 +89,7 @@
     zebraStripe = false,
     paginateStaticHtml = false,
     crawlable,
-    complete = true,
+    loadState = "ready",
     persistentScrollbar = false,
     labelledBy,
     class: className,
@@ -280,12 +280,20 @@
     return null;
   }
 
+  // Keep the requested filters in memory and in the URL, but never apply them
+  // to a partial page. A successful retry restores the complete table state.
+  const complete = $derived(loadState === "ready");
+  const displaySorting = $derived(complete ? sorting : initialSorting);
+  const displayPage = $derived(
+    complete ? pagination.pageIndex + 1 : (crawlable?.page ?? 1),
+  );
   const defaultPagination = $derived(
-    isDefaultPaginationState(
-      { search: globalFilter, filters: columnFilters, sorting, pagination },
-      initialSorting,
-      pageSize,
-    ),
+    !complete ||
+      isDefaultPaginationState(
+        { search: globalFilter, filters: columnFilters, sorting, pagination },
+        initialSorting,
+        pageSize,
+      ),
   );
 
   // URL-based state persistence using {urlKey}.{key} format
@@ -434,11 +442,11 @@
       data,
       columns,
       state: {
-        sorting,
+        sorting: displaySorting,
         pagination,
-        columnFilters,
-        columnVisibility,
-        globalFilter,
+        columnFilters: complete ? columnFilters : [],
+        columnVisibility: complete ? columnVisibility : initialColumnVisibility,
+        globalFilter: complete ? globalFilter : "",
       },
       onSortingChange: (updater) => {
         sorting = typeof updater === "function" ? updater(sorting) : updater;
@@ -543,7 +551,7 @@
   // Controls can enhance links once every row is available.
   const ready = $derived(isHydrated && complete);
   const waitingForRows = $derived(
-    !complete &&
+    loadState === "loading" &&
       (hasActiveFilters || pagination.pageIndex !== (crawlable?.page ?? 1) - 1),
   );
 
@@ -705,7 +713,7 @@
   {/if}
 
   <!-- The toolbar appears at hydration so the page does not shift; it stays inert until every row is present. -->
-  {#if isHydrated && (renderToolbar || showSearch || showColumnToggle)}
+  {#if isHydrated && loadState !== "failed" && (renderToolbar || showSearch || showColumnToggle)}
     <div
       class="flex flex-wrap items-stretch gap-2 pb-4"
       inert={!complete}
@@ -789,14 +797,14 @@
                   ? 'identifier-cell'
                   : ''}"
                 style={cellMinWidth(header.column)}
-                aria-sort={sorting[0]?.id === header.column.id
-                  ? sorting[0].desc
+                aria-sort={displaySorting[0]?.id === header.column.id
+                  ? displaySorting[0].desc
                     ? "descending"
                     : "ascending"
                   : undefined}
               >
                 {#if !header.isPlaceholder}
-                  {#if header.column.getCanSort()}
+                  {#if complete && header.column.getCanSort()}
                     <button
                       type="button"
                       class="flex w-full items-center gap-1 hover:text-foreground"
@@ -905,7 +913,7 @@
         <Pagination.Root
           count={paginationCount}
           perPage={pagination.pageSize}
-          bind:page={() => pagination.pageIndex + 1, changePage}
+          bind:page={() => displayPage, changePage}
         >
           {#snippet children({ pages })}
             <!-- The full row needs 324px, which the list's column only has
@@ -919,7 +927,7 @@
                   href={crawlable && defaultPagination
                     ? listPageUrl(
                         crawlable.basePath,
-                        Math.max(1, pagination.pageIndex),
+                        Math.max(1, displayPage - 1),
                       )
                     : undefined}
                   enhanced={ready}
@@ -938,7 +946,7 @@
                         ? listPageUrl(crawlable.basePath, page.value)
                         : undefined}
                       enhanced={ready}
-                      isActive={pagination.pageIndex + 1 === page.value}
+                      isActive={displayPage === page.value}
                     />
                   </Pagination.Item>
                 {/if}
@@ -946,7 +954,7 @@
               <Pagination.Item>
                 <Pagination.NextButton
                   href={crawlable && defaultPagination
-                    ? listPageUrl(crawlable.basePath, pagination.pageIndex + 2)
+                    ? listPageUrl(crawlable.basePath, displayPage + 1)
                     : undefined}
                   enhanced={ready}
                 />
