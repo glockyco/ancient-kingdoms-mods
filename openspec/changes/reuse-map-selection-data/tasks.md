@@ -5,6 +5,10 @@
 
 ## 2. Share and verify
 
-- [ ] 2.1 Thread the selection lifetime through async resolvers, item and quest popups and history. Reuse completed data without a session-wide cache.
+- [x] 2.1 Thread the selection lifetime through async resolvers, item and quest popups and history. Reuse completed data without a session-wide cache.
 - [ ] 2.2 Compare highlights, drops, usage, redactions and nonspatial cases against fixed database fixtures. Assert one acquisition traversal per item selection independently of incidental SQL counts.
 - [ ] 2.3 Repeat matched browser runs. Record median and range, investigate regressions, and check that repeated selections release old data.
+
+## Evidence from 20 December 2026
+
+On the local development server, the observed worker query count for Iron Ore fell from 213 to 108 and Pack 100 Arrows from 145 to 74. These are individual traces. The database test checks one acquisition traversal and compares popup data against an independent read for both items. The model belongs to the active selection. Matched timing distributions, retained memory, remaining fixture parity and overlapping selection tests are still open.

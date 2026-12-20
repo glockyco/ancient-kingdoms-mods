@@ -5,8 +5,8 @@
 
 ## 2. High-visibility readable text
 
-- [ ] 2.1 Repair scaled labels and thresholds in `website/src/lib/components/professions/MasteryCurve.svelte:42,85-89,109-171`; preserve plotted values and the accessible chart description. Verify the Mining tier/no-gain curve and Slayer reduction curve at 1440×900 and 390×844 in light and dark mode; measure painted text size and check horizontal exploration.
-- [ ] 2.2 Repair the three responsive charts in `website/src/routes/mechanics/experience/+page.svelte:66,208-215,273-280,342-407,599-655,810-865,1403-1407`. Verify their labels, curves, and legends at 1440×900 and 390×844 in light and dark mode; no labels or explanatory values clip.
+- [x] 2.1 Repair scaled labels and thresholds in `website/src/lib/components/professions/MasteryCurve.svelte:42,85-89,109-171`; preserve plotted values and the accessible chart description. Verify the Mining tier/no-gain curve and Slayer reduction curve at 1440×900 and 390×844 in light and dark mode; measure painted text size and check horizontal exploration.
+- [x] 2.2 Repair the three responsive charts in `website/src/routes/mechanics/experience/+page.svelte:66,208-215,273-280,342-407,599-655,810-865,1403-1407`. Verify their labels, curves, and legends at 1440×900 and 390×844 in light and dark mode; no labels or explanatory values clip.
 - [ ] 2.3 Repair the chart and route-local text scale in `website/src/routes/mechanics/mercenary-stats/+page.svelte:699-712,714-1249`. Keep the local comparison layout and calculations. Verify labels, controls, tables, and chart results at 1440×900 and 390×844 in light and dark mode; measure SVG label size.
 - [x] 2.4 Enlarge the formula blocks and undersized supporting text in `website/src/routes/mechanics/combat/+page.svelte:344-351,375-378,429-436,568,575,645,1213,1603` without changing formula content. Verify each formula remains legible and reachable at 1440×900 and 390×844 in light and dark mode; run the mechanics snapshot comparison if visible text changes. Covered by `unify-formula-presentation` task 3.1, which replaced the formula blocks with body-font calculations: no text in the combat page's main content renders below 14px at 1440 or 390 pixels wide.
 - [ ] 2.5 Replace off-scale informational type in the home page footer (`website/src/routes/+page.svelte`) with the new minimum and hierarchy. Verify footer links and section labels at 1440×900 and 390×844 in light and dark mode, with keyboard focus and no horizontal clipping.
@@ -51,3 +51,9 @@
 - [ ] 8.2 Check dark first paint, no-script Items, system changes, persisted light and dark overrides, contrast and focus. Recheck Legendary, achievement text and inline Mining and Experience links.
 - [ ] 8.3 Repair MapSidebarSection nesting, sidebar target spacing and phone loot links. Check keyboard, touch and accessibility tree. Fix visible-name mismatches on the home news link and Fishing pagination.
 - [ ] 8.4 Exercise overflow and Tab exit on Experience, Inventory, Shadowstrike and Fishing. Repeat the 11-route scan listed in the delivery plan with dark desktop and phone, plus light phone. Resolve findings by cause and inspect manual cases.
+
+## Evidence from 20 December 2026
+
+Chromium measurements at 390 × 844 and 1440 × 900 in both themes found 14 CSS pixel labels on all three Experience charts, with no text collisions. The no-script 320 pixel case also passed. Mining, Slayer and Radiant Seeker labels measured 14 pixels on phones and about 20 at desktop width. Arrow keys scrolled the narrow plots and Tab left them.
+
+Static Items now follows the system theme. Live changes and stored overrides were checked separately. The map retains its own dark surface. Space on the Monsters checkbox and Enter on the adjacent disclosure changed independent states. Continue section 8 for mercenary charts, zoom, contrast, the other controls and the route matrix.
