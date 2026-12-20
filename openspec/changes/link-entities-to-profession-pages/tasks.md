@@ -1,7 +1,7 @@
 ## 1. Link gathering resources
 
-- [ ] 1.1 Add Herbalism, Mining, and Radiant Seeker links beside the Fishing conditional in `website/src/routes/gather-items/[id]/+page.svelte:533-552`, using loader flags at `+page.server.ts:122-133`; verify representative plant, mineral, spark, and fishing pages show every applicable destination in static HTML.
-- [ ] 1.2 Check resource headers at 1440×900 and 390×844 with JavaScript disabled; verify the badges wrap without hiding the existing map link or tier data.
+- [x] 1.1 Add Herbalism, Mining, and Radiant Seeker links beside the Fishing conditional in `website/src/routes/gather-items/[id]/+page.svelte:533-552`, using loader flags at `+page.server.ts:122-133`; verify representative plant, mineral, spark, and fishing pages show every applicable destination in static HTML.
+- [x] 1.2 Check resource headers at 1440×900 and 390×844 with JavaScript disabled; verify the badges wrap without hiding the existing map link or tier data.
 
 ## 2. Link crafted outputs
 
@@ -11,4 +11,7 @@
 
 ## 3. Verify every eligible resource
 
-- [ ] 3.1 Derive the expected resource-to-profession set from verified flags for all released resources. Compare static links and hydrated navigation, including mixed and ineligible fixtures.
+- [x] 3.1 Derive the expected resource-to-profession set from verified flags for all released resources. Compare static links and hydrated navigation, including mixed and ineligible fixtures.
+## Evidence from 20 December 2026
+
+Compared resource header links with the game data flags for all 49 rows and their 53 published paths including fishing aliases. Chromium checked dark 390 × 844 and 1440 × 900 with JavaScript disabled and enabled. Unit tests cover mixed and ineligible flags. Crafted item headers are separate work.
