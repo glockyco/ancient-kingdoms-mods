@@ -44,8 +44,12 @@ A first build runs every step, in this order. Later builds repeat only the steps
 pnpm dev          # development server
 pnpm build        # prerender the site
 pnpm preview      # serve the last build
+pnpm --filter website exec playwright install chromium  # once per browser revision
+pnpm --filter website check:preview  # exercise a fresh local build without uploading
 pnpm cf-deploy    # build and deploy to production
 ```
+
+Run `check:preview` after `pnpm build`. It starts its own loopback server and uses isolated Chromium contexts. The checks interrupt catalog and map downloads, retry with the keyboard, and inspect mobile details, layer controls, static links and chart labels. Service workers are blocked so a cached response cannot mask an interrupted download. Test offline caching separately.
 
 `pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which builds each mod that `website/mod-downloads.json` selects from the newest tag of its releases and publishes it under `/mods/`. Both therefore need `Local.props` and the game install, as well as `website/data/compendium.db`. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
 
