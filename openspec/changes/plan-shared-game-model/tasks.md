@@ -12,14 +12,14 @@
 
 - [x] 3.1 Revise `prune-unread-database-data`: retain the dead-column audit and progression tables. Publication continuity follows acquisition's private one-time date reconciliation.
 - [x] 3.2 Fold the pack/random popup requirements into `unify-acquisition-usage-requirements` and remove the superseded standalone proposal. The successor retains inspection, quantities/probabilities and nonspatial-source behavior.
-- [ ] 3.3 Transfer `consolidate-server-read-models`' remaining altar overview/detail domain projections and route/search/sitemap/import-boundary checks into a concrete D7 successor, then remove the superseded change. Do not execute its former server-only design independently or count acquisition as that transfer.
+- [x] 3.3 Transfer the superseded server-only proposal to [share-altar-and-relation-reads](../share-altar-and-relation-reads/tasks.md). Its implementation and acceptance remain open under 6.4.
 - [x] 3.4 Add WebAssembly to the content security policy of `add-security-headers`. That change's own tasks verify the database worker under the policy.
 - [x] 3.5 Land `simplify-pipeline-loader-registration` and `harden-export-sessions` before the vocabulary and rules change, which adds a dataset and export fields. Both are archived.
 
 ## 4. Verification prerequisites
 
 - [x] 4.1 Accept acquisition's source-bound independent analytic adapter evidence after integration-owner review through its task 4.1. Native placement/fragment observations are complete. Equal SQLite results remain a different proof. The later D6 stat-sheet contract remains separate.
-- [ ] 4.2 Accept acquisition's production publication cutover through its owning tasks. Native, analytic, quest-role, pipeline and reviewed UI units retain their source boundaries. The successful build pair does not accept later source repairs. Acquisition owns the final header/overscroll verification, renewed publication seed and deployable builds, built preview, recovery and atomic commits. Future changed claims still require D15 evidence in their own change.
+- [x] 4.2 Acquisition publication acceptance is recorded in the [archived implementation checkpoint](../archive/2026-10-18-unify-acquisition-usage-requirements/design.md#implementation-checkpoint). Later claims still require D15 evidence.
 - [ ] 4.3 Triage the unconfirmed suspected game defects with the game-defect-reports skill.
 
 ## 5. Spikes
@@ -35,7 +35,7 @@ Each follow-up change cites this design by decision number and lists the facts i
 - [x] 6.1 Stat vocabulary (D2): `unify-stat-vocabulary`, with the item list fix. Archived as `2026-10-17-unify-stat-vocabulary`.
 - [x] 6.2 Game rules (D5): `unify-game-rules`, with the altar tier, primal essence, item level and chest fixes. Archived as `2026-10-17-unify-game-rules`.
 - [x] 6.3 Propose acquisition, usage and requirements (D3, D4) as `unify-acquisition-usage-requirements`, reconciling input gaps, NPC membership and inherited popup scope. Proposal completion is not implementation acceptance. Its tasks own the accepted development corrections and remaining production-build, preview and publication gates.
-- [ ] 6.4 Propose and implement the remaining shared read models and relation components (D7) after acquisition acceptance. Consume its canonical relation boundary and transfer the uncompleted altar domain and architecture-boundary work from `consolidate-server-read-models`.
+- [ ] 6.4 Implement [the first D7 slice](../share-altar-and-relation-reads/tasks.md), then account for the remaining shared reads and relation components before accepting D7.
 - [ ] 6.5 Character model, store and share links (D6, D13, D14).
 - [ ] 6.6 Propose reference kinds: stats, effects with full applier/parameter coverage and mechanic definitions, armor sets, races, crafting stations and token currencies (D2, D3, D9).
 - [ ] 6.7 Zones by level.

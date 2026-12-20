@@ -249,7 +249,7 @@ Later changes retain their own input work:
 | `harden-export-sessions` | Archived prerequisite. Added fields use complete immutable sessions. |
 | `prune-unread-database-data` | Retains the independent dead-column audit and progression data. Acquisition owns the semantic sitemap cutover and private one-time date reconciliation, without a shipped old-schema bridge. |
 | `unify-acquisition-usage-requirements` | Archived D3/D4 cutover, with its built publication pair, production preview and live-site comparison accepted. |
-| `consolidate-server-read-models` | Superseded and not independently executable. Transfer its remaining altar domain projections and route/import-boundary checks into the later D7 change before removing it. Acquisition does not complete that transfer. |
+| [Shared altar and relation reads](../share-altar-and-relation-reads/proposal.md) | D7 successor for remaining altar projections, paired relations and route, capability and import checks. Implementation remains open. |
 | `add-security-headers` | Allow WebAssembly through `'wasm-unsafe-eval'` in every policy that governs a context compiling it. A policy with `default-src` or `script-src` blocks WebAssembly without it, and a worker takes its policy from its own script response, not from the page |
 | `consolidate-website-design-system` | Independent readability, contrast, tokens and primitive work precedes new pages. It does not block the approved existing-route acquisition correction and must consume the new boundary. |
 | `complete-profession-page-system` | Consume acquisition's canonical yields, selected-definition ingredient expansion and exact world/home providers. Denominator repair is implemented. Acquisition's shared-consumer readability repairs do not accept this change's independent completeness, layout, metadata, navigation or no-JavaScript criteria. |
@@ -290,3 +290,7 @@ Each step ships something visible and depends only on the steps it names:
 - Can a Rogue with a two-handed main hand weapon equip an off-hand weapon (`server-scripts/EquipmentItem.cs:130-141`)? A runtime check settles it before the planner allows or blocks it.
 - Which retention period and daily cap suit short links, once real usage is known?
 - Should Safari users who rely on the planner be pointed at adding the site as a web app, which WebKit favors for persistent storage?
+
+## Character trials
+
+[Objectives and gear](../trial-character-objectives-and-gear/design.md) consumes steps 5 and 8 at separate gates. It owns neither storage nor rule definitions. Keep step 9 dependent on the full D7 and planner work.

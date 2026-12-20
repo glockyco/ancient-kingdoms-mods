@@ -2,7 +2,7 @@
 
 The compendium's reference features, level-aware zones, character/mercenary planner, trip-grouped acquisition, save import and build sharing need the same facts, relations, rules and character state. Independent interpretations caused incorrect published values and would multiply across those features.
 
-This change records the shared direction and follow-up boundaries. Preparation, vocabulary, rules and the prose audit are already implemented. The acquisition cutover is the current implementation milestone, not a restart of those foundations.
+This change records the shared direction and follow-up boundaries. Preparation, vocabulary, rules and the prose audit are already implemented. Acquisition is archived. The next shared read slice covers altars and paired drop views.
 
 ## What Changes
 
