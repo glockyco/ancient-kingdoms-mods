@@ -203,7 +203,8 @@
 
 {#if isLoading}
   <PopupCard title="Loading..." {onClose} {mode}>
-    <div class="flex items-center justify-center py-4">
+    <div role="status" class="flex items-center justify-center py-4">
+      <span class="sr-only">Loading item details…</span>
       <div
         class="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent"
       ></div>

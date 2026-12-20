@@ -1299,7 +1299,7 @@
         <div
           class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"
         ></div>
-        <p class="mt-2 text-muted-foreground">Loading map...</p>
+        <p role="status" class="mt-2 text-muted-foreground">Loading map...</p>
       </div>
     </div>
   {/if}
@@ -1309,7 +1309,7 @@
       class="absolute inset-0 flex items-center justify-center bg-background/80"
     >
       <div class="text-center">
-        <p class="text-destructive">Error: {loadError}</p>
+        <p role="alert" class="text-destructive">Error: {loadError}</p>
         <p class="mt-2 text-sm text-muted-foreground">
           Please try refreshing the page.
         </p>

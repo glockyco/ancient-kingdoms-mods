@@ -50,6 +50,7 @@ try {
     const retry = page.getByRole("button", { name: "Retry", exact: true });
     await retry.waitFor();
     assert(attempts > 0, "Failure must come from an intercepted request");
+    await page.getByRole("alert").first().waitFor();
     await checkFallback(page);
     // Chromium can still serve dedicated worker requests while its page
     // is offline. Keep intercepting until the connection is restored.
@@ -203,7 +204,10 @@ try {
       await retry.click();
       await request;
       const pending = await waiting.promise;
-      await page.getByText("Loading locations…").waitFor();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "Loading locations…" })
+        .waitFor();
       await page.getByRole("button", { name: "Close", exact: true }).click();
       const sheet = page.locator('[data-slot="drawer-content"]');
       await sheet.waitFor({ state: "detached" });
@@ -216,7 +220,10 @@ try {
         .getByRole("button")
         .filter({ hasText: "Grimble Stonegear" })
         .click();
-      await sheet.getByText("Loading...", { exact: true }).waitFor();
+      await sheet
+        .getByRole("status")
+        .filter({ hasText: "Loading details for Grimble Stonegear" })
+        .waitFor({ state: "attached" });
       const selected = new URL(page.url()).searchParams.get("entity");
       assert(selected && selected !== "29_urzak");
       paused = false;
@@ -226,8 +233,9 @@ try {
       } else {
         await pending.continue();
         await sheet
-          .getByText("Loading...", { exact: true })
-          .waitFor({ state: "hidden" });
+          .getByRole("status")
+          .filter({ hasText: "Details ready for Grimble Stonegear" })
+          .waitFor({ state: "attached" });
         await sheet.getByRole("link", { name: "View Details" }).waitFor();
       }
       assert.equal(new URL(page.url()).searchParams.get("entity"), selected);

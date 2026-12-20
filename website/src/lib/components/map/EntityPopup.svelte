@@ -432,6 +432,11 @@
   {onFocusClick}
   {mode}
 >
+  <span role="status" class="sr-only">
+    {#if isLoading}Loading details for {getDisplayName(
+        entity,
+      )}…{:else if !failed}Details ready for {getDisplayName(entity)}.{/if}
+  </span>
   {#if failed}
     <RetryDetails
       message={isMonster(entity)
@@ -765,7 +770,10 @@
 
     <!-- Drops (lazy-loaded, excluding altar rewards) -->
     {#if isLoading}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if filteredMonsterDrops.length > 0}
@@ -934,7 +942,10 @@
 
     <!-- Quests (lazy-loaded) -->
     {#if isLoading && npc.questCount > 0}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if npcDetails && npcDetails.quests.length > 0}
@@ -964,7 +975,10 @@
 
     <!-- Items sold (lazy-loaded) -->
     {#if isLoading && npc.itemsSoldCount > 0}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if npcDetails && npcDetails.itemsSold.some((item) => item.seasons.length === 0)}
@@ -1176,7 +1190,10 @@
 
     <!-- Drops (lazy-loaded) -->
     {#if isLoading}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if chestDetails && chestDetails.drops.length > 0}
@@ -1370,7 +1387,10 @@
 
     <!-- Rewards by tier (lazy-loaded) -->
     {#if isLoading}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if altarDetails && altarDetails.rewards.length > 0}
@@ -1483,7 +1503,10 @@
 
     <!-- Drops (lazy-loaded) -->
     {#if isLoading}
-      <div class="py-2 text-center text-xs text-muted-foreground">
+      <div
+        aria-hidden="true"
+        class="py-2 text-center text-sm text-muted-foreground"
+      >
         Loading...
       </div>
     {:else if entity.type === "gathering_fish" && gatheringDetails?.fishingOutcomes?.length}

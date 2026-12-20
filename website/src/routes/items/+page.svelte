@@ -66,6 +66,7 @@
     }
     if (retry) {
       await tick();
+      if (!listRegion?.isConnected) return;
       listRegion
         .querySelector<HTMLElement>(status === "failed" ? "button" : "input")
         ?.focus();
@@ -576,6 +577,10 @@
 
   <h1 class="text-3xl font-bold">Items</h1>
 
+  <p role="status" class="sr-only js-only">
+    {#if status === "loading"}Loading item filters…{:else if status === "ready"}Item
+      filters ready.{/if}
+  </p>
   {#if status === "failed"}
     <div class="space-y-2">
       <p role="alert">
