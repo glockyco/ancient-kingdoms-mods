@@ -39,6 +39,36 @@ try {
     }
   }
 
+  async function checkTarget(control) {
+    await control.waitFor();
+    const rect = await control.boundingBox();
+    assert(rect && rect.width >= 24 && rect.height >= 24, String(control));
+  }
+
+  await check("Fishing spot and rod navigation", async (page) => {
+    await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__sitebooted);
+    for (const label of ["Fishing spot", "Fishing rod"]) {
+      const field = page.getByRole("combobox", { name: label, exact: true });
+      const previous = page.getByRole("button", {
+        name: "Previous " + label.toLowerCase(),
+        exact: true,
+      });
+      const next = page.getByRole("button", {
+        name: "Next " + label.toLowerCase(),
+        exact: true,
+      });
+      await field.selectOption({ index: 0 });
+      const first = await field.inputValue();
+      assert(await previous.isDisabled());
+      await next.focus();
+      await page.keyboard.press("Enter");
+      assert.notEqual(await field.inputValue(), first);
+      await previous.tap();
+      assert.equal(await field.inputValue(), first);
+    }
+  });
+
   async function interrupt(page, path, requestPattern, checkFallback) {
     let fail = true;
     let attempts = 0;
@@ -130,6 +160,9 @@ try {
           .click();
         await page.waitForURL((url) => url.pathname === "/map");
         await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+        await checkTarget(
+          page.getByRole("link", { name: "Savage Blood", exact: true }).first(),
+        );
         assert.equal(
           new URL(page.url()).searchParams.get("entity"),
           "urzak_the_untamed",
@@ -370,6 +403,8 @@ try {
       exact: true,
     });
     const state = () => group.evaluate((el) => [el.checked, el.indeterminate]);
+    const bosses = page.getByRole("checkbox", { name: "Bosses", exact: true });
+    await checkTarget(bosses.locator(".."));
     const before = await state();
     const open = await disclosure.getAttribute("aria-expanded");
     await group.focus();

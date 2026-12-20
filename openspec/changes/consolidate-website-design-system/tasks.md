@@ -49,11 +49,17 @@
 
 - [ ] 8.1 Measure SVG transforms on all three Experience charts, Mining and mercenary curves. Test the 14px project minimum at both widths and recheck after orientation and zoom. Prioritize before token migration.
 - [ ] 8.2 Check dark first paint, no-script Items, system changes, persisted light and dark overrides, contrast and focus. Recheck Legendary, achievement text and inline Mining and Experience links.
-- [ ] 8.3 Repair MapSidebarSection nesting, sidebar target spacing and phone loot links. Check keyboard, touch and accessibility tree. Fix visible-name mismatches on the home news link and Fishing pagination.
+- [x] 8.3 Repair MapSidebarSection nesting, sidebar target spacing and phone loot links. Check keyboard, touch and accessibility tree. Fix visible-name mismatches on the home news link and Fishing pagination.
 - [ ] 8.4 Exercise overflow and Tab exit on Experience, Inventory, Shadowstrike and Fishing. Repeat the 11-route scan listed in the delivery plan with dark desktop and phone, plus light phone. Resolve findings by cause and inspect manual cases.
 
 ## Evidence from 20 December 2026
 
 Chromium measurements at 390 × 844 and 1440 × 900 in both themes found 14 CSS pixel labels on all three Experience charts, with no text collisions. The no-script 320 pixel case also passed. Mining, Slayer and Radiant Seeker labels measured 14 pixels on phones and about 20 at desktop width. Arrow keys scrolled the narrow plots and Tab left them.
 
-Static Items now follows the system theme. Live changes and stored overrides were checked separately. The map retains its own dark surface. Space on the Monsters checkbox and Enter on the adjacent disclosure changed independent states. Continue section 8 for mercenary charts, zoom, contrast, the other controls and the route matrix.
+Static Items now follows the system theme. Live changes and stored overrides were checked separately. The map retains its own dark surface. Space on the Monsters checkbox and Enter on the adjacent disclosure changed independent states. Continue section 8 for mercenary charts, zoom, contrast, the remaining focus checks and the route matrix.
+
+## P1 control checks on 20 December 2026
+
+Chromium exposed the Steam announcement link with its visible version in both home layouts, both themes, 390 and 1440 widths, with and without JavaScript. Previous and Next now name the selected control. Keyboard and touch navigation reached both boundaries for spots and rods on Fishing and Calm Fishing Spot and for Skeleton Warrior spawn variants. Its variant count and default skill label measured 14 CSS pixels with contrast of at least 5.55 to 1 in the tested views, including static HTML. The wider text audit in 6.2 remains open.
+
+The Urzak popup exposed 18 native loot links at 32 px high on phones and 24 px on desktop. Nine Fatecharm buttons measured at least 24 × 24. Verified popovers, hover previews, touch and keyboard selection in both themes. The Bosses label measured 44 px high on phones and 28 px on desktop. Space and touch changed the layer independently of section expansion. The production preview checks the loot link role and size, layer target, section keyboard interaction and Fishing control names and selection.
