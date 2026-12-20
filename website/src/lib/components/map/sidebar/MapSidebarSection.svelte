@@ -35,46 +35,47 @@
     expanded = !expanded;
     onExpandedChange?.(expanded);
   }
-
-  function handleToggleClick(e: MouseEvent) {
-    e.stopPropagation();
-    onToggleAll?.();
-  }
 </script>
 
 <div class="border-b border-border last:border-b-0">
-  <button
-    type="button"
-    class="flex w-full items-center justify-between px-4 py-3 text-sm font-medium hover:bg-muted/50 transition-colors"
-    aria-expanded={expanded}
-    aria-controls="section-{id}"
-    onclick={toggle}
-  >
-    <div class="flex items-center gap-2">
-      {#if toggleState !== undefined && onToggleAll}
+  <div class="flex items-center pl-1">
+    {#if toggleState !== undefined && onToggleAll}
+      <label
+        class="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring"
+      >
         <input
           type="checkbox"
           checked={toggleState === "all"}
           indeterminate={toggleState === "some"}
-          onclick={handleToggleClick}
-          class="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+          onchange={onToggleAll}
+          class="size-4 rounded border-border accent-primary cursor-pointer"
           aria-label="Toggle all {title.toLowerCase()}"
         />
-      {/if}
-      {#if Icon}
-        <Icon
-          class="h-4 w-4"
-          style={iconColor ? `color: ${iconColor}` : undefined}
-        />
-      {/if}
-      <span>{title}</span>
-    </div>
-    <ChevronDown
-      class="h-4 w-4 text-muted-foreground transition-transform duration-200 {expanded
-        ? 'rotate-180'
-        : ''}"
-    />
-  </button>
+      </label>
+    {/if}
+    <button
+      type="button"
+      class="flex flex-1 items-center justify-between rounded pr-4 py-3 text-sm font-medium hover:bg-muted/50 transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
+      aria-expanded={expanded}
+      aria-controls={expanded ? `section-${id}` : undefined}
+      onclick={toggle}
+    >
+      <span class="flex items-center gap-2">
+        {#if Icon}
+          <Icon
+            class="h-4 w-4"
+            style={iconColor ? `color: ${iconColor}` : undefined}
+          />
+        {/if}
+        <span>{title}</span>
+      </span>
+      <ChevronDown
+        class="h-4 w-4 text-muted-foreground transition-transform duration-200 {expanded
+          ? 'rotate-180'
+          : ''}"
+      />
+    </button>
+  </div>
 
   {#if expanded}
     <div id="section-{id}" class="px-4 pb-3">
