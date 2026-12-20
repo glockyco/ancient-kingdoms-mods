@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import RetryDetails from "./RetryDetails.svelte";
   import PopupCard from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
@@ -44,23 +45,26 @@
 
   // Lazy-loaded details state
   let details = $state<ZonePopupDetails | null>(null);
-  let isLoading = $state(false);
+  let attempt = $state(0);
+  let failed = $state(false);
 
-  // Load details when zone changes
   $effect(() => {
-    const currentZone = zone;
+    void attempt;
+    let cancelled = false;
     details = null;
+    failed = false;
 
-    async function loadDetails() {
-      isLoading = true;
-      try {
-        details = await loadZonePopupDetails(currentZone.zoneId);
-      } finally {
-        isLoading = false;
-      }
-    }
-
-    loadDetails();
+    loadZonePopupDetails(zone.zoneId).then(
+      (result) => {
+        if (!cancelled) details = result;
+      },
+      () => {
+        if (!cancelled) failed = true;
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
   });
 
   // Format level range
@@ -92,13 +96,20 @@
     </div>
   {/if}
 
-  {#if isLoading}
-    <div class="text-muted-foreground py-2 text-center text-xs">Loading...</div>
-  {:else if details}
+  {#if failed}
+    <RetryDetails
+      message="The zone details couldn’t load."
+      retry={() => attempt++}
+    />
+  {:else if !details}
+    <div role="status" class="text-muted-foreground py-2 text-center text-sm">
+      Loading zone details…
+    </div>
+  {:else}
     <!-- Bosses -->
     {#if details.bosses.length > 0}
       <div class="border-t pt-2">
-        <div class="text-muted-foreground mb-1 text-xs font-medium">Bosses</div>
+        <div class="text-muted-foreground mb-1 text-sm font-medium">Bosses</div>
         <ul class="space-y-0.5">
           {#each details.bosses as boss (boss.id)}
             <li class="flex items-center justify-between gap-2">
@@ -111,7 +122,7 @@
               >
                 {boss.name}
               </MapEntityLink>
-              <span class="text-muted-foreground shrink-0 text-xs">
+              <span class="text-muted-foreground shrink-0 text-sm">
                 Lv {boss.level}
               </span>
             </li>
@@ -123,7 +134,7 @@
     <!-- Elites -->
     {#if details.elites.length > 0}
       <div class="border-t pt-2">
-        <div class="text-muted-foreground mb-1 text-xs font-medium">Elites</div>
+        <div class="text-muted-foreground mb-1 text-sm font-medium">Elites</div>
         <ul class="space-y-0.5">
           {#each details.elites as elite (elite.id)}
             <li class="flex items-center justify-between gap-2">
@@ -136,7 +147,7 @@
               >
                 {elite.name}
               </MapEntityLink>
-              <span class="text-muted-foreground shrink-0 text-xs">
+              <span class="text-muted-foreground shrink-0 text-sm">
                 Lv {elite.level}
               </span>
             </li>
@@ -148,7 +159,7 @@
     <!-- Altars -->
     {#if details.altars.length > 0}
       <div class="border-t pt-2">
-        <div class="text-muted-foreground mb-1 text-xs font-medium">Altars</div>
+        <div class="text-muted-foreground mb-1 text-sm font-medium">Altars</div>
         <ul class="space-y-0.5">
           {#each details.altars as altar (altar.id)}
             <li>
@@ -171,7 +182,7 @@
     {#if details.renewalSage}
       {@const sage = details.renewalSage}
       <div class="border-t pt-2">
-        <div class="text-muted-foreground mb-1 text-xs font-medium">
+        <div class="text-muted-foreground mb-1 text-sm font-medium">
           Renewal Sage
         </div>
         <div class="flex items-center justify-between gap-2">
@@ -184,12 +195,12 @@
           >
             {sage.name}
           </MapEntityLink>
-          <span class="text-muted-foreground shrink-0 text-xs">
+          <span class="text-muted-foreground shrink-0 text-sm">
             in {sage.zoneName}
           </span>
         </div>
         {#if sage.goldCost > 0}
-          <div class="text-muted-foreground text-xs">
+          <div class="text-muted-foreground text-sm">
             Base fee: {formatNumber(sage.goldCost)} gold before your Charisma discount
             (up to 25%)
           </div>
