@@ -21,3 +21,7 @@ None.
 ## Impact
 
 `website/src/routes/gather-items/[id]/`, `website/src/routes/items/[id]/`, and their recipe-source query data. Browser and database-backed checks cover each recipe category, multi-recipe outputs, and items without a profession.
+
+## Audit scope
+
+Verify every eligible resource

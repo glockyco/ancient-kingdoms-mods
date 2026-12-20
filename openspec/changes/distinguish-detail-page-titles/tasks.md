@@ -16,3 +16,5 @@
 - [ ] 3.1 Add a post-prerender title check that compares decoded HTML titles across every indexable canonical page; verify a deliberate cross-family duplicate fails with both URLs reported.
 - [ ] 3.2 Run the complete prerender with the title check; verify zero duplicate or empty titles, correct brand suffixes, and a justified report for any title above 70 characters.
 - [ ] 3.3 Inspect representative item, chest, fishing, skill, and quest pages in the browser at 1440 × 900 and 390 × 844; verify the browser tab title matches a truthful page subject and the visible content.
+
+- [ ] 3.4 Exercise the two live Iron Ore families and repeated Everfrost chests as regressions. Report canonical denominator, alias exclusions, missing titles, groups and affected pages separately. Feed the failing fixture into verify-release-candidate once the gate lands.

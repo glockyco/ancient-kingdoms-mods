@@ -23,3 +23,7 @@ None. Existing map, profession, mechanics, and entity requirements remain in for
 ## Impact
 
 `website/src/app.css`, affected Svelte routes and components, existing UI primitives, and focused website checks. This change does not rebrand the site, create a token generator or workshop, alter game formulas, or replace static content with client-only rendering.
+
+## Audit scope
+
+Review dark mode first and restore keyboard access

@@ -35,3 +35,5 @@
 - [ ] 4.4 Re-encode `mechanics/combat` as a damage sequence and grouped formulas and `mechanics/inventory` as storage capacities; remove the obsolete `/mechanics` density warning after both are readable. Verify both pages at 1440×900 and 390×844.
 - [ ] 4.5 Verify all thirteen profession pages and `/professions` at 1440×900 and 390×844 in the actual browser. Confirm first fact within one mobile screen, no horizontal overflow, hydrated default within four desktop/six mobile screens, full inventories and calculator defaults without JavaScript, and readable text.
 - [ ] 4.6 Run relevant page-data and mechanics tests, citation checks, `pnpm check`, `pnpm lint`, and `pnpm build`; inspect generated HTML and source-backed claims. Do not duplicate the `lib/utils/mining.ts` and `treasureHunter` formula tests owned by `FormulaTests`.
+
+- [ ] 4.7 Include Mining as the reading-order reference. Verify Fishing controls retain their visible names, table scroll access and exact values after the design-system work. Keep the four-page acceptance gate ahead of the nine remaining migrations.

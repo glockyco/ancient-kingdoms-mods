@@ -50,3 +50,12 @@ Zone detail rows for monsters, altars, NPCs, chests, and traps MUST offer a comp
 
 - **WHEN** a zone row has no mapped position
 - **THEN** its row shows a non-interactive unavailable-location indicator instead of a Map link
+
+### Requirement: Map trips preserve list state
+
+A map trip from a filtered overview SHALL allow Back to restore search, sort, filters and page where supported.
+
+#### Scenario: Return from a boss
+
+- **WHEN** a player filters the monster overview, follows a mapped row and presses Back
+- **THEN** the original result set and pagination are restored

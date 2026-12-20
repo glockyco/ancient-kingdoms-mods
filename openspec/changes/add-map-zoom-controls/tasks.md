@@ -8,3 +8,5 @@
 
 - [ ] 2.1 Exercise both zoom endpoints and rapid successive inputs in the actual map. Verify buttons disable at endpoints, keyboard input clamps, and viewport state remains consistent with wheel and touch zoom.
 - [ ] 2.2 Inspect and use the controls at 1440×900 and 390×844 with a map popup or mobile drawer open. Verify accessible names, touch targets, focus ring, and absence of overlap with other controls.
+
+- [ ] 2.3 Reconcile the existing arrow-key and plus/minus support with the new buttons before implementation. Verify a single step per keypress, no duplicate handler, compact drawer clearance and control access after rotation.

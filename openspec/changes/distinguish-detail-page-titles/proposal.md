@@ -1,6 +1,6 @@
 ## Why
 
-In the measured prerender, 402 pages share a title with another page. The earlier item suffixes were removed because some labels described the wrong equipment, so adding them back unchanged would replace one defect with another.
+The 0.10.7.4 audit found 410 pages sharing 148 titles among 4,228 prerendered manifest paths. The earlier item suffixes were removed because some labels described the wrong equipment, so adding them back unchanged would replace one defect with another.
 
 ## What Changes
 

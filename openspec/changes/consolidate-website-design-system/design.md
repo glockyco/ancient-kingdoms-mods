@@ -86,3 +86,11 @@ Audit palette utilities, direct color literals, dynamic class construction, and 
 ## Migration Plan
 
 Change the shared tokens first. Repair the named text and contrast defects file by file. Consolidate shared controls and helpers only after checking each consumer. Add the enforcement check after the repaired patterns are known. Validate with the existing website checks, focused behavioral checks where warranted, and browser review in both themes and both viewport sizes. Ship each coherent family with a clean cutover. Rollback by reverting that family's change, not by retaining parallel styles.
+
+## Integration decisions
+
+Start with dark at 390 × 844 and 1440 × 900. Keep the existing preference controls and verify light separately. System dark without JavaScript yielded a white Items body. Match root and body during first paint. Keep midnight surfaces, game art, gold emphasis and semantic quality colors.
+
+The first Experience axis measured 11px × 0.4055, about 4.46px on a phone. Keep labels readable by adapting tick density and plot width. Preserve exact tabular values. The Legendary badge measured 4.48:1. Inline blue links against surrounding prose measured 2.52:1. Review shared styles by role, avoiding blanket color replacement. The 11-page paired mobile sample flagged contrast on one dark screen and six light screens. Automated findings need inspection.
+
+Desktop map sections nest a checkbox inside the expand button. Space worked in Chromium but the accessibility tree remains ambiguous. Separate the two targets while preserving tri-state behavior. Coordinate with add-map-zoom-controls. Mobile comparison layout belongs to improve-reference-table-navigation.

@@ -21,3 +21,7 @@ None.
 ## Impact
 
 `website/src/routes/+error.svelte`, the shared layout and search interface, and the Cloudflare adapter's static-asset and Worker boundary. Change asset routing only if checks against the build or the deployment show that document misses do not reach SvelteKit.
+
+## Audit scope
+
+Recover from outdated entity links

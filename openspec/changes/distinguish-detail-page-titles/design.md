@@ -62,3 +62,7 @@ Aim at 60 characters with the brand; use at most 70 when a shorter equivalent is
 ## Migration Plan
 
 Add shared title builders, migrate all detail callers, and verify every indexable prerendered page before deployment. Keep the former deployment if the collision gate fails. Rollback uses the previous deployment; it does not restore the misleading item switch.
+
+## Updated measurement
+
+The December 17 local output for 0.10.7.4 had 410 affected pages in 148 groups among 4,228 prerendered manifest paths, including 133 chests, 103 items and 96 skills. Fifteen Everfrost chests shared one title. The earlier measurement above used a different build and included aliases. Recompute the candidate from canonical tags, robots directives and dynamic home output. These counts establish ambiguity, not a traffic estimate.

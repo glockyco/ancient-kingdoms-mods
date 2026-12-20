@@ -24,3 +24,7 @@
 ## Migration Plan
 
 No stored data or external URL changes. Add list-data availability and UI actions together; rollback removes those projections and cells without changing the map.
+
+## Integration decisions
+
+The live monster overview had no row-level map links while Mining already had five. Keep normal anchors and the table URL as the source of state. Route framing belongs to keep-map-targets-visible.

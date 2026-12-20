@@ -14,3 +14,7 @@
 
 - [ ] 3.1 Run focused route-data or rendering checks that exercise mapped, unmapped, and quest turn-in-only rows. Verify all seven new surfaces and the five zone-table families meet the spec without changing the four pre-existing linked surfaces.
 - [ ] 3.2 Open representative links in the actual website at 1440×900 and 390×844. Verify entity selection and map bounds, a missing-position dash, and readable overflow on list and zone tables.
+
+## 4. Preserve list context on return
+
+- [ ] 4.1 Exercise filtered monster, NPC and quest round trips with keyboard and touch. Check an unmapped row, a turn-in-only quest and existing Mining links against the built site.

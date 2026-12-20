@@ -29,3 +29,7 @@ None.
 - Website: a new `/known-bugs` route, a defect registry module, a `GameBugNote` component, the home page footer, the five pages with existing notes, the sitemap and search index entries for the new page, and the static evidence images.
 - Documentation: `docs/game-bugs/` is removed. `ARCHITECTURE.md`, `.agent/skills/game-defect-reports/SKILL.md`, `.agent/skills/update-game-version/SKILL.md` and `.agent/skills/project-documentation/SKILL.md` name the new home instead.
 - No exporter, pipeline or database change.
+
+## Audit scope
+
+Verify evidence before migration

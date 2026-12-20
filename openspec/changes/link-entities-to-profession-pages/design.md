@@ -31,3 +31,7 @@ The item page's producing-recipe actions remain at `website/src/routes/items/[id
 ## Migration Plan
 
 Add badges from the existing data, exercise one resource per flag and one output per recipe type, then check item and resource headers at 1440×900 and 390×844. Verify an ordinary crafting-only item displays no invented badge. No persistent data migration is needed.
+
+## Integration decisions
+
+Of 49 resources, 28 detail pages had no direct profession link. Classify them by actual eligibility. The 28 is a baseline, never a target. Coordinate probability wording with explain-acquisition-evidence.

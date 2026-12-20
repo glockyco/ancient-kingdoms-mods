@@ -55,3 +55,30 @@ The website SHALL distinguish semantic interface roles from documented chart, ma
 #### Scenario: A new route introduces a color
 - **WHEN** a developer adds a literal color or a generated style class to a shared reference surface
 - **THEN** the website checks either reject the unapproved use or record a narrowly scoped semantic exception
+
+### Requirement: Dark mode leads interface verification
+
+The website SHALL retain dark-first visual acceptance, respect explicit theme choices and render matching body and shell colors under a dark system preference before hydration and with scripts disabled.
+
+#### Scenario: Script-free catalog
+
+- **WHEN** Items opens without scripting on a dark system
+- **THEN** the dark background and legible text continue across the body and shell
+
+### Requirement: Dense controls have independent access
+
+Map section toggles SHALL be separate from expansion controls. Dense standalone actions SHALL provide at least 24 CSS pixels per axis or equivalent clear spacing. Visible control text SHALL appear in its accessible name.
+
+#### Scenario: Keyboard layer changes
+
+- **WHEN** a player toggles all monsters with Space and then tabs onward
+- **THEN** the group remains expanded, its mixed state is represented and keyboard focus follows a predictable order
+
+### Requirement: Prose links and overflowing regions remain operable
+
+Inline links SHALL have a persistent cue beyond hue. Horizontally overflowing content SHALL be keyboard reachable, named and scrollable without trapping focus.
+
+#### Scenario: Reading a wide guide table
+
+- **WHEN** a keyboard user reaches the Experience rewards table on a narrow screen
+- **THEN** the final cell can be read and Tab leaves the region

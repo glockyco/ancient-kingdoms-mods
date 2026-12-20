@@ -60,3 +60,12 @@ Adding profession links SHALL not remove links to producing recipes, resource ma
 
 - **WHEN** an item has a producing recipe and a profession link
 - **THEN** the recipe link and the profession link both remain available
+
+### Requirement: Resource links reflect proven eligibility
+
+Every published resource SHALL link each applicable profession exactly once and omit unsupported destinations.
+
+#### Scenario: Iron Ore resource
+
+- **WHEN** a player follows Iron Ore from the item to the mineral page
+- **THEN** the Mining guide is reachable beside the gathering context with the original map action intact

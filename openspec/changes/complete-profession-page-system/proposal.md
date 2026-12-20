@@ -1,6 +1,6 @@
 ## Why
 
-Slayer's static completeness, Fishing's dense framing and the remaining profession layouts still need their own review. The denominator repair is implemented. Profession pages now consume the acquisition cutover's relation data, whose acceptance remains separate from this presentation work.
+Slayer's static completeness, Fishing's dense framing and the remaining profession layouts still need their own review. The denominator repair is implemented. Profession pages now consume the archived acquisition cutover's relation data. Presentation still requires its own verification.
 
 ## What Changes
 

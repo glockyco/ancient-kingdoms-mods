@@ -33,3 +33,12 @@ A Worker-rendered server failure SHALL retain its error status and use the site'
 - **WHEN** the server cannot render a requested page
 - **THEN** the response is a server error, not a 404
 - **AND** the page offers the same recovery navigation without exposing a stack trace
+
+### Requirement: Removed entities offer relevant recovery
+
+A missing recognized detail URL SHALL offer its category, a way to report the broken link and an editable local search suggestion where a safe name is available.
+
+#### Scenario: Removed item
+
+- **WHEN** a visitor follows a missing item slug with extra query parameters
+- **THEN** the page retains 404 status and can open search with just the readable item words after activation

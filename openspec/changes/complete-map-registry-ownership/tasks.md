@@ -25,3 +25,5 @@
 
 - [ ] 5.1 Exercise map search, selection, popups, visibility, and browser back/forward at 1440×900 and 390×844 in a real browser. Verify corrected tooltip and popup copy survives the family split.
 - [ ] 5.2 Run focused map selection and registry tests, then `pnpm check`, `pnpm lint`, and the website build. Verify no obsolete wrappers remain and update changed map documentation and tests without pinning internal wording.
+
+- [ ] 5.3 Re-run selection lifetime, failure, compact arrival and keyboard regressions after each popup family moves. Inventory shared zone links before retiring focus. Preserve entity, etype, layers and szone and verify the planned inert zone behavior separately.

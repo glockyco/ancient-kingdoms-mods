@@ -3,7 +3,7 @@
 - [ ] 1.1 Inventory the informational text roles in `website/src/app.css` and shared components against this change's spec: the 14 CSS px rendered-text floor, theme-aware link and achievement roles, and text/non-text contrast thresholds. Verify no shared informational-text role is smaller than the floor.
 - [ ] 1.2 Add the matching light and dark tokens and Tailwind role mappings in `website/src/app.css`, including semantic currency, positive-value and focus-visible roles. Start currency and positive text at the light 700 and dark 400 shades. Migrate every exact `text-yellow-600 dark:text-yellow-400` and `text-green-600 dark:text-green-400` consumer, including shared components, by meaning rather than making all yellow text currency or all green text a positive value. Verify links, achievements, currency, gains and focus at 1440x900 and 390x844 in both themes. Measure rendered text contrast on actual cards and zebra stripes at at least 4.5:1 and focus boundaries at at least 3:1. The 700 shades' thin stripe margin requires browser measurement, not palette arithmetic alone.
 
-## 2. High-visibility readable text, one file at a time
+## 2. High-visibility readable text
 
 - [ ] 2.1 Repair scaled labels and thresholds in `website/src/lib/components/professions/MasteryCurve.svelte:42,85-89,109-171`; preserve plotted values and the accessible chart description. Verify the Mining tier/no-gain curve and Slayer reduction curve at 1440×900 and 390×844 in light and dark mode; measure painted text size and check horizontal exploration.
 - [ ] 2.2 Repair the three responsive charts in `website/src/routes/mechanics/experience/+page.svelte:66,208-215,273-280,342-407,599-655,810-865,1403-1407`. Verify their labels, curves, and legends at 1440×900 and 390×844 in light and dark mode; no labels or explanatory values clip.
@@ -12,7 +12,7 @@
 - [ ] 2.5 Replace off-scale informational type in the home page footer (`website/src/routes/+page.svelte`) with the new minimum and hierarchy. Verify footer links and section labels at 1440×900 and 390×844 in light and dark mode, with keyboard focus and no horizontal clipping.
 - [ ] 2.6 Repair NPC-role chips and other small text in `website/src/lib/components/map/MapTooltip.svelte:119-145` without changing marker behavior. Verify NPC and keyed-chest tooltips at 1440×900 and 390×844 in light and dark mode; ensure their labels remain readable inside the map viewport.
 
-## 3. State contrast, one route at a time
+## 3. State contrast
 
 - [ ] 3.1 Repair contrast in the gather-detail page's current `getSuccessChanceColor` and `renderDropCell` presentation and inspect its canonical reward rendering through `acquisition/MethodList.svelte` and `MethodCards.svelte`. Use theme-aware state styles and explicit values without changing `professionAttempt`, scenario inputs or event-labeled results. Verify displayed probability bands at 1440x900 and 390x844 in both themes against their actual backgrounds. Do not restore removed gather/source calculations.
 - [ ] 3.2 Replace low-contrast calculation values in `website/src/routes/altars/[id]/+page.svelte` with the shared state roles without changing the effective-level or adjustment calculation. Verify positive and negative results at 1440x900 and 390x844 in both themes, including keyboard operation and rendered text contrast.
@@ -38,9 +38,16 @@
 ## 6. Site-wide drift and enforcement
 
 - [ ] 6.1 Measure current palette literals, direct colors, dynamic classes, primitive bypasses, and small rendered text by file. Review dark mode, focus, loading, error, empty, overflow, and no-JavaScript states. Record narrow map, chart, tooltip, game-art, and item-quality exceptions; verify the audit covers every route family and discard temporary output after ownership is assigned.
-- [ ] 6.2 Repair remaining informational text below the minimum and low-contrast state text from the file audit, one file at a time. Include monster spawn-variant `1 of 7` and ability `(Default)` labels, which are information rather than decorative microcopy. Verify each changed route at 1440x900 and 390x844 in both themes, measuring actual rendered sizes of at least 14 CSS px and contrast rather than source declarations.
+- [ ] 6.2 Repair remaining informational text below the minimum and low-contrast state text from the file audit. Group changes by shared cause and verify each affected surface. Include monster spawn-variant `1 of 7` and ability `(Default)` labels, which are information rather than decorative microcopy. Verify each changed route at 1440x900 and 390x844 in both themes, measuring actual rendered sizes of at least 14 CSS px and contrast rather than source declarations.
 - [ ] 6.3 Add focused checks for new unsanctioned palette literals, unenumerable dynamic classes, and primitive bypasses that violate the accepted role contract. Verify that an ordinary raw state color fails while an approved map or quality color passes; connect the checks to the existing website check path without a permanent census.
 
 ## 7. Final verification
 
 - [ ] 7.1 Run focused tests for changed observable states, `pnpm check`, `pnpm lint`, and `pnpm build`. Verify mechanics calculations and changed numeric expectations through the current focused tests. `scripts/snapshot-mechanics.mjs` is absent and CONTRIBUTING.md excludes literal prose snapshots as a correctness gate, so do not resurrect that command. Verify prerendered detail facts with JavaScript disabled, review all changed routes at 1440x900 and 390x844 in both themes, then run `openspec validate consolidate-website-design-system --strict`.
+
+## 8. Review dark mode first and restore keyboard access
+
+- [ ] 8.1 Measure SVG transforms on all three Experience charts, Mining and mercenary curves. Test the 14px project minimum at both widths and recheck after orientation and zoom. Prioritize before token migration.
+- [ ] 8.2 Check dark first paint, no-script Items, system changes, persisted light and dark overrides, contrast and focus. Recheck Legendary, achievement text and inline Mining and Experience links.
+- [ ] 8.3 Repair MapSidebarSection nesting, sidebar target spacing and phone loot links. Check keyboard, touch and accessibility tree. Fix visible-name mismatches on the home news link and Fishing pagination.
+- [ ] 8.4 Exercise overflow and Tab exit on Experience, Inventory, Shadowstrike and Fishing. Repeat the 11-route scan listed in the delivery plan with dark desktop and phone, plus light phone. Resolve findings by cause and inspect manual cases.

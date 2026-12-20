@@ -35,3 +35,7 @@ Reject a static-only `404.html` because it does not cover Worker page errors and
 ## Migration Plan
 
 Build the adapter output and verify direct 404 responses before deployment. After deployment, request an unknown URL and exercise a controlled Worker-error path. If the asset layer bypasses SvelteKit, fix that boundary before claiming that static document misses have the new page. Roll back the deployment if failure responses lose their status or direct navigation.
+
+## Integration decisions
+
+Use the final segment only on recognized entity paths. Bound and normalize plain text. Ignore malformed input, query parameters and fragments. Never automatically submit text or render raw markup. Use existing feedback navigation.

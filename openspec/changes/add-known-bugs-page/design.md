@@ -62,3 +62,7 @@ A note sits beside the rule the defect changes, and that rule keeps its `Source:
 5. Delete `docs/game-bugs/` once no file names it.
 
 Rollback is a revert of the change. No data or export depends on it.
+
+## Integration decisions
+
+Inventory each current report before moving evidence. Light of the Heavens and Shadowstrike already encode behavior in effect text. Keep those facts and add linked evidence without repeating the formula. The arrow quantity discrepancy belongs to explain-acquisition-evidence until reproduced as a game defect.

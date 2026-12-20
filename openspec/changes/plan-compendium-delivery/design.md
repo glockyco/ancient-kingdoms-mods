@@ -1,0 +1,54 @@
+# Ancient Kingdoms Compendium implementation plan
+
+**Baseline** · 20 December 2026 · Game 0.10.7.4 · Source d5964372 · GitHub c7dcbb11 differs by dependency and lockfile updates. The local website suite passed 1,600 tests. The browser findings are reproduced examples, not estimates of traffic or failure rates. Refresh measurements against the candidate.
+
+Prioritize loss of function or misleading results, then repeated reading and navigation costs, then broader changes that benefit future features. P0 is the first patch. P1 is the next quality release. P2 and P3 are independent delivery tracks, not prerequisites for a patch. Each row links to the implementation checklist. Recheck paths and dependencies at the start of each slice. Keep release evidence separate from task status.
+
+## P0 · Restore reliable lookup
+
+| Order | Change and scope | Ready when | Exit evidence |
+| --- | --- | --- | --- |
+| 0 | [Release rehearsal](../verify-release-candidate/tasks.md) section 1 and baseline journeys | Start now alongside failure reproduction | Record current successes and failures locally. CI orchestration tests require no game files. |
+| 1 | [Failed data loads](../recover-browser-data-loads/tasks.md) | Start now | Interrupt database and item-list fetches. Retain fallback content and retry without reload. No stale busy state or missing-loot ambiguity. |
+| 2 | [Mobile destination](../keep-map-targets-visible/tasks.md) | Independent of loader repair. Integrate both before final camera tests. | Boss, multi-node and quest links remain useful after asynchronous content settles on three phone widths. Preserve explicit camera, Back and keyboard access. |
+| 3 | [Candidate check](../verify-release-candidate/tasks.md) section 2 | Rehearse fixes 1 and 2 together | Preview and uploaded output share identity. No upload on injected failure. Keep later checks incremental. |
+
+Ship a proven repair independently if gate automation is still under construction. Run the same applicable checks manually and record exact inputs and results. Once the production gate lands, an unavailable or failed check blocks upload. Never publish from this plan alone.
+
+## P1 · Readability, responsiveness and evidence
+
+| Order | Owner | Sequencing and release test |
+| --- | --- | --- |
+| 4 | [Design system](../consolidate-website-design-system/tasks.md) | Start the chart, keyboard and control fixes alongside P0. Read its final audit section before implementation. Dark first. Require readable transformed text and focus access before wholesale token work. |
+| 5 | [Selection lifetime](../reuse-map-selection-data/tasks.md) | Capture traces now. Integrate after step 1 so rejection and retry semantics agree. Test against step 2. Require one model per item selection and latest navigation wins. |
+| 6 | [Table navigation](../improve-reference-table-navigation/tasks.md) | Use the recovered catalog from step 1 and overflow conventions from step 4. Prove long names, level or selected stat, full SSR and restored filters. |
+| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../add-known-bugs-page/tasks.md) | Begin pack and source investigation immediately. Publish a warning only with appropriate evidence. Reconcile old reports before migrating. A missing runtime check blocks only the affected claim. |
+| 8 | [Profession links](../link-entities-to-profession-pages/tasks.md) and [list map links](../add-map-links-to-list-pages/tasks.md) | Independently classify eligible rows now. Verify probability labels with step 7 and map arrivals with step 2. Preserve filtered Back trips. |
+| 9 | [Zoom controls](../add-map-zoom-controls/tasks.md) and [error pages](../add-site-error-page/tasks.md) | Coordinate zoom with the settled drawer. HTTP error pages can proceed independently. Preserve statuses and working direct links. |
+| 10 | [Unique titles](../distinguish-detail-page-titles/tasks.md) | Recompute collisions from actual candidates. Require zero unresolved canonical collisions including home. Add the check to step 3. |
+
+## P2 · Consolidate without changing answers
+
+| Owner | Dependency and decision |
+| --- | --- |
+| [Map registry](../complete-map-registry-ownership/tasks.md) | After 1, 2 and 5. Exercise the same journeys during each family migration. Review the intended zone focus retirement before changing URL behavior. |
+| [Altar and relation reads](../share-altar-and-relation-reads/tasks.md) | Acquisition is archived. Start fixed-database fixtures now. Compare both executors and route outputs before migrating further domains. Retire only proved duplicates. |
+| [Professions](../complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
+| [Storage audit](../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
+| [Headers](../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
+| [Structured data](../add-entity-structured-data/tasks.md) | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
+| [Artwork](../complete-entity-artwork-pipeline/tasks.md) | Resume from completed evidence checks. Preserve verified art and confirm runtime availability before expanding coverage. |
+| [Social images](../add-per-entity-og-images/tasks.md) | After identity and artwork settle. Measure complete build cost, asset count and deployment limits before enabling. |
+
+## P3 · Player planning and travel
+
+[Shared game model](../plan-shared-game-model/design.md#order-of-work) owns the dependency order. Work on stable IDs, encoded-size measurements and the character contract can start independently of D7. [Objective and gear trials](../trial-character-objectives-and-gear/tasks.md) start separately after the character store and planner respectively. Keep the saved objective outside the quest chain layout. Gate trip-grouped acquisition on D7 and planner acceptance. Treat the Afallon coverage pattern, Bloodline validation, Erenshor per-character objectives and Idle Raiders preview and undo as design references. Validate local game behavior independently.
+
+[Wayfinding](../add-map-wayfinding/tasks.md) may research directed movement in parallel. Do not start routing implementation until its evidence gate passes. Retain unknown connectivity instead of inferring walkability from zone membership.
+
+## Release evidence
+
+- Run focused checks per slice and the repository release gate for the integrated candidate. Record source and game revision, data and build identity, test command, result, failing example and any unverified surface. Keep private captures under the working-file convention in CONTRIBUTING.md.
+- Repeat dark at 390 × 844 and 1440 × 900 on home, Items, Mining, Experience, Urzak, Iron Ore resource, Iron Ore item, Inventory, Shadowstrike, Fishing and the selected Urzak map. Compare light mobile and the affected light desktop routes. Add 360 and 430 for responsive changes. Exercise keyboard, touch, no-script fallbacks and cache states. A clean automated scan alone is insufficient.
+- Track time to actionable details separately from target visibility, query counts and transfer size. Compare equivalent data, browser, device and cache state. Preserve the prior release for rollback. Revert the affected slice if the candidate corrupts identity, suppresses known facts or loses navigation.
+- Reconcile active tasks and archive evidence when an owner finishes. Update links to the archive and advance the next unblocked slice. Do not mark unrelated behavior complete because a planning record moved.

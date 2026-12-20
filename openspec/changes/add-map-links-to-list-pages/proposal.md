@@ -22,3 +22,7 @@ None. Existing map zoom and pan requirements do not change.
 ## Impact
 
 The list and profession Svelte routes, their server-side list data, zone detail rows, and the shared `MapLink` component contract are affected. The map selection and URL handlers remain the navigation source of truth (`website/src/lib/components/MapLink.svelte:18-23`, `website/src/lib/map/resolve-selection.ts:86-105`).
+
+## Audit scope
+
+Preserve list context on return

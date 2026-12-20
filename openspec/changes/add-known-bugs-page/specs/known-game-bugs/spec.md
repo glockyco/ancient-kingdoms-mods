@@ -73,3 +73,12 @@ On each game update, every entry SHALL be checked against the changed game code.
 
 - **WHEN** a game update does not change the defect's cause
 - **THEN** the entry's confirmed version names the new game version
+
+### Requirement: Historical evidence keeps its real version
+
+The migration SHALL preserve each last confirmed version and require current evidence before asserting a defect still applies. Unresolved status SHALL remain distinguishable from a confirmed or fixed defect.
+
+#### Scenario: Old report
+
+- **WHEN** a previously confirmed healing observation lacks current evidence
+- **THEN** the prior build remains identified and the current build receives no unverified claim
