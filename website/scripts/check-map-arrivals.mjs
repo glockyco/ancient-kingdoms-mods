@@ -48,24 +48,34 @@ export async function checkMapArrivals(page) {
       page.goto("/map?entity=" + route, { waitUntil: "domcontentloaded" });
     if (title === "Urzak the Untamed") {
       // A boss is available from the map registry before its drops and tiles arrive.
-      const pending = /\/tiles\/.*\.webp$|\/compendium\.db\.[^/]+\.gz$/;
+      const database = /\/compendium\.db\.[^/]+\.gz$/;
+      const tiles = /\/tiles\/.*\.webp$/;
       const gate = Promise.withResolvers();
-      const hold = async (request) => {
+      // The dedicated worker fetches SQLite outside the page's network scope.
+      // Keep interception installed until the held responses have completed.
+      const context = page.context();
+      const hold = async (route) => {
         await gate.promise;
-        await request.continue();
+        await route.continue();
       };
-      await page.route(pending, hold);
+      await context.route(database, hold);
+      await context.route(tiles, hold);
       try {
-        await open();
+        await Promise.all([
+          page.waitForRequest(tiles),
+          context.waitForEvent("request", (r) => database.test(r.url())),
+          open(),
+        ]);
         await checkFit(page, points, page.viewportSize());
         await page
           .getByText("Loading details for Urzak the Untamed…", { exact: true })
           .waitFor({ state: "attached" });
       } finally {
         gate.resolve();
-        await page.unroute(pending, hold);
       }
       await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+      await context.unroute(database, hold);
+      await context.unroute(tiles, hold);
     } else await open();
     const drawer = page.locator('[data-slot="drawer-content"]');
     await drawer.getByText(title, { exact: true }).first().waitFor();
