@@ -317,6 +317,41 @@ try {
       .waitFor();
   });
 
+  await check(
+    "keyboard access beyond the nearest marker page",
+    async (page) => {
+      await page.goto("/map?x=4.3&y=-325.7&z=-2.47", {
+        waitUntil: "domcontentloaded",
+      });
+      const summary = page
+        .locator("summary")
+        .filter({ hasText: "Markers in view" });
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      const rows = page
+        .getByRole("list", { name: "Markers in view" })
+        .getByRole("button");
+      const first = await rows.first().innerText();
+      await page.getByRole("button", { name: "Next", exact: true }).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() =>
+        document.activeElement?.closest('ul[aria-label="Markers in view"]'),
+      );
+      const next = await rows.first().innerText();
+      assert.notEqual(first, next);
+      await page.keyboard.press("Enter");
+      const sheet = page.locator('[data-slot="drawer-content"]');
+      await sheet
+        .getByText(next.split("\n")[0], { exact: true })
+        .first()
+        .waitFor();
+      assert.equal(
+        await summary.evaluate((el) => el.closest("details").open),
+        false,
+      );
+    },
+  );
+
   await check("independent layer controls", async (page) => {
     await page.goto("/map", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Open Map Controls" }).tap();

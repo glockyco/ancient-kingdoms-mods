@@ -26,6 +26,7 @@ export interface ViewportMarker {
 export interface ViewportMarkerList {
   markers: ViewportMarker[];
   total: number;
+  offset: number;
 }
 
 export const VIEWPORT_MARKER_LIMIT = 40;
@@ -37,6 +38,7 @@ export function markersInViewport(
   levels: LevelFilter,
   focusedZoneId: string | null,
   viewport: MarkerViewport,
+  page = 0,
 ): ViewportMarkerList {
   const halfWidth = viewport.width / 2 ** viewport.zoom / 2;
   const halfHeight = viewport.height / 2 ** viewport.zoom / 2;
@@ -95,8 +97,15 @@ export function markersInViewport(
     (a, b) =>
       a.distanceSquared - b.distanceSquared || a.key.localeCompare(b.key),
   );
+  // A filter or zoom change can remove the current page.
+  const last = Math.max(
+    0,
+    Math.ceil(markers.length / VIEWPORT_MARKER_LIMIT) - 1,
+  );
+  const offset = Math.max(0, Math.min(page, last)) * VIEWPORT_MARKER_LIMIT;
   return {
-    markers: markers.slice(0, VIEWPORT_MARKER_LIMIT),
+    offset,
+    markers: markers.slice(offset, offset + VIEWPORT_MARKER_LIMIT),
     total: markers.length,
   };
 }

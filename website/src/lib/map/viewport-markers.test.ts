@@ -114,6 +114,38 @@ describe("accessible viewport markers", () => {
     );
   });
 
+  test("the next page reaches the remaining placements and clamps after a filter change", () => {
+    const chests = Array.from({ length: VIEWPORT_MARKER_LIMIT + 5 }, (_, i) =>
+      chest(String(i), i, i === 0 ? "a" : "b"),
+    );
+    const filtered = createFilteredData(data({ chests }));
+    const second = markersInViewport(
+      filtered,
+      visibility,
+      levels,
+      null,
+      viewport,
+      1,
+    );
+    expect(second.offset).toBe(VIEWPORT_MARKER_LIMIT);
+    expect(second.markers.map((row) => row.entity.id)).toEqual(
+      chests.slice(VIEWPORT_MARKER_LIMIT).map((c) => c.id),
+    );
+    const narrowed = markersInViewport(
+      filtered,
+      visibility,
+      levels,
+      "a",
+      viewport,
+      1,
+    );
+    expect(narrowed.offset).toBe(0);
+    expect(narrowed.markers[0].entity).toBe(chests[0]);
+    expect(
+      markersInViewport(filtered, visibility, levels, "missing", viewport, 1),
+    ).toEqual({ offset: 0, markers: [], total: 0 });
+  });
+
   test("follows viewport bounds, layer controls and zone focus", () => {
     const filtered = createFilteredData(
       data({

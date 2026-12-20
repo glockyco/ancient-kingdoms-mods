@@ -51,7 +51,10 @@
     createInitialViewState,
   } from "#lib/map/initial-view.ts";
   import { MAP_EVENT_RECOGNIZER_OPTIONS } from "#lib/map/interaction.ts";
-  import { markersInViewport } from "#lib/map/viewport-markers.ts";
+  import {
+    markersInViewport,
+    VIEWPORT_MARKER_LIMIT,
+  } from "#lib/map/viewport-markers.ts";
   import {
     parseUrlState,
     urlStateToLayerVisibility,
@@ -303,6 +306,13 @@
   let mapWidth = $state(0);
   let mapHeight = $state(0);
   let markerListOpen = $state(false);
+  let markerPage = $state(0);
+  let markerList = $state<HTMLUListElement>();
+  async function changeMarkerPage(delta: number) {
+    markerPage = viewportMarkers.offset / VIEWPORT_MARKER_LIMIT + delta;
+    await tick();
+    markerList?.querySelector("button")?.focus();
+  }
   let viewportMarkers = $derived(
     markerListOpen
       ? markersInViewport(
@@ -315,8 +325,9 @@
             width: mapWidth,
             height: mapHeight,
           },
+          markerPage,
         )
-      : { markers: [], total: 0 },
+      : { markers: [], total: 0, offset: 0 },
   );
 
   // Batch view state updates using requestAnimationFrame to reduce reactivity overhead
@@ -1326,6 +1337,9 @@
     -->
     <details
       bind:open={markerListOpen}
+      ontoggle={(event) => {
+        if (!event.currentTarget.open) markerPage = 0;
+      }}
       class="absolute bottom-[4.5rem] left-4 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg md:bottom-4 md:left-[calc(var(--sidebar-width)+1rem)]"
       style="--sidebar-width: {sidebarWidth}px"
     >
@@ -1334,17 +1348,41 @@
       >
         Markers in view
       </summary>
-      <div class="border-t p-2">
+      <div class="flex max-h-[calc(100dvh-8rem)] flex-col border-t p-2">
         <p class="px-1 pb-2 text-sm text-muted-foreground">
           {#if viewportMarkers.total > 0}
-            {formatNumber(viewportMarkers.markers.length)} of {formatNumber(
-              viewportMarkers.total,
-            )} markers. Nearest to the view centre first.
+            {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
+              viewportMarkers.offset + viewportMarkers.markers.length,
+            )} of {formatNumber(viewportMarkers.total)} markers. Nearest to the view
+            centre first.
           {:else}
             No markers in view for the enabled layers.
           {/if}
         </p>
+        {#if viewportMarkers.total > VIEWPORT_MARKER_LIMIT}
+          <div class="flex justify-between gap-2 pb-1 text-sm">
+            <button
+              type="button"
+              class="min-h-10 rounded px-2 underline disabled:opacity-50"
+              disabled={viewportMarkers.offset === 0}
+              onclick={() => changeMarkerPage(-1)}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              class="min-h-10 rounded px-2 underline disabled:opacity-50"
+              disabled={viewportMarkers.offset +
+                viewportMarkers.markers.length >=
+                viewportMarkers.total}
+              onclick={() => changeMarkerPage(1)}
+            >
+              Next
+            </button>
+          </div>
+        {/if}
         <ul
+          bind:this={markerList}
           aria-label="Markers in view"
           class="max-h-60 space-y-1 overflow-y-auto"
         >
@@ -1353,7 +1391,16 @@
               <button
                 type="button"
                 class="flex w-full items-center gap-2.5 rounded px-2 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-                onclick={() => selectMapMarker(row.entity)}
+                onclick={(event) => {
+                  // Return focus to the disclosure before opening a modal
+                  // so the drawer can restore it when dismissed.
+                  event.currentTarget
+                    .closest("details")
+                    ?.querySelector("summary")
+                    ?.focus();
+                  markerListOpen = false;
+                  selectMapMarker(row.entity);
+                }}
               >
                 <MapMarkerIcon marker={row.marker} />
                 <span class="min-w-0">
