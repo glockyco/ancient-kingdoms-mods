@@ -11,6 +11,8 @@
   // Popup width (w-80 = 320px) + right margin (right-4 = 16px)
   const POPUP_WIDTH = 336;
   import MapTooltip from "#lib/components/map/MapTooltip.svelte";
+  import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import RetryDetails from "#lib/components/map/RetryDetails.svelte";
   import EntityPopup from "#lib/components/map/EntityPopup.svelte";
   import ZonePopup from "#lib/components/map/ZonePopup.svelte";
   import ItemPopup from "#lib/components/map/ItemPopup.svelte";
@@ -149,6 +151,9 @@
   let selectedEntityId = $state<string | null>(null);
   let selectedEntityType = $state<string | null>(null);
 
+  type Lookup = { type: "item" | "quest"; id: string; failed: boolean };
+  let lookup = $state.raw<Lookup | null>(null);
+
   // For virtual entities (items, quests): physical entities to highlight (multiple categories)
   let highlightOverrideGroups = $state<OverrideGroup[] | null>(null);
 
@@ -192,6 +197,8 @@
    * This is the single point where all selection state is updated.
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
+    lookup = null;
+    if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
     selectedEntity = null;
     selectedZone = null;
@@ -604,14 +611,34 @@
     applySelection(resolved);
   }
 
-  async function handleSelectItem(itemId: string) {
-    const resolved = await resolveVirtualSelection("item", itemId);
-    applySelection(resolved);
+  // Claim the selection before awaiting the worker. A click, close or history
+  // navigation replaces this request, even for the same entity.
+  async function selectVirtual(
+    type: Lookup["type"],
+    id: string,
+    restore = false,
+  ) {
+    applySelection({ popup: { type, id }, highlight: null }, restore);
+    const request = { type, id, failed: false };
+    lookup = request;
+    try {
+      const result = await resolveVirtualSelection(type, id);
+      if (lookup !== request) return null;
+      highlightOverrideGroups = result.highlight?.overrideGroups ?? null;
+      lookup = null;
+      return result;
+    } catch {
+      if (lookup === request) lookup = { ...request, failed: true };
+      return null;
+    }
   }
 
-  async function handleSelectQuest(questId: string) {
-    const resolved = await resolveVirtualSelection("quest", questId);
-    applySelection(resolved);
+  function handleSelectItem(itemId: string) {
+    void selectVirtual("item", itemId);
+  }
+
+  function handleSelectQuest(questId: string) {
+    void selectVirtual("quest", questId);
   }
 
   function handleSelectChest(chestId: string) {
@@ -715,7 +742,7 @@
 
     // Handle virtual entities (items, quests) - use async resolver
     if (result.category === "item" || result.category === "quest") {
-      resolveVirtualSelection(result.category, result.id).then(applySelection);
+      void selectVirtual(result.category, result.id);
     } else {
       // Physical entities - use sync resolver
       // The resolver handles altar-only monsters, zones, and all other entity types
@@ -756,6 +783,7 @@
       });
     }
 
+    let destroyed = false;
     async function initialize() {
       // Clean up any existing instance first
       if (deckInstance) {
@@ -820,14 +848,15 @@
         let initialSelectionBounds: Bounds | null = null;
         if (urlState?.entity && urlState?.etype) {
           if (urlState.etype === "item" || urlState.etype === "quest") {
-            const resolved = await resolveVirtualSelection(
+            const resolved = await selectVirtual(
               urlState.etype,
               urlState.entity,
+              true,
             );
-            applySelection(resolved, true); // skipUrlUpdate during init
+            if (destroyed) return;
             if (
               !hasPositionParams &&
-              resolved.highlight?.overrideGroups &&
+              resolved?.highlight?.overrideGroups &&
               resolved.highlight.overrideGroups.length > 0
             ) {
               initialSelectionBounds = boundsFromOverrideGroups(
@@ -1059,65 +1088,30 @@
           // Restore zone focus
           focusedZoneId = urlState.zone ?? null;
 
-          // Restore selection
           if (urlState.entity && urlState.etype) {
-            // Clear current selection state first
-            selectedEntity = null;
-            selectedZone = null;
-            highlightOverrideGroups = null;
-
             if (urlState.etype === "item" || urlState.etype === "quest") {
-              // Virtual entity - resolve asynchronously
-              selectedEntityId = urlState.entity;
-              selectedEntityType = urlState.etype;
-              const resolved = await resolveVirtualSelection(
-                urlState.etype,
-                urlState.entity,
-              );
-              if (resolved.highlight?.overrideGroups) {
-                highlightOverrideGroups = resolved.highlight.overrideGroups;
-              }
+              void selectVirtual(urlState.etype, urlState.entity, true);
             } else {
-              // Physical entity - resolve synchronously
-              selectedEntityId = urlState.entity;
-              selectedEntityType = urlState.etype;
-              const resolved = resolvePhysicalSelection(
-                urlState.etype,
-                urlState.entity,
-                entityData,
+              applySelection(
+                resolvePhysicalSelection(
+                  urlState.etype,
+                  urlState.entity,
+                  entityData,
+                ),
+                true,
               );
-              if (resolved.popup?.type === "entity") {
-                selectedEntity = resolved.popup.entity;
-              }
-              if (resolved.highlight?.overrideGroups) {
-                highlightOverrideGroups = resolved.highlight.overrideGroups;
-              }
             }
-          } else if (urlState.selectedZone) {
-            // Zone selection
-            selectedEntityId = null;
-            selectedEntityType = null;
-            selectedEntity = null;
-            highlightOverrideGroups = null;
-            selectedZone =
-              entityData.parentZones.find(
-                (z) => z.zoneId === urlState.selectedZone,
-              ) ?? null;
           } else {
-            // No selection
-            selectedEntityId = null;
-            selectedEntityType = null;
-            selectedEntity = null;
-            selectedZone = null;
-            highlightOverrideGroups = null;
+            const zone = entityData.parentZones.find(
+              (z) => z.zoneId === urlState.selectedZone,
+            );
+            applySelection(
+              { popup: zone ? { type: "zone", zone } : null, highlight: null },
+              true,
+            );
           }
         } else {
-          // No URL state - clear everything
-          selectedEntityId = null;
-          selectedEntityType = null;
-          selectedEntity = null;
-          selectedZone = null;
-          highlightOverrideGroups = null;
+          applySelection({ popup: null, highlight: null }, true);
           focusedZoneId = null;
         }
 
@@ -1140,6 +1134,8 @@
 
     return {
       destroy() {
+        destroyed = true;
+        lookup = null;
         window.removeEventListener("popstate", handlePopState);
         if (deckInstance) {
           deckInstance.finalize();
@@ -1165,6 +1161,23 @@
     updateLayers();
   });
 </script>
+
+{#snippet lookupStatus(request: Lookup, mode: "drawer" | "card")}
+  <PopupCard
+    title={request.type === "item" ? "Item" : "Quest"}
+    onClose={handleClosePopup}
+    {mode}
+  >
+    {#if request.failed}
+      <RetryDetails
+        message="Locations couldn’t load. Check your connection and try again."
+        retry={() => void selectVirtual(request.type, request.id, true)}
+      />
+    {:else}
+      <p role="status">Loading locations…</p>
+    {/if}
+  </PopupCard>
+{/snippet}
 
 <svelte:window onkeydown={handleKeydown} />
 
@@ -1296,7 +1309,9 @@
 
     <!-- Desktop: show popups as absolute-positioned cards -->
     {#if isDesktop}
-      {#if selectedZone}
+      {#if lookup}
+        {@render lookupStatus(lookup, "card")}
+      {:else if selectedZone}
         <ZonePopup
           zone={selectedZone}
           onClose={handleCloseZonePopup}
@@ -1372,7 +1387,9 @@
             <Drawer.Title>Details</Drawer.Title>
           </Drawer.Header>
           <div class="overflow-y-auto px-4 pb-4">
-            {#if selectedZone}
+            {#if lookup}
+              {@render lookupStatus(lookup, "drawer")}
+            {:else if selectedZone}
               <ZonePopup
                 zone={selectedZone}
                 onClose={() => {
