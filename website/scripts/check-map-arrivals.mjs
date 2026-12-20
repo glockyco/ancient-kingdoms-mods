@@ -43,11 +43,30 @@ function arrivalTargets() {
 
 export async function checkMapArrivals(page) {
   const targets = arrivalTargets();
-  // Evaluate the map's public, rounded camera against independent world
-  // coordinates. The view is orthographic with a downward-positive Y axis.
-
   for (const [route, title, points] of targets) {
-    await page.goto("/map?entity=" + route, { waitUntil: "domcontentloaded" });
+    const open = () =>
+      page.goto("/map?entity=" + route, { waitUntil: "domcontentloaded" });
+    if (title === "Urzak the Untamed") {
+      // A boss is available from the map registry before its drops and tiles arrive.
+      const pending = /\/tiles\/.*\.webp$|\/compendium\.db\.[^/]+\.gz$/;
+      const gate = Promise.withResolvers();
+      const hold = async (request) => {
+        await gate.promise;
+        await request.continue();
+      };
+      await page.route(pending, hold);
+      try {
+        await open();
+        await checkFit(page, points, page.viewportSize());
+        await page
+          .getByText("Loading details for Urzak the Untamed…", { exact: true })
+          .waitFor({ state: "attached" });
+      } finally {
+        gate.resolve();
+        await page.unroute(pending, hold);
+      }
+      await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+    } else await open();
     const drawer = page.locator('[data-slot="drawer-content"]');
     await drawer.getByText(title, { exact: true }).first().waitFor();
     const focus = drawer.getByRole("button", { name: "Focus on map" });
@@ -64,51 +83,7 @@ export async function checkMapArrivals(page) {
       { width: 430, height: 855 },
     ]) {
       await page.setViewportSize(size);
-      await page.waitForFunction(
-        ({ points, width, height }) => {
-          const params = new URLSearchParams(location.search);
-          if (
-            !["x", "y", "z"].every((k) => params.has(k)) ||
-            innerWidth !== width ||
-            innerHeight !== height
-          )
-            return false;
-          const sheet = document
-            .querySelector('[data-slot="drawer-content"]')
-            ?.getBoundingClientRect();
-          if (
-            !sheet ||
-            Math.abs(sheet.bottom - height) > 1 ||
-            sheet.top < height * 0.6
-          )
-            return false;
-          const map = document
-            .querySelector(".map-container")
-            ?.getBoundingClientRect();
-          if (
-            map?.width !== width ||
-            map.height !== height ||
-            map.x !== 0 ||
-            map.y !== 0
-          )
-            return false;
-          const scale = 2 ** Number(params.get("z"));
-          const xs = points.map(
-            ([x]) => width / 2 + (x - Number(params.get("x"))) * scale,
-          );
-          const ys = points.map(
-            ([, y]) => height / 2 + (y - Number(params.get("y"))) * scale,
-          );
-          return (
-            Math.min(...xs) > 12 &&
-            Math.max(...xs) < width - 12 &&
-            Math.min(...ys) > 12 &&
-            Math.max(...ys) < sheet.top - 12 &&
-            Math.abs(Math.min(...ys) + Math.max(...ys) - sheet.top) < 4
-          );
-        },
-        { points, ...size },
-      );
+      await checkFit(page, points, size);
       const hit = await focus.boundingBox();
       assert(
         hit && hit.width >= 24 && hit.height >= 24,
@@ -117,4 +92,55 @@ export async function checkMapArrivals(page) {
     }
     await page.setViewportSize({ width: 390, height: 844 });
   }
+}
+
+async function checkFit(page, points, size) {
+  // Evaluate the map's public, rounded camera against independent world
+  // coordinates. The view is orthographic with a downward-positive Y axis.
+
+  await page.waitForFunction(
+    ({ points, width, height }) => {
+      const params = new URLSearchParams(location.search);
+      if (
+        !["x", "y", "z"].every((k) => params.has(k)) ||
+        innerWidth !== width ||
+        innerHeight !== height
+      )
+        return false;
+      const sheet = document
+        .querySelector('[data-slot="drawer-content"]')
+        ?.getBoundingClientRect();
+      if (
+        !sheet ||
+        Math.abs(sheet.bottom - height) > 1 ||
+        sheet.top < height * 0.6
+      )
+        return false;
+      const map = document
+        .querySelector(".map-container")
+        ?.getBoundingClientRect();
+      if (
+        map?.width !== width ||
+        map.height !== height ||
+        map.x !== 0 ||
+        map.y !== 0
+      )
+        return false;
+      const scale = 2 ** Number(params.get("z"));
+      const xs = points.map(
+        ([x]) => width / 2 + (x - Number(params.get("x"))) * scale,
+      );
+      const ys = points.map(
+        ([, y]) => height / 2 + (y - Number(params.get("y"))) * scale,
+      );
+      return (
+        Math.min(...xs) > 12 &&
+        Math.max(...xs) < width - 12 &&
+        Math.min(...ys) > 12 &&
+        Math.max(...ys) < sheet.top - 12 &&
+        Math.abs(Math.min(...ys) + Math.max(...ys) - sheet.top) < 4
+      );
+    },
+    { points, ...size },
+  );
 }
