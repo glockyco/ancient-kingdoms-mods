@@ -473,6 +473,47 @@ try {
     2,
     "Static content should follow the system theme",
   );
+  await check(
+    "warm service worker database",
+    async (page) => {
+      await page.goto("/about");
+      await page.waitForFunction(
+        () => navigator.serviceWorker.controller !== null,
+      );
+      const database = /\/compendium\.db\.[^/]+\.gz$/;
+      let downloads = 0;
+      page.context().on("request", (request) => {
+        if (database.test(request.url()) && request.serviceWorker())
+          downloads++;
+      });
+      for (const [path, result] of [
+        ["urzak_the_untamed&etype=monster", "Savage Blood"],
+        ["iron_ore&etype=item", "Rurik Ironbeard"],
+        ["29_urzak&etype=quest", "Kill Urzak"],
+      ]) {
+        await page.goto("/map?entity=" + path, {
+          waitUntil: "domcontentloaded",
+        });
+        await page.getByText(result, { exact: true }).first().waitFor();
+        await page.waitForFunction(async () =>
+          (await (await caches.open("db-cache")).keys()).some((r) =>
+            r.url.includes("/compendium.db."),
+          ),
+        );
+        assert.equal(downloads, 1);
+      }
+      await page.context().setOffline(true);
+      const bytes = await page.evaluate(async () => {
+        const requests = await (await caches.open("db-cache")).keys();
+        const request = requests.find((r) => r.url.includes("/compendium.db."));
+        const response = await fetch(request);
+        return (await response.arrayBuffer()).byteLength;
+      });
+      assert(bytes > 0);
+      assert.equal(downloads, 1);
+    },
+    { serviceWorkers: "allow" },
+  );
   console.log("Preview checks passed");
 } finally {
   try {
