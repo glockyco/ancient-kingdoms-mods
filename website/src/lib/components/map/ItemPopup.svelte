@@ -26,7 +26,9 @@
     formatRange,
   } from "#lib/utils/format.ts";
 
+  import type { AcquisitionModel } from "#lib/acquisition/types.ts";
   interface Props {
+    itemModel?: AcquisitionModel;
     itemId: string;
     onClose: () => void;
     onFocusClick?: () => void;
@@ -49,6 +51,7 @@
 
   let {
     itemId,
+    itemModel,
     onClose,
     onFocusClick,
     onSelectMonster,
@@ -160,7 +163,7 @@
     details = null;
     itemIconPaths = null;
 
-    loadItemPopupDetails(itemId)
+    loadItemPopupDetails(itemId, itemModel)
       .then(async (d) => {
         const paths = await loadMapItemIconPaths(
           d

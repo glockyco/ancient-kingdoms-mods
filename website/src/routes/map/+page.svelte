@@ -152,6 +152,7 @@
   let selectedEntityType = $state<string | null>(null);
 
   type Lookup = { type: "item" | "quest"; id: string; failed: boolean };
+  let itemModel = $state.raw<ResolvedSelection["itemModel"]>();
   let lookup = $state.raw<Lookup | null>(null);
 
   // For virtual entities (items, quests): physical entities to highlight (multiple categories)
@@ -198,6 +199,7 @@
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
     lookup = null;
+    itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
     selectedEntity = null;
@@ -624,6 +626,7 @@
     try {
       const result = await resolveVirtualSelection(type, id);
       if (lookup !== request) return null;
+      itemModel = result.itemModel;
       highlightOverrideGroups = result.highlight?.overrideGroups ?? null;
       lookup = null;
       return result;
@@ -1344,6 +1347,7 @@
       {:else if selectedEntityType === "item" && selectedEntityId}
         <ItemPopup
           itemId={selectedEntityId}
+          {itemModel}
           onClose={handleClosePopup}
           onFocusClick={hasHighlightPositions
             ? handleFocusHighlighted
@@ -1427,6 +1431,7 @@
             {:else if selectedEntityType === "item" && selectedEntityId}
               <ItemPopup
                 itemId={selectedEntityId}
+                {itemModel}
                 onClose={() => {
                   mobileDrawerOpen = false;
                   handleClosePopup();

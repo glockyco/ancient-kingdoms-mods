@@ -1,3 +1,4 @@
+import * as acquisition from "#lib/map/acquisition.ts";
 import Database from "better-sqlite3";
 import { afterAll, describe, expect, test, vi } from "vitest";
 import {
@@ -30,6 +31,24 @@ const db = new Database("data/compendium.db", { readonly: true });
 afterAll(() => db.close());
 
 describe("compact map popups on canonical acquisition", () => {
+  test.each(["iron_ore", "pack_100_arrows"])(
+    "selection and popup share one acquisition traversal for %s",
+    async (id) => {
+      const expected = await loadItemPopupDetails(id);
+      const load = vi.spyOn(acquisition, "loadBrowserAcquisition");
+      try {
+        const selection = await resolveVirtualSelection("item", id);
+        expect(selection.highlight?.overrideGroups?.length).toBeGreaterThan(0);
+        expect(await loadItemPopupDetails(id, selection.itemModel)).toEqual(
+          expected,
+        );
+        expect(load).toHaveBeenCalledTimes(1);
+      } finally {
+        load.mockRestore();
+      }
+    },
+  );
+
   test("Ferryman's Knot names the market as a source and can focus on its stalls", async () => {
     const popup = await loadItemPopupDetails("ferrymans_knot");
     expect(popup).toMatchObject({ availableAtMarket: true, canFocus: true });

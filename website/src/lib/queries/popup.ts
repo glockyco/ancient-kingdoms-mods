@@ -1054,11 +1054,14 @@ export async function loadAltarBasicInfo(
 
 export async function loadItemPopupDetails(
   itemId: string,
+  selectionModel?: AcquisitionModel,
 ): Promise<ItemPopupDetails | null> {
-  const model = await loadBrowserAcquisition({
-    kind: "items",
-    itemIds: [itemId],
-  });
+  const model =
+    selectionModel ??
+    (await loadBrowserAcquisition({
+      kind: "items",
+      itemIds: [itemId],
+    }));
   const item = entity(model, "items", itemId);
   if (!item) return null;
   const source = projectItemSources(model, itemId);

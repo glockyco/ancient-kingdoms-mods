@@ -7,6 +7,7 @@
  * - What entities to highlight on the map
  */
 
+import type { AcquisitionModel } from "#lib/acquisition/types.ts";
 import type {
   MapEntityData,
   AnyMapEntity,
@@ -76,6 +77,7 @@ interface SelectionHighlight {
 
 /** Result of selection resolution */
 export interface ResolvedSelection {
+  itemModel?: AcquisitionModel;
   /** What popup to show */
   popup: EntityPopup | ZonePopup | VirtualPopup | null;
   /** Requested physical identity, independent of template/group popup data. */
@@ -158,6 +160,7 @@ export async function resolveVirtualSelection(
     const overrideGroups = itemOverrideGroups(model, [id]);
     return {
       popup: { type: "item", id },
+      itemModel: model,
       highlight:
         overrideGroups.length > 0
           ? { entityId: id, entityType: "item", overrideGroups }
