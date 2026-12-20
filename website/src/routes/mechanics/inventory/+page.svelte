@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
@@ -98,7 +99,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Storage capacity">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -121,7 +122,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
   </Card.Root>
 
@@ -191,7 +192,7 @@
       </p>
 
       {#if data.backpacks.length > 0}
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Bag sources">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -285,7 +286,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       {:else}
         <p class="text-sm text-muted-foreground">No backpack data found.</p>
       {/if}
@@ -336,7 +337,7 @@
         </span>
         <span class="block">Other items stay in your inventory.</span>
       </p>
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Bank tab prices">
         <!-- Source: server-scripts/UIBank.cs:294-307 — bank tab unlock price ladder. -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32 — server charges current unlock price before increasing unlocked bank tabs. -->
         <table class="w-full border-collapse text-sm">
@@ -361,7 +362,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
   </Card.Root>
 
@@ -457,7 +458,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">House Locations</h3>
         {#if data.houses.length > 0}
-          <div class="overflow-x-auto">
+          <ScrollRegion label="House locations and prices">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -500,7 +501,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         {:else}
           <p class="text-sm text-muted-foreground">
             No house purchase data found.
@@ -520,7 +521,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Chest Sections</h3>
         {#if data.houseChests.length > 0}
-          <div class="overflow-x-auto">
+          <ScrollRegion label="House chest costs">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -553,7 +554,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         {:else}
           <p class="text-sm text-muted-foreground">
             No house chest item data found.
@@ -967,7 +968,7 @@
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1629-1640; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Item set bonuses">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -990,7 +991,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <!-- Source: server-scripts/PlayerEquipment.cs:1595-1610,1629-1640 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
@@ -414,7 +415,7 @@
         >
           Every Level, in Full
         </summary>
-        <div class="mt-3 overflow-x-auto">
+        <ScrollRegion label="Experience by level" class="mt-3">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -439,7 +440,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </Card.Content>
   </Card.Root>
@@ -467,7 +468,7 @@
         </p>
       </div>
 
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Stat gains by class">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="border-b">
@@ -490,11 +491,11 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div class="space-y-2">
         <h3 class="font-semibold">Milestones</h3>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Level milestones">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -518,7 +519,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
     </Card.Content>
   </Card.Root>
@@ -898,7 +899,7 @@
           >
             Every Step, in Full
           </summary>
-          <div class="mt-3 overflow-x-auto">
+          <ScrollRegion label="Level difference modifiers" class="mt-3">
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="border-b">
@@ -927,7 +928,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </details>
       </div>
 
@@ -939,7 +940,7 @@
         </p>
         <!-- Source: server-scripts/Experience.cs:602-606 — dungeon +10% bonus -->
         <!-- Source: server-scripts/Monster.cs:OnDeath — Double XP applies once to solo and party kills, before the Forgotten Altar multiplier of 1.4 is rounded. -->
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Additional experience modifiers">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -1003,7 +1004,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <!-- Source: server-scripts/Skills.cs:hasDoubleExp; server-scripts/Monster.cs:OnDeath — any Double XP buff doubles the award once, then the Forgotten Altar multiplier applies. -->
         <p class="text-sm text-muted-foreground">
           Multiple Double XP buffs do not stack. Forgotten Altar monsters give
@@ -1052,7 +1053,7 @@
         <!-- Source: server-scripts/Party.cs:9 — Capacity = 5 -->
         <!-- Source: server-scripts/Party.cs:11 — BonusExperiencePerMember = 1.25f -->
         <!-- Source: server-scripts/Monster.cs:OnDeath, Experience.cs:CalculateExperienceShare — the kill passes 1.25f as bonusPercentagePerMember. -->
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Party experience">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -1099,7 +1100,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <!-- Source: server-scripts/Monster.cs:3419-3448 — the award loop counts and pays party players in proximity, not their mercenaries. -->
         <p class="text-sm text-muted-foreground">
           Mercenaries take none of your kill XP and do not count toward party

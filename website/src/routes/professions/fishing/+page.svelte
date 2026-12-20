@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   function formatPercent(value: number, digits = 1): string {
     return `${(value * 100).toFixed(digits)}%`;
@@ -666,7 +667,7 @@
       </div>
 
       <div class="mt-5 overflow-hidden rounded-lg border">
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Outcomes per cast">
           <table class="w-full whitespace-nowrap">
             <thead class="bg-muted/50">
               <tr>
@@ -685,7 +686,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
 
       <button
@@ -700,7 +701,7 @@
 
       {#if showCalculatorDetails}
         <div class="mt-3 overflow-hidden rounded-lg border">
-          <div class="overflow-x-auto">
+          <ScrollRegion label="Fish chances">
             <table class="w-full whitespace-nowrap">
               <thead class="bg-muted/50">
                 <tr>
@@ -736,7 +737,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </div>
       {/if}
     {:else}
@@ -752,7 +753,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Fishing rods">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -829,7 +830,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
   <section id="fishing-spots" class="rounded-lg border p-5">
@@ -840,7 +841,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Fishing spots">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -909,7 +910,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -952,7 +953,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Trash fish">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -978,7 +979,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -990,7 +991,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Cooking ingredients">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -1044,7 +1045,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -1057,7 +1058,7 @@
         </h2>
       </div>
       <div class="mt-4 overflow-hidden rounded-lg border">
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Potion ingredients">
           <table class="w-full whitespace-nowrap">
             <thead class="bg-muted/50">
               <tr>
@@ -1113,7 +1114,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
     </section>
   {/if}

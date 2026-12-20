@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { resolve } from "$app/paths";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -390,7 +391,7 @@
             </a>{/each}. It lasts 3 hours online, and its strength follows your
           rank in {virtue.name}.
         </p>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Virtue ranks">
           <table class="w-full text-left">
             <thead class="text-muted-foreground">
               <tr>
@@ -415,7 +416,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <a
           href={virtueHref(virtue.id)}
           class="inline-block text-blue-600 hover:underline dark:text-blue-400"
@@ -1590,7 +1591,7 @@
         </Card.Title>
       </Card.Header>
       <Card.Content>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Skill scaling by rank">
           <table
             class="w-full text-sm whitespace-nowrap [&_th]:whitespace-normal max-md:[&_th]:min-w-28"
           >
@@ -1649,7 +1650,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Card.Content>
     </Card.Root>
   {/if}

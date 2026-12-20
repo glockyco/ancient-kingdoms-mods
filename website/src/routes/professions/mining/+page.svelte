@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -217,15 +218,15 @@
       You need 40% Mining to use a Rusty Pickaxe on a Tier V node. A Draconium
       Pickaxe works at any skill.
     </p>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Pickaxe sources" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b bg-muted/50 text-left text-xs">
+          <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="whitespace-nowrap p-3 font-medium">Pickaxe</th>
             <th class="whitespace-nowrap p-3 text-right font-medium">
               Tier V at 100 Mining
             </th>
-            <th class="p-3 font-medium">Where to Get It</th>
+            <th class="min-w-52 p-3 font-medium">Where to Get It</th>
           </tr>
         </thead>
         <tbody>
@@ -263,7 +264,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 
   <section id="calculator" class="space-y-4">
@@ -285,10 +286,10 @@
 
     <div class="space-y-5 rounded-lg border p-4 md:p-5">
       <div class="flex flex-wrap gap-x-8 gap-y-4">
-        <div class="flex items-center gap-3">
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
           <label
             for="skill"
-            class="text-xs uppercase tracking-wider text-muted-foreground"
+            class="text-sm uppercase tracking-wider text-muted-foreground"
           >
             Mining Skill
           </label>
@@ -298,16 +299,16 @@
             min="0"
             max="100"
             bind:value={skillLevel}
-            class="w-44 accent-amber-500"
+            class="w-44 max-w-full accent-amber-500"
           />
           <output class="w-14 text-lg font-semibold tabular-nums">
             {skillLevel}%
           </output>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
           <label
             for="pickaxe"
-            class="text-xs uppercase tracking-wider text-muted-foreground"
+            class="text-sm uppercase tracking-wider text-muted-foreground"
           >
             Pickaxe
           </label>
@@ -317,7 +318,7 @@
             min="0"
             max={data.pickaxes.length - 1}
             bind:value={pickaxeQuality}
-            class="w-32 accent-amber-500"
+            class="w-32 max-w-full accent-amber-500"
           />
           <output class="text-sm font-medium">
             {#if bestPickaxe}
@@ -377,10 +378,10 @@
 
   <section id="ores" class="space-y-4">
     <h2 class="text-xl font-semibold">Ores</h2>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Ore properties" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b bg-muted/50 text-left text-xs">
+          <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="p-3 font-medium">Tier</th>
             <th class="p-3 font-medium">Ore</th>
             <th class="p-3 text-right font-medium">Success</th>
@@ -451,7 +452,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 
   <section id="where" class="space-y-4">
@@ -560,10 +561,10 @@
 
     {#if data.quests.length > 0}
       <h3 class="pt-2 text-sm font-medium">Quests That Need Ore</h3>
-      <div class="overflow-x-auto rounded-lg border">
+      <ScrollRegion label="Ore quest requirements" class="rounded-lg border">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b bg-muted/50 text-left text-xs">
+            <tr class="border-b bg-muted/50 text-left text-sm">
               <th class="p-3 font-medium">Quest</th>
               <th class="p-3 font-medium">Ore</th>
               <th class="p-3 text-right font-medium">Amount</th>
@@ -584,7 +585,7 @@
                 <td class="p-3 text-muted-foreground">{quest.ore_name}</td>
                 <td class="p-3 text-right tabular-nums">
                   {formatNumber(quest.amount)}
-                  <span class="text-xs text-muted-foreground">
+                  <span class="text-sm text-muted-foreground">
                     {quest.purpose.toLowerCase()}
                   </span>
                 </td>
@@ -598,7 +599,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     {/if}
 
     {#if data.vendors.length > 0}
