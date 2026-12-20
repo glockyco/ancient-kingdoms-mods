@@ -772,9 +772,7 @@
               {#if data.quest.rewards.gold > 0}
                 <div>
                   <span class="text-sm text-muted-foreground">Gold: </span>
-                  <span
-                    class="font-medium text-yellow-600 dark:text-yellow-400"
-                  >
+                  <span class="font-medium text-currency">
                     {formatNumber(data.quest.rewards.gold)}
                   </span>
                 </div>

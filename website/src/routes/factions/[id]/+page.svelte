@@ -57,7 +57,7 @@
   );
   const FactionIcon = $derived(accent.icon);
 
-  const GAIN_CLASS = "text-green-600 dark:text-green-400";
+  const GAIN_CLASS = "text-positive";
   const LOSS_CLASS = "text-red-600 dark:text-red-400";
 
   const hasUnlocks = $derived(

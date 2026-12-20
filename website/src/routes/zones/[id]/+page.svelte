@@ -775,9 +775,7 @@
           <span>
             can reset respawn timers for monsters in this dungeon.
             {#if data.renewalSage.gold_cost > 0}
-              The base fee is <span
-                class="whitespace-nowrap text-yellow-600 dark:text-yellow-400"
-              >
+              The base fee is <span class="whitespace-nowrap text-currency">
                 {formatNumber(data.renewalSage.gold_cost)} gold
               </span> before your Charisma discount (up to 25%).
             {/if}
@@ -924,7 +922,7 @@
         {#if plants.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-green-600 dark:text-green-400 flex items-center gap-2"
+              class="mb-3 font-medium text-green-700 dark:text-green-400 flex items-center gap-2"
             >
               <Leaf class="h-4 w-4" />
               Plants ({formatNumber(plants.length)})

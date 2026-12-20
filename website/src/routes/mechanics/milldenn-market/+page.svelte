@@ -73,7 +73,7 @@
           fallback={Package}
         />
         <span class="text-right font-mono whitespace-nowrap">
-          <span class="text-yellow-600 dark:text-yellow-400">
+          <span class="text-currency">
             {range(good.price)}g
           </span>
           {#if showWait}

@@ -88,8 +88,8 @@
   }
 
   function getDifficultyColor(difficulty: number): string {
-    if (difficulty === 1) return "text-green-600 dark:text-green-400";
-    if (difficulty === 2) return "text-yellow-600 dark:text-yellow-400";
+    if (difficulty === 1) return "text-green-700 dark:text-green-400";
+    if (difficulty === 2) return "text-yellow-700 dark:text-yellow-400";
     return "text-red-600 dark:text-red-400";
   }
 

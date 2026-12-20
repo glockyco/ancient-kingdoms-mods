@@ -1189,7 +1189,7 @@
                 <span> to reset this monster's respawn timer</span>
                 {#if sage.cost > 0}
                   <span> for </span>
-                  <span class="text-yellow-600 dark:text-yellow-400">
+                  <span class="text-currency">
                     {formatNumber(sage.cost)} gold
                   </span>
                 {/if}
@@ -1447,7 +1447,7 @@
           class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-md border bg-muted/30 p-4"
         >
           {#if data.monster.gold_min !== null && data.monster.gold_max !== null && hasGold}
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {formatRange(data.monster.gold_min, data.monster.gold_max)}
               gold
               {#if data.monster.probability_drop_gold < 1}

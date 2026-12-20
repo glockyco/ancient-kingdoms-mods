@@ -195,7 +195,7 @@
               </td>
               <td class="p-3 whitespace-nowrap">
                 {#if hasStatGains(book.statGains)}
-                  <span class="text-green-600 dark:text-green-400 text-sm">
+                  <span class="text-positive text-sm">
                     {formatStatGains(book.statGains).join(", ")}
                   </span>
                 {:else}

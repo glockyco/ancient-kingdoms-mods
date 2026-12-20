@@ -101,14 +101,14 @@
 
       if (isWorldBoss) {
         return data.npc.gold_required_respawn_dungeon > 0
-          ? `Resets World Boss respawn timers for <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold.`
+          ? `Resets World Boss respawn timers for <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold.`
           : `Resets World Boss respawn timers.`;
       }
 
       const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${data.respawnDungeonName}</a>`;
 
       return data.npc.gold_required_respawn_dungeon > 0
-        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
+        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
         : `Resets respawn timers for monsters in ${target}.`;
     }
 
@@ -122,7 +122,7 @@
           const from = `<a href="/zones/${route.fromZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.fromZoneName}</a>`;
           const to = `<a href="/zones/${route.toZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.toZoneName}</a>`;
           return route.price > 0
-            ? `Teleports players from ${from} to ${to} for <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(route.price)}</span> gold.`
+            ? `Teleports players from ${from} to ${to} for <span class="text-currency">${formatNumber(route.price)}</span> gold.`
             : `Teleports players from ${from} to ${to}.`;
         })
         .join("<br>");
@@ -576,7 +576,7 @@
     {:else if row.original.currency_item_name}
       <RedactedEntry kind="item" />
     {:else}
-      <span class="text-yellow-600 dark:text-yellow-400">Gold</span>
+      <span class="text-currency">Gold</span>
     {/if}
   {:else if cell.column.id === "reputation"}
     {#if row.original.faction_required > 0}
@@ -1026,7 +1026,7 @@
         {#if data.npc.gold_max > 0}
           <div class="mt-4 pt-4 border-t">
             <div class="text-sm text-muted-foreground mb-1">Gold Drop</div>
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {formatRange(data.npc.gold_min, data.npc.gold_max)}
               gold
               {#if data.npc.probability_drop_gold < 1}

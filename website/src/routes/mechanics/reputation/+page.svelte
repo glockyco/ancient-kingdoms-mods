@@ -211,7 +211,7 @@
                 <td
                   class="py-2 pr-6 font-medium {tier.is_hostile
                     ? 'text-red-600 dark:text-red-400'
-                    : 'text-green-600 dark:text-green-400'}"
+                    : 'text-positive'}"
                 >
                   {tier.name}
                 </td>

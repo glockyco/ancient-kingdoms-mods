@@ -256,7 +256,7 @@
     {/if}
   {:else if cell.column.id === "gold"}
     {#if row.original.gold_min > 0 || row.original.gold_max > 0}
-      <span class="text-yellow-600 dark:text-yellow-400">
+      <span class="text-currency">
         {row.original.gold_min === row.original.gold_max
           ? formatNumber(row.original.gold_min)
           : formatRange(row.original.gold_min, row.original.gold_max)}

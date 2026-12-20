@@ -20,7 +20,7 @@
     decrease: "-",
   };
   const cls: Record<KillReputationDirection, string> = {
-    improve: "text-green-600 dark:text-green-400",
+    improve: "text-positive",
     decrease: "text-red-600 dark:text-red-400",
   };
 </script>

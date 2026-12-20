@@ -917,7 +917,7 @@
                     <td class="p-2">{row.label}</td>
                     <td
                       class="p-2 text-right font-mono {row.multiplier > 1
-                        ? 'text-green-600 dark:text-green-400'
+                        ? 'text-positive'
                         : row.multiplier < 1
                           ? 'text-red-600 dark:text-red-400'
                           : ''}"
@@ -1068,35 +1068,23 @@
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">2</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
-                  112.5%
-                </td>
+                <td class="p-2 text-right font-mono text-positive"> 112.5% </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">3</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
+                <td class="p-2 text-right font-mono text-positive">
                   116.67%
                 </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">4</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
+                <td class="p-2 text-right font-mono text-positive">
                   118.75%
                 </td>
               </tr>
               <tr class="hover:bg-muted/30">
                 <td class="p-2">5</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
-                  120%
-                </td>
+                <td class="p-2 text-right font-mono text-positive"> 120% </td>
               </tr>
             </tbody>
           </table>

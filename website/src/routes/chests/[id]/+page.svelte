@@ -234,7 +234,7 @@
         {#if data.chest.gold_min > 0 || data.chest.gold_max > 0}
           <div>
             <div class="text-sm text-muted-foreground mb-1">Gold</div>
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {#if data.chest.gold_min === data.chest.gold_max}
                 {formatNumber(data.chest.gold_min)} gold
               {:else}

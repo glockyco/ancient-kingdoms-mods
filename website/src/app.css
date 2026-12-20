@@ -17,6 +17,9 @@
 
 :root {
   --reference-link: var(--color-blue-700);
+  --currency: var(--color-yellow-700);
+  --positive: var(--color-green-700);
+  --focus-visible: var(--color-blue-700);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -55,7 +58,7 @@
   --quality-uncommon: oklch(0.56 0.12 145);
   --quality-magic: oklch(0.52 0.16 240);
   --quality-epic: oklch(0.55 0.18 310);
-  --quality-legendary: oklch(0.58 0.15 55);
+  --quality-legendary: oklch(0.54 0.15 55);
   --quality-mythic: oklch(0.52 0.13 225);
 
   /* Item quality text colors - darker for light mode backgrounds */
@@ -63,7 +66,7 @@
   --quality-text-uncommon: oklch(0.45 0.15 145);
   --quality-text-magic: oklch(0.45 0.18 240);
   --quality-text-epic: oklch(0.5 0.2 310);
-  --quality-text-legendary: oklch(0.55 0.18 55);
+  --quality-text-legendary: oklch(0.51 0.18 55);
   --quality-text-mythic: oklch(0.58 0.12 225);
 
   /* Monster type colors */
@@ -94,6 +97,9 @@
 .dark {
   @variant dark {
     --reference-link: var(--color-blue-300);
+    --currency: var(--color-yellow-400);
+    --positive: var(--color-green-400);
+    --focus-visible: var(--color-blue-300);
     --background: oklch(0.129 0.042 264.695);
     --foreground: oklch(0.984 0.003 247.858);
     --card: oklch(0.208 0.042 265.755);
@@ -149,6 +155,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-reference-link: var(--reference-link);
+  --color-currency: var(--currency);
+  --color-positive: var(--positive);
+  --color-focus-visible: var(--focus-visible);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

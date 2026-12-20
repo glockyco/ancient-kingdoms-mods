@@ -363,7 +363,7 @@
                       />
                     {/each}
                     {#if quest.reward_alchemy_skill > 0}
-                      <span class="text-green-600 dark:text-green-400">
+                      <span class="text-positive">
                         +{Math.round(quest.reward_alchemy_skill * 100)}% Alchemy
                       </span>
                     {/if}

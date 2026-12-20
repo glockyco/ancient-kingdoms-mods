@@ -32,7 +32,7 @@
   aria-label={label}
   tabindex={overflowing ? 0 : undefined}
   class={cn(
-    "min-w-0 max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-reference-link",
+    "min-w-0 max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-visible",
     className,
   )}
 >

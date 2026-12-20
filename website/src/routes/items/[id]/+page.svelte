@@ -91,9 +91,9 @@
     // cannot set the width of every flexible column.
     wrapCell: "block max-w-64 whitespace-normal",
     // Positive values (bonuses, gains, health/mana)
-    valuePositive: "text-green-600 dark:text-green-400",
+    valuePositive: "text-positive",
     // Currency/gold values
-    valueCurrency: "text-yellow-600 dark:text-yellow-400",
+    valueCurrency: "text-currency",
     // Beside the tooltip, one fact per row with its value at the right. A card with
     // the page's width to itself lays facts out in columns, label above value.
     factList: "grid @2xl:grid-cols-3 @2xl:gap-x-8 @2xl:gap-y-4",
