@@ -45,14 +45,17 @@ async function loadDatabase(): Promise<Database> {
   } catch (error) {
     console.error("Compendium data loading failed", error);
     throw new Error(
-      "The compendium data could not be loaded. Check your connection and reload the page.",
+      "The compendium data could not be loaded. Check your connection and try again.",
       { cause: error },
     );
   }
 }
 
 async function execute(request: QueryRequest): Promise<unknown[]> {
-  databasePromise ??= loadDatabase();
+  databasePromise ??= loadDatabase().catch((error: unknown) => {
+    databasePromise = null;
+    throw error;
+  });
   const database = await databasePromise;
   const statement = database.prepare(request.sql);
   try {

@@ -19,13 +19,14 @@ const pending = new Map<number, PendingQuery<unknown>>();
 function workerClient(): Worker {
   if (!browser) throw new Error("Database can only be accessed in the browser");
   if (worker) return worker;
-  worker = new Worker(new URL("./db.worker.ts", import.meta.url), {
+  const client = new Worker(new URL("./db.worker.ts", import.meta.url), {
     type: "module",
   });
   // The worker cannot resolve the hashed database URL itself; see
   // src/lib/database-assets.ts. This message is queued before any query.
-  worker.postMessage({ kind: "configure", url: COMPENDIUM_DB_URL });
-  worker.onmessage = (event: MessageEvent<QueryResponse>) => {
+  client.postMessage({ kind: "configure", url: COMPENDIUM_DB_URL });
+  client.onmessage = (event: MessageEvent<QueryResponse>) => {
+    if (worker !== client) return;
     const response = event.data;
     const request = pending.get(response.id);
     if (!request) return;
@@ -33,15 +34,20 @@ function workerClient(): Worker {
     if (response.error) request.reject(new Error(response.error));
     else request.resolve(response.rows ?? []);
   };
-  worker.onerror = (event) => {
+  client.onerror = (event) => {
+    event.preventDefault();
+    if (worker !== client) return;
+    worker = null;
+    client.terminate();
     console.error("Compendium data worker failed", event.message);
     const error = new Error(
-      "The compendium data could not be loaded. Check your connection and reload the page.",
+      "The compendium data could not be loaded. Check your connection and try again.",
     );
     for (const request of pending.values()) request.reject(error);
     pending.clear();
   };
-  return worker;
+  worker = client;
+  return client;
 }
 
 export function query<T = unknown>(
