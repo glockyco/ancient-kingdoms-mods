@@ -18,6 +18,7 @@
     imageAvailable?: string | boolean | null;
     class?: string;
     colorClass?: string;
+    standalone?: boolean;
     onSelect: (itemId: string) => void;
   }
 
@@ -28,6 +29,7 @@
     imageAvailable,
     class: className,
     colorClass,
+    standalone = false,
     onSelect,
   }: Props = $props();
 
@@ -70,13 +72,15 @@
     onSelect(itemId);
   }
 
+  // Standalone loot rows own their full hit area. Inline mentions keep their baseline.
+  const linkLayout = $derived(
+    standalone
+      ? "block min-w-6 truncate py-1.5 md:py-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      : "",
+  );
   const href = $derived(buildEntityUrl(itemId, "item"));
 </script>
 
-<!--
-  The wrapper takes the caller's layout classes, such as truncate, and the
-  anchor stays inline so the name sits on the baseline of the row around it.
--->
 <span class="min-w-0 {className}">
   {#if showTooltip}
     <HoverCard.Root
@@ -87,11 +91,13 @@
     >
       <HoverCard.Trigger>
         {#snippet child({ props })}
+          <!-- LinkPreview supplies a button role. Keep native link semantics and modifier-click. -->
           <a
             {...props}
+            role={undefined}
             {href}
             onclick={handleClick}
-            class="cursor-pointer underline decoration-dotted hover:decoration-solid {effectiveColorClass}"
+            class="{linkLayout} cursor-pointer underline decoration-dotted hover:decoration-solid {effectiveColorClass}"
           >
             {itemName}
           </a>
@@ -109,7 +115,7 @@
     <a
       {href}
       onclick={handleClick}
-      class="cursor-pointer underline hover:opacity-80 {effectiveColorClass}"
+      class="{linkLayout} cursor-pointer underline hover:opacity-80 {effectiveColorClass}"
     >
       {itemName}
     </a>

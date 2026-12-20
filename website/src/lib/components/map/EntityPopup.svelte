@@ -413,15 +413,26 @@
   const url = $derived(getEntityUrl(entity));
 </script>
 
-{#snippet lootChance(drop: PopupDropItem)}
-  <span class="shrink-0 text-muted-foreground">
-    <DropChance
-      chance={drop.dropRate}
-      fatecharmChance={drop.fatecharmDropRate}
-      fatecharm={drop.fatecharm}
-      {onSelectItem}
+{#snippet lootRow(drop: PopupDropItem)}
+  <div class="flex items-center justify-between gap-2">
+    <MapItemLink
+      itemId={drop.itemId}
+      itemName={drop.itemName}
+      tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
+      imageAvailable={itemIconPaths?.[drop.itemId]}
+      colorClass={getQualityTextColorClass(drop.quality)}
+      standalone
+      onSelect={onSelectItem}
     />
-  </span>
+    <span class="shrink-0 text-muted-foreground">
+      <DropChance
+        chance={drop.dropRate}
+        fatecharmChance={drop.fatecharmDropRate}
+        fatecharm={drop.fatecharm}
+        {onSelectItem}
+      />
+    </span>
+  </div>
 {/snippet}
 
 <PopupCard
@@ -781,18 +792,7 @@
         <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each filteredMonsterDrops as drop, i (i)}
-            <div class="flex justify-between gap-2">
-              <MapItemLink
-                itemId={drop.itemId}
-                itemName={drop.itemName}
-                tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                imageAvailable={itemIconPaths?.[drop.itemId]}
-                colorClass={getQualityTextColorClass(drop.quality)}
-                class="truncate"
-                onSelect={onSelectItem}
-              />
-              {@render lootChance(drop)}
-            </div>
+            {@render lootRow(drop)}
           {/each}
         </div>
       </div>
@@ -1202,18 +1202,7 @@
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each chestDetails.drops as drop, i (i)}
             <div>
-              <div class="flex justify-between gap-2">
-                <MapItemLink
-                  itemId={drop.itemId}
-                  itemName={drop.itemName}
-                  tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                  imageAvailable={itemIconPaths?.[drop.itemId]}
-                  colorClass={getQualityTextColorClass(drop.quality)}
-                  class="truncate"
-                  onSelect={onSelectItem}
-                />
-                {@render lootChance(drop)}
-              </div>
+              {@render lootRow(drop)}
               {#if drop.isRandomItem && drop.randomItemOutcomes}
                 <div class="ml-2 truncate text-muted-foreground">
                   <span>Can Be:</span>
@@ -1443,18 +1432,7 @@
           </div>
           <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
             {#each bossDrop.drops as drop, i (i)}
-              <div class="flex justify-between gap-2">
-                <MapItemLink
-                  itemId={drop.itemId}
-                  itemName={drop.itemName}
-                  tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                  imageAvailable={itemIconPaths?.[drop.itemId]}
-                  colorClass={getQualityTextColorClass(drop.quality)}
-                  class="truncate"
-                  onSelect={onSelectItem}
-                />
-                {@render lootChance(drop)}
-              </div>
+              {@render lootRow(drop)}
             {/each}
           </div>
         </div>

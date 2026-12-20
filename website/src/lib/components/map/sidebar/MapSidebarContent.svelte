@@ -191,7 +191,7 @@
 
 {#snippet layerToggle(layer: LayerOption)}
   <label
-    class="flex cursor-pointer items-center gap-2 py-1 text-sm hover:bg-muted/30 rounded px-1 -mx-1 transition-colors"
+    class="flex min-h-11 cursor-pointer items-center gap-2 py-1 text-sm focus-within:ring-2 focus-within:ring-ring md:min-h-7 hover:bg-muted/30 rounded px-1 -mx-1 transition-colors"
   >
     <input
       type="checkbox"
