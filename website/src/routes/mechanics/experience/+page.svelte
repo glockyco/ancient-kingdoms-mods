@@ -58,11 +58,12 @@
 
   // Log-scale plot of the per-level cost. The curve visibly bends at level 40,
   // where the growth factor drops from 1.258 to 1.18.
-  const CHART = { w: 720, h: 250, left: 66, right: 710, top: 16, bottom: 202 };
+  // Keep the label layer in CSS pixels. Only the curves use a normalized
+  // viewBox, with X in percentages and Y in the same pixels as the axes.
+  const CHART = { h: 250, top: 16, bottom: 202 };
   const logMin = Math.log10(XP_TO_NEXT_LEVEL[0]);
   const logMax = Math.log10(XP_TO_NEXT_LEVEL[XP_TO_NEXT_LEVEL.length - 1]);
-  const chartX = (level: number) =>
-    CHART.left + ((level - 1) / (LEVEL_CAP - 2)) * (CHART.right - CHART.left);
+  const chartX = (level: number) => ((level - 1) / (LEVEL_CAP - 2)) * 100;
   const chartY = (cost: number) =>
     CHART.bottom -
     ((Math.log10(cost) - logMin) / (logMax - logMin)) *
@@ -172,20 +173,9 @@
   const veteranBehind = $derived(veteranSpent(pickedVeteran));
   const veteranRuns = $derived(veteranBehind / TOTAL_TO_CAP);
 
-  const VET_CHART = {
-    w: 720,
-    h: 250,
-    left: 66,
-    right: 710,
-    top: 16,
-    bottom: 202,
-  };
-  const vetX = (points: number) =>
-    VET_CHART.left +
-    (points / MAX_VETERAN_POINTS) * (VET_CHART.right - VET_CHART.left);
+  const vetX = (points: number) => (points / MAX_VETERAN_POINTS) * 100;
   const vetY = (spent: number) =>
-    VET_CHART.bottom -
-    (spent / VETERAN_TOTAL) * (VET_CHART.bottom - VET_CHART.top);
+    CHART.bottom - (spent / VETERAN_TOTAL) * (CHART.bottom - CHART.top);
   const VET_POINTS = $derived(
     Array.from({ length: 41 }, (_, index) => {
       const points = (index * MAX_VETERAN_POINTS) / 40;
@@ -242,18 +232,10 @@
     return { diff, label, multiplier: levelDiffMultiplier(diff) };
   });
 
-  const DIFF_CHART = {
-    w: 720,
-    h: 220,
-    left: 44,
-    right: 712,
-    top: 14,
-    bottom: 176,
-  };
+  const DIFF_CHART = { h: 226, top: 14, bottom: 176 };
   const DIFF_MAX = 1.5;
-  const diffBandWidth = (DIFF_CHART.right - DIFF_CHART.left) / DIFF_ROWS.length;
-  const diffX = (index: number) =>
-    DIFF_CHART.left + index * diffBandWidth + diffBandWidth * 0.15;
+  const diffBandWidth = 100 / DIFF_ROWS.length;
+  const diffX = (index: number) => (index + 0.15) * diffBandWidth;
   const diffBarWidth = diffBandWidth * 0.7;
   const diffY = (multiplier: number) =>
     DIFF_CHART.bottom -
@@ -267,7 +249,7 @@
   path="/mechanics/experience"
 />
 
-<div class="container mx-auto p-8 space-y-8 max-w-4xl">
+<div class="container mx-auto px-4 py-8 sm:px-8 space-y-8 max-w-4xl">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -300,81 +282,76 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="font-semibold">Experience per Level</h3>
-          <span class="text-xs text-muted-foreground">
-            Log scale &middot; <span class="text-emerald-500">green</span>: 18%
-            more XP per level after level 40 &middot; dashed: the earlier 25.8%
-            growth, continued for comparison
+          <span class="text-sm text-muted-foreground">
+            Log scale &middot; <span
+              class="text-emerald-800 dark:text-emerald-300"
+            >
+              solid green line
+            </span>: 18% more XP per level after level 40 &middot; dashed: the
+            earlier 25.8% growth, continued for comparison
           </span>
         </div>
         <svg
           class="level-chart"
-          viewBox="0 0 {CHART.w} {CHART.h}"
+          height={CHART.h}
+          style:--axis-space="5rem"
           role="img"
           aria-label="Experience required for each level, on a logarithmic scale"
         >
           {#each Y_TICKS as tick (tick)}
             <line
               class="grid"
-              x1={CHART.left}
+              x1="0"
               y1={chartY(tick)}
-              x2={CHART.right}
+              x2="100%"
               y2={chartY(tick)}
             />
-            <text
-              class="tick"
-              x={CHART.left - 8}
-              y={chartY(tick) + 3}
-              text-anchor="end"
-            >
+            <text class="tick" x="-8" y={chartY(tick) + 3} text-anchor="end">
               {formatNumber(tick)}
             </text>
           {/each}
           {#each X_TICKS as tick (tick)}
             <text
               class="tick"
-              x={chartX(tick)}
+              x="{chartX(tick)}%"
               y={CHART.bottom + 18}
               text-anchor="middle"
             >
               {tick}
             </text>
           {/each}
+          <line class="axis" x1="0" y1={CHART.top} x2="0" y2={CHART.bottom} />
           <line
             class="axis"
-            x1={CHART.left}
-            y1={CHART.top}
-            x2={CHART.left}
-            y2={CHART.bottom}
-          />
-          <line
-            class="axis"
-            x1={CHART.left}
+            x1="0"
             y1={CHART.bottom}
-            x2={CHART.right}
+            x2="100%"
             y2={CHART.bottom}
           />
-          <polyline class="curve-early" points={EARLY_POINTS} />
-          <polyline class="curve-uneased" points={UNEASED_POINTS} />
-          <polyline class="curve-late" points={LATE_POINTS} />
+          <svg
+            width="100%"
+            height={CHART.h}
+            viewBox="0 0 100 {CHART.h}"
+            preserveAspectRatio="none"
+          >
+            <polyline class="curve-early" points={EARLY_POINTS} />
+            <polyline class="curve-uneased" points={UNEASED_POINTS} />
+            <polyline class="curve-late" points={LATE_POINTS} />
+          </svg>
           <line
             class="marker-line"
-            x1={chartX(pickedLevel)}
+            x1="{chartX(pickedLevel)}%"
             y1={chartY(xpToNext)}
-            x2={chartX(pickedLevel)}
+            x2="{chartX(pickedLevel)}%"
             y2={CHART.bottom}
           />
           <circle
             class="marker"
-            cx={chartX(pickedLevel)}
+            cx="{chartX(pickedLevel)}%"
             cy={chartY(xpToNext)}
             r="4.5"
           />
-          <text
-            class="tick"
-            x={(CHART.left + CHART.right) / 2}
-            y={CHART.h - 4}
-            text-anchor="middle"
-          >
+          <text class="tick" x="50%" y={CHART.h - 4} text-anchor="middle">
             Character Level
           </text>
         </svg>
@@ -400,25 +377,25 @@
         />
         <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               To Level {pickedLevel + 1}
             </dt>
             <dd class="font-mono text-foreground">{formatNumber(xpToNext)}</dd>
           </div>
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               Total XP to Reach Level {pickedLevel}
             </dt>
             <dd class="font-mono text-foreground">{formatNumber(xpBehind)}</dd>
           </div>
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               XP Left to Level {LEVEL_CAP}
             </dt>
             <dd class="font-mono text-foreground">{formatNumber(xpAhead)}</dd>
           </div>
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               Progress from Level 1 to {LEVEL_CAP}
             </dt>
             <dd class="font-mono text-foreground">
@@ -576,85 +553,77 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="font-semibold">Total XP by Total Veteran Points</h3>
-          <span class="text-xs text-muted-foreground">
+          <span class="text-sm text-muted-foreground">
             Dashed line: total XP from level 1 to {LEVEL_CAP}
           </span>
         </div>
         <!-- Source: server-scripts/Experience.cs:max; server-scripts/PlayerSkills.cs:GetTotalVeteranPoints — the chart sums successive point costs without ranks that cost 2 points. -->
         <svg
           class="level-chart"
-          viewBox="0 0 {VET_CHART.w} {VET_CHART.h}"
+          height={CHART.h}
+          style:--axis-space="5rem"
           role="img"
           aria-label="Total XP by total veteran points without learning ranks that cost 2 veteran points"
         >
           {#each VET_Y_TICKS as tick (tick)}
             <line
               class="grid"
-              x1={VET_CHART.left}
+              x1="0"
               y1={vetY(tick)}
-              x2={VET_CHART.right}
+              x2="100%"
               y2={vetY(tick)}
             />
-            <text
-              class="tick"
-              x={VET_CHART.left - 8}
-              y={vetY(tick) + 3}
-              text-anchor="end"
-            >
+            <text class="tick" x="-8" y={vetY(tick) + 3} text-anchor="end">
               {millions(tick)}
             </text>
           {/each}
           {#each VET_X_TICKS as tick (tick)}
             <text
               class="tick"
-              x={vetX(tick)}
-              y={VET_CHART.bottom + 18}
+              x="{vetX(tick)}%"
+              y={CHART.bottom + 18}
               text-anchor="middle"
             >
               {formatNumber(tick)}
             </text>
           {/each}
+          <line class="axis" x1="0" y1={CHART.top} x2="0" y2={CHART.bottom} />
           <line
             class="axis"
-            x1={VET_CHART.left}
-            y1={VET_CHART.top}
-            x2={VET_CHART.left}
-            y2={VET_CHART.bottom}
-          />
-          <line
-            class="axis"
-            x1={VET_CHART.left}
-            y1={VET_CHART.bottom}
-            x2={VET_CHART.right}
-            y2={VET_CHART.bottom}
+            x1="0"
+            y1={CHART.bottom}
+            x2="100%"
+            y2={CHART.bottom}
           />
           <line
             class="curve-uneased"
-            x1={VET_CHART.left}
+            x1="0"
             y1={vetY(TOTAL_TO_CAP)}
-            x2={VET_CHART.right}
+            x2="100%"
             y2={vetY(TOTAL_TO_CAP)}
           />
-          <polyline class="curve-late" points={VET_POINTS} />
+          <svg
+            width="100%"
+            height={CHART.h}
+            viewBox="0 0 100 {CHART.h}"
+            preserveAspectRatio="none"
+          >
+            <polyline class="curve-late" points={VET_POINTS} />
+          </svg>
           <line
             class="marker-line"
-            x1={vetX(pickedVeteran)}
+            x1="{vetX(pickedVeteran)}%"
             y1={vetY(veteranBehind)}
-            x2={vetX(pickedVeteran)}
-            y2={VET_CHART.bottom}
+            x2="{vetX(pickedVeteran)}%"
+            y2={CHART.bottom}
           />
           <circle
             class="marker"
-            cx={vetX(pickedVeteran)}
+            cx="{vetX(pickedVeteran)}%"
             cy={vetY(veteranBehind)}
             r="4.5"
           />
-          <text
-            class="tick"
-            x={(VET_CHART.left + VET_CHART.right) / 2}
-            y={VET_CHART.h - 4}
-            text-anchor="middle"
-          >
+          <text class="tick" x="50%" y={CHART.h - 4} text-anchor="middle">
             Total Veteran Points
           </text>
         </svg>
@@ -681,7 +650,7 @@
         />
         <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt class="text-xs text-muted-foreground">Next Point Costs</dt>
+            <dt class="text-sm text-muted-foreground">Next Point Costs</dt>
             <dd class="font-mono text-foreground">
               {pickedVeteran < MAX_VETERAN_POINTS
                 ? formatNumber(veteranNext)
@@ -689,7 +658,7 @@
             </dd>
           </div>
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               Total XP to Reach This Point Count
             </dt>
             <dd class="font-mono text-foreground">
@@ -697,7 +666,7 @@
             </dd>
           </div>
           <div>
-            <dt class="text-xs text-muted-foreground">
+            <dt class="text-sm text-muted-foreground">
               Times the XP from Level 1 to {LEVEL_CAP}
             </dt>
             <dd class="font-mono text-foreground">
@@ -858,24 +827,20 @@
         <!-- Source: server-scripts/Experience.cs:BalanceExperienceReward — BalanceExperienceReward -->
         <svg
           class="level-chart"
-          viewBox="0 0 {DIFF_CHART.w} {DIFF_CHART.h}"
+          height={DIFF_CHART.h}
+          style:--axis-space="3.25rem"
           role="img"
           aria-label="Level-difference percentage by how far the monster's level is from yours"
         >
           {#each DIFF_Y_TICKS as tick (tick)}
             <line
               class="grid"
-              x1={DIFF_CHART.left}
+              x1="0"
               y1={diffY(tick)}
-              x2={DIFF_CHART.right}
+              x2="100%"
               y2={diffY(tick)}
             />
-            <text
-              class="tick"
-              x={DIFF_CHART.left - 8}
-              y={diffY(tick) + 3}
-              text-anchor="end"
-            >
+            <text class="tick" x="-8" y={diffY(tick) + 3} text-anchor="end">
               {formatPercent(tick, { decimals: 0 })}
             </text>
           {/each}
@@ -886,9 +851,9 @@
                 : row.multiplier < 1
                   ? "bar-penalty"
                   : "bar-even"}
-              x={diffX(index)}
+              x="{diffX(index)}%"
               y={diffY(row.multiplier)}
-              width={diffBarWidth}
+              width="{diffBarWidth}%"
               height={DIFF_CHART.bottom - diffY(row.multiplier)}
             >
               <title>
@@ -900,8 +865,8 @@
             {#if row.diff % 5 === 0}
               <text
                 class="tick"
-                x={diffX(index) + diffBarWidth / 2}
-                y={DIFF_CHART.bottom + 15}
+                x="{diffX(index) + diffBarWidth / 2}%"
+                y={DIFF_CHART.bottom + 19}
                 text-anchor="middle"
               >
                 {row.diff > 0 ? `+${row.diff}` : row.diff}
@@ -910,24 +875,19 @@
           {/each}
           <line
             class="curve-uneased"
-            x1={DIFF_CHART.left}
+            x1="0"
             y1={diffY(1)}
-            x2={DIFF_CHART.right}
+            x2="100%"
             y2={diffY(1)}
           />
           <line
             class="axis"
-            x1={DIFF_CHART.left}
+            x1="0"
             y1={DIFF_CHART.bottom}
-            x2={DIFF_CHART.right}
+            x2="100%"
             y2={DIFF_CHART.bottom}
           />
-          <text
-            class="tick"
-            x={(DIFF_CHART.left + DIFF_CHART.right) / 2}
-            y={DIFF_CHART.h - 3}
-            text-anchor="middle"
-          >
+          <text class="tick" x="50%" y={DIFF_CHART.h - 3} text-anchor="middle">
             Your Level − Monster Level
           </text>
         </svg>
@@ -1556,9 +1516,14 @@
 
 <style>
   .level-chart {
-    width: 100%;
-    height: auto;
-    font-size: 11px;
+    display: block;
+    margin-inline: var(--axis-space) 1rem;
+    width: calc(100% - var(--axis-space) - 1rem);
+    overflow: visible;
+    font-size: 0.875rem;
+  }
+  .level-chart polyline {
+    vector-effect: non-scaling-stroke;
   }
   .level-chart .axis {
     stroke: var(--border);
