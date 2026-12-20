@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import Database from "better-sqlite3";
+
+function arrivalTargets() {
+  const db = new Database("data/compendium.db", {
+    readonly: true,
+    fileMustExist: true,
+  });
+  try {
+    const boss = db
+      .prepare(
+        "SELECT position_x, -position_y FROM monster_spawns WHERE monster_id=? AND position_x IS NOT NULL",
+      )
+      .raw();
+    const urzak = boss.all("urzak_the_untamed");
+    const ore = db
+      .prepare(
+        "SELECT position_x, -position_y FROM gathering_resource_spawns WHERE resource_id='iron_ore' AND position_x IS NOT NULL",
+      )
+      .raw()
+      .all();
+    const givers = db
+      .prepare(
+        "SELECT position_x, -position_y FROM npc_spawns WHERE npc_id IN (SELECT npc_id FROM npc_quest_memberships WHERE quest_id='29_urzak') AND position_x IS NOT NULL",
+      )
+      .raw()
+      .all();
+    const guardian = boss.all("dracolyte_guardian");
+    assert(
+      urzak.length && ore.length > 1 && givers.length && !guardian.length,
+      "Recheck map fixtures after game data changes",
+    );
+    return [
+      ["urzak_the_untamed&etype=monster", "Urzak the Untamed", urzak],
+      ["iron_ore&etype=resource", "Iron Ore", ore],
+      ["29_urzak&etype=quest", "Kill Urzak", [...urzak, ...givers]],
+      ["dracolyte_guardian&etype=monster", "Dracolyte Guardian", guardian],
+    ];
+  } finally {
+    db.close();
+  }
+}
+
+export async function checkMapArrivals(page) {
+  const targets = arrivalTargets();
+  // Evaluate the map's public, rounded camera against independent world
+  // coordinates. The view is orthographic with a downward-positive Y axis.
+
+  for (const [route, title, points] of targets) {
+    await page.goto("/map?entity=" + route, { waitUntil: "domcontentloaded" });
+    const drawer = page.locator('[data-slot="drawer-content"]');
+    await drawer.getByText(title, { exact: true }).first().waitFor();
+    const focus = drawer.getByRole("button", { name: "Focus on map" });
+    if (!points.length) {
+      assert.equal(await focus.count(), 0);
+      await drawer.getByRole("link", { name: "View Details" }).waitFor();
+      continue;
+    }
+    await focus.waitFor();
+
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 360, height: 800 },
+      { width: 430, height: 855 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.waitForFunction(
+        ({ points, width, height }) => {
+          const params = new URLSearchParams(location.search);
+          if (
+            !["x", "y", "z"].every((k) => params.has(k)) ||
+            innerWidth !== width ||
+            innerHeight !== height
+          )
+            return false;
+          const sheet = document
+            .querySelector('[data-slot="drawer-content"]')
+            ?.getBoundingClientRect();
+          if (
+            !sheet ||
+            Math.abs(sheet.bottom - height) > 1 ||
+            sheet.top < height * 0.6
+          )
+            return false;
+          const map = document
+            .querySelector(".map-container")
+            ?.getBoundingClientRect();
+          if (
+            map?.width !== width ||
+            map.height !== height ||
+            map.x !== 0 ||
+            map.y !== 0
+          )
+            return false;
+          const scale = 2 ** Number(params.get("z"));
+          const xs = points.map(
+            ([x]) => width / 2 + (x - Number(params.get("x"))) * scale,
+          );
+          const ys = points.map(
+            ([, y]) => height / 2 + (y - Number(params.get("y"))) * scale,
+          );
+          return (
+            Math.min(...xs) > 12 &&
+            Math.max(...xs) < width - 12 &&
+            Math.min(...ys) > 12 &&
+            Math.max(...ys) < sheet.top - 12 &&
+            Math.abs(Math.min(...ys) + Math.max(...ys) - sheet.top) < 4
+          );
+        },
+        { points, ...size },
+      );
+      const hit = await focus.boundingBox();
+      assert(
+        hit && hit.width >= 24 && hit.height >= 24,
+        title + " focus target",
+      );
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}

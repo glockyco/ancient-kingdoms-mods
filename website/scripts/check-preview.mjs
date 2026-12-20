@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { checkMapArrivals } from "./check-map-arrivals.mjs";
 
 // Always create our own loopback server. These tests deliberately break
 // requests, so they must never take a configured deployment URL.
@@ -398,6 +399,8 @@ try {
     },
     { colorScheme: "light", viewport: { width: 1440, height: 900 } },
   );
+
+  await check("compact arrival geometry", checkMapArrivals);
 
   await check("explicit camera and selection history", async (page) => {
     const camera = { x: "1300", y: "650", z: "1" };
