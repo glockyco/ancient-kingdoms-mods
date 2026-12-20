@@ -23,7 +23,13 @@ try {
       ...options,
     });
     const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+    // Keep local rehearsals out of production analytics.
+    await page
+      .context()
+      .route("https://static.cloudflareinsights.com/**", (route) =>
+        route.abort(),
+      );
     try {
       await run(page);
       assert.deepEqual(errors, [], name);
@@ -278,6 +284,18 @@ try {
       await page.getByRole("button", { name: "Show details" }).waitFor();
     });
   }
+
+  await check("SQLite engine download", async (page) => {
+    await interrupt(
+      page,
+      "/map?entity=urzak_the_untamed&etype=monster",
+      /\/sql-wasm[^/]*\.wasm$/,
+      async (page) => {
+        await page.getByText("Respawn", { exact: true }).first().waitFor();
+      },
+    );
+    await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+  });
 
   await check("zone details", async (page) => {
     await interrupt(

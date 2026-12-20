@@ -29,11 +29,29 @@ interface QueryResponse {
   error?: string;
 }
 
+// sql.js caches even a rejected initialization promise and can leave
+// callers waiting when its internal fetch fails. Acquire and validate
+// bytes before entering that singleton. Keep the engine across DB retries.
+let engine: ReturnType<typeof initSqlJs> | undefined;
+async function loadEngine() {
+  const response = await fetch(sqlWasmUrl);
+  if (!response.ok)
+    throw new Error(`Unable to load SQLite (${response.status})`);
+  const wasmBinary = await response.arrayBuffer();
+  if (!WebAssembly.validate(wasmBinary))
+    throw new Error("Invalid SQLite module");
+  return initSqlJs({ wasmBinary });
+}
+
 let databasePromise: Promise<Database> | null = null;
 
 async function loadDatabase(): Promise<Database> {
   try {
-    const SQL = await initSqlJs({ locateFile: () => sqlWasmUrl });
+    engine ??= loadEngine().catch((error: unknown) => {
+      engine = undefined;
+      throw error;
+    });
+    const SQL = await engine;
     if (!databaseUrl) {
       throw new Error("Database worker was queried before it was configured");
     }
