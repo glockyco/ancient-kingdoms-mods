@@ -95,7 +95,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<ModeWatcher />
+<ModeWatcher lightClassNames={["light"]} />
 <LoadingOverlay />
 <SearchPalette />
 <a href="#main-content" class="skip-link">Skip to content</a>

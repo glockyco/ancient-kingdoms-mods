@@ -75,11 +75,7 @@
   }
 
   .reference-body :global(a:not([class])) {
-    color: var(--color-blue-600);
-  }
-
-  :global(.dark) .reference-body :global(a:not([class])) {
-    color: var(--color-blue-400);
+    color: var(--reference-link);
   }
 
   .reference-body :global(a:not([class]):hover) {
