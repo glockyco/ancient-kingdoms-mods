@@ -22,7 +22,13 @@ The compendium SHALL publish the Milldenn Market mechanics page, the market sect
 
 ### Requirement: The page explains the market in player terms
 
-The mechanics page SHALL open with how the market works: it is open only while a player is in Crescent Coast, five to eight traders stand at its stalls, the always staffed stalls, that each trader offers three to five lots at once, how often the trader restocks, that a sold lot stays gone until then, that a player talks to a trader to buy, and the lot price as multiples of the item's normal price. It SHALL show the stalls on a map cropped from the world screenshot and link them on the interactive map. Trader levels, buying range, combat conditions and call timing SHALL stay out of the page text.
+The mechanics page SHALL open with how the market works: it is open only while a player is in Crescent Coast, five to eight traders stand at its stalls, the always staffed stalls, that each trader offers three to five lots at once, how often the trader restocks, that a sold lot stays gone until then, that a player talks to a trader to buy, and the lot price as multiples of the item's normal price.
+
+#### Scenario: Finding stalls from the overview
+
+- **WHEN** a player opens the market page
+- **THEN** it SHALL show the stalls on a map cropped from the world screenshot and link them on the interactive map
+- **AND** trader levels, buying range, combat conditions and call timing SHALL stay out of the page text
 
 #### Scenario: Reading how it works
 

@@ -236,7 +236,7 @@ The website SHALL serve the mod list and its signature without letting any cache
 
 ### Requirement: Automatic installs cover the fixed MelonLoader
 
-With "Install updates for me", the updater SHALL install a MelonLoader build that the signed mod list names when its build number is higher than the installed one. Files MelonLoader loads after plugins SHALL apply in the same start. The other files SHALL apply from the next start, and a start that needs them to load mods SHALL run without mods and show "Pocket Compendium updated MelonLoader. The game starts without mods this time. Start it again to load them." With other answers the updater SHALL install no MelonLoader build.
+With "Install updates for me", the updater SHALL install a MelonLoader build that the signed mod list names when its build number is higher than the installed one. Files MelonLoader loads after plugins SHALL apply in the same start. The other files SHALL apply from the next start, and a start that needs them to load mods SHALL run without mods and show the restart dialog. With other answers the updater SHALL install no MelonLoader build.
 
 #### Scenario: A Cpp2IL fix
 
@@ -247,6 +247,7 @@ With "Install updates for me", the updater SHALL install a MelonLoader build tha
 
 - **WHEN** build 5 changes a file MelonLoader loaded before the updater ran
 - **THEN** that start runs without mods and shows the restart dialog, and the following start loads mods
+- **AND** the restart dialog SHALL read "Pocket Compendium updated MelonLoader. The game starts without mods this time. Start it again to load them."
 
 #### Scenario: "Only tell me about updates"
 
