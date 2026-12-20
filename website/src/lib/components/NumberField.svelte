@@ -79,7 +79,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -90,7 +90,6 @@
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
-    opacity: 0.85;
   }
   .stepper {
     display: flex;
@@ -130,8 +129,8 @@
     transform: scale(0.94);
   }
   .stepbtn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 45%, transparent);
+    outline: 2px solid var(--reference-link);
+    outline-offset: 2px;
   }
   .bignum {
     width: 5.2rem;
@@ -158,12 +157,12 @@
     margin: 0;
   }
   .bignum:focus-visible {
-    outline: none;
+    outline: 2px solid var(--reference-link);
   }
   .ticks {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--muted-foreground);
     margin-top: 0.25rem;
   }
