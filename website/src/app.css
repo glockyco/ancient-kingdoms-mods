@@ -18,6 +18,7 @@
 :root {
   --reference-link: var(--color-blue-700);
   --currency: var(--color-yellow-700);
+  --achievement: var(--color-amber-800);
   --positive: var(--color-green-700);
   --focus-visible: var(--color-blue-700);
   --radius: 0.625rem;
@@ -98,6 +99,7 @@
   @variant dark {
     --reference-link: var(--color-blue-300);
     --currency: var(--color-yellow-400);
+    --achievement: var(--color-amber-300);
     --positive: var(--color-green-400);
     --focus-visible: var(--color-blue-300);
     --background: oklch(0.129 0.042 264.695);
@@ -156,6 +158,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --color-reference-link: var(--reference-link);
   --color-currency: var(--currency);
+  --color-achievement: var(--achievement);
   --color-positive: var(--positive);
   --color-focus-visible: var(--focus-visible);
   --color-background: var(--background);
