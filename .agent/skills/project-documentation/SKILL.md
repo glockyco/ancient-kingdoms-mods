@@ -39,3 +39,9 @@ Each fact is written in one document, and other documents link to it. The `docum
 ## Checking
 
 Run `pnpm check:docs`. It reports links, anchors, repository paths, `build-tool` verbs, `pnpm` scripts, and `compendium` commands that do not resolve, mod projects without a README, a front page over budget or without its guide links, and downloads that differ from `website/mod-downloads.json`. It cannot tell whether a sentence is true or in the right document.
+
+## Planning and acceptance
+
+For planned behavior, check the current spec, active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep the acceptance scenarios with their implementation owner. A transfer completes ownership only. Reconcile stale tasks against actual acceptance evidence.
+
+Record why a constraint exists. Prefer a reproducible check and observable outcome over instructions tied to a particular assistant, interface or file line number. Keep safeguards for scratch data, redaction, provenance and release authority. Validate changed proposals, linked artifacts and archives with the repository OpenSpec checks in `CONTRIBUTING.md`.

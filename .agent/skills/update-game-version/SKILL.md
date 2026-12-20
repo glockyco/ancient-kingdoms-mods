@@ -6,7 +6,7 @@ description: Update decompiled evidence, exporters, generated data, citations, r
 
 The server-script diff is the planning source. A changelog omits implementation details and combines unrelated changes. Obtain the target version, changelog, and whether the world map changed.
 
-Do the update in this session, because handing parts of it to subagents loses context and costs coordination. Use subagents only for read-only visual audits of changed pages, and run those in parallel. Work through to version publication without stopping to report. Pause only for a question asked in Plannotator, such as a comparison under `skill://compare-options`, and for approval to push and deploy.
+Track the target build, source diff, exported session and remaining checks together. Recheck the build identity after a handoff or interruption. Report material findings and keep independent checks moving. Resolve decisions from repository evidence where possible. Ask directly when a consequential choice remains open. Push and deploy only with authorization for those actions.
 
 ## 1. Acquire and diff evidence
 
@@ -86,7 +86,7 @@ Run focused tests as each concern lands. Before the release gate, reconcile cita
 uv run compendium citations check
 ```
 
-Then run the repository release gate and use the actual site in a browser. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
+Run the release gate in `CONTRIBUTING.md`. Record the revision, game build, export identity and checks actually run. Review the changed pages in dark mode first on desktop and phone, then check light mode. Distinguish development results from the built candidate and live release. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
 
 Before asking to push, start the dev server and list one entry per page that shows a change: its full URL with scheme, host and port, because a bare path cannot be opened from the terminal, what is different there with the old value where one existed, and the changelog line it answers. Name the input to try where a calculator or example shows the change. A change that reaches every item page gets one example item page. Below the entries, list only the changelog lines that no page shows, each with its treatment from phase 4, so a wrong call shows before the deploy. For example:
 
@@ -126,7 +126,7 @@ Commit coherent concerns as they pass, in this order:
 
 The pre-commit hooks read the working tree, not the staged change. A staged source file runs `citations check`, and a staged schema, loader, or redaction file runs `redactions check`. Sync the citation ledger in the commit that adds its citations, with later concerns' edits set aside while you sync. When the exporter contract changes the schema or a loader, commit the redaction ledger before it. The parity hooks regenerate the fixtures in `tests/PocketCompendium.Tests/Fixtures/` from the rebuilt database and fail while the regenerated file is unstaged, so stage a fixture with the first commit that triggers its hook, even when that commit belongs to an earlier concern in this order.
 
-Use `skill://commit-policy`. Do not hold a completed concern for a later big-bang split.
+Follow the commit conventions in `CONTRIBUTING.md`. Keep each completed concern independently verifiable.
 
 ## Known runtime failures
 

@@ -1,32 +1,18 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+context: |
+  Ancient Kingdoms Compendium publishes game exports through a Python pipeline,
+  SQLite and SvelteKit. Follow CONTRIBUTING.md and ARCHITECTURE.md for workflow
+  and boundaries. Use current specs for shipped behavior and active changes for
+  proposed behavior. Verify stale paths, counts and dependencies against the
+  checkout and relevant archive before using them as requirements.
+rules:
+  proposal:
+    - Extend the existing behavior owner when possible. Identify overlap, scope and any superseded work.
+  design:
+    - Record evidence, alternatives, prerequisites and recovery proportional to risk. Distinguish observed behavior from hypotheses.
+    - For website changes review dark mode first and preserve light mode and user preferences.
+  specs:
+    - State observable outcomes with representative success and failure scenarios. Keep audit counts tied to their measured build.
+  tasks:
+    - Group work by independently verifiable outcome. Include relevant regression checks and distinguish planning, implementation and release acceptance.
