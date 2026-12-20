@@ -310,7 +310,7 @@
   }
   .brand-copy span {
     color: var(--brand-gold);
-    font-size: 0.6875rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -417,7 +417,7 @@
     padding: 0 var(--entry-pad) 0.6rem;
     border-bottom: 1px solid var(--border);
     color: var(--brand-gold);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: 0.06em;

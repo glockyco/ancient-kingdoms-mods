@@ -743,7 +743,7 @@
       {#each monsterAltarDetails as altar (altar.id)}
         {#if altar.details.rewards.length > 0 && altar.details.finalMonsterIds.includes(monster.monsterId)}
           <div class="border-t pt-2">
-            <div class="mb-1 text-xs font-medium text-muted-foreground">
+            <div class="mb-1 text-sm font-medium text-muted-foreground">
               {altar.name} Rewards
             </div>
             <div class="space-y-1.5">
@@ -789,7 +789,7 @@
       </div>
     {:else if filteredMonsterDrops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each filteredMonsterDrops as drop, i (i)}
             {@render lootRow(drop)}
@@ -801,7 +801,7 @@
     <!-- Renewal Sage for world bosses -->
     {#if monsterDetails && monsterDetails.renewalSages.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Reset By
         </div>
         <div class="space-y-0.5">
@@ -896,7 +896,7 @@
     <!-- World Bosses (for Renewal Sages with world boss reset) -->
     {#if npcDetails && npcDetails.worldBosses.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           World Bosses
         </div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
@@ -950,7 +950,7 @@
       </div>
     {:else if npcDetails && npcDetails.quests.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Quests</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Quests</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each npcDetails.quests as quest, i (i)}
             <div class="flex justify-between gap-2">
@@ -983,7 +983,7 @@
       </div>
     {:else if npcDetails && npcDetails.itemsSold.some((item) => item.seasons.length === 0)}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Items for Sale
         </div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
@@ -1094,7 +1094,7 @@
         portal.needMonsterDeadName}
       {#if hasRequirements}
         <div class="border-t pt-2">
-          <div class="mb-1 text-xs font-medium text-muted-foreground">
+          <div class="mb-1 text-sm font-medium text-muted-foreground">
             Requirements
           </div>
           <div class="space-y-1">
@@ -1198,7 +1198,7 @@
       </div>
     {:else if chestDetails && chestDetails.drops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each chestDetails.drops as drop, i (i)}
             <div>
@@ -1384,7 +1384,7 @@
       </div>
     {:else if altarDetails && altarDetails.rewards.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Rewards
         </div>
         <div class="space-y-2">
@@ -1418,7 +1418,7 @@
     {#if altarDetails && altarDetails.bossDrops.length > 0}
       {#each altarDetails.bossDrops as bossDrop (bossDrop.monsterId)}
         <div class="border-t pt-2">
-          <div class="mb-1 text-xs font-medium text-muted-foreground">
+          <div class="mb-1 text-sm font-medium text-muted-foreground">
             <button
               type="button"
               onclick={() => onSelectMonster(bossDrop.monsterId)}
@@ -1489,7 +1489,7 @@
       </div>
     {:else if entity.type === "gathering_fish" && gatheringDetails?.fishingOutcomes?.length}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Per Cast
         </div>
         <div class="space-y-1 text-sm">
@@ -1535,7 +1535,7 @@
       <p class="text-sm text-muted-foreground">{FISHING_RANGE_ASSUMPTIONS}</p>
     {:else if gatheringDetails && gatheringDetails.drops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each gatheringDetails.drops as drop, i (i)}
             <div class="flex justify-between gap-2">

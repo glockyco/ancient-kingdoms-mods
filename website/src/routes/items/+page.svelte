@@ -397,7 +397,7 @@
   {#if cell.column.id === "quality"}
     {@const q = row.original.quality}
     <span
-      class="px-2 py-0.5 rounded text-xs font-medium text-white bg-quality-{QUALITY_IDS[
+      class="px-2 py-0.5 rounded text-sm font-medium text-white bg-quality-{QUALITY_IDS[
         q
       ]}"
     >

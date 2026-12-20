@@ -834,7 +834,7 @@
       <MapLink entityId={data.monster.id} entityType="monster" />
       {#if data.monster.is_fabled}
         <span
-          class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+          class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
         >
           <Star class="mr-1 h-3 w-3" />
           Fabled
@@ -842,27 +842,27 @@
       {/if}
       {#if data.monster.is_world_boss}
         <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
         >
           World Boss
         </span>
       {:else if data.monster.is_boss}
         <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
         >
           Boss
         </span>
       {/if}
       {#if data.monster.is_elite}
         <span
-          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-sm font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Elite
         </span>
       {/if}
       {#if data.monster.is_hunt}
         <span
-          class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+          class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-sm font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
         >
           Hunt
         </span>

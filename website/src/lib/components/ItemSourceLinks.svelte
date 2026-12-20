@@ -58,7 +58,7 @@
         {#if hidden > 0}
           <a
             href="/items/{itemId}"
-            class="whitespace-nowrap text-xs text-muted-foreground hover:underline"
+            class="whitespace-nowrap text-sm text-muted-foreground hover:underline"
           >
             +{formatNumber(hidden)} more
           </a>
