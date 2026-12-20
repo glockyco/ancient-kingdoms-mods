@@ -48,9 +48,7 @@
       : null;
   });
 
-  const effectiveColorClass = $derived(
-    colorClass ?? "text-blue-600 dark:text-blue-400",
-  );
+  const effectiveColorClass = $derived(colorClass ?? "text-reference-link");
 
   const isOpen = $derived(currentOpenId === instanceId);
 

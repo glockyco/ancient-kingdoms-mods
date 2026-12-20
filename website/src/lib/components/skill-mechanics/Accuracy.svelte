@@ -25,10 +25,7 @@
     </span>
     <span class="block">
       Total Accuracy is limited to a value between -50% and 100%. See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance"
-      >
+      <a class="reference-link" href="/mechanics/combat#avoidance">
         resistance and avoidance
       </a>
       for each roll's limits.

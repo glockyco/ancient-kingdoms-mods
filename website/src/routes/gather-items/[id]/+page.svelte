@@ -466,10 +466,7 @@
   row: Row<GatheringResourceSpawn>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>
   {:else if cell.column.id === "spawn_count"}

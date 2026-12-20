@@ -154,12 +154,8 @@
           <p class="font-medium">Carry a pickaxe.</p>
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             On nodes where your success chance is below 100%, a higher-quality
-            <a
-              href="#pickaxes"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              pickaxe
-            </a> can improve it. A broken pickaxe does not work.
+            <a href="#pickaxes" class="reference-link"> pickaxe </a> can improve it.
+            A broken pickaxe does not work.
           </p>
           <!-- Source: server-scripts/Player.cs:12495-12500; server-scripts/PlayerInventory.cs:802-816 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
@@ -191,7 +187,7 @@
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             A successful mine gives ore and a separate chance at a <a
               href="#gems"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               gem
             </a>. Only a successful attempt depletes the node. A failure leaves
@@ -203,10 +199,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — ore mined in the region during Fires of the Forge advances its goal. -->
     <p class="text-sm text-muted-foreground">
       Each ore you mine also counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         Fires of the Forge
       </a> while that regional event runs in your region.
     </p>
@@ -408,10 +401,7 @@
             <tr class="border-b last:border-0">
               <td class="p-3 text-muted-foreground">{ROMAN[ore.tier]}</td>
               <td class="p-3">
-                <a
-                  href="/gather-items/{ore.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
+                <a href="/gather-items/{ore.id}" class="reference-link">
                   {ore.name}
                 </a>
               </td>
@@ -475,10 +465,7 @@
             <div
               class="grid grid-cols-[minmax(7rem,10rem)_1fr_2.5rem] items-center gap-3 text-sm"
             >
-              <a
-                href="/zones/{zone.zone_id}"
-                class="truncate text-blue-600 hover:underline dark:text-blue-400"
-              >
+              <a href="/zones/{zone.zone_id}" class="truncate reference-link">
                 {zone.zone_name}
               </a>
               <div class="h-1.5 rounded-full bg-muted">
@@ -504,9 +491,7 @@
       and 2.5%. Mining skill does not change it.
     </p>
     <details class="group">
-      <summary
-        class="cursor-pointer text-sm text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <summary class="cursor-pointer text-sm reference-link">
         Every Gem Pool
       </summary>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -545,10 +530,7 @@
         <li>
           <span class="text-muted-foreground">{ore.reward_item_name}</span>
           {#if ore.recipe_count > 0}
-            <a
-              href="/recipes"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/recipes" class="reference-link">
               {formatNumber(ore.recipe_count)}
               {ore.recipe_count === 1 ? "recipe" : "recipes"}
             </a>
@@ -575,10 +557,7 @@
             {#each data.quests as quest (quest.quest_id + quest.ore_id)}
               <tr class="border-b last:border-0">
                 <td class="p-3">
-                  <a
-                    href="/quests/{quest.quest_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/quests/{quest.quest_id}" class="reference-link">
                     {quest.quest_name}
                   </a>
                 </td>
@@ -607,7 +586,7 @@
         {#each data.vendors as vendor, index (vendor.npc_id + vendor.ore_name)}
           {index > 0 ? " " : ""}<a
             href="/npcs/{vendor.npc_id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             {vendor.npc_name}
           </a>
@@ -617,10 +596,7 @@
     {/if}
 
     <p class="text-pretty text-sm text-muted-foreground">
-      Ore also goes into <a
-        href="/professions/alchemy"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      Ore also goes into <a href="/professions/alchemy" class="reference-link">
         Alchemy
       </a>
       recipes and other crafting stations. Ore follows the same experience rules as

@@ -318,3 +318,20 @@
   padding: 14px 18px;
   color: #f0f0f0;
 }
+
+@layer components {
+  .reference-link {
+    color: var(--reference-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .reference-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .reference-link:focus-visible {
+    outline: 2px solid var(--focus-visible);
+    outline-offset: 2px;
+  }
+}

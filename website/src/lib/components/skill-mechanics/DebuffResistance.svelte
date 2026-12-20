@@ -42,10 +42,7 @@
         resists="this {skill.is_dispel ? 'skill' : 'debuff'}"
       />
       See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance"
-      >
+      <a class="reference-link" href="/mechanics/combat#avoidance">
         resistance and avoidance
       </a>.
     {:else}
@@ -56,10 +53,7 @@
     <p class="text-muted-foreground">
       The target's {tickStat} reduces each damage tick by {DEFENSE_RATES.reductionPerPoint}
       per point, up to {DEFENSE_RATES.maxReduction}. See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#damage-over-time"
-      >
+      <a class="reference-link" href="/mechanics/combat#damage-over-time">
         damage-over-time calculations
       </a>.
     </p>

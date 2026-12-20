@@ -82,7 +82,7 @@
   // Consistent styling patterns - use these throughout the page
   const styles = {
     // All links (base size = 16px, blue color for visibility)
-    link: "text-blue-600 dark:text-blue-400 hover:underline",
+    link: "reference-link",
     // Labels for data fields
     label: "text-sm text-muted-foreground",
     // Regular values

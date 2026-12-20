@@ -636,10 +636,7 @@
   row: Row<MonsterSpawnZone>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>{#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
         class="text-muted-foreground"
@@ -698,7 +695,7 @@
   {:else if cell.column.id === "name"}
     <a
       href="/quests/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+      class="reference-link whitespace-nowrap"
     >
       {row.original.name}
     </a>
@@ -1003,10 +1000,7 @@
                 <div>
                   <span class="font-medium">{altar.altar_name}</span>
                   <span class="text-muted-foreground"> in </span>
-                  <a
-                    href="/zones/{altar.zone_id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{altar.zone_id}" class="reference-link">
                     {altar.zone_name}
                   </a>
                 </div>
@@ -1050,15 +1044,12 @@
                 </span>
                 <a
                   href="/monsters/{summon.kill_monster_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {summon.kill_monster_name}{summon.kill_count > 1 ? "s" : ""}
                 </a>
                 <span> guarding it in </span>
-                <a
-                  href="/zones/{summon.zone_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
                 </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
@@ -1083,7 +1074,7 @@
                   href="/{summon.summoned_entity_type === 'Npc'
                     ? 'npcs'
                     : 'monsters'}/{summon.summoned_monster_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {summon.summoned_monster_name}
                 </a>
@@ -1092,10 +1083,7 @@
                     ? `all ${formatNumber(summon.kill_count)} ${data.monster.name}s guarding it in`
                     : `${data.monster.name} guarding it in`}
                 </span>
-                <a
-                  href="/zones/{summon.zone_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
                 </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
@@ -1121,14 +1109,14 @@
             </span>
             <a
               href="/monsters/{data.spawns.placeholder.source_monster_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.spawns.placeholder.source_monster_name}
             </a>
             <span class="text-muted-foreground"> in </span>
             <a
               href="/zones/{data.spawns.placeholder.zone_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.spawns.placeholder.zone_name}
             </a>
@@ -1151,7 +1139,7 @@
             </span>
             <a
               href="/monsters/{data.monster.placeholder_monster_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.monster.placeholder_monster_name ||
                 data.monster.placeholder_monster_id}
@@ -1171,18 +1159,12 @@
               <!-- Source: server-scripts/Npc.cs:1769-1775; server-scripts/Player.cs:17171-17198 — priced World Boss renewal costs gold and resets respawn timers in zone 100. -->
               <div class="bg-muted/30 rounded-md border p-3">
                 <span>You can ask </span>
-                <a
-                  href="/npcs/{sage.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/npcs/{sage.id}" class="reference-link">
                   {sage.name}
                 </a>
                 {#if sage.zoneName}
                   <span> in </span>
-                  <a
-                    href="/zones/{sage.zoneId}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{sage.zoneId}" class="reference-link">
                     {sage.zoneName}
                   </a>
                 {/if}
@@ -1318,7 +1300,7 @@
             <div class="text-sm text-muted-foreground">
               <a
                 href="/mechanics/monster-spawns#leashing"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 Chase Limit
               </a>
@@ -1333,12 +1315,7 @@
         {#if data.monster.honor_eligible}
           <div>
             <div class="text-sm text-muted-foreground">
-              <a
-                href={virtueHref("honor")}
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                Honor
-              </a>
+              <a href={virtueHref("honor")} class="reference-link"> Honor </a>
             </div>
             <div class="font-medium">
               {formatNumber(
@@ -1433,10 +1410,7 @@
           {#each data.fatecharms as item, index (item.id)}
             {#if index > 0}
               or
-            {/if}<a
-              href="/items/{item.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            {/if}<a href="/items/{item.id}" class="reference-link">
               {item.name}
             </a>{/each}.
         </p>
@@ -1538,15 +1512,12 @@
             Invades
             <a
               href="/mechanics/regional-events#invasion-{invasion.city}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               {invasion.city_name}
             </a>
             in
-            <a
-              href="/zones/{invasion.zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{invasion.zone_id}" class="reference-link">
               {invasion.zone_name}
             </a>
             at level {invasion.minimum_level} to {invasion.maximum_level}{invasion.health_multiplier ===
@@ -1559,10 +1530,7 @@
           {@const players = huntPlayers(hunt.max_players)}
           <li>
             Can be the target of A Regional Hunt in
-            <a
-              href="/zones/{hunt.region_zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{hunt.region_zone_id}" class="reference-link">
               {hunt.region_name}
             </a>{players ? ` with ${players} in the region` : ""}.
           </li>
@@ -1589,16 +1557,10 @@
       <!-- Source: server-scripts/MadMageTower.cs:Spawn,NormalizeCombat — the Chambers clone this monster with a rewritten level, Health, Power, Defense and resistances, and no gold or drops. -->
       <p class="rounded-md border bg-muted/30 p-4">
         {data.monster.name} also appears as a guardian in
-        <a
-          href="/zones/{data.chambers.zoneId}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/zones/{data.chambers.zoneId}" class="reference-link">
           {data.chambers.zoneName}
         </a>. There its level, Health, and Power follow
-        <a
-          href="/mechanics/chambers-of-chaos#scaling"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/mechanics/chambers-of-chaos#scaling" class="reference-link">
           the entry's level and veteran points
         </a>, not the values on this page, and it has no gold or normal drops.
       </p>

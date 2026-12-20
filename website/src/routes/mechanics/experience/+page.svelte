@@ -508,12 +508,16 @@
                 <tr class="border-b hover:bg-muted/30">
                   <td class="p-2 font-mono">{row.level}</td>
                   <td class="p-2">
-                    {#each row.links as link, i (link.href)}{i > 0 ? " " : ""}<a
-                        href={link.href}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        {link.text}
-                      </a>{/each}
+                    <div class="flex flex-col items-start">
+                      {#each row.links as link (link.href)}
+                        <a
+                          href={link.href}
+                          class="reference-link inline-flex min-h-6 items-center"
+                        >
+                          {link.text}
+                        </a>
+                      {/each}
+                    </div>
                   </td>
                 </tr>
               {/each}
@@ -542,7 +546,7 @@
             If you are alive, it also refills your Hit Points and Mana. Your
             summoned mercenaries gain their <a
               href="/mercenaries#how-it-works"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               veteran bonuses
             </a>. Living summoned mercenaries return to full Hit Points.
@@ -709,10 +713,7 @@
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2593-2624 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}
-            <a
-              href="/npcs/{data.veteranMaster.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/npcs/{data.veteranMaster.id}" class="reference-link">
               {data.veteranMaster.name}
             </a>, the Veteran Master,
           {:else}
@@ -777,12 +778,8 @@
         <h3 class="font-semibold">Base XP</h3>
         <p class="text-sm text-muted-foreground">
           <span class="block">
-            Each <a
-              href="/monsters"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              monster's page
-            </a> shows its base XP.
+            Each <a href="/monsters" class="reference-link"> monster's page </a> shows
+            its base XP.
           </span>
           <span class="block">
             When you fight alone outside a dungeon, a same-level monster grants
@@ -807,7 +804,7 @@
         <p class="text-sm text-muted-foreground">
           You share kill XP with <a
             href="/mechanics/party#shared-rewards"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             nearby party players
           </a>. When alone, enter your own level and 1 player in the calculator.
@@ -955,10 +952,7 @@
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">
-                  Monsters from a <a
-                    href="/altars"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  Monsters from a <a href="/altars" class="reference-link">
                     Forgotten Altar event
                   </a>
                 </td>
@@ -969,7 +963,7 @@
                 <td class="p-2">
                   Double XP buff: use an <a
                     href="/items/elixir_of_enlightened_learning"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Elixir of Enlightened Learning
                   </a> (not during Halloween or the Winter Festival)
@@ -981,7 +975,7 @@
                 <td class="p-2">
                   Double XP buff: <a
                     href="/mechanics/seasonal-events#double-xp"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Halloween or the Winter Festival
                   </a> gives it to all online players
@@ -993,7 +987,7 @@
                 <td class="p-2">
                   <a
                     href="/mechanics/regional-events#prosperity"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Prosperity
                   </a> after a regional event
@@ -1017,10 +1011,7 @@
         <!-- Source: server-scripts/MadMageTowerRules.cs:97-104; server-scripts/MadMageTower.cs:1151-1154 — completion experience is a fixed level-based award without Double XP. -->
         <p class="text-sm text-muted-foreground">
           Kills in the
-          <a
-            href="/mechanics/chambers-of-chaos"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/chambers-of-chaos" class="reference-link">
             Chambers of Chaos
           </a>
           give 3 times the dungeon XP, doubled again by a Double XP buff. Prosperity
@@ -1112,10 +1103,7 @@
       <!-- Source: server-scripts/Player.cs:OnDeath — lossExp capped at experience.current -->
       <Calculation calculation={deathExperience()} />
       <p class="text-sm text-muted-foreground">
-        <a
-          href="/mechanics/death#death"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/death#death" class="reference-link">
           Death and Remains
         </a> explains how to recover XP through your remains or Resurrection.
       </p>
@@ -1210,10 +1198,7 @@
       <!-- Source: server-scripts/GatherItem.cs:659-661,845-847; server-scripts/RegionalEvents.cs:376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% gathering and fishing XP outdoors in its region, after Double XP, rounded down. -->
       <p class="mt-3 text-sm text-muted-foreground">
         After a regional event,
-        <a
-          href="/mechanics/regional-events#prosperity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/regional-events#prosperity" class="reference-link">
           Prosperity
         </a>
         gives 15% more gathering and fishing XP in that region, after Double XP and
@@ -1222,7 +1207,7 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each resource's tier is on its <a
           href="/gather-items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Gathering Resources page
         </a>.
@@ -1258,12 +1243,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1283,17 +1264,11 @@
         at level 40. Double XP buffs double that reward.
       </p>
       <p class="text-sm text-muted-foreground">
-        Find scroll recipes in <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Find scroll recipes in <a href="/recipes" class="reference-link">
           Crafting Recipes
         </a>
         and their mastery requirements in
-        <a
-          href="/professions/scroll_mastery"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/professions/scroll_mastery" class="reference-link">
           Scroll Mastery
         </a>.
       </p>
@@ -1329,12 +1304,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1346,7 +1317,7 @@
       <Card.Description>
         Experience earned by crafting items at a <a
           href="/mechanics/crafting#crafting"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Craft Station
         </a>.
@@ -1371,12 +1342,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1387,7 +1354,7 @@
       <Card.Description>
         Experience earned by <a
           href="/mechanics/crafting#augments"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           attaching an augment
         </a> at a Craft Station.
@@ -1417,7 +1384,7 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each augment's quality is shown on its <a
           href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           item page
         </a>.
@@ -1432,7 +1399,7 @@
       <Card.Description>
         Experience earned by completing <a
           href="/quests"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           quests
         </a>.
@@ -1476,7 +1443,7 @@
               {#each data.discoveryCities as city, index (city.id)}
                 {index > 0 ? ", " : ""}{#if city.zoneId}<a
                     href="/zones/{city.zoneId}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {city.name}
                   </a>{:else}{city.name}{/if}
@@ -1494,7 +1461,7 @@
       <p class="text-sm text-muted-foreground">
         No bonus or penalty changes zone discovery XP. See <a
           href="/zones"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Zones
         </a> for each zone's discovery XP.

@@ -384,10 +384,7 @@
         <div class="text-sm text-muted-foreground">1</div>
         <div>
           <div>
-            Carry a <a
-              href="#fishing-rods"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            Carry a <a href="#fishing-rods" class="reference-link">
               Fishing Rod
             </a>.
           </div>
@@ -402,10 +399,7 @@
         <div class="text-sm text-muted-foreground">2</div>
         <div>
           <div>
-            Click a <a
-              href="#fishing-spots"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            Click a <a href="#fishing-spots" class="reference-link">
               Fishing Spot
             </a>.
           </div>
@@ -464,7 +458,7 @@
               If the first attempt does not catch a fish, higher-tier spots can
               instead catch a random <a
                 href="#fishing-fallback-pools"
-                class="text-blue-600 hover:underline dark:text-blue-400"
+                class="reference-link"
               >
                 fish from lower tiers
               </a>.
@@ -476,12 +470,8 @@
           </p>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             If you catch no fish from the spot or a lower tier, you either catch
-            <a
-              href="#fishing-trash"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              trash
-            </a> or the fish gets away.
+            <a href="#fishing-trash" class="reference-link"> trash </a> or the fish
+            gets away.
           </p>
         </div>
       </div>
@@ -511,10 +501,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordFish — a fish caught in the region during The Fishers' Request advances its goal. -->
     <p class="mt-4 text-sm text-muted-foreground">
       Each fish you catch also counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         The Fishers' Request
       </a> while that regional event runs in your region.
     </p>
@@ -691,7 +678,7 @@
 
       <button
         type="button"
-        class="mt-3 text-sm text-blue-600 hover:underline dark:text-blue-400"
+        class="mt-3 text-sm reference-link"
         onclick={() => (showCalculatorDetails = !showCalculatorDetails)}
       >
         {showCalculatorDetails
@@ -800,7 +787,7 @@
                           {#each visibleSources(sources) as source, i (source.id)}
                             <a
                               href="{sourceConfig.linkPrefix}{source.id}"
-                              class="text-blue-600 hover:underline dark:text-blue-400"
+                              class="reference-link"
                             >
                               {source.name}
                             </a>
@@ -862,7 +849,7 @@
                 <td class="p-3">
                   <a
                     href="/gather-items/{spot.resource_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="reference-link"
                   >
                     {spot.name}
                   </a>
@@ -890,10 +877,7 @@
                 <td class="p-3">
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.zones as zone (zone.id)}
-                      <a
-                        href="/zones/{zone.id}"
-                        class="text-blue-600 hover:underline dark:text-blue-400"
-                      >
+                      <a href="/zones/{zone.id}" class="reference-link">
                         {zone.name}
                       </a>
                     {/each}

@@ -360,10 +360,7 @@
           Double XP buffs do not stack, and an Elixir of Enlightened Learning
           cannot be used during {seasonInSentence(data.season)}.
         </p>
-        <a
-          href={seasonHref(data.season)}
-          class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href={seasonHref(data.season)} class="inline-block reference-link">
           How Seasonal Events Work
         </a>
       </Card.Content>
@@ -383,10 +380,7 @@
               ? ""
               : index === virtue.shrineZones.length - 1
                 ? " and "
-                : ", "}<a
-              href="/zones/{zone.id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+                : ", "}<a href="/zones/{zone.id}" class="reference-link">
               {zone.name}
             </a>{/each}. It lasts 3 hours online, and its strength follows your
           rank in {virtue.name}.
@@ -417,10 +411,7 @@
             </tbody>
           </table>
         </ScrollRegion>
-        <a
-          href={virtueHref(virtue.id)}
-          class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href={virtueHref(virtue.id)} class="inline-block reference-link">
           How {virtue.name} Works
         </a>
       </Card.Content>
@@ -562,7 +553,7 @@
               <dd class="font-medium">
                 <a
                   href="/mechanics/character#skills-and-specializations"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.tier === 1 || skill.tier === 3 ? 2 : 1} Tier {skill.tier}
                   {skill.tier === 1 || skill.tier === 3 ? "skills" : "skill"}
@@ -604,7 +595,7 @@
               <dd class="font-medium">
                 <a
                   href="/skills/{skill.prerequisite_skill_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.prerequisite_skill_name ?? skill.prerequisite_skill_id}
                 </a>
@@ -622,7 +613,7 @@
               <dd class="font-medium">
                 <a
                   href="/skills/{skill.prerequisite2_skill_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.prerequisite2_skill_name ??
                     skill.prerequisite2_skill_id}
@@ -693,10 +684,7 @@
                 <dt class="text-muted-foreground">Scroll Cooldown</dt>
                 <dd class="font-medium">
                   {fmt.formatSeconds(item.cooldown)}
-                  <a
-                    href="/items/{item.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/items/{item.id}" class="reference-link">
                     {item.name}
                   </a>
                 </dd>
@@ -744,10 +732,7 @@
               <p>
                 {#if skill.player_classes.length === 0 && facts.usedByMercenary}The
                   mercenary's{/if}
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#cast-speed"
-                >
+                <a class="reference-link" href="/mechanics/combat#cast-speed">
                   Spell Casting Haste
                 </a>
                 shortens the cast by its percentage, so 20% Spell Casting Haste turns
@@ -766,20 +751,14 @@
             {/if}
             {#if timingModels.has("player_auto")}
               <p>
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#attack-speed"
-                >
+                <a class="reference-link" href="/mechanics/combat#attack-speed">
                   Haste
                 </a> shortens the wait between your auto attacks.
               </p>
             {/if}
             {#if hasteCooldownCasters}
               <p>
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#haste"
-                >
+                <a class="reference-link" href="/mechanics/combat#haste">
                   Haste
                 </a>
                 shortens this skill's cooldown for {hasteCooldownCasters}.
@@ -1067,7 +1046,7 @@
                 {#if skill.pet_id && skill.pet_name}
                   <a
                     href={petHref(skill.pet_id, skill.pet_is_mercenary)}
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {skill.pet_name}
                   </a>
@@ -1088,10 +1067,7 @@
               same rank, up to their own maximums:
               {#each data.familiarSkills as familiarSkill, index (familiarSkill.id)}
                 {index > 0 ? ", " : ""}
-                <a
-                  href="/skills/{familiarSkill.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/skills/{familiarSkill.id}" class="reference-link">
                   {familiarSkill.name}
                 </a>
                 (maximum rank {familiarSkill.max_level}){index ===
@@ -1137,7 +1113,7 @@
                   data.categorySkills.length - 1
                     ? " or "
                     : ", "}{/if}<a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                   href={resolve("/skills/[id]", { id: other.id })}
                 >
                   {other.name}
@@ -1153,7 +1129,7 @@
               one of these effects.
             {/if}
             <a
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               href={resolve("mechanics/combat#duration-and-stacking")}
             >
               How Effects Stack
@@ -1713,10 +1689,7 @@
         <div class="space-y-2">
           {#each skill.player_classes as cls (cls)}
             <div class="flex items-center gap-2">
-              <a
-                href="/classes/{cls}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/classes/{cls}" class="reference-link">
                 {formatClassName(cls)}
               </a>
             </div>
@@ -1748,10 +1721,7 @@
               <span class="text-muted-foreground">
                 ×{formatNumber(usage.trap_count)} in
               </span>
-              <a
-                href="/zones/{usage.zone_id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/zones/{usage.zone_id}" class="reference-link">
                 {usage.zone_name}
               </a>
             </p>
@@ -1759,7 +1729,7 @@
         </div>
         <a
           href="/traps?traps.effect={skill.id}"
-          class="mt-4 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          class="mt-4 inline-block text-sm reference-link"
         >
           View Matching Traps
         </a>
@@ -1782,7 +1752,7 @@
             <div class="flex items-center gap-2">
               <a
                 href={petHref(pet.id, pet.is_mercenary)}
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 {pet.name}
               </a>

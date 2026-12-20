@@ -258,7 +258,7 @@
                               <span>
                                 <a
                                   href="{sourceConfig.linkPrefix}{source.id}"
-                                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                                  class="reference-link"
                                 >
                                   {type === "crafting"
                                     ? `${backpack.name} recipe`
@@ -443,7 +443,7 @@
           <span class="block">
             Selling the house removes its <a
               href="/mechanics/housing#furniture"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               furniture
             </a>.
@@ -476,7 +476,7 @@
                     <td class="py-2 pr-4">
                       {#if house.zone_id}<a
                           href="/zones/{house.zone_id}"
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
+                          class="reference-link"
                         >
                           {house.zone_name}
                         </a>{:else}Unknown{/if}
@@ -488,7 +488,7 @@
                       <!-- Source: server-scripts/Player.cs:TargetRpcHouse; Utils.cs:GetFactionRankName — the purchase panel names the required reputation rank. -->
                       {#if house.faction_id}<a
                           href="/factions/{house.faction_id}"
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
+                          class="reference-link"
                         >
                           {house.faction_name}
                         </a>:
@@ -512,7 +512,7 @@
       <p class="text-sm text-muted-foreground">
         House prices are before the Charisma discount of up to 25% (<a
           href="#merchants"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Merchants
         </a>). Chest and furniture prices are not discounted.
@@ -634,10 +634,7 @@
       <p>Damaged equipment sells for less.</p>
       <!-- Source: server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice; website/src/routes/items/[id]/+page.svelte — item pages expose Buy Price; the merchant displays the discounted result. -->
       <p>
-        Find your item through the <a
-          href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Find your item through the <a href="/items" class="reference-link">
           item list
         </a> and use its item page's Buy Price for the purchase calculation.
       </p>
@@ -650,10 +647,7 @@
           Remove an augment you want to keep before selling the equipment.
         </span>
         <span class="block">
-          <a
-            href="/mechanics/crafting#augments"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/mechanics/crafting#augments" class="reference-link">
             Augment removal
           </a> needs room in your inventory for the returned augment.
         </span>
@@ -710,7 +704,7 @@
         <li>
           Nearby party members <a
             href="/mechanics/party#shared-rewards"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             split gold pickups
           </a>.
@@ -725,12 +719,7 @@
           the item up.
         </li>
         <li>
-          Have and Deliver <a
-            href="/quests"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            quests
-          </a>
+          Have and Deliver <a href="/quests" class="reference-link"> quests </a>
           count items in your inventory. A Deliver quest takes them when you turn
           it in.
         </li>
@@ -740,10 +729,7 @@
           more than one player can loot the same enemy, NPC, or world loot
           chest, uncommon-or-better items, keys, chest keys, items worth more
           than 200 gold, and XP potions go to a
-          <a
-            href="/mechanics/party#loot-rolls"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/party#loot-rolls" class="reference-link">
             group roll
           </a> instead of direct pickup. Enemy loot also rolls monster merge drops
           and scrolls. Quest-only items do not roll.
@@ -846,10 +832,7 @@
           gear.
         </span>
         <span class="block">
-          <a
-            href="/mechanics/death#death"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/mechanics/death#death" class="reference-link">
             Death and Remains
           </a> explains what happens to carried items.
         </span>
@@ -866,7 +849,7 @@
         {#each data.armorBreakingSkills as skill, i (skill.id)}
           {i > 0 ? ", " : ""}<a
             href="/skills/{skill.id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {skill.name}
           </a>
@@ -884,28 +867,14 @@
       <!-- Source: server-scripts/ScrollItem.cs:77-131 — a repair kit restores damaged equipped items up to its quality; targeting an owned mercenary redirects it, and no qualifying item leaves the kit unused. -->
       <p>
         <span class="block">
-          A <a
-            href="/items/magic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          A <a href="/items/magic_repair_kit" class="reference-link">
             Magic
           </a>,
-          <a
-            href="/items/epic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Epic
-          </a>,
-          <a
-            href="/items/legendary_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/epic_repair_kit" class="reference-link"> Epic </a>,
+          <a href="/items/legendary_repair_kit" class="reference-link">
             Legendary Repair Kit
           </a>, or a
-          <a
-            href="/items/mythic_repair_hammer"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/mythic_repair_hammer" class="reference-link">
             Mythic Repair Hammer
           </a>
           restores equipped items of its quality or lower to full durability.
@@ -919,41 +888,21 @@
         </span>
         <span class="block">
           Repair kits require the same 1-second cast as other scrolls. See
-          <a
-            href="#scroll-casting"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            scroll casting
-          </a>.
+          <a href="#scroll-casting" class="reference-link"> scroll casting </a>.
         </span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5110-5113 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
-          A broken <a
-            href="/items"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            pickaxe
-          </a>
+          A broken <a href="/items" class="reference-link"> pickaxe </a>
           cannot
-          <a
-            href="/professions/mining"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            mine
-          </a>
+          <a href="/professions/mining" class="reference-link"> mine </a>
           until you repair it at a repair merchant.
         </span>
       </p>
       <p>
-        <a
-          href="#merchants"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
-          Merchant repairs
-        </a>
+        <a href="#merchants" class="reference-link"> Merchant repairs </a>
         cover carried gear and show the repair price.
       </p>
     </Card.Content>
@@ -1007,10 +956,7 @@
           resistance bonuses.
         </span>
         <span class="block">
-          See <a
-            href="/mercenaries#equipment"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          See <a href="/mercenaries#equipment" class="reference-link">
             mercenary equipment
           </a>.
         </span>
@@ -1039,7 +985,7 @@
       <p>
         Skill scrolls can raise <a
           href="/professions/scroll_mastery"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Scroll Mastery
         </a>. To find the casting rank, divide your Scroll Mastery percentage by
@@ -1050,12 +996,7 @@
       <p id="scroll-casting">
         Most scrolls take 1 second to cast, and starting one cancels the skill
         you are casting and any queued skills. A few, such as the
-        <a
-          href="/items/skyflare"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Skyflare
-        </a>
+        <a href="/items/skyflare" class="reference-link"> Skyflare </a>
         firework, work instantly and leave your current cast alone. A scroll uses
         a charge, starts its cooldown, and ends invisibility only when it works, so
         an interrupted scroll costs nothing. Scrolls with unlimited charges never
@@ -1071,33 +1012,19 @@
         valid target at both the start and completion.
         <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget; PlayerSkills.cs:TryUse — bind scrolls and bind spells are refused in dungeon zones. -->
         The
-        <a
-          href="/items/scroll_of_binding"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/items/scroll_of_binding" class="reference-link">
           Scroll of Binding
         </a>
         and bind spells such as
-        <a
-          href="/skills/bind_affinity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/skills/bind_affinity" class="reference-link">
           Bind Affinity
         </a>
         cannot be used in dungeons.
         <!-- Source: server-scripts/TravelItem.cs:Use — Gate Scroll uses travel, not scroll casting, and blocks only zone 23. -->
         The
-        <a
-          href="/items/gate_scroll"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Gate Scroll
-        </a>
+        <a href="/items/gate_scroll" class="reference-link"> Gate Scroll </a>
         works in dungeons except the
-        <a
-          href="/zones/temple_of_valaark"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/zones/temple_of_valaark" class="reference-link">
           Temple of Valaark
         </a>.
       </p>
@@ -1111,10 +1038,7 @@
           Crafting materials need a matching recipe at a station.
         </span>
         <span class="block">
-          See <a
-            href="/mechanics/crafting#crafting"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          See <a href="/mechanics/crafting#crafting" class="reference-link">
             crafting
           </a>.
         </span>
@@ -1140,10 +1064,7 @@
           {#each data.dungeonRefusedPotions as potion, index (potion.id)}{index >
             0
               ? ", "
-              : ""}<a
-              href="/items/{potion.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+              : ""}<a href="/items/{potion.id}" class="reference-link">
               {potion.name}
             </a>{/each}
           {data.dungeonRefusedPotions.length === 1 ? "does" : "do"} not work inside

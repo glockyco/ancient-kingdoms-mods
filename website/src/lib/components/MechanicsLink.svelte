@@ -9,9 +9,6 @@
   let { section, children }: Props = $props();
 </script>
 
-<a
-  href="/mechanics/{section}"
-  class="text-blue-600 hover:underline dark:text-blue-400"
->
+<a href="/mechanics/{section}" class="reference-link">
   {@render children()}
 </a>
