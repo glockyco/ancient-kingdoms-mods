@@ -22,7 +22,8 @@ test("fatal worker failure rejects all requests and permits one fresh client", a
   }
   vi.stubGlobal("Worker", Client);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const { query } = await import("./db");
+  const { query, preloadDb } = await import("./db");
+  preloadDb();
   const failed = Promise.allSettled([query("a"), query("b")]);
   const crash = () =>
     clients[0].onerror({
@@ -31,13 +32,17 @@ test("fatal worker failure rejects all requests and permits one fresh client", a
     } as unknown as ErrorEvent);
   crash();
   expect((await failed).map((x) => x.status)).toEqual(["rejected", "rejected"]);
+  expect(clients).toHaveLength(1);
   expect(clients[0].terminate).toHaveBeenCalledOnce();
   const next = Promise.all([query("c"), query("d")]);
   expect(clients).toHaveLength(2);
   crash();
   for (const [msg] of clients[1].postMessage.mock.calls) {
-    if (msg.kind === "query")
-      clients[1].onmessage({ data: { id: msg.id, rows: [] } } as MessageEvent);
+    if (msg.kind !== "query") continue;
+    clients[0].onmessage({
+      data: { id: msg.id, rows: ["obsolete"] },
+    } as MessageEvent);
+    clients[1].onmessage({ data: { id: msg.id, rows: [] } } as MessageEvent);
   }
   expect(await next).toEqual([[], []]);
 });
