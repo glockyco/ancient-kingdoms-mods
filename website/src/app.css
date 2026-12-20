@@ -89,7 +89,9 @@
   --title-night: #07051d;
 }
 
-:root {
+/* The map also has its own dark surface inside light pages. */
+:root,
+.dark {
   @variant dark {
     --reference-link: var(--color-blue-300);
     --background: oklch(0.129 0.042 264.695);
