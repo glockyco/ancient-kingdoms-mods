@@ -45,11 +45,14 @@ try {
     await retry.waitFor();
     assert(attempts > 0, "Failure must come from an intercepted request");
     await checkFallback(page);
+    // Fail the next demand in the browser's offline network stack.
+    fail = false;
+    await page.context().setOffline(true);
     const before = attempts;
     await retry.click();
     await retry.waitFor();
     assert(attempts > before, "Retry must issue a new request");
-    fail = false;
+    await page.context().setOffline(false);
     await retry.focus();
     await page.keyboard.press("Enter");
     await retry.waitFor({ state: "detached" });
@@ -64,6 +67,169 @@ try {
     assert.equal(await page.locator('[aria-busy="true"]').count(), 0);
   }
 
+  const desktop = { width: 1440, height: 900 };
+  for (const [viewport, colorScheme] of [
+    [phone, "dark"],
+    [desktop, "dark"],
+    [phone, "light"],
+  ]) {
+    await check(
+      "reference links and navigation " + colorScheme + " " + viewport.width,
+      async (page) => {
+        await page.goto("/items", { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => window.__sitebooted);
+        await page
+          .getByRole("button", { name: "Search the compendium" })
+          .first()
+          .click();
+        await page
+          .getByPlaceholder("Search items, monsters, mechanics...")
+          .fill("Iron Ore");
+        await page
+          .getByRole("option")
+          .filter({ hasText: "Gathering Resource" })
+          .filter({ hasText: "Iron Ore" })
+          .first()
+          .click();
+        await page.waitForURL("**/gather-items/iron_ore");
+        await page
+          .getByRole("link", { name: "Mining", exact: true })
+          .first()
+          .click();
+        await page.waitForURL("**/professions/mining");
+        await page
+          .locator('a[href$="/gather-items/iron_ore"]')
+          .first()
+          .waitFor({ state: "attached" });
+        await page.goto("/items/pack_100_arrows");
+        assert.match(
+          await page
+            .locator('meta[name="description"]')
+            .getAttribute("content"),
+          /100 × Arrow/,
+        );
+        await page.locator('a[href$="/items/arrow"]').first().waitFor();
+        await page.goto("/quests/29_urzak");
+        await page
+          .locator('a[href$="/monsters/urzak_the_untamed"]')
+          .first()
+          .click();
+        await page.waitForURL("**/monsters/urzak_the_untamed");
+        await page
+          .locator('a[href*="map?entity=urzak_the_untamed"]')
+          .first()
+          .click();
+        await page.waitForURL((url) => url.pathname === "/map");
+        await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+        assert.equal(
+          new URL(page.url()).searchParams.get("entity"),
+          "urzak_the_untamed",
+        );
+      },
+      { viewport, colorScheme },
+    );
+  }
+
+  await check(
+    "missing page and no-script links",
+    async (page) => {
+      const missing = await page.goto("/items/compendium-missing-fixture");
+      assert.equal(missing.status(), 404);
+      await page.goto("/gather-items/iron_ore");
+      await page.locator('a[href$="/professions/mining"]').first().waitFor();
+      await page.locator('a[href*="map?entity=iron_ore"]').first().waitFor();
+    },
+    { javaScriptEnabled: false },
+  );
+
+  await check(
+    "retained filter, sort and page after retry and Back",
+    async (page) => {
+      await interrupt(
+        page,
+        "/items?items.sort=name%3Aasc&items.page=2&items.search=a",
+        "**/items/list.json",
+        staticItems,
+      );
+      async function restored() {
+        await page
+          .locator('th[aria-sort="ascending"]')
+          .filter({ hasText: "Name" })
+          .waitFor();
+        await page
+          .locator('[data-slot="pagination-link"][aria-current="page"]')
+          .filter({ hasText: /^\s*2\s*$/ })
+          .first()
+          .waitFor();
+        assert.equal(
+          await page.getByPlaceholder("Search items...").inputValue(),
+          "a",
+        );
+        const first = page.locator('tbody a[href*="/items/"]').first();
+        await first.waitFor();
+        return first.getAttribute("href");
+      }
+      const selected = await restored();
+      await page.locator('tbody a[href*="/items/"]').first().click();
+      await page.waitForURL(
+        (url) => url.pathname === new URL(selected, page.url()).pathname,
+      );
+      await page.goBack();
+      assert.equal(await restored(), selected);
+    },
+  );
+  for (const outcome of ["success", "failure"]) {
+    await check("superseded quest retry with late " + outcome, async (page) => {
+      let paused = false;
+      const waiting = Promise.withResolvers();
+      await page.context().route(/\/compendium\.db.*\.gz$/, (route) => {
+        if (!paused) return route.abort();
+        waiting.resolve(route);
+      });
+      await page.goto("/map?entity=29_urzak&etype=quest", {
+        waitUntil: "domcontentloaded",
+      });
+      const retry = page.getByRole("button", { name: "Retry" });
+      await retry.waitFor();
+      paused = true;
+      const request = page.waitForRequest(/\/compendium\.db.*\.gz$/);
+      await retry.click();
+      await request;
+      const pending = await waiting.promise;
+      await page.getByText("Loading locations…").waitFor();
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      const sheet = page.locator('[data-slot="drawer-content"]');
+      await sheet.waitFor({ state: "detached" });
+      await page
+        .locator("summary")
+        .filter({ hasText: "Markers in view" })
+        .click();
+      await page
+        .getByRole("list", { name: "Markers in view" })
+        .getByRole("button")
+        .filter({ hasText: "Grimble Stonegear" })
+        .click();
+      await sheet.getByText("Loading...", { exact: true }).waitFor();
+      const selected = new URL(page.url()).searchParams.get("entity");
+      assert(selected && selected !== "29_urzak");
+      paused = false;
+      if (outcome === "failure") {
+        await pending.abort();
+        await sheet.getByRole("button", { name: "Retry" }).waitFor();
+      } else {
+        await pending.continue();
+        await sheet
+          .getByText("Loading...", { exact: true })
+          .waitFor({ state: "hidden" });
+        await sheet.getByRole("link", { name: "View Details" }).waitFor();
+      }
+      assert.equal(new URL(page.url()).searchParams.get("entity"), selected);
+      assert.equal(
+        await sheet.getByText("Kill Urzak", { exact: true }).count(),
+        0,
+      );
+    });
+  }
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
