@@ -27,7 +27,8 @@
     "gen:skill-effect-parity": "tsx scripts/gen-skill-effect-parity.ts",
     "gen:drop-chance-parity": "tsx scripts/gen-drop-chance-parity.ts",
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
-    "cf-deploy": "pnpm build && node scripts/check-mod-signature.mjs && cf deploy --prebuilt",
+    "verify:release": "node scripts/rehearse.mjs",
+    "cf-deploy": "node scripts/deploy.mjs",
     "cf-deploy:redirect": "wrangler deploy --config wrangler.redirect.toml",
     "cf-deploy:demo": "pnpm build demo && cf deploy --prebuilt --mode demo"
   },
