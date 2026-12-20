@@ -776,7 +776,7 @@
       nameClass="truncate"
     />
     {#if row.original.skill_index === 0}
-      <span class="ml-1 text-xs text-muted-foreground">(Default)</span>
+      <span class="ml-1 text-sm text-muted-foreground">(Default)</span>
     {/if}
   {:else if cell.column.id === "skill_type"}
     <span class="text-muted-foreground">
@@ -1216,7 +1216,7 @@
               Spawn Variant
             </label>
             <div
-              class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+              class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
             >
               {selectedSpawnCombatStatIndex + 1} of {data.spawnCombatStats
                 .length}
