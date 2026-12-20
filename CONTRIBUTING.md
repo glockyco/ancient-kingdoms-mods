@@ -46,12 +46,21 @@ pnpm build        # prerender the site
 pnpm preview      # serve the last build
 pnpm --filter website exec playwright install chromium  # once per browser revision
 pnpm --filter website check:preview  # exercise a fresh local build without uploading
-pnpm cf-deploy    # build and deploy to production
+pnpm verify:release  # rehearse production locally, including signature verification
+pnpm cf-deploy       # repeat verification and deploy when authorized
 ```
 
-Run `check:preview` after `pnpm build`. It starts its own loopback server and uses isolated Chromium contexts. The checks interrupt catalog and map downloads, retry with the keyboard, and inspect mobile details, layer controls, static links and chart labels. Service workers are blocked so a cached response cannot mask an interrupted download. Test offline caching separately.
+Run `check:preview` after `pnpm build`. It starts its own loopback server and uses isolated Chromium contexts. The checks interrupt catalog and map downloads, retry with the keyboard, and inspect mobile details, layer controls, static links and chart labels. Interception runs block service workers so cached responses cannot mask failures. A separate context enables the real service worker, checks database reuse across three map links, then reads the cached bytes offline.
 
 `pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which builds each mod that `website/mod-downloads.json` selects from the newest tag of its releases and publishes it under `/mods/`. Both therefore need `Local.props` and the game install, as well as `website/data/compendium.db`. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
+
+### Verify a production candidate
+
+Start from a clean checkout with the locked dependencies, Chromium, game build inputs, generated images, map tiles and the current database. Follow the [game update procedure](.agent/skills/update-game-version/SKILL.md) when refreshing the source data. Use the private signing key described below only in the release environment. Run `UPDATE_SIGNING_KEY=<file> pnpm verify:release` for a signed rehearsal. It has no upload step. Without the key the unsigned build can exercise the earlier checks and must fail signature verification.
+
+Preparation regenerates the downloads and website inputs. The gate requires every tracked website test file and every test to pass, runs the production build including prerender link and pagination checks, and exercises the local preview. It checks the signature and both local copies of each signed mod download in the built assets. It compares the source, inputs and Cloudflare output again before upload. The command prints a private report path under `.local/releases/`. Keep its revision, declared game version, digests and stage results with the release record. Never commit reports or credentials. A running or failed stage is incomplete. Correct the problem and start over, including committing any intended generated changes.
+
+For an authorized release, record the previous working deployment and run `UPDATE_SIGNING_KEY=<file> pnpm cf-deploy`. A rehearsal report cannot be reused for publication. Check the public home version, Iron Ore, Urzak’s map marker and the mod manifest after publication. If the deployed site differs, stop further releases, restore the previous working Worker and matching assets through the authorized Cloudflare rollback procedure, then repeat those checks. Get separate authorization if rollback is outside the release scope.
 
 To release a mod, set the version in its `MelonInfo` attribute and add that version with its date and its changes to the mod's `releases` in `website/mod-downloads.json`, newest first. The mod's cards and the website's changelog show those lines. Commit and tag that commit `<id>-v<version>` with the mod's id from the registry, then push the commit and tag. A mod without a release tag, whose tagged build names another version, or whose listed releases omit the newest tagged version stops the build. Create the signing key once with `dotnet run --project build-tool update-key --private <file>` and store the private key in the private Bitwarden vault. For each release deploy, write the private key from Bitwarden to a private file and run `UPDATE_SIGNING_KEY=<file> pnpm cf-deploy`. The deploy verifies the signed mod list before uploading it.
 

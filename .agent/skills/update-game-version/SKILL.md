@@ -128,6 +128,8 @@ The pre-commit hooks read the working tree, not the staged change. A staged sour
 
 Follow the commit conventions in `CONTRIBUTING.md`. Keep each completed concern independently verifiable.
 
+After committing the version update, follow [Verify a production candidate](../../../CONTRIBUTING.md#verify-a-production-candidate). Record the private rehearsal result and any missing release inputs. A rehearsal does not authorize publication.
+
 ## Known runtime failures
 
 The Pocket Compendium update code builds the Unity dependency archive from `server/server_Data/Managed` when the server folder ships the game's Unity version. If MelonLoader still reports a missing Unity dependency, check the `[Pocket_Compendium_Updater]` lines in `MelonLoader/Latest.log` for the reason. If world entry crashes in `Class_GetFieldDefaultValue_Hook`, verify the existing `FieldDefaultValueHookFix` against the new build. Do not add another fallback while it works.
