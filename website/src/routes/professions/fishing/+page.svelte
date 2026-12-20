@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   function formatPercent(value: number, digits = 1): string {
     return `${(value * 100).toFixed(digits)}%`;
   }
@@ -284,25 +285,9 @@
     selectedSpotId = data.spots[clampedIndex]?.id ?? "";
   }
 
-  function selectPreviousSpot(): void {
-    selectSpot(selectedSpotIndex - 1);
-  }
-
-  function selectNextSpot(): void {
-    selectSpot(selectedSpotIndex + 1);
-  }
-
   function selectRod(index: number): void {
     const clampedIndex = Math.min(data.rods.length - 1, Math.max(0, index));
     selectedRodId = data.rods[clampedIndex]?.item_id ?? "";
-  }
-
-  function selectPreviousRod(): void {
-    selectRod(selectedRodIndex - 1);
-  }
-
-  function selectNextRod(): void {
-    selectRod(selectedRodIndex + 1);
   }
 
   function toggleCostume(itemId: string, checked: boolean) {
@@ -557,103 +542,35 @@
           </span>
         </label>
 
-        <div
-          class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+        <SteppedSelect
+          id="fishing-spot-selection"
+          label="Fishing spot"
+          bind:value={selectedSpotId}
+          index={selectedSpotIndex}
+          count={data.spots.length}
+          onselectindex={selectSpot}
         >
-          <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-            <select
-              id="fishing-spot-selection"
-              bind:value={selectedSpotId}
-              aria-label="Fishing spot"
-              class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              {#each data.spots as spot, index (spot.id)}
-                <option value={spot.id}>
-                  Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
-                  {formatZoneList(spot.zones)}
-                </option>
-              {/each}
-            </select>
-            <svg
-              class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </div>
-          <button
-            type="button"
-            class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-            disabled={selectedSpotIndex === 0}
-            onclick={selectPreviousSpot}
-            aria-label="Previous fishing spot"
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-            disabled={selectedSpotIndex === data.spots.length - 1}
-            onclick={selectNextSpot}
-            aria-label="Next fishing spot"
-          >
-            Next
-          </button>
-        </div>
+          {#each data.spots as spot, index (spot.id)}
+            <option value={spot.id}>
+              Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
+              {formatZoneList(spot.zones)}
+            </option>
+          {/each}
+        </SteppedSelect>
         {#if data.rods.length > 0}
-          <div
-            class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+          <SteppedSelect
+            label="Fishing rod"
+            bind:value={selectedRodId}
+            index={selectedRodIndex}
+            count={data.rods.length}
+            onselectindex={selectRod}
           >
-            <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-              <select
-                bind:value={selectedRodId}
-                aria-label="Fishing rod"
-                class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {#each data.rods as rod (rod.item_id)}
-                  <option value={rod.item_id}>
-                    {rod.item_name}
-                  </option>
-                {/each}
-              </select>
-              <svg
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-              disabled={selectedRodIndex === 0}
-              onclick={selectPreviousRod}
-              aria-label="Previous fishing rod"
-            >
-              Prev
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-              disabled={selectedRodIndex === data.rods.length - 1}
-              onclick={selectNextRod}
-              aria-label="Next fishing rod"
-            >
-              Next
-            </button>
-          </div>
+            {#each data.rods as rod (rod.item_id)}
+              <option value={rod.item_id}>
+                {rod.item_name}
+              </option>
+            {/each}
+          </SteppedSelect>
         {:else}
           <p class="text-sm text-muted-foreground">
             No fishing rods are listed.

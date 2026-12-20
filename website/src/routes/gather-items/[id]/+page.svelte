@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
     DataTable,
     type ColumnDef,
@@ -50,7 +51,6 @@
   import { resourceProfessions } from "#lib/data/professions/resource-links.ts";
   import FishIcon from "@lucide/svelte/icons/fish";
   import BookOpen from "@lucide/svelte/icons/book-open";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { untrack } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
@@ -116,13 +116,6 @@
     );
   }
 
-  function selectPreviousFishingSpotVariant(): void {
-    selectFishingSpotVariant(selectedFishingSpotVariantIndex - 1);
-  }
-
-  function selectNextFishingSpotVariant(): void {
-    selectFishingSpotVariant(selectedFishingSpotVariantIndex + 1);
-  }
   const typeBadgeBase =
     "inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-medium";
   const typeColors: Record<string, string> = {
@@ -177,14 +170,6 @@
   function selectRod(index: number): void {
     const clamped = Math.min(data.rods.length - 1, Math.max(0, index));
     selectedRodId = data.rods[clamped]?.item_id ?? selectedRodId;
-  }
-
-  function selectPreviousRod(): void {
-    selectRod(selectedRodIndex - 1);
-  }
-
-  function selectNextRod(): void {
-    selectRod(selectedRodIndex + 1);
   }
 
   const fishermanCostumePieces = $derived(selectedCostumeIds.size);
@@ -788,87 +773,34 @@
       {#if resource.is_fishing_spot}
         <div class="mb-4 space-y-3 rounded-md border bg-muted/30 p-4">
           {#if data.fishingSpotVariants.length > 1}
-            <div
-              class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+            <SteppedSelect
+              id="fishing-spot-variant"
+              label="Fishing spot"
+              bind:value={selectedFishingSpotVariantIndex}
+              index={selectedFishingSpotVariantIndex}
+              count={data.fishingSpotVariants.length}
+              onselectindex={selectFishingSpotVariant}
             >
-              <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-                <select
-                  id="fishing-spot-variant"
-                  bind:value={selectedFishingSpotVariantIndex}
-                  aria-label="Fishing spot"
-                  class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {#each data.fishingSpotVariants as variant, index (variant.resource.id)}
-                    <option value={index}>
-                      {formatFishingSpotVariant(variant, index)}
-                    </option>
-                  {/each}
-                </select>
-                <ChevronDown
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-                disabled={selectedFishingSpotVariantIndex === 0}
-                onclick={selectPreviousFishingSpotVariant}
-                aria-label="Previous fishing spot"
-              >
-                Prev
-              </button>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-                disabled={selectedFishingSpotVariantIndex ===
-                  data.fishingSpotVariants.length - 1}
-                onclick={selectNextFishingSpotVariant}
-                aria-label="Next fishing spot"
-              >
-                Next
-              </button>
-            </div>
+              {#each data.fishingSpotVariants as variant, index (variant.resource.id)}
+                <option value={index}>
+                  {formatFishingSpotVariant(variant, index)}
+                </option>
+              {/each}
+            </SteppedSelect>
           {/if}
 
           {#if data.rods.length > 0}
-            <div
-              class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+            <SteppedSelect
+              label="Fishing rod"
+              bind:value={selectedRodId}
+              index={selectedRodIndex}
+              count={data.rods.length}
+              onselectindex={selectRod}
             >
-              <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-                <select
-                  bind:value={selectedRodId}
-                  aria-label="Fishing rod"
-                  class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {#each data.rods as rod (rod.item_id)}
-                    <option value={rod.item_id}>{rod.item_name}</option>
-                  {/each}
-                </select>
-                <ChevronDown
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-                disabled={selectedRodIndex === 0}
-                onclick={selectPreviousRod}
-                aria-label="Previous fishing rod"
-              >
-                Prev
-              </button>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-                disabled={selectedRodIndex === data.rods.length - 1}
-                onclick={selectNextRod}
-                aria-label="Next fishing rod"
-              >
-                Next
-              </button>
-            </div>
+              {#each data.rods as rod (rod.item_id)}
+                <option value={rod.item_id}>{rod.item_name}</option>
+              {/each}
+            </SteppedSelect>
           {/if}
 
           <div class="grid gap-2 sm:grid-cols-3">

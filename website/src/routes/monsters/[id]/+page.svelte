@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -179,14 +180,6 @@
       data.spawnCombatStats.length - 1,
       Math.max(0, index),
     );
-  }
-
-  function selectPreviousSpawnCombatStats(): void {
-    selectSpawnCombatStats(selectedSpawnCombatStatIndex - 1);
-  }
-
-  function selectNextSpawnCombatStats(): void {
-    selectSpawnCombatStats(selectedSpawnCombatStatIndex + 1);
   }
 
   const combatDisplayLevel = $derived(
@@ -1230,58 +1223,23 @@
             </div>
           </div>
 
-          <div
-            class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+          <SteppedSelect
+            id="spawn-combat-stats-variant"
+            label="Spawn Variant"
+            bind:value={selectedSpawnCombatStatIndex}
+            index={selectedSpawnCombatStatIndex}
+            count={data.spawnCombatStats.length}
+            onselectindex={selectSpawnCombatStats}
           >
-            <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-              <select
-                id="spawn-combat-stats-variant"
-                bind:value={selectedSpawnCombatStatIndex}
-                aria-label="Spawn combat stats variant"
-                class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
-                  <option value={index}>
-                    Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
-                    {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
-                      stats.zone_names,
-                    )}
-                  </option>
-                {/each}
-              </select>
-              <svg
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-              disabled={selectedSpawnCombatStatIndex === 0}
-              onclick={selectPreviousSpawnCombatStats}
-              aria-label="Previous combat stats variant"
-            >
-              Prev
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-              disabled={selectedSpawnCombatStatIndex ===
-                data.spawnCombatStats.length - 1}
-              onclick={selectNextSpawnCombatStats}
-              aria-label="Next combat stats variant"
-            >
-              Next
-            </button>
-          </div>
+            {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
+              <option value={index}>
+                Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
+                {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
+                  stats.zone_names,
+                )}
+              </option>
+            {/each}
+          </SteppedSelect>
         </div>
       {:else if !selectedSpawnCombatStats && hasLevelVariance}
         <div class="mb-4 space-y-4 js-only">
