@@ -1,4 +1,6 @@
 <script lang="ts">
+  import RetryDetails from "./RetryDetails.svelte";
+  let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import PopupCard from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
@@ -47,6 +49,7 @@
   let itemIconPaths = $state<Record<string, string | null> | null>(null);
 
   $effect(() => {
+    void attempt;
     let cancelled = false;
     onDiscoveryAreaChange(null);
     isLoading = true;
@@ -80,9 +83,8 @@
         );
         if (!d) error = "Quest not found";
       })
-      .catch((e) => {
-        if (cancelled) return;
-        error = e instanceof Error ? e.message : "Failed to load quest";
+      .catch(() => {
+        if (!cancelled) error = "unavailable";
       })
       .finally(() => {
         if (!cancelled) isLoading = false;
@@ -131,7 +133,14 @@
   </PopupCard>
 {:else if error}
   <PopupCard title="Error" {onClose} {mode}>
-    <p class="text-destructive">{error}</p>
+    {#if error === "unavailable"}
+      <RetryDetails
+        message="The quest details couldn’t load."
+        retry={() => attempt++}
+      />
+    {:else}
+      <p class="text-destructive">{error}</p>
+    {/if}
   </PopupCard>
 {:else if details}
   <PopupCard

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import RetryDetails from "./RetryDetails.svelte";
+  let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import PopupCard from "#lib/components/map/PopupCard.svelte";
@@ -112,12 +114,15 @@
   let altarDetails = $state<AltarPopupDetails | null>(null);
   let itemIconPaths = $state<Record<string, string | null> | null>(null);
   let isLoading = $state(false);
+  let failed = $state(false);
 
   // Load details after the selection shell has had a chance to paint.
   $effect(() => {
+    void attempt;
     const currentEntity = entity;
     let cancelled = false;
 
+    failed = false;
     monsterDetails = null;
     monsterAltarDetails = [];
     npcDetails = null;
@@ -224,6 +229,8 @@
         const paths = await loadMapItemIconPaths(itemIds);
         if (cancelled) return;
         itemIconPaths = paths;
+      } catch {
+        if (!cancelled) failed = true;
       } finally {
         if (!cancelled) {
           isLoading = false;
@@ -423,7 +430,15 @@
   {onFocusClick}
   {mode}
 >
-  {#if isMonster(entity) && monsterImageLayout && monsterImageReservedHeight}
+  {#if failed}
+    <RetryDetails
+      message={isMonster(entity)
+        ? "Monster details couldn’t load. Stats and drops may be missing."
+        : "Some details couldn’t load. Check your connection and try again."}
+      retry={() => attempt++}
+    />
+  {/if}
+  {#if isMonster(entity) && (!failed || monsterVisualAsset) && monsterImageLayout && monsterImageReservedHeight}
     <div class="flex justify-center pb-2">
       <div
         class="flex w-full items-center justify-center"

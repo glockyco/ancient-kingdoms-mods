@@ -1,4 +1,6 @@
 <script lang="ts">
+  import RetryDetails from "./RetryDetails.svelte";
+  let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { SvelteMap } from "svelte/reactivity";
   import PopupCard from "./PopupCard.svelte";
@@ -151,6 +153,8 @@
   let itemIconPaths = $state<Record<string, string | null> | null>(null);
 
   $effect(() => {
+    void attempt;
+    let cancelled = false;
     isLoading = true;
     error = null;
     details = null;
@@ -168,16 +172,20 @@
               ]
             : [],
         );
+        if (cancelled) return;
         itemIconPaths = paths;
         details = d;
         if (!d) error = "Item not found";
       })
-      .catch((e) => {
-        error = e instanceof Error ? e.message : "Failed to load item";
+      .catch(() => {
+        if (!cancelled) error = "unavailable";
       })
       .finally(() => {
-        isLoading = false;
+        if (!cancelled) isLoading = false;
       });
+    return () => {
+      cancelled = true;
+    };
   });
 </script>
 
@@ -200,7 +208,14 @@
   </PopupCard>
 {:else if error}
   <PopupCard title="Error" {onClose} {mode}>
-    <p class="text-destructive">{error}</p>
+    {#if error === "unavailable"}
+      <RetryDetails
+        message="The item details couldn’t load."
+        retry={() => attempt++}
+      />
+    {:else}
+      <p class="text-destructive">{error}</p>
+    {/if}
   </PopupCard>
 {:else if details}
   <PopupCard

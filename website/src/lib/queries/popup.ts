@@ -40,7 +40,17 @@ import { shareRewardsGivenToEveryClass } from "#lib/utils/quests.ts";
 import { redactedLabel, type RedactedKind } from "#lib/utils/redacted.ts";
 
 const itemIconPathCache = new Map<string, string | null>();
-export async function loadMapItemIconPaths(
+// Icon metadata is optional. Its absence must not hide a successful loot query.
+export async function loadMapItemIconPaths(ids: Iterable<string>) {
+  try {
+    return await queryMapItemIconPaths(ids);
+  } catch (error) {
+    console.warn("Map item icons unavailable", error);
+    return null;
+  }
+}
+
+async function queryMapItemIconPaths(
   ids: Iterable<string>,
 ): Promise<Record<string, string | null>> {
   const unique = [...new Set(ids)];
