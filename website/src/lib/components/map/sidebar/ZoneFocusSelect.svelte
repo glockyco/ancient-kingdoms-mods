@@ -29,7 +29,7 @@
 </script>
 
 <div class="mb-2">
-  <div id="zone-focus-label" class="text-xs text-muted-foreground mb-1">
+  <div id="zone-focus-label" class="text-sm text-muted-foreground mb-1">
     Focus
   </div>
   <Popover.Root bind:open>
