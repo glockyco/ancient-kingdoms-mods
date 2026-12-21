@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap from "#lib/components/RowMap.svelte";
   import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -242,12 +243,13 @@
     <div class="rounded-lg border overflow-x-auto">
       <div
         class="grid whitespace-nowrap"
-        style="grid-template-columns: repeat(4, 1fr);"
+        style="grid-template-columns: repeat(4, minmax(max-content, 1fr)) max-content;"
       >
         <div class="bg-muted/50 p-3 font-medium">Tier</div>
         <div class="bg-muted/50 p-3 font-medium">Name</div>
         <div class="bg-muted/50 p-3 font-medium">Success</div>
         <div class="bg-muted/50 p-3 font-medium">Skill Gain</div>
+        <div class="bg-muted/50 p-3 font-medium">Map</div>
         {#each data.resources as resource (resource.id)}
           {@const successChance = getSuccessChance(resource.level)}
           {@const effortless = isEffortless(resource.level)}
@@ -280,6 +282,9 @@
                 )}
               </span>
             {/if}
+          </div>
+          <div class="p-3 border-t">
+            <RowMap entityType="resource" row={resource} />
           </div>
         {/each}
       </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { SvelteMap } from "svelte/reactivity";
   import {
     DataTable,
@@ -171,9 +172,11 @@
         return zones.some((z) => filterValue.includes(z.zone_id));
       },
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     type: "Type",
     name: "Name",
     level: "Tier",
@@ -203,7 +206,9 @@
   cell: Cell<ResourceWithZonesAndDrops, unknown>;
   row: Row<ResourceWithZonesAndDrops>;
 })}
-  {#if cell.column.id === "type"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="resource" row={row.original} />
+  {:else if cell.column.id === "type"}
     {@const t = row.original.type}
     <span
       class="px-2 py-0.5 rounded text-sm font-medium text-white {typeColors[

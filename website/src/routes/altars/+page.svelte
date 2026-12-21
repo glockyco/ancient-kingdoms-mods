@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
@@ -87,9 +88,11 @@
       size: 180,
       accessorFn: (row) => row.zoneName,
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     name: "Name",
     type: "Type",
     zone: "Zone",
@@ -112,7 +115,9 @@
   cell: Cell<AltarRow, unknown>;
   row: Row<AltarRow>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="altar" row={row.original} />
+  {:else if cell.column.id === "name"}
     <a
       href="/altars/{row.original.id}"
       class="reference-link whitespace-nowrap"

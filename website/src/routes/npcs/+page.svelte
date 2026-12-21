@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import Users from "@lucide/svelte/icons/users";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -167,9 +168,11 @@
       filterFn: (row, columnId, values: string[]) =>
         !values?.length || values.includes(row.getValue(columnId)),
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     name: "Name",
     faction: "Faction",
     race: "Race",
@@ -198,7 +201,9 @@
   cell: Cell<NpcRow, unknown>;
   row: Row<NpcRow>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="npc" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
       <EntityLink
         href="/npcs/{row.original.id}"

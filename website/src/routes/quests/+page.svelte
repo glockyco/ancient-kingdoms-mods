@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
@@ -183,9 +184,11 @@
         !values?.length ||
         row.original.seasons.some((season) => values.includes(season)),
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     name: "Name",
     display_type: "Type",
     level_required: "Req. Level",
@@ -216,7 +219,9 @@
   cell: Cell<QuestRow, unknown>;
   row: Row<QuestRow>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="quest" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex items-center gap-1.5">
       <a href="/quests/{row.original.id}" class="reference-link">
         {row.original.name}

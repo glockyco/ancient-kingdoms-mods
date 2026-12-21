@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import { statName } from "#lib/stats.ts";
   import Skull from "@lucide/svelte/icons/skull";
@@ -187,9 +188,11 @@
         return zoneIds.some((z) => filterValue.includes(z));
       },
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     icon: "",
     name: "Name",
     level_min: "Level",
@@ -229,7 +232,9 @@
   cell: Cell<MonsterRow, unknown>;
   row: Row<MonsterRow>;
 })}
-  {#if cell.column.id === "icon"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="monster" row={row.original} />
+  {:else if cell.column.id === "icon"}
     <div class="flex justify-center">
       <MonsterTypeIcon
         isBoss={row.original.is_boss}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap from "#lib/components/RowMap.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -186,6 +187,7 @@
             <th class="text-right p-3 font-medium">Min. Level</th>
             <th class="text-right p-3 font-medium">Max. Level</th>
             <th class="text-right p-3 font-medium">Skill Gain</th>
+            <th class="text-left p-3 font-medium">Map</th>
           </tr>
         </thead>
         <tbody>
@@ -222,6 +224,7 @@
                   {/if}
                 </span>
               </td>
+              <td class="p-3"><RowMap entityType="monster" row={monster} /></td>
             </tr>
           {/each}
         </tbody>
