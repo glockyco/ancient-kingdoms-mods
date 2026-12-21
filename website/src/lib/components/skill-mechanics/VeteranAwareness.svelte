@@ -4,7 +4,7 @@
   <p class="text-muted-foreground">
     Nearby monsters show on your minimap, except in Temple of Valaark and the <a
       href="/mechanics/chambers-of-chaos"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
+      class="reference-link"
     >
       Chambers of Chaos
     </a>.

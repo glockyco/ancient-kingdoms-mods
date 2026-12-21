@@ -14,10 +14,7 @@
   <p class="text-muted-foreground">
     A mercenary uses this skill at a rank set by your level and total veteran
     points. See
-    <a
-      href="/mercenaries#skill-ranks"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/mercenaries#skill-ranks" class="reference-link">
       Mercenary Skill Ranks
     </a>.
   </p>

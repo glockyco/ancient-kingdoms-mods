@@ -13,12 +13,7 @@
 <!-- Source: server-scripts/Combat.cs:isParry,DealDamageAt — the cast blocks Health damage from the selected target's single-target physical melee hit; counter is round(remaining damage × 0.5), clamped 1–5,000. -->
 <div class="space-y-1">
   <h3 class="font-semibold">
-    <a
-      href="/mechanics/combat#parry"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Parry
-    </a>
+    <a href="/mechanics/combat#parry" class="reference-link"> Parry </a>
   </h3>
   <p class="text-muted-foreground">
     <span class="block">
@@ -30,21 +25,13 @@
       You counter for half the damage left after Armor Class, Ward and Mana
       Shield, rounded, from 1 to {formatNumber(5000)}. A 400-damage hit returns
       200. See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#parry"
-      >
+      <a class="reference-link" href="/mechanics/combat#parry">
         Parry's calculation
       </a>. Fully absorbed hits do not trigger it.
     </span>
     <span class="block">
       Against an elite or boss, your
-      <a
-        href={virtueHref("valor")}
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Valor
-      </a>
+      <a href={virtueHref("valor")} class="reference-link"> Valor </a>
       blessing adds {bonusRange(valorDamageBonus)} to the counter.
     </span>
   </p>

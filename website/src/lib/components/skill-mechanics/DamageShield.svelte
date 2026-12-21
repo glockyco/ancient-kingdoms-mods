@@ -57,19 +57,14 @@
       then varies at random by up to 10% in either direction, with the 10%
       rounded up, so a 95-damage total ranges from 85 to 105. See <a
         href="/mechanics/combat#damage-shields"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
+        class="reference-link"
       >
         damage shields
       </a>.
     </span>
     <span class="block">
       Against an elite or boss, the wearer's
-      <a
-        href={virtueHref("valor")}
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Valor
-      </a>
+      <a href={virtueHref("valor")} class="reference-link"> Valor </a>
       blessing adds {bonusRange(valorDamageBonus)} to that damage.
     </span>
   </p>

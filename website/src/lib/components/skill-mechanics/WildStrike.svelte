@@ -14,39 +14,24 @@
     Magic damage. The target's Magic Resist reduces the converted damage by
     {DEFENSE_RATES.reductionPerPoint} per point, up to {DEFENSE_RATES.maxReduction}.
     See
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#wild-strike"
-    >
+    <a class="reference-link" href="/mechanics/combat#wild-strike">
       Wild Strike
     </a>,
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#damage-pipeline"
-    >
+    <a class="reference-link" href="/mechanics/combat#damage-pipeline">
       the damage steps
     </a>
     and
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#resistance"
-    >
+    <a class="reference-link" href="/mechanics/combat#resistance">
       resistance
     </a>.
   </p>
   <!-- Source: server-scripts/DamageSkill.cs:TryConsumeWildStrike — the buff multiplies the completed auto-attack calculation. -->
   <p class="text-muted-foreground">
-    Use the <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/skills/swift_slash#mechanics"
-    >
+    Use the <a class="reference-link" href="/skills/swift_slash#mechanics">
       Swift Slash
     </a>
     or
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/skills/archer_shot#mechanics"
-    >
+    <a class="reference-link" href="/skills/archer_shot#mechanics">
       Archer Shot
     </a> calculator for the auto attack's damage before this bonus.
   </p>

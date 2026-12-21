@@ -15,12 +15,7 @@
 <div class="space-y-1">
   <!-- Source: server-scripts/TargetDebuffSkill.cs:114-164 (resist gate), 189-242,245-291,294-333 (removal); AreaDebuffSkill.cs:126-172 (resist gate), 197-250,253-299,302-340 (removal); Combat.cs:1780-1807 GetProbResistMagic/Disease -->
   <h3 class="font-semibold">
-    <a
-      href="/mechanics/combat#dispel"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Dispel
-    </a>
+    <a href="/mechanics/combat#dispel" class="reference-link"> Dispel </a>
   </h3>
   {#if playerCast}
     <p class="text-muted-foreground">
@@ -41,7 +36,7 @@
         Monster buffs with Cleanse Resist:
         {#each resistantBuffs as buff, index (buff.id)}{index > 0 ? ", " : ""}<a
             href="/skills/{buff.id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {buff.name}
           </a>

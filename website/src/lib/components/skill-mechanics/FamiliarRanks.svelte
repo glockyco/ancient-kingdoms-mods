@@ -14,10 +14,7 @@
     Summoned by
     {#each familiarSummonSkills as summon, index (summon.id)}
       {#if index > 0},{/if}
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/skills/{summon.id}"
-      >
+      <a class="reference-link" href="/skills/{summon.id}">
         {summon.name}
       </a>{/each}.
   {/if}

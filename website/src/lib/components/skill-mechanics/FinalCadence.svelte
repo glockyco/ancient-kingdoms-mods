@@ -69,31 +69,19 @@
     per point, up to {DEFENSE_RATES.maxReduction}.
     <ResistChance stat="Magic Resist" resists="it outright" />
     See the
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#damage-pipeline"
-    >
+    <a class="reference-link" href="/mechanics/combat#damage-pipeline">
       damage steps
     </a>,
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#resistance"
-    >
+    <a class="reference-link" href="/mechanics/combat#resistance">
       resistance
     </a>
     and
-    <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-      href="/mechanics/combat#combat-advantage"
-    >
+    <a class="reference-link" href="/mechanics/combat#combat-advantage">
       combat advantage
     </a>.
   </p>
   <p class="text-muted-foreground">
-    See <a
-      href="/mechanics/bard#cadence"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    See <a href="/mechanics/bard#cadence" class="reference-link">
       Final Cadence and Melody
     </a>.
   </p>

@@ -10,7 +10,7 @@
     <span class="block">
       After a death in the <a
         href="/mechanics/chambers-of-chaos"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
+        class="reference-link"
       >
         Chambers of Chaos
       </a>, you respawn where you entered instead. A Gate Scroll used there

@@ -15,16 +15,13 @@
 </script>
 
 {#if effectSkillId && effectSkillName}
-  <a
-    href="/skills/{effectSkillId}"
-    class="text-blue-600 dark:text-blue-400 hover:underline"
-  >
+  <a href="/skills/{effectSkillId}" class="reference-link">
     {effectSkillName}
   </a>
 {:else if teleportZoneId && teleportZoneName}
   <span>Teleports to&nbsp;</span><a
     href="/zones/{teleportZoneId}"
-    class="text-blue-600 dark:text-blue-400 hover:underline"
+    class="reference-link"
   >
     {teleportZoneName}
   </a>

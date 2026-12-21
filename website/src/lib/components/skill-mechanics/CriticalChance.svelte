@@ -24,10 +24,7 @@
       {amount < 0 ? "cannot fall below 0%" : "cannot exceed 70%"}.
     </span>
     <span class="block">
-      See <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#critical-hits"
-      >
+      See <a class="reference-link" href="/mechanics/combat#critical-hits">
         critical hits
       </a> for the extra damage.
     </span>

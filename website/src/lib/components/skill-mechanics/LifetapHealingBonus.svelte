@@ -29,12 +29,7 @@
         formatPercent(value, { decimals: 2, preserveNonzero: true }),
       )} Lifetap damage is unchanged. Bonuses from your active buffs, permanent ones
       included, add together. See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#lifetap"
-      >
-        lifetap
-      </a>.
+      <a class="reference-link" href="/mechanics/combat#lifetap"> lifetap </a>.
     </p>
   </div>
 {/if}
