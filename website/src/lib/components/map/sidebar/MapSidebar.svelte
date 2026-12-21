@@ -40,6 +40,7 @@
   import { writeStoredSidebarCollapsed } from "#lib/map/sidebar-state.ts";
 
   interface Props {
+    isDesktop: boolean;
     visibility: LayerVisibility;
     onVisibilityChange: (visibility: LayerVisibility) => void;
     levelFilter: LevelFilter;
@@ -57,6 +58,7 @@
   }
 
   let {
+    isDesktop,
     visibility,
     onVisibilityChange,
     levelFilter,
@@ -83,6 +85,9 @@
     "filters",
   ]);
   let drawerOpen = $state(false);
+  $effect(() => {
+    if (isDesktop) drawerOpen = false;
+  });
   let initialized = $state(false);
 
   onMount(() => {
@@ -185,7 +190,7 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if ((e.metaKey || e.ctrlKey) && e.key === "b") {
+    if (isDesktop && (e.metaKey || e.ctrlKey) && e.key === "b") {
       e.preventDefault();
       toggleCollapsed();
     }
@@ -204,235 +209,243 @@
 {/snippet}
 
 {#if initialized}
-  <!-- Mobile: Home button (top-left) -->
-  <a
-    href="/"
-    class="fixed top-4 left-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg hover:bg-secondary/80 transition-colors md:hidden"
-    aria-label="Home"
-  >
-    <Home class="h-5 w-5" />
-  </a>
-
-  <!-- Mobile: Floating buttons (hidden on md+) -->
-  <div class="fixed bottom-4 left-4 z-20 flex gap-2 md:hidden">
-    <Button
-      variant="secondary"
-      size="icon"
-      class="h-12 w-12 cursor-pointer rounded-full shadow-lg"
-      onclick={onSearchClick}
+  {#if !isDesktop}
+    <!-- Mobile: Home button (top-left) -->
+    <a
+      href="/"
+      class="fixed top-4 left-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg hover:bg-secondary/80 transition-colors"
+      aria-label="Home"
     >
-      <Search class="h-5 w-5" />
-      <span class="sr-only">Search Map</span>
-    </Button>
-    <Button
-      variant="secondary"
-      size="icon"
-      class="h-12 w-12 cursor-pointer rounded-full shadow-lg"
-      onclick={() => (drawerOpen = true)}
-    >
-      <Menu class="h-5 w-5" />
-      <span class="sr-only">Open Map Controls</span>
-    </Button>
-  </div>
+      <Home class="h-5 w-5" />
+    </a>
 
-  <Drawer.Root bind:open={drawerOpen}>
-    <Drawer.Content class="max-h-[85vh] md:hidden">
-      <Drawer.Header>
-        <Drawer.Title>Map Controls</Drawer.Title>
-      </Drawer.Header>
-      <div class="overflow-y-auto">
-        <MapSidebarContent
-          {visibility}
-          {onVisibilityChange}
-          {levelFilter}
-          {onLevelFilterChange}
-          {levelRanges}
-          onSearchClick={() => {
-            drawerOpen = false;
-            onSearchClick();
-          }}
-          {zones}
-          {focusedZoneId}
-          {onZoneFocusChange}
-          {expandedSections}
-          onExpandedSectionsChange={handleExpandedSectionsChange}
-        />
-      </div>
-    </Drawer.Content>
-  </Drawer.Root>
-
-  <!-- Desktop: Collapsible left sidebar (hidden on mobile) -->
-  <aside
-    aria-label="Map controls"
-    class="fixed left-0 top-0 z-20 hidden h-full flex-col border-r border-border bg-background md:flex"
-    style="width: {isCollapsed
-      ? SIDEBAR_WIDTH_COLLAPSED
-      : SIDEBAR_WIDTH_EXPANDED}px"
-  >
-    <!-- Header with collapse toggle -->
-    <div
-      class="flex h-14 items-center justify-between border-b border-border px-3"
-    >
-      {#if !isCollapsed}
-        <a
-          href="/"
-          class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-        >
-          <Home class="h-4 w-4" />
-          <span class="text-sm font-medium">Home</span>
-        </a>
-      {/if}
-      <button
-        type="button"
-        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-muted transition-colors {isCollapsed
-          ? 'mx-auto'
-          : ''}"
-        onclick={toggleCollapsed}
-        title={isCollapsed
-          ? `Expand sidebar (${isMac ? "⌘B" : "Ctrl+B"})`
-          : `Collapse sidebar (${isMac ? "⌘B" : "Ctrl+B"})`}
+    <!-- Mobile: Floating buttons (hidden on md+) -->
+    <div class="fixed bottom-4 left-4 z-20 flex gap-2">
+      <Button
+        variant="secondary"
+        size="icon"
+        class="h-12 w-12 cursor-pointer rounded-full shadow-lg"
+        onclick={onSearchClick}
       >
-        {#if isCollapsed}
-          <PanelLeftOpen class="h-4 w-4" />
-        {:else}
-          <PanelLeftClose class="h-4 w-4" />
-        {/if}
-      </button>
+        <Search class="h-5 w-5" />
+        <span class="sr-only">Search Map</span>
+      </Button>
+      <Button
+        variant="secondary"
+        size="icon"
+        class="h-12 w-12 cursor-pointer rounded-full shadow-lg"
+        onclick={() => (drawerOpen = true)}
+      >
+        <Menu class="h-5 w-5" />
+        <span class="sr-only">Open Map Controls</span>
+      </Button>
     </div>
 
-    {#if isCollapsed}
-      <!-- Collapsed: Home, Search + Quick toggle icon strip -->
-      <div class="flex flex-col items-center gap-1 py-2 overflow-y-auto">
-        <!-- Home button at top -->
-        <a
-          href="/"
-          class="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-muted text-muted-foreground hover:text-foreground"
-          aria-label="Home"
-          title="Home"
-        >
-          <Home class="h-5 w-5" />
-        </a>
-        <div class="w-8 border-t border-border my-1"></div>
-        <!-- Search button -->
+    <Drawer.Root bind:open={drawerOpen}>
+      <Drawer.Content class="max-h-[85vh]">
+        <Drawer.Header>
+          <Drawer.Title>Map Controls</Drawer.Title>
+        </Drawer.Header>
+        <div class="overflow-y-auto">
+          <MapSidebarContent
+            {visibility}
+            {onVisibilityChange}
+            {levelFilter}
+            {onLevelFilterChange}
+            {levelRanges}
+            onSearchClick={() => {
+              drawerOpen = false;
+              onSearchClick();
+            }}
+            {zones}
+            {focusedZoneId}
+            {onZoneFocusChange}
+            {expandedSections}
+            onExpandedSectionsChange={handleExpandedSectionsChange}
+          />
+        </div>
+      </Drawer.Content>
+    </Drawer.Root>
+  {:else}
+    <!-- Desktop: Collapsible left sidebar (hidden on mobile) -->
+    <aside
+      aria-label="Map controls"
+      class="fixed left-0 top-0 z-20 flex h-full flex-col border-r border-border bg-background"
+      style="width: {isCollapsed
+        ? SIDEBAR_WIDTH_COLLAPSED
+        : SIDEBAR_WIDTH_EXPANDED}px"
+    >
+      <!-- Header with collapse toggle -->
+      <div
+        class="flex h-14 items-center justify-between border-b border-border px-3"
+      >
+        {#if !isCollapsed}
+          <a
+            href="/"
+            class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+          >
+            <Home class="h-4 w-4" />
+            <span class="text-sm font-medium">Home</span>
+          </a>
+        {/if}
         <button
           type="button"
-          class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted text-muted-foreground hover:text-foreground mb-1"
-          onclick={onSearchClick}
-          title={`Search (${isMac ? "⌘K" : "Ctrl+K"})`}
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-muted transition-colors {isCollapsed
+            ? 'mx-auto'
+            : ''}"
+          onclick={toggleCollapsed}
+          title={isCollapsed
+            ? `Expand sidebar (${isMac ? "⌘B" : "Ctrl+B"})`
+            : `Collapse sidebar (${isMac ? "⌘B" : "Ctrl+B"})`}
         >
-          <Search class="h-5 w-5" />
+          {#if isCollapsed}
+            <PanelLeftOpen class="h-4 w-4" />
+          {:else}
+            <PanelLeftClose class="h-4 w-4" />
+          {/if}
         </button>
-        <div class="w-8 border-t border-border mb-1"></div>
-
-        <!-- Monster toggles -->
-        {#each monsterToggles as toggle (toggle.key)}
-          {@const isActive = isToggleActive(toggle.key)}
-          <button
-            type="button"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
-              ? 'bg-muted'
-              : 'hover:bg-muted/50 opacity-50'}"
-            style={isActive ? `color: ${rgbToColor(toggle.color)}` : undefined}
-            onclick={() => toggleLayer(toggle.key)}
-            title="{toggle.label} ({isActive ? 'on' : 'off'})"
-          >
-            {@render quickToggleIcon(toggle.icon)}
-          </button>
-        {/each}
-
-        <div class="w-8 border-t border-border my-1"></div>
-
-        <!-- NPCs (toggles all) -->
-        {#if true}
-          {@const npcActive = isToggleActive(npcToggle.key)}
-          <button
-            type="button"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {npcActive
-              ? 'bg-muted'
-              : 'hover:bg-muted/50 opacity-50'}"
-            style={npcActive
-              ? `color: ${rgbToColor(npcToggle.color)}`
-              : undefined}
-            onclick={() => toggleLayer(npcToggle.key)}
-            title="{npcToggle.label} ({npcActive ? 'on' : 'off'})"
-          >
-            <Users class="h-5 w-5" />
-          </button>
-        {/if}
-
-        <div class="w-8 border-t border-border my-1"></div>
-
-        <!-- Interactable toggles -->
-        {#each interactableToggles as toggle (toggle.key)}
-          {@const isActive = isToggleActive(toggle.key)}
-          <button
-            type="button"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
-              ? 'bg-muted'
-              : 'hover:bg-muted/50 opacity-50'}"
-            style={isActive ? `color: ${rgbToColor(toggle.color)}` : undefined}
-            onclick={() => toggleLayer(toggle.key)}
-            title="{toggle.label} ({isActive ? 'on' : 'off'})"
-          >
-            {@render quickToggleIcon(toggle.icon)}
-          </button>
-        {/each}
-
-        <div class="w-8 border-t border-border my-1"></div>
-
-        <!-- Crafting Stations (toggles all) -->
-        {#if true}
-          {@const craftingActive = isToggleActive(craftingToggle.key)}
-          <button
-            type="button"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {craftingActive
-              ? 'bg-muted'
-              : 'hover:bg-muted/50 opacity-50'}"
-            style={craftingActive
-              ? `color: ${rgbToColor(craftingToggle.color)}`
-              : undefined}
-            onclick={() => toggleLayer(craftingToggle.key)}
-            title="{craftingToggle.label} ({craftingActive ? 'on' : 'off'})"
-          >
-            <Hammer class="h-5 w-5" />
-          </button>
-        {/if}
-
-        <div class="w-8 border-t border-border my-1"></div>
-
-        <!-- Resource toggles -->
-        {#each resourceToggles as toggle (toggle.key)}
-          {@const isActive = isToggleActive(toggle.key)}
-          <button
-            type="button"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
-              ? 'bg-muted'
-              : 'hover:bg-muted/50 opacity-50'}"
-            style={isActive ? `color: ${rgbToColor(toggle.color)}` : undefined}
-            onclick={() => toggleLayer(toggle.key)}
-            title="{toggle.label} ({isActive ? 'on' : 'off'})"
-          >
-            {@render quickToggleIcon(toggle.icon)}
-          </button>
-        {/each}
       </div>
-    {:else}
-      <!-- Expanded: Full content -->
-      <div class="flex-1 overflow-y-auto">
-        <MapSidebarContent
-          {visibility}
-          {onVisibilityChange}
-          {levelFilter}
-          {onLevelFilterChange}
-          {levelRanges}
-          {onSearchClick}
-          {zones}
-          {focusedZoneId}
-          {onZoneFocusChange}
-          {expandedSections}
-          onExpandedSectionsChange={handleExpandedSectionsChange}
-        />
-      </div>
-    {/if}
-  </aside>
+
+      {#if isCollapsed}
+        <!-- Collapsed: Home, Search + Quick toggle icon strip -->
+        <div class="flex flex-col items-center gap-1 py-2 overflow-y-auto">
+          <!-- Home button at top -->
+          <a
+            href="/"
+            class="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-muted text-muted-foreground hover:text-foreground"
+            aria-label="Home"
+            title="Home"
+          >
+            <Home class="h-5 w-5" />
+          </a>
+          <div class="w-8 border-t border-border my-1"></div>
+          <!-- Search button -->
+          <button
+            type="button"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted text-muted-foreground hover:text-foreground mb-1"
+            onclick={onSearchClick}
+            title={`Search (${isMac ? "⌘K" : "Ctrl+K"})`}
+          >
+            <Search class="h-5 w-5" />
+          </button>
+          <div class="w-8 border-t border-border mb-1"></div>
+
+          <!-- Monster toggles -->
+          {#each monsterToggles as toggle (toggle.key)}
+            {@const isActive = isToggleActive(toggle.key)}
+            <button
+              type="button"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
+                ? 'bg-muted'
+                : 'hover:bg-muted/50 opacity-50'}"
+              style={isActive
+                ? `color: ${rgbToColor(toggle.color)}`
+                : undefined}
+              onclick={() => toggleLayer(toggle.key)}
+              title="{toggle.label} ({isActive ? 'on' : 'off'})"
+            >
+              {@render quickToggleIcon(toggle.icon)}
+            </button>
+          {/each}
+
+          <div class="w-8 border-t border-border my-1"></div>
+
+          <!-- NPCs (toggles all) -->
+          {#if true}
+            {@const npcActive = isToggleActive(npcToggle.key)}
+            <button
+              type="button"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {npcActive
+                ? 'bg-muted'
+                : 'hover:bg-muted/50 opacity-50'}"
+              style={npcActive
+                ? `color: ${rgbToColor(npcToggle.color)}`
+                : undefined}
+              onclick={() => toggleLayer(npcToggle.key)}
+              title="{npcToggle.label} ({npcActive ? 'on' : 'off'})"
+            >
+              <Users class="h-5 w-5" />
+            </button>
+          {/if}
+
+          <div class="w-8 border-t border-border my-1"></div>
+
+          <!-- Interactable toggles -->
+          {#each interactableToggles as toggle (toggle.key)}
+            {@const isActive = isToggleActive(toggle.key)}
+            <button
+              type="button"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
+                ? 'bg-muted'
+                : 'hover:bg-muted/50 opacity-50'}"
+              style={isActive
+                ? `color: ${rgbToColor(toggle.color)}`
+                : undefined}
+              onclick={() => toggleLayer(toggle.key)}
+              title="{toggle.label} ({isActive ? 'on' : 'off'})"
+            >
+              {@render quickToggleIcon(toggle.icon)}
+            </button>
+          {/each}
+
+          <div class="w-8 border-t border-border my-1"></div>
+
+          <!-- Crafting Stations (toggles all) -->
+          {#if true}
+            {@const craftingActive = isToggleActive(craftingToggle.key)}
+            <button
+              type="button"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {craftingActive
+                ? 'bg-muted'
+                : 'hover:bg-muted/50 opacity-50'}"
+              style={craftingActive
+                ? `color: ${rgbToColor(craftingToggle.color)}`
+                : undefined}
+              onclick={() => toggleLayer(craftingToggle.key)}
+              title="{craftingToggle.label} ({craftingActive ? 'on' : 'off'})"
+            >
+              <Hammer class="h-5 w-5" />
+            </button>
+          {/if}
+
+          <div class="w-8 border-t border-border my-1"></div>
+
+          <!-- Resource toggles -->
+          {#each resourceToggles as toggle (toggle.key)}
+            {@const isActive = isToggleActive(toggle.key)}
+            <button
+              type="button"
+              class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md transition-colors {isActive
+                ? 'bg-muted'
+                : 'hover:bg-muted/50 opacity-50'}"
+              style={isActive
+                ? `color: ${rgbToColor(toggle.color)}`
+                : undefined}
+              onclick={() => toggleLayer(toggle.key)}
+              title="{toggle.label} ({isActive ? 'on' : 'off'})"
+            >
+              {@render quickToggleIcon(toggle.icon)}
+            </button>
+          {/each}
+        </div>
+      {:else}
+        <!-- Expanded: Full content -->
+        <div class="flex-1 overflow-y-auto">
+          <MapSidebarContent
+            {visibility}
+            {onVisibilityChange}
+            {levelFilter}
+            {onLevelFilterChange}
+            {levelRanges}
+            {onSearchClick}
+            {zones}
+            {focusedZoneId}
+            {onZoneFocusChange}
+            {expandedSections}
+            onExpandedSectionsChange={handleExpandedSectionsChange}
+          />
+        </div>
+      {/if}
+    </aside>
+  {/if}
 {/if}

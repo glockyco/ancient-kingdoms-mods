@@ -117,13 +117,18 @@
     sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
   );
 
-  // Track if we're on desktop (md breakpoint) for tooltip offset
-  let isDesktop = $state(false);
+  // Reserve room for the sidebar, the details card and a usable canvas.
+  // A wide but short phone in landscape still needs compact controls.
+  const wideLayout = "(min-width: 64rem) and (min-height: 32rem)";
+  let isDesktop = $state(browser && window.matchMedia(wideLayout).matches);
   $effect(() => {
-    if (!browser) return;
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    isDesktop = mediaQuery.matches;
-    const handler = (e: MediaQueryListEvent) => (isDesktop = e.matches);
+    const mediaQuery = window.matchMedia(wideLayout);
+    const handler = () => {
+      isDesktop = mediaQuery.matches;
+      mobileDrawerOpen = !isDesktop && hasSelection;
+      expanded = false;
+      hoveredEntity = null;
+    };
     mediaQuery.addEventListener("change", handler);
     return () => mediaQuery.removeEventListener("change", handler);
   });
@@ -959,7 +964,7 @@
         }
 
         // Check media query directly since isDesktop state may not be set yet.
-        const isDesktopNow = window.matchMedia("(min-width: 768px)").matches;
+        const isDesktopNow = window.matchMedia(wideLayout).matches;
         const hasSelectionForPadding = !!(
           urlState?.entity || urlState?.selectedZone
         );
@@ -1229,7 +1234,7 @@
     bind:clientHeight={mapHeight}
     class="absolute inset-0 map-container"
     class:invisible={isLoading}
-    style="--sidebar-width: {sidebarWidth}px"
+    style:left={isDesktop ? sidebarWidth + "px" : "0"}
     onpointerdown={() => (followSelection = false)}
     onwheel={() => (followSelection = false)}
     onmouseleave={() => (hoveredEntity = null)}
@@ -1264,13 +1269,16 @@
   {#if !isLoading && !loadError && entityData}
     {#if isDesktop || !mobileDrawerOpen}
       <div
-        class="absolute top-4 right-4 z-20 md:right-auto md:left-[calc(var(--sidebar-width)+1rem)]"
+        class="absolute top-4 z-20 {isDesktop
+          ? 'left-[calc(var(--sidebar-width)+1rem)]'
+          : 'right-4'}"
         style="--sidebar-width: {sidebarWidth}px"
       >
         {@render zoomControls()}
       </div>
     {/if}
     <MapSidebar
+      {isDesktop}
       visibility={layerVisibility}
       onVisibilityChange={handleVisibilityChange}
       {levelFilter}
@@ -1292,7 +1300,9 @@
       ontoggle={(event) => {
         if (!event.currentTarget.open) markerPage = 0;
       }}
-      class="absolute bottom-[4.5rem] left-4 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg md:bottom-4 md:left-[calc(var(--sidebar-width)+1rem)]"
+      class="absolute z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
+        ? 'bottom-4 left-[calc(var(--sidebar-width)+1rem)]'
+        : 'bottom-[4.5rem] left-4'}"
       style="--sidebar-width: {sidebarWidth}px"
     >
       <summary
@@ -1466,7 +1476,7 @@
           bind:ref={drawer}
           class={expanded
             ? "data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
-            : "data-[vaul-drawer-direction=bottom]:max-h-[36dvh]"}
+            : "data-[vaul-drawer-direction=bottom]:max-h-[max(36dvh,11rem)]"}
         >
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>

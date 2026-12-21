@@ -48,7 +48,7 @@
             variant="ghost"
             size="sm"
             onclick={onFocusClick}
-            class="h-6 w-6 cursor-pointer p-0"
+            class="h-8 w-8 pointer-coarse:size-11 cursor-pointer p-0"
             title="Focus on map"
           >
             <span class="sr-only">Focus on Map</span>
@@ -75,7 +75,7 @@
           variant="ghost"
           size="sm"
           onclick={onClose}
-          class="h-6 w-6 cursor-pointer p-0"
+          class="h-8 w-8 pointer-coarse:size-11 cursor-pointer p-0"
         >
           <span class="sr-only">Close</span>
           <svg

@@ -75,7 +75,7 @@
   // Standalone loot rows own their full hit area. Inline mentions keep their baseline.
   const linkLayout = $derived(
     standalone
-      ? "block min-w-6 truncate py-1.5 md:py-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      ? "block min-w-6 truncate py-1.5 pointer-fine:py-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       : "",
   );
   const href = $derived(buildEntityUrl(itemId, "item"));
