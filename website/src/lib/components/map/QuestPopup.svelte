@@ -172,7 +172,7 @@
     {#if adventurerNpcs.length > 0}
       <!-- Adventurer quests: list of NPCs (all are giver+turn-in) -->
       <div>
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Start / End
         </div>
         <div class="flex flex-col items-start gap-0.5">
@@ -226,7 +226,7 @@
     <!-- Objectives -->
     {#if details.objectives.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Objectives
         </div>
         <div class="space-y-0.5">
@@ -350,7 +350,7 @@
     <!-- Rewards -->
     {#if details.gold > 0 || details.exp > 0 || regularRewards.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Rewards
         </div>
         <div class="space-y-0.5">
@@ -385,7 +385,7 @@
     <!-- Rewards the player picks one of -->
     {#if choiceRewards.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Choose One
         </div>
         <div class="space-y-0.5">
@@ -408,7 +408,7 @@
     <!-- Class-specific rewards -->
     {#if classRewards.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Class Rewards
         </div>
         <div class="space-y-0.5">

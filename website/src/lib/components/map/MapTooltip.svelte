@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { innerHeight, innerWidth } from "svelte/reactivity/window";
+  import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import type {
     AnyMapEntity,
     MonsterMapEntity,
@@ -12,11 +14,7 @@
   } from "#lib/types/map.ts";
   import { formatPercent, toRomanNumeral } from "#lib/utils/format.ts";
   import { redactedLabel } from "#lib/utils/redacted.ts";
-  import {
-    calculateTooltipPosition,
-    getNpcRoles,
-    hasNpcRole,
-  } from "#lib/utils/tooltip.ts";
+  import { calculateTooltipPosition, hasNpcRole } from "#lib/utils/tooltip.ts";
   import {
     markerRegistry,
     resolveMarker,
@@ -34,19 +32,18 @@
 
   let { entity, x, y, isHoveringDestination = false }: Props = $props();
 
-  let tooltipRef: HTMLDivElement | null = $state(null);
   let tooltipWidth = $state(200);
   let tooltipHeight = $state(80);
 
-  $effect(() => {
-    if (tooltipRef) {
-      tooltipWidth = tooltipRef.offsetWidth;
-      tooltipHeight = tooltipRef.offsetHeight;
-    }
-  });
-
   let position = $derived(
-    calculateTooltipPosition(x, y, tooltipWidth, tooltipHeight),
+    calculateTooltipPosition(
+      x,
+      y,
+      tooltipWidth,
+      tooltipHeight,
+      innerWidth.current ?? 0,
+      innerHeight.current ?? 0,
+    ),
   );
 
   let borderColorClass = $derived.by(() => {
@@ -88,8 +85,9 @@
 </script>
 
 <div
-  bind:this={tooltipRef}
-  class="pointer-events-none fixed z-50 rounded-lg border border-l-[3px] {borderColorClass} bg-popover px-3 py-2 text-sm shadow-lg"
+  bind:offsetWidth={tooltipWidth}
+  bind:offsetHeight={tooltipHeight}
+  class="pointer-events-none fixed z-50 w-max max-w-[min(22rem,calc(100vw-1rem))] wrap-anywhere rounded-lg border border-l-[3px] {borderColorClass} bg-popover px-3 py-2 text-sm shadow-lg"
   style="left: {position.left}px; top: {position.top}px;"
 >
   <!-- Name -->
@@ -121,24 +119,13 @@
   <!-- Status indicators -->
   {#if entity.type === "npc"}
     {@const npc = entity as NpcMapEntity}
-    {@const roles = getNpcRoles(npc.roleBitmask)}
     {#if npc.season}
       <!-- Source: server-scripts/Npc.cs:UpdateServer_DEAD — Christmas NPCs remain hidden outside the Winter Festival. -->
       <div class="flex items-center gap-1 text-sm text-muted-foreground">
         <SeasonLabel season={npc.season} /> only
       </div>
     {/if}
-    {#if roles.length > 0}
-      <div class="mt-0.5 flex flex-wrap gap-1">
-        {#each roles as role (role)}
-          <span
-            class="rounded bg-blue-500/20 px-1 py-0.5 text-[10px] text-blue-400"
-          >
-            {role}
-          </span>
-        {/each}
-      </div>
-    {/if}
+    <NpcRoleLabels bitmask={npc.roleBitmask} class="mt-0.5" />
     {#if npc.renewalDungeonName && hasNpcRole(npc.roleBitmask, "isRenewalSage")}
       <div class="text-sm text-muted-foreground">
         Resets: {npc.renewalDungeonName}
@@ -150,7 +137,9 @@
   {:else if entity.type === "chest"}
     {@const chest = entity as ChestMapEntity}
     {#if chest.keyRequiredName}
-      <div class="text-sm text-amber-400">Key: {chest.keyRequiredName}</div>
+      <div class="text-sm text-amber-800 dark:text-amber-300">
+        Key: {chest.keyRequiredName}
+      </div>
     {/if}
   {:else if entity.type === "market_stall"}
     <div class="text-sm text-muted-foreground">
@@ -159,12 +148,12 @@
   {:else if entity.type === "altar"}
     {@const altar = entity as AltarMapEntity}
     {#if altar.activationItemName}
-      <div class="text-sm text-amber-400">
+      <div class="text-sm text-amber-800 dark:text-amber-300">
         Requires: {altar.activationItemName}
       </div>
     {/if}
     {#if altar.minLevel > 0}
-      <div class="text-xs text-muted-foreground">Lv. {altar.minLevel}+</div>
+      <div class="text-sm text-muted-foreground">Lv. {altar.minLevel}+</div>
     {/if}
   {:else if entity.type === "monster" || entity.type === "fabled" || entity.type === "boss" || entity.type === "elite" || entity.type === "hunt"}
     {@const monster = entity as MonsterMapEntity}
@@ -185,11 +174,11 @@
   {:else if entity.type === "portal"}
     {@const portal = entity as PortalMapEntity}
     {#if portal.isClosed}
-      <div class="text-xs text-red-400">Closed</div>
+      <div class="text-sm text-red-800 dark:text-red-300">Closed</div>
     {:else}
       {#if portal.requiredItemName || portal.requiredItemRedacted}
         <!-- Source: server-scripts/Portal.cs:68 — requiresEveryoneKey checks the interacting player's own key; otherwise any online party member can supply the key. -->
-        <div class="text-sm text-amber-400">
+        <div class="text-sm text-amber-800 dark:text-amber-300">
           Key: {portal.requiredItemRedacted
             ? redactedLabel("item")
             : portal.requiredItemName}{portal.requiresEveryoneKey
@@ -198,17 +187,17 @@
         </div>
       {/if}
       {#if portal.needMonsterDeadName}
-        <div class="text-sm text-amber-400">
+        <div class="text-sm text-amber-800 dark:text-amber-300">
           Kill {portal.needMonsterDeadName} to enter
         </div>
       {/if}
       {#if portal.requiredLevel > 0}
-        <div class="text-xs text-muted-foreground">
+        <div class="text-sm text-muted-foreground">
           Lv. {portal.requiredLevel}+
         </div>
       {/if}
       {#if portal.requiredItemLevel > 0}
-        <div class="text-xs text-muted-foreground">
+        <div class="text-sm text-muted-foreground">
           Item Lv. {portal.requiredItemLevel}+
         </div>
       {/if}
@@ -216,5 +205,5 @@
   {/if}
 
   <!-- Zone -->
-  <div class="text-xs text-muted-foreground">{entity.zoneName}</div>
+  <div class="text-sm text-muted-foreground">{entity.zoneName}</div>
 </div>

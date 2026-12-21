@@ -241,7 +241,7 @@
     <!-- Dropped by -->
     {#if details.droppers.length > 0}
       <div>
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Dropped By
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -299,7 +299,7 @@
     <!-- Sold by -->
     {#if details.vendors.some((vendor) => vendor.seasons.length === 0)}
       <div class={details.droppers.length > 0 ? "border-t pt-2" : ""}>
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Sold By
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -313,7 +313,7 @@
               >
                 <span class="truncate">{vendor.npcName}</span>
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {#if vendor.currencyItemName !== null}
                   {formatNumber(vendor.price)}x {vendor.currencyItemName}
                 {:else}
@@ -410,7 +410,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Gathered From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -441,7 +441,7 @@
                 </span>
               </MapEntityLink>
               <span
-                class="shrink-0 whitespace-nowrap text-xs text-muted-foreground"
+                class="shrink-0 whitespace-nowrap text-sm text-muted-foreground"
               >
                 {#if source.rateNote}
                   {source.rateNote}
@@ -473,7 +473,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Altar Rewards
         </div>
         <div class="max-h-32 space-y-1 overflow-y-auto pr-2">
@@ -488,7 +488,7 @@
               >
                 <span class="truncate">{altar.altarName}</span>
               </MapEntityLink>
-              <div class="text-xs text-muted-foreground">
+              <div class="text-sm text-muted-foreground">
                 {#if altar.tier}
                   {formatAltarRewardTier(altar.tier, altar, altar.maxLevel)}
                 {/if}
@@ -526,7 +526,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Found in Chests
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -540,7 +540,7 @@
               >
                 {chest.chestName}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {formatPercent(chest.rate, {
                   decimals: 1,
                   trailingZeros: true,
@@ -564,7 +564,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Quest Rewards
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -606,7 +606,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Crafted From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -642,7 +642,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Merged From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -661,7 +661,7 @@
 
     {#if details.augmentUpgradeSources.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Augment Upgrade Inputs
         </div>
         {#each details.augmentUpgradeSources as upgrade (upgrade.methodId)}
@@ -699,7 +699,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           From Treasure
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -712,7 +712,7 @@
                 imageAvailable={itemIconPaths?.[source.mapItemId]}
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {source.zoneName}
               </span>
             </div>

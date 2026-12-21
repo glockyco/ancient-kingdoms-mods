@@ -9,12 +9,11 @@ export function calculateTooltipPosition(
   mouseY: number,
   tooltipWidth: number,
   tooltipHeight: number,
+  viewportWidth: number,
+  viewportHeight: number,
   offset = 12,
   edgePadding = 8,
 ): { left: number; top: number } {
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
-
   // Default: bottom-right of cursor
   let left = mouseX + offset;
   let top = mouseY + offset;
@@ -29,17 +28,17 @@ export function calculateTooltipPosition(
     top = mouseY - tooltipHeight - offset;
   }
 
-  // Ensure doesn't go past left edge
-  if (left < edgePadding) {
-    left = edgePadding;
-  }
-
-  // Ensure doesn't go past top edge
-  if (top < edgePadding) {
-    top = edgePadding;
-  }
-
-  return { left, top };
+  // Resize can leave the last pointer coordinates outside the new viewport.
+  return {
+    left: Math.max(
+      edgePadding,
+      Math.min(left, viewportWidth - tooltipWidth - edgePadding),
+    ),
+    top: Math.max(
+      edgePadding,
+      Math.min(top, viewportHeight - tooltipHeight - edgePadding),
+    ),
+  };
 }
 
 /**

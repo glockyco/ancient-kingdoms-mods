@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -23,7 +24,7 @@
     formatRange,
   } from "#lib/utils/format.ts";
   import { statName, formatStat } from "#lib/stats.ts";
-  import { hasNpcRole, getNpcRoles } from "#lib/utils/tooltip.ts";
+  import { hasNpcRole } from "#lib/utils/tooltip.ts";
   import { formatTrapArea } from "#lib/utils/trapArea.ts";
   import { scheduleDeferredTask } from "#lib/utils/defer.ts";
   import {
@@ -493,18 +494,7 @@
   <!-- NPC Roles (shown first, before Zone) -->
   {#if entity.type === "npc"}
     {@const npc = entity as NpcMapEntity}
-    {@const roles = getNpcRoles(npc.roleBitmask)}
-    {#if roles.length > 0}
-      <div class="flex flex-wrap gap-1 border-b pb-2">
-        {#each roles as role (role)}
-          <span
-            class="rounded bg-blue-500/20 px-1.5 py-0.5 text-xs text-blue-400"
-          >
-            {role}
-          </span>
-        {/each}
-      </div>
-    {/if}
+    <NpcRoleLabels bitmask={npc.roleBitmask} class="border-b pb-2" />
   {/if}
 
   <div class="flex justify-between">
@@ -730,7 +720,7 @@
                 onSelect={() => onSelectZone(altar.zoneId)}
                 onHoverStart={() => onHoverZone?.(altar.zoneId)}
                 onHoverEnd={() => onHoverZone?.(null)}
-                class="shrink-0 text-xs text-blue-400"
+                class="shrink-0 text-sm text-blue-400"
               >
                 {altar.zoneName}
               </MapEntityLink>
@@ -758,7 +748,7 @@
                     class="truncate"
                     onSelect={onSelectItem}
                   />
-                  <div class="text-xs text-muted-foreground">
+                  <div class="text-sm text-muted-foreground">
                     {formatAltarRewardTier(
                       reward.tier,
                       reward,
@@ -816,7 +806,7 @@
               >
                 {sage.npcName}
               </MapEntityLink>
-              <span class="shrink-0 text-xs">
+              <span class="shrink-0 text-sm">
                 {#if sage.cost > 0}
                   <span class="text-muted-foreground">
                     {formatNumber(sage.cost)} gold
@@ -911,7 +901,7 @@
               >
                 {boss.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 Lv {boss.level}
               </span>
             </div>
@@ -961,7 +951,7 @@
               >
                 {quest.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 Lv {formatRecommendedLevel(
                   quest.levelRecommended,
                   quest.veteranLevelRecommended,
@@ -1399,7 +1389,7 @@
                 class="truncate"
                 onSelect={onSelectItem}
               />
-              <div class="text-xs text-muted-foreground">
+              <div class="text-sm text-muted-foreground">
                 {formatAltarRewardTier(reward.tier, reward, reward.maxLevel)}
                 {#if reward.dropRate !== null}
                   · {formatPercent(reward.dropRate, {
