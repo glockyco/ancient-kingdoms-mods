@@ -2,6 +2,8 @@
 
 - [ ] 1.1 Capture long names, missing values, hidden columns and selected stats at 360, 390, 430 and 1440 pixels. Test filter, sort, pagination, Back and static links before changing rendering.
 - [ ] 1.2 Implement responsive column priority and fade bounds. Verify touch scrolling, semantic headers and no double rendering of interactive cells.
+- [ ] 1.3 Reproduce the SvelteKit history warning from the direct `window.history.replaceState` call in `data-table.svelte`. Use the router's supported URL update path while retaining unrelated query keys, hashes, page state and scroll position. Check typing, sorting, paging, reload, Back and Forward after following a detail link. Include a filtered URL with JavaScript disabled.
+- [ ] 1.4 Extend the existing preview test for Items to a pinned name beside a selected stat and a long name at 360 and 430 pixels. Check keyboard focus on both sides of the pinned column and after horizontal scrolling. Retain the desktop fit tests and route-specific wrapping introduced in the design system.
 
 ## 2. Verify navigation
 

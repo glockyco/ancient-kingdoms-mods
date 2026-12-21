@@ -1,7 +1,7 @@
 ## 1. Baseline and reproduce
 
-- [ ] 1.1 Instrument query counts and repeated sequences for Iron Ore and Pack 100 Arrows on one build. Capture matched cold and warm browser timings, response bytes and peak retained models.
-- [ ] 1.2 Use deferred promises to finish A after B, close, Back and retry. Test both successful and rejected late requests.
+- [ ] 1.1 Instrument query counts and repeated sequences for Iron Ore and Pack 100 Arrows on matched builds with identical database, viewport, worker and cache conditions. Keep the existing single-run query counts separate from timing distributions. Capture matched cold and warm browser timings, response bytes and peak retained models.
+- [ ] 1.2 Use deferred promises to finish A after B, close, Back and retry. Test both successful and rejected late requests. Keep the existing late quest retry preview tests. Also cover same-ID reselection and Back while a newer request is pending.
 
 ## 2. Share and verify
 
