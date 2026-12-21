@@ -3,7 +3,7 @@
   import RetryDetails from "./RetryDetails.svelte";
   import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import type { ParentZoneBoundary } from "#lib/types/map.ts";
   import {
     loadZonePopupDetails,

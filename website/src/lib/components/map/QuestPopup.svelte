@@ -5,7 +5,7 @@
   import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import {

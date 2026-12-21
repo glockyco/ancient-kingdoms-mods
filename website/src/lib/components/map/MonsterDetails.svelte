@@ -4,7 +4,7 @@
   import LootRow from "./LootRow.svelte";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import {

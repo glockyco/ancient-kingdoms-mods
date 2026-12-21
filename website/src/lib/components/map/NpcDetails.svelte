@@ -4,7 +4,7 @@
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
   import { formatNumber } from "#lib/utils/format.ts";

@@ -13,7 +13,7 @@
   import DropChance from "#lib/components/DropChance.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";

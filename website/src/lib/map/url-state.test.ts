@@ -1,3 +1,4 @@
+import { buildEntityUrl } from "./entity-link";
 import { expect, test } from "vitest";
 import { parseMapQuery } from "./url-state";
 
@@ -22,4 +23,26 @@ test("retired zone focus cannot change a shared camera or hide a selection", () 
     gatheringMin: 2,
     gatheringMax: 4,
   });
+});
+
+test("shared map links retain zone selection and escape legacy entity identifiers", () => {
+  const params = (path: string) =>
+    new URL(path, "https://example.test/").searchParams;
+  expect(
+    parseMapQuery(params(buildEntityUrl("the_lone-lands", "zone")))
+      ?.selectedZone,
+  ).toBe("the_lone-lands");
+  for (const type of [
+    "resource",
+    "gathering",
+    "crafting",
+    "monster",
+    "quest",
+  ] as const) {
+    const link = buildEntityUrl("a+b & c", type);
+    expect(parseMapQuery(params(link))).toMatchObject({
+      entity: "a+b & c",
+      etype: type,
+    });
+  }
 });

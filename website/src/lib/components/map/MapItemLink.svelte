@@ -9,7 +9,7 @@
   import { browser } from "$app/env";
   import { MediaQuery } from "svelte/reactivity";
   import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import { entityImageUrl } from "#lib/utils/entityImage.ts";
 

@@ -97,25 +97,6 @@ export function getDefaultLayerVisibility(): LayerVisibility {
 }
 
 /**
- * Build a URL for navigating to a specific entity on the map.
- * Used for generating href attributes on entity links.
- */
-export function buildEntityUrl(
-  entityId: string,
-  entityType: string,
-  position?: { x: number; y: number },
-): string {
-  const params = new URLSearchParams();
-  params.set("entity", entityId);
-  params.set("etype", entityType);
-  if (position) {
-    params.set("x", position.x.toFixed(1));
-    params.set("y", position.y.toFixed(1));
-  }
-  return resolve(`map?${params.toString()}`);
-}
-
-/**
  * Parse URL parameters to restore map state
  */
 export function parseUrlState(): MapUrlState | null {

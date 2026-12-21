@@ -7,7 +7,7 @@
   import GatheringDetails from "./GatheringDetails.svelte";
   import ChestDetails from "./ChestDetails.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import {
     type AnyMapEntity,
     type MonsterMapEntity,
