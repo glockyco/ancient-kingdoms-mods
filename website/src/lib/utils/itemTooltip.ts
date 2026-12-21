@@ -6,6 +6,16 @@ export interface ParsedItemTooltip {
   tooltipHtml: string;
 }
 
+// The tooltip always has a dark surface. Preserve the exported quality
+// color on the frame and adjust text only where the original is too dim.
+const readableInk: ReadonlyMap<string, string> = new Map([
+  ["#0070dd", "#409cff"],
+  ["#676a75", "#9599a6"],
+  ["#a335ee", "#c278ff"],
+  ["#a855f7", "#b76cff"],
+  ["red", "#ff6060"],
+]);
+
 export function parseItemTooltip(
   tooltipHtml: string | null,
 ): ParsedItemTooltip {
@@ -14,12 +24,14 @@ export function parseItemTooltip(
   }
 
   const titleMatch = TOOLTIP_TITLE_PATTERN.exec(tooltipHtml);
-  if (!titleMatch) {
-    return { titleColor: "#d8d8d8", tooltipHtml };
-  }
-
   return {
-    titleColor: titleMatch[1],
-    tooltipHtml,
+    titleColor: titleMatch?.[1] ?? "#d8d8d8",
+    tooltipHtml: tooltipHtml.replace(
+      /(<span style="color:\s*)(#[0-9a-f]{6}|red)(?=")/gi,
+      (match, prefix: string, ink: string) => {
+        const replacement = readableInk.get(ink.toLowerCase());
+        return replacement ? prefix + replacement : match;
+      },
+    ),
   };
 }
