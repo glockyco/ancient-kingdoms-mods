@@ -57,7 +57,7 @@
 
   /* Item quality colors: Common, Uncommon, Magic, Epic, Legendary, Mythic */
   --quality-common: oklch(0.55 0.02 264);
-  --quality-uncommon: oklch(0.56 0.12 145);
+  --quality-uncommon: oklch(0.52 0.12 145);
   --quality-magic: oklch(0.52 0.16 240);
   --quality-epic: oklch(0.55 0.18 310);
   --quality-legendary: oklch(0.54 0.15 55);

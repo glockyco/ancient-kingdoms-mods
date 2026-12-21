@@ -1,3 +1,4 @@
+import { checkItemContrast } from "./check-item-contrast.mjs";
 import { checkServerFailure } from "./check-error-response.mjs";
 import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
@@ -393,6 +394,7 @@ try {
           .waitFor({ state: "attached" });
         const items = page.locator('tbody a[href^="/items/"]:visible');
         await items.first().waitFor();
+        await checkItemContrast(page);
         const styles = await items.evaluateAll((links) =>
           links.map((link) => {
             const style = getComputedStyle(link);
