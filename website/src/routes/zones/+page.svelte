@@ -102,35 +102,35 @@
 {#snippet renderHeader({ header }: { header: Header<ZoneListView, unknown> })}
   {#if header.id === "boss_count"}
     <span
-      class="ml-auto flex items-center gap-1 text-cyan-600 dark:text-cyan-400"
+      class="ml-auto flex items-center gap-1 text-cyan-800 dark:text-cyan-300"
     >
       <Crown class="h-4 w-4" />
       Bosses
     </span>
   {:else if header.id === "elite_count"}
     <span
-      class="ml-auto flex items-center gap-1 text-purple-600 dark:text-purple-400"
+      class="ml-auto flex items-center gap-1 text-purple-800 dark:text-purple-300"
     >
       <Shield class="h-4 w-4" />
       Elites
     </span>
   {:else if header.id === "altar_count"}
     <span
-      class="ml-auto flex items-center gap-1 text-orange-600 dark:text-orange-400"
+      class="ml-auto flex items-center gap-1 text-orange-800 dark:text-orange-300"
     >
       <Flame class="h-4 w-4" />
       Altars
     </span>
   {:else if header.id === "npc_count"}
     <span
-      class="ml-auto flex items-center gap-1 text-blue-600 dark:text-blue-400"
+      class="ml-auto flex items-center gap-1 text-blue-800 dark:text-blue-300"
     >
       <Users class="h-4 w-4" />
       NPCs
     </span>
   {:else if header.id === "gather_count"}
     <span
-      class="ml-auto flex items-center gap-1 text-amber-600 dark:text-amber-400"
+      class="ml-auto flex items-center gap-1 text-amber-800 dark:text-amber-300"
     >
       <Gem class="h-4 w-4" />
       Resources

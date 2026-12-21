@@ -937,7 +937,7 @@
         {#if minerals.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-amber-600 dark:text-amber-400 flex items-center gap-2"
+              class="mb-3 font-medium text-amber-800 dark:text-amber-300 flex items-center gap-2"
             >
               <Pickaxe class="h-4 w-4" />
               Minerals ({formatNumber(minerals.length)})
@@ -960,7 +960,7 @@
         {#if radiantSparks.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-purple-600 dark:text-purple-400 flex items-center gap-2"
+              class="mb-3 font-medium text-purple-800 dark:text-purple-300 flex items-center gap-2"
             >
               <Sparkles class="h-4 w-4" />
               Radiant Sparks ({formatNumber(radiantSparks.length)})
