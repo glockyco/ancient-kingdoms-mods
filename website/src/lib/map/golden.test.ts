@@ -112,6 +112,19 @@ describe("map golden invariants", () => {
         pickable: true,
       });
       expect(layer?.props.data).toBe(emptyFilteredData[marker.filteredDataKey]);
+      if (marker.layer.filter === "none") {
+        for (const key of [
+          "extensions",
+          "updateTriggers",
+          "getFilterValue",
+          "filterRange",
+        ])
+          expect(layer?.props).not.toHaveProperty(key);
+      } else {
+        expect(layer?.props).toHaveProperty("extensions", [
+          expect.any(StubDataFilterExtension),
+        ]);
+      }
     }
     expect(
       layers.find((layer) => layer.id === "primary-selection-highlight")?.props,

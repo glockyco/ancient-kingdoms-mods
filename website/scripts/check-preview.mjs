@@ -32,6 +32,11 @@ try {
     });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+    // deck.gl reports layer initialization failures through the console.
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().startsWith("deck:"))
+        errors.push(message.text());
+    });
     // Keep local rehearsals out of production analytics.
     await page
       .context()

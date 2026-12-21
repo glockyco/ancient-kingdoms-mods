@@ -252,19 +252,16 @@ export function createLayers(context: LayerContext): any[] {
     updateTriggers?: Record<string, any>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }): any {
-    const marker = markerRegistry[config.markerId];
+    const { markerId, ...props } = config;
+    const marker = markerRegistry[markerId];
     const iconType = marker.iconType;
     const baseProps = {
-      id: config.id,
-      data: config.data,
-      visible: config.visible,
+      // Omit absent filter props. Passing undefined would override deck.gl's
+      // default extensions and update triggers on unfiltered layers.
+      ...props,
       getPosition: (d: T) => d.position,
       pickable: true,
       onHover: callbacks.onHover,
-      extensions: config.extensions,
-      getFilterValue: config.getFilterValue,
-      filterRange: config.filterRange,
-      updateTriggers: config.updateTriggers,
     };
 
     // Ensure color has alpha channel
@@ -275,7 +272,7 @@ export function createLayers(context: LayerContext): any[] {
       number,
     ];
 
-    const diameter = badgeSize(MARKER_ICON_SIZES[config.markerId]);
+    const diameter = badgeSize(MARKER_ICON_SIZES[markerId]);
 
     if (iconAtlas) {
       if (!iconAtlas.mapping[iconType]) {
