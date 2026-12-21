@@ -574,6 +574,11 @@ function pageDocs(): IndexedDoc[] {
   );
   docs.push(...overviews.values());
   docs.push(
+    page(
+      "Item Source Coverage",
+      "/source-coverage",
+      "unknown unresolved sources possible chest rewards",
+    ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),
   );

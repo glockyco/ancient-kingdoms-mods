@@ -1,3 +1,4 @@
+import { coverageIndex, sourceNote } from "../src/lib/acquisition/coverage.ts";
 import { createHash, randomUUID } from "node:crypto";
 import {
   existsSync,
@@ -362,6 +363,12 @@ async function acquisitionContext(db) {
   };
   return {
     models,
+    restrictedResults: new Set(
+      all(
+        db,
+        "SELECT item_id FROM redacted_recipe_items WHERE role='result' AND recipes>0",
+      ).map((row) => row.item_id),
+    ),
     itemIds,
     monsterIds,
     recipeIds,
@@ -373,6 +380,11 @@ async function acquisitionContext(db) {
 }
 function itemPayload(db, id, context) {
   const item = rowById(db, "items", id);
+  const coverage = sourceNote(
+    context.models.items,
+    item,
+    context.restrictedResults.has(id),
+  );
   const skillIds = [
     item.potion_buff_id,
     item.food_buff_id,
@@ -382,6 +394,7 @@ function itemPayload(db, id, context) {
   ].filter(Boolean);
   return {
     row: item,
+    ...(coverage ? { coverage } : {}),
     acquisition: context.fingerprint("items", { itemIds: [id] }),
     referencedSkills: rowsByIds(db, "skills", skillIds),
     furniture:
@@ -702,6 +715,14 @@ export async function computeHashes() {
     addHash("/mods/changelog", {
       source: fileHash("src/routes/mods/changelog/+page.svelte"),
       releases: fileHash("mod-downloads.json"),
+    });
+    addHash("/source-coverage", {
+      source: fileHash("src/routes/source-coverage/+page.svelte"),
+      gaps: coverageIndex(
+        context.models.items,
+        tableRows(db, "items"),
+        context.restrictedResults,
+      ),
     });
     addHash("/about", {
       source: fileHash("src/routes/about/+page.svelte"),

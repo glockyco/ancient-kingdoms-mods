@@ -23,7 +23,6 @@
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type { RecipeUsage } from "#lib/types/item-sources.ts";
   import MapLink from "#lib/components/MapLink.svelte";
-  import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -1427,7 +1426,7 @@
   <div>
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="text-3xl font-bold">{data.item.name}</h1>
-      {#if data.hasMapLocation || data.hasKnownSource}
+      {#if data.hasMapLocation || (!data.coverage && !isArmorSetMetadata)}
         <MapLink entityId={data.item.id} entityType="item" />
       {/if}
       {#if !isArmorSetMetadata}
@@ -2388,7 +2387,7 @@
   {/if}
 
   <!-- Where to get it -->
-  {#if !isArmorSetMetadata && (!data.hasKnownSource || data.acquisitionNotes.length > 0)}
+  {#if !isArmorSetMetadata && (data.coverage || data.acquisitionNotes.length > 0)}
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Sources</Card.Title>
@@ -2396,13 +2395,32 @@
       <Card.Content class="space-y-2 text-sm">
         {#each data.acquisitionNotes as note (note)}
           <p>{note}</p>
-        {:else}
-          <ItemSourceLinks
-            groups={[]}
-            itemId={data.item.id}
-            emptyLabel="No known source"
-          />
         {/each}
+        {#if data.coverage}
+          <p>{data.coverage.explanation}</p>
+          {#if data.coverage.kind === "contents"}
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
+              {#each data.coverage.chests as chest (chest.id)}
+                <li>
+                  <a
+                    class="reference-link inline-flex min-h-6 items-center"
+                    href={`/items/${chest.id}`}
+                  >
+                    {chest.name}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if data.coverage.kind === "contents" || data.coverage.kind === "unknown"}
+            <a
+              class="reference-link inline-flex min-h-6 items-center"
+              href="/source-coverage"
+            >
+              View all unresolved item sources
+            </a>
+          {/if}
+        {/if}
       </Card.Content>
     </Card.Root>
   {/if}
