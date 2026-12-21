@@ -13,7 +13,9 @@
   // Popup width (w-80 = 320px) + right margin (right-4 = 16px)
   const POPUP_WIDTH = 336;
   import MapTooltip from "#lib/components/map/MapTooltip.svelte";
-  import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import PopupCard, {
+    type PopupMode,
+  } from "#lib/components/map/PopupCard.svelte";
   import RetryDetails from "#lib/components/map/RetryDetails.svelte";
   import EntityPopup from "#lib/components/map/EntityPopup.svelte";
   import ZonePopup from "#lib/components/map/ZonePopup.svelte";
@@ -1223,7 +1225,7 @@
   });
 </script>
 
-{#snippet lookupStatus(request: Lookup, mode: "drawer" | "card")}
+{#snippet lookupStatus(request: Lookup, mode: PopupMode)}
   <PopupCard
     title={request.type === "item" ? "Item" : "Quest"}
     onClose={handleClosePopup}
@@ -1466,7 +1468,7 @@
       />
     {/if}
 
-    {#snippet selectionPopup(mode: "card" | "drawer")}
+    {#snippet selectionPopup(mode: PopupMode)}
       {#if lookup}
         {@render lookupStatus(lookup, mode)}
       {:else if selectedZone}
@@ -1484,7 +1486,7 @@
         />
       {:else if selectedEntity}
         <EntityPopup
-          compact={mode === "drawer" && !expanded}
+          compact={mode !== "card" && !mode.expanded}
           {mode}
           entity={selectedEntity}
           onClose={handleClosePopup}
@@ -1553,29 +1555,22 @@
         <Drawer.Content
           overlayClass={expanded ? undefined : "bg-black/15"}
           bind:ref={drawer}
+          handleClass="mt-2 mb-1 h-1 w-10 bg-muted-foreground/50"
           class={expanded
-            ? "data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
+            ? "data-[vaul-drawer-direction=bottom]:max-h-[min(85dvh,calc(100dvh-4rem))]"
             : "data-[vaul-drawer-direction=bottom]:max-h-[max(36dvh,11rem)]"}
         >
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>
           </Drawer.Header>
-          <div
-            class="flex shrink-0 items-center justify-between gap-1 px-3 pb-1"
-          >
-            <button
-              type="button"
-              class="mx-auto min-h-10 shrink-0 px-4 text-sm font-medium text-primary underline underline-offset-4"
-              aria-expanded={expanded}
-              onclick={() => (expanded = !expanded)}
-            >
-              {expanded ? "Show more map" : "Expand details"}
-            </button>
+          <!-- Keep zoom in the modal focus scope, visually over the map. -->
+          <div class="absolute bottom-full right-4 mb-2">
             {@render zoomControls()}
           </div>
-          <div class="overflow-y-auto px-4 pb-4">
-            {@render selectionPopup("drawer")}
-          </div>
+          {@render selectionPopup({
+            expanded,
+            toggle: () => (expanded = !expanded),
+          })}
         </Drawer.Content>
       </Drawer.Root>
 

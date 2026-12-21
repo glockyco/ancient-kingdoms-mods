@@ -8,7 +8,7 @@
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { SvelteMap } from "svelte/reactivity";
-  import PopupCard from "./PopupCard.svelte";
+  import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
@@ -50,7 +50,7 @@
     onHoverZone?: (zoneId: string | null) => void;
     onSelectQuest: (questId: string) => void;
     onSelectItem: (itemId: string) => void;
-    mode?: "card" | "drawer";
+    mode?: PopupMode;
   }
 
   let {

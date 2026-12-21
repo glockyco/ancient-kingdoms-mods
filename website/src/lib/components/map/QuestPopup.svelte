@@ -2,7 +2,7 @@
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
-  import PopupCard from "./PopupCard.svelte";
+  import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
@@ -26,7 +26,7 @@
     onSelectDiscovery: () => void;
     onHoverNpc?: (npcId: string | null) => void;
     onHoverMonster?: (monsterId: string | null) => void;
-    mode?: "card" | "drawer";
+    mode?: PopupMode;
   }
 
   let {

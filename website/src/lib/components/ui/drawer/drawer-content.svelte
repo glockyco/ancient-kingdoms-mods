@@ -10,11 +10,13 @@
     ref = $bindable(null),
     class: className,
     overlayClass,
+    handleClass,
     portalProps,
     children,
     ...restProps
   }: DrawerPrimitive.ContentProps & {
     overlayClass?: string;
+    handleClass?: string;
     portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DrawerPortal>>;
   } = $props();
 </script>
@@ -35,7 +37,10 @@
     {...restProps}
   >
     <div
-      class="bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
+      class={cn(
+        "bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block",
+        handleClass,
+      )}
     ></div>
     {@render children?.()}
   </DrawerPrimitive.Content>

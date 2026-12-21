@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import RetryDetails from "./RetryDetails.svelte";
-  import PopupCard from "./PopupCard.svelte";
+  import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
   import type { ParentZoneBoundary } from "#lib/types/map.ts";
@@ -21,7 +21,7 @@
     onHoverMonster?: (monsterId: string | null) => void;
     onHoverAltar?: (altarId: string | null) => void;
     onHoverNpc?: (npcId: string | null) => void;
-    mode?: "card" | "drawer";
+    mode?: PopupMode;
   }
 
   let {

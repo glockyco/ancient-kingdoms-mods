@@ -1,7 +1,9 @@
 <script lang="ts">
   import PortalDetails from "./PortalDetails.svelte";
   import TrapDetails from "./TrapDetails.svelte";
-  import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import PopupCard, {
+    type PopupMode,
+  } from "#lib/components/map/PopupCard.svelte";
   import GatheringDetails from "./GatheringDetails.svelte";
   import ChestDetails from "./ChestDetails.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
@@ -39,7 +41,7 @@
     onHoverAltar?: (altarId: string | null) => void;
     onHoverZone?: (zoneId: string | null) => void;
     compact?: boolean;
-    mode?: "card" | "drawer";
+    mode?: PopupMode;
   }
 
   let {
