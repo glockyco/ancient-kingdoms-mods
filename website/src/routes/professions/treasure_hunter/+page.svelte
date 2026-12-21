@@ -297,7 +297,9 @@
               <th class="p-3 text-right font-medium">Baseline</th>
               <th class="p-3 text-right font-medium">At Selected Skill</th>
               <th class="p-3 text-right font-medium">
-                Change<sup class="ml-0.5 font-normal text-muted-foreground">
+                Change<sup
+                  class="ml-0.5 text-sm font-normal text-muted-foreground"
+                >
                   *
                 </sup>
               </th>
