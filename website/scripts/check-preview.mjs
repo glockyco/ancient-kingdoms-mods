@@ -1,3 +1,4 @@
+import { checkDropRelations } from "./check-drop-relations.mjs";
 import { checkItemContrast } from "./check-item-contrast.mjs";
 import { checkServerFailure } from "./check-error-response.mjs";
 import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
@@ -49,6 +50,14 @@ try {
     } finally {
       await page.close();
     }
+  }
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Paired drop links, scripts " + javaScriptEnabled,
+      (page) => checkDropRelations(page, javaScriptEnabled),
+      { javaScriptEnabled },
+    );
   }
 
   async function checkChartLabels(charts) {

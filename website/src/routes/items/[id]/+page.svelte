@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropChance, sourceColumns } from "#lib/components/drop-relations.ts";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
@@ -563,30 +564,7 @@
   }
 
   type DropRow = (typeof computed.droppedBy)[number];
-  const dropChance = (drop: DropRow) => drop.per_kill_chance ?? drop.drop_rate;
-  const dropColumns: ColumnDef<DropRow>[] = [
-    { id: "type", header: "", size: 40, enableSorting: false },
-    {
-      accessorKey: "monster_name",
-      header: "Monster",
-      minSize: TEXT,
-    },
-
-    {
-      id: "chance",
-      accessorFn: dropChance,
-      header: "Chance",
-      size: NUMBER,
-    },
-
-    {
-      id: "level",
-      accessorFn: (drop) => drop.monster_level_min,
-      header: "Level",
-      size: NUMBER,
-    },
-    zoneColumn<DropRow>(),
-  ];
+  const dropColumns = sourceColumns(zoneColumn<DropRow>(), TEXT, NUMBER);
 
   type AltarDropRow = (typeof computed.rewardedByAltars)[number];
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [
@@ -2439,6 +2417,7 @@
   {#if computed.droppedBy.length > 0}
     <RelationTable
       title="Dropped By"
+      paginateStaticHtml={false}
       mapTarget={(drop) =>
         mapTarget("monster")(drop.monster_id, drop.monster_name)}
       rows={computed.droppedBy}

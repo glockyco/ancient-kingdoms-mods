@@ -8,6 +8,7 @@
     type Header,
     type Row,
     type SortingState,
+    type VisibilityState,
   } from "#lib/components/ui/data-table/index.ts";
   import MapLink from "#lib/components/MapLink.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -24,6 +25,9 @@
    */
   let {
     title,
+    labelledBy,
+    initialColumnVisibility,
+    paginateStaticHtml = true,
     rows,
     columns,
     cell,
@@ -35,7 +39,9 @@
     count,
     counted = true,
   }: {
-    title: string;
+    initialColumnVisibility?: VisibilityState;
+    /** Disable for relations whose full link set must be available before hydration. */
+    paginateStaticHtml?: boolean;
     rows: TData[];
     columns: ColumnDef<TData>[];
     cell: Snippet<[{ cell: Cell<TData, unknown>; row: Row<TData> }]>;
@@ -52,7 +58,10 @@
     count?: number;
     /** False for a relation that holds one entry by nature, where a count tells the reader nothing. */
     counted?: boolean;
-  } = $props();
+  } & (
+    | { title: string; labelledBy?: never }
+    | { labelledBy: string; title?: never }
+  ) = $props();
 
   // The Map column closes each row, and appears only when some row has a place on the map.
   const allColumns = $derived(
@@ -91,13 +100,7 @@
   {/if}
 {/snippet}
 
-<section class="space-y-3">
-  <h2 id="{urlKey}-title" class="font-semibold leading-none">
-    {title}{counted ? ` (${formatNumber(count ?? rows.length)})` : ""}
-  </h2>
-  {#if description}
-    <div class="text-sm text-muted-foreground">{@render description()}</div>
-  {/if}
+{#snippet table(label: string)}
   <DataTable
     data={rows}
     columns={allColumns}
@@ -107,8 +110,23 @@
     {urlKey}
     pageSize={10}
     zebraStripe={true}
-    paginateStaticHtml={true}
+    {paginateStaticHtml}
+    {initialColumnVisibility}
     class="bg-muted/30"
-    labelledBy="{urlKey}-title"
+    labelledBy={label}
   />
-</section>
+{/snippet}
+
+{#if labelledBy !== undefined}
+  {@render table(labelledBy)}
+{:else}
+  <section class="space-y-3">
+    <h2 id="{urlKey}-title" class="font-semibold leading-none">
+      {title}{counted ? ` (${formatNumber(count ?? rows.length)})` : ""}
+    </h2>
+    {#if description}
+      <div class="text-sm text-muted-foreground">{@render description()}</div>
+    {/if}
+    {@render table(urlKey + "-title")}
+  </section>
+{/if}

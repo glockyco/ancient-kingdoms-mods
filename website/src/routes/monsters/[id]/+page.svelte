@@ -1,4 +1,6 @@
 <script lang="ts">
+  import RelationTable from "#lib/components/RelationTable.svelte";
+  import { dropChance, lootRelation } from "#lib/components/drop-relations.ts";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
     compareRecommendedLevels,
@@ -374,57 +376,13 @@
     { name: "Disease", value: displayDiseaseResist },
   ]);
 
-  // Check if any drop has a note
-  const hasDropNotes = $derived(data.drops.some((d) => d.note));
-
-  // Drop columns (bestiary column only for bosses/elites, note column if any drops have notes)
-  const dropColumns = $derived.by(() => {
-    const cols: ColumnDef<MonsterDrop>[] = [];
-
-    if (data.monster.is_boss || data.monster.is_elite) {
-      cols.push({
-        accessorKey: "is_bestiary",
-        header: "",
-        size: 50,
-        enableSorting: true,
-      });
-    }
-
-    cols.push({
-      accessorKey: "item_name",
-      header: "Item",
-      minSize: 350,
-    });
-
-    if (hasDropNotes) {
-      cols.push({
-        accessorKey: "note",
-        header: "Note",
-        size: 230,
-      });
-    }
-
-    cols.push({
-      id: "rate",
-      accessorFn: (drop) => drop.per_kill_chance ?? drop.rate,
-      header: "Drop Chance",
-      size: 160,
-    });
-    if (hasFatecharmChances) {
-      cols.push({
-        accessorKey: "per_kill_chance_with_fatecharm",
-        header: "With Fatecharm",
-        size: 190,
-      });
-    }
-    cols.push({
-      accessorKey: "quality",
-      header: "Quality",
-      enableHiding: false,
-    });
-
-    return cols;
-  });
+  const loot = $derived(
+    lootRelation(
+      data.drops,
+      data.monster.is_boss || data.monster.is_elite,
+      data.fatecharms.length > 0,
+    ),
+  );
 
   // Check if we should show the level column (when there's level variance)
   const showLevelColumn = $derived(
@@ -557,12 +515,6 @@
       data.monster.gold_max !== null &&
       data.monster.gold_max > 0,
   );
-  const hasFatecharmChances = $derived(
-    data.fatecharms.length > 0 &&
-      data.drops.some(
-        (drop) => drop.per_kill_chance_with_fatecharm !== undefined,
-      ),
-  );
   function formatPercent(
     value: number,
     options: Parameters<typeof formatFraction>[1] = {
@@ -603,11 +555,12 @@
   {:else if cell.column.id === "note"}
     <span class="text-muted-foreground">{row.original.note ?? ""}</span>
   {:else if cell.column.id === "rate"}
+    {@const chance = dropChance(row.original)}
     <span class="ml-auto">
-      {#if row.original.per_kill_chance == null && row.original.rate === null}
+      {#if chance === null}
         -
       {:else}
-        {formatPercent((row.original.per_kill_chance ?? row.original.rate)!)}
+        {formatPercent(chance)}
       {/if}
     </span>
   {:else if cell.column.id === "per_kill_chance_with_fatecharm"}
@@ -622,18 +575,6 @@
     <!-- Hidden column used for sorting -->
   {:else}
     {cell.getValue()}
-  {/if}
-{/snippet}
-
-{#snippet renderDropHeader({
-  header,
-}: {
-  header: Header<MonsterDrop, unknown>;
-})}
-  {#if header.id === "rate" || header.id === "per_kill_chance_with_fatecharm"}
-    <span class="ml-auto">{header.column.columnDef.header}</span>
-  {:else}
-    {header.column.columnDef.header}
   {/if}
 {/snippet}
 
@@ -1404,19 +1345,22 @@
   <!-- Loot Section -->
   {#if hasGold || data.drops.length > 0 || data.achievements.length > 0}
     <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
+      <h2
+        id="monster-loot"
+        class="mb-4 text-xl font-semibold flex items-center gap-2"
+      >
         <Gem class="h-5 w-5 text-amber-500" />
         Loot
       </h2>
       {#if data.drops.some((drop) => drop.per_kill_chance !== undefined)}
         <p class="mb-4 text-sm text-muted-foreground">
-          The Drop Chance column is per kill{hasFatecharmChances
+          The Drop Chance column is per kill{loot.hasFatecharmChances
             ? " without a Fatecharm"
             : ""}. Quest items assume an unfinished gathering quest. Other drops
           assume no quest.
         </p>
       {/if}
-      {#if hasFatecharmChances}
+      {#if loot.hasFatecharmChances}
         <p class="mb-4 text-sm text-muted-foreground">
           The With Fatecharm column consumes one
           {#each data.fatecharms as item, index (item.id)}
@@ -1450,11 +1394,13 @@
       {/if}
 
       {#if data.drops.length > 0}
-        <DataTable
-          data={data.drops}
-          columns={dropColumns}
-          renderCell={renderDropCell}
-          renderHeader={renderDropHeader}
+        <RelationTable
+          labelledBy="monster-loot"
+          rows={data.drops}
+          columns={loot.columns}
+          cell={renderDropCell}
+          rightAligned={["rate", "per_kill_chance_with_fatecharm"]}
+          paginateStaticHtml={false}
           initialSorting={data.monster.is_boss || data.monster.is_elite
             ? [
                 { id: "is_bestiary", desc: true },
@@ -1468,9 +1414,6 @@
                 { id: "item_name", desc: false },
               ]}
           urlKey="monster-{data.monster.id}-drops"
-          pageSize={10}
-          zebraStripe={true}
-          class="bg-muted/30"
           initialColumnVisibility={{ quality: false }}
         />
       {/if}

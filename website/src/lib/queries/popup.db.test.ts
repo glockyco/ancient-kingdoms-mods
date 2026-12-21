@@ -1,3 +1,6 @@
+import { load as monsterPage } from "../../routes/monsters/[id]/+page.server";
+import type { MonsterDetailData } from "#lib/types/monsters.ts";
+import { dropChance } from "#lib/components/drop-relations.ts";
 import { projectItemUsages } from "#lib/acquisition/projections.ts";
 import * as acquisition from "#lib/map/acquisition.ts";
 import Database from "better-sqlite3";
@@ -536,7 +539,17 @@ describe("compact map popups on canonical acquisition", () => {
     )!;
     expect(monsterDrop.dropRate).toBeCloseTo(0.063050078125, 12);
     expect(itemDrop.dropRate).toBe(monsterDrop.dropRate);
-    expect(server.per_kill_chance).toBe(monsterDrop.dropRate);
+    const page = (await monsterPage({ params: { id: "valaark" } } as Parameters<
+      typeof monsterPage
+    >[0])) as MonsterDetailData;
+    const loot = page.drops.find(
+      (row) => row.item_id === "valaarks_worldheart",
+    )!;
+    expect(dropChance(server)).toBe(monsterDrop.dropRate);
+    expect(dropChance(loot)).toBe(monsterDrop.dropRate);
+    expect(loot.per_kill_chance_with_fatecharm).toBe(
+      monsterDrop.fatecharmDropRate,
+    );
     expect(itemDrop.fatecharmDropRate).toBe(monsterDrop.fatecharmDropRate);
     expect(server.per_kill_chance_with_fatecharm).toBe(
       monsterDrop.fatecharmDropRate,

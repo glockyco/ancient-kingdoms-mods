@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+
+export async function checkDropRelations(page, interactive) {
+  await page.goto("/items/major_potion_of_rage");
+  const section = page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: "Dropped By (16)", exact: true }),
+    })
+    .last();
+  const links = section.locator('tbody a[href*="monsters/"]');
+  const expected = interactive ? 10 : 16;
+  await links.nth(expected - 1).waitFor({ state: "attached" });
+  if (interactive) await links.nth(10).waitFor({ state: "detached" });
+  assert.equal(await links.count(), expected);
+  // One monster can have separate rows for different zones and levels.
+  const placements = () =>
+    links.evaluateAll((nodes) =>
+      nodes.map((node) =>
+        [
+          node.pathname,
+          node.closest("tr").querySelector('a[href*="zones/"]').pathname,
+        ].join("|"),
+      ),
+    );
+  const first = await placements();
+  if (interactive) {
+    await section.locator('[aria-label="Go to next page"]').click();
+    await links.nth(6).waitFor({ state: "detached" });
+    assert.equal(await links.count(), 6);
+    first.push(...(await placements()));
+  }
+  assert.equal(new Set(first).size, 16);
+  await page.goto("/items/valaarks_worldheart");
+  const monster = page.locator('tr a[href$="/monsters/valaark"]').first();
+  assert.match(
+    await monster.locator("xpath=ancestor::tr").innerText(),
+    /6\.3%/,
+  );
+  await monster.click();
+  await page.waitForURL("**/monsters/valaark");
+  const item = page.locator('tr a[href$="/items/valaarks_worldheart"]').first();
+  const loot = await item.locator("xpath=ancestor::tr").innerText();
+  assert.match(loot, /6\.3%/);
+  assert.match(loot, /14\.8%/);
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await item.click();
+  await page.waitForURL("**/items/valaarks_worldheart");
+}
