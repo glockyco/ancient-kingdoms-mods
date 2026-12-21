@@ -471,9 +471,34 @@ try {
           .click();
         await page.waitForURL((url) => url.pathname === "/map");
         await page.getByText("Savage Blood", { exact: true }).first().waitFor();
-        await checkTarget(
-          page.getByRole("link", { name: "Savage Blood", exact: true }).first(),
+        const lootLink = page
+          .getByRole("link", { name: "Savage Blood", exact: true })
+          .first();
+        await checkTarget(lootLink);
+        assert.equal(
+          await lootLink.evaluate((link) =>
+            document
+              .getElementById(link.getAttribute("aria-describedby"))
+              ?.textContent.trim(),
+          ),
+          "Epic",
         );
+        const loot = await lootLink.evaluate((link) => {
+          const sample = document.createElement("span");
+          sample.style.color = "var(--quality-text-epic)";
+          link.parentElement.append(sample);
+          const expected = getComputedStyle(sample).color;
+          sample.remove();
+          return {
+            color: getComputedStyle(link).color,
+            expected,
+            text: link.parentElement.innerText.trim(),
+            underline: getComputedStyle(link).textDecorationLine,
+          };
+        });
+        assert.equal(loot.color, loot.expected);
+        assert.equal(loot.text, "Savage Blood");
+        assert.equal(loot.underline, "underline");
         assert.equal(
           new URL(page.url()).searchParams.get("entity"),
           "urzak_the_untamed",

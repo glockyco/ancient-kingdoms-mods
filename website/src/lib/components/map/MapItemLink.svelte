@@ -52,6 +52,11 @@
 
   const tier = $derived(quality == null ? undefined : QUALITY_NAMES[quality]);
 
+  // In loot lists the item name itself carries the game rarity. Keep
+  // navigation identifiable even when there is no rarity or hover preview.
+  const linkColor = $derived(
+    tier && quality != null ? getQualityTextColorClass(quality) : "",
+  );
   const isOpen = $derived(currentOpenId === instanceId);
 
   function handleOpenChange(open: boolean) {
@@ -97,7 +102,8 @@
             role={undefined}
             {href}
             onclick={handleClick}
-            class="{linkLayout} cursor-pointer item-link"
+            aria-describedby={tier ? instanceId : undefined}
+            class="{linkLayout} cursor-pointer item-link {linkColor}"
           >
             {itemName}
           </a>
@@ -115,13 +121,14 @@
     <a
       {href}
       onclick={handleClick}
-      class="{linkLayout} cursor-pointer item-link"
+      aria-describedby={tier ? instanceId : undefined}
+      class="{linkLayout} cursor-pointer item-link {linkColor}"
     >
       {itemName}
     </a>
   {/if}
-  {#if tier && quality != null}
-    <span class="block text-sm {getQualityTextColorClass(quality)}">
+  {#if tier}
+    <span id={instanceId} class="hidden text-sm forced-colors:inline">
       {tier}
     </span>
   {/if}
