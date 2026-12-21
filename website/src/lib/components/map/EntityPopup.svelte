@@ -5,6 +5,7 @@
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import { gatheringLabel, gatheringRange } from "#lib/utils/gathering-odds.ts";
   import DropChance from "#lib/components/DropChance.svelte";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
@@ -313,29 +314,6 @@
 
   function getFishingSpotDetailId(id: string): string {
     return id.replace(/_[0-9a-f]{8}$/u, "");
-  }
-
-  function getFishingOutcomeTotal(kind: "fallback_fish" | "trash" | "escape"): {
-    min: number;
-    max: number;
-  } {
-    const outcomes =
-      gatheringDetails?.fishingOutcomes?.filter(
-        (outcome) => outcome.kind === kind,
-      ) ?? [];
-    return {
-      min: outcomes.reduce((sum, outcome) => sum + outcome.dropRateMin, 0),
-      max: outcomes.reduce((sum, outcome) => sum + outcome.dropRateMax, 0),
-    };
-  }
-
-  function formatChanceRange(min: number, max: number): string {
-    if (Math.abs(min - max) < 0.000001)
-      return formatPercent(min, { decimals: 1, trailingZeros: true });
-    return formatRange(
-      formatPercent(min, { decimals: 1, trailingZeros: true }),
-      formatPercent(max, { decimals: 1, trailingZeros: true }),
-    );
   }
 
   function getFallbackFishLabel(level: number): string {
@@ -1497,26 +1475,25 @@
                 />
               {/if}
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(outcome.dropRateMin, outcome.dropRateMax)}
+                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
               </span>
             </div>
           {/each}
-          {#if getFishingOutcomeTotal("fallback_fish").max > 0}
-            {@const fallback = getFishingOutcomeTotal("fallback_fish")}
+          {#each gatheringDetails.fishingOutcomes.filter((o) => o.kind === "fallback_fish") as fallback (fallback.kind)}
             <div class="flex justify-between gap-3">
               <span class="text-muted-foreground">
                 {getFallbackFishLabel(gathering.level)}
               </span>
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(fallback.min, fallback.max)}
+                {gatheringRange(fallback.dropRateMin, fallback.dropRateMax)}
               </span>
             </div>
-          {/if}
+          {/each}
           {#each gatheringDetails.fishingOutcomes.filter((outcome) => outcome.kind === "trash" || outcome.kind === "escape" || outcome.kind === "no_catch") as outcome (outcome.kind)}
             <div class="flex justify-between gap-3">
               <span class="text-muted-foreground">{outcome.label}</span>
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(outcome.dropRateMin, outcome.dropRateMax)}
+                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
               </span>
             </div>
           {/each}
@@ -1528,17 +1505,17 @@
         <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each gatheringDetails.drops as drop, i (i)}
-            <div class="flex justify-between gap-2">
+            <div class="space-y-1 py-1 text-sm">
               <MapItemLink
                 itemId={drop.itemId}
                 itemName={drop.itemName}
                 tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[drop.itemId]}
                 colorClass={getQualityTextColorClass(drop.quality)}
-                class="truncate"
+                standalone
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-muted-foreground">
+              <span class="block text-muted-foreground">
                 {#if drop.amountMin !== undefined && drop.amountMax !== undefined}
                   <span class="mr-1">
                     ×{drop.amountMax !== drop.amountMin
@@ -1546,23 +1523,7 @@
                       : formatNumber(drop.amountMin)}
                   </span>
                 {/if}
-                {#if drop.dropRateMax !== undefined}
-                  {formatRange(
-                    formatPercent(drop.dropRate, {
-                      decimals: 1,
-                      trailingZeros: true,
-                    }),
-                    formatPercent(drop.dropRateMax, {
-                      decimals: 1,
-                      trailingZeros: true,
-                    }),
-                  )}
-                {:else}
-                  {formatPercent(drop.dropRate, {
-                    decimals: 1,
-                    trailingZeros: true,
-                  })}
-                {/if}
+                {gatheringLabel(drop.odds)}
               </span>
             </div>
           {/each}

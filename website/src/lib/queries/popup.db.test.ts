@@ -22,7 +22,7 @@ import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
 } from "#lib/acquisition/rules.ts";
-import { getMonsterSources } from "#lib/server/item-sources.ts";
+import { getMonsterSources, getItemSources } from "#lib/server/item-sources.ts";
 
 vi.mock("#lib/db.ts", () => ({
   query: async (sql: string, params: unknown[] = []) =>
@@ -307,6 +307,36 @@ describe("compact map popups on canonical acquisition", () => {
     ).toBe(expected);
   });
 
+  test.each(["iron_ore", "black_pearl", "blue_dartfish"])(
+    "item and map agree on gathering evidence for %s",
+    async (id) => {
+      const sources = (await getItemSources(db, id)).gathers;
+      const popup = await loadItemPopupDetails(id);
+      expect(popup?.gatheringSources.length).toBeGreaterThan(0);
+      for (const source of popup!.gatheringSources) {
+        const row = sources.find((s) => s.resource_id === source.resourceId);
+        expect(source.odds).toEqual(row?.odds);
+        if (
+          source.odds.kind === "fishing" &&
+          source.fishingSourceRole !== "primary"
+        )
+          continue;
+        const detail = await loadGatheringPopupDetails(source.resourceId);
+        if (source.odds.kind === "fishing") {
+          const fish = detail.fishingOutcomes?.find((x) => x.itemId === id);
+          expect(fish).toMatchObject({
+            dropRateMin: source.odds.min,
+            dropRateMax: source.odds.max,
+          });
+        } else {
+          expect(detail.drops.find((x) => x.itemId === id)?.odds).toEqual(
+            source.odds,
+          );
+        }
+      }
+    },
+  );
+
   test("fishing popups retain bounded per-cast outcomes", async () => {
     const row = db
       .prepare(
@@ -320,6 +350,8 @@ describe("compact map popups on canonical acquisition", () => {
       popup.fishingOutcomes!.some((outcome) => outcome.kind === "primary_fish"),
     ).toBe(true);
     for (const outcome of popup.fishingOutcomes!) {
+      if (outcome.dropRateMin === null || outcome.dropRateMax === null)
+        throw new Error("Missing odds for " + outcome.label);
       expect(outcome.dropRateMin).toBeGreaterThanOrEqual(0);
       expect(outcome.dropRateMax).toBeGreaterThanOrEqual(outcome.dropRateMin);
       expect(outcome.dropRateMax).toBeLessThanOrEqual(1);

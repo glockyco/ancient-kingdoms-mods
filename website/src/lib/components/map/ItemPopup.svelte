@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
+  import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
@@ -24,7 +26,6 @@
     getQualityTextColorClass,
     formatPercent,
     formatNumber,
-    formatRange,
   } from "#lib/utils/format.ts";
 
   import type { AcquisitionModel } from "#lib/acquisition/types.ts";
@@ -92,24 +93,6 @@
       else groups.set(key, { offer, merchants: [offer] });
     }
     return [...groups.values()];
-  }
-
-  function formatFishingChanceRange(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    if (minChance == null || maxChance == null) return null;
-    if (Math.abs(minChance - maxChance) < 0.000001) {
-      return `${formatPercent(minChance, { decimals: 1, trailingZeros: true })} per cast`;
-    }
-    return `${formatRange(formatPercent(minChance, { decimals: 1, trailingZeros: true }), formatPercent(maxChance, { decimals: 1, trailingZeros: true }))} per cast`;
-  }
-
-  function formatFishingSourceLabel(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    return formatFishingChanceRange(minChance, maxChance);
   }
 
   let details = $state<ItemPopupDetails | null>(null);
@@ -419,7 +402,7 @@
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
           {#each details.gatheringSources as source (source.resourceId)}
-            <div class="flex items-center justify-between gap-2">
+            <div class="space-y-1 py-1">
               <MapEntityLink
                 href={buildEntityUrl(
                   source.resourceId,
@@ -442,25 +425,16 @@
                   ? "Chest"
                   : source.resourceName}
               </MapEntityLink>
-              <span
-                class="shrink-0 whitespace-nowrap text-sm text-muted-foreground"
-              >
-                {#if source.rateNote}
-                  {source.rateNote}
-                {:else if formatFishingSourceLabel(source.fishingChanceMin, source.fishingChanceMax)}
-                  {formatFishingSourceLabel(
-                    source.fishingChanceMin,
-                    source.fishingChanceMax,
-                  )}
-                {:else}
-                  {formatPercent(source.rate, {
-                    decimals: 1,
-                    trailingZeros: true,
-                  })}
-                {/if}
+              <span class="block text-sm text-muted-foreground">
+                {gatheringLabel(source.odds)}
               </span>
             </div>
           {/each}
+          {#if details.gatheringSources.some((s) => s.isFishingSpot)}
+            <p class="text-sm text-muted-foreground">
+              {FISHING_RANGE_ASSUMPTIONS}
+            </p>
+          {/if}
         </div>
       </div>
     {/if}
