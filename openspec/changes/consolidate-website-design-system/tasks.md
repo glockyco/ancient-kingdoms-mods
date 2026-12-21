@@ -128,10 +128,9 @@ On the live equipment list, Legendary Fabled Cave Keeper Pants and Mythic Valaar
 
 ItemLink passes quality to the frame while defaulting the name to the reference role. MapItemLink has the same default, but map loot explicitly overrides it with quality color. SearchResultItem also applies quality text. A single blue therefore carries conflicting meanings as a player moves between surfaces. A local browser trial using foreground text and a persistent dotted underline separated navigation from the badge on both dark and light equipment rows.
 
-- [ ] 9.1 Compare item names in the catalog, search, details, drop tables, acquisition sources, quest rewards and map popups. Include unknown quality, missing art, wrapped names and icon-only links. Inventory which surfaces communicate rarity through color alone.
-- [ ] 9.2 Give ordinary item references a neutral underlined treatment through their shared owners. Keep explicit rarity cues and game-authored content. Preserve visible focus, hover, visited readability, touch, modifier clicks and tooltips. Check other entity and prose links separately before changing the shared reference token.
-- [ ] 9.3 Check all six qualities on real row, hover, selected, card and overlay backgrounds in both themes. Aim for at least 4.5:1 for normal text. Verify the meaning survives grayscale and forced colors. Use the same named Legendary and Mythic examples in dark desktop and phone screenshots. Include the dark map inside light pages.
-
+- [x] 9.1 Compare item names in the catalog, search, details, drop tables, acquisition sources, quest rewards and map popups. Include unknown quality, missing art, wrapped names and icon-only links. Inventory which surfaces communicate rarity through color alone.
+- [x] 9.2 Give ordinary item references a neutral underlined treatment through their shared owners. Keep explicit rarity cues and game-authored content. Preserve visible focus, hover, visited readability, touch, modifier clicks and tooltips. Check other entity and prose links separately before changing the shared reference token.
+- [x] 9.3 Check all six qualities on real row, hover, selected, card and overlay backgrounds in both themes. Aim for at least 4.5:1 for normal text. Verify the meaning survives grayscale and forced colors. Use the same named Legendary and Mythic examples in dark desktop and phone screenshots. Include the dark map inside light pages.
 
 ### Recheck on the local branch
 

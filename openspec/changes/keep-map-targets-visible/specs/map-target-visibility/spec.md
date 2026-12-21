@@ -26,3 +26,21 @@ A crowded overview SHALL preserve selected markers, accessible individual result
 
 - **WHEN** a player zooms out, selects a marker by keyboard and zooms back in
 - **THEN** the selected marker stays identifiable and the same underlying markers are available without a stacked picker
+
+#### Scenario: Neighboring or coincident map locations
+
+- **WHEN** a player activates a count at overview or maximum zoom
+- **THEN** the marker list offers its individual enabled locations and a group zoom action
+- **AND** choosing a location opens its own details while dismissing the list preserves the current selection
+
+#### Scenario: First touch near an isolated icon
+
+- **WHEN** the player taps 18 CSS pixels from an isolated marker center on a freshly loaded map
+- **THEN** the correct popup opens without a second press
+- **AND** panning or pinching over the same location does not select it
+
+#### Scenario: Recognize the selected marker
+
+- **WHEN** a single selected location is also a member of its highlighted group
+- **THEN** its badge retains a legible symbol and one primary outline without a second group ring or a tint over the symbol
+- **AND** hiding its layer retains a recognizable selection without re-enabling the layer
