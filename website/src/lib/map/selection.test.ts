@@ -8,6 +8,7 @@ import {
   computeSelectionData,
   computeSelectionFromGroups,
   createEntityIndex,
+  markerIdentity,
 } from "./selection";
 import { resolvePhysicalSelection } from "./resolve-selection";
 
@@ -87,7 +88,7 @@ describe("map selection", () => {
     ).toEqual(data.market_stalls);
   });
 
-  test("item loot overrides highlight one eligible placement rather than every matching template", () => {
+  function monsterFixture() {
     const northern: MonsterMapEntity = {
       id: "northern",
       monsterId: "mummy",
@@ -136,6 +137,69 @@ describe("map selection", () => {
       id: "suppressed",
       position: null,
     };
+    return { northern, dungeon, suppressed };
+  }
+
+  test("altar-only monsters delegate to all altars until a positioned spawn is available", () => {
+    const { suppressed, northern } = monsterFixture();
+    const hidden = { ...suppressed, id: "mummy", altarIds: ["east", "west"] };
+    const data = mapData([]);
+    data.monsters = [hidden];
+    data.altars = hidden.altarIds.map((id, i) => ({
+      id,
+      type: "altar",
+      name: id,
+      zoneId: "north",
+      zoneName: "North",
+      position: [i, 2],
+      altarType: "forgotten",
+      minLevel: 0,
+      activationItemId: null,
+      activationItemName: null,
+      radiusEvent: 0,
+      eventPosition: null,
+      eventSpawnPositions: [],
+      totalWaves: 1,
+      rewardCommonName: null,
+      rewardMagicName: null,
+      rewardEpicName: null,
+      rewardLegendaryName: null,
+      finalBossNames: [],
+      finalBossIds: [],
+    }));
+    const result = resolvePhysicalSelection("monster", "mummy", data);
+    expect(result.popup).toEqual({ type: "entity", entity: hidden });
+    expect(
+      computeSelectionFromGroups(
+        createEntityIndex(data),
+        result.highlight?.overrideGroups ?? null,
+      ),
+    ).toEqual(data.altars);
+    data.monsters.push(northern);
+    const visible = resolvePhysicalSelection("monster", "mummy", data);
+    expect(visible.popup).toEqual({ type: "entity", entity: northern });
+    expect(visible.highlight?.overrideGroups).toBeUndefined();
+  });
+
+  test("clicks group boss spawns but placement links retain their requested identity", () => {
+    const { northern } = monsterFixture();
+    const boss: MonsterMapEntity = { ...northern, type: "boss", isBoss: true };
+    expect(markerIdentity(boss)).toEqual({
+      entityType: "monster",
+      entityId: "mummy",
+    });
+    const selected = resolvePhysicalSelection("boss", boss.id, {
+      ...mapData([]),
+      monsters: [boss],
+    });
+    expect(markerIdentity(boss, selected.selectionId)).toEqual({
+      entityType: "monster",
+      entityId: "northern",
+    });
+  });
+
+  test("item loot overrides highlight one eligible placement rather than every matching template", () => {
+    const { northern, dungeon, suppressed } = monsterFixture();
     const data = { ...mapData([]), monsters: [northern, dungeon, suppressed] };
     const index = createEntityIndex(data);
     expect(
@@ -174,6 +238,26 @@ describe("map selection", () => {
         selected.highlight?.overrideGroups ?? [],
       ).map((entity) => entity.id),
     ).toEqual(["dungeon"]);
+  });
+  test("a fishing click groups variants while an exact URL preserves its placement", () => {
+    const spot = fishingSpot("east", [1, 2]);
+    const data = mapData([spot, fishingSpot("west", [3, 4])]);
+    const click = markerIdentity(spot);
+    expect(
+      computeSelectionData(
+        createEntityIndex(data),
+        click.entityType,
+        click.entityId,
+      ),
+    ).toEqual(data.gathering);
+    const link = resolvePhysicalSelection(click.entityType, "east", data);
+    expect(markerIdentity(spot, link.selectionId).entityId).toBe("east");
+    expect(
+      computeSelectionFromGroups(
+        createEntityIndex(data),
+        link.highlight?.overrideGroups ?? null,
+      ),
+    ).toEqual([spot]);
   });
   test("direct fishing spot selection still highlights the shared spot group", () => {
     const index = createEntityIndex(

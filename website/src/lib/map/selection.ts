@@ -7,6 +7,10 @@ import type {
   PortalMapEntity,
 } from "#lib/types/map.ts";
 import type { OverrideGroup, HighlightCategory } from "./resolve-selection";
+import {
+  physicalSelection,
+  type SelectionStrategy,
+} from "./physical-selection";
 import { markerRegistry } from "./marker-registry";
 import type { EntityId } from "#lib/entities/registry.ts";
 
@@ -111,47 +115,33 @@ export function resolveMapEntityType(entityType: string): EntityId | null {
   return ENTITY_TYPE_BY_URL_TYPE.get(entityType) ?? null;
 }
 
-/**
- * Physical map indexes keyed by entity-registry family.  Gathering and
- * crafting subtypes intentionally share their family indexes.
- */
-type SelectionIndexKey =
-  | "monsters"
-  | "npcs"
-  | "portals"
-  | "chests"
-  | "treasure"
-  | "altars"
-  | "traps"
-  | "houses"
-  | "market_stalls"
-  | "shrines"
-  | "gathering"
-  | "crafting";
+const strategies = new Map<EntityId, SelectionStrategy>();
+for (const marker of Object.values(markerRegistry)) {
+  const prior = strategies.get(marker.entity);
+  if (prior && prior !== marker.selection)
+    throw new Error("Conflicting marker strategies for " + marker.entity);
+  strategies.set(marker.entity, marker.selection);
+}
 
-const ENTITY_INDEX_KEY_BY_ENTITY: Partial<Record<EntityId, SelectionIndexKey>> =
-  {
-    monster: "monsters",
-    npc: "npcs",
-    portal: "portals",
-    chest: "chests",
-    treasure: "treasure",
-    altar: "altars",
-    trap: "traps",
-    house: "houses",
-    market_stall: "market_stalls",
-    virtue_shrine: "shrines",
-    gathering_resource: "gathering",
-    crafting_station: "crafting",
-    alchemy_table: "crafting",
-    scribing_table: "crafting",
+export function selectionForType(type: string) {
+  const family = resolveMapEntityType(type);
+  return family ? strategies.get(family) : undefined;
+}
+
+export function markerIdentity(row: AnyMapEntity, requestedId?: string) {
+  const strategy = selectionForType(row.type);
+  if (!strategy) throw new Error("Missing marker strategy for " + row.type);
+  return {
+    entityId: requestedId ?? strategy.identity(row),
+    entityType: strategy.urlType ?? row.type,
   };
+}
 
 function getIndexForEntity(
   index: EntityIndex,
   entityType: EntityId,
 ): Map<string, AnyMapEntity[]> | null {
-  const indexKey = ENTITY_INDEX_KEY_BY_ENTITY[entityType];
+  const indexKey = strategies.get(entityType)?.index;
   return indexKey ? index[indexKey] : null;
 }
 
@@ -185,7 +175,7 @@ export function createEntityIndex(data: MapEntityData): EntityIndex {
       for (const key of new Set([
         entity.id,
         entity.resourceId,
-        entity.selectionGroupId,
+        physicalSelection.gathering.identity(entity),
       ])) {
         const existing = index.get(key);
         if (existing) existing.push(entity);
@@ -201,7 +191,7 @@ export function createEntityIndex(data: MapEntityData): EntityIndex {
   ): Map<string, MonsterMapEntity[]> {
     const index = new Map<string, MonsterMapEntity[]>();
     for (const monster of monsters) {
-      const key = monster.monsterId;
+      const key = physicalSelection.monsters.identity(monster);
       const existing = index.get(key);
       if (existing) {
         existing.push(monster);
