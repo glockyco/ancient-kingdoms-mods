@@ -294,6 +294,25 @@ describe("direct marker activation", () => {
     expect(layoutMarkers(rows, -1).groups).toHaveLength(1);
     expect(nearbyMarkers(layoutMarkers(rows, 1), 12, 0, 1)).toEqual([]);
   });
+  test.each([-2.44, -1.48, 0, 1, 3])(
+    "hit margins stay circular in CSS pixels at zoom %s",
+    (zoom) => {
+      const rows = points([0]);
+      const layout = layoutMarkers(rows, zoom);
+      for (let direction = 0; direction < 8; direction++) {
+        const angle = (direction * Math.PI) / 4;
+        const hit = (pixels: number) =>
+          nearbyMarkers(
+            layout,
+            (pixels * Math.cos(angle)) / 2 ** zoom,
+            (pixels * Math.sin(angle)) / 2 ** zoom,
+            zoom,
+          );
+        expect(hit(21.9)).toEqual(rows);
+        expect(hit(22.1)).toEqual([]);
+      }
+    },
+  );
   test("dense groups separate as the player zooms in and honor disabled layers", () => {
     const rows = points([0, 7.75]);
     expect(layoutMarkers(rows, -2.44).groups[0].rows).toEqual(rows);

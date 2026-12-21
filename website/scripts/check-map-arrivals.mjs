@@ -276,10 +276,23 @@ export async function checkDirectMarkers(page) {
   const list = page.getByRole("list", { name: "Markers in view" });
   const karnok = list.getByRole("button", { name: /Karnok the Warden/ });
   await karnok.waitFor();
-  await list.getByRole("button", { name: /Chieftain Grukk/ }).waitFor();
+  const chieftain = list.getByRole("button", { name: /Chieftain Grukk/ });
+  await chieftain.waitFor();
   assert.equal(new URL(page.url()).searchParams.has("entity"), false);
   await page.keyboard.press("Escape");
   await list.waitFor({ state: "hidden" });
+  await press();
+  if (touch) await chieftain.tap();
+  else await chieftain.click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("entity") === "chieftain_grukk",
+  );
+  await list.waitFor({ state: "hidden" });
+  // Start from the same overview so the first pick cannot influence
+  // which placement the second activation reaches.
+  await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
+    waitUntil: "domcontentloaded",
+  });
   await press();
   if (touch) await karnok.tap();
   else {
