@@ -6,16 +6,10 @@ import { parse } from "node-html-parser";
 import { preview } from "vite";
 import { checkListPages } from "./crawlable-pagination.mjs";
 
+import { checkPublicFiles } from "./public-files.mjs";
+
 export async function checkDeploymentAssets(root, mode) {
-  // Database files must ship only as content-hashed gzip copies.
-  const databases = readdirSync(getWorkerAssetsDir(root), {
-    recursive: true,
-  }).filter((path) => /\.(?:db|sqlite3?)$/i.test(path));
-  assert.deepEqual(
-    databases,
-    [],
-    `Database files among the built assets: ${databases.join(", ")}. Keep databases in website/data.`,
-  );
+  checkPublicFiles(readdirSync(getWorkerAssetsDir(root), { recursive: true }));
 
   // Serve the build output using the adapter's local Workers runtime.
   const server = await preview({
