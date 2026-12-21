@@ -33,7 +33,7 @@
 <a
   {href}
   data-slot="map-entity-link"
-  class="inline-block min-h-6 min-w-6 max-w-full leading-6 wrap-anywhere cursor-pointer underline hover:opacity-80 text-blue-400 {className}"
+  class="inline-block min-h-6 min-w-6 max-w-full leading-6 wrap-anywhere cursor-pointer reference-link {className}"
   onclick={handleClick}
   onmouseenter={onHoverStart}
   onmouseleave={onHoverEnd}

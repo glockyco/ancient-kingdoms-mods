@@ -477,7 +477,6 @@
         onSelect={() => onSelectZone(displayZoneId!)}
         onHoverStart={() => onHoverZone?.(displayZoneId!)}
         onHoverEnd={() => onHoverZone?.(null)}
-        class="text-blue-400"
       >
         {displayZoneName}
       </MapEntityLink>
@@ -683,7 +682,7 @@
                 onSelect={() => onSelectAltar(altar.id)}
                 onHoverStart={() => onHoverAltar?.(altar.id)}
                 onHoverEnd={() => onHoverAltar?.(null)}
-                class="text-amber-400 dark:text-amber-400"
+                class="text-amber-800 dark:text-amber-400"
               >
                 <span class="truncate">{altar.name}</span>
               </MapEntityLink>
@@ -692,7 +691,7 @@
                 onSelect={() => onSelectZone(altar.zoneId)}
                 onHoverStart={() => onHoverZone?.(altar.zoneId)}
                 onHoverEnd={() => onHoverZone?.(null)}
-                class="shrink-0 text-sm text-blue-400"
+                class="shrink-0 text-sm"
               >
                 {altar.zoneName}
               </MapEntityLink>
@@ -774,7 +773,7 @@
                 onSelect={() => onSelectNpc(sage.npcId)}
                 onHoverStart={() => onHoverNpc?.(sage.npcId)}
                 onHoverEnd={() => onHoverNpc?.(null)}
-                class="truncate text-blue-400"
+                class="truncate"
               >
                 {sage.npcName}
               </MapEntityLink>
@@ -817,7 +816,6 @@
             onSelect={() => onSelectZone(npc.teleportZoneId!)}
             onHoverStart={() => onHoverZone?.(npc.teleportZoneId!)}
             onHoverEnd={() => onHoverZone?.(null)}
-            class="text-blue-400"
           >
             {npc.teleportDestName}
           </MapEntityLink>
@@ -845,7 +843,6 @@
             onSelect={() => onSelectZone(npc.renewalDungeonZoneId!)}
             onHoverStart={() => onHoverZone?.(npc.renewalDungeonZoneId!)}
             onHoverEnd={() => onHoverZone?.(null)}
-            class="text-blue-400"
           >
             {npc.renewalDungeonName}
           </MapEntityLink>
@@ -869,7 +866,7 @@
                 onSelect={() => onSelectMonster(boss.id)}
                 onHoverStart={() => onHoverMonster?.(boss.id)}
                 onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-cyan-400"
+                class="truncate text-cyan-800 dark:text-cyan-400"
               >
                 {boss.name}
               </MapEntityLink>
@@ -919,7 +916,7 @@
               <MapEntityLink
                 href={buildEntityUrl(quest.id, "quest")}
                 onSelect={() => onSelectQuest(quest.id)}
-                class="truncate text-blue-400"
+                class="truncate"
               >
                 {quest.name}
               </MapEntityLink>
@@ -1077,7 +1074,7 @@
                     <button
                       type="button"
                       onclick={() => onSelectItem(outcome.itemId)}
-                      class="cursor-pointer text-blue-400 underline hover:opacity-80"
+                      class="cursor-pointer item-link"
                     >
                       {outcome.itemName}{j <
                       Math.min(drop.randomItemOutcomes.length, 3) - 1

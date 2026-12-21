@@ -1381,6 +1381,37 @@ try {
   });
 
   await check(
+    "light tablet drawer links follow the drawer theme",
+    async (page) => {
+      await page.goto("/map?entity=urzak_the_untamed&etype=monster", {
+        waitUntil: "domcontentloaded",
+      });
+      const link = page
+        .locator('[data-slot="drawer-content"]')
+        .getByRole("link", { name: "The Lone-lands", exact: true });
+      await link.waitFor();
+      const colors = await link.evaluate((node) => {
+        const sample = document.createElement("span");
+        sample.style.color = "var(--reference-link)";
+        node.parentElement.append(sample);
+        const expected = getComputedStyle(sample).color;
+        sample.remove();
+        return [getComputedStyle(node).color, expected];
+      });
+      assert.equal(colors[0], colors[1]);
+      await link.tap();
+      await page.waitForURL(
+        (url) => url.searchParams.get("szone") === "the_lone-lands",
+      );
+    },
+    {
+      colorScheme: "light",
+      viewport: { width: 768, height: 1024 },
+      hasTouch: true,
+    },
+  );
+
+  await check(
     "dark map within a light page",
     async (page) => {
       await page.goto("/map", { waitUntil: "domcontentloaded" });

@@ -33,7 +33,6 @@
           onSelect={() => onSelectZone(portal.destinationZoneId!)}
           onHoverStart={() => onHoverZone?.(portal.destinationZoneId!)}
           onHoverEnd={() => onHoverZone?.(null)}
-          class="text-blue-400"
         >
           {portal.destinationZoneName}
         </MapEntityLink>

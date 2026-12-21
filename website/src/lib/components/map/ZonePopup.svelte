@@ -118,7 +118,7 @@
                 onSelect={() => onSelectMonster(boss.id)}
                 onHoverStart={() => onHoverMonster?.(boss.id)}
                 onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-cyan-400"
+                class="truncate text-cyan-800 dark:text-cyan-400"
               >
                 {boss.name}
               </MapEntityLink>
@@ -143,7 +143,7 @@
                 onSelect={() => onSelectMonster(elite.id)}
                 onHoverStart={() => onHoverMonster?.(elite.id)}
                 onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-purple-400"
+                class="truncate text-purple-800 dark:text-purple-400"
               >
                 {elite.name}
               </MapEntityLink>
@@ -168,7 +168,7 @@
                 onSelect={() => onSelectAltar(altar.id)}
                 onHoverStart={() => onHoverAltar?.(altar.id)}
                 onHoverEnd={() => onHoverAltar?.(null)}
-                class="text-orange-400"
+                class="text-orange-800 dark:text-orange-400"
               >
                 {altar.name}
               </MapEntityLink>
@@ -191,7 +191,7 @@
             onSelect={() => onSelectNpc(sage.id)}
             onHoverStart={() => onHoverNpc?.(sage.id)}
             onHoverEnd={() => onHoverNpc?.(null)}
-            class="truncate text-blue-400"
+            class="truncate"
           >
             {sage.name}
           </MapEntityLink>
