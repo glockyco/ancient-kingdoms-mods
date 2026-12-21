@@ -6,6 +6,7 @@ import { preview } from "vite";
 import {
   checkMapArrivals,
   checkMarkerIdentity,
+  checkDirectMarkers,
 } from "./check-map-arrivals.mjs";
 
 // Always create our own loopback server. These tests deliberately break
@@ -1381,6 +1382,10 @@ try {
   );
 
   for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check("Direct map input " + viewport.width, checkDirectMarkers, {
+      viewport,
+      hasTouch: viewport === phone,
+    });
     await check("Marker identity " + viewport.width, checkMarkerIdentity, {
       viewport,
       hasTouch: viewport === phone,

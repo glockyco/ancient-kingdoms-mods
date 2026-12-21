@@ -53,9 +53,17 @@
     boundsFromOverrideGroups,
     createInitialViewState,
   } from "#lib/map/initial-view.ts";
-  import { MAP_EVENT_RECOGNIZER_OPTIONS } from "#lib/map/interaction.ts";
+  import {
+    layoutMarkers,
+    nearbyMarkers,
+    zoomBand,
+  } from "#lib/map/marker-layout.ts";
+  import { markerGesture } from "#lib/map/interaction.ts";
   import {
     markersInViewport,
+    visibleMarkers,
+    markerPage as pageOfMarkers,
+    type ViewportMarker,
     VIEWPORT_MARKER_LIMIT,
   } from "#lib/map/viewport-markers.ts";
   import {
@@ -143,7 +151,7 @@
   let hovered = $state.raw<ResolvedSelection | null>(null);
 
   // Selected entity (for popup display)
-  let selectedEntity = $state<AnyMapEntity | null>(null);
+  let selectedEntity = $state.raw<AnyMapEntity | null>(null);
   let discoveryArea = $state<[number, number][] | null>(null);
 
   // Selected zone (for zone popup display)
@@ -203,6 +211,7 @@
    * This is the single point where all selection state is updated.
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
+    closeNearby();
     lookup = null;
     expanded = false;
     followSelection = !!resolved.popup && !skipUrlUpdate;
@@ -292,6 +301,13 @@
   });
   let mapWidth = $state(0);
   let mapHeight = $state(0);
+  const enabledMarkers = $derived(
+    visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
+  );
+  const band = $derived(zoomBand(currentViewState.zoom));
+  const layout = $derived(layoutMarkers(enabledMarkers, band, selectedEntity));
+  let localMarkers = $state.raw<ViewportMarker[] | null>(null);
+  let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
   let markerPage = $state(0);
   let markerList = $state<HTMLUListElement>();
@@ -302,18 +318,20 @@
   }
   let viewportMarkers = $derived(
     markerListOpen
-      ? markersInViewport(
-          filteredData,
-          layerVisibility,
-          levelFilter,
-          focusedZoneId,
-          {
-            ...currentViewState,
-            width: mapWidth,
-            height: mapHeight,
-          },
-          markerPage,
-        )
+      ? localMarkers
+        ? pageOfMarkers(localMarkers, markerPage)
+        : markersInViewport(
+            filteredData,
+            layerVisibility,
+            levelFilter,
+            focusedZoneId,
+            {
+              ...currentViewState,
+              width: mapWidth,
+              height: mapHeight,
+            },
+            markerPage,
+          )
       : { markers: [], total: 0, offset: 0 },
   );
 
@@ -404,6 +422,7 @@
   );
 
   function handleVisibilityChange(newVisibility: LayerVisibility) {
+    closeNearby();
     layerVisibility = newVisibility;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -416,6 +435,7 @@
   }
 
   function handleLevelFilterChange(newFilter: LevelFilter) {
+    closeNearby();
     levelFilter = newFilter;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -428,6 +448,7 @@
   }
 
   function handleZoneFocusChange(zoneId: string | null) {
+    closeNearby();
     focusedZoneId = zoneId;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -444,12 +465,11 @@
 
     const layers = createLayers({
       filtered: zoneFocusedData,
+      layout,
       visibility: layerVisibility,
       modules: deckModules,
       callbacks: {
         onHover: handleHover,
-        onClick: handleClick,
-        onDiscoveryClick: handleFocusDiscovery,
       },
       levelFilter,
       selectedPortalId,
@@ -471,7 +491,7 @@
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function handleHover(info: any) {
-    if (info.object) {
+    if (info.object && info.layer?.id !== "marker-groups") {
       hoveredEntity = info.object as AnyMapEntity;
       hoverX = info.x;
       hoverY = info.y;
@@ -482,27 +502,81 @@
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function handleClick(info: any) {
-    if (!entityData) return;
-
-    // Check if clicking on a parent zone polygon
-    if (info.layer?.id === "parent-zones" && info.object) {
-      const zone = info.object as ParentZoneBoundary;
-      applySelection({
-        popup: { type: "zone", zone },
-        highlight: null,
-      });
+  const gesture = markerGesture();
+  let pendingActivation = false;
+  // Wait for the browser click after pointerup so it cannot land on a
+  // newly opened sheet or activate a button underneath the lifted finger.
+  function activateMap(event: MouseEvent) {
+    const activate = pendingActivation;
+    pendingActivation = false;
+    if (
+      !activate ||
+      !deckInstance ||
+      !(event.target instanceof HTMLCanvasElement)
+    )
+      return;
+    const rect = event.target.getBoundingClientRect();
+    const x = event.clientX - rect.left,
+      y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return;
+    const viewport = deckInstance.getViewports()[0];
+    const [worldX, worldY] = viewport.unproject([x, y]);
+    const rows = nearbyMarkers(layout, worldX, worldY, viewport.zoom);
+    if (rows.length) {
+      if (rows.length === 1) selectMapMarker(rows[0].entity);
+      else void openNearby(rows);
       return;
     }
-
-    if (info.object) {
-      selectMapMarker(info.object as AnyMapEntity);
-    } else {
-      // Click on empty space clears selection
-      applySelection({ popup: null, highlight: null });
+    // Polygons and travel lines use Deck's exact geometry. A point has
+    // priority over a zone underneath it, including its tap margin.
+    const info = deckInstance.pickObject({ x, y });
+    switch (info?.layer?.id) {
+      case "parent-zones":
+        applySelection({
+          popup: { type: "zone", zone: info.object },
+          highlight: null,
+        });
+        break;
+      case "quest-discovery-area":
+        handleFocusDiscovery();
+        break;
+      case "trap-teleport-arcs":
+      case "portal-arcs":
+        selectMapMarker(info.object);
+        break;
+      default:
+        closeNearby();
     }
   }
+  function closeNearby() {
+    markerListOpen = false;
+    localMarkers = null;
+    markerPage = 0;
+  }
+  async function openNearby(rows: ViewportMarker[]) {
+    hoveredEntity = null;
+    localMarkers = rows;
+    markerPage = 0;
+    markerListOpen = true;
+    await tick();
+    markerList?.querySelector("button")?.focus({ preventScroll: true });
+  }
+  function zoomToNearby() {
+    if (!localMarkers) return;
+    const bounds = boundsFromPositions(
+      localMarkers.flatMap(({ entity }) =>
+        entity.position ? [entity.position] : [],
+      ),
+    );
+    if (!bounds) return;
+    closeNearby();
+    markerSummary?.focus();
+    flyToBounds(deckInstance, bounds, {
+      rightPadding: flyToRightPadding,
+      maxZoom: INITIAL_VIEW_STATE.maxZoom,
+    });
+  }
+
   function selectMapMarker(entity: AnyMapEntity) {
     const resolved = resolvePhysicalSelection(
       entity.type,
@@ -646,7 +720,7 @@
   const handleHoverChest = hoverPhysical("chest");
   const handleHoverGathering = hoverPhysical("resource");
 
-  // Deck owns pointer and touch. Handle keys here so Shift+Equal, keypad
+  // Deck owns camera gestures. Handle keys here so Shift+Equal, keypad
   // plus and the buttons all advance the same camera exactly once.
   function moveCamera(delta: number, dx = 0, dy = 0) {
     if (!deckInstance) return;
@@ -704,6 +778,11 @@
         e.preventDefault();
         return;
       }
+    }
+    if (e.key === "Escape" && markerListOpen && !searchOpen) {
+      closeNearby();
+      markerSummary?.focus();
+      return;
     }
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
@@ -771,6 +850,7 @@
       });
     }
 
+    container.addEventListener("click", activateMap);
     let destroyed = false;
     async function initialize() {
       // Clean up any existing instance first
@@ -880,30 +960,6 @@
           selectedZone?.zoneId ?? null,
         );
 
-        // Create initial layers with zone-focused data
-        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
-        const layers = createLayers({
-          filtered: initialZoneFocusedData,
-          visibility: layerVisibility,
-          modules: deckModules,
-          callbacks: {
-            onHover: handleHover,
-            onClick: handleClick,
-          },
-          levelFilter,
-          selectedPortalId: null,
-          focusedZoneId,
-          selectionData,
-          patrolPathData,
-          relatedEntities: EMPTY_SELECTION,
-          relationArcData: EMPTY_RELATION_ARCS,
-          selectedEntity,
-          selectedZone,
-          hoverSelectionData: EMPTY_SELECTION,
-          hoverZone: null,
-          iconAtlas: iconAtlas ?? undefined,
-        });
-
         // Determine initial view bounds based on URL state before creating Deck.
         // The constructor receives the fitted view so the first render starts
         // from measured container dimensions instead of a post-construction fly.
@@ -983,6 +1039,30 @@
           zoom: initialViewState.zoom,
         };
 
+        // Create initial layers with zone-focused data
+        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
+        const layers = createLayers({
+          filtered: initialZoneFocusedData,
+          layout,
+          visibility: layerVisibility,
+          modules: deckModules,
+          callbacks: {
+            onHover: handleHover,
+          },
+          levelFilter,
+          selectedPortalId: null,
+          focusedZoneId,
+          selectionData,
+          patrolPathData,
+          relatedEntities: EMPTY_SELECTION,
+          relationArcData: EMPTY_RELATION_ARCS,
+          selectedEntity,
+          selectedZone,
+          hoverSelectionData: EMPTY_SELECTION,
+          hoverZone: null,
+          iconAtlas: iconAtlas ?? undefined,
+        });
+
         let deckLoaded = false;
         let loadingFinished = false;
         function finishLoadingWhenCanvasSized() {
@@ -1016,7 +1096,6 @@
           views: new deckModules.OrthographicView({}),
           initialViewState,
           controller: { inertia: false, keyboard: false },
-          eventRecognizerOptions: MAP_EVENT_RECOGNIZER_OPTIONS,
           layers,
           getCursor: ({ isHovering }: { isHovering: boolean }) =>
             isHovering ? "pointer" : "grab",
@@ -1131,6 +1210,7 @@
 
     return {
       destroy() {
+        container.removeEventListener("click", activateMap);
         destroyed = true;
         lookup = null;
         if (rafId !== null) cancelAnimationFrame(rafId);
@@ -1224,8 +1304,9 @@
 >
   <h1 class="sr-only">Ancient Kingdoms Interactive Map</h1>
   <p id="map-keyboard-help" class="sr-only">
-    Use arrow keys to pan and plus or minus to zoom. Open Markers in view to
-    browse and select visible markers with the keyboard.
+    Numbers group nearby markers. Choose a number to browse or zoom. Use arrow
+    keys to pan and plus or minus to zoom. Open Markers in view to browse and
+    select visible markers with the keyboard.
   </p>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -1235,7 +1316,14 @@
     class="absolute inset-0 map-container"
     class:invisible={isLoading}
     style:left={isDesktop ? sidebarWidth + "px" : "0"}
-    onpointerdown={() => (followSelection = false)}
+    onpointerdown={(event) => {
+      pendingActivation = false;
+      followSelection = false;
+      gesture.down(event);
+    }}
+    onpointermove={gesture.move}
+    onpointercancel={gesture.cancel}
+    onpointerup={(event) => (pendingActivation = gesture.finish(event))}
     onwheel={() => (followSelection = false)}
     onmouseleave={() => (hoveredEntity = null)}
   ></div>
@@ -1298,21 +1386,36 @@
     <details
       bind:open={markerListOpen}
       ontoggle={(event) => {
-        if (!event.currentTarget.open) markerPage = 0;
+        if (!event.currentTarget.open) closeNearby();
       }}
-      class="absolute z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
+      class="absolute z-20 {localMarkers
+        ? 'w-80'
+        : 'w-64'} max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
         ? 'bottom-4 left-[calc(var(--sidebar-width)+1rem)]'
         : 'bottom-[4.5rem] left-4'}"
       style="--sidebar-width: {sidebarWidth}px"
     >
       <summary
+        bind:this={markerSummary}
         class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        Markers in view
+        {localMarkers
+          ? formatNumber(localMarkers.length) + " markers here"
+          : "Markers in view"}
       </summary>
-      <div class="flex max-h-[calc(100dvh-8rem)] flex-col border-t p-2">
+      <div
+        class="flex max-h-[calc(100dvh-11rem)] flex-col overflow-y-auto border-t p-2"
+      >
         <p class="px-1 pb-2 text-sm text-muted-foreground">
-          {#if viewportMarkers.total > 0}
+          {#if localMarkers}
+            <button
+              type="button"
+              class="min-h-10 underline"
+              onclick={zoomToNearby}
+            >
+              Zoom to group
+            </button>
+          {:else if viewportMarkers.total > 0}
             {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
               viewportMarkers.offset + viewportMarkers.markers.length,
             )} of {formatNumber(viewportMarkers.total)} markers. Nearest to the view
@@ -1346,7 +1449,7 @@
         <ul
           bind:this={markerList}
           aria-label="Markers in view"
-          class="max-h-60 space-y-1 overflow-y-auto"
+          class="max-h-60 min-h-16 space-y-1 overflow-y-auto"
         >
           {#each viewportMarkers.markers as row (row.key)}
             <li>
@@ -1369,6 +1472,11 @@
                   <span class="block">{row.name}</span>
                   <span class="block text-muted-foreground">
                     {row.entity.zoneName}
+                    {#if localMarkers && row.entity.position}
+                      · {row.marker.label} · {Math.round(
+                        row.entity.position[0],
+                      )}, {Math.round(-row.entity.position[1])}
+                    {/if}
                   </span>
                 </span>
               </button>

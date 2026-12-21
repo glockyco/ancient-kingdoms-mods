@@ -19,7 +19,7 @@ class StubLayer {
     readonly props: {
       id: string;
       data?: unknown;
-      onClick?: () => void;
+      pickable?: boolean;
     },
   ) {
     this.id = props.id;
@@ -63,6 +63,7 @@ const emptyFilteredData = {
 const deckModules = {
   ScatterplotLayer: StubLayer,
   IconLayer: StubLayer,
+  TextLayer: StubLayer,
   PolygonLayer: StubLayer,
   LineLayer: StubLayer,
   TileLayer: StubLayer,
@@ -72,7 +73,6 @@ const deckModules = {
 
 const emptyCallbacks = {
   onHover: () => {},
-  onClick: () => {},
 };
 
 const emptyLevelFilter = {
@@ -83,7 +83,7 @@ const emptyLevelFilter = {
 };
 
 describe("map golden invariants", () => {
-  test("overview scales the existing pickable layers without changing marker membership", () => {
+  test("isolated icons stay readable at every zoom", () => {
     const cell = { x: 0, y: 0, width: 64, height: 64, mask: false };
     const markers = Object.values(markerRegistry);
     const layers: StubLayer[] = createLayers({
@@ -104,12 +104,9 @@ describe("map golden invariants", () => {
     for (const marker of markers) {
       const layer = layers.find((layer) => layer.id === marker.layer.id);
       expect(layer?.props).toMatchObject({
-        getSize: marker.iconSize,
-        sizeUnits: "common",
-        sizeMinPixels: marker.iconSize / 2,
-        sizeMaxPixels: marker.iconSize,
+        getSize: Math.max(26, marker.iconSize),
+        sizeUnits: "pixels",
         pickable: true,
-        onClick: emptyCallbacks.onClick,
       });
       expect(layer?.props.data).toBe(emptyFilteredData[marker.filteredDataKey]);
     }
@@ -181,20 +178,22 @@ describe("map golden invariants", () => {
       "elites",
       "fabled",
       "bosses",
+      "marker-groups",
+      "marker-counts",
       "related-highlight-outline",
       "related-highlight",
-      "selection-highlight-outline",
-      "selection-highlight",
-      "primary-selection-highlight-outline",
-      "primary-selection-highlight",
       "hover-highlight-outline",
       "hover-highlight",
+      "selection-highlight-outline",
+      "selection-highlight",
+      "selected-marker",
+      "primary-selection-highlight-outline",
+      "primary-selection-highlight",
       "zone-hover-highlight",
     ]);
   });
 
   test("discovery areas render as selectable polygons below markers", () => {
-    let focused = false;
     const area: [number, number][] = [
       [0, 0],
       [10, 0],
@@ -204,12 +203,7 @@ describe("map golden invariants", () => {
       filtered: emptyFilteredData,
       visibility: getDefaultLayerVisibility(),
       modules: deckModules,
-      callbacks: {
-        ...emptyCallbacks,
-        onDiscoveryClick: () => {
-          focused = true;
-        },
-      },
+      callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
       focusedZoneId: null,
@@ -219,8 +213,7 @@ describe("map golden invariants", () => {
       (layer) => layer.id === "quest-discovery-area",
     ) as StubLayer;
     expect(discovery.props.data).toEqual([area]);
-    discovery.props.onClick?.();
-    expect(focused).toBe(true);
+    expect(discovery.props.pickable).toBe(true);
   });
 
   test("partitions each NPC spawn into one marker layer", () => {

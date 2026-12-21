@@ -229,3 +229,71 @@ export async function checkMarkerIdentity(page) {
   await title.waitFor({ state: "hidden" });
   await page.waitForURL((url) => !url.searchParams.has("entity"));
 }
+
+// Exercise the canvas itself. Search and keyboard-only checks cannot detect a
+// missed first press, a misplaced hit area or a different marker winning.
+export async function checkDirectMarkers(page) {
+  const { width } = page.viewportSize();
+  const canvas = page.getByRole("region", { name: "Interactive world map" });
+  const touch = width < 1000;
+  async function press(dx = 0) {
+    await canvas.waitFor();
+    const box = await canvas.boundingBox();
+    assert(box);
+    const x = box.x + box.width / 2 + dx,
+      y = box.y + box.height / 2;
+    if (touch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  }
+  const db = new Database("data/compendium.db", { readonly: true });
+  const spawn = db.prepare(
+    "SELECT position_x AS x,-position_y AS y FROM monster_spawns WHERE monster_id=? AND position_x IS NOT NULL ORDER BY id LIMIT 1",
+  );
+  const boss = spawn.get("urzak_the_untamed");
+  const grukk = spawn.get("chieftain_grukk");
+  db.close();
+  assert(boss && grukk, "Recheck direct marker fixtures");
+  await page.goto(`/map?x=${boss.x}&y=${boss.y}&z=0`, {
+    waitUntil: "domcontentloaded",
+  });
+  await press(18);
+  await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+  assert.equal(
+    new URL(page.url()).searchParams.get("entity"),
+    "urzak_the_untamed",
+  );
+  if (touch) {
+    await page.locator('[data-slot="drawer-content"]').waitFor();
+    assert.equal(
+      await page.getByRole("complementary", { name: "Map controls" }).count(),
+      0,
+    );
+  }
+  await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
+    waitUntil: "domcontentloaded",
+  });
+  await press();
+  const list = page.getByRole("list", { name: "Markers in view" });
+  const karnok = list.getByRole("button", { name: /Karnok the Warden/ });
+  await karnok.waitFor();
+  await list.getByRole("button", { name: /Chieftain Grukk/ }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.has("entity"), false);
+  await page.keyboard.press("Escape");
+  await list.waitFor({ state: "hidden" });
+  await press();
+  if (touch) await karnok.tap();
+  else {
+    await karnok.focus();
+    await page.keyboard.press("Enter");
+  }
+  await page.waitForURL(
+    (url) => url.searchParams.get("entity") === "karnok_the_warden",
+  );
+  await list.waitFor({ state: "hidden" });
+  await page.goBack();
+  await page.waitForURL((url) => !url.searchParams.has("entity"));
+  await page.goForward();
+  await page.waitForURL(
+    (url) => url.searchParams.get("entity") === "karnok_the_warden",
+  );
+}

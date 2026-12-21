@@ -101,7 +101,6 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   icon: IconNode;
   iconType: string;
   iconSize: number;
-  fallbackRadius: number;
   borderClass: string;
   selection: SelectionStrategy;
   defaultVisible: boolean;
@@ -141,35 +140,30 @@ const MONSTER_PRESENTATION = {
   creatures: {
     borderClass: "border-l-red-500",
     iconSize: 18,
-    fallbackRadius: 4,
     precedence: 100,
     z: 100,
   },
   bosses: {
     borderClass: "border-l-cyan-500",
     iconSize: 32,
-    fallbackRadius: 10,
     precedence: 400,
     z: 2100,
   },
   fabled: {
     borderClass: "border-l-emerald-500",
     iconSize: 28,
-    fallbackRadius: 7,
     precedence: 500,
     z: 2000,
   },
   elites: {
     borderClass: "border-l-purple-500",
     iconSize: 26,
-    fallbackRadius: 6,
     precedence: 300,
     z: 1900,
   },
   hunts: {
     borderClass: "border-l-yellow-500",
     iconSize: 18,
-    fallbackRadius: 4,
     precedence: 200,
     z: 1100,
   },
@@ -201,7 +195,6 @@ const monsterMarker = (
   icon,
   iconType: MONSTER_ICON_TYPES[id],
   iconSize: MONSTER_PRESENTATION[id].iconSize,
-  fallbackRadius: MONSTER_PRESENTATION[id].fallbackRadius,
   borderClass: MONSTER_PRESENTATION[id].borderClass,
   selection: physicalSelection.monsters,
   defaultVisible: id === "bosses" || id === "fabled" || id === "elites",
@@ -312,7 +305,6 @@ interface SimpleMarkerOptions<TRow extends MarkerRow> {
   color: RGB;
   icon: IconNode;
   iconType: string;
-  fallbackRadius: number;
   borderClass: string;
   iconSize: number;
   defaultVisible?: boolean;
@@ -340,7 +332,6 @@ const simpleMarker = <TRow extends MarkerRow>({
   color,
   icon,
   iconType,
-  fallbackRadius,
   borderClass,
   iconSize = 20,
   defaultVisible = false,
@@ -363,7 +354,6 @@ const simpleMarker = <TRow extends MarkerRow>({
   icon,
   iconType,
   iconSize,
-  fallbackRadius,
   borderClass,
   selection,
   defaultVisible,
@@ -446,7 +436,6 @@ export const markerRegistry = {
     icon: Sparkles,
     iconType: "notable_npc",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-amber-500",
     defaultVisible: true,
     z: 1650,
@@ -472,7 +461,6 @@ export const markerRegistry = {
     icon: User,
     iconType: "npc",
     iconSize: 18,
-    fallbackRadius: 5,
     borderClass: "border-l-blue-500",
     defaultVisible: false,
     z: 1600,
@@ -499,7 +487,6 @@ export const markerRegistry = {
     icon: CircleDot,
     iconType: "portal",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-green-500",
     defaultVisible: false,
     z: 1500,
@@ -536,7 +523,6 @@ export const markerRegistry = {
     icon: Box,
     iconType: "chest",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-sky-500",
     z: 1200,
     layer: {
@@ -559,7 +545,6 @@ export const markerRegistry = {
     icon: Shovel,
     iconType: "treasure",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-teal-500",
     z: 1400,
     layer: {
@@ -581,7 +566,6 @@ export const markerRegistry = {
     icon: Flame,
     iconType: "altar",
     iconSize: 26,
-    fallbackRadius: 7,
     borderClass: "border-l-orange-500",
     defaultVisible: true,
     z: 1700,
@@ -605,7 +589,6 @@ export const markerRegistry = {
     icon: TriangleAlert,
     iconType: "trap",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-rose-600",
     defaultVisible: true,
     z: 1800,
@@ -629,7 +612,6 @@ export const markerRegistry = {
     icon: Home,
     iconType: "house",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-amber-500",
     z: 1300,
     layer: {
@@ -651,7 +633,6 @@ export const markerRegistry = {
     icon: Store,
     iconType: "market_stall",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-emerald-500",
     z: 1350,
     layer: {
@@ -674,7 +655,6 @@ export const markerRegistry = {
     icon: Landmark,
     iconType: "shrine",
     iconSize: 26,
-    fallbackRadius: 7,
     borderClass: "border-l-pink-500",
     defaultVisible: true,
     z: 1750,
@@ -698,7 +678,6 @@ export const markerRegistry = {
     iconType: "gathering_plant",
     filteredDataKey: "plants",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-lime-500",
     z: 200,
     layer: {
@@ -722,7 +701,6 @@ export const markerRegistry = {
     iconType: "gathering_mineral",
     filteredDataKey: "minerals",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-blue-950",
     z: 300,
     layer: {
@@ -746,7 +724,6 @@ export const markerRegistry = {
     iconType: "gathering_spark",
     filteredDataKey: "sparks",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-purple-500",
     z: 500,
     layer: {
@@ -770,7 +747,6 @@ export const markerRegistry = {
     iconType: "gathering_fish",
     filteredDataKey: "fishingSpots",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-cyan-500",
     z: 400,
     layer: {
@@ -794,7 +770,6 @@ export const markerRegistry = {
     iconType: "gathering_other",
     filteredDataKey: "otherGathering",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-gray-400",
     z: 600,
     layer: {
@@ -817,7 +792,6 @@ export const markerRegistry = {
     icon: FlaskConical,
     iconType: "alchemy_table",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 700,
     layer: {
@@ -839,7 +813,6 @@ export const markerRegistry = {
     icon: Hammer,
     iconType: "crafting_station",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 800,
     layer: {
@@ -861,7 +834,6 @@ export const markerRegistry = {
     icon: ChefHat,
     iconType: "cooking_oven",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 900,
     layer: {
@@ -883,7 +855,6 @@ export const markerRegistry = {
     icon: Scroll,
     iconType: "scribing_table",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-purple-500",
     z: 1000,
     layer: {
@@ -913,7 +884,6 @@ export type MarkerPresentation = Pick<
   | "color"
   | "icon"
   | "iconSize"
-  | "fallbackRadius"
   | "borderClass"
   | "label"
   | "pluralLabel"
@@ -941,9 +911,6 @@ export const MARKER_ICON_TYPES = deriveMarkerRecord(
 );
 export const MARKER_ICON_SIZES = deriveMarkerRecord(
   (marker) => marker.iconSize,
-);
-export const MARKER_RADII = deriveMarkerRecord(
-  (marker) => marker.fallbackRadius,
 );
 export const MARKER_BORDER_CLASSES = deriveMarkerRecord(
   (marker) => marker.borderClass,
