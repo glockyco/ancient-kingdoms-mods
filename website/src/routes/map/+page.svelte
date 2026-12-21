@@ -521,10 +521,6 @@
     applySelection({ popup: null, highlight: null });
   }
 
-  function handleCloseZonePopup() {
-    applySelection({ popup: null, highlight: null });
-  }
-
   /**
    * Fly to bounds. On phones the details sheet covers most of the map, so it
    * closes first and the target lands in view. The Show details button
@@ -1381,14 +1377,14 @@
       />
     {/if}
 
-    <!-- Desktop: show popups as absolute-positioned cards -->
-    {#if isDesktop}
+    {#snippet selectionPopup(mode: "card" | "drawer")}
       {#if lookup}
-        {@render lookupStatus(lookup, "card")}
+        {@render lookupStatus(lookup, mode)}
       {:else if selectedZone}
         <ZonePopup
+          {mode}
           zone={selectedZone}
-          onClose={handleCloseZonePopup}
+          onClose={handleClosePopup}
           onFocusClick={handleFocusBounds}
           onSelectMonster={handleSelectMonster}
           onSelectAltar={handleSelectAltar}
@@ -1399,6 +1395,8 @@
         />
       {:else if selectedEntity}
         <EntityPopup
+          compact={mode === "drawer" && !expanded}
+          {mode}
           entity={selectedEntity}
           onClose={handleClosePopup}
           onFocusClick={hasHighlightPositions
@@ -1417,6 +1415,7 @@
         />
       {:else if selectedEntityType === "item" && selectedEntityId}
         <ItemPopup
+          {mode}
           itemId={selectedEntityId}
           {itemModel}
           onClose={handleClosePopup}
@@ -1440,6 +1439,7 @@
         />
       {:else if selectedEntityType === "quest" && selectedEntityId}
         <QuestPopup
+          {mode}
           questId={selectedEntityId}
           onClose={handleClosePopup}
           onFocusClick={hasHighlightPositions
@@ -1454,6 +1454,10 @@
           onSelectDiscovery={handleFocusDiscovery}
         />
       {/if}
+    {/snippet}
+
+    {#if isDesktop}
+      {@render selectionPopup("card")}
     {:else}
       <!-- Mobile: show popups in a bottom drawer -->
       <Drawer.Root bind:open={mobileDrawerOpen}>
@@ -1481,89 +1485,7 @@
             {@render zoomControls()}
           </div>
           <div class="overflow-y-auto px-4 pb-4">
-            {#if lookup}
-              {@render lookupStatus(lookup, "drawer")}
-            {:else if selectedZone}
-              <ZonePopup
-                zone={selectedZone}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleCloseZonePopup();
-                }}
-                onFocusClick={handleFocusBounds}
-                onSelectMonster={handleSelectMonster}
-                onSelectAltar={handleSelectAltar}
-                onSelectNpc={handleSelectNpc}
-                mode="drawer"
-              />
-            {:else if selectedEntity}
-              <EntityPopup
-                compact={!expanded}
-                entity={selectedEntity}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectMonster={handleSelectMonster}
-                onSelectNpc={handleSelectNpc}
-                onSelectAltar={handleSelectAltar}
-                onSelectItem={handleSelectItem}
-                onSelectQuest={handleSelectQuest}
-                onSelectZone={handleSelectZone}
-                onHoverMonster={handleHoverMonster}
-                onHoverNpc={handleHoverNpc}
-                onHoverAltar={handleHoverAltar}
-                onHoverZone={handleHoverZone}
-                mode="drawer"
-              />
-            {:else if selectedEntityType === "item" && selectedEntityId}
-              <ItemPopup
-                itemId={selectedEntityId}
-                {itemModel}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectMonster={handleSelectMonster}
-                onHoverMonster={handleHoverMonster}
-                onSelectAltar={handleSelectAltar}
-                onHoverAltar={handleHoverAltar}
-                onSelectNpc={handleSelectNpc}
-                onHoverNpc={handleHoverNpc}
-                onSelectChest={handleSelectChest}
-                onHoverChest={handleHoverChest}
-                onSelectGathering={handleSelectGathering}
-                onHoverGathering={handleHoverGathering}
-                onSelectZone={handleSelectZone}
-                onHoverZone={handleHoverZone}
-                onSelectQuest={handleSelectQuest}
-                onSelectItem={handleSelectItem}
-                mode="drawer"
-              />
-            {:else if selectedEntityType === "quest" && selectedEntityId}
-              <QuestPopup
-                questId={selectedEntityId}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectNpc={handleSelectNpc}
-                onSelectMonster={handleSelectMonster}
-                onSelectItem={handleSelectItem}
-                onDiscoveryAreaChange={handleDiscoveryAreaChange}
-                onSelectDiscovery={handleFocusDiscovery}
-                mode="drawer"
-              />
-            {/if}
+            {@render selectionPopup("drawer")}
           </div>
         </Drawer.Content>
       </Drawer.Root>
