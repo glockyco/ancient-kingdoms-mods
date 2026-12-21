@@ -4,7 +4,7 @@
 - [x] 1.2 Recompute missing sources from rendered public semantics. Reconcile all ten reviewed examples with canonical methods and record evidence per disposition.
 - [ ] 1.3 Verify a purchase separately when a Wandering Merchant actually offers the pack. Record quantity, price paid, inventory delta and whether a pack remains. Keep the vendor result explicitly unverified until then.
 - [ ] 1.4 Reconcile class eligibility and reachability for the six empty class strings before implying that players can open those packs. Distinguish item inspection from a carried source. Check the original game UI and inventory command before classifying a player-facing defect.
-- [ ] 1.5 Present the arrow discrepancy beside item and recipe quantities. Preserve the quoted text and link both surfaces to a single dated observation. Test the item, recipe, arrow sources and map popup for conflicting or overbroad claims.
+- [x] 1.5 Present the arrow discrepancy beside item and recipe quantities. Preserve the quoted text and link both surfaces to a single dated observation. Test the item, recipe, arrow sources and map popup for conflicting or overbroad claims.
 
 ## 2. Present and verify
 
@@ -28,3 +28,9 @@ The built public item pages contained exactly ten instances of the fallback, one
 - Chest of Cleric, Druid, Necromancer, Ranger, Rogue, Warrior and Wizard each have an opening method but no acquisition output granting the chest. Each remains unknown. No evidence establishes removal or unavailability.
 - Gem of Abundance and Scroll of Illumination each have seven portable chest outputs, one from each chest above. All seven methods lack a rooted path. Explain the conditional contents while keeping the parent acquisition unknown.
 - Gold has no item grant. Currency outputs include 370 rooted kill rows, 85 quest completion rows and 133 world chest rows. Treat the item record and the currency separately. These are method output counts for investigation, not public totals or distinct sources.
+
+## Presentation checks on 21 December 2026
+
+The pack detail keeps the game wording. The recipe, Arrow detail and both map selections point to the dated observation. The pack list now describes contents without asserting the player opened a pack. Production preview checks the recipe and item links with and without scripts, both map destinations and the size of NPC and quest links on the desktop Arrow popup. Recheck the shared observation on game updates, including the vendor sentence if a purchase is verified.
+
+The first Arrow desktop scan flagged four small merchant and quest targets. The shared map entity link now provides a 24 px minimum and item sources wrap. The repeat passed all 20 combinations of the three static routes and two map selections at 390 and 1440 px in dark and light, with no axe violations, visible text below 14 px or viewport overflow. The local unsigned build passed 1,690 tests, project checks, lint and 53 preview cases. Across 4,435 static pages, only Inventory and the three arrow routes changed links relative to the design baseline.
