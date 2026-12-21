@@ -4,7 +4,7 @@
 
 `docs/game-bugs/` holds 11 Markdown reports with a README index and `evidence/` screenshots. The reports serve the game's developer and carry process records: save-file hashes, instrumentation notes and session timings. Five site pages warn about five of the defects, in six notes that use three looks: an `Alert` on the Druid class page, an amber box on skill pages, and plain paragraphs on the death, inventory and experience mechanics pages. Each note reaches its report only through an `Observed:` or `Runtime verification:` HTML comment.
 
-The site has no About page. The home page footer (`+page.svelte`, and `ClassicHome.svelte`) is where the site describes itself. Standalone pages enter search through the `page(...)` builder in `$lib/server/search/documents.ts` and the sitemap through `scripts/build-sitemap-manifest.mjs`.
+The shared SiteFooter already links to About from both home variants and other non-map pages. Add one Known Bugs link there. Standalone pages enter search through the `page(...)` builder in `$lib/server/search/documents.ts` and the sitemap through `scripts/build-sitemap-manifest.mjs`.
 
 ## Goals / Non-Goals
 
@@ -16,8 +16,8 @@ The site has no About page. The home page footer (`+page.svelte`, and `ClassicHo
 **Non-Goals:**
 
 - Reporting defects to the developer through another channel. The page is the record they can be pointed at.
-- Changing which defects exist or re-running reproductions. The migration moves the 11 reports as they stand, with their confirmed versions.
-- A site-wide footer. Only the home page footer gains the link.
+- Changing which defects exist or re-running reproductions. Preserve the version and build each report actually observed. Check current evidence separately.
+- Changes to the map shell or duplication of footer markup in home variants.
 
 ## Decisions
 
@@ -57,7 +57,7 @@ A note sits beside the rule the defect changes, and that rule keeps its `Source:
 
 1. Add the registry with all 11 entries and their evidence, the page, and the component.
 2. Replace the six notes with the component.
-3. Link the page from the home page footer, the sitemap and search.
+3. Link the page from the shared site footer, the sitemap and search.
 4. Update the two skills, `.agent/skills/project-documentation/SKILL.md` and `ARCHITECTURE.md`.
 5. Delete `docs/game-bugs/` once no file names it.
 

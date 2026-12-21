@@ -1,5 +1,9 @@
 # Tasks
 
+## Evidence review
+
+- [ ] 0.1 Reconcile the README with the 11 report files and their screenshots. Derive each observed build from its report. The README version summary still refers to Bandages and character creation. Keep old evidence dated, check the candidate separately and avoid a current warning without current support. Verify screenshots contain no private or suppressed information before moving them.
+
 ## 1. Defect registry and evidence
 
 - [ ] 1.1 Add the typed defect registry module with the fields from design.md and verify `pnpm check` passes with the module and its type exported.
@@ -10,7 +14,7 @@
 
 - [ ] 2.1 Add the `/known-bugs` route rendering every entry under its own anchor, with page metadata, and verify in the browser that each entry shows its summary, workaround, steps, cause, images and confirmed version.
 - [ ] 2.2 Register the page in site search through the `page(...)` builder and in `scripts/build-sitemap-manifest.mjs`, and verify that a search for "bug" returns the page and that the built sitemap lists it.
-- [ ] 2.3 Link the page from the home page footer in both `+page.svelte` and `ClassicHome.svelte`, and verify the link in the browser on both home variants.
+- [ ] 2.3 Add one link to the existing siteLinks in SiteFooter.svelte. Verify both home variants and About expose it exactly once and the map stays footer-free.
 
 ## 3. In-context notes
 
