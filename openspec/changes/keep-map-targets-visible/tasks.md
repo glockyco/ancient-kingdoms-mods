@@ -19,3 +19,11 @@ Expansion, collapse and focus worked on the boss, item and quest. After Focus, d
 The release preview now holds tiles and database requests until the initial Urzak fit, then checks the loaded view. In a separate Chromium run the expanded phone and desktop portraits reserved 112 px before and after delayed decoding. The camera stayed unchanged. Collapsing and turning from 390 × 844 to 700 × 390 and back restored the compact fit.
 
 Direct links, filtered Monsters list via detail, and in-map search passed at 360, 390, 430 and 1440 in dark mode and 390 and 1440 in light mode. Focus and Close measured at least 24 × 24. After Focus and wheel zoom the details still showed the 08:00–22:00 window and 21 patrol points, and View Details opened Urzak. At 1440 the marker was clear of both panels around (692, 450). A fresh desktop deep link need not serialize its implicit camera into the URL.
+
+## 3. Reopened after the [interaction audit](interaction-audit.md)
+
+- [ ] 3.1 P1. Establish direct pointer and touch baselines at both audit cameras, zoom 0, +1 and maximum. Test center, radial offsets, overlapping and coincident placements, empty space, moving gestures, controls and layer exclusions. Count missed and incorrect picks separately.
+- [ ] 3.2 P1. Compare sparse and dense treatments. Verify readable glyphs and deliberate activation for isolated targets. Provide a deterministic path to each crowded target without requiring pixel precision. Test Grukk and Karnok individually, with keyboard, mouse and touch, and verify Back and Forward.
+- [ ] 3.3 P1. Derive icon and highlight geometry together. Distinguish primary, group, hover and linked markers, avoid redundant rings and preserve hidden-layer selection identity. Verify dark and bright tiles, fallback drawing, exact links and grouped search.
+- [ ] 3.4 P1. Prevent the sidebar, marker list and details from covering each other or the active area on tablets and landscape phones. Check 320×568 through 1440×900 including both sides of 768 px, touch laptops, rotation, compact and expanded states, focus return and 200% zoom.
+- [ ] 3.5 P1. Repeat the matrix on the built Worker in dark first and light second. Capture direct hits, visual evidence and rendering cost. Include real touch and Safari results or record those gaps. Retain the arrival, camera ownership, filtering and keyboard gates.

@@ -1,0 +1,37 @@
+# Map interaction audit · 21 December 2026
+
+**Release decision.** Prioritize direct selection, readable highlights and constrained layouts ahead of further popup and decoration extraction. The existing camera and keyboard checks remain useful. Passing them did not establish that people could identify an icon, hit it or distinguish neighboring spawns.
+
+## Direct observations
+
+Tested the live 0415f8d9 site with dark Chromium, mouse and emulated touch. Coordinates and dimensions below are CSS pixels. These checks do not cover actual finger accuracy, Safari, stylus input or assistive technology.
+
+1. [Overview](https://ancient-kingdoms.compendiums.org/map?x=4.3&y=-325.7&z=-1.48). With default layers, a press 12 px right of Urzak's projected center left the map without a selection. Pressing the center opened Urzak. Repeated on 360×800, 390×844, 768×1024 touch and 1440×900 mouse at device pixel ratios 3, 2, 2 and 1 respectively. This samples one direction on a large icon. It does not measure a universal hit radius.
+2. [Overlapping bosses](https://ancient-kingdoms.compendiums.org/map?x=1014.2&y=113.3&z=-2.44). After loading, hover and click at both projected centers on 1440×900 identified Chieftain Grukk. Karnok the Warden was inaccessible at his own center. Centers differ by 1.43 px at this zoom, 7.75 at zoom 0 and 15.51 at +1. A fixed increase to every hit radius would compound ambiguous picks. At this camera Urzak and Vaeloria are also within 15 px of Grukk.
+3. [Selected Grukk](https://ancient-kingdoms.compendiums.org/map?x=1014.2&y=113.3&z=-2.44&entity=chieftain_grukk&etype=monster). Both white group and yellow primary outlines surround an approximately 15 px badge. The gold outer edge spans about 46 px. Fills tint the symbol, neighboring icons and terrain. On a 320×568 screen the restored center is about 5 px from the left edge, clipping the ring. At 390×844 the compact drawer leaves substantial map space. Preserve deliberate camera coordinates. Offer a visible recenter action when clipped.
+4. **Tablet and landscape.** At 768×1024 a 280 px sidebar and 320 px card leave 152 px between them. At 844×390 the card covers x=508–828 and y=16–346. Opening Markers in view covers x=296–552 and y=74–374, overlapping 44 px of the card and hiding the selected location. The list reports 142 entries, including points behind overlays. The first result was Fungus Overlord in Trolls Cave, unrelated to the selected pair. A distance-to-canvas-center list is a poor substitute for picking at the pointer.
+5. [Layer changes](https://ancient-kingdoms.compendiums.org/map?x=231.8&y=-429&z=0&entity=urzak_the_untamed&etype=monster). Turning off Bosses removed Urzak's badge but left the double ring, patrol line and details. A retained selection can help people following links. Show it as an identifiable selection independent of the enabled layer. Keep the saved filter intact and make clearing the selection predictable.
+
+## Estimated crowding
+
+Counted default marker centers returned by every page of markersInViewport using the release database and measured canvas dimensions. For each marker, count it once if any neighbor is closer than the sum of their painted circle radii. Estimate radii from registry diameters, zoom clamp and the 60/64 atlas circle. Counts include obscured markers. These are geometric estimates, not click failure rates.
+
+| Viewport | Canvas width | Overview overlapping / total | Grukk view overlapping / total | Grukk view with neighbor within 24 px |
+| --- | ---: | ---: | ---: | ---: |
+| 320×568 | 320 | 34 / 118 | 72 / 92 | 92 |
+| 360×800 | 360 | 38 / 136 | 84 / 111 | 110 |
+| 390×844 | 390 | 38 / 139 | 88 / 120 | 120 |
+| 768×1024 | 488 | 42 / 164 | 105 / 149 | 145 |
+| 844×390 | 564 | 36 / 112 | 105 / 142 | 137 |
+| 1440×900 | 1160 | 64 / 203 | 150 / 203 | 198 |
+
+## Implementation findings
+
+- In website/src/lib/map/layers.ts, createEntityLayer halves 16–32 px icons at zoom −1 and below. In icons.ts the glyph occupies 55% of that box, roughly 4.4–8.8 px at overview. At zoom 0 and above the icon stops growing. The scatterplot fallback uses a separate radius. The map uses default zero additional picking radius and dispatches a single picked object. A non-pickable ring cannot expand activation.
+- getRingRadius uses the full registry radius at every zoom. The primary adds another 4 px. Group, primary, related and hover highlights render above markers. Hover uses the same yellow as the primary and paints last despite a comment saying otherwise. These states can obscure one another. The primary also uses the chosen popup representative when search selected a group. Distinguish a known placement from an arbitrary representative.
+- The 768 px breakpoint enables desktop cards and hover regardless of the remaining canvas or pointer capability. Popup focus and close buttons use 24 px boxes. Treat touch tablets and landscape phones as constrained layouts even when wider than the breakpoint. Test pinch, drag and accidental activation near popup actions on real devices.
+- golden.test.ts pins half-size icons and pixel-based primary rings. It verifies layer properties and paint order. Add observable checks for glyph legibility, ring bounds, overlap resolution and direct input before altering those expectations. Cover the fallback, hidden layers, same-position spawns and exact versus group links.
+
+## Acceptance approach
+
+Compare the existing overview with readable individual icons at sparse locations and count markers for dense groups. Keep distinct underlying identities and keyboard access. Zoom a group to its bounds when that separates it. At coincident positions or maximum zoom provide a location-scoped choice using the existing accessible list, with name, type, zone and placement context. The prior prohibition on a separate stacked picker need not prevent scoping the list. Compare by successful target choice, misses, false positives, actions required, readable terrain and frame cost. Retain the current URL and filtering contracts. No implementation was selected by this audit.
