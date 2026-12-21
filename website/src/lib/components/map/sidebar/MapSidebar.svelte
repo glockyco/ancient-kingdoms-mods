@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { rgbToColor } from "./color.ts";
   import { onMount } from "svelte";
   import Home from "@lucide/svelte/icons/home";
   import PanelLeftClose from "@lucide/svelte/icons/panel-left-close";
@@ -181,17 +182,6 @@
       return isAnyCraftingTypeVisible(visibility);
     }
     return visibility[key];
-  }
-
-  function rgbToColor(
-    color:
-      | readonly [number, number, number]
-      | readonly [number, number, number, number],
-  ): string {
-    if (color.length === 4) {
-      return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})`;
-    }
-    return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
   }
 
   function handleKeydown(e: KeyboardEvent) {

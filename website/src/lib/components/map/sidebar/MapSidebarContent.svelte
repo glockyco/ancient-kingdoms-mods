@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rgbToColor } from "./color.ts";
   import Skull from "@lucide/svelte/icons/skull";
   import Users from "@lucide/svelte/icons/users";
   import Leaf from "@lucide/svelte/icons/leaf";
@@ -81,17 +82,6 @@
 
   function toggle(key: keyof LayerVisibility) {
     onVisibilityChange(toggleLayerVisibility(visibility, key));
-  }
-
-  function rgbToColor(
-    color:
-      | readonly [number, number, number]
-      | readonly [number, number, number, number],
-  ): string {
-    if (color.length === 4) {
-      return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})`;
-    }
-    return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
   }
 
   interface LayerOption {
