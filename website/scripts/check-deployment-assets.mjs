@@ -1,3 +1,4 @@
+import { checkTitles, renderedPages } from "./rendered-titles.mjs";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
@@ -45,6 +46,13 @@ export async function checkDeploymentAssets(root, mode) {
         .map((loc) => loc.textContent),
     );
     const { origin } = new URL([...sitemap][0]);
+    console.log(
+      checkTitles(
+        renderedPages(getWorkerAssetsDir(root), await fetchPage("/")),
+        origin,
+        sitemap,
+      ),
+    );
     const lists = [...sitemap].flatMap(
       (url) => /^https:\/\/[^/]+(\/[a-z-]+)\/page\/2$/.exec(url)?.[1] ?? [],
     );
