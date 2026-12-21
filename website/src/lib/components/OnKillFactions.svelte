@@ -40,10 +40,7 @@
         />{/each}{/each}{#if effects.some((effect) => effect.direction === "improve")}
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — Honesty raises positive gains only. -->
       <span class="ml-1">
-        (more with <a
-          href={virtueHref("honesty")}
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        (more with <a href={virtueHref("honesty")} class="reference-link">
           Honesty
         </a>)
       </span>{/if}

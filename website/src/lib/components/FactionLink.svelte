@@ -13,10 +13,7 @@
 </script>
 
 {#if id}
-  <a
-    href="/factions/{id}"
-    class="text-blue-600 hover:underline dark:text-blue-400"
-  >
+  <a href="/factions/{id}" class="reference-link">
     {name}
   </a>
 {:else}

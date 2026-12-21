@@ -767,10 +767,7 @@
             size={32}
           />
           <span>in</span>
-          <a
-            href="/zones/{data.renewalSage.zone_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/zones/{data.renewalSage.zone_id}" class="reference-link">
             {data.renewalSage.zone_name}
           </a>
           <span>
@@ -841,10 +838,7 @@
       <div class="bg-muted/30 rounded-md border p-4 space-y-2">
         <!-- Source: server-scripts/VirtueEncounters.cs:TrySpawnEscort,TryEscortPosition — a random safe spot at least 24 yd from where you came in. -->
         <p class="text-pretty">
-          If your <a
-            href={virtueHref("compassion")}
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          If your <a href={virtueHref("compassion")} class="reference-link">
             Compassion
           </a>
           blessing is active when you enter {data.zone.name}, an adventurer may
@@ -859,10 +853,7 @@
           them, and you have 15&nbsp;minutes to lead them out. The escort ends
           if they die or you get more than 35&nbsp;yd away from them.
         </p>
-        <a
-          href={virtueHref("compassion")}
-          class="inline-block text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href={virtueHref("compassion")} class="inline-block reference-link">
           How Escorts Work
         </a>
       </div>
@@ -931,10 +922,7 @@
             <ul class="space-y-1">
               {#each plants as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -957,10 +945,7 @@
             <ul class="space-y-1">
               {#each minerals as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -983,10 +968,7 @@
             <ul class="space-y-1">
               {#each radiantSparks as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -1001,7 +983,7 @@
         {#if fishingSpots.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-cyan-600 dark:text-cyan-400 flex items-center gap-2"
+              class="mb-3 font-medium text-cyan-800 dark:text-cyan-300 flex items-center gap-2"
             >
               <Fish class="h-4 w-4" />
               Fishing Spots ({formatNumber(fishingSpots.length)})
@@ -1014,7 +996,7 @@
                       /_[0-9a-f]{8}$/u,
                       '',
                     )}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {resource.name}
                   </a>
@@ -1037,10 +1019,7 @@
             <ul class="space-y-1">
               {#each otherResources as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -1128,10 +1107,7 @@
                 A Regional Hunt:
                 {#each region.huntTargets as target, i (target.id)}{i > 0
                     ? ", "
-                    : ""}<a
-                    href="/monsters/{target.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                    : ""}<a href="/monsters/{target.id}" class="reference-link">
                     {target.name}
                   </a>{#if huntPlayers(target.maxPlayers)}<span
                       class="ml-1 text-sm text-muted-foreground"
@@ -1145,7 +1121,7 @@
                 Cook for {region.cityName} and Defend {region.cityName}: see the
                 <a
                   href="/mechanics/regional-events#invasion-{region.city}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
+                  class="reference-link"
                 >
                   dishes and invaders
                 </a>
@@ -1157,7 +1133,7 @@
             <p class="text-muted-foreground">
               Its <a
                 href="/mechanics/regional-events#prosperity"
-                class="text-blue-600 hover:underline dark:text-blue-400"
+                class="reference-link"
               >
                 Prosperity
               </a>
@@ -1166,10 +1142,7 @@
                   ? i === region.dungeons.length - 1
                     ? ", and "
                     : ", "
-                  : ""}<a
-                  href="/zones/{dungeon.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
+                  : ""}<a href="/zones/{dungeon.id}" class="reference-link">
                   {dungeon.name}
                 </a>{/each}.
             </p>
@@ -1179,13 +1152,13 @@
           <p class="text-muted-foreground">
             While <a
               href="/zones/{data.prosperityRegion.id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               {data.prosperityRegion.name}
             </a>
             <a
               href="/mechanics/regional-events#prosperity"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               prospers
             </a> after a regional event, monsters here give 15% more XP.

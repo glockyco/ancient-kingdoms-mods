@@ -92,7 +92,7 @@
           : `Resets World Boss respawn timers.`;
       }
 
-      const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${data.respawnDungeonName}</a>`;
+      const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="reference-link">${data.respawnDungeonName}</a>`;
 
       return data.npc.gold_required_respawn_dungeon > 0
         ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
@@ -106,8 +106,8 @@
 
       return data.teleportRoutes
         .map((route) => {
-          const from = `<a href="/zones/${route.fromZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.fromZoneName}</a>`;
-          const to = `<a href="/zones/${route.toZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.toZoneName}</a>`;
+          const from = `<a href="/zones/${route.fromZoneId}" class="reference-link">${route.fromZoneName}</a>`;
+          const to = `<a href="/zones/${route.toZoneId}" class="reference-link">${route.toZoneName}</a>`;
           return route.price > 0
             ? `Teleports players from ${from} to ${to} for <span class="text-currency">${formatNumber(route.price)}</span> gold.`
             : `Teleports players from ${from} to ${to}.`;
@@ -480,7 +480,7 @@
     <div class="min-w-0">
       <a
         href="/quests/{row.original.id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+        class="reference-link whitespace-nowrap"
       >
         {row.original.name}
       </a>
@@ -554,10 +554,7 @@
     <span class="ml-auto">{formatNumber(row.original.price)}</span>
   {:else if cell.column.id === "currency"}
     {#if row.original.currency_item_id}
-      <a
-        href="/items/{row.original.currency_item_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/items/{row.original.currency_item_id}" class="reference-link">
         {row.original.currency_item_name}
       </a>
     {:else if row.original.currency_item_name}
@@ -633,10 +630,7 @@
   row: Row<NpcSpawnLocation>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>{#if row.original.sub_zone_name}<span class="text-muted-foreground">
         &nbsp;({row.original.sub_zone_name})
@@ -713,7 +707,7 @@
         {#each data.spawns as spawn, index (spawn.zone_id)}
           {index > 0 ? ", " : ""}<a
             href="/zones/{spawn.zone_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {spawn.zone_name}
           </a>
@@ -813,9 +807,7 @@
                   {/if}
                 </span>
                 <span class="flex flex-col leading-tight">
-                  <span
-                    class="text-sm whitespace-nowrap text-blue-600 dark:text-blue-400"
-                  >
+                  <span class="text-sm whitespace-nowrap text-reference-link">
                     {look.name}
                   </span>
                   {#if look.race}
@@ -1060,7 +1052,7 @@
               {@const rules = ROLE_RULES[role.key]!}
               <a
                 href={rules.href}
-                class="mt-1 inline-block text-sm text-blue-600 hover:underline dark:text-blue-400"
+                class="mt-1 inline-block text-sm reference-link"
               >
                 {rules.label}
               </a>
