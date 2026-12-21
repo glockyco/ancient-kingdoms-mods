@@ -156,15 +156,20 @@ try {
         ),
       );
     }
-    const region = page
-      .locator('.ref-table [role="group"][tabindex="0"]')
-      .first();
+    // ResizeObserver updates tabindex after layout. Resizing can change
+    // which table is first in the tab order between focus and the assertion.
+    const region = (
+      await page.waitForFunction(() =>
+        Array.from(document.querySelectorAll('.ref-table [role="group"]')).find(
+          (node) => node.scrollWidth > node.clientWidth && node.tabIndex === 0,
+        ),
+      )
+    ).asElement();
+    assert(region);
     await region.focus();
+    assert(await region.evaluate((el) => el === document.activeElement));
     await page.keyboard.press("ArrowRight");
-    await page.waitForFunction(
-      (el) => el.scrollLeft > 0,
-      await region.elementHandle(),
-    );
+    await page.waitForFunction((el) => el.scrollLeft > 0, region);
     await page.keyboard.press("Tab");
     assert.ok(await region.evaluate((el) => el !== document.activeElement));
   });
