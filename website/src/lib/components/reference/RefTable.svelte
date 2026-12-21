@@ -6,6 +6,7 @@
   scrolls sideways instead of squeezing its columns to a word per line.
 -->
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import type { Snippet } from "svelte";
 
   interface Props {
@@ -19,14 +20,16 @@
   let { caption, minWidth, children }: Props = $props();
 </script>
 
-<div class="ref-table overflow-x-auto">
-  <table
-    class="w-full border-collapse text-sm leading-normal"
-    style:min-width={minWidth}
-  >
-    <caption class="sr-only">{caption}</caption>
-    {@render children()}
-  </table>
+<div class="ref-table min-w-0">
+  <ScrollRegion label={caption}>
+    <table
+      class="w-full border-collapse text-sm leading-normal"
+      style:min-width={minWidth}
+    >
+      <caption class="sr-only">{caption}</caption>
+      {@render children()}
+    </table>
+  </ScrollRegion>
 </div>
 
 <style>
