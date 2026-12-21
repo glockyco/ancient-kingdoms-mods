@@ -256,7 +256,7 @@
       {/each}
     </ol>
     <div
-      class="flex-1 space-y-1 px-5 pt-3 pb-4 text-sm text-pretty text-muted-foreground/80"
+      class="flex-1 space-y-1 px-5 pt-3 pb-4 text-sm text-pretty text-muted-foreground"
     >
       {#each method.notes as note (note)}<p>{note}</p>{/each}
       {#if method.link}
