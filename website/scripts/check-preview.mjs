@@ -916,6 +916,96 @@ try {
     );
   }
 
+  await check(
+    "Game reports and local evidence without scripts",
+    async (page) => {
+      await page.goto("/known-bugs");
+      const reports = page.locator("article[id]");
+      assert.equal(await reports.count(), 10);
+      for (const entry of await reports.all()) {
+        const id = await entry.getAttribute("id");
+        assert.equal(await page.locator(`nav a[href="#${id}"]`).count(), 1);
+        await entry.locator("summary").click();
+        assert.ok(await entry.locator("ol li").count());
+        assert.match(await entry.innerText(), /Steam [0-9]{8}/);
+        assert.match(await entry.innerText(), /Expected result/);
+        assert.match(await entry.innerText(), /Cause/);
+      }
+      const evidence = page.locator("article img");
+      assert.equal(await evidence.count(), 22);
+      for (const img of await evidence.all()) {
+        const src = await img.getAttribute("src");
+        assert.ok(src.startsWith("/game-bugs/"));
+        assert.equal(await img.locator("..").getAttribute("href"), src);
+        const response = await page.request.get(src);
+        assert.equal(response.status(), 200);
+        assert.match(response.headers()["content-type"], /image\/webp/);
+      }
+      const sitemap = await page.request.get("/sitemap.xml");
+      for (const path of ["known-bugs", "source-coverage"])
+        assert.ok((await sitemap.text()).includes("/" + path + "</loc>"));
+    },
+    { javaScriptEnabled: false },
+  );
+
+  for (const classic of [false, true]) {
+    await check(
+      "Game reports in the footer, classic " + classic,
+      async (page) => {
+        if (classic)
+          await page.addInitScript(() =>
+            localStorage.setItem("home-layout", "classic"),
+          );
+        await page.goto("/");
+        await page.waitForFunction(() => window.__sitebooted);
+        assert.equal(
+          await page.locator("html.home-classic").count(),
+          Number(classic),
+        );
+        const link = page.locator('footer a[href="/known-bugs"]');
+        assert.equal(await link.count(), 1);
+        await link.click();
+        await page.waitForURL("**/known-bugs");
+        assert.equal(await page.locator("article[id]").count(), 10);
+        if (!classic) {
+          await page.goto("/about");
+          assert.equal(await link.count(), 1);
+          await page.goto("/map");
+          await page.waitForFunction(() => window.__sitebooted);
+          assert.equal(await page.locator("footer").count(), 0);
+        }
+      },
+    );
+  }
+
+  await check("Contextual notes resolve to the right report", async (page) => {
+    for (const [path, ids] of [
+      ["mechanics/death", ["resurrection"]],
+      ["mechanics/experience", ["veteran-points"]],
+      ["mechanics/inventory", ["backpack", "dungeon-potions"]],
+      ["mercenaries", ["mercenary-energy"]],
+      ["skills/virtuosity", ["veteran-points"]],
+      ["skills/shadowstrike", ["shadowstrike"]],
+      ["skills/light_of_the_heavens", ["cleric-healing"]],
+      ["skills/resurrection", ["resurrection"]],
+      ["skills/slam", ["guide-timing"]],
+      ["items/fishermans_hat", ["fisherman-slots"]],
+      ["items/fishermans_trousers", ["fisherman-slots"]],
+      ["items/beryllium_pickaxe", ["pickaxe-spelling"]],
+    ]) {
+      await page.goto("/" + path);
+      await page.waitForFunction(() => window.__sitebooted);
+      const hrefs = await page
+        .locator('[role="note"] a[href^="/known-bugs#"]')
+        .evaluateAll((nodes) => nodes.map((a) => a.hash.slice(1)));
+      assert.deepEqual(hrefs, ids, path);
+    }
+    await page.locator('a[href="/known-bugs#pickaxe-spelling"]').click();
+    await page.waitForURL("**/known-bugs#pickaxe-spelling");
+    await page.locator("article:target summary").click();
+    await page.locator("article:target img").first().waitFor();
+  });
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
