@@ -5428,6 +5428,9 @@
     "ScriptableSkill.cs:CheckWeapon": {
       "span": 0
     },
+    "ScriptableSkill.cs:LocalizedDisplayName": {
+      "span": 0
+    },
     "ScriptableSkill.cs:TryActivateRadiantAetherForArea": {
       "span": 0
     },
@@ -6525,6 +6528,9 @@
       "span": 17
     },
     "UIQuests.cs:RefreshQuests": {
+      "span": 0
+    },
+    "UIQuests.cs:Update": {
       "span": 0
     },
     "UIRebirth.cs:Refresh": {

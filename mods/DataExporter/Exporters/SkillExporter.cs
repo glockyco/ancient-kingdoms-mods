@@ -15,6 +15,7 @@ public class SkillExporter : BaseExporter
 
     public override void Export()
     {
+        RequireEnglishLocale("Skill names");
         Logger.Msg("Exporting skills...");
 
         // Build skill-to-classes mapping from NetworkManagerMMO.playerClasses
@@ -45,7 +46,8 @@ public class SkillExporter : BaseExporter
                 class_skill_positions = classSkillPositions ?? new Dictionary<string, int>(),
                 // Base ScriptableSkill fields
                 id = SanitizeId(skill.name),
-                name = skill.nameSkill ?? skill.name,
+                // Source: server-scripts/ScriptableSkill.cs:LocalizedDisplayName — player-facing skill name, including localized entity references.
+                name = skill.LocalizedDisplayName(),
                 skill_type = SkillClassification.DetermineSkillType(skill),
                 tier = skill.tier,
                 max_level = skill.maxLevel,

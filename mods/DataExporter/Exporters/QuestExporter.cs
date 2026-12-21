@@ -4,6 +4,7 @@ using DataExporter.Models;
 using Il2CppInterop.Runtime;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 namespace DataExporter.Exporters;
 
@@ -23,6 +24,7 @@ public class QuestExporter : BaseExporter
 
     public override void Export()
     {
+        RequireEnglishLocale("Quest names");
         Logger.Msg("Exporting quests...");
 
         // Find QuestLocation scene triggers (GameObjects tagged "QuestLocation")
@@ -44,10 +46,18 @@ public class QuestExporter : BaseExporter
             if (quest == null || string.IsNullOrEmpty(quest.name))
                 continue;
 
+            // Source: server-scripts/UIQuests.cs:Update — the quest log localizes the title key and expands entity references.
+            var key = quest.nameQuest + "_nameQuest";
+            var translated = LocalizationSettings.StringDatabase.GetLocalizedString(
+                "Localization_String_Table", key, null, FallbackBehavior.UseProjectSettings);
+            var displayName = Il2Cpp.EntityNameLocalization.LocalizeReferences(translated);
+            if (string.IsNullOrWhiteSpace(displayName) || displayName == key || displayName.StartsWith("No translation found", StringComparison.Ordinal))
+                throw new InvalidOperationException($"Missing English quest title for {quest.name}.");
+
             var questData = new QuestData
             {
                 id = SanitizeId(quest.name),
-                name = quest.nameQuest ?? quest.name,
+                name = displayName,
                 quest_type = DetermineQuestType(quest),
                 level_required = quest.requiredLevel,
                 level_recommended = quest.recommendedLevel,
