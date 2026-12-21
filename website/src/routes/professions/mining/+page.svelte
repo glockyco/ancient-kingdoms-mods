@@ -501,7 +501,7 @@
               <span class="text-muted-foreground">{ROMAN[ore.tier]}</span>
               {ore.name}
             </h3>
-            {#each ore.gems.filter((gem) => gem.chance !== null) as gem (gem.item_id)}
+            {#each ore.gems as gem (gem.item_id)}
               <div class="flex items-center justify-between gap-3 text-sm">
                 <ItemLink
                   variant="reference"
@@ -513,7 +513,9 @@
                   imageAvailable={data.itemIconPaths[gem.item_id]}
                 />
                 <span class="tabular-nums text-muted-foreground">
-                  {((gem.chance ?? 0) * 100).toFixed(1)}%
+                  {gem.chance === null
+                    ? "Unknown"
+                    : `${(gem.chance * 100).toFixed(1)}% per success`}
                 </span>
               </div>
             {/each}
