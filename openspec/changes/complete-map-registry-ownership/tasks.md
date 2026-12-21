@@ -6,7 +6,7 @@
 
 ## 2. Popup ownership
 
-- [ ] 2.1 Extract family-specific `EntityPopup.svelte` bodies and their lazy detail loads without losing portal, NPC, monster, trap, or other family information. Verify every family against the existing desktop popup and preserve the current wording corrections.
+- [x] 2.1 Extract family-specific `EntityPopup.svelte` bodies and their lazy detail loads without losing portal, NPC, monster, trap, or other family information. Verify every family against the existing desktop popup and preserve the current wording corrections.
 - [x] 2.2 Replace the duplicate desktop and drawer `{#if}` dispatches in `routes/map/+page.svelte` with one owner-based popup host. Verify equivalent close, focus, select, and hover actions on both surfaces.
 
 ## 3. Decoration production
@@ -53,3 +53,9 @@ Compared the text and ordered links of three chests, Ancient Fishing Spot, Iron 
 With the database request blocked, the keyed chest and fishing spot retained their static information. Verified repeated failure offline, keyboard retry after reconnect, drawer expansion, collapse and focus. Releasing a pending chest request after opening Rusty Chest Key left the key selected without stale drops. The preview suite now includes the two outage journeys.
 
 Task 2.1 remains open for other families including NPCs, altars and monsters. Verify their extra state such as portraits, linked altar rewards and spawn details before moving it.
+
+### Remaining physical popup families
+
+NPCs and altars use the shared deferred loader. Monsters keep a staged load so a completed portrait and stats survive a later altar failure. Both paths use the same reward and boss item ID collection. Treasure owns its optional icon requests. Houses, market stalls and shrines render their static facts without a deferred query. Crafting stations only need the shared heading and zone.
+
+Checked Rurik Ironbeard, Altar of War, Avatar of War, Urzak, Hrimsorr, Broken Map, Nightfall Refuge, Shrine of Compassion, Milldenn Market Stall, Cooking Oven, Trolls Cave and Molten Scald at 1440×900 and 390×844 in Chromium. Desktop captures and ordered destinations matched the previous versions. Verified the altar-only zone fallback, NPC roles and sale inventory, linked bosses and compact to expanded portraits. Repeated database failure, keyboard recovery, expansion and focus for the merchant, altar and world boss. NPC and altar cases now run in the preview suite.
