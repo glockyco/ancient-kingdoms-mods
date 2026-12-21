@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import * as Table from "#lib/components/ui/table/index.ts";
   import {
@@ -161,7 +162,7 @@
     <!-- Source: server-scripts/LinearInt.cs:10-13; LinearFloat.cs:10-13; SummonSkill.cs:100 — stats scale from their base values with level, companions stop at Level.max, and familiars use the summoning skill rank. -->
     <!-- Source: server-scripts/Health.cs:47; NecromancerPetStats.cs:50 — Health applies its exported multiplier before rounding, and the veteran Health bonus rounds separately from the unrounded multiplied base. -->
     <!-- Source: server-scripts/NecromancerPetStats.cs:GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; NecromancerMercenaryPet.cs:GetDamageBonus,GetMagicDamageBonus,GetVeteranResistanceBonus — up to 200 veteran points add rounded bonuses to Health, damage, defense, and resistances for undead companions, and to damage and resistances for mercenary companions, not block or critical chance. -->
-    <div class="overflow-x-auto rounded-md border bg-muted/30">
+    <ScrollRegion label="Base stats" class="rounded-md border bg-muted/30">
       <Table.Root class="text-base">
         <Table.Header>
           <Table.Row>
@@ -208,7 +209,7 @@
           {/each}
         </Table.Body>
       </Table.Root>
-    </div>
+    </ScrollRegion>
     <!-- Source: server-scripts/Skills.cs:174-185; SummonSkill.cs:84-99 — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
     <p class="text-muted-foreground">
       These values exclude your passive skills and other buffs.
