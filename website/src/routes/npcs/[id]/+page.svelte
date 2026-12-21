@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import {
     compareRecommendedLevels,
@@ -630,7 +631,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.npc.name} - Ancient Kingdoms`}
+  title={detailTitle(data.npc.name, { family: "NPC" })}
   description={data.description}
   path={`/npcs/${data.npc.id}`}
 />

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -98,7 +99,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Mining raises your success chance on higher-tier ore. ${formatNumber(data.ores.length)} ores across ${formatNumber(data.totalNodes)} nodes, with success odds, respawn timers, bonus gems, and what each ore is used for.`}
   path="/professions/mining"
 />

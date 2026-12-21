@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   function formatPercent(value: number, digits = 1): string {
@@ -306,7 +307,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} Fishing spot tiers, bite timing, fish catch odds, Fisherman set bonuses, foods, and potions.`}
   path="/professions/fishing"
 />

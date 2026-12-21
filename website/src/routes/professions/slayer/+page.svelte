@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -345,7 +346,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Slayer reduces the damage that bosses and elites deal to you, up to 10% at full mastery. All ${formatNumber(data.targets.length)} Slayer targets with levels, zones, spawn requirements, and respawn times.`}
   path="/professions/slayer"
 />

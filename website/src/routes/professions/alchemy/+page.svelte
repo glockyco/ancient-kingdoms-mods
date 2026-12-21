@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
@@ -103,7 +104,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View all potions and elixirs you can craft with the Alchemy skill.`}
   path="/professions/alchemy"
 />

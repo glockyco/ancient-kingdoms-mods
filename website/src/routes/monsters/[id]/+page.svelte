@@ -822,7 +822,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.monster.name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/monsters/${data.monster.id}`}
 />

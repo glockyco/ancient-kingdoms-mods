@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import RowMap from "#lib/components/RowMap.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -45,7 +46,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View all hunt targets for the Hunter profession.`}
   path="/professions/hunter"
 />

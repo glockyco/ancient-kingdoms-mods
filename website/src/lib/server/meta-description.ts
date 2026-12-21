@@ -9,6 +9,7 @@
 import {
   toRomanNumeral,
   formatItemType,
+  itemListType,
   formatEquipmentCategory,
   formatDuration,
   formatNumber,
@@ -17,6 +18,7 @@ import {
   formatRange,
 } from "#lib/utils/format.ts";
 
+import { detailTitle } from "#lib/seo/title.ts";
 import { QUALITY_NAMES } from "#lib/constants/quality.ts";
 import {
   ALL_CLASS_IDS,
@@ -154,7 +156,14 @@ function classRestrictionPhrase(
 
 /** Compute the page title for an item detail page. */
 export function itemTitle(item: Item): string {
-  return `${item.name} - Ancient Kingdoms`;
+  const type = itemListType(item);
+  const family =
+    type === "general"
+      ? "Item"
+      : type === "weapon" && item.slot === "WeaponDagger"
+        ? "Light Weapon"
+        : formatItemType(type);
+  return detailTitle(item.name, { family });
 }
 
 // ---------------------------------------------------------------------------

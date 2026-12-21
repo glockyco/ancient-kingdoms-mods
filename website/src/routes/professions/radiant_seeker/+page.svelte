@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -50,7 +51,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Radiant Seeker raises the Radiant Aether chance from 5% to 25%. Find ${formatNumber(data.resource.node_count)} Radiant Sparks across ${formatNumber(data.resource.zones.length)} zones and learn how Aether changes combat.`}
   path="/professions/radiant_seeker"
 />

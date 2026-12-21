@@ -4,6 +4,7 @@ import {
   chestDescription,
   gatheringResourceDescription,
   itemDescription,
+  itemTitle,
   monsterDescription,
   questDescription,
   recipeDescription,
@@ -307,5 +308,29 @@ test("scroll metadata credits Scroll Mastery only for spells with several ranks"
     itemDescription(scroll, { scrollSkillMaxRank: 5 }).includes(
       "Scroll Mastery",
     ),
+  );
+});
+
+test("item titles use reviewed display types even when a skill shares the name", () => {
+  const name = "Winter Orange";
+  assert.equal(
+    itemTitle({ name, item_type: "food" } as Item),
+    "Winter Orange (Food) - Ancient Kingdoms",
+  );
+  assert.equal(
+    detailTitle(name, { family: "Skill" }),
+    "Winter Orange (Skill) - Ancient Kingdoms",
+  );
+  assert.equal(
+    itemTitle({
+      name: "Drakespear",
+      item_type: "weapon",
+      slot: "WeaponDagger",
+    } as Item),
+    "Drakespear (Light Weapon) - Ancient Kingdoms",
+  );
+  assert.equal(
+    itemTitle({ name: "Iron Ore", item_type: "general" } as Item),
+    "Iron Ore (Item) - Ancient Kingdoms",
   );
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
@@ -91,7 +92,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View scroll recipes, Scribing Table locations, rank scaling, and Scroll Mastery gains.`}
   path="/professions/scroll_mastery"
 />

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import {
     compareRecommendedLevels,
@@ -944,7 +945,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.class.name} - Ancient Kingdoms`}
+  title={detailTitle(data.class.name, { family: "Class" })}
   description={data.description}
   path={`/classes/${data.class.id}`}
 />

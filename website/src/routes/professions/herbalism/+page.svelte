@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import RowMap from "#lib/components/RowMap.svelte";
   import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
@@ -81,7 +82,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View plants and herbs you can gather with the Herbalism skill.`}
   path="/professions/herbalism"
 />

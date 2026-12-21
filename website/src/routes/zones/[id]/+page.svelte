@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import type {
@@ -592,7 +593,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.zone.name} - Ancient Kingdoms`}
+  title={detailTitle(data.zone.name, { family: "Zone" })}
   description={data.description}
   path={`/zones/${data.zone.id}`}
 />

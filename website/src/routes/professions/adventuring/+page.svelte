@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { compareRecommendedLevels } from "#lib/utils/quests.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { onMount } from "svelte";
@@ -284,7 +285,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View the daily Adventurer quest queue, taskgivers, rewards, cooldown rules, and vendor unlocks.`}
   path="/professions/adventuring"
 />

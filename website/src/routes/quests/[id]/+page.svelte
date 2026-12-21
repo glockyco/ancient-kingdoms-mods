@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
@@ -149,7 +150,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.quest.name} - Ancient Kingdoms`}
+  title={detailTitle(data.quest.name, { family: "Quest" })}
   description={data.description}
   path={`/quests/${data.quest.id}`}
 />

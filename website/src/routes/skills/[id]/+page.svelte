@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { resolve } from "$app/paths";
@@ -251,7 +252,7 @@
 </script>
 
 <Seo
-  title={`${skill.name} - Ancient Kingdoms`}
+  title={detailTitle(skill.name, { family: "Skill" })}
   description={data.description}
   path={`/skills/${skill.id}`}
 />

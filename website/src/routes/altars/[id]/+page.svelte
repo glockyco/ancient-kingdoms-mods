@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
@@ -124,7 +125,7 @@
 </script>
 
 <Seo
-  title={`${data.altar.name} - Ancient Kingdoms`}
+  title={detailTitle(data.altar.name, { zone: data.altar.zoneName })}
   description={data.description}
   path={`/altars/${data.altar.id}`}
 />
