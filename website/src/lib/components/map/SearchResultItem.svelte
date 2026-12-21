@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import type { EntityId } from "#lib/entities/registry.ts";
   import { entityRegistry } from "#lib/entities/registry.ts";
@@ -13,7 +14,6 @@
     normalizeRoles,
     type RoleCategory,
   } from "#lib/utils/roles.ts";
-  import type { Component } from "svelte";
   import type { IconNode } from "lucide";
   import {
     Sword as SwordIcon,
@@ -27,13 +27,7 @@
     Package as PackageIcon,
   } from "lucide";
   import MapPinOff from "@lucide/svelte/icons/map-pin-off";
-  import Scroll from "@lucide/svelte/icons/scroll";
   import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Shield from "@lucide/svelte/icons/shield";
-  import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
-  import Wrench from "@lucide/svelte/icons/wrench";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
-  import Compass from "@lucide/svelte/icons/compass";
   import type {
     MapSearchCategory,
     MapSearchResult,
@@ -60,26 +54,6 @@
     portal: "portal",
     item: "item",
     quest: "quest",
-  };
-
-  const categoryColors: Record<RoleCategory, string> = {
-    quest: "text-orange-500",
-    merchant: "text-green-500",
-    service: "text-blue-500",
-    special: "text-purple-500",
-    combat: "text-red-500",
-    renewal: "text-teal-500",
-    travel: "text-cyan-500",
-  };
-
-  const categoryIcons: Record<RoleCategory, Component> = {
-    quest: Scroll,
-    merchant: ShoppingBag,
-    service: Wrench,
-    special: Sparkles,
-    combat: Shield,
-    renewal: RefreshCw,
-    travel: Compass,
   };
 
   const entity = $derived(entityRegistry[CATEGORY_ENTITY[result.category]]);
@@ -136,18 +110,18 @@
   <div class="min-w-0 flex-1">
     <div class="truncate font-medium {itemColorClass}">{displayName}</div>
     {#if result.renewalDungeonName}
-      <div class="truncate text-xs text-muted-foreground">
+      <div class="truncate text-sm text-muted-foreground">
         Resets {result.renewalDungeonName}
       </div>
     {:else if result.zoneName && result.category !== "zone" && !result.spawnCount}
-      <div class="truncate text-xs text-muted-foreground">
+      <div class="truncate text-sm text-muted-foreground">
         {result.zoneName}
       </div>
     {/if}
   </div>
   {#if result.category === "npc" && result.subcategory === "notable"}
     <span
-      class="flex shrink-0 items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
+      class="flex shrink-0 items-center gap-1 text-sm text-amber-800 dark:text-amber-300"
     >
       <Sparkles size={14} />
       Notable
@@ -156,13 +130,12 @@
   {#if roleCategories.length > 0}
     <div class="flex shrink-0 gap-1">
       {#each roleCategories as category (category)}
-        {@const RoleIcon = categoryIcons[category]}
-        <RoleIcon class={categoryColors[category]} size={14} />
+        <NpcRoleIcon {category} sizeClass="size-3.5" />
       {/each}
     </div>
   {/if}
   {#if result.spawnCount}
-    <span class="shrink-0 text-xs text-muted-foreground">
+    <span class="shrink-0 text-sm text-muted-foreground">
       {formatNumber(result.spawnCount)}
       {result.category === "item" || result.category === "quest"
         ? "locations"
@@ -171,11 +144,11 @@
   {/if}
   {#if result.level != null}
     {#if isResourceTier}
-      <span class="shrink-0 text-xs text-muted-foreground">
+      <span class="shrink-0 text-sm text-muted-foreground">
         Tier {toRomanNumeral(result.level)}
       </span>
     {:else if result.category !== "resource" && result.level > 0}
-      <span class="shrink-0 text-xs text-muted-foreground">
+      <span class="shrink-0 text-sm text-muted-foreground">
         Lv {result.category === "quest"
           ? formatRecommendedLevel(
               result.level,
@@ -190,7 +163,7 @@
   {/if}
   {#if !result.bounds}
     <span
-      class="flex shrink-0 items-center gap-1 text-xs italic text-muted-foreground"
+      class="flex shrink-0 items-center gap-1 text-sm italic text-muted-foreground"
     >
       <MapPinOff class="size-3" />
       <span class="hidden sm:inline">No location</span>

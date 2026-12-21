@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -43,7 +44,6 @@
     ROLE_DESCRIPTIONS,
     ROLE_RULES,
     type RoleConfig,
-    type RoleCategory,
   } from "#lib/utils/roles.ts";
   import ClassPills from "#lib/components/ClassPills.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
@@ -58,11 +58,8 @@
   import Sword from "@lucide/svelte/icons/sword";
   import User from "@lucide/svelte/icons/user";
   import Skull from "@lucide/svelte/icons/skull";
-  import Wrench from "@lucide/svelte/icons/wrench";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Shield from "@lucide/svelte/icons/shield";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
-  import Compass from "@lucide/svelte/icons/compass";
   import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import { getNpcSpecialMechanics } from "#lib/special-mechanics.ts";
@@ -72,16 +69,6 @@
     effectiveBlockChance,
     statAtLevel,
   } from "#lib/utils/monster-stats.ts";
-
-  const categoryColors: Record<RoleCategory, string> = {
-    quest: "text-orange-500",
-    merchant: "text-green-500",
-    service: "text-blue-500",
-    special: "text-purple-500",
-    combat: "text-red-500",
-    renewal: "text-teal-500",
-    travel: "text-cyan-500",
-  };
 
   let { data } = $props();
 
@@ -833,7 +820,7 @@
                   </span>
                   {#if look.race}
                     <span
-                      class="text-xs whitespace-nowrap text-muted-foreground"
+                      class="text-sm whitespace-nowrap text-muted-foreground"
                     >
                       {look.race}
                     </span>
@@ -1054,35 +1041,7 @@
           {@const details = getRoleDetails(role)}
           <div>
             <span class="{ICON_BADGE.base} {ICON_BADGE.static}">
-              {#if role.category === "quest"}
-                <Scroll
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "merchant"}
-                <ShoppingBag
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "service"}
-                <Wrench
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "special"}
-                <Sparkles
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "combat"}
-                <Shield
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "renewal"}
-                <RefreshCw
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "travel"}
-                <Compass
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {/if}
+              <NpcRoleIcon category={role.category} />
               {role.label}
             </span>
             <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted static content -->
