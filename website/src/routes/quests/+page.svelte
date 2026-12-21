@@ -113,7 +113,7 @@
     },
     {
       id: "class",
-      size: 220,
+      size: 180,
       enableSorting: false,
       accessorFn: (row) => row.class_requirements.join(", "),
       getUniqueValues: (row) => row.class_requirements,
@@ -125,7 +125,7 @@
     },
     {
       accessorKey: "level_required",
-      size: 140,
+      size: 122,
       filterFn: (
         row,
         _columnId,
@@ -152,7 +152,7 @@
     {
       accessorKey: "level_recommended",
       sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
-      size: 140,
+      size: 122,
     },
     {
       id: "display_type_filter",

@@ -136,10 +136,12 @@
       accessorKey: "name",
       enableHiding: false,
       size: 180,
+      meta: { wrap: true },
     },
     {
       id: "item",
       minSize: 180,
+      meta: { wrap: true },
       accessorFn: (row) => row.item_reward_name || "",
     },
     {
@@ -218,10 +220,7 @@
       {t}
     </span>
   {:else if cell.column.id === "name"}
-    <a
-      href="/gather-items/{row.original.id}"
-      class="whitespace-nowrap reference-link"
-    >
+    <a href="/gather-items/{row.original.id}" class="reference-link">
       {row.original.name}
     </a>
   {:else if cell.column.id === "level"}

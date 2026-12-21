@@ -99,11 +99,12 @@
     {
       accessorKey: "name",
       enableHiding: false,
-      minSize: 220,
+      minSize: 200,
+      meta: { wrap: true },
     },
     {
       accessorKey: "level_min",
-      size: 150,
+      size: 110,
       filterFn: (
         row,
         _columnId,
@@ -120,7 +121,7 @@
     },
     {
       accessorKey: "health",
-      size: 150,
+      size: 122,
     },
     {
       accessorKey: "damage",
@@ -254,7 +255,7 @@
         imageAvailable={row.original.visual_public_path}
         fallback={Skull}
         size={32}
-        class="flex whitespace-nowrap"
+        class="flex"
       />
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
