@@ -6,6 +6,7 @@ import {
   getRecipeDefinitions,
   buildRecipeObtainabilityTree,
 } from "#lib/server/obtainability.ts";
+import { recipeTitle } from "#lib/seo/title.ts";
 import { recipeDescription } from "#lib/server/meta-description.ts";
 
 export const prerender = true;
@@ -47,7 +48,31 @@ export const load: PageServerLoad = async ({
     },
     definitions[0].materials,
   );
+  // Only repeated crafting outputs need a distinguishing public ingredient.
+  const siblings = db
+    .prepare(
+      "SELECT id FROM crafting_recipes WHERE result_item_id = ? AND id <> ? ORDER BY id",
+    )
+    .all(recipe.result_item_id, recipe.id) as { id: string }[];
+  const others = siblings.length
+    ? (
+        await getRecipeDefinitions(
+          db,
+          siblings.map((row) => row.id),
+        )
+      ).filter((row) => row.type === recipe.type)
+    : [];
+  const unique = others.length
+    ? materials.find(
+        (m) =>
+          m.item_id &&
+          others.every((other) =>
+            other.materials.every((i) => i.item_id !== m.item_id),
+          ),
+      )
+    : null;
   return {
+    title: recipeTitle(recipe.result_item_name, recipe.type, unique?.item_name),
     recipe,
     obtainabilityTree,
     providers: providers.map(({ id, name }) => ({ id, name })),

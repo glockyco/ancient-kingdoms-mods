@@ -20,3 +20,11 @@ export function detailTitle(
   ];
   return `${name}${parts.length ? ` (${parts.join(", ")})` : ""} - Ancient Kingdoms`;
 }
+
+export function recipeTitle(name: string, type: string, ingredient?: string) {
+  const kind = /\bRecipe$/iu.test(name) ? type : type + " Recipe";
+  const full = detailTitle(name, { family: kind, source: ingredient });
+  if (full.length <= 60) return full;
+  if (ingredient) return detailTitle(name, { family: ingredient + " Recipe" });
+  return full.length > 70 ? detailTitle(name, { family: "Recipe" }) : full;
+}

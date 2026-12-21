@@ -158,6 +158,7 @@ export interface RecipeDetailInfo {
  * Recipe detail page data
  */
 export interface RecipeDetailPageData {
+  title: string;
   recipe: RecipeDetailInfo;
   providers: Array<{ id: string; name: string }>;
   description: string;

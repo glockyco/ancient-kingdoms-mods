@@ -76,7 +76,7 @@
 </script>
 
 <Seo
-  title={`${data.recipe.result_item_name} ${data.recipe.type} Recipe - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/recipes/${data.recipe.id}`}
 />
