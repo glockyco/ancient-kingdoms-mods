@@ -36,6 +36,7 @@
     computeRelatedEntities,
     computeRelationArcs,
     createEntityIndex,
+    markerIdentity,
     EMPTY_SELECTION,
     EMPTY_RELATION_ARCS,
   } from "#lib/map/selection.ts";
@@ -72,8 +73,6 @@
     LevelFilter,
     AnyMapEntity,
     ParentZoneBoundary,
-    GatheringMapEntity,
-    MonsterMapEntity,
   } from "#lib/types/map.ts";
   import type { MapSearchResult } from "#lib/queries/map-search.ts";
   import {
@@ -81,7 +80,6 @@
     resolveVirtualSelection,
     type ResolvedSelection,
     type OverrideGroup,
-    type HighlightCategory,
   } from "#lib/map/resolve-selection.ts";
   import { preloadDb } from "#lib/db.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -137,14 +135,7 @@
   let isHoveringDestination = $state(false);
 
   // Hover preview state (for popup link highlights - ephemeral, not URL-persisted)
-  let hoverEntityId = $state<string | null>(null);
-  let hoverEntityCategory = $state<
-    "monster" | "npc" | "altar" | "zone" | "chest" | "house" | "resource" | null
-  >(null);
-  // Overrides use physical source ids instead of normal selection ids
-  // (altar-only monsters, exact fishing spot variants, etc.).
-  let hoverOverrideIds = $state<string[] | null>(null);
-  let hoverOverrideCategory = $state<HighlightCategory | null>(null);
+  let hovered = $state.raw<ResolvedSelection | null>(null);
 
   // Selected entity (for popup display)
   let selectedEntity = $state<AnyMapEntity | null>(null);
@@ -220,10 +211,7 @@
     highlightOverrideGroups = null;
     discoveryArea = null;
     // Clear hover state (link was clicked, no longer hovering)
-    hoverEntityId = null;
-    hoverEntityCategory = null;
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
+    hovered = null;
 
     // Track what selection we're applying (for URL update)
     let newEntityId: string | null = null;
@@ -235,17 +223,9 @@
       switch (resolved.popup.type) {
         case "entity": {
           selectedEntity = resolved.popup.entity;
-          // Extract entity ID/type for URL state (works even without highlight)
-          const entity = resolved.popup.entity;
-          newEntityId = getSelectionId(entity);
-          // Normalize monster subtypes to "monster" for URL
-          newEntityType =
-            entity.type === "fabled" ||
-            entity.type === "boss" ||
-            entity.type === "elite" ||
-            entity.type === "hunt"
-              ? "monster"
-              : entity.type;
+          const target = markerIdentity(selectedEntity, resolved.selectionId);
+          newEntityId = target.entityId;
+          newEntityType = target.entityType;
           // Set selectedEntityId/Type directly (not just from highlight)
           // This preserves URL state for entities in excluded zones with no position
           selectedEntityId = newEntityId;
@@ -399,37 +379,19 @@
 
   // Derived: hover preview data for popup link highlights
   let hoverSelectionData = $derived.by(() => {
-    if (hoverOverrideIds && hoverOverrideCategory && entityIndex) {
-      return computeSelectionFromGroups(entityIndex, [
-        { ids: hoverOverrideIds, category: hoverOverrideCategory },
-      ]);
-    }
-    // Normal case
-    if (
-      hoverEntityId &&
-      hoverEntityCategory &&
-      hoverEntityCategory !== "zone" &&
-      entityIndex
-    ) {
-      return computeSelectionData(
-        entityIndex,
-        hoverEntityCategory,
-        hoverEntityId,
-      );
-    }
-    return EMPTY_SELECTION;
+    const highlight = hovered?.highlight;
+    if (!highlight) return EMPTY_SELECTION;
+    return highlight.overrideGroups
+      ? computeSelectionFromGroups(entityIndex, highlight.overrideGroups)
+      : computeSelectionData(
+          entityIndex,
+          highlight.entityType,
+          highlight.entityId,
+        );
   });
-
-  // Derived: hover zone for zone link highlights
-  let hoverZone = $derived.by(() => {
-    if (!hoverEntityId || hoverEntityCategory !== "zone" || !entityData) {
-      return null;
-    }
-
-    return (
-      entityData.parentZones.find((z) => z.zoneId === hoverEntityId) ?? null
-    );
-  });
+  let hoverZone = $derived(
+    hovered?.popup?.type === "zone" ? hovered.popup.zone : null,
+  );
 
   // Derived: combined data for layer rendering (stable array references)
   let zoneFocusedData = $derived(
@@ -539,7 +501,7 @@
   function selectMapMarker(entity: AnyMapEntity) {
     const resolved = resolvePhysicalSelection(
       entity.type,
-      getSelectionId(entity),
+      markerIdentity(entity).entityId,
       entityData,
     );
     if (resolved.popup?.type === "entity") resolved.popup.entity = entity;
@@ -553,28 +515,6 @@
   function handleFocusDiscovery() {
     if (!discoveryArea) return;
     handleFocusBounds(boundsFromPolygon(discoveryArea));
-  }
-
-  /**
-   * Get the ID to use for selection highlighting.
-   * For monsters: use monsterId (groups all spawns)
-   * For fishing spots: use selectionGroupId (groups variants of the same type)
-   * For others: use entity id
-   */
-  function getSelectionId(entity: AnyMapEntity): string {
-    if (
-      entity.type === "monster" ||
-      entity.type === "fabled" ||
-      entity.type === "boss" ||
-      entity.type === "elite" ||
-      entity.type === "hunt"
-    ) {
-      return (entity as MonsterMapEntity).monsterId;
-    }
-    if (entity.type.startsWith("gathering_")) {
-      return (entity as GatheringMapEntity).selectionGroupId;
-    }
-    return entity.id;
   }
 
   function handleClosePopup() {
@@ -651,29 +591,16 @@
     return () => observer.disconnect();
   });
 
-  function handleSelectMonster(monsterId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("monster", monsterId, entityData);
-    applySelection(resolved);
+  function selectPhysical(category: string) {
+    return (id: string) =>
+      applySelection(resolvePhysicalSelection(category, id, entityData));
   }
-
-  function handleSelectAltar(altarId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("altar", altarId, entityData);
-    applySelection(resolved);
-  }
-
-  function handleSelectNpc(npcId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("npc", npcId, entityData);
-    applySelection(resolved);
-  }
-
-  function handleSelectZone(zoneId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("zone", zoneId, entityData);
-    applySelection(resolved);
-  }
+  const handleSelectMonster = selectPhysical("monster");
+  const handleSelectAltar = selectPhysical("altar");
+  const handleSelectNpc = selectPhysical("npc");
+  const handleSelectZone = selectPhysical("zone");
+  const handleSelectChest = selectPhysical("chest");
+  const handleSelectGathering = selectPhysical("resource");
 
   // Claim the selection before awaiting the worker. A click, close or history
   // navigation replaces this request, even for the same entity.
@@ -706,84 +633,17 @@
     void selectVirtual("quest", questId);
   }
 
-  function handleSelectChest(chestId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("chest", chestId, entityData);
-    applySelection(resolved);
+  function hoverPhysical(category: string) {
+    return (id: string | null) => {
+      hovered = id ? resolvePhysicalSelection(category, id, entityData) : null;
+    };
   }
-
-  function handleSelectGathering(resourceId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection(
-      "resource",
-      resourceId,
-      entityData,
-    );
-    applySelection(resolved);
-  }
-
-  // Hover handlers (for popup link preview highlights)
-  function handleHoverMonster(monsterId: string | null) {
-    // Clear override state
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-
-    if (!monsterId) {
-      hoverEntityId = null;
-      hoverEntityCategory = null;
-      return;
-    }
-
-    // Check if this is an altar-only monster (no position, has altarIds)
-    const monster = entityData?.monsters.find((m) => m.monsterId === monsterId);
-    if (
-      monster?.altarIds &&
-      monster.altarIds.length > 0 &&
-      monster.position === null
-    ) {
-      // Altar-only monster - highlight the altar(s) instead
-      hoverOverrideIds = monster.altarIds;
-      hoverOverrideCategory = "altar";
-    }
-
-    hoverEntityId = monsterId;
-    hoverEntityCategory = "monster";
-  }
-
-  function handleHoverAltar(altarId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = altarId;
-    hoverEntityCategory = altarId ? "altar" : null;
-  }
-
-  function handleHoverNpc(npcId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = npcId;
-    hoverEntityCategory = npcId ? "npc" : null;
-  }
-
-  function handleHoverZone(zoneId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = zoneId;
-    hoverEntityCategory = zoneId ? "zone" : null;
-  }
-
-  function handleHoverChest(chestId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = chestId;
-    hoverEntityCategory = chestId ? "chest" : null;
-  }
-
-  function handleHoverGathering(resourceId: string | null) {
-    hoverEntityId = resourceId;
-    hoverEntityCategory = null;
-    hoverOverrideIds = resourceId ? [resourceId] : null;
-    hoverOverrideCategory = resourceId ? "resource" : null;
-  }
+  const handleHoverMonster = hoverPhysical("monster");
+  const handleHoverAltar = hoverPhysical("altar");
+  const handleHoverNpc = hoverPhysical("npc");
+  const handleHoverZone = hoverPhysical("zone");
+  const handleHoverChest = hoverPhysical("chest");
+  const handleHoverGathering = hoverPhysical("resource");
 
   // Deck owns pointer and touch. Handle keys here so Shift+Equal, keypad
   // plus and the buttons all advance the same camera exactly once.

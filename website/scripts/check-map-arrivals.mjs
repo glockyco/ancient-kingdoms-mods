@@ -154,3 +154,56 @@ async function checkFit(page, points, size) {
     { points, ...size },
   );
 }
+
+// A placement link and a search for the template can render the same boss.
+// Assert URL identity as well as visible details through both history entries.
+export async function checkMarkerIdentity(page) {
+  const db = new Database("data/compendium.db", { readonly: true });
+  const template = "urzak_the_untamed";
+  let placement;
+  try {
+    placement = db
+      .prepare(
+        "SELECT id FROM monster_spawns WHERE monster_id=? AND position_x IS NOT NULL AND position_y IS NOT NULL ORDER BY id LIMIT 1",
+      )
+      .pluck()
+      .get(template);
+    assert(placement && placement !== template);
+  } finally {
+    db.close();
+  }
+
+  const details = page.getByText("Savage Blood", { exact: true }).first();
+  const zone = page.getByText("The Lone-lands", { exact: true }).first();
+  const verify = async (id) => {
+    await details.waitFor();
+    const params = new URL(page.url()).searchParams;
+    assert.equal(params.get("entity"), id);
+    assert.equal(params.get("etype"), "monster");
+  };
+  await page.goto(
+    "/map?entity=" + encodeURIComponent(placement) + "&etype=monster",
+    { waitUntil: "domcontentloaded" },
+  );
+  await verify(placement);
+  await zone.hover();
+  await verify(placement);
+  await zone.click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("szone") === "the_lone-lands",
+  );
+  await details.waitFor({ state: "hidden" });
+  await page.goBack();
+  await verify(placement);
+  await page.goForward();
+  await details.waitFor({ state: "hidden" });
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder("Search monsters, NPCs, zones...").fill("Urzak");
+  await page
+    .getByRole("option", { name: /Urzak the Untamed/ })
+    .first()
+    .click();
+  await verify(template);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await verify(template);
+}

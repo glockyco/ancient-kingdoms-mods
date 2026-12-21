@@ -3,7 +3,10 @@ import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { checkMapArrivals } from "./check-map-arrivals.mjs";
+import {
+  checkMapArrivals,
+  checkMarkerIdentity,
+} from "./check-map-arrivals.mjs";
 
 // Always create our own loopback server. These tests deliberately break
 // requests, so they must never take a configured deployment URL.
@@ -1357,6 +1360,10 @@ try {
   );
 
   for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check("Marker identity " + viewport.width, checkMarkerIdentity, {
+      viewport,
+      hasTouch: viewport === phone,
+    });
     await check(
       "Map camera controls " + viewport.width,
       async (page) => {
