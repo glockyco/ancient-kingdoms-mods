@@ -207,11 +207,16 @@
    * Apply a resolved selection to state variables.
    * This is the single point where all selection state is updated.
    */
-  function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
+  function applySelection(
+    resolved: ResolvedSelection,
+    origin: "map" | "navigate" | "restore" = "navigate",
+  ) {
     closeMarkerList();
     lookup = null;
     expanded = false;
-    followSelection = !!resolved.popup && !skipUrlUpdate;
+    // A pick already identifies a visible point. Keep the camera under the
+    // player's finger even when the drawer resizes or more spawns load.
+    followSelection = !!resolved.popup && origin === "navigate";
     itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
@@ -277,7 +282,7 @@
     }
 
     // Update URL with new selection (unless restoring from popstate)
-    if (!skipUrlUpdate) {
+    if (origin !== "restore") {
       urlManager.pushSelection(
         buildUrlParams(newEntityId, newEntityType, newZoneId),
       );
@@ -539,10 +544,13 @@
     // Preserve the exact geometry of zones and travel lines.
     switch (info?.layer?.id) {
       case "parent-zones":
-        applySelection({
-          popup: { type: "zone", zone: info.object },
-          highlight: null,
-        });
+        applySelection(
+          {
+            popup: { type: "zone", zone: info.object },
+            highlight: null,
+          },
+          "map",
+        );
         break;
       case "quest-discovery-area":
         handleFocusDiscovery();
@@ -569,7 +577,7 @@
       resolved.popup.entity = entity;
       resolved.popup.pickedPlacement = true;
     }
-    applySelection(resolved);
+    applySelection(resolved, "map");
   }
 
   function handleDiscoveryAreaChange(area: [number, number][] | null) {
@@ -669,7 +677,10 @@
     id: string,
     restore = false,
   ) {
-    applySelection({ popup: { type, id }, highlight: null }, restore);
+    applySelection(
+      { popup: { type, id }, highlight: null },
+      restore ? "restore" : "navigate",
+    );
     const request = { type, id, failed: false };
     lookup = request;
     try {
@@ -922,7 +933,7 @@
               urlState.entity,
               entityData,
             );
-            applySelection(resolved, true); // skipUrlUpdate during init
+            applySelection(resolved, "restore");
           }
         } else if (urlState?.selectedZone) {
           // Restore zone popup from URL state
@@ -932,7 +943,7 @@
           if (zone) {
             applySelection(
               { popup: { type: "zone", zone }, highlight: null },
-              true, // skipUrlUpdate during init
+              "restore",
             );
           }
         }
@@ -1151,7 +1162,7 @@
                   urlState.entity,
                   entityData,
                 ),
-                true,
+                "restore",
               );
             }
           } else {
@@ -1160,11 +1171,11 @@
             );
             applySelection(
               { popup: zone ? { type: "zone", zone } : null, highlight: null },
-              true,
+              "restore",
             );
           }
         } else {
-          applySelection({ popup: null, highlight: null }, true);
+          applySelection({ popup: null, highlight: null }, "restore");
           focusedZoneId = null;
         }
 

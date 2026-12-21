@@ -27,3 +27,9 @@ Direct links, filtered Monsters list via detail, and in-map search passed at 360
 - [x] 3.3 P1. Derive icon and highlight geometry together. Distinguish primary, group, hover and linked markers, avoid redundant rings and preserve hidden-layer selection identity. Verify dark and bright tiles, fallback drawing, exact links and grouped search.
 - [x] 3.4 P1. Prevent the sidebar, marker list and details from covering each other or the active area on tablets and landscape phones. Check 320×568 through 1440×900 including both sides of 768 px, touch laptops, rotation, compact and expanded states, focus return and 200% zoom.
 - [x] 3.5 P1. Repeat the matrix on the built Worker in dark first and light second. Capture direct hits, visual evidence and rendering cost. Include real touch and Safari results or record those gaps. Retain the arrival, camera ownership, filtering and keyboard gates.
+
+### Mobile drawer and camera ownership
+
+The title and chevron toggle the drawer. Zoom sits above it within the modal focus scope. At 320×568, 390×844, 844×390 and 768×1024, exercised zoom in both states, expansion by touch, collapse by keyboard, focus, reopen and close. Checked dark and light at 390. The small grip remains available for dragging.
+
+Treat an on-map pick as a camera choice. The previous compact fit moved the center from (−225, −720) to (−203.1, −692.5) on a Teleri Elder tap at zoom 2. At 320×568, 390×844 and 844×390 the new implementation kept the initial center through the tap, late details, expansion, collapse, close and Back. Explicit Focus centered (−203.1, −730.5). The release checks also exercise an off-center Urzak press.
