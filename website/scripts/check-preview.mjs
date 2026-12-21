@@ -931,6 +931,12 @@ try {
         assert.match(await entry.innerText(), /Expected result/);
         assert.match(await entry.innerText(), /Cause/);
       }
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "Expanded reports fit the viewport",
+      );
       const evidence = page.locator("article img");
       assert.equal(await evidence.count(), 22);
       for (const img of await evidence.all()) {

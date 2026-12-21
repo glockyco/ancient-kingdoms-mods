@@ -51,7 +51,7 @@
         <dd>
           {bug.review.version} (Steam {bug.review.build}) · {bug.review
             .evidence}{bug.review.status === "supported"
-            ? " supports the cause"
+            ? " review supports the cause"
             : " only, outcome unconfirmed"}
         </dd>
       </dl>
@@ -70,7 +70,9 @@
             {#each bug.steps as step (step)}<li>{step}</li>{/each}
           </ol>
           <p><strong>Expected result</strong> — {bug.expected}</p>
-          <p><strong>Cause</strong> — {bug.cause}</p>
+          <p class="[overflow-wrap:anywhere]">
+            <strong>Cause</strong> — {bug.cause}
+          </p>
           {#if bug.images.length}
             <div class="grid gap-4 md:grid-cols-2">
               {#each bug.images as [file, caption] (file)}
