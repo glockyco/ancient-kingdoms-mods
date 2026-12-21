@@ -245,6 +245,22 @@ try {
             );
           }),
         );
+        const focusColor = await next.evaluate(
+          (el) => getComputedStyle(el).outlineColor,
+        );
+        const pager = page
+          .getByLabel("Go to next page", { exact: true })
+          .first();
+        const initial = await pager.evaluate((el) => {
+          el.focus();
+          const style = getComputedStyle(el);
+          return [
+            el.matches(":focus-visible"),
+            style.outlineColor,
+            style.outlineWidth,
+          ];
+        });
+        assert.deepEqual(initial, [true, focusColor, "2px"]);
       },
       { colorScheme },
     );

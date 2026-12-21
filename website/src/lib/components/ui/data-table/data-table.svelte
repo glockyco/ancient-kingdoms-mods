@@ -1043,6 +1043,14 @@
     outline-offset: 2px;
   }
 
+  /* The button primitive transitions every property. Keep the table outline
+     at full contrast from the first focused frame, including on paging links. */
+  .reference-table
+    :global([data-slot="pagination"] :is(button, a):focus-visible) {
+    transition-property: background-color, color;
+    box-shadow: none;
+  }
+
   .data-table-container:focus-visible {
     outline-offset: -2px;
   }
