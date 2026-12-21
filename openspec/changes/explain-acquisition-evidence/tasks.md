@@ -3,12 +3,12 @@
 - [x] 1.1 Reproduce the pack conflict across tooltip, contents, recipe and actual delivery on a scratch character. Check all pack records on the candidate and record build, method and outcome. Keep unresolved behavior explicitly unverified.
 - [x] 1.2 Recompute missing sources from rendered public semantics. Reconcile all ten reviewed examples with canonical methods and record evidence per disposition.
 - [ ] 1.3 Verify a purchase separately when a Wandering Merchant actually offers the pack. Record quantity, price paid, inventory delta and whether a pack remains. Keep the vendor result explicitly unverified until then.
-- [ ] 1.4 Reconcile class eligibility and reachability for the six empty class strings before implying that players can open those packs. Distinguish item inspection from a carried source. Check the original game UI and inventory command before classifying a player-facing defect.
+- [x] 1.4 Reconcile class eligibility and reachability for the six empty class strings before implying that players can open those packs. Distinguish item inspection from a carried source. Check the original game UI and inventory command before classifying a player-facing defect.
 - [x] 1.5 Present the arrow discrepancy beside item and recipe quantities. Preserve the quoted text and link both surfaces to a single dated observation. Test the item, recipe, arrow sources and map popup for conflicting or overbroad claims.
 
 ## 2. Present and verify
 
-- [ ] 2.0 Separate gathering events in the shared acquisition projection before changing copy. Compare like scenarios across detail and popup. Preserve a missing result as unknown and distinguish a refused attempt from a successful roll with zero reward. Cover absent, zero and bounded fishing endpoints and a zero attempt probability with a fixed reward.
+- [x] 2.0 Separate gathering events in the shared acquisition projection before changing copy. Compare like scenarios across detail and popup. Preserve a missing result as unknown and distinguish a refused attempt from a successful roll with zero reward. Cover absent, zero and bounded fishing endpoints and a zero attempt probability with a fixed reward.
 - [ ] 2.1 Label attempt and conditional reward beside their numbers on item, resource and map views. Verify zero, guaranteed, conditional and unknown branches with the Mining calculator.
 - [ ] 2.2 Generate safe contextual explanations and a linked coverage index. Test direct, indirect, unavailable, unknown and excluded fixtures across HTML, search, metadata and totals.
 - [ ] 2.3 Recheck changed evidence in the game-update workflow. Run database-backed projection checks and compare the affected static and hydrated pages in both themes.
@@ -34,3 +34,9 @@ The built public item pages contained exactly ten instances of the fallback, one
 The pack detail keeps the game wording. The recipe, Arrow detail and both map selections point to the dated observation. The pack list now describes contents without asserting the player opened a pack. Production preview checks the recipe and item links with and without scripts, both map destinations and the size of NPC and quest links on the desktop Arrow popup. Recheck the shared observation on game updates, including the vendor sentence if a purchase is verified.
 
 The first Arrow desktop scan flagged four small merchant and quest targets. The shared map entity link now provides a 24 px minimum and item sources wrap. The repeat passed all 20 combinations of the three static routes and two map selections at 390 and 1440 px in dark and light, with no axe violations, visible text below 14 px or viewport overflow. The local unsigned build passed 1,690 tests, project checks, lint and 53 preview cases. Across 4,435 static pages, only Inventory and the three arrow routes changed links relative to the design baseline.
+
+## Pack reachability review on 21 December 2026
+
+On 27455029 the two arrow and four firework pack definitions have no inventory grant. All six pack-use methods are unrooted. Vendor methods award the contents directly in the model (one 100-arrow offer, eight 25-arrow offers and 28 per firework type). The sole corresponding crafting method awards 100 arrows. These counts describe the export. A merchant transaction still needs an independent observation.
+
+PackItem inherits UsableItem.CanUse. An empty required class string cannot match a named class and is not All. UIInventory checks CanUse before sending CmdUseItem, and PlayerInventory.UserCode_CmdUseItem__Int32 checks it again before use. This explains the rejected scratch grant. There is no established ordinary route to a carried instance of these six items, so the evidence does not support a warning to players about opening them. Revisit if an inventory grant appears.
