@@ -1285,6 +1285,8 @@ try {
   });
   for (const [type, id, result] of [
     ["monster", "urzak_the_untamed", "Savage Blood"],
+    ["npc", "rurik_ironbeard", "Greater Potion of Healing Recipe"],
+    ["altar", "altar_altar_of_war_winterforge_221_1072", "Northfrost Sigil"],
     [
       "chest",
       "chest_rf_greendungeon1_reward3_1_vault_of_the_vanished_-246_895",

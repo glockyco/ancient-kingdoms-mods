@@ -1,10 +1,7 @@
 <script lang="ts">
   import PortalDetails from "./PortalDetails.svelte";
   import TrapDetails from "./TrapDetails.svelte";
-  import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import RetryDetails from "./RetryDetails.svelte";
-  let attempt = $state(0);
-  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import PopupCard from "#lib/components/map/PopupCard.svelte";
   import LootRow from "./LootRow.svelte";
@@ -14,7 +11,6 @@
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
-  import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import {
     formatDuration,
@@ -23,14 +19,11 @@
     formatNumber,
   } from "#lib/utils/format.ts";
   import { statName, formatStat } from "#lib/stats.ts";
-  import { hasNpcRole } from "#lib/utils/tooltip.ts";
   import { scheduleDeferredTask } from "#lib/utils/defer.ts";
   import {
     type AnyMapEntity,
     type MonsterMapEntity,
-    type NpcMapEntity,
     type TreasureMapEntity,
-    type AltarMapEntity,
     type GatheringMapEntity,
     type CraftingMapEntity,
     type HouseMapEntity,
@@ -39,11 +32,9 @@
   import {
     loadMonsterPopupDetails,
     loadMapItemIconPaths,
-    loadNpcPopupDetails,
     loadAltarPopupDetails,
     loadAltarBasicInfo,
     type MonsterPopupDetails,
-    type NpcPopupDetails,
     type AltarPopupDetails,
   } from "#lib/queries/popup.ts";
   import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
@@ -53,6 +44,9 @@
     trapDisplayName,
   } from "#lib/map/marker-registry.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
+  import NpcDetails from "./NpcDetails.svelte";
+  import AltarDetails from "./AltarDetails.svelte";
+  import { altarItemIds } from "./altar-items.ts";
   interface Props {
     entity: AnyMapEntity;
     onClose: () => void;
@@ -88,11 +82,7 @@
     compact = false,
     mode = "card",
   }: Props = $props();
-
-  const seasons = (Object.keys(SEASON_ORDER) as Season[]).sort(
-    (a, b) => SEASON_ORDER[a] - SEASON_ORDER[b],
-  );
-
+  let attempt = $state(0);
   // Lazy-loaded details state
   let monsterDetails = $state<MonsterPopupDetails | null>(null);
   let monsterAltarDetails = $state<
@@ -104,8 +94,6 @@
       details: AltarPopupDetails;
     }>
   >([]);
-  let npcDetails = $state<NpcPopupDetails | null>(null);
-  let altarDetails = $state<AltarPopupDetails | null>(null);
   let itemIconPaths = $state<Record<string, string | null> | null>(null);
   let isLoading = $state(false);
   let failed = $state(false);
@@ -119,11 +107,9 @@
     failed = false;
     monsterDetails = null;
     monsterAltarDetails = [];
-    npcDetails = null;
-    altarDetails = null;
     itemIconPaths = null;
     isLoading = false;
-    if (currentEntity.type === "chest" || isGathering(currentEntity)) return;
+    if (!isMonster(currentEntity) && currentEntity.type !== "treasure") return;
     isLoading = true;
 
     async function loadDetails() {
@@ -174,32 +160,12 @@
               } => r !== null,
             );
           }
-        } else if (currentEntity.type === "npc") {
-          const npc = currentEntity as NpcMapEntity;
-          const details = await loadNpcPopupDetails(
-            npc.id,
-            npc.isWorldBossReset,
-          );
-          if (cancelled) return;
-          npcDetails = details;
-        } else if (currentEntity.type === "altar") {
-          const details = await loadAltarPopupDetails(currentEntity.id);
-          if (cancelled) return;
-          altarDetails = details;
         }
-        const altarSources = [
-          ...(altarDetails ? [altarDetails] : []),
-          ...monsterAltarDetails.map((altar) => altar.details),
-        ];
         const itemIds = [
           ...(monsterDetails?.drops.map((drop) => drop.itemId) ?? []),
-          ...(npcDetails?.itemsSold.map((item) => item.itemId) ?? []),
-          ...altarSources.flatMap((altar) => [
-            ...altar.rewards.map((reward) => reward.itemId),
-            ...altar.bossDrops.flatMap((boss) =>
-              boss.drops.map((drop) => drop.itemId),
-            ),
-          ]),
+          ...monsterAltarDetails.flatMap((altar) =>
+            altarItemIds(altar.details),
+          ),
           ...(currentEntity.type === "treasure"
             ? [
                 currentEntity.requiredMapId,
@@ -397,6 +363,26 @@
       {zone}
       {onSelectItem}
     />
+  {:else if entity.type === "npc"}
+    <NpcDetails
+      npc={entity}
+      {zone}
+      {onSelectMonster}
+      {onSelectItem}
+      {onSelectQuest}
+      {onSelectZone}
+      {onHoverMonster}
+      {onHoverZone}
+      {compact}
+    />
+  {:else if entity.type === "altar"}
+    <AltarDetails
+      altar={entity}
+      {zone}
+      {onSelectMonster}
+      {onSelectItem}
+      {onHoverMonster}
+    />
   {:else}
     <span role="status" class="sr-only">
       {#if isLoading}Loading details for {getDisplayName(
@@ -432,34 +418,8 @@
       </div>
     {/if}
 
-    {#if !compact && entity.type === "npc" && npcDetails?.visualAsset}
-      {@const npcVisualAsset = npcDetails.visualAsset}
-      <div class="flex justify-center pb-2">
-        <img
-          src={generatedImageAsset(npcVisualAsset.publicPath)}
-          alt={`${getDisplayName(entity)} NPC portrait`}
-          width={npcVisualAsset.width}
-          height={npcVisualAsset.height}
-          class="h-auto max-h-28 w-auto max-w-full object-contain [image-rendering:pixelated]"
-        />
-      </div>
-    {/if}
-
-    <!-- NPC Roles (shown first, before Zone) -->
-    {#if entity.type === "npc"}
-      {@const npc = entity as NpcMapEntity}
-      <NpcRoleLabels bitmask={npc.roleBitmask} class="border-b pb-2" />
-    {/if}
-
     {@render zone()}
   {/if}
-  {#if entity.type === "npc" && npcDetails?.subZones.length}
-    <div class="flex justify-between gap-2">
-      <span class="text-muted-foreground">Area</span>
-      <span class="text-right">{npcDetails.subZones.join(", ")}</span>
-    </div>
-  {/if}
-
   <!-- House Section -->
   {#if entity.type === "house"}
     {@const house = entity as HouseMapEntity}
@@ -762,230 +722,6 @@
     {/if}
   {/if}
 
-  <!-- NPC Section -->
-  {#if entity.type === "npc"}
-    {@const npc = entity as NpcMapEntity}
-
-    {#if npc.season}
-      <!-- Source: server-scripts/Npc.cs:UpdateServer_DEAD — Christmas NPCs remain hidden outside the Winter Festival. -->
-      <div
-        class="flex items-center gap-1 rounded bg-muted px-2 py-1 text-sm text-muted-foreground"
-      >
-        <SeasonLabel season={npc.season} /> only
-      </div>
-    {/if}
-
-    <!-- Teleport destination -->
-    {#if npc.hasTeleport && npc.teleportDestName}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Teleports To</span>
-        {#if npc.teleportZoneId}
-          <MapEntityLink
-            href={buildEntityUrl(npc.teleportZoneId, "zone")}
-            onSelect={() => onSelectZone(npc.teleportZoneId!)}
-            onHoverStart={() => onHoverZone?.(npc.teleportZoneId!)}
-            onHoverEnd={() => onHoverZone?.(null)}
-          >
-            {npc.teleportDestName}
-          </MapEntityLink>
-        {:else}
-          <span>{npc.teleportDestName}</span>
-        {/if}
-      </div>
-      {#if npc.teleportPrice > 0}
-        <div class="flex justify-between">
-          <span class="text-muted-foreground">Cost</span>
-          <span class="text-yellow-500">
-            {formatNumber(npc.teleportPrice)} gold
-          </span>
-        </div>
-      {/if}
-    {/if}
-
-    <!-- Renewal Sage dungeon -->
-    {#if hasNpcRole(npc.roleBitmask, "isRenewalSage") && npc.renewalDungeonName}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Resets</span>
-        {#if npc.renewalDungeonZoneId}
-          <MapEntityLink
-            href={buildEntityUrl(npc.renewalDungeonZoneId, "zone")}
-            onSelect={() => onSelectZone(npc.renewalDungeonZoneId!)}
-            onHoverStart={() => onHoverZone?.(npc.renewalDungeonZoneId!)}
-            onHoverEnd={() => onHoverZone?.(null)}
-          >
-            {npc.renewalDungeonName}
-          </MapEntityLink>
-        {:else}
-          <span class="text-purple-400">{npc.renewalDungeonName}</span>
-        {/if}
-      </div>
-    {/if}
-
-    <!-- World Bosses (for Renewal Sages with world boss reset) -->
-    {#if npcDetails && npcDetails.worldBosses.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">
-          World Bosses
-        </div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each npcDetails.worldBosses as boss (boss.id)}
-            <div class="flex justify-between gap-2">
-              <MapEntityLink
-                href={buildEntityUrl(boss.id, "monster")}
-                onSelect={() => onSelectMonster(boss.id)}
-                onHoverStart={() => onHoverMonster?.(boss.id)}
-                onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-cyan-800 dark:text-cyan-400"
-              >
-                {boss.name}
-              </MapEntityLink>
-              <span class="shrink-0 text-sm text-muted-foreground">
-                Lv {boss.level}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-
-    <!-- Movement info -->
-    {#if npc.isPatrolling && npc.patrolWaypoints?.length}
-      <div class="flex items-center gap-2 border-t pt-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-yellow-400"></span>
-        <span class="text-muted-foreground">
-          Patrol route has {npc.patrolWaypoints.length} point{npc
-            .patrolWaypoints.length === 1
-            ? ""
-            : "s"}
-        </span>
-      </div>
-    {:else if npc.moveDistance > 0}
-      <div class="flex items-center gap-2 border-t pt-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-blue-400"></span>
-        <span class="text-muted-foreground">
-          Wanders {formatNumber(npc.moveDistance, { decimals: 0 })} yd
-        </span>
-      </div>
-    {/if}
-
-    <!-- Quests (lazy-loaded) -->
-    {#if isLoading && npc.questCount > 0}
-      <div
-        aria-hidden="true"
-        class="py-2 text-center text-sm text-muted-foreground"
-      >
-        Loading...
-      </div>
-    {:else if npcDetails && npcDetails.quests.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">Quests</div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each npcDetails.quests as quest, i (i)}
-            <div class="flex justify-between gap-2">
-              <MapEntityLink
-                href={buildEntityUrl(quest.id, "quest")}
-                onSelect={() => onSelectQuest(quest.id)}
-                class="truncate"
-              >
-                {quest.name}
-              </MapEntityLink>
-              <span class="shrink-0 text-sm text-muted-foreground">
-                Lv {formatRecommendedLevel(
-                  quest.levelRecommended,
-                  quest.veteranLevelRecommended,
-                )}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-
-    <!-- Items sold (lazy-loaded) -->
-    {#if isLoading && npc.itemsSoldCount > 0}
-      <div
-        aria-hidden="true"
-        class="py-2 text-center text-sm text-muted-foreground"
-      >
-        Loading...
-      </div>
-    {:else if npcDetails && npcDetails.itemsSold.some((item) => item.seasons.length === 0)}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">
-          Items for Sale
-        </div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each npcDetails.itemsSold.filter((item) => item.seasons.length === 0) as item, i (i)}
-            <div
-              class="flex flex-col gap-0.5 rounded bg-muted/40 px-2 py-1 text-sm"
-            >
-              <MapItemLink
-                itemId={item.itemId}
-                itemName={item.itemName}
-                tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
-                imageAvailable={itemIconPaths?.[item.itemId]}
-                quality={item.quality}
-                onSelect={onSelectItem}
-              />
-              <span class="shrink-0 text-muted-foreground">
-                {formatNumber(item.price)}
-                {#if item.currencyItemId && item.currencyItemName}
-                  <MapItemLink
-                    itemId={item.currencyItemId}
-                    itemName={item.currencyItemName}
-                    onSelect={onSelectItem}
-                  />
-                {:else}g{/if}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-    {#if npcDetails && npcDetails.itemsSold.some((item) => item.seasons.length > 0)}
-      <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor — Repair merchants add the active season's items to their stock. -->
-      <div class="border-t pt-2 text-sm">
-        <div class="mb-1 font-medium text-muted-foreground">Seasonal Stock</div>
-        {#each seasons as season (season)}
-          {@const stock = npcDetails.itemsSold.filter((item) =>
-            item.seasons.includes(season),
-          )}
-          {#if stock.length > 0}
-            <div class="mt-2">
-              <SeasonLabel {season} />
-              <div class="mt-1 space-y-1">
-                {#each stock as item, i (i)}
-                  <div
-                    class="flex flex-col gap-0.5 rounded bg-muted/40 px-2 py-1"
-                  >
-                    <MapItemLink
-                      itemId={item.itemId}
-                      itemName={item.itemName}
-                      tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
-                      imageAvailable={itemIconPaths?.[item.itemId]}
-                      quality={item.quality}
-                      onSelect={onSelectItem}
-                    />
-                    <span class="shrink-0 text-muted-foreground">
-                      {formatNumber(item.price)}
-                      {#if item.currencyItemId && item.currencyItemName}
-                        <MapItemLink
-                          itemId={item.currencyItemId}
-                          itemName={item.currencyItemName}
-                          onSelect={onSelectItem}
-                        />
-                      {:else}g{/if}
-                    </span>
-                  </div>
-                {/each}
-              </div>
-            </div>
-          {/if}
-        {/each}
-      </div>
-    {/if}
-  {/if}
-
   {#if entity.type === "portal"}
     <PortalDetails
       portal={entity}
@@ -1035,144 +771,5 @@
 
   {#if entity.type === "trap"}
     <TrapDetails trap={entity} />
-  {/if}
-
-  <!-- Altar Section -->
-  {#if entity.type === "altar"}
-    {@const altar = entity as AltarMapEntity}
-    {#if altar.minLevel > 0}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Level</span>
-        <span>{altar.minLevel}+</span>
-      </div>
-    {/if}
-    <div class="flex justify-between">
-      <span class="text-muted-foreground">Waves</span>
-      <span>{altar.totalWaves}</span>
-    </div>
-    {#if altar.activationItemName && altar.activationItemId}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Requires</span>
-        <MapItemLink
-          itemId={altar.activationItemId}
-          itemName={altar.activationItemName}
-          tooltipHtml={null}
-          onSelect={onSelectItem}
-        />
-      </div>
-    {:else if altar.activationItemName}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Requires</span>
-        <span>{altar.activationItemName}</span>
-      </div>
-    {/if}
-
-    <!-- Boss names prominently -->
-    {#if altar.finalBossNames.length > 0}
-      <div class="mt-1 rounded bg-red-500/20 px-2 py-1">
-        <span class="text-red-400">Boss: </span>
-        {#each altar.finalBossNames as bossName, i (i)}{#if i > 0},&nbsp;{/if}{#if altar.finalBossIds[i]}<button
-              type="button"
-              onclick={() => onSelectMonster(altar.finalBossIds[i])}
-              onmouseenter={() => onHoverMonster?.(altar.finalBossIds[i])}
-              onmouseleave={() => onHoverMonster?.(null)}
-              class="cursor-pointer text-red-200 underline hover:opacity-80"
-            >
-              {bossName}
-            </button>{:else}<span class="text-red-200">
-              {bossName}
-            </span>{/if}{/each}
-      </div>
-    {/if}
-
-    <!-- Event radius info -->
-    {#if altar.radiusEvent > 0}
-      <div class="flex items-center gap-2 border-t pt-2">
-        <span
-          class="inline-block h-2 w-2 rounded-full border border-orange-400 bg-orange-400/20"
-        ></span>
-        <span class="text-muted-foreground">
-          Event radius {altar.radiusEvent} yd
-        </span>
-      </div>
-    {/if}
-    {#if altar.eventSpawnPositions.length > 0}
-      <div class="flex items-center gap-2">
-        <span
-          class="inline-block h-2 w-2 rounded-full border border-orange-900 bg-orange-400"
-        ></span>
-        <span class="text-muted-foreground">Monster Spawn Points</span>
-      </div>
-    {/if}
-
-    <!-- Rewards by tier (lazy-loaded) -->
-    {#if isLoading}
-      <div
-        aria-hidden="true"
-        class="py-2 text-center text-sm text-muted-foreground"
-      >
-        Loading...
-      </div>
-    {:else if altarDetails && altarDetails.rewards.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">
-          Rewards
-        </div>
-        <div class="space-y-2">
-          {#each altarDetails.rewards as reward (reward.tier)}
-            <div>
-              <MapItemLink
-                itemId={reward.itemId}
-                itemName={reward.itemName}
-                tooltipHtml={itemIconPaths ? reward.tooltipHtml : null}
-                imageAvailable={itemIconPaths?.[reward.itemId]}
-                quality={reward.quality}
-                class="truncate"
-                onSelect={onSelectItem}
-              />
-              <div class="text-sm text-muted-foreground">
-                {formatAltarRewardTier(reward.tier, reward, reward.maxLevel)}
-                {#if reward.dropRate !== null}
-                  · {formatPercent(reward.dropRate, {
-                    decimals: 1,
-                    trailingZeros: true,
-                  })}
-                {/if}
-              </div>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-
-    <!-- Boss bestiary drops (lazy-loaded) -->
-    {#if altarDetails && altarDetails.bossDrops.length > 0}
-      {#each altarDetails.bossDrops as bossDrop (bossDrop.monsterId)}
-        <div class="border-t pt-2">
-          <div class="mb-1 text-sm font-medium text-muted-foreground">
-            <button
-              type="button"
-              onclick={() => onSelectMonster(bossDrop.monsterId)}
-              onmouseenter={() => onHoverMonster?.(bossDrop.monsterId)}
-              onmouseleave={() => onHoverMonster?.(null)}
-              class="cursor-pointer underline hover:opacity-80"
-            >
-              {bossDrop.monsterName}
-            </button>
-            Drops
-          </div>
-          <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-            {#each bossDrop.drops as drop, i (i)}
-              <LootRow {drop} {itemIconPaths} {onSelectItem} />
-            {/each}
-          </div>
-        </div>
-      {/each}
-    {/if}
-  {/if}
-
-  <!-- Crafting Station Section -->
-  {#if entity.type === "alchemy_table" || entity.type === "crafting_station" || entity.type === "scribing_table"}
-    <!-- Nothing extra needed - name and zone shown in header -->
   {/if}
 </PopupCard>
