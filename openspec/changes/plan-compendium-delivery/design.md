@@ -27,7 +27,7 @@ Ship a proven repair independently if gate automation is still under constructio
 | 9 | [Zoom controls](../add-map-zoom-controls/tasks.md) and [error pages](../add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
 | 10 | [Unique titles](../distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
 
-The local P1 implementation remains separate from production. Run the signed release check before promotion. After deployment verify recovery status, the published data projection, the source index and Known Bugs assets. Preserve the observed build separately from the review date on future game updates.
+P1 shipped on 21 December 2026. See the [release record](tasks.md) for production checks. Keep the Wandering Merchant purchase unverified until a natural offer permits a separate transaction test. Preserve the observed build separately from the review date on future game updates.
 
 ## P2 · Consolidate without changing answers
 
