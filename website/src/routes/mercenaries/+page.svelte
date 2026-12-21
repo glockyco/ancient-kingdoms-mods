@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
@@ -428,6 +429,7 @@
                 Total veteran points do not change a Bard's active-song limit.
               </span>
             </p>
+            <GameBugNote id="mercenary-energy" />
             <!-- Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard and Necromancer skill ranks have a minimum of 1, and every skill has its own maximum rank. -->
             <div id="skill-ranks">
               <Calculation calculation={rankCalculation} />

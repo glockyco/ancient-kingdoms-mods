@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import Package from "@lucide/svelte/icons/package";
@@ -193,12 +194,12 @@
           <span class="block">
             Move an equipped bag into base inventory before changing it.
           </span>
-          <span class="block">
-            <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot; docs/game-bugs/moving-the-only-backpack-into-its-first-storage-slot-hides-it.md — observed defect hides the only bag after dropping it in extension slot 24. -->
-            Because of a game defect, dropping your only equipped bag onto the first
-            backpack storage slot hides it from both inventory windows. Do not move
-            it there.
-          </span>
+          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — the guard excludes the first extended slot. -->
+          <GameBugNote id="backpack">
+            Keep your only equipped bag out of its first storage slot. In an
+            earlier build this move hid the bag from both windows. The current
+            outcome is unconfirmed.
+          </GameBugNote>
         </li>
       </ul>
 
@@ -1084,8 +1085,7 @@
       </p>
       {#if data.dungeonRefusedPotions.length > 0}
         <!-- Source: server-scripts/PotionItem.cs:Use; UsableItem.cs:Use — the refusal comes after invisibility ends. -->
-        <!-- Runtime verification: docs/game-bugs/refused-dungeon-potion-ends-invisibility.md -->
-        <p>
+        <GameBugNote id="dungeon-potions">
           {#each data.dungeonRefusedPotions as potion, index (potion.id)}{index >
             0
               ? ", "
@@ -1096,7 +1096,7 @@
           dungeons, and trying to drink {data.dungeonRefusedPotions.length === 1
             ? "it"
             : "one"} there ends invisibility.
-        </p>
+        </GameBugNote>
       {/if}
       <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->
       <p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
     compareRecommendedLevels,
@@ -1657,6 +1658,11 @@
             tooltipHtml={data.item.tooltip_html}
             visualAsset={data.visualAsset}
           />
+          {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
+            <GameBugNote id="fisherman-slots" />
+          {:else if data.item.id === "beryllium_pickaxe"}
+            <GameBugNote id="pickaxe-spelling" />
+          {/if}
         </Card.Content>
       </Card.Root>
     {/if}

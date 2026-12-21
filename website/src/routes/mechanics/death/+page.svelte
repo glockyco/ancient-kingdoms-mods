@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import Seo from "#lib/components/Seo.svelte";
@@ -181,11 +182,8 @@
         </div>
         <Calculation calculation={deathRecovery()} />
         <!-- Source: server-scripts/Player.cs:15919-15920; server-scripts/EnergyResource.cs:22-36 — restored Mana uses maximum Health, capped by maximum Mana. -->
-        <!-- Observed: docs/game-bugs/resurrection-restores-mana-from-maximum-health.md — both live resurrection trials restore Mana from maximum Health. -->
-        <p>
-          Rage is unchanged. The Mana amount uses maximum Hit Points because of
-          a game defect.
-        </p>
+        <p>Rage is unchanged.</p>
+        <GameBugNote id="resurrection" />
         <!-- Source: server-scripts/TargetHealSkill.cs:CorrectedTarget — Resurrection can target player remains or dead mercenaries. -->
         <p>
           <span class="block">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -703,13 +704,12 @@
           points plus your learned veteran ranks.
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints; server-scripts/Experience.cs:max — two-point ranks count and refund only one point. -->
-        <!-- Observed: docs/game-bugs/two-point-veteran-skills-lose-points-and-progression.md — two-point ranks lower VT and XP cost; paid resets lose the second point. -->
-        <p class="text-sm text-muted-foreground">
+        <GameBugNote id="veteran-points">
           Your total includes only 1 point per learned veteran skill rank, even
-          if the rank costs 2 points. This bug lowers your total by 1 for each
+          if the rank costs 2 points. This lowers your total by 1 for each
           2-point rank you learn and cuts the next point's XP cost by
           20&#8239;000 XP. Resetting refunds only 1 of the 2 points.
-        </p>
+        </GameBugNote>
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2593-2624 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}

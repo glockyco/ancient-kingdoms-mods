@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { resolve } from "$app/paths";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
@@ -531,6 +532,18 @@
             {@html convertTooltip(data.gameTooltip)}
           </div>
         {/if}
+        {#if skill.id === "shadowstrike"}
+          <GameBugNote id="shadowstrike">
+            The game tooltip overstates the offhand contribution. Use the
+            calculated effect above.
+          </GameBugNote>
+        {:else if skill.id === "light_of_the_heavens"}
+          <GameBugNote id="cleric-healing" />
+        {:else if skill.id === "resurrection"}
+          <GameBugNote id="resurrection" />
+        {:else if skill.id === "slam"}
+          <GameBugNote id="guide-timing" />
+        {/if}
       </Card.Content>
     </Card.Root>
   {/if}
@@ -637,18 +650,13 @@
         </dl>
         {#if losesVeteranPoints}
           <!-- Source: server-scripts/PlayerSkills.cs:2525-2535,2593-2637,3255-3258,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
-          <!-- Runtime verification: docs/game-bugs/two-point-veteran-skills-lose-points-and-progression.md -->
-          <p
-            class="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-          >
+          <GameBugNote id="veteran-points">
             Each rank costs {formatNumber(skill.required_skill_points)} veteran points,
-            but a game defect counts it as 1 point toward your Veteran Level and the
-            next veteran point's experience cost. A token reset refunds 1 point per
-            rank, so each reset loses {formatNumber(
-              skill.required_skill_points - 1,
-            )}
+            but the game counts it as 1 point toward your Veteran Level and the next
+            veteran point's experience cost. A token reset refunds 1 point per rank,
+            so each reset loses {formatNumber(skill.required_skill_points - 1)}
             {skill.required_skill_points - 1 === 1 ? "point" : "points"} per rank.
-          </p>
+          </GameBugNote>
         {/if}
       </Card.Content>
     </Card.Root>
