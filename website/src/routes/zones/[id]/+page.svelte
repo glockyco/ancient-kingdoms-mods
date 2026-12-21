@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import type {
     ZoneNpc,
@@ -152,6 +153,7 @@
       size: 110,
     },
     ...createRespawnColumns<ZoneMonster>(),
+    mapColumn,
   ];
 
   // Altar column definitions
@@ -172,6 +174,7 @@
       header: "Waves",
       size: 150,
     },
+    mapColumn,
   ];
 
   // NPC column definitions
@@ -188,6 +191,7 @@
         return filterValue.some((v) => roleKeys.includes(v));
       },
     },
+    mapColumn,
   ];
 
   // Chest column definitions
@@ -231,6 +235,7 @@
       header: "Respawn",
       size: 100,
     },
+    mapColumn,
   ];
 
   const trapColumns: ColumnDef<ZoneTrap>[] = [
@@ -247,6 +252,7 @@
       minSize: 280,
       accessorFn: (row) => row.name,
     },
+    mapColumn,
   ];
 
   // Derive unique roles from the NPCs in this zone for filtering
@@ -301,7 +307,9 @@
   row: Row<ZoneMonster>;
 })}
   {@const hasVariance = row.original.level_min !== row.original.level_max}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="monster" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex min-w-0 items-center gap-1.5">
       <EntityLink
         href="/monsters/{row.original.id}"
@@ -374,7 +382,9 @@
   cell: Cell<ZoneAltar, unknown>;
   row: Row<ZoneAltar>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="altar" row={row.original} />
+  {:else if cell.column.id === "name"}
     <span>{row.original.name}</span>
   {:else if cell.column.id === "required_activation_item_name"}
     {#if row.original.required_activation_item_id && row.original.required_activation_item_name}
@@ -421,7 +431,9 @@
   cell: Cell<ZoneNpc, unknown>;
   row: Row<ZoneNpc>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="npc" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex min-w-0 items-center gap-1.5">
       <EntityLink
         href="/npcs/{row.original.id}"
@@ -465,7 +477,13 @@
   cell: Cell<ZoneChest, unknown>;
   row: Row<ZoneChest>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap
+      entityType="chest"
+      row={row.original}
+      name={`Chest in ${data.zone.name}`}
+    />
+  {:else if cell.column.id === "name"}
     <a
       href="/chests/{row.original.id}"
       aria-label={`Chest in ${data.zone.name}`}
@@ -550,7 +568,9 @@
   cell: Cell<ZoneTrap, unknown>;
   row: Row<ZoneTrap>;
 })}
-  {#if cell.column.id === "effect"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="trap" row={row.original} />
+  {:else if cell.column.id === "effect"}
     <TrapEffect
       effectSkillId={row.original.effect_skill_id}
       effectSkillName={row.original.effect_skill_name}
