@@ -493,6 +493,37 @@ try {
     });
   }
   await check(
+    "encoded filters retain unrelated keys and fragments after Back",
+    async (page) => {
+      await page.goto(
+        "/items?items.search=iron%20ore&amp;items.hide=class&statsPanel=1&tag=keep#catalog",
+      );
+      async function verify() {
+        const link = page.locator('tbody a[href$="/items/iron_ore"]').first();
+        await link.waitFor();
+        const url = new URL(page.url());
+        assert.equal(url.hash, "#catalog");
+        assert.equal(url.searchParams.get("items.search"), "iron ore");
+        assert.equal(url.searchParams.get("items.hide"), "class");
+        assert.equal(url.searchParams.get("tag"), "keep");
+        assert.equal(url.searchParams.get("statsPanel"), "1");
+        assert.equal(
+          await page.getByPlaceholder("Search items...").inputValue(),
+          "iron ore",
+        );
+        return link;
+      }
+      const link = await verify();
+      await link.click();
+      await page.waitForURL("**/items/iron_ore");
+      await page.goBack();
+      await verify();
+      await page.goForward();
+      await page.waitForURL("**/items/iron_ore");
+    },
+  );
+
+  await check(
     "stale comparison stats in shared and saved item filters",
     async (page) => {
       const ready = async () => {
@@ -536,6 +567,62 @@ try {
         "mana_bonus;all",
       );
     },
+  );
+
+  await check(
+    "typing, sorting and paging retain the shared URL across reload",
+    async (page) => {
+      const warnings = [];
+      page.on("console", (msg) => {
+        if (/history\.(replaceState|pushState)/.test(msg.text()))
+          warnings.push(msg.text());
+      });
+      await page.goto("/items?tag=keep#catalog");
+      const search = page.getByPlaceholder("Search items...");
+      await page
+        .getByText("Item filters ready.", { exact: true })
+        .waitFor({ state: "attached" });
+      await search.fill("a");
+      await page.waitForURL(
+        (url) => url.searchParams.get("items.search") === "a",
+      );
+      await page
+        .locator("th")
+        .filter({ hasText: /^\s*Name\s*$/ })
+        .getByRole("button")
+        .first()
+        .click();
+      await page.waitForURL((url) => url.searchParams.has("items.sort"));
+      await page.getByLabel("Go to next page", { exact: true }).first().click();
+      await page.waitForURL(
+        (url) => url.searchParams.get("items.page") === "2",
+      );
+      const shared = new URL(page.url());
+      assert.equal(shared.searchParams.get("tag"), "keep");
+      assert.equal(shared.hash, "#catalog");
+      const first = page.locator('tbody a[href*="/items/"]').first();
+      const href = await first.getAttribute("href");
+      await page.reload();
+      await page
+        .getByText("Item filters ready.", { exact: true })
+        .waitFor({ state: "attached" });
+      assert.equal(page.url(), shared.href);
+      assert.equal(await first.getAttribute("href"), href);
+      assert.equal(await search.inputValue(), "a");
+      assert.deepEqual(warnings, []);
+    },
+  );
+
+  await check(
+    "filtered links keep static item navigation without scripts",
+    async (page) => {
+      await page.goto("/items?items.search=iron%20ore&tag=keep#catalog");
+      await page.locator('tbody a[href*="/items/"]').first().waitFor();
+      await page.locator('a[href="/items/page/2"]').first().click();
+      await page.waitForURL("**/items/page/2");
+      assert.equal(await page.locator("tbody tr").count(), 20);
+    },
+    { javaScriptEnabled: false },
   );
 
   await check("Items search after repeated failures", async (page) => {

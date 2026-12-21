@@ -1,18 +1,42 @@
-/**
- * Get normalized URL search string.
- * Fixes HTML entity encoding from shared links where & becomes &amp;
- * (Steam discussion forums HTML-encode URLs in post text, so copy-pasted
- * links arrive with &amp; as a literal 5-char sequence instead of &.)
- * Also cleans up the browser URL bar so re-sharing the link works correctly.
- *
- * Must only be called in browser context (onMount, afterNavigate, $effect).
- */
+import { goto } from "$app/navigation";
+import { page } from "$app/state";
+import { untrack } from "svelte";
+
+// A table and its stat panel may both restore preferences in one render.
+// Build on the pending URL until the router has applied the replacement.
+let pending: { from: string; url: URL } | undefined;
+
+export function replacePageUrl(update: (url: URL) => void): void {
+  const from = window.location.href;
+  const previous = pending?.from === from ? pending.url.href : from;
+  const url = new URL(previous);
+  update(url);
+  if (url.href === previous) return;
+  const request = { from, url };
+  pending = request;
+  queueMicrotask(async () => {
+    if (pending !== request) return;
+    try {
+      if (window.location.href !== from || url.href === from) return;
+      // eslint-disable-next-line svelte/no-navigation-without-resolve -- derived from the current browser URL
+      await goto(url, {
+        shallow: true,
+        replace: true,
+        state: untrack(() => page.state),
+      });
+    } finally {
+      if (pending === request) pending = undefined;
+    }
+  });
+}
+
+/** Steam links can contain literal HTML-escaped separators. Normalize before
+ * parsing, and keep the router's history entry intact when sharing again. */
 export function getNormalizedUrlSearch(): string {
-  let search = window.location.search;
-  if (search.includes("&amp;")) {
-    search = search.replaceAll("&amp;", "&");
-    const cleanUrl = window.location.pathname + search + window.location.hash;
-    window.history.replaceState(null, "", cleanUrl);
-  }
-  return search;
+  const search = window.location.search;
+  if (!search.includes("&amp;")) return search;
+  replacePageUrl((url) => {
+    url.search = url.search.replaceAll("&amp;", "&");
+  });
+  return search.replaceAll("&amp;", "&");
 }

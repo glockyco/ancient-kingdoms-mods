@@ -2,7 +2,7 @@
   import type { RowData } from "@tanstack/table-core";
   import { onMount, tick, untrack } from "svelte";
   import { afterNavigate } from "$app/navigation";
-  import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
+  import { getNormalizedUrlSearch, replacePageUrl } from "#lib/utils/url.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import { parseTableUrlState } from "./url-state";
   import {
@@ -337,24 +337,26 @@
     // Also save to localStorage
     saveToStorage();
 
-    const newUrl = tablePageUrl(
-      new URL(window.location.href),
-      urlKey,
-      {
-        search: globalFilter,
-        filters: columnFilters,
-        visibility: columnVisibility,
-        pagination,
-        sorting,
-      },
-      {
-        visibility: initialColumnVisibility,
-        sorting: initialSorting,
-        pageSize,
-      },
-      crawlable,
-    );
-    window.history.replaceState(history.state, "", newUrl);
+    replacePageUrl((url) => {
+      const newUrl = tablePageUrl(
+        url,
+        urlKey,
+        {
+          search: globalFilter,
+          filters: columnFilters,
+          visibility: columnVisibility,
+          pagination,
+          sorting,
+        },
+        {
+          visibility: initialColumnVisibility,
+          sorting: initialSorting,
+          pageSize,
+        },
+        crawlable,
+      );
+      url.href = new URL(newUrl, url).href;
+    });
   }
 
   function readUrlState() {
