@@ -1,5 +1,6 @@
 <script lang="ts">
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
@@ -88,7 +89,21 @@
 
   <h1 class="text-4xl font-bold">Inventory Mechanics</h1>
 
-  <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
+  <div id="contents" tabindex="-1" class="scroll-mt-4">
+    <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
+  </div>
+
+  {#snippet returnToContents()}
+    <div class="px-4">
+      <a
+        href="#contents"
+        class="reference-link inline-flex min-h-8 items-center gap-1 text-sm"
+      >
+        <ArrowUp class="size-4" aria-hidden="true" />
+        Back to contents
+      </a>
+    </div>
+  {/snippet}
 
   <Card.Root id="overview" class="bg-muted/30">
     <Card.Header>
@@ -124,6 +139,7 @@
         </table>
       </ScrollRegion>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="backpacks" class="bg-muted/30">
@@ -291,6 +307,7 @@
         <p class="text-sm text-muted-foreground">No backpack data found.</p>
       {/if}
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="bank" class="bg-muted/30">
@@ -364,6 +381,7 @@
         </table>
       </ScrollRegion>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="house-chests" class="bg-muted/30">
@@ -562,6 +580,7 @@
         {/if}
       </div>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="item-movement" class="bg-muted/30">
@@ -609,6 +628,7 @@
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
   <Card.Root id="merchants" class="bg-muted/30">
     <Card.Header>
@@ -681,6 +701,7 @@
       </p>
       <Calculation calculation={repairCost(data.repairRates)} />
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="loot" class="bg-muted/30">
@@ -736,6 +757,7 @@
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="equipment-templates" class="bg-muted/30">
@@ -810,6 +832,7 @@
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="durability-and-repair" class="bg-muted/30">
@@ -906,6 +929,7 @@
         cover carried gear and show the repair price.
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="armor-sets" class="bg-muted/30">
@@ -962,6 +986,7 @@
         </span>
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="consumables" class="bg-muted/30">
@@ -1084,5 +1109,6 @@
         </span>
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 </div>

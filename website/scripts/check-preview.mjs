@@ -732,6 +732,54 @@ try {
     { javaScriptEnabled: false },
   );
 
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Inventory return to contents, scripts " + javaScriptEnabled,
+      async (page) => {
+        await page.goto("/mechanics/inventory#consumables");
+        if (javaScriptEnabled)
+          await page.waitForFunction(() => window.__sitebooted);
+        const contents = page.getByRole("navigation", {
+          name: "Page sections",
+        });
+        const links = contents.getByRole("link");
+        const targets = await links.evaluateAll((nodes) =>
+          nodes.map((link) => link.hash),
+        );
+        assert.equal(targets.length, 11);
+        for (const id of targets) {
+          const back = page
+            .locator(id)
+            .getByRole("link", { name: "Back to contents" });
+          assert.equal(await back.getAttribute("href"), "#contents");
+        }
+        const back = page
+          .locator("#consumables")
+          .getByRole("link", { name: "Back to contents" });
+        await back.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/inventory#contents");
+        await page.keyboard.press("Tab");
+        assert.ok(
+          await links.first().evaluate((el) => el.matches(":focus-visible")),
+        );
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/inventory#backpacks");
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      },
+      {
+        javaScriptEnabled,
+        viewport: { width: 320, height: 480 },
+        colorScheme: javaScriptEnabled ? "light" : "dark",
+      },
+    );
+  }
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
