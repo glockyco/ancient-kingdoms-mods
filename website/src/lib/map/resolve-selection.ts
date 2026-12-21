@@ -27,6 +27,8 @@ import {
 
 /** Physical entity popup - entity object available */
 interface EntityPopup {
+  /** Direct activation identifies a placement even when the URL names a group. */
+  pickedPlacement?: boolean;
   type: "entity";
   entity: AnyMapEntity;
 }

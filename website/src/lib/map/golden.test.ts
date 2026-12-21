@@ -216,31 +216,65 @@ describe("map golden invariants", () => {
     expect(discovery.props.pickable).toBe(true);
   });
 
-  test("partitions each NPC spawn into one marker layer", () => {
-    const npc = (id: string, isNotable: boolean): NpcMapEntity => ({
-      id,
-      type: "npc",
-      name: id,
-      season: null,
-      position: [1, 2],
-      zoneId: "zone",
-      zoneName: "Zone",
-      roleBitmask: 1,
-      isNotable,
-      renewalDungeonName: null,
-      renewalDungeonZoneId: null,
-      isWorldBossReset: false,
-      isPatrolling: false,
-      patrolWaypoints: null,
-      moveDistance: 0,
-      questCount: 0,
-      itemsSoldCount: 0,
-      hasTeleport: false,
-      teleportDestName: null,
-      teleportZoneId: null,
-      teleportDestination: null,
-      teleportPrice: 0,
+  const npc = (id: string, isNotable: boolean): NpcMapEntity => ({
+    id,
+    type: "npc",
+    name: id,
+    season: null,
+    position: [1, 2],
+    zoneId: "zone",
+    zoneName: "Zone",
+    roleBitmask: 1,
+    isNotable,
+    renewalDungeonName: null,
+    renewalDungeonZoneId: null,
+    isWorldBossReset: false,
+    isPatrolling: false,
+    patrolWaypoints: null,
+    moveDistance: 0,
+    questCount: 0,
+    itemsSoldCount: 0,
+    hasTeleport: false,
+    teleportDestName: null,
+    teleportZoneId: null,
+    teleportDestination: null,
+    teleportPrice: 0,
+  });
+  test("the fallback keeps one hollow outline on a hidden selected placement", () => {
+    const picked = npc("picked", true);
+    const duplicate = npc("same-position", false);
+    const layers: StubLayer[] = createLayers({
+      filtered: emptyFilteredData,
+      visibility: getDefaultLayerVisibility(),
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: null,
+      focusedZoneId: null,
+      selectedEntity: picked,
+      selectionData: [picked, duplicate],
+      hoverSelectionData: [duplicate],
+      relatedEntities: [duplicate],
     });
+    const props = (id: string) =>
+      layers.find((layer) => layer.id === id)?.props;
+    expect(props("selected-marker")).toMatchObject({
+      data: [picked],
+      pickable: false,
+    });
+    expect(props("primary-selection-highlight")).toMatchObject({
+      data: [picked],
+      filled: false,
+      stroked: true,
+      pickable: false,
+      radiusUnits: "pixels",
+    });
+    for (const id of ["selection", "hover", "related"]) {
+      expect(props(id + "-highlight")?.data).toEqual([]);
+    }
+  });
+
+  test("partitions each NPC spawn into one marker layer", () => {
     const data = {
       monsters: [],
       npcs: [npc("ordinary", false), npc("notable", true)],

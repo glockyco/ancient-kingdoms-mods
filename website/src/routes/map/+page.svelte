@@ -151,6 +151,7 @@
   let hovered = $state.raw<ResolvedSelection | null>(null);
 
   // Selected entity (for popup display)
+  let pickedPlacement = $state(false);
   let selectedEntity = $state.raw<AnyMapEntity | null>(null);
   let discoveryArea = $state<[number, number][] | null>(null);
 
@@ -218,6 +219,8 @@
     itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
+    pickedPlacement =
+      resolved.popup?.type === "entity" && !!resolved.popup.pickedPlacement;
     selectedEntity = null;
     selectedZone = null;
     selectedEntityId = null;
@@ -305,7 +308,14 @@
     visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
   );
   const band = $derived(zoomBand(currentViewState.zoom));
-  const layout = $derived(layoutMarkers(enabledMarkers, band, selectedEntity));
+  // A group lookup needs a representative for details, but no arbitrary
+  // primary pin or placement-specific decorations.
+  const primaryPlacement = $derived(
+    pickedPlacement || selectionData.length === 1 ? selectedEntity : null,
+  );
+  const layout = $derived(
+    layoutMarkers(enabledMarkers, band, primaryPlacement),
+  );
   let localMarkers = $state.raw<ViewportMarker[] | null>(null);
   let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
@@ -478,7 +488,7 @@
       patrolPathData,
       relatedEntities,
       relationArcData,
-      selectedEntity,
+      selectedEntity: primaryPlacement,
       selectedZone,
       hoverSelectionData,
       hoverZone,
@@ -583,7 +593,10 @@
       markerIdentity(entity).entityId,
       entityData,
     );
-    if (resolved.popup?.type === "entity") resolved.popup.entity = entity;
+    if (resolved.popup?.type === "entity") {
+      resolved.popup.entity = entity;
+      resolved.popup.pickedPlacement = true;
+    }
     applySelection(resolved);
   }
 
@@ -1056,7 +1069,7 @@
           patrolPathData,
           relatedEntities: EMPTY_SELECTION,
           relationArcData: EMPTY_RELATION_ARCS,
-          selectedEntity,
+          selectedEntity: primaryPlacement,
           selectedZone,
           hoverSelectionData: EMPTY_SELECTION,
           hoverZone: null,
