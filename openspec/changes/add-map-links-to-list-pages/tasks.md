@@ -18,3 +18,5 @@
 ## 4. Preserve list context on return
 
 - [ ] 4.1 Exercise filtered monster, NPC and quest round trips with keyboard and touch. Check an unmapped row, a turn-in-only quest and existing Mining links against the built site.
+
+- [ ] 4.2 Cover the shared list pagination loaders and static second pages wherever published. On phones, ensure the new Map action clears both the sticky name and the fade during keyboard navigation. Retain one link per eligible row, independent of the detail link. Check that the selected table page, sort, search and fragment survive the map round trip.
