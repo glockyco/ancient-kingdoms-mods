@@ -247,7 +247,7 @@
           {#if data.predecessors.length === 1}
             <a
               href="/quests/{data.predecessors[0].id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               data-sveltekit-preload-data="hover"
             >
               &larr; {data.predecessors[0].name}
@@ -255,7 +255,7 @@
           {:else if data.predecessors.length > 1}
             <a
               href="/quests/{data.predecessors[0].id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               data-sveltekit-preload-data="hover"
             >
               &larr; {data.predecessors[0].name}
@@ -269,7 +269,7 @@
           {#if data.successors.length === 1}
             <a
               href="/quests/{data.successors[0].id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               data-sveltekit-preload-data="hover"
             >
               {data.successors[0].name} &rarr;
@@ -280,7 +280,7 @@
             </span>
             <a
               href="/quests/{data.successors[0].id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               data-sveltekit-preload-data="hover"
             >
               {data.successors[0].name} &rarr;
@@ -389,7 +389,7 @@
                     in
                     <a
                       href="/zones/{data.startNpc.zone_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {data.startNpc.zone_name}
                     </a>
@@ -420,7 +420,7 @@
                       in
                       <a
                         href="/zones/{data.endNpc.zone_id}"
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="reference-link"
                       >
                         {data.endNpc.zone_name}
                       </a>
@@ -454,10 +454,7 @@
                 {#if npc.zone_name}
                   <span class="text-muted-foreground">
                     in
-                    <a
-                      href="/zones/{npc.zone_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/zones/{npc.zone_id}" class="reference-link">
                       {npc.zone_name}
                     </a>
                   </span>
@@ -624,7 +621,7 @@
                 </Badge>
                 <a
                   href="/professions/{profession.profession_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {profession.name}
                 </a>
@@ -673,7 +670,7 @@
                     in
                     <a
                       href="/zones/{data.endNpc.zone_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {data.endNpc.zone_name}
                     </a>
@@ -694,7 +691,7 @@
                   <span class="text-muted-foreground">in</span>
                   <a
                     href="/zones/{data.quest.discovered_location_zone.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {data.quest.discovered_location_zone.name}
                   </a>
@@ -762,7 +759,7 @@
                     <span class="text-muted-foreground">
                       (more with <a
                         href={virtueHref("honesty")}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="reference-link"
                       >
                         Honesty
                       </a>)

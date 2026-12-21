@@ -144,10 +144,7 @@
           </div>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Each drop gives one of
-            <a
-              href="#treasure-maps"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#treasure-maps" class="reference-link">
               {formatNumber(data.treasureMaps.length)} treasure maps
             </a>, and each treasure map leads to a Buried Treasure Chest.
           </p>
@@ -222,10 +219,7 @@
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             Each chest gives up to {data.buriedChestRewardLimit} unique rewards. Treasure
             Hunter
-            <a
-              href="#calculator"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#calculator" class="reference-link">
               improves the chance
             </a> that those rewards include relics.
           </p>
@@ -327,7 +321,7 @@
                   {#if reward.relic_buff_id}
                     <a
                       href="/skills/{reward.relic_buff_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
+                      class="reference-link"
                     >
                       {reward.relic_buff_name ||
                         reward.relic_buff_id.replace(/_/g, " ")}
@@ -404,7 +398,7 @@
                 <td class="p-3">
                   <a
                     href="/zones/{map.destination_zone_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="reference-link"
                   >
                     {map.destination_zone_name}
                   </a>

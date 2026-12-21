@@ -71,7 +71,7 @@
           : ", "
         : ""}<a
         href={resolve("/npcs/[id]", { id: vendor.id })}
-        class="text-blue-600 hover:underline dark:text-blue-400"
+        class="reference-link"
       >
         {vendor.name}
       </a>{/each}.

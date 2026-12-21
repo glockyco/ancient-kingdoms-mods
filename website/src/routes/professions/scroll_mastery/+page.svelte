@@ -171,10 +171,7 @@
         <div>
           <div>
             Find a
-            <a
-              href="#scribing-tables"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#scribing-tables" class="reference-link">
               Scribing Table
             </a>.
           </div>
@@ -412,10 +409,7 @@
                   {/if}
                 </td>
                 <td class="p-3">
-                  <a
-                    href="/skills/{recipe.skill_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/skills/{recipe.skill_id}" class="reference-link">
                     {recipe.skill_name}
                   </a>
                   <div class="text-sm text-muted-foreground">
@@ -474,10 +468,7 @@
             {#each data.locations as location (location.id)}
               <tr class="border-t hover:bg-muted/30">
                 <td class="p-3">
-                  <a
-                    href="/zones/{location.zone_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/zones/{location.zone_id}" class="reference-link">
                     {location.zone_name}
                   </a>
                 </td>

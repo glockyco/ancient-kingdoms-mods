@@ -26,14 +26,13 @@
     currentId?: string | null;
   } = $props();
 
-  const link = "text-blue-600 hover:underline dark:text-blue-400";
   const family = $derived(currentId === null ? null : families[0]);
 </script>
 
 {#snippet catalystName()}
   {#if currentId === null}{catalyst.name}{:else}<a
       href={resolve("/items/[id]", { id: catalyst.id })}
-      class={link}
+      class="reference-link"
     >
       {catalyst.name}
     </a>{/if}
@@ -100,7 +99,7 @@
         <a
           {...props}
           href={resolve("/items/[id]", { id: tier.id })}
-          class="flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 {link}"
+          class="flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 reference-link"
         >
           <EntityIcon
             src={tier.icon}

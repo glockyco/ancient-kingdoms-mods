@@ -188,10 +188,7 @@
             {#each data.locations as location (location.id)}
               <tr class="border-t hover:bg-muted/30">
                 <td class="p-3">
-                  <a
-                    href="/zones/{location.zone_id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{location.zone_id}" class="reference-link">
                     {location.zone_name}
                   </a>
                 </td>

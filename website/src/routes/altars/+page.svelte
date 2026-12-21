@@ -116,7 +116,7 @@
   {#if cell.column.id === "name"}
     <a
       href="/altars/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+      class="reference-link whitespace-nowrap"
     >
       {row.original.name}
     </a>
@@ -152,10 +152,7 @@
       />
     {:else if row.original.bossIds.length > 1}
       {#each row.original.bossIds as bossId, i (bossId)}
-        <a
-          href="/monsters/{bossId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-        >
+        <a href="/monsters/{bossId}" class="reference-link whitespace-nowrap">
           {row.original.bossNames[i]}
         </a>{#if i < row.original.bossIds.length - 1},
         {/if}

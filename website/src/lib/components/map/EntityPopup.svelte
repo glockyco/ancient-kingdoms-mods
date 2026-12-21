@@ -1262,7 +1262,7 @@
         <span class="text-muted-foreground">Effect</span>
         <a
           href="/skills/{trap.effectSkillId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline text-right"
+          class="reference-link text-right"
         >
           {trap.effectSkillName}
         </a>
@@ -1273,7 +1273,7 @@
         <span class="text-muted-foreground">Teleports To</span>
         <a
           href="/zones/{trap.teleportZoneId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline text-right"
+          class="reference-link text-right"
         >
           {trap.teleportZoneName}
         </a>

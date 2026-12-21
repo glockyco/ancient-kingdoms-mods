@@ -116,10 +116,7 @@
 
   <p class="mt-6 text-sm text-muted-foreground">
     Reputation ranges from Hated to Exalted. See
-    <a
-      href="/mechanics/reputation"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/mechanics/reputation" class="reference-link">
       how reputation works
     </a> for the tiers and formulas.
   </p>

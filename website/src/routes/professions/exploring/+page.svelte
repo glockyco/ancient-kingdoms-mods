@@ -100,10 +100,7 @@
                 </div>
               </td>
               <td class="p-3">
-                <a
-                  href="/zones/{area.zone_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/zones/{area.zone_id}" class="reference-link">
                   {area.zone_name}
                 </a>
               </td>

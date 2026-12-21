@@ -141,10 +141,7 @@
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>
-        Zone: <a
-          href="/zones/{data.chest.zone_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Zone: <a href="/zones/{data.chest.zone_id}" class="reference-link">
           {data.chest.zone_name}
         </a>
       </span>
@@ -175,19 +172,9 @@
         <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
         <p class="mt-3">
           Without the key, a character who has learned
-          <a
-            href="/skills/lockpicking"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Lockpicking
-          </a>
+          <a href="/skills/lockpicking" class="reference-link"> Lockpicking </a>
           can use
-          <a
-            href="/items/lockpicks"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Lockpicks
-          </a>
+          <a href="/items/lockpicks" class="reference-link"> Lockpicks </a>
           instead. After the chest's reward roll succeeds, each attempt uses one and
           succeeds 20% of the time. A failed attempt still starts the chest's respawn
           timer.

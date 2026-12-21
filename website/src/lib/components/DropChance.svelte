@@ -74,7 +74,7 @@
         {boosted} with
         {#if fatecharm}<a
             href="/items/{fatecharm.id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
             onclick={selectFatecharm}
           >
             {fatecharm.name}

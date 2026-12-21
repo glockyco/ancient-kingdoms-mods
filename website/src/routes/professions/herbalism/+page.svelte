@@ -256,10 +256,7 @@
             {romanNumerals[resource.level] ?? resource.level}
           </div>
           <div class="p-3 border-t">
-            <a
-              href="/gather-items/{resource.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/gather-items/{resource.id}" class="reference-link">
               {resource.name}
             </a>
           </div>

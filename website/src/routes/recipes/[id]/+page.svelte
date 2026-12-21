@@ -128,7 +128,7 @@
         You choose how many arrows to make, up to 999. Each ore or reagent tips
         up to 100 of them. See <a
           href="/mechanics/crafting#arrows"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           how arrow upgrades work
         </a>.

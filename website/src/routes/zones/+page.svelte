@@ -171,10 +171,7 @@
       {/if}
     </div>
   {:else if cell.column.id === "name"}
-    <a
-      href="/zones/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.id}" class="reference-link">
       {row.original.name}
     </a>
   {:else if cell.column.id === "level_range"}
