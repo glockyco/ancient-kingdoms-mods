@@ -12,6 +12,14 @@ test("physical overview eligibility matches the full published marker sets", asy
     rows: readonly T[],
     key: (row: T) => string,
   ) => new Set(rows.filter((r) => r.position !== null).map(key));
+  const groups = Array.from(
+    new Set(map.gathering.map((r) => r.selectionGroupId)),
+    (id) => ({ id }),
+  );
+  const listed = withLocations(db, "resource", groups);
+  expect(
+    new Set(listed.filter((row) => row.hasMap).map((row) => row.id)),
+  ).toEqual(visible(map.gathering, (r) => r.selectionGroupId));
   const npcs = visible(map.npcs, (n) => n.id);
   const memberships = db
     .prepare<[], { quest_id: string; npc_id: string }>(

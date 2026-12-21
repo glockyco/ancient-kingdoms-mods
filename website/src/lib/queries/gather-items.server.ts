@@ -1,3 +1,4 @@
+import { fishingSpotBaseId } from "#lib/utils/fishing-spot.ts";
 import type Database from "better-sqlite3";
 import { getDb, query } from "#lib/db.server.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
@@ -128,7 +129,7 @@ export async function getGatherItemsFromDb(
 
       -- Fishing spots, collapsed by stable base id.
       SELECT
-        replace(substr(gr.id, 1, length(gr.id) - 9), '__never__', '') as id,
+        substr(gr.id, 1, length(gr.id) - 9) as id,
         gr.name,
         'Fishing Spot' as type,
         gr.level,
@@ -142,7 +143,7 @@ export async function getGatherItemsFromDb(
       LEFT JOIN items t ON gr.tool_required_id = t.id
       ${resourceAssetJoin}
       WHERE gr.is_fishing_spot = 1
-      GROUP BY replace(substr(gr.id, 1, length(gr.id) - 9), '__never__', ''), gr.name, gr.level, gr.tool_required_id, t.name
+      GROUP BY substr(gr.id, 1, length(gr.id) - 9), gr.name, gr.level, gr.tool_required_id, t.name
 
       UNION ALL
 
@@ -271,13 +272,6 @@ export async function getChestsListFromDb(
 
 export function getChestsList(): Promise<ChestListView[]> {
   return getChestsListFromDb(getDb());
-}
-
-/**
- * Get a gathering resource by ID.
- */
-function fishingSpotBaseId(id: string): string {
-  return id.replace(/_[0-9a-f]{8}$/u, "");
 }
 
 function fishingSpotVariantGlob(baseId: string): string {
@@ -422,7 +416,7 @@ export function getAllResourceDropsFromDb(
     .prepare(
       `SELECT DISTINCT
       CASE
-        WHEN gr.is_fishing_spot = 1 THEN replace(substr(gr.id, 1, length(gr.id) - 9), '__never__', '')
+        WHEN gr.is_fishing_spot = 1 THEN substr(gr.id, 1, length(gr.id) - 9)
         ELSE detail.resource_id
       END as resource_id,
       entry.item_id,
@@ -530,7 +524,7 @@ export function getResourceZonesFromDb(
     .prepare(
       `SELECT DISTINCT
       CASE
-        WHEN gr.is_fishing_spot = 1 THEN replace(substr(gr.id, 1, length(gr.id) - 9), '__never__', '')
+        WHEN gr.is_fishing_spot = 1 THEN substr(gr.id, 1, length(gr.id) - 9)
         ELSE grs.resource_id
       END as resource_id,
       grs.zone_id,
