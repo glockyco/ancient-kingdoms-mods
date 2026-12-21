@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -59,29 +60,15 @@
         You can keep two songs active at once by default.<br />
         A new song at the limit removes the least recently refreshed song and its
         effects.<br />
-        <a
-          href="/skills/polyphony"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Polyphony
-        </a>
+        <a href="/skills/polyphony" class="reference-link"> Polyphony </a>
         removes the limit. Each song still ends when its duration runs out.
       </p>
       <!-- Source: server-scripts/BardVirtuositySkill.cs:IsDamageBonusActive; BardFinalCadenceSkill.cs:HasRequiredSongsActive — both check for at least three active songs. -->
       <p>
-        <a
-          href="/skills/virtuosity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Virtuosity
-        </a>
+        <a href="/skills/virtuosity" class="reference-link"> Virtuosity </a>
         and
-        <a
-          href="#cadence"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Final Cadence
-        </a> need at least three active songs.
+        <a href="#cadence" class="reference-link"> Final Cadence </a> need at least
+        three active songs.
       </p>
       <!-- Source: server-scripts/PlayerSkills.cs:2029-2073,2299-2310,2321-2340,2422-2434 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
       <p>
@@ -90,8 +77,8 @@
         displaces them.
       </p>
 
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[540px] border-collapse text-sm">
+      <ScrollRegion label="Aura recipients">
+        <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border text-foreground">
               <th class="py-2 pr-5 text-left font-medium">Aura</th>
@@ -123,24 +110,18 @@
                 Enemy monsters within the song's range that are in combat with
                 anyone, not only your party. The song reaches a monster within
                 0.5 seconds of it entering range or joining a fight.<br />
-                <a
-                  href="/skills/cacophony"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/skills/cacophony" class="reference-link">
                   Cacophony
                 </a>
                 also hits monsters that are not fighting yet, unless they are
-                <a
-                  href="/mechanics/combat#sleep"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/mechanics/combat#sleep" class="reference-link">
                   asleep
                 </a>. Cacophony can start fights with them.
               </td>
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; Skills.cs:AbsorbWithWards; website/data/compendium.db skills.buff_category — categorized songs apply fresh effects, a Ward song applies once per cast and restores a suspended Ward with time and absorption left, and other songs restore suspended effects. -->
       <p>
@@ -149,13 +130,9 @@
         />
         March of Celerity, Anthem of Focus, Grand Symphony, and Wayfarer's Rhythm
         start fresh instead.<br />
-        <a
-          href="/skills/aegis_aria"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Aegis Aria
-        </a> resumes with the Ward and time it had left. A Ward that is used up or
-        runs out stays gone until your next cast.
+        <a href="/skills/aegis_aria" class="reference-link"> Aegis Aria </a> resumes
+        with the Ward and time it had left. A Ward that is used up or runs out stays
+        gone until your next cast.
       </p>
       <!-- Source: server-scripts/PlayerSkills.cs:BeginBardSong,CompleteBardSongCast; Skills.cs:ApplyFinishedCast — automatic repeats apply a fresh cast and clear attempted recipients. -->
       <p>
@@ -176,10 +153,7 @@
       <!-- Source: server-scripts/BuffSkill.cs:ScaleWithCharisma — songs multiply eligible values by their share of the capped Charisma bonus. -->
       <!-- Source: server-scripts/Skills.cs:GetFinalHealOverTime and BuffSkill.cs:GetDebuffPowerAttribute — songs skip the Wisdom healing bonus and use Charisma before the Intelligence branch. -->
       <p>
-        <a
-          href="/mechanics/character#attributes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/character#attributes" class="reference-link">
           Charisma
         </a>
         normally increases song power by 0.1% per point above 0, up to a 200% bonus.
@@ -196,10 +170,7 @@
   <Card.Root id="cadence" class="bg-muted/30">
     <Card.Header>
       <Card.Title>
-        <a
-          href="/skills/final_cadence"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/skills/final_cadence" class="reference-link">
           Final Cadence
         </a>
       </Card.Title>
@@ -212,8 +183,8 @@
         healing before applying the Melody bonus below.
       </p>
 
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[420px] border-collapse text-sm">
+      <ScrollRegion label="Active song effects">
+        <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border text-foreground">
               <th class="py-2 pr-5 text-left font-medium">Active Songs</th>
@@ -239,13 +210,13 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <Calculation calculation={finalCadenceMelody()} />
       <!-- Source: server-scripts/BardFinalCadenceSkill.cs:Apply; PlayerSkills.cs:GetFinalCadenceSongBonus — the bonus reads the active song count when the cast finishes, and only a player Bard receives it. -->
       <p>
         Melody counts your active songs when the cast finishes. <a
           href="/mercenaries/bard_mercenary"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Bard mercenaries
         </a> receive no Melody bonus.
@@ -254,12 +225,7 @@
       <p>
         Final Cadence hits every monster in range that you could attack, in
         combat or not, except
-        <a
-          href="/mechanics/combat#sleep"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          sleeping
-        </a> ones.
+        <a href="/mechanics/combat#sleep" class="reference-link"> sleeping </a> ones.
       </p>
     </Card.Content>
   </Card.Root>
@@ -269,7 +235,7 @@
       <Card.Title>
         Bard Charm: <a
           href="/skills/verse_of_beguilement"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Verse of Beguilement
         </a>
@@ -290,12 +256,7 @@
       <p>
         Charm's resist chance depends on your level and Charisma, and the
         monster's level and Magic Resist. Read the monster's Magic Resist on its
-        <a
-          href="/monsters"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          monster page
-        </a>.
+        <a href="/monsters" class="reference-link"> monster page </a>.
       </p>
       <Calculation calculation={bardCharmResistance()} />
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; BardCharmSongSkill.cs:GetCharmedDamageMultiplier; uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier — the Charm multiplier applies to every damage type. -->
@@ -320,7 +281,7 @@
       <p>
         Charm uses a song slot and follows the <a
           href="#songs"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           song limit
         </a> above.
@@ -340,10 +301,7 @@
       <p>
         When charm expires or you stop the song, the monster attacks you if you
         are alive and within its
-        <a
-          href="/mechanics/monster-spawns#leashing"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/monster-spawns#leashing" class="reference-link">
           chase limit
         </a>
         (20 yd by default).<br />

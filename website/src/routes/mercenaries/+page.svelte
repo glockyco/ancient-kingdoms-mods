@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
     EQUIPMENT_TEMPLATE_COSTS,
@@ -37,7 +38,7 @@
 
   let { data } = $props();
 
-  const link = "text-blue-600 hover:underline dark:text-blue-400";
+  const link = "reference-link";
   const mercenaryTemplateCosts = EQUIPMENT_TEMPLATE_COSTS.slice(
     0,
     MERCENARY_EQUIPMENT_TEMPLATES,
@@ -182,7 +183,7 @@
         Every recruiter hires every class.
       </p>
     </div>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Mercenary class comparison" class="rounded-lg border">
       <table class="w-full min-w-[560px] text-sm">
         <thead>
           <tr class="border-b text-left text-muted-foreground">
@@ -247,7 +248,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 
   <section id="growth" class="space-y-4">
@@ -259,7 +260,7 @@
         that attribute.
       </p>
     </div>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Attribute growth by class" class="rounded-lg border">
       <table class="w-full min-w-[640px] text-sm">
         <thead>
           <tr class="border-b text-muted-foreground">
@@ -299,7 +300,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
     <!-- Source: the export's pets.json — every mercenary prefab has 1 + 1 per level in each resistance. -->
     <p class="text-sm text-muted-foreground">
       Every class also gains +1 to each resistance every level.
@@ -468,7 +469,7 @@
           </p>
           <!-- Source: server-scripts/Pet.cs:1572-1575,2372-2383,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
           <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,AttackDelayMercs,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean; Pet.cs:ComeHereNow,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — group toggles, Warrior-first attack order, and movement commands. -->
-          <div class="overflow-x-auto">
+          <ScrollRegion label="Mercenary orders">
             <table class="w-full min-w-[36rem] text-left text-sm leading-6">
               <thead class="border-b text-foreground">
                 <tr>
@@ -572,7 +573,7 @@
                 </tr>
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParseCompanionOrder; server-scripts/UISkillbar.cs:ExecuteCompanionMacro — macros send attack, stance, hold and follow orders to named mercenaries, all of them, or the combat pet. -->
           <p class="text-sm leading-6 text-muted-foreground">
             <a href="/mechanics/character#macros" class={link}>
@@ -610,7 +611,7 @@
               {/if}
             </p>
             <!-- Source: server-scripts/TargetHealSkill.cs:275-296, Player.cs:ResurrectMercenaryNearOwner,UserCode_CmdResurrectMerc__String__Int64,ProcessMercenariesOnPlayerRespawn,13501 -->
-            <div class="overflow-x-auto">
+            <ScrollRegion label="Mercenary recovery methods">
               <table class="text-sm">
                 <thead>
                   <tr class="text-left">
@@ -651,7 +652,7 @@
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </ScrollRegion>
             <!-- Source: server-scripts/UIMercenaries.cs:OnResurrectClicked,ResurrectAll — recruiter resurrection handles one dead mercenary or all dead roster members, charging the full combined fee. -->
             <p>
               <span class="block">
@@ -810,7 +811,7 @@
       <span class="block">Supplies are used while you are in combat.</span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer — integer Random.Range checks food and utility potions every 5–9 seconds, Health and resource potions every 1–2 seconds, with 15-second reuse and 90% efficiency gates. -->
-    <div class="overflow-x-auto">
+    <ScrollRegion label="Automatic supply use">
       <table class="w-full min-w-[32rem] text-left text-sm leading-6">
         <thead class="border-b text-foreground">
           <tr>
@@ -863,7 +864,7 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
     <!-- Source: server-scripts/Pet.cs:2297-2336 — healing and resource potions each have a 15-second reuse timer. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -890,7 +891,7 @@
       </span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer_CASTING,HasFrontalAttackSkill,GetPreferredRangedAreaClearance — Rogues and Bards seek the back of any target; Rangers, Wizards and Necromancers add bosses and elites; ranged classes count a frontal damage skill only within its cast range plus 1, and frontal projectiles always; ranged mercenaries hold a distance outside cast-time area attacks that their range allows. -->
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Movement after attacks" class="rounded-lg border">
       <table class="w-full text-left text-sm">
         <thead>
           <tr class="border-b">
@@ -929,48 +930,48 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
     <p class="text-sm leading-6 text-muted-foreground">
       Ranged mercenaries also stay outside the area of a monster's cast-time
       area attacks when their own attack range allows it.
     </p>
     <!-- Source: server-scripts/Pet.cs:4786-4813,4957-4994,5033-5048,5503-5541 — candidate, heal-over-time, area, and direct-heal thresholds. -->
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[32rem] text-left text-sm leading-6">
-        <thead class="border-b text-foreground">
+    <ScrollRegion label="Healing thresholds" class="rounded-lg border">
+      <table class="w-full text-left text-sm leading-6">
+        <thead class="border-b bg-muted/50 text-foreground">
           <tr>
-            <th class="py-2 pr-5">Healing Choice</th><th class="py-2">
+            <th class="px-4 py-2">Healing Choice</th><th class="px-4 py-2">
               Threshold
             </th>
           </tr>
         </thead>
         <tbody class="text-muted-foreground">
           <tr class="border-b">
-            <th class="py-2 pr-5 font-medium text-foreground">
+            <th class="px-4 py-2 font-medium text-foreground">
               When Healing Starts
-            </th><td class="py-2">
+            </th><td class="px-4 py-2">
               Below 90% Hit Points. Below 40%, healing can interrupt an
               offensive cast.
             </td>
           </tr>
           <tr class="border-b">
-            <th class="py-2 pr-5 font-medium text-foreground">
+            <th class="px-4 py-2 font-medium text-foreground">
               Heal-over-Time Buff
-            </th><td class="py-2">
+            </th><td class="px-4 py-2">
               Below 70% Hit Points, without that buff already active.
             </td>
           </tr>
           <tr class="border-b">
-            <th class="py-2 pr-5 font-medium text-foreground">Area Heal</th><td
-              class="py-2"
+            <th class="px-4 py-2 font-medium text-foreground">Area Heal</th><td
+              class="px-4 py-2"
             >
               At least 3 allies below 60% Hit Points within healing range.
             </td>
           </tr>
           <tr>
-            <th class="py-2 pr-5 font-medium text-foreground">
+            <th class="px-4 py-2 font-medium text-foreground">
               Single-Target Heal
-            </th><td class="py-2">
+            </th><td class="px-4 py-2">
               <span class="block">
                 At 75% Hit Points or lower, or 85% with full Mana. Above that,
                 the ally must need at least half the heal.
@@ -979,7 +980,7 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
     <!-- Source: server-scripts/Pet.cs:4816-4863,4911-4954,5267-5308 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
     <!-- Source: server-scripts/Pet.cs:TryQueueHealSkill; website/data/compendium.db pet_skills, skills.is_cleanse — healer cleansing takes priority, using each class's cleanse skill. -->
     <p class="text-sm leading-6 text-muted-foreground">
