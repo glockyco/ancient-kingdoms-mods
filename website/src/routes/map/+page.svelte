@@ -308,14 +308,6 @@
     visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
   );
   const band = $derived(zoomBand(currentViewState.zoom));
-  // A group lookup needs a representative for details, but no arbitrary
-  // primary pin or placement-specific decorations.
-  const primaryPlacement = $derived(
-    pickedPlacement || selectionData.length === 1 ? selectedEntity : null,
-  );
-  const layout = $derived(
-    layoutMarkers(enabledMarkers, band, primaryPlacement),
-  );
   let localMarkers = $state.raw<ViewportMarker[] | null>(null);
   let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
@@ -382,6 +374,15 @@
     highlightOverrideGroups
       ? computeSelectionFromGroups(entityIndex, highlightOverrideGroups)
       : computeSelectionData(entityIndex, selectedEntityType, selectedEntityId),
+  );
+
+  // A group lookup needs a representative for details, but no arbitrary
+  // primary pin or placement-specific decorations.
+  const primaryPlacement = $derived(
+    pickedPlacement || selectionData.length === 1 ? selectedEntity : null,
+  );
+  const layout = $derived(
+    layoutMarkers(enabledMarkers, band, primaryPlacement),
   );
 
   // Whether the selection has anything on the map to focus on. This is the
