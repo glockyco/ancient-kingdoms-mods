@@ -68,8 +68,8 @@
   --quality-text-uncommon: oklch(0.45 0.15 145);
   --quality-text-magic: oklch(0.45 0.18 240);
   --quality-text-epic: oklch(0.5 0.2 310);
-  --quality-text-legendary: oklch(0.51 0.18 55);
-  --quality-text-mythic: oklch(0.58 0.12 225);
+  --quality-text-legendary: oklch(0.46 0.15 55);
+  --quality-text-mythic: oklch(0.46 0.1 225);
 
   /* Monster type colors */
   --monster-regular: oklch(0.6 0.22 25);
@@ -139,7 +139,7 @@
     /* Item quality text colors - brighter for dark mode backgrounds */
     --quality-text-common: oklch(0.98 0 0);
     --quality-text-uncommon: oklch(0.72 0.15 145);
-    --quality-text-magic: oklch(0.7 0.18 240);
+    --quality-text-magic: oklch(0.78 0.14 240);
     --quality-text-epic: oklch(0.72 0.2 310);
     --quality-text-legendary: oklch(0.75 0.18 55);
     --quality-text-mythic: oklch(0.86 0.11 225);
@@ -326,6 +326,27 @@
 }
 
 @layer components {
+  /* Item names share a palette with game rarities. Let the underline
+     identify navigation even without hover, colour or an item image. */
+  .item-link {
+    color: var(--foreground);
+    text-decoration: underline dotted;
+    text-decoration-color: var(--muted-foreground);
+    text-underline-offset: 0.2em;
+  }
+
+  .item-link:is(:hover, :focus-visible) {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+  }
+
+  .item-link:focus-visible,
+  .reference-link:focus-visible,
+  .reference-body a:not([class]):focus-visible {
+    outline: 2px solid var(--focus-visible);
+    outline-offset: 2px;
+  }
+
   .reference-link,
   .reference-body a:not([class]) {
     color: var(--reference-link);
@@ -336,11 +357,5 @@
   .reference-link:hover,
   .reference-body a:not([class]):hover {
     text-decoration-thickness: 2px;
-  }
-
-  .reference-link:focus-visible,
-  .reference-body a:not([class]):focus-visible {
-    outline: 2px solid var(--focus-visible);
-    outline-offset: 2px;
   }
 }

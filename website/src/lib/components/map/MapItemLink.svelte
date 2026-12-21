@@ -4,6 +4,8 @@
 </script>
 
 <script lang="ts">
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
+  import { getQualityTextColorClass } from "#lib/utils/format.ts";
   import { browser } from "$app/env";
   import { MediaQuery } from "svelte/reactivity";
   import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
@@ -17,7 +19,7 @@
     tooltipHtml?: string | null;
     imageAvailable?: string | boolean | null;
     class?: string;
-    colorClass?: string;
+    quality?: number | null;
     standalone?: boolean;
     onSelect: (itemId: string) => void;
   }
@@ -28,7 +30,7 @@
     tooltipHtml = null,
     imageAvailable,
     class: className,
-    colorClass,
+    quality,
     standalone = false,
     onSelect,
   }: Props = $props();
@@ -48,7 +50,7 @@
       : null;
   });
 
-  const effectiveColorClass = $derived(colorClass ?? "text-reference-link");
+  const tier = $derived(quality == null ? undefined : QUALITY_NAMES[quality]);
 
   const isOpen = $derived(currentOpenId === instanceId);
 
@@ -95,7 +97,7 @@
             role={undefined}
             {href}
             onclick={handleClick}
-            class="{linkLayout} cursor-pointer underline decoration-dotted hover:decoration-solid {effectiveColorClass}"
+            class="{linkLayout} cursor-pointer item-link"
           >
             {itemName}
           </a>
@@ -113,9 +115,14 @@
     <a
       {href}
       onclick={handleClick}
-      class="{linkLayout} cursor-pointer underline hover:opacity-80 {effectiveColorClass}"
+      class="{linkLayout} cursor-pointer item-link"
     >
       {itemName}
     </a>
+  {/if}
+  {#if tier && quality != null}
+    <span class="block text-sm {getQualityTextColorClass(quality)}">
+      {tier}
+    </span>
   {/if}
 </span>

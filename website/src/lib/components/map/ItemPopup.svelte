@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
+
   import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
@@ -208,7 +210,9 @@
 {:else if details}
   <PopupCard
     title={details.name}
-    subtitle="Item"
+    subtitle={QUALITY_NAMES[details.quality]
+      ? "Item · " + QUALITY_NAMES[details.quality]
+      : "Item"}
     titleClass={getQualityTextColorClass(details.quality)}
     detailsUrl="/items/{details.id}"
     {onClose}

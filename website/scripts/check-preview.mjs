@@ -384,8 +384,29 @@ try {
     await check(
       "reference links and navigation " + colorScheme + " " + viewport.width,
       async (page) => {
-        await page.goto("/items", { waitUntil: "domcontentloaded" });
-        await page.waitForFunction(() => window.__sitebooted);
+        await page.goto("/items?items.item_type=equipment", {
+          waitUntil: "domcontentloaded",
+        });
+        await page
+          .getByText("Item filters ready.", { exact: true })
+          .waitFor({ state: "attached" });
+        const items = page.locator('tbody a[href^="/items/"]:visible');
+        await items.first().waitFor();
+        const styles = await items.evaluateAll((links) =>
+          links.map((link) => {
+            const style = getComputedStyle(link);
+            return {
+              tier: link.closest("tr").cells[1].innerText.trim(),
+              neutral: style.color === getComputedStyle(document.body).color,
+              underline: style.textDecorationLine.includes("underline"),
+            };
+          }),
+        );
+        assert(new Set(styles.map((row) => row.tier)).size > 1);
+        assert(
+          styles.every((row) => row.neutral && row.underline),
+          "Equipment navigation must remain recognizable independently of rarity",
+        );
         await page
           .getByRole("button", { name: "Search the compendium" })
           .first()

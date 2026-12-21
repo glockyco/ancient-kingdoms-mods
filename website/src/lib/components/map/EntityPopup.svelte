@@ -19,7 +19,6 @@
     formatDuration,
     formatPercent,
     formatSpawnTimeWindow,
-    getQualityTextColorClass,
     formatGatheringRespawn,
     formatNumber,
     formatRange,
@@ -399,7 +398,7 @@
       itemName={drop.itemName}
       tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
       imageAvailable={itemIconPaths?.[drop.itemId]}
-      colorClass={getQualityTextColorClass(drop.quality)}
+      quality={drop.quality}
       standalone
       onSelect={onSelectItem}
     />
@@ -722,7 +721,7 @@
                     itemName={reward.itemName}
                     tooltipHtml={itemIconPaths ? reward.tooltipHtml : null}
                     imageAvailable={itemIconPaths?.[reward.itemId]}
-                    colorClass={getQualityTextColorClass(reward.quality)}
+                    quality={reward.quality}
                     class="truncate"
                     onSelect={onSelectItem}
                   />
@@ -964,7 +963,7 @@
                 itemName={item.itemName}
                 tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
               <span class="shrink-0 text-muted-foreground">
@@ -1003,7 +1002,7 @@
                       itemName={item.itemName}
                       tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
                       imageAvailable={itemIconPaths?.[item.itemId]}
-                      colorClass={getQualityTextColorClass(item.quality)}
+                      quality={item.quality}
                       onSelect={onSelectItem}
                     />
                     <span class="shrink-0 text-muted-foreground">
@@ -1363,7 +1362,7 @@
                 itemName={reward.itemName}
                 tooltipHtml={itemIconPaths ? reward.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[reward.itemId]}
-                colorClass={getQualityTextColorClass(reward.quality)}
+                quality={reward.quality}
                 class="truncate"
                 onSelect={onSelectItem}
               />
@@ -1469,7 +1468,7 @@
                   itemName={outcome.itemName}
                   tooltipHtml={itemIconPaths ? outcome.tooltipHtml : null}
                   imageAvailable={itemIconPaths?.[outcome.itemId]}
-                  colorClass={getQualityTextColorClass(outcome.quality ?? 0)}
+                  quality={outcome.quality}
                   class="min-w-0 truncate"
                   onSelect={onSelectItem}
                 />
@@ -1511,7 +1510,7 @@
                 itemName={drop.itemName}
                 tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[drop.itemId]}
-                colorClass={getQualityTextColorClass(drop.quality)}
+                quality={drop.quality}
                 standalone
                 onSelect={onSelectItem}
               />

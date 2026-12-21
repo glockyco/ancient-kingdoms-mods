@@ -13,7 +13,7 @@
     loadMapItemIconPaths,
     type QuestPopupDetails,
   } from "#lib/queries/popup.ts";
-  import { getQualityTextColorClass, formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   interface Props {
     questId: string;
@@ -263,7 +263,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -275,7 +275,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -289,7 +289,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -300,7 +300,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -373,7 +373,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
             </div>
@@ -396,7 +396,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
             </div>
@@ -419,7 +419,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 class="truncate"
                 onSelect={onSelectItem}
               />
