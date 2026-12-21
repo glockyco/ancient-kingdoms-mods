@@ -65,6 +65,7 @@
 
   // Extend resources with zones and drops arrays
   type ResourceWithZonesAndDrops = GatherItemListView & {
+    hasMap: boolean;
     zones: ResourceZoneInfo[];
     drops: ResourceDropListView[];
   };

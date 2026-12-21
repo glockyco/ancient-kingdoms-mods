@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
@@ -71,7 +72,7 @@ const loadData = (): NpcsPageData => {
     .all() as NpcZoneInfo[];
 
   return {
-    npcs,
+    npcs: withLocations(db, "npc", npcs),
     npcZones,
   };
 };

@@ -253,6 +253,6 @@ export interface NpcZoneInfo {
 }
 
 export interface NpcsPageData {
-  npcs: NpcListView[];
+  npcs: (NpcListView & { hasMap: boolean })[];
   npcZones: NpcZoneInfo[];
 }

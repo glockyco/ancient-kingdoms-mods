@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
@@ -61,7 +62,7 @@ const loadData = async (): Promise<
     ).size,
   }));
   return {
-    quests,
+    quests: withLocations(db, "quest", quests),
     giverImagePaths: getEntityImagePaths(
       db,
       "npc",

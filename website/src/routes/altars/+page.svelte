@@ -18,7 +18,6 @@
   import Trees from "@lucide/svelte/icons/trees";
   import Check from "@lucide/svelte/icons/check";
   import Skull from "@lucide/svelte/icons/skull";
-  import type { AltarListView } from "#lib/types/altars.ts";
 
   let { data } = $props();
 
@@ -48,7 +47,7 @@
     ),
   );
 
-  type AltarRow = AltarListView;
+  type AltarRow = (typeof data.altars)[number];
 
   const columns: ColumnDef<AltarRow>[] = [
     {

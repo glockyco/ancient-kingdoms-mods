@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
@@ -23,7 +24,12 @@ const loadData = async () => {
         : [],
     ),
   );
-  return { resources, resourceZones, resourceDrops, itemLinks };
+  return {
+    resources: withLocations(getDb(), "resource", resources),
+    resourceZones,
+    resourceDrops,
+    itemLinks,
+  };
 };
 
 export const _pagination = createListPagination(

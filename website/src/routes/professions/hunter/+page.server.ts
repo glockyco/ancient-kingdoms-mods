@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import type { PageServerLoad } from "./$types";
@@ -21,7 +22,7 @@ interface HunterPageData {
     achievement_id: string;
     achievement_name: string;
   };
-  monsters: HunterMonster[];
+  monsters: (HunterMonster & { hasMap: boolean })[];
   monsterImagePaths: Record<string, string | null>;
 }
 
@@ -66,5 +67,9 @@ export const load: PageServerLoad = (): HunterPageData => {
     "monster",
     monsters.map((monster) => monster.id),
   );
-  return { profession, monsters, monsterImagePaths };
+  return {
+    profession,
+    monsters: withLocations(db, "monster", monsters),
+    monsterImagePaths,
+  };
 };
