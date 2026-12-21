@@ -1123,6 +1123,74 @@ try {
   });
 
   for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check(
+      "Rendered identity " + viewport.width,
+      async (page) => {
+        const titles = new Set();
+        for (const [path, name, qualifier] of [
+          ["items/iron_ore", "Iron Ore", "Item"],
+          ["gather-items/iron_ore", "Iron Ore", "Mineral"],
+          ["items/drakespear", "Drakespear", "Light Weapon"],
+          [
+            "chests/chest_rf_interiors_10_everfrost_194_714",
+            "Chest",
+            "Everfrost",
+          ],
+          [
+            "chests/chest_rf_interiors_11_everfrost_191_675",
+            "Chest",
+            "Everfrost",
+          ],
+          [
+            "gather-items/calm_fishing_spot_19cb1a17",
+            "Calm Fishing Spot",
+            "Twilight Forest",
+          ],
+          [
+            "skills/mercenary_bone_arrow",
+            "Bone Arrow",
+            "Mercenary’s Skeleton Archer",
+          ],
+          [
+            "quests/21_journey_into_the_frozen_abyss_advisor",
+            "Journey into the Frozen Abyss",
+            "Wizard/Necromancer",
+          ],
+        ]) {
+          const response = await page.goto("/" + path, {
+            waitUntil: "domcontentloaded",
+          });
+          assert.equal(response.status(), 200, path);
+          await page.waitForFunction(() => window.__sitebooted);
+          await page.evaluate(() => document.fonts.ready);
+          const title = await page.title();
+          assert.ok(title.includes(name) && title.includes(qualifier), title);
+          assert.ok(!titles.has(title), title);
+          titles.add(title);
+          const heading = (await page.locator("h1").first().innerText())
+            .replace(/\s+/gu, " ")
+            .trim();
+          assert.ok(heading.includes(name), heading);
+          if (path.startsWith("skills/") || path.startsWith("quests/"))
+            assert.equal(heading, name + " (" + qualifier + ")");
+          for (const selector of [
+            'meta[property="og:title"]',
+            'meta[name="twitter:title"]',
+          ])
+            assert.equal(
+              await page.locator(selector).getAttribute("content"),
+              title,
+            );
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+            path,
+          );
+        }
+      },
+      { viewport },
+    );
     await check("Static crafted links " + viewport.width, checkCraftedLinks, {
       viewport,
       javaScriptEnabled: false,

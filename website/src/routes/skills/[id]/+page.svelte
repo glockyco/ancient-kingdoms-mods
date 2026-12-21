@@ -272,7 +272,7 @@
       <h1 class="text-3xl font-bold">
         {skill.name}{#if data.nameContext}
           <span class="text-xl font-medium text-muted-foreground">
-            ({data.nameContext})
+            {` (${data.nameContext})`}
           </span>{/if}
       </h1>
       {#if skill.is_spell}

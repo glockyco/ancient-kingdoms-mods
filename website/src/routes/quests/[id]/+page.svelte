@@ -171,7 +171,7 @@
       <h1 class="text-3xl font-bold">
         {data.quest.name}{#if data.nameContext}
           <span class="text-xl font-medium text-muted-foreground">
-            ({data.nameContext})
+            {` (${data.nameContext})`}
           </span>{/if}
       </h1>
       <MapLink entityId={data.quest.id} entityType="quest" />
