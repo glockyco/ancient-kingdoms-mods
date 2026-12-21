@@ -1,3 +1,4 @@
+import { nameContexts } from "#lib/server/name-context.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 import { STAT_FIELDS } from "#lib/generated/stat-vocabulary.ts";
 import { formatStat, formatStatField } from "#lib/stats.ts";
@@ -52,6 +53,7 @@ export const entries: EntryGenerator = () => {
 };
 
 export interface SkillDetailPageData {
+  nameContext?: string;
   skill: SkillDetailView;
   season: Season | null;
   /** The virtue whose shrines grant this skill as its blessing. */
@@ -642,6 +644,7 @@ export const load: PageServerLoad = async ({
   });
 
   return {
+    nameContext: nameContexts(getDb(), "skill").get(params.id),
     skill,
     season,
     virtue,

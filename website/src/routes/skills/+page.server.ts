@@ -1,5 +1,6 @@
+import { nameContexts } from "#lib/server/name-context.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
-import { query } from "#lib/db.server.ts";
+import { query, getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import type { SkillListView } from "#lib/types/skills.ts";
 import { skillEffectSummaries } from "#lib/skills/skillEffects.server.ts";
@@ -47,6 +48,7 @@ const loadData = (): SkillsPageData => {
     ),
   );
 
+  const contexts = nameContexts(getDb(), "skill");
   const skills: SkillListView[] = rows.map((row, index) => {
     const playerClasses: string[] = row.player_classes
       ? JSON.parse(row.player_classes)
@@ -54,7 +56,9 @@ const loadData = (): SkillsPageData => {
 
     return {
       id: row.id,
-      name: row.name,
+      name: contexts.has(row.id)
+        ? row.name + " (" + contexts.get(row.id) + ")"
+        : row.name,
       visual_public_path: row.visual_public_path,
       skill_type: row.skill_type,
       tier: row.tier,

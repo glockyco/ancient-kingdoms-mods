@@ -28,3 +28,10 @@ export function recipeTitle(name: string, type: string, ingredient?: string) {
   if (ingredient) return detailTitle(name, { family: ingredient + " Recipe" });
   return full.length > 70 ? detailTitle(name, { family: "Recipe" }) : full;
 }
+
+export function skillTitle(name: string, caster?: string) {
+  const full = detailTitle(name, { family: "Skill", source: caster });
+  return caster && full.length > 70
+    ? detailTitle(name, { source: caster })
+    : full;
+}

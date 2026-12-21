@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { detailTitle } from "#lib/seo/title.ts";
+  import { skillTitle } from "#lib/seo/title.ts";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { resolve } from "$app/paths";
@@ -252,7 +252,7 @@
 </script>
 
 <Seo
-  title={detailTitle(skill.name, { family: "Skill" })}
+  title={skillTitle(skill.name, data.nameContext)}
   description={data.description}
   path={`/skills/${skill.id}`}
 />
@@ -269,7 +269,12 @@
   <!-- Header -->
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{skill.name}</h1>
+      <h1 class="text-3xl font-bold">
+        {skill.name}{#if data.nameContext}
+          <span class="text-xl font-medium text-muted-foreground">
+            ({data.nameContext})
+          </span>{/if}
+      </h1>
       {#if skill.is_spell}
         <span
           class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"

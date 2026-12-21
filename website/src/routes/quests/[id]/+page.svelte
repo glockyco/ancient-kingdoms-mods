@@ -150,7 +150,7 @@
 {/snippet}
 
 <Seo
-  title={detailTitle(data.quest.name, { family: "Quest" })}
+  title={detailTitle(data.quest.name, { family: data.nameContext ?? "Quest" })}
   description={data.description}
   path={`/quests/${data.quest.id}`}
 />
@@ -168,7 +168,12 @@
   <!-- Header -->
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{data.quest.name}</h1>
+      <h1 class="text-3xl font-bold">
+        {data.quest.name}{#if data.nameContext}
+          <span class="text-xl font-medium text-muted-foreground">
+            ({data.nameContext})
+          </span>{/if}
+      </h1>
       <MapLink entityId={data.quest.id} entityType="quest" />
       <QuestTypeBadge type={data.quest.display_type} />
       <QuestFlagBadges quest={data.quest} />

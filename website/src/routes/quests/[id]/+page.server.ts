@@ -1,3 +1,4 @@
+import { nameContexts } from "#lib/server/name-context.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
@@ -45,6 +46,7 @@ export const load: PageServerLoad = async ({
   params,
 }): Promise<
   QuestDetailPageData & {
+    nameContext?: string;
     npcImagePaths: Record<string, string | null>;
     monsterImagePaths: Record<string, string | null>;
   }
@@ -578,6 +580,7 @@ export const load: PageServerLoad = async ({
   ]);
 
   return {
+    nameContext: nameContexts(getDb(), "quest").get(params.id),
     quest,
     achievements: getAchievementsLinkingTo(`/quests/${quest.id}`),
     factionIds: getFactionIdsByName(),
