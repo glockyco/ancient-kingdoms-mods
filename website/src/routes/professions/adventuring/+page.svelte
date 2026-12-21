@@ -351,10 +351,7 @@
         <div>
           <div>
             Visit any
-            <a
-              href="#adventurer-taskgivers"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#adventurer-taskgivers" class="reference-link">
               Adventurer Taskgiver
             </a> to accept an Adventurer quest.
           </div>
@@ -371,10 +368,7 @@
         <div>
           <div>
             The shared Adventurer
-            <a
-              href="#adventurer-quests"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#adventurer-quests" class="reference-link">
               quest queue
             </a>
             resets daily.
@@ -427,10 +421,7 @@
         <div>
           <div>
             Adventurer
-            <a
-              href="#adventurer-vendor-unlocks"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="#adventurer-vendor-unlocks" class="reference-link">
               vendor purchases
             </a>
             unlock by Adventuring percentage.
@@ -466,7 +457,7 @@
             {@const config = CLASS_CONFIG[playerClass]}
             <button
               type="button"
-              class="rounded px-2 py-1 text-xs transition-colors"
+              class="rounded px-2 py-1 text-sm transition-colors"
               title={`Show ${config.name} class rewards`}
               style="background-color: {selectedClass === playerClass
                 ? config.color
@@ -505,6 +496,7 @@
             </button>
             <input
               type="date"
+              aria-label="Queue date"
               bind:value={selectedDate}
               onchange={() => (selectedSort = "queue")}
               class="field-text rounded-md border bg-background px-3 py-1.5"
@@ -577,10 +569,7 @@
                   <QuestTypeBadge type={quest.display_type} />
                 </td>
                 <td class="p-3">
-                  <a
-                    href="/quests/{quest.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/quests/{quest.id}" class="reference-link">
                     {quest.name}
                   </a>
                 </td>
@@ -664,7 +653,7 @@
                 <td class="p-3 text-right">
                   {#if quest.reward_adventuring_skill > 0}
                     <span
-                      class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600 dark:text-emerald-300"
+                      class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-sm text-emerald-800 dark:text-emerald-300"
                     >
                       +{(quest.reward_adventuring_skill * 100).toFixed(2)}%
                     </span>
@@ -712,7 +701,7 @@
           <div class="flex items-center justify-between gap-3">
             <h3>{group.requirement} Adventuring</h3>
             <span
-              class="rounded-full border bg-muted/30 px-2 py-0.5 text-xs text-muted-foreground"
+              class="rounded-full border bg-muted/30 px-2 py-0.5 text-sm text-muted-foreground"
             >
               {formatNumber(group.unlocks.length)} items
             </span>
@@ -734,10 +723,7 @@
                   <div class="mt-1 text-sm text-muted-foreground">
                     Sold by
                     {#each unlock.sold_by as seller, index (seller.npc_id)}
-                      <a
-                        href="/npcs/{seller.npc_id}"
-                        class="text-blue-600 hover:underline dark:text-blue-400"
-                      >
+                      <a href="/npcs/{seller.npc_id}" class="reference-link">
                         {seller.npc_name}
                       </a>{index < unlock.sold_by.length - 1 ? ", " : ""}
                     {/each}
@@ -748,13 +734,13 @@
                     {#if currency.item_id}
                       <a
                         href="/items/{currency.item_id}"
-                        class="rounded-full border bg-muted/40 px-2 py-0.5 text-xs text-blue-600 transition-colors hover:bg-muted hover:underline dark:text-blue-400"
+                        class="rounded-full border bg-muted/40 px-2 py-0.5 text-sm reference-link transition-colors hover:bg-muted"
                       >
                         {currency.item_name}
                       </a>
                     {:else}
                       <span
-                        class="rounded-full border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground"
+                        class="rounded-full border bg-muted/40 px-2 py-0.5 text-sm text-muted-foreground"
                       >
                         {currency.item_name}
                       </span>
@@ -795,10 +781,7 @@
                     fallback={User}
                   />
                   <div class="mt-1 text-sm text-muted-foreground">
-                    <a
-                      href="/zones/{giver.zone_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
-                    >
+                    <a href="/zones/{giver.zone_id}" class="reference-link">
                       {giver.zone_name}
                     </a>
                     <span> / {giver.sub_zone_name ?? "Unknown area"}</span>
@@ -837,10 +820,7 @@
                     fallback={User}
                   />
                   <div class="mt-1 text-sm text-muted-foreground">
-                    <a
-                      href="/zones/{merchant.zone_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
-                    >
+                    <a href="/zones/{merchant.zone_id}" class="reference-link">
                       {merchant.zone_name}
                     </a>
                     <span> / {merchant.sub_zone_name ?? "Unknown area"}</span>

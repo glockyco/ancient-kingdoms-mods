@@ -150,7 +150,7 @@
       <div class="flex flex-wrap items-baseline gap-3">
         <label
           for="radiant-skill"
-          class="text-xs uppercase tracking-wider text-muted-foreground"
+          class="text-sm uppercase tracking-wider text-muted-foreground"
         >
           Radiant Seeker Skill
         </label>
@@ -217,10 +217,7 @@
       {#each data.resource.zones as zone (zone.zone_id)}
         <div class="space-y-1.5">
           <div class="flex items-baseline justify-between gap-3 text-sm">
-            <a
-              href="/zones/{zone.zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{zone.zone_id}" class="reference-link">
               {zone.zone_name}
             </a>
             <span class="tabular-nums text-muted-foreground">
@@ -266,7 +263,7 @@
             <span>When Your Attack Scores a Critical Hit</span>
           </div>
           <span
-            class="pl-7 text-xs font-medium tabular-nums text-rose-500 sm:pl-0"
+            class="pl-7 text-sm font-medium tabular-nums text-rose-800 dark:text-rose-300 sm:pl-0"
           >
             15% activation
           </span>
@@ -288,7 +285,7 @@
             <span>When an Incoming Hit Is Lethal</span>
           </div>
           <span
-            class="pl-7 text-xs font-medium tabular-nums text-emerald-500 sm:pl-0"
+            class="pl-7 text-sm font-medium tabular-nums text-emerald-800 dark:text-emerald-300 sm:pl-0"
           >
             15% activation
           </span>
@@ -312,7 +309,9 @@
               Aether
             </span>
           </div>
-          <span class="pl-7 text-xs font-medium text-sky-500 sm:pl-0">
+          <span
+            class="pl-7 text-sm font-medium text-sky-800 dark:text-sky-300 sm:pl-0"
+          >
             Chance depends on the number of eligible Aether carriers
           </span>
         </div>

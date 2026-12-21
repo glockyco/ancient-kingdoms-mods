@@ -1017,7 +1017,7 @@
                           )}
                         />
                         {#if ingredient.amount > 1}
-                          <span class="text-xs text-muted-foreground">
+                          <span class="text-sm text-muted-foreground">
                             ×{formatNumber(ingredient.amount)}
                           </span>
                         {/if}
@@ -1086,7 +1086,7 @@
                             )}
                           />
                           {#if ingredient.amount > 1}
-                            <span class="text-xs text-muted-foreground">
+                            <span class="text-sm text-muted-foreground">
                               ×{formatNumber(ingredient.amount)}
                             </span>
                           {/if}

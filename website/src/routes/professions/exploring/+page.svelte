@@ -39,7 +39,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-blue-500 dark:text-blue-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-blue-800 dark:text-blue-300 font-medium"
         >
           Exploration
         </span>

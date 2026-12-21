@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -116,14 +117,6 @@
   const xpByTierMap = $derived(
     new Map(data.xpByTier.map((tx) => [tx.tier, tx.xp])),
   );
-
-  function getSuccessChanceColor(chance: number): string {
-    if (chance >= 100) return "text-green-500";
-    if (chance >= 75) return "text-lime-500";
-    if (chance >= 50) return "text-yellow-500";
-    if (chance >= 25) return "text-orange-500";
-    return "text-red-500";
-  }
 </script>
 
 <Seo
@@ -152,7 +145,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-purple-500 dark:text-purple-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-purple-800 dark:text-purple-300 font-medium"
         >
           Crafting
         </span>
@@ -413,7 +406,7 @@
         <span class="font-mono text-foreground">
           {alchemySkillGainChancePercent(skillLevel).toFixed(0)}%
         </span>
-        <span class="text-xs">(per success)</span>
+        <span class="text-sm">(per success)</span>
       </div>
     </div>
     <div class="rounded-lg border overflow-x-auto">
@@ -488,7 +481,7 @@
               type="button"
               onclick={() => toggleTier(tier)}
               aria-pressed={tierFilter.has(tier)}
-              class="rounded px-2 py-1 text-xs font-medium transition-colors {tierFilter.has(
+              class="rounded px-2 py-1 text-sm font-medium transition-colors {tierFilter.has(
                 tier,
               )
                 ? 'bg-primary text-primary-foreground'

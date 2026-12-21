@@ -69,7 +69,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-red-500 dark:text-red-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-red-800 dark:text-red-300 font-medium"
         >
           Combat
         </span>
@@ -108,10 +108,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
     <p class="text-muted-foreground">
       Each animal you help kill counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         A Regional Hunt
       </a> when that regional event asks for that animal.
     </p>
@@ -157,7 +154,7 @@
         <span class="font-mono text-foreground">
           {getSkillGainChance().toFixed(0)}%
         </span>
-        <span class="text-xs">(per kill)</span>
+        <span class="text-sm">(per kill)</span>
       </div>
       <div class="flex items-center gap-2 text-muted-foreground">
         <span>Skill Gain:</span>

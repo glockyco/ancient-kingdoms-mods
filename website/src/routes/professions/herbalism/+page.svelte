@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -39,14 +40,6 @@
         skillLevel,
       ) * 100
     );
-  }
-
-  function getSuccessChanceColor(chance: number): string {
-    if (chance >= 100) return "text-green-500";
-    if (chance >= 75) return "text-lime-500";
-    if (chance >= 50) return "text-yellow-500";
-    if (chance >= 25) return "text-orange-500";
-    return "text-red-500";
   }
 
   // Source: server-scripts/GatherItem.cs:586-595 — capped skill uses the shared quadratic gain rule.
@@ -112,7 +105,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-green-500 dark:text-green-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-green-800 dark:text-green-300 font-medium"
         >
           Gathering
         </span>
@@ -149,10 +142,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->
     <p class="text-muted-foreground">
       Each plant you gather also counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         The Apothecaries' Call
       </a> while that regional event runs in your region.
     </p>
@@ -185,7 +175,7 @@
         <span class="font-mono text-foreground">
           {getSkillGainChance().toFixed(0)}%
         </span>
-        <span class="text-xs">(per success)</span>
+        <span class="text-sm">(per success)</span>
       </div>
     </div>
     <div class="rounded-lg border overflow-x-auto">
