@@ -46,3 +46,11 @@ PackItem inherits UsableItem.CanUse. An empty required class string cannot match
 The public gap index matched all nine individual item projections. Gold has currency context only. Each conditional reward links to seven named containers. The build contained 4,436 HTML pages. Chromium checked the index to reward to chest path, description, Gold, Iron Ore and the Mining control with scripts off and on. Moving skill to maximum and back changed the attempt from 80 to 100 and back while the conditional reward stayed at 100. Separate fixtures cover zero, unknown and blocked outcomes.
 
 The two map selections, item and gathering pages for Iron Ore, index, Gem of Abundance, Chest of Cleric and Gold passed all 32 hydrated checks at 390 and 1440 px in dark and light with no axe violations, visible text below 14 px or viewport overflow. Static HTML is shared across themes. The project passed 1,698 tests, check, lint and the unsigned local build. The merchant purchase remains unverified.
+
+## Candidate verification on 21 December 2026
+
+The rebuilt database and the Worker preview exercise public source coverage, suppressed evidence and entered-attempt versus successful-harvest odds, with and without scripts. The export had also retained private free-text item comments, including an unreleased ingredient reference. Removed the field from the public projection and added a compression guard against stale databases. Confirmed absence from the regenerated compressed database, search index and affected item HTML. Recheck deployed assets on release.
+
+The crafting grant, rejected carried use and source inspection cannot establish a vendor transaction. Task 1.3 stays open until an observed sale supplies the missing evidence.
+
+On Steam 27455029 the scratch host was sampled in two 320-second observation windows. Each recorded 64 checks of active server-side ambient actors in a valid scene. Neither saw an active merchant. The absence of a match in these windows establishes no stock or purchase result. No spawn, stock or price was forced.
