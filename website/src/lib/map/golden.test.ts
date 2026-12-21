@@ -239,6 +239,67 @@ describe("map golden invariants", () => {
     teleportDestination: null,
     teleportPrice: 0,
   });
+  test("shared batches paint once and preserve selection and visibility", () => {
+    const selected = npc("moving", false);
+    selected.moveDistance = 12;
+    const segments = [
+      {
+        source: [1, 2] as [number, number],
+        target: [3, 4] as [number, number],
+      },
+    ];
+    const endpoints = [segments[0].target];
+    const context = {
+      filtered: emptyFilteredData,
+      visibility: {
+        ...getDefaultLayerVisibility(),
+        portalArcs: false,
+        portals: true,
+        npcTeleporters: true,
+        traps: false,
+      },
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: "physical",
+      focusedZoneId: null,
+      selectedEntity: selected,
+      relationArcData: { arcs: segments, endpoints },
+    };
+    const layers = createLayers(context);
+    const find = (id: string) => layers.find((l) => l.id === id).props;
+    expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length);
+    expect(find("wander-range").data).toEqual([
+      { position: [1, 2], radius: 12 },
+    ]);
+    expect(find("relation-arcs").data).toBe(segments);
+    expect(find("relation-arc-endpoints").data).toBe(endpoints);
+    expect(find("portal-arcs").visible).toBe(false);
+    expect(find("portal-arcs").getWidth({ id: "physical" })).toBe(4);
+    expect(find("portal-arcs").getWidth({ id: "other" })).toBe(2);
+    expect(find("portal-destinations").visible).toBe(true);
+    for (const id of ["teleporter-arcs", "teleporter-destinations"])
+      expect(find(id).visible).toBe(true);
+    for (const id of ["trap-teleport-arcs", "trap-teleport-destinations"])
+      expect(find(id).visible).toBe(false);
+    const patrol = createLayers({
+      ...context,
+      selectedEntity: { ...selected, isPatrolling: true },
+      patrolPathData: {
+        segments,
+        waypoints: endpoints,
+        spawnConnections: segments,
+      },
+    });
+    expect(patrol.slice(5, 9).map((l) => l.id)).toEqual([
+      "patrol-spawn-connections",
+      "patrol-paths",
+      "patrol-waypoints",
+      "wander-range",
+    ]);
+    expect(patrol[6].props.data).toBe(segments);
+    expect(patrol[8].props.visible).toBe(false);
+  });
   test("the fallback keeps one hollow outline on a hidden selected placement", () => {
     const picked = npc("picked", true);
     const duplicate = npc("same-position", false);

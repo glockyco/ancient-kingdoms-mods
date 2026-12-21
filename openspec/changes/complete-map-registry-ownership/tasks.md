@@ -11,9 +11,9 @@
 
 ## 3. Decoration production
 
-- [ ] 3.1 For every `selection` and `decorations` field in `marker-registry.ts:97-120`, connect a real production consumer or delete the field. Compare the declarations against the produced layer IDs and verify no declaration remains inert in a focused marker registration test.
-- [ ] 3.2 Move patrol routes, wander ranges, relation arcs, altar radii, trap areas and destinations, portal destination arcs, and NPC teleport arcs from independent `layers.ts` branches to their source marker owners. Preserve precomputed selection arrays and verify each selected/visible layer's observable output.
-- [ ] 3.3 Preserve semantic draw order, physical portal identity, and stable URL visibility keys. Verify the `golden.test.ts` full layer list includes every registered point layer and expected decoration after reviewing intentional ID changes.
+- [x] 3.1 For every `selection` and `decorations` field in `marker-registry.ts:97-120`, connect a real production consumer or delete the field. Compare the declarations against the produced layer IDs and verify no declaration remains inert in a focused marker registration test.
+- [x] 3.2 Move patrol routes, wander ranges, relation arcs, altar radii, trap areas and destinations, portal destination arcs, and NPC teleport arcs from independent `layers.ts` branches to their source marker owners. Preserve precomputed selection arrays and verify each selected/visible layer's observable output.
+- [x] 3.3 Preserve semantic draw order, physical portal identity, and stable URL visibility keys. Verify the `golden.test.ts` full layer list includes every registered point layer and expected decoration after reviewing intentional ID changes.
 
 ## 4. Remove zone focus and duplicates
 
@@ -59,3 +59,9 @@ Task 2.1 remains open for other families including NPCs, altars and monsters. Ve
 NPCs and altars use the shared deferred loader. Monsters keep a staged load so a completed portrait and stats survive a later altar failure. Both paths use the same reward and boss item ID collection. Treasure owns its optional icon requests. Houses, market stalls and shrines render their static facts without a deferred query. Crafting stations only need the shared heading and zone.
 
 Checked Rurik Ironbeard, Altar of War, Avatar of War, Urzak, Hrimsorr, Broken Map, Nightfall Refuge, Shrine of Compassion, Milldenn Market Stall, Cooking Oven, Trolls Cave and Molten Scald at 1440×900 and 390×844 in Chromium. Desktop captures and ordered destinations matched the previous versions. Verified the altar-only zone fallback, NPC roles and sale inventory, linked bosses and compact to expanded portraits. Repeated database failure, keyboard recovery, expansion and focus for the merchant, altar and world boss. NPC and altar cases now run in the preview suite.
+
+### Decoration production
+
+Replaced unused per-row descriptions with registered layer families. The renderer batches shared movement and relation data once, keeps areas below quest geometry and places destination dots immediately before NPCs. Portal requirements stay in the popup. There was no requirements radius in the rendered map.
+
+All 59 focused map tests passed. Registry coverage verifies the owners, and the layer tests check paint order, selected portal width by physical ID, patrol and relation array reuse, wandering suppression and independent travel visibility. No deployed layer ID changed.

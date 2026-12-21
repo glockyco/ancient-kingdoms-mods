@@ -54,16 +54,8 @@ export type MarkerSource =
 export type MarkerRow = AnyMapEntity;
 export type RGB = readonly [number, number, number];
 
-export interface MarkerDecoration {
-  id: string;
-  kind: "arc" | "path" | "radius";
-}
-
-export interface DecorationContext<TRow extends MarkerRow> {
-  row: TRow;
-  markerId: string;
-}
-
+export type DecorationFamily =
+  "movement" | "altar" | "trap" | "relations" | "portal" | "teleporter";
 export interface FacetDef<TRow extends MarkerRow> {
   id: string;
   visibilityKey: keyof LayerVisibility;
@@ -103,30 +95,16 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   iconSize: number;
   borderClass: string;
   selection: SelectionStrategy;
+  decorations?: readonly DecorationFamily[];
   defaultVisible: boolean;
   z: number;
   /** Key used by FilteredMapData for this marker's render rows. */
   filteredDataKey: keyof FilteredMapData;
   layer: MarkerLayerOptions;
   displayName?: (row: TRow) => string;
-  decorations?: (context: DecorationContext<TRow>) => MarkerDecoration[];
+
   facets?: FacetDef<TRow>[];
 }
-
-const monsterDecorations = ({
-  row,
-  markerId,
-}: DecorationContext<MonsterMapEntity>): MarkerDecoration[] => [
-  ...(row.isPatrolling
-    ? [{ id: `${markerId}:patrol`, kind: "path" as const }]
-    : []),
-  ...(row.moveDistance > 0
-    ? [{ id: `${markerId}:wander`, kind: "radius" as const }]
-    : []),
-  ...(row.blockerSpawnIds?.length || row.sourceSpawnIds?.length
-    ? [{ id: `${markerId}:relation`, kind: "arc" as const }]
-    : []),
-];
 
 const MONSTER_ICON_TYPES = {
   creatures: "monster",
@@ -207,7 +185,7 @@ const monsterMarker = (
     sidebarSection: "monsters",
     quickToggle: id !== "fabled",
   },
-  decorations: monsterDecorations,
+  decorations: ["movement", "relations"],
 });
 
 const NPC_FACET_METADATA = {
@@ -284,18 +262,6 @@ const npcFacets: FacetDef<NpcMapEntity>[] = Object.entries(NPC_ROLE_BITS).map(
 
 export const NPC_FACETS = npcFacets;
 
-const npcDecorations = ({
-  row,
-  markerId,
-}: DecorationContext<NpcMapEntity>): MarkerDecoration[] => [
-  ...(row.isPatrolling
-    ? [{ id: `${markerId}:patrol`, kind: "path" as const }]
-    : []),
-  ...(row.hasTeleport && row.teleportDestination
-    ? [{ id: `${markerId}:teleporter`, kind: "arc" as const }]
-    : []),
-];
-
 interface SimpleMarkerOptions<TRow extends MarkerRow> {
   id: string;
   entity: EntityId;
@@ -313,6 +279,7 @@ interface SimpleMarkerOptions<TRow extends MarkerRow> {
   layer: MarkerLayerOptions;
   match: (row: TRow) => boolean;
   selection: SelectionStrategy;
+  decorations?: readonly DecorationFamily[];
   displayName?: (row: TRow) => string;
 }
 
@@ -340,6 +307,7 @@ const simpleMarker = <TRow extends MarkerRow>({
   layer,
   match,
   selection,
+  decorations,
   entity,
   displayName,
 }: SimpleMarkerOptions<TRow>): MarkerDef<TRow> => ({
@@ -356,6 +324,7 @@ const simpleMarker = <TRow extends MarkerRow>({
   iconSize,
   borderClass,
   selection,
+  decorations,
   defaultVisible,
   z,
   filteredDataKey,
@@ -446,7 +415,7 @@ export const markerRegistry = {
       filter: "zone",
       sidebarSection: "npcs",
     },
-    decorations: npcDecorations,
+    decorations: ["movement", "teleporter"],
   } satisfies MarkerDef<NpcMapEntity>,
   npc: {
     id: "npc",
@@ -472,7 +441,7 @@ export const markerRegistry = {
       sidebarSection: "npcs",
     },
     facets: npcFacets,
-    decorations: npcDecorations,
+    decorations: ["movement", "teleporter"],
   } satisfies MarkerDef<NpcMapEntity>,
   portals: {
     id: "portals",
@@ -498,17 +467,7 @@ export const markerRegistry = {
       sidebarSection: "interactables",
       quickToggle: true,
     },
-    decorations: ({ row, markerId }) => [
-      ...(row.destination
-        ? [{ id: `${markerId}:destination`, kind: "arc" as const }]
-        : []),
-      ...(row.requiredItemId ||
-      row.requiredItemRedacted ||
-      row.requiredLevel > 0 ||
-      row.needMonsterDeadId
-        ? [{ id: `${markerId}:requirements`, kind: "radius" as const }]
-        : []),
-    ],
+    decorations: ["portal"],
     displayName: (row: PortalMapEntity) =>
       `${row.fromSubZoneName ?? "Unknown source"} → ${row.destinationSubZoneName ?? "Unknown destination"}`,
   } satisfies MarkerDef<PortalMapEntity>,
@@ -559,6 +518,7 @@ export const markerRegistry = {
     id: "altars",
     entity: "altar",
     selection: physicalSelection.altars,
+    decorations: ["altar"],
     source: "interactables",
     label: "Altar",
     pluralLabel: "Altars",
@@ -582,6 +542,7 @@ export const markerRegistry = {
     id: "traps",
     entity: "trap",
     selection: physicalSelection.traps,
+    decorations: ["trap"],
     source: "interactables",
     label: "Trap",
     pluralLabel: "Traps",
