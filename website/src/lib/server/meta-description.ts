@@ -157,6 +157,11 @@ function classRestrictionPhrase(
 /** Compute the page title for an item detail page. */
 export function itemTitle(item: Item): string {
   const type = itemListType(item);
+  if (
+    type === "armor_set_bonus" &&
+    /\bArmor (?:Bonus Set|Set Bonus)$/iu.test(item.name)
+  )
+    return detailTitle(item.name);
   const family =
     type === "general"
       ? "Item"

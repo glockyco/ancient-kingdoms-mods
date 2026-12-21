@@ -334,3 +334,18 @@ test("item titles use reviewed display types even when a skill shares the name",
     "Iron Ore (Item) - Ancient Kingdoms",
   );
 });
+
+test("a named armor bonus set needs no repeated category, but Regalia does", () => {
+  const armor = {
+    item_type: "augment",
+    augment_armor_set_name: "Minstrel",
+  } as Item;
+  assert.equal(
+    itemTitle({ ...armor, name: "Valorathian Minstrel Armor Bonus Set" }),
+    "Valorathian Minstrel Armor Bonus Set - Ancient Kingdoms",
+  );
+  assert.equal(
+    itemTitle({ ...armor, name: "Cryptcaller Regalia" }),
+    "Cryptcaller Regalia (Armor Set Bonus) - Ancient Kingdoms",
+  );
+});
