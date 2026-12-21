@@ -17,6 +17,7 @@ test("starter summaries use the creation bundle instead of comment guesses", asy
   );
   try {
     db.exec(`
+      ALTER TABLE items ADD COLUMN comments TEXT;
       INSERT INTO items (id,name,item_type,quality,comments) VALUES
         ('backpack','Worn Backpack','backpack',0,''),
         ('fake','Handmade Backpack','backpack',0,'Starter backpack');

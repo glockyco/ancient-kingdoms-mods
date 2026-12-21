@@ -238,7 +238,6 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "book_wisdom_gain",
     "buy_price",
     "buy_token_id",
-    "comments",
     "cooldown",
     "cooldown_category",
     "destroyable",

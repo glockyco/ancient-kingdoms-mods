@@ -41,3 +41,9 @@ The public coverage index SHALL count only publishable gaps, explain scope and l
 
 - **WHEN** an indirect pack, a genuine unknown and a withheld record are processed
 - **THEN** the genuine public gap has a working detail link, the pack retains its actual route and the withheld fixture leaves no public trace
+
+#### Scenario: An item comment names a withheld ingredient
+
+- **WHEN** an export contains a developer comment, even on a public item
+- **THEN** the comment remains in the private export and is absent from the public SQLite file, search index and serialized page data
+- **AND** preparation refuses to compress an older database that still exposes the field
