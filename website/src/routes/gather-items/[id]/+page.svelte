@@ -701,7 +701,7 @@
                   `${skillGain[0].toFixed(2)}%`,
                   `${skillGain[1].toFixed(2)}%`,
                 )}
-                <span class="text-muted-foreground text-xs">(fixed)</span>
+                <span class="text-muted-foreground text-sm">(fixed)</span>
               {:else if successChance > 0}
                 {formatRange(
                   `${skillGain[0].toFixed(2)}%`,

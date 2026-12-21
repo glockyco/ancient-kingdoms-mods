@@ -136,7 +136,7 @@
     margin: 0;
     padding: 1rem 1.625rem 0.5rem;
     color: var(--brand-gold);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: 0.06em;

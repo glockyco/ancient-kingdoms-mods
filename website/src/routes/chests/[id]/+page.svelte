@@ -133,7 +133,7 @@
       <h1 class="text-3xl font-bold">Chest</h1>
       <MapLink entityId={data.chest.id} entityType="chest" />
       <span
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       >
         Chest
       </span>
@@ -371,7 +371,7 @@
           <div class="rounded-md border bg-background p-4 space-y-3 text-sm">
             <div class="flex flex-wrap items-end gap-4">
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-muted-foreground">Your Level</span>
+                <span class="text-sm text-muted-foreground">Your Level</span>
                 <input
                   type="number"
                   min="1"
@@ -381,7 +381,7 @@
                 />
               </label>
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-muted-foreground">Your Class</span>
+                <span class="text-sm text-muted-foreground">Your Class</span>
                 <select
                   bind:value={classId}
                   class="rounded border bg-background px-2 py-1"

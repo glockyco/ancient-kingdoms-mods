@@ -279,7 +279,7 @@
     <div class="flex items-center gap-3 flex-wrap">
       <h1 class="text-3xl font-bold">{pet.name}</h1>
       <span
-        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-200"
       >
         Mercenary
       </span>

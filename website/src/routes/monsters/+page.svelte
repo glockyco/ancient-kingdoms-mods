@@ -286,7 +286,7 @@
           {zones[0].zone_name}
         </IconBadge>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center">
+          <span class="text-muted-foreground text-sm self-center">
             +{formatNumber(zones.length - 1)}
           </span>
         {/if}

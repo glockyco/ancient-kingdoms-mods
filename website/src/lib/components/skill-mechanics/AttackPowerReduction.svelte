@@ -94,7 +94,7 @@
           )}
         </div>
       {/each}
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span class="inline-flex items-center gap-1.5">
           <span class="size-2.5 rounded-sm bg-orange-500/80"></span><span>
             <a class={link} href="/monsters/{example.monster.id}">

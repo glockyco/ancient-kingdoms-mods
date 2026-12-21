@@ -83,11 +83,11 @@
 
   // Type colors for badges
   const typeColors: Record<string, string> = {
-    Plant: "bg-green-600",
-    Mineral: "bg-gray-500",
-    "Radiant Spark": "bg-purple-600",
-    "Fishing Spot": "bg-sky-600",
-    Resource: "bg-gray-400",
+    Plant: "bg-green-700",
+    Mineral: "bg-gray-700",
+    "Radiant Spark": "bg-purple-700",
+    "Fishing Spot": "bg-sky-700",
+    Resource: "bg-gray-700",
   };
 
   // Get unique types for filter
@@ -205,7 +205,7 @@
   {#if cell.column.id === "type"}
     {@const t = row.original.type}
     <span
-      class="px-2 py-0.5 rounded text-xs font-medium text-white {typeColors[
+      class="px-2 py-0.5 rounded text-sm font-medium text-white {typeColors[
         t
       ] ?? 'bg-gray-600'}"
     >
@@ -214,7 +214,7 @@
   {:else if cell.column.id === "name"}
     <a
       href="/gather-items/{row.original.id}"
-      class="whitespace-nowrap text-blue-600 hover:underline dark:text-blue-400"
+      class="whitespace-nowrap reference-link"
     >
       {row.original.name}
     </a>
@@ -266,14 +266,11 @@
     {@const zones = row.original.zones}
     <div class="flex gap-1 whitespace-nowrap">
       {#if zones.length > 0}
-        <a
-          href="/zones/{zones[0].zone_id}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/zones/{zones[0].zone_id}" class="reference-link">
           {zones[0].zone_name}
         </a>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center">
+          <span class="text-muted-foreground text-sm self-center">
             +{formatNumber(zones.length - 1)}
           </span>
         {/if}
