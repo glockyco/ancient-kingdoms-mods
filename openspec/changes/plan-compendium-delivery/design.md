@@ -33,14 +33,27 @@ P1 shipped on 21 December 2026. See the [release record](tasks.md) for productio
 
 | Owner | Dependency and decision |
 | --- | --- |
-| [Map registry](../complete-map-registry-ownership/tasks.md) | After 1, 2 and 5. Exercise the same journeys during each family migration. Review the intended zone focus retirement before changing URL behavior. |
-| [Altar and relation reads](../share-altar-and-relation-reads/tasks.md) | Acquisition is archived. Start fixed-database fixtures now. Compare both executors and route outputs before migrating further domains. Retire only proved duplicates. |
+| [Map registry](../complete-map-registry-ownership/tasks.md) | Implemented locally. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
+| [Altar and relation reads](../share-altar-and-relation-reads/tasks.md) | Implemented locally. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
 | [Professions](../complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
 | [Storage audit](../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
 | [Headers](../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
 | [Structured data](../add-entity-structured-data/tasks.md) | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
 | [Artwork](../complete-entity-artwork-pipeline/tasks.md) | Resume from completed evidence checks. Preserve verified art and confirm runtime availability before expanding coverage. |
 | [Social images](../add-per-entity-og-images/tasks.md) | After identity and artwork settle. Measure complete build cost, asset count and deployment limits before enabling. |
+
+### Remaining shared reads
+
+The shared game model still owns D7. The altar and drop work covers one pair of consumers. Keep the parent open. Route entry enumeration, connection ownership, HTTP status and presentation assets stay with the host. A SQL occurrence alone does not establish duplicate behavior.
+
+| Order | Consumers and next comparison |
+| --- | --- |
+| 1 | Professions own metadata, tracking, gather and chest yields and recipe providers. Compare Mining, Radiant Seeker, Slayer and Fishing before the other nine. |
+| 2 | Item sources, remaining monster contexts, chest and gathering popups and recipe pages need paired checks for eligibility, quantities, seasons and redaction. Include source tables over one page. |
+| 3 | Quest, faction and NPC pages and map details need common requirements, objectives, providers and reward links. Preserve hidden objectives and placement identity. |
+| 4 | Zones and spawn lists need the same placement and subzone facts as map selection. Skills and mechanics need shared effect and rank reads before calculator adoption. |
+
+Use the same database with both executors. Compare complete page payloads and rendered links before removing each local projection. Extend the browser import boundary to each new shared entry. Check static rows and hydrated navigation separately.
 
 ## P3 · Player planning and travel
 
