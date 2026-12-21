@@ -833,8 +833,11 @@
           <Table.Row class="contents">
             {#each headerGroup.headers as header (header.id)}
               <Table.Head
-                class="whitespace-nowrap {header.column.id ===
-                identifierColumnId
+                class="{header.column.columnDef.meta?.wrapHeader
+                  ? 'h-auto min-h-10 whitespace-normal py-1 leading-tight'
+                  : 'whitespace-nowrap'} {header.column.columnDef.meta?.numeric
+                  ? 'justify-end text-right'
+                  : ''} {header.column.id === identifierColumnId
                   ? 'identifier-cell'
                   : ''}"
                 style={cellMinWidth(header.column)}
@@ -848,7 +851,10 @@
                   {#if complete && header.column.getCanSort()}
                     <button
                       type="button"
-                      class="flex w-full items-center gap-1 hover:text-foreground"
+                      class="flex w-full items-center gap-1 hover:text-foreground {header
+                        .column.columnDef.meta?.numeric
+                        ? 'justify-end text-right'
+                        : ''}"
                       aria-label="Sort by {getColumnLabel(
                         header.column.id,
                       )}, {nextSortDescending(table, header.column.id)
@@ -896,13 +902,7 @@
                 : ''}"
             >
               {#each row.getVisibleCells() as cell (cell.id)}
-                <Table.Cell
-                  class="whitespace-nowrap {cell.column.id ===
-                  identifierColumnId
-                    ? 'identifier-cell'
-                    : ''}"
-                  style={cellMinWidth(cell.column)}
-                >
+                {#snippet content()}
                   {#if renderCell}
                     {@render renderCell({ cell, row })}
                   {:else}
@@ -910,6 +910,26 @@
                       content={cell.column.columnDef.cell}
                       props={cell.getContext()}
                     />
+                  {/if}
+                {/snippet}
+                <Table.Cell
+                  class="{cell.column.columnDef.meta?.wrap
+                    ? 'whitespace-normal'
+                    : 'whitespace-nowrap'} {cell.column.columnDef.meta?.numeric
+                    ? 'justify-end text-right tabular-nums'
+                    : ''} {cell.column.id === identifierColumnId
+                    ? 'identifier-cell'
+                    : ''}"
+                  style={cellMinWidth(cell.column)}
+                >
+                  {#if cell.column.columnDef.meta?.wrap}
+                    <div
+                      class="min-w-0 max-w-64 whitespace-normal wrap-break-word"
+                    >
+                      {@render content()}
+                    </div>
+                  {:else}
+                    {@render content()}
                   {/if}
                 </Table.Cell>
               {/each}

@@ -88,9 +88,6 @@
     label: "text-sm text-muted-foreground",
     // Regular values
     value: "",
-    // Table text that can run long wraps at a fixed width, so one long cell
-    // cannot set the width of every flexible column.
-    wrapCell: "block max-w-64 whitespace-normal",
     // Positive values (bonuses, gains, health/mana)
     valuePositive: "text-positive",
     // Currency/gold values
@@ -583,6 +580,7 @@
   >(): ColumnDef<Row> {
     return {
       id: "zone",
+      meta: { wrap: true },
       accessorFn: (row) => row.zones.map((z) => z.zone_name).join(", "),
       header: "Zone",
       minSize: TEXT,
@@ -619,7 +617,13 @@
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [
     { accessorKey: "altar_name", header: "Altar", minSize: TEXT },
     { accessorKey: "drop_rate", header: "Chance", size: NUMBER },
-    { id: "tier", header: "Reward Tier", minSize: TEXT, enableSorting: false },
+    {
+      id: "tier",
+      meta: { wrap: true },
+      header: "Reward Tier",
+      minSize: TEXT,
+      enableSorting: false,
+    },
     { accessorKey: "boss_monster_name", header: "Final Boss", minSize: TEXT },
     { accessorKey: "zone_name", header: "Zone", minSize: TEXT },
   ];
@@ -636,7 +640,12 @@
   // The wait comes second, so a phone shows it beside the list without scrolling.
   const marketColumns: ColumnDef<MarketRow>[] = [
     { accessorKey: "listId", header: "Stock", minSize: TEXT },
-    { accessorKey: "expectedMarketHours", header: "Average Wait", size: 124 },
+    {
+      accessorKey: "expectedMarketHours",
+      header: "Average Wait",
+      size: 124,
+      meta: { wrapHeader: true },
+    },
     { accessorKey: "stockChance", header: "Chance per Restock", minSize: 168 },
     { id: "price", header: "Lot Price", minSize: 144, enableSorting: false },
     { id: "lot", header: "Lot", minSize: 88, enableSorting: false },
@@ -677,6 +686,7 @@
       ? [
           {
             id: "requirement",
+            meta: { wrap: true },
             header: "Requires",
             minSize: TEXT,
             enableSorting: false,
@@ -715,7 +725,14 @@
         size: NUMBER,
       },
       ...(rows.some((q) => hasSpecificClassRestriction(q.class_restrictions))
-        ? [{ id: "classes", header: "Classes", minSize: TEXT }]
+        ? [
+            {
+              id: "classes",
+              meta: { wrap: true },
+              header: "Classes",
+              minSize: TEXT,
+            },
+          ]
         : []),
     ] as ColumnDef<QuestRow>[];
   // The quest page's objective names, so both pages describe a quest's use of the item alike.
@@ -855,11 +872,9 @@
 {/snippet}
 
 {#snippet zoneList(zones: readonly { zone_id: string; zone_name: string }[])}
-  <span class={styles.wrapCell}>
-    {#each zones as zone, index (zone.zone_id)}{index > 0
-        ? ", "
-        : ""}{@render zoneLink(zone.zone_id, zone.zone_name)}{/each}
-  </span>
+  {#each zones as zone, index (zone.zone_id)}{index > 0
+      ? ", "
+      : ""}{@render zoneLink(zone.zone_id, zone.zone_name)}{/each}
 {/snippet}
 
 {#snippet itemReference(id: string, name: string)}
@@ -992,11 +1007,9 @@
   {:else if cell.column.id === "drop_rate"}
     {@render percent(altar.drop_rate)}
   {:else if cell.column.id === "tier"}
-    <span class={styles.wrapCell}>
-      {altar.reward_tier
-        ? formatAltarRewardTier(altar.reward_tier, altar, data.maxLevel)
-        : ""}
-    </span>
+    {altar.reward_tier
+      ? formatAltarRewardTier(altar.reward_tier, altar, data.maxLevel)
+      : ""}
   {:else if cell.column.id === "boss_monster_name"}
     {#if altar.boss_monster_id && altar.boss_monster_name}
       {@render monsterReference(altar.boss_monster_id, altar.boss_monster_name)}
@@ -1055,10 +1068,8 @@
     <VendorPrice offer={vendor} />
   {:else if cell.column.id === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
-      <span class={styles.wrapCell}>
-        {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
-        {vendor.npc_faction}
-      </span>
+      {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
+      {vendor.npc_faction}
     {/if}
   {:else if cell.column.id === "zone"}
     {#if vendor.roams}
@@ -1126,11 +1137,9 @@
       ),
     )}
   {:else if cell.column.id === "classes"}
-    <span class={styles.wrapCell}>
-      {hasSpecificClassRestriction(quest.class_restrictions)
-        ? quest.class_restrictions!.map(formatClassName).join(", ")
-        : ""}
-    </span>
+    {hasSpecificClassRestriction(quest.class_restrictions)
+      ? quest.class_restrictions!.map(formatClassName).join(", ")
+      : ""}
   {/if}
 {/snippet}
 
