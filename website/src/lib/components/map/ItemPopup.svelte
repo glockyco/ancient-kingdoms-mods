@@ -272,7 +272,7 @@
                         ? "text-purple-400"
                         : "text-red-400"}
                   >
-                    <span class="truncate">{dropper.monsterName}</span>
+                    {dropper.monsterName}
                   </MapEntityLink>
                 </div>
                 {@render rowSeasons(dropper.seasons, "pl-[1.125rem]")}
@@ -315,7 +315,7 @@
                 onHoverStart={() => onHoverNpc?.(vendor.npcId)}
                 onHoverEnd={() => onHoverNpc?.(null)}
               >
-                <span class="truncate">{vendor.npcName}</span>
+                {vendor.npcName}
               </MapEntityLink>
               <span class="shrink-0 text-sm text-muted-foreground">
                 {#if vendor.currencyItemName !== null}
@@ -438,11 +438,9 @@
                     ? onHoverChest?.(null)
                     : onHoverGathering?.(null)}
               >
-                <span class="truncate">
-                  {source.resourceType === "chest"
-                    ? "Chest"
-                    : source.resourceName}
-                </span>
+                {source.resourceType === "chest"
+                  ? "Chest"
+                  : source.resourceName}
               </MapEntityLink>
               <span
                 class="shrink-0 whitespace-nowrap text-sm text-muted-foreground"
@@ -490,7 +488,7 @@
                 onHoverEnd={() => onHoverAltar?.(null)}
                 class="text-orange-400"
               >
-                <span class="truncate">{altar.altarName}</span>
+                {altar.altarName}
               </MapEntityLink>
               <div class="text-sm text-muted-foreground">
                 {#if altar.tier}
@@ -581,7 +579,7 @@
                   href={buildEntityUrl(quest.questId, "quest")}
                   onSelect={() => onSelectQuest(quest.questId)}
                 >
-                  <span class="truncate">{quest.questName}</span>
+                  {quest.questName}
                 </MapEntityLink>
                 {@render rowSeasons(quest.seasons)}
               </div>

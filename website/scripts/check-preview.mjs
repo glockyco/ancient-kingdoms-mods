@@ -815,6 +815,33 @@ try {
     );
   }
 
+  await check(
+    "desktop popup vendor and quest targets",
+    async (page) => {
+      await page.goto("/map?entity=arrow&etype=item");
+      await page.getByRole("link", { name: "What was tested" }).waitFor();
+      const links = page.locator('[data-slot="map-entity-link"]');
+      for (const kind of ["npc", "quest"]) {
+        const targets = links.and(
+          page.locator('a[href*="etype=' + kind + '"]'),
+        );
+        await targets.first().waitFor();
+        assert.deepEqual(
+          await targets.evaluateAll((nodes) =>
+            nodes
+              .filter((el) => {
+                const { height, width } = el.getBoundingClientRect();
+                return height < 24 || width < 24;
+              })
+              .map((el) => el.textContent),
+          ),
+          [],
+        );
+      }
+    },
+    { viewport: desktop, hasTouch: false },
+  );
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
