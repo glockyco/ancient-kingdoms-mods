@@ -3,7 +3,8 @@ import { expect, test } from "vitest";
 import { build } from "vite";
 
 // Bundle the browser entry with its transitive imports. Only SvelteKit's
-// virtual modules come from outside this build. Vite strips type imports.
+// virtual modules and the two generated asset URLs are external. CI runs
+// without game data. Keep database-assets.ts itself in the import graph.
 function bundle(extraImport) {
   const entry = "virtual:browser-query";
   return build({
@@ -14,7 +15,14 @@ function bundle(extraImport) {
     build: {
       write: false,
       minify: false,
-      rolldownOptions: { input: entry, external: [/^\$app\//] },
+      rolldownOptions: {
+        input: entry,
+        external: [
+          /^\$app\//,
+          "../../data/compendium.db.gz?url",
+          "../../data/search-index.json.gz?url",
+        ],
+      },
     },
     plugins: [
       {
