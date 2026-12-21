@@ -128,6 +128,93 @@ try {
   }
 
   const desktop = { width: 1440, height: 900 };
+  for (const profession of ["alchemy", "cooking", "lore_keeping"]) {
+    await check(
+      profession + " independent links and row disclosure",
+      async (page) => {
+        await page.goto("/professions/" + profession);
+        await page.waitForFunction(() => window.__sitebooted);
+        const toggle = page.locator("button[data-disclosure]").first();
+        await toggle.focus();
+        await page.keyboard.press("Space");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+        await page.keyboard.press("Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+        await page.keyboard.press("Tab");
+        assert.ok(await page.locator("a:focus").count());
+        const cell = toggle.locator("..");
+        await cell.click({ position: { x: 1, y: 1 } });
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      },
+    );
+  }
+
+  await check(
+    "desktop reference tables fit",
+    async (page) => {
+      for (const path of [
+        "/classes/bard",
+        "/monsters/fire_templar",
+        "/items",
+        "/quests",
+        "/summons",
+        "/chests",
+        "/professions/slayer",
+      ]) {
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => window.__sitebooted);
+        await page.evaluate(() => document.fonts.ready);
+        const tables = page.locator(".data-table-container:visible");
+        assert.ok(await tables.count(), path);
+        for (const table of await tables.all()) {
+          assert.ok(
+            await table.evaluate(
+              (node) => node.scrollWidth <= node.clientWidth + 1,
+            ),
+            path,
+          );
+        }
+      }
+    },
+    { viewport: desktop, hasTouch: false },
+  );
+
+  for (const colorScheme of ["dark", "light"]) {
+    await check(
+      "sticky name clears keyboard focus " + colorScheme,
+      async (page) => {
+        await page.goto("/items");
+        await page.waitForFunction(() => window.__sitebooted);
+        const table = page.locator(".data-table-container").first();
+        await table.getByRole("button", { name: /^Sort by Name,/ }).focus();
+        await page.keyboard.press("Tab");
+        const next = table.getByRole("button", {
+          name: /^Sort by Item Level,/,
+        });
+        assert.ok(
+          await next.evaluate((button) => {
+            const region = button.closest(".data-table-container");
+            const name = region.querySelector("th.identifier-cell");
+            const bounds = region.getBoundingClientRect();
+            const left =
+              getComputedStyle(name).position === "sticky"
+                ? name.getBoundingClientRect().right
+                : bounds.left;
+            const rect = button.getBoundingClientRect();
+            const outline = parseFloat(getComputedStyle(button).outlineWidth);
+            return (
+              button.matches(":focus-visible") &&
+              outline > 0 &&
+              rect.left - outline >= left &&
+              rect.right + outline <= bounds.right
+            );
+          }),
+        );
+      },
+      { colorScheme },
+    );
+  }
+
   for (const [viewport, colorScheme] of [
     [phone, "dark"],
     [desktop, "dark"],
