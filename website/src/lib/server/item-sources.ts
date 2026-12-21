@@ -447,6 +447,7 @@ export function itemSourcesFromModel(
             detail.crafting_recipe_id,
         ),
         recipe_type: recipeType,
+        delivers_item: output !== undefined && !output.withheld,
         result_amount: output?.amount_min ?? num(detail, "result_amount", 1),
         tier: num(detail, "tier"),
         variant_id: method.methodId,

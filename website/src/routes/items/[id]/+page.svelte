@@ -824,6 +824,11 @@
     { accessorKey: "item_name", header: "Item", minSize: TEXT },
     { accessorKey: "value", header: valueHeader, size: NUMBER },
   ];
+  const professionLinks = $derived(
+    data.fishing_role === null
+      ? data.craftingLinks
+      : [{ id: "fishing", name: "Fishing" }, ...data.craftingLinks],
+  );
 </script>
 
 {#snippet number(value: string | number)}
@@ -1439,15 +1444,15 @@
           {QUALITY_NAMES[data.item.quality]}
         </span>
       {/if}
-      {#if data.fishing_role !== null}
+      {#each professionLinks as profession (profession.id)}
         <a
-          href="/professions/fishing"
-          class="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-sm font-medium text-cyan-700 transition-colors hover:bg-cyan-500/20 dark:text-cyan-300"
+          href="/professions/{profession.id}"
+          class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <FishIcon class="h-4 w-4" />
-          Fishing
+          {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
+          {profession.name}
         </a>
-      {/if}
+      {/each}
 
       {#if (data.item.item_type === "potion" && !data.item.potion_buff_allow_dungeon) || (data.item.item_type === "food" && !data.item.food_buff_allow_dungeon) || (data.item.item_type === "scroll" && !data.item.scroll_skill_allow_dungeon) || (data.item.item_type === "relic" && !data.item.relic_buff_allow_dungeon) || data.item.mount_speed > 0}
         <DungeonRestrictionBadge allowDungeon={false} />

@@ -1,3 +1,4 @@
+import { craftedProfessions } from "#lib/data/professions/craft-links.ts";
 import { sourceNote, type SourceNote } from "#lib/acquisition/coverage.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -89,6 +90,7 @@ export const load: PageServerLoad = async ({
     /** Related entities with a visible map location for this item, by map category. */
     mapLinks: MapLinks;
     coverage: SourceNote | null;
+    craftingLinks: ReturnType<typeof craftedProfessions>;
     acquisitionNotes: string[];
     /** What the piece does once placed, for an item the house panel sells; undefined otherwise. */
     furnitureRole?: string | null;
@@ -746,6 +748,7 @@ export const load: PageServerLoad = async ({
     hasMapLocation,
     mapLinks,
     fishing_role: fishingRole,
+    craftingLinks: craftedProfessions(item.id, sources.recipes),
     fishing_effect: fishingEffect,
     recipeMaterials,
     taughtRecipes,

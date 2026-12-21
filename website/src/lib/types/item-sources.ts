@@ -172,6 +172,8 @@ export interface AltarSource extends AltarThresholds {
  * Item created from recipe (crafting, alchemy, or scribing)
  */
 export interface RecipeSource {
+  /** False for inspected pack definitions that grant only their contents. */
+  delivers_item: boolean;
   item_id: string;
   recipe_id: string;
   recipe_type: "crafting" | "alchemy" | "scribing";
