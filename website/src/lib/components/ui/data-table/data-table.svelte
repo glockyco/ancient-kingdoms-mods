@@ -137,6 +137,38 @@
     }
   });
   let tableContainer: HTMLDivElement;
+  let overflowing = $state(true);
+
+  // The browser's scrollIntoView doesn't account for an overlapping sticky
+  // column. Keep it pinned unless the focused control needs the whole viewport.
+  function revealCell(event: FocusEvent) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.matches(":focus-visible"))
+      return;
+    const cell = target.closest("th, td");
+    const name = cell?.parentElement?.querySelector(".identifier-cell");
+    if (
+      !cell ||
+      !name ||
+      !(
+        name.compareDocumentPosition(cell) & Node.DOCUMENT_POSITION_FOLLOWING
+      ) ||
+      getComputedStyle(name).position !== "sticky"
+    )
+      return;
+    const bounds = target.getBoundingClientRect();
+    const pinned = name.getBoundingClientRect();
+    const outline = 4;
+    if (
+      bounds.width + pinned.width + 2 * outline >
+      tableContainer.clientWidth
+    ) {
+      tableContainer.classList.add("unpin");
+      return;
+    }
+    const overlap = pinned.right + outline - bounds.left;
+    if (overlap > 0) tableContainer.scrollLeft -= overlap;
+  }
 
   async function changePage(page: number) {
     table.setPageIndex(page - 1);
@@ -674,7 +706,7 @@
     const identifierWidth =
       valueWidth <= 160
         ? `max(8rem, calc(100cqw - ${valueWidth}px - ${fade}))`
-        : "min(16rem, 55vw)";
+        : "min(16rem, 50cqw)";
     return visible
       .map((col, index) => {
         if (index === identifierIndex && !col.size) return identifierWidth;
@@ -697,7 +729,7 @@
   {/if}
 </svelte:head>
 
-<div class:zebra-stripe={zebraStripe}>
+<div class="reference-table" class:zebra-stripe={zebraStripe}>
   {#if !isHydrated || waitingForRows}
     <div
       class="loading-overlay fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
@@ -774,9 +806,18 @@
     </p>
   {/if}
 
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={tableContainer}
-    use:fadeHiddenOverflow
+    onfocusin={revealCell}
+    onfocusout={() => tableContainer.classList.remove("unpin")}
+    use:fadeHiddenOverflow={(value) => {
+      overflowing = value;
+    }}
+    tabindex={overflowing ? 0 : undefined}
+    role="group"
+    aria-labelledby={labelledBy}
+    aria-label={labelledBy ? undefined : "Table"}
     class="data-table-container rounded-md border {persistentScrollbar
       ? 'overflow-x-scroll'
       : 'overflow-x-auto'} {className}"
@@ -976,6 +1017,16 @@
   :global(html.table-state-pending) .loading-overlay.prehydration {
     display: flex;
   }
+  .reference-table :global(:is(button, a, input):focus-visible),
+  .data-table-container:focus-visible {
+    outline: 2px solid var(--focus-visible);
+    outline-offset: 2px;
+  }
+
+  .data-table-container:focus-visible {
+    outline-offset: -2px;
+  }
+
   .data-table-container {
     scroll-margin-top: 6rem;
     /* Keep boundary scrolling inside the table so the page does not shift sideways. */
@@ -1011,7 +1062,7 @@
       --sticky-stripe: color-mix(in oklab, var(--muted) 30%, transparent);
     }
 
-    .data-table-container :global(.identifier-cell) {
+    .data-table-container:not(:global(.unpin)) :global(.identifier-cell) {
       position: sticky;
       left: 0;
       z-index: 1;
