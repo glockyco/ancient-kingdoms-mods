@@ -35,3 +35,11 @@ The marker definitions use shared strategies from `physical-selection.ts`. Templ
 All 47 focused map tests passed. The local production build validated 4,434 canonical titles and ten lists. All 74 Chromium checks passed. At 390×844 and 1440×900 the placement test follows a zone link, uses Back and Forward, searches for Urzak, reloads the template link and closes a coordinate-free NPC popup without a focus action. Other checks cover keyboard marker activation, focus, delayed results, failed loads and compact drawer geometry.
 
 The shared host supplies actions to both surfaces. Family-specific presentation and loading still live in EntityPopup. Before each extraction, compare the family's current facts, links and loading behavior on both surfaces. Repeat the integrated review after decorations and zone focus change.
+
+### Portal and trap extraction
+
+PortalDetails and TrapDetails now own the family-specific rendering. Neither family has a lazy database load. The trap heading uses the same display-name function as the registry. EntityPopup still owns the common shell, routing callbacks and families with deferred data.
+
+At 390×844 and 1440×900, captured Molten Scald, the closed Crypt of Decay portal, Old Valorath and Trolls Cave before and after the extraction on local production builds. All eight panel images matched byte for byte. Text and ordered link destinations matched too. The Trolls Cave kill requirement opened Grushk's exact spawn, the key opened Hidden Passage Key and the destination opened the zone. Back restored the original portal for each on both surfaces.
+
+Task 2.1 remains open. Next compare the family-specific bodies with deferred data, including retry and a selection change before the request resolves. Keep shared load state only where the host actually needs it.
