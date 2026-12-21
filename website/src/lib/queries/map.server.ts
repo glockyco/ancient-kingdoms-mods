@@ -25,7 +25,6 @@ import type {
   ZoneBoundary,
   ParentZoneBoundary,
   LevelRanges,
-  ZoneListItem,
 } from "#lib/types/map.ts";
 import { parseTrapAreaRings } from "#lib/utils/trapArea.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
@@ -307,36 +306,6 @@ function appendEventMonsterMarkers(
     definition.dropCount = counts.dropCount;
     definition.bestiaryDropCount = counts.bestiaryDropCount;
   }
-}
-
-/**
- * Load zone list for the zone focus dropdown
- */
-export function loadZoneListServer(): ZoneListItem[] {
-  const db = getDb();
-
-  // A zone the map cannot focus on does not belong in the focus dropdown.
-  // The build removes an unreleased zone entirely, and it removes the
-  // geometry of a zone whose positions the compendium leaves out at the
-  // developers' request, so the data says which zones those are.
-  const rows = db
-    .prepare(
-      `
-      SELECT id, name
-      FROM zones
-      WHERE bounds_min_x IS NOT NULL
-        AND bounds_min_y IS NOT NULL
-        AND bounds_max_x IS NOT NULL
-        AND bounds_max_y IS NOT NULL
-      ORDER BY name
-    `,
-    )
-    .all() as Array<{ id: string; name: string }>;
-
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-  }));
 }
 
 // --- Helper functions ---

@@ -23,7 +23,6 @@
     LayerVisibility,
     LevelFilter,
     LevelRanges,
-    ZoneListItem,
   } from "#lib/types/map.ts";
   import {
     MARKER_COLORS,
@@ -47,12 +46,6 @@
     onLevelFilterChange: (filter: LevelFilter) => void;
     levelRanges: LevelRanges;
     onSearchClick: () => void;
-    /** Zone list for zone focus dropdown */
-    zones?: ZoneListItem[];
-    /** Currently focused zone ID */
-    focusedZoneId?: string | null;
-    /** Callback when zone focus changes */
-    onZoneFocusChange?: (zoneId: string | null) => void;
     /** Bindable: whether the sidebar is collapsed */
     isCollapsed?: boolean;
   }
@@ -65,9 +58,6 @@
     onLevelFilterChange,
     levelRanges,
     onSearchClick,
-    zones = [],
-    focusedZoneId = null,
-    onZoneFocusChange,
     isCollapsed = $bindable(false),
   }: Props = $props();
   let isMac = $state(false);
@@ -257,9 +247,6 @@
               drawerOpen = false;
               onSearchClick();
             }}
-            {zones}
-            {focusedZoneId}
-            {onZoneFocusChange}
             {expandedSections}
             onExpandedSectionsChange={handleExpandedSectionsChange}
           />
@@ -438,9 +425,6 @@
             {onLevelFilterChange}
             {levelRanges}
             {onSearchClick}
-            {zones}
-            {focusedZoneId}
-            {onZoneFocusChange}
             {expandedSections}
             onExpandedSectionsChange={handleExpandedSectionsChange}
           />

@@ -254,17 +254,36 @@ export async function checkDirectMarkers(page) {
   const karnok = spawn.get("karnok_the_warden");
   db.close();
   assert(boss && grukk && karnok, "Recheck direct marker fixtures");
-  await page.goto(`/map?x=${boss.x}&y=${boss.y}&z=0`, {
+  // An off-center press must not refit the camera to the compact drawer.
+  const x = Math.round(boss.x) - 48;
+  const y = Math.round(boss.y) + 32;
+  await page.goto(`/map?x=${x}&y=${y}&z=0`, {
     waitUntil: "domcontentloaded",
   });
-  await press(18);
+  await press(48 + 18, -32);
   await page.getByText("Savage Blood", { exact: true }).first().waitFor();
   assert.equal(
     new URL(page.url()).searchParams.get("entity"),
     "urzak_the_untamed",
   );
   if (touch) {
-    await page.locator('[data-slot="drawer-content"]').waitFor();
+    const drawer = page.locator('[data-slot="drawer-content"]');
+    await drawer.waitFor();
+    for (const action of ["Expand details", "Show more map", "Close"]) {
+      await drawer.getByRole("button", { name: action, exact: true }).tap();
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const params = new URL(page.url()).searchParams;
+      assert.deepEqual(
+        ["x", "y", "z"].map((key) => Number(params.get(key))),
+        [x, y, 0],
+        action,
+      );
+    }
     assert.equal(
       await page.getByRole("complementary", { name: "Map controls" }).count(),
       0,

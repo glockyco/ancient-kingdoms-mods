@@ -2,7 +2,7 @@
 
 ### Requirement: Mobile arrival leaves a visible target
 
-A new spatial selection without an explicit camera SHALL show its marker or meaningful group bounds outside the settled compact drawer and controls.
+Navigation to a spatial target through a link or search without an explicit camera SHALL show its marker or meaningful group bounds outside the settled compact drawer and controls.
 
 #### Scenario: Boss deep link
 
@@ -12,6 +12,12 @@ A new spatial selection without an explicit camera SHALL show its marker or mean
 ### Requirement: Camera ownership survives navigation
 
 The map SHALL preserve deliberate camera changes and explicit saved views across late loading and history restoration.
+
+#### Scenario: Select a marker already in view
+
+- **WHEN** a player taps a marker, travel arc or zone on the map or chooses a placement from Markers in view
+- **THEN** the map SHALL preserve the current center and zoom through detail loading, expansion, collapse and dismissal
+- **AND** Focus on map SHALL remain available for intentional recentering when the drawer covers the target
 
 #### Scenario: Shared viewport
 

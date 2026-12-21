@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PortalMapEntity } from "#lib/types/map.ts";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   let {

@@ -1,3 +1,4 @@
+import { LEGACY_ENTITY_TYPE_ALIASES } from "./entity-link";
 import type {
   MapEntityData,
   AnyMapEntity,
@@ -93,12 +94,6 @@ export interface EntityIndex {
  * Keep the two historical aggregate names as aliases without duplicating the
  * marker subtype list in selection consumers.
  */
-const LEGACY_ENTITY_TYPE_ALIASES = {
-  resource: "gathering_resource",
-  gathering: "gathering_resource",
-  crafting: "crafting_station",
-} as const satisfies Record<string, EntityId>;
-
 const ENTITY_TYPE_BY_URL_TYPE = new Map<string, EntityId>([
   ["zone", "zone"],
   ...Object.values(markerRegistry).flatMap((marker) => [

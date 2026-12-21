@@ -4,7 +4,8 @@ import type {
   LayerVisibility,
   LevelFilter,
 } from "#lib/types/map.ts";
-import { NPC_FACETS, markerRegistry, type MarkerDef } from "./marker-registry";
+import { npcVisibilityMask } from "./visibility";
+import { markerRegistry, type MarkerDef } from "./marker-registry";
 
 export interface MarkerViewport {
   x: number;
@@ -31,22 +32,15 @@ export interface ViewportMarkerList {
 
 export const VIEWPORT_MARKER_LIMIT = 40;
 
-/** Match the registry point layers, including their zone, level and NPC facets. */
+/** Match the registry point layers, including their level and NPC facets. */
 export function markersInViewport(
   filtered: FilteredMapData,
   visibility: LayerVisibility,
   levels: LevelFilter,
-  focusedZoneId: string | null,
   viewport: MarkerViewport,
   page = 0,
 ): ViewportMarkerList {
-  const markers = visibleMarkers(
-    filtered,
-    visibility,
-    levels,
-    focusedZoneId,
-    viewport,
-  );
+  const markers = visibleMarkers(filtered, visibility, levels, viewport);
   markers.sort(
     (a, b) =>
       a.distanceSquared - b.distanceSquared || a.key.localeCompare(b.key),
@@ -60,7 +54,6 @@ export function visibleMarkers(
   filtered: FilteredMapData,
   visibility: LayerVisibility,
   levels: LevelFilter,
-  focusedZoneId: string | null,
   viewport?: MarkerViewport,
 ): ViewportMarker[] {
   const halfWidth = viewport
@@ -69,6 +62,7 @@ export function visibleMarkers(
   const halfHeight = viewport
     ? viewport.height / 2 ** viewport.zoom / 2
     : Infinity;
+  const npcMask = npcVisibilityMask(visibility);
   const markers: ViewportMarker[] = [];
   for (const marker of Object.values(markerRegistry) as MarkerDef[]) {
     const { visibilityKey, filter } = marker.layer;
@@ -79,17 +73,6 @@ export function visibleMarkers(
       const dx = position[0] - (viewport?.x ?? 0);
       const dy = position[1] - (viewport?.y ?? 0);
       if (Math.abs(dx) > halfWidth || Math.abs(dy) > halfHeight) continue;
-      if (
-        focusedZoneId &&
-        entity.zoneId !== focusedZoneId &&
-        !(
-          filter === "portal" &&
-          entity.type === "portal" &&
-          !entity.isClosed &&
-          entity.destinationZoneId === focusedZoneId
-        )
-      )
-        continue;
       if (
         filter === "monster-level" &&
         "level" in entity &&
@@ -105,10 +88,7 @@ export function visibleMarkers(
         continue;
       if (
         filter === "npc" &&
-        (entity.type !== "npc" ||
-          !NPC_FACETS.some(
-            (facet) => visibility[facet.visibilityKey] && facet.matches(entity),
-          ))
+        (entity.type !== "npc" || (entity.roleBitmask & npcMask) === 0)
       )
         continue;
       markers.push({

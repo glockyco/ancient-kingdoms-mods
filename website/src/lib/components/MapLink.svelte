@@ -1,15 +1,9 @@
 <script lang="ts">
   import MapPin from "@lucide/svelte/icons/map-pin";
-  import { resolve } from "$app/paths";
-  import type { EntityId } from "#lib/entities/registry.ts";
-
-  // EntityId supplies canonical registry families; resource remains a legacy
-  // map URL alias used by gathering-resource pages.
-  type EntityType = EntityId | "resource";
-
+  import { buildEntityUrl, type MapLinkType } from "#lib/map/entity-link.ts";
   interface Props {
     entityId: string;
-    entityType: EntityType;
+    entityType: MapLinkType;
     compact?: boolean;
     /** What the map shows, so a list of compact links reads apart to assistive technology. */
     name?: string;
@@ -17,12 +11,7 @@
 
   let { entityId, entityType, compact = false, name }: Props = $props();
 
-  const mapUrl = $derived.by(() => {
-    if (entityType === "zone") {
-      return resolve(`map?szone=${entityId}`);
-    }
-    return resolve(`map?entity=${entityId}&etype=${entityType}`);
-  });
+  const mapUrl = $derived(buildEntityUrl(entityId, entityType));
 </script>
 
 {#if compact}

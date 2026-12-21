@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { visibleMarkers } from "./viewport-markers";
 import { entitySize } from "./marker-layout";
-import { markerRegistry } from "./marker-registry";
+import { NPC_FACETS, markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
   EMPTY_PATROL_DATA,
@@ -9,8 +9,11 @@ import {
   EMPTY_SELECTION,
 } from "./selection";
 import { getDefaultLayerVisibility } from "./url-state";
-import type { MapEntityData, NpcMapEntity } from "#lib/types/map.ts";
-import type { ZoneFocusedData } from "./zone-filter";
+import type {
+  FilteredMapData,
+  MapEntityData,
+  NpcMapEntity,
+} from "#lib/types/map.ts";
 
 // This array is a golden baseline: layer order is deck.gl paint order, so a diff
 // here is a real rendering change and must be reviewed, not blindly re-recorded.
@@ -60,7 +63,7 @@ const emptyFilteredData = {
   traps: [],
   trapsWithDestinations: [],
   subZones: [],
-} satisfies ZoneFocusedData;
+} satisfies FilteredMapData;
 
 const deckModules = {
   ScatterplotLayer: StubLayer,
@@ -94,7 +97,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       iconAtlas: {
         atlas: {} as HTMLCanvasElement,
         mapping: Object.fromEntries(
@@ -110,6 +112,19 @@ describe("map golden invariants", () => {
         pickable: true,
       });
       expect(layer?.props.data).toBe(emptyFilteredData[marker.filteredDataKey]);
+      if (marker.layer.filter === "none") {
+        for (const key of [
+          "extensions",
+          "updateTriggers",
+          "getFilterValue",
+          "filterRange",
+        ])
+          expect(layer?.props).not.toHaveProperty(key);
+      } else {
+        expect(layer?.props).toHaveProperty("extensions", [
+          expect.any(StubDataFilterExtension),
+        ]);
+      }
     }
     expect(
       layers.find((layer) => layer.id === "primary-selection-highlight")?.props,
@@ -124,7 +139,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectionData: EMPTY_SELECTION,
       patrolPathData: EMPTY_PATROL_DATA,
       relatedEntities: EMPTY_SELECTION,
@@ -205,7 +219,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       discoveryArea: area,
     });
     const discovery = layers.find(
@@ -239,6 +252,95 @@ describe("map golden invariants", () => {
     teleportDestination: null,
     teleportPrice: 0,
   });
+  test("shared batches paint once and preserve selection and visibility", () => {
+    const selected = npc("moving", false);
+    selected.moveDistance = 12;
+    const segments = [
+      {
+        source: [1, 2] as [number, number],
+        target: [3, 4] as [number, number],
+      },
+    ];
+    const endpoints = [segments[0].target];
+    const context = {
+      filtered: emptyFilteredData,
+      visibility: {
+        ...getDefaultLayerVisibility(),
+        portalArcs: false,
+        portals: true,
+        npcTeleporters: true,
+        traps: false,
+      },
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: "physical",
+      selectedEntity: selected,
+      relationArcData: { arcs: segments, endpoints },
+    };
+    const layers = createLayers(context);
+    const find = (id: string) => layers.find((l) => l.id === id).props;
+    expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length);
+    expect(find("wander-range").data).toEqual([
+      { position: [1, 2], radius: 12 },
+    ]);
+    expect(find("relation-arcs").data).toBe(segments);
+    expect(find("relation-arc-endpoints").data).toBe(endpoints);
+    expect(find("portal-arcs").visible).toBe(false);
+    expect(find("portal-arcs").getWidth({ id: "physical" })).toBe(4);
+    expect(find("portal-arcs").getWidth({ id: "other" })).toBe(2);
+    expect(find("portal-destinations").visible).toBe(true);
+    for (const id of ["teleporter-arcs", "teleporter-destinations"])
+      expect(find(id).visible).toBe(true);
+    for (const id of ["trap-teleport-arcs", "trap-teleport-destinations"])
+      expect(find(id).visible).toBe(false);
+    const patrol = createLayers({
+      ...context,
+      selectedEntity: { ...selected, isPatrolling: true },
+      patrolPathData: {
+        segments,
+        waypoints: endpoints,
+        spawnConnections: segments,
+      },
+    });
+    expect(patrol.slice(5, 9).map((l) => l.id)).toEqual([
+      "patrol-spawn-connections",
+      "patrol-paths",
+      "patrol-waypoints",
+      "wander-range",
+    ]);
+    expect(patrol[6].props.data).toBe(segments);
+    expect(patrol[8].props.visible).toBe(false);
+  });
+  test("every NPC facet drives the same GPU and accessible marker filter", () => {
+    const selected = npc("merchant", false);
+    const defaults = getDefaultLayerVisibility();
+    for (const facet of NPC_FACETS) defaults[facet.visibilityKey] = false;
+    for (const facet of NPC_FACETS) {
+      const visibility = { ...defaults, [facet.visibilityKey]: true };
+      const row = { ...selected, roleBitmask: facet.mask };
+      const filtered = {
+        ...emptyFilteredData,
+        npcs: [row, { ...row, id: "other", roleBitmask: 0 }],
+      };
+      const layers = createLayers({
+        filtered,
+        visibility,
+        modules: deckModules,
+        callbacks: emptyCallbacks,
+        levelFilter: emptyLevelFilter,
+        selectedPortalId: null,
+      });
+      const layer = layers.find((l) => l.id === "npcs").props;
+      expect(layer.visible).toBe(true);
+      expect(filtered.npcs.map(layer.getFilterValue)).toEqual([1, 0]);
+      expect(
+        visibleMarkers(filtered, visibility, emptyLevelFilter).map(
+          (m) => m.entity,
+        ),
+      ).toEqual([row]);
+    }
+  });
   test("the fallback keeps one hollow outline on a hidden selected placement", () => {
     const picked = npc("picked", true);
     const duplicate = npc("same-position", false);
@@ -249,7 +351,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectedEntity: picked,
       selectionData: [picked, duplicate],
       hoverSelectionData: [duplicate],
@@ -280,7 +381,7 @@ describe("map golden invariants", () => {
     const filtered = { ...emptyFilteredData, notableNpcs: [first, second] };
     const visibility = { ...getDefaultLayerVisibility(), notableNpcs: true };
     const enabledEntities = new Set(
-      visibleMarkers(filtered, visibility, emptyLevelFilter, null).map(
+      visibleMarkers(filtered, visibility, emptyLevelFilter).map(
         (row) => row.entity,
       ),
     );
@@ -292,7 +393,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectionData: [second, first, hidden],
     });
     expect(

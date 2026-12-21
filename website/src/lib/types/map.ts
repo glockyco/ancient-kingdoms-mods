@@ -476,11 +476,3 @@ export interface FilteredMapData {
   subZones: ZoneBoundary[];
   parentZones: ParentZoneBoundary[];
 }
-
-/**
- * Zone list item for dropdown selection
- */
-export interface ZoneListItem {
-  id: string;
-  name: string;
-}

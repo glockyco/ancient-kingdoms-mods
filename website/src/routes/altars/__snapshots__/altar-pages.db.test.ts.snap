@@ -1,0 +1,161 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`all altar entries retain overview order, final bosses and reward descriptions 1`] = `
+[
+  {
+    "bosses": [
+      "avatar_of_war",
+    ],
+    "description": "Avatar Altar in Winterforge. Activated with Glowing Spine of War. 3 waves ending with Avatar of War.",
+    "enemies": 18,
+    "id": "altar_altar_of_war_winterforge_221_1072",
+    "rewards": [],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "avatar_of_water",
+    ],
+    "description": "Avatar Altar in Sunken Temple. Activated with Waterstone of the Ancients. 3 waves ending with Avatar of Water.",
+    "enemies": 21,
+    "id": "altar_ancient_altar_sunken_temple_-418_710",
+    "rewards": [],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "vyriss_the_withered",
+    ],
+    "description": "Forgotten Altar in Crescent Coast. Activated with Forgotten Emblem. 12 waves ending with Vyriss the Withered. Requires character level 30. 75% chance per eligible final-wave kill to receive Taloncrest Pendant through Legendary Taloncrest Pendant, based on your level plus total veteran points at activation.",
+    "enemies": 38,
+    "id": "altar_forgotten_altar_crescent_coast_340_480",
+    "rewards": [
+      [
+        "taloncrest_pendant",
+        0.75,
+      ],
+      [
+        "magic_taloncrest_pendant",
+        0.75,
+      ],
+      [
+        "epic_taloncrest_pendant",
+        0.75,
+      ],
+      [
+        "legendary_taloncrest_pendant",
+        0.75,
+      ],
+    ],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "thalgrim_iceblood",
+    ],
+    "description": "Forgotten Altar in Everfrost. Activated with Forgotten Emblem. 12 waves ending with Thalgrim Iceblood. Requires character level 30. 75% chance per eligible final-wave kill to receive Glacial Grasp of the Ancients through Legendary Glacial Grasp of the Ancients, based on your level plus total veteran points at activation.",
+    "enemies": 40,
+    "id": "altar_forgotten_altar_everfrost_-94_802",
+    "rewards": [
+      [
+        "glacial_grasp_of_the_ancients",
+        0.75,
+      ],
+      [
+        "magic_glacial_grasp_of_the_ancients",
+        0.75,
+      ],
+      [
+        "epic_glacial_grasp_of_the_ancients",
+        0.75,
+      ],
+      [
+        "legendary_glacial_grasp_of_the_ancients",
+        0.75,
+      ],
+    ],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "crypt_lord_kharzul",
+    ],
+    "description": "Forgotten Altar in The Lone-lands. Activated with Forgotten Emblem. 12 waves ending with Crypt Lord Kharzul. Requires character level 30. 75% chance per eligible final-wave kill to receive Kharzul's Tome of Shadows through Legendary Kharzul's Tome of Shadows, based on your level plus total veteran points at activation.",
+    "enemies": 38,
+    "id": "altar_forgotten_altar_the_lone-lands_-98_502",
+    "rewards": [
+      [
+        "kharzuls_tome_of_shadows",
+        0.75,
+      ],
+      [
+        "magic_kharzuls_tome_of_shadows",
+        0.75,
+      ],
+      [
+        "epic_kharzuls_tome_of_shadows",
+        0.75,
+      ],
+      [
+        "legendary_kharzuls_tome_of_shadows",
+        0.75,
+      ],
+    ],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "zalthrox",
+    ],
+    "description": "Forgotten Altar in The Molten Summit. Activated with Forgotten Emblem. 12 waves ending with Zalthrox. Requires character level 30. 75% chance per eligible final-wave kill to receive Emberclaw Ruby through Legendary Emberclaw Ruby, based on your level plus total veteran points at activation.",
+    "enemies": 38,
+    "id": "altar_forgotten_altar_the_molten_summit_310_675",
+    "rewards": [
+      [
+        "emberclaw_ruby",
+        0.75,
+      ],
+      [
+        "magic_emberclaw_ruby",
+        0.75,
+      ],
+      [
+        "epic_emberclaw_ruby",
+        0.75,
+      ],
+      [
+        "legendary_emberclaw_ruby",
+        0.75,
+      ],
+    ],
+    "subzone": null,
+  },
+  {
+    "bosses": [
+      "zapwig_thunderstaff",
+    ],
+    "description": "Forgotten Altar in Twilight Forest. Activated with Forgotten Emblem. 12 waves ending with Zapwig Thunderstaff. Requires character level 30. 75% chance per eligible final-wave kill to receive Gnome's Arcane Sphere through Legendary Gnome's Arcane Sphere, based on your level plus total veteran points at activation.",
+    "enemies": 38,
+    "id": "altar_forgotten_altar_twilight_forest_-81_-53",
+    "rewards": [
+      [
+        "gnomes_arcane_sphere",
+        0.75,
+      ],
+      [
+        "magic_gnomes_arcane_sphere",
+        0.75,
+      ],
+      [
+        "epic_gnomes_arcane_sphere",
+        0.75,
+      ],
+      [
+        "legendary_gnomes_arcane_sphere",
+        0.75,
+      ],
+    ],
+    "subzone": null,
+  },
+]
+`;

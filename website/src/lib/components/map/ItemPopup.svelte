@@ -8,12 +8,12 @@
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { SvelteMap } from "svelte/reactivity";
-  import PopupCard from "./PopupCard.svelte";
+  import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
-  import { buildEntityUrl } from "#lib/map/url-state.ts";
+  import { buildEntityUrl } from "#lib/map/entity-link.ts";
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
@@ -50,7 +50,7 @@
     onHoverZone?: (zoneId: string | null) => void;
     onSelectQuest: (questId: string) => void;
     onSelectItem: (itemId: string) => void;
-    mode?: "card" | "drawer";
+    mode?: PopupMode;
   }
 
   let {

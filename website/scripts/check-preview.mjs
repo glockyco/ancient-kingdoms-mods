@@ -1,3 +1,4 @@
+import { checkDropRelations } from "./check-drop-relations.mjs";
 import { checkItemContrast } from "./check-item-contrast.mjs";
 import { checkServerFailure } from "./check-error-response.mjs";
 import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
@@ -32,6 +33,11 @@ try {
     });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+    // deck.gl reports layer initialization failures through the console.
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().startsWith("deck:"))
+        errors.push(message.text());
+    });
     // Keep local rehearsals out of production analytics.
     await page
       .context()
@@ -44,6 +50,14 @@ try {
     } finally {
       await page.close();
     }
+  }
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Paired drop links, scripts " + javaScriptEnabled,
+      (page) => checkDropRelations(page, javaScriptEnabled),
+      { javaScriptEnabled },
+    );
   }
 
   async function checkChartLabels(charts) {
@@ -471,9 +485,34 @@ try {
           .click();
         await page.waitForURL((url) => url.pathname === "/map");
         await page.getByText("Savage Blood", { exact: true }).first().waitFor();
-        await checkTarget(
-          page.getByRole("link", { name: "Savage Blood", exact: true }).first(),
+        const lootLink = page
+          .getByRole("link", { name: "Savage Blood", exact: true })
+          .first();
+        await checkTarget(lootLink);
+        assert.equal(
+          await lootLink.evaluate((link) =>
+            document
+              .getElementById(link.getAttribute("aria-describedby"))
+              ?.textContent.trim(),
+          ),
+          "Epic",
         );
+        const loot = await lootLink.evaluate((link) => {
+          const sample = document.createElement("span");
+          sample.style.color = "var(--quality-text-epic)";
+          link.parentElement.append(sample);
+          const expected = getComputedStyle(sample).color;
+          sample.remove();
+          return {
+            color: getComputedStyle(link).color,
+            expected,
+            text: link.parentElement.innerText.trim(),
+            underline: getComputedStyle(link).textDecorationLine,
+          };
+        });
+        assert.equal(loot.color, loot.expected);
+        assert.equal(loot.text, "Savage Blood");
+        assert.equal(loot.underline, "underline");
         assert.equal(
           new URL(page.url()).searchParams.get("entity"),
           "urzak_the_untamed",
@@ -1260,6 +1299,14 @@ try {
   });
   for (const [type, id, result] of [
     ["monster", "urzak_the_untamed", "Savage Blood"],
+    ["npc", "rurik_ironbeard", "Greater Potion of Healing Recipe"],
+    ["altar", "altar_altar_of_war_winterforge_221_1072", "Northfrost Sigil"],
+    [
+      "chest",
+      "chest_rf_greendungeon1_reward3_1_vault_of_the_vanished_-246_895",
+      "Large Bag of Gems",
+    ],
+    ["gathering_fish", "ancient_fishing_spot_5c78d4f9", "Tideclaw Crab"],
     ["item", "iron_ore", "Rurik Ironbeard"],
     ["quest", "29_urzak", "Kill Urzak"],
   ]) {
@@ -1270,8 +1317,10 @@ try {
         /\/compendium\.db\.[^/]+\.gz$/,
         async (page) => {
           assert.equal(new URL(page.url()).searchParams.get("entity"), id);
-          if (type === "monster")
+          if (type === "monster" || type === "chest")
             assert.match(await page.locator("body").innerText(), /Respawn/);
+          if (type === "gathering_fish")
+            await page.getByText("Any Fishing Rod", { exact: true }).waitFor();
         },
       );
       const sheet = page.locator('[data-slot="drawer-content"]');

@@ -84,7 +84,9 @@
   });
 
   const itemColorClass = $derived(
-    result.category === "item" && result.quality != null
+    result.category === "item" &&
+      result.quality != null &&
+      QUALITY_NAMES[result.quality]
       ? getQualityTextColorClass(result.quality)
       : "",
   );
@@ -109,9 +111,9 @@
 <div class="flex w-full items-center gap-3">
   <EntityIcon src={result.image} alt="" {fallbackIcon} size={28} />
   <div class="min-w-0 flex-1">
-    <div class="truncate font-medium">{displayName}</div>
+    <div class="truncate font-medium {itemColorClass}">{displayName}</div>
     {#if result.category === "item" && result.quality != null && QUALITY_NAMES[result.quality]}
-      <div class="text-sm {itemColorClass}">
+      <div class="sr-only text-sm forced-colors:not-sr-only">
         {QUALITY_NAMES[result.quality]}
       </div>
     {/if}

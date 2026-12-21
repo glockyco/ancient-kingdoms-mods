@@ -13,7 +13,9 @@
   // Popup width (w-80 = 320px) + right margin (right-4 = 16px)
   const POPUP_WIDTH = 336;
   import MapTooltip from "#lib/components/map/MapTooltip.svelte";
-  import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import PopupCard, {
+    type PopupMode,
+  } from "#lib/components/map/PopupCard.svelte";
   import RetryDetails from "#lib/components/map/RetryDetails.svelte";
   import EntityPopup from "#lib/components/map/EntityPopup.svelte";
   import ZonePopup from "#lib/components/map/ZonePopup.svelte";
@@ -40,7 +42,6 @@
     EMPTY_SELECTION,
     EMPTY_RELATION_ARCS,
   } from "#lib/map/selection.ts";
-  import { createZoneFocusedData } from "#lib/map/zone-filter.ts";
   import { INITIAL_VIEW_STATE } from "#lib/map/config.ts";
   import {
     flyTo,
@@ -104,10 +105,6 @@
   let filteredData = $derived(createFilteredData(data.entityData));
   let entityIndex = $derived(createEntityIndex(data.entityData));
   let iconAtlas = $state<IconAtlasData | null>(null);
-
-  // Zone focus state
-  let zoneList = $derived(data.zoneList);
-  let focusedZoneId = $state<string | null>(null);
 
   // Sidebar collapse affects the map container width, so read persisted state
   // before Deck measures the container.
@@ -196,7 +193,6 @@
       levelRanges: entityData?.levelRanges,
       entityId,
       entityType,
-      focusedZoneId,
       selectedZoneId: zoneId,
     };
   }
@@ -205,11 +201,16 @@
    * Apply a resolved selection to state variables.
    * This is the single point where all selection state is updated.
    */
-  function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
+  function applySelection(
+    resolved: ResolvedSelection,
+    origin: "map" | "navigate" | "restore" = "navigate",
+  ) {
     closeMarkerList();
     lookup = null;
     expanded = false;
-    followSelection = !!resolved.popup && !skipUrlUpdate;
+    // A pick already identifies a visible point. Keep the camera under the
+    // player's finger even when the drawer resizes or more spawns load.
+    followSelection = !!resolved.popup && origin === "navigate";
     itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
@@ -275,7 +276,7 @@
     }
 
     // Update URL with new selection (unless restoring from popstate)
-    if (!skipUrlUpdate) {
+    if (origin !== "restore") {
       urlManager.pushSelection(
         buildUrlParams(newEntityId, newEntityType, newZoneId),
       );
@@ -299,7 +300,7 @@
   let mapWidth = $state(0);
   let mapHeight = $state(0);
   const enabledMarkers = $derived(
-    visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
+    visibleMarkers(filteredData, layerVisibility, levelFilter),
   );
   const enabledEntities = $derived(
     new Set(enabledMarkers.map((row) => row.entity)),
@@ -319,7 +320,6 @@
           filteredData,
           layerVisibility,
           levelFilter,
-          focusedZoneId,
           {
             ...currentViewState,
             width: mapWidth,
@@ -417,11 +417,6 @@
     hovered?.popup?.type === "zone" ? hovered.popup.zone : null,
   );
 
-  // Derived: combined data for layer rendering (stable array references)
-  let zoneFocusedData = $derived(
-    entityData && filteredData ? createZoneFocusedData(filteredData) : null,
-  );
-
   function handleVisibilityChange(newVisibility: LayerVisibility) {
     closeMarkerList();
     layerVisibility = newVisibility;
@@ -448,24 +443,11 @@
     );
   }
 
-  function handleZoneFocusChange(zoneId: string | null) {
-    closeMarkerList();
-    focusedZoneId = zoneId;
-    // Sync URL immediately (replaceState, no history)
-    urlManager.syncPreferences(
-      buildUrlParams(
-        selectedEntityId,
-        selectedEntityType,
-        selectedZone?.zoneId ?? null,
-      ),
-    );
-  }
-
   function updateLayers() {
-    if (!deckInstance || !zoneFocusedData || !deckModules) return;
+    if (!deckInstance || !filteredData || !deckModules) return;
 
     const layers = createLayers({
-      filtered: zoneFocusedData,
+      filtered: filteredData,
       enabledEntities,
       visibility: layerVisibility,
       modules: deckModules,
@@ -474,7 +456,6 @@
       },
       levelFilter,
       selectedPortalId,
-      focusedZoneId,
       selectionData,
       patrolPathData,
       relatedEntities,
@@ -537,10 +518,13 @@
     // Preserve the exact geometry of zones and travel lines.
     switch (info?.layer?.id) {
       case "parent-zones":
-        applySelection({
-          popup: { type: "zone", zone: info.object },
-          highlight: null,
-        });
+        applySelection(
+          {
+            popup: { type: "zone", zone: info.object },
+            highlight: null,
+          },
+          "map",
+        );
         break;
       case "quest-discovery-area":
         handleFocusDiscovery();
@@ -567,7 +551,7 @@
       resolved.popup.entity = entity;
       resolved.popup.pickedPlacement = true;
     }
-    applySelection(resolved);
+    applySelection(resolved, "map");
   }
 
   function handleDiscoveryAreaChange(area: [number, number][] | null) {
@@ -667,7 +651,10 @@
     id: string,
     restore = false,
   ) {
-    applySelection({ popup: { type, id }, highlight: null }, restore);
+    applySelection(
+      { popup: { type, id }, highlight: null },
+      restore ? "restore" : "navigate",
+    );
     const request = { type, id, failed: false };
     lookup = request;
     try {
@@ -859,9 +846,6 @@
         if (urlState.levelFilter) {
           levelFilter = urlState.levelFilter;
         }
-        if (urlState.zone) {
-          focusedZoneId = urlState.zone;
-        }
         // Only update view state if position was explicitly in URL
         // Otherwise flyToBounds will set it after computing entity bounds
         if (hasPositionParams) {
@@ -920,7 +904,7 @@
               urlState.entity,
               entityData,
             );
-            applySelection(resolved, true); // skipUrlUpdate during init
+            applySelection(resolved, "restore");
           }
         } else if (urlState?.selectedZone) {
           // Restore zone popup from URL state
@@ -930,7 +914,7 @@
           if (zone) {
             applySelection(
               { popup: { type: "zone", zone }, highlight: null },
-              true, // skipUrlUpdate during init
+              "restore",
             );
           }
         }
@@ -1022,10 +1006,8 @@
           zoom: initialViewState.zoom,
         };
 
-        // Create initial layers with zone-focused data
-        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
         const layers = createLayers({
-          filtered: initialZoneFocusedData,
+          filtered: filteredData,
           enabledEntities,
           visibility: layerVisibility,
           modules: deckModules,
@@ -1034,7 +1016,6 @@
           },
           levelFilter,
           selectedPortalId: null,
-          focusedZoneId,
           selectionData,
           patrolPathData,
           relatedEntities: EMPTY_SELECTION,
@@ -1136,9 +1117,6 @@
             levelFilter = urlState.levelFilter;
           }
 
-          // Restore zone focus
-          focusedZoneId = urlState.zone ?? null;
-
           if (urlState.entity && urlState.etype) {
             if (urlState.etype === "item" || urlState.etype === "quest") {
               void selectVirtual(urlState.etype, urlState.entity, true);
@@ -1149,7 +1127,7 @@
                   urlState.entity,
                   entityData,
                 ),
-                true,
+                "restore",
               );
             }
           } else {
@@ -1158,12 +1136,11 @@
             );
             applySelection(
               { popup: zone ? { type: "zone", zone } : null, highlight: null },
-              true,
+              "restore",
             );
           }
         } else {
-          applySelection({ popup: null, highlight: null }, true);
-          focusedZoneId = null;
+          applySelection({ popup: null, highlight: null }, "restore");
         }
 
         if (urlState && hasCamera()) {
@@ -1206,7 +1183,7 @@
     };
   }
 
-  // Re-render layers when visibility, level filter, selection, or zone focus changes
+  // Re-render layers when visibility, level filter, or selection changes
   $effect(() => {
     void layerVisibility;
     void levelFilter;
@@ -1214,7 +1191,7 @@
     void selectionData; // Pre-computed, only changes when selection changes
     void patrolPathData; // Pre-computed, only changes when selectionData changes
     void relatedEntities; // Pre-computed, only changes when selection changes
-    void zoneFocusedData; // Pre-computed, only changes when focusedZoneId changes
+    void filteredData;
     void selectedEntity; // The actual clicked entity (for primary highlight)
     void selectedZone; // The selected zone (for zone highlight)
     void hoverSelectionData; // Hover preview highlights
@@ -1223,7 +1200,7 @@
   });
 </script>
 
-{#snippet lookupStatus(request: Lookup, mode: "drawer" | "card")}
+{#snippet lookupStatus(request: Lookup, mode: PopupMode)}
   <PopupCard
     title={request.type === "item" ? "Item" : "Quest"}
     onClose={handleClosePopup}
@@ -1356,9 +1333,6 @@
       onLevelFilterChange={handleLevelFilterChange}
       levelRanges={entityData.levelRanges}
       onSearchClick={() => mapSearch?.show()}
-      zones={zoneList}
-      {focusedZoneId}
-      onZoneFocusChange={handleZoneFocusChange}
       bind:isCollapsed={sidebarCollapsed}
     />
     <!--
@@ -1466,7 +1440,7 @@
       />
     {/if}
 
-    {#snippet selectionPopup(mode: "card" | "drawer")}
+    {#snippet selectionPopup(mode: PopupMode)}
       {#if lookup}
         {@render lookupStatus(lookup, mode)}
       {:else if selectedZone}
@@ -1484,7 +1458,7 @@
         />
       {:else if selectedEntity}
         <EntityPopup
-          compact={mode === "drawer" && !expanded}
+          compact={mode !== "card" && !mode.expanded}
           {mode}
           entity={selectedEntity}
           onClose={handleClosePopup}
@@ -1553,29 +1527,22 @@
         <Drawer.Content
           overlayClass={expanded ? undefined : "bg-black/15"}
           bind:ref={drawer}
+          handleClass="mt-2 mb-1 h-1 w-10 bg-muted-foreground/50"
           class={expanded
-            ? "data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
+            ? "data-[vaul-drawer-direction=bottom]:max-h-[min(85dvh,calc(100dvh-4rem))]"
             : "data-[vaul-drawer-direction=bottom]:max-h-[max(36dvh,11rem)]"}
         >
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>
           </Drawer.Header>
-          <div
-            class="flex shrink-0 items-center justify-between gap-1 px-3 pb-1"
-          >
-            <button
-              type="button"
-              class="mx-auto min-h-10 shrink-0 px-4 text-sm font-medium text-primary underline underline-offset-4"
-              aria-expanded={expanded}
-              onclick={() => (expanded = !expanded)}
-            >
-              {expanded ? "Show more map" : "Expand details"}
-            </button>
+          <!-- Keep zoom in the modal focus scope, visually over the map. -->
+          <div class="absolute bottom-full right-4 mb-2">
             {@render zoomControls()}
           </div>
-          <div class="overflow-y-auto px-4 pb-4">
-            {@render selectionPopup("drawer")}
-          </div>
+          {@render selectionPopup({
+            expanded,
+            toggle: () => (expanded = !expanded),
+          })}
         </Drawer.Content>
       </Drawer.Root>
 

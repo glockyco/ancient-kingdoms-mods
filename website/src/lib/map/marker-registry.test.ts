@@ -252,27 +252,45 @@ describe("marker registry", () => {
   });
 
   test("keeps NPC roles as facets over one marker layer", () => {
-    const npc = markerRegistry.npc as typeof markerRegistry.npc;
-    expect(npc.facets).toHaveLength(23);
-    expect(new Set(npc.facets?.map((facet) => facet.mask)).size).toBe(23);
-
-    const row = {
-      roleBitmask: 1 << 18,
-    } as NpcMapEntity;
+    const owners = Object.values(markerRegistry).filter(
+      (marker) => "facets" in marker && marker.facets?.length,
+    );
+    expect(owners).toEqual([markerRegistry.npc]);
     expect(
-      npc.facets?.find((facet) => facet.id === "isTeleporter")?.matches(row),
-    ).toBe(true);
+      markerRegistry.npc.facets.find((facet) => facet.id === "isTeleporter")
+        ?.mask,
+    ).toBe(1 << 18);
   });
 
-  test("prefixes every decoration id with its owning marker", () => {
-    const row = monster({ isPatrolling: true, moveDistance: 12 });
-    const decorations = markerRegistry.creatures.decorations?.({
-      row,
-      markerId: markerRegistry.creatures.id,
-    });
-    expect(decorations?.every(({ id }) => id.startsWith("creatures:"))).toBe(
-      true,
+  test("marker families register exactly their production decorations", () => {
+    const owners = Object.values(markerRegistry).flatMap((marker) =>
+      "decorations" in marker && marker.decorations
+        ? marker.decorations.map((family) => [marker.id, family] as const)
+        : [],
     );
+    for (const [family, ids] of Object.entries({
+      movement: [
+        "bosses",
+        "creatures",
+        "elites",
+        "fabled",
+        "hunts",
+        "notableNpcs",
+        "npc",
+      ],
+      relations: ["bosses", "creatures", "elites", "fabled", "hunts"],
+      teleporter: ["notableNpcs", "npc"],
+      portal: ["portals"],
+      trap: ["traps"],
+      altar: ["altars"],
+    })) {
+      expect(
+        owners
+          .filter(([, k]) => k === family)
+          .map(([id]) => id)
+          .sort(),
+      ).toEqual(ids);
+    }
   });
 
   test("requires normalized portal sub-zone fields for display names", () => {

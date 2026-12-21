@@ -27,3 +27,11 @@ The follow-up build with the asset guard passed 1,718 tests across 153 website t
 PR #176 merged at 0415f8d9 for game 0.10.7.4. The signed rehearsal and deployment each passed 1,718 tests and 72 preview checks. The title audit found 4,434 canonical pages, four aliases and no duplicate groups. Cloudflare routed all traffic to e08f879f-3768-45ab-8069-4db5614e9a7c. The previous working deployment was da4c30fd-cafb-46a7-b110-f39c91ad5e91.
 
 On the public domain Chromium passed dark 390×844 and 1440×900 and light 390×844. Checked the home version, reports, nine coverage links, Iron Ore item and mineral titles, 80% per attempt versus 100% on success, Mining navigation, Urzak’s patrol and loot, compact drawer placement, zoom and 404 recovery. All 30 downloaded files matched the deployment build, including the signed manifest and signature, four mod paths, compressed database and search index and 22 report images. The release key verified the manifest. The database omits items.comments.
+
+## Release of individual map markers and item navigation
+
+PR #177 merged at 7a944471 for game 0.10.7.4. The merged tree matched the reviewed branch. CI passed before and after merge. The signed release command passed 1,733 tests, the production build, 77 Chromium checks, mod signature verification and final identity checks before upload. Cloudflare routed all traffic to be228304-e38b-4fed-ac4c-48a6131bd81d. The previous working version was e08f879f-3768-45ab-8069-4db5614e9a7c.
+
+Live Chromium checks passed in dark mode at 390×844 and 1440×900 and light mode at 390×844. Verified neutral catalog links and written quality, reports, coverage, Iron Ore probabilities, Mining, Urzak, zoom and 404 recovery. Direct input opened the foreground marker at two nearby pixels and Karnok at inspection zoom, including history on phone and desktop. The 30 checked asset paths matched local output, including both copies of each mod, the manifest, signature, database, search index and report images. The release public key verified the manifest.
+
+The extra no-upload rehearsal repeated the deployment gate. For routine promotions use the signed deployment command directly after CI, then verify traffic and smoke-test the live site. Use a separate rehearsal when checking the release mechanism itself or when publication is not authorized.

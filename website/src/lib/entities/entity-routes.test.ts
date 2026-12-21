@@ -1,46 +1,65 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
+import {
+  entityRegistry,
+  searchableEntities,
+  sitemapEntities,
+} from "./registry";
 import manifest from "./entity-manifest.json";
 
-/**
- * The manifest is the source of every entity link on the site, so a href it
- * declares must land on a route that exists. Adding an entity family means
- * adding the manifest entry and the route, and the manifest entry alone
- * produces links that 404 rather than an error at build time.
- *
- * Seven families deliberately have no dynamic detail route. Professions use one
- * static page per profession, and the six map-only families point at /map,
- * where the client selects the entity from a query parameter. Both are
- * legitimate, so this asserts that the declared prefix resolves rather than
- * demanding an [id] directory.
- */
+// A directory alone does not establish a navigable detail page.
 const ROUTES = resolve(import.meta.dirname, "..", "..", "routes");
-
-type ManifestEntry = {
-  id: string;
-  overviewHref?: string;
-  detailPrefix?: string;
-};
-
-const entries = manifest as ManifestEntry[];
 
 describe("entity manifest routes", () => {
   test("declares at least one entity family", () => {
-    expect(entries.length).toBeGreaterThan(0);
+    expect(manifest.length).toBeGreaterThan(0);
   });
 
-  test.each(entries.filter((entry) => entry.overviewHref))(
+  test.each(manifest.filter((entry) => entry.overviewHref))(
     "$id overview route exists",
     ({ overviewHref }) => {
-      expect(existsSync(resolve(ROUTES, `.${overviewHref}`))).toBe(true);
+      expect(
+        existsSync(resolve(ROUTES, `.${overviewHref}`, "+page.svelte")),
+        overviewHref,
+      ).toBe(true);
     },
   );
 
-  test.each(entries.filter((entry) => entry.detailPrefix))(
-    "$id detail route exists",
-    ({ detailPrefix }) => {
-      expect(existsSync(resolve(ROUTES, `.${detailPrefix}`))).toBe(true);
+  test.each(manifest.filter((entry) => entry.detailPrefix))(
+    "$id has a reachable detail destination",
+    (entry) => {
+      const prefix = entry.detailPrefix!;
+      const def = entityRegistry[entry.id];
+      if (prefix === "/map") {
+        const url = new URL(def.detailHref("a+b & c"), "https://example.test");
+        expect(url.pathname).toBe("/map");
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          entity: "a+b & c",
+          etype: entry.id,
+        });
+        expect(entry.sitemap).toBe(false);
+        return;
+      }
+      const slug = entry.id === "profession" ? "fishing" : "[id]";
+      const destination = resolve(ROUTES, "." + prefix, slug, "+page.svelte");
+      expect(existsSync(destination), destination).toBe(true);
+      expect(def.detailHref("fishing")).toBe(prefix + "/fishing");
     },
   );
+
+  test("achievements use fragment links on the list", () => {
+    expect(entityRegistry.achievement.detailHref("Restored_Altar")).toBe(
+      "/achievements#restored-altar",
+    );
+    expect(searchableEntities).toContain("achievement");
+    expect(sitemapEntities.some((e) => e.table === "achievements")).toBe(false);
+  });
+  test("altar pages are searchable and have sitemap entries", () => {
+    expect(searchableEntities).toContain("altar");
+    expect(sitemapEntities).toContainEqual({
+      table: "altars",
+      route: "altars",
+    });
+  });
 });
