@@ -35,13 +35,13 @@ function bundle(extraImport) {
           if (id === "\0" + entry)
             return extraImport
               ? "import " + JSON.stringify(extraImport) + ";"
-              : 'export * from "#lib/queries/popup.ts";';
+              : 'export * from "#lib/queries/popup.ts"; export * from "#lib/queries/altars.ts";';
         },
       },
     ],
   });
 }
-test("map queries bundle with browser dependencies", async () => {
+test("map and altar queries bundle with browser dependencies", async () => {
   await bundle();
 });
 test.each([
