@@ -842,6 +842,80 @@ try {
     { viewport: desktop, hasTouch: false },
   );
 
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Public source coverage and gathering odds, scripts " + javaScriptEnabled,
+      async (page) => {
+        async function visit(path) {
+          assert.ok((await page.goto(path)).ok());
+          if (javaScriptEnabled)
+            await page.waitForFunction(() => window.__sitebooted);
+        }
+        await visit("/source-coverage");
+        const gaps = page.locator('section li a[href^="/items/"]');
+        assert.equal(await gaps.count(), 9);
+        assert.equal(await gaps.filter({ hasText: "Gold" }).count(), 0);
+        await gaps.filter({ hasText: "Gem of Abundance" }).click();
+        await page.waitForURL("**/items/gem_of_abundance");
+        const explanation = "How to obtain the chests is still unknown.";
+        assert.ok(
+          (
+            await page
+              .locator('meta[name="description"]')
+              .getAttribute("content")
+          ).includes(explanation),
+        );
+        await page.getByText(explanation, { exact: false }).first().waitFor();
+        assert.equal(
+          await page.locator('a[href^="/items/chest_of_"]').count(),
+          7,
+        );
+        await page
+          .getByRole("link", { name: "Chest of Cleric", exact: true })
+          .click();
+        await page
+          .getByText(/No way to obtain this item has been verified/)
+          .first()
+          .waitFor();
+        assert.equal(
+          await page.locator('a[href="/source-coverage"]').count(),
+          1,
+        );
+        await visit("/items/gold");
+        await page
+          .getByText(/Gold is currency/)
+          .first()
+          .waitFor();
+        assert.equal(
+          await page.locator('a[href="/source-coverage"]').count(),
+          0,
+        );
+        await visit("/items/iron_ore");
+        await page
+          .getByText(
+            "80.0% per attempt (0% Mining, Common pickaxe). 100.0% on success.",
+            { exact: false },
+          )
+          .first()
+          .waitFor();
+        await visit("/gather-items/iron_ore");
+        const primary = "80.0% per attempt · 100.0% on success";
+        await page.getByText(primary).first().waitFor();
+        if (javaScriptEnabled) {
+          const slider = page.locator("#skill-slider");
+          await slider.press("End");
+          await page
+            .getByText("100.0% per attempt · 100.0% on success")
+            .first()
+            .waitFor();
+          await slider.press("Home");
+          await page.getByText(primary).first().waitFor();
+        }
+      },
+      { javaScriptEnabled },
+    );
+  }
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
