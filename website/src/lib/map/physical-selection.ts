@@ -14,18 +14,17 @@ export interface SelectionStrategy {
   resolve: (id: string, data: MapEntityData) => ResolvedSelection;
 }
 
-function byId(
-  index: Collection,
-  entityType: string,
-  allowUnpositioned = false,
-): SelectionStrategy {
+function byId(index: Collection, entityType: string): SelectionStrategy {
   return {
     index,
     identity: (row) => row.id,
     resolve(id, data) {
-      const entity = data[index].find(
-        (row) => row.id === id && (allowUnpositioned || row.position !== null),
-      );
+      // NPCs can have multiple rows. Prefer a visible placement, but a
+      // published definition without coordinates can still show its details.
+      const rows = data[index];
+      const entity =
+        rows.find((row) => row.id === id && row.position !== null) ??
+        rows.find((row) => row.id === id);
       if (!entity) return { popup: null, highlight: null };
       return {
         popup: { type: "entity", entity },
@@ -63,12 +62,12 @@ export const physicalSelection = {
   },
   npcs: byId("npcs", "npc"),
   portals: byId("portals", "portal"),
-  chests: byId("chests", "chest", true),
+  chests: byId("chests", "chest"),
   treasure: byId("treasure", "treasure"),
   altars: byId("altars", "altar"),
   traps: byId("traps", "trap"),
-  houses: byId("houses", "house", true),
-  shrines: byId("shrines", "virtue_shrine", true),
+  houses: byId("houses", "house"),
+  shrines: byId("shrines", "virtue_shrine"),
   crafting: byId("crafting", "crafting"),
 } satisfies Record<Collection, SelectionStrategy>;
 

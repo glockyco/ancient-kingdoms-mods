@@ -88,6 +88,50 @@ describe("map selection", () => {
     ).toEqual(data.market_stalls);
   });
 
+  test("unpositioned NPCs keep a popup but never shadow a positioned spawn", () => {
+    const data = mapData([]);
+    const npc: MapEntityData["npcs"][number] = {
+      type: "npc",
+      id: "merchant",
+      name: "Merchant",
+      position: null,
+      zoneId: null,
+      zoneName: "Unknown",
+      season: null,
+      roleBitmask: 0,
+      isNotable: false,
+      renewalDungeonName: null,
+      renewalDungeonZoneId: null,
+      isWorldBossReset: false,
+      isPatrolling: false,
+      patrolWaypoints: null,
+      moveDistance: 0,
+      questCount: 0,
+      itemsSoldCount: 0,
+      hasTeleport: false,
+      teleportDestName: null,
+      teleportZoneId: null,
+      teleportDestination: null,
+      teleportPrice: 0,
+    };
+    data.npcs.push(npc);
+    expect(resolvePhysicalSelection("npc", npc.id, data)).toMatchObject({
+      popup: { type: "entity", entity: npc },
+      highlight: null,
+    });
+    expect(
+      computeSelectionData(createEntityIndex(data), "npc", npc.id),
+    ).toEqual([]);
+    const visible = { ...npc, position: [1, 2] as [number, number] };
+    data.npcs.push(visible);
+    expect(resolvePhysicalSelection("notable_npc", npc.id, data).popup).toEqual(
+      { type: "entity", entity: visible },
+    );
+    expect(
+      computeSelectionData(createEntityIndex(data), "npc", npc.id),
+    ).toEqual([visible]);
+  });
+
   function monsterFixture() {
     const northern: MonsterMapEntity = {
       id: "northern",

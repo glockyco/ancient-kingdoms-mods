@@ -161,6 +161,7 @@ export async function checkMarkerIdentity(page) {
   const db = new Database("data/compendium.db", { readonly: true });
   const template = "urzak_the_untamed";
   let placement;
+  let npc;
   try {
     placement = db
       .prepare(
@@ -169,6 +170,15 @@ export async function checkMarkerIdentity(page) {
       .pluck()
       .get(template);
     assert(placement && placement !== template);
+    npc = db
+      .prepare(
+        `SELECT n.id, n.name FROM npcs n WHERE NOT EXISTS (
+      SELECT 1 FROM npc_spawns s WHERE s.npc_id=n.id
+      AND s.position_x IS NOT NULL AND s.position_y IS NOT NULL
+    ) ORDER BY n.id LIMIT 1`,
+      )
+      .get();
+    assert(npc, "Recheck the unpositioned NPC fixture after a game update");
   } finally {
     db.close();
   }
@@ -206,4 +216,16 @@ export async function checkMarkerIdentity(page) {
   await verify(template);
   await page.reload({ waitUntil: "domcontentloaded" });
   await verify(template);
+
+  await page.goto("/map?etype=npc&entity=" + encodeURIComponent(npc.id), {
+    waitUntil: "domcontentloaded",
+  });
+  const title = page.getByText(npc.name, { exact: true }).first();
+  await title.waitFor();
+  const card = page.locator('[data-slot="card"]').filter({ has: title });
+  assert.equal(await card.count(), 1);
+  assert.equal(await card.getByTitle("Focus on map").count(), 0);
+  await card.getByRole("button", { name: "Close", exact: true }).click();
+  await title.waitFor({ state: "hidden" });
+  await page.waitForURL((url) => !url.searchParams.has("entity"));
 }
