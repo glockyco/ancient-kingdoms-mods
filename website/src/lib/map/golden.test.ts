@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { visibleMarkers } from "./viewport-markers";
+import { layoutMarkers } from "./marker-layout";
 import { markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
@@ -263,7 +265,7 @@ describe("map golden invariants", () => {
       pickable: false,
     });
     expect(props("primary-selection-highlight")).toMatchObject({
-      data: [picked],
+      data: [{ position: picked.position, radius: expect.any(Number) }],
       filled: false,
       stroked: true,
       pickable: false,
@@ -272,6 +274,39 @@ describe("map golden invariants", () => {
     for (const id of ["selection", "hover", "related"]) {
       expect(props(id + "-highlight")?.data).toEqual([]);
     }
+  });
+
+  test("rings follow the count badge and hidden results stay compact", () => {
+    const first = npc("first", true);
+    const second: NpcMapEntity = { ...first, id: "second", position: [2, 2] };
+    const hidden: NpcMapEntity = { ...first, id: "hidden", position: [60, 30] };
+    const filtered = { ...emptyFilteredData, notableNpcs: [first, second] };
+    const visibility = { ...getDefaultLayerVisibility(), notableNpcs: true };
+    const layout = layoutMarkers(
+      visibleMarkers(filtered, visibility, emptyLevelFilter, null),
+      0,
+    );
+    const layers: StubLayer[] = createLayers({
+      filtered,
+      visibility,
+      layout,
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: null,
+      focusedZoneId: null,
+      selectionData: [second, first, hidden],
+    });
+    expect(
+      layers.find((l) => l.id === "selection-highlight")?.props,
+    ).toMatchObject({
+      data: [
+        { position: first.position, radius: 18 },
+        { position: hidden.position, radius: 4 },
+      ],
+      filled: false,
+      pickable: false,
+    });
   });
 
   test("partitions each NPC spawn into one marker layer", () => {

@@ -22,6 +22,7 @@ export interface MarkerGroup {
 export interface MarkerLayout {
   groups: MarkerGroup[];
   singles: Set<AnyMapEntity>;
+  groupByEntity: Map<AnyMapEntity, MarkerGroup>;
   byMarker: Map<string, AnyMapEntity[]>;
   targets: MarkerGroup[];
 }
@@ -75,11 +76,15 @@ export function layoutMarkers(
       targets.push(group);
     }
   }
+  const groupByEntity = new Map<AnyMapEntity, MarkerGroup>();
   const singles = new Set<AnyMapEntity>();
   const groups: MarkerGroup[] = [];
   for (const target of targets) {
     if (target.rows.length === 1) singles.add(target.rows[0].entity);
-    else groups.push(target);
+    else {
+      groups.push(target);
+      for (const row of target.rows) groupByEntity.set(row.entity, target);
+    }
   }
   const byMarker = new Map<string, AnyMapEntity[]>();
   for (const { entity, marker } of rows) {
@@ -88,7 +93,7 @@ export function layoutMarkers(
     if (entries) entries.push(entity);
     else byMarker.set(marker.id, [entity]);
   }
-  return { groups, singles, targets, byMarker };
+  return { groups, singles, groupByEntity, targets, byMarker };
 }
 
 // Only handle near misses on activation. Do not expand hover, pan or drag

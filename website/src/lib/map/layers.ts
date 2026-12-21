@@ -1001,17 +1001,31 @@ export function createLayers(context: LayerContext): any[] {
   // legible over snow and dark terrain without tinting the icon.
   const seen = new Set<string>();
   function rings(id: string, rows: AnyMapEntity[], color: number[]) {
-    const data = rows.filter((row) => {
-      if (!row.position) return false;
-      const key = row.position.join(",");
-      if (seen.has(key)) return false;
+    const data: { position: [number, number]; radius: number }[] = [];
+    for (const row of rows) {
+      if (!row.position) continue;
+      // Ring the badge the player can actually see. Disabled layers have
+      // no badge, so show the precise location with a compact hollow mark.
+      const group = context.layout?.groupByEntity.get(row);
+      const position = group?.position ?? row.position;
+      const key = position.join(",");
+      if (seen.has(key)) continue;
       seen.add(key);
-      return true;
-    });
+      const drawn =
+        row === selectedEntity ||
+        !context.layout ||
+        context.layout.singles.has(row);
+      const radius = drawn
+        ? entitySize(row) / 2 + 2
+        : group
+          ? GROUP_SIZE / 2 + 2
+          : 4;
+      data.push({ position, radius });
+    }
     const base = {
       data,
-      getPosition: (row: AnyMapEntity) => row.position,
-      getRadius: (row: AnyMapEntity) => entitySize(row) / 2 + 2,
+      getPosition: (point: (typeof data)[number]) => point.position,
+      getRadius: (point: (typeof data)[number]) => point.radius,
       radiusUnits: "pixels",
       stroked: true,
       filled: false,
