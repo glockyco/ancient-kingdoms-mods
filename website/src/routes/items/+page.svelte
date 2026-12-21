@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import Package from "@lucide/svelte/icons/package";
   import { onMount, tick } from "svelte";
@@ -615,6 +616,7 @@
       season: false,
     }}
     urlKey="items"
+    restoreFilters={restoreItemFilters}
     showPagination={true}
     showSearch={true}
     showColumnToggle={true}

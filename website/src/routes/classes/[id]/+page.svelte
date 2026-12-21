@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -1101,6 +1102,7 @@
         ]}
         initialColumnVisibility={{ quality: false, stats: false }}
         urlKey="class-{data.class.id}-items"
+        restoreFilters={restoreItemFilters}
         pageSize={10}
         zebraStripe={true}
         showSearch={true}

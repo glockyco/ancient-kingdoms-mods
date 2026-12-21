@@ -492,6 +492,52 @@ try {
       );
     });
   }
+  await check(
+    "stale comparison stats in shared and saved item filters",
+    async (page) => {
+      const ready = async () => {
+        await page
+          .getByText("Item filters ready.", { exact: true })
+          .waitFor({ state: "attached" });
+        await page.locator("tbody a[href*='/items/']").first().waitFor();
+      };
+      await page.goto("/items?items.stats=health%2Cmana%3Bany");
+      await ready();
+      assert.equal(new URL(page.url()).searchParams.has("items.stats"), false);
+      await page.goto(
+        "/items?items.stats=health_bonus%2Cretired%2Chealth_bonus%3Bany",
+      );
+      await ready();
+      const hp = page.getByRole("columnheader", { name: /Hit Points/ });
+      await hp.waitFor();
+      assert.equal(
+        new URL(page.url()).searchParams.get("items.stats"),
+        "health_bonus;any",
+      );
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "table-state-items",
+          JSON.stringify({
+            filters: [
+              {
+                id: "stats",
+                value: { stats: ["retired", "mana_bonus"], mode: "all" },
+              },
+            ],
+            ts: Date.now(),
+          }),
+        ),
+      );
+      await page.goto("/items");
+      await ready();
+      await page.getByRole("columnheader", { name: /Mana/ }).waitFor();
+      assert.equal(
+        new URL(page.url()).searchParams.get("items.stats"),
+        "mana_bonus;all",
+      );
+    },
+  );
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,

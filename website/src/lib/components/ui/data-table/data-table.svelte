@@ -71,6 +71,7 @@
     renderHeader?: Snippet<[{ header: Header<TData, unknown> }]>;
     renderToolbar?: Snippet<[{ table: TanstackTable<TData> }]>;
     onVisibleRowsChange?: (rows: TData[], adjacentRows: TData[]) => void;
+    restoreFilters?: (filters: ColumnFiltersState) => ColumnFiltersState;
     onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
   };
 
@@ -97,6 +98,7 @@
     renderHeader,
     renderToolbar,
     onVisibleRowsChange,
+    restoreFilters = (filters) => filters,
     onColumnFiltersChange,
   }: Props = $props();
 
@@ -370,7 +372,7 @@
     if (!urlKey || !isHydrated || type === "enter") return;
     const state = readUrlState();
     globalFilter = state.search ?? "";
-    columnFilters = state.filters;
+    columnFilters = restoreFilters(state.filters);
     columnVisibility = { ...initialColumnVisibility, ...state.visibility };
     pagination = {
       ...pagination,
@@ -407,7 +409,7 @@
       // If URL has state, use it; otherwise fall back to localStorage
       if (hasUrlState) {
         if (restoredFilters.length > 0) {
-          columnFilters = restoredFilters;
+          columnFilters = restoreFilters(restoredFilters);
         }
         if (Object.keys(restoredVisibility).length > 0) {
           columnVisibility = {
@@ -431,7 +433,7 @@
           restoredFromStorage = true;
           if (stored.search) globalFilter = stored.search;
           if (stored.filters && stored.filters.length > 0) {
-            columnFilters = stored.filters;
+            columnFilters = restoreFilters(stored.filters);
           }
           if (stored.visibility && Object.keys(stored.visibility).length > 0) {
             columnVisibility = {
