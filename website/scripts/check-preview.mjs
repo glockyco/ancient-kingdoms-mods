@@ -1,3 +1,4 @@
+import { checkServerFailure } from "./check-error-response.mjs";
 import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -433,6 +434,94 @@ try {
     );
   }
 
+  await checkServerFailure();
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    for (const colorScheme of ["dark", "light"]) {
+      await check(
+        "Recovery without scripts " + viewport.width + " " + colorScheme,
+        async (page) => {
+          for (const path of [
+            "/never-published-test",
+            "/tools/combat-simulator",
+            "/items/missing%20test",
+          ]) {
+            const response = await page.goto(path);
+            assert.equal(response.status(), 404);
+            assert.match(response.headers()["content-type"], /text\/html/);
+            assert.ok((await page.title()).startsWith("404"));
+            assert.equal(
+              await page.locator('meta[name="robots"]').getAttribute("content"),
+              "noindex",
+            );
+            assert.equal(
+              await page.locator("main h1").innerText(),
+              "Page not found",
+            );
+            const links = page
+              .getByRole("navigation", { name: "Recovery links" })
+              .getByRole("link");
+            assert.deepEqual(
+              await links.evaluateAll((nodes) => nodes.map((a) => a.pathname)),
+              ["/", "/items", "/monsters", "/zones", "/map"],
+            );
+            assert.ok(await page.locator("main button.js-only").isHidden());
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+          }
+        },
+        { viewport, colorScheme, javaScriptEnabled: false },
+      );
+    }
+  }
+  await check("Recovery search and missing resources", async (page) => {
+    const response = await page.goto(
+      "/items/iron%20ore_old?private=do-not-search#foo",
+    );
+    assert.equal(response.status(), 404);
+    await page.waitForFunction(() => window.__sitebooted);
+    assert.equal(
+      await page
+        .getByRole("link", { name: "Browse Items", exact: true })
+        .getAttribute("href"),
+      "/items",
+    );
+    const button = page.locator("main button.js-only");
+    await button.focus();
+    await button.press("Enter");
+    const input = page.getByPlaceholder("Search items, monsters, mechanics...");
+    await input.waitFor();
+    assert.equal(await input.inputValue(), "iron ore old");
+    assert.ok(await input.evaluate((el) => document.activeElement === el));
+    await input.fill("Iron Ore");
+    await page.keyboard.press("Escape");
+    for (const [tag, extension] of [
+      ["img", "webp"],
+      ["script", "js"],
+      ["link", "css"],
+    ]) {
+      const path = "/missing-asset-test." + extension;
+      const pending = page.waitForResponse(
+        (r) => new URL(r.url()).pathname === path,
+      );
+      await page.evaluate(
+        ([tag, path]) => {
+          const el = document.createElement(tag);
+          if (tag === "link") {
+            el.rel = "stylesheet";
+            el.href = path;
+          } else el.src = path;
+          document.head.append(el);
+        },
+        [tag, path],
+      );
+      const asset = await pending;
+      assert.equal(asset.status(), 404);
+      assert.doesNotMatch(asset.headers()["content-type"] ?? "", /text\/html/);
+    }
+  });
   await check(
     "missing page and no-script links",
     async (page) => {
