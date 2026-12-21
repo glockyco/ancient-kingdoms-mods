@@ -2,7 +2,7 @@
 
 ## Context
 
-`docs/game-bugs/` holds 11 Markdown reports with a README index and `evidence/` screenshots. The reports serve the game's developer and carry process records: save-file hashes, instrumentation notes and session timings. Five site pages warn about five of the defects, in six notes that use three looks: an `Alert` on the Druid class page, an amber box on skill pages, and plain paragraphs on the death, inventory and experience mechanics pages. Each note reaches its report only through an `Observed:` or `Runtime verification:` HTML comment.
+`docs/game-bugs/` holds 11 Markdown reports with a README index and `evidence/` screenshots. The reports serve the game's developer and carry process records: save-file hashes, instrumentation notes and session timings. Five direct report references remain across four route templates. The inventory guide references two separate defects. Both Experience and skill detail cite the veteran rank defect. See the reconciliation in tasks.md before migrating evidence.
 
 The shared SiteFooter already links to About from both home variants and other non-map pages. Add one Known Bugs link there. Standalone pages enter search through the `page(...)` builder in `$lib/server/search/documents.ts` and the sitemap through `scripts/build-sitemap-manifest.mjs`.
 
@@ -56,7 +56,7 @@ A note sits beside the rule the defect changes, and that rule keeps its `Source:
 ## Migration Plan
 
 1. Add the registry with all 11 entries and their evidence, the page, and the component.
-2. Replace the six notes with the component.
+2. Replace the verified warnings with the component and check the remaining affected rules.
 3. Link the page from the shared site footer, the sitemap and search.
 4. Update the two skills, `.agent/skills/project-documentation/SKILL.md` and `ARCHITECTURE.md`.
 5. Delete `docs/game-bugs/` once no file names it.

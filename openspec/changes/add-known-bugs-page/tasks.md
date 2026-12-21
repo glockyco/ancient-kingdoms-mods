@@ -2,7 +2,9 @@
 
 ## Evidence review
 
-- [ ] 0.1 Reconcile the README with the 11 report files and their screenshots. Derive each observed build from its report. The README version summary still refers to Bandages and character creation. Keep old evidence dated, check the candidate separately and avoid a current warning without current support. Verify screenshots contain no private or suppressed information before moving them.
+- [x] 0.1 Reconcile the README with the report files, their observed builds, screenshot references and existing notes.
+- [ ] 0.2 Verify each of the 24 cited screenshots for private or suppressed information before moving it. Exclude both retired character creation images. Retain the old evidence in history.
+- [ ] 0.3 Check the candidate separately for each report. Record current, fixed or unresolved with the supporting observation or source. Preserve the observed build when later code inspection alone supports a rule. Avoid a current warning without current support.
 
 ## 1. Defect registry and evidence
 
@@ -19,8 +21,8 @@
 ## 3. In-context notes
 
 - [ ] 3.1 Add `GameBugNote` on the existing `Alert` component, taking an entry id and an optional body, and verify that an unknown id fails `pnpm check`.
-- [ ] 3.2 Replace the six notes on the Druid class page, the death, inventory and experience mechanics pages and the skill page with `GameBugNote`, removing the `Observed:` and `Runtime verification:` comments while keeping each `Source:` comment, and verify in the browser that each page shows one consistent note linking to its entry.
-- [ ] 3.3 Review every defect that has no note (six at audit) against the pages that describe the affected rule, add a note where a page states the rule the defect changes, and verify each added note in the browser.
+- [ ] 3.2 Review five report references across Death, Experience, Inventory and skill detail. Replace applicable warnings with GameBugNote, preserving Source comments and removing migrated Markdown paths. Verify Inventory retains separate backpack and potion warnings where supported, and the same veteran defect links from both affected routes.
+- [ ] 3.3 Review each remaining report without a direct reference (seven at the December review) against the pages that describe the affected rule, add a note where a page states the rule the defect changes, and verify each added note in the browser.
 
 ## 4. Workflow and documentation
 
@@ -35,3 +37,17 @@
 ## 6. Verify evidence before migration
 
 - [ ] 6.1 Before section 1 migration reconcile reports, evidence, current game code and affected surfaces. Repeat observations for changed or ambiguous behavior using the scratch workflow. Keep unresolved update checks open.
+
+## Reconciliation on 21 December 2026
+
+All eleven report filenames match the index links. The index's version paragraph still includes Bandages and the character creator. Those reports were removed in a7653122 and 7986a2a6 respectively. The second commit also removed the Druid warning. Neither retired issue belongs in the registry. Two leftover class-switch images, numbered 1 and 3, have no active citation. The other 24 files each belong to one report.
+
+| Observed game version | Steam build | Reports and cited image counts |
+| --- | --- | --- |
+| 0.9.31.0 | 24925347 | Mercenary energy (0) |
+| 0.9.34.0 | 25548782 | Adventurer’s Guide (1), backpack (3) |
+| 0.9.35.1 | 25863605 | Resurrection (0), two-point veteran ranks (3), dungeon potion (1) |
+| 0.9.35.5 | 25927597 | Archer Shot (2), Light of the Heavens (2), Shadowstrike (2) |
+| 0.9.37.2 | 26187479 | Fisherman’s costume slots (8), Beryllium Pickaxe (2) |
+
+The two numeric reports without images need their measured outcomes in text. The five route references cover four distinct reports. The backpack observation is part of a mixed Source comment. Preserve its game member when removing the report path.
