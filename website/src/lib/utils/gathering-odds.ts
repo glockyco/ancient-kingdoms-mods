@@ -1,4 +1,4 @@
-import type { GatheringOdds } from "#lib/acquisition/gathering";
+import type { GatheringOdds } from "#lib/acquisition/gathering.ts";
 import { formatPercent, formatRange } from "./format";
 
 export function gatheringPercent(value: number | null): string {

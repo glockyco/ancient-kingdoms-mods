@@ -58,7 +58,7 @@
     marketListHref,
   } from "#lib/data/milldenn-market.ts";
   import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
-  import { gatheringLabel } from "#lib/utils/gathering-odds";
+  import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import {

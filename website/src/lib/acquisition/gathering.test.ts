@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { chanceRange } from "./gathering";
-import { gatheringLabel, gatheringPercent } from "#lib/utils/gathering-odds";
+import { gatheringLabel, gatheringPercent } from "#lib/utils/gathering-odds.ts";
 
 it("keeps unavailable fishing endpoints distinct from zero and sorts reversed ranges", () => {
   expect(chanceRange(null, 0.2)).toEqual({ min: null, max: null });

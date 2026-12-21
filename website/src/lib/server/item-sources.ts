@@ -25,7 +25,7 @@ import {
   calculateChestRewards,
   type CalculatedChestReward,
 } from "#lib/calculation/chest-rewards.ts";
-import { gatheringReference } from "#lib/acquisition/gathering";
+import { gatheringReference } from "#lib/acquisition/gathering.ts";
 import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
 import { SEASON_ORDER } from "#lib/data/seasonal-events.ts";
 

@@ -1,4 +1,4 @@
-import type { GatheringOdds } from "#lib/acquisition/gathering";
+import type { GatheringOdds } from "#lib/acquisition/gathering.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
 import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
 import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
