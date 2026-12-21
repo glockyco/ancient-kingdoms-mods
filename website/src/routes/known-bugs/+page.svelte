@@ -1,8 +1,8 @@
 <script lang="ts">
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Seo from "#lib/components/Seo.svelte";
-  import { gameBugs } from "#lib/data/game-bugs.ts";
-  const entries = Object.entries(gameBugs);
+  import { gameBugs, type GameBug } from "#lib/data/game-bugs.ts";
+  const entries: [string, GameBug][] = Object.entries(gameBugs);
 </script>
 
 <Seo
@@ -47,6 +47,12 @@
         <dd>{bug.workaround}</dd>
         <dt class="font-semibold">Reproduced on</dt>
         <dd>{bug.observed.version} (Steam {bug.observed.build})</dd>
+        {#if bug.reproducedAgain}
+          <dt class="font-semibold">Reproduced again</dt>
+          <dd>
+            {bug.reproducedAgain.version} (Steam {bug.reproducedAgain.build})
+          </dd>
+        {/if}
         <dt class="font-semibold">Reviewed on</dt>
         <dd>
           {bug.review.version} (Steam {bug.review.build}) · {bug.review

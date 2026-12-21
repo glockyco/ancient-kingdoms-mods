@@ -12,6 +12,7 @@ export interface GameBug {
   cause: string;
   images: readonly (readonly [file: string, caption: string])[];
   observed: Build;
+  reproducedAgain?: Build;
   review: Build & {
     evidence: "source" | "export" | "source and export";
     status: "supported" | "unresolved";
@@ -74,21 +75,21 @@ export const gameBugs = {
   backpack: {
     title: "The first storage slot can hide the only equipped bag",
     summary:
-      "In the recorded test, dropping the only equipped backpack onto its first storage slot hid it from both inventory windows.",
-    affected:
-      "Players with one equipped backpack. The exact outcome on the reviewed build is still unconfirmed.",
+      "Dropping your only equipped backpack onto its first storage slot hides the bag from both windows. The bag stays in that slot, but you lose access to it.",
+    affected: "Players with one equipped backpack.",
     workaround:
       "Move the bag into base inventory before changing it. Keep it out of its own storage slots.",
     steps: [
       "On a disposable character, equip a Worn Backpack in the first bag slot. Leave its four storage slots empty.",
       "Drag the bag to the second storage slot. The game refuses the move.",
-      "The same drag to the first storage slot made the bag disappear from both windows. Avoid testing this with a bag you need.",
+      "Dropping it onto the first slot hid the bag in both tests on 0.10.7.4. Available storage fell from four slots to zero. The screenshots below show the original test on 0.9.34.0.",
     ],
     expected: "Every slot supplied by the bag rejects this move.",
     cause:
       "PlayerInventory.OnDragAndDrop_InventorySlot_InventorySlot checks destinations above index 24. The first storage slot is index 24.",
     observed: build25548782,
-    review: { ...source, status: "unresolved" },
+    reproducedAgain: { version: "0.10.7.4", build: 27455029 },
+    review: source,
     images: [
       ["backpack-bag-0-equipped", "One equipped bag provides four slots."],
       ["backpack-bag-1-slot25-refused", "The second slot rejects the move."],

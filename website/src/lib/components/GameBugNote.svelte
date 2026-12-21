@@ -1,10 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { Alert } from "#lib/components/ui/alert/index.ts";
-  import { gameBugs, type GameBugId } from "#lib/data/game-bugs.ts";
+  import {
+    gameBugs,
+    type GameBug,
+    type GameBugId,
+  } from "#lib/data/game-bugs.ts";
 
   let { id, children }: { id: GameBugId; children?: Snippet } = $props();
-  const bug = $derived(gameBugs[id]);
+  const bug: GameBug = $derived(gameBugs[id]);
 </script>
 
 <Alert variant="warning" role="note" class="my-3 block space-y-1">

@@ -1016,6 +1016,13 @@ try {
       await page.goto("/known-bugs");
       const reports = page.locator("article[id]");
       assert.equal(await reports.count(), 10);
+      const backpack = await page.locator("article#backpack").innerText();
+      assert.match(backpack, /Reproduced on\s+0\.9\.34\.0 \(Steam 25548782\)/);
+      assert.match(
+        backpack,
+        /Reproduced again\s+0\.10\.7\.4 \(Steam 27455029\)/,
+      );
+      assert.doesNotMatch(backpack, /unconfirmed|Needs another/);
       for (const entry of await reports.all()) {
         const id = await entry.getAttribute("id");
         assert.equal(await page.locator(`nav a[href="#${id}"]`).count(), 1);

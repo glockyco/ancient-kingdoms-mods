@@ -196,9 +196,8 @@
           </span>
           <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — the guard excludes the first extended slot. -->
           <GameBugNote id="backpack">
-            Keep your only equipped bag out of its first storage slot. In an
-            earlier build this move hid the bag from both windows. The current
-            outcome is unconfirmed.
+            Keep your only equipped bag out of its first storage slot. Dropping
+            it there hides the bag and locks the slot that holds it.
           </GameBugNote>
         </li>
       </ul>
