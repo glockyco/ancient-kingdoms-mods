@@ -44,7 +44,8 @@
   <HoverCard.Root openDelay={200} closeDelay={0}>
     <HoverCard.Trigger>
       {#snippet child({ props })}
-        {@render trigger({ props })}
+        <!-- LinkPreview supplies a button role even for anchors and static current items. -->
+        {@render trigger({ props: { ...props, role: undefined } })}
       {/snippet}
     </HoverCard.Trigger>
     <HoverCard.Content

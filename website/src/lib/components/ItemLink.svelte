@@ -103,6 +103,7 @@
         {#snippet child({ props })}
           <EntityLink
             {...props}
+            role={undefined}
             href="/items/{itemId}"
             name={itemName}
             domain="item"

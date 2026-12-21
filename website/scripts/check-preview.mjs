@@ -395,6 +395,19 @@ try {
         const items = page.locator('tbody a[href^="/items/"]:visible');
         await items.first().waitFor();
         await checkItemContrast(page);
+        // LinkPreview mounts asynchronously once item tooltips arrive.
+        if (page.viewportSize().width > 640) {
+          await page
+            .locator("tbody a[data-link-preview-trigger]")
+            .first()
+            .waitFor();
+        }
+        for (const name of [
+          "Fabled Cave Keeper Pants",
+          "Valaark's Worldheart",
+        ]) {
+          await page.getByRole("link", { name, exact: true }).first().waitFor();
+        }
         const styles = await items.evaluateAll((links) =>
           links.map((link) => {
             const style = getComputedStyle(link);
