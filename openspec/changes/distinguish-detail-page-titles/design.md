@@ -66,3 +66,9 @@ Add shared title builders, migrate all detail callers, and verify every indexabl
 ## Updated measurement
 
 The December 17 local output for 0.10.7.4 had 410 affected pages in 148 groups among 4,228 prerendered manifest paths, including 133 chests, 103 items and 96 skills. Fifteen Everfrost chests shared one title. The earlier measurement above used a different build and included aliases. Recompute the candidate from canonical tags, robots directives and dynamic home output. These counts establish ambiguity, not a traffic estimate.
+
+## Candidate after crawlable pagination on 21 December 2026
+
+Decoded static HTML has 4,435 pages and four aliases. Among 4,431 self-canonical pages, 625 pages share 159 titles. Ten groups covering 213 pages are list titles, including Items (99), Skills (43) and Monsters (20). The 203 numbered paths each have a canonical URL. Keep them indexable and distinguish the page number in Seo where pagination already determines that URL. This leaves 412 pages across 149 groups outside these lists. Include the Mechanics guide for Chambers of Chaos when checking cross-family names. These measurements exclude the dynamic home response.
+
+The home page uses a distinct brand-first title. Compare it with the same decoded index and verify its intended brand convention separately from the detail suffix. Read the actual response in the delivery check.

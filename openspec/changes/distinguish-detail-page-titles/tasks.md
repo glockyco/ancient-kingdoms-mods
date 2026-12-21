@@ -7,11 +7,15 @@
 
 ## 2. Route adoption
 
+- [ ] 2.0 Resolve list collisions centrally using Seo pagination. Check first, second and final pages, including Items page 99, and forward the same title to social metadata. Retain the list subject, brand and per-page canonical links.
+
 - [ ] 2.1 Migrate item, monster, NPC, quest, zone, and skill detail loaders/pages to generated titles; verify their prerendered `<title>` values against their visible identity and loaded fields.
 - [ ] 2.2 Migrate the shared summon/mercenary pet loader and renderer, altar, gathering-resource, and chest routes; verify canonical fishing variants have distinct titles, aliases keep their first variant's canonical URL, and all chests in Everfrost are distinct.
 - [ ] 2.3 Review faction, class, recipe, and profession detail routes and all static/overview titles; migrate any collision or unsupported label and verify at least one prerendered page per family.
 
 ## 3. Output and interface verification
+
+- [ ] 3.0 Include a rendered dynamic home response in collision checks. Require the home brand convention, retain the detail suffix policy and keep canonical counts separate from aliases.
 
 - [ ] 3.1 Add a post-prerender title check that compares decoded HTML titles across every indexable canonical page; verify a deliberate cross-family duplicate fails with both URLs reported.
 - [ ] 3.2 Run the complete prerender with the title check; verify zero duplicate or empty titles, correct brand suffixes, and a justified report for any title above 70 characters.
