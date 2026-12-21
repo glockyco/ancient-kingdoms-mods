@@ -18,7 +18,7 @@
 
   let { data }: { data: PageData } = $props();
 
-  const link = "text-blue-600 hover:underline dark:text-blue-400";
+  const link = "reference-link";
   const shelves = $derived(data.lists.filter((list) => list.kind === "shelf"));
   const finds = $derived(data.lists.filter((list) => list.kind !== "shelf"));
   const range = (value: { min: number; max: number }) =>
@@ -73,11 +73,11 @@
           fallback={Package}
         />
         <span class="text-right font-mono whitespace-nowrap">
-          <span class="text-yellow-600 dark:text-yellow-400">
+          <span class="text-currency">
             {range(good.price)}g
           </span>
           {#if showWait}
-            <span class="block text-xs">
+            <span class="block text-sm">
               {formatMarketWait(good.averageWaitHours)}
             </span>
           {/if}
@@ -157,8 +157,8 @@
           />
           {#each data.stalls as stall (stall.id)}
             <span
-              class="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow {stall.alwaysStaffed
-                ? 'bg-amber-600'
+              class="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-bold text-white shadow {stall.alwaysStaffed
+                ? 'bg-amber-800'
                 : 'bg-slate-600'}"
               style:left="{((stall.x - map.left) / map.widthYards) * 100}%"
               style:top="{((map.top - stall.y) / map.depthYards) * 100}%"

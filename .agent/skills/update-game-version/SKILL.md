@@ -66,7 +66,11 @@ Fix each claim that phase 2 recorded, together with the code that carries it. Ne
 
 The website build regenerates `website/src/lib/generated/`, including the stat vocabulary from the export's `stats.json`. Read that module's diff: a renamed stat or a changed format reaches every page that names the stat, so check those pages before you commit it with the generated data.
 
-Re-read each report in `docs/game-bugs/` against the server-script diff. Delete fixed reports with their index rows, re-anchor moved references, and re-count derived figures.
+Run `pnpm --filter website test item-sources.db source-coverage.db`. Review changes to the public gaps one item at a time against the export, including indirect offers and chest parents. Check the index, detail text, search and metadata together. A missing path does not establish removal. Keep withheld information out of public links and counts.
+
+Compare item, gathering resource and map odds under matching tool and skill assumptions. Verify conditional rewards separately from per-attempt chances, including blocked, zero and missing outcomes. Check changes to pack quantities, eligibility, carried grants, vendor offers, recipes and tooltip text against the dated Arrow observation. If a delivery path changed, verify that path independently on a redirected scratch character. Record build, inputs, price, inventory delta and remaining pack count. Preserve the last observation date and flag any untested path explicitly.
+
+Review each entry in `website/src/lib/data/game-bugs.ts` against the server-script diff and the new export. Record the review build, evidence and disposition separately. Update the observed version and Steam build only after repeating the in-game test on a redirected scratch character. Mark unresolved cases explicitly and qualify any related advice. Remove confirmed fixes together with their GameBugNote references and evidence images. Check the registry test, search, footer, links and static evidence on the built site.
 
 **When the patch adds a class:** review silent omissions in `website/src/lib/utils/classes.ts`, `website/src/lib/data/classes/guide.ts`, the class count in `website/src/routes/classes/+page.svelte`, the growth table in `website/src/routes/mechanics/experience/+page.svelte`, and any hard-coded class pickers. `classes check-races` and exporter skill classification fail loudly; passing them does not cover these consumers.
 

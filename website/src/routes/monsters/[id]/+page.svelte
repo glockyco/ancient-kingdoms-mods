@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -181,14 +182,6 @@
     );
   }
 
-  function selectPreviousSpawnCombatStats(): void {
-    selectSpawnCombatStats(selectedSpawnCombatStatIndex - 1);
-  }
-
-  function selectNextSpawnCombatStats(): void {
-    selectSpawnCombatStats(selectedSpawnCombatStatIndex + 1);
-  }
-
   const combatDisplayLevel = $derived(
     selectedSpawnCombatStats?.level ?? displayLevel,
   );
@@ -307,11 +300,14 @@
     { accessorKey: "name", header: "Skill", enableSorting: false },
     {
       accessorKey: "skill_type",
+      meta: { wrap: true },
       header: "Type",
       enableSorting: false,
     },
     {
       accessorKey: "effect",
+      minSize: 224,
+      meta: { wrap: true },
       header: "Effect",
       enableSorting: false,
     },
@@ -440,6 +436,7 @@
     const cols: ColumnDef<MonsterSpawnZone>[] = [
       {
         accessorKey: "zone_name",
+        meta: { wrap: true },
         header: "Zone",
         minSize: 180,
       },
@@ -508,6 +505,12 @@
   const questColumns = $derived.by(() => {
     const cols: ColumnDef<MonsterQuest>[] = [
       {
+        accessorKey: "name",
+        header: "Name",
+        minSize: 200,
+        meta: { wrap: true },
+      },
+      {
         id: "type",
         header: "Type",
         size: 100,
@@ -533,7 +536,6 @@
     }
 
     cols.push(
-      { accessorKey: "name", header: "Name", minSize: 220 },
       {
         accessorKey: "level_recommended",
         sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
@@ -643,15 +645,13 @@
   row: Row<MonsterSpawnZone>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
-    </a>{#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
+    </a>
+    {#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
         class="text-muted-foreground"
       >
-        &nbsp;({row.original.sub_zone_name})
+        ({row.original.sub_zone_name})
       </span>{/if}
   {:else if cell.column.id === "level_min"}
     <span class="ml-auto">{row.original.level_min}</span>
@@ -705,7 +705,7 @@
   {:else if cell.column.id === "name"}
     <a
       href="/quests/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+      class="reference-link whitespace-nowrap"
     >
       {row.original.name}
     </a>
@@ -783,7 +783,7 @@
       nameClass="truncate"
     />
     {#if row.original.skill_index === 0}
-      <span class="ml-1 text-xs text-muted-foreground">(Default)</span>
+      <span class="ml-1 text-sm text-muted-foreground">(Default)</span>
     {/if}
   {:else if cell.column.id === "skill_type"}
     <span class="text-muted-foreground">
@@ -822,7 +822,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.monster.name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/monsters/${data.monster.id}`}
 />
@@ -844,7 +844,7 @@
       <MapLink entityId={data.monster.id} entityType="monster" />
       {#if data.monster.is_fabled}
         <span
-          class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+          class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
         >
           <Star class="mr-1 h-3 w-3" />
           Fabled
@@ -852,27 +852,27 @@
       {/if}
       {#if data.monster.is_world_boss}
         <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
         >
           World Boss
         </span>
       {:else if data.monster.is_boss}
         <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
         >
           Boss
         </span>
       {/if}
       {#if data.monster.is_elite}
         <span
-          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-sm font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Elite
         </span>
       {/if}
       {#if data.monster.is_hunt}
         <span
-          class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+          class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-sm font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
         >
           Hunt
         </span>
@@ -1010,10 +1010,7 @@
                 <div>
                   <span class="font-medium">{altar.altar_name}</span>
                   <span class="text-muted-foreground"> in </span>
-                  <a
-                    href="/zones/{altar.zone_id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{altar.zone_id}" class="reference-link">
                     {altar.zone_name}
                   </a>
                 </div>
@@ -1057,17 +1054,15 @@
                 </span>
                 <a
                   href="/monsters/{summon.kill_monster_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {summon.kill_monster_name}{summon.kill_count > 1 ? "s" : ""}
                 </a>
                 <span> guarding it in </span>
-                <a
-                  href="/zones/{summon.zone_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
-                </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
+                </a>
+                {#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
                   >
                     &nbsp;({summon.sub_zone_name})
@@ -1090,7 +1085,7 @@
                   href="/{summon.summoned_entity_type === 'Npc'
                     ? 'npcs'
                     : 'monsters'}/{summon.summoned_monster_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {summon.summoned_monster_name}
                 </a>
@@ -1099,12 +1094,10 @@
                     ? `all ${formatNumber(summon.kill_count)} ${data.monster.name}s guarding it in`
                     : `${data.monster.name} guarding it in`}
                 </span>
-                <a
-                  href="/zones/{summon.zone_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
-                </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
+                </a>
+                {#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
                   >
                     &nbsp;({summon.sub_zone_name})
@@ -1128,14 +1121,14 @@
             </span>
             <a
               href="/monsters/{data.spawns.placeholder.source_monster_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.spawns.placeholder.source_monster_name}
             </a>
             <span class="text-muted-foreground"> in </span>
             <a
               href="/zones/{data.spawns.placeholder.zone_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.spawns.placeholder.zone_name}
             </a>
@@ -1158,7 +1151,7 @@
             </span>
             <a
               href="/monsters/{data.monster.placeholder_monster_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {data.monster.placeholder_monster_name ||
                 data.monster.placeholder_monster_id}
@@ -1178,25 +1171,19 @@
               <!-- Source: server-scripts/Npc.cs:1769-1775; server-scripts/Player.cs:17171-17198 — priced World Boss renewal costs gold and resets respawn timers in zone 100. -->
               <div class="bg-muted/30 rounded-md border p-3">
                 <span>You can ask </span>
-                <a
-                  href="/npcs/{sage.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/npcs/{sage.id}" class="reference-link">
                   {sage.name}
                 </a>
                 {#if sage.zoneName}
                   <span> in </span>
-                  <a
-                    href="/zones/{sage.zoneId}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{sage.zoneId}" class="reference-link">
                     {sage.zoneName}
                   </a>
                 {/if}
                 <span> to reset this monster's respawn timer</span>
                 {#if sage.cost > 0}
                   <span> for </span>
-                  <span class="text-yellow-600 dark:text-yellow-400">
+                  <span class="text-currency">
                     {formatNumber(sage.cost)} gold
                   </span>
                 {/if}
@@ -1223,65 +1210,30 @@
               Spawn Variant
             </label>
             <div
-              class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+              class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
             >
               {selectedSpawnCombatStatIndex + 1} of {data.spawnCombatStats
                 .length}
             </div>
           </div>
 
-          <div
-            class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+          <SteppedSelect
+            id="spawn-combat-stats-variant"
+            label="Spawn Variant"
+            bind:value={selectedSpawnCombatStatIndex}
+            index={selectedSpawnCombatStatIndex}
+            count={data.spawnCombatStats.length}
+            onselectindex={selectSpawnCombatStats}
           >
-            <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-              <select
-                id="spawn-combat-stats-variant"
-                bind:value={selectedSpawnCombatStatIndex}
-                aria-label="Spawn combat stats variant"
-                class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
-                  <option value={index}>
-                    Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
-                    {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
-                      stats.zone_names,
-                    )}
-                  </option>
-                {/each}
-              </select>
-              <svg
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-              disabled={selectedSpawnCombatStatIndex === 0}
-              onclick={selectPreviousSpawnCombatStats}
-              aria-label="Previous combat stats variant"
-            >
-              Prev
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-              disabled={selectedSpawnCombatStatIndex ===
-                data.spawnCombatStats.length - 1}
-              onclick={selectNextSpawnCombatStats}
-              aria-label="Next combat stats variant"
-            >
-              Next
-            </button>
-          </div>
+            {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
+              <option value={index}>
+                Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
+                {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
+                  stats.zone_names,
+                )}
+              </option>
+            {/each}
+          </SteppedSelect>
         </div>
       {:else if !selectedSpawnCombatStats && hasLevelVariance}
         <div class="mb-4 space-y-4 js-only">
@@ -1360,7 +1312,7 @@
             <div class="text-sm text-muted-foreground">
               <a
                 href="/mechanics/monster-spawns#leashing"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 Chase Limit
               </a>
@@ -1375,12 +1327,7 @@
         {#if data.monster.honor_eligible}
           <div>
             <div class="text-sm text-muted-foreground">
-              <a
-                href={virtueHref("honor")}
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                Honor
-              </a>
+              <a href={virtueHref("honor")} class="reference-link"> Honor </a>
             </div>
             <div class="font-medium">
               {formatNumber(
@@ -1475,10 +1422,7 @@
           {#each data.fatecharms as item, index (item.id)}
             {#if index > 0}
               or
-            {/if}<a
-              href="/items/{item.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            {/if}<a href="/items/{item.id}" class="reference-link">
               {item.name}
             </a>{/each}.
         </p>
@@ -1489,7 +1433,7 @@
           class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-md border bg-muted/30 p-4"
         >
           {#if data.monster.gold_min !== null && data.monster.gold_max !== null && hasGold}
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {formatRange(data.monster.gold_min, data.monster.gold_max)}
               gold
               {#if data.monster.probability_drop_gold < 1}
@@ -1580,15 +1524,12 @@
             Invades
             <a
               href="/mechanics/regional-events#invasion-{invasion.city}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               {invasion.city_name}
             </a>
             in
-            <a
-              href="/zones/{invasion.zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{invasion.zone_id}" class="reference-link">
               {invasion.zone_name}
             </a>
             at level {invasion.minimum_level} to {invasion.maximum_level}{invasion.health_multiplier ===
@@ -1601,10 +1542,7 @@
           {@const players = huntPlayers(hunt.max_players)}
           <li>
             Can be the target of A Regional Hunt in
-            <a
-              href="/zones/{hunt.region_zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{hunt.region_zone_id}" class="reference-link">
               {hunt.region_name}
             </a>{players ? ` with ${players} in the region` : ""}.
           </li>
@@ -1631,16 +1569,10 @@
       <!-- Source: server-scripts/MadMageTower.cs:Spawn,NormalizeCombat — the Chambers clone this monster with a rewritten level, Health, Power, Defense and resistances, and no gold or drops. -->
       <p class="rounded-md border bg-muted/30 p-4">
         {data.monster.name} also appears as a guardian in
-        <a
-          href="/zones/{data.chambers.zoneId}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/zones/{data.chambers.zoneId}" class="reference-link">
           {data.chambers.zoneName}
         </a>. There its level, Health, and Power follow
-        <a
-          href="/mechanics/chambers-of-chaos#scaling"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/mechanics/chambers-of-chaos#scaling" class="reference-link">
           the entry's level and veteran points
         </a>, not the values on this page, and it has no gold or normal drops.
       </p>

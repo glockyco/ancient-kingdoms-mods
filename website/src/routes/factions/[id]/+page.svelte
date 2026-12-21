@@ -57,8 +57,8 @@
   );
   const FactionIcon = $derived(accent.icon);
 
-  const GAIN_CLASS = "text-green-600 dark:text-green-400";
-  const LOSS_CLASS = "text-red-600 dark:text-red-400";
+  const GAIN_CLASS = "text-positive";
+  const LOSS_CLASS = "text-negative";
 
   const hasUnlocks = $derived(
     data.faction.vendors.length > 0 ||
@@ -289,15 +289,12 @@
   {#if cell.column.id === "city_name"}
     <a
       href="/mechanics/regional-events#invasion-{row.original.city}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
+      class="reference-link"
     >
       {row.original.city_name}
     </a>
   {:else if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>
   {:else if cell.column.id === "gain"}
@@ -444,10 +441,7 @@
     </a>
   {:else if cell.column.id === "zone"}
     {#if row.original.zone_id && row.original.zone_name}
-      <a
-        href="/zones/{row.original.zone_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/zones/{row.original.zone_id}" class="reference-link">
         {row.original.zone_name}
       </a>
     {:else}
@@ -470,10 +464,7 @@
   row: Row<FactionQuestGrantRow>;
 })}
   {#if cell.column.id === "name"}
-    <a
-      href="/quests/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/quests/{row.original.id}" class="reference-link">
       {row.original.name}
     </a>
   {:else if cell.column.id === "gain"}
@@ -597,10 +588,7 @@
     {row.original.name}
   {:else if cell.column.id === "zone"}
     {#if row.original.zone_id && row.original.zone_name}
-      <a
-        href="/zones/{row.original.zone_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/zones/{row.original.zone_id}" class="reference-link">
         {row.original.zone_name}
       </a>
     {:else}
@@ -631,10 +619,7 @@
       <span class="text-muted-foreground">-</span>
     {/if}
   {:else if cell.column.id === "name"}
-    <a
-      href="/quests/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/quests/{row.original.id}" class="reference-link">
       {row.original.name}
     </a>
   {:else if cell.column.id === "giver"}
@@ -692,10 +677,7 @@
     <p class="mt-2 text-sm text-muted-foreground">
       The tables below show which monsters, NPCs, quests, and chests change your
       reputation with this faction. See
-      <a
-        href="/mechanics/reputation"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/mechanics/reputation" class="reference-link">
         how reputation works
       </a> for the tiers and formulas.
     </p>

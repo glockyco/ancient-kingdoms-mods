@@ -1,4 +1,6 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
@@ -414,7 +416,7 @@
         >
           Every Level, in Full
         </summary>
-        <div class="mt-3 overflow-x-auto">
+        <ScrollRegion label="Experience by level" class="mt-3">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -439,7 +441,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </Card.Content>
   </Card.Root>
@@ -467,7 +469,7 @@
         </p>
       </div>
 
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Stat gains by class">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="border-b">
@@ -490,11 +492,11 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div class="space-y-2">
         <h3 class="font-semibold">Milestones</h3>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Level milestones">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -507,18 +509,22 @@
                 <tr class="border-b hover:bg-muted/30">
                   <td class="p-2 font-mono">{row.level}</td>
                   <td class="p-2">
-                    {#each row.links as link, i (link.href)}{i > 0 ? " " : ""}<a
-                        href={link.href}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        {link.text}
-                      </a>{/each}
+                    <div class="flex flex-col items-start">
+                      {#each row.links as link (link.href)}
+                        <a
+                          href={link.href}
+                          class="reference-link inline-flex min-h-6 items-center"
+                        >
+                          {link.text}
+                        </a>
+                      {/each}
+                    </div>
                   </td>
                 </tr>
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
     </Card.Content>
   </Card.Root>
@@ -541,7 +547,7 @@
             If you are alive, it also refills your Hit Points and Mana. Your
             summoned mercenaries gain their <a
               href="/mercenaries#how-it-works"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               veteran bonuses
             </a>. Living summoned mercenaries return to full Hit Points.
@@ -698,20 +704,16 @@
           points plus your learned veteran ranks.
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints; server-scripts/Experience.cs:max — two-point ranks count and refund only one point. -->
-        <!-- Observed: docs/game-bugs/two-point-veteran-skills-lose-points-and-progression.md — two-point ranks lower VT and XP cost; paid resets lose the second point. -->
-        <p class="text-sm text-muted-foreground">
+        <GameBugNote id="veteran-points">
           Your total includes only 1 point per learned veteran skill rank, even
-          if the rank costs 2 points. This bug lowers your total by 1 for each
+          if the rank costs 2 points. This lowers your total by 1 for each
           2-point rank you learn and cuts the next point's XP cost by
           20&#8239;000 XP. Resetting refunds only 1 of the 2 points.
-        </p>
+        </GameBugNote>
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2593-2624 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}
-            <a
-              href="/npcs/{data.veteranMaster.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/npcs/{data.veteranMaster.id}" class="reference-link">
               {data.veteranMaster.name}
             </a>, the Veteran Master,
           {:else}
@@ -776,12 +778,8 @@
         <h3 class="font-semibold">Base XP</h3>
         <p class="text-sm text-muted-foreground">
           <span class="block">
-            Each <a
-              href="/monsters"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              monster's page
-            </a> shows its base XP.
+            Each <a href="/monsters" class="reference-link"> monster's page </a> shows
+            its base XP.
           </span>
           <span class="block">
             When you fight alone outside a dungeon, a same-level monster grants
@@ -806,7 +804,7 @@
         <p class="text-sm text-muted-foreground">
           You share kill XP with <a
             href="/mechanics/party#shared-rewards"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             nearby party players
           </a>. When alone, enter your own level and 1 player in the calculator.
@@ -898,7 +896,7 @@
           >
             Every Step, in Full
           </summary>
-          <div class="mt-3 overflow-x-auto">
+          <ScrollRegion label="Level difference modifiers" class="mt-3">
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="border-b">
@@ -916,9 +914,9 @@
                     <td class="p-2">{row.label}</td>
                     <td
                       class="p-2 text-right font-mono {row.multiplier > 1
-                        ? 'text-green-600 dark:text-green-400'
+                        ? 'text-positive'
                         : row.multiplier < 1
-                          ? 'text-red-600 dark:text-red-400'
+                          ? 'text-negative'
                           : ''}"
                     >
                       {formatPercent(row.multiplier, { decimals: 0 })}
@@ -927,7 +925,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </details>
       </div>
 
@@ -939,7 +937,7 @@
         </p>
         <!-- Source: server-scripts/Experience.cs:602-606 — dungeon +10% bonus -->
         <!-- Source: server-scripts/Monster.cs:OnDeath — Double XP applies once to solo and party kills, before the Forgotten Altar multiplier of 1.4 is rounded. -->
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Additional experience modifiers">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -954,10 +952,7 @@
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">
-                  Monsters from a <a
-                    href="/altars"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  Monsters from a <a href="/altars" class="reference-link">
                     Forgotten Altar event
                   </a>
                 </td>
@@ -968,7 +963,7 @@
                 <td class="p-2">
                   Double XP buff: use an <a
                     href="/items/elixir_of_enlightened_learning"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Elixir of Enlightened Learning
                   </a> (not during Halloween or the Winter Festival)
@@ -980,7 +975,7 @@
                 <td class="p-2">
                   Double XP buff: <a
                     href="/mechanics/seasonal-events#double-xp"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Halloween or the Winter Festival
                   </a> gives it to all online players
@@ -992,7 +987,7 @@
                 <td class="p-2">
                   <a
                     href="/mechanics/regional-events#prosperity"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Prosperity
                   </a> after a regional event
@@ -1003,7 +998,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <!-- Source: server-scripts/Skills.cs:hasDoubleExp; server-scripts/Monster.cs:OnDeath — any Double XP buff doubles the award once, then the Forgotten Altar multiplier applies. -->
         <p class="text-sm text-muted-foreground">
           Multiple Double XP buffs do not stack. Forgotten Altar monsters give
@@ -1016,10 +1011,7 @@
         <!-- Source: server-scripts/MadMageTowerRules.cs:97-104; server-scripts/MadMageTower.cs:1151-1154 — completion experience is a fixed level-based award without Double XP. -->
         <p class="text-sm text-muted-foreground">
           Kills in the
-          <a
-            href="/mechanics/chambers-of-chaos"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/chambers-of-chaos" class="reference-link">
             Chambers of Chaos
           </a>
           give 3 times the dungeon XP, doubled again by a Double XP buff. Prosperity
@@ -1052,7 +1044,7 @@
         <!-- Source: server-scripts/Party.cs:9 — Capacity = 5 -->
         <!-- Source: server-scripts/Party.cs:11 — BonusExperiencePerMember = 1.25f -->
         <!-- Source: server-scripts/Monster.cs:OnDeath, Experience.cs:CalculateExperienceShare — the kill passes 1.25f as bonusPercentagePerMember. -->
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Party experience">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -1067,39 +1059,27 @@
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">2</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
-                  112.5%
-                </td>
+                <td class="p-2 text-right font-mono text-positive"> 112.5% </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">3</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
+                <td class="p-2 text-right font-mono text-positive">
                   116.67%
                 </td>
               </tr>
               <tr class="border-b hover:bg-muted/30">
                 <td class="p-2">4</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
+                <td class="p-2 text-right font-mono text-positive">
                   118.75%
                 </td>
               </tr>
               <tr class="hover:bg-muted/30">
                 <td class="p-2">5</td>
-                <td
-                  class="p-2 text-right font-mono text-green-600 dark:text-green-400"
-                >
-                  120%
-                </td>
+                <td class="p-2 text-right font-mono text-positive"> 120% </td>
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <!-- Source: server-scripts/Monster.cs:3419-3448 — the award loop counts and pays party players in proximity, not their mercenaries. -->
         <p class="text-sm text-muted-foreground">
           Mercenaries take none of your kill XP and do not count toward party
@@ -1123,10 +1103,7 @@
       <!-- Source: server-scripts/Player.cs:OnDeath — lossExp capped at experience.current -->
       <Calculation calculation={deathExperience()} />
       <p class="text-sm text-muted-foreground">
-        <a
-          href="/mechanics/death#death"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/death#death" class="reference-link">
           Death and Remains
         </a> explains how to recover XP through your remains or Resurrection.
       </p>
@@ -1221,10 +1198,7 @@
       <!-- Source: server-scripts/GatherItem.cs:659-661,845-847; server-scripts/RegionalEvents.cs:376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% gathering and fishing XP outdoors in its region, after Double XP, rounded down. -->
       <p class="mt-3 text-sm text-muted-foreground">
         After a regional event,
-        <a
-          href="/mechanics/regional-events#prosperity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/regional-events#prosperity" class="reference-link">
           Prosperity
         </a>
         gives 15% more gathering and fishing XP in that region, after Double XP and
@@ -1233,7 +1207,7 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each resource's tier is on its <a
           href="/gather-items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Gathering Resources page
         </a>.
@@ -1269,12 +1243,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1294,17 +1264,11 @@
         at level 40. Double XP buffs double that reward.
       </p>
       <p class="text-sm text-muted-foreground">
-        Find scroll recipes in <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Find scroll recipes in <a href="/recipes" class="reference-link">
           Crafting Recipes
         </a>
         and their mastery requirements in
-        <a
-          href="/professions/scroll_mastery"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/professions/scroll_mastery" class="reference-link">
           Scroll Mastery
         </a>.
       </p>
@@ -1340,12 +1304,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1357,7 +1317,7 @@
       <Card.Description>
         Experience earned by crafting items at a <a
           href="/mechanics/crafting#crafting"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Craft Station
         </a>.
@@ -1382,12 +1342,8 @@
         </tbody>
       </table>
       <p class="mt-3 text-sm text-muted-foreground">
-        Each <a
-          href="/recipes"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          recipe
-        </a> shows its tier and XP.
+        Each <a href="/recipes" class="reference-link"> recipe </a> shows its tier
+        and XP.
       </p>
     </Card.Content>
   </Card.Root>
@@ -1398,7 +1354,7 @@
       <Card.Description>
         Experience earned by <a
           href="/mechanics/crafting#augments"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           attaching an augment
         </a> at a Craft Station.
@@ -1428,7 +1384,7 @@
       <p class="mt-3 text-sm text-muted-foreground">
         Each augment's quality is shown on its <a
           href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           item page
         </a>.
@@ -1443,7 +1399,7 @@
       <Card.Description>
         Experience earned by completing <a
           href="/quests"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           quests
         </a>.
@@ -1487,7 +1443,7 @@
               {#each data.discoveryCities as city, index (city.id)}
                 {index > 0 ? ", " : ""}{#if city.zoneId}<a
                     href="/zones/{city.zoneId}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {city.name}
                   </a>{:else}{city.name}{/if}
@@ -1505,7 +1461,7 @@
       <p class="text-sm text-muted-foreground">
         No bonus or penalty changes zone discovery XP. See <a
           href="/zones"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Zones
         </a> for each zone's discovery XP.

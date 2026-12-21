@@ -11,10 +11,7 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Mercenary Song Aura</h3>
   <p>
-    The <a
-      href="/mercenaries/bard_mercenary"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    The <a href="/mercenaries/bard_mercenary" class="reference-link">
       Bard mercenary
     </a>
     keeps the song running automatically, renewing its aura every 2.5 seconds. Each
@@ -27,37 +24,25 @@
   <p class="text-muted-foreground">
     <span class="block">
       Out of combat, it keeps only
-      <a
-        href="/skills/mercenary_wayfarers_rhythm"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/skills/mercenary_wayfarers_rhythm" class="reference-link">
         Mercenary Wayfarer's Rhythm
       </a>
       active.
     </span>
     <span class="block">
       In combat, it keeps
-      <a
-        href="/skills/mercenary_grand_symphony"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/skills/mercenary_grand_symphony" class="reference-link">
         Mercenary Grand Symphony
       </a>
       and
-      <a
-        href="/skills/mercenary_march_of_celerity"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/skills/mercenary_march_of_celerity" class="reference-link">
         Mercenary March of Celerity
       </a>
       active.
     </span>
     <span class="block">
       From level 40, it also keeps
-      <a
-        href="/skills/mercenary_anthem_of_focus"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/skills/mercenary_anthem_of_focus" class="reference-link">
         Mercenary Anthem of Focus
       </a>
       active.
@@ -80,18 +65,8 @@
     40 onward (the Active Songs value in the mercenary equipment window).
   </p>
   <p class="text-muted-foreground">
-    <a
-      href="/skills/polyphony"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Polyphony
-    </a>
+    <a href="/skills/polyphony" class="reference-link"> Polyphony </a>
     and learned song-duration bonuses do not apply to the mercenary. See
-    <a
-      href="/mechanics/bard#songs"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Bard Songs
-    </a>.
+    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
   </p>
 </div>

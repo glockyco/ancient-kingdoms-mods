@@ -1,3 +1,4 @@
+import { detailTitle } from "#lib/seo/title.ts";
 import { getDb } from "#lib/db.server.ts";
 import {
   getItemLinkData,
@@ -65,6 +66,7 @@ export const load: PageServerLoad = async ({
   params,
 }): Promise<
   MonsterDetailData & {
+    title: string;
     regionalInvasions: RegionalInvasion[];
     regionalHunts: RegionalHuntTarget[];
     /** The Chambers zone whose guardian pool holds this monster. */
@@ -989,7 +991,23 @@ export const load: PageServerLoad = async ({
     summonSpawn,
   );
 
+  const sameName = db
+    .prepare("SELECT 1 FROM monsters WHERE TRIM(name) = ? AND id <> ? LIMIT 1")
+    .get(monster.name.trim(), params.id);
+  const levels =
+    monster.level_min === monster.level_max
+      ? "Level " + monster.level_min
+      : "Levels " + monster.level_min + "–" + monster.level_max;
   return {
+    title: detailTitle(monster.name.trim(), {
+      family: "Monster",
+      source:
+        sameName &&
+        monster.level_min > 0 &&
+        monster.level_max >= monster.level_min
+          ? levels
+          : null,
+    }),
     monster,
     regionalInvasions: getMonsterRegionalInvasions(params.id),
     regionalHunts: getMonsterRegionalHunts(params.id),

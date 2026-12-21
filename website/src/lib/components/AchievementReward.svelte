@@ -13,7 +13,7 @@
   {#each achievements as achievement, i (achievement.id)}{i > 0 ? ", " : ""}<a
       href="/achievements#{achievementAnchor(achievement.id)}"
       title={achievement.description}
-      class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+      class="font-medium reference-link"
     >
       {achievement.name}
     </a>{/each}

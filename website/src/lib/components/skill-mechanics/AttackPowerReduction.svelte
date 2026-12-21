@@ -34,7 +34,6 @@
   const width = (value: number) => `${(value / scale) * 100}%`;
   const percentOf = (part: number, whole: number) =>
     `${Math.round((part / whole) * 1000) / 10}%`;
-  const link = "text-blue-600 dark:text-blue-400 hover:underline";
 </script>
 
 {#snippet hitBar(label: string, added: number, lowered: boolean)}
@@ -73,7 +72,7 @@
           <p class="flex items-baseline justify-between gap-3 text-sm">
             <span class="font-medium">
               {#if hit.defaultAttack}Auto attack{:else}<a
-                  class={link}
+                  class="reference-link"
                   href="/skills/{hit.skillId}"
                 >
                   {hit.name}
@@ -94,10 +93,10 @@
           )}
         </div>
       {/each}
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span class="inline-flex items-center gap-1.5">
           <span class="size-2.5 rounded-sm bg-orange-500/80"></span><span>
-            <a class={link} href="/monsters/{example.monster.id}">
+            <a class="reference-link" href="/monsters/{example.monster.id}">
               {example.monster.name}
             </a>'s {number(attackPower)} Attack Power
           </span>

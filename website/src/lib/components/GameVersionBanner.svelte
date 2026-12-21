@@ -33,13 +33,14 @@
           target="_blank"
           rel="noopener noreferrer"
           class={isBehind
-            ? "text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1"
-            : "hover:underline inline-flex items-center gap-1"}
-          aria-label={isBehind
-            ? "Compendium is behind the live game version. Open Steam announcement."
-            : "Open Steam announcement"}
+            ? "text-amber-600 dark:text-amber-400 hover:underline inline-flex min-h-6 items-center gap-1"
+            : "hover:underline inline-flex min-h-6 items-center gap-1"}
         >
           Game at v{live.version}
+          <span class="sr-only">
+            {isBehind ? "Compendium is behind the live game version. " : ""}Open
+            Steam announcement
+          </span>
           {#if isBehind}
             <TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" />
           {/if}

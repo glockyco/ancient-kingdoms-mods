@@ -59,7 +59,7 @@
     fallback,
     size = 28,
     variant = "text",
-    colorClass = "text-blue-600 dark:text-blue-400",
+    colorClass = "text-reference-link",
     qualityClass,
     quality = null,
     class: className,

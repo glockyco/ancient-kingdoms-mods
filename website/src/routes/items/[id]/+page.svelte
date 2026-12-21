@@ -1,4 +1,6 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
+  import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -18,10 +20,10 @@
   import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
+  import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type { RecipeUsage } from "#lib/types/item-sources.ts";
   import MapLink from "#lib/components/MapLink.svelte";
-  import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -56,6 +58,7 @@
     marketListHref,
   } from "#lib/data/milldenn-market.ts";
   import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
+  import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import {
@@ -82,18 +85,15 @@
   // Consistent styling patterns - use these throughout the page
   const styles = {
     // All links (base size = 16px, blue color for visibility)
-    link: "text-blue-600 dark:text-blue-400 hover:underline",
+    link: "reference-link",
     // Labels for data fields
     label: "text-sm text-muted-foreground",
     // Regular values
     value: "",
-    // Table text that can run long wraps at a fixed width, so one long cell
-    // cannot set the width of every flexible column.
-    wrapCell: "block max-w-64 whitespace-normal",
     // Positive values (bonuses, gains, health/mana)
-    valuePositive: "text-green-600 dark:text-green-400",
+    valuePositive: "text-positive",
     // Currency/gold values
-    valueCurrency: "text-yellow-600 dark:text-yellow-400",
+    valueCurrency: "text-currency",
     // Beside the tooltip, one fact per row with its value at the right. A card with
     // the page's width to itself lays facts out in columns, label above value.
     factList: "grid @2xl:grid-cols-3 @2xl:gap-x-8 @2xl:gap-y-4",
@@ -121,22 +121,6 @@
       !classes.includes("all") &&
       !classes.some((id) => id === "withheld" || id === "redacted class"),
     );
-  }
-
-  function formatFishingChanceRange(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    if (minChance == null || maxChance == null) return null;
-    const percent = (chance: number) =>
-      chance > 0 && chance < 0.0005
-        ? "under 0.1%"
-        : formatPercent(chance, { decimals: 1, trailingZeros: true });
-    const minPercent = percent(minChance);
-    const maxPercent = percent(maxChance);
-    return minPercent === maxPercent
-      ? minPercent
-      : formatRange(minPercent, maxPercent);
   }
 
   const romanNumerals = ["I", "II", "III", "IV", "V"];
@@ -291,10 +275,7 @@
         Array.from(
           Map.groupBy(
             (data.sources.gathers ?? []).filter(
-              (g) =>
-                !g.is_fishing_spot ||
-                g.fishing_chance_max == null ||
-                g.fishing_chance_max > 0,
+              (g) => g.odds.kind !== "fishing" || g.odds.max !== 0,
             ),
             (g) =>
               g.is_fishing_spot
@@ -302,9 +283,7 @@
                     g.resource_name,
                     g.zones.map((zone) => zone.zone_id),
                     g.fishing_source_role,
-                    g.fishing_chance_min,
-                    g.fishing_chance_max,
-                    g.actual_drop_chance,
+                    g.odds,
                   ])
                 : g.resource_id,
           ).values(),
@@ -316,7 +295,7 @@
           .map((g) => ({
             gather_item_id: g.resource_id,
             gather_item_name: g.resource_name,
-            rate: g.actual_drop_chance,
+            rate: "max" in g.odds ? g.odds.max : g.odds.attempt,
             amount_min: g.amount_min,
             amount_max: g.amount_max,
             is_fishing_spot: g.is_fishing_spot,
@@ -324,13 +303,7 @@
             fishing_source_role: g.fishing_source_role,
             spawn_id: g.spawn_id,
             zones: g.zones,
-            is_radiant_spark: g.is_radiant_spark,
-            rate_note: g.is_radiant_spark
-              ? "5% + 0.2% per 1% Radiant Seeker (25% at 100%)"
-              : (formatFishingChanceRange(
-                  g.fishing_chance_min,
-                  g.fishing_chance_max,
-                ) ?? undefined),
+            rate_note: gatheringLabel(g.odds),
           })) || [],
 
       foundInChests:
@@ -582,6 +555,7 @@
   >(): ColumnDef<Row> {
     return {
       id: "zone",
+      meta: { wrap: true },
       accessorFn: (row) => row.zones.map((z) => z.zone_name).join(", "),
       header: "Zone",
       minSize: TEXT,
@@ -618,7 +592,13 @@
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [
     { accessorKey: "altar_name", header: "Altar", minSize: TEXT },
     { accessorKey: "drop_rate", header: "Chance", size: NUMBER },
-    { id: "tier", header: "Reward Tier", minSize: TEXT, enableSorting: false },
+    {
+      id: "tier",
+      meta: { wrap: true },
+      header: "Reward Tier",
+      minSize: TEXT,
+      enableSorting: false,
+    },
     { accessorKey: "boss_monster_name", header: "Final Boss", minSize: TEXT },
     { accessorKey: "zone_name", header: "Zone", minSize: TEXT },
   ];
@@ -635,7 +615,12 @@
   // The wait comes second, so a phone shows it beside the list without scrolling.
   const marketColumns: ColumnDef<MarketRow>[] = [
     { accessorKey: "listId", header: "Stock", minSize: TEXT },
-    { accessorKey: "expectedMarketHours", header: "Average Wait", size: 124 },
+    {
+      accessorKey: "expectedMarketHours",
+      header: "Average Wait",
+      size: 124,
+      meta: { wrapHeader: true },
+    },
     { accessorKey: "stockChance", header: "Chance per Restock", minSize: 168 },
     { id: "price", header: "Lot Price", minSize: 144, enableSorting: false },
     { id: "lot", header: "Lot", minSize: 88, enableSorting: false },
@@ -676,6 +661,7 @@
       ? [
           {
             id: "requirement",
+            meta: { wrap: true },
             header: "Requires",
             minSize: TEXT,
             enableSorting: false,
@@ -714,7 +700,14 @@
         size: NUMBER,
       },
       ...(rows.some((q) => hasSpecificClassRestriction(q.class_restrictions))
-        ? [{ id: "classes", header: "Classes", minSize: TEXT }]
+        ? [
+            {
+              id: "classes",
+              meta: { wrap: true },
+              header: "Classes",
+              minSize: TEXT,
+            },
+          ]
         : []),
     ] as ColumnDef<QuestRow>[];
   // The quest page's objective names, so both pages describe a quest's use of the item alike.
@@ -749,7 +742,7 @@
     {
       accessorKey: "rate",
       header: fishingOnly ? "Chance per Cast" : "Chance",
-      size: 160,
+      size: 212,
     },
 
     ...(computed.gatheredFrom.some((g) => (g.amount_max ?? 0) > 0)
@@ -831,6 +824,11 @@
     { accessorKey: "item_name", header: "Item", minSize: TEXT },
     { accessorKey: "value", header: valueHeader, size: NUMBER },
   ];
+  const professionLinks = $derived(
+    data.fishing_role === null
+      ? data.craftingLinks
+      : [{ id: "fishing", name: "Fishing" }, ...data.craftingLinks],
+  );
 </script>
 
 {#snippet number(value: string | number)}
@@ -854,11 +852,9 @@
 {/snippet}
 
 {#snippet zoneList(zones: readonly { zone_id: string; zone_name: string }[])}
-  <span class={styles.wrapCell}>
-    {#each zones as zone, index (zone.zone_id)}{index > 0
-        ? ", "
-        : ""}{@render zoneLink(zone.zone_id, zone.zone_name)}{/each}
-  </span>
+  {#each zones as zone, index (zone.zone_id)}{index > 0
+      ? ", "
+      : ""}{@render zoneLink(zone.zone_id, zone.zone_name)}{/each}
 {/snippet}
 
 {#snippet itemReference(id: string, name: string)}
@@ -991,11 +987,9 @@
   {:else if cell.column.id === "drop_rate"}
     {@render percent(altar.drop_rate)}
   {:else if cell.column.id === "tier"}
-    <span class={styles.wrapCell}>
-      {altar.reward_tier
-        ? formatAltarRewardTier(altar.reward_tier, altar, data.maxLevel)
-        : ""}
-    </span>
+    {altar.reward_tier
+      ? formatAltarRewardTier(altar.reward_tier, altar, data.maxLevel)
+      : ""}
   {:else if cell.column.id === "boss_monster_name"}
     {#if altar.boss_monster_id && altar.boss_monster_name}
       {@render monsterReference(altar.boss_monster_id, altar.boss_monster_name)}
@@ -1051,33 +1045,11 @@
   {#if cell.column.id === "npc_name"}
     {@render npcReference(vendor.npc_id, vendor.npc_name)}
   {:else if cell.column.id === "price"}
-    <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
-      {#if vendor.currency_item_id}
-        {formatNumber(vendor.price)}
-        <a
-          href={resolve("/items/[id]", { id: vendor.currency_item_id })}
-          class={styles.link}
-        >
-          {vendor.currency_item_name}
-        </a>
-      {:else if vendor.currency_item_name}
-        {formatNumber(vendor.price)}
-        <RedactedEntry kind="item" />
-      {:else}
-        {formatNumber(vendor.price)}g
-      {/if}
-      {#if vendor.amount && vendor.amount > 1}
-        <span class="text-muted-foreground">
-          for {formatNumber(vendor.amount)}
-        </span>
-      {/if}
-    </span>
+    <VendorPrice offer={vendor} />
   {:else if cell.column.id === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
-      <span class={styles.wrapCell}>
-        {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
-        {vendor.npc_faction}
-      </span>
+      {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
+      {vendor.npc_faction}
     {/if}
   {:else if cell.column.id === "zone"}
     {#if vendor.roams}
@@ -1145,11 +1117,9 @@
       ),
     )}
   {:else if cell.column.id === "classes"}
-    <span class={styles.wrapCell}>
-      {hasSpecificClassRestriction(quest.class_restrictions)
-        ? quest.class_restrictions!.map(formatClassName).join(", ")
-        : ""}
-    </span>
+    {hasSpecificClassRestriction(quest.class_restrictions)
+      ? quest.class_restrictions!.map(formatClassName).join(", ")
+      : ""}
   {/if}
 {/snippet}
 
@@ -1185,11 +1155,7 @@
     </a>
   {:else if cell.column.id === "rate"}
     <span class="ml-auto max-w-48 whitespace-normal text-right tabular-nums">
-      {gather.rate_note ??
-        formatPercent(gather.rate, {
-          decimals: 1,
-          trailingZeros: true,
-        })}{gather.is_fishing_spot && !fishingOnly ? " per cast" : ""}
+      {gather.rate_note}
     </span>
   {:else if cell.column.id === "amount"}
     {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
@@ -1466,7 +1432,7 @@
   <div>
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="text-3xl font-bold">{data.item.name}</h1>
-      {#if data.hasMapLocation || data.hasKnownSource}
+      {#if data.hasMapLocation || (!data.coverage && !isArmorSetMetadata)}
         <MapLink entityId={data.item.id} entityType="item" />
       {/if}
       {#if !isArmorSetMetadata}
@@ -1478,15 +1444,15 @@
           {QUALITY_NAMES[data.item.quality]}
         </span>
       {/if}
-      {#if data.fishing_role !== null}
+      {#each professionLinks as profession (profession.id)}
         <a
-          href="/professions/fishing"
-          class="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-sm font-medium text-cyan-700 transition-colors hover:bg-cyan-500/20 dark:text-cyan-300"
+          href="/professions/{profession.id}"
+          class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <FishIcon class="h-4 w-4" />
-          Fishing
+          {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
+          {profession.name}
         </a>
-      {/if}
+      {/each}
 
       {#if (data.item.item_type === "potion" && !data.item.potion_buff_allow_dungeon) || (data.item.item_type === "food" && !data.item.food_buff_allow_dungeon) || (data.item.item_type === "scroll" && !data.item.scroll_skill_allow_dungeon) || (data.item.item_type === "relic" && !data.item.relic_buff_allow_dungeon) || data.item.mount_speed > 0}
         <DungeonRestrictionBadge allowDungeon={false} />
@@ -1697,6 +1663,11 @@
             tooltipHtml={data.item.tooltip_html}
             visualAsset={data.visualAsset}
           />
+          {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
+            <GameBugNote id="fisherman-slots" />
+          {:else if data.item.id === "beryllium_pickaxe"}
+            <GameBugNote id="pickaxe-spelling" />
+          {/if}
         </Card.Content>
       </Card.Root>
     {/if}
@@ -1803,27 +1774,10 @@
                 </dd>
               </div>
             {/if}
-            {#if computed.soldBy.length > 0 && computed.soldBy[0].price > 0}
+            {#if computed.soldBy.length > 0}
               <div class={styles.fact}>
                 <dt class={styles.label}>Buy Price</dt>
-                <dd class={styles.valueCurrency}>
-                  {#if computed.soldBy[0].currency_item_id}
-                    {formatNumber(computed.soldBy[0].price)}
-                    <a
-                      href={resolve("/items/[id]", {
-                        id: computed.soldBy[0].currency_item_id,
-                      })}
-                      class={styles.link}
-                    >
-                      {computed.soldBy[0].currency_item_name}
-                    </a>
-                  {:else if computed.soldBy[0].currency_item_name}
-                    {formatNumber(computed.soldBy[0].price)}
-                    <RedactedEntry kind="item" />
-                  {:else}
-                    {formatNumber(computed.soldBy[0].price)}g
-                  {/if}
-                </dd>
+                <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
               </div>
             {/if}
             {#if data.item.sell_price > 0 && data.item.sellable}
@@ -2275,6 +2229,11 @@
       </Card.Content>
     </Card.Root>
   {/if}
+  {#if data.item.id === "pack_100_arrows"}
+    <ArrowPackEvidence full />
+  {:else if data.item.id === "arrow"}
+    <ArrowPackEvidence />
+  {/if}
   <!-- Pack Contents -->
   {#if packContentRows.length > 0}
     <RelationTable
@@ -2439,7 +2398,7 @@
   {/if}
 
   <!-- Where to get it -->
-  {#if !isArmorSetMetadata && (!data.hasKnownSource || data.acquisitionNotes.length > 0)}
+  {#if !isArmorSetMetadata && (data.coverage || data.acquisitionNotes.length > 0)}
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Sources</Card.Title>
@@ -2447,13 +2406,32 @@
       <Card.Content class="space-y-2 text-sm">
         {#each data.acquisitionNotes as note (note)}
           <p>{note}</p>
-        {:else}
-          <ItemSourceLinks
-            groups={[]}
-            itemId={data.item.id}
-            emptyLabel="No known source"
-          />
         {/each}
+        {#if data.coverage}
+          <p>{data.coverage.explanation}</p>
+          {#if data.coverage.kind === "contents"}
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
+              {#each data.coverage.chests as chest (chest.id)}
+                <li>
+                  <a
+                    class="reference-link inline-flex min-h-6 items-center"
+                    href={`/items/${chest.id}`}
+                  >
+                    {chest.name}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if data.coverage.kind === "contents" || data.coverage.kind === "unknown"}
+            <a
+              class="reference-link inline-flex min-h-6 items-center"
+              href="/source-coverage"
+            >
+              View all unresolved item sources
+            </a>
+          {/if}
+        {/if}
       </Card.Content>
     </Card.Root>
   {/if}
@@ -2515,24 +2493,9 @@
         >
           {#each data.sources.seasonal as offer (`${offer.season}_${offer.currency_item_id}_${offer.price}`)}
             <SeasonLabel season={offer.season} variant="inline" />
-            <span class="-mt-2 sm:mt-0 sm:text-right {styles.valueCurrency}">
-              {#if offer.currency_item_id}
-                {formatNumber(offer.price)}
-                <a
-                  href={resolve("/items/[id]", {
-                    id: offer.currency_item_id,
-                  })}
-                  class={styles.link}
-                >
-                  {offer.currency_item_name}
-                </a>
-              {:else}
-                {formatNumber(offer.price)}g
-              {/if}
-              {#if offer.amount > 1}
-                ({formatNumber(offer.amount)}×)
-              {/if}
-            </span>
+            <div class="-mt-2 sm:mt-0 sm:text-right">
+              <VendorPrice {offer} />
+            </div>
           {/each}
         </div>
         <p class={styles.label}>

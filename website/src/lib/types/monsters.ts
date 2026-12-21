@@ -402,6 +402,6 @@ export interface MonsterZoneInfo {
  * Monsters overview page data
  */
 export interface MonstersPageData {
-  monsters: MonsterListView[];
+  monsters: (MonsterListView & { hasMap: boolean })[];
   monsterZones: MonsterZoneInfo[];
 }

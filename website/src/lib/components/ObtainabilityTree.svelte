@@ -70,10 +70,7 @@
               <SeasonLabel {season} variant="inline" />
             {/each}
           {:else}
-            <a
-              href="{config.linkPrefix}{source.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="{config.linkPrefix}{source.id}" class="reference-link">
               {source.name}
             </a>
             {#each source.seasons ?? [] as season (season)}
@@ -185,7 +182,7 @@
                   {:else}
                     <a
                       href="{config.linkPrefix}{source.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {source.name}
                     </a>

@@ -17,6 +17,11 @@
 
 :root {
   --reference-link: var(--color-blue-700);
+  --currency: var(--color-yellow-700);
+  --achievement: var(--color-amber-800);
+  --positive: var(--color-green-700);
+  --negative: var(--color-red-800);
+  --focus-visible: var(--color-blue-700);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -55,7 +60,7 @@
   --quality-uncommon: oklch(0.56 0.12 145);
   --quality-magic: oklch(0.52 0.16 240);
   --quality-epic: oklch(0.55 0.18 310);
-  --quality-legendary: oklch(0.58 0.15 55);
+  --quality-legendary: oklch(0.54 0.15 55);
   --quality-mythic: oklch(0.52 0.13 225);
 
   /* Item quality text colors - darker for light mode backgrounds */
@@ -63,7 +68,7 @@
   --quality-text-uncommon: oklch(0.45 0.15 145);
   --quality-text-magic: oklch(0.45 0.18 240);
   --quality-text-epic: oklch(0.5 0.2 310);
-  --quality-text-legendary: oklch(0.55 0.18 55);
+  --quality-text-legendary: oklch(0.51 0.18 55);
   --quality-text-mythic: oklch(0.58 0.12 225);
 
   /* Monster type colors */
@@ -74,7 +79,7 @@
   /* Mercenary stat-range hues */
   --stat-hp: oklch(0.58 0.12 155);
   --stat-mana: oklch(0.57 0.13 255);
-  --stat-atk: oklch(0.62 0.16 36);
+  --stat-atk: oklch(0.53 0.16 36);
   --stat-spell: oklch(0.55 0.15 305);
 
   /* Gold of the game's title art. Text and rules use --brand-gold, which is
@@ -94,6 +99,11 @@
 .dark {
   @variant dark {
     --reference-link: var(--color-blue-300);
+    --currency: var(--color-yellow-400);
+    --achievement: var(--color-amber-300);
+    --positive: var(--color-green-400);
+    --negative: var(--color-red-300);
+    --focus-visible: var(--color-blue-300);
     --background: oklch(0.129 0.042 264.695);
     --foreground: oklch(0.984 0.003 247.858);
     --card: oklch(0.208 0.042 265.755);
@@ -149,6 +159,11 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-reference-link: var(--reference-link);
+  --color-currency: var(--currency);
+  --color-achievement: var(--achievement);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-focus-visible: var(--focus-visible);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -308,4 +323,24 @@
   border-radius: 6px;
   padding: 14px 18px;
   color: #f0f0f0;
+}
+
+@layer components {
+  .reference-link,
+  .reference-body a:not([class]) {
+    color: var(--reference-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .reference-link:hover,
+  .reference-body a:not([class]):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .reference-link:focus-visible,
+  .reference-body a:not([class]):focus-visible {
+    outline: 2px solid var(--focus-visible);
+    outline-offset: 2px;
+  }
 }

@@ -99,11 +99,19 @@
     },
     {
       id: "effect",
+      minSize: 222,
+      meta: { wrap: true },
       header: columnLabels.effect,
       accessorFn: (summon) => effectText(summon),
       enableSorting: false,
     },
-    { id: "obtain", header: columnLabels.obtain, enableSorting: false },
+    {
+      id: "obtain",
+      minSize: 222,
+      meta: { wrap: true },
+      header: columnLabels.obtain,
+      enableSorting: false,
+    },
     {
       id: "class",
       header: "Class",
@@ -161,10 +169,7 @@
     />
   {:else if cell.column.id === "obtain"}
     {#if row.original.summoning_item}
-      <a
-        href="/items/{row.original.summoning_item.id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/items/{row.original.summoning_item.id}" class="reference-link">
         {row.original.summoning_item.name}
       </a>
     {:else if row.original.summoning_class_id && row.original.summoning_skill_id}
@@ -172,14 +177,14 @@
       <span>
         <a
           href="/classes/{row.original.summoning_class_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           {config.name}
         </a>
         skill
         <a
           href="/skills/{row.original.summoning_skill_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           {row.original.summoning_skill_name}
         </a>
@@ -187,16 +192,13 @@
     {:else if row.original.summoning_mercenary && row.original.summoning_skill_id}
       {@const mercenary = row.original.summoning_mercenary}
       <span>
-        <a
-          href={petHref(mercenary.id, true)}
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href={petHref(mercenary.id, true)} class="reference-link">
           {mercenary.name}
         </a>
         skill
         <a
           href="/skills/{row.original.summoning_skill_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           {row.original.summoning_skill_name}
         </a>,
@@ -320,7 +322,7 @@
           <li>
             Companions follow the mercenary <a
               href="/mercenaries#commands"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               commands and stances
             </a>.
@@ -334,10 +336,7 @@
             <!-- Source: server-scripts/Skills.cs:174-185 — learned pet maximum-health passives apply to companions owned by the passive's class. -->
             <li>
               {#each data.healthPassives as passive (passive.id)}
-                <a
-                  href="/skills/{passive.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
+                <a href="/skills/{passive.id}" class="reference-link">
                   {passive.name}
                 </a>
                 increases your companions' maximum Hit Points by
@@ -432,10 +431,7 @@
           <li>The pet leaves if its whistle is not in your inventory.</li>
           <!-- Source: server-scripts/PetFriendly.cs:689-703; server-scripts/Player.cs:16082-16086 — petting grants 1–4 faction standing every 30 seconds per animal. -->
           <li>
-            <a
-              href="/mechanics/reputation#pets"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/mechanics/reputation#pets" class="reference-link">
               Petting
             </a> gives 1 - 4 faction standing.
           </li>
@@ -454,10 +450,7 @@
     <ul class="flex flex-wrap gap-x-5 gap-y-2">
       {#each undeadSummons as summon (summon.id)}
         <li>
-          <a
-            href="/summons/{summon.id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/summons/{summon.id}" class="reference-link">
             {summon.name}
           </a>
         </li>

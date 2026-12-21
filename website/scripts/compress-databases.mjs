@@ -25,6 +25,7 @@ import {
   existsSync,
   statSync,
 } from "node:fs";
+import Database from "better-sqlite3";
 import { resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
@@ -40,6 +41,25 @@ for (const name of DATABASES) {
     throw new Error(
       `Missing ${source}. Run the build pipeline to generate the databases.`,
     );
+  }
+
+  if (name === "compendium.db") {
+    const db = new Database(source, { readonly: true, fileMustExist: true });
+    try {
+      if (
+        db
+          .prepare(
+            "SELECT 1 FROM pragma_table_info('items') WHERE name='comments'",
+          )
+          .get()
+      ) {
+        throw new Error(
+          "The database still contains private item comments. Rebuild with uv run compendium build before publishing.",
+        );
+      }
+    } finally {
+      db.close();
+    }
   }
 
   const sourceStat = statSync(source);

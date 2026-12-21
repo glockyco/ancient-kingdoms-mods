@@ -1,5 +1,7 @@
 <script lang="ts">
   import { formatNumber } from "#lib/utils/format.ts";
+  import Plus from "@lucide/svelte/icons/plus";
+  import Minus from "@lucide/svelte/icons/minus";
   import { tick } from "svelte";
   import { browser } from "$app/env";
   import {
@@ -783,8 +785,65 @@
     hoverOverrideCategory = resourceId ? "resource" : null;
   }
 
+  // Deck owns pointer and touch. Handle keys here so Shift+Equal, keypad
+  // plus and the buttons all advance the same camera exactly once.
+  function moveCamera(delta: number, dx = 0, dy = 0) {
+    if (!deckInstance) return;
+    const view = pendingViewState ?? currentViewState;
+    const zoom = Math.max(
+      INITIAL_VIEW_STATE.minZoom,
+      Math.min(INITIAL_VIEW_STATE.maxZoom, view.zoom + delta),
+    );
+    if (zoom === view.zoom && !dx && !dy) return;
+    followSelection = false;
+    const step = 64 / 2 ** view.zoom;
+    const x = view.x + dx * step;
+    const y = view.y + dy * step;
+    flyTo(deckInstance, x, y, view.zoom, { zoom, duration: 0 });
+    batchedUpdateViewState(x, y, zoom);
+  }
+
   // Keyboard handlers
   function handleKeydown(e: KeyboardEvent) {
+    if (
+      !e.defaultPrevented &&
+      !e.altKey &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !searchOpen &&
+      e.target instanceof HTMLCanvasElement &&
+      e.target.matches(".map-container canvas")
+    ) {
+      switch (e.key) {
+        case "+":
+        case "=":
+          moveCamera(1);
+          break;
+        case "-":
+          moveCamera(-1);
+          break;
+        case "ArrowUp":
+          moveCamera(0, 0, -1);
+          break;
+        case "ArrowDown":
+          moveCamera(0, 0, 1);
+          break;
+        case "ArrowLeft":
+          moveCamera(0, -1);
+          break;
+        case "ArrowRight":
+          moveCamera(0, 1);
+          break;
+        case "Escape":
+          break;
+        default:
+          return;
+      }
+      if (e.key !== "Escape") {
+        e.preventDefault();
+        return;
+      }
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
       mapSearch?.show();
@@ -1082,6 +1141,8 @@
           }
 
           loadingFinished = true;
+          canvas.tabIndex = 0;
+          canvas.setAttribute("role", "region");
           canvas.setAttribute("aria-label", "Interactive world map");
           canvas.setAttribute("aria-describedby", "map-keyboard-help");
           isLoading = false;
@@ -1093,7 +1154,7 @@
           parent: container,
           views: new deckModules.OrthographicView({}),
           initialViewState,
-          controller: { inertia: false },
+          controller: { inertia: false, keyboard: false },
           eventRecognizerOptions: MAP_EVENT_RECOGNIZER_OPTIONS,
           layers,
           getCursor: ({ isHovering }: { isHovering: boolean }) =>
@@ -1259,6 +1320,33 @@
   </PopupCard>
 {/snippet}
 
+{#snippet zoomControls()}
+  <div
+    class="flex shrink-0 divide-x rounded-lg border bg-card text-card-foreground shadow-sm"
+    role="group"
+    aria-label="Map zoom"
+    data-vaul-no-drag
+  >
+    {#each [1, -1] as delta (delta)}
+      {@const label = delta === 1 ? "Zoom in" : "Zoom out"}
+      <button
+        type="button"
+        class="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+        aria-label={label}
+        title={label}
+        disabled={delta === 1
+          ? currentViewState.zoom >= INITIAL_VIEW_STATE.maxZoom
+          : currentViewState.zoom <= INITIAL_VIEW_STATE.minZoom}
+        onclick={() => moveCamera(delta)}
+      >
+        {#if delta === 1}<Plus aria-hidden="true" size={20} />{:else}<Minus
+            aria-hidden="true"
+            size={20}
+          />{/if}
+      </button>
+    {/each}
+  </div>
+{/snippet}
 <svelte:window onkeydown={handleKeydown} />
 
 <Seo
@@ -1318,6 +1406,14 @@
   {/if}
 
   {#if !isLoading && !loadError && entityData}
+    {#if isDesktop || !mobileDrawerOpen}
+      <div
+        class="absolute top-4 right-4 z-20 md:right-auto md:left-[calc(var(--sidebar-width)+1rem)]"
+        style="--sidebar-width: {sidebarWidth}px"
+      >
+        {@render zoomControls()}
+      </div>
+    {/if}
     <MapSidebar
       visibility={layerVisibility}
       onVisibilityChange={handleVisibilityChange}
@@ -1511,14 +1607,19 @@
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>
           </Drawer.Header>
-          <button
-            type="button"
-            class="mx-auto min-h-10 shrink-0 px-4 text-sm font-medium text-primary underline underline-offset-4"
-            aria-expanded={expanded}
-            onclick={() => (expanded = !expanded)}
+          <div
+            class="flex shrink-0 items-center justify-between gap-1 px-3 pb-1"
           >
-            {expanded ? "Show more map" : "Expand details"}
-          </button>
+            <button
+              type="button"
+              class="mx-auto min-h-10 shrink-0 px-4 text-sm font-medium text-primary underline underline-offset-4"
+              aria-expanded={expanded}
+              onclick={() => (expanded = !expanded)}
+            >
+              {expanded ? "Show more map" : "Expand details"}
+            </button>
+            {@render zoomControls()}
+          </div>
           <div class="overflow-y-auto px-4 pb-4">
             {#if lookup}
               {@render lookupStatus(lookup, "drawer")}

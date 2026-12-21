@@ -20,7 +20,7 @@ Each fact is written in one document, and other documents link to it. The `docum
 | Why code is written the way it is | A comment beside the code |
 | Why a change was made | The commit message |
 | A redaction rule and its reason | `redactions.toml` |
-| A defect in the game itself | `docs/game-bugs/`, through the game-defect-reports skill |
+| A defect in the game itself | `website/src/lib/data/game-bugs.ts`, through the game-defect-reports skill |
 | How to recover from a failure the tool can detect | The tool's error message |
 
 ## Writing

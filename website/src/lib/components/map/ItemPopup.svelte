@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
+  import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
+  import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -23,7 +26,6 @@
     getQualityTextColorClass,
     formatPercent,
     formatNumber,
-    formatRange,
   } from "#lib/utils/format.ts";
 
   import type { AcquisitionModel } from "#lib/acquisition/types.ts";
@@ -91,24 +93,6 @@
       else groups.set(key, { offer, merchants: [offer] });
     }
     return [...groups.values()];
-  }
-
-  function formatFishingChanceRange(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    if (minChance == null || maxChance == null) return null;
-    if (Math.abs(minChance - maxChance) < 0.000001) {
-      return `${formatPercent(minChance, { decimals: 1, trailingZeros: true })} per cast`;
-    }
-    return `${formatRange(formatPercent(minChance, { decimals: 1, trailingZeros: true }), formatPercent(maxChance, { decimals: 1, trailingZeros: true }))} per cast`;
-  }
-
-  function formatFishingSourceLabel(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    return formatFishingChanceRange(minChance, maxChance);
   }
 
   let details = $state<ItemPopupDetails | null>(null);
@@ -238,10 +222,13 @@
         {/each}
       </div>
     {/if}
+    {#if details.id === "pack_100_arrows" || details.id === "arrow"}
+      <ArrowPackEvidence />
+    {/if}
     <!-- Dropped by -->
     {#if details.droppers.length > 0}
       <div>
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Dropped By
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -268,7 +255,7 @@
                         ? "text-purple-400"
                         : "text-red-400"}
                   >
-                    <span class="truncate">{dropper.monsterName}</span>
+                    {dropper.monsterName}
                   </MapEntityLink>
                 </div>
                 {@render rowSeasons(dropper.seasons, "pl-[1.125rem]")}
@@ -299,7 +286,7 @@
     <!-- Sold by -->
     {#if details.vendors.some((vendor) => vendor.seasons.length === 0)}
       <div class={details.droppers.length > 0 ? "border-t pt-2" : ""}>
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Sold By
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -311,9 +298,9 @@
                 onHoverStart={() => onHoverNpc?.(vendor.npcId)}
                 onHoverEnd={() => onHoverNpc?.(null)}
               >
-                <span class="truncate">{vendor.npcName}</span>
+                {vendor.npcName}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {#if vendor.currencyItemName !== null}
                   {formatNumber(vendor.price)}x {vendor.currencyItemName}
                 {:else}
@@ -383,7 +370,7 @@
 
     {#if details.packSources.length > 0}
       <div class="border-t pt-2 text-sm">
-        <div class="mb-1 font-medium text-muted-foreground">Opened From</div>
+        <div class="mb-1 font-medium text-muted-foreground">Pack Contents</div>
         <div class="max-h-32 space-y-1 overflow-y-auto pr-2">
           {#each details.packSources as pack (pack.itemId)}
             <div class="flex items-start justify-between gap-2">
@@ -410,12 +397,12 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Gathered From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
           {#each details.gatheringSources as source (source.resourceId)}
-            <div class="flex items-center justify-between gap-2">
+            <div class="space-y-1 py-1">
               <MapEntityLink
                 href={buildEntityUrl(
                   source.resourceId,
@@ -434,31 +421,20 @@
                     ? onHoverChest?.(null)
                     : onHoverGathering?.(null)}
               >
-                <span class="truncate">
-                  {source.resourceType === "chest"
-                    ? "Chest"
-                    : source.resourceName}
-                </span>
+                {source.resourceType === "chest"
+                  ? "Chest"
+                  : source.resourceName}
               </MapEntityLink>
-              <span
-                class="shrink-0 whitespace-nowrap text-xs text-muted-foreground"
-              >
-                {#if source.rateNote}
-                  {source.rateNote}
-                {:else if formatFishingSourceLabel(source.fishingChanceMin, source.fishingChanceMax)}
-                  {formatFishingSourceLabel(
-                    source.fishingChanceMin,
-                    source.fishingChanceMax,
-                  )}
-                {:else}
-                  {formatPercent(source.rate, {
-                    decimals: 1,
-                    trailingZeros: true,
-                  })}
-                {/if}
+              <span class="block text-sm text-muted-foreground">
+                {gatheringLabel(source.odds)}
               </span>
             </div>
           {/each}
+          {#if details.gatheringSources.some((s) => s.isFishingSpot)}
+            <p class="text-sm text-muted-foreground">
+              {FISHING_RANGE_ASSUMPTIONS}
+            </p>
+          {/if}
         </div>
       </div>
     {/if}
@@ -473,7 +449,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Altar Rewards
         </div>
         <div class="max-h-32 space-y-1 overflow-y-auto pr-2">
@@ -486,9 +462,9 @@
                 onHoverEnd={() => onHoverAltar?.(null)}
                 class="text-orange-400"
               >
-                <span class="truncate">{altar.altarName}</span>
+                {altar.altarName}
               </MapEntityLink>
-              <div class="text-xs text-muted-foreground">
+              <div class="text-sm text-muted-foreground">
                 {#if altar.tier}
                   {formatAltarRewardTier(altar.tier, altar, altar.maxLevel)}
                 {/if}
@@ -526,7 +502,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Found in Chests
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -540,7 +516,7 @@
               >
                 {chest.chestName}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {formatPercent(chest.rate, {
                   decimals: 1,
                   trailingZeros: true,
@@ -564,7 +540,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Quest Rewards
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -577,7 +553,7 @@
                   href={buildEntityUrl(quest.questId, "quest")}
                   onSelect={() => onSelectQuest(quest.questId)}
                 >
-                  <span class="truncate">{quest.questName}</span>
+                  {quest.questName}
                 </MapEntityLink>
                 {@render rowSeasons(quest.seasons)}
               </div>
@@ -606,7 +582,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Crafted From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -642,7 +618,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Merged From
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -661,7 +637,7 @@
 
     {#if details.augmentUpgradeSources.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Augment Upgrade Inputs
         </div>
         {#each details.augmentUpgradeSources as upgrade (upgrade.methodId)}
@@ -699,7 +675,7 @@
           ? "border-t pt-2"
           : ""}
       >
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           From Treasure
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
@@ -712,7 +688,7 @@
                 imageAvailable={itemIconPaths?.[source.mapItemId]}
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 {source.zoneName}
               </span>
             </div>

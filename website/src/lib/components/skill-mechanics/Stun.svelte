@@ -14,7 +14,7 @@
     {#if facts.usedByMonster}
       <span class="block">
         A stunned player is dismounted. A player riding a <a
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
           href="/items/bear_mount"
         >
           Bear Mount

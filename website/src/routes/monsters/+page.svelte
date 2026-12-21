@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import { statName } from "#lib/stats.ts";
   import Skull from "@lucide/svelte/icons/skull";
@@ -98,11 +99,12 @@
     {
       accessorKey: "name",
       enableHiding: false,
-      minSize: 220,
+      minSize: 200,
+      meta: { wrap: true },
     },
     {
       accessorKey: "level_min",
-      size: 150,
+      size: 110,
       filterFn: (
         row,
         _columnId,
@@ -119,7 +121,7 @@
     },
     {
       accessorKey: "health",
-      size: 150,
+      size: 122,
     },
     {
       accessorKey: "damage",
@@ -187,9 +189,11 @@
         return zoneIds.some((z) => filterValue.includes(z));
       },
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     icon: "",
     name: "Name",
     level_min: "Level",
@@ -229,7 +233,9 @@
   cell: Cell<MonsterRow, unknown>;
   row: Row<MonsterRow>;
 })}
-  {#if cell.column.id === "icon"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="monster" row={row.original} />
+  {:else if cell.column.id === "icon"}
     <div class="flex justify-center">
       <MonsterTypeIcon
         isBoss={row.original.is_boss}
@@ -249,7 +255,7 @@
         imageAvailable={row.original.visual_public_path}
         fallback={Skull}
         size={32}
-        class="flex whitespace-nowrap"
+        class="flex"
       />
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
@@ -286,7 +292,7 @@
           {zones[0].zone_name}
         </IconBadge>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center">
+          <span class="text-muted-foreground text-sm self-center">
             +{formatNumber(zones.length - 1)}
           </span>
         {/if}

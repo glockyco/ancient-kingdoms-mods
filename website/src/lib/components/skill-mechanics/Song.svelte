@@ -25,10 +25,7 @@
     skill.max_level > 1
       ? ` at rank ${skill.max_level}`
       : ""} after its last cast, even when you switch songs.
-    <a
-      href="/skills/lingering_melody"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/skills/lingering_melody" class="reference-link">
       Lingering Melody
     </a>
     lengthens this duration.
@@ -47,20 +44,10 @@
     </span>
     <span class="block">
       Learning
-      <a
-        href="/skills/polyphony"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Polyphony
-      </a>
+      <a href="/skills/polyphony" class="reference-link"> Polyphony </a>
       removes the limit.
     </span>
     See
-    <a
-      href="/mechanics/bard#songs"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Bard Songs
-    </a>.
+    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
   </p>
 </div>

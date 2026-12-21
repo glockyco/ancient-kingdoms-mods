@@ -2,7 +2,7 @@
   import type { RowData } from "@tanstack/table-core";
   import { onMount, tick, untrack } from "svelte";
   import { afterNavigate } from "$app/navigation";
-  import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
+  import { getNormalizedUrlSearch, replacePageUrl } from "#lib/utils/url.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import { parseTableUrlState } from "./url-state";
   import {
@@ -71,6 +71,7 @@
     renderHeader?: Snippet<[{ header: Header<TData, unknown> }]>;
     renderToolbar?: Snippet<[{ table: TanstackTable<TData> }]>;
     onVisibleRowsChange?: (rows: TData[], adjacentRows: TData[]) => void;
+    restoreFilters?: (filters: ColumnFiltersState) => ColumnFiltersState;
     onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
   };
 
@@ -97,6 +98,7 @@
     renderHeader,
     renderToolbar,
     onVisibleRowsChange,
+    restoreFilters = (filters) => filters,
     onColumnFiltersChange,
   }: Props = $props();
 
@@ -137,6 +139,39 @@
     }
   });
   let tableContainer: HTMLDivElement;
+  let overflowing = $state(true);
+
+  // The browser's scrollIntoView doesn't account for an overlapping sticky
+  // column. Keep it pinned unless the focused control needs the whole viewport.
+  function revealCell(event: FocusEvent) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.matches(":focus-visible"))
+      return;
+    const cell = target.closest("th, td");
+    const name = cell?.parentElement?.querySelector(".identifier-cell");
+    if (
+      !cell ||
+      !name ||
+      cell.matches(".stacked-name > :nth-child(2)") ||
+      !(
+        name.compareDocumentPosition(cell) & Node.DOCUMENT_POSITION_FOLLOWING
+      ) ||
+      getComputedStyle(name).position !== "sticky"
+    )
+      return;
+    const bounds = target.getBoundingClientRect();
+    const pinned = name.getBoundingClientRect();
+    const outline = 4;
+    if (
+      bounds.width + pinned.width + 2 * outline >
+      tableContainer.clientWidth
+    ) {
+      tableContainer.classList.add("unpin");
+      return;
+    }
+    const overlap = pinned.right + outline - bounds.left;
+    if (overlap > 0) tableContainer.scrollLeft -= overlap;
+  }
 
   async function changePage(page: number) {
     table.setPageIndex(page - 1);
@@ -303,24 +338,26 @@
     // Also save to localStorage
     saveToStorage();
 
-    const newUrl = tablePageUrl(
-      new URL(window.location.href),
-      urlKey,
-      {
-        search: globalFilter,
-        filters: columnFilters,
-        visibility: columnVisibility,
-        pagination,
-        sorting,
-      },
-      {
-        visibility: initialColumnVisibility,
-        sorting: initialSorting,
-        pageSize,
-      },
-      crawlable,
-    );
-    window.history.replaceState(history.state, "", newUrl);
+    replacePageUrl((url) => {
+      const newUrl = tablePageUrl(
+        url,
+        urlKey,
+        {
+          search: globalFilter,
+          filters: columnFilters,
+          visibility: columnVisibility,
+          pagination,
+          sorting,
+        },
+        {
+          visibility: initialColumnVisibility,
+          sorting: initialSorting,
+          pageSize,
+        },
+        crawlable,
+      );
+      url.href = new URL(newUrl, url).href;
+    });
   }
 
   function readUrlState() {
@@ -338,7 +375,7 @@
     if (!urlKey || !isHydrated || type === "enter") return;
     const state = readUrlState();
     globalFilter = state.search ?? "";
-    columnFilters = state.filters;
+    columnFilters = restoreFilters(state.filters);
     columnVisibility = { ...initialColumnVisibility, ...state.visibility };
     pagination = {
       ...pagination,
@@ -375,7 +412,7 @@
       // If URL has state, use it; otherwise fall back to localStorage
       if (hasUrlState) {
         if (restoredFilters.length > 0) {
-          columnFilters = restoredFilters;
+          columnFilters = restoreFilters(restoredFilters);
         }
         if (Object.keys(restoredVisibility).length > 0) {
           columnVisibility = {
@@ -399,7 +436,7 @@
           restoredFromStorage = true;
           if (stored.search) globalFilter = stored.search;
           if (stored.filters && stored.filters.length > 0) {
-            columnFilters = stored.filters;
+            columnFilters = restoreFilters(stored.filters);
           }
           if (stored.visibility && Object.keys(stored.visibility).length > 0) {
             columnVisibility = {
@@ -657,27 +694,38 @@
   // sideways scrolling. When more columns follow, the overflow fade covers the
   // start of the third column, not the value. Other name columns keep a share of
   // the screen.
+  const stacked = $derived.by(() => {
+    const visible = table.getVisibleLeafColumns();
+    return (
+      visible[0]?.id === identifierColumnId &&
+      visible[1]?.columnDef.meta?.stackUnderName === true
+    );
+  });
   const mobileGridTemplateColumns = $derived.by(() => {
     const visible = columns.filter((col) => {
       const id = "accessorKey" in col ? col.accessorKey : col.id;
       return visibleColumnIds.has(id as string);
     });
 
+    if (stacked) visible.splice(1, 1);
     const identifierIndex = visible.findIndex(
       (col) =>
         ("accessorKey" in col ? col.accessorKey : col.id) ===
         identifierColumnId,
     );
     const valueWidth =
-      identifierIndex === 0 ? (visible[1]?.size ?? Infinity) : Infinity;
+      identifierIndex === 0
+        ? (visible[1]?.meta?.phoneWidth ?? visible[1]?.size ?? Infinity)
+        : Infinity;
     const fade = visible.length > 2 ? FADE_WIDTH : "0px";
     const identifierWidth =
       valueWidth <= 160
-        ? `max(8rem, calc(100cqw - ${valueWidth}px - ${fade}))`
-        : "min(16rem, 55vw)";
+        ? `max(${visible[1]?.meta?.phoneWidth ? "7rem" : "8rem"}, calc(100cqw - ${valueWidth}px - ${fade}))`
+        : "min(16rem, 50cqw)";
     return visible
       .map((col, index) => {
         if (index === identifierIndex && !col.size) return identifierWidth;
+        if (col.meta?.phoneWidth) return `${col.meta.phoneWidth}px`;
         if (col.size) return `${col.size}px`;
         if (col.minSize) return "minmax(min-content, auto)";
         return "auto";
@@ -697,7 +745,7 @@
   {/if}
 </svelte:head>
 
-<div class:zebra-stripe={zebraStripe}>
+<div class="reference-table" class:zebra-stripe={zebraStripe}>
   {#if !isHydrated || waitingForRows}
     <div
       class="loading-overlay fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
@@ -774,9 +822,18 @@
     </p>
   {/if}
 
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={tableContainer}
-    use:fadeHiddenOverflow
+    onfocusin={revealCell}
+    onfocusout={() => tableContainer.classList.remove("unpin")}
+    use:fadeHiddenOverflow={(value) => {
+      overflowing = value;
+    }}
+    tabindex={overflowing ? 0 : undefined}
+    role="group"
+    aria-labelledby={labelledBy}
+    aria-label={labelledBy ? undefined : "Table"}
     class="data-table-container rounded-md border {persistentScrollbar
       ? 'overflow-x-scroll'
       : 'overflow-x-auto'} {className}"
@@ -789,13 +846,19 @@
     >
       <Table.Header class="contents">
         {#each headerGroups as headerGroup (headerGroup.id)}
-          <Table.Row class="contents">
+          <Table.Row class={stacked ? "stacked-name" : "contents"}>
             {#each headerGroup.headers as header (header.id)}
               <Table.Head
-                class="whitespace-nowrap {header.column.id ===
-                identifierColumnId
+                class="{header.column.columnDef.meta?.wrapHeader
+                  ? 'h-auto min-h-10 whitespace-normal py-1 leading-tight'
+                  : 'whitespace-nowrap'} {header.column.columnDef.meta?.numeric
+                  ? 'justify-end text-right'
+                  : ''} {header.column.id === identifierColumnId
                   ? 'identifier-cell'
                   : ''}"
+                data-compact={header.column.columnDef.meta?.phoneWidth
+                  ? ""
+                  : undefined}
                 style={cellMinWidth(header.column)}
                 aria-sort={displaySorting[0]?.id === header.column.id
                   ? displaySorting[0].desc
@@ -807,7 +870,10 @@
                   {#if complete && header.column.getCanSort()}
                     <button
                       type="button"
-                      class="flex w-full items-center gap-1 hover:text-foreground"
+                      class="flex w-full items-center gap-1 hover:text-foreground {header
+                        .column.columnDef.meta?.numeric
+                        ? 'justify-end text-right'
+                        : ''}"
                       aria-label="Sort by {getColumnLabel(
                         header.column.id,
                       )}, {nextSortDescending(table, header.column.id)
@@ -850,18 +916,13 @@
         {#if displayRows.length > 0}
           {#each displayRows as row, i (row.id)}
             <Table.Row
-              class="contents {zebraStripe && i % 2 === 1
+              class="{stacked ? 'stacked-name' : 'contents'} {zebraStripe &&
+              i % 2 === 1
                 ? '[&>td]:bg-muted/30'
                 : ''}"
             >
               {#each row.getVisibleCells() as cell (cell.id)}
-                <Table.Cell
-                  class="whitespace-nowrap {cell.column.id ===
-                  identifierColumnId
-                    ? 'identifier-cell'
-                    : ''}"
-                  style={cellMinWidth(cell.column)}
-                >
+                {#snippet content()}
                   {#if renderCell}
                     {@render renderCell({ cell, row })}
                   {:else}
@@ -870,13 +931,40 @@
                       props={cell.getContext()}
                     />
                   {/if}
+                {/snippet}
+                <Table.Cell
+                  class="{cell.column.columnDef.meta?.wrap
+                    ? 'whitespace-normal'
+                    : 'whitespace-nowrap'} {cell.column.columnDef.meta?.numeric
+                    ? 'justify-end text-right tabular-nums'
+                    : ''} {cell.column.id === identifierColumnId
+                    ? 'identifier-cell'
+                    : ''}"
+                  data-compact={cell.column.columnDef.meta?.phoneWidth
+                    ? ""
+                    : undefined}
+                  style={cellMinWidth(cell.column)}
+                >
+                  {#if cell.column.columnDef.meta?.wrap}
+                    <div
+                      class="min-w-0 max-w-64 whitespace-normal wrap-break-word"
+                    >
+                      {@render content()}
+                    </div>
+                  {:else}
+                    {@render content()}
+                  {/if}
                 </Table.Cell>
               {/each}
             </Table.Row>
           {/each}
           {#if ready && displayRows.length < targetTableHeight && displayRows.length < data.length}
             {#each Array.from({ length: targetTableHeight - displayRows.length }, (_, i) => i) as i (i)}
-              <Table.Row class="contents pointer-events-none">
+              <Table.Row
+                class="{stacked
+                  ? 'stacked-name'
+                  : 'contents'} pointer-events-none"
+              >
                 {#each table.getVisibleLeafColumns() as col (col.id)}
                   <Table.Cell>&nbsp;</Table.Cell>
                 {/each}
@@ -884,17 +972,18 @@
             {/each}
           {/if}
         {:else}
-          <Table.Row class="contents">
-            <Table.Cell
-              style="grid-column: span {table.getVisibleLeafColumns().length}"
-              class="text-center"
-            >
+          <Table.Row class={stacked ? "stacked-name" : "contents"}>
+            <Table.Cell style="grid-column: 1 / -1" class="text-center">
               No results.
             </Table.Cell>
           </Table.Row>
           {#if ready && targetTableHeight > 1}
             {#each Array.from({ length: targetTableHeight - 1 }, (_, i) => i) as i (i)}
-              <Table.Row class="contents pointer-events-none">
+              <Table.Row
+                class="{stacked
+                  ? 'stacked-name'
+                  : 'contents'} pointer-events-none"
+              >
                 {#each table.getVisibleLeafColumns() as col (col.id)}
                   <Table.Cell>&nbsp;</Table.Cell>
                 {/each}
@@ -976,6 +1065,24 @@
   :global(html.table-state-pending) .loading-overlay.prehydration {
     display: flex;
   }
+  .reference-table :global(:is(button, a, input):focus-visible),
+  .data-table-container:focus-visible {
+    outline: 2px solid var(--focus-visible);
+    outline-offset: 2px;
+  }
+
+  /* The button primitive transitions every property. Keep the table outline
+     at full contrast from the first focused frame, including on paging links. */
+  .reference-table
+    :global([data-slot="pagination"] :is(button, a):focus-visible) {
+    transition-property: background-color, color;
+    box-shadow: none;
+  }
+
+  .data-table-container:focus-visible {
+    outline-offset: -2px;
+  }
+
   .data-table-container {
     scroll-margin-top: 6rem;
     /* Keep boundary scrolling inside the table so the page does not shift sideways. */
@@ -987,7 +1094,37 @@
     min-width: var(--cell-min, auto);
   }
 
+  .data-table-container :global(.stacked-name) {
+    display: contents;
+  }
+
   @media (max-width: 639px) {
+    /* Each row shares the parent tracks. Keep real cells and sort buttons in
+       document order even before hydration and while resizing. */
+    .data-table-container :global(.stacked-name) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      grid-auto-flow: dense;
+    }
+    .data-table-container :global(.stacked-name > :nth-child(-n + 2)) {
+      grid-column: 1;
+      padding-inline: 0.5rem;
+    }
+    .data-table-container :global(.stacked-name > :nth-child(n + 3)) {
+      grid-row: span 2;
+      height: auto;
+    }
+    .data-table-container :global(.stacked-name > td:first-child) {
+      padding-bottom: 0;
+    }
+    .data-table-container :global([data-compact]) {
+      padding-inline: 0.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      height: auto;
+      min-height: 2.5rem;
+    }
     .data-table-container {
       /* Lets the name column size itself against the visible table width. */
       container-type: inline-size;
@@ -1011,7 +1148,9 @@
       --sticky-stripe: color-mix(in oklab, var(--muted) 30%, transparent);
     }
 
-    .data-table-container :global(.identifier-cell) {
+    .data-table-container:not(:global(.unpin))
+      :global(.stacked-name > :nth-child(2)),
+    .data-table-container:not(:global(.unpin)) :global(.identifier-cell) {
       position: sticky;
       left: 0;
       z-index: 1;

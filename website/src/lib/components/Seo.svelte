@@ -24,8 +24,16 @@
     pagination?: CrawlablePagination;
   }
 
-  const { title, description, path, pagination }: Props = $props();
+  const { title: subject, description, path, pagination }: Props = $props();
 
+  const title = $derived(
+    pagination && pagination.page > 1
+      ? subject.replace(
+          / - Ancient Kingdoms$/,
+          ` (Page ${pagination.page}) - Ancient Kingdoms`,
+        )
+      : subject,
+  );
   const url = $derived(
     canonicalUrl(
       pagination ? listPageUrl(pagination.basePath, pagination.page) : path,

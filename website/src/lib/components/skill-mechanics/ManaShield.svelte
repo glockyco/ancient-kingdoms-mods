@@ -8,7 +8,7 @@
     remaining Mana leaves the shield active. Damage-over-time ticks and Damage
     Shield damage bypass Mana Shield. See <a
       href="/mechanics/combat#ward-and-mana-shield"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
+      class="reference-link"
     >
       Ward and Mana Shield
     </a>.

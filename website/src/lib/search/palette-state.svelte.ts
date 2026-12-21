@@ -1,7 +1,7 @@
 import { openFocused } from "#lib/components/ui/command/open-focused.ts";
 
 /** Whether the site search palette is open. */
-export const searchPalette = $state({ open: false });
+export const searchPalette = $state({ open: false, initialQuery: "" });
 
 let paletteInput: HTMLInputElement | null = null;
 
@@ -12,8 +12,15 @@ export function setSearchPaletteInput(input: HTMLInputElement | null) {
 
 /** Opens the palette with its query field focused. Every trigger uses this. */
 export function openSearchPalette() {
+  openSearchWithQuery("");
+}
+
+export function openSearchWithQuery(initialQuery: string) {
   openFocused(
-    () => (searchPalette.open = true),
+    () => {
+      searchPalette.initialQuery = initialQuery;
+      searchPalette.open = true;
+    },
     () => paletteInput,
   );
 }

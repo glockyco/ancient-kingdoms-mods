@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
     DataTable,
     type ColumnDef,
@@ -13,13 +15,13 @@
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import { calculateMethodProbabilities } from "#lib/acquisition/rules.ts";
+  import { gatheringPercent } from "#lib/utils/gathering-odds.ts";
   import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
   import type {
     GatheringResourceDrop,
     GatheringResourceSpawn,
   } from "#lib/types/gather-items.ts";
   import {
-    formatPercent as formatFraction,
     formatDuration,
     formatNumber,
     getQualityTextColorClass,
@@ -50,7 +52,6 @@
   import { resourceProfessions } from "#lib/data/professions/resource-links.ts";
   import FishIcon from "@lucide/svelte/icons/fish";
   import BookOpen from "@lucide/svelte/icons/book-open";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { untrack } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
@@ -116,13 +117,6 @@
     );
   }
 
-  function selectPreviousFishingSpotVariant(): void {
-    selectFishingSpotVariant(selectedFishingSpotVariantIndex - 1);
-  }
-
-  function selectNextFishingSpotVariant(): void {
-    selectFishingSpotVariant(selectedFishingSpotVariantIndex + 1);
-  }
   const typeBadgeBase =
     "inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-medium";
   const typeColors: Record<string, string> = {
@@ -179,23 +173,7 @@
     selectedRodId = data.rods[clamped]?.item_id ?? selectedRodId;
   }
 
-  function selectPreviousRod(): void {
-    selectRod(selectedRodIndex - 1);
-  }
-
-  function selectNextRod(): void {
-    selectRod(selectedRodIndex + 1);
-  }
-
   const fishermanCostumePieces = $derived(selectedCostumeIds.size);
-
-  function getSuccessChanceColor(chance: number): string {
-    if (chance >= 100) return "text-green-500";
-    if (chance >= 75) return "text-lime-500";
-    if (chance >= 50) return "text-yellow-500";
-    if (chance >= 25) return "text-orange-500";
-    return "text-red-500";
-  }
 
   const successChance = $derived.by(() => {
     if (resource.is_plant) {
@@ -379,7 +357,20 @@
     ];
   });
 
+  const hasHarvestRoll = $derived(
+    enteredAcquisitionMethods.some(
+      (m) => m.ruleId === "mining" || m.ruleId === "herbalism",
+    ),
+  );
+  function rewardChance(id: string) {
+    return commonItemProbability(
+      enteredAcquisitionMethods,
+      id,
+      "successful_gather",
+    );
+  }
   function getDisplayedDropChance(drop: GatheringResourceDrop): number | null {
+    if (!canAttempt) return null;
     return commonItemProbability(
       enteredAcquisitionMethods,
       drop.item_id,
@@ -397,9 +388,22 @@
       id: "drop_rate",
       accessorFn: (drop) => getDisplayedDropChance(drop),
       sortFn: "basic",
-      header: resource.is_fishing_spot ? "Chance per Cast" : "Drop Chance",
+      header: resource.is_fishing_spot ? "Per Cast" : "Per Attempt",
+      meta: { wrapHeader: true },
       size: 140,
     },
+    ...(hasHarvestRoll
+      ? [
+          {
+            id: "reward",
+            accessorFn: (drop: GatheringResourceDrop) =>
+              rewardChance(drop.item_id),
+            header: "On Success",
+            meta: { wrapHeader: true },
+            size: 140,
+          },
+        ]
+      : []),
   ] satisfies ColumnDef<GatheringResourceDrop>[]);
 
   // Spawn location columns
@@ -419,15 +423,6 @@
   function toggleCostume(itemId: string, checked: boolean) {
     if (checked) selectedCostumeIds.add(itemId);
     else selectedCostumeIds.delete(itemId);
-  }
-  function formatPercent(
-    value: number,
-    options: Parameters<typeof formatFraction>[1] = {
-      decimals: 1,
-      trailingZeros: true,
-    },
-  ): string {
-    return formatFraction(value, options);
   }
 </script>
 
@@ -452,9 +447,13 @@
     />
   {:else if cell.column.id === "drop_rate"}
     <span class="ml-auto">
-      {#if getDisplayedDropChance(row.original) === null}-{:else}{formatPercent(
-          getDisplayedDropChance(row.original)!,
-        )}{/if}
+      {canAttempt
+        ? gatheringPercent(getDisplayedDropChance(row.original))
+        : "Blocked"}
+    </span>
+  {:else if cell.column.id === "reward"}
+    <span class="ml-auto">
+      {gatheringPercent(rewardChance(row.original.item_id))}
     </span>
   {:else}
     {cell.getValue()}
@@ -466,7 +465,7 @@
 }: {
   header: Header<GatheringResourceDrop, unknown>;
 })}
-  {#if header.id === "drop_rate"}
+  {#if header.id === "drop_rate" || header.id === "reward"}
     <span class="ml-auto">{header.column.columnDef.header}</span>
   {:else}
     {header.column.columnDef.header}
@@ -481,10 +480,7 @@
   row: Row<GatheringResourceSpawn>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>
   {:else if cell.column.id === "spawn_count"}
@@ -507,7 +503,7 @@
 {/snippet}
 
 <Seo
-  title={`${resource.name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/gather-items/${resource.id}`}
 />
@@ -719,7 +715,7 @@
                   `${skillGain[0].toFixed(2)}%`,
                   `${skillGain[1].toFixed(2)}%`,
                 )}
-                <span class="text-muted-foreground text-xs">(fixed)</span>
+                <span class="text-muted-foreground text-sm">(fixed)</span>
               {:else if successChance > 0}
                 {formatRange(
                   `${skillGain[0].toFixed(2)}%`,
@@ -788,87 +784,34 @@
       {#if resource.is_fishing_spot}
         <div class="mb-4 space-y-3 rounded-md border bg-muted/30 p-4">
           {#if data.fishingSpotVariants.length > 1}
-            <div
-              class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+            <SteppedSelect
+              id="fishing-spot-variant"
+              label="Fishing spot"
+              bind:value={selectedFishingSpotVariantIndex}
+              index={selectedFishingSpotVariantIndex}
+              count={data.fishingSpotVariants.length}
+              onselectindex={selectFishingSpotVariant}
             >
-              <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-                <select
-                  id="fishing-spot-variant"
-                  bind:value={selectedFishingSpotVariantIndex}
-                  aria-label="Fishing spot"
-                  class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {#each data.fishingSpotVariants as variant, index (variant.resource.id)}
-                    <option value={index}>
-                      {formatFishingSpotVariant(variant, index)}
-                    </option>
-                  {/each}
-                </select>
-                <ChevronDown
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-                disabled={selectedFishingSpotVariantIndex === 0}
-                onclick={selectPreviousFishingSpotVariant}
-                aria-label="Previous fishing spot"
-              >
-                Prev
-              </button>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-                disabled={selectedFishingSpotVariantIndex ===
-                  data.fishingSpotVariants.length - 1}
-                onclick={selectNextFishingSpotVariant}
-                aria-label="Next fishing spot"
-              >
-                Next
-              </button>
-            </div>
+              {#each data.fishingSpotVariants as variant, index (variant.resource.id)}
+                <option value={index}>
+                  {formatFishingSpotVariant(variant, index)}
+                </option>
+              {/each}
+            </SteppedSelect>
           {/if}
 
           {#if data.rods.length > 0}
-            <div
-              class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+            <SteppedSelect
+              label="Fishing rod"
+              bind:value={selectedRodId}
+              index={selectedRodIndex}
+              count={data.rods.length}
+              onselectindex={selectRod}
             >
-              <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-                <select
-                  bind:value={selectedRodId}
-                  aria-label="Fishing rod"
-                  class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {#each data.rods as rod (rod.item_id)}
-                    <option value={rod.item_id}>{rod.item_name}</option>
-                  {/each}
-                </select>
-                <ChevronDown
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-                disabled={selectedRodIndex === 0}
-                onclick={selectPreviousRod}
-                aria-label="Previous fishing rod"
-              >
-                Prev
-              </button>
-              <button
-                type="button"
-                class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-                disabled={selectedRodIndex === data.rods.length - 1}
-                onclick={selectNextRod}
-                aria-label="Next fishing rod"
-              >
-                Next
-              </button>
-            </div>
+              {#each data.rods as rod (rod.item_id)}
+                <option value={rod.item_id}>{rod.item_name}</option>
+              {/each}
+            </SteppedSelect>
           {/if}
 
           <div class="grid gap-2 sm:grid-cols-3">
@@ -902,6 +845,13 @@
           </div>
         </div>
       {/if}
+      {#if hasHarvestRoll}
+        <p class="mb-3 text-sm text-muted-foreground">
+          Per attempt includes the chance of failing with your selected skill{resource.is_mineral
+            ? " and pickaxe"
+            : ""}. On success counts only successful harvests.
+        </p>
+      {/if}
       {#if resource.item_reward_id}
         {@const reward = data.itemLinks[resource.item_reward_id]}
         <div class="mb-4 bg-muted/30 rounded-md border p-4">
@@ -920,6 +870,20 @@
             </span>
           {:else}
             <span class="text-muted-foreground"> ×1 </span>
+          {/if}
+          {#if hasHarvestRoll}
+            <p class="mt-1 text-sm">
+              {canAttempt
+                ? gatheringPercent(
+                    commonItemProbability(
+                      enteredAcquisitionMethods,
+                      resource.item_reward_id,
+                      "attempt",
+                    ),
+                  ) + " per attempt"
+                : "Cannot attempt yet"} ·
+              {gatheringPercent(rewardChance(resource.item_reward_id))} on success
+            </p>
           {/if}
         </div>
       {/if}

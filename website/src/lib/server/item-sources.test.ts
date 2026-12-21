@@ -449,8 +449,11 @@ test("fishing sources keep each spot and the old two per-cast reference loadouts
     for (const source of sources) {
       expect(source.fishing_source_role).toBe("primary");
       expect(source.drop_rate).toBe(0.2);
-      expect(source.fishing_chance_min).toBeCloseTo(0.02);
-      expect(source.fishing_chance_max).toBeCloseTo(0.2533333333);
+      expect(source.odds).toEqual({
+        kind: "fishing",
+        min: expect.closeTo(0.02, 8),
+        max: expect.closeTo(0.2533333333, 8),
+      });
     }
   } finally {
     f.db.close();

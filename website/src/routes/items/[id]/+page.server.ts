@@ -1,3 +1,5 @@
+import { craftedProfessions } from "#lib/data/professions/craft-links.ts";
+import { sourceNote, type SourceNote } from "#lib/acquisition/coverage.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
@@ -87,7 +89,8 @@ export const load: PageServerLoad = async ({
     hasMapLocation: boolean;
     /** Related entities with a visible map location for this item, by map category. */
     mapLinks: MapLinks;
-    hasKnownSource: boolean;
+    coverage: SourceNote | null;
+    craftingLinks: ReturnType<typeof craftedProfessions>;
     acquisitionNotes: string[];
     /** What the piece does once placed, for an item the house panel sells; undefined otherwise. */
     furnitureRole?: string | null;
@@ -320,7 +323,6 @@ export const load: PageServerLoad = async ({
       `Buy and place this furniture through the house panel for ${formatNumber(item.structure_price)} gold while at a house owned by your account.`,
     );
   }
-  const sourceView = projectItemSources(model, params.id);
   const redactedRecipes = { result: 0, material: 0 };
   for (const row of db
     .prepare(
@@ -334,14 +336,7 @@ export const load: PageServerLoad = async ({
         .prepare("SELECT quests FROM redacted_quest_items WHERE item_id = ?")
         .get(params.id) as { quests: number } | undefined
     )?.quests ?? 0;
-  // A distribution item or a pack is never delivered itself, but the page lists the
-  // awards that roll it and the vendors and recipes that offer it. A redacted
-  // recipe is a source the page names without its content.
-  const hasKnownSource =
-    sourceView.hasKnownSource ||
-    sourceView.inspection.parentAwards.length > 0 ||
-    sourceView.inspection.offeredAssets.some((method) => method.rooted) ||
-    redactedRecipes.result > 0;
+  const coverage = sourceNote(model, item, redactedRecipes.result > 0);
   const mapLocations = itemMapLocations(model, params.id);
   const hasMapLocation = mapLocations.length > 0;
 
@@ -624,29 +619,31 @@ export const load: PageServerLoad = async ({
       : [],
   );
 
-  const description = itemDescription(item, {
-    usages,
-    redactedUses: {
-      recipes: redactedRecipes.material,
-      quests: redactedQuests,
-    },
-    packContents,
-    randomOutcomes: hasWithheldRandomOutcomes ? undefined : randomOutcomes,
-    chestKeyOpens,
-    mergeResultName,
-    buffDurationSeconds,
-    relicIsCleanse,
-    scrollSkillMaxRank,
-    sources,
-    seasons: projectItemSeasons(model, params.id),
-    treasureLocation,
-    buffEffect: consumableBuffEffect,
-    recipeIngredients: sources.recipes[0]
-      ? recipeMaterials[
-          sources.recipes[0].variant_id ?? sources.recipes[0].recipe_id
-        ]
-      : undefined,
-  });
+  const description = coverage
+    ? `${item.name}. ${coverage.explanation}`
+    : itemDescription(item, {
+        usages,
+        redactedUses: {
+          recipes: redactedRecipes.material,
+          quests: redactedQuests,
+        },
+        packContents,
+        randomOutcomes: hasWithheldRandomOutcomes ? undefined : randomOutcomes,
+        chestKeyOpens,
+        mergeResultName,
+        buffDurationSeconds,
+        relicIsCleanse,
+        scrollSkillMaxRank,
+        sources,
+        seasons: projectItemSeasons(model, params.id),
+        treasureLocation,
+        buffEffect: consumableBuffEffect,
+        recipeIngredients: sources.recipes[0]
+          ? recipeMaterials[
+              sources.recipes[0].variant_id ?? sources.recipes[0].recipe_id
+            ]
+          : undefined,
+      });
   const title = itemTitle(item);
 
   let augmentChains: (AugmentChains & { currentId: string | null }) | null =
@@ -741,7 +738,7 @@ export const load: PageServerLoad = async ({
     title,
     sources,
     usages,
-    hasKnownSource,
+    coverage,
     redactedRecipes,
     redactedQuests,
     acquisitionNotes,
@@ -751,6 +748,7 @@ export const load: PageServerLoad = async ({
     hasMapLocation,
     mapLinks,
     fishing_role: fishingRole,
+    craftingLinks: craftedProfessions(item.id, sources.recipes),
     fishing_effect: fishingEffect,
     recipeMaterials,
     taughtRecipes,

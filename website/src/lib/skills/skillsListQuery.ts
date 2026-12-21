@@ -40,4 +40,4 @@ export const SKILLS_LIST_QUERY = `SELECT
     ${SKILL_LIST_COLUMNS}
     FROM skills s
     ${SKILL_LIST_JOINS}
-    ORDER BY s.tier ASC, s.name ASC`;
+    ORDER BY s.tier ASC, s.name ASC, s.id ASC`;

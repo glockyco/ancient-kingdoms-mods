@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import { disclosureRow } from "#lib/components/disclosure-row.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -24,13 +27,6 @@
       expandedBooks.delete(bookId);
     } else {
       expandedBooks.add(bookId);
-    }
-  }
-
-  function handleRowKeydown(e: KeyboardEvent, bookId: string) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleBook(bookId);
     }
   }
 
@@ -84,7 +80,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View all books to collect.`}
   path="/professions/lore_keeping"
 />
@@ -109,7 +105,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-indigo-500 dark:text-indigo-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-indigo-800 dark:text-indigo-300 font-medium"
         >
           Exploration
         </span>
@@ -136,7 +132,7 @@
       <BookOpen class="h-5 w-5 text-indigo-500" />
       Books ({formatNumber(data.books.length)})
     </h2>
-    <div class="rounded-lg border overflow-x-auto">
+    <ScrollRegion label="Lore books" class="rounded-lg border">
       <table class="w-full min-w-[1200px] table-fixed">
         <colgroup>
           <col class="w-10" />
@@ -158,14 +154,14 @@
             {@const SourceIcon = sourceIcons[book.sourceSummary.type]}
             <tr
               class="border-t hover:bg-muted/30 cursor-pointer"
-              role="button"
-              tabindex="0"
-              onclick={() => toggleBook(book.id)}
-              onkeydown={(e) => handleRowKeydown(e, book.id)}
+              use:disclosureRow
             >
               <td class="p-3">
                 <button
-                  class="p-0.5 rounded hover:bg-muted transition-colors"
+                  type="button"
+                  data-disclosure
+                  onclick={() => toggleBook(book.id)}
+                  class="grid size-8 place-items-center rounded hover:bg-muted transition-colors"
                   aria-label="{book.name} details"
                   aria-expanded={isExpanded}
                 >
@@ -177,25 +173,19 @@
                 </button>
               </td>
               <td class="p-3 whitespace-nowrap">
-                <span
-                  role="presentation"
-                  onclick={(e) => e.stopPropagation()}
-                  onkeydown={(e) => e.stopPropagation()}
-                >
-                  <ItemLink
-                    itemId={book.id}
-                    itemName={book.name}
-                    tooltipHtml={book.tooltip_html}
-                    imageAvailable={book.visual_public_path}
-                    quality={book.quality}
-                    variant="reference"
-                    fallback={Package}
-                  />
-                </span>
+                <ItemLink
+                  itemId={book.id}
+                  itemName={book.name}
+                  tooltipHtml={book.tooltip_html}
+                  imageAvailable={book.visual_public_path}
+                  quality={book.quality}
+                  variant="reference"
+                  fallback={Package}
+                />
               </td>
               <td class="p-3 whitespace-nowrap">
                 {#if hasStatGains(book.statGains)}
-                  <span class="text-green-600 dark:text-green-400 text-sm">
+                  <span class="text-positive text-sm">
                     {formatStatGains(book.statGains).join(", ")}
                   </span>
                 {:else}
@@ -212,8 +202,7 @@
                   {#if book.sourceSummary.linkHref}
                     <a
                       href={book.sourceSummary.linkHref}
-                      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-                      onclick={(e) => e.stopPropagation()}
+                      class="reference-link whitespace-nowrap"
                     >
                       {book.sourceSummary.label}
                     </a>
@@ -276,6 +265,6 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 </div>

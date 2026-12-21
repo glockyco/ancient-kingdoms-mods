@@ -14,10 +14,7 @@
 <!-- Source: server-scripts/ScrollItem.cs:165 — a scroll casts at RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank. -->
 <div class="space-y-1">
   <h3 class="font-semibold">
-    <a
-      href="/professions/scroll_mastery"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/professions/scroll_mastery" class="reference-link">
       Scroll Mastery
     </a>
   </h3>

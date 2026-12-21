@@ -65,3 +65,12 @@ The prerender verification SHALL compare the decoded HTML `<title>` of every sel
 
 - **WHEN** the prerendered pages contain duplicate titles
 - **THEN** the verification fails and reports both page URLs
+
+### Requirement: Numbered catalogs have distinct titles
+
+Each indexable catalog page after the first SHALL identify its page number in the browser and social titles while retaining the canonical URL of that page.
+
+#### Scenario: An item index has several pages
+
+- **WHEN** a reader opens the first, second and final Items pages
+- **THEN** the titles distinguish the three pages and each names the same catalog and brand

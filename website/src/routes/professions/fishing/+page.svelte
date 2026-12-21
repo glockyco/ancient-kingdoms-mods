@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   function formatPercent(value: number, digits = 1): string {
     return `${(value * 100).toFixed(digits)}%`;
   }
@@ -284,25 +287,9 @@
     selectedSpotId = data.spots[clampedIndex]?.id ?? "";
   }
 
-  function selectPreviousSpot(): void {
-    selectSpot(selectedSpotIndex - 1);
-  }
-
-  function selectNextSpot(): void {
-    selectSpot(selectedSpotIndex + 1);
-  }
-
   function selectRod(index: number): void {
     const clampedIndex = Math.min(data.rods.length - 1, Math.max(0, index));
     selectedRodId = data.rods[clampedIndex]?.item_id ?? "";
-  }
-
-  function selectPreviousRod(): void {
-    selectRod(selectedRodIndex - 1);
-  }
-
-  function selectNextRod(): void {
-    selectRod(selectedRodIndex + 1);
   }
 
   function toggleCostume(itemId: string, checked: boolean) {
@@ -320,7 +307,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} Fishing spot tiers, bite timing, fish catch odds, Fisherman set bonuses, foods, and potions.`}
   path="/professions/fishing"
 />
@@ -398,10 +385,7 @@
         <div class="text-sm text-muted-foreground">1</div>
         <div>
           <div>
-            Carry a <a
-              href="#fishing-rods"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            Carry a <a href="#fishing-rods" class="reference-link">
               Fishing Rod
             </a>.
           </div>
@@ -416,10 +400,7 @@
         <div class="text-sm text-muted-foreground">2</div>
         <div>
           <div>
-            Click a <a
-              href="#fishing-spots"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            Click a <a href="#fishing-spots" class="reference-link">
               Fishing Spot
             </a>.
           </div>
@@ -478,7 +459,7 @@
               If the first attempt does not catch a fish, higher-tier spots can
               instead catch a random <a
                 href="#fishing-fallback-pools"
-                class="text-blue-600 hover:underline dark:text-blue-400"
+                class="reference-link"
               >
                 fish from lower tiers
               </a>.
@@ -490,12 +471,8 @@
           </p>
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             If you catch no fish from the spot or a lower tier, you either catch
-            <a
-              href="#fishing-trash"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              trash
-            </a> or the fish gets away.
+            <a href="#fishing-trash" class="reference-link"> trash </a> or the fish
+            gets away.
           </p>
         </div>
       </div>
@@ -525,10 +502,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordFish — a fish caught in the region during The Fishers' Request advances its goal. -->
     <p class="mt-4 text-sm text-muted-foreground">
       Each fish you catch also counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         The Fishers' Request
       </a> while that regional event runs in your region.
     </p>
@@ -557,103 +531,35 @@
           </span>
         </label>
 
-        <div
-          class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+        <SteppedSelect
+          id="fishing-spot-selection"
+          label="Fishing spot"
+          bind:value={selectedSpotId}
+          index={selectedSpotIndex}
+          count={data.spots.length}
+          onselectindex={selectSpot}
         >
-          <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-            <select
-              id="fishing-spot-selection"
-              bind:value={selectedSpotId}
-              aria-label="Fishing spot"
-              class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              {#each data.spots as spot, index (spot.id)}
-                <option value={spot.id}>
-                  Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
-                  {formatZoneList(spot.zones)}
-                </option>
-              {/each}
-            </select>
-            <svg
-              class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </div>
-          <button
-            type="button"
-            class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-            disabled={selectedSpotIndex === 0}
-            onclick={selectPreviousSpot}
-            aria-label="Previous fishing spot"
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-            disabled={selectedSpotIndex === data.spots.length - 1}
-            onclick={selectNextSpot}
-            aria-label="Next fishing spot"
-          >
-            Next
-          </button>
-        </div>
+          {#each data.spots as spot, index (spot.id)}
+            <option value={spot.id}>
+              Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
+              {formatZoneList(spot.zones)}
+            </option>
+          {/each}
+        </SteppedSelect>
         {#if data.rods.length > 0}
-          <div
-            class="grid grid-cols-2 gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4.5rem]"
+          <SteppedSelect
+            label="Fishing rod"
+            bind:value={selectedRodId}
+            index={selectedRodIndex}
+            count={data.rods.length}
+            onselectindex={selectRod}
           >
-            <div class="relative col-span-2 min-w-0 sm:order-2 sm:col-span-1">
-              <select
-                bind:value={selectedRodId}
-                aria-label="Fishing rod"
-                class="field-text h-11 w-full appearance-none rounded-md border bg-background px-3 pr-10 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {#each data.rods as rod (rod.item_id)}
-                  <option value={rod.item_id}>
-                    {rod.item_name}
-                  </option>
-                {/each}
-              </select>
-              <svg
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
-              disabled={selectedRodIndex === 0}
-              onclick={selectPreviousRod}
-              aria-label="Previous fishing rod"
-            >
-              Prev
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-11 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-              disabled={selectedRodIndex === data.rods.length - 1}
-              onclick={selectNextRod}
-              aria-label="Next fishing rod"
-            >
-              Next
-            </button>
-          </div>
+            {#each data.rods as rod (rod.item_id)}
+              <option value={rod.item_id}>
+                {rod.item_name}
+              </option>
+            {/each}
+          </SteppedSelect>
         {:else}
           <p class="text-sm text-muted-foreground">
             No fishing rods are listed.
@@ -749,7 +655,7 @@
       </div>
 
       <div class="mt-5 overflow-hidden rounded-lg border">
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Outcomes per cast">
           <table class="w-full whitespace-nowrap">
             <thead class="bg-muted/50">
               <tr>
@@ -768,12 +674,12 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
 
       <button
         type="button"
-        class="mt-3 text-sm text-blue-600 hover:underline dark:text-blue-400"
+        class="mt-3 text-sm reference-link"
         onclick={() => (showCalculatorDetails = !showCalculatorDetails)}
       >
         {showCalculatorDetails
@@ -783,7 +689,7 @@
 
       {#if showCalculatorDetails}
         <div class="mt-3 overflow-hidden rounded-lg border">
-          <div class="overflow-x-auto">
+          <ScrollRegion label="Fish chances">
             <table class="w-full whitespace-nowrap">
               <thead class="bg-muted/50">
                 <tr>
@@ -819,7 +725,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </div>
       {/if}
     {:else}
@@ -835,7 +741,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Fishing rods">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -882,7 +788,7 @@
                           {#each visibleSources(sources) as source, i (source.id)}
                             <a
                               href="{sourceConfig.linkPrefix}{source.id}"
-                              class="text-blue-600 hover:underline dark:text-blue-400"
+                              class="reference-link"
                             >
                               {source.name}
                             </a>
@@ -912,7 +818,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
   <section id="fishing-spots" class="rounded-lg border p-5">
@@ -923,7 +829,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Fishing spots">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -944,7 +850,7 @@
                 <td class="p-3">
                   <a
                     href="/gather-items/{spot.resource_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="reference-link"
                   >
                     {spot.name}
                   </a>
@@ -972,10 +878,7 @@
                 <td class="p-3">
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.zones as zone (zone.id)}
-                      <a
-                        href="/zones/{zone.id}"
-                        class="text-blue-600 hover:underline dark:text-blue-400"
-                      >
+                      <a href="/zones/{zone.id}" class="reference-link">
                         {zone.name}
                       </a>
                     {/each}
@@ -992,7 +895,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -1035,7 +938,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Trash fish">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -1061,7 +964,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -1073,7 +976,7 @@
       </h2>
     </div>
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Cooking ingredients">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -1115,7 +1018,7 @@
                           )}
                         />
                         {#if ingredient.amount > 1}
-                          <span class="text-xs text-muted-foreground">
+                          <span class="text-sm text-muted-foreground">
                             ×{formatNumber(ingredient.amount)}
                           </span>
                         {/if}
@@ -1127,7 +1030,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -1140,7 +1043,7 @@
         </h2>
       </div>
       <div class="mt-4 overflow-hidden rounded-lg border">
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Potion ingredients">
           <table class="w-full whitespace-nowrap">
             <thead class="bg-muted/50">
               <tr>
@@ -1184,7 +1087,7 @@
                             )}
                           />
                           {#if ingredient.amount > 1}
-                            <span class="text-xs text-muted-foreground">
+                            <span class="text-sm text-muted-foreground">
                               ×{formatNumber(ingredient.amount)}
                             </span>
                           {/if}
@@ -1196,7 +1099,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
     </section>
   {/if}

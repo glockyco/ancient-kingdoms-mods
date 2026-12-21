@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -88,8 +90,8 @@
   }
 
   function getDifficultyColor(difficulty: number): string {
-    if (difficulty === 1) return "text-green-600 dark:text-green-400";
-    if (difficulty === 2) return "text-yellow-600 dark:text-yellow-400";
+    if (difficulty === 1) return "text-green-700 dark:text-green-400";
+    if (difficulty === 2) return "text-yellow-700 dark:text-yellow-400";
     return "text-red-600 dark:text-red-400";
   }
 
@@ -243,9 +245,15 @@
   );
 
   const skillColumns: ColumnDef<ClassSkill>[] = [
-    { accessorKey: "name", header: "Skill", enableHiding: false },
+    {
+      accessorKey: "name",
+      meta: { wrap: true },
+      header: "Skill",
+      enableHiding: false,
+    },
     {
       id: "category",
+      meta: { wrap: true },
       header: "Category",
       accessorFn: (row) =>
         getSkillCategoryKey(row, skillProgressionBounds.lastTierPosition),
@@ -303,11 +311,17 @@
     },
     {
       accessorKey: "required_spent_points",
+      meta: { wrapHeader: true },
       header: "Req. Points",
     },
-    { accessorKey: "level_required", header: "Req. Level" },
+    {
+      accessorKey: "level_required",
+      meta: { wrapHeader: true },
+      header: "Req. Level",
+    },
     {
       id: "prerequisites",
+      meta: { wrap: true },
       header: "Prerequisites",
       enableSorting: false,
       accessorFn: (row) =>
@@ -315,9 +329,15 @@
           .filter(Boolean)
           .join(", "),
     },
-    { accessorKey: "max_level", header: "Max. Rank" },
+    {
+      accessorKey: "max_level",
+      meta: { wrapHeader: true },
+      header: "Max. Rank",
+    },
     {
       accessorKey: "effect",
+      minSize: 192,
+      meta: { wrap: true },
       header: "Effect",
       enableSorting: false,
     },
@@ -467,6 +487,12 @@
   const questColumns = $derived.by(() => {
     const cols: ColumnDef<ClassQuest>[] = [
       {
+        accessorKey: "name",
+        header: "Name",
+        minSize: 200,
+        meta: { wrap: true },
+      },
+      {
         id: "type",
         header: "Type",
         accessorFn: (row) => row.display_type,
@@ -494,7 +520,6 @@
     }
 
     cols.push(
-      { accessorKey: "name", header: "Name" },
       {
         accessorKey: "level_required",
         header: "Req. Level",
@@ -562,7 +587,6 @@
       fallback={Zap}
       variant="reference"
       size={28}
-      class="whitespace-nowrap"
     />
   {:else if cell.column.id === "category"}
     <span class="text-muted-foreground">
@@ -577,11 +601,11 @@
       {/if}
     </span>
   {:else if cell.column.id === "prerequisites"}
-    <span class="space-y-1 whitespace-nowrap">
+    <span class="space-y-1">
       {#if row.original.prerequisite_skill_id}
         <a
           href="/skills/{row.original.prerequisite_skill_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           {row.original.prerequisite_skill_name ??
             row.original.prerequisite_skill_id}
@@ -598,7 +622,7 @@
           </span>{/if}
         <a
           href="/skills/{row.original.prerequisite2_skill_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           {row.original.prerequisite2_skill_name ??
             row.original.prerequisite2_skill_id}
@@ -719,7 +743,7 @@
           <sourceConfig.icon class="h-4 w-4 shrink-0 {sourceConfig.color}" />
           <a
             href="{sourceConfig.linkPrefix}{source.id}"
-            class="truncate text-blue-600 dark:text-blue-400 hover:underline"
+            class="truncate reference-link"
           >
             {source.name}
           </a>
@@ -733,13 +757,13 @@
           <sourceConfig.icon class="h-4 w-4 shrink-0 {sourceConfig.color}" />
           <a
             href="{sourceConfig.linkPrefix}{source.id}"
-            class="truncate text-blue-600 dark:text-blue-400 hover:underline"
+            class="truncate reference-link"
           >
             {source.name}
           </a>
           <a
             href="/items/{row.original.id}"
-            class="shrink-0 text-muted-foreground hover:underline text-xs"
+            class="shrink-0 text-muted-foreground hover:underline text-sm"
           >
             +{sources.length - 1} more
           </a>
@@ -875,7 +899,7 @@
   {:else if cell.column.id === "name"}
     <a
       href="/quests/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+      class="reference-link whitespace-nowrap"
     >
       {row.original.name}
     </a>
@@ -921,7 +945,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.class.name} - Ancient Kingdoms`}
+  title={detailTitle(data.class.name, { family: "Class" })}
   description={data.description}
   path={`/classes/${data.class.id}`}
 />
@@ -972,10 +996,7 @@
     {#if ["warrior", "rogue", "cleric", "druid", "ranger", "wizard", "bard", "necromancer"].includes(data.class.id)}
       <p class="mt-3 text-muted-foreground">
         See the
-        <a
-          href="/mercenaries/{data.class.id}_mercenary"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mercenaries/{data.class.id}_mercenary" class="reference-link">
           {data.class.name} Mercenary
         </a> page.
       </p>
@@ -1027,7 +1048,7 @@
         {/if}
         <a
           href="/mechanics/character#attributes"
-          class="mt-3 inline-block text-blue-600 dark:text-blue-400 hover:underline"
+          class="mt-3 inline-block reference-link"
         >
           Attribute Rules
         </a>
@@ -1051,10 +1072,7 @@
                 {rule.text}
               {/if}
               {#if rule.href && rule.linkText}
-                <a
-                  href={rule.href}
-                  class="mt-1 block w-fit text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href={rule.href} class="mt-1 block w-fit reference-link">
                   {rule.linkText}
                 </a>
               {/if}
@@ -1085,6 +1103,7 @@
         ]}
         initialColumnVisibility={{ quality: false, stats: false }}
         urlKey="class-{data.class.id}-items"
+        restoreFilters={restoreItemFilters}
         pageSize={10}
         zebraStripe={true}
         showSearch={true}
@@ -1131,7 +1150,7 @@
         searchPlaceholder="Search skills..."
         paginateStaticHtml={true}
         persistentScrollbar={true}
-        class="bg-muted/30"
+        class="bg-muted/30 [&_th]:px-2 [&_td]:px-2"
       />
     </section>
   {/if}

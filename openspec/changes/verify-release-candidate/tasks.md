@@ -16,3 +16,7 @@ The upload command and pnpm verify:release share the production checks. CONTRIBU
 At 81b7aa8a the clean rehearsal passed preparation, input checks, 1,626 tests, production build and Chromium journeys. Signature verification blocked the unsigned candidate.
 
 At bd78b88a, the signed no-upload rehearsal for game 0.10.7.4 passed all eight stages. The full suite passed 1,626 tests. The production build validated ten paginated lists. Chromium exercised the compact map geometry and warm service worker cache alongside the recovery and navigation journeys. The built mod signature passed verification and the final check confirmed unchanged source, inputs and output. The private report records the digests. Any deployment requires a fresh run.
+
+## Asset review on 21 December 2026
+
+A Git-ignored Finder file under static reached the built Worker assets. The output check now rejects Finder metadata, AppleDouble sidecars and Thumbs.db at any depth alongside raw databases. Preserve legitimate .well-known files. Tested the rejection on the affected output before moving the local file out of static. Repeat the signed rehearsal before promotion.

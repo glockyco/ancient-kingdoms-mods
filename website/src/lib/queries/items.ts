@@ -32,7 +32,6 @@ export interface Item {
   tooltip_html: string;
   /** JSON array of stat fields whose value the tooltip states through a placeholder. */
   tooltip_stat_fields: string;
-  comments: string;
   slot: string | null;
   weapon_category: string | null;
   stats: string | null; // JSON

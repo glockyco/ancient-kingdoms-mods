@@ -1,3 +1,10 @@
+import {
+  gatheringReference,
+  castScenarios,
+  inventoryChance,
+  chanceRange,
+  type GatheringOdds,
+} from "#lib/acquisition/gathering.ts";
 import { query } from "#lib/db.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
@@ -29,7 +36,6 @@ import type {
   ProviderRef,
 } from "#lib/acquisition/types.ts";
 import {
-  lowestCatchableSkillPercent,
   fishingSpotSuccessChance,
   fishTrashChancePerHook,
   fishEscapeChancePerHook,
@@ -80,7 +86,6 @@ export interface PopupDropItem {
   fatecharm?: FatecharmItem;
   isDistributionRoll?: boolean;
   requiresQuest?: boolean;
-  dropRateMax?: number;
   amountMin?: number;
   amountMax?: number;
   tooltipHtml: string | null;
@@ -168,13 +173,17 @@ export interface FishingPopupOutcome {
   itemId: string | null;
   itemName: string | null;
   quality: number | null;
-  dropRateMin: number;
-  dropRateMax: number;
+  dropRateMin: number | null;
+  dropRateMax: number | null;
   tooltipHtml: string | null;
 }
 
 export interface GatheringPopupDetails {
-  drops: PopupDropItem[];
+  drops: (ReturnType<typeof itemFields> & {
+    odds: GatheringOdds;
+    amountMin?: number;
+    amountMax?: number;
+  })[];
   fishingOutcomes?: FishingPopupOutcome[];
 }
 
@@ -252,12 +261,9 @@ export interface ItemPopupGatherSource {
   resourceId: string;
   resourceName: string;
   resourceType: "resource" | "chest";
-  rate: number;
-  rateNote?: string;
+  odds: GatheringOdds;
   isFishingSpot: boolean;
   fishingSourceRole: "primary" | "fallback" | "trash" | null;
-  fishingChanceMin: number | null;
-  fishingChanceMax: number | null;
   virtualLocationCount: number;
 }
 
@@ -462,13 +468,10 @@ function targetChance(
   );
   return known.length ? Math.max(...known) : null;
 }
-// Popups show the best case: full skill and the best tool. A mining method also
-// adds the best pickaxe's success bonus.
-function chance(
+function questOnly(
   model: AcquisitionModel,
   method: MethodView,
   itemId: string,
-  pickaxeSuccessBonus = 0,
 ) {
   const poolIds = new Set(
     model.rows.methodPools
@@ -485,14 +488,17 @@ function chance(
   const entries = model.rows.poolEntries.filter(
     (entry) => poolIds.has(entry.pool_id) && entry.item_id === itemId,
   );
-  const requiresQuest =
-    entries.length > 0 && entries.every((entry) => entry.quest_gate !== "none");
+  return (
+    entries.length > 0 && entries.every((entry) => entry.quest_gate !== "none")
+  );
+}
+function chance(model: AcquisitionModel, method: MethodView, itemId: string) {
+  const requiresQuest = questOnly(model, method, itemId);
   const neededItemId = requiresQuest ? itemId : undefined;
   const assumptions: Partial<ProbabilityAssumptions> = {
     chestAccess: "key",
     professionFraction: 1,
     toolQuality: 4,
-    toolSuccessBonus: pickaxeSuccessBonus,
   };
   const dropRate =
     targetChance(results(model, method, assumptions, neededItemId), itemId) ??
@@ -546,7 +552,6 @@ function popupDrops(
   model: AcquisitionModel,
   methods: readonly MethodView[],
   bestiaryFirst = false,
-  pickaxeSuccessBonus = 0,
 ): PopupDropItem[] {
   const drops = new Map<string, PopupDropItem>();
   for (const method of methods) {
@@ -563,7 +568,7 @@ function popupDrops(
       ),
     ]);
     for (const itemId of ids) {
-      const rates = chance(model, method, itemId, pickaxeSuccessBonus);
+      const rates = chance(model, method, itemId);
       if (rates.dropRate <= 0 || rates.requiresQuest) continue;
       const item = entity(model, "items", itemId)!;
       const output = method.outputs.find(
@@ -600,14 +605,6 @@ function popupDrops(
 }
 // Source: server-scripts/Utils.cs:GetSuccessProbMining — the best pickaxe's
 // miningSuccessBonus adds to the chance the popups assume.
-async function bestPickaxeSuccessBonus(): Promise<number> {
-  const [row] = await query<{ value: number | null }>(
-    `SELECT MAX(weapon_mining_success_bonus) AS value FROM items
-     WHERE weapon_category = 'Pickaxe' AND quality = 4`,
-  );
-  return row?.value ?? 0;
-}
-
 async function providerModel(provider: ProviderRef) {
   const model = await loadBrowserAcquisition({
     kind: "providers",
@@ -810,55 +807,30 @@ export async function loadChestPopupDetails(
   return { drops: popupDrops(model, methods) };
 }
 
-async function fishingScenarios(
-  model: AcquisitionModel,
-  method: MethodView,
-): Promise<[ProbabilityAssumptions, ProbabilityAssumptions]> {
-  const resource = entity(
-    model,
-    "gathering_resources",
-    method.detail.resource_id,
-  );
-  if (!resource)
-    throw new Error(`Missing fishing resource ${method.detail.resource_id}`);
-  const tool = entity(model, "items", resource.tool_required_id);
-  const [best] = await query<{ quality: number }>(
+async function bestRodQuality() {
+  const [best] = await query<{ quality: number | null }>(
     "SELECT MAX(quality) quality FROM items WHERE weapon_category='Fishing Rod'",
   );
-  const tier = Number(resource.level);
-  const bestQuality = best?.quality ?? 0;
-  let quality = Number(tool?.quality ?? 0);
-  let skill = lowestCatchableSkillPercent(quality, tier);
-  if (
-    fishingSpotSuccessChance({
-      rodQuality: quality,
-      fishingPercent: skill,
-      spotTier: tier,
-    }) === 0
-  ) {
-    quality = bestQuality;
-    skill = lowestCatchableSkillPercent(quality, tier);
-  }
-  return [
-    {
-      ...BASELINE_ASSUMPTIONS,
-      professionFraction: skill / 100,
-      toolQuality: quality,
-    },
-    {
-      ...BASELINE_ASSUMPTIONS,
-      professionFraction: 1,
-      toolQuality: bestQuality,
-      costumePieces: 3,
-    },
-  ];
+  return best?.quality ?? 0;
 }
 
 async function fishingOutcomes(
   model: AcquisitionModel,
   method: MethodView,
 ): Promise<FishingPopupOutcome[]> {
-  const [low, high] = await fishingScenarios(model, method);
+  const resource = entity(
+    model,
+    "gathering_resources",
+    method.detail.resource_id,
+  );
+  if (!resource)
+    throw new Error("Missing fishing resource " + method.detail.resource_id);
+  const tool = entity(model, "items", resource.tool_required_id);
+  const [low, high] = castScenarios(
+    Number(resource.level),
+    Number(tool?.quality ?? 0),
+    await bestRodQuality(),
+  );
   const lowResults = results(model, method, low);
   const highResults = results(model, method, high);
   const binding = model.rows.facts.acquisition_method_fishing_rules?.find(
@@ -872,15 +844,17 @@ async function fishingOutcomes(
   const primaryIds = new Set(primary.map((entry) => entry.item_id));
   const ids = [...primaryIds].filter((id): id is string => id !== null);
   const outcomes: FishingPopupOutcome[] = [...ids].map((itemId) => {
-    const a = targetChance(lowResults, itemId, "cast") ?? 0;
-    const b = targetChance(highResults, itemId, "cast") ?? 0;
+    const { min, max } = chanceRange(
+      inventoryChance(lowResults, itemId, "cast"),
+      inventoryChance(highResults, itemId, "cast"),
+    );
     const item = itemFields(model, itemId);
     return {
       ...item,
       kind: primaryIds.has(itemId) ? "primary_fish" : "fallback_fish",
       label: item.itemName,
-      dropRateMin: Math.min(a, b),
-      dropRateMax: Math.max(a, b),
+      dropRateMin: min,
+      dropRateMax: max,
     };
   });
   const tier = Number(rule.spot_tier);
@@ -952,38 +926,43 @@ export async function loadGatheringPopupDetails(
       drops: [],
       fishingOutcomes: await fishingOutcomes(model, fishing),
     };
-  const drops = popupDrops(
-    model,
-    methods,
-    false,
-    await bestPickaxeSuccessBonus(),
-  );
-  for (const drop of drops) {
-    const applicable = methods.filter((method) =>
-      method.outputs.some(
-        (output) =>
-          output.item_id === drop.itemId && output.yield_rule === "radiant",
+  const drops: GatheringPopupDetails["drops"] = [];
+  for (const method of methods) {
+    const reference = gatheringReference(model, method);
+    const ids = new Set(
+      method.outputs.flatMap((o) =>
+        o.item_id && !o.withheld && o.delivery === "inventory"
+          ? [o.item_id]
+          : [],
       ),
     );
-    if (applicable.length) {
-      drop.dropRate = Math.max(
-        ...applicable.map(
-          (method) =>
-            targetChance(
-              results(model, method, { professionFraction: 0 }),
-              drop.itemId,
-            ) ?? 0,
-        ),
-      );
-      drop.dropRateMax = Math.max(
-        ...applicable.map(
-          (method) =>
-            targetChance(
-              results(model, method, { professionFraction: 1 }),
-              drop.itemId,
-            ) ?? 0,
-        ),
-      );
+    for (const result of method.probabilityResults)
+      if (
+        result.target.kind === "item" &&
+        result.target.delivery === "inventory"
+      )
+        ids.add(result.target.itemId);
+    for (const id of ids) {
+      if (questOnly(model, method, id)) continue;
+      const quantity = method.outputs.find(
+        (o) => o.item_id === id && !o.withheld && o.delivery === "inventory",
+      )?.quantity;
+      drops.push({
+        ...itemFields(model, id),
+        odds: reference(id),
+        amountMin:
+          quantity?.kind === "range"
+            ? quantity.min
+            : quantity?.kind === "exact"
+              ? quantity.value
+              : undefined,
+        amountMax:
+          quantity?.kind === "range"
+            ? (quantity.max ?? undefined)
+            : quantity?.kind === "exact"
+              ? quantity.value
+              : undefined,
+      });
     }
   }
   return { drops };
@@ -1066,7 +1045,9 @@ export async function loadItemPopupDetails(
   if (!item) return null;
   const source = projectItemSources(model, itemId);
   const methods = source.methods;
-  const pickaxeSuccessBonus = await bestPickaxeSuccessBonus();
+  const rodQuality = methods.some((m) => m.ruleId === "fishing")
+    ? await bestRodQuality()
+    : undefined;
   const droppers: ItemPopupDropper[] = [];
   const altarSources: ItemPopupAltarSource[] = [];
   const vendors: ItemPopupVendor[] = [];
@@ -1100,9 +1081,57 @@ export async function loadItemPopupDetails(
       recipeVariants.set(routeId, (recipeVariants.get(routeId) ?? 0) + 1);
   }
   for (const method of [...methods, ...wrapperAwards, ...offers]) {
+    if (method.kind === "gather") {
+      if (questOnly(model, method, itemId)) continue;
+      const resource = entity(
+        model,
+        "gathering_resources",
+        method.detail.resource_id,
+      );
+      if (
+        !resource ||
+        gatheringSources.some((gather) => gather.resourceId === resource.id)
+      )
+        continue;
+      const fishing = method.ruleId === "fishing";
+      const odds = gatheringReference(model, method, rodQuality)(itemId);
+      if (odds.kind === "fishing" && odds.max === 0) continue;
+      let fishingSourceRole: ItemPopupGatherSource["fishingSourceRole"] = null;
+      if (fishing) {
+        const binding = model.rows.facts.acquisition_method_fishing_rules?.find(
+          (row) => row.method_id === method.methodId,
+        );
+        const rule = model.rows.facts.loot_fishing_rules?.find(
+          (row) => row.id === binding?.fishing_rule_id,
+        );
+        if (!rule) throw new Error(`Missing fishing rule ${method.methodId}`);
+        const primary =
+          model.entriesByPool.get(String(rule.primary_pool_id)) ?? [];
+        const trash = model.entriesByPool.get(String(rule.trash_pool_id)) ?? [];
+        fishingSourceRole = primary.some((entry) => entry.item_id === itemId)
+          ? "primary"
+          : trash.some((entry) => entry.item_id === itemId)
+            ? "trash"
+            : "fallback";
+      }
+      gatheringSources.push({
+        resourceId: resource.id,
+        resourceName: String(resource.name),
+        resourceType: "resource",
+        odds,
+        isFishingSpot: fishing,
+        fishingSourceRole,
+        virtualLocationCount: method.providers.filter(
+          (provider) =>
+            provider.location?.geometryVisibility === "visible" &&
+            provider.location.position,
+        ).length,
+      });
+      continue;
+    }
     const rates = wrapperAwards.includes(method)
       ? wrapperChance(model, method, itemId)
-      : chance(model, method, itemId, pickaxeSuccessBonus);
+      : chance(model, method, itemId);
     if (rates.requiresQuest) continue;
     if (method.kind === "kill") {
       const monster = entity(model, "monsters", method.detail.monster_id);
@@ -1211,60 +1240,6 @@ export async function loadItemPopupDetails(
           veteranLevelRecommended: Number(quest.veteran_level_recommended),
           seasons: projectMethodSeasons(model, method),
         });
-    } else if (method.kind === "gather") {
-      const resource = entity(
-        model,
-        "gathering_resources",
-        method.detail.resource_id,
-      );
-      if (
-        !resource ||
-        gatheringSources.some((gather) => gather.resourceId === resource.id)
-      )
-        continue;
-      const fishing = method.ruleId === "fishing";
-      let fishingChanceMin: number | null = null;
-      let fishingChanceMax: number | null = null;
-      let fishingSourceRole: ItemPopupGatherSource["fishingSourceRole"] = null;
-      if (fishing) {
-        const [low, high] = await fishingScenarios(model, method);
-        const a =
-          targetChance(results(model, method, low), itemId, "cast") ?? 0;
-        const b =
-          targetChance(results(model, method, high), itemId, "cast") ?? 0;
-        fishingChanceMin = Math.min(a, b);
-        fishingChanceMax = Math.max(a, b);
-        const binding = model.rows.facts.acquisition_method_fishing_rules?.find(
-          (row) => row.method_id === method.methodId,
-        );
-        const rule = model.rows.facts.loot_fishing_rules?.find(
-          (row) => row.id === binding?.fishing_rule_id,
-        );
-        if (!rule) throw new Error(`Missing fishing rule ${method.methodId}`);
-        const primary =
-          model.entriesByPool.get(String(rule.primary_pool_id)) ?? [];
-        const trash = model.entriesByPool.get(String(rule.trash_pool_id)) ?? [];
-        fishingSourceRole = primary.some((entry) => entry.item_id === itemId)
-          ? "primary"
-          : trash.some((entry) => entry.item_id === itemId)
-            ? "trash"
-            : "fallback";
-      }
-      gatheringSources.push({
-        resourceId: resource.id,
-        resourceName: String(resource.name),
-        resourceType: "resource",
-        rate: rates.dropRate,
-        isFishingSpot: fishing,
-        fishingSourceRole,
-        fishingChanceMin,
-        fishingChanceMax,
-        virtualLocationCount: method.providers.filter(
-          (provider) =>
-            provider.location?.geometryVisibility === "visible" &&
-            provider.location.position,
-        ).length,
-      });
     } else if (method.kind === "world_chest") {
       const chest = entity(model, "chests", method.detail.chest_id);
       if (!chest || chestSources.some((source) => source.chestId === chest.id))

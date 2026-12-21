@@ -152,6 +152,20 @@ describe("map selection", () => {
         (entity) => entity.id,
       ),
     ).toEqual(["northern", "dungeon"]);
+    for (const leading of [suppressed, { ...suppressed, id: "mummy" }]) {
+      const group = resolvePhysicalSelection("monster", "mummy", {
+        ...data,
+        monsters: [leading, northern, dungeon],
+      });
+      expect(group.popup).toEqual({ type: "entity", entity: northern });
+      expect(group.highlight).toEqual({
+        entityId: "mummy",
+        entityType: "monster",
+      });
+    }
+    expect(
+      resolvePhysicalSelection("monster", "suppressed", data).highlight,
+    ).toBeNull();
     const selected = resolvePhysicalSelection("monster", "dungeon", data);
     expect(selected.popup).toEqual({ type: "entity", entity: dungeon });
     expect(

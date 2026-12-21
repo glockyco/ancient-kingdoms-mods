@@ -1,3 +1,4 @@
+import { nameContexts } from "#lib/server/name-context.ts";
 import type Database from "better-sqlite3";
 import {
   entityRegistry,
@@ -510,7 +511,10 @@ async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {
   const docs: IndexedDoc[] = [];
   for (const kind of searchableEntities) {
     const def = entityRegistry[kind];
+    const contexts =
+      kind === "quest" || kind === "skill" ? nameContexts(db, kind) : null;
     for (const text of await builders[kind](db)) {
+      const context = contexts?.get(text.entityId);
       const seasons = seasonsByEntity.get(`${kind}:${text.entityId}`) ?? [];
       const seasonNames = seasons
         .map((season) => SEASONS[season].name)
@@ -527,9 +531,12 @@ async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {
           `${text.aliases} ${kind === "monster" || kind === "npc" ? seasonTerms : ""}`.trim(),
         href: def.detailHref(text.entityId),
         label: def.label,
-        detail: seasonNames || text.detail,
+        detail:
+          [context, seasonNames || text.detail].filter(Boolean).join(" · ") ||
+          null,
         image: imageFor(def, text.entityId),
-        keywords: `${text.keywords} ${text.detail ?? ""} ${seasonTerms}`.trim(),
+        keywords:
+          `${text.keywords} ${context ?? ""} ${text.detail ?? ""} ${seasonTerms}`.trim(),
         content: text.content,
       });
     }
@@ -574,6 +581,16 @@ function pageDocs(): IndexedDoc[] {
   );
   docs.push(...overviews.values());
   docs.push(
+    page(
+      "Item Source Coverage",
+      "/source-coverage",
+      "unknown unresolved sources possible chest rewards",
+    ),
+    page(
+      "Known Bugs",
+      "/known-bugs",
+      "bug game defects workarounds screenshots",
+    ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),
   );

@@ -23,8 +23,9 @@
     {#each displayClasses as cls (cls)}
       {@const config = getClassConfig(cls)}
       <span
-        class="px-1.5 py-0.5 rounded text-xs font-medium text-white text-center min-w-10"
-        style="background-color: {config.color}"
+        class="px-1.5 py-0.5 rounded text-sm font-medium text-center min-w-10"
+        style:background-color={config.color}
+        style:color={config.pillText}
       >
         {abbreviated ? config.abbrev : config.name}
       </span>

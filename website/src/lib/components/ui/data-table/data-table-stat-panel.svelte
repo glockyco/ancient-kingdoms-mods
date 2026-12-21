@@ -163,7 +163,7 @@
       {#each Object.entries(STAT_CATEGORIES) as [categoryKey, category] (categoryKey)}
         <div>
           <h4
-            class="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wide"
+            class="text-muted-foreground mb-2 text-sm font-semibold uppercase tracking-wide"
           >
             {category.label}
           </h4>
@@ -207,10 +207,10 @@
                     {newTotal === undefined ? "" : formatNumber(newTotal)}
                     <span
                       class={cn(
-                        "text-xs",
+                        "text-sm",
                         isSelected
-                          ? "text-primary-foreground/60"
-                          : "text-muted-foreground/60",
+                          ? "text-primary-foreground"
+                          : "text-muted-foreground",
                       )}
                     >
                       ({delta > 0 ? "+" : ""}{formatNumber(delta)})

@@ -1,3 +1,4 @@
+import type { GatheringOdds } from "#lib/acquisition/gathering.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
 import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
 import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
@@ -171,6 +172,8 @@ export interface AltarSource extends AltarThresholds {
  * Item created from recipe (crafting, alchemy, or scribing)
  */
 export interface RecipeSource {
+  /** False for inspected pack definitions that grant only their contents. */
+  delivers_item: boolean;
   item_id: string;
   recipe_id: string;
   recipe_type: "crafting" | "alchemy" | "scribing";
@@ -194,14 +197,10 @@ export interface GatherSource {
   resource_id: string;
   resource_name: string;
   drop_rate: number;
-  actual_drop_chance: number;
-  is_guaranteed: boolean;
-  is_radiant_spark: boolean;
+  odds: GatheringOdds;
   is_fishing_spot: boolean;
   virtual_location_count: number;
   fishing_source_role: "primary" | "fallback" | "trash" | null;
-  fishing_chance_min: number | null;
-  fishing_chance_max: number | null;
   spawn_id: string | null;
   zones: readonly { zone_id: string; zone_name: string }[];
   amount_min: number | null;

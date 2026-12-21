@@ -24,7 +24,7 @@
       If that slot contains an item with durability remaining, the item loses 1
       - 4 <a
         href="/mechanics/inventory#durability-and-repair"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
+        class="reference-link"
       >
         durability
       </a>.

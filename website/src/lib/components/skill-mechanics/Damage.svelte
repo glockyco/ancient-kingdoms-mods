@@ -46,10 +46,7 @@
       {#if block.calculation.inputs?.some((input) => input.key === DAMAGE.key || input.key === MAGIC_DAMAGE.key)}
         <!-- Source: server-scripts/UICharacterInfo.cs:Update; UIEquipmentMercenary.cs:Update — displayed combat values belong to the caster. -->
         <p class="text-muted-foreground">
-          <a
-            href="/mechanics/combat#damage-formulas"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/combat#damage-formulas" class="reference-link">
             {block.stats.map((stat) => stat.label).join(" and ")}
           </a>
           {block.stats.length === 1 ? "is the value" : "are the values"} in
@@ -101,7 +98,7 @@
       This skill bypasses avoidance, Armor Class and resistance. It still gets
       random variance, Combat Advantage, the level adjustment and critical hits.
       See the <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
+        class="reference-link"
         href="/mechanics/combat#damage-pipeline"
       >
         damage steps
@@ -120,23 +117,14 @@
         <ResistChance stat={damageMechanics.stat} resists="the hit outright" />
       {/if}
       See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance"
-      >
+      <a class="reference-link" href="/mechanics/combat#avoidance">
         resistance and avoidance
       </a>, the
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#damage-pipeline"
-      >
+      <a class="reference-link" href="/mechanics/combat#damage-pipeline">
         damage steps
       </a>
       and
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#combat-advantage"
-      >
+      <a class="reference-link" href="/mechanics/combat#combat-advantage">
         moving targets and backstabs
       </a>.
     </p>
@@ -149,10 +137,7 @@
   {#if skill.followup_default_attack && skill.skill_type === "target_damage" && skill.player_classes.includes("rogue")}
     <!-- Source: server-scripts/TargetDamageSkill.cs:172-200 — Master Poisoner changes the Rogue auto attack's damage type before damage is computed. -->
     <p class="text-muted-foreground">
-      With <a
-        href="/skills/master_poisoner"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      With <a href="/skills/master_poisoner" class="reference-link">
         Master Poisoner
       </a>
       active, a Rogue's auto attack adds 250% of Dexterity above 0, rounded, and deals
@@ -163,10 +148,7 @@
   {#if skill.followup_default_attack && skill.player_classes.includes("ranger")}
     <!-- Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike; Combat.cs:DealDamageAt,GetProbResistMagic — a Ranger player's next auto attack gains 20% damage per buff rank and uses Magic Resist. -->
     <p class="text-muted-foreground">
-      With <a
-        href="/skills/wild_strike"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      With <a href="/skills/wild_strike" class="reference-link">
         Wild Strike
       </a>
       active, the Ranger's next hit deals 20% more per Wild Strike rank, rounded,

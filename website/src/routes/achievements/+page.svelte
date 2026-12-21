@@ -119,10 +119,10 @@
             <li>
               <a
                 href="#{group.id}"
-                class="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-foreground/75 hover:bg-amber-500/10 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-amber-300"
+                class="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-foreground/75 hover:bg-amber-500/10 hover:text-achievement focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible"
               >
                 <span>{group.name}</span>
-                <span class="text-xs tabular-nums">
+                <span class="text-sm tabular-nums">
                   {formatNumber(group.achievements.length)}
                 </span>
               </a>
@@ -154,7 +154,7 @@
               <button
                 type="button"
                 onclick={() => (query = "")}
-                class="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                class="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus-visible"
                 aria-label="Clear achievement search"
               >
                 <X class="h-4 w-4" />
@@ -162,7 +162,7 @@
             {/if}
           </label>
           <output
-            class="hidden min-w-20 text-right text-xs tabular-nums text-muted-foreground sm:block"
+            class="hidden min-w-20 text-right text-sm tabular-nums text-muted-foreground sm:block"
             aria-live="polite"
           >
             {formatNumber(visibleCount)}
@@ -177,7 +177,7 @@
           <button
             type="button"
             onclick={() => (query = "")}
-            class="mt-3 text-sm text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
+            class="mt-3 text-sm text-reference-link underline-offset-4 hover:underline"
           >
             Clear the Search
           </button>
@@ -200,7 +200,7 @@
                   class="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"
                 >
                   <span
-                    class="h-2 w-2 rounded-full bg-amber-500"
+                    class="h-2 w-2 rounded-full bg-achievement"
                     aria-hidden="true"
                   ></span>
                   {group.name}
@@ -209,7 +209,7 @@
                   {group.description}
                 </p>
               </div>
-              <span class="text-xs tabular-nums text-foreground/70">
+              <span class="text-sm tabular-nums text-foreground/70">
                 {formatNumber(group.achievements.length)}
                 {group.achievements.length === 1
                   ? "achievement"
@@ -242,7 +242,7 @@
                         </h3>
                         {#if achievement.hidden}
                           <span
-                            class="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
+                            class="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground"
                           >
                             <LockKeyhole
                               class="h-3.5 w-3.5"
@@ -269,7 +269,7 @@
                           {#each achievement.relationships as relationship (relationship.href)}
                             <a
                               href={relationship.href}
-                              class="inline-flex items-center gap-1 text-sm font-medium text-blue-600 underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-blue-400"
+                              class="inline-flex items-center gap-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible"
                             >
                               {relationship.label}
                               <ArrowUpRight

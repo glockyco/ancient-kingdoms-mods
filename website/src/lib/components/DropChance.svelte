@@ -55,7 +55,7 @@
 {#if fatecharmChance != null && fatecharmChance !== chance}
   <Popover.Root bind:open>
     <Popover.Trigger
-      class="cursor-help whitespace-nowrap underline decoration-muted-foreground decoration-dotted underline-offset-4"
+      class="min-h-6 min-w-6 cursor-help whitespace-nowrap underline decoration-muted-foreground decoration-dotted underline-offset-4"
       aria-label="{regular}. Show Fatecharm chance"
       onpointerenter={hover}
       onpointerleave={leave}
@@ -74,7 +74,7 @@
         {boosted} with
         {#if fatecharm}<a
             href="/items/{fatecharm.id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
             onclick={selectFatecharm}
           >
             {fatecharm.name}

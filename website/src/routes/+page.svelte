@@ -783,7 +783,7 @@
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border);
     color: var(--brand-gold);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;

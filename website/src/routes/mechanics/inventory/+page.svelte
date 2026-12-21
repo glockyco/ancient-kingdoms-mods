@@ -1,4 +1,7 @@
 <script lang="ts">
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
@@ -87,7 +90,21 @@
 
   <h1 class="text-4xl font-bold">Inventory Mechanics</h1>
 
-  <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
+  <div id="contents" tabindex="-1" class="scroll-mt-4">
+    <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
+  </div>
+
+  {#snippet returnToContents()}
+    <div class="px-4">
+      <a
+        href="#contents"
+        class="reference-link inline-flex min-h-8 items-center gap-1 text-sm"
+      >
+        <ArrowUp class="size-4" aria-hidden="true" />
+        Back to contents
+      </a>
+    </div>
+  {/snippet}
 
   <Card.Root id="overview" class="bg-muted/30">
     <Card.Header>
@@ -98,7 +115,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Storage capacity">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -121,8 +138,9 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="backpacks" class="bg-muted/30">
@@ -176,12 +194,11 @@
           <span class="block">
             Move an equipped bag into base inventory before changing it.
           </span>
-          <span class="block">
-            <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot; docs/game-bugs/moving-the-only-backpack-into-its-first-storage-slot-hides-it.md — observed defect hides the only bag after dropping it in extension slot 24. -->
-            Because of a game defect, dropping your only equipped bag onto the first
-            backpack storage slot hides it from both inventory windows. Do not move
-            it there.
-          </span>
+          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — the guard excludes the first extended slot. -->
+          <GameBugNote id="backpack">
+            Keep your only equipped bag out of its first storage slot. Dropping
+            it there hides the bag and locks the slot that holds it.
+          </GameBugNote>
         </li>
       </ul>
 
@@ -191,7 +208,7 @@
       </p>
 
       {#if data.backpacks.length > 0}
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Bag sources">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -257,7 +274,7 @@
                               <span>
                                 <a
                                   href="{sourceConfig.linkPrefix}{source.id}"
-                                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                                  class="reference-link"
                                 >
                                   {type === "crafting"
                                     ? `${backpack.name} recipe`
@@ -285,11 +302,12 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       {:else}
         <p class="text-sm text-muted-foreground">No backpack data found.</p>
       {/if}
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="bank" class="bg-muted/30">
@@ -336,7 +354,7 @@
         </span>
         <span class="block">Other items stay in your inventory.</span>
       </p>
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Bank tab prices">
         <!-- Source: server-scripts/UIBank.cs:294-307 — bank tab unlock price ladder. -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32 — server charges current unlock price before increasing unlocked bank tabs. -->
         <table class="w-full border-collapse text-sm">
@@ -361,8 +379,9 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="house-chests" class="bg-muted/30">
@@ -442,7 +461,7 @@
           <span class="block">
             Selling the house removes its <a
               href="/mechanics/housing#furniture"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               furniture
             </a>.
@@ -457,7 +476,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">House Locations</h3>
         {#if data.houses.length > 0}
-          <div class="overflow-x-auto">
+          <ScrollRegion label="House locations and prices">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -475,7 +494,7 @@
                     <td class="py-2 pr-4">
                       {#if house.zone_id}<a
                           href="/zones/{house.zone_id}"
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
+                          class="reference-link"
                         >
                           {house.zone_name}
                         </a>{:else}Unknown{/if}
@@ -487,7 +506,7 @@
                       <!-- Source: server-scripts/Player.cs:TargetRpcHouse; Utils.cs:GetFactionRankName — the purchase panel names the required reputation rank. -->
                       {#if house.faction_id}<a
                           href="/factions/{house.faction_id}"
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
+                          class="reference-link"
                         >
                           {house.faction_name}
                         </a>:
@@ -500,7 +519,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         {:else}
           <p class="text-sm text-muted-foreground">
             No house purchase data found.
@@ -511,7 +530,7 @@
       <p class="text-sm text-muted-foreground">
         House prices are before the Charisma discount of up to 25% (<a
           href="#merchants"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Merchants
         </a>). Chest and furniture prices are not discounted.
@@ -520,7 +539,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Chest Sections</h3>
         {#if data.houseChests.length > 0}
-          <div class="overflow-x-auto">
+          <ScrollRegion label="House chest costs">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -553,7 +572,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         {:else}
           <p class="text-sm text-muted-foreground">
             No house chest item data found.
@@ -561,6 +580,7 @@
         {/if}
       </div>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="item-movement" class="bg-muted/30">
@@ -608,6 +628,7 @@
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
   <Card.Root id="merchants" class="bg-muted/30">
     <Card.Header>
@@ -633,10 +654,7 @@
       <p>Damaged equipment sells for less.</p>
       <!-- Source: server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice; website/src/routes/items/[id]/+page.svelte — item pages expose Buy Price; the merchant displays the discounted result. -->
       <p>
-        Find your item through the <a
-          href="/items"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Find your item through the <a href="/items" class="reference-link">
           item list
         </a> and use its item page's Buy Price for the purchase calculation.
       </p>
@@ -649,10 +667,7 @@
           Remove an augment you want to keep before selling the equipment.
         </span>
         <span class="block">
-          <a
-            href="/mechanics/crafting#augments"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/mechanics/crafting#augments" class="reference-link">
             Augment removal
           </a> needs room in your inventory for the returned augment.
         </span>
@@ -686,6 +701,7 @@
       </p>
       <Calculation calculation={repairCost(data.repairRates)} />
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="loot" class="bg-muted/30">
@@ -709,7 +725,7 @@
         <li>
           Nearby party members <a
             href="/mechanics/party#shared-rewards"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             split gold pickups
           </a>.
@@ -724,12 +740,7 @@
           the item up.
         </li>
         <li>
-          Have and Deliver <a
-            href="/quests"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            quests
-          </a>
+          Have and Deliver <a href="/quests" class="reference-link"> quests </a>
           count items in your inventory. A Deliver quest takes them when you turn
           it in.
         </li>
@@ -739,16 +750,14 @@
           more than one player can loot the same enemy, NPC, or world loot
           chest, uncommon-or-better items, keys, chest keys, items worth more
           than 200 gold, and XP potions go to a
-          <a
-            href="/mechanics/party#loot-rolls"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/party#loot-rolls" class="reference-link">
             group roll
           </a> instead of direct pickup. Enemy loot also rolls monster merge drops
           and scrolls. Quest-only items do not roll.
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="equipment-templates" class="bg-muted/30">
@@ -823,6 +832,7 @@
         </li>
       </ul>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="durability-and-repair" class="bg-muted/30">
@@ -845,10 +855,7 @@
           gear.
         </span>
         <span class="block">
-          <a
-            href="/mechanics/death#death"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/mechanics/death#death" class="reference-link">
             Death and Remains
           </a> explains what happens to carried items.
         </span>
@@ -865,7 +872,7 @@
         {#each data.armorBreakingSkills as skill, i (skill.id)}
           {i > 0 ? ", " : ""}<a
             href="/skills/{skill.id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {skill.name}
           </a>
@@ -883,28 +890,14 @@
       <!-- Source: server-scripts/ScrollItem.cs:77-131 — a repair kit restores damaged equipped items up to its quality; targeting an owned mercenary redirects it, and no qualifying item leaves the kit unused. -->
       <p>
         <span class="block">
-          A <a
-            href="/items/magic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          A <a href="/items/magic_repair_kit" class="reference-link">
             Magic
           </a>,
-          <a
-            href="/items/epic_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Epic
-          </a>,
-          <a
-            href="/items/legendary_repair_kit"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/epic_repair_kit" class="reference-link"> Epic </a>,
+          <a href="/items/legendary_repair_kit" class="reference-link">
             Legendary Repair Kit
           </a>, or a
-          <a
-            href="/items/mythic_repair_hammer"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/mythic_repair_hammer" class="reference-link">
             Mythic Repair Hammer
           </a>
           restores equipped items of its quality or lower to full durability.
@@ -918,44 +911,25 @@
         </span>
         <span class="block">
           Repair kits require the same 1-second cast as other scrolls. See
-          <a
-            href="#scroll-casting"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            scroll casting
-          </a>.
+          <a href="#scroll-casting" class="reference-link"> scroll casting </a>.
         </span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5110-5113 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
-          A broken <a
-            href="/items"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            pickaxe
-          </a>
+          A broken <a href="/items" class="reference-link"> pickaxe </a>
           cannot
-          <a
-            href="/professions/mining"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            mine
-          </a>
+          <a href="/professions/mining" class="reference-link"> mine </a>
           until you repair it at a repair merchant.
         </span>
       </p>
       <p>
-        <a
-          href="#merchants"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
-          Merchant repairs
-        </a>
+        <a href="#merchants" class="reference-link"> Merchant repairs </a>
         cover carried gear and show the repair price.
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="armor-sets" class="bg-muted/30">
@@ -967,7 +941,7 @@
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1629-1640; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Item set bonuses">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -990,7 +964,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <!-- Source: server-scripts/PlayerEquipment.cs:1595-1610,1629-1640 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
@@ -1006,15 +980,13 @@
           resistance bonuses.
         </span>
         <span class="block">
-          See <a
-            href="/mercenaries#equipment"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          See <a href="/mercenaries#equipment" class="reference-link">
             mercenary equipment
           </a>.
         </span>
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 
   <Card.Root id="consumables" class="bg-muted/30">
@@ -1038,7 +1010,7 @@
       <p>
         Skill scrolls can raise <a
           href="/professions/scroll_mastery"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Scroll Mastery
         </a>. To find the casting rank, divide your Scroll Mastery percentage by
@@ -1049,12 +1021,7 @@
       <p id="scroll-casting">
         Most scrolls take 1 second to cast, and starting one cancels the skill
         you are casting and any queued skills. A few, such as the
-        <a
-          href="/items/skyflare"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Skyflare
-        </a>
+        <a href="/items/skyflare" class="reference-link"> Skyflare </a>
         firework, work instantly and leave your current cast alone. A scroll uses
         a charge, starts its cooldown, and ends invisibility only when it works, so
         an interrupted scroll costs nothing. Scrolls with unlimited charges never
@@ -1070,33 +1037,19 @@
         valid target at both the start and completion.
         <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget; PlayerSkills.cs:TryUse — bind scrolls and bind spells are refused in dungeon zones. -->
         The
-        <a
-          href="/items/scroll_of_binding"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/items/scroll_of_binding" class="reference-link">
           Scroll of Binding
         </a>
         and bind spells such as
-        <a
-          href="/skills/bind_affinity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/skills/bind_affinity" class="reference-link">
           Bind Affinity
         </a>
         cannot be used in dungeons.
         <!-- Source: server-scripts/TravelItem.cs:Use — Gate Scroll uses travel, not scroll casting, and blocks only zone 23. -->
         The
-        <a
-          href="/items/gate_scroll"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Gate Scroll
-        </a>
+        <a href="/items/gate_scroll" class="reference-link"> Gate Scroll </a>
         works in dungeons except the
-        <a
-          href="/zones/temple_of_valaark"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/zones/temple_of_valaark" class="reference-link">
           Temple of Valaark
         </a>.
       </p>
@@ -1110,10 +1063,7 @@
           Crafting materials need a matching recipe at a station.
         </span>
         <span class="block">
-          See <a
-            href="/mechanics/crafting#crafting"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          See <a href="/mechanics/crafting#crafting" class="reference-link">
             crafting
           </a>.
         </span>
@@ -1134,22 +1084,18 @@
       </p>
       {#if data.dungeonRefusedPotions.length > 0}
         <!-- Source: server-scripts/PotionItem.cs:Use; UsableItem.cs:Use — the refusal comes after invisibility ends. -->
-        <!-- Runtime verification: docs/game-bugs/refused-dungeon-potion-ends-invisibility.md -->
-        <p>
+        <GameBugNote id="dungeon-potions">
           {#each data.dungeonRefusedPotions as potion, index (potion.id)}{index >
             0
               ? ", "
-              : ""}<a
-              href="/items/{potion.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+              : ""}<a href="/items/{potion.id}" class="reference-link">
               {potion.name}
             </a>{/each}
           {data.dungeonRefusedPotions.length === 1 ? "does" : "do"} not work inside
           dungeons, and trying to drink {data.dungeonRefusedPotions.length === 1
             ? "it"
             : "one"} there ends invisibility.
-        </p>
+        </GameBugNote>
       {/if}
       <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->
       <p>
@@ -1162,5 +1108,6 @@
         </span>
       </p>
     </Card.Content>
+    {@render returnToContents()}
   </Card.Root>
 </div>

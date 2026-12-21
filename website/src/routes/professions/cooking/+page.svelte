@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import { disclosureRow } from "#lib/components/disclosure-row.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -39,25 +43,6 @@
       !!recipe.obtainabilityTree.recipe &&
       recipe.obtainabilityTree.recipe.materials.length > 0
     );
-  }
-
-  function handleCellKeydown(e: KeyboardEvent, recipeId: string) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleRecipe(recipeId);
-    }
-  }
-
-  function cellProps(canExpand: boolean, recipeId: string, extraClass = "") {
-    return {
-      class:
-        `p-3 border-t ${canExpand ? "cursor-pointer" : ""} ${extraClass}`.trim(),
-      role: canExpand ? ("button" as const) : undefined,
-      tabindex: canExpand ? 0 : undefined,
-      onclick: () => canExpand && toggleRecipe(recipeId),
-      onkeydown: (e: KeyboardEvent) =>
-        canExpand && handleCellKeydown(e, recipeId),
-    };
   }
 
   // Skill level state (0-100%)
@@ -110,18 +95,10 @@
   const xpByTierMap = $derived(
     new Map(data.xpByTier.map((tx) => [tx.tier, tx.xp])),
   );
-
-  function getSuccessChanceColor(chance: number): string {
-    if (chance >= 100) return "text-green-500";
-    if (chance >= 75) return "text-lime-500";
-    if (chance >= 50) return "text-yellow-500";
-    if (chance >= 25) return "text-orange-500";
-    return "text-red-500";
-  }
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View all food recipes you can cook with the Cooking skill.`}
   path="/professions/cooking"
 />
@@ -146,7 +123,7 @@
       <div class="flex items-center gap-2">
         <h1 class="text-3xl font-bold">{data.profession.name}</h1>
         <span
-          class="px-2 py-0.5 text-xs rounded-full bg-muted text-orange-500 dark:text-orange-400 font-medium"
+          class="px-2 py-0.5 text-sm rounded-full bg-muted text-orange-800 dark:text-orange-300 font-medium"
         >
           Crafting
         </span>
@@ -186,10 +163,7 @@
     <p class="text-muted-foreground">
       Cooking one of a city's listed dishes at an oven there counts toward that
       city's
-      <a
-        href="/mechanics/regional-events#invasions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#invasions" class="reference-link">
         cooking request
       </a> while that regional event runs.
     </p>
@@ -215,10 +189,7 @@
             {#each data.locations as location (location.id)}
               <tr class="border-t hover:bg-muted/30">
                 <td class="p-3">
-                  <a
-                    href="/zones/{location.zone_id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/zones/{location.zone_id}" class="reference-link">
                     {location.zone_name}
                   </a>
                 </td>
@@ -267,7 +238,7 @@
         <span class="font-mono text-foreground">
           {cookingSkillGainChancePercent(skillLevel).toFixed(0)}%
         </span>
-        <span class="text-xs">(per success)</span>
+        <span class="text-sm">(per success)</span>
       </div>
     </div>
     <div class="rounded-lg border overflow-x-auto">
@@ -342,7 +313,7 @@
               type="button"
               onclick={() => toggleTier(tier)}
               aria-pressed={tierFilter.has(tier)}
-              class="rounded px-2 py-1 text-xs font-medium transition-colors {tierFilter.has(
+              class="rounded px-2 py-1 text-sm font-medium transition-colors {tierFilter.has(
                 tier,
               )
                 ? 'bg-primary text-primary-foreground'
@@ -354,7 +325,7 @@
         </div>
       {/if}
     </div>
-    <div class="rounded-lg border overflow-x-auto">
+    <ScrollRegion label="Cooking recipes" class="rounded-lg border">
       <div
         class="grid whitespace-nowrap"
         style="grid-template-columns: 1fr 2fr 4fr 1fr 2fr;"
@@ -378,81 +349,89 @@
           )}
           {@const isExpanded = expandedRecipes.has(recipe.id)}
           {@const canExpand = hasIngredients(recipe)}
-          <div {...cellProps(canExpand, recipe.id, "font-medium")}>
-            <div class="flex items-center gap-1">
-              {#if canExpand}
-                <button
-                  class="p-0.5 rounded hover:bg-muted transition-colors"
-                  aria-label="{recipe.result_item_name} ingredients"
-                  aria-expanded={isExpanded}
-                >
-                  {#if isExpanded}
-                    <ChevronDown class="h-4 w-4 text-muted-foreground" />
-                  {:else}
-                    <ChevronRight class="h-4 w-4 text-muted-foreground" />
-                  {/if}
-                </button>
-              {:else}
-                <span class="w-5"></span>
-              {/if}
-              {romanNumerals[recipe.result_quality] ?? recipe.result_quality}
-            </div>
-          </div>
-          <div {...cellProps(canExpand, recipe.id)}>
-            <ItemLink
-              variant="reference"
-              fallback={Package}
-              itemId={recipe.result_item_id}
-              itemName={recipe.result_item_name}
-              tooltipHtml={recipe.result_tooltip_html}
-              imageAvailable={recipe.obtainabilityTree.visual_public_path}
-              quality={recipe.obtainabilityTree.quality}
-            />
-          </div>
-          <div {...cellProps(canExpand, recipe.id)}>
-            {#if recipe.obtainabilityTree.recipe?.materials}
-              <div class="flex gap-3">
-                {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                  <span class="inline-flex items-center gap-1">
-                    <ItemLink
-                      variant="reference"
-                      fallback={Package}
-                      itemId={mat.item_id}
-                      itemName={mat.item_name}
-                      tooltipHtml={mat.tooltip_html}
-                      imageAvailable={mat.visual_public_path}
-                      quality={mat.quality}
-                    />
-                    <span class="text-muted-foreground">
-                      ×{formatNumber(mat.amount)}
-                    </span>
-                  </span>
-                {/each}
+          <div class="contents" use:disclosureRow>
+            <div
+              class="p-3 border-t font-medium"
+              class:cursor-pointer={canExpand}
+            >
+              <div class="flex items-center gap-1">
+                {#if canExpand}
+                  <button
+                    type="button"
+                    data-disclosure
+                    onclick={() => toggleRecipe(recipe.id)}
+                    class="grid size-8 place-items-center rounded hover:bg-muted transition-colors"
+                    aria-label="{recipe.result_item_name} ingredients"
+                    aria-expanded={isExpanded}
+                  >
+                    {#if isExpanded}
+                      <ChevronDown class="h-4 w-4 text-muted-foreground" />
+                    {:else}
+                      <ChevronRight class="h-4 w-4 text-muted-foreground" />
+                    {/if}
+                  </button>
+                {:else}
+                  <span class="w-8"></span>
+                {/if}
+                {romanNumerals[recipe.result_quality] ?? recipe.result_quality}
               </div>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
-          </div>
-          <div {...cellProps(canExpand, recipe.id)}>
-            {#if successChance === 0}
-              <span class="text-muted-foreground">—</span>
-            {:else}
-              <span class="font-mono {getSuccessChanceColor(successChance)}">
-                {successChance.toFixed(0)}%
-              </span>
-            {/if}
-          </div>
-          <div {...cellProps(canExpand, recipe.id)}>
-            {#if skillGain}
-              <span class="font-mono">
-                {formatRange(
-                  `${skillGain.min.toFixed(2)}%`,
-                  `${skillGain.max.toFixed(2)}%`,
-                )}
-              </span>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
+            </div>
+            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
+              <ItemLink
+                variant="reference"
+                fallback={Package}
+                itemId={recipe.result_item_id}
+                itemName={recipe.result_item_name}
+                tooltipHtml={recipe.result_tooltip_html}
+                imageAvailable={recipe.obtainabilityTree.visual_public_path}
+                quality={recipe.obtainabilityTree.quality}
+              />
+            </div>
+            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
+              {#if recipe.obtainabilityTree.recipe?.materials}
+                <div class="flex gap-3">
+                  {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
+                    <span class="inline-flex items-center gap-1">
+                      <ItemLink
+                        variant="reference"
+                        fallback={Package}
+                        itemId={mat.item_id}
+                        itemName={mat.item_name}
+                        tooltipHtml={mat.tooltip_html}
+                        imageAvailable={mat.visual_public_path}
+                        quality={mat.quality}
+                      />
+                      <span class="text-muted-foreground">
+                        ×{formatNumber(mat.amount)}
+                      </span>
+                    </span>
+                  {/each}
+                </div>
+              {:else}
+                <span class="text-muted-foreground">—</span>
+              {/if}
+            </div>
+            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
+              {#if successChance === 0}
+                <span class="text-muted-foreground">—</span>
+              {:else}
+                <span class="font-mono {getSuccessChanceColor(successChance)}">
+                  {successChance.toFixed(0)}%
+                </span>
+              {/if}
+            </div>
+            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
+              {#if skillGain}
+                <span class="font-mono">
+                  {formatRange(
+                    `${skillGain.min.toFixed(2)}%`,
+                    `${skillGain.max.toFixed(2)}%`,
+                  )}
+                </span>
+              {:else}
+                <span class="text-muted-foreground">—</span>
+              {/if}
+            </div>
           </div>
           {#if isExpanded && canExpand}
             <div class="bg-muted/20 p-4" style="grid-column: 1 / -1;">
@@ -475,6 +454,6 @@
           </div>
         {/if}
       </div>
-    </div>
+    </ScrollRegion>
   </section>
 </div>

@@ -45,6 +45,18 @@ import { formatNumber } from "#lib/utils/format.ts";
  * function that a column or `auto` can choose.
  */
 export const siteTableFeatures = tableFeatures({
+  columnMeta: {} as {
+    /** Bound long prose without imposing a fixed width on the grid track. */
+    wrap?: boolean;
+    /** Let multi-word headings break in dense comparison tables. */
+    wrapHeader?: boolean;
+    /** Align the value and the sortable or static header together. */
+    numeric?: boolean;
+    /** Place a second, independently sortable field below the leading name on phones. */
+    stackUnderName?: boolean;
+    /** Compact fixed width for short values with wrapping headings. */
+    phoneWidth?: number;
+  },
   coreReactivityFeature: storeReactivityBindings(),
   columnFacetingFeature,
   columnFilteringFeature,

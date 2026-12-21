@@ -92,6 +92,7 @@
     { id: "name", enableHiding: false, size: 80 },
     {
       id: "key",
+      meta: { wrap: true },
       minSize: 180,
       accessorFn: (row) => row.tool_or_key_name || "",
       getUniqueValues: (row) =>
@@ -104,7 +105,8 @@
     },
     {
       id: "gold",
-      size: 140,
+      meta: { numeric: true },
+      size: 112,
       accessorFn: (row) => {
         if (row.gold_min > 0 || row.gold_max > 0) {
           return row.gold_min === row.gold_max
@@ -117,11 +119,13 @@
     },
     {
       id: "item",
+      meta: { wrap: true },
       minSize: 200,
       accessorFn: (row) => row.item_reward_name || "",
     },
     {
       id: "chance",
+      meta: { numeric: true },
       size: 150,
       accessorFn: (row) => chestRewardChance(row),
       sortFn: "basic",
@@ -134,6 +138,7 @@
     { accessorKey: "respawn_time", size: 100 },
     {
       id: "zone",
+      meta: { wrap: true },
       minSize: 150,
       accessorFn: (row) => row.zone_name,
       getUniqueValues: (row) => [row.zone_id],
@@ -256,7 +261,7 @@
     {/if}
   {:else if cell.column.id === "gold"}
     {#if row.original.gold_min > 0 || row.original.gold_max > 0}
-      <span class="text-yellow-600 dark:text-yellow-400">
+      <span class="text-currency">
         {row.original.gold_min === row.original.gold_max
           ? formatNumber(row.original.gold_min)
           : formatRange(row.original.gold_min, row.original.gold_max)}

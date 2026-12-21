@@ -2,9 +2,9 @@
 
 ## Context
 
-`docs/game-bugs/` holds 11 Markdown reports with a README index and `evidence/` screenshots. The reports serve the game's developer and carry process records: save-file hashes, instrumentation notes and session timings. Five site pages warn about five of the defects, in six notes that use three looks: an `Alert` on the Druid class page, an amber box on skill pages, and plain paragraphs on the death, inventory and experience mechanics pages. Each note reaches its report only through an `Observed:` or `Runtime verification:` HTML comment.
+`docs/game-bugs/` holds 11 Markdown reports with a README index and `evidence/` screenshots. The reports serve the game's developer and carry process records: save-file hashes, instrumentation notes and session timings. Five direct report references remain across four route templates. The inventory guide references two separate defects. Both Experience and skill detail cite the veteran rank defect. See the reconciliation in tasks.md before migrating evidence.
 
-The site has no About page. The home page footer (`+page.svelte`, and `ClassicHome.svelte`) is where the site describes itself. Standalone pages enter search through the `page(...)` builder in `$lib/server/search/documents.ts` and the sitemap through `scripts/build-sitemap-manifest.mjs`.
+The shared SiteFooter already links to About from both home variants and other non-map pages. Add one Known Bugs link there. Standalone pages enter search through the `page(...)` builder in `$lib/server/search/documents.ts` and the sitemap through `scripts/build-sitemap-manifest.mjs`.
 
 ## Goals / Non-Goals
 
@@ -16,14 +16,14 @@ The site has no About page. The home page footer (`+page.svelte`, and `ClassicHo
 **Non-Goals:**
 
 - Reporting defects to the developer through another channel. The page is the record they can be pointed at.
-- Changing which defects exist or re-running reproductions. The migration moves the 11 reports as they stand, with their confirmed versions.
-- A site-wide footer. Only the home page footer gains the link.
+- Changing which defects exist or re-running reproductions. Preserve the version and build each report actually observed. Check current evidence separately.
+- Changes to the map shell or duplication of footer markup in home variants.
 
 ## Decisions
 
 ### A typed registry in the website, not Markdown
 
-The entries live in a TypeScript module, one object per defect: id, title, summary, affected players, workaround, steps, expected behaviour, cause, evidence images with captions, and the confirmed game version and Steam build. The page renders every entry. A note takes an entry id and fails type-checking when the id is unknown, so a removed entry cannot leave a note behind.
+The entries live in a TypeScript module, one object per defect: id, title, summary, affected players, workaround, steps, expected behaviour, cause, evidence images with captions, and the observed game version and Steam build, and the latest review with its evidence type and disposition. The page renders every entry. A note takes an entry id and fails type-checking when the id is unknown, so a removed entry cannot leave a note behind.
 
 Alternative: keep Markdown files and render them with a Markdown loader. This adds a dependency and a second content format to the site, and a note's link to a removed file would only fail at build time if extra tooling checked it.
 
@@ -41,7 +41,7 @@ The frame reuses the site's existing `Alert` component in one variant, so the no
 
 ### Evidence in the site's static assets
 
-Screenshots move to `website/static/images/game-bugs/` and keep their WebP files. The entry's caption replaces the report's evidence list.
+Screenshots move to `website/static/game-bugs/` and keep their WebP files. The pipeline replaces the entire generated images directory, so reviewed evidence lives alongside it and the release check compares the evidence tree separately. The entry's caption replaces the report's evidence list.
 
 ### Citations stay with the rule
 
@@ -55,9 +55,9 @@ A note sits beside the rule the defect changes, and that rule keeps its `Source:
 
 ## Migration Plan
 
-1. Add the registry with all 11 entries and their evidence, the page, and the component.
-2. Replace the six notes with the component.
-3. Link the page from the home page footer, the sitemap and search.
+1. Add the registry with the outstanding entries and their reviewed evidence, the page, and the component.
+2. Replace the verified warnings with the component and check the remaining affected rules.
+3. Link the page from the shared site footer, the sitemap and search.
 4. Update the two skills, `.agent/skills/project-documentation/SKILL.md` and `ARCHITECTURE.md`.
 5. Delete `docs/game-bugs/` once no file names it.
 

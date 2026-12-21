@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
@@ -80,7 +81,7 @@ const loadData = (): AltarsPageData & {
   });
 
   return {
-    altars,
+    altars: withLocations(db, "altar", altars),
     monsterImagePaths: getEntityImagePaths(
       db,
       "monster",

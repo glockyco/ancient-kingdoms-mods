@@ -10,10 +10,7 @@
 
 {#each parts as part, index (index)}
   {#if typeof part === "string"}
-    {part}{:else}<a
-      href={part.href}
-      class="text-blue-600 hover:underline dark:text-blue-400"
-    >
+    {part}{:else}<a href={part.href} class="reference-link">
       {part.label}
     </a>
   {/if}

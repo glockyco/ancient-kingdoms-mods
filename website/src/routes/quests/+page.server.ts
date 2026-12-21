@@ -1,3 +1,5 @@
+import { nameContexts } from "#lib/server/name-context.ts";
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
@@ -28,7 +30,9 @@ const loadData = async (): Promise<
   `,
     )
     .all() as Array<{ quest_id: string; name: string }>;
-  const rows = db.prepare("SELECT * FROM quests ORDER BY name").all() as Array<
+  const rows = db
+    .prepare("SELECT * FROM quests ORDER BY name, id")
+    .all() as Array<
     Omit<
       QuestListView,
       | "class_requirements"
@@ -41,8 +45,12 @@ const loadData = async (): Promise<
     kind: "requirements",
     entities: rows.map((row) => ({ kind: "quest", id: row.id })),
   });
+  const contexts = nameContexts(db, "quest");
   const quests: QuestListView[] = rows.map((q) => ({
     ...q,
+    name: contexts.has(q.id)
+      ? q.name + " (" + contexts.get(q.id) + ")"
+      : q.name,
     seasons: projectQuestSeasons(model, q.id),
     display_type: q.display_type ?? q.quest_type,
     is_main_quest: Boolean(q.is_main_quest),
@@ -61,7 +69,7 @@ const loadData = async (): Promise<
     ).size,
   }));
   return {
-    quests,
+    quests: withLocations(db, "quest", quests),
     giverImagePaths: getEntityImagePaths(
       db,
       "npc",

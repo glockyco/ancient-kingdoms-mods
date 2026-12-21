@@ -20,12 +20,8 @@
         fmt.atRank(share, skill.max_level),
         { decimals: 2, preserveNonzero: true },
       )} of each hit's damage after the target's defenses, Ward and
-      <a
-        href="/skills/mana_shield"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Mana Shield
-      </a>, rounded down, so a {formatNumber(EXAMPLE_HIT)}-damage hit heals {formatNumber(
+      <a href="/skills/mana_shield" class="reference-link"> Mana Shield </a>,
+      rounded down, so a {formatNumber(EXAMPLE_HIT)}-damage hit heals {formatNumber(
         lifetapFromHit(share, skill.max_level),
       )}{fmt.scalesWithRank(share, skill.max_level)
         ? ` at rank ${skill.max_level}`
@@ -33,24 +29,11 @@
         formatPercent(value, { decimals: 2, preserveNonzero: true }),
       )} Damage beyond the target's remaining Hit Points still counts. Lifetap healing
       bonuses, such as
-      <a
-        href="/skills/lich_shroud"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Lich Shroud
-      </a>'s, multiply the healing. See
-      <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#lifetap"
-      >
-        lifetap
-      </a>. The attacker's
-      <a
-        href={virtueHref("compassion")}
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Compassion
-      </a>
+      <a href="/skills/lich_shroud" class="reference-link"> Lich Shroud </a>'s,
+      multiply the healing. See
+      <a class="reference-link" href="/mechanics/combat#lifetap"> lifetap </a>.
+      The attacker's
+      <a href={virtueHref("compassion")} class="reference-link"> Compassion </a>
       blessing adds {bonusRange(compassionHealingBonus)} to the healing.
     </p>
   </div>

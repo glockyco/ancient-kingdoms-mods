@@ -54,7 +54,7 @@
       {/snippet}
     </ItemTooltipCard>
     <span
-      class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+      class="rounded-full bg-muted px-2 py-0.5 text-sm text-muted-foreground"
     >
       {typeLabel}
     </span>
@@ -71,7 +71,7 @@
           : ", "
         : ""}<a
         href={resolve("/npcs/[id]", { id: vendor.id })}
-        class="text-blue-600 hover:underline dark:text-blue-400"
+        class="reference-link"
       >
         {vendor.name}
       </a>{/each}.

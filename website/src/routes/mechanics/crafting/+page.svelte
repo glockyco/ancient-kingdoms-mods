@@ -81,12 +81,8 @@
         </li>
       </ul>
       <p>
-        See the <a
-          href="/recipes"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
-          recipe list
-        </a> for ingredients and results.
+        See the <a href="/recipes" class="reference-link"> recipe list </a> for ingredients
+        and results.
       </p>
       <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — Craft Station crafting checks output capacity and ingredients, then produces non-food results without a success roll; cooking is a separate success check. -->
       <ul class="list-disc space-y-1 pl-5">
@@ -95,32 +91,20 @@
           result.
         </li>
         <li>
-          Crafting at a <a
-            href="/items/craft_station"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          Crafting at a <a href="/items/craft_station" class="reference-link">
             Craft Station
           </a>
           consumes the materials and always produces the result.
         </li>
         <li>
-          <a
-            href="/professions/cooking"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            Cooking
-          </a>
+          <a href="/professions/cooking" class="reference-link"> Cooking </a>
           rolls for success after consuming ingredients.
           <!-- Source: server-scripts/UICraftingStation.cs:Craft — cooking is refused when GetSuccessProbCooking is below 0.1. -->
           The oven refuses a dish whose success chance is below 10%.
         </li>
         <li>
-          <a
-            href="/professions/alchemy"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            Alchemy
-          </a> requires a learned recipe and rolls for success.
+          <a href="/professions/alchemy" class="reference-link"> Alchemy </a> requires
+          a learned recipe and rolls for success.
         </li>
       </ul>
       <!-- Source: server-scripts/Player.cs:16424-16438,16507-16523 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
@@ -160,10 +144,7 @@
       <ul class="list-disc space-y-1 pl-5">
         <li>
           Put an augment and an equipment piece from your inventory into a
-          <a
-            href="/items/craft_station"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/craft_station" class="reference-link">
             Craft Station
           </a>.
         </li>
@@ -191,10 +172,7 @@
       <!-- Source: server-scripts/UINpcTrading.cs:382-400,448-466 and server-scripts/PlayerNpcTrading.cs:565-586 — the removal service lists carried and equipped items; its price depends on augment quality, and it needs space for the returned augment. -->
       <div class="space-y-2">
         <p>
-          An <a
-            href="/npcs?npcs.role_keys=is_augmenter"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          An <a href="/npcs?npcs.role_keys=is_augmenter" class="reference-link">
             augment-removal merchant
           </a>
           can detach an augment from carried or equipped gear.
@@ -265,7 +243,7 @@
       <Card.Description>
         Tip arrows with ore or a reagent to strengthen <a
           href="/skills/archer_shot"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           Archer Shot
         </a>.
@@ -283,19 +261,10 @@
           physical damage.
         </li>
         <li>
-          A <a
-            href="/classes/ranger"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Ranger
-          </a>
+          A <a href="/classes/ranger" class="reference-link"> Ranger </a>
           clicks a stack to ready it. A
-          <a
-            href="/mercenaries"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Ranger mercenary
-          </a> uses the stack you pick in its equipment window.
+          <a href="/mercenaries" class="reference-link"> Ranger mercenary </a> uses
+          the stack you pick in its equipment window.
         </li>
       </ul>
       <!-- Rows hold the six damage types and columns the five grades, so the grid fits a phone without scrolling. Wider screens get more room between cells. -->

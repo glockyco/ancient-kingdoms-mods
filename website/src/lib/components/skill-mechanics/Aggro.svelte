@@ -46,11 +46,6 @@
     />
   {/if}
   <p class="text-muted-foreground">
-    See <a
-      href="/mechanics/combat#threat"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      threat
-    </a>.
+    See <a href="/mechanics/combat#threat" class="reference-link"> threat </a>.
   </p>
 </div>

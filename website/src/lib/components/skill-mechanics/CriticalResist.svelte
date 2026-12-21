@@ -23,10 +23,7 @@
         : ""}, which reduces the extra damage from critical hits.
     </span>
     <span class="block">
-      See <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#critical-hits"
-      >
+      See <a class="reference-link" href="/mechanics/combat#critical-hits">
         critical damage reduction
       </a>.
     </span>
@@ -41,12 +38,7 @@
       Gear and buffs can add more, up to a total of 100%.
     </span>
     <span class="block">
-      An active <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href={virtueHref("honor")}
-      >
-        Honor
-      </a>
+      An active <a class="reference-link" href={virtueHref("honor")}> Honor </a>
       blessing adds {bonusRange(honorCriticalResistBonus)}.
     </span>
   </p>

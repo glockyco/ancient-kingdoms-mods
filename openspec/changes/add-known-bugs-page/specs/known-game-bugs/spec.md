@@ -6,13 +6,13 @@ Lets a player find every reproduced defect in Ancient Kingdoms itself, understan
 
 ## ADDED Requirements
 
-### Requirement: Every reproduced game defect has an entry on the Known Bugs page
+### Requirement: Every outstanding reproduced game defect has an entry on the Known Bugs page
 
-The site SHALL publish a Known Bugs page with one entry for each defect in the game itself that has been reproduced against a running game. A defect in this repository's data or code SHALL NOT appear there.
+The site SHALL publish a Known Bugs page with one entry for each defect in the game itself that has been reproduced against a running game and remains outstanding. A defect in this repository's data or code SHALL NOT appear there.
 
 #### Scenario: A reproduced defect is listed
 
-- **WHEN** a game defect has been reproduced and recorded
+- **WHEN** a game defect has been reproduced, recorded and remains outstanding
 - **THEN** the Known Bugs page shows an entry for it with its own anchor
 
 #### Scenario: A repository defect is not listed
@@ -62,7 +62,7 @@ A page that describes behaviour a known defect changes SHALL warn about it with 
 
 ### Requirement: Entries are rechecked on every game update
 
-On each game update, every entry SHALL be checked against the changed game code. An entry whose defect the update fixes SHALL be removed together with its notes. An entry whose defect remains SHALL show the new game version it was confirmed on.
+On each game update, every entry SHALL be checked against the changed game code. An entry whose defect the update fixes SHALL be removed together with its notes. An entry whose defect remains SHALL distinguish the build last reproduced in play from a later review of code or data.
 
 #### Scenario: An update fixes a defect
 
@@ -72,7 +72,7 @@ On each game update, every entry SHALL be checked against the changed game code.
 #### Scenario: An update leaves a defect in place
 
 - **WHEN** a game update does not change the defect's cause
-- **THEN** the entry's confirmed version names the new game version
+- **THEN** the entry identifies the new build and the evidence reviewed, and only a fresh reproduction advances the last observed version
 
 ### Requirement: Historical evidence keeps its real version
 

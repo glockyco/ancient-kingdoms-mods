@@ -10,7 +10,7 @@ describe("parseItemTooltip", () => {
     const parsed = parseItemTooltip(tooltipHtml);
 
     expect(parsed.titleColor).toBe("#0070dd");
-    expect(parsed.tooltipHtml).toBe(tooltipHtml);
+    expect(parsed.tooltipHtml).toBe(tooltipHtml.replace("#0070dd", "#409cff"));
   });
 
   test("leaves unmatched tooltip HTML unchanged", () => {

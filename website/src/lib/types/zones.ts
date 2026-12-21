@@ -42,9 +42,7 @@ export interface ZoneMonster extends RespawnInfo {
   gold_max: number | null;
   spawn_count: number;
   visual_public_path: string | null;
-  position_x: number | null;
-  position_y: number | null;
-  position_z: number | null;
+  hasMap: boolean;
 }
 
 /**

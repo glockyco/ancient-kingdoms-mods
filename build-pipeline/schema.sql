@@ -448,7 +448,6 @@ CREATE TABLE items (
     tooltip TEXT DEFAULT '',
     tooltip_html TEXT DEFAULT '',  -- Pre-rendered HTML tooltip
     tooltip_stat_fields TEXT NOT NULL DEFAULT '[]',  -- JSON: stat fields whose value tooltip_html states through a placeholder
-    comments TEXT DEFAULT '',
 
     -- Equipment properties
     slot TEXT,

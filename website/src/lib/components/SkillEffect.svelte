@@ -59,7 +59,7 @@
     >
       {#each parts(clause) as part, j (j)}{#if part.linked && entityHref}<a
             href={entityHref}
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {part.text}
           </a>{:else}{part.text}{/if}{/each}

@@ -33,19 +33,9 @@
   {/if}
   {#if type === "disarmable" && !compact}
     A Rogue with
-    <a
-      href="/skills/detect_traps"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Detect Traps
-    </a>
+    <a href="/skills/detect_traps" class="reference-link"> Detect Traps </a>
     or a Bard with
-    <a
-      href="/skills/sharp_senses"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Sharp Senses
-    </a>
+    <a href="/skills/sharp_senses" class="reference-link"> Sharp Senses </a>
     can disarm it. An active Rogue or Bard mercenary disarms it automatically.
   {/if}
   {#if details && type !== "wall_trap"}

@@ -214,9 +214,17 @@ function resolveMonsterSelection(
   monsterId: string,
   entityData: MapEntityData,
 ): ResolvedSelection {
-  const exactSpawn = entityData.monsters.find((m) => m.id === monsterId);
+  // Popup-only definitions have the template id. They must not shadow a
+  // positioned event marker or a visible spawn in another zone.
+  const exactSpawn = entityData.monsters.find(
+    (m) => m.id === monsterId && m.id !== m.monsterId,
+  );
   const monster =
-    exactSpawn ?? entityData.monsters.find((m) => m.monsterId === monsterId);
+    exactSpawn ??
+    entityData.monsters.find(
+      (m) => m.monsterId === monsterId && m.position !== null,
+    ) ??
+    entityData.monsters.find((m) => m.monsterId === monsterId);
 
   if (!monster) {
     return { popup: null, highlight: null };

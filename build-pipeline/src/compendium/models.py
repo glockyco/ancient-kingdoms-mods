@@ -422,7 +422,7 @@ class ItemData(BaseModel):
     cooldown_category: str | None = None
     icon_path: str = ""
     tooltip: str = ""
-    comments: str = ""
+    # Developer comments stay in the private export. They can name withheld items.
 
     # Consumable properties
     usage_health: int = 0

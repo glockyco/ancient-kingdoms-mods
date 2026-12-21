@@ -39,7 +39,7 @@
   <div class="min-w-0 text-sm">
     <a
       href={resolve("/npcs/[id]", { id: keeper.id })}
-      class="text-base font-semibold text-blue-600 hover:underline dark:text-blue-400"
+      class="text-base font-semibold reference-link"
     >
       {keeper.name}
     </a>
@@ -50,7 +50,7 @@
       <p>
         <a
           href={resolve("/zones/[id]", { id: keeper.zone_id })}
-          class="text-blue-600 hover:underline dark:text-blue-400"
+          class="reference-link"
         >
           {keeper.sub_zone_name ?? keeper.zone_name}
         </a>

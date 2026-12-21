@@ -1,6 +1,6 @@
 ## Context
 
-Iron Ore sent 213 worker queries including a repeated sequence of 105 identical SQL and parameter pairs. Pack 100 Arrows sent 145 with 71 repeated. The selection resolver and popup each assemble the same item model.
+Iron Ore sent 213 worker queries including a repeated sequence of 105 identical SQL and parameter pairs. Pack 100 Arrows sent 145 with 71 repeated. Before the reuse change the selection resolver and popup each assembled the same item model. The implementation now passes one model to the popup. See the matched comparison in tasks.md for the measured limits.
 
 ## Decisions
 

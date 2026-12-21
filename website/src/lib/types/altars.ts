@@ -106,5 +106,5 @@ export interface AltarListView {
 
 // Overview page data
 export interface AltarsPageData {
-  altars: AltarListView[];
+  altars: (AltarListView & { hasMap: boolean })[];
 }

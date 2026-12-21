@@ -73,12 +73,4 @@
     font-weight: 600;
     color: var(--foreground);
   }
-
-  .reference-body :global(a:not([class])) {
-    color: var(--reference-link);
-  }
-
-  .reference-body :global(a:not([class]):hover) {
-    text-decoration: underline;
-  }
 </style>

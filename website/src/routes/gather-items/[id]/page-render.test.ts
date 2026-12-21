@@ -5,6 +5,9 @@ import type { PageData } from "./$types";
 
 function createPageData(isFishingSpot: boolean): PageData {
   return {
+    title: isFishingSpot
+      ? "Calm Fishing Spot - Ancient Kingdoms"
+      : "Copper Ore (Mineral) - Ancient Kingdoms",
     resource: {
       id: isFishingSpot ? "calm_fishing_spot" : "copper_ore",
       name: isFishingSpot ? "Calm Fishing Spot" : "Copper Ore",

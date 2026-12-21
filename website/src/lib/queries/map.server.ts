@@ -1,3 +1,4 @@
+import { fishingSpotBaseId } from "#lib/utils/fishing-spot.ts";
 import { getDb } from "#lib/db.server.ts";
 /**
  * Server-side map queries using better-sqlite3 for prerendering.
@@ -239,17 +240,15 @@ function appendEventMonsterMarkers(
   const altarMethods = new Map<string, MethodView[]>();
   for (const method of model.methodViews.values()) {
     if (method.kind !== "kill" || !method.rooted) continue;
-    const event = method.detail.event_kind;
-    if (
-      typeof method.detail.parent_monster_spawn_id !== "string" &&
-      event !== "altar_final"
-    )
+    // A wave can be mapped even when its monsters award no loot.
+    const altarWave = typeof method.detail.altar_id === "string";
+    if (typeof method.detail.parent_monster_spawn_id !== "string" && !altarWave)
       continue;
     const monsterId = String(method.detail.monster_id);
     const definition = definitions.get(monsterId);
     if (!definition)
       throw new Error(`Missing monster marker definition: ${monsterId}`);
-    if (event === "altar_final") {
+    if (altarWave) {
       const methods = altarMethods.get(monsterId) ?? [];
       methods.push(method);
       altarMethods.set(monsterId, methods);
@@ -1119,13 +1118,6 @@ interface GatheringRow {
   drop_count: number;
 }
 
-function getGatheringSelectionGroupId(
-  id: string,
-  isFishingSpot: number,
-): string {
-  return isFishingSpot ? id.replace(/_[0-9a-f]{8}$/u, "") : id;
-}
-
 function loadGatheringSpawnsServer(
   db: Database.Database,
 ): GatheringMapEntity[] {
@@ -1177,10 +1169,9 @@ function loadGatheringSpawnsServer(
       zoneId: r.zone_id,
       zoneName: r.zone_name,
       resourceName: r.name,
-      selectionGroupId: getGatheringSelectionGroupId(
-        r.resource_id,
-        r.is_fishing_spot,
-      ),
+      selectionGroupId: r.is_fishing_spot
+        ? fishingSpotBaseId(r.resource_id)
+        : r.resource_id,
       level: r.level,
       respawnTime: r.respawn_time,
       toolRequiredId: r.tool_required_id,

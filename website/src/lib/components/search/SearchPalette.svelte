@@ -35,6 +35,7 @@
 
   $effect(() => {
     if (searchPalette.open) {
+      query = searchPalette.initialQuery;
       recent = loadRecentSearches();
       preloadSearchIndex();
     } else {

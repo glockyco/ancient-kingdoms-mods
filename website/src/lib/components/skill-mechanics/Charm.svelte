@@ -14,7 +14,7 @@
   <!-- Source: server-scripts/BardCharmSongSkill.cs:66-70 — ordinary Magic Resist roll without Accuracy, then +2.5 percentage points per higher target level and −0.02 per nonnegative Charisma, capped at 95%. -->
   <p class="text-muted-foreground">
     Charm uses the target's <a
-      class="text-blue-600 dark:text-blue-400 hover:underline"
+      class="reference-link"
       href="/mechanics/combat#avoidance"
     >
       Magic Resist roll
@@ -36,11 +36,6 @@
     </span>
   </p>
   <p class="text-muted-foreground">
-    See <a
-      href="/mechanics/bard#charm"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
-      Bard charm
-    </a>.
+    See <a href="/mechanics/bard#charm" class="reference-link"> Bard charm </a>.
   </p>
 </div>

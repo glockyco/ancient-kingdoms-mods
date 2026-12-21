@@ -1,3 +1,4 @@
+import { projectItemUsages } from "#lib/acquisition/projections.ts";
 import * as acquisition from "#lib/map/acquisition.ts";
 import Database from "better-sqlite3";
 import { afterAll, describe, expect, test, vi } from "vitest";
@@ -21,7 +22,7 @@ import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
 } from "#lib/acquisition/rules.ts";
-import { getMonsterSources } from "#lib/server/item-sources.ts";
+import { getMonsterSources, getItemSources } from "#lib/server/item-sources.ts";
 
 vi.mock("#lib/db.ts", () => ({
   query: async (sql: string, params: unknown[] = []) =>
@@ -31,14 +32,42 @@ const db = new Database("data/compendium.db", { readonly: true });
 afterAll(() => db.close());
 
 describe("compact map popups on canonical acquisition", () => {
-  test.each(["iron_ore", "pack_100_arrows"])(
+  test.each([
+    ["iron_ore", "resource"],
+    ["pack_100_arrows", "crafting"],
+    ["pack_25_arrows", "npc"],
+    ["festive_cookie", "npc"],
+    ["ferrymans_knot", "market_stall"],
+    ["valaarks_worldheart", null],
+    ["ashen_magus_armor_bonus_set", null],
+  ] as const)(
     "selection and popup share one acquisition traversal for %s",
-    async (id) => {
+    async (id, category) => {
       const expected = await loadItemPopupDetails(id);
+      expect(expected).not.toBeNull();
+      const independent = await loadBrowserAcquisition({
+        kind: "items",
+        itemIds: [id],
+      });
+      const locations = itemMapLocations(independent, id);
+      const uses = projectItemUsages(independent, id);
       const load = vi.spyOn(acquisition, "loadBrowserAcquisition");
       try {
         const selection = await resolveVirtualSelection("item", id);
-        expect(selection.highlight?.overrideGroups?.length).toBeGreaterThan(0);
+        expect(selection.popup).toEqual({ type: "item", id });
+        expect(selection.itemModel).toBeDefined();
+        expect(itemMapLocations(selection.itemModel!, id)).toEqual(locations);
+        expect(projectItemUsages(selection.itemModel!, id)).toEqual(uses);
+        if (category) {
+          expect(selection.highlight?.overrideGroups).toContainEqual(
+            expect.objectContaining({ category }),
+          );
+          expect(expected?.canFocus).toBe(true);
+        } else {
+          expect(locations).toHaveLength(0);
+          expect(selection.highlight).toBeNull();
+          expect(expected?.canFocus).toBe(false);
+        }
         expect(await loadItemPopupDetails(id, selection.itemModel)).toEqual(
           expected,
         );
@@ -48,6 +77,20 @@ describe("compact map popups on canonical acquisition", () => {
       }
     },
   );
+
+  test("Pack 100 Arrows retains its travelling vendor without inventing a fixed marker", async () => {
+    const selection = await resolveVirtualSelection("item", "pack_100_arrows");
+    const popup = await loadItemPopupDetails(
+      "pack_100_arrows",
+      selection.itemModel,
+    );
+    expect(popup?.vendors).toContainEqual(
+      expect.objectContaining({ npcId: "wandering_merchant" }),
+    );
+    expect(
+      selection.highlight?.overrideGroups?.flatMap((group) => group.ids),
+    ).not.toContain("wandering_merchant");
+  });
 
   test("Ferryman's Knot names the market as a source and can focus on its stalls", async () => {
     const popup = await loadItemPopupDetails("ferrymans_knot");
@@ -264,6 +307,36 @@ describe("compact map popups on canonical acquisition", () => {
     ).toBe(expected);
   });
 
+  test.each(["iron_ore", "black_pearl", "blue_dartfish"])(
+    "item and map agree on gathering evidence for %s",
+    async (id) => {
+      const sources = (await getItemSources(db, id)).gathers;
+      const popup = await loadItemPopupDetails(id);
+      expect(popup?.gatheringSources.length).toBeGreaterThan(0);
+      for (const source of popup!.gatheringSources) {
+        const row = sources.find((s) => s.resource_id === source.resourceId);
+        expect(source.odds).toEqual(row?.odds);
+        if (
+          source.odds.kind === "fishing" &&
+          source.fishingSourceRole !== "primary"
+        )
+          continue;
+        const detail = await loadGatheringPopupDetails(source.resourceId);
+        if (source.odds.kind === "fishing") {
+          const fish = detail.fishingOutcomes?.find((x) => x.itemId === id);
+          expect(fish).toMatchObject({
+            dropRateMin: source.odds.min,
+            dropRateMax: source.odds.max,
+          });
+        } else {
+          expect(detail.drops.find((x) => x.itemId === id)?.odds).toEqual(
+            source.odds,
+          );
+        }
+      }
+    },
+  );
+
   test("fishing popups retain bounded per-cast outcomes", async () => {
     const row = db
       .prepare(
@@ -277,6 +350,8 @@ describe("compact map popups on canonical acquisition", () => {
       popup.fishingOutcomes!.some((outcome) => outcome.kind === "primary_fish"),
     ).toBe(true);
     for (const outcome of popup.fishingOutcomes!) {
+      if (outcome.dropRateMin === null || outcome.dropRateMax === null)
+        throw new Error("Missing odds for " + outcome.label);
       expect(outcome.dropRateMin).toBeGreaterThanOrEqual(0);
       expect(outcome.dropRateMax).toBeGreaterThanOrEqual(outcome.dropRateMin);
       expect(outcome.dropRateMax).toBeLessThanOrEqual(1);

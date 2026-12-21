@@ -19,13 +19,15 @@ Ship a proven repair independently if gate automation is still under constructio
 
 | Order | Owner | Sequencing and release test |
 | --- | --- | --- |
-| 4 | [Design system](../consolidate-website-design-system/tasks.md) | Start the chart, keyboard and control fixes alongside P0. Read its final audit section before implementation. Dark first. Require readable transformed text and focus access before wholesale token work. |
-| 5 | [Selection lifetime](../reuse-map-selection-data/tasks.md) | Capture traces now. Integrate after step 1 so rejection and retry semantics agree. Test against step 2. Require one model per item selection and latest navigation wins. |
-| 6 | [Table navigation](../improve-reference-table-navigation/tasks.md) | Use the recovered catalog from step 1 and overflow conventions from step 4. Prove long names, level or selected stat, full SSR and restored filters. |
-| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../add-known-bugs-page/tasks.md) | Begin pack and source investigation immediately. Publish a warning only with appropriate evidence. Reconcile old reports before migrating. A missing runtime check blocks only the affected claim. |
-| 8 | [Profession links](../link-entities-to-profession-pages/tasks.md) and [list map links](../add-map-links-to-list-pages/tasks.md) | Independently classify eligible rows now. Verify probability labels with step 7 and map arrivals with step 2. Preserve filtered Back trips. |
-| 9 | [Zoom controls](../add-map-zoom-controls/tasks.md) and [error pages](../add-site-error-page/tasks.md) | Coordinate zoom with the settled drawer. HTTP error pages can proceed independently. Preserve statuses and working direct links. |
-| 10 | [Unique titles](../distinguish-detail-page-titles/tasks.md) | Recompute collisions from actual candidates. Require zero unresolved canonical collisions including home. Add the check to step 3. |
+| 4 | [Design system](../consolidate-website-design-system/tasks.md) | Keep dark first. Reuse the route matrix and permanent preview checks for focus, overflow, disclosures, static rows and popup recovery. Repeat the affected cases after the table layout change. |
+| 5 | [Selection lifetime](../reuse-map-selection-data/tasks.md) | Retain the single-model and late navigation tests. Warm Back traces show less work. Repeat full reloads without competing builds before making any cold-load claim, especially for Pack 100 Arrows. |
+| 6 | [Table navigation](../improve-reference-table-navigation/tasks.md) | Verify the stacked quality and pinned name beside level or a chosen stat with and without enhancement. Preserve shared links, stale preference recovery and the static page links. Then pilot Inventory returns. |
+| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../add-known-bugs-page/tasks.md) | Attempt and conditional odds, source coverage, ten reports and the repeated bag test are implemented locally. Keep purchase evidence open until a matching natural merchant offers the pack. Preserve uncertainty in the meantime. |
+| 8 | [Profession links](../link-entities-to-profession-pages/tasks.md) and [list map links](../add-map-links-to-list-pages/tasks.md) | Verified all recipe outputs and 49 overview pages. Keep the desktop width and mobile return journeys in preview. |
+| 9 | [Zoom controls](../add-map-zoom-controls/tasks.md) and [error pages](../add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
+| 10 | [Unique titles](../distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
+
+The local P1 implementation remains separate from production. Run the signed release check before promotion. After deployment verify recovery status, the published data projection, the source index and Known Bugs assets. Preserve the observed build separately from the review date on future game updates.
 
 ## P2 · Consolidate without changing answers
 

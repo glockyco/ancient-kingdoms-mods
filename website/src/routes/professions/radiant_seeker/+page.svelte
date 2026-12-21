@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -50,7 +51,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Radiant Seeker raises the Radiant Aether chance from 5% to 25%. Find ${formatNumber(data.resource.node_count)} Radiant Sparks across ${formatNumber(data.resource.zones.length)} zones and learn how Aether changes combat.`}
   path="/professions/radiant_seeker"
 />
@@ -150,7 +151,7 @@
       <div class="flex flex-wrap items-baseline gap-3">
         <label
           for="radiant-skill"
-          class="text-xs uppercase tracking-wider text-muted-foreground"
+          class="text-sm uppercase tracking-wider text-muted-foreground"
         >
           Radiant Seeker Skill
         </label>
@@ -217,10 +218,7 @@
       {#each data.resource.zones as zone (zone.zone_id)}
         <div class="space-y-1.5">
           <div class="flex items-baseline justify-between gap-3 text-sm">
-            <a
-              href="/zones/{zone.zone_id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/zones/{zone.zone_id}" class="reference-link">
               {zone.zone_name}
             </a>
             <span class="tabular-nums text-muted-foreground">
@@ -266,7 +264,7 @@
             <span>When Your Attack Scores a Critical Hit</span>
           </div>
           <span
-            class="pl-7 text-xs font-medium tabular-nums text-rose-500 sm:pl-0"
+            class="pl-7 text-sm font-medium tabular-nums text-rose-800 dark:text-rose-300 sm:pl-0"
           >
             15% activation
           </span>
@@ -288,7 +286,7 @@
             <span>When an Incoming Hit Is Lethal</span>
           </div>
           <span
-            class="pl-7 text-xs font-medium tabular-nums text-emerald-500 sm:pl-0"
+            class="pl-7 text-sm font-medium tabular-nums text-emerald-800 dark:text-emerald-300 sm:pl-0"
           >
             15% activation
           </span>
@@ -312,7 +310,9 @@
               Aether
             </span>
           </div>
-          <span class="pl-7 text-xs font-medium text-sky-500 sm:pl-0">
+          <span
+            class="pl-7 text-sm font-medium text-sky-800 dark:text-sky-300 sm:pl-0"
+          >
             Chance depends on the number of eligible Aether carriers
           </span>
         </div>

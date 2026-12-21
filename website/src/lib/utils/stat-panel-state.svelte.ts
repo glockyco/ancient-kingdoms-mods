@@ -1,7 +1,6 @@
 /* eslint-disable svelte/prefer-svelte-reactivity */
-/* eslint-disable svelte/no-navigation-without-resolve */
-import { afterNavigate, goto } from "$app/navigation";
-import { getNormalizedUrlSearch } from "#lib/utils/url.ts";
+import { afterNavigate } from "$app/navigation";
+import { getNormalizedUrlSearch, replacePageUrl } from "#lib/utils/url.ts";
 
 const URL_KEY = "statsPanel";
 
@@ -46,13 +45,10 @@ export function createStatPanelState(storageKey: string): { open: boolean } {
       // localStorage unavailable
     }
 
-    const url = new URL(window.location.href);
-    if (open) {
-      url.searchParams.set(URL_KEY, "1");
-    } else {
-      url.searchParams.delete(URL_KEY);
-    }
-    goto(url, { shallow: true, replace: true });
+    replacePageUrl((url) => {
+      if (open) url.searchParams.set(URL_KEY, "1");
+      else url.searchParams.delete(URL_KEY);
+    });
   });
 
   return {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
   import Package from "@lucide/svelte/icons/package";
   import { onMount, tick } from "svelte";
@@ -231,13 +232,22 @@
       id: `stat_${stat}`,
       accessorFn: (row) => list.itemStatValues[row.id]?.[stat] ?? 0,
       sortDescFirst: true,
+      meta: { phoneWidth: 102, wrapHeader: true },
       size: 120,
     })),
   );
 
   const columns = $derived<ColumnDef<ItemRow>[]>([
     {
+      accessorKey: "name",
+      meta: { wrap: true },
+      enableHiding: false,
+      sortFn: ITEMS_NAME_SORTING_FN,
+      minSize: 256,
+    },
+    {
       accessorKey: "quality",
+      meta: { stackUnderName: true },
       size: 120,
       filterFn: (row, columnId, filterValue: string[]) => {
         const value = row.getValue(columnId) as number;
@@ -245,18 +255,12 @@
         return filterValue.includes(String(value));
       },
     },
-    {
-      accessorKey: "name",
-      enableHiding: false,
-      sortFn: ITEMS_NAME_SORTING_FN,
-      minSize: 350,
-    },
     // Each stat chosen in the Stats filter shows its values beside the name.
     ...statColumns,
-    { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "level_required",
-      size: 100,
+      meta: { phoneWidth: 102 },
+      size: 132,
       filterFn: (
         row,
         columnId,
@@ -272,8 +276,10 @@
         return true;
       },
     },
+    { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "slot",
+      meta: { wrap: true },
       size: 160,
       filterFn: (row, columnId, filterValue: string[]) => {
         const value = row.getValue(columnId) as string | null;
@@ -283,7 +289,7 @@
     },
     {
       id: "class",
-      size: 250,
+      size: 216,
       enableSorting: false,
       accessorFn: (row) => (itemClassKeys[row.id] ?? []).join(", "),
       getUniqueValues: (row) => itemClassKeys[row.id] ?? [],
@@ -295,6 +301,7 @@
     },
     {
       id: "notes",
+      meta: { wrap: true },
       size: 150,
       enableSorting: false,
       accessorFn: (row) => getNotes(row),
@@ -397,7 +404,7 @@
   {#if cell.column.id === "quality"}
     {@const q = row.original.quality}
     <span
-      class="px-2 py-0.5 rounded text-xs font-medium text-white bg-quality-{QUALITY_IDS[
+      class="px-2 py-0.5 rounded text-sm font-medium text-white bg-quality-{QUALITY_IDS[
         q
       ]}"
     >
@@ -414,7 +421,6 @@
         fallback={Package}
         variant="reference"
         imageKind="icon"
-        class="whitespace-nowrap"
       />
       <SeasonIcons seasons={row.original.seasons} />
     </div>
@@ -613,6 +619,7 @@
       season: false,
     }}
     urlKey="items"
+    restoreFilters={restoreItemFilters}
     showPagination={true}
     showSearch={true}
     showColumnToggle={true}

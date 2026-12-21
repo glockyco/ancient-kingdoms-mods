@@ -25,10 +25,7 @@
         : "cannot exceed 80%"}. It applies only to physical hits.
     </span>
     <span class="block">
-      See <a
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-        href="/mechanics/combat#avoidance"
-      >
+      See <a class="reference-link" href="/mechanics/combat#avoidance">
         resistance and avoidance
       </a>
       for how level difference and Accuracy change the final chance.

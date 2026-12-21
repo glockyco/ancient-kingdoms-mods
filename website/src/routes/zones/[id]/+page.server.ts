@@ -83,7 +83,7 @@ export const load: PageServerLoad = async ({
     .prepare(
       `
     WITH zone_spawns AS (
-      SELECT ms.monster_id, ms.level, ms.position_x, ms.position_y, ms.position_z,
+      SELECT ms.monster_id, ms.level, ms.position_x, ms.position_y,
         'spawn:' || ms.id AS spawn_key,
         CASE WHEN st.id IS NOT NULL THEN 'summon' END AS special_spawn_type
       FROM monster_spawns ms
@@ -91,7 +91,7 @@ export const load: PageServerLoad = async ({
       WHERE ms.zone_id = ?
       UNION ALL
       SELECT k.monster_id, json_extract(member.value, '$.base_level'),
-        a.position_x, a.position_y, a.position_z, 'altar:' || a.id, 'altar'
+        a.position_x, a.position_y, 'altar:' || a.id, 'altar'
       FROM acquisition_kill_details k
       JOIN altars a ON a.id = k.altar_id
       JOIN json_each(a.waves) wave ON CAST(wave.key AS INTEGER) = k.wave_number
@@ -100,7 +100,7 @@ export const load: PageServerLoad = async ({
       WHERE a.zone_id = ?
       UNION ALL
       SELECT k.monster_id, target.level,
-        parent.position_x, parent.position_y, parent.position_z,
+        parent.position_x, parent.position_y,
         'placeholder:' || parent.id, 'placeholder'
       FROM acquisition_kill_details k
       JOIN monster_spawns parent ON parent.id = k.parent_monster_spawn_id
@@ -130,9 +130,7 @@ export const load: PageServerLoad = async ({
       MIN(ms.level) as level_min,
       MAX(ms.level) as level_max,
       COUNT(DISTINCT ms.spawn_key) as spawn_count,
-      MIN(ms.position_x) as position_x,
-      MIN(ms.position_y) as position_y,
-      MIN(ms.position_z) as position_z,
+      MAX(ms.position_x IS NOT NULL AND ms.position_y IS NOT NULL) AS hasMap,
       CASE
         WHEN MAX(ms.special_spawn_type = 'summon') THEN 'summon'
         WHEN MAX(ms.special_spawn_type = 'altar') THEN 'altar'
@@ -174,9 +172,7 @@ export const load: PageServerLoad = async ({
         level_min: number | null;
         level_max: number | null;
         spawn_count: number;
-        position_x: number | null;
-        position_y: number | null;
-        position_z: number | null;
+        hasMap: number;
         special_spawn_type: string | null;
       };
       // Use spawn level range if available, otherwise canonical level
@@ -199,9 +195,7 @@ export const load: PageServerLoad = async ({
         gold_min: m.gold_min,
         gold_max: m.gold_max,
         spawn_count: m.spawn_count,
-        position_x: m.position_x,
-        position_y: m.position_y,
-        position_z: m.position_z,
+        hasMap: Boolean(m.hasMap),
         no_respawn: !m.does_respawn,
         death_time: m.death_time,
         respawn_time: m.respawn_time,
@@ -232,7 +226,7 @@ export const load: PageServerLoad = async ({
      AND va.kind = 'primary'
     JOIN npc_spawns ns ON ns.npc_id = n.id
     WHERE ns.zone_id = ?
-    ORDER BY n.name
+    ORDER BY n.name, (ns.position_x IS NOT NULL AND ns.position_y IS NOT NULL) DESC, ns.id
   `,
     )
     .all(params.id) as Array<{

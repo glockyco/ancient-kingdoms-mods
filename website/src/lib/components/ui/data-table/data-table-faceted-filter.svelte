@@ -124,7 +124,7 @@
                 <span>{option.label}</span>
                 {#if facets?.get(option.value)}
                   <span
-                    class="ms-auto flex size-4 items-center justify-center font-mono text-xs"
+                    class="ms-auto flex min-w-5 items-center justify-center font-mono text-sm"
                   >
                     {formatNumber(facets.get(option.value)!)}
                   </span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Skull from "@lucide/svelte/icons/skull";
   import User from "@lucide/svelte/icons/user";
   import {
@@ -216,7 +217,7 @@
           Elite respawn timers range from 8 minutes to 2 hours. Boss timers
           range from 10 minutes to 8 hours (<a
             href="#bosses"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             see below
           </a>).
@@ -275,7 +276,10 @@
     </Card.Header>
     <Card.Content class="space-y-4">
       <!-- Source: server-scripts/Monster.cs:Start,SetRespawnBosses -->
-      <div class="overflow-x-auto text-sm text-muted-foreground">
+      <ScrollRegion
+        label="Boss timers after a restart"
+        class="text-sm text-muted-foreground"
+      >
         <table class="w-full border-collapse">
           <caption class="mb-2 text-left font-medium text-foreground">
             After a Server Restart
@@ -299,7 +303,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — boss corpse periods are 300 s, except Var'noth and Velkrax 120 s and Embermaw 60 s. -->
@@ -311,12 +315,7 @@
           You can pay a Renewal Sage to end a dungeon boss's respawn timer. Renewal
           does not kill its guards, guarantee its spawn roll, or let it appear outside
           its game-time window. See
-          <a
-            href="#renewal-sages"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            Renewal Sages
-          </a>.
+          <a href="#renewal-sages" class="reference-link"> Renewal Sages </a>.
         </li>
       </ul>
 
@@ -332,10 +331,7 @@
             >
               {#each bosses as boss, i (boss.id)}
                 <span class="max-w-full">
-                  <a
-                    href="/monsters/{boss.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/monsters/{boss.id}" class="reference-link">
                     {boss.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -347,7 +343,7 @@
                       ·
                     </span>{#if note.href}<a
                         href={note.href}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="reference-link"
                       >
                         {note.text}
                       </a>{:else}<span class="text-muted-foreground">
@@ -366,79 +362,81 @@
     <Card.Header>
       <Card.Title>Why a Boss Is Absent</Card.Title>
     </Card.Header>
-    <Card.Content class="overflow-x-auto">
-      <table class="w-full border-collapse text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="py-2 pr-4 text-left font-medium">Why It Is Absent</th>
-            <th class="py-2 text-left font-medium">Where to Check</th>
-          </tr>
-        </thead>
-        <tbody class="text-muted-foreground">
-          <!-- Source: server-scripts/Monster.cs:3168-3178,916-926 — a dead boss waits for its saved respawn deadline. -->
-          <tr class="border-b border-border/50">
-            <td class="py-2 pr-4">Its respawn timer has not ended.</td>
-            <td class="py-2">
-              <a href="#bosses" class="underline hover:text-foreground">
-                Boss Respawn Timers
-              </a>
-            </td>
-          </tr>
-          <!-- Source: server-scripts/Monster.cs:2417-2420 — respawn waits for the configured in-game time window. -->
-          <tr class="border-b border-border/50">
-            <td class="py-2 pr-4">Its spawn window is closed.</td>
-            <td class="py-2">
-              <a href="#spawn-windows" class="underline hover:text-foreground">
-                Day and Night Spawns
-              </a>
-            </td>
-          </tr>
-          <!-- Source: server-scripts/Monster.cs:2405-2411 — a failed appearance roll hides the monster and re-arms the timer. -->
-          <tr class="border-b border-border/50">
-            <td class="py-2 pr-4">Its rare-spawn roll failed.</td>
-            <td class="py-2">
-              <a href="#rare-spawns" class="underline hover:text-foreground">
-                Rare Spawns
-              </a>
-            </td>
-          </tr>
-          <!-- Source: server-scripts/Monster.cs:SetRespawnBosses — rare bosses wait a new full interval after restart when their saved timer is already due. -->
-          <tr class="border-b border-border/50">
-            <td class="py-2 pr-4">
-              It is a rare boss waiting for its first roll after a server
-              restart.
-            </td>
-            <td class="py-2">
-              <a
-                href="#bosses"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                Boss Respawn Timers
-              </a>
-            </td>
-          </tr>
-          <!-- Source: server-scripts/SummonMonster.cs:Update,AreAllPlaceholdersDead — after the summon dies the game must observe a living guard followed by the whole fixed group dead together. -->
-          <tr class="border-b border-border/50">
-            <td class="py-2 pr-4">Its guards need to be killed again.</td>
-            <td class="py-2">
-              <a href="#summons" class="underline hover:text-foreground">
-                Kill-Triggered Summons
-              </a>
-            </td>
-          </tr>
-          <!-- Source: server-scripts/Monster.cs:1800-1815,1957-1974 — a monster can return home and reset health rather than die. -->
-          <tr>
-            <td class="py-2 pr-4">
-              It chased too far, returned home, and reset to full Hit Points.
-            </td>
-            <td class="py-2">
-              <a href="#leashing" class="underline hover:text-foreground">
-                Chase Limits and Resets
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <Card.Content>
+      <ScrollRegion label="Reasons a boss is absent">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-border">
+              <th class="py-2 pr-4 text-left font-medium">Why It Is Absent</th>
+              <th class="py-2 text-left font-medium">Where to Check</th>
+            </tr>
+          </thead>
+          <tbody class="text-muted-foreground">
+            <!-- Source: server-scripts/Monster.cs:3168-3178,916-926 — a dead boss waits for its saved respawn deadline. -->
+            <tr class="border-b border-border/50">
+              <td class="py-2 pr-4">Its respawn timer has not ended.</td>
+              <td class="py-2">
+                <a href="#bosses" class="underline hover:text-foreground">
+                  Boss Respawn Timers
+                </a>
+              </td>
+            </tr>
+            <!-- Source: server-scripts/Monster.cs:2417-2420 — respawn waits for the configured in-game time window. -->
+            <tr class="border-b border-border/50">
+              <td class="py-2 pr-4">Its spawn window is closed.</td>
+              <td class="py-2">
+                <a
+                  href="#spawn-windows"
+                  class="underline hover:text-foreground"
+                >
+                  Day and Night Spawns
+                </a>
+              </td>
+            </tr>
+            <!-- Source: server-scripts/Monster.cs:2405-2411 — a failed appearance roll hides the monster and re-arms the timer. -->
+            <tr class="border-b border-border/50">
+              <td class="py-2 pr-4">Its rare-spawn roll failed.</td>
+              <td class="py-2">
+                <a href="#rare-spawns" class="underline hover:text-foreground">
+                  Rare Spawns
+                </a>
+              </td>
+            </tr>
+            <!-- Source: server-scripts/Monster.cs:SetRespawnBosses — rare bosses wait a new full interval after restart when their saved timer is already due. -->
+            <tr class="border-b border-border/50">
+              <td class="py-2 pr-4">
+                It is a rare boss waiting for its first roll after a server
+                restart.
+              </td>
+              <td class="py-2">
+                <a href="#bosses" class="reference-link">
+                  Boss Respawn Timers
+                </a>
+              </td>
+            </tr>
+            <!-- Source: server-scripts/SummonMonster.cs:Update,AreAllPlaceholdersDead — after the summon dies the game must observe a living guard followed by the whole fixed group dead together. -->
+            <tr class="border-b border-border/50">
+              <td class="py-2 pr-4">Its guards need to be killed again.</td>
+              <td class="py-2">
+                <a href="#summons" class="underline hover:text-foreground">
+                  Kill-Triggered Summons
+                </a>
+              </td>
+            </tr>
+            <!-- Source: server-scripts/Monster.cs:1800-1815,1957-1974 — a monster can return home and reset health rather than die. -->
+            <tr>
+              <td class="py-2 pr-4">
+                It chased too far, returned home, and reset to full Hit Points.
+              </td>
+              <td class="py-2">
+                <a href="#leashing" class="underline hover:text-foreground">
+                  Chase Limits and Resets
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </ScrollRegion>
     </Card.Content>
   </Card.Root>
 
@@ -605,8 +603,9 @@
           A single wait can be shorter or longer.
         </p>
       {/if}
-      <div
-        class="max-h-96 overflow-x-auto overflow-y-auto rounded border border-border/50"
+      <ScrollRegion
+        label="Rare spawn locations and chances"
+        class="max-h-96 overflow-y-auto rounded border border-border/50"
       >
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -654,7 +653,7 @@
                   {#each rare.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {zone.name}
                     </a>
@@ -675,7 +674,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
   </Card.Root>
 
@@ -818,7 +817,7 @@
         <p class="text-sm font-medium text-foreground">
           Chance that the rare is up after a number of rolls
         </p>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Rare spawn chance by number of rolls">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -843,7 +842,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         {#if data.rareSpawns[0]}
           <p class="text-sm">Odds for {data.rareSpawns[0].name}:</p>
           <Calculation
@@ -853,7 +852,7 @@
       </div>
 
       {#if data.renewalSages.length > 0}
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Renewal Sage fees">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -866,10 +865,7 @@
               {#each data.renewalSages as sage (sage.id)}
                 <tr class="border-b border-border/50 hover:bg-muted/30">
                   <td class="py-2 pr-4">
-                    <a
-                      href="/zones/{sage.dungeon_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/zones/{sage.dungeon_id}" class="reference-link">
                       {sage.dungeon_name}
                     </a>
                   </td>
@@ -883,7 +879,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <!-- Source: server-scripts/Npc.cs:InteractNpc; UINpcTrading.cs:CalculatePurchaseItemPrice -->
         <p class="text-sm text-muted-foreground">
           Base fees are before your Charisma discount of up to 25%. See
@@ -926,7 +922,7 @@
           home.
         </span>
       </p>
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Day and night spawn windows">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -952,7 +948,7 @@
                   {#each monster.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {zone.name}
                     </a>
@@ -971,22 +967,14 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:2413-2416 — Halloween monsters additionally only respawn while the Halloween event is active. -->
-        <a
-          href="/monsters/pumpkin_head"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/monsters/pumpkin_head" class="reference-link">
           Pumpkin Head
         </a>
         and
-        <a
-          href="/monsters/witch"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Witch
-        </a>
+        <a href="/monsters/witch" class="reference-link"> Witch </a>
         also need the Halloween event to be active.
       </p>
     </Card.Content>
@@ -1206,7 +1194,7 @@
           guards respawn
         </p>
       </div>
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Kill-triggered summons">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -1240,7 +1228,7 @@
                 <td class="py-2 pr-4">
                   {#if trigger.zone_id}<a
                       href="/zones/{trigger.zone_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {trigger.zone_name}
                     </a>{:else}Unknown{/if}
@@ -1248,10 +1236,7 @@
                 <td class="py-2 pr-4">
                   {#each trigger.guards as guard, i (guard.id)}
                     {i > 0 ? ", " : ""}{formatNumber(guard.count)}
-                    <a
-                      href="/monsters/{guard.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/monsters/{guard.id}" class="reference-link">
                       {guard.name}
                     </a>
                     {guard.count === 1 ? "guard" : "guards"}
@@ -1270,7 +1255,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Card.Content>
   </Card.Root>
 
@@ -1349,17 +1334,11 @@
           <span class="block">
             <span class="font-medium text-foreground">On death:</span>
             a
-            <a
-              href="/monsters/large_shade_beast"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/monsters/large_shade_beast" class="reference-link">
               Large Shade Beast
             </a>
             always leaves a
-            <a
-              href="/monsters/keeper_remnant"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/monsters/keeper_remnant" class="reference-link">
               Keeper Remnant
             </a>
             at its corpse. The Keeper Remnant never respawns.
@@ -1368,10 +1347,7 @@
         <li>
           <!-- Source: server-scripts/EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; AvatarEventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; DefaultEvent.cs:SummonMonsters; AvatarEvent.cs:SummonMonsters; Monster.cs:EventRespawnTimeElapsed; website/data/compendium.db:altars,monsters — activation consumes the required item, events spawn waves, and their monsters have respawn disabled. -->
           <span class="font-medium text-foreground">Altar events:</span>
-          <a
-            href="/altars"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/altars" class="reference-link">
             Forgotten Altars, the Altar of War, and the Ancient Altar
           </a>
           spawn their monsters in waves when a player activates the event with the

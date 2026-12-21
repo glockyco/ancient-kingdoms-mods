@@ -2,7 +2,6 @@ import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
-import { loadBestPickaxe } from "#lib/server/item-sources.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import type { MethodView } from "#lib/acquisition/types.ts";
 import {
@@ -11,12 +10,10 @@ import {
   groupItemSourceSummaries,
   type ItemSourceSummary,
 } from "#lib/server/item-source-summary.ts";
-import { summarizePrimaryRewards } from "#lib/utils/primary-rewards.ts";
 import {
-  BASELINE_ASSUMPTIONS,
-  calculateMethodProbabilities,
-} from "#lib/acquisition/rules.ts";
-
+  commonItemProbability,
+  summarizePrimaryRewards,
+} from "#lib/utils/primary-rewards.ts";
 export const prerender = true;
 
 interface OreZone {
@@ -193,25 +190,6 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     list.push(method);
     methodsByResource.set(method.detail.resource_id, list);
   }
-  const bestPickaxe = loadBestPickaxe(db);
-  const gemOutcomesByMethod = new Map(
-    [...oreAcquisition.methodViews.values()].map((method) => {
-      const row = oreAcquisition.methods.get(method.methodId);
-      if (!row) throw new Error(`Missing mineral method ${method.methodId}`);
-      return [
-        method.methodId,
-        calculateMethodProbabilities(oreAcquisition.rows, row, method.detail, {
-          assumptions: {
-            ...BASELINE_ASSUMPTIONS,
-            scenario: "entered",
-            professionFraction: 1,
-            toolQuality: 4,
-            toolSuccessBonus: bestPickaxe.successBonus,
-          },
-        }),
-      ] as const;
-    }),
-  );
   const ores: MiningOre[] = rawOres.map((ore) => {
     const methods = methodsByResource.get(ore.id) ?? [];
     const primaryRewards = summarizePrimaryRewards(methods, oreItems);
@@ -226,25 +204,15 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     ) as { count: number };
     const gemIds = new Set(
       methods.flatMap((method) =>
-        (gemOutcomesByMethod.get(method.methodId) ?? []).flatMap((result) =>
-          result.target.kind === "item" && !primaryIds.has(result.target.itemId)
+        method.probabilityResults.flatMap((result) =>
+          result.event === "successful_gather" &&
+          result.target.kind === "item" &&
+          !primaryIds.has(result.target.itemId)
             ? [result.target.itemId]
             : [],
         ),
       ),
     );
-    const probability = (method: MethodView, itemId: string) => {
-      const outcomes = (gemOutcomesByMethod.get(method.methodId) ?? []).filter(
-        (result) =>
-          result.target.kind === "item" &&
-          result.target.itemId === itemId &&
-          result.event === "attempt",
-      );
-      if (!outcomes.length) return 0;
-      return outcomes.some((result) => result.probability === null)
-        ? null
-        : outcomes.reduce((sum, result) => sum + result.probability!, 0);
-    };
     const gems: OreGem[] = [...gemIds]
       .map((itemId) => {
         const item = oreItems[itemId];
@@ -254,12 +222,7 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
           item_name: item.name,
           quality: item.quality,
           tooltip_html: item.tooltip_html,
-          chance: (() => {
-            const values = [
-              ...new Set(methods.map((method) => probability(method, itemId))),
-            ];
-            return values.length === 1 ? values[0] : null;
-          })(),
+          chance: commonItemProbability(methods, itemId, "successful_gather"),
         };
       })
       .sort((a, b) => a.item_name.localeCompare(b.item_name));

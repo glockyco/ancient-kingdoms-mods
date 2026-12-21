@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
@@ -31,7 +32,7 @@ interface HerbalismPageData {
     achievement_id: string;
     achievement_name: string;
   };
-  resources: HerbalismResource[];
+  resources: (HerbalismResource & { hasMap: boolean })[];
   resourceCounts: TierCount[];
   xpByTier: TierXp[];
 }
@@ -101,7 +102,7 @@ export const load: PageServerLoad = (): HerbalismPageData => {
 
   return {
     profession,
-    resources,
+    resources: withLocations(db, "resource", resources),
     resourceCounts,
     xpByTier,
   };

@@ -6,6 +6,7 @@ import { queryAcquisitionRows } from "./queries";
 import { assembleAcquisitionModel } from "./assemble";
 import { publicAcquisitionFingerprint } from "./fingerprint";
 import {
+  projectDefinitionInspection,
   projectItemSeasons,
   projectItemSources,
   projectMethodSeasons,
@@ -17,6 +18,70 @@ import { itemDescription } from "../server/meta-description";
 import type { Item } from "../queries/items";
 
 describe("canonical model over the built database", () => {
+  it("keeps every visible pack definition consistent with vendor and recipe deliveries", async () => {
+    const db = new Database(DB_SOURCE_PATH, { readonly: true });
+    try {
+      const ids = db
+        .prepare<[], { id: string }>(
+          "SELECT id FROM items WHERE item_type='pack'",
+        )
+        .all()
+        .map((row) => row.id);
+      expect(ids).toContain("pack_100_arrows");
+      const execute: AcquisitionQuery = async (sql, params) =>
+        db.prepare<unknown[], Record<string, unknown>>(sql).all(...params);
+      const model = assembleAcquisitionModel(
+        await queryAcquisitionRows(execute, { kind: "items", itemIds: ids }),
+      );
+      const delivery = db.prepare<
+        [string, string],
+        {
+          item_id: string;
+          amount_min: number;
+          amount_max: number;
+          batch: number;
+          method: string;
+        }
+      >(`
+        SELECT o.item_id, o.amount_min, o.amount_max, 1 AS batch, 'vendor' AS method
+        FROM acquisition_vendor_details v JOIN acquisition_outputs o ON o.method_id=v.id
+        WHERE v.offered_item_id=? AND o.withheld=0
+        UNION ALL
+        SELECT o.item_id, o.amount_min, o.amount_max, r.result_amount, 'recipe'
+        FROM acquisition_recipe_details r JOIN acquisition_outputs o ON o.method_id=r.id
+        WHERE r.declared_result_item_id=? AND o.withheld=0
+      `);
+      for (const id of ids) {
+        const { fixedContents } = projectDefinitionInspection(model, id);
+        expect(fixedContents, id).toHaveLength(1);
+        const [content] = fixedContents;
+        if (content.withheld) continue;
+        if (content.amount.kind !== "exact")
+          throw new Error("Missing fixed pack quantity for " + id);
+        const outputs = delivery.all(id, id);
+        if (id === "pack_100_arrows") {
+          expect(content).toMatchObject({
+            itemId: "arrow",
+            amount: { value: 100 },
+          });
+          expect(new Set(outputs.map((row) => row.method))).toEqual(
+            new Set(["recipe", "vendor"]),
+          );
+        }
+        for (const row of outputs) {
+          const expected = content.amount.value * row.batch;
+          expect(row, id).toMatchObject({
+            item_id: content.itemId,
+            amount_min: expected,
+            amount_max: expected,
+          });
+        }
+      }
+    } finally {
+      db.close();
+    }
+  });
+
   it("projects market-only and shelf lots with their actual prices and chances", async () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {

@@ -19,7 +19,7 @@ def seed_required_foreign_keys(conn):
 
 
 class ItemCosmeticFieldTests(unittest.TestCase):
-    def test_load_items_preserves_comments(self):
+    def test_load_items_excludes_private_comments(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             export_dir = root / "exported-data"
@@ -47,13 +47,14 @@ class ItemCosmeticFieldTests(unittest.TestCase):
             try:
                 load_items(conn, export_dir)
 
-                row = conn.execute(
-                    "SELECT comments FROM items WHERE id = 'soul_ember'"
-                ).fetchone()
+                fields = {row[1] for row in conn.execute("PRAGMA table_info(items)")}
+                self.assertNotIn("comments", fields)
+                self.assertEqual(
+                    conn.execute("SELECT name FROM items").fetchall(), [("Soul Ember",)]
+                )
+                self.assertNotIn(b"Used to buy skins", conn.serialize())
             finally:
                 conn.close()
-
-        self.assertEqual(row, ("Used to buy skins in Skin Vendor",))
 
     def test_load_items_preserves_authoritative_cosmetic_flags_and_costume_type(self):
         with tempfile.TemporaryDirectory() as tmp:

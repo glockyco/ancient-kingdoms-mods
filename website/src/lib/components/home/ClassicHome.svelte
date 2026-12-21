@@ -269,7 +269,7 @@
             <span class="text-sm font-medium group-hover:underline">
               {entry.title}
             </span>
-            <span class="ml-auto text-xs tabular-nums text-muted-foreground">
+            <span class="ml-auto text-sm tabular-nums text-muted-foreground">
               {formatNumber(entry.count)}
             </span>
           </a>
@@ -305,7 +305,7 @@
 
 {#snippet sectionLabel(label: string)}
   <p
-    class="mb-4 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+    class="mb-4 text-sm font-semibold tracking-[0.08em] text-muted-foreground uppercase"
   >
     {label}
   </p>

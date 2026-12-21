@@ -37,6 +37,12 @@ public class NpcExporter : BaseExporter
             if (npc == null || string.IsNullOrEmpty(npc.name))
                 continue;
 
+            var isTemplate = npc.gameObject == null || !npc.gameObject.scene.IsValid();
+            // Ambient copies roll their own name and appearance after world entry.
+            // Only the prefab represents a persistent catalog identity (see RollData below).
+            if (!isTemplate && npc.TryCast<Il2Cpp.AmbientAdventurer>() != null)
+                continue;
+
             var sanitizedName = SanitizeId(npc.name);
             if (!npcsByName.ContainsKey(sanitizedName))
             {
@@ -44,7 +50,6 @@ public class NpcExporter : BaseExporter
             }
             npcsByName[sanitizedName].Add(npc);
 
-            var isTemplate = npc.gameObject == null || !npc.gameObject.scene.IsValid();
             if (isTemplate)
                 templateCount++;
             else

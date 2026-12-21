@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { skillTitle } from "#lib/seo/title.ts";
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { resolve } from "$app/paths";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -249,7 +252,7 @@
 </script>
 
 <Seo
-  title={`${skill.name} - Ancient Kingdoms`}
+  title={skillTitle(skill.name, data.nameContext)}
   description={data.description}
   path={`/skills/${skill.id}`}
 />
@@ -266,24 +269,29 @@
   <!-- Header -->
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{skill.name}</h1>
+      <h1 class="text-3xl font-bold">
+        {skill.name}{#if data.nameContext}
+          <span class="text-xl font-medium text-muted-foreground">
+            {` (${data.nameContext})`}
+          </span>{/if}
+      </h1>
       {#if skill.is_spell}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
         >
           Spell
         </span>
       {/if}
       {#if skill.is_veteran}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
         >
           Veteran
         </span>
       {/if}
       {#if skill.is_pet_skill}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
         >
           Targets Pets
         </span>
@@ -291,28 +299,28 @@
       <!-- Source: server-scripts/AreaBuffSkill.cs:Apply, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting branches require a player caster. -->
       {#if skill.is_mercenary_skill && !data.usedByPets.some((pet) => pet.is_mercenary)}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Targets Mercenaries
         </span>
       {/if}
       {#if skill.followup_default_attack}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
         >
           Weapon Strike
         </span>
       {/if}
       {#if skill.is_decrease_resists_skill}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
         >
           Bypasses Debuff Immunity
         </span>
       {/if}
       {#if skill.is_teleport}
         <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Teleport
         </span>
@@ -359,10 +367,7 @@
           Double XP buffs do not stack, and an Elixir of Enlightened Learning
           cannot be used during {seasonInSentence(data.season)}.
         </p>
-        <a
-          href={seasonHref(data.season)}
-          class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href={seasonHref(data.season)} class="inline-block reference-link">
           How Seasonal Events Work
         </a>
       </Card.Content>
@@ -382,15 +387,12 @@
               ? ""
               : index === virtue.shrineZones.length - 1
                 ? " and "
-                : ", "}<a
-              href="/zones/{zone.id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+                : ", "}<a href="/zones/{zone.id}" class="reference-link">
               {zone.name}
             </a>{/each}. It lasts 3 hours online, and its strength follows your
           rank in {virtue.name}.
         </p>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Virtue ranks">
           <table class="w-full text-left">
             <thead class="text-muted-foreground">
               <tr>
@@ -415,11 +417,8 @@
               {/each}
             </tbody>
           </table>
-        </div>
-        <a
-          href={virtueHref(virtue.id)}
-          class="inline-block text-blue-600 hover:underline dark:text-blue-400"
-        >
+        </ScrollRegion>
+        <a href={virtueHref(virtue.id)} class="inline-block reference-link">
           How {virtue.name} Works
         </a>
       </Card.Content>
@@ -539,6 +538,18 @@
             {@html convertTooltip(data.gameTooltip)}
           </div>
         {/if}
+        {#if skill.id === "shadowstrike"}
+          <GameBugNote id="shadowstrike">
+            The game tooltip overstates the offhand contribution. Use the
+            calculated effect above.
+          </GameBugNote>
+        {:else if skill.id === "light_of_the_heavens"}
+          <GameBugNote id="cleric-healing" />
+        {:else if skill.id === "resurrection"}
+          <GameBugNote id="resurrection" />
+        {:else if skill.id === "slam"}
+          <GameBugNote id="guide-timing" />
+        {/if}
       </Card.Content>
     </Card.Root>
   {/if}
@@ -561,7 +572,7 @@
               <dd class="font-medium">
                 <a
                   href="/mechanics/character#skills-and-specializations"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.tier === 1 || skill.tier === 3 ? 2 : 1} Tier {skill.tier}
                   {skill.tier === 1 || skill.tier === 3 ? "skills" : "skill"}
@@ -603,7 +614,7 @@
               <dd class="font-medium">
                 <a
                   href="/skills/{skill.prerequisite_skill_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.prerequisite_skill_name ?? skill.prerequisite_skill_id}
                 </a>
@@ -621,7 +632,7 @@
               <dd class="font-medium">
                 <a
                   href="/skills/{skill.prerequisite2_skill_id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   {skill.prerequisite2_skill_name ??
                     skill.prerequisite2_skill_id}
@@ -645,18 +656,13 @@
         </dl>
         {#if losesVeteranPoints}
           <!-- Source: server-scripts/PlayerSkills.cs:2525-2535,2593-2637,3255-3258,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
-          <!-- Runtime verification: docs/game-bugs/two-point-veteran-skills-lose-points-and-progression.md -->
-          <p
-            class="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-          >
+          <GameBugNote id="veteran-points">
             Each rank costs {formatNumber(skill.required_skill_points)} veteran points,
-            but a game defect counts it as 1 point toward your Veteran Level and the
-            next veteran point's experience cost. A token reset refunds 1 point per
-            rank, so each reset loses {formatNumber(
-              skill.required_skill_points - 1,
-            )}
+            but the game counts it as 1 point toward your Veteran Level and the next
+            veteran point's experience cost. A token reset refunds 1 point per rank,
+            so each reset loses {formatNumber(skill.required_skill_points - 1)}
             {skill.required_skill_points - 1 === 1 ? "point" : "points"} per rank.
-          </p>
+          </GameBugNote>
         {/if}
       </Card.Content>
     </Card.Root>
@@ -692,10 +698,7 @@
                 <dt class="text-muted-foreground">Scroll Cooldown</dt>
                 <dd class="font-medium">
                   {fmt.formatSeconds(item.cooldown)}
-                  <a
-                    href="/items/{item.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/items/{item.id}" class="reference-link">
                     {item.name}
                   </a>
                 </dd>
@@ -743,10 +746,7 @@
               <p>
                 {#if skill.player_classes.length === 0 && facts.usedByMercenary}The
                   mercenary's{/if}
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#cast-speed"
-                >
+                <a class="reference-link" href="/mechanics/combat#cast-speed">
                   Spell Casting Haste
                 </a>
                 shortens the cast by its percentage, so 20% Spell Casting Haste turns
@@ -765,20 +765,14 @@
             {/if}
             {#if timingModels.has("player_auto")}
               <p>
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#attack-speed"
-                >
+                <a class="reference-link" href="/mechanics/combat#attack-speed">
                   Haste
                 </a> shortens the wait between your auto attacks.
               </p>
             {/if}
             {#if hasteCooldownCasters}
               <p>
-                <a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                  href="/mechanics/combat#haste"
-                >
+                <a class="reference-link" href="/mechanics/combat#haste">
                   Haste
                 </a>
                 shortens this skill's cooldown for {hasteCooldownCasters}.
@@ -925,7 +919,7 @@
         </dl>
         {#if skill.is_balance_health}
           <div class="mt-3 space-y-1 text-sm">
-            <p class="text-green-600 dark:text-green-400">
+            <p class="text-green-700 dark:text-green-400">
               <!-- Source: server-scripts/AreaHealSkill.cs:Apply — isBalanceHealth averages the health percentages of the caster and living, visible players and pets in range without a party restriction. -->
               Sets you and every living, visible player, companion and mercenary within
               range to their average health percentage, whether in your party or not.
@@ -1066,7 +1060,7 @@
                 {#if skill.pet_id && skill.pet_name}
                   <a
                     href={petHref(skill.pet_id, skill.pet_is_mercenary)}
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {skill.pet_name}
                   </a>
@@ -1087,10 +1081,7 @@
               same rank, up to their own maximums:
               {#each data.familiarSkills as familiarSkill, index (familiarSkill.id)}
                 {index > 0 ? ", " : ""}
-                <a
-                  href="/skills/{familiarSkill.id}"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/skills/{familiarSkill.id}" class="reference-link">
                   {familiarSkill.name}
                 </a>
                 (maximum rank {familiarSkill.max_level}){index ===
@@ -1136,7 +1127,7 @@
                   data.categorySkills.length - 1
                     ? " or "
                     : ", "}{/if}<a
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                   href={resolve("/skills/[id]", { id: other.id })}
                 >
                   {other.name}
@@ -1152,7 +1143,7 @@
               one of these effects.
             {/if}
             <a
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
               href={resolve("mechanics/combat#duration-and-stacking")}
             >
               How Effects Stack
@@ -1590,7 +1581,7 @@
         </Card.Title>
       </Card.Header>
       <Card.Content>
-        <div class="overflow-x-auto">
+        <ScrollRegion label="Skill scaling by rank">
           <table
             class="w-full text-sm whitespace-nowrap [&_th]:whitespace-normal max-md:[&_th]:min-w-28"
           >
@@ -1649,7 +1640,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Card.Content>
     </Card.Root>
   {/if}
@@ -1712,10 +1703,7 @@
         <div class="space-y-2">
           {#each skill.player_classes as cls (cls)}
             <div class="flex items-center gap-2">
-              <a
-                href="/classes/{cls}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/classes/{cls}" class="reference-link">
                 {formatClassName(cls)}
               </a>
             </div>
@@ -1747,10 +1735,7 @@
               <span class="text-muted-foreground">
                 ×{formatNumber(usage.trap_count)} in
               </span>
-              <a
-                href="/zones/{usage.zone_id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/zones/{usage.zone_id}" class="reference-link">
                 {usage.zone_name}
               </a>
             </p>
@@ -1758,7 +1743,7 @@
         </div>
         <a
           href="/traps?traps.effect={skill.id}"
-          class="mt-4 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          class="mt-4 inline-block text-sm reference-link"
         >
           View Matching Traps
         </a>
@@ -1781,7 +1766,7 @@
             <div class="flex items-center gap-2">
               <a
                 href={petHref(pet.id, pet.is_mercenary)}
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 {pet.name}
               </a>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -31,6 +33,7 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type {
     NpcQuestOffered,
@@ -43,7 +46,6 @@
     ROLE_DESCRIPTIONS,
     ROLE_RULES,
     type RoleConfig,
-    type RoleCategory,
   } from "#lib/utils/roles.ts";
   import ClassPills from "#lib/components/ClassPills.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
@@ -58,11 +60,8 @@
   import Sword from "@lucide/svelte/icons/sword";
   import User from "@lucide/svelte/icons/user";
   import Skull from "@lucide/svelte/icons/skull";
-  import Wrench from "@lucide/svelte/icons/wrench";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Shield from "@lucide/svelte/icons/shield";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
-  import Compass from "@lucide/svelte/icons/compass";
   import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import { getNpcSpecialMechanics } from "#lib/special-mechanics.ts";
@@ -72,16 +71,6 @@
     effectiveBlockChance,
     statAtLevel,
   } from "#lib/utils/monster-stats.ts";
-
-  const categoryColors: Record<RoleCategory, string> = {
-    quest: "text-orange-500",
-    merchant: "text-green-500",
-    service: "text-blue-500",
-    special: "text-purple-500",
-    combat: "text-red-500",
-    renewal: "text-teal-500",
-    travel: "text-cyan-500",
-  };
 
   let { data } = $props();
 
@@ -101,14 +90,14 @@
 
       if (isWorldBoss) {
         return data.npc.gold_required_respawn_dungeon > 0
-          ? `Resets World Boss respawn timers for <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold.`
+          ? `Resets World Boss respawn timers for <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold.`
           : `Resets World Boss respawn timers.`;
       }
 
-      const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${data.respawnDungeonName}</a>`;
+      const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="reference-link">${data.respawnDungeonName}</a>`;
 
       return data.npc.gold_required_respawn_dungeon > 0
-        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
+        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
         : `Resets respawn timers for monsters in ${target}.`;
     }
 
@@ -119,10 +108,10 @@
 
       return data.teleportRoutes
         .map((route) => {
-          const from = `<a href="/zones/${route.fromZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.fromZoneName}</a>`;
-          const to = `<a href="/zones/${route.toZoneId}" class="text-blue-600 dark:text-blue-400 hover:underline">${route.toZoneName}</a>`;
+          const from = `<a href="/zones/${route.fromZoneId}" class="reference-link">${route.fromZoneName}</a>`;
+          const to = `<a href="/zones/${route.toZoneId}" class="reference-link">${route.toZoneName}</a>`;
           return route.price > 0
-            ? `Teleports players from ${from} to ${to} for <span class="text-yellow-600 dark:text-yellow-400">${formatNumber(route.price)}</span> gold.`
+            ? `Teleports players from ${from} to ${to} for <span class="text-currency">${formatNumber(route.price)}</span> gold.`
             : `Teleports players from ${from} to ${to}.`;
         })
         .join("<br>");
@@ -290,6 +279,12 @@
   const questColumns = $derived.by(() => {
     const cols: ColumnDef<NpcQuestOffered>[] = [
       {
+        accessorKey: "name",
+        header: "Name",
+        minSize: 200,
+        meta: { wrap: true },
+      },
+      {
         id: "type",
         header: "Type",
         size: 100,
@@ -313,12 +308,6 @@
         },
       });
     }
-
-    cols.push({
-      accessorKey: "name",
-      header: "Name",
-      minSize: 200,
-    });
 
     if (hasClassRequirements) {
       cols.push({
@@ -366,20 +355,7 @@
       });
     }
 
-    cols.push(
-      {
-        accessorKey: "price",
-        header: "Price",
-        size: 100,
-      },
-      {
-        id: "currency",
-        header: "Currency",
-        size: 220,
-        minSize: 220,
-        accessorFn: (row) => row.currency_item_name ?? "Gold",
-      },
-    );
+    cols.push({ accessorKey: "price", header: "Price", minSize: 100 });
 
     return cols;
   });
@@ -401,14 +377,7 @@
   );
   const seasonalColumns: ColumnDef<SeasonalItemSold>[] = [
     { accessorKey: "item_name", header: "Item", minSize: 250 },
-    { accessorKey: "price", header: "Price", size: 100 },
-    {
-      id: "currency",
-      header: "Currency",
-      size: 220,
-      minSize: 220,
-      accessorFn: (row) => row.currency_item_name ?? "Gold",
-    },
+    { accessorKey: "price", header: "Price", minSize: 100 },
   ];
 
   // Drop columns
@@ -493,7 +462,7 @@
     <div class="min-w-0">
       <a
         href="/quests/{row.original.id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+        class="reference-link whitespace-nowrap"
       >
         {row.original.name}
       </a>
@@ -564,20 +533,7 @@
       />
     </div>
   {:else if cell.column.id === "price"}
-    <span class="ml-auto">{formatNumber(row.original.price)}</span>
-  {:else if cell.column.id === "currency"}
-    {#if row.original.currency_item_id}
-      <a
-        href="/items/{row.original.currency_item_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        {row.original.currency_item_name}
-      </a>
-    {:else if row.original.currency_item_name}
-      <RedactedEntry kind="item" />
-    {:else}
-      <span class="text-yellow-600 dark:text-yellow-400">Gold</span>
-    {/if}
+    <VendorPrice offer={row.original} />
   {:else if cell.column.id === "reputation"}
     {#if row.original.faction_required > 0}
       <span class="text-purple-600 dark:text-purple-400">
@@ -646,10 +602,7 @@
   row: Row<NpcSpawnLocation>;
 })}
   {#if cell.column.id === "zone_name"}
-    <a
-      href="/zones/{row.original.zone_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
     </a>{#if row.original.sub_zone_name}<span class="text-muted-foreground">
         &nbsp;({row.original.sub_zone_name})
@@ -678,7 +631,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.npc.name} - Ancient Kingdoms`}
+  title={detailTitle(data.npc.name, { family: "NPC" })}
   description={data.description}
   path={`/npcs/${data.npc.id}`}
 />
@@ -726,7 +679,7 @@
         {#each data.spawns as spawn, index (spawn.zone_id)}
           {index > 0 ? ", " : ""}<a
             href="/zones/{spawn.zone_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             {spawn.zone_name}
           </a>
@@ -826,14 +779,12 @@
                   {/if}
                 </span>
                 <span class="flex flex-col leading-tight">
-                  <span
-                    class="text-sm whitespace-nowrap text-blue-600 dark:text-blue-400"
-                  >
+                  <span class="text-sm whitespace-nowrap text-reference-link">
                     {look.name}
                   </span>
                   {#if look.race}
                     <span
-                      class="text-xs whitespace-nowrap text-muted-foreground"
+                      class="text-sm whitespace-nowrap text-muted-foreground"
                     >
                       {look.race}
                     </span>
@@ -1026,7 +977,7 @@
         {#if data.npc.gold_max > 0}
           <div class="mt-4 pt-4 border-t">
             <div class="text-sm text-muted-foreground mb-1">Gold Drop</div>
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {formatRange(data.npc.gold_min, data.npc.gold_max)}
               gold
               {#if data.npc.probability_drop_gold < 1}
@@ -1054,35 +1005,7 @@
           {@const details = getRoleDetails(role)}
           <div>
             <span class="{ICON_BADGE.base} {ICON_BADGE.static}">
-              {#if role.category === "quest"}
-                <Scroll
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "merchant"}
-                <ShoppingBag
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "service"}
-                <Wrench
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "special"}
-                <Sparkles
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "combat"}
-                <Shield
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "renewal"}
-                <RefreshCw
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {:else if role.category === "travel"}
-                <Compass
-                  class="{ICON_BADGE.iconSize} {categoryColors[role.category]}"
-                />
-              {/if}
+              <NpcRoleIcon category={role.category} />
               {role.label}
             </span>
             <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted static content -->
@@ -1101,7 +1024,7 @@
               {@const rules = ROLE_RULES[role.key]!}
               <a
                 href={rules.href}
-                class="mt-1 inline-block text-sm text-blue-600 hover:underline dark:text-blue-400"
+                class="mt-1 inline-block text-sm reference-link"
               >
                 {rules.label}
               </a>

@@ -1,3 +1,5 @@
+import { checkServerFailure } from "./check-error-response.mjs";
+import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -39,6 +41,57 @@ try {
     }
   }
 
+  async function checkChartLabels(charts) {
+    const sizes = await charts.evaluateAll(async (elements) => {
+      await document.fonts.ready;
+      return elements.map((svg) =>
+        Math.min(
+          ...Array.from(
+            svg.querySelectorAll("text"),
+            (text) =>
+              parseFloat(getComputedStyle(text).fontSize) *
+              text.getScreenCTM().d,
+          ),
+        ),
+      );
+    });
+    assert(
+      sizes.length > 0 &&
+        sizes.every((size) => Number.isFinite(size) && size >= 14),
+      "Rendered label sizes " + sizes,
+    );
+  }
+
+  async function checkTarget(control) {
+    await control.waitFor();
+    const rect = await control.boundingBox();
+    assert(rect && rect.width >= 24 && rect.height >= 24, String(control));
+  }
+
+  await check("Fishing spot and rod navigation", async (page) => {
+    await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__sitebooted);
+    for (const label of ["Fishing spot", "Fishing rod"]) {
+      const field = page.getByRole("combobox", { name: label, exact: true });
+      const previous = page.getByRole("button", {
+        name: "Previous " + label.toLowerCase(),
+        exact: true,
+      });
+      const next = page.getByRole("button", {
+        name: "Next " + label.toLowerCase(),
+        exact: true,
+      });
+      await field.selectOption({ index: 0 });
+      const first = await field.inputValue();
+      assert(await previous.isDisabled());
+      await next.focus();
+      await page.keyboard.press("Enter");
+      assert.notEqual(await field.inputValue(), first);
+      await previous.tap();
+      assert.equal(await field.inputValue(), first);
+    }
+  });
+
   async function interrupt(page, path, requestPattern, checkFallback) {
     let fail = true;
     let attempts = 0;
@@ -76,7 +129,250 @@ try {
     assert.equal(await page.locator('[aria-busy="true"]').count(), 0);
   }
 
+  await check("Combat effect picker and narrow tables", async (page) => {
+    await page.goto("/mechanics/combat");
+    await page.waitForFunction(() => window.__sitebooted);
+    const picker = page.getByRole("combobox", { name: "Effect", exact: true });
+    const longest = await picker.evaluate(
+      (el) =>
+        Array.from(el.options).reduce((a, b) =>
+          a.text.length > b.text.length ? a : b,
+        ).value,
+    );
+    await picker.focus();
+    await picker.selectOption(longest);
+    assert.equal(await picker.inputValue(), longest);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    const region = page
+      .locator('.ref-table [role="group"][tabindex="0"]')
+      .first();
+    await region.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      (el) => el.scrollLeft > 0,
+      await region.elementHandle(),
+    );
+    await page.keyboard.press("Tab");
+    assert.ok(await region.evaluate((el) => el !== document.activeElement));
+  });
+
   const desktop = { width: 1440, height: 900 };
+  for (const profession of [
+    "alchemy",
+    "cooking",
+    "lore_keeping",
+    "scroll_mastery",
+  ]) {
+    await check(
+      profession + " independent links and row disclosure",
+      async (page) => {
+        await page.goto("/professions/" + profession);
+        await page.waitForFunction(() => window.__sitebooted);
+        const toggle = page.locator("button[data-disclosure]").first();
+        await toggle.focus();
+        await page.keyboard.press("Space");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+        await page.keyboard.press("Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+        await page.keyboard.press("Tab");
+        assert.ok(await page.locator("a:focus").count());
+        const cell = toggle.locator("..");
+        await cell.click({ position: { x: 1, y: 1 } });
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      },
+    );
+  }
+
+  await check(
+    "desktop reference tables fit",
+    async (page) => {
+      for (const path of [
+        "/classes/bard",
+        "/monsters/fire_templar",
+        "/items",
+        "/quests",
+        "/monsters",
+        "/npcs",
+        "/gather-items",
+        "/altars",
+        "/summons",
+        "/chests",
+        "/professions/slayer",
+      ]) {
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => window.__sitebooted);
+        await page.evaluate(() => document.fonts.ready);
+        const tables = page.locator(".data-table-container:visible");
+        assert.ok(await tables.count(), path);
+        for (const table of await tables.all()) {
+          assert.ok(
+            await table.evaluate(
+              (node) => node.scrollWidth <= node.clientWidth + 1,
+            ),
+            path,
+          );
+        }
+      }
+    },
+    { viewport: desktop, hasTouch: false },
+  );
+
+  for (const width of [360, 430]) {
+    for (const colorScheme of ["dark", "light"]) {
+      await check(
+        "phone item comparisons " + width + " " + colorScheme,
+        async (page) => {
+          const table = page.locator(".data-table-container").first();
+          for (const [query, label] of [
+            ["", "Req. Level"],
+            [
+              "?items.stats=health_bonus%2Cmana_bonus%3Bany&items.sort=name%3Aasc&items.page=2",
+              "Hit Points",
+            ],
+          ]) {
+            await page.goto("/items" + query);
+            await page
+              .getByText("Item filters ready.", { exact: true })
+              .waitFor({ state: "attached" });
+            await page.evaluate(() => document.fonts.ready);
+            assert.deepEqual(
+              (await table.getByRole("columnheader").allTextContents())
+                .slice(0, 3)
+                .map((s) => s.trim()),
+              ["Name", "Quality", label],
+            );
+            const names = table.locator("tbody .identifier-cell a");
+            assert.ok(
+              (await names.allTextContents()).some(
+                (name) => name.trim().length >= 25,
+              ),
+            );
+            assert.ok(
+              await table.evaluate((region) => {
+                const limit = region.getBoundingClientRect().right - 40;
+                return [...region.querySelectorAll("tr")].every((row) => {
+                  const [name, quality, value] = row.cells;
+                  const a = name.getBoundingClientRect(),
+                    b = quality.getBoundingClientRect(),
+                    c = value.getBoundingClientRect();
+                  return (
+                    a.left === b.left &&
+                    a.bottom <= b.top &&
+                    a.right === c.left &&
+                    c.right <= limit &&
+                    [name, quality, value].every(
+                      (el) => el.scrollWidth <= el.clientWidth + 1,
+                    ) &&
+                    name.querySelectorAll("button,a").length === 1
+                  );
+                });
+              }),
+              label,
+            );
+          }
+          const name = table.getByRole("button", { name: /^Sort by Name,/ });
+          const start = await name.boundingBox();
+          await table.evaluate((el) => {
+            el.scrollLeft = el.scrollWidth;
+          });
+          assert.equal((await name.boundingBox()).x, start.x);
+          await name.focus();
+          for (const heading of ["Quality", "Hit Points", "Mana"]) {
+            await page.keyboard.press("Tab");
+            const button = table.getByRole("button", {
+              name: "Sort by " + heading + ",",
+            });
+            assert.ok(
+              await button.evaluate((el) => {
+                const box = el.getBoundingClientRect();
+                const region = el.closest(".data-table-container");
+                const pinned = region
+                  .querySelector("th.identifier-cell")
+                  .getBoundingClientRect();
+                return (
+                  el.matches(":focus-visible") &&
+                  box.left - 4 >=
+                    (el.closest("th").cellIndex === 1
+                      ? pinned.left
+                      : pinned.right) &&
+                  box.right + 4 <= region.getBoundingClientRect().right
+                );
+              }),
+              heading,
+            );
+          }
+        },
+        { viewport: { width, height: 844 }, colorScheme },
+      );
+    }
+  }
+
+  for (const colorScheme of ["dark", "light"]) {
+    await check(
+      "sticky name clears keyboard focus " + colorScheme,
+      async (page) => {
+        await page.goto("/items");
+        await page.waitForFunction(() => window.__sitebooted);
+        const table = page.locator(".data-table-container").first();
+        await table.getByRole("button", { name: /^Sort by Name,/ }).focus();
+        await page.keyboard.press("Tab");
+        assert.ok(
+          await table
+            .getByRole("button", { name: /^Sort by Quality,/ })
+            .evaluate((el) => el.matches(":focus-visible")),
+        );
+        await page.keyboard.press("Tab");
+        const next = table.getByRole("button", {
+          name: /^Sort by Req. Level,/,
+        });
+        assert.ok(
+          await next.evaluate((button) => {
+            const region = button.closest(".data-table-container");
+            const name = region.querySelector("th.identifier-cell");
+            const bounds = region.getBoundingClientRect();
+            const left =
+              getComputedStyle(name).position === "sticky"
+                ? name.getBoundingClientRect().right
+                : bounds.left;
+            const rect = button.getBoundingClientRect();
+            const outline = parseFloat(getComputedStyle(button).outlineWidth);
+            return (
+              button.matches(":focus-visible") &&
+              outline > 0 &&
+              rect.left - outline >= left &&
+              rect.right + outline <= bounds.right
+            );
+          }),
+        );
+        const focusColor = await next.evaluate(
+          (el) => getComputedStyle(el).outlineColor,
+        );
+        const pager = page
+          .getByLabel("Go to next page", { exact: true })
+          .first();
+        const initial = await pager.evaluate((el) => {
+          el.focus();
+          const style = getComputedStyle(el);
+          return [
+            el.matches(":focus-visible"),
+            style.outlineColor,
+            style.outlineWidth,
+          ];
+        });
+        assert.deepEqual(initial, [true, focusColor, "2px"]);
+      },
+      { colorScheme },
+    );
+  }
+
   for (const [viewport, colorScheme] of [
     [phone, "dark"],
     [desktop, "dark"],
@@ -130,6 +426,9 @@ try {
           .click();
         await page.waitForURL((url) => url.pathname === "/map");
         await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+        await checkTarget(
+          page.getByRole("link", { name: "Savage Blood", exact: true }).first(),
+        );
         assert.equal(
           new URL(page.url()).searchParams.get("entity"),
           "urzak_the_untamed",
@@ -139,6 +438,94 @@ try {
     );
   }
 
+  await checkServerFailure();
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    for (const colorScheme of ["dark", "light"]) {
+      await check(
+        "Recovery without scripts " + viewport.width + " " + colorScheme,
+        async (page) => {
+          for (const path of [
+            "/never-published-test",
+            "/tools/combat-simulator",
+            "/items/missing%20test",
+          ]) {
+            const response = await page.goto(path);
+            assert.equal(response.status(), 404);
+            assert.match(response.headers()["content-type"], /text\/html/);
+            assert.ok((await page.title()).startsWith("404"));
+            assert.equal(
+              await page.locator('meta[name="robots"]').getAttribute("content"),
+              "noindex",
+            );
+            assert.equal(
+              await page.locator("main h1").innerText(),
+              "Page not found",
+            );
+            const links = page
+              .getByRole("navigation", { name: "Recovery links" })
+              .getByRole("link");
+            assert.deepEqual(
+              await links.evaluateAll((nodes) => nodes.map((a) => a.pathname)),
+              ["/", "/items", "/monsters", "/zones", "/map"],
+            );
+            assert.ok(await page.locator("main button.js-only").isHidden());
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+          }
+        },
+        { viewport, colorScheme, javaScriptEnabled: false },
+      );
+    }
+  }
+  await check("Recovery search and missing resources", async (page) => {
+    const response = await page.goto(
+      "/items/iron%20ore_old?private=do-not-search#foo",
+    );
+    assert.equal(response.status(), 404);
+    await page.waitForFunction(() => window.__sitebooted);
+    assert.equal(
+      await page
+        .getByRole("link", { name: "Browse Items", exact: true })
+        .getAttribute("href"),
+      "/items",
+    );
+    const button = page.locator("main button.js-only");
+    await button.focus();
+    await button.press("Enter");
+    const input = page.getByPlaceholder("Search items, monsters, mechanics...");
+    await input.waitFor();
+    assert.equal(await input.inputValue(), "iron ore old");
+    assert.ok(await input.evaluate((el) => document.activeElement === el));
+    await input.fill("Iron Ore");
+    await page.keyboard.press("Escape");
+    for (const [tag, extension] of [
+      ["img", "webp"],
+      ["script", "js"],
+      ["link", "css"],
+    ]) {
+      const path = "/missing-asset-test." + extension;
+      const pending = page.waitForResponse(
+        (r) => new URL(r.url()).pathname === path,
+      );
+      await page.evaluate(
+        ([tag, path]) => {
+          const el = document.createElement(tag);
+          if (tag === "link") {
+            el.rel = "stylesheet";
+            el.href = path;
+          } else el.src = path;
+          document.head.append(el);
+        },
+        [tag, path],
+      );
+      const asset = await pending;
+      assert.equal(asset.status(), 404);
+      assert.doesNotMatch(asset.headers()["content-type"] ?? "", /text\/html/);
+    }
+  });
   await check(
     "missing page and no-script links",
     async (page) => {
@@ -187,28 +574,90 @@ try {
       assert.equal(await restored(), selected);
     },
   );
-  for (const outcome of ["success", "failure"]) {
-    await check("superseded quest retry with late " + outcome, async (page) => {
-      let paused = false;
-      const waiting = Promise.withResolvers();
-      await page.context().route(/\/compendium\.db.*\.gz$/, (route) => {
-        if (!paused) return route.abort();
+  // Allow the initial failure to settle, then hold exactly one retry. Any
+  // subsequent recovery goes through the real worker and local preview.
+  const database = /\/compendium\.db.*\.gz$/;
+  async function holdDatabaseRetry(page, path) {
+    const waiting = Promise.withResolvers();
+    await page.context().route(database, (route) => route.abort());
+    await page.goto(path, {
+      waitUntil: "domcontentloaded",
+    });
+    const retry = page.getByRole("button", { name: "Retry" });
+    await retry.waitFor();
+    await page.context().unroute(database);
+    await page.context().route(
+      database,
+      (route) => {
         waiting.resolve(route);
-      });
-      await page.goto("/map?entity=29_urzak&etype=quest", {
-        waitUntil: "domcontentloaded",
-      });
-      const retry = page.getByRole("button", { name: "Retry" });
-      await retry.waitFor();
-      paused = true;
-      const request = page.waitForRequest(/\/compendium\.db.*\.gz$/);
-      await retry.click();
-      await request;
-      const pending = await waiting.promise;
-      await page
-        .getByRole("status")
-        .filter({ hasText: "Loading locations…" })
-        .waitFor();
+      },
+      { times: 1 },
+    );
+    const request = page.waitForRequest(database);
+    await retry.click();
+    await request;
+    const pending = await waiting.promise;
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Loading locations…" })
+      .waitFor();
+    return pending;
+  }
+
+  async function failAndRecover(page, sheet, pending) {
+    // The drawer can paint its loading status before its deferred query
+    // starts. Keep the outage active whether it joins the held worker
+    // request or starts a fresh one after that request fails.
+    const unavailable = (route) => route.abort();
+    await page.context().route(database, unavailable);
+    await pending.abort();
+    const retry = sheet.getByRole("button", { name: "Retry" });
+    await retry.waitFor();
+    await page.context().unroute(database, unavailable);
+    await retry.click();
+  }
+
+  for (const outcome of ["success", "failure"]) {
+    await check(
+      "same item restored by Back during late " + outcome,
+      async (page) => {
+        const pending = await holdDatabaseRetry(
+          page,
+          "/map?entity=iron_ore&etype=item&x=1300&y=650&z=1",
+        );
+        const sheet = page.locator('[data-slot="drawer-content"]');
+        await sheet.getByRole("button", { name: "Close", exact: true }).click();
+        await sheet.waitFor({ state: "detached" });
+        await page.waitForURL((url) => !url.searchParams.has("entity"));
+        await page.goBack();
+        await sheet
+          .getByRole("status")
+          .filter({ hasText: "Loading locations…" })
+          .waitFor();
+        const restored = new URL(page.url()).searchParams;
+        assert.equal(restored.get("entity"), "iron_ore");
+        if (outcome === "failure") {
+          await failAndRecover(page, sheet, pending);
+        } else {
+          await pending.continue();
+        }
+        await sheet
+          .getByText("Rurik Ironbeard", { exact: true })
+          .first()
+          .waitFor();
+        const current = new URL(page.url()).searchParams;
+        for (const key of ["entity", "etype", "x", "y", "z"])
+          assert.equal(current.get(key), restored.get(key), key);
+        await page.goForward();
+        await sheet.waitFor({ state: "detached" });
+        assert.equal(new URL(page.url()).searchParams.has("entity"), false);
+      },
+    );
+    await check("superseded quest retry with late " + outcome, async (page) => {
+      const pending = await holdDatabaseRetry(
+        page,
+        "/map?entity=29_urzak&etype=quest",
+      );
       await page.getByRole("button", { name: "Close", exact: true }).click();
       const sheet = page.locator('[data-slot="drawer-content"]');
       await sheet.waitFor({ state: "detached" });
@@ -227,23 +676,528 @@ try {
         .waitFor({ state: "attached" });
       const selected = new URL(page.url()).searchParams.get("entity");
       assert(selected && selected !== "29_urzak");
-      paused = false;
       if (outcome === "failure") {
-        await pending.abort();
-        await sheet.getByRole("button", { name: "Retry" }).waitFor();
+        await failAndRecover(page, sheet, pending);
       } else {
         await pending.continue();
-        await sheet
-          .getByRole("status")
-          .filter({ hasText: "Details ready for Grimble Stonegear" })
-          .waitFor({ state: "attached" });
-        await sheet.getByRole("link", { name: "View Details" }).waitFor();
       }
+      await sheet
+        .getByRole("status")
+        .filter({ hasText: "Details ready for Grimble Stonegear" })
+        .waitFor({ state: "attached" });
+      await sheet.getByRole("link", { name: "View Details" }).waitFor();
       assert.equal(new URL(page.url()).searchParams.get("entity"), selected);
       assert.equal(
         await sheet.getByText("Kill Urzak", { exact: true }).count(),
         0,
       );
+    });
+  }
+  await check(
+    "encoded filters retain unrelated keys and fragments after Back",
+    async (page) => {
+      await page.goto(
+        "/items?items.search=iron%20ore&amp;items.hide=class&statsPanel=1&tag=keep#catalog",
+      );
+      async function verify() {
+        const link = page.locator('tbody a[href$="/items/iron_ore"]').first();
+        await link.waitFor();
+        const url = new URL(page.url());
+        assert.equal(url.hash, "#catalog");
+        assert.equal(url.searchParams.get("items.search"), "iron ore");
+        assert.equal(url.searchParams.get("items.hide"), "class");
+        assert.equal(url.searchParams.get("tag"), "keep");
+        assert.equal(url.searchParams.get("statsPanel"), "1");
+        assert.equal(
+          await page.getByPlaceholder("Search items...").inputValue(),
+          "iron ore",
+        );
+        return link;
+      }
+      const link = await verify();
+      await link.click();
+      await page.waitForURL("**/items/iron_ore");
+      await page.goBack();
+      await verify();
+      await page.goForward();
+      await page.waitForURL("**/items/iron_ore");
+    },
+  );
+
+  await check(
+    "stale comparison stats in shared and saved item filters",
+    async (page) => {
+      const ready = async () => {
+        await page
+          .getByText("Item filters ready.", { exact: true })
+          .waitFor({ state: "attached" });
+        await page.locator("tbody a[href*='/items/']").first().waitFor();
+      };
+      await page.goto("/items?items.stats=health%2Cmana%3Bany");
+      await ready();
+      assert.equal(new URL(page.url()).searchParams.has("items.stats"), false);
+      await page.goto(
+        "/items?items.stats=health_bonus%2Cretired%2Chealth_bonus%3Bany",
+      );
+      await ready();
+      const hp = page.getByRole("columnheader", { name: /Hit Points/ });
+      await hp.waitFor();
+      assert.equal(
+        new URL(page.url()).searchParams.get("items.stats"),
+        "health_bonus;any",
+      );
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "table-state-items",
+          JSON.stringify({
+            filters: [
+              {
+                id: "stats",
+                value: { stats: ["retired", "mana_bonus"], mode: "all" },
+              },
+            ],
+            ts: Date.now(),
+          }),
+        ),
+      );
+      await page.goto("/items");
+      await ready();
+      await page.getByRole("columnheader", { name: /Mana/ }).waitFor();
+      assert.equal(
+        new URL(page.url()).searchParams.get("items.stats"),
+        "mana_bonus;all",
+      );
+    },
+  );
+
+  await check(
+    "typing, sorting and paging retain the shared URL across reload",
+    async (page) => {
+      const warnings = [];
+      page.on("console", (msg) => {
+        if (/history\.(replaceState|pushState)/.test(msg.text()))
+          warnings.push(msg.text());
+      });
+      await page.goto("/items?tag=keep#catalog");
+      const search = page.getByPlaceholder("Search items...");
+      await page
+        .getByText("Item filters ready.", { exact: true })
+        .waitFor({ state: "attached" });
+      await search.fill("a");
+      await page.waitForURL(
+        (url) => url.searchParams.get("items.search") === "a",
+      );
+      await page
+        .locator("th")
+        .filter({ hasText: /^\s*Name\s*$/ })
+        .getByRole("button")
+        .first()
+        .click();
+      await page.waitForURL((url) => url.searchParams.has("items.sort"));
+      await page.getByLabel("Go to next page", { exact: true }).first().click();
+      await page.waitForURL(
+        (url) => url.searchParams.get("items.page") === "2",
+      );
+      const shared = new URL(page.url());
+      assert.equal(shared.searchParams.get("tag"), "keep");
+      assert.equal(shared.hash, "#catalog");
+      const first = page.locator('tbody a[href*="/items/"]').first();
+      const href = await first.getAttribute("href");
+      await page.reload();
+      await page
+        .getByText("Item filters ready.", { exact: true })
+        .waitFor({ state: "attached" });
+      assert.equal(page.url(), shared.href);
+      assert.equal(await first.getAttribute("href"), href);
+      assert.equal(await search.inputValue(), "a");
+      assert.deepEqual(warnings, []);
+    },
+  );
+
+  await check(
+    "filtered links keep static item navigation without scripts",
+    async (page) => {
+      await page.goto("/items?items.search=iron%20ore&tag=keep#catalog");
+      await page.locator('tbody a[href*="/items/"]').first().waitFor();
+      await page.locator('a[href="/items/page/2"]').first().click();
+      await page.waitForURL("**/items/page/2");
+      assert.equal(await page.locator("tbody tr").count(), 20);
+    },
+    { javaScriptEnabled: false },
+  );
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Inventory return to contents, scripts " + javaScriptEnabled,
+      async (page) => {
+        await page.goto("/mechanics/inventory#consumables");
+        if (javaScriptEnabled)
+          await page.waitForFunction(() => window.__sitebooted);
+        const contents = page.getByRole("navigation", {
+          name: "Page sections",
+        });
+        const links = contents.getByRole("link");
+        const targets = await links.evaluateAll((nodes) =>
+          nodes.map((link) => link.hash),
+        );
+        assert.equal(targets.length, 11);
+        for (const id of targets) {
+          const back = page
+            .locator(id)
+            .getByRole("link", { name: "Back to contents" });
+          assert.equal(await back.getAttribute("href"), "#contents");
+        }
+        const back = page
+          .locator("#consumables")
+          .getByRole("link", { name: "Back to contents" });
+        await back.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/inventory#contents");
+        await page.keyboard.press("Tab");
+        assert.ok(
+          await links.first().evaluate((el) => el.matches(":focus-visible")),
+        );
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await page.waitForURL("**/inventory#backpacks");
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      },
+      {
+        javaScriptEnabled,
+        viewport: { width: 320, height: 480 },
+        colorScheme: javaScriptEnabled ? "light" : "dark",
+      },
+    );
+  }
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "pack quantity evidence, scripts " + javaScriptEnabled,
+      async (page) => {
+        const evidence = page.getByRole("link", { name: "What was tested" });
+        for (const path of ["/items/arrow", "/recipes/pack_100_arrows"]) {
+          await page.goto(path);
+          await evidence.waitFor();
+          assert.equal(
+            await evidence.getAttribute("href"),
+            "/items/pack_100_arrows#arrow-yield",
+          );
+        }
+        await evidence.click();
+        await page.waitForURL("**/items/pack_100_arrows#arrow-yield");
+        const section = page.locator("#arrow-yield");
+        await section.waitFor();
+        const facts = await section.innerText();
+        assert.match(facts, /25 Wooden Arrows/);
+        assert.match(facts, /added 100 arrows/);
+        assert.match(facts, /hasn’t been verified/);
+        if (javaScriptEnabled) {
+          for (const id of ["pack_100_arrows", "arrow"]) {
+            await page.goto("/map?entity=" + id + "&etype=item");
+            await page
+              .locator('[data-slot="drawer-content"]')
+              .getByRole("link", { name: "What was tested" })
+              .waitFor();
+          }
+        }
+      },
+      { javaScriptEnabled },
+    );
+  }
+
+  await check(
+    "desktop popup vendor and quest targets",
+    async (page) => {
+      await page.goto("/map?entity=arrow&etype=item");
+      await page.getByRole("link", { name: "What was tested" }).waitFor();
+      const links = page.locator('[data-slot="map-entity-link"]');
+      for (const kind of ["npc", "quest"]) {
+        const targets = links.and(
+          page.locator('a[href*="etype=' + kind + '"]'),
+        );
+        await targets.first().waitFor();
+        assert.deepEqual(
+          await targets.evaluateAll((nodes) =>
+            nodes
+              .filter((el) => {
+                const { height, width } = el.getBoundingClientRect();
+                return height < 24 || width < 24;
+              })
+              .map((el) => el.textContent),
+          ),
+          [],
+        );
+      }
+    },
+    { viewport: desktop, hasTouch: false },
+  );
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Public source coverage and gathering odds, scripts " + javaScriptEnabled,
+      async (page) => {
+        async function visit(path) {
+          assert.ok((await page.goto(path)).ok());
+          if (javaScriptEnabled)
+            await page.waitForFunction(() => window.__sitebooted);
+        }
+        await visit("/source-coverage");
+        const gaps = page.locator('section li a[href^="/items/"]');
+        assert.equal(await gaps.count(), 9);
+        assert.equal(await gaps.filter({ hasText: "Gold" }).count(), 0);
+        await gaps.filter({ hasText: "Gem of Abundance" }).click();
+        await page.waitForURL("**/items/gem_of_abundance");
+        const explanation = "How to obtain the chests is still unknown.";
+        assert.ok(
+          (
+            await page
+              .locator('meta[name="description"]')
+              .getAttribute("content")
+          ).includes(explanation),
+        );
+        await page.getByText(explanation, { exact: false }).first().waitFor();
+        assert.equal(
+          await page.locator('a[href^="/items/chest_of_"]').count(),
+          7,
+        );
+        await page
+          .getByRole("link", { name: "Chest of Cleric", exact: true })
+          .click();
+        await page
+          .getByText(/No way to obtain this item has been verified/)
+          .first()
+          .waitFor();
+        assert.equal(
+          await page.locator('a[href="/source-coverage"]').count(),
+          1,
+        );
+        await visit("/items/gold");
+        await page
+          .getByText(/Gold is currency/)
+          .first()
+          .waitFor();
+        assert.equal(
+          await page.locator('a[href="/source-coverage"]').count(),
+          0,
+        );
+        await visit("/items/iron_ore");
+        await page
+          .getByText(
+            "80.0% per attempt (0% Mining, Common pickaxe). 100.0% on success.",
+            { exact: false },
+          )
+          .first()
+          .waitFor();
+        await visit("/gather-items/iron_ore");
+        const primary = "80.0% per attempt · 100.0% on success";
+        await page.getByText(primary).first().waitFor();
+        if (javaScriptEnabled) {
+          const slider = page.locator("#skill-slider");
+          await slider.press("End");
+          await page
+            .getByText("100.0% per attempt · 100.0% on success")
+            .first()
+            .waitFor();
+          await slider.press("Home");
+          await page.getByText(primary).first().waitFor();
+        }
+      },
+      { javaScriptEnabled },
+    );
+  }
+
+  await check(
+    "Game reports and local evidence without scripts",
+    async (page) => {
+      await page.goto("/known-bugs");
+      const reports = page.locator("article[id]");
+      assert.equal(await reports.count(), 10);
+      const backpack = await page.locator("article#backpack").innerText();
+      assert.match(backpack, /Reproduced on\s+0\.9\.34\.0 \(Steam 25548782\)/);
+      assert.match(
+        backpack,
+        /Reproduced again\s+0\.10\.7\.4 \(Steam 27455029\)/,
+      );
+      assert.doesNotMatch(backpack, /unconfirmed|Needs another/);
+      for (const entry of await reports.all()) {
+        const id = await entry.getAttribute("id");
+        assert.equal(await page.locator(`nav a[href="#${id}"]`).count(), 1);
+        await entry.locator("summary").click();
+        assert.ok(await entry.locator("ol li").count());
+        assert.match(await entry.innerText(), /Steam [0-9]{8}/);
+        assert.match(await entry.innerText(), /Expected result/);
+        assert.match(await entry.innerText(), /Cause/);
+      }
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "Expanded reports fit the viewport",
+      );
+      const evidence = page.locator("article img");
+      assert.equal(await evidence.count(), 22);
+      for (const img of await evidence.all()) {
+        const src = await img.getAttribute("src");
+        assert.ok(src.startsWith("/game-bugs/"));
+        assert.equal(await img.locator("..").getAttribute("href"), src);
+        const response = await page.request.get(src);
+        assert.equal(response.status(), 200);
+        assert.match(response.headers()["content-type"], /image\/webp/);
+      }
+      const sitemap = await page.request.get("/sitemap.xml");
+      for (const path of ["known-bugs", "source-coverage"])
+        assert.ok((await sitemap.text()).includes("/" + path + "</loc>"));
+    },
+    { javaScriptEnabled: false },
+  );
+
+  for (const classic of [false, true]) {
+    await check(
+      "Game reports in the footer, classic " + classic,
+      async (page) => {
+        if (classic)
+          await page.addInitScript(() =>
+            localStorage.setItem("home-layout", "classic"),
+          );
+        await page.goto("/");
+        await page.waitForFunction(() => window.__sitebooted);
+        assert.equal(
+          await page.locator("html.home-classic").count(),
+          Number(classic),
+        );
+        const link = page.locator('footer a[href="/known-bugs"]');
+        assert.equal(await link.count(), 1);
+        await link.click();
+        await page.waitForURL("**/known-bugs");
+        assert.equal(await page.locator("article[id]").count(), 10);
+        if (!classic) {
+          await page.goto("/about");
+          assert.equal(await link.count(), 1);
+          await page.goto("/map");
+          await page.waitForFunction(() => window.__sitebooted);
+          assert.equal(await page.locator("footer").count(), 0);
+        }
+      },
+    );
+  }
+
+  await check("Contextual notes resolve to the right report", async (page) => {
+    for (const [path, ids] of [
+      ["mechanics/death", ["resurrection"]],
+      ["mechanics/experience", ["veteran-points"]],
+      ["mechanics/inventory", ["backpack", "dungeon-potions"]],
+      ["mercenaries", ["mercenary-energy"]],
+      ["skills/virtuosity", ["veteran-points"]],
+      ["skills/shadowstrike", ["shadowstrike"]],
+      ["skills/light_of_the_heavens", ["cleric-healing"]],
+      ["skills/resurrection", ["resurrection"]],
+      ["skills/slam", ["guide-timing"]],
+      ["items/fishermans_hat", ["fisherman-slots"]],
+      ["items/fishermans_trousers", ["fisherman-slots"]],
+      ["items/beryllium_pickaxe", ["pickaxe-spelling"]],
+    ]) {
+      await page.goto("/" + path);
+      await page.waitForFunction(() => window.__sitebooted);
+      const hrefs = await page
+        .locator('[role="note"] a[href^="/known-bugs#"]')
+        .evaluateAll((nodes) => nodes.map((a) => a.hash.slice(1)));
+      assert.deepEqual(hrefs, ids, path);
+    }
+    await page.locator('a[href="/known-bugs#pickaxe-spelling"]').click();
+    await page.waitForURL("**/known-bugs#pickaxe-spelling");
+    // Client routing uses pushState, which can scroll to an anchor without
+    // changing CSS :target. Check the actual heading in the viewport.
+    await page.waitForFunction(() => {
+      const heading = document
+        .getElementById(location.hash.slice(1))
+        ?.querySelector("h2");
+      const bounds = heading?.getBoundingClientRect();
+      return bounds && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    });
+    await page.locator("#pickaxe-spelling summary").click();
+    await page.locator("#pickaxe-spelling img").first().waitFor();
+  });
+
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check(
+      "Rendered identity " + viewport.width,
+      async (page) => {
+        const titles = new Set();
+        for (const [path, name, qualifier] of [
+          ["items/iron_ore", "Iron Ore", "Item"],
+          ["gather-items/iron_ore", "Iron Ore", "Mineral"],
+          ["items/drakespear", "Drakespear", "Light Weapon"],
+          [
+            "chests/chest_rf_interiors_10_everfrost_194_714",
+            "Chest",
+            "Everfrost",
+          ],
+          [
+            "chests/chest_rf_interiors_11_everfrost_191_675",
+            "Chest",
+            "Everfrost",
+          ],
+          [
+            "gather-items/calm_fishing_spot_19cb1a17",
+            "Calm Fishing Spot",
+            "Twilight Forest",
+          ],
+          [
+            "skills/mercenary_bone_arrow",
+            "Bone Arrow",
+            "Mercenary’s Skeleton Archer",
+          ],
+          [
+            "quests/21_journey_into_the_frozen_abyss_advisor",
+            "Journey into the Frozen Abyss",
+            "Wizard/Necromancer",
+          ],
+        ]) {
+          const response = await page.goto("/" + path, {
+            waitUntil: "domcontentloaded",
+          });
+          assert.equal(response.status(), 200, path);
+          await page.waitForFunction(() => window.__sitebooted);
+          await page.evaluate(() => document.fonts.ready);
+          const title = await page.title();
+          assert.ok(title.includes(name) && title.includes(qualifier), title);
+          assert.ok(!titles.has(title), title);
+          titles.add(title);
+          const heading = (await page.locator("h1").first().innerText())
+            .replace(/\s+/gu, " ")
+            .trim();
+          assert.ok(heading.includes(name), heading);
+          if (path.startsWith("skills/") || path.startsWith("quests/"))
+            assert.equal(heading, name + " (" + qualifier + ")");
+          for (const selector of [
+            'meta[property="og:title"]',
+            'meta[name="twitter:title"]',
+          ])
+            assert.equal(
+              await page.locator(selector).getAttribute("content"),
+              title,
+            );
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+            path,
+          );
+        }
+      },
+      { viewport },
+    );
+    await check("Static crafted links " + viewport.width, checkCraftedLinks, {
+      viewport,
+      javaScriptEnabled: false,
+    });
+    await check("Map list round trips " + viewport.width, checkMapRoundTrips, {
+      viewport,
+      hasTouch: viewport === phone,
     });
   }
   await check("Items search after repeated failures", async (page) => {
@@ -370,6 +1324,8 @@ try {
       exact: true,
     });
     const state = () => group.evaluate((el) => [el.checked, el.indeterminate]);
+    const bosses = page.getByRole("checkbox", { name: "Bosses", exact: true });
+    await checkTarget(bosses.locator(".."));
     const before = await state();
     const open = await disclosure.getAttribute("aria-expanded");
     await group.focus();
@@ -400,6 +1356,81 @@ try {
     { colorScheme: "light", viewport: { width: 1440, height: 900 } },
   );
 
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check(
+      "Map camera controls " + viewport.width,
+      async (page) => {
+        const map = page.getByRole("region", { name: "Interactive world map" });
+        const more = page.getByRole("button", { name: "Zoom in", exact: true });
+        const less = page.getByRole("button", {
+          name: "Zoom out",
+          exact: true,
+        });
+        const camera = (x, y, z) =>
+          page.waitForFunction(
+            ([x, y, z]) => {
+              const url = new URL(location.href).searchParams;
+              return ["x", "y", "z"].every(
+                (key, i) =>
+                  url.has(key) && Number(url.get(key)) === [x, y, z][i],
+              );
+            },
+            [x, y, z],
+          );
+        await page.goto("/map?x=10&y=-280&z=0");
+        await map.waitFor();
+        for (
+          let i = 0;
+          i < 5 && !(await map.evaluate((el) => document.activeElement === el));
+          i++
+        )
+          await page.keyboard.press("Tab");
+        assert.ok(
+          await map.evaluate(
+            (el) =>
+              el.matches(":focus-visible") &&
+              getComputedStyle(el).outlineStyle !== "none",
+          ),
+        );
+        await page.keyboard.press("Shift+=");
+        await camera(10, -280, 1);
+        await page.keyboard.press("=");
+        await camera(10, -280, 2);
+        await page.keyboard.press("ArrowRight");
+        await camera(26, -280, 2);
+        await page.keyboard.press("ArrowUp");
+        await camera(26, -296, 2);
+        await page.keyboard.press("-");
+        await camera(26, -296, 1);
+        for (let i = 0; i < 6; i++) await page.keyboard.press("-");
+        await camera(26, -296, -3);
+        assert.ok(await less.isDisabled());
+        for (let i = 0; i < 9; i++) await page.keyboard.press("=");
+        await camera(26, -296, 4);
+        assert.ok(await more.isDisabled());
+        await page.goto(
+          "/map?entity=urzak_the_untamed&etype=monster&x=10&y=-280&z=1",
+        );
+        await page
+          .getByRole("button", { name: "Focus on map" })
+          .first()
+          .waitFor();
+        for (const button of [less, more]) {
+          assert.equal(await button.count(), 1);
+          const box = await button.boundingBox();
+          assert.ok(box.width >= 44 && box.height >= 44);
+          if (viewport === phone) await button.tap();
+          else await button.click();
+          await camera(10, -280, button === less ? 0 : 1);
+          assert.equal(
+            new URL(page.url()).searchParams.get("entity"),
+            "urzak_the_untamed",
+          );
+        }
+      },
+      { viewport, hasTouch: viewport === phone },
+    );
+  }
   await check("compact arrival geometry", checkMapArrivals);
 
   await check("explicit camera and selection history", async (page) => {
@@ -457,23 +1488,42 @@ try {
           await page.goto("/mechanics/experience");
           const charts = page.locator("svg.level-chart");
           assert.equal(await charts.count(), 3);
-          const sizes = await charts.evaluateAll(async (elements) => {
-            await document.fonts.ready;
-            return elements.map((svg) =>
-              Math.min(
-                ...Array.from(
-                  svg.querySelectorAll("text"),
-                  (text) =>
-                    parseFloat(getComputedStyle(text).fontSize) *
-                    text.getScreenCTM().d,
-                ),
-              ),
-            );
-          });
-          assert(
-            sizes.every((size) => Number.isFinite(size) && size >= 14),
-            "Rendered label sizes " + sizes,
+          await checkChartLabels(charts);
+        },
+        { colorScheme, viewport },
+      );
+      await check(
+        colorScheme + " hiring curve at " + viewport.width,
+        async (page) => {
+          await page.goto("/mechanics/mercenary-stats");
+          await page.waitForFunction(() => window.__sitebooted);
+          const plot = page.getByRole("group", { name: "Hiring cost chart" });
+          await checkChartLabels(
+            plot.getByRole("img", {
+              name: "Expected gold versus demanded roll quality",
+            }),
           );
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          if (viewport.width === phone.width) {
+            assert(await plot.evaluate((e) => e.scrollWidth > e.clientWidth));
+            await plot.focus();
+            await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(
+              (e) => e.scrollLeft > 0,
+              await plot.elementHandle(),
+            );
+            await page.keyboard.press("Tab");
+            assert(await plot.evaluate((e) => e !== document.activeElement));
+          } else {
+            await page.waitForFunction(
+              (e) => e.tabIndex === -1,
+              await plot.elementHandle(),
+            );
+          }
         },
         { colorScheme, viewport },
       );

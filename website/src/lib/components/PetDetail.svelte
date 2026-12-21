@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import * as Table from "#lib/components/ui/table/index.ts";
   import {
@@ -67,26 +68,17 @@
   row: Row<PetClassLink>;
 })}
   {#if cell.column.id === "class_id" && row.original.mercenary}
-    <a
-      href={petHref(row.original.mercenary.id, true)}
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href={petHref(row.original.mercenary.id, true)} class="reference-link">
       {row.original.mercenary.name}
     </a>
   {:else if cell.column.id === "class_id"}
     {@const config = getClassConfig(row.original.class_id)}
-    <a
-      href="/classes/{row.original.class_id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <a href="/classes/{row.original.class_id}" class="reference-link">
       {config.name}
     </a>
   {:else if cell.column.id === "skill_id"}
     {#if row.original.skill_id && row.original.skill_name}
-      <a
-        href="/skills/{row.original.skill_id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline"
-      >
+      <a href="/skills/{row.original.skill_id}" class="reference-link">
         {row.original.skill_name}
       </a>
     {:else}
@@ -120,7 +112,7 @@
     <div class="flex items-center gap-3 flex-wrap">
       <h1 class="text-3xl font-bold">{pet.name}</h1>
       <span
-        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-200"
       >
         {pet.kind}
       </span>
@@ -170,7 +162,7 @@
     <!-- Source: server-scripts/LinearInt.cs:10-13; LinearFloat.cs:10-13; SummonSkill.cs:100 — stats scale from their base values with level, companions stop at Level.max, and familiars use the summoning skill rank. -->
     <!-- Source: server-scripts/Health.cs:47; NecromancerPetStats.cs:50 — Health applies its exported multiplier before rounding, and the veteran Health bonus rounds separately from the unrounded multiplied base. -->
     <!-- Source: server-scripts/NecromancerPetStats.cs:GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; NecromancerMercenaryPet.cs:GetDamageBonus,GetMagicDamageBonus,GetVeteranResistanceBonus — up to 200 veteran points add rounded bonuses to Health, damage, defense, and resistances for undead companions, and to damage and resistances for mercenary companions, not block or critical chance. -->
-    <div class="overflow-x-auto rounded-md border bg-muted/30">
+    <ScrollRegion label="Base stats" class="rounded-md border bg-muted/30">
       <Table.Root class="text-base">
         <Table.Header>
           <Table.Row>
@@ -217,7 +209,7 @@
           {/each}
         </Table.Body>
       </Table.Root>
-    </div>
+    </ScrollRegion>
     <!-- Source: server-scripts/Skills.cs:174-185; SummonSkill.cs:84-99 — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
     <p class="text-muted-foreground">
       These values exclude your passive skills and other buffs.
@@ -255,20 +247,14 @@
               <dd>
                 {#if mercenary.form === "reaper"}
                   The
-                  <a
-                    href={petHref(mercenary.id, true)}
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href={petHref(mercenary.id, true)} class="reference-link">
                     {mercenary.name}
                   </a>
                   summons it once you reach level {MERCENARY_REAPER_OWNER_LEVEL},
                   replacing its earlier companion.
                 {:else}
                   The
-                  <a
-                    href={petHref(mercenary.id, true)}
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href={petHref(mercenary.id, true)} class="reference-link">
                     {mercenary.name}
                   </a>
                   summons it while you are below level {MERCENARY_REAPER_OWNER_LEVEL}.
@@ -304,10 +290,7 @@
               <dd>
                 Gains one rank per 5 character levels and per 10 total veteran
                 points, up to each skill's maximum. Uses the
-                <a
-                  href="/mercenaries#skill-ranks"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
-                >
+                <a href="/mercenaries#skill-ranks" class="reference-link">
                   mercenary skill rank
                 </a>
                 for your level and total veteran points.
@@ -359,10 +342,7 @@
                     Up to 200 total veteran points, each point adds 1% of base
                     Attack Power and Spell Power, and 0.25% of base maximum Hit
                     Points, Armor Class, and each resistance. Compare
-                    <a
-                      href="/summons#undead-title"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/summons#undead-title" class="reference-link">
                       undead companions
                     </a>. The table above shows the stats at 200 points.
                   </p>
@@ -375,7 +355,7 @@
                 <dd>
                   Each rank of <a
                     href="/skills/symbiosis"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Symbiosis
                   </a> gives this companion 10% of your attributes, Armor Class, and
@@ -401,10 +381,7 @@
                 </dt>
                 <dd>
                   {#each pet.healthPassives as passive (passive.id)}
-                    <a
-                      href="/skills/{passive.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/skills/{passive.id}" class="reference-link">
                       {passive.name}
                     </a>
                     increases this companion's maximum Hit Points by
@@ -444,7 +421,7 @@
                 {#if pet.classLink.skill_id && pet.classLink.skill_name}
                   <a
                     href="/skills/{pet.classLink.skill_id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {pet.classLink.skill_name}
                   </a>.

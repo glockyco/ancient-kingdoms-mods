@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { SvelteMap } from "svelte/reactivity";
   import {
     DataTable,
@@ -65,6 +66,7 @@
 
   // Extend resources with zones and drops arrays
   type ResourceWithZonesAndDrops = GatherItemListView & {
+    hasMap: boolean;
     zones: ResourceZoneInfo[];
     drops: ResourceDropListView[];
   };
@@ -83,11 +85,11 @@
 
   // Type colors for badges
   const typeColors: Record<string, string> = {
-    Plant: "bg-green-600",
-    Mineral: "bg-gray-500",
-    "Radiant Spark": "bg-purple-600",
-    "Fishing Spot": "bg-sky-600",
-    Resource: "bg-gray-400",
+    Plant: "bg-green-700",
+    Mineral: "bg-gray-700",
+    "Radiant Spark": "bg-purple-700",
+    "Fishing Spot": "bg-sky-700",
+    Resource: "bg-gray-700",
   };
 
   // Get unique types for filter
@@ -134,10 +136,12 @@
       accessorKey: "name",
       enableHiding: false,
       size: 180,
+      meta: { wrap: true },
     },
     {
       id: "item",
       minSize: 180,
+      meta: { wrap: true },
       accessorFn: (row) => row.item_reward_name || "",
     },
     {
@@ -170,9 +174,11 @@
         return zones.some((z) => filterValue.includes(z.zone_id));
       },
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     type: "Type",
     name: "Name",
     level: "Tier",
@@ -202,20 +208,19 @@
   cell: Cell<ResourceWithZonesAndDrops, unknown>;
   row: Row<ResourceWithZonesAndDrops>;
 })}
-  {#if cell.column.id === "type"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="resource" row={row.original} />
+  {:else if cell.column.id === "type"}
     {@const t = row.original.type}
     <span
-      class="px-2 py-0.5 rounded text-xs font-medium text-white {typeColors[
+      class="px-2 py-0.5 rounded text-sm font-medium text-white {typeColors[
         t
       ] ?? 'bg-gray-600'}"
     >
       {t}
     </span>
   {:else if cell.column.id === "name"}
-    <a
-      href="/gather-items/{row.original.id}"
-      class="whitespace-nowrap text-blue-600 hover:underline dark:text-blue-400"
-    >
+    <a href="/gather-items/{row.original.id}" class="reference-link">
       {row.original.name}
     </a>
   {:else if cell.column.id === "level"}
@@ -266,14 +271,11 @@
     {@const zones = row.original.zones}
     <div class="flex gap-1 whitespace-nowrap">
       {#if zones.length > 0}
-        <a
-          href="/zones/{zones[0].zone_id}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/zones/{zones[0].zone_id}" class="reference-link">
           {zones[0].zone_name}
         </a>
         {#if zones.length > 1}
-          <span class="text-muted-foreground text-xs self-center">
+          <span class="text-muted-foreground text-sm self-center">
             +{formatNumber(zones.length - 1)}
           </span>
         {/if}

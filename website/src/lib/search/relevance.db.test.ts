@@ -365,6 +365,8 @@ describe("indexed content", () => {
     // A word that occurs only in the comment proves the comment is unindexed.
     const fixture = new Database(":memory:");
     fixture.exec(readFileSync("../build-pipeline/schema.sql", "utf8"));
+    // An older database can still contain private developer notes.
+    fixture.exec("ALTER TABLE items ADD COLUMN comments TEXT");
     fixture
       .prepare("INSERT INTO zones (id, zone_id, name) VALUES (?, ?, ?)")
       .run("unknown", 0, "Unknown");
@@ -522,4 +524,11 @@ describe("indexed content", () => {
     ).exec(JSON.stringify(docs))?.[1];
     expect(named).toBeUndefined();
   });
+});
+
+test("evidence pages can be found through the player search index", () => {
+  expect(search("bug").map((doc) => doc.href)).toContain("/known-bugs");
+  expect(search("source coverage").map((doc) => doc.href)).toContain(
+    "/source-coverage",
+  );
 });

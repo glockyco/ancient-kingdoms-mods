@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MercenaryNav from "#lib/components/MercenaryNav.svelte";
   import NumberField from "#lib/components/NumberField.svelte";
@@ -139,10 +140,10 @@
     pTotal > 0 ? price * avgHires : Number.POSITIVE_INFINITY,
   );
   const impossibleText = $derived(impossibleMessage());
-  const chartSvg = $derived(
+  const chart = $derived(
     pRace > 0 && pRolls > 0
-      ? drawChart(price, pRace, meaningful.length, pRolls)
-      : "",
+      ? hiringCurve(price, pRace, meaningful.length, pRolls)
+      : null,
   );
 
   function toggleClass(cls: string) {
@@ -286,16 +287,16 @@
     return "";
   }
 
-  function drawChart(
+  function hiringCurve(
     chartPrice: number,
     chartPRace: number,
     k: number,
     chartPRolls: number,
   ) {
-    const W = 640;
-    const H = 240;
-    const L = 56;
-    const R = 624;
+    const W = 512;
+    const H = 256;
+    const L = 68;
+    const R = W - 18;
     const T = 14;
     const B = 208;
     const tMin = 0.05;
@@ -312,32 +313,21 @@
       const t = tMax - (tMax - tMin) * (i / 80);
       pts.push(`${xOf(t).toFixed(1)},${yOf(goldOf(t)).toFixed(1)}`);
     }
-    let grid = "";
+    const grid = [];
     for (let e = Math.ceil(lg(gMin)); e <= Math.floor(lg(gMax)); e++) {
       const g = Math.pow(10, e);
-      const y = yOf(g);
-      grid += `<line class="axis" x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" opacity="0.5"/><text x="${L - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end">${goldFmt(g)}</text>`;
+      grid.push({ label: goldFmt(g), y: yOf(g) });
     }
-    let xt = "";
-    for (const t of [1, 0.75, 0.5, 0.25, 0.1, 0.05]) {
-      xt += `<text x="${xOf(t).toFixed(1)}" y="${B + 16}" text-anchor="middle">${formatPercent(t, { decimals: 0 })}</text>`;
-    }
-    let dots = "";
-    for (const t of [0.25, 0.1, 0.05])
-      dots += `<circle class="ref" cx="${xOf(t).toFixed(1)}" cy="${yOf(goldOf(t)).toFixed(1)}" r="2.5"/>`;
+    const ticks = [1, 0.75, 0.5, 0.25, 0.1, 0.05].map((t) => ({
+      t,
+      x: xOf(t),
+      y: yOf(goldOf(t)),
+    }));
     const tEff = chartPRolls > 0 ? Math.pow(chartPRolls, 1 / k) : 1;
     const tx = Math.max(tMin, Math.min(tMax, tEff));
     const x = xOf(tx);
     const y = yOf(goldOf(tx));
-    const now = `<line class="nowline" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${B}"/><line class="nowline" x1="${L}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle class="now" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Expected gold versus demanded roll quality">
-      <line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${B}"/>
-      <line class="axis" x1="${L}" y1="${B}" x2="${R}" y2="${B}"/>
-      ${grid}${xt}
-      <polyline class="curve" points="${pts.join(" ")}"/>
-      ${dots}${now}
-      <text x="${(L + R) / 2}" y="${H - 2}" text-anchor="middle">Top Percentage Accepted for Each Stat Roll</text>
-    </svg>`;
+    return { W, H, L, R, T, B, grid, ticks, x, y, points: pts.join(" ") };
   }
 </script>
 
@@ -471,7 +461,7 @@
             </span>
           </div>
         </div>
-        <div class="tscroll">
+        <ScrollRegion class="rounded-lg border" label="{c.cls} stats by race">
           <table>
             <thead>
               <tr>
@@ -524,7 +514,7 @@
               {/each}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </section>
     {/each}
   </div>
@@ -676,8 +666,54 @@
               calculation={mercenaryHiringOdds(pRace, pRolls, price)}
             />
           </div>
-          <!-- eslint-disable-next-line svelte/no-at-html-tags — drawChart returns static SVG assembled from numeric inputs and fixed labels. -->
-          <div id="c-chart">{@html chartSvg}</div>
+          {#if chart}
+            {@const { W, H, L, R, T, B, grid, ticks, x, y, points } = chart}
+            <ScrollRegion label="Hiring cost chart">
+              <svg
+                class="hiring-curve"
+                viewBox="0 0 {W} {H}"
+                style:min-width="{W}px"
+                role="img"
+                aria-label="Expected gold versus demanded roll quality"
+              >
+                <path class="axis" d="M{L},{T} V{B} H{R}" fill="none" />
+                {#each grid as tick (tick.label)}
+                  <line
+                    class="axis"
+                    x1={L}
+                    x2={R}
+                    y1={tick.y}
+                    y2={tick.y}
+                    opacity="0.5"
+                  />
+                  <text x={L - 6} y={tick.y + 4} text-anchor="end">
+                    {tick.label}
+                  </text>
+                {/each}
+                <polyline class="curve" {points} />
+                {#each ticks as tick (tick.t)}
+                  <text
+                    x={tick.x}
+                    y={B + 19}
+                    text-anchor={tick.t === 0.1 ? "end" : "middle"}
+                  >
+                    {formatPercent(tick.t, { decimals: 0 })}
+                  </text>
+                  {#if tick.t <= 0.25}<circle
+                      class="ref"
+                      cx={tick.x}
+                      cy={tick.y}
+                      r="2.5"
+                    />{/if}
+                {/each}
+                <path class="nowline" d="M{L},{y} H{x} V{B}" fill="none" />
+                <circle class="now" cx={x} cy={y} r="4" />
+                <text x={(L + R) / 2} y={H - 7} text-anchor="middle">
+                  Top Percentage Accepted for Each Stat Roll
+                </text>
+              </svg>
+            </ScrollRegion>
+          {/if}
           <p class="chart-cap">
             <span class="block">
               Average gold cost to get your chosen race with at least these
@@ -742,7 +778,7 @@
   }
   @media (max-width: 720px) {
     .controls-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
     }
   }
@@ -758,7 +794,7 @@
     margin-top: 1rem;
   }
   .chips-label {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -767,7 +803,7 @@
     align-self: center;
   }
   .chip {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
     padding: 0.3rem 0.7rem;
     border-radius: 999px;
@@ -787,8 +823,8 @@
     border-color: var(--primary);
   }
   .chip:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 40%, transparent);
+    outline: 2px solid var(--reference-link);
+    outline-offset: 2px;
   }
 
   .class-sec {
@@ -813,7 +849,7 @@
     letter-spacing: -0.01em;
   }
   .resource {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -822,12 +858,12 @@
     border: 1px solid;
   }
   .resource.mana {
-    color: var(--stat-mana);
+    color: color-mix(in oklab, var(--stat-mana) 65%, var(--foreground));
     border-color: color-mix(in oklab, var(--stat-mana) 35%, transparent);
     background: color-mix(in oklab, var(--stat-mana) 10%, transparent);
   }
   .resource.rage {
-    color: var(--stat-atk);
+    color: color-mix(in oklab, var(--stat-atk) 65%, var(--foreground));
     border-color: color-mix(in oklab, var(--stat-atk) 35%, transparent);
     background: color-mix(in oklab, var(--stat-atk) 10%, transparent);
   }
@@ -841,7 +877,7 @@
     display: flex;
     gap: 0.9rem;
     flex-wrap: wrap;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
   .attr {
     color: var(--muted-foreground);
@@ -854,7 +890,7 @@
   }
   .basehp {
     color: var(--muted-foreground);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
   .basehp b {
     color: var(--foreground);
@@ -865,13 +901,8 @@
     width: 100%;
     border-collapse: collapse;
   }
-  .tscroll {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
   thead th {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -909,9 +940,6 @@
   tbody tr.ineligible {
     color: var(--muted-foreground);
   }
-  tbody tr.ineligible .race {
-    opacity: 0.6;
-  }
   .race {
     font-weight: 550;
     white-space: nowrap;
@@ -919,7 +947,7 @@
   .racenote {
     display: block;
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--muted-foreground);
   }
   .cell {
@@ -1028,7 +1056,7 @@
   }
   @media (max-width: 880px) {
     .cost-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
   }
@@ -1049,7 +1077,7 @@
     grid-column: 1 / -1;
   }
   .field > span {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -1072,8 +1100,8 @@
   }
   select:focus-visible,
   .num-in:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 40%, transparent);
+    outline: 2px solid var(--reference-link);
+    outline-offset: 2px;
   }
   .disc-val {
     height: 2.35rem;
@@ -1089,9 +1117,10 @@
     gap: 1.15rem;
   }
   .target-head {
+    flex-wrap: wrap;
     display: flex;
     align-items: baseline;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     margin-bottom: 0.45rem;
   }
   .target-head .name {
@@ -1107,7 +1136,7 @@
   }
   .target .sub {
     margin-top: 0.4rem;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }
@@ -1130,13 +1159,14 @@
     gap: 0.2rem;
   }
   .stat3 .k {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
   .stat3 .v {
+    overflow-wrap: anywhere;
     font-size: 1.7rem;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -1144,13 +1174,13 @@
     line-height: 1.05;
   }
   .eq {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
     margin: 0 0 1.1rem;
   }
   .eq.zero {
-    color: var(--stat-atk);
+    color: color-mix(in oklab, var(--stat-atk) 65%, var(--foreground));
   }
   .chart-cap {
     font-size: 0.875rem;
@@ -1158,30 +1188,30 @@
     margin: 0.5rem 0 0;
     text-wrap: pretty;
   }
-  :global(#c-chart svg) {
+  .hiring-curve {
     width: 100%;
     height: auto;
     display: block;
   }
-  :global(#c-chart svg text) {
+  .hiring-curve text {
     fill: var(--muted-foreground);
-    font-size: 12px;
+    font-size: 14px;
   }
-  :global(#c-chart .axis) {
+  .hiring-curve .axis {
     stroke: var(--border);
   }
-  :global(#c-chart .curve) {
+  .hiring-curve .curve {
     fill: none;
     stroke: var(--stat-atk);
     stroke-width: 2;
   }
-  :global(#c-chart .ref) {
+  .hiring-curve .ref {
     fill: var(--muted-foreground);
   }
-  :global(#c-chart .now) {
+  .hiring-curve .now {
     fill: var(--foreground);
   }
-  :global(#c-chart .nowline) {
+  .hiring-curve .nowline {
     stroke: var(--foreground);
     stroke-dasharray: 3 3;
     opacity: 0.45;
@@ -1196,7 +1226,7 @@
     }
     .field-grid,
     .stats3 {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: reduce) {

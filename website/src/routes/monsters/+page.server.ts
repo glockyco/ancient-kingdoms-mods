@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
 import type { PageServerLoad } from "./$types";
@@ -76,7 +77,7 @@ const loadData = (): MonstersPageData => {
     .all() as MonsterZoneInfo[];
 
   return {
-    monsters,
+    monsters: withLocations(db, "monster", monsters),
     monsterZones,
   };
 };

@@ -211,5 +211,5 @@ export interface QuestListView {
 }
 
 export interface QuestsPageData {
-  quests: QuestListView[];
+  quests: (QuestListView & { hasMap: boolean })[];
 }

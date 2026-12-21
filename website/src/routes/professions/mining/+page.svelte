@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -97,7 +99,7 @@
 </script>
 
 <Seo
-  title={`${data.profession.name} - Ancient Kingdoms`}
+  title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Mining raises your success chance on higher-tier ore. ${formatNumber(data.ores.length)} ores across ${formatNumber(data.totalNodes)} nodes, with success odds, respawn timers, bonus gems, and what each ore is used for.`}
   path="/professions/mining"
 />
@@ -153,12 +155,8 @@
           <p class="font-medium">Carry a pickaxe.</p>
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             On nodes where your success chance is below 100%, a higher-quality
-            <a
-              href="#pickaxes"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              pickaxe
-            </a> can improve it. A broken pickaxe does not work.
+            <a href="#pickaxes" class="reference-link"> pickaxe </a> can improve it.
+            A broken pickaxe does not work.
           </p>
           <!-- Source: server-scripts/Player.cs:12495-12500; server-scripts/PlayerInventory.cs:802-816 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
@@ -190,7 +188,7 @@
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             A successful mine gives ore and a separate chance at a <a
               href="#gems"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               gem
             </a>. Only a successful attempt depletes the node. A failure leaves
@@ -202,10 +200,7 @@
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — ore mined in the region during Fires of the Forge advances its goal. -->
     <p class="text-sm text-muted-foreground">
       Each ore you mine also counts toward
-      <a
-        href="/mechanics/regional-events#regions"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <a href="/mechanics/regional-events#regions" class="reference-link">
         Fires of the Forge
       </a> while that regional event runs in your region.
     </p>
@@ -217,15 +212,15 @@
       You need 40% Mining to use a Rusty Pickaxe on a Tier V node. A Draconium
       Pickaxe works at any skill.
     </p>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Pickaxe sources" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b bg-muted/50 text-left text-xs">
+          <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="whitespace-nowrap p-3 font-medium">Pickaxe</th>
             <th class="whitespace-nowrap p-3 text-right font-medium">
               Tier V at 100 Mining
             </th>
-            <th class="p-3 font-medium">Where to Get It</th>
+            <th class="min-w-52 p-3 font-medium">Where to Get It</th>
           </tr>
         </thead>
         <tbody>
@@ -263,7 +258,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 
   <section id="calculator" class="space-y-4">
@@ -285,10 +280,10 @@
 
     <div class="space-y-5 rounded-lg border p-4 md:p-5">
       <div class="flex flex-wrap gap-x-8 gap-y-4">
-        <div class="flex items-center gap-3">
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
           <label
             for="skill"
-            class="text-xs uppercase tracking-wider text-muted-foreground"
+            class="text-sm uppercase tracking-wider text-muted-foreground"
           >
             Mining Skill
           </label>
@@ -298,16 +293,16 @@
             min="0"
             max="100"
             bind:value={skillLevel}
-            class="w-44 accent-amber-500"
+            class="w-44 max-w-full accent-amber-500"
           />
           <output class="w-14 text-lg font-semibold tabular-nums">
             {skillLevel}%
           </output>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
           <label
             for="pickaxe"
-            class="text-xs uppercase tracking-wider text-muted-foreground"
+            class="text-sm uppercase tracking-wider text-muted-foreground"
           >
             Pickaxe
           </label>
@@ -317,7 +312,7 @@
             min="0"
             max={data.pickaxes.length - 1}
             bind:value={pickaxeQuality}
-            class="w-32 accent-amber-500"
+            class="w-32 max-w-full accent-amber-500"
           />
           <output class="text-sm font-medium">
             {#if bestPickaxe}
@@ -377,10 +372,10 @@
 
   <section id="ores" class="space-y-4">
     <h2 class="text-xl font-semibold">Ores</h2>
-    <div class="overflow-x-auto rounded-lg border">
+    <ScrollRegion label="Ore properties" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b bg-muted/50 text-left text-xs">
+          <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="p-3 font-medium">Tier</th>
             <th class="p-3 font-medium">Ore</th>
             <th class="p-3 text-right font-medium">Success</th>
@@ -407,10 +402,7 @@
             <tr class="border-b last:border-0">
               <td class="p-3 text-muted-foreground">{ROMAN[ore.tier]}</td>
               <td class="p-3">
-                <a
-                  href="/gather-items/{ore.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
+                <a href="/gather-items/{ore.id}" class="reference-link">
                   {ore.name}
                 </a>
               </td>
@@ -451,7 +443,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 
   <section id="where" class="space-y-4">
@@ -474,10 +466,7 @@
             <div
               class="grid grid-cols-[minmax(7rem,10rem)_1fr_2.5rem] items-center gap-3 text-sm"
             >
-              <a
-                href="/zones/{zone.zone_id}"
-                class="truncate text-blue-600 hover:underline dark:text-blue-400"
-              >
+              <a href="/zones/{zone.zone_id}" class="truncate reference-link">
                 {zone.zone_name}
               </a>
               <div class="h-1.5 rounded-full bg-muted">
@@ -503,9 +492,7 @@
       and 2.5%. Mining skill does not change it.
     </p>
     <details class="group">
-      <summary
-        class="cursor-pointer text-sm text-blue-600 hover:underline dark:text-blue-400"
-      >
+      <summary class="cursor-pointer text-sm reference-link">
         Every Gem Pool
       </summary>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -515,7 +502,7 @@
               <span class="text-muted-foreground">{ROMAN[ore.tier]}</span>
               {ore.name}
             </h3>
-            {#each ore.gems.filter((gem) => gem.chance !== null) as gem (gem.item_id)}
+            {#each ore.gems as gem (gem.item_id)}
               <div class="flex items-center justify-between gap-3 text-sm">
                 <ItemLink
                   variant="reference"
@@ -527,7 +514,9 @@
                   imageAvailable={data.itemIconPaths[gem.item_id]}
                 />
                 <span class="tabular-nums text-muted-foreground">
-                  {((gem.chance ?? 0) * 100).toFixed(1)}%
+                  {gem.chance === null
+                    ? "Unknown"
+                    : `${(gem.chance * 100).toFixed(1)}% per success`}
                 </span>
               </div>
             {/each}
@@ -544,10 +533,7 @@
         <li>
           <span class="text-muted-foreground">{ore.reward_item_name}</span>
           {#if ore.recipe_count > 0}
-            <a
-              href="/recipes"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/recipes" class="reference-link">
               {formatNumber(ore.recipe_count)}
               {ore.recipe_count === 1 ? "recipe" : "recipes"}
             </a>
@@ -560,10 +546,10 @@
 
     {#if data.quests.length > 0}
       <h3 class="pt-2 text-sm font-medium">Quests That Need Ore</h3>
-      <div class="overflow-x-auto rounded-lg border">
+      <ScrollRegion label="Ore quest requirements" class="rounded-lg border">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b bg-muted/50 text-left text-xs">
+            <tr class="border-b bg-muted/50 text-left text-sm">
               <th class="p-3 font-medium">Quest</th>
               <th class="p-3 font-medium">Ore</th>
               <th class="p-3 text-right font-medium">Amount</th>
@@ -574,17 +560,14 @@
             {#each data.quests as quest (quest.quest_id + quest.ore_id)}
               <tr class="border-b last:border-0">
                 <td class="p-3">
-                  <a
-                    href="/quests/{quest.quest_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/quests/{quest.quest_id}" class="reference-link">
                     {quest.quest_name}
                   </a>
                 </td>
                 <td class="p-3 text-muted-foreground">{quest.ore_name}</td>
                 <td class="p-3 text-right tabular-nums">
                   {formatNumber(quest.amount)}
-                  <span class="text-xs text-muted-foreground">
+                  <span class="text-sm text-muted-foreground">
                     {quest.purpose.toLowerCase()}
                   </span>
                 </td>
@@ -598,7 +581,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     {/if}
 
     {#if data.vendors.length > 0}
@@ -606,7 +589,7 @@
         {#each data.vendors as vendor, index (vendor.npc_id + vendor.ore_name)}
           {index > 0 ? " " : ""}<a
             href="/npcs/{vendor.npc_id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             {vendor.npc_name}
           </a>
@@ -616,10 +599,7 @@
     {/if}
 
     <p class="text-pretty text-sm text-muted-foreground">
-      Ore also goes into <a
-        href="/professions/alchemy"
-        class="text-blue-600 hover:underline dark:text-blue-400"
-      >
+      Ore also goes into <a href="/professions/alchemy" class="reference-link">
         Alchemy
       </a>
       recipes and other crafting stations. Ore follows the same experience rules as

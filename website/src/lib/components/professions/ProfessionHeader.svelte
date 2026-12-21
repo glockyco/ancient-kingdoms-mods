@@ -44,7 +44,7 @@
     <div>
       <h1 class="text-3xl font-bold tracking-tight">{profession.name}</h1>
       <p
-        class="text-xs uppercase tracking-wider text-muted-foreground"
+        class="text-sm uppercase tracking-wider text-muted-foreground"
         aria-label="Category"
       >
         {profession.category}

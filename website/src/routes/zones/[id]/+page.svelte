@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { detailTitle } from "#lib/seo/title.ts";
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import type {
     ZoneNpc,
     ZoneMonster,
@@ -151,6 +154,7 @@
       size: 110,
     },
     ...createRespawnColumns<ZoneMonster>(),
+    mapColumn,
   ];
 
   // Altar column definitions
@@ -171,6 +175,7 @@
       header: "Waves",
       size: 150,
     },
+    mapColumn,
   ];
 
   // NPC column definitions
@@ -187,6 +192,7 @@
         return filterValue.some((v) => roleKeys.includes(v));
       },
     },
+    mapColumn,
   ];
 
   // Chest column definitions
@@ -230,6 +236,7 @@
       header: "Respawn",
       size: 100,
     },
+    mapColumn,
   ];
 
   const trapColumns: ColumnDef<ZoneTrap>[] = [
@@ -246,6 +253,7 @@
       minSize: 280,
       accessorFn: (row) => row.name,
     },
+    mapColumn,
   ];
 
   // Derive unique roles from the NPCs in this zone for filtering
@@ -300,7 +308,9 @@
   row: Row<ZoneMonster>;
 })}
   {@const hasVariance = row.original.level_min !== row.original.level_max}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="monster" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex min-w-0 items-center gap-1.5">
       <EntityLink
         href="/monsters/{row.original.id}"
@@ -373,7 +383,9 @@
   cell: Cell<ZoneAltar, unknown>;
   row: Row<ZoneAltar>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="altar" row={row.original} />
+  {:else if cell.column.id === "name"}
     <span>{row.original.name}</span>
   {:else if cell.column.id === "required_activation_item_name"}
     {#if row.original.required_activation_item_id && row.original.required_activation_item_name}
@@ -420,7 +432,9 @@
   cell: Cell<ZoneNpc, unknown>;
   row: Row<ZoneNpc>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="npc" row={row.original} />
+  {:else if cell.column.id === "name"}
     <div class="flex min-w-0 items-center gap-1.5">
       <EntityLink
         href="/npcs/{row.original.id}"
@@ -464,7 +478,13 @@
   cell: Cell<ZoneChest, unknown>;
   row: Row<ZoneChest>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap
+      entityType="chest"
+      row={row.original}
+      name={`Chest in ${data.zone.name}`}
+    />
+  {:else if cell.column.id === "name"}
     <a
       href="/chests/{row.original.id}"
       aria-label={`Chest in ${data.zone.name}`}
@@ -549,7 +569,9 @@
   cell: Cell<ZoneTrap, unknown>;
   row: Row<ZoneTrap>;
 })}
-  {#if cell.column.id === "effect"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="trap" row={row.original} />
+  {:else if cell.column.id === "effect"}
     <TrapEffect
       effectSkillId={row.original.effect_skill_id}
       effectSkillName={row.original.effect_skill_name}
@@ -571,7 +593,7 @@
 {/snippet}
 
 <Seo
-  title={`${data.zone.name} - Ancient Kingdoms`}
+  title={detailTitle(data.zone.name, { family: "Zone" })}
   description={data.description}
   path={`/zones/${data.zone.id}`}
 />
@@ -594,17 +616,17 @@
         <MapLink entityId={data.zone.id} entityType="zone" />
       {/if}
       {#if data.zone.is_dungeon}
-        <span
-          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+        <Badge
+          class="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Dungeon
-        </span>
+        </Badge>
       {:else}
-        <span
-          class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200"
+        <Badge
+          class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
         >
           Overworld
-        </span>
+        </Badge>
       {/if}
     </div>
 
@@ -766,18 +788,13 @@
             size={32}
           />
           <span>in</span>
-          <a
-            href="/zones/{data.renewalSage.zone_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/zones/{data.renewalSage.zone_id}" class="reference-link">
             {data.renewalSage.zone_name}
           </a>
           <span>
             can reset respawn timers for monsters in this dungeon.
             {#if data.renewalSage.gold_cost > 0}
-              The base fee is <span
-                class="whitespace-nowrap text-yellow-600 dark:text-yellow-400"
-              >
+              The base fee is <span class="whitespace-nowrap text-currency">
                 {formatNumber(data.renewalSage.gold_cost)} gold
               </span> before your Charisma discount (up to 25%).
             {/if}
@@ -842,10 +859,7 @@
       <div class="bg-muted/30 rounded-md border p-4 space-y-2">
         <!-- Source: server-scripts/VirtueEncounters.cs:TrySpawnEscort,TryEscortPosition — a random safe spot at least 24 yd from where you came in. -->
         <p class="text-pretty">
-          If your <a
-            href={virtueHref("compassion")}
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          If your <a href={virtueHref("compassion")} class="reference-link">
             Compassion
           </a>
           blessing is active when you enter {data.zone.name}, an adventurer may
@@ -860,10 +874,7 @@
           them, and you have 15&nbsp;minutes to lead them out. The escort ends
           if they die or you get more than 35&nbsp;yd away from them.
         </p>
-        <a
-          href={virtueHref("compassion")}
-          class="inline-block text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href={virtueHref("compassion")} class="inline-block reference-link">
           How Escorts Work
         </a>
       </div>
@@ -924,7 +935,7 @@
         {#if plants.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-green-600 dark:text-green-400 flex items-center gap-2"
+              class="mb-3 font-medium text-green-700 dark:text-green-400 flex items-center gap-2"
             >
               <Leaf class="h-4 w-4" />
               Plants ({formatNumber(plants.length)})
@@ -932,10 +943,7 @@
             <ul class="space-y-1">
               {#each plants as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -950,7 +958,7 @@
         {#if minerals.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-amber-600 dark:text-amber-400 flex items-center gap-2"
+              class="mb-3 font-medium text-amber-800 dark:text-amber-300 flex items-center gap-2"
             >
               <Pickaxe class="h-4 w-4" />
               Minerals ({formatNumber(minerals.length)})
@@ -958,10 +966,7 @@
             <ul class="space-y-1">
               {#each minerals as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -976,7 +981,7 @@
         {#if radiantSparks.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-purple-600 dark:text-purple-400 flex items-center gap-2"
+              class="mb-3 font-medium text-purple-800 dark:text-purple-300 flex items-center gap-2"
             >
               <Sparkles class="h-4 w-4" />
               Radiant Sparks ({formatNumber(radiantSparks.length)})
@@ -984,10 +989,7 @@
             <ul class="space-y-1">
               {#each radiantSparks as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -1002,7 +1004,7 @@
         {#if fishingSpots.length > 0}
           <div class="rounded-md border bg-muted/30 p-4">
             <h3
-              class="mb-3 font-medium text-cyan-600 dark:text-cyan-400 flex items-center gap-2"
+              class="mb-3 font-medium text-cyan-800 dark:text-cyan-300 flex items-center gap-2"
             >
               <Fish class="h-4 w-4" />
               Fishing Spots ({formatNumber(fishingSpots.length)})
@@ -1015,7 +1017,7 @@
                       /_[0-9a-f]{8}$/u,
                       '',
                     )}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     {resource.name}
                   </a>
@@ -1038,10 +1040,7 @@
             <ul class="space-y-1">
               {#each otherResources as resource (resource.id)}
                 <li class="flex justify-between">
-                  <a
-                    href="/gather-items/{resource.id}"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/gather-items/{resource.id}" class="reference-link">
                     {resource.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -1129,10 +1128,7 @@
                 A Regional Hunt:
                 {#each region.huntTargets as target, i (target.id)}{i > 0
                     ? ", "
-                    : ""}<a
-                    href="/monsters/{target.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                    : ""}<a href="/monsters/{target.id}" class="reference-link">
                     {target.name}
                   </a>{#if huntPlayers(target.maxPlayers)}<span
                       class="ml-1 text-sm text-muted-foreground"
@@ -1146,7 +1142,7 @@
                 Cook for {region.cityName} and Defend {region.cityName}: see the
                 <a
                   href="/mechanics/regional-events#invasion-{region.city}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
+                  class="reference-link"
                 >
                   dishes and invaders
                 </a>
@@ -1158,7 +1154,7 @@
             <p class="text-muted-foreground">
               Its <a
                 href="/mechanics/regional-events#prosperity"
-                class="text-blue-600 hover:underline dark:text-blue-400"
+                class="reference-link"
               >
                 Prosperity
               </a>
@@ -1167,10 +1163,7 @@
                   ? i === region.dungeons.length - 1
                     ? ", and "
                     : ", "
-                  : ""}<a
-                  href="/zones/{dungeon.id}"
-                  class="text-blue-600 hover:underline dark:text-blue-400"
-                >
+                  : ""}<a href="/zones/{dungeon.id}" class="reference-link">
                   {dungeon.name}
                 </a>{/each}.
             </p>
@@ -1180,13 +1173,13 @@
           <p class="text-muted-foreground">
             While <a
               href="/zones/{data.prosperityRegion.id}"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               {data.prosperityRegion.name}
             </a>
             <a
               href="/mechanics/regional-events#prosperity"
-              class="text-blue-600 hover:underline dark:text-blue-400"
+              class="reference-link"
             >
               prospers
             </a> after a regional event, monsters here give 15% more XP.

@@ -6,7 +6,7 @@
 
 **Goals:** Give every requested mapped list row a direct action. Keep the map's selection resolver and URL contract authoritative.
 
-**Non-Goals:** Change map markers, coordinates, search ranking, or existing compact links. Zone resource rows have no position in their loader (`website/src/routes/zones/[id]/+page.server.ts:225-244`) and are not part of the position-backed zone-row extension. Sub-zone triggers are a separate spatial type.
+**Non-Goals:** Introduce new marker types, coordinates, search ranking or URL parameters. Zone resource rows have no position in their loader (`website/src/routes/zones/[id]/+page.server.ts:225-244`) and are not part of the position-backed zone-row extension. Sub-zone triggers are a separate spatial type.
 
 ## Decisions
 
@@ -23,8 +23,10 @@
 
 ## Migration Plan
 
-No stored data or external URL changes. Add list-data availability and UI actions together; rollback removes those projections and cells without changing the map.
+No stored data or external URL changes. Add list-data availability and UI actions together; the marker resolution fixes can remain if the list cells are rolled back.
 
 ## Integration decisions
 
 The live monster overview had no row-level map links while Mining already had five. Keep normal anchors and the table URL as the source of state. Route framing belongs to keep-map-targets-visible.
+
+Use a visible template placement when a monster has no direct marker. Three lootless waves use their altar's zone and position for zone navigation. An altar alone still does not qualify an overview monster for a physical spawn link. Require both coordinates on the same row, including when grouping zone results. Prefer visible NPC placements and resolve a grouped fishing route through its visible variants.

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import PopupCard from "#lib/components/map/PopupCard.svelte";
+  import { gatheringLabel, gatheringRange } from "#lib/utils/gathering-odds.ts";
   import DropChance from "#lib/components/DropChance.svelte";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
@@ -23,7 +25,7 @@
     formatRange,
   } from "#lib/utils/format.ts";
   import { statName, formatStat } from "#lib/stats.ts";
-  import { hasNpcRole, getNpcRoles } from "#lib/utils/tooltip.ts";
+  import { hasNpcRole } from "#lib/utils/tooltip.ts";
   import { formatTrapArea } from "#lib/utils/trapArea.ts";
   import { scheduleDeferredTask } from "#lib/utils/defer.ts";
   import {
@@ -314,29 +316,6 @@
     return id.replace(/_[0-9a-f]{8}$/u, "");
   }
 
-  function getFishingOutcomeTotal(kind: "fallback_fish" | "trash" | "escape"): {
-    min: number;
-    max: number;
-  } {
-    const outcomes =
-      gatheringDetails?.fishingOutcomes?.filter(
-        (outcome) => outcome.kind === kind,
-      ) ?? [];
-    return {
-      min: outcomes.reduce((sum, outcome) => sum + outcome.dropRateMin, 0),
-      max: outcomes.reduce((sum, outcome) => sum + outcome.dropRateMax, 0),
-    };
-  }
-
-  function formatChanceRange(min: number, max: number): string {
-    if (Math.abs(min - max) < 0.000001)
-      return formatPercent(min, { decimals: 1, trailingZeros: true });
-    return formatRange(
-      formatPercent(min, { decimals: 1, trailingZeros: true }),
-      formatPercent(max, { decimals: 1, trailingZeros: true }),
-    );
-  }
-
   function getFallbackFishLabel(level: number): string {
     if (level <= 1) return "Tier I fallback fish";
     return `Tier ${formatRange("I", toRomanNumeral(level - 1))} fallback fish`;
@@ -413,15 +392,26 @@
   const url = $derived(getEntityUrl(entity));
 </script>
 
-{#snippet lootChance(drop: PopupDropItem)}
-  <span class="shrink-0 text-muted-foreground">
-    <DropChance
-      chance={drop.dropRate}
-      fatecharmChance={drop.fatecharmDropRate}
-      fatecharm={drop.fatecharm}
-      {onSelectItem}
+{#snippet lootRow(drop: PopupDropItem)}
+  <div class="flex items-center justify-between gap-2">
+    <MapItemLink
+      itemId={drop.itemId}
+      itemName={drop.itemName}
+      tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
+      imageAvailable={itemIconPaths?.[drop.itemId]}
+      colorClass={getQualityTextColorClass(drop.quality)}
+      standalone
+      onSelect={onSelectItem}
     />
-  </span>
+    <span class="shrink-0 text-muted-foreground">
+      <DropChance
+        chance={drop.dropRate}
+        fatecharmChance={drop.fatecharmDropRate}
+        fatecharm={drop.fatecharm}
+        {onSelectItem}
+      />
+    </span>
+  </div>
 {/snippet}
 
 <PopupCard
@@ -482,18 +472,7 @@
   <!-- NPC Roles (shown first, before Zone) -->
   {#if entity.type === "npc"}
     {@const npc = entity as NpcMapEntity}
-    {@const roles = getNpcRoles(npc.roleBitmask)}
-    {#if roles.length > 0}
-      <div class="flex flex-wrap gap-1 border-b pb-2">
-        {#each roles as role (role)}
-          <span
-            class="rounded bg-blue-500/20 px-1.5 py-0.5 text-xs text-blue-400"
-          >
-            {role}
-          </span>
-        {/each}
-      </div>
-    {/if}
+    <NpcRoleLabels bitmask={npc.roleBitmask} class="border-b pb-2" />
   {/if}
 
   <div class="flex justify-between">
@@ -719,7 +698,7 @@
                 onSelect={() => onSelectZone(altar.zoneId)}
                 onHoverStart={() => onHoverZone?.(altar.zoneId)}
                 onHoverEnd={() => onHoverZone?.(null)}
-                class="shrink-0 text-xs text-blue-400"
+                class="shrink-0 text-sm text-blue-400"
               >
                 {altar.zoneName}
               </MapEntityLink>
@@ -732,7 +711,7 @@
       {#each monsterAltarDetails as altar (altar.id)}
         {#if altar.details.rewards.length > 0 && altar.details.finalMonsterIds.includes(monster.monsterId)}
           <div class="border-t pt-2">
-            <div class="mb-1 text-xs font-medium text-muted-foreground">
+            <div class="mb-1 text-sm font-medium text-muted-foreground">
               {altar.name} Rewards
             </div>
             <div class="space-y-1.5">
@@ -747,7 +726,7 @@
                     class="truncate"
                     onSelect={onSelectItem}
                   />
-                  <div class="text-xs text-muted-foreground">
+                  <div class="text-sm text-muted-foreground">
                     {formatAltarRewardTier(
                       reward.tier,
                       reward,
@@ -778,21 +757,10 @@
       </div>
     {:else if filteredMonsterDrops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each filteredMonsterDrops as drop, i (i)}
-            <div class="flex justify-between gap-2">
-              <MapItemLink
-                itemId={drop.itemId}
-                itemName={drop.itemName}
-                tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                imageAvailable={itemIconPaths?.[drop.itemId]}
-                colorClass={getQualityTextColorClass(drop.quality)}
-                class="truncate"
-                onSelect={onSelectItem}
-              />
-              {@render lootChance(drop)}
-            </div>
+            {@render lootRow(drop)}
           {/each}
         </div>
       </div>
@@ -801,7 +769,7 @@
     <!-- Renewal Sage for world bosses -->
     {#if monsterDetails && monsterDetails.renewalSages.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Reset By
         </div>
         <div class="space-y-0.5">
@@ -816,7 +784,7 @@
               >
                 {sage.npcName}
               </MapEntityLink>
-              <span class="shrink-0 text-xs">
+              <span class="shrink-0 text-sm">
                 {#if sage.cost > 0}
                   <span class="text-muted-foreground">
                     {formatNumber(sage.cost)} gold
@@ -896,7 +864,7 @@
     <!-- World Bosses (for Renewal Sages with world boss reset) -->
     {#if npcDetails && npcDetails.worldBosses.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           World Bosses
         </div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
@@ -911,7 +879,7 @@
               >
                 {boss.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 Lv {boss.level}
               </span>
             </div>
@@ -950,7 +918,7 @@
       </div>
     {:else if npcDetails && npcDetails.quests.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Quests</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Quests</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each npcDetails.quests as quest, i (i)}
             <div class="flex justify-between gap-2">
@@ -961,7 +929,7 @@
               >
                 {quest.name}
               </MapEntityLink>
-              <span class="shrink-0 text-xs text-muted-foreground">
+              <span class="shrink-0 text-sm text-muted-foreground">
                 Lv {formatRecommendedLevel(
                   quest.levelRecommended,
                   quest.veteranLevelRecommended,
@@ -983,7 +951,7 @@
       </div>
     {:else if npcDetails && npcDetails.itemsSold.some((item) => item.seasons.length === 0)}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Items for Sale
         </div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
@@ -1094,7 +1062,7 @@
         portal.needMonsterDeadName}
       {#if hasRequirements}
         <div class="border-t pt-2">
-          <div class="mb-1 text-xs font-medium text-muted-foreground">
+          <div class="mb-1 text-sm font-medium text-muted-foreground">
             Requirements
           </div>
           <div class="space-y-1">
@@ -1198,22 +1166,11 @@
       </div>
     {:else if chestDetails && chestDetails.drops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each chestDetails.drops as drop, i (i)}
             <div>
-              <div class="flex justify-between gap-2">
-                <MapItemLink
-                  itemId={drop.itemId}
-                  itemName={drop.itemName}
-                  tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                  imageAvailable={itemIconPaths?.[drop.itemId]}
-                  colorClass={getQualityTextColorClass(drop.quality)}
-                  class="truncate"
-                  onSelect={onSelectItem}
-                />
-                {@render lootChance(drop)}
-              </div>
+              {@render lootRow(drop)}
               {#if drop.isRandomItem && drop.randomItemOutcomes}
                 <div class="ml-2 truncate text-muted-foreground">
                   <span>Can Be:</span>
@@ -1283,7 +1240,7 @@
         <span class="text-muted-foreground">Effect</span>
         <a
           href="/skills/{trap.effectSkillId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline text-right"
+          class="reference-link text-right"
         >
           {trap.effectSkillName}
         </a>
@@ -1294,7 +1251,7 @@
         <span class="text-muted-foreground">Teleports To</span>
         <a
           href="/zones/{trap.teleportZoneId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline text-right"
+          class="reference-link text-right"
         >
           {trap.teleportZoneName}
         </a>
@@ -1395,7 +1352,7 @@
       </div>
     {:else if altarDetails && altarDetails.rewards.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Rewards
         </div>
         <div class="space-y-2">
@@ -1410,7 +1367,7 @@
                 class="truncate"
                 onSelect={onSelectItem}
               />
-              <div class="text-xs text-muted-foreground">
+              <div class="text-sm text-muted-foreground">
                 {formatAltarRewardTier(reward.tier, reward, reward.maxLevel)}
                 {#if reward.dropRate !== null}
                   · {formatPercent(reward.dropRate, {
@@ -1429,7 +1386,7 @@
     {#if altarDetails && altarDetails.bossDrops.length > 0}
       {#each altarDetails.bossDrops as bossDrop (bossDrop.monsterId)}
         <div class="border-t pt-2">
-          <div class="mb-1 text-xs font-medium text-muted-foreground">
+          <div class="mb-1 text-sm font-medium text-muted-foreground">
             <button
               type="button"
               onclick={() => onSelectMonster(bossDrop.monsterId)}
@@ -1443,18 +1400,7 @@
           </div>
           <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
             {#each bossDrop.drops as drop, i (i)}
-              <div class="flex justify-between gap-2">
-                <MapItemLink
-                  itemId={drop.itemId}
-                  itemName={drop.itemName}
-                  tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                  imageAvailable={itemIconPaths?.[drop.itemId]}
-                  colorClass={getQualityTextColorClass(drop.quality)}
-                  class="truncate"
-                  onSelect={onSelectItem}
-                />
-                {@render lootChance(drop)}
-              </div>
+              {@render lootRow(drop)}
             {/each}
           </div>
         </div>
@@ -1511,7 +1457,7 @@
       </div>
     {:else if entity.type === "gathering_fish" && gatheringDetails?.fishingOutcomes?.length}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">
+        <div class="mb-1 text-sm font-medium text-muted-foreground">
           Per Cast
         </div>
         <div class="space-y-1 text-sm">
@@ -1529,26 +1475,25 @@
                 />
               {/if}
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(outcome.dropRateMin, outcome.dropRateMax)}
+                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
               </span>
             </div>
           {/each}
-          {#if getFishingOutcomeTotal("fallback_fish").max > 0}
-            {@const fallback = getFishingOutcomeTotal("fallback_fish")}
+          {#each gatheringDetails.fishingOutcomes.filter((o) => o.kind === "fallback_fish") as fallback (fallback.kind)}
             <div class="flex justify-between gap-3">
               <span class="text-muted-foreground">
                 {getFallbackFishLabel(gathering.level)}
               </span>
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(fallback.min, fallback.max)}
+                {gatheringRange(fallback.dropRateMin, fallback.dropRateMax)}
               </span>
             </div>
-          {/if}
+          {/each}
           {#each gatheringDetails.fishingOutcomes.filter((outcome) => outcome.kind === "trash" || outcome.kind === "escape" || outcome.kind === "no_catch") as outcome (outcome.kind)}
             <div class="flex justify-between gap-3">
               <span class="text-muted-foreground">{outcome.label}</span>
               <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {formatChanceRange(outcome.dropRateMin, outcome.dropRateMax)}
+                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
               </span>
             </div>
           {/each}
@@ -1557,20 +1502,20 @@
       <p class="text-sm text-muted-foreground">{FISHING_RANGE_ASSUMPTIONS}</p>
     {:else if gatheringDetails && gatheringDetails.drops.length > 0}
       <div class="border-t pt-2">
-        <div class="mb-1 text-xs font-medium text-muted-foreground">Drops</div>
+        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each gatheringDetails.drops as drop, i (i)}
-            <div class="flex justify-between gap-2">
+            <div class="space-y-1 py-1 text-sm">
               <MapItemLink
                 itemId={drop.itemId}
                 itemName={drop.itemName}
                 tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[drop.itemId]}
                 colorClass={getQualityTextColorClass(drop.quality)}
-                class="truncate"
+                standalone
                 onSelect={onSelectItem}
               />
-              <span class="shrink-0 text-muted-foreground">
+              <span class="block text-muted-foreground">
                 {#if drop.amountMin !== undefined && drop.amountMax !== undefined}
                   <span class="mr-1">
                     ×{drop.amountMax !== drop.amountMin
@@ -1578,23 +1523,7 @@
                       : formatNumber(drop.amountMin)}
                   </span>
                 {/if}
-                {#if drop.dropRateMax !== undefined}
-                  {formatRange(
-                    formatPercent(drop.dropRate, {
-                      decimals: 1,
-                      trailingZeros: true,
-                    }),
-                    formatPercent(drop.dropRateMax, {
-                      decimals: 1,
-                      trailingZeros: true,
-                    }),
-                  )}
-                {:else}
-                  {formatPercent(drop.dropRate, {
-                    decimals: 1,
-                    trailingZeros: true,
-                  })}
-                {/if}
+                {gatheringLabel(drop.odds)}
               </span>
             </div>
           {/each}

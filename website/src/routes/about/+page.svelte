@@ -49,6 +49,7 @@
           The reference pages and map are built from data read from the game.
           The mechanics pages also use the game's server scripts.
         </p>
+        <p><a href="/source-coverage">Items with unresolved sources</a></p>
         <p><a href={GITHUB_URL}>Code on GitHub</a></p>
       </section>
       <section aria-labelledby="fan-project">

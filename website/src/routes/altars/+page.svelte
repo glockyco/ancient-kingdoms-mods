@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
@@ -18,7 +19,6 @@
   import Trees from "@lucide/svelte/icons/trees";
   import Check from "@lucide/svelte/icons/check";
   import Skull from "@lucide/svelte/icons/skull";
-  import type { AltarListView } from "#lib/types/altars.ts";
 
   let { data } = $props();
 
@@ -48,7 +48,7 @@
     ),
   );
 
-  type AltarRow = AltarListView;
+  type AltarRow = (typeof data.altars)[number];
 
   const columns: ColumnDef<AltarRow>[] = [
     {
@@ -88,9 +88,11 @@
       size: 180,
       accessorFn: (row) => row.zoneName,
     },
+    mapColumn,
   ];
 
   const columnLabels: Record<string, string> = {
+    map: "Map",
     name: "Name",
     type: "Type",
     zone: "Zone",
@@ -113,10 +115,12 @@
   cell: Cell<AltarRow, unknown>;
   row: Row<AltarRow>;
 })}
-  {#if cell.column.id === "name"}
+  {#if cell.column.id === "map"}
+    <RowMap entityType="altar" row={row.original} />
+  {:else if cell.column.id === "name"}
     <a
       href="/altars/{row.original.id}"
-      class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+      class="reference-link whitespace-nowrap"
     >
       {row.original.name}
     </a>
@@ -152,10 +156,7 @@
       />
     {:else if row.original.bossIds.length > 1}
       {#each row.original.bossIds as bossId, i (bossId)}
-        <a
-          href="/monsters/{bossId}"
-          class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-        >
+        <a href="/monsters/{bossId}" class="reference-link whitespace-nowrap">
           {row.original.bossNames[i]}
         </a>{#if i < row.original.bossIds.length - 1},
         {/if}

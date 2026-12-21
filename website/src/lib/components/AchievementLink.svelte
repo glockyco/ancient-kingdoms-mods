@@ -17,7 +17,7 @@
 
 <a
   href="/achievements#{achievementAnchor(achievementId)}"
-  class="inline-flex items-center gap-1.5 font-medium text-amber-700 underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-amber-300 {className}"
+  class="inline-flex items-center gap-1.5 font-medium text-achievement underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible {className}"
 >
   <Trophy class="h-4 w-4 shrink-0" aria-hidden="true" />
   <span>{text}</span>

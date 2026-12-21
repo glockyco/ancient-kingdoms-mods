@@ -20,7 +20,7 @@
       <code class="font-mono text-sm text-foreground">{part.slice(1, -1)}</code>
       <button
         type="button"
-        class="ml-auto flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+        class="ml-auto flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         onclick={() => copy(part.slice(1, -1))}
       >
         {#if copied}<Check

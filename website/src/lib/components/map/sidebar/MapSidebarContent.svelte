@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rgbToColor } from "./color.ts";
   import Skull from "@lucide/svelte/icons/skull";
   import Users from "@lucide/svelte/icons/users";
   import Leaf from "@lucide/svelte/icons/leaf";
@@ -81,17 +82,6 @@
 
   function toggle(key: keyof LayerVisibility) {
     onVisibilityChange(toggleLayerVisibility(visibility, key));
-  }
-
-  function rgbToColor(
-    color:
-      | readonly [number, number, number]
-      | readonly [number, number, number, number],
-  ): string {
-    if (color.length === 4) {
-      return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})`;
-    }
-    return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
   }
 
   interface LayerOption {
@@ -191,7 +181,7 @@
 
 {#snippet layerToggle(layer: LayerOption)}
   <label
-    class="flex cursor-pointer items-center gap-2 py-1 text-sm hover:bg-muted/30 rounded px-1 -mx-1 transition-colors"
+    class="flex min-h-11 cursor-pointer items-center gap-2 py-1 text-sm focus-within:ring-2 focus-within:ring-ring md:min-h-7 hover:bg-muted/30 rounded px-1 -mx-1 transition-colors"
   >
     <input
       type="checkbox"
@@ -217,7 +207,7 @@
     >
       <Search class="h-4 w-4" />
       <span>Search Map...</span>
-      <kbd class="ml-auto text-xs bg-muted px-1.5 py-0.5 rounded font-mono">
+      <kbd class="ml-auto text-sm bg-muted px-1.5 py-0.5 rounded font-mono">
         {navigator?.platform?.includes("Mac") ? "⌘" : "Ctrl"}K
       </kbd>
     </button>

@@ -112,7 +112,7 @@
 </script>
 
 <Seo
-  title={`Chest - ${data.chest.zone_name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/chests/${data.chest.id}`}
 />
@@ -131,9 +131,11 @@
   <div>
     <div class="flex items-center gap-3 flex-wrap">
       <h1 class="text-3xl font-bold">Chest</h1>
-      <MapLink entityId={data.chest.id} entityType="chest" />
+      {#if data.chest.position_x != null && data.chest.position_y != null}
+        <MapLink entityId={data.chest.id} entityType="chest" />
+      {/if}
       <span
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       >
         Chest
       </span>
@@ -141,10 +143,7 @@
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>
-        Zone: <a
-          href="/zones/{data.chest.zone_id}"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Zone: <a href="/zones/{data.chest.zone_id}" class="reference-link">
           {data.chest.zone_name}
         </a>
       </span>
@@ -175,19 +174,9 @@
         <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
         <p class="mt-3">
           Without the key, a character who has learned
-          <a
-            href="/skills/lockpicking"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Lockpicking
-          </a>
+          <a href="/skills/lockpicking" class="reference-link"> Lockpicking </a>
           can use
-          <a
-            href="/items/lockpicks"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Lockpicks
-          </a>
+          <a href="/items/lockpicks" class="reference-link"> Lockpicks </a>
           instead. After the chest's reward roll succeeds, each attempt uses one and
           succeeds 20% of the time. A failed attempt still starts the chest's respawn
           timer.
@@ -234,7 +223,7 @@
         {#if data.chest.gold_min > 0 || data.chest.gold_max > 0}
           <div>
             <div class="text-sm text-muted-foreground mb-1">Gold</div>
-            <div class="font-medium text-yellow-600 dark:text-yellow-400">
+            <div class="font-medium text-currency">
               {#if data.chest.gold_min === data.chest.gold_max}
                 {formatNumber(data.chest.gold_min)} gold
               {:else}
@@ -371,7 +360,7 @@
           <div class="rounded-md border bg-background p-4 space-y-3 text-sm">
             <div class="flex flex-wrap items-end gap-4">
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-muted-foreground">Your Level</span>
+                <span class="text-sm text-muted-foreground">Your Level</span>
                 <input
                   type="number"
                   min="1"
@@ -381,7 +370,7 @@
                 />
               </label>
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-muted-foreground">Your Class</span>
+                <span class="text-sm text-muted-foreground">Your Class</span>
                 <select
                   bind:value={classId}
                   class="rounded border bg-background px-2 py-1"

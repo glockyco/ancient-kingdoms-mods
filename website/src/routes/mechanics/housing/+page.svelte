@@ -12,7 +12,6 @@
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
-  const link = "text-blue-600 hover:underline dark:text-blue-400";
   const byRole = (...roles: (string | null)[]) =>
     data.furniture.filter((piece) => roles.includes(piece.role));
 </script>
@@ -94,7 +93,7 @@
       <p>
         The button stays dimmed until your account owns a house. See <a
           href="/mechanics/inventory#house-chests"
-          class="text-blue-600 hover:underline dark:text-blue-400"
+          class="reference-link"
         >
           house chests and shared storage
         </a> for buying one.
@@ -117,7 +116,7 @@
       </p>
       <p>
         See
-        <a href="/mechanics/inventory#house-chests" class={link}>
+        <a href="/mechanics/inventory#house-chests" class="reference-link">
           house chests and shared storage
         </a> for buying a house.
       </p>
@@ -150,8 +149,8 @@
           See <MechanicsLink section="crafting#crafting">
             Crafting at a Station
           </MechanicsLink>,
-          <a href="/professions/cooking" class={link}>Cooking</a>, and
-          <a href="/professions/alchemy" class={link}>Alchemy</a>.
+          <a href="/professions/cooking" class="reference-link">Cooking</a>, and
+          <a href="/professions/alchemy" class="reference-link">Alchemy</a>.
         </p>
         {@render furnitureTable(byRole("workstation"))}
       </div>
@@ -161,7 +160,7 @@
         <p>
           Each chest opens its own range of your <a
             href="/mechanics/inventory#house-chests"
-            class={link}
+            class="reference-link"
           >
             shared storage
           </a>.
@@ -175,7 +174,7 @@
         <p>
           Rest in a placed bed for <a
             href="/skills/{data.restBuff.id}"
-            class={link}
+            class="reference-link"
           >
             {data.restBuff.name}
           </a>, which lasts {formatNumber(data.restBuff.duration_seconds / 60)} minutes.
@@ -186,7 +185,10 @@
       <div id="furniture-bookshelf" class="space-y-2">
         <h3 class="font-medium text-foreground">Wardrobe and Bookshelf</h3>
         <p>
-          The Wardrobe lets you select <a href="#appearance" class={link}>
+          The Wardrobe lets you select <a
+            href="#appearance"
+            class="reference-link"
+          >
             saved appearances
           </a>.
         </p>
@@ -222,22 +224,15 @@
       <!-- Source: server-scripts/Player.cs:IsBarberSessionValid,HasActiveAppearanceIllusion,UserCode_CmdStartBarber__NetworkIdentity,UserCode_CmdApplyBarberAppearance__String__String__String__String__String — requires a living player outside combat, within 2.5 yd of a living barber, without an illusion buff or Reaper Form; 100 gold is charged on Apply. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
-          A <a
-            href="/npcs?npcs.role_keys=is_barber"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          A <a href="/npcs?npcs.role_keys=is_barber" class="reference-link">
             barber
           </a> changes your appearance for 100 gold.
         </li>
         <li>
           Visit while alive and out of combat, within 2.5 yd of the barber.
           Appearance-changing illusions and
-          <a
-            href="/skills/reaper_form"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Reaper Form
-          </a> prevent a visit.
+          <a href="/skills/reaper_form" class="reference-link"> Reaper Form </a> prevent
+          a visit.
         </li>
         <li>Have 100 gold available. You pay only when you Apply.</li>
         <li>
@@ -270,12 +265,8 @@
       <!-- Source: server-scripts/Structure.cs:154-161 and server-scripts/UIWardrobe.cs:38-57,97-118,146-180 and server-scripts/Player.cs:17292-17310 — wardrobe furniture opens the saved appearances, with independent head, chest, and leg skin slots that can be cleared. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
-          <a
-            href="/items/wardrobe"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Wardrobe
-          </a> furniture lets you select or clear saved Head, Chest, and Legs appearances.
+          <a href="/items/wardrobe" class="reference-link"> Wardrobe </a> furniture
+          lets you select or clear saved Head, Chest, and Legs appearances.
         </li>
         <li>
           Those appearance slots change the displayed outfit without replacing
@@ -284,34 +275,21 @@
       </ul>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — after a successful spot check, each selected Fisherman's costume piece adds 0.02 to the chance of receiving the selected fish from that spot. -->
       <p>
-        The <a
-          href="/items/fishermans_hat"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        The <a href="/items/fishermans_hat" class="reference-link">
           Fisherman's Hat
         </a>,
-        <a
-          href="/items/fishermans_garb"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/items/fishermans_garb" class="reference-link">
           Fisherman's Garb
         </a>, and
-        <a
-          href="/items/fishermans_trousers"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/items/fishermans_trousers" class="reference-link">
           Fisherman's Trousers
         </a> each add 2% to the chance of catching a fish listed for that spot after
         a bite. Select their appearances in the wardrobe to receive the bonus.
       </p>
       <p>All three add 6% to the catch chance.</p>
       <p>
-        See <a
-          href="/professions/fishing"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
-          Fishing
-        </a> for the separate catch checks.
+        See <a href="/professions/fishing" class="reference-link"> Fishing </a> for
+        the separate catch checks.
       </p>
     </Card.Content>
   </Card.Root>
