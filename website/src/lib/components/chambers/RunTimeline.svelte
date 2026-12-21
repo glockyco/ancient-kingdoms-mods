@@ -26,7 +26,7 @@
 
 <div class="space-y-2 {className}">
   <div
-    class="flex items-center justify-between gap-3 text-xs text-muted-foreground"
+    class="flex items-center justify-between gap-3 text-sm text-muted-foreground"
   >
     <span class="flex items-center gap-1.5">
       <DoorOpen class="size-3.5" aria-hidden="true" /> Chamber 1 opens
@@ -47,7 +47,7 @@
     ></div>
   </div>
   <div
-    class="relative h-5 text-xs tabular-nums text-muted-foreground"
+    class="relative h-5 text-sm tabular-nums text-muted-foreground"
     aria-hidden="true"
   >
     {#each marks as mark, index (mark)}

@@ -39,12 +39,12 @@
       onchange={(value) => planner.setVeteranPoints(value)}
     />
   </div>
-  <p class="mt-4 text-xs text-muted-foreground">
+  <p class="mt-4 text-sm text-muted-foreground">
     Find both in the character window: your level, and the VT number next to it,
     as in "Level 50 (VT 20)". Enter 0 if no VT shows.
   </p>
   {#if planner.error}
-    <p class="mt-2 text-xs text-destructive" role="alert">
+    <p class="mt-2 text-sm text-destructive" role="alert">
       The numbers for {planner.veteranPoints} veteran points could not be loaded.
       The panels still show {planner.view.veteranPoints}.
     </p>

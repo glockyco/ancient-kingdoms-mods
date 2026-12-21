@@ -23,7 +23,7 @@
       <p>{line}</p>
     {/each}
   </div>
-  <figcaption class="mt-1.5 text-xs text-muted-foreground">
+  <figcaption class="mt-1.5 text-sm text-muted-foreground">
     The quest tracker's lines in this chamber.
   </figcaption>
 </figure>

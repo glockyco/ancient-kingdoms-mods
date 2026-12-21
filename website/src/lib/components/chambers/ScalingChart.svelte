@@ -76,13 +76,13 @@
           <span class="font-semibold text-foreground">
             {formatNumber(likely(row))}
           </span>
-          <span class="text-xs">most likely</span><br />
+          <span class="text-sm">most likely</span><br />
           {formatNumber(low(row))} - {formatNumber(high(row))}
         </p>
       </li>
     {/each}
   </ul>
-  <p class="mt-3 text-xs text-muted-foreground">
+  <p class="mt-3 text-sm text-muted-foreground">
     Bar: most likely level. Line: lowest to highest level. Values are rounded to
     whole numbers.
   </p>

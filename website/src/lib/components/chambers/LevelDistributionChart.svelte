@@ -4,6 +4,7 @@
   tall as an equal chance in another.
 -->
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatPercent } from "#lib/utils/format.ts";
   import type { EnemyLevelChance } from "#lib/calculation/chambers.ts";
 
@@ -37,38 +38,44 @@
       Level {lowest} - {highest}
     </span>
   </figcaption>
-  <div class="flex h-40 items-end gap-1 border-b">
-    {#each chances as row (row.level)}
-      <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-        <span
-          class="mb-0.5 text-[11px] font-medium tabular-nums text-foreground"
-        >
-          {percent(row.probability)}
-        </span>
-        <div
-          class="w-full max-w-10 rounded-t-sm {tone}"
-          style:height={`${(row.probability / scaleMax) * 100 * 0.8}%`}
-        ></div>
+  <ScrollRegion label={title}>
+    <div style:min-width="{chances.length * 4}rem">
+      <div class="flex h-40 items-end gap-1 border-b">
+        {#each chances as row (row.level)}
+          <div
+            class="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+          >
+            <span
+              class="mb-0.5 text-sm font-medium tabular-nums text-foreground"
+            >
+              {percent(row.probability)}
+            </span>
+            <div
+              class="w-full max-w-10 rounded-t-sm {tone}"
+              style:height={`${(row.probability / scaleMax) * 100 * 0.8}%`}
+            ></div>
+          </div>
+        {/each}
       </div>
-    {/each}
-  </div>
-  <div class="flex gap-1">
-    {#each chances as row (row.level)}
-      <div
-        class="min-w-0 flex-1 pt-1 text-center text-xs tabular-nums {row.level ===
-        entryLevel
-          ? 'font-semibold text-foreground'
-          : 'text-muted-foreground'}"
-      >
-        {row.level}
-        {#if row.level === entryLevel}
-          <span class="block text-[10px] font-normal leading-tight">
-            your level
-          </span>
-        {/if}
+      <div class="flex gap-1">
+        {#each chances as row (row.level)}
+          <div
+            class="min-w-0 flex-1 pt-1 text-center text-sm tabular-nums {row.level ===
+            entryLevel
+              ? 'font-semibold text-foreground'
+              : 'text-muted-foreground'}"
+          >
+            {row.level}
+            {#if row.level === entryLevel}
+              <span class="block text-sm font-normal leading-tight">
+                your level
+              </span>
+            {/if}
+          </div>
+        {/each}
       </div>
-    {/each}
-  </div>
+    </div>
+  </ScrollRegion>
   <!-- The caption renders outside the table's box, so the wrapper hides both. -->
   <div class="sr-only">
     <table>
