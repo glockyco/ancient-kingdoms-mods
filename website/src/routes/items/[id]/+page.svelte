@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
     compareRecommendedLevels,
     formatRecommendedLevel,
@@ -2247,6 +2248,11 @@
         </dl>
       </Card.Content>
     </Card.Root>
+  {/if}
+  {#if data.item.id === "pack_100_arrows"}
+    <ArrowPackEvidence full />
+  {:else if data.item.id === "arrow"}
+    <ArrowPackEvidence />
   {/if}
   <!-- Pack Contents -->
   {#if packContentRows.length > 0}

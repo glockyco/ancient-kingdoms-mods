@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -122,6 +123,9 @@
         </span>
       {/if}
     </div>
+    {#if data.recipe.id === "pack_100_arrows"}
+      <ArrowPackEvidence />
+    {/if}
     {#if data.recipe.arrow_batch}
       <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
       <p class="mt-2 text-sm text-muted-foreground">

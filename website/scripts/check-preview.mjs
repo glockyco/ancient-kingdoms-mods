@@ -780,6 +780,41 @@ try {
     );
   }
 
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "pack quantity evidence, scripts " + javaScriptEnabled,
+      async (page) => {
+        const evidence = page.getByRole("link", { name: "What was tested" });
+        for (const path of ["/items/arrow", "/recipes/pack_100_arrows"]) {
+          await page.goto(path);
+          await evidence.waitFor();
+          assert.equal(
+            await evidence.getAttribute("href"),
+            "/items/pack_100_arrows#arrow-yield",
+          );
+        }
+        await evidence.click();
+        await page.waitForURL("**/items/pack_100_arrows#arrow-yield");
+        const section = page.locator("#arrow-yield");
+        await section.waitFor();
+        const facts = await section.innerText();
+        assert.match(facts, /25 Wooden Arrows/);
+        assert.match(facts, /added 100 arrows/);
+        assert.match(facts, /hasn’t been verified/);
+        if (javaScriptEnabled) {
+          for (const id of ["pack_100_arrows", "arrow"]) {
+            await page.goto("/map?entity=" + id + "&etype=item");
+            await page
+              .locator('[data-slot="drawer-content"]')
+              .getByRole("link", { name: "What was tested" })
+              .waitFor();
+          }
+        }
+      },
+      { javaScriptEnabled },
+    );
+  }
+
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,

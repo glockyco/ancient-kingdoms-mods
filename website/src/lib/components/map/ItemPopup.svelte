@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -238,6 +239,9 @@
         {/each}
       </div>
     {/if}
+    {#if details.id === "pack_100_arrows" || details.id === "arrow"}
+      <ArrowPackEvidence />
+    {/if}
     <!-- Dropped by -->
     {#if details.droppers.length > 0}
       <div>
@@ -383,7 +387,7 @@
 
     {#if details.packSources.length > 0}
       <div class="border-t pt-2 text-sm">
-        <div class="mb-1 font-medium text-muted-foreground">Opened From</div>
+        <div class="mb-1 font-medium text-muted-foreground">Pack Contents</div>
         <div class="max-h-32 space-y-1 overflow-y-auto pr-2">
           {#each details.packSources as pack (pack.itemId)}
             <div class="flex items-start justify-between gap-2">
