@@ -1,6 +1,5 @@
 import { createDecorations } from "./decorations";
 import {
-  NPC_ROLE_BITS,
   type MapEntityData,
   type FilteredMapData,
   type LayerVisibility,
@@ -22,7 +21,7 @@ import {
   type ShrineMapEntity,
 } from "#lib/types/map.ts";
 import { badgeSize, entitySize } from "./marker-layout";
-import { isAnyNpcTypeVisible } from "./visibility";
+import { npcVisibilityMask } from "./visibility";
 import {
   MARKER_FILTERED_DATA_KEYS,
   MARKER_ICON_SIZES,
@@ -173,43 +172,6 @@ export function createFilteredData(data: MapEntityData): FilteredMapData {
 }
 
 /**
- * Create visibility bitmask from current layer visibility state.
- * Each bit position corresponds to an NPC role (must match NPC_ROLE_BITS).
- */
-function createNpcVisibilityBitmask(visibility: LayerVisibility): number {
-  let mask = 0;
-  if (visibility.npcVendors) mask |= 1 << NPC_ROLE_BITS.isVendor;
-  if (visibility.npcQuestGivers) mask |= 1 << NPC_ROLE_BITS.isQuestGiver;
-  if (visibility.npcRepair) mask |= 1 << NPC_ROLE_BITS.canRepair;
-  if (visibility.npcBanks) mask |= 1 << NPC_ROLE_BITS.isBank;
-  if (visibility.npcInnkeepers) mask |= 1 << NPC_ROLE_BITS.isInnkeeper;
-  if (visibility.npcSoulBinders) mask |= 1 << NPC_ROLE_BITS.isSoulBinder;
-  if (visibility.npcSkillTrainers) mask |= 1 << NPC_ROLE_BITS.isSkillTrainer;
-  if (visibility.npcVeteranTrainers)
-    mask |= 1 << NPC_ROLE_BITS.isVeteranTrainer;
-  if (visibility.npcAttributeReset) mask |= 1 << NPC_ROLE_BITS.isAttributeReset;
-  if (visibility.npcFactionVendors) mask |= 1 << NPC_ROLE_BITS.isFactionVendor;
-  if (visibility.npcEssenceTraders) mask |= 1 << NPC_ROLE_BITS.isEssenceTrader;
-  if (visibility.npcAugmenters) mask |= 1 << NPC_ROLE_BITS.isAugmenter;
-  if (visibility.npcPriestesses) mask |= 1 << NPC_ROLE_BITS.isPriestess;
-  if (visibility.npcRenewalSages) mask |= 1 << NPC_ROLE_BITS.isRenewalSage;
-  if (visibility.npcAdventurerTasks)
-    mask |= 1 << NPC_ROLE_BITS.isAdventurerTaskgiver;
-  if (visibility.npcAdventurerVendors)
-    mask |= 1 << NPC_ROLE_BITS.isAdventurerVendor;
-  if (visibility.npcMercenaryRecruiters)
-    mask |= 1 << NPC_ROLE_BITS.isMercenaryRecruiter;
-  if (visibility.npcGuards) mask |= 1 << NPC_ROLE_BITS.isGuard;
-  if (visibility.npcTeleporters) mask |= 1 << NPC_ROLE_BITS.isTeleporter;
-  if (visibility.npcVillagers) mask |= 1 << NPC_ROLE_BITS.isVillager;
-  if (visibility.npcGuildManagers) mask |= 1 << NPC_ROLE_BITS.isGuildManagement;
-  if (visibility.npcBarbers) mask |= 1 << NPC_ROLE_BITS.isBarber;
-  if (visibility.npcChambersOfChaosKeepers)
-    mask |= 1 << NPC_ROLE_BITS.isChambersOfChaosKeeper;
-  return mask;
-}
-
-/**
  * Create all deck.gl layers (optimized: uses pre-filtered data, visible prop, updateTriggers)
  *
  * @param filtered - Combined filtered data (includes all entity arrays)
@@ -342,7 +304,7 @@ export function createLayers(context: LayerContext): any[] {
   // Shared extension instances for GPU filtering
   const filterExt = new DataFilterExtension({ filterSize: 1 });
   // Pre-compute NPC visibility bitmask for GPU filtering
-  const npcVisibilityMask = createNpcVisibilityBitmask(visibility);
+  const npcMask = npcVisibilityMask(visibility);
 
   // Primary point layers are defined by the registry and painted in stable z order.
   const markerLayers = MARKER_LAYER_DEFS.map((marker) => {
@@ -350,7 +312,7 @@ export function createLayers(context: LayerContext): any[] {
     const data = filtered[marker.filteredDataKey] as AnyMapEntity[];
     const visible =
       layer.visibilityKey === null
-        ? isAnyNpcTypeVisible(visibility)
+        ? npcMask !== 0
         : visibility[layer.visibilityKey];
 
     switch (layer.filter) {
@@ -387,10 +349,9 @@ export function createLayers(context: LayerContext): any[] {
           data: data as NpcMapEntity[],
           visible,
           extensions: [filterExt],
-          getFilterValue: (d) =>
-            (d.roleBitmask & npcVisibilityMask) > 0 ? 1 : 0,
+          getFilterValue: (d) => ((d.roleBitmask & npcMask) > 0 ? 1 : 0),
           filterRange: [1, 1],
-          updateTriggers: { getFilterValue: npcVisibilityMask },
+          updateTriggers: { getFilterValue: npcMask },
         });
       case "none":
         return createEntityLayer({

@@ -56,12 +56,11 @@ export type RGB = readonly [number, number, number];
 
 export type DecorationFamily =
   "movement" | "altar" | "trap" | "relations" | "portal" | "teleporter";
-export interface FacetDef<TRow extends MarkerRow> {
+export interface FacetDef {
   id: string;
   visibilityKey: keyof LayerVisibility;
   label: string;
   mask: number;
-  matches: (row: TRow) => boolean;
 }
 
 export type MarkerLayerFilter =
@@ -103,7 +102,7 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   layer: MarkerLayerOptions;
   displayName?: (row: TRow) => string;
 
-  facets?: FacetDef<TRow>[];
+  facets?: FacetDef[];
 }
 
 const MONSTER_ICON_TYPES = {
@@ -247,20 +246,15 @@ const NPC_FACET_METADATA = {
   { visibilityKey: keyof LayerVisibility; label: string }
 >;
 
-const npcFacets: FacetDef<NpcMapEntity>[] = Object.entries(NPC_ROLE_BITS).map(
-  ([id, bit]) => {
-    const metadata = NPC_FACET_METADATA[id as keyof typeof NPC_ROLE_BITS];
-    return {
-      id,
-      visibilityKey: metadata.visibilityKey,
-      label: metadata.label,
-      mask: 1 << bit,
-      matches: (row) => (row.roleBitmask & (1 << bit)) !== 0,
-    };
-  },
-);
-
-export const NPC_FACETS = npcFacets;
+const npcFacets: FacetDef[] = Object.entries(NPC_ROLE_BITS).map(([id, bit]) => {
+  const metadata = NPC_FACET_METADATA[id as keyof typeof NPC_ROLE_BITS];
+  return {
+    id,
+    visibilityKey: metadata.visibilityKey,
+    label: metadata.label,
+    mask: 1 << bit,
+  };
+});
 
 interface SimpleMarkerOptions<TRow extends MarkerRow> {
   id: string;
@@ -828,6 +822,7 @@ export const markerRegistry = {
   }),
 } as const satisfies Record<string, AnyMarkerDef>;
 
+export const NPC_FACETS = markerRegistry.npc.facets;
 export type MarkerId = keyof typeof markerRegistry;
 
 /** All marker presentations that can reveal a registered entity family. */

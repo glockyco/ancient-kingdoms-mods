@@ -4,7 +4,8 @@ import type {
   LayerVisibility,
   LevelFilter,
 } from "#lib/types/map.ts";
-import { NPC_FACETS, markerRegistry, type MarkerDef } from "./marker-registry";
+import { npcVisibilityMask } from "./visibility";
+import { markerRegistry, type MarkerDef } from "./marker-registry";
 
 export interface MarkerViewport {
   x: number;
@@ -61,6 +62,7 @@ export function visibleMarkers(
   const halfHeight = viewport
     ? viewport.height / 2 ** viewport.zoom / 2
     : Infinity;
+  const npcMask = npcVisibilityMask(visibility);
   const markers: ViewportMarker[] = [];
   for (const marker of Object.values(markerRegistry) as MarkerDef[]) {
     const { visibilityKey, filter } = marker.layer;
@@ -86,10 +88,7 @@ export function visibleMarkers(
         continue;
       if (
         filter === "npc" &&
-        (entity.type !== "npc" ||
-          !NPC_FACETS.some(
-            (facet) => visibility[facet.visibilityKey] && facet.matches(entity),
-          ))
+        (entity.type !== "npc" || (entity.roleBitmask & npcMask) === 0)
       )
         continue;
       markers.push({

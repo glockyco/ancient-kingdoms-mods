@@ -38,12 +38,21 @@ export const NPC_TYPE_KEYS: (keyof LayerVisibility)[] = [
 /**
  * All crafting type visibility keys
  */
-export const CRAFTING_TYPE_KEYS: (keyof LayerVisibility)[] = [
-  "alchemyTables",
-  "forges",
-  "cookingOvens",
-  "scribingTables",
-];
+export const CRAFTING_TYPE_KEYS: (keyof LayerVisibility)[] = Object.values(
+  markerRegistry,
+).flatMap(({ layer }) =>
+  layer.sidebarSection === "crafting" && layer.visibilityKey
+    ? [layer.visibilityKey]
+    : [],
+);
+
+export function npcVisibilityMask(visibility: LayerVisibility): number {
+  return NPC_FACETS.reduce(
+    (mask, facet) =>
+      visibility[facet.visibilityKey] ? mask | facet.mask : mask,
+    0,
+  );
+}
 
 /**
  * Check if any NPC type is visible

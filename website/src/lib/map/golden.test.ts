@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { visibleMarkers } from "./viewport-markers";
 import { entitySize } from "./marker-layout";
-import { markerRegistry } from "./marker-registry";
+import { NPC_FACETS, markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
   EMPTY_PATROL_DATA,
@@ -298,6 +298,35 @@ describe("map golden invariants", () => {
     ]);
     expect(patrol[6].props.data).toBe(segments);
     expect(patrol[8].props.visible).toBe(false);
+  });
+  test("every NPC facet drives the same GPU and accessible marker filter", () => {
+    const selected = npc("merchant", false);
+    const defaults = getDefaultLayerVisibility();
+    for (const facet of NPC_FACETS) defaults[facet.visibilityKey] = false;
+    for (const facet of NPC_FACETS) {
+      const visibility = { ...defaults, [facet.visibilityKey]: true };
+      const row = { ...selected, roleBitmask: facet.mask };
+      const filtered = {
+        ...emptyFilteredData,
+        npcs: [row, { ...row, id: "other", roleBitmask: 0 }],
+      };
+      const layers = createLayers({
+        filtered,
+        visibility,
+        modules: deckModules,
+        callbacks: emptyCallbacks,
+        levelFilter: emptyLevelFilter,
+        selectedPortalId: null,
+      });
+      const layer = layers.find((l) => l.id === "npcs").props;
+      expect(layer.visible).toBe(true);
+      expect(filtered.npcs.map(layer.getFilterValue)).toEqual([1, 0]);
+      expect(
+        visibleMarkers(filtered, visibility, emptyLevelFilter).map(
+          (m) => m.entity,
+        ),
+      ).toEqual([row]);
+    }
   });
   test("the fallback keeps one hollow outline on a hidden selected placement", () => {
     const picked = npc("picked", true);
