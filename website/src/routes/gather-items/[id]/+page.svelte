@@ -503,7 +503,7 @@
 {/snippet}
 
 <Seo
-  title={`${resource.name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/gather-items/${resource.id}`}
 />

@@ -1,3 +1,4 @@
+import { chestTitle } from "#lib/server/placement-title.ts";
 import { getDb, queryOne } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import {
@@ -62,6 +63,7 @@ export const load: PageServerLoad = async ({ params }) => {
   });
 
   return {
+    title: chestTitle(db, chest),
     chest,
     drops,
     itemLinks: getItemLinkData(db, [

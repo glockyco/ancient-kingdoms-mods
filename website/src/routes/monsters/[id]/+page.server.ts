@@ -66,6 +66,7 @@ export const load: PageServerLoad = async ({
   params,
 }): Promise<
   MonsterDetailData & {
+    title: string;
     regionalInvasions: RegionalInvasion[];
     regionalHunts: RegionalHuntTarget[];
     /** The Chambers zone whose guardian pool holds this monster. */

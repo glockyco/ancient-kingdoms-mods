@@ -1,3 +1,5 @@
+import { detailTitle } from "#lib/seo/title.ts";
+import { fishingTitle } from "#lib/server/placement-title.ts";
 import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
 import {
@@ -221,6 +223,17 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   return {
+    title: selectedResource.is_fishing_spot
+      ? fishingTitle(db, selectedResource)
+      : detailTitle(selectedResource.name, {
+          family: selectedResource.is_mineral
+            ? "Mineral"
+            : selectedResource.is_plant
+              ? "Plant"
+              : selectedResource.is_radiant_spark
+                ? "Radiant Spark"
+                : "Gathering Resource",
+        }),
     resource: selectedResource,
     drops,
     spawns,

@@ -112,7 +112,7 @@
 </script>
 
 <Seo
-  title={`Chest - ${data.chest.zone_name} - Ancient Kingdoms`}
+  title={data.title}
   description={data.description}
   path={`/chests/${data.chest.id}`}
 />
@@ -131,7 +131,9 @@
   <div>
     <div class="flex items-center gap-3 flex-wrap">
       <h1 class="text-3xl font-bold">Chest</h1>
-      <MapLink entityId={data.chest.id} entityType="chest" />
+      {#if data.chest.position_x != null && data.chest.position_y != null}
+        <MapLink entityId={data.chest.id} entityType="chest" />
+      {/if}
       <span
         class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       >
