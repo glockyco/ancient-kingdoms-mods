@@ -20,6 +20,7 @@ export function rowLinks(html) {
 export async function checkListPages({ fetchPage, basePath, origin, sitemap }) {
   const pages = [];
   const shown = new Map();
+  let subject;
   for (let page = 1, path = basePath; path; page++) {
     const html = await fetchPage(path);
     const document = parse(html);
@@ -33,6 +34,24 @@ export async function checkListPages({ fetchPage, basePath, origin, sitemap }) {
       `${origin}${path}`,
       `${path} must name itself as canonical`,
     );
+    const title = document.querySelector("title")?.text.trim();
+    if (page === 1) {
+      assert.match(title, /^.+ - Ancient Kingdoms$/, path);
+      subject = title.slice(0, -" - Ancient Kingdoms".length);
+    }
+    const expected =
+      subject + (page === 1 ? "" : ` (Page ${page})`) + " - Ancient Kingdoms";
+    assert.equal(title, expected, `${path} needs its own page title`);
+    for (const selector of [
+      'meta[property="og:title"]',
+      'meta[name="twitter:title"]',
+    ]) {
+      assert.equal(
+        document.querySelector(selector)?.getAttribute("content"),
+        expected,
+        `${path} inconsistent ${selector}`,
+      );
+    }
     assert.ok(sitemap.has(`${origin}${path}`), `${path} is not in the sitemap`);
     pages.push({ path, rows });
     const next = `${basePath}/page/${page + 1}`;

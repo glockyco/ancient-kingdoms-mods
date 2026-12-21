@@ -4,7 +4,10 @@ import { checkListPages } from "./crawlable-pagination.mjs";
 const origin = "https://example.test";
 
 function page(canonical, rows, next) {
-  return `<html><head><link rel="canonical" href="${origin}${canonical}"></head><body>
+  const number = canonical.split("/page/")[1];
+  const title =
+    "Items" + (number ? ` (Page ${number})` : "") + " - Ancient Kingdoms";
+  return `<html><head><title>${title}</title><meta property="og:title" content="${title}"><meta name="twitter:title" content="${title}"><link rel="canonical" href="${origin}${canonical}"></head><body>
     <table><tbody>${rows.map((row) => `<tr><td class="identifier-cell"><a href="/items/${row}">${row}</a></td></tr>`).join("")}</tbody></table>
     ${next ? `<nav><a href="${next}">Next</a></nav>` : ""}</body></html>`;
 }
@@ -56,4 +59,13 @@ test("rejects a sitemap page that no page links to", async () => {
   await expect(
     check({ ...site, "/items/page/2": page("/items/page/2", ["c", "d"]) }),
   ).rejects.toThrow("which no page links to");
+});
+
+test("rejects duplicated list titles even with distinct canonicals", async () => {
+  await expect(
+    check({
+      ...site,
+      "/items/page/2": site["/items/page/2"].replaceAll(" (Page 2)", ""),
+    }),
+  ).rejects.toThrow("own page title");
 });
