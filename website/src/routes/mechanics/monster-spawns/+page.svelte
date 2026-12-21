@@ -216,7 +216,7 @@
           Elite respawn timers range from 8 minutes to 2 hours. Boss timers
           range from 10 minutes to 8 hours (<a
             href="#bosses"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             see below
           </a>).
@@ -311,12 +311,7 @@
           You can pay a Renewal Sage to end a dungeon boss's respawn timer. Renewal
           does not kill its guards, guarantee its spawn roll, or let it appear outside
           its game-time window. See
-          <a
-            href="#renewal-sages"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            Renewal Sages
-          </a>.
+          <a href="#renewal-sages" class="reference-link"> Renewal Sages </a>.
         </li>
       </ul>
 
@@ -332,10 +327,7 @@
             >
               {#each bosses as boss, i (boss.id)}
                 <span class="max-w-full">
-                  <a
-                    href="/monsters/{boss.id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
-                  >
+                  <a href="/monsters/{boss.id}" class="reference-link">
                     {boss.name}
                   </a>
                   <span class="text-muted-foreground">
@@ -347,7 +339,7 @@
                       ·
                     </span>{#if note.href}<a
                         href={note.href}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="reference-link"
                       >
                         {note.text}
                       </a>{:else}<span class="text-muted-foreground">
@@ -409,12 +401,7 @@
               restart.
             </td>
             <td class="py-2">
-              <a
-                href="#bosses"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                Boss Respawn Timers
-              </a>
+              <a href="#bosses" class="reference-link"> Boss Respawn Timers </a>
             </td>
           </tr>
           <!-- Source: server-scripts/SummonMonster.cs:Update,AreAllPlaceholdersDead — after the summon dies the game must observe a living guard followed by the whole fixed group dead together. -->
@@ -654,7 +641,7 @@
                   {#each rare.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {zone.name}
                     </a>
@@ -866,10 +853,7 @@
               {#each data.renewalSages as sage (sage.id)}
                 <tr class="border-b border-border/50 hover:bg-muted/30">
                   <td class="py-2 pr-4">
-                    <a
-                      href="/zones/{sage.dungeon_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/zones/{sage.dungeon_id}" class="reference-link">
                       {sage.dungeon_name}
                     </a>
                   </td>
@@ -952,7 +936,7 @@
                   {#each monster.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
                       href="/zones/{zone.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {zone.name}
                     </a>
@@ -974,19 +958,11 @@
       </div>
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:2413-2416 — Halloween monsters additionally only respawn while the Halloween event is active. -->
-        <a
-          href="/monsters/pumpkin_head"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/monsters/pumpkin_head" class="reference-link">
           Pumpkin Head
         </a>
         and
-        <a
-          href="/monsters/witch"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Witch
-        </a>
+        <a href="/monsters/witch" class="reference-link"> Witch </a>
         also need the Halloween event to be active.
       </p>
     </Card.Content>
@@ -1240,7 +1216,7 @@
                 <td class="py-2 pr-4">
                   {#if trigger.zone_id}<a
                       href="/zones/{trigger.zone_id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {trigger.zone_name}
                     </a>{:else}Unknown{/if}
@@ -1248,10 +1224,7 @@
                 <td class="py-2 pr-4">
                   {#each trigger.guards as guard, i (guard.id)}
                     {i > 0 ? ", " : ""}{formatNumber(guard.count)}
-                    <a
-                      href="/monsters/{guard.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/monsters/{guard.id}" class="reference-link">
                       {guard.name}
                     </a>
                     {guard.count === 1 ? "guard" : "guards"}
@@ -1349,17 +1322,11 @@
           <span class="block">
             <span class="font-medium text-foreground">On death:</span>
             a
-            <a
-              href="/monsters/large_shade_beast"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/monsters/large_shade_beast" class="reference-link">
               Large Shade Beast
             </a>
             always leaves a
-            <a
-              href="/monsters/keeper_remnant"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/monsters/keeper_remnant" class="reference-link">
               Keeper Remnant
             </a>
             at its corpse. The Keeper Remnant never respawns.
@@ -1368,10 +1335,7 @@
         <li>
           <!-- Source: server-scripts/EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; AvatarEventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; DefaultEvent.cs:SummonMonsters; AvatarEvent.cs:SummonMonsters; Monster.cs:EventRespawnTimeElapsed; website/data/compendium.db:altars,monsters — activation consumes the required item, events spawn waves, and their monsters have respawn disabled. -->
           <span class="font-medium text-foreground">Altar events:</span>
-          <a
-            href="/altars"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/altars" class="reference-link">
             Forgotten Altars, the Altar of War, and the Ancient Altar
           </a>
           spawn their monsters in waves when a player activates the event with the

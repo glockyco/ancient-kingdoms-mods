@@ -61,7 +61,7 @@
           <span class="block">
             Most buffs end, including <a
               href="/skills/reaper_form"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               Reaper Form
             </a>.
@@ -78,7 +78,7 @@
           Respawning also revives dead summoned mercenaries for a gold fee, but
           only if you can pay for all of them. See <a
             href="/mercenaries#how-it-works"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             mercenary recovery after your death
           </a>.
@@ -91,10 +91,7 @@
         <!-- Source: server-scripts/Entity.cs:371-382 — Revive rounds the specified fraction of maximum health. -->
         <p>
           Respawning leaves your remains where you died and returns you to your
-          <a
-            href="/mechanics/world#binding-and-travel"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/world#binding-and-travel" class="reference-link">
             bind point
           </a>. You respawn with 50% of maximum Hit Points, rounded.
         </p>
@@ -103,10 +100,7 @@
         <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD — in zone 26 respawn creates no remains, returns the player to the remembered Chambers entrance instead of the bind point, and finishes the run. -->
         <p>
           A death in the
-          <a
-            href="/mechanics/chambers-of-chaos"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/chambers-of-chaos" class="reference-link">
             Chambers of Chaos
           </a>
           leaves no remains, so neither of the recovery options below applies. Respawning
@@ -117,7 +111,7 @@
         <p>
           For 10 seconds after respawning, monsters ignore you (<a
             href="/skills/resurrection_effects"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             Resurrection Effects
           </a>).
@@ -195,19 +189,13 @@
         <!-- Source: server-scripts/TargetHealSkill.cs:CorrectedTarget — Resurrection can target player remains or dead mercenaries. -->
         <p>
           <span class="block">
-            <a
-              href="/skills/resurrection"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/skills/resurrection" class="reference-link">
               Resurrection
             </a>
             targets player remains or dead mercenaries.
           </span>
           <span class="block">
-            <a
-              href="/mercenaries#resurrection"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
+            <a href="/mercenaries#resurrection" class="reference-link">
               See mercenary resurrection
             </a> for their recovery rules.
           </span>
@@ -215,10 +203,7 @@
         <!-- Source: server-scripts/TargetHealSkill.cs:Apply; website/data/compendium.db skills.resurrection.player_classes and items.scroll_of_resurrection — Clerics learn Resurrection; the scroll requires level 30. -->
         <p>
           Clerics cast Resurrection. Anyone level 30 or higher can use a
-          <a
-            href="/items/scroll_of_resurrection"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/scroll_of_resurrection" class="reference-link">
             Scroll of Resurrection
           </a>.
         </p>
@@ -232,10 +217,7 @@
       >
         <span class="block">
           <strong>
-            <a
-              href="/mechanics/world#game-modes"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/mechanics/world#game-modes" class="reference-link">
               Hardcore
             </a>:
           </strong> Death permanently deletes your character.

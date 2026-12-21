@@ -42,10 +42,7 @@
           A player with two active mercenaries uses three of the five places.
         </span>
         <span class="block">
-          <a
-            href="/summons"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/summons" class="reference-link">
             Companions, familiars, and pets
           </a> use none.
         </span>
@@ -60,10 +57,7 @@
       <!-- Source: server-scripts/PlayerParty.cs:UserCode_CmdInvite__String,UserCode_CmdAcceptInvite — invitations and acceptances are ignored while either player is inside the Chambers of Chaos. -->
       <p>
         While you or the other player is inside the
-        <a
-          href="/mechanics/chambers-of-chaos"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/chambers-of-chaos" class="reference-link">
           Chambers of Chaos
         </a>, invitations do nothing, and accepting an earlier invitation clears
         it instead.
@@ -146,10 +140,7 @@
           The roll winner receives shared drops that require a roll.
         </span>
         <span class="block">
-          See <a
-            href="/mechanics/inventory#loot"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          See <a href="/mechanics/inventory#loot" class="reference-link">
             Loot Pickup
           </a> for which items roll.
         </span>
@@ -220,14 +211,11 @@
           If you win an item that needs inventory space but your inventory is
           full when the roll ends, the game tries an <a
             href="/mechanics/inventory#bank"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             empty bank slot
           </a>, then an
-          <a
-            href="/mechanics/inventory#house-chests"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/inventory#house-chests" class="reference-link">
             empty house-chest slot
           </a>.
         </span>
@@ -275,7 +263,7 @@
               <td class="py-2 pr-6 font-mono">/g</td><td class="py-2">
                 Online members of your <a
                   href="/mechanics/guilds"
-                  class="text-blue-600 dark:text-blue-400 hover:underline"
+                  class="reference-link"
                 >
                   guild
                 </a>

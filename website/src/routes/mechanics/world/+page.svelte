@@ -111,10 +111,7 @@
       <p>
         <span class="block">
           Discovering a named area for the first time gives XP and advances
-          <a
-            href="/professions/exploring"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
+          <a href="/professions/exploring" class="reference-link">
             Exploring
           </a>.
         </span>
@@ -127,12 +124,8 @@
       <p>
         <span class="block">The in-game map has local and world views.</span>
         <span class="block">
-          The <a
-            href="/map"
-            class="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            compendium map
-          </a> shows mapped places and entrances.
+          The <a href="/map" class="reference-link"> compendium map </a> shows mapped
+          places and entrances.
         </span>
       </p>
       <!-- Source: server-scripts/Monster.cs:1382-1388,2416-2419 — some monsters only spawn within their configured in-game hour window. -->
@@ -149,10 +142,7 @@
       <!-- Source: server-scripts/UIMap.cs:204-218,488-496 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
       <p>
         <span class="block">
-          <a
-            href="/zones/temple_of_valaark"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/zones/temple_of_valaark" class="reference-link">
             Temple of Valaark
           </a> shows a special map instead of the normal map panel.
         </span>
@@ -197,21 +187,15 @@
       <p>
         To set your bind point, speak to a <a
           href="/npcs?npcs.role_keys=is_soul_binder"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           soul binder
         </a>, cast
-        <a
-          href="/skills/bind_affinity"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/skills/bind_affinity" class="reference-link">
           Bind Affinity
         </a>
         or use a
-        <a
-          href="/items/scroll_of_binding"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/items/scroll_of_binding" class="reference-link">
           Scroll of Binding
         </a>
         where you want to return, then confirm the binding. Rangers, Clerics, Wizards,
@@ -219,12 +203,8 @@
       </p>
       <!-- Source: server-scripts/TravelItem.cs:22-41 — a Bind Point travel item reads the saved bind point and teleports without changing it. The exported gate_scroll item is a TravelItem. -->
       <p>
-        <a
-          href="/items/gate_scroll"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Gate Scroll
-        </a> returns you to your bind point.
+        <a href="/items/gate_scroll" class="reference-link"> Gate Scroll </a> returns
+        you to your bind point.
       </p>
       <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
@@ -232,10 +212,7 @@
       <!-- Source: server-scripts/PlayerSkills.cs:1484-1488 — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block">
-          <a
-            href="/items/scroll_of_binding"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/items/scroll_of_binding" class="reference-link">
             Scroll of Binding
           </a> requires level 30.
         </span>
@@ -251,10 +228,7 @@
           consumes one scroll.
         </span>
         <span class="block">
-          <a
-            href="/zones/temple_of_valaark"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/zones/temple_of_valaark" class="reference-link">
             Temple of Valaark
           </a> blocks all travel scrolls, including Gate Scroll, without consuming
           them. Travel scrolls work in every other dungeon.
@@ -263,10 +237,7 @@
       <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16859-16871 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
       <p>
         <span class="block">
-          A <a
-            href="/npcs?npcs.role_keys=is_teleporter"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          A <a href="/npcs?npcs.role_keys=is_teleporter" class="reference-link">
             travel NPC
           </a> shows its offer and any gold cost before travel.
         </span>
@@ -290,7 +261,7 @@
         <span class="block">
           Explore their destinations on the <a
             href="/map"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             map
           </a>.

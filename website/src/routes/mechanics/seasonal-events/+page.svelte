@@ -80,7 +80,6 @@
   const mapHref = (id: string, type: "monster" | "npc" | "quest") =>
     `/map?entity=${id}&etype=${type}`;
 
-  const LINK = "text-blue-600 hover:underline dark:text-blue-400";
   const TABLE =
     "w-full border-collapse text-sm [&_td]:p-2 [&_th]:p-2 sm:[&_td]:p-3 sm:[&_th]:p-3";
 
@@ -244,7 +243,7 @@
     <span class="inline-flex items-center gap-1">
       <MapPin class="size-4" aria-hidden="true" />Show on the Map:
     </span>
-    {#each links as link (link.href)}<a href={link.href} class={LINK}>
+    {#each links as link (link.href)}<a href={link.href} class="reference-link">
         {link.label}
       </a>{/each}
   </p>
@@ -287,7 +286,10 @@
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor — repair merchants add only the running season's items. -->
       <p>
-        <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}>
+        <a
+          href="/npcs?npcs.role_keys=can_repair_equipment"
+          class="reference-link"
+        >
           Repair merchants
         </a>
         sell these during {seasonInSentence(season)} for {@render currencyNames(
@@ -357,7 +359,10 @@
               </p>
             </div>
             <p>{entry.gist}</p>
-            <a href="#{SEASONS[entry.season].anchor}" class="mt-auto {LINK}">
+            <a
+              href="#{SEASONS[entry.season].anchor}"
+              class="mt-auto reference-link"
+            >
               {entry.more}
             </a>
           </div>
@@ -385,7 +390,7 @@
               domain="skill"
               entityId={season.buff_skill_id}
               variant="text"
-              class={LINK}
+              class="reference-link"
             /> during {seasonInSentence(season.id)}{/each}. The buff doubles
           <MechanicsLink section="experience">character XP</MechanicsLink> from kills,
           gathering, fishing, crafting, cooking, alchemy, scribing and augmenting.
@@ -437,7 +442,10 @@
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor; server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — repair merchants add the running season's items, and pack offers deliver their contents directly. -->
         <p>
-          <a href="/npcs?npcs.role_keys=can_repair_equipment" class={LINK}>
+          <a
+            href="/npcs?npcs.role_keys=can_repair_equipment"
+            class="reference-link"
+          >
             Repair merchants
           </a>
           sell these fireworks during {during(
@@ -446,7 +454,7 @@
           treats while it runs:
           {#each data.seasons as { id: season }, i (season)}{i ? " and " : ""}<a
               href="#{SEASONS[season].anchor}-treats"
-              class={LINK}
+              class="reference-link"
             >
               {SEASONS[season].name} treats
             </a>{/each}.
@@ -475,7 +483,7 @@
         <p>
           {#each data.monsters as monster, i (monster.id)}{i ? " and " : ""}<a
               href="/monsters/{monster.id}"
-              class={LINK}
+              class="reference-link"
             >
               {monster.name}
             </a>{/each} spawn from {night.from} to {night.to} game time, which is
@@ -499,7 +507,11 @@
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each data.huntZones as zone (zone.id)}
               <tr class="border-b last:border-0">
-                <td><a href="/zones/{zone.id}" class={LINK}>{zone.name}</a></td>
+                <td>
+                  <a href="/zones/{zone.id}" class="reference-link">
+                    {zone.name}
+                  </a>
+                </td>
                 <td class="whitespace-nowrap">
                   {formatRange(zone.level_min, zone.level_max)}
                 </td>

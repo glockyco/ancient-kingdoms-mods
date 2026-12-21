@@ -513,10 +513,7 @@
 
   <p class="text-sm text-muted-foreground">
     Zone page:
-    <a
-      href={resolve("/zones/[id]", { id: d.zoneId })}
-      class="text-blue-600 hover:underline dark:text-blue-400"
-    >
+    <a href={resolve("/zones/[id]", { id: d.zoneId })} class="reference-link">
       Chambers of Chaos
     </a>.
   </p>

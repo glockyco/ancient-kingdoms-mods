@@ -43,7 +43,7 @@
         <span class="block">
           At a <a
             href="/npcs?npcs.role_keys=is_guild_management"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             Guild Registrar
           </a>, you can create a guild for 10&#8239;000 gold if your character
@@ -111,7 +111,7 @@
       <p>
         Only the character with <a
           href="/mechanics/party#shared-rewards"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           kill credit
         </a> earns points, not the whole party. The highest-threat participant gets

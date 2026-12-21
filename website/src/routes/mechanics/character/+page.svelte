@@ -133,41 +133,26 @@
                   Wasting Plague) gain the skill's percentage of Intelligence
                   per tick, rounded. Class skills use 125%, except <a
                     href="/skills/clinging_darkness"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Clinging Darkness
                   </a>,
-                  <a
-                    href="/skills/funeral_pyre"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/skills/funeral_pyre" class="reference-link">
                     Funeral Pyre
                   </a>,
-                  <a
-                    href="/skills/venom_of_the_grave"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/skills/venom_of_the_grave" class="reference-link">
                     Venom of the Grave
                   </a>
                   and
-                  <a
-                    href="/skills/wasting_plague"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/skills/wasting_plague" class="reference-link">
                     Wasting Plague
                   </a>, which use 120%, and
-                  <a
-                    href="/skills/ensnare"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/skills/ensnare" class="reference-link">
                     Ensnare
                   </a>, which uses 115%. With 100 Intelligence, that gives 125,
                   120 or 115 damage per tick. Bard song damage-over-time gains
                   no Intelligence bonus. Charisma raises its power instead (see
-                  <a
-                    href="/mechanics/combat#songs"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/mechanics/combat#songs" class="reference-link">
                     Song Strength
                   </a>).
                 </span>
@@ -200,31 +185,25 @@
                 <span class="block">
                   Bard songs and <a
                     href="/skills/final_cadence"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Final Cadence
                   </a> use Charisma instead of Wisdom.
                 </span>
                 <!-- Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/NecromancerDeathBloomSkill.cs:Apply — ordinary scroll healing and buffs skip attributes, but pet and mercenary healing uses the player's Wisdom bonus. -->
                 <span class="block">
-                  <a
-                    href="/skills/death_bloom"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  <a href="/skills/death_bloom" class="reference-link">
                     Death Bloom
                   </a>
                   healing scales with Intelligence. Scroll healing and buffs normally
                   gain no attribute bonus. The
                   <a
                     href="/items/runed_scroll_of_restoration"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Runed Scroll of Restoration
                   </a>
-                  (<a
-                    href="/skills/major_restoration"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
-                  >
+                  (<a href="/skills/major_restoration" class="reference-link">
                     Major Restoration
                   </a>) gains your Wisdom healing bonus when healing a
                   mercenary, tripled for a Ranger.
@@ -248,7 +227,7 @@
                   0.2%, up to 25%, and lowers repair costs by 0.2%, up to 50%.
                   See <a
                     href="/mechanics/inventory#merchants"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Merchants, Buyback, and Repairs
                   </a>.
@@ -256,7 +235,7 @@
                 <span class="block">
                   Bard songs and <a
                     href="/skills/final_cadence"
-                    class="text-blue-600 dark:text-blue-400 hover:underline"
+                    class="reference-link"
                   >
                     Final Cadence
                   </a> gain 0.1% power per point, up to a 200% bonus.
@@ -292,33 +271,20 @@
         attributes.
         <!-- Source: server-scripts/Player.cs:6931-6966 — reading attribute books permanently raises their listed attributes. -->
         Reading certain
-        <a
-          href="/professions/lore_keeping"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          books
-        </a>
+        <a href="/professions/lore_keeping" class="reference-link"> books </a>
         permanently raises attributes.
       </p>
       <!-- Source: server-scripts/Combat.cs:ApplyVirtueDefense,accuracy,criticalResist — Humility multiplies Armor Class and every resistance, and Honor adds Accuracy and Critical Resist. -->
       <p>
         Two blessings change these stats on top, and the character window shows
-        the result. <a
-          href={virtueHref("humility")}
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        the result. <a href={virtueHref("humility")} class="reference-link">
           Humility
         </a>
         changes Armor Class and every resistance by
         {rankEffect("humility", 0, data.humilityMultipliers[0]).value} at rank 0 up
         to {rankEffect("humility", 5, data.humilityMultipliers[5]).value} at rank
         5.
-        <a
-          href={virtueHref("honor")}
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Honor
-        </a>
+        <a href={virtueHref("honor")} class="reference-link"> Honor </a>
         adds {bonusRange(honorAccuracyBonus)} Accuracy and {bonusRange(
           honorCriticalResistBonus,
         )} Critical Resist.
@@ -340,10 +306,7 @@
         <span class="block">
           Constitution, equipment, augments, passive skills, and buffs raise
           maximum Hit Points. An active
-          <a
-            href={virtueHref("sacrifice")}
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href={virtueHref("sacrifice")} class="reference-link">
             Sacrifice
           </a>
           blessing then adds {bonusRange(sacrificeHealthBonus)}, rounded.
@@ -353,10 +316,7 @@
           Health Regeneration.
         </span>
         <span class="block">
-          See <a
-            href="#attributes"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          See <a href="#attributes" class="reference-link">
             The Six Attributes
           </a> for attribute bonuses to maximum Hit Points, Mana, and Rage.
         </span>
@@ -431,21 +391,14 @@
       <!-- Source: server-scripts/Combat.cs:1385-1415 — Mana Shield spends one mana per point of damage absorbed. -->
       <p>
         <span class="block">
-          <a
-            href="/skills/mystic_spark"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/skills/mystic_spark" class="reference-link">
             Mystic Spark
           </a> restores 35% of its hit damage as Mana. Damage beyond the target's
           remaining Hit Points grants no Mana.
         </span>
         <span class="block">
-          <a
-            href="/skills/mana_shield"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Mana Shield
-          </a> spends one Mana for each damage point it prevents.
+          <a href="/skills/mana_shield" class="reference-link"> Mana Shield </a> spends
+          one Mana for each damage point it prevents.
         </span>
         <span class="block">
           <MechanicsLink section="combat#ward-and-mana-shield">
@@ -550,10 +503,7 @@
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints — ranks that cost 2 points count and refund only 1 point. -->
         <p>
-          <a
-            href="/mechanics/experience#veteran-points"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/experience#veteran-points" class="reference-link">
             Veteran point counting and reset losses
           </a> explains how the game miscounts ranks that cost 2 veteran points.
         </p>
@@ -575,19 +525,13 @@
         <!-- Source: server-scripts/Npc.cs:OnInteract; server-scripts/Player.cs:UserCode_CmdResetAttributes — attribute and class-skill resets use the same price; active debuffs prevent an attribute reset. -->
         <p>
           {#if data.skillMaster}
-            <a
-              href="/npcs/{data.skillMaster.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/npcs/{data.skillMaster.id}" class="reference-link">
               {data.skillMaster.name}
             </a>, the Skill Master,
           {:else}The Skill Master{/if}
           resets your class skills.
           {#if data.attributeMaster}
-            <a
-              href="/npcs/{data.attributeMaster.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/npcs/{data.attributeMaster.id}" class="reference-link">
               {data.attributeMaster.name}
             </a>, who offers Attribute Reset,
           {:else}The Attribute Master{/if}
@@ -603,10 +547,7 @@
           </span>
           <span class="block">
             {#if data.veteranMaster}
-              <a
-                href="/npcs/{data.veteranMaster.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/npcs/{data.veteranMaster.id}" class="reference-link">
                 {data.veteranMaster.name}
               </a>, the Veteran Master,
             {:else}The Veteran Master{/if}
@@ -622,10 +563,7 @@
                 imageAvailable={data.redemptionToken.visual_public_path}
               />
             {:else}
-              <a
-                href="/items/token_of_redemption"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/items/token_of_redemption" class="reference-link">
                 Token of Redemption
               </a>
             {/if}.
@@ -776,10 +714,7 @@
           <code>defensive</code>, <code>hold</code> and <code>follow</code>.
           <code>attack</code> needs a target within 15 yd. <code>hold</code>
           and <code>follow</code> work like
-          <a
-            href="/mercenaries#commands"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mercenaries#commands" class="reference-link">
             Hold Position and Come Here
           </a>, but only for the companions you name.
         </p>

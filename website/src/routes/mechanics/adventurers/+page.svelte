@@ -5,7 +5,6 @@
   import * as Card from "#lib/components/ui/card/index.ts";
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
 
-  const link = "text-blue-600 hover:underline dark:text-blue-400";
   // Source: server-scripts/AmbientWorldPlacement.cs:IsExteriorZone — adventurers appear only in these six open-world zones.
   const ZONES = [
     { id: "twilight_forest", name: "Twilight Forest" },
@@ -49,9 +48,10 @@
             ? index === ZONES.length - 1
               ? " and "
               : ", "
-            : ""}<a href="/zones/{zone.id}" class={link}>{zone.name}</a>{/each},
-        never in dungeons. They arrive out of sight, and a zone fills up over
-        the first few minutes after you enter it.
+            : ""}<a href="/zones/{zone.id}" class="reference-link">
+            {zone.name}
+          </a>{/each}, never in dungeons. They arrive out of sight, and a zone
+        fills up over the first few minutes after you enter it.
       </p>
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:Spawn; server-scripts/AmbientAdventurer.cs:Initialize,InitializeCombatRole,ApplyStats; server-scripts/AmbientWorldCombat.cs:AllowsCombat — a random name, one of six classes, a level from 1 to 50, 150 + 60 Health per level, and no fighting with players. -->
       <p>
@@ -105,14 +105,18 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:Spawn; server-scripts/AmbientAdventurer.cs:HasCustomer — a merchant's level is within 2 of the player it appears for, and it stops while a nearby player targets it. -->
       <p>
-        A <a href="/npcs/wandering_merchant" class={link}>Wandering Merchant</a>
+        A <a href="/npcs/wandering_merchant" class="reference-link">
+          Wandering Merchant
+        </a>
         sells arrows, bandages and potions. Each one has a random name and a level
         within 2 of yours. Target it, and it stops so you can trade.
       </p>
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — market traders are ambient adventurers initialized at level Random.Range(10, 51). -->
       <p>
         Around the fountain in Milldenn, adventurers of level 10 to 50 run the
-        <a href="/mechanics/milldenn-market" class={link}>Milldenn Market</a>.
+        <a href="/mechanics/milldenn-market" class="reference-link">
+          Milldenn Market
+        </a>.
       </p>
     </Card.Content>
   </Card.Root>
