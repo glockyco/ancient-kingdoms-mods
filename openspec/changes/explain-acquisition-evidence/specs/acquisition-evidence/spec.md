@@ -23,6 +23,16 @@ Gathering relations SHALL distinguish a successful attempt from a reward conditi
 - **WHEN** a player compares the item to its mineral node at zero Mining with a Common pickaxe
 - **THEN** the reader can distinguish 80% attempt success from 100% conditional yield in the audited build
 
+#### Scenario: An attempt is unavailable
+
+- **WHEN** a prerequisite blocks a gathering attempt
+- **THEN** the result explains the unmet condition and equality of two zero rates cannot establish a guaranteed reward
+
+#### Scenario: A probability is missing
+
+- **WHEN** the projection has no result for the requested event and assumptions
+- **THEN** the item, resource and map views preserve the unknown separately from a measured or computed zero
+
 ### Requirement: Coverage is safe and actionable
 
 The public coverage index SHALL count only publishable gaps, explain scope and link to consistent contextual evidence without revealing excluded content.

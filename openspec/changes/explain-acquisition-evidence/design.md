@@ -11,3 +11,9 @@ Review seven class chests, Gold, Gem of Abundance and Scroll of Illumination ind
 ## Evidence and risk
 
 Only claim probabilities under documented conditions. Preserve separate event denominators, skill, tool, skill gain and reward. Recheck after changed definitions. Unknowns remain unknown if runtime evidence is unavailable.
+
+## Denominator review on 21 December 2026
+
+The resource detail calls commonItemProbability for the entered attempt or cast. The item page's server projection divides the harvest result by the best-case attempt chance when available and otherwise falls back to a rate. Its equality check for guaranteed yield can pass when both numbers are zero. The popup selects a maximum across matching results without requiring an event and converts null to zero, including absent fishing endpoints. A shared text label would leave those numeric differences in place.
+
+Carry the event and assumptions through the item and popup gathering rows. Keep chance per cast separate from conditional yield. A failed eligibility check cannot prove the conditional probability. Derive a guaranteed reward from the actual reward rule, retain known zero probabilities and keep other unknowns visible. Use the existing calculator as the reference for a concrete attempt. Avoid changing unrelated monster or chest rates in the same patch.

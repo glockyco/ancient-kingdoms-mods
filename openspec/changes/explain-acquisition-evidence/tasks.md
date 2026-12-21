@@ -8,6 +8,7 @@
 
 ## 2. Present and verify
 
+- [ ] 2.0 Separate gathering events in the shared acquisition projection before changing copy. Compare like scenarios across detail and popup. Preserve a missing result as unknown and distinguish a refused attempt from a successful roll with zero reward. Cover absent, zero and bounded fishing endpoints and a zero attempt probability with a fixed reward.
 - [ ] 2.1 Label attempt and conditional reward beside their numbers on item, resource and map views. Verify zero, guaranteed, conditional and unknown branches with the Mining calculator.
 - [ ] 2.2 Generate safe contextual explanations and a linked coverage index. Test direct, indirect, unavailable, unknown and excluded fixtures across HTML, search, metadata and totals.
 - [ ] 2.3 Recheck changed evidence in the game-update workflow. Run database-backed projection checks and compare the affected static and hydrated pages in both themes.
