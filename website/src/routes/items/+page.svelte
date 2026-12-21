@@ -247,16 +247,17 @@
     },
     {
       accessorKey: "name",
+      meta: { wrap: true },
       enableHiding: false,
       sortFn: ITEMS_NAME_SORTING_FN,
-      minSize: 350,
+      minSize: 256,
     },
     // Each stat chosen in the Stats filter shows its values beside the name.
     ...statColumns,
     { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "level_required",
-      size: 100,
+      size: 132,
       filterFn: (
         row,
         columnId,
@@ -274,6 +275,7 @@
     },
     {
       accessorKey: "slot",
+      meta: { wrap: true },
       size: 160,
       filterFn: (row, columnId, filterValue: string[]) => {
         const value = row.getValue(columnId) as string | null;
@@ -283,7 +285,7 @@
     },
     {
       id: "class",
-      size: 250,
+      size: 216,
       enableSorting: false,
       accessorFn: (row) => (itemClassKeys[row.id] ?? []).join(", "),
       getUniqueValues: (row) => itemClassKeys[row.id] ?? [],
@@ -295,6 +297,7 @@
     },
     {
       id: "notes",
+      meta: { wrap: true },
       size: 150,
       enableSorting: false,
       accessorFn: (row) => getNotes(row),
@@ -414,7 +417,6 @@
         fallback={Package}
         variant="reference"
         imageKind="icon"
-        class="whitespace-nowrap"
       />
       <SeasonIcons seasons={row.original.seasons} />
     </div>

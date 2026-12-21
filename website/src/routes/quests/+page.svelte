@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
@@ -81,8 +82,14 @@
 
   const columns: ColumnDef<QuestRow>[] = [
     {
+      accessorKey: "name",
+      meta: { wrap: true },
+      enableHiding: false,
+      minSize: 240,
+    },
+    {
       accessorKey: "display_type",
-      size: 100,
+      size: 122,
     },
     {
       id: "flags",
@@ -98,13 +105,9 @@
       },
     },
     {
-      accessorKey: "name",
-      enableHiding: false,
-      minSize: 270,
-    },
-    {
       id: "quest_giver",
-      size: 220,
+      meta: { wrap: true },
+      size: 196,
       accessorFn: (row) => row.quest_giver_name || "",
     },
     {
@@ -215,10 +218,7 @@
 })}
   {#if cell.column.id === "name"}
     <div class="flex items-center gap-1.5">
-      <a
-        href="/quests/{row.original.id}"
-        class="text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-      >
+      <a href="/quests/{row.original.id}" class="reference-link">
         {row.original.name}
       </a>
       <SeasonIcons seasons={row.original.seasons} />
@@ -415,10 +415,7 @@
             <p class="font-medium">Turn in the quest.</p>
             <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
               Your 10th, 20th, 30th, and 50th finished quests unlock the
-              <a
-                href="/achievements#quests"
-                class="text-blue-600 hover:underline dark:text-blue-400"
-              >
+              <a href="/achievements#quests" class="reference-link">
                 quest achievements
               </a>. A daily quest counts once, however often you repeat it.
             </p>
@@ -430,7 +427,10 @@
 
   <section id="quest-types" class="space-y-4">
     <h2 class="text-xl font-semibold">Quest Types</h2>
-    <div class="overflow-x-auto rounded-md border bg-muted/30">
+    <ScrollRegion
+      label="Quest objectives and turn-in rules"
+      class=" rounded-md border bg-muted/30"
+    >
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b">
@@ -503,6 +503,6 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </section>
 </div>

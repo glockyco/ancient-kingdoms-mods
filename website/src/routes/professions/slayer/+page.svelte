@@ -126,10 +126,10 @@
     },
     {
       accessorKey: "name",
+      meta: { wrap: true },
       header: "Name",
       enableHiding: false,
-      size: 220,
-      minSize: 220,
+      minSize: 170,
     },
     {
       accessorKey: "level_min",
@@ -157,9 +157,9 @@
     },
     {
       id: "zones",
+      meta: { wrap: true },
       header: "Zone",
-      size: 220,
-      minSize: 220,
+      minSize: 170,
       enableSorting: false,
       accessorFn: (row) => row.zone_name,
     },
@@ -168,8 +168,9 @@
     ),
     {
       accessorKey: "requirement",
+      meta: { wrap: true },
       header: "Requirement",
-      size: 300,
+      minSize: 190,
       enableSorting: false,
     },
     {
@@ -250,7 +251,6 @@
       fallback={Skull}
       title={target.name}
       class="flex min-w-0 max-w-full"
-      nameClass="truncate"
     />
   {:else if cell.column.id === "level_min"}
     {@const hasVariance = target.level_min !== target.level_max}
@@ -267,7 +267,7 @@
     {#if target.zone_id}
       <a
         href="/zones/{target.zone_id}"
-        class="block truncate text-blue-600 hover:underline dark:text-blue-400"
+        class="block reference-link"
         title={target.zone_name}
       >
         {target.zone_name}
@@ -276,12 +276,9 @@
       <span class="text-muted-foreground">-</span>
     {/if}
   {:else if cell.column.id === "requirement"}
-    <span class="block truncate" title={target.requirement}>
+    <span class="block" title={target.requirement}>
       {#if target.spawn_type === "altar"}
-        <a
-          href="/altars/{target.source_altar_id}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/altars/{target.source_altar_id}" class="reference-link">
           {target.source_altar_name}
         </a>{#if target.source_altar_wave !== null}, wave {target.source_altar_wave +
             1}{/if}
@@ -289,7 +286,7 @@
         Blocked while {formatNumber(target.source_summon_kill_count ?? 0)}
         <a
           href="/monsters/{target.source_summon_kill_monster_id}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
+          class="reference-link"
         >
           {target.source_summon_kill_monster_name}{(target.source_summon_kill_count ??
             1) > 1
@@ -298,10 +295,7 @@
         </a> alive
       {:else if target.spawn_type === "placeholder"}
         Appears after killing
-        <a
-          href="/monsters/{target.source_monster_id}"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/monsters/{target.source_monster_id}" class="reference-link">
           {target.source_monster_name}
         </a>{#if target.source_spawn_probability !== null && target.source_spawn_probability < 1}
           ({(target.source_spawn_probability * 100).toFixed(0)}% chance){/if}
@@ -409,12 +403,7 @@
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             The player who drew the most of the monster's attention gets kill
             credit. In a party, each nearby member also gets
-            <a
-              href="#mastery"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              credit
-            </a>.
+            <a href="#mastery" class="reference-link"> credit </a>.
           </p>
         </div>
       </li>
@@ -425,13 +414,9 @@
           <p class="font-medium">Collect the mastery.</p>
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             Each credited kill adds 0.02% to
-            <a
-              href="#mastery"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              account Slayer
-            </a>. Only the first 50 kills of each target count. After that, find
-            a new target.
+            <a href="#mastery" class="reference-link"> account Slayer </a>. Only
+            the first 50 kills of each target count. After that, find a new
+            target.
           </p>
         </div>
       </li>
@@ -443,12 +428,8 @@
           <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
             From {mechanics.damageReduction.thresholdPercent}% mastery, every
             boss and elite deals
-            <a
-              href="#payoff"
-              class="text-blue-600 hover:underline dark:text-blue-400"
-            >
-              less damage
-            </a> to you. The reduction grows to 10% at full mastery.
+            <a href="#payoff" class="reference-link"> less damage </a> to you. The
+            reduction grows to 10% at full mastery.
           </p>
         </div>
       </li>
@@ -467,7 +448,7 @@
       <div class="flex flex-wrap items-baseline gap-3">
         <label
           for="slayer-mastery"
-          class="text-xs uppercase tracking-wider text-muted-foreground"
+          class="text-sm uppercase tracking-wider text-muted-foreground"
         >
           Slayer Mastery
         </label>

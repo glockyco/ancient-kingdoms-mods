@@ -278,6 +278,12 @@
   const questColumns = $derived.by(() => {
     const cols: ColumnDef<NpcQuestOffered>[] = [
       {
+        accessorKey: "name",
+        header: "Name",
+        minSize: 200,
+        meta: { wrap: true },
+      },
+      {
         id: "type",
         header: "Type",
         size: 100,
@@ -301,12 +307,6 @@
         },
       });
     }
-
-    cols.push({
-      accessorKey: "name",
-      header: "Name",
-      minSize: 200,
-    });
 
     if (hasClassRequirements) {
       cols.push({

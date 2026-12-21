@@ -300,11 +300,14 @@
     { accessorKey: "name", header: "Skill", enableSorting: false },
     {
       accessorKey: "skill_type",
+      meta: { wrap: true },
       header: "Type",
       enableSorting: false,
     },
     {
       accessorKey: "effect",
+      minSize: 224,
+      meta: { wrap: true },
       header: "Effect",
       enableSorting: false,
     },
@@ -433,6 +436,7 @@
     const cols: ColumnDef<MonsterSpawnZone>[] = [
       {
         accessorKey: "zone_name",
+        meta: { wrap: true },
         header: "Zone",
         minSize: 180,
       },
@@ -501,6 +505,12 @@
   const questColumns = $derived.by(() => {
     const cols: ColumnDef<MonsterQuest>[] = [
       {
+        accessorKey: "name",
+        header: "Name",
+        minSize: 200,
+        meta: { wrap: true },
+      },
+      {
         id: "type",
         header: "Type",
         size: 100,
@@ -526,7 +536,6 @@
     }
 
     cols.push(
-      { accessorKey: "name", header: "Name", minSize: 220 },
       {
         accessorKey: "level_recommended",
         sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
@@ -638,10 +647,11 @@
   {#if cell.column.id === "zone_name"}
     <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
-    </a>{#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
+    </a>
+    {#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
         class="text-muted-foreground"
       >
-        &nbsp;({row.original.sub_zone_name})
+        ({row.original.sub_zone_name})
       </span>{/if}
   {:else if cell.column.id === "level_min"}
     <span class="ml-auto">{row.original.level_min}</span>
@@ -1051,7 +1061,8 @@
                 <span> guarding it in </span>
                 <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
-                </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
+                </a>
+                {#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
                   >
                     &nbsp;({summon.sub_zone_name})
@@ -1085,7 +1096,8 @@
                 </span>
                 <a href="/zones/{summon.zone_id}" class="reference-link">
                   {summon.zone_name}
-                </a>{#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
+                </a>
+                {#if distinctSubzoneName(summon.zone_name, summon.sub_zone_name)}<span
                     class="text-muted-foreground"
                   >
                     &nbsp;({summon.sub_zone_name})
