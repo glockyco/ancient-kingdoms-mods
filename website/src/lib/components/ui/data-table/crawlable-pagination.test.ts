@@ -114,6 +114,22 @@ describe("list query-state transitions", () => {
     "https://example.test/items/page/2?ref=guide&items.page=9",
   );
 
+  it("retains the fragment on numbered and filtered pages", () => {
+    const source = new URL("https://example.test/items#catalog");
+    expect(tablePageUrl(source, "items", state(), defaults, crawlable)).toBe(
+      "/items/page/2#catalog",
+    );
+    expect(
+      tablePageUrl(
+        source,
+        "items",
+        state({ search: "ore" }),
+        defaults,
+        crawlable,
+      ),
+    ).toBe("/items?items.search=ore&items.page=2#catalog");
+  });
+
   it("stores default page identity only in the path", () => {
     expect(tablePageUrl(current, "items", state(), defaults, crawlable)).toBe(
       "/items/page/2?ref=guide",

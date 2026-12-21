@@ -88,5 +88,5 @@ export function tablePageUrl(
         defaultPage ? state.pagination.pageIndex + 1 : 1,
       )
     : current.pathname;
-  return query ? `${pathname}?${query}` : pathname;
+  return (query ? `${pathname}?${query}` : pathname) + current.hash;
 }
