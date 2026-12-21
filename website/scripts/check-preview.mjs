@@ -219,6 +219,96 @@ try {
     { viewport: desktop, hasTouch: false },
   );
 
+  for (const width of [360, 430]) {
+    for (const colorScheme of ["dark", "light"]) {
+      await check(
+        "phone item comparisons " + width + " " + colorScheme,
+        async (page) => {
+          const table = page.locator(".data-table-container").first();
+          for (const [query, label] of [
+            ["", "Req. Level"],
+            [
+              "?items.stats=health_bonus%2Cmana_bonus%3Bany&items.sort=name%3Aasc&items.page=2",
+              "Hit Points",
+            ],
+          ]) {
+            await page.goto("/items" + query);
+            await page
+              .getByText("Item filters ready.", { exact: true })
+              .waitFor({ state: "attached" });
+            await page.evaluate(() => document.fonts.ready);
+            assert.deepEqual(
+              (await table.getByRole("columnheader").allTextContents())
+                .slice(0, 3)
+                .map((s) => s.trim()),
+              ["Name", "Quality", label],
+            );
+            const names = table.locator("tbody .identifier-cell a");
+            assert.ok(
+              (await names.allTextContents()).some(
+                (name) => name.trim().length >= 25,
+              ),
+            );
+            assert.ok(
+              await table.evaluate((region) => {
+                const limit = region.getBoundingClientRect().right - 40;
+                return [...region.querySelectorAll("tr")].every((row) => {
+                  const [name, quality, value] = row.cells;
+                  const a = name.getBoundingClientRect(),
+                    b = quality.getBoundingClientRect(),
+                    c = value.getBoundingClientRect();
+                  return (
+                    a.left === b.left &&
+                    a.bottom <= b.top &&
+                    a.right === c.left &&
+                    c.right <= limit &&
+                    [name, quality, value].every(
+                      (el) => el.scrollWidth <= el.clientWidth + 1,
+                    ) &&
+                    name.querySelectorAll("button,a").length === 1
+                  );
+                });
+              }),
+              label,
+            );
+          }
+          const name = table.getByRole("button", { name: /^Sort by Name,/ });
+          const start = await name.boundingBox();
+          await table.evaluate((el) => {
+            el.scrollLeft = el.scrollWidth;
+          });
+          assert.equal((await name.boundingBox()).x, start.x);
+          await name.focus();
+          for (const heading of ["Quality", "Hit Points", "Mana"]) {
+            await page.keyboard.press("Tab");
+            const button = table.getByRole("button", {
+              name: "Sort by " + heading + ",",
+            });
+            assert.ok(
+              await button.evaluate((el) => {
+                const box = el.getBoundingClientRect();
+                const region = el.closest(".data-table-container");
+                const pinned = region
+                  .querySelector("th.identifier-cell")
+                  .getBoundingClientRect();
+                return (
+                  el.matches(":focus-visible") &&
+                  box.left - 4 >=
+                    (el.closest("th").cellIndex === 1
+                      ? pinned.left
+                      : pinned.right) &&
+                  box.right + 4 <= region.getBoundingClientRect().right
+                );
+              }),
+              heading,
+            );
+          }
+        },
+        { viewport: { width, height: 844 }, colorScheme },
+      );
+    }
+  }
+
   for (const colorScheme of ["dark", "light"]) {
     await check(
       "sticky name clears keyboard focus " + colorScheme,
@@ -228,8 +318,14 @@ try {
         const table = page.locator(".data-table-container").first();
         await table.getByRole("button", { name: /^Sort by Name,/ }).focus();
         await page.keyboard.press("Tab");
+        assert.ok(
+          await table
+            .getByRole("button", { name: /^Sort by Quality,/ })
+            .evaluate((el) => el.matches(":focus-visible")),
+        );
+        await page.keyboard.press("Tab");
         const next = table.getByRole("button", {
-          name: /^Sort by Item Level,/,
+          name: /^Sort by Req. Level,/,
         });
         assert.ok(
           await next.evaluate((button) => {

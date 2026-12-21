@@ -152,6 +152,7 @@
     if (
       !cell ||
       !name ||
+      cell.matches(".stacked-name > :nth-child(2)") ||
       !(
         name.compareDocumentPosition(cell) & Node.DOCUMENT_POSITION_FOLLOWING
       ) ||
@@ -693,27 +694,38 @@
   // sideways scrolling. When more columns follow, the overflow fade covers the
   // start of the third column, not the value. Other name columns keep a share of
   // the screen.
+  const stacked = $derived.by(() => {
+    const visible = table.getVisibleLeafColumns();
+    return (
+      visible[0]?.id === identifierColumnId &&
+      visible[1]?.columnDef.meta?.stackUnderName === true
+    );
+  });
   const mobileGridTemplateColumns = $derived.by(() => {
     const visible = columns.filter((col) => {
       const id = "accessorKey" in col ? col.accessorKey : col.id;
       return visibleColumnIds.has(id as string);
     });
 
+    if (stacked) visible.splice(1, 1);
     const identifierIndex = visible.findIndex(
       (col) =>
         ("accessorKey" in col ? col.accessorKey : col.id) ===
         identifierColumnId,
     );
     const valueWidth =
-      identifierIndex === 0 ? (visible[1]?.size ?? Infinity) : Infinity;
+      identifierIndex === 0
+        ? (visible[1]?.meta?.phoneWidth ?? visible[1]?.size ?? Infinity)
+        : Infinity;
     const fade = visible.length > 2 ? FADE_WIDTH : "0px";
     const identifierWidth =
       valueWidth <= 160
-        ? `max(8rem, calc(100cqw - ${valueWidth}px - ${fade}))`
+        ? `max(${visible[1]?.meta?.phoneWidth ? "7rem" : "8rem"}, calc(100cqw - ${valueWidth}px - ${fade}))`
         : "min(16rem, 50cqw)";
     return visible
       .map((col, index) => {
         if (index === identifierIndex && !col.size) return identifierWidth;
+        if (col.meta?.phoneWidth) return `${col.meta.phoneWidth}px`;
         if (col.size) return `${col.size}px`;
         if (col.minSize) return "minmax(min-content, auto)";
         return "auto";
@@ -834,7 +846,7 @@
     >
       <Table.Header class="contents">
         {#each headerGroups as headerGroup (headerGroup.id)}
-          <Table.Row class="contents">
+          <Table.Row class={stacked ? "stacked-name" : "contents"}>
             {#each headerGroup.headers as header (header.id)}
               <Table.Head
                 class="{header.column.columnDef.meta?.wrapHeader
@@ -844,6 +856,9 @@
                   : ''} {header.column.id === identifierColumnId
                   ? 'identifier-cell'
                   : ''}"
+                data-compact={header.column.columnDef.meta?.phoneWidth
+                  ? ""
+                  : undefined}
                 style={cellMinWidth(header.column)}
                 aria-sort={displaySorting[0]?.id === header.column.id
                   ? displaySorting[0].desc
@@ -901,7 +916,8 @@
         {#if displayRows.length > 0}
           {#each displayRows as row, i (row.id)}
             <Table.Row
-              class="contents {zebraStripe && i % 2 === 1
+              class="{stacked ? 'stacked-name' : 'contents'} {zebraStripe &&
+              i % 2 === 1
                 ? '[&>td]:bg-muted/30'
                 : ''}"
             >
@@ -924,6 +940,9 @@
                     : ''} {cell.column.id === identifierColumnId
                     ? 'identifier-cell'
                     : ''}"
+                  data-compact={cell.column.columnDef.meta?.phoneWidth
+                    ? ""
+                    : undefined}
                   style={cellMinWidth(cell.column)}
                 >
                   {#if cell.column.columnDef.meta?.wrap}
@@ -941,7 +960,11 @@
           {/each}
           {#if ready && displayRows.length < targetTableHeight && displayRows.length < data.length}
             {#each Array.from({ length: targetTableHeight - displayRows.length }, (_, i) => i) as i (i)}
-              <Table.Row class="contents pointer-events-none">
+              <Table.Row
+                class="{stacked
+                  ? 'stacked-name'
+                  : 'contents'} pointer-events-none"
+              >
                 {#each table.getVisibleLeafColumns() as col (col.id)}
                   <Table.Cell>&nbsp;</Table.Cell>
                 {/each}
@@ -949,17 +972,18 @@
             {/each}
           {/if}
         {:else}
-          <Table.Row class="contents">
-            <Table.Cell
-              style="grid-column: span {table.getVisibleLeafColumns().length}"
-              class="text-center"
-            >
+          <Table.Row class={stacked ? "stacked-name" : "contents"}>
+            <Table.Cell style="grid-column: 1 / -1" class="text-center">
               No results.
             </Table.Cell>
           </Table.Row>
           {#if ready && targetTableHeight > 1}
             {#each Array.from({ length: targetTableHeight - 1 }, (_, i) => i) as i (i)}
-              <Table.Row class="contents pointer-events-none">
+              <Table.Row
+                class="{stacked
+                  ? 'stacked-name'
+                  : 'contents'} pointer-events-none"
+              >
                 {#each table.getVisibleLeafColumns() as col (col.id)}
                   <Table.Cell>&nbsp;</Table.Cell>
                 {/each}
@@ -1070,7 +1094,37 @@
     min-width: var(--cell-min, auto);
   }
 
+  .data-table-container :global(.stacked-name) {
+    display: contents;
+  }
+
   @media (max-width: 639px) {
+    /* Each row shares the parent tracks. Keep real cells and sort buttons in
+       document order even before hydration and while resizing. */
+    .data-table-container :global(.stacked-name) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      grid-auto-flow: dense;
+    }
+    .data-table-container :global(.stacked-name > :nth-child(-n + 2)) {
+      grid-column: 1;
+      padding-inline: 0.5rem;
+    }
+    .data-table-container :global(.stacked-name > :nth-child(n + 3)) {
+      grid-row: span 2;
+      height: auto;
+    }
+    .data-table-container :global(.stacked-name > td:first-child) {
+      padding-bottom: 0;
+    }
+    .data-table-container :global([data-compact]) {
+      padding-inline: 0.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      height: auto;
+      min-height: 2.5rem;
+    }
     .data-table-container {
       /* Lets the name column size itself against the visible table width. */
       container-type: inline-size;
@@ -1094,6 +1148,8 @@
       --sticky-stripe: color-mix(in oklab, var(--muted) 30%, transparent);
     }
 
+    .data-table-container:not(:global(.unpin))
+      :global(.stacked-name > :nth-child(2)),
     .data-table-container:not(:global(.unpin)) :global(.identifier-cell) {
       position: sticky;
       left: 0;

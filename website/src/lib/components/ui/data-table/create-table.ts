@@ -52,6 +52,10 @@ export const siteTableFeatures = tableFeatures({
     wrapHeader?: boolean;
     /** Align the value and the sortable or static header together. */
     numeric?: boolean;
+    /** Place a second, independently sortable field below the leading name on phones. */
+    stackUnderName?: boolean;
+    /** Compact fixed width for short values with wrapping headings. */
+    phoneWidth?: number;
   },
   coreReactivityFeature: storeReactivityBindings(),
   columnFacetingFeature,

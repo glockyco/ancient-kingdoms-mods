@@ -232,20 +232,12 @@
       id: `stat_${stat}`,
       accessorFn: (row) => list.itemStatValues[row.id]?.[stat] ?? 0,
       sortDescFirst: true,
+      meta: { phoneWidth: 102, wrapHeader: true },
       size: 120,
     })),
   );
 
   const columns = $derived<ColumnDef<ItemRow>[]>([
-    {
-      accessorKey: "quality",
-      size: 120,
-      filterFn: (row, columnId, filterValue: string[]) => {
-        const value = row.getValue(columnId) as number;
-        if (!filterValue || filterValue.length === 0) return true;
-        return filterValue.includes(String(value));
-      },
-    },
     {
       accessorKey: "name",
       meta: { wrap: true },
@@ -253,11 +245,21 @@
       sortFn: ITEMS_NAME_SORTING_FN,
       minSize: 256,
     },
+    {
+      accessorKey: "quality",
+      meta: { stackUnderName: true },
+      size: 120,
+      filterFn: (row, columnId, filterValue: string[]) => {
+        const value = row.getValue(columnId) as number;
+        if (!filterValue || filterValue.length === 0) return true;
+        return filterValue.includes(String(value));
+      },
+    },
     // Each stat chosen in the Stats filter shows its values beside the name.
     ...statColumns,
-    { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "level_required",
+      meta: { phoneWidth: 102 },
       size: 132,
       filterFn: (
         row,
@@ -274,6 +276,7 @@
         return true;
       },
     },
+    { accessorKey: "item_level", size: 150 },
     {
       accessorKey: "slot",
       meta: { wrap: true },
