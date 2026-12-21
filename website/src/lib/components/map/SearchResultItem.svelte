@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
   import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import type { EntityId } from "#lib/entities/registry.ts";
@@ -108,7 +109,12 @@
 <div class="flex w-full items-center gap-3">
   <EntityIcon src={result.image} alt="" {fallbackIcon} size={28} />
   <div class="min-w-0 flex-1">
-    <div class="truncate font-medium {itemColorClass}">{displayName}</div>
+    <div class="truncate font-medium">{displayName}</div>
+    {#if result.category === "item" && result.quality != null && QUALITY_NAMES[result.quality]}
+      <div class="text-sm {itemColorClass}">
+        {QUALITY_NAMES[result.quality]}
+      </div>
+    {/if}
     {#if result.renewalDungeonName}
       <div class="truncate text-sm text-muted-foreground">
         Resets {result.renewalDungeonName}

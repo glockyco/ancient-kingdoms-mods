@@ -578,7 +578,10 @@
   <JsonLd node={collectionNode} />
 {/if}
 
-<div class="container mx-auto p-8 space-y-6" bind:this={listRegion}>
+<div
+  class="container mx-auto px-4 py-8 sm:px-8 space-y-6"
+  bind:this={listRegion}
+>
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Items" }]} />
 
   <h1 class="text-3xl font-bold">Items</h1>

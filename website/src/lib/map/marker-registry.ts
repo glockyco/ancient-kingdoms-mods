@@ -44,19 +44,15 @@ import {
   type LayerVisibility,
 } from "#lib/types/map.ts";
 
+import {
+  physicalSelection,
+  type SelectionStrategy,
+} from "./physical-selection";
+
 export type MarkerSource =
   "monsters" | "npcs" | "portals" | "interactables" | "resources";
 export type MarkerRow = AnyMapEntity;
 export type RGB = readonly [number, number, number];
-
-export interface SelectionTarget {
-  entityId: string;
-  entityType: string;
-}
-
-export type SelectionStrategy<TRow extends MarkerRow> =
-  | { kind: "by-field"; field: (row: TRow) => string }
-  | { kind: "delegated"; resolve: (row: TRow) => SelectionTarget };
 
 export interface MarkerDecoration {
   id: string;
@@ -105,9 +101,8 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   icon: IconNode;
   iconType: string;
   iconSize: number;
-  fallbackRadius: number;
   borderClass: string;
-  selection: SelectionStrategy<TRow>;
+  selection: SelectionStrategy;
   defaultVisible: boolean;
   z: number;
   /** Key used by FilteredMapData for this marker's render rows. */
@@ -117,19 +112,6 @@ export interface MarkerDef<TRow extends MarkerRow = MarkerRow> {
   decorations?: (context: DecorationContext<TRow>) => MarkerDecoration[];
   facets?: FacetDef<TRow>[];
 }
-
-const monsterSelection = {
-  kind: "by-field",
-  field: (row: MonsterMapEntity) => row.monsterId,
-} satisfies SelectionStrategy<MonsterMapEntity>;
-
-const altarSelection = {
-  kind: "delegated",
-  resolve: (row: MonsterMapEntity): SelectionTarget => ({
-    entityId: row.altarIds?.[0] ?? row.id,
-    entityType: row.altarIds?.length ? "altar" : row.type,
-  }),
-} satisfies SelectionStrategy<MonsterMapEntity>;
 
 const monsterDecorations = ({
   row,
@@ -158,35 +140,30 @@ const MONSTER_PRESENTATION = {
   creatures: {
     borderClass: "border-l-red-500",
     iconSize: 18,
-    fallbackRadius: 4,
     precedence: 100,
     z: 100,
   },
   bosses: {
     borderClass: "border-l-cyan-500",
     iconSize: 32,
-    fallbackRadius: 10,
     precedence: 400,
     z: 2100,
   },
   fabled: {
     borderClass: "border-l-emerald-500",
     iconSize: 28,
-    fallbackRadius: 7,
     precedence: 500,
     z: 2000,
   },
   elites: {
     borderClass: "border-l-purple-500",
     iconSize: 26,
-    fallbackRadius: 6,
     precedence: 300,
     z: 1900,
   },
   hunts: {
     borderClass: "border-l-yellow-500",
     iconSize: 18,
-    fallbackRadius: 4,
     precedence: 200,
     z: 1100,
   },
@@ -200,7 +177,6 @@ const monsterMarker = (
   match: (row: MonsterMapEntity) => boolean,
   icon: IconNode,
   color: RGB,
-  selection: SelectionStrategy<MonsterMapEntity> = monsterSelection,
 ): MarkerDef<MonsterMapEntity> => ({
   id,
   entity: "monster",
@@ -219,9 +195,8 @@ const monsterMarker = (
   icon,
   iconType: MONSTER_ICON_TYPES[id],
   iconSize: MONSTER_PRESENTATION[id].iconSize,
-  fallbackRadius: MONSTER_PRESENTATION[id].fallbackRadius,
   borderClass: MONSTER_PRESENTATION[id].borderClass,
-  selection,
+  selection: physicalSelection.monsters,
   defaultVisible: id === "bosses" || id === "fabled" || id === "elites",
   z: MONSTER_PRESENTATION[id].z,
   filteredDataKey: id,
@@ -330,7 +305,6 @@ interface SimpleMarkerOptions<TRow extends MarkerRow> {
   color: RGB;
   icon: IconNode;
   iconType: string;
-  fallbackRadius: number;
   borderClass: string;
   iconSize: number;
   defaultVisible?: boolean;
@@ -338,7 +312,7 @@ interface SimpleMarkerOptions<TRow extends MarkerRow> {
   filteredDataKey?: keyof FilteredMapData;
   layer: MarkerLayerOptions;
   match: (row: TRow) => boolean;
-  selection?: SelectionStrategy<TRow>;
+  selection: SelectionStrategy;
   displayName?: (row: TRow) => string;
 }
 
@@ -358,7 +332,6 @@ const simpleMarker = <TRow extends MarkerRow>({
   color,
   icon,
   iconType,
-  fallbackRadius,
   borderClass,
   iconSize = 20,
   defaultVisible = false,
@@ -366,10 +339,7 @@ const simpleMarker = <TRow extends MarkerRow>({
   filteredDataKey = id as keyof FilteredMapData,
   layer,
   match,
-  selection = {
-    kind: "by-field",
-    field: (row: TRow) => row.id,
-  },
+  selection,
   entity,
   displayName,
 }: SimpleMarkerOptions<TRow>): MarkerDef<TRow> => ({
@@ -384,7 +354,6 @@ const simpleMarker = <TRow extends MarkerRow>({
   icon,
   iconType,
   iconSize,
-  fallbackRadius,
   borderClass,
   selection,
   defaultVisible,
@@ -417,7 +386,6 @@ export const markerRegistry = {
     (row) => !row.isBoss && !row.isFabled && !row.isElite && !row.isHunt,
     Sword,
     [239, 68, 68],
-    altarSelection,
   ),
   hunts: monsterMarker(
     "hunts",
@@ -458,6 +426,7 @@ export const markerRegistry = {
   notableNpcs: {
     id: "notableNpcs",
     entity: "npc",
+    selection: physicalSelection.npcs,
     source: "npcs",
     precedence: 200,
     match: (row: NpcMapEntity) => row.type === "npc" && row.isNotable,
@@ -467,12 +436,7 @@ export const markerRegistry = {
     icon: Sparkles,
     iconType: "notable_npc",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-amber-500",
-    selection: {
-      kind: "by-field",
-      field: (row: NpcMapEntity) => row.id,
-    },
     defaultVisible: true,
     z: 1650,
     filteredDataKey: "notableNpcs",
@@ -487,6 +451,7 @@ export const markerRegistry = {
   npc: {
     id: "npc",
     entity: "npc",
+    selection: physicalSelection.npcs,
     source: "npcs",
     precedence: 100,
     match: (row: NpcMapEntity) => row.type === "npc" && !row.isNotable,
@@ -496,12 +461,7 @@ export const markerRegistry = {
     icon: User,
     iconType: "npc",
     iconSize: 18,
-    fallbackRadius: 5,
     borderClass: "border-l-blue-500",
-    selection: {
-      kind: "by-field",
-      field: (row: NpcMapEntity) => row.id,
-    },
     defaultVisible: false,
     z: 1600,
     filteredDataKey: "npcs",
@@ -517,6 +477,7 @@ export const markerRegistry = {
   portals: {
     id: "portals",
     entity: "portal",
+    selection: physicalSelection.portals,
     source: "portals",
     precedence: 100,
     match: (row: PortalMapEntity) => row.type === "portal",
@@ -526,12 +487,7 @@ export const markerRegistry = {
     icon: CircleDot,
     iconType: "portal",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-green-500",
-    selection: {
-      kind: "by-field",
-      field: (row: PortalMapEntity) => row.id,
-    },
     defaultVisible: false,
     z: 1500,
     filteredDataKey: "portals",
@@ -559,6 +515,7 @@ export const markerRegistry = {
   chests: simpleMarker<ChestMapEntity>({
     id: "chests",
     entity: "chest",
+    selection: physicalSelection.chests,
     source: "interactables",
     label: "Chest",
     pluralLabel: "Chests",
@@ -566,7 +523,6 @@ export const markerRegistry = {
     icon: Box,
     iconType: "chest",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-sky-500",
     z: 1200,
     layer: {
@@ -581,6 +537,7 @@ export const markerRegistry = {
   treasure: simpleMarker<TreasureMapEntity>({
     id: "treasure",
     entity: "treasure",
+    selection: physicalSelection.treasure,
     source: "interactables",
     label: "Treasure",
     pluralLabel: "Treasure",
@@ -588,7 +545,6 @@ export const markerRegistry = {
     icon: Shovel,
     iconType: "treasure",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-teal-500",
     z: 1400,
     layer: {
@@ -602,6 +558,7 @@ export const markerRegistry = {
   altars: simpleMarker<AltarMapEntity>({
     id: "altars",
     entity: "altar",
+    selection: physicalSelection.altars,
     source: "interactables",
     label: "Altar",
     pluralLabel: "Altars",
@@ -609,7 +566,6 @@ export const markerRegistry = {
     icon: Flame,
     iconType: "altar",
     iconSize: 26,
-    fallbackRadius: 7,
     borderClass: "border-l-orange-500",
     defaultVisible: true,
     z: 1700,
@@ -625,6 +581,7 @@ export const markerRegistry = {
   traps: simpleMarker<TrapMapEntity>({
     id: "traps",
     entity: "trap",
+    selection: physicalSelection.traps,
     source: "interactables",
     label: "Trap",
     pluralLabel: "Traps",
@@ -632,7 +589,6 @@ export const markerRegistry = {
     icon: TriangleAlert,
     iconType: "trap",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-rose-600",
     defaultVisible: true,
     z: 1800,
@@ -648,6 +604,7 @@ export const markerRegistry = {
   houses: simpleMarker<HouseMapEntity>({
     id: "houses",
     entity: "house",
+    selection: physicalSelection.houses,
     source: "interactables",
     label: "House",
     pluralLabel: "Houses",
@@ -655,7 +612,6 @@ export const markerRegistry = {
     icon: Home,
     iconType: "house",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-amber-500",
     z: 1300,
     layer: {
@@ -669,6 +625,7 @@ export const markerRegistry = {
   market_stalls: simpleMarker<MarketStallMapEntity>({
     id: "market_stalls",
     entity: "market_stall",
+    selection: physicalSelection.market_stalls,
     source: "interactables",
     label: "Market Stall",
     pluralLabel: "Market Stalls",
@@ -676,7 +633,6 @@ export const markerRegistry = {
     icon: Store,
     iconType: "market_stall",
     iconSize: 22,
-    fallbackRadius: 6,
     borderClass: "border-l-emerald-500",
     z: 1350,
     layer: {
@@ -691,6 +647,7 @@ export const markerRegistry = {
   shrines: simpleMarker<ShrineMapEntity>({
     id: "shrines",
     entity: "virtue_shrine",
+    selection: physicalSelection.shrines,
     source: "interactables",
     label: "Shrine",
     pluralLabel: "Shrines",
@@ -698,7 +655,6 @@ export const markerRegistry = {
     icon: Landmark,
     iconType: "shrine",
     iconSize: 26,
-    fallbackRadius: 7,
     borderClass: "border-l-pink-500",
     defaultVisible: true,
     z: 1750,
@@ -713,6 +669,7 @@ export const markerRegistry = {
   gatheringPlants: simpleMarker<GatheringMapEntity>({
     id: "gatheringPlants",
     entity: "gathering_resource",
+    selection: physicalSelection.gathering,
     source: "resources",
     label: "Plant",
     pluralLabel: "Plants",
@@ -721,7 +678,6 @@ export const markerRegistry = {
     iconType: "gathering_plant",
     filteredDataKey: "plants",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-lime-500",
     z: 200,
     layer: {
@@ -736,6 +692,7 @@ export const markerRegistry = {
   gatheringMinerals: simpleMarker<GatheringMapEntity>({
     id: "gatheringMinerals",
     entity: "gathering_resource",
+    selection: physicalSelection.gathering,
     source: "resources",
     label: "Mineral",
     pluralLabel: "Minerals",
@@ -744,7 +701,6 @@ export const markerRegistry = {
     iconType: "gathering_mineral",
     filteredDataKey: "minerals",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-blue-950",
     z: 300,
     layer: {
@@ -759,6 +715,7 @@ export const markerRegistry = {
   gatheringSparks: simpleMarker<GatheringMapEntity>({
     id: "gatheringSparks",
     entity: "gathering_resource",
+    selection: physicalSelection.gathering,
     source: "resources",
     label: "Spark",
     pluralLabel: "Sparks",
@@ -767,7 +724,6 @@ export const markerRegistry = {
     iconType: "gathering_spark",
     filteredDataKey: "sparks",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-purple-500",
     z: 500,
     layer: {
@@ -782,6 +738,7 @@ export const markerRegistry = {
   gatheringFishing: simpleMarker<GatheringMapEntity>({
     id: "gatheringFishing",
     entity: "gathering_resource",
+    selection: physicalSelection.gathering,
     source: "resources",
     label: "Fishing Spot",
     pluralLabel: "Fishing Spots",
@@ -790,7 +747,6 @@ export const markerRegistry = {
     iconType: "gathering_fish",
     filteredDataKey: "fishingSpots",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-cyan-500",
     z: 400,
     layer: {
@@ -801,14 +757,11 @@ export const markerRegistry = {
       quickToggle: true,
     },
     match: (row) => row.type === "gathering_fish",
-    selection: {
-      kind: "by-field",
-      field: (row) => row.selectionGroupId,
-    },
   }),
   gatheringOther: simpleMarker<GatheringMapEntity>({
     id: "gatheringOther",
     entity: "gathering_resource",
+    selection: physicalSelection.gathering,
     source: "resources",
     label: "Resource",
     pluralLabel: "Resources",
@@ -817,7 +770,6 @@ export const markerRegistry = {
     iconType: "gathering_other",
     filteredDataKey: "otherGathering",
     iconSize: 16,
-    fallbackRadius: 3,
     borderClass: "border-l-gray-400",
     z: 600,
     layer: {
@@ -832,6 +784,7 @@ export const markerRegistry = {
   alchemyTables: simpleMarker<CraftingMapEntity>({
     id: "alchemyTables",
     entity: "alchemy_table",
+    selection: physicalSelection.crafting,
     source: "interactables",
     label: "Alchemy Table",
     pluralLabel: "Alchemy Tables",
@@ -839,7 +792,6 @@ export const markerRegistry = {
     icon: FlaskConical,
     iconType: "alchemy_table",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 700,
     layer: {
@@ -853,6 +805,7 @@ export const markerRegistry = {
   forges: simpleMarker<CraftingMapEntity>({
     id: "forges",
     entity: "crafting_station",
+    selection: physicalSelection.crafting,
     source: "interactables",
     label: "Forge",
     pluralLabel: "Forges",
@@ -860,7 +813,6 @@ export const markerRegistry = {
     icon: Hammer,
     iconType: "crafting_station",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 800,
     layer: {
@@ -874,6 +826,7 @@ export const markerRegistry = {
   cookingOvens: simpleMarker<CraftingMapEntity>({
     id: "cookingOvens",
     entity: "crafting_station",
+    selection: physicalSelection.crafting,
     source: "interactables",
     label: "Cooking Oven",
     pluralLabel: "Cooking Ovens",
@@ -881,7 +834,6 @@ export const markerRegistry = {
     icon: ChefHat,
     iconType: "cooking_oven",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-violet-500",
     z: 900,
     layer: {
@@ -895,6 +847,7 @@ export const markerRegistry = {
   scribingTables: simpleMarker<CraftingMapEntity>({
     id: "scribingTables",
     entity: "scribing_table",
+    selection: physicalSelection.crafting,
     source: "interactables",
     label: "Scribing Table",
     pluralLabel: "Scribing Tables",
@@ -902,7 +855,6 @@ export const markerRegistry = {
     icon: Scroll,
     iconType: "scribing_table",
     iconSize: 20,
-    fallbackRadius: 5,
     borderClass: "border-l-purple-500",
     z: 1000,
     layer: {
@@ -932,7 +884,6 @@ export type MarkerPresentation = Pick<
   | "color"
   | "icon"
   | "iconSize"
-  | "fallbackRadius"
   | "borderClass"
   | "label"
   | "pluralLabel"
@@ -960,9 +911,6 @@ export const MARKER_ICON_TYPES = deriveMarkerRecord(
 );
 export const MARKER_ICON_SIZES = deriveMarkerRecord(
   (marker) => marker.iconSize,
-);
-export const MARKER_RADII = deriveMarkerRecord(
-  (marker) => marker.fallbackRadius,
 );
 export const MARKER_BORDER_CLASSES = deriveMarkerRecord(
   (marker) => marker.borderClass,

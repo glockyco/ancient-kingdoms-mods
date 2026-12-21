@@ -6,7 +6,7 @@
 ## 2. Reconcile release outcomes
 
 - [x] 2.1 Verify P0 browser recoveries and the candidate rehearsal against recorded inputs. Update links after the owning changes archive.
-- [ ] 2.2 Verify the P1 phone and desktop matrix, query traces, coverage decisions, title report and release results.
+- [x] 2.2 Verify the P1 phone and desktop matrix, query traces, coverage decisions, title report and release results.
 - [ ] 2.3 Reconcile the remaining P2 owners with shipped and deferred scope. Confirm that shared reads and migration checks have a continuing owner.
 - [ ] 2.4 Reassess the P3 trials after their prerequisites. Record the decision on each pilot and routing feasibility before retiring this coordination record.
 
@@ -18,6 +18,12 @@ The new Worker received all traffic. The public home version, Iron Ore to Mining
 
 ## P1 local evidence on 21 December 2026
 
-At a25a89ed the release rehearsal passed 1,717 website tests, production build and 72 preview checks. The unsigned candidate failed at signature verification. Artifact identity and upload did not run. The separate repository gates passed 712 pipeline tests, 148 subtests, 816 .NET tests, clean-checkout, documentation, type, lint, formatting, citation and redaction checks. The later output hygiene check adds its own test. Keep 2.2 open through signed verification and post-deployment checks. The prior P0 deployment remains the production reference.
+At a25a89ed the release rehearsal passed 1,717 website tests, production build and 72 preview checks. The unsigned candidate failed at signature verification. Artifact identity and upload did not run. The separate repository gates passed 712 pipeline tests, 148 subtests, 816 .NET tests, clean-checkout, documentation, type, lint, formatting, citation and redaction checks. The later output hygiene check adds its own test. The signed release below supersedes this rehearsal.
 
 The follow-up build with the asset guard passed 1,718 tests across 153 website test files, type checking, lint and formatting. The built Worker passed all ten pagination walks and the canonical title gate. The only removed asset was .DS_Store. Among 18,669 retained assets, only the generated sitemap manifest changed digest. A final Chromium matrix covered 26 routes in dark and light at 390 × 844 and 1440 × 900. All 104 checks reported zero document overflow and no automated accessibility violations. The only document 404 was the intended unknown route. These checks do not replace the signed candidate rehearsal.
+
+## P1 release on 21 December 2026
+
+PR #176 merged at 0415f8d9 for game 0.10.7.4. The signed rehearsal and deployment each passed 1,718 tests and 72 preview checks. The title audit found 4,434 canonical pages, four aliases and no duplicate groups. Cloudflare routed all traffic to e08f879f-3768-45ab-8069-4db5614e9a7c. The previous working deployment was da4c30fd-cafb-46a7-b110-f39c91ad5e91.
+
+On the public domain Chromium passed dark 390×844 and 1440×900 and light 390×844. Checked the home version, reports, nine coverage links, Iron Ore item and mineral titles, 80% per attempt versus 100% on success, Mining navigation, Urzak’s patrol and loot, compact drawer placement, zoom and 404 recovery. All 30 downloaded files matched the deployment build, including the signed manifest and signature, four mod paths, compressed database and search index and 22 report images. The release key verified the manifest. The database omits items.comments.

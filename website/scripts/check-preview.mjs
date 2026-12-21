@@ -1,9 +1,14 @@
+import { checkItemContrast } from "./check-item-contrast.mjs";
 import { checkServerFailure } from "./check-error-response.mjs";
 import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { checkMapArrivals } from "./check-map-arrivals.mjs";
+import {
+  checkMapArrivals,
+  checkMarkerIdentity,
+  checkDirectMarkers,
+} from "./check-map-arrivals.mjs";
 
 // Always create our own loopback server. These tests deliberately break
 // requests, so they must never take a configured deployment URL.
@@ -151,15 +156,20 @@ try {
         ),
       );
     }
-    const region = page
-      .locator('.ref-table [role="group"][tabindex="0"]')
-      .first();
+    // ResizeObserver updates tabindex after layout. Resizing can change
+    // which table is first in the tab order between focus and the assertion.
+    const region = (
+      await page.waitForFunction(() =>
+        Array.from(document.querySelectorAll('.ref-table [role="group"]')).find(
+          (node) => node.scrollWidth > node.clientWidth && node.tabIndex === 0,
+        ),
+      )
+    ).asElement();
+    assert(region);
     await region.focus();
+    assert(await region.evaluate((el) => el === document.activeElement));
     await page.keyboard.press("ArrowRight");
-    await page.waitForFunction(
-      (el) => el.scrollLeft > 0,
-      await region.elementHandle(),
-    );
+    await page.waitForFunction((el) => el.scrollLeft > 0, region);
     await page.keyboard.press("Tab");
     assert.ok(await region.evaluate((el) => el !== document.activeElement));
   });
@@ -381,8 +391,43 @@ try {
     await check(
       "reference links and navigation " + colorScheme + " " + viewport.width,
       async (page) => {
-        await page.goto("/items", { waitUntil: "domcontentloaded" });
-        await page.waitForFunction(() => window.__sitebooted);
+        await page.goto("/items?items.item_type=equipment", {
+          waitUntil: "domcontentloaded",
+        });
+        await page
+          .getByText("Item filters ready.", { exact: true })
+          .waitFor({ state: "attached" });
+        const items = page.locator('tbody a[href^="/items/"]:visible');
+        await items.first().waitFor();
+        await checkItemContrast(page);
+        // LinkPreview mounts asynchronously once item tooltips arrive.
+        if (page.viewportSize().width > 640) {
+          await page
+            .locator("tbody a[data-link-preview-trigger]")
+            .first()
+            .waitFor();
+        }
+        for (const name of [
+          "Fabled Cave Keeper Pants",
+          "Valaark's Worldheart",
+        ]) {
+          await page.getByRole("link", { name, exact: true }).first().waitFor();
+        }
+        const styles = await items.evaluateAll((links) =>
+          links.map((link) => {
+            const style = getComputedStyle(link);
+            return {
+              tier: link.closest("tr").cells[1].innerText.trim(),
+              neutral: style.color === getComputedStyle(document.body).color,
+              underline: style.textDecorationLine.includes("underline"),
+            };
+          }),
+        );
+        assert(new Set(styles.map((row) => row.tier)).size > 1);
+        assert(
+          styles.every((row) => row.neutral && row.underline),
+          "Equipment navigation must remain recognizable independently of rarity",
+        );
         await page
           .getByRole("button", { name: "Search the compendium" })
           .first()
@@ -1341,6 +1386,37 @@ try {
   });
 
   await check(
+    "light tablet drawer links follow the drawer theme",
+    async (page) => {
+      await page.goto("/map?entity=urzak_the_untamed&etype=monster", {
+        waitUntil: "domcontentloaded",
+      });
+      const link = page
+        .locator('[data-slot="drawer-content"]')
+        .getByRole("link", { name: "The Lone-lands", exact: true });
+      await link.waitFor();
+      const colors = await link.evaluate((node) => {
+        const sample = document.createElement("span");
+        sample.style.color = "var(--reference-link)";
+        node.parentElement.append(sample);
+        const expected = getComputedStyle(sample).color;
+        sample.remove();
+        return [getComputedStyle(node).color, expected];
+      });
+      assert.equal(colors[0], colors[1]);
+      await link.tap();
+      await page.waitForURL(
+        (url) => url.searchParams.get("szone") === "the_lone-lands",
+      );
+    },
+    {
+      colorScheme: "light",
+      viewport: { width: 768, height: 1024 },
+      hasTouch: true,
+    },
+  );
+
+  await check(
     "dark map within a light page",
     async (page) => {
       await page.goto("/map", { waitUntil: "domcontentloaded" });
@@ -1357,6 +1433,14 @@ try {
   );
 
   for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check("Direct map input " + viewport.width, checkDirectMarkers, {
+      viewport,
+      hasTouch: viewport === phone,
+    });
+    await check("Marker identity " + viewport.width, checkMarkerIdentity, {
+      viewport,
+      hasTouch: viewport === phone,
+    });
     await check(
       "Map camera controls " + viewport.width,
       async (page) => {

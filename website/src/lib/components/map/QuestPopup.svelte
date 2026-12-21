@@ -13,7 +13,7 @@
     loadMapItemIconPaths,
     type QuestPopupDetails,
   } from "#lib/queries/popup.ts";
-  import { getQualityTextColorClass, formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
 
   interface Props {
     questId: string;
@@ -182,7 +182,6 @@
               onSelect={() => onSelectNpc(npc.npcId)}
               onHoverStart={() => onHoverNpc?.(npc.npcId)}
               onHoverEnd={() => onHoverNpc?.(null)}
-              class="text-blue-400"
             >
               {npc.npcName}
             </MapEntityLink>
@@ -200,7 +199,6 @@
               onSelect={() => onSelectNpc(startNpc.npcId)}
               onHoverStart={() => onHoverNpc?.(startNpc.npcId)}
               onHoverEnd={() => onHoverNpc?.(null)}
-              class="text-blue-400"
             >
               {startNpc.npcName}
             </MapEntityLink>
@@ -214,7 +212,6 @@
               onSelect={() => onSelectNpc(endNpc.npcId)}
               onHoverStart={() => onHoverNpc?.(endNpc.npcId)}
               onHoverEnd={() => onHoverNpc?.(null)}
-              class="text-blue-400"
             >
               {endNpc.npcName}
             </MapEntityLink>
@@ -248,7 +245,7 @@
                     onSelect={() => onSelectMonster(obj.targetId!)}
                     onHoverStart={() => onHoverMonster?.(obj.targetId!)}
                     onHoverEnd={() => onHoverMonster?.(null)}
-                    class="truncate text-red-400"
+                    class="truncate text-red-800 dark:text-red-400"
                   >
                     {obj.targetName}
                   </MapEntityLink>
@@ -263,7 +260,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -275,7 +272,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -289,7 +286,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -300,7 +297,7 @@
                   itemName={obj.targetName}
                   tooltipHtml={obj.tooltipHtml ?? null}
                   imageAvailable={itemIconPaths?.[obj.targetId]}
-                  colorClass={getQualityTextColorClass(obj.quality ?? 0)}
+                  quality={obj.quality}
                   class="truncate"
                   onSelect={onSelectItem}
                 />
@@ -312,7 +309,7 @@
                     onSelect={() => onSelectNpc(obj.targetId!)}
                     onHoverStart={() => onHoverNpc?.(obj.targetId!)}
                     onHoverEnd={() => onHoverNpc?.(null)}
-                    class="truncate text-blue-400"
+                    class="truncate"
                   >
                     {obj.targetName}
                   </MapEntityLink>
@@ -324,7 +321,7 @@
                 {#if obj.area}
                   <button
                     type="button"
-                    class="text-left text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    class="text-left reference-link"
                     onclick={onSelectDiscovery}
                   >
                     {obj.targetName}{obj.zoneName ? ` in ${obj.zoneName}` : ""}
@@ -373,7 +370,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
             </div>
@@ -396,7 +393,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
             </div>
@@ -419,7 +416,7 @@
                 itemName={item.itemName}
                 tooltipHtml={item.tooltipHtml}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 class="truncate"
                 onSelect={onSelectItem}
               />

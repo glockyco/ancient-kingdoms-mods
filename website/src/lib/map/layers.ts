@@ -20,6 +20,7 @@ import {
   type MarketStallMapEntity,
   type ShrineMapEntity,
 } from "#lib/types/map.ts";
+import { badgeSize, entitySize } from "./marker-layout";
 import type { ZoneFocusedData } from "./zone-filter";
 import { isAnyNpcTypeVisible } from "./visibility";
 import {
@@ -288,12 +289,11 @@ export interface LayerInteractionInfo {
 
 export interface LayerContext {
   filtered: ZoneFocusedData;
+  enabledEntities?: ReadonlySet<AnyMapEntity>;
   visibility: LayerVisibility;
   modules: DeckModules;
   callbacks: {
     onHover: (info: LayerInteractionInfo) => void;
-    onClick: (info: LayerInteractionInfo) => void;
-    onDiscoveryClick?: () => void;
   };
   levelFilter: LevelFilter;
   selectedPortalId: string | null;
@@ -368,7 +368,6 @@ export function createLayers(context: LayerContext): any[] {
       getPosition: (d: T) => d.position,
       pickable: true,
       onHover: callbacks.onHover,
-      onClick: callbacks.onClick,
       extensions: config.extensions,
       getFilterValue: config.getFilterValue,
       filterRange: config.filterRange,
@@ -383,7 +382,7 @@ export function createLayers(context: LayerContext): any[] {
       number,
     ];
 
-    const diameter = MARKER_ICON_SIZES[config.markerId];
+    const diameter = badgeSize(MARKER_ICON_SIZES[config.markerId]);
 
     if (iconAtlas) {
       if (!iconAtlas.mapping[iconType]) {
@@ -396,22 +395,15 @@ export function createLayers(context: LayerContext): any[] {
         iconAtlas: iconAtlas.atlas,
         iconMapping: iconAtlas.mapping,
         getIcon: () => iconType,
-        // Orthographic common units project to 2 ** zoom CSS pixels.
-        // Let the GPU scale the atlas without rebuilding layers on pan or
-        // zoom. Keep each placement pickable and full size from zoom 0.
         getSize: diameter,
-        sizeUnits: "common",
-        sizeMinPixels: diameter / 2,
-        sizeMaxPixels: diameter,
+        sizeUnits: "pixels",
       });
     } else {
       return new ScatterplotLayer({
         ...baseProps,
         getFillColor: colorWithAlpha,
-        getRadius: marker.fallbackRadius,
+        getRadius: diameter / 2,
         radiusUnits: "pixels",
-        radiusMinPixels: 2,
-        radiusMaxPixels: 8,
       });
     }
   }
@@ -612,7 +604,6 @@ export function createLayers(context: LayerContext): any[] {
     filled: true,
     pickable: true,
     onHover: callbacks.onHover,
-    onClick: callbacks.onClick,
     extensions: [zoneFilterExt],
     getFilterValue: (d: ZoneBoundary) => isInZone(d.zoneId),
     filterRange: [1, 1],
@@ -663,7 +654,6 @@ export function createLayers(context: LayerContext): any[] {
     widthUnits: "pixels",
     pickable: true,
     onHover: callbacks.onHover,
-    onClick: callbacks.onClick,
     extensions: [zoneFilterExt],
     getFilterValue: (d: TrapMapEntity) =>
       !focusedZoneId ||
@@ -717,7 +707,6 @@ export function createLayers(context: LayerContext): any[] {
     widthUnits: "pixels",
     pickable: true,
     onHover: callbacks.onHover,
-    onClick: callbacks.onClick,
     extensions: [zoneFilterExt],
     getFilterValue: (d: PortalMapEntity) =>
       !focusedZoneId ||
@@ -941,102 +930,103 @@ export function createLayers(context: LayerContext): any[] {
     pickable: false,
   });
 
-  // Rings retain the inspection diameter so a selection stays prominent
-  // even when overview icons shrink.
-  const getRingRadius = (d: AnyMapEntity): number => {
-    const markerId =
-      resolveMarker(d) ?? (d.type === "portal" ? "portals" : null);
-    if (!markerId) return MARKER_ICON_SIZES.creatures / 2;
-    return MARKER_ICON_SIZES[markerId] / 2;
-  };
+  // Redraw the actual selection above overlapping and filtered-out layers.
+  // Mirror the foreground icon in the picking pass only while enabled.
+  const primaryPickable =
+    !!selectedEntity && !!context.enabledEntities?.has(selectedEntity);
+  const primary = selectedEntity?.position ? [selectedEntity] : [];
+  const primaryMarker = iconAtlas
+    ? new IconLayer({
+        id: "selected-marker",
+        data: primary,
+        getPosition: (row: AnyMapEntity) => row.position,
+        iconAtlas: iconAtlas.atlas,
+        iconMapping: iconAtlas.mapping,
+        getIcon: (row: AnyMapEntity) => {
+          const marker = resolveMarker(row);
+          return marker ? markerRegistry[marker].iconType : row.type;
+        },
+        getSize: entitySize,
+        sizeUnits: "pixels",
+        pickable: primaryPickable,
+        onHover: callbacks.onHover,
+      })
+    : new ScatterplotLayer({
+        id: "selected-marker",
+        data: primary,
+        getPosition: (row: AnyMapEntity) => row.position,
+        getFillColor: [30, 41, 59],
+        getRadius: (row: AnyMapEntity) => entitySize(row) / 2,
+        radiusUnits: "pixels",
+        pickable: primaryPickable,
+        onHover: callbacks.onHover,
+      });
 
-  // Outline layer for selection highlight (dark shadow for visibility on bright backgrounds)
-  const selectionHighlightOutlineLayer = new ScatterplotLayer({
-    id: "selection-highlight-outline",
-    data: selectionData,
-    visible: selectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: [0, 0, 0, 0],
-    getLineColor: HIGHLIGHT_COLORS.ringOutline,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 5.5,
-    pickable: false,
-    updateTriggers: {
-      getRadius: selectionData,
-    },
-  });
-
-  const selectionHighlightLayer = new ScatterplotLayer({
-    id: "selection-highlight",
-    data: selectionData,
-    visible: selectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: HIGHLIGHT_COLORS.fill,
-    getLineColor: HIGHLIGHT_COLORS.ring,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 3,
-    pickable: false,
-    updateTriggers: {
-      getRadius: selectionData,
-    },
-  });
-
-  // Primary selection highlight - the actual clicked entity (distinct from group)
-  const primarySelectionData =
-    selectedEntity?.position !== null && selectedEntity?.position !== undefined
-      ? [selectedEntity]
-      : [];
-
-  // Outline layer for primary selection highlight
-  const primarySelectionHighlightOutlineLayer = new ScatterplotLayer({
-    id: "primary-selection-highlight-outline",
-    data: primarySelectionData,
-    visible: primarySelectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: [0, 0, 0, 0],
-    getLineColor: HIGHLIGHT_COLORS.ringOutline,
-    getRadius: (d: AnyMapEntity) => getRingRadius(d) + 4,
-    radiusUnits: "pixels",
-    radiusMinPixels: 11,
-    radiusMaxPixels: 52,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 5.5,
-    pickable: false,
-    updateTriggers: {
-      getRadius: selectedEntity,
-    },
-  });
-
-  const primarySelectionHighlightLayer = new ScatterplotLayer({
-    id: "primary-selection-highlight",
-    data: primarySelectionData,
-    visible: primarySelectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: HIGHLIGHT_COLORS.primaryFill,
-    getLineColor: HIGHLIGHT_COLORS.primaryRing,
-    getRadius: (d: AnyMapEntity) => getRingRadius(d) + 4,
-    radiusUnits: "pixels",
-    radiusMinPixels: 11,
-    radiusMaxPixels: 52,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 3,
-    pickable: false,
-    updateTriggers: {
-      getRadius: selectedEntity,
-    },
-  });
+  // A single outline per placement. The opaque shadow makes each state
+  // legible over snow and dark terrain without tinting the icon.
+  const seen = new Set<string>();
+  function rings(id: string, rows: AnyMapEntity[], color: number[]) {
+    const data: { position: [number, number]; radius: number }[] = [];
+    for (const row of rows) {
+      if (!row.position) continue;
+      // Ring the badge the player can actually see. Disabled layers have
+      // no badge, so show the precise location with a compact hollow mark.
+      const position = row.position;
+      const key = position.join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const drawn =
+        row === selectedEntity ||
+        !context.enabledEntities ||
+        context.enabledEntities.has(row);
+      const radius = drawn ? entitySize(row) / 2 + 2 : 4;
+      data.push({ position, radius });
+    }
+    const base = {
+      data,
+      getPosition: (point: (typeof data)[number]) => point.position,
+      getRadius: (point: (typeof data)[number]) => point.radius,
+      radiusUnits: "pixels",
+      stroked: true,
+      filled: false,
+      lineWidthUnits: "pixels",
+      pickable: false,
+    };
+    return [
+      new ScatterplotLayer({
+        ...base,
+        id: id + "-outline",
+        getLineColor: HIGHLIGHT_COLORS.ringOutline,
+        getLineWidth: 5,
+      }),
+      new ScatterplotLayer({
+        ...base,
+        id,
+        getLineColor: color,
+        getLineWidth: 2.5,
+      }),
+    ];
+  }
+  const primaryRings = rings(
+    "primary-selection-highlight",
+    primary,
+    HIGHLIGHT_COLORS.primaryRing,
+  );
+  const selectionRings = rings(
+    "selection-highlight",
+    selectionData,
+    HIGHLIGHT_COLORS.ring,
+  );
+  const hoverRings = rings(
+    "hover-highlight",
+    hoverSelectionData,
+    HIGHLIGHT_COLORS.hoverRing,
+  );
+  const relatedRings = rings(
+    "related-highlight",
+    relatedEntities,
+    HIGHLIGHT_COLORS.relatedRing,
+  );
 
   // Relation arcs layer (connects summon spawns to blocker spawns)
   const relationArcsLayer = new LineLayer({
@@ -1065,50 +1055,6 @@ export function createLayers(context: LayerContext): any[] {
     pickable: false,
   });
 
-  // Related entities highlight layer (orange color for blocker spawns)
-  // Data is pre-computed via $derived in the page component
-
-  // Outline layer for related highlight
-  const relatedHighlightOutlineLayer = new ScatterplotLayer({
-    id: "related-highlight-outline",
-    data: relatedEntities,
-    visible: relatedEntities.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: [0, 0, 0, 0],
-    getLineColor: HIGHLIGHT_COLORS.ringOutline,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 5.5,
-    pickable: false,
-    updateTriggers: {
-      getRadius: relatedEntities,
-    },
-  });
-
-  const relatedHighlightLayer = new ScatterplotLayer({
-    id: "related-highlight",
-    data: relatedEntities,
-    visible: relatedEntities.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: HIGHLIGHT_COLORS.relatedFill,
-    getLineColor: HIGHLIGHT_COLORS.relatedRing,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 3,
-    pickable: false,
-    updateTriggers: {
-      getRadius: relatedEntities,
-    },
-  });
-
   // Zone selection highlight layer (separate from zone layers so it shows even when zones hidden)
   // Only highlight zones with polygons (excluded zones have polygon: null)
   const zoneHighlightData = selectedZone?.polygon ? [selectedZone] : [];
@@ -1124,49 +1070,6 @@ export function createLayers(context: LayerContext): any[] {
     stroked: true,
     filled: true,
     pickable: false,
-  });
-
-  // Hover preview highlight layer (dimmer than selection, renders below)
-
-  // Outline layer for hover highlight
-  const hoverHighlightOutlineLayer = new ScatterplotLayer({
-    id: "hover-highlight-outline",
-    data: hoverSelectionData,
-    visible: hoverSelectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: [0, 0, 0, 0],
-    getLineColor: HIGHLIGHT_COLORS.ringOutline,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 5.5,
-    pickable: false,
-    updateTriggers: {
-      getRadius: hoverSelectionData,
-    },
-  });
-
-  const hoverHighlightLayer = new ScatterplotLayer({
-    id: "hover-highlight",
-    data: hoverSelectionData,
-    visible: hoverSelectionData.length > 0,
-    getPosition: (d: AnyMapEntity) => d.position,
-    getFillColor: HIGHLIGHT_COLORS.hoverFill,
-    getLineColor: HIGHLIGHT_COLORS.hoverRing,
-    getRadius: getRingRadius,
-    radiusUnits: "pixels",
-    radiusMinPixels: 7,
-    radiusMaxPixels: 48,
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 3,
-    pickable: false,
-    updateTriggers: {
-      getRadius: hoverSelectionData,
-    },
   });
 
   // Zone hover highlight layer (excluded zones have polygon: null)
@@ -1196,7 +1099,6 @@ export function createLayers(context: LayerContext): any[] {
     lineWidthUnits: "pixels",
     lineWidthMinPixels: 2,
     pickable: true,
-    onClick: callbacks.onDiscoveryClick,
   });
 
   // Later in array = rendered on top (higher priority)
@@ -1224,14 +1126,11 @@ export function createLayers(context: LayerContext): any[] {
     trapTeleportDestinationsLayer,
     teleporterDestinationsLayer,
     ...markerLayers.slice(npcMarkerLayerIndex),
-    relatedHighlightOutlineLayer,
-    relatedHighlightLayer,
-    selectionHighlightOutlineLayer,
-    selectionHighlightLayer,
-    primarySelectionHighlightOutlineLayer,
-    primarySelectionHighlightLayer,
-    hoverHighlightOutlineLayer,
-    hoverHighlightLayer,
+    ...relatedRings,
+    ...hoverRings,
+    ...selectionRings,
+    primaryMarker,
+    ...primaryRings,
     zoneHoverHighlightLayer,
   ];
 }

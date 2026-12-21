@@ -1,3 +1,5 @@
+import { pickMarker } from "./marker-layout";
+import { visibleMarkers } from "./viewport-markers";
 import { describe, expect, test } from "vitest";
 import type {
   ChestMapEntity,
@@ -259,5 +261,60 @@ describe("accessible viewport markers", () => {
         viewport,
       ).total,
     ).toBe(0);
+  });
+});
+
+describe("direct marker activation", () => {
+  function points(xs: number[]) {
+    return visibleMarkers(
+      createFilteredData(
+        data({ chests: xs.map((x, i) => chest(String(i), x)) }),
+      ),
+      visibility,
+      levels,
+      null,
+    );
+  }
+  test("the painted marker wins even when another center is closer or coincident", () => {
+    const rows = points([0, 1, 1]);
+    expect(pickMarker(rows, 0, 0, -2.44, rows[1].entity)).toBe(rows[1].entity);
+    expect(pickMarker(rows, 1, 0, 3, rows[2].entity)).toBe(rows[2].entity);
+  });
+  test("an empty pixel in shared margins selects just the nearest location", () => {
+    const rows = points([0, 40]);
+    expect(pickMarker(rows, 18, 0, 0, null)).toBe(rows[0].entity);
+    expect(pickMarker(rows, 21, 0, 0, null)).toBe(rows[1].entity);
+    expect(pickMarker(rows, 20, 0, 0, null)).toBe(rows[1].entity);
+    expect(pickMarker(rows, -22, 0, 0, null)).toBe(rows[0].entity);
+    expect(pickMarker(rows, 0, 23, 0, null)).toBeNull();
+  });
+  test.each([-2.44, -1.48, 0, 1, 3])(
+    "hit margins stay circular in CSS pixels at zoom %s",
+    (zoom) => {
+      const rows = points([0]);
+      for (let direction = 0; direction < 8; direction++) {
+        const angle = (direction * Math.PI) / 4;
+        const hit = (pixels: number) =>
+          pickMarker(
+            rows,
+            (pixels * Math.cos(angle)) / 2 ** zoom,
+            (pixels * Math.sin(angle)) / 2 ** zoom,
+            zoom,
+            null,
+          );
+        expect(hit(21.9)).toBe(rows[0].entity);
+        expect(hit(22.1)).toBeNull();
+      }
+    },
+  );
+  test("disabled layers never extend the tap area", () => {
+    expect(
+      visibleMarkers(
+        createFilteredData(data({ chests: [chest("x", 0)] })),
+        { ...visibility, chests: false },
+        levels,
+        null,
+      ),
+    ).toEqual([]);
   });
 });

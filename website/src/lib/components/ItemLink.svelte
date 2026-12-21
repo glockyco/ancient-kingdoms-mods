@@ -72,8 +72,6 @@
       : null;
   });
 
-  const effectiveColorClass = $derived(colorClass ?? "text-reference-link");
-
   const displayMode = $derived(maxWidth ? "block" : "inline-block");
 
   const isOpen = $derived(currentOpenId === instanceId);
@@ -105,6 +103,7 @@
         {#snippet child({ props })}
           <EntityLink
             {...props}
+            role={undefined}
             href="/items/{itemId}"
             name={itemName}
             domain="item"
@@ -117,10 +116,10 @@
             {quality}
             {variant}
             {size}
-            colorClass={effectiveColorClass}
+            colorClass={colorClass ?? ""}
             class={cn(
               variant === "reference" ? "inline-flex" : displayMode,
-              "max-w-full underline decoration-dotted hover:decoration-solid",
+              "max-w-full item-link",
               className,
             )}
             nameClass={cn(maxWidth && "block truncate", iconOnly && "sr-only")}
@@ -148,10 +147,10 @@
       {quality}
       {variant}
       {size}
-      colorClass={effectiveColorClass}
+      colorClass={colorClass ?? ""}
       class={cn(
         variant === "reference" ? "inline-flex" : displayMode,
-        "max-w-full",
+        "max-w-full item-link",
         className,
       )}
       nameClass={cn(maxWidth && "block truncate", iconOnly && "sr-only")}

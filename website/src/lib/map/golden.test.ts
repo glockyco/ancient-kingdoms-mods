@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { visibleMarkers } from "./viewport-markers";
+import { entitySize } from "./marker-layout";
 import { markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
@@ -19,7 +21,7 @@ class StubLayer {
     readonly props: {
       id: string;
       data?: unknown;
-      onClick?: () => void;
+      pickable?: boolean;
     },
   ) {
     this.id = props.id;
@@ -72,7 +74,6 @@ const deckModules = {
 
 const emptyCallbacks = {
   onHover: () => {},
-  onClick: () => {},
 };
 
 const emptyLevelFilter = {
@@ -83,7 +84,7 @@ const emptyLevelFilter = {
 };
 
 describe("map golden invariants", () => {
-  test("overview scales the existing pickable layers without changing marker membership", () => {
+  test("isolated icons stay readable at every zoom", () => {
     const cell = { x: 0, y: 0, width: 64, height: 64, mask: false };
     const markers = Object.values(markerRegistry);
     const layers: StubLayer[] = createLayers({
@@ -104,12 +105,9 @@ describe("map golden invariants", () => {
     for (const marker of markers) {
       const layer = layers.find((layer) => layer.id === marker.layer.id);
       expect(layer?.props).toMatchObject({
-        getSize: marker.iconSize,
-        sizeUnits: "common",
-        sizeMinPixels: marker.iconSize / 2,
-        sizeMaxPixels: marker.iconSize,
+        getSize: Math.max(26, marker.iconSize),
+        sizeUnits: "pixels",
         pickable: true,
-        onClick: emptyCallbacks.onClick,
       });
       expect(layer?.props.data).toBe(emptyFilteredData[marker.filteredDataKey]);
     }
@@ -183,18 +181,18 @@ describe("map golden invariants", () => {
       "bosses",
       "related-highlight-outline",
       "related-highlight",
-      "selection-highlight-outline",
-      "selection-highlight",
-      "primary-selection-highlight-outline",
-      "primary-selection-highlight",
       "hover-highlight-outline",
       "hover-highlight",
+      "selection-highlight-outline",
+      "selection-highlight",
+      "selected-marker",
+      "primary-selection-highlight-outline",
+      "primary-selection-highlight",
       "zone-hover-highlight",
     ]);
   });
 
   test("discovery areas render as selectable polygons below markers", () => {
-    let focused = false;
     const area: [number, number][] = [
       [0, 0],
       [10, 0],
@@ -204,12 +202,7 @@ describe("map golden invariants", () => {
       filtered: emptyFilteredData,
       visibility: getDefaultLayerVisibility(),
       modules: deckModules,
-      callbacks: {
-        ...emptyCallbacks,
-        onDiscoveryClick: () => {
-          focused = true;
-        },
-      },
+      callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
       focusedZoneId: null,
@@ -219,35 +212,106 @@ describe("map golden invariants", () => {
       (layer) => layer.id === "quest-discovery-area",
     ) as StubLayer;
     expect(discovery.props.data).toEqual([area]);
-    discovery.props.onClick?.();
-    expect(focused).toBe(true);
+    expect(discovery.props.pickable).toBe(true);
+  });
+
+  const npc = (id: string, isNotable: boolean): NpcMapEntity => ({
+    id,
+    type: "npc",
+    name: id,
+    season: null,
+    position: [1, 2],
+    zoneId: "zone",
+    zoneName: "Zone",
+    roleBitmask: 1,
+    isNotable,
+    renewalDungeonName: null,
+    renewalDungeonZoneId: null,
+    isWorldBossReset: false,
+    isPatrolling: false,
+    patrolWaypoints: null,
+    moveDistance: 0,
+    questCount: 0,
+    itemsSoldCount: 0,
+    hasTeleport: false,
+    teleportDestName: null,
+    teleportZoneId: null,
+    teleportDestination: null,
+    teleportPrice: 0,
+  });
+  test("the fallback keeps one hollow outline on a hidden selected placement", () => {
+    const picked = npc("picked", true);
+    const duplicate = npc("same-position", false);
+    const layers: StubLayer[] = createLayers({
+      filtered: emptyFilteredData,
+      visibility: getDefaultLayerVisibility(),
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: null,
+      focusedZoneId: null,
+      selectedEntity: picked,
+      selectionData: [picked, duplicate],
+      hoverSelectionData: [duplicate],
+      relatedEntities: [duplicate],
+    });
+    const props = (id: string) =>
+      layers.find((layer) => layer.id === id)?.props;
+    expect(props("selected-marker")).toMatchObject({
+      data: [picked],
+      pickable: false,
+    });
+    expect(props("primary-selection-highlight")).toMatchObject({
+      data: [{ position: picked.position, radius: expect.any(Number) }],
+      filled: false,
+      stroked: true,
+      pickable: false,
+      radiusUnits: "pixels",
+    });
+    for (const id of ["selection", "hover", "related"]) {
+      expect(props(id + "-highlight")?.data).toEqual([]);
+    }
+  });
+
+  test("overlapping badges keep their own positions and hidden results stay compact", () => {
+    const first = npc("first", true);
+    const second: NpcMapEntity = { ...first, id: "second", position: [2, 2] };
+    const hidden: NpcMapEntity = { ...first, id: "hidden", position: [60, 30] };
+    const filtered = { ...emptyFilteredData, notableNpcs: [first, second] };
+    const visibility = { ...getDefaultLayerVisibility(), notableNpcs: true };
+    const enabledEntities = new Set(
+      visibleMarkers(filtered, visibility, emptyLevelFilter, null).map(
+        (row) => row.entity,
+      ),
+    );
+    const layers: StubLayer[] = createLayers({
+      filtered,
+      visibility,
+      enabledEntities,
+      modules: deckModules,
+      callbacks: emptyCallbacks,
+      levelFilter: emptyLevelFilter,
+      selectedPortalId: null,
+      focusedZoneId: null,
+      selectionData: [second, first, hidden],
+    });
+    expect(
+      layers.some((layer) => layer.props.data === filtered.notableNpcs),
+    ).toBe(true);
+    expect(
+      layers.find((l) => l.id === "selection-highlight")?.props,
+    ).toMatchObject({
+      data: [
+        { position: second.position, radius: entitySize(second) / 2 + 2 },
+        { position: first.position, radius: entitySize(first) / 2 + 2 },
+        { position: hidden.position, radius: 4 },
+      ],
+      filled: false,
+      pickable: false,
+    });
   });
 
   test("partitions each NPC spawn into one marker layer", () => {
-    const npc = (id: string, isNotable: boolean): NpcMapEntity => ({
-      id,
-      type: "npc",
-      name: id,
-      season: null,
-      position: [1, 2],
-      zoneId: "zone",
-      zoneName: "Zone",
-      roleBitmask: 1,
-      isNotable,
-      renewalDungeonName: null,
-      renewalDungeonZoneId: null,
-      isWorldBossReset: false,
-      isPatrolling: false,
-      patrolWaypoints: null,
-      moveDistance: 0,
-      questCount: 0,
-      itemsSoldCount: 0,
-      hasTeleport: false,
-      teleportDestName: null,
-      teleportZoneId: null,
-      teleportDestination: null,
-      teleportPrice: 0,
-    });
     const data = {
       monsters: [],
       npcs: [npc("ordinary", false), npc("notable", true)],

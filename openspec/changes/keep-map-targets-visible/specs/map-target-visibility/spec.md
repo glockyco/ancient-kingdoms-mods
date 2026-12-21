@@ -20,9 +20,33 @@ The map SHALL preserve deliberate camera changes and explicit saved views across
 
 ### Requirement: Overview density preserves access
 
-A crowded overview SHALL preserve selected markers, accessible individual results, filters and direct interaction at inspection zoom.
+A crowded overview SHALL draw every enabled marker at its own coordinates with its category color and symbol, including where markers overlap. It SHALL preserve selected markers, accessible individual results, filters and direct interaction at every zoom.
 
 #### Scenario: Dense zone
 
 - **WHEN** a player zooms out, selects a marker by keyboard and zooms back in
 - **THEN** the selected marker stays identifiable and the same underlying markers are available without a stacked picker
+
+#### Scenario: Neighboring or coincident map locations
+
+- **WHEN** a press falls on overlapping marker icons
+- **THEN** the topmost marker at the pressed pixel opens directly with no intermediate list
+- **AND** zooming in exposes nearby placements while the separately opened keyboard list retains all eligible locations
+
+#### Scenario: Shared margins
+
+- **WHEN** a press misses the painted icons but falls inside two extended hit areas
+- **THEN** the nearest eligible center wins with paint priority breaking ties
+- **AND** a press outside all hit areas cannot activate a nearby point
+
+#### Scenario: First touch near an isolated icon
+
+- **WHEN** the player taps 18 CSS pixels from an isolated marker center on a freshly loaded map
+- **THEN** the correct popup opens without a second press
+- **AND** panning or pinching over the same location does not select it
+
+#### Scenario: Recognize the selected marker
+
+- **WHEN** a single selected location is also a member of its highlighted group
+- **THEN** its badge retains a legible symbol and one primary outline without a second group ring or a tint over the symbol
+- **AND** hiding its layer retains a recognizable selection without re-enabling the layer

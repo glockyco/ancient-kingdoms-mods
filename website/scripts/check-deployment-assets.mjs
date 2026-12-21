@@ -19,34 +19,25 @@ export async function checkDeploymentAssets(root, mode) {
   });
   try {
     const { port } = server.httpServer.address();
-    const fetchAsset = (path) =>
-      fetch(`http://127.0.0.1:${port}${path}`, { redirect: "error" });
-    const response = await fetchAsset("/robots.txt");
-    if (response.status !== 200) {
-      throw new Error(
-        `Built assets are not readable: robots.txt returned ${response.status}`,
-      );
-    }
-
-    // Search engines reach list entries through the numbered list pages.
     const fetchPage = async (path) => {
-      const page = await fetchAsset(path);
-      assert.equal(page.status, 200, `${path} returned ${page.status}`);
-      return page.text();
+      try {
+        const page = await fetch(`http://127.0.0.1:${port}${path}`, {
+          redirect: "error",
+        });
+        assert.equal(page.status, 200, `${path} returned ${page.status}`);
+        return await page.text();
+      } catch (cause) {
+        throw new Error(`Failed to read built asset ${path}`, { cause });
+      }
     };
+    await fetchPage("/robots.txt");
+    // Search engines reach list entries through the numbered list pages.
     const sitemap = new Set(
       parse(await fetchPage("/sitemap.xml"))
         .querySelectorAll("loc")
         .map((loc) => loc.textContent),
     );
     const { origin } = new URL([...sitemap][0]);
-    console.log(
-      checkTitles(
-        renderedPages(getWorkerAssetsDir(root), await fetchPage("/")),
-        origin,
-        sitemap,
-      ),
-    );
     const lists = [...sitemap].flatMap(
       (url) => /^https:\/\/[^/]+(\/[a-z-]+)\/page\/2$/.exec(url)?.[1] ?? [],
     );
@@ -67,6 +58,15 @@ export async function checkDeploymentAssets(root, mode) {
         );
       }
     }
+    // Reading thousands of local HTML files blocks the event loop long
+    // enough for idle preview connections to expire. Finish HTTP reads first.
+    console.log(
+      checkTitles(
+        renderedPages(getWorkerAssetsDir(root), await fetchPage("/")),
+        origin,
+        sitemap,
+      ),
+    );
     console.log(
       `Cloudflare deployment assets validated, with ${lists.length} paginated lists.`,
     );

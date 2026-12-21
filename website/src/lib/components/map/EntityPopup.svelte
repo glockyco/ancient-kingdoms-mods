@@ -1,4 +1,6 @@
 <script lang="ts">
+  import PortalDetails from "./PortalDetails.svelte";
+  import TrapDetails from "./TrapDetails.svelte";
   import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
@@ -8,7 +10,6 @@
   import { gatheringLabel, gatheringRange } from "#lib/utils/gathering-odds.ts";
   import DropChance from "#lib/components/DropChance.svelte";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
-  import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
@@ -19,24 +20,20 @@
     formatDuration,
     formatPercent,
     formatSpawnTimeWindow,
-    getQualityTextColorClass,
     formatGatheringRespawn,
     formatNumber,
     formatRange,
   } from "#lib/utils/format.ts";
   import { statName, formatStat } from "#lib/stats.ts";
   import { hasNpcRole } from "#lib/utils/tooltip.ts";
-  import { formatTrapArea } from "#lib/utils/trapArea.ts";
   import { scheduleDeferredTask } from "#lib/utils/defer.ts";
   import {
     type AnyMapEntity,
     type MonsterMapEntity,
     type NpcMapEntity,
-    type PortalMapEntity,
     type ChestMapEntity,
     type TreasureMapEntity,
     type AltarMapEntity,
-    type TrapMapEntity,
     type GatheringMapEntity,
     type CraftingMapEntity,
     type HouseMapEntity,
@@ -58,7 +55,11 @@
   } from "#lib/queries/popup.ts";
   import type { PopupDropItem } from "#lib/queries/popup.ts";
   import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
-  import { markerRegistry, resolveMarker } from "#lib/map/marker-registry.ts";
+  import {
+    markerRegistry,
+    resolveMarker,
+    trapDisplayName,
+  } from "#lib/map/marker-registry.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   interface Props {
@@ -377,14 +378,7 @@
       return crafting.isCookingOven ? "Cooking Oven" : "Forge";
     }
     if (entity.type === "trap") {
-      const trap = entity as TrapMapEntity;
-
-      return (
-        trap.effectSkillName ??
-        (trap.teleportZoneName
-          ? `Teleport to ${trap.teleportZoneName}`
-          : "Trap")
-      );
+      return trapDisplayName(entity);
     }
     return entity.name;
   }
@@ -399,7 +393,7 @@
       itemName={drop.itemName}
       tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
       imageAvailable={itemIconPaths?.[drop.itemId]}
-      colorClass={getQualityTextColorClass(drop.quality)}
+      quality={drop.quality}
       standalone
       onSelect={onSelectItem}
     />
@@ -483,7 +477,6 @@
         onSelect={() => onSelectZone(displayZoneId!)}
         onHoverStart={() => onHoverZone?.(displayZoneId!)}
         onHoverEnd={() => onHoverZone?.(null)}
-        class="text-blue-400"
       >
         {displayZoneName}
       </MapEntityLink>
@@ -689,7 +682,7 @@
                 onSelect={() => onSelectAltar(altar.id)}
                 onHoverStart={() => onHoverAltar?.(altar.id)}
                 onHoverEnd={() => onHoverAltar?.(null)}
-                class="text-amber-400 dark:text-amber-400"
+                class="text-amber-800 dark:text-amber-400"
               >
                 <span class="truncate">{altar.name}</span>
               </MapEntityLink>
@@ -698,7 +691,7 @@
                 onSelect={() => onSelectZone(altar.zoneId)}
                 onHoverStart={() => onHoverZone?.(altar.zoneId)}
                 onHoverEnd={() => onHoverZone?.(null)}
-                class="shrink-0 text-sm text-blue-400"
+                class="shrink-0 text-sm"
               >
                 {altar.zoneName}
               </MapEntityLink>
@@ -722,7 +715,7 @@
                     itemName={reward.itemName}
                     tooltipHtml={itemIconPaths ? reward.tooltipHtml : null}
                     imageAvailable={itemIconPaths?.[reward.itemId]}
-                    colorClass={getQualityTextColorClass(reward.quality)}
+                    quality={reward.quality}
                     class="truncate"
                     onSelect={onSelectItem}
                   />
@@ -780,7 +773,7 @@
                 onSelect={() => onSelectNpc(sage.npcId)}
                 onHoverStart={() => onHoverNpc?.(sage.npcId)}
                 onHoverEnd={() => onHoverNpc?.(null)}
-                class="truncate text-blue-400"
+                class="truncate"
               >
                 {sage.npcName}
               </MapEntityLink>
@@ -823,7 +816,6 @@
             onSelect={() => onSelectZone(npc.teleportZoneId!)}
             onHoverStart={() => onHoverZone?.(npc.teleportZoneId!)}
             onHoverEnd={() => onHoverZone?.(null)}
-            class="text-blue-400"
           >
             {npc.teleportDestName}
           </MapEntityLink>
@@ -851,7 +843,6 @@
             onSelect={() => onSelectZone(npc.renewalDungeonZoneId!)}
             onHoverStart={() => onHoverZone?.(npc.renewalDungeonZoneId!)}
             onHoverEnd={() => onHoverZone?.(null)}
-            class="text-blue-400"
           >
             {npc.renewalDungeonName}
           </MapEntityLink>
@@ -875,7 +866,7 @@
                 onSelect={() => onSelectMonster(boss.id)}
                 onHoverStart={() => onHoverMonster?.(boss.id)}
                 onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-cyan-400"
+                class="truncate text-cyan-800 dark:text-cyan-400"
               >
                 {boss.name}
               </MapEntityLink>
@@ -925,7 +916,7 @@
               <MapEntityLink
                 href={buildEntityUrl(quest.id, "quest")}
                 onSelect={() => onSelectQuest(quest.id)}
-                class="truncate text-blue-400"
+                class="truncate"
               >
                 {quest.name}
               </MapEntityLink>
@@ -964,7 +955,7 @@
                 itemName={item.itemName}
                 tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[item.itemId]}
-                colorClass={getQualityTextColorClass(item.quality)}
+                quality={item.quality}
                 onSelect={onSelectItem}
               />
               <span class="shrink-0 text-muted-foreground">
@@ -1003,7 +994,7 @@
                       itemName={item.itemName}
                       tooltipHtml={itemIconPaths ? item.tooltipHtml : null}
                       imageAvailable={itemIconPaths?.[item.itemId]}
-                      colorClass={getQualityTextColorClass(item.quality)}
+                      quality={item.quality}
                       onSelect={onSelectItem}
                     />
                     <span class="shrink-0 text-muted-foreground">
@@ -1026,110 +1017,15 @@
     {/if}
   {/if}
 
-  <!-- Portal Section -->
   {#if entity.type === "portal"}
-    {@const portal = entity as PortalMapEntity}
-    {#if portal.isClosed}
-      <span class="rounded bg-red-500/20 px-1.5 py-0.5 text-red-400">
-        Closed
-      </span>
-    {:else}
-      {#if portal.destinationZoneName}
-        <div class="flex justify-between">
-          <span class="text-muted-foreground">Destination</span>
-          {#if portal.destinationZoneId}
-            <MapEntityLink
-              href={buildEntityUrl(portal.destinationZoneId, "zone")}
-              onSelect={() => onSelectZone(portal.destinationZoneId!)}
-              onHoverStart={() => onHoverZone?.(portal.destinationZoneId!)}
-              onHoverEnd={() => onHoverZone?.(null)}
-              class="text-blue-400"
-            >
-              {portal.destinationZoneName}
-            </MapEntityLink>
-          {:else}
-            <span>{portal.destinationZoneName}</span>
-          {/if}
-        </div>
-      {/if}
-
-      <!-- Requirements section -->
-      {@const hasRequirements =
-        portal.requiredLevel > 0 ||
-        portal.requiredItemLevel > 0 ||
-        portal.requiredItemName ||
-        portal.requiredItemRedacted ||
-        portal.needMonsterDeadName}
-      {#if hasRequirements}
-        <div class="border-t pt-2">
-          <div class="mb-1 text-sm font-medium text-muted-foreground">
-            Requirements
-          </div>
-          <div class="space-y-1">
-            {#if portal.requiredLevel > 0}
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Level</span>
-                <span>{portal.requiredLevel}+</span>
-              </div>
-            {/if}
-            {#if portal.requiredItemLevel > 0}
-              <div class="flex justify-between">
-                <span class="text-muted-foreground">Item Level</span>
-                <span>{portal.requiredItemLevel}+</span>
-              </div>
-            {/if}
-            {#if portal.requiredItemName || portal.requiredItemRedacted}
-              <div class="flex justify-between gap-4">
-                <span class="text-muted-foreground">Key</span>
-                <div class="text-right">
-                  {#if portal.requiredItemRedacted}
-                    <RedactedEntry kind="item" slot={false} />
-                  {:else if portal.requiredItemId}
-                    <MapItemLink
-                      itemId={portal.requiredItemId}
-                      itemName={portal.requiredItemName!}
-                      tooltipHtml={null}
-                      onSelect={onSelectItem}
-                    />
-                  {:else}
-                    <span>{portal.requiredItemName}</span>
-                  {/if}
-                  <!-- Source: server-scripts/Portal.cs:68 — each player needs their own key only when requiresEveryoneKey is set; otherwise any online party member's key admits the player. -->
-                  <a
-                    href="/mechanics/world#portals"
-                    class="block text-muted-foreground hover:underline"
-                  >
-                    {portal.requiresEveryoneKey
-                      ? "Each player needs their own"
-                      : "Any online party member's works"}
-                  </a>
-                </div>
-              </div>
-            {/if}
-            {#if portal.needMonsterDeadName}
-              <div class="rounded bg-red-500/20 px-2 py-1 text-red-300">
-                <span class="text-red-400">Kill</span>
-                {#if portal.needMonsterDeadId}
-                  <button
-                    type="button"
-                    class="cursor-pointer text-red-200 underline hover:opacity-80"
-                    onclick={() => onSelectMonster(portal.needMonsterDeadId!)}
-                    onmouseenter={() =>
-                      onHoverMonster?.(portal.needMonsterDeadId!)}
-                    onmouseleave={() => onHoverMonster?.(null)}
-                  >
-                    {portal.needMonsterDeadName}
-                  </button>
-                {:else}
-                  <span class="text-red-200">{portal.needMonsterDeadName}</span>
-                {/if}
-                <span class="text-red-400">to unlock</span>
-              </div>
-            {/if}
-          </div>
-        </div>
-      {/if}
-    {/if}
+    <PortalDetails
+      portal={entity}
+      {onSelectZone}
+      {onHoverZone}
+      {onSelectMonster}
+      {onHoverMonster}
+      {onSelectItem}
+    />
   {/if}
 
   <!-- Chest Section -->
@@ -1178,7 +1074,7 @@
                     <button
                       type="button"
                       onclick={() => onSelectItem(outcome.itemId)}
-                      class="cursor-pointer text-blue-400 underline hover:opacity-80"
+                      class="cursor-pointer item-link"
                     >
                       {outcome.itemName}{j <
                       Math.min(drop.randomItemOutcomes.length, 3) - 1
@@ -1232,46 +1128,8 @@
     {/if}
   {/if}
 
-  <!-- Trap Section -->
   {#if entity.type === "trap"}
-    {@const trap = entity as TrapMapEntity}
-    {#if trap.effectSkillId && trap.effectSkillName}
-      <div class="flex justify-between gap-4">
-        <span class="text-muted-foreground">Effect</span>
-        <a
-          href="/skills/{trap.effectSkillId}"
-          class="reference-link text-right"
-        >
-          {trap.effectSkillName}
-        </a>
-      </div>
-    {/if}
-    {#if trap.teleportZoneId && trap.teleportZoneName}
-      <div class="flex justify-between gap-4">
-        <span class="text-muted-foreground">Teleports To</span>
-        <a
-          href="/zones/{trap.teleportZoneId}"
-          class="reference-link text-right"
-        >
-          {trap.teleportZoneName}
-        </a>
-      </div>
-    {/if}
-    {#if trap.fireInterval != null}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Fires Every</span>
-        <span>{trap.fireInterval}s</span>
-      </div>
-    {/if}
-    <!-- Area info, matching the outline drawn for the selected trap -->
-    {#if trap.areaPaths}
-      <div class="flex items-center gap-2 border-t pt-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
-        <span class="text-muted-foreground">
-          Trap area: {formatTrapArea(trap.areaPaths)}
-        </span>
-      </div>
-    {/if}
+    <TrapDetails trap={entity} />
   {/if}
 
   <!-- Altar Section -->
@@ -1363,7 +1221,7 @@
                 itemName={reward.itemName}
                 tooltipHtml={itemIconPaths ? reward.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[reward.itemId]}
-                colorClass={getQualityTextColorClass(reward.quality)}
+                quality={reward.quality}
                 class="truncate"
                 onSelect={onSelectItem}
               />
@@ -1469,7 +1327,7 @@
                   itemName={outcome.itemName}
                   tooltipHtml={itemIconPaths ? outcome.tooltipHtml : null}
                   imageAvailable={itemIconPaths?.[outcome.itemId]}
-                  colorClass={getQualityTextColorClass(outcome.quality ?? 0)}
+                  quality={outcome.quality}
                   class="min-w-0 truncate"
                   onSelect={onSelectItem}
                 />
@@ -1511,7 +1369,7 @@
                 itemName={drop.itemName}
                 tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
                 imageAvailable={itemIconPaths?.[drop.itemId]}
-                colorClass={getQualityTextColorClass(drop.quality)}
+                quality={drop.quality}
                 standalone
                 onSelect={onSelectItem}
               />

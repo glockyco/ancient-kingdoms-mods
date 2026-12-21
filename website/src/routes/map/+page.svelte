@@ -36,6 +36,7 @@
     computeRelatedEntities,
     computeRelationArcs,
     createEntityIndex,
+    markerIdentity,
     EMPTY_SELECTION,
     EMPTY_RELATION_ARCS,
   } from "#lib/map/selection.ts";
@@ -52,9 +53,11 @@
     boundsFromOverrideGroups,
     createInitialViewState,
   } from "#lib/map/initial-view.ts";
-  import { MAP_EVENT_RECOGNIZER_OPTIONS } from "#lib/map/interaction.ts";
+  import { pickMarker } from "#lib/map/marker-layout.ts";
+  import { markerGesture } from "#lib/map/interaction.ts";
   import {
     markersInViewport,
+    visibleMarkers,
     VIEWPORT_MARKER_LIMIT,
   } from "#lib/map/viewport-markers.ts";
   import {
@@ -72,8 +75,6 @@
     LevelFilter,
     AnyMapEntity,
     ParentZoneBoundary,
-    GatheringMapEntity,
-    MonsterMapEntity,
   } from "#lib/types/map.ts";
   import type { MapSearchResult } from "#lib/queries/map-search.ts";
   import {
@@ -81,7 +82,6 @@
     resolveVirtualSelection,
     type ResolvedSelection,
     type OverrideGroup,
-    type HighlightCategory,
   } from "#lib/map/resolve-selection.ts";
   import { preloadDb } from "#lib/db.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -119,13 +119,18 @@
     sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
   );
 
-  // Track if we're on desktop (md breakpoint) for tooltip offset
-  let isDesktop = $state(false);
+  // Reserve room for the sidebar, the details card and a usable canvas.
+  // A wide but short phone in landscape still needs compact controls.
+  const wideLayout = "(min-width: 64rem) and (min-height: 32rem)";
+  let isDesktop = $state(browser && window.matchMedia(wideLayout).matches);
   $effect(() => {
-    if (!browser) return;
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    isDesktop = mediaQuery.matches;
-    const handler = (e: MediaQueryListEvent) => (isDesktop = e.matches);
+    const mediaQuery = window.matchMedia(wideLayout);
+    const handler = () => {
+      isDesktop = mediaQuery.matches;
+      mobileDrawerOpen = !isDesktop && hasSelection;
+      expanded = false;
+      hoveredEntity = null;
+    };
     mediaQuery.addEventListener("change", handler);
     return () => mediaQuery.removeEventListener("change", handler);
   });
@@ -137,17 +142,11 @@
   let isHoveringDestination = $state(false);
 
   // Hover preview state (for popup link highlights - ephemeral, not URL-persisted)
-  let hoverEntityId = $state<string | null>(null);
-  let hoverEntityCategory = $state<
-    "monster" | "npc" | "altar" | "zone" | "chest" | "house" | "resource" | null
-  >(null);
-  // Overrides use physical source ids instead of normal selection ids
-  // (altar-only monsters, exact fishing spot variants, etc.).
-  let hoverOverrideIds = $state<string[] | null>(null);
-  let hoverOverrideCategory = $state<HighlightCategory | null>(null);
+  let hovered = $state.raw<ResolvedSelection | null>(null);
 
   // Selected entity (for popup display)
-  let selectedEntity = $state<AnyMapEntity | null>(null);
+  let pickedPlacement = $state(false);
+  let selectedEntity = $state.raw<AnyMapEntity | null>(null);
   let discoveryArea = $state<[number, number][] | null>(null);
 
   // Selected zone (for zone popup display)
@@ -207,12 +206,15 @@
    * This is the single point where all selection state is updated.
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
+    closeMarkerList();
     lookup = null;
     expanded = false;
     followSelection = !!resolved.popup && !skipUrlUpdate;
     itemModel = undefined;
     if (!resolved.popup) mobileDrawerOpen = false;
     // Clear all state first
+    pickedPlacement =
+      resolved.popup?.type === "entity" && !!resolved.popup.pickedPlacement;
     selectedEntity = null;
     selectedZone = null;
     selectedEntityId = null;
@@ -220,10 +222,7 @@
     highlightOverrideGroups = null;
     discoveryArea = null;
     // Clear hover state (link was clicked, no longer hovering)
-    hoverEntityId = null;
-    hoverEntityCategory = null;
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
+    hovered = null;
 
     // Track what selection we're applying (for URL update)
     let newEntityId: string | null = null;
@@ -235,17 +234,9 @@
       switch (resolved.popup.type) {
         case "entity": {
           selectedEntity = resolved.popup.entity;
-          // Extract entity ID/type for URL state (works even without highlight)
-          const entity = resolved.popup.entity;
-          newEntityId = getSelectionId(entity);
-          // Normalize monster subtypes to "monster" for URL
-          newEntityType =
-            entity.type === "fabled" ||
-            entity.type === "boss" ||
-            entity.type === "elite" ||
-            entity.type === "hunt"
-              ? "monster"
-              : entity.type;
+          const target = markerIdentity(selectedEntity, resolved.selectionId);
+          newEntityId = target.entityId;
+          newEntityType = target.entityType;
           // Set selectedEntityId/Type directly (not just from highlight)
           // This preserves URL state for entities in excluded zones with no position
           selectedEntityId = newEntityId;
@@ -307,6 +298,13 @@
   });
   let mapWidth = $state(0);
   let mapHeight = $state(0);
+  const enabledMarkers = $derived(
+    visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
+  );
+  const enabledEntities = $derived(
+    new Set(enabledMarkers.map((row) => row.entity)),
+  );
+  let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
   let markerPage = $state(0);
   let markerList = $state<HTMLUListElement>();
@@ -371,6 +369,12 @@
       : computeSelectionData(entityIndex, selectedEntityType, selectedEntityId),
   );
 
+  // A group lookup needs a representative for details, but no arbitrary
+  // primary pin or placement-specific decorations.
+  const primaryPlacement = $derived(
+    pickedPlacement || selectionData.length === 1 ? selectedEntity : null,
+  );
+
   // Whether the selection has anything on the map to focus on. This is the
   // one gate for every popup's focus button.
   let hasHighlightPositions = $derived(
@@ -399,37 +403,19 @@
 
   // Derived: hover preview data for popup link highlights
   let hoverSelectionData = $derived.by(() => {
-    if (hoverOverrideIds && hoverOverrideCategory && entityIndex) {
-      return computeSelectionFromGroups(entityIndex, [
-        { ids: hoverOverrideIds, category: hoverOverrideCategory },
-      ]);
-    }
-    // Normal case
-    if (
-      hoverEntityId &&
-      hoverEntityCategory &&
-      hoverEntityCategory !== "zone" &&
-      entityIndex
-    ) {
-      return computeSelectionData(
-        entityIndex,
-        hoverEntityCategory,
-        hoverEntityId,
-      );
-    }
-    return EMPTY_SELECTION;
+    const highlight = hovered?.highlight;
+    if (!highlight) return EMPTY_SELECTION;
+    return highlight.overrideGroups
+      ? computeSelectionFromGroups(entityIndex, highlight.overrideGroups)
+      : computeSelectionData(
+          entityIndex,
+          highlight.entityType,
+          highlight.entityId,
+        );
   });
-
-  // Derived: hover zone for zone link highlights
-  let hoverZone = $derived.by(() => {
-    if (!hoverEntityId || hoverEntityCategory !== "zone" || !entityData) {
-      return null;
-    }
-
-    return (
-      entityData.parentZones.find((z) => z.zoneId === hoverEntityId) ?? null
-    );
-  });
+  let hoverZone = $derived(
+    hovered?.popup?.type === "zone" ? hovered.popup.zone : null,
+  );
 
   // Derived: combined data for layer rendering (stable array references)
   let zoneFocusedData = $derived(
@@ -437,6 +423,7 @@
   );
 
   function handleVisibilityChange(newVisibility: LayerVisibility) {
+    closeMarkerList();
     layerVisibility = newVisibility;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -449,6 +436,7 @@
   }
 
   function handleLevelFilterChange(newFilter: LevelFilter) {
+    closeMarkerList();
     levelFilter = newFilter;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -461,6 +449,7 @@
   }
 
   function handleZoneFocusChange(zoneId: string | null) {
+    closeMarkerList();
     focusedZoneId = zoneId;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -477,12 +466,11 @@
 
     const layers = createLayers({
       filtered: zoneFocusedData,
+      enabledEntities,
       visibility: layerVisibility,
       modules: deckModules,
       callbacks: {
         onHover: handleHover,
-        onClick: handleClick,
-        onDiscoveryClick: handleFocusDiscovery,
       },
       levelFilter,
       selectedPortalId,
@@ -491,7 +479,7 @@
       patrolPathData,
       relatedEntities,
       relationArcData,
-      selectedEntity,
+      selectedEntity: primaryPlacement,
       selectedZone,
       hoverSelectionData,
       hoverZone,
@@ -515,34 +503,70 @@
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function handleClick(info: any) {
-    if (!entityData) return;
-
-    // Check if clicking on a parent zone polygon
-    if (info.layer?.id === "parent-zones" && info.object) {
-      const zone = info.object as ParentZoneBoundary;
-      applySelection({
-        popup: { type: "zone", zone },
-        highlight: null,
-      });
+  const gesture = markerGesture();
+  let pendingActivation = false;
+  // Wait for the browser click after pointerup so it cannot land on a
+  // newly opened sheet or activate a button underneath the lifted finger.
+  function activateMap(event: MouseEvent) {
+    const activate = pendingActivation;
+    pendingActivation = false;
+    if (
+      !activate ||
+      !deckInstance ||
+      !(event.target instanceof HTMLCanvasElement)
+    )
+      return;
+    const rect = event.target.getBoundingClientRect();
+    const x = event.clientX - rect.left,
+      y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return;
+    const viewport = deckInstance.getViewports()[0];
+    const [worldX, worldY] = viewport.unproject([x, y]);
+    const info = deckInstance.pickObject({ x, y });
+    const target = pickMarker(
+      enabledMarkers,
+      worldX,
+      worldY,
+      viewport.zoom,
+      enabledEntities.has(info?.object) ? info.object : null,
+    );
+    if (target) {
+      selectMapMarker(target);
       return;
     }
-
-    if (info.object) {
-      selectMapMarker(info.object as AnyMapEntity);
-    } else {
-      // Click on empty space clears selection
-      applySelection({ popup: null, highlight: null });
+    // Preserve the exact geometry of zones and travel lines.
+    switch (info?.layer?.id) {
+      case "parent-zones":
+        applySelection({
+          popup: { type: "zone", zone: info.object },
+          highlight: null,
+        });
+        break;
+      case "quest-discovery-area":
+        handleFocusDiscovery();
+        break;
+      case "trap-teleport-arcs":
+      case "portal-arcs":
+        selectMapMarker(info.object);
+        break;
+      default:
+        closeMarkerList();
     }
+  }
+  function closeMarkerList() {
+    markerListOpen = false;
+    markerPage = 0;
   }
   function selectMapMarker(entity: AnyMapEntity) {
     const resolved = resolvePhysicalSelection(
       entity.type,
-      getSelectionId(entity),
+      markerIdentity(entity).entityId,
       entityData,
     );
-    if (resolved.popup?.type === "entity") resolved.popup.entity = entity;
+    if (resolved.popup?.type === "entity") {
+      resolved.popup.entity = entity;
+      resolved.popup.pickedPlacement = true;
+    }
     applySelection(resolved);
   }
 
@@ -555,33 +579,7 @@
     handleFocusBounds(boundsFromPolygon(discoveryArea));
   }
 
-  /**
-   * Get the ID to use for selection highlighting.
-   * For monsters: use monsterId (groups all spawns)
-   * For fishing spots: use selectionGroupId (groups variants of the same type)
-   * For others: use entity id
-   */
-  function getSelectionId(entity: AnyMapEntity): string {
-    if (
-      entity.type === "monster" ||
-      entity.type === "fabled" ||
-      entity.type === "boss" ||
-      entity.type === "elite" ||
-      entity.type === "hunt"
-    ) {
-      return (entity as MonsterMapEntity).monsterId;
-    }
-    if (entity.type.startsWith("gathering_")) {
-      return (entity as GatheringMapEntity).selectionGroupId;
-    }
-    return entity.id;
-  }
-
   function handleClosePopup() {
-    applySelection({ popup: null, highlight: null });
-  }
-
-  function handleCloseZonePopup() {
     applySelection({ popup: null, highlight: null });
   }
 
@@ -651,29 +649,16 @@
     return () => observer.disconnect();
   });
 
-  function handleSelectMonster(monsterId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("monster", monsterId, entityData);
-    applySelection(resolved);
+  function selectPhysical(category: string) {
+    return (id: string) =>
+      applySelection(resolvePhysicalSelection(category, id, entityData));
   }
-
-  function handleSelectAltar(altarId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("altar", altarId, entityData);
-    applySelection(resolved);
-  }
-
-  function handleSelectNpc(npcId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("npc", npcId, entityData);
-    applySelection(resolved);
-  }
-
-  function handleSelectZone(zoneId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("zone", zoneId, entityData);
-    applySelection(resolved);
-  }
+  const handleSelectMonster = selectPhysical("monster");
+  const handleSelectAltar = selectPhysical("altar");
+  const handleSelectNpc = selectPhysical("npc");
+  const handleSelectZone = selectPhysical("zone");
+  const handleSelectChest = selectPhysical("chest");
+  const handleSelectGathering = selectPhysical("resource");
 
   // Claim the selection before awaiting the worker. A click, close or history
   // navigation replaces this request, even for the same entity.
@@ -706,86 +691,19 @@
     void selectVirtual("quest", questId);
   }
 
-  function handleSelectChest(chestId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection("chest", chestId, entityData);
-    applySelection(resolved);
+  function hoverPhysical(category: string) {
+    return (id: string | null) => {
+      hovered = id ? resolvePhysicalSelection(category, id, entityData) : null;
+    };
   }
+  const handleHoverMonster = hoverPhysical("monster");
+  const handleHoverAltar = hoverPhysical("altar");
+  const handleHoverNpc = hoverPhysical("npc");
+  const handleHoverZone = hoverPhysical("zone");
+  const handleHoverChest = hoverPhysical("chest");
+  const handleHoverGathering = hoverPhysical("resource");
 
-  function handleSelectGathering(resourceId: string) {
-    if (!entityData) return;
-    const resolved = resolvePhysicalSelection(
-      "resource",
-      resourceId,
-      entityData,
-    );
-    applySelection(resolved);
-  }
-
-  // Hover handlers (for popup link preview highlights)
-  function handleHoverMonster(monsterId: string | null) {
-    // Clear override state
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-
-    if (!monsterId) {
-      hoverEntityId = null;
-      hoverEntityCategory = null;
-      return;
-    }
-
-    // Check if this is an altar-only monster (no position, has altarIds)
-    const monster = entityData?.monsters.find((m) => m.monsterId === monsterId);
-    if (
-      monster?.altarIds &&
-      monster.altarIds.length > 0 &&
-      monster.position === null
-    ) {
-      // Altar-only monster - highlight the altar(s) instead
-      hoverOverrideIds = monster.altarIds;
-      hoverOverrideCategory = "altar";
-    }
-
-    hoverEntityId = monsterId;
-    hoverEntityCategory = "monster";
-  }
-
-  function handleHoverAltar(altarId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = altarId;
-    hoverEntityCategory = altarId ? "altar" : null;
-  }
-
-  function handleHoverNpc(npcId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = npcId;
-    hoverEntityCategory = npcId ? "npc" : null;
-  }
-
-  function handleHoverZone(zoneId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = zoneId;
-    hoverEntityCategory = zoneId ? "zone" : null;
-  }
-
-  function handleHoverChest(chestId: string | null) {
-    hoverOverrideIds = null;
-    hoverOverrideCategory = null;
-    hoverEntityId = chestId;
-    hoverEntityCategory = chestId ? "chest" : null;
-  }
-
-  function handleHoverGathering(resourceId: string | null) {
-    hoverEntityId = resourceId;
-    hoverEntityCategory = null;
-    hoverOverrideIds = resourceId ? [resourceId] : null;
-    hoverOverrideCategory = resourceId ? "resource" : null;
-  }
-
-  // Deck owns pointer and touch. Handle keys here so Shift+Equal, keypad
+  // Deck owns camera gestures. Handle keys here so Shift+Equal, keypad
   // plus and the buttons all advance the same camera exactly once.
   function moveCamera(delta: number, dx = 0, dy = 0) {
     if (!deckInstance) return;
@@ -843,6 +761,11 @@
         e.preventDefault();
         return;
       }
+    }
+    if (e.key === "Escape" && markerListOpen && !searchOpen) {
+      closeMarkerList();
+      markerSummary?.focus();
+      return;
     }
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
@@ -910,6 +833,7 @@
       });
     }
 
+    container.addEventListener("click", activateMap);
     let destroyed = false;
     async function initialize() {
       // Clean up any existing instance first
@@ -1019,30 +943,6 @@
           selectedZone?.zoneId ?? null,
         );
 
-        // Create initial layers with zone-focused data
-        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
-        const layers = createLayers({
-          filtered: initialZoneFocusedData,
-          visibility: layerVisibility,
-          modules: deckModules,
-          callbacks: {
-            onHover: handleHover,
-            onClick: handleClick,
-          },
-          levelFilter,
-          selectedPortalId: null,
-          focusedZoneId,
-          selectionData,
-          patrolPathData,
-          relatedEntities: EMPTY_SELECTION,
-          relationArcData: EMPTY_RELATION_ARCS,
-          selectedEntity,
-          selectedZone,
-          hoverSelectionData: EMPTY_SELECTION,
-          hoverZone: null,
-          iconAtlas: iconAtlas ?? undefined,
-        });
-
         // Determine initial view bounds based on URL state before creating Deck.
         // The constructor receives the fitted view so the first render starts
         // from measured container dimensions instead of a post-construction fly.
@@ -1103,7 +1003,7 @@
         }
 
         // Check media query directly since isDesktop state may not be set yet.
-        const isDesktopNow = window.matchMedia("(min-width: 768px)").matches;
+        const isDesktopNow = window.matchMedia(wideLayout).matches;
         const hasSelectionForPadding = !!(
           urlState?.entity || urlState?.selectedZone
         );
@@ -1121,6 +1021,30 @@
           y: initialViewState.target[1],
           zoom: initialViewState.zoom,
         };
+
+        // Create initial layers with zone-focused data
+        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
+        const layers = createLayers({
+          filtered: initialZoneFocusedData,
+          enabledEntities,
+          visibility: layerVisibility,
+          modules: deckModules,
+          callbacks: {
+            onHover: handleHover,
+          },
+          levelFilter,
+          selectedPortalId: null,
+          focusedZoneId,
+          selectionData,
+          patrolPathData,
+          relatedEntities: EMPTY_SELECTION,
+          relationArcData: EMPTY_RELATION_ARCS,
+          selectedEntity: primaryPlacement,
+          selectedZone,
+          hoverSelectionData: EMPTY_SELECTION,
+          hoverZone: null,
+          iconAtlas: iconAtlas ?? undefined,
+        });
 
         let deckLoaded = false;
         let loadingFinished = false;
@@ -1155,7 +1079,6 @@
           views: new deckModules.OrthographicView({}),
           initialViewState,
           controller: { inertia: false, keyboard: false },
-          eventRecognizerOptions: MAP_EVENT_RECOGNIZER_OPTIONS,
           layers,
           getCursor: ({ isHovering }: { isHovering: boolean }) =>
             isHovering ? "pointer" : "grab",
@@ -1270,6 +1193,7 @@
 
     return {
       destroy() {
+        container.removeEventListener("click", activateMap);
         destroyed = true;
         lookup = null;
         if (rafId !== null) cancelAnimationFrame(rafId);
@@ -1363,8 +1287,9 @@
 >
   <h1 class="sr-only">Ancient Kingdoms Interactive Map</h1>
   <p id="map-keyboard-help" class="sr-only">
-    Use arrow keys to pan and plus or minus to zoom. Open Markers in view to
-    browse and select visible markers with the keyboard.
+    Zoom in to separate overlapping markers. Use arrow keys to pan and plus or
+    minus to zoom. Open Markers in view to browse and select visible markers
+    with the keyboard.
   </p>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -1373,8 +1298,15 @@
     bind:clientHeight={mapHeight}
     class="absolute inset-0 map-container"
     class:invisible={isLoading}
-    style="--sidebar-width: {sidebarWidth}px"
-    onpointerdown={() => (followSelection = false)}
+    style:left={isDesktop ? sidebarWidth + "px" : "0"}
+    onpointerdown={(event) => {
+      pendingActivation = false;
+      followSelection = false;
+      gesture.down(event);
+    }}
+    onpointermove={gesture.move}
+    onpointercancel={gesture.cancel}
+    onpointerup={(event) => (pendingActivation = gesture.finish(event))}
     onwheel={() => (followSelection = false)}
     onmouseleave={() => (hoveredEntity = null)}
   ></div>
@@ -1408,13 +1340,16 @@
   {#if !isLoading && !loadError && entityData}
     {#if isDesktop || !mobileDrawerOpen}
       <div
-        class="absolute top-4 right-4 z-20 md:right-auto md:left-[calc(var(--sidebar-width)+1rem)]"
+        class="absolute top-4 z-20 {isDesktop
+          ? 'left-[calc(var(--sidebar-width)+1rem)]'
+          : 'right-4'}"
         style="--sidebar-width: {sidebarWidth}px"
       >
         {@render zoomControls()}
       </div>
     {/if}
     <MapSidebar
+      {isDesktop}
       visibility={layerVisibility}
       onVisibilityChange={handleVisibilityChange}
       {levelFilter}
@@ -1434,17 +1369,22 @@
     <details
       bind:open={markerListOpen}
       ontoggle={(event) => {
-        if (!event.currentTarget.open) markerPage = 0;
+        if (!event.currentTarget.open) closeMarkerList();
       }}
-      class="absolute bottom-[4.5rem] left-4 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg md:bottom-4 md:left-[calc(var(--sidebar-width)+1rem)]"
+      class="absolute z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
+        ? 'bottom-4 left-[calc(var(--sidebar-width)+1rem)]'
+        : 'bottom-[4.5rem] left-4'}"
       style="--sidebar-width: {sidebarWidth}px"
     >
       <summary
+        bind:this={markerSummary}
         class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         Markers in view
       </summary>
-      <div class="flex max-h-[calc(100dvh-8rem)] flex-col border-t p-2">
+      <div
+        class="flex max-h-[calc(100dvh-11rem)] flex-col overflow-y-auto border-t p-2"
+      >
         <p class="px-1 pb-2 text-sm text-muted-foreground">
           {#if viewportMarkers.total > 0}
             {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
@@ -1480,7 +1420,7 @@
         <ul
           bind:this={markerList}
           aria-label="Markers in view"
-          class="max-h-60 space-y-1 overflow-y-auto"
+          class="max-h-60 min-h-16 space-y-1 overflow-y-auto"
         >
           {#each viewportMarkers.markers as row (row.key)}
             <li>
@@ -1503,6 +1443,11 @@
                   <span class="block">{row.name}</span>
                   <span class="block text-muted-foreground">
                     {row.entity.zoneName}
+                    {#if row.entity.position}
+                      · {row.marker.label} · {Math.round(
+                        row.entity.position[0],
+                      )}, {Math.round(-row.entity.position[1])}
+                    {/if}
                   </span>
                 </span>
               </button>
@@ -1521,14 +1466,14 @@
       />
     {/if}
 
-    <!-- Desktop: show popups as absolute-positioned cards -->
-    {#if isDesktop}
+    {#snippet selectionPopup(mode: "card" | "drawer")}
       {#if lookup}
-        {@render lookupStatus(lookup, "card")}
+        {@render lookupStatus(lookup, mode)}
       {:else if selectedZone}
         <ZonePopup
+          {mode}
           zone={selectedZone}
-          onClose={handleCloseZonePopup}
+          onClose={handleClosePopup}
           onFocusClick={handleFocusBounds}
           onSelectMonster={handleSelectMonster}
           onSelectAltar={handleSelectAltar}
@@ -1539,6 +1484,8 @@
         />
       {:else if selectedEntity}
         <EntityPopup
+          compact={mode === "drawer" && !expanded}
+          {mode}
           entity={selectedEntity}
           onClose={handleClosePopup}
           onFocusClick={hasHighlightPositions
@@ -1557,6 +1504,7 @@
         />
       {:else if selectedEntityType === "item" && selectedEntityId}
         <ItemPopup
+          {mode}
           itemId={selectedEntityId}
           {itemModel}
           onClose={handleClosePopup}
@@ -1580,6 +1528,7 @@
         />
       {:else if selectedEntityType === "quest" && selectedEntityId}
         <QuestPopup
+          {mode}
           questId={selectedEntityId}
           onClose={handleClosePopup}
           onFocusClick={hasHighlightPositions
@@ -1594,6 +1543,10 @@
           onSelectDiscovery={handleFocusDiscovery}
         />
       {/if}
+    {/snippet}
+
+    {#if isDesktop}
+      {@render selectionPopup("card")}
     {:else}
       <!-- Mobile: show popups in a bottom drawer -->
       <Drawer.Root bind:open={mobileDrawerOpen}>
@@ -1602,7 +1555,7 @@
           bind:ref={drawer}
           class={expanded
             ? "data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
-            : "data-[vaul-drawer-direction=bottom]:max-h-[36dvh]"}
+            : "data-[vaul-drawer-direction=bottom]:max-h-[max(36dvh,11rem)]"}
         >
           <Drawer.Header class="sr-only">
             <Drawer.Title>Details</Drawer.Title>
@@ -1621,89 +1574,7 @@
             {@render zoomControls()}
           </div>
           <div class="overflow-y-auto px-4 pb-4">
-            {#if lookup}
-              {@render lookupStatus(lookup, "drawer")}
-            {:else if selectedZone}
-              <ZonePopup
-                zone={selectedZone}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleCloseZonePopup();
-                }}
-                onFocusClick={handleFocusBounds}
-                onSelectMonster={handleSelectMonster}
-                onSelectAltar={handleSelectAltar}
-                onSelectNpc={handleSelectNpc}
-                mode="drawer"
-              />
-            {:else if selectedEntity}
-              <EntityPopup
-                compact={!expanded}
-                entity={selectedEntity}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectMonster={handleSelectMonster}
-                onSelectNpc={handleSelectNpc}
-                onSelectAltar={handleSelectAltar}
-                onSelectItem={handleSelectItem}
-                onSelectQuest={handleSelectQuest}
-                onSelectZone={handleSelectZone}
-                onHoverMonster={handleHoverMonster}
-                onHoverNpc={handleHoverNpc}
-                onHoverAltar={handleHoverAltar}
-                onHoverZone={handleHoverZone}
-                mode="drawer"
-              />
-            {:else if selectedEntityType === "item" && selectedEntityId}
-              <ItemPopup
-                itemId={selectedEntityId}
-                {itemModel}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectMonster={handleSelectMonster}
-                onHoverMonster={handleHoverMonster}
-                onSelectAltar={handleSelectAltar}
-                onHoverAltar={handleHoverAltar}
-                onSelectNpc={handleSelectNpc}
-                onHoverNpc={handleHoverNpc}
-                onSelectChest={handleSelectChest}
-                onHoverChest={handleHoverChest}
-                onSelectGathering={handleSelectGathering}
-                onHoverGathering={handleHoverGathering}
-                onSelectZone={handleSelectZone}
-                onHoverZone={handleHoverZone}
-                onSelectQuest={handleSelectQuest}
-                onSelectItem={handleSelectItem}
-                mode="drawer"
-              />
-            {:else if selectedEntityType === "quest" && selectedEntityId}
-              <QuestPopup
-                questId={selectedEntityId}
-                onClose={() => {
-                  mobileDrawerOpen = false;
-                  handleClosePopup();
-                }}
-                onFocusClick={hasHighlightPositions
-                  ? handleFocusHighlighted
-                  : undefined}
-                onSelectNpc={handleSelectNpc}
-                onSelectMonster={handleSelectMonster}
-                onSelectItem={handleSelectItem}
-                onDiscoveryAreaChange={handleDiscoveryAreaChange}
-                onSelectDiscovery={handleFocusDiscovery}
-                mode="drawer"
-              />
-            {/if}
+            {@render selectionPopup("drawer")}
           </div>
         </Drawer.Content>
       </Drawer.Root>

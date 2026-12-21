@@ -1,13 +1,13 @@
 ## 1. Physical selection identity
 
-- [ ] 1.1 Make marker-owned selection strategies and index metadata the sole physical selection identity in `marker-registry.ts`, `selection.ts`, and `resolve-selection.ts`. Verify monster spawn versus entity IDs, fishing groups, and unpositioned selection with focused `selection.test.ts` cases.
-- [ ] 1.2 Replace physical ID/type branching in `routes/map/+page.svelte:205-230,462-511` with the shared resolver. Verify click, map search, URL restore, browser history, and hover reach the same popup and highlights.
-- [ ] 1.3 Keep item and quest database-backed overrides distinct from physical selection. Verify a source item highlights only its exact fishing variant and an altar-only monster highlights its altars in `selection.test.ts`.
+- [x] 1.1 Make marker-owned selection strategies and index metadata the sole physical selection identity in `marker-registry.ts`, `selection.ts`, and `resolve-selection.ts`. Verify monster spawn versus entity IDs, fishing groups, and unpositioned selection with focused `selection.test.ts` cases.
+- [x] 1.2 Replace physical ID/type branching in `routes/map/+page.svelte` with the shared resolver. Verify click, map search, URL restore, browser history, and hover reach the same popup and highlights.
+- [x] 1.3 Keep item and quest database-backed overrides distinct from physical selection. Verify a source item highlights only its exact fishing variant and an altar-only monster highlights its altars in `selection.test.ts`.
 
 ## 2. Popup ownership
 
 - [ ] 2.1 Extract family-specific `EntityPopup.svelte` bodies and their lazy detail loads without losing portal, NPC, monster, trap, or other family information. Verify every family against the existing desktop popup and preserve the current wording corrections.
-- [ ] 2.2 Replace the duplicate desktop and drawer `{#if}` dispatches in `routes/map/+page.svelte:1190-1343` with one owner-based popup host. Verify equivalent close, focus, select, and hover actions on both surfaces.
+- [x] 2.2 Replace the duplicate desktop and drawer `{#if}` dispatches in `routes/map/+page.svelte` with one owner-based popup host. Verify equivalent close, focus, select, and hover actions on both surfaces.
 
 ## 3. Decoration production
 
@@ -27,3 +27,19 @@
 - [ ] 5.2 Run focused map selection and registry tests, then `pnpm check`, `pnpm lint`, and the website build. Verify no obsolete wrappers remain and update changed map documentation and tests without pinning internal wording.
 
 - [ ] 5.3 Re-run selection lifetime, failure, compact arrival and keyboard regressions after each popup family moves. Inventory shared zone links before retiring focus. Preserve entity, etype, layers and szone and verify the planned inert zone behavior separately.
+
+## Selection and popup host review on 21 December 2026
+
+The marker definitions use shared strategies from `physical-selection.ts`. Template clicks group spawns. Explicit placement links retain their requested ID, including during history navigation. Positioned NPCs take priority over unpositioned definitions. The same resolver handles hover previews, including altar-only monsters. Virtual overrides retain exact source eligibility.
+
+All 47 focused map tests passed. The local production build validated 4,434 canonical titles and ten lists. All 74 Chromium checks passed. At 390×844 and 1440×900 the placement test follows a zone link, uses Back and Forward, searches for Urzak, reloads the template link and closes a coordinate-free NPC popup without a focus action. Other checks cover keyboard marker activation, focus, delayed results, failed loads and compact drawer geometry.
+
+The shared host supplies actions to both surfaces. Family-specific presentation and loading still live in EntityPopup. Before each extraction, compare the family's current facts, links and loading behavior on both surfaces. Repeat the integrated review after decorations and zone focus change.
+
+### Portal and trap extraction
+
+PortalDetails and TrapDetails now own the family-specific rendering. Neither family has a lazy database load. The trap heading uses the same display-name function as the registry. EntityPopup still owns the common shell, routing callbacks and families with deferred data.
+
+At 390×844 and 1440×900, captured Molten Scald, the closed Crypt of Decay portal, Old Valorath and Trolls Cave before and after the extraction on local production builds. All eight panel images matched byte for byte. Text and ordered link destinations matched too. The Trolls Cave kill requirement opened Grushk's exact spawn, the key opened Hidden Passage Key and the destination opened the zone. Back restored the original portal for each on both surfaces.
+
+Task 2.1 remains open. Next compare the family-specific bodies with deferred data, including retry and a selection change before the request resolves. Keep shared load state only where the host actually needs it.

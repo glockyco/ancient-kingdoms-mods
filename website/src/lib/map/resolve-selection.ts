@@ -12,11 +12,9 @@ import type {
   MapEntityData,
   AnyMapEntity,
   ParentZoneBoundary,
-  GatheringMapEntity,
 } from "#lib/types/map.ts";
 import { query } from "#lib/db.ts";
-import type { EntityId } from "#lib/entities/registry.ts";
-import { resolveMapEntityType } from "./selection";
+import { selectionForType } from "./selection";
 import {
   loadBrowserAcquisition,
   itemMapLocations,
@@ -29,6 +27,8 @@ import {
 
 /** Physical entity popup - entity object available */
 interface EntityPopup {
+  /** Direct activation identifies a placement even when the URL names a group. */
+  pickedPlacement?: boolean;
   type: "entity";
   entity: AnyMapEntity;
 }
@@ -99,13 +99,10 @@ export function resolvePhysicalSelection(
   id: string,
   entityData: MapEntityData,
 ): ResolvedSelection {
-  const entityType = resolveMapEntityType(category);
-  const resolver = entityType
-    ? PHYSICAL_SELECTION_BY_ENTITY[entityType]
-    : undefined;
-  const resolved: ResolvedSelection = resolver
-    ? resolver(id, entityData)
-    : { popup: null, highlight: null };
+  if (category === "zone") return resolveZoneSelection(id, entityData);
+  const owner = selectionForType(category);
+  if (!owner) return { popup: null, highlight: null };
+  const resolved = owner.resolve(id, entityData);
   if (resolved.popup?.type === "entity") resolved.selectionId = id;
   return resolved;
 }
@@ -201,99 +198,6 @@ export async function resolveVirtualSelection(
   return { popup: null, highlight: null };
 }
 
-// ============================================================================
-// Category-Specific Resolution Functions
-// ============================================================================
-
-/**
- * Resolve monster selection.
- * Monsters without map positions (altar-only, excluded zones) still show
- * EntityPopup but highlight related altars if available.
- */
-function resolveMonsterSelection(
-  monsterId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  // Popup-only definitions have the template id. They must not shadow a
-  // positioned event marker or a visible spawn in another zone.
-  const exactSpawn = entityData.monsters.find(
-    (m) => m.id === monsterId && m.id !== m.monsterId,
-  );
-  const monster =
-    exactSpawn ??
-    entityData.monsters.find(
-      (m) => m.monsterId === monsterId && m.position !== null,
-    ) ??
-    entityData.monsters.find((m) => m.monsterId === monsterId);
-
-  if (!monster) {
-    return { popup: null, highlight: null };
-  }
-
-  // Check if monster has a map position
-  const hasPosition = monster.position !== null;
-
-  if (hasPosition) {
-    // Placement links highlight one spawn. Template links highlight the group.
-    return {
-      popup: { type: "entity", entity: monster },
-      highlight: exactSpawn
-        ? {
-            entityId: monsterId,
-            entityType: "monster",
-            overrideGroups: [
-              { ids: [monsterId], category: "monster", exactPlacement: true },
-            ],
-          }
-        : { entityId: monsterId, entityType: "monster" },
-    };
-  }
-
-  // Monster has no position - check if it spawns in an altar (pre-computed in entity data)
-  if (monster.altarIds && monster.altarIds.length > 0) {
-    // Show monster popup, highlight the altar(s) where it spawns
-    return {
-      popup: { type: "entity", entity: monster },
-      highlight: {
-        entityId: monsterId,
-        entityType: "monster",
-        overrideGroups: [{ ids: monster.altarIds, category: "altar" }],
-      },
-    };
-  }
-
-  // Monster has no position and no altar - just show popup, no highlight
-  // (e.g., Temple of Valaark monsters)
-  return {
-    popup: { type: "entity", entity: monster },
-    highlight: null,
-  };
-}
-
-/**
- * Resolve NPC selection.
- */
-function resolveNpcSelection(
-  npcId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const npc = entityData.npcs.find(
-    (n) => n.id === npcId && n.position !== null,
-  );
-
-  if (npc) {
-    return {
-      popup: { type: "entity", entity: npc },
-      highlight: { entityId: npcId, entityType: "npc" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-/**
- * Resolve zone selection.
- */
 function resolveZoneSelection(
   zoneId: string,
   entityData: MapEntityData,
@@ -309,274 +213,6 @@ function resolveZoneSelection(
 
   return { popup: null, highlight: null };
 }
-
-/**
- * Resolve altar selection.
- */
-function resolveAltarSelection(
-  altarId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const altar = entityData.altars.find(
-    (a) => a.id === altarId && a.position !== null,
-  );
-
-  if (altar) {
-    return {
-      popup: { type: "entity", entity: altar },
-      highlight: { entityId: altarId, entityType: "altar" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-function resolveTrapSelection(
-  trapId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const trap = entityData.traps.find(
-    (t) => t.id === trapId && t.position !== null,
-  );
-
-  if (trap) {
-    return {
-      popup: { type: "entity", entity: trap },
-      highlight: { entityId: trapId, entityType: "trap" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-/**
- * Resolve portal selection.
- */
-function resolvePortalSelection(
-  portalId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const portal = entityData.portals.find(
-    (p) => p.id === portalId && p.position !== null,
-  );
-
-  if (portal) {
-    return {
-      popup: { type: "entity", entity: portal },
-      highlight: { entityId: portalId, entityType: "portal" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-/**
- * Resolve chest selection.
- * Chests without map positions (excluded zones) still show popup but no highlight.
- */
-function resolveChestSelection(
-  chestId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  // Find ANY chest with this id (may have position or not)
-  const chest = entityData.chests.find((c) => c.id === chestId);
-
-  if (!chest) {
-    return { popup: null, highlight: null };
-  }
-
-  // Check if chest has a map position
-  const hasPosition = chest.position !== null;
-
-  if (hasPosition) {
-    return {
-      popup: { type: "entity", entity: chest },
-      highlight: { entityId: chestId, entityType: "chest" },
-    };
-  }
-
-  // Chest has no position (excluded zone) - just show popup, no highlight
-  return {
-    popup: { type: "entity", entity: chest },
-    highlight: null,
-  };
-}
-
-/**
- * Resolve house selection.
- */
-function resolveHouseSelection(
-  houseId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const house = entityData.houses.find((h) => h.id === houseId);
-
-  if (!house) {
-    return { popup: null, highlight: null };
-  }
-
-  if (house.position !== null) {
-    return {
-      popup: { type: "entity", entity: house },
-      highlight: { entityId: houseId, entityType: "house" },
-    };
-  }
-
-  return {
-    popup: { type: "entity", entity: house },
-    highlight: null,
-  };
-}
-
-function resolveMarketStallSelection(
-  stallId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const stall = entityData.market_stalls.find((row) => row.id === stallId);
-  if (!stall) return { popup: null, highlight: null };
-  // A stall stands for the market: a link to it shows all of its stalls.
-  const stallIds = entityData.market_stalls
-    .filter((row) => row.position)
-    .map((row) => row.id);
-  return {
-    popup: { type: "entity", entity: stall },
-    highlight: stall.position
-      ? {
-          entityId: stallId,
-          entityType: "market_stall",
-          overrideGroups: [{ ids: stallIds, category: "market_stall" }],
-        }
-      : null,
-  };
-}
-
-/**
- * Resolve shrine selection.
- */
-function resolveShrineSelection(
-  shrineId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const shrine = entityData.shrines.find((s) => s.id === shrineId);
-  if (!shrine) {
-    return { popup: null, highlight: null };
-  }
-  return {
-    popup: { type: "entity", entity: shrine },
-    highlight: { entityId: shrineId, entityType: "virtue_shrine" },
-  };
-}
-
-/**
- * Resolve treasure dig location selection.
- */
-function resolveTreasureSelection(
-  treasureId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const treasure = entityData.treasure.find(
-    (t) => t.id === treasureId && t.position !== null,
-  );
-
-  if (treasure) {
-    return {
-      popup: { type: "entity", entity: treasure },
-      highlight: { entityId: treasureId, entityType: "treasure" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-/**
- * Resolve gathering resource selection.
- */
-function resolveGatheringSelection(
-  resourceId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const exactResource = entityData.gathering.find(
-    (g) => g.id === resourceId,
-  ) as GatheringMapEntity | undefined;
-  const candidates = entityData.gathering.filter(
-    (g) => g.selectionGroupId === resourceId || g.resourceId === resourceId,
-  );
-  const resource =
-    exactResource ??
-    candidates.find((g) => g.position !== null) ??
-    candidates[0];
-
-  if (!resource) {
-    return { popup: null, highlight: null };
-  }
-
-  return {
-    popup: { type: "entity", entity: resource },
-    highlight:
-      resource.position !== null
-        ? exactResource
-          ? {
-              entityId: resourceId,
-              entityType: "resource",
-              overrideGroups: [
-                {
-                  ids: [resourceId],
-                  category: "resource",
-                  exactPlacement: true,
-                },
-              ],
-            }
-          : { entityId: resourceId, entityType: "resource" }
-        : null,
-  };
-}
-
-/**
- * Resolve crafting station selection.
- */
-function resolveCraftingSelection(
-  craftingId: string,
-  entityData: MapEntityData,
-): ResolvedSelection {
-  const station = entityData.crafting.find(
-    (c) => c.id === craftingId && c.position !== null,
-  );
-
-  if (station) {
-    return {
-      popup: { type: "entity", entity: station },
-      highlight: { entityId: craftingId, entityType: "crafting" },
-    };
-  }
-
-  return { popup: null, highlight: null };
-}
-
-/** Physical popup/highlight handlers keyed by entity-registry family. */
-type PhysicalSelectionResolver = (
-  id: string,
-  entityData: MapEntityData,
-) => ResolvedSelection;
-
-const PHYSICAL_SELECTION_BY_ENTITY: Partial<
-  Record<EntityId, PhysicalSelectionResolver>
-> = {
-  monster: resolveMonsterSelection,
-  npc: resolveNpcSelection,
-  zone: resolveZoneSelection,
-  altar: resolveAltarSelection,
-  trap: resolveTrapSelection,
-  portal: resolvePortalSelection,
-  chest: resolveChestSelection,
-  treasure: resolveTreasureSelection,
-  house: resolveHouseSelection,
-  market_stall: resolveMarketStallSelection,
-  virtue_shrine: resolveShrineSelection,
-  gathering_resource: resolveGatheringSelection,
-  crafting_station: resolveCraftingSelection,
-  alchemy_table: resolveCraftingSelection,
-  scribing_table: resolveCraftingSelection,
-};
 
 // ============================================================================
 // Database Query Helpers (for virtual entities)

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { QUALITY_NAMES } from "#lib/constants/quality.ts";
+
   import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
@@ -208,7 +210,9 @@
 {:else if details}
   <PopupCard
     title={details.name}
-    subtitle="Item"
+    subtitle={QUALITY_NAMES[details.quality]
+      ? "Item · " + QUALITY_NAMES[details.quality]
+      : "Item"}
     titleClass={getQualityTextColorClass(details.quality)}
     detailsUrl="/items/{details.id}"
     {onClose}
@@ -250,10 +254,10 @@
                     onHoverStart={() => onHoverMonster?.(dropper.monsterId)}
                     onHoverEnd={() => onHoverMonster?.(null)}
                     class={dropper.isBoss
-                      ? "text-cyan-400"
+                      ? "text-cyan-800 dark:text-cyan-400"
                       : dropper.isElite
-                        ? "text-purple-400"
-                        : "text-red-400"}
+                        ? "text-purple-800 dark:text-purple-400"
+                        : "text-red-800 dark:text-red-400"}
                   >
                     {dropper.monsterName}
                   </MapEntityLink>
@@ -460,7 +464,7 @@
                 onSelect={() => onSelectAltar(altar.altarId)}
                 onHoverStart={() => onHoverAltar?.(altar.altarId)}
                 onHoverEnd={() => onHoverAltar?.(null)}
-                class="text-orange-400"
+                class="text-orange-800 dark:text-orange-400"
               >
                 {altar.altarName}
               </MapEntityLink>
@@ -707,7 +711,6 @@
           onSelect={() => onSelectZone(dest.zoneId)}
           onHoverStart={() => onHoverZone?.(dest.zoneId)}
           onHoverEnd={() => onHoverZone?.(null)}
-          class="text-blue-400"
         >
           {dest.zoneName}
         </MapEntityLink>

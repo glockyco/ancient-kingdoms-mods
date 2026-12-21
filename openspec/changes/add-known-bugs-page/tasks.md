@@ -32,7 +32,7 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Run the release gate from `CONTRIBUTING.md` and verify it passes, including `pnpm build`.
+- [x] 5.1 Run the release gate from `CONTRIBUTING.md` and verify it passes, including `pnpm build`.
 
 ## 6. Verify evidence before migration
 
@@ -81,3 +81,5 @@ Light of the Heavens exports as area_heal with is_pet_skill, is_mercenary_skill 
 ## Candidate verification on 21 December 2026
 
 Published ten historical reports and 22 reviewed images in the local build. Verified scriptless report content, local image delivery, search, footer variants and contextual anchor navigation in Chromium. Expanded all reports and decoded the images at 390 × 844 and 1440 × 900 in both themes. Rechecked the long inventory member name and Epic tooltip contrast after fixes. The browser audit found no document overflow or automated accessibility violations on the reviewed pages. Repository checks and the Worker build passed. Keep the release check open until signed verification succeeds. Repeated the backpack observation twice on a disposable scratch warrior on 0.10.7.4 (Steam 27455029). After equipping the starter bag via CmdAddBackpack, raised UIDragAndDropable.OnDrop on the active destination slot with slot 124 as the pointer drag source. Slot 25 refused both drops. Slot 24 accepted both, leaving the bag stored there and reducing accessible capacity from four to zero with both panels open, the storage cells inactive and neither image visible. Restored the test bag with the inventory swap command after each run. These are event-level observations. The pictured build remains 25548782.
+
+The signed deployment at 0415f8d9 passed the full production build and preview. All 22 public evidence images matched. Chromium found ten reports and opened the backpack evidence at both widths.

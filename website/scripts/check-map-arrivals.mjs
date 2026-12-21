@@ -154,3 +154,151 @@ async function checkFit(page, points, size) {
     { points, ...size },
   );
 }
+
+// A placement link and a search for the template can render the same boss.
+// Assert URL identity as well as visible details through both history entries.
+export async function checkMarkerIdentity(page) {
+  const db = new Database("data/compendium.db", { readonly: true });
+  const template = "urzak_the_untamed";
+  let placement;
+  let npc;
+  try {
+    placement = db
+      .prepare(
+        "SELECT id FROM monster_spawns WHERE monster_id=? AND position_x IS NOT NULL AND position_y IS NOT NULL ORDER BY id LIMIT 1",
+      )
+      .pluck()
+      .get(template);
+    assert(placement && placement !== template);
+    npc = db
+      .prepare(
+        `SELECT n.id, n.name FROM npcs n WHERE NOT EXISTS (
+      SELECT 1 FROM npc_spawns s WHERE s.npc_id=n.id
+      AND s.position_x IS NOT NULL AND s.position_y IS NOT NULL
+    ) ORDER BY n.id LIMIT 1`,
+      )
+      .get();
+    assert(npc, "Recheck the unpositioned NPC fixture after a game update");
+  } finally {
+    db.close();
+  }
+
+  const details = page.getByText("Savage Blood", { exact: true }).first();
+  const zone = page.getByText("The Lone-lands", { exact: true }).first();
+  const verify = async (id) => {
+    await details.waitFor();
+    const params = new URL(page.url()).searchParams;
+    assert.equal(params.get("entity"), id);
+    assert.equal(params.get("etype"), "monster");
+  };
+  await page.goto(
+    "/map?entity=" + encodeURIComponent(placement) + "&etype=monster",
+    { waitUntil: "domcontentloaded" },
+  );
+  await verify(placement);
+  await zone.hover();
+  await verify(placement);
+  await zone.click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("szone") === "the_lone-lands",
+  );
+  await details.waitFor({ state: "hidden" });
+  await page.goBack();
+  await verify(placement);
+  await page.goForward();
+  await details.waitFor({ state: "hidden" });
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder("Search monsters, NPCs, zones...").fill("Urzak");
+  await page
+    .getByRole("option", { name: /Urzak the Untamed/ })
+    .first()
+    .click();
+  await verify(template);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await verify(template);
+
+  await page.goto("/map?etype=npc&entity=" + encodeURIComponent(npc.id), {
+    waitUntil: "domcontentloaded",
+  });
+  const title = page.getByText(npc.name, { exact: true }).first();
+  await title.waitFor();
+  const card = page.locator('[data-slot="card"]').filter({ has: title });
+  assert.equal(await card.count(), 1);
+  assert.equal(await card.getByTitle("Focus on map").count(), 0);
+  await card.getByRole("button", { name: "Close", exact: true }).click();
+  await title.waitFor({ state: "hidden" });
+  await page.waitForURL((url) => !url.searchParams.has("entity"));
+}
+
+// Exercise the canvas itself. Search and keyboard-only checks cannot detect a
+// missed first press, a misplaced hit area or a different marker winning.
+export async function checkDirectMarkers(page) {
+  const { width } = page.viewportSize();
+  const canvas = page.getByRole("region", { name: "Interactive world map" });
+  const touch = width < 1000;
+  async function press(dx = 0, dy = 0) {
+    await canvas.waitFor();
+    const box = await canvas.boundingBox();
+    assert(box);
+    const x = box.x + box.width / 2 + dx,
+      y = box.y + box.height / 2 + dy;
+    if (touch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  }
+  const db = new Database("data/compendium.db", { readonly: true });
+  const spawn = db.prepare(
+    "SELECT position_x AS x,-position_y AS y FROM monster_spawns WHERE monster_id=? AND position_x IS NOT NULL ORDER BY id LIMIT 1",
+  );
+  const boss = spawn.get("urzak_the_untamed");
+  const grukk = spawn.get("chieftain_grukk");
+  const karnok = spawn.get("karnok_the_warden");
+  db.close();
+  assert(boss && grukk && karnok, "Recheck direct marker fixtures");
+  await page.goto(`/map?x=${boss.x}&y=${boss.y}&z=0`, {
+    waitUntil: "domcontentloaded",
+  });
+  await press(18);
+  await page.getByText("Savage Blood", { exact: true }).first().waitFor();
+  assert.equal(
+    new URL(page.url()).searchParams.get("entity"),
+    "urzak_the_untamed",
+  );
+  if (touch) {
+    await page.locator('[data-slot="drawer-content"]').waitFor();
+    assert.equal(
+      await page.getByRole("complementary", { name: "Map controls" }).count(),
+      0,
+    );
+  }
+  const list = page.getByRole("list", { name: "Markers in view" });
+  // Urzak covers Grukk's center. A few pixels up and left the exposed
+  // section of Grukk's crown is the topmost icon instead.
+  for (const [dx, dy, id] of [
+    [0, 0, "urzak_the_untamed"],
+    [-6, -4, "chieftain_grukk"],
+  ]) {
+    await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
+      waitUntil: "domcontentloaded",
+    });
+    await press(dx, dy);
+    await page.waitForURL((url) => url.searchParams.has("entity"));
+    assert.equal(new URL(page.url()).searchParams.get("entity"), id);
+    assert.equal(await list.isVisible(), false);
+  }
+  // Only 1.43 CSS pixels separate these centers at overview. At +3 the
+  // second icon is exposed and must also open in one press.
+  await page.goto(`/map?x=${karnok.x}&y=${karnok.y}&z=3`, {
+    waitUntil: "domcontentloaded",
+  });
+  await press();
+  await page.waitForURL(
+    (url) => url.searchParams.get("entity") === "karnok_the_warden",
+  );
+  await list.waitFor({ state: "hidden" });
+  await page.goBack();
+  await page.waitForURL((url) => !url.searchParams.has("entity"));
+  await page.goForward();
+  await page.waitForURL(
+    (url) => url.searchParams.get("entity") === "karnok_the_warden",
+  );
+}
