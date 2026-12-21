@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -312,11 +313,11 @@
                 <span class={FACT_LABEL}>Race:</span>
                 <span class={FACT_VALUE}>
                   {#each data.quest.race_requirements as race (race)}
-                    <span
-                      class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                    <Badge
+                      class="bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
                     >
                       {race}
-                    </span>
+                    </Badge>
                   {/each}
                 </span>
               </div>
@@ -490,12 +491,12 @@
           <div class="bg-muted/30 rounded-md border p-4 space-y-2">
             <!-- Kill targets -->
             {#each data.killTargets as target, i (i)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                 >
                   Kill
-                </span>
+                </Badge>
                 {#if "withheld" in target}
                   <RedactedEntry kind="monster" />
                 {:else}
@@ -524,12 +525,12 @@
 
             <!-- Gather items (GatherQuest - progress tracked, items never removed) -->
             {#each data.gatherItems as item, i (i)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                 >
                   Gather
-                </span>
+                </Badge>
                 {@render objectiveItem(item)}
                 <span class="text-muted-foreground">
                   x{formatNumber(item.amount)}
@@ -540,19 +541,19 @@
             <!-- Gather inventory items (GatherInventoryQuest) -->
             <!-- Have = keep items, Deliver = items consumed -->
             {#each data.gatherInventoryItems as item, i (i)}
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 {#if data.quest.remove_items_on_complete}
-                  <span
-                    class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                  <Badge
+                    class="rounded min-w-20 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
                   >
                     Deliver
-                  </span>
+                  </Badge>
                 {:else}
-                  <span
-                    class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                  <Badge
+                    class="rounded min-w-20 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                   >
                     Have
-                  </span>
+                  </Badge>
                 {/if}
                 {@render objectiveItem(item)}
                 <span class="text-muted-foreground">
@@ -563,12 +564,12 @@
 
             <!-- Required items (GatherInventoryQuest) - also shown as Deliver since they're consumed -->
             {#each data.requiredItems as item, i (i)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
                 >
                   {data.quest.remove_items_on_complete ? "Deliver" : "Have"}
-                </span>
+                </Badge>
                 {@render objectiveItem(item)}
                 {#if item.amount > 1}
                   <span class="text-muted-foreground">
@@ -580,24 +581,24 @@
 
             <!-- Equip items (EquipItemQuest) -->
             {#each data.equipItems as item, i (i)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
                 >
                   Equip
-                </span>
+                </Badge>
                 {@render objectiveItem(item)}
               </div>
             {/each}
 
             <!-- Source: server-scripts/EpicGatherQuest.cs:MeetsAdditionalRequirements - books already read count toward completion. -->
             {#each data.quest.book_requirements as book (book.id)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200"
                 >
                   Read
-                </span>
+                </Badge>
                 {#if book.withheld || !book.item_id}
                   <RedactedEntry kind="book" />
                 {:else}
@@ -615,12 +616,12 @@
             {/each}
 
             {#each data.quest.profession_requirements as profession (profession.profession_id)}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200"
                 >
                   Reach
-                </span>
+                </Badge>
                 <a
                   href="/professions/{profession.profession_id}"
                   class="text-blue-600 dark:text-blue-400 hover:underline"
@@ -635,12 +636,12 @@
 
             <!-- Alchemy quest potion -->
             {#if data.potionItem}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
                 >
                   Brew
-                </span>
+                </Badge>
                 {@render objectiveItem(data.potionItem)}
                 <span class="text-muted-foreground">
                   x{formatNumber(data.potionItem.amount)}
@@ -650,12 +651,12 @@
 
             <!-- Location quest objectives -->
             {#if data.quest.is_find_npc_quest && data.endNpc}
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  class="rounded min-w-20 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                 >
                   Find
-                </span>
+                </Badge>
                 <EntityLink
                   href="/npcs/{data.endNpc.id}"
                   name={data.endNpc.name}
@@ -681,11 +682,11 @@
               </div>
             {:else if data.quest.discovered_location}
               <div class="flex items-center gap-2 flex-wrap">
-                <span
-                  class="inline-flex items-center justify-center rounded px-2 py-0.5 text-xs font-medium w-16 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+                <Badge
+                  class="rounded min-w-20 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
                 >
                   Discover
-                </span>
+                </Badge>
                 {#if data.quest.discovered_location_sub_zone}
                   <span>{data.quest.discovered_location_sub_zone.name}</span>
                 {/if}

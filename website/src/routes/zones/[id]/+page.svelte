@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import type {
     ZoneNpc,
     ZoneMonster,
@@ -594,17 +595,17 @@
         <MapLink entityId={data.zone.id} entityType="zone" />
       {/if}
       {#if data.zone.is_dungeon}
-        <span
-          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+        <Badge
+          class="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
         >
           Dungeon
-        </span>
+        </Badge>
       {:else}
-        <span
-          class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200"
+        <Badge
+          class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
         >
           Overworld
-        </span>
+        </Badge>
       {/if}
     </div>
 

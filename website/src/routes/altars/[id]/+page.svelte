@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Badge } from "#lib/components/ui/badge/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -141,26 +142,26 @@
   <div class="flex items-center gap-3 flex-wrap">
     <h1 class="text-3xl font-bold">{data.altar.name}</h1>
     <MapLink entityId={data.altar.id} entityType="altar" />
-    <span
-      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {isForgotten
-        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
-        : 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'}"
+    <Badge
+      class={isForgotten
+        ? "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+        : "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"}
     >
       {isForgotten ? "Forgotten Altar" : "Avatar Altar"}
-    </span>
+    </Badge>
     {#if data.altar.minLevelRequired > 0}
-      <span
-        class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+      <Badge
+        class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       >
         Level {data.altar.minLevelRequired}+
-      </span>
+      </Badge>
     {/if}
     {#if isForgotten && data.altar.usesVeteranScaling}
-      <span
-        class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200"
+      <Badge
+        class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
       >
         Level Scaling
-      </span>
+      </Badge>
     {/if}
   </div>
 
@@ -434,12 +435,12 @@
                 <h3 class="font-semibold flex items-center gap-2">
                   Wave {wave.wave_number + 1}
                   {#if isLastWave}
-                    <span
-                      class="inline-flex items-center rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-medium text-red-400"
+                    <Badge
+                      class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                     >
                       <Skull class="mr-1 h-3 w-3" />
                       Boss Wave
-                    </span>
+                    </Badge>
                   {/if}
                 </h3>
                 <div class="flex gap-3 text-sm text-muted-foreground">
