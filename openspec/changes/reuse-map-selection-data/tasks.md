@@ -1,7 +1,7 @@
 ## 1. Baseline and reproduce
 
 - [x] 1.1 Instrument query counts and repeated sequences for Iron Ore and Pack 100 Arrows on matched builds with identical database, viewport, worker and cache conditions. Keep the existing single-run query counts separate from timing distributions. Capture matched cold and warm browser timings, response bytes and peak retained models.
-- [ ] 1.2 Use deferred promises to finish A after B, close, Back and retry. Test both successful and rejected late requests. Keep the existing late quest retry preview tests. Also cover same-ID reselection and Back while a newer request is pending.
+- [x] 1.2 Use deferred promises to finish A after B, close, Back and retry. Test both successful and rejected late requests. Keep the existing late quest retry preview tests. Also cover same-ID reselection and Back while a newer request is pending.
 
 ## 2. Share and verify
 
@@ -34,4 +34,8 @@ For each item and revision, discard a warmup pair and alternate revision order o
 
 The pack reload median increased by 1025 ms. Local builds and browser checks overlapped some runs, so these navigation samples cannot establish a release speedup or explain the increase. To isolate selection work, alternate seven timed Back operations per build after warmup, keeping the worker, page and renderer alive. Start from the closed drawer, restore the item, wait for the same two labels, then go Forward to the closed drawer. Iron Ore went from 56 (42–61) to 28 (23–32) ms and 212 to 107 queries. Pack 100 Arrows went from 33 (21–57) to 24 (16–28) ms and 144 to 73 queries. The extra traversal disappeared. Repeat full navigation on a quiet production preview before claiming a cold-load improvement.
 
-In separate runs force collection through Chromium DevTools and count objects owning `methodViews`, `inputsByGroup` and `outputsByMethod` at settled selection, Close, Back and Forward. Release the inspector object group between samples. Both items showed 0/0/0/0 before reuse and 1/0/1/0 after reuse. This measures retained models at those boundaries, excluding transient allocations during assembly. Out-of-order completions remain a separate check in 1.2.
+In separate runs force collection through Chromium DevTools and count objects owning `methodViews`, `inputsByGroup` and `outputsByMethod` at settled selection, Close, Back and Forward. Release the inspector object group between samples. Both items showed 0/0/0/0 before reuse and 1/0/1/0 after reuse. This measures retained models at those boundaries, excluding transient allocations during assembly. Out-of-order completions are covered separately in 1.2.
+
+## Delayed navigation on 21 December 2026
+
+Production preview deliberately interrupts the first database request and holds the retry with a deferred promise. The quest cases close Urzak and select Grimble Stonegear before releasing the retry. Both late success and failure preserve the new entity and omit the previous objective. The item cases close Iron Ore and use Back to restore the same ID while the retry is pending. Releasing it successfully or rejecting it and retrying restores Rurik Ironbeard and the camera URL. Forward closes the drawer without a phantom selection. These cases use real browser history, the database worker and a loopback preview.
