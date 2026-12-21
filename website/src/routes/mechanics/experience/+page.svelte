@@ -916,7 +916,7 @@
                       class="p-2 text-right font-mono {row.multiplier > 1
                         ? 'text-positive'
                         : row.multiplier < 1
-                          ? 'text-red-600 dark:text-red-400'
+                          ? 'text-negative'
                           : ''}"
                     >
                       {formatPercent(row.multiplier, { decimals: 0 })}

@@ -20,6 +20,7 @@
   --currency: var(--color-yellow-700);
   --achievement: var(--color-amber-800);
   --positive: var(--color-green-700);
+  --negative: var(--color-red-800);
   --focus-visible: var(--color-blue-700);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -101,6 +102,7 @@
     --currency: var(--color-yellow-400);
     --achievement: var(--color-amber-300);
     --positive: var(--color-green-400);
+    --negative: var(--color-red-300);
     --focus-visible: var(--color-blue-300);
     --background: oklch(0.129 0.042 264.695);
     --foreground: oklch(0.984 0.003 247.858);
@@ -160,6 +162,7 @@
   --color-currency: var(--currency);
   --color-achievement: var(--achievement);
   --color-positive: var(--positive);
+  --color-negative: var(--negative);
   --color-focus-visible: var(--focus-visible);
   --color-background: var(--background);
   --color-foreground: var(--foreground);

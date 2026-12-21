@@ -176,10 +176,7 @@
         <!-- Zone -->
         <div class="flex justify-between">
           <span class="text-muted-foreground">Zone</span>
-          <a
-            href="/zones/{data.altar.zoneId}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/zones/{data.altar.zoneId}" class="reference-link">
             {data.altar.zoneName}
             {#if data.altar.subZoneName}
               <span class="text-muted-foreground">
@@ -261,7 +258,7 @@
                 min={data.altar.minLevelRequired || 1}
                 max="50"
                 bind:value={playerLevel}
-                class="w-full accent-green-500"
+                class="w-full accent-positive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible"
               />
             </div>
             <div>
@@ -275,12 +272,12 @@
                 min="0"
                 max="200"
                 bind:value={veteranPoints}
-                class="w-full accent-green-500"
+                class="w-full accent-positive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible"
               />
             </div>
           </div>
           <div
-            class="flex items-center gap-4 p-3 rounded-lg bg-background/50 border text-sm"
+            class="flex flex-col gap-2 p-3 rounded-lg bg-background/50 border text-sm sm:flex-row sm:items-center sm:gap-4"
           >
             <div>
               <span class="text-muted-foreground">Veteran Bonus:</span>
@@ -288,20 +285,30 @@
                 +{formatNumber(veteranBonus)}
               </span>
             </div>
-            <div class="text-muted-foreground">→</div>
+            <div
+              aria-hidden="true"
+              class="hidden text-muted-foreground sm:block"
+            >
+              →
+            </div>
             <div>
               <span class="text-muted-foreground">Effective Level:</span>
-              <span class="font-medium ml-1 text-green-400">
+              <span class="font-medium ml-1 text-positive">
                 {formatNumber(effectiveLevel)}
               </span>
             </div>
-            <div class="text-muted-foreground">→</div>
+            <div
+              aria-hidden="true"
+              class="hidden text-muted-foreground sm:block"
+            >
+              →
+            </div>
             <div>
               <span class="text-muted-foreground">Level Adjustment:</span>
               <span
                 class="font-medium ml-1 {levelAdjustment >= 0
-                  ? 'text-green-400'
-                  : 'text-red-400'}"
+                  ? 'text-positive'
+                  : 'text-negative'}"
               >
                 {levelAdjustment >= 0 ? "+" : ""}{formatNumber(levelAdjustment)}
               </span>
@@ -361,7 +368,7 @@
             <p class="mt-4 text-muted-foreground">
               Completing the event also unlocks the <a
                 href="/achievements#{achievementAnchor(achievement.id)}"
-                class="text-blue-600 hover:underline dark:text-blue-400"
+                class="reference-link"
               >
                 {achievement.name}
               </a> achievement.
@@ -387,7 +394,9 @@
         <Card.Content>
           <div class="space-y-2">
             {#each data.bosses as boss (boss.monsterId)}
-              <div class="flex items-center justify-between gap-3">
+              <div
+                class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+              >
                 <EntityLink
                   href="/monsters/{boss.monsterId}"
                   name={boss.monsterName}
@@ -399,7 +408,9 @@
                   fallback={Skull}
                   size={28}
                 />
-                <span class="shrink-0 text-right text-muted-foreground">
+                <span
+                  class="text-sm text-muted-foreground sm:shrink-0 sm:text-right"
+                >
                   {#if isForgotten && data.altar.usesVeteranScaling}
                     Base Lv {boss.level} → Scaled Lv {getScaledLevel(
                       boss.level,
@@ -431,7 +442,9 @@
             {@const timingInfo = getWaveTimingInfo(wave, isLastWave)}
             <div class="rounded-lg border p-4 bg-background/50">
               <!-- Wave Header -->
-              <div class="flex items-center justify-between mb-3">
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 mb-3"
+              >
                 <h3 class="font-semibold flex items-center gap-2">
                   Wave {wave.wave_number + 1}
                   {#if isLastWave}
@@ -443,7 +456,7 @@
                     </Badge>
                   {/if}
                 </h3>
-                <div class="flex gap-3 text-sm text-muted-foreground">
+                <div class="flex flex-wrap gap-3 text-sm text-muted-foreground">
                   {#if index > 0 && wave.seconds_before_start > 0}
                     <span class="flex items-center gap-1">
                       <Timer class="h-4 w-4" />
@@ -468,8 +481,10 @@
               {#if monsterCounts.length > 0}
                 <div class="space-y-1">
                   {#each monsterCounts as monster (monster.monsterId)}
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-1.5">
+                    <div
+                      class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    >
+                      <div class="flex max-w-full items-center gap-1.5">
                         <span class="w-4 shrink-0">
                           <MonsterTypeIcon
                             isBoss={monster.isBoss}
@@ -496,7 +511,9 @@
                           </span>
                         {/if}
                       </div>
-                      <span class="shrink-0 text-right text-muted-foreground">
+                      <span
+                        class="text-sm text-muted-foreground sm:shrink-0 sm:text-right"
+                      >
                         {#if isForgotten && data.altar.usesVeteranScaling}
                           Base Lv {monster.baseLevel} → Scaled Lv {getScaledLevel(
                             monster.baseLevel,

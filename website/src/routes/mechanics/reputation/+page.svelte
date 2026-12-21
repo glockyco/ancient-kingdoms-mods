@@ -210,7 +210,7 @@
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td
                   class="py-2 pr-6 font-medium {tier.is_hostile
-                    ? 'text-red-600 dark:text-red-400'
+                    ? 'text-negative'
                     : 'text-positive'}"
                 >
                   {tier.name}
