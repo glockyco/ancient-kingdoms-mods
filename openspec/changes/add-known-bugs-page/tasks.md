@@ -3,7 +3,7 @@
 ## Evidence review
 
 - [x] 0.1 Reconcile the README with the report files, their observed builds, screenshot references and existing notes.
-- [ ] 0.2 Verify each of the 24 cited screenshots for private or suppressed information before moving it. Exclude both retired character creation images. Retain the old evidence in history.
+- [x] 0.2 Verify each of the 24 cited screenshots for private or suppressed information before moving it. Exclude both retired character creation images. Retain the old evidence in history.
 - [x] 0.3 Check the candidate separately for each report. Record current, fixed or unresolved with the supporting observation or source. Preserve the observed build when later code inspection alone supports a rule. Avoid a current warning without current support.
 
 ## 1. Defect registry and evidence
@@ -71,3 +71,9 @@ Compared the exported data for 0.10.7.4 (Steam 27455029) and its game sources wi
 | Shadowstrike | TargetDamageSkill.ApplyDamage still subtracts half the qualifying offhand bonus, rounded up, before applying the percentage. Keep the skill calculation as the single formula owner. |
 
 Distinguish historically reproduced reports from current entries in the migration ledger. Each report needs one explicit disposition. Archive resolved evidence in history, including the two Archer Shot images, rather than counting it as a live warning. A candidate source check never advances the last reproduced version.
+
+## Evidence clearance on 21 December 2026
+
+Reviewed the 24 cited frames against redactions.toml. The visible names are scratch characters, companions and game entities. Chat shows system, combat or NPC text. No private conversations, credentials, suppressed puzzles or unpublished item details were found. All 26 files have a single VP8 image chunk with no embedded metadata. Retain 22 cited frames. The two Archer Shot frames and both uncited character creation frames stay in Git history.
+
+Light of the Heavens exports as area_heal with is_pet_skill, is_mercenary_skill and is_balance_health all false. SkillExporter reads the first two flags directly from the skill. AreaHealSkill.Apply therefore uses its ordinary radius filter. A mercenary caster is a Pet and the player fails both the type and pet checks. This supports the mechanism on 27455029 without re-dating the two measured casts.

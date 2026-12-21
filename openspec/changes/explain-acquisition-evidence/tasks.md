@@ -9,9 +9,9 @@
 ## 2. Present and verify
 
 - [x] 2.0 Separate gathering events in the shared acquisition projection before changing copy. Compare like scenarios across detail and popup. Preserve a missing result as unknown and distinguish a refused attempt from a successful roll with zero reward. Cover absent, zero and bounded fishing endpoints and a zero attempt probability with a fixed reward.
-- [ ] 2.1 Label attempt and conditional reward beside their numbers on item, resource and map views. Verify zero, guaranteed, conditional and unknown branches with the Mining calculator.
-- [ ] 2.2 Generate safe contextual explanations and a linked coverage index. Test direct, indirect, unavailable, unknown and excluded fixtures across HTML, search, metadata and totals.
-- [ ] 2.3 Recheck changed evidence in the game-update workflow. Run database-backed projection checks and compare the affected static and hydrated pages in both themes.
+- [x] 2.1 Label attempt and conditional reward beside their numbers on item, resource and map views. Verify zero, guaranteed, conditional and unknown branches with the Mining calculator.
+- [x] 2.2 Generate safe contextual explanations and a linked coverage index. Test direct, indirect, unavailable, unknown and excluded fixtures across HTML, search, metadata and totals.
+- [x] 2.3 Recheck changed evidence in the game-update workflow. Run database-backed projection checks and compare the affected static and hydrated pages in both themes.
 
 ## Pack evidence on 21 December 2026
 
@@ -40,3 +40,9 @@ The first Arrow desktop scan flagged four small merchant and quest targets. The 
 On 27455029 the two arrow and four firework pack definitions have no inventory grant. All six pack-use methods are unrooted. Vendor methods award the contents directly in the model (one 100-arrow offer, eight 25-arrow offers and 28 per firework type). The sole corresponding crafting method awards 100 arrows. These counts describe the export. A merchant transaction still needs an independent observation.
 
 PackItem inherits UsableItem.CanUse. An empty required class string cannot match a named class and is not All. UIInventory checks CanUse before sending CmdUseItem, and PlayerInventory.UserCode_CmdUseItem__Int32 checks it again before use. This explains the rejected scratch grant. There is no established ordinary route to a carried instance of these six items, so the evidence does not support a warning to players about opening them. Revisit if an inventory grant appears.
+
+## Verification on 21 December 2026
+
+The public gap index matched all nine individual item projections. Gold has currency context only. Each conditional reward links to seven named containers. The build contained 4,436 HTML pages. Chromium checked the index to reward to chest path, description, Gold, Iron Ore and the Mining control with scripts off and on. Moving skill to maximum and back changed the attempt from 80 to 100 and back while the conditional reward stayed at 100. Separate fixtures cover zero, unknown and blocked outcomes.
+
+The two map selections, item and gathering pages for Iron Ore, index, Gem of Abundance, Chest of Cleric and Gold passed all 32 hydrated checks at 390 and 1440 px in dark and light with no axe violations, visible text below 14 px or viewport overflow. Static HTML is shared across themes. The project passed 1,698 tests, check, lint and the unsigned local build. The merchant purchase remains unverified.
