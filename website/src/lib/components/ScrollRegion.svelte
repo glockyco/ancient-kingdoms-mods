@@ -16,7 +16,9 @@
   let overflowing = $state(true);
   function measure(node: HTMLElement) {
     const observer = new ResizeObserver(() => {
-      overflowing = node.scrollWidth > node.clientWidth;
+      overflowing =
+        node.scrollWidth > node.clientWidth ||
+        node.scrollHeight > node.clientHeight;
     });
     observer.observe(node);
     // Intrinsic table and chart widths can change without resizing the page.
