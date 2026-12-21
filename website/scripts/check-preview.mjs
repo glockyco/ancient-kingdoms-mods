@@ -1,3 +1,4 @@
+import { checkCraftedLinks, checkMapRoundTrips } from "./check-list-links.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -1021,6 +1022,16 @@ try {
     await page.locator("#pickaxe-spelling img").first().waitFor();
   });
 
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check("Static crafted links " + viewport.width, checkCraftedLinks, {
+      viewport,
+      javaScriptEnabled: false,
+    });
+    await check("Map list round trips " + viewport.width, checkMapRoundTrips, {
+      viewport,
+      hasTouch: viewport === phone,
+    });
+  }
   await check("Items search after repeated failures", async (page) => {
     await interrupt(
       page,
