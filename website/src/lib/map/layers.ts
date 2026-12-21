@@ -20,13 +20,7 @@ import {
   type MarketStallMapEntity,
   type ShrineMapEntity,
 } from "#lib/types/map.ts";
-import {
-  badgeSize,
-  entitySize,
-  GROUP_SIZE,
-  type MarkerGroup,
-  type MarkerLayout,
-} from "./marker-layout";
+import { badgeSize, entitySize } from "./marker-layout";
 import type { ZoneFocusedData } from "./zone-filter";
 import { isAnyNpcTypeVisible } from "./visibility";
 import {
@@ -72,7 +66,6 @@ type ExtensionConstructor = new (props: any) => any;
 interface DeckModules {
   ScatterplotLayer: LayerConstructor;
   IconLayer: LayerConstructor;
-  TextLayer: LayerConstructor;
   PolygonLayer: LayerConstructor;
   LineLayer: LayerConstructor;
   TileLayer: LayerConstructor;
@@ -296,7 +289,7 @@ export interface LayerInteractionInfo {
 
 export interface LayerContext {
   filtered: ZoneFocusedData;
-  layout?: MarkerLayout;
+  enabledEntities?: ReadonlySet<AnyMapEntity>;
   visibility: LayerVisibility;
   modules: DeckModules;
   callbacks: {
@@ -343,7 +336,6 @@ export function createLayers(context: LayerContext): any[] {
   const {
     ScatterplotLayer,
     IconLayer,
-    TextLayer,
     PolygonLayer,
     LineLayer,
     TileLayer,
@@ -433,9 +425,7 @@ export function createLayers(context: LayerContext): any[] {
   // Primary point layers are defined by the registry and painted in stable z order.
   const markerLayers = MARKER_LAYER_DEFS.map((marker) => {
     const layer = marker.layer;
-    const data = context.layout
-      ? (context.layout.byMarker.get(marker.id) ?? EMPTY_SELECTION)
-      : (filtered[marker.filteredDataKey] as AnyMapEntity[]);
+    const data = filtered[marker.filteredDataKey] as AnyMapEntity[];
     const visible =
       layer.visibilityKey === null
         ? isAnyNpcTypeVisible(visibility)
@@ -940,36 +930,7 @@ export function createLayers(context: LayerContext): any[] {
     pickable: false,
   });
 
-  const groups = context.layout?.groups ?? [];
-  const groupPosition = (group: MarkerGroup) => group.position;
-  const groupCircles = new ScatterplotLayer({
-    id: "marker-groups",
-    data: groups,
-    getPosition: groupPosition,
-    getRadius: GROUP_SIZE / 2,
-    radiusUnits: "pixels",
-    stroked: true,
-    lineWidthUnits: "pixels",
-    getLineWidth: 2,
-    getLineColor: [196, 212, 237],
-    getFillColor: [22, 36, 64, 250],
-    pickable: true,
-    onHover: callbacks.onHover,
-  });
-  const groupLabels = new TextLayer({
-    id: "marker-counts",
-    data: groups,
-    getPosition: groupPosition,
-    getText: (group: MarkerGroup) => String(group.rows.length),
-    getSize: 14,
-    fontFamily: "system-ui, sans-serif",
-    fontWeight: 700,
-    getColor: [255, 255, 255],
-    pickable: false,
-    characterSet: "0123456789",
-  });
-
-  // Redraw the actual selection above count badges and filtered-out layers.
+  // Redraw the actual selection above overlapping and filtered-out layers.
   // This layer owns no picks, so it cannot make a disabled layer selectable.
   const primary = selectedEntity?.position ? [selectedEntity] : [];
   const primaryMarker = iconAtlas
@@ -1006,20 +967,15 @@ export function createLayers(context: LayerContext): any[] {
       if (!row.position) continue;
       // Ring the badge the player can actually see. Disabled layers have
       // no badge, so show the precise location with a compact hollow mark.
-      const group = context.layout?.groupByEntity.get(row);
-      const position = group?.position ?? row.position;
+      const position = row.position;
       const key = position.join(",");
       if (seen.has(key)) continue;
       seen.add(key);
       const drawn =
         row === selectedEntity ||
-        !context.layout ||
-        context.layout.singles.has(row);
-      const radius = drawn
-        ? entitySize(row) / 2 + 2
-        : group
-          ? GROUP_SIZE / 2 + 2
-          : 4;
+        !context.enabledEntities ||
+        context.enabledEntities.has(row);
+      const radius = drawn ? entitySize(row) / 2 + 2 : 4;
       data.push({ position, radius });
     }
     const base = {
@@ -1166,8 +1122,6 @@ export function createLayers(context: LayerContext): any[] {
     trapTeleportDestinationsLayer,
     teleporterDestinationsLayer,
     ...markerLayers.slice(npcMarkerLayerIndex),
-    groupCircles,
-    groupLabels,
     ...relatedRings,
     ...hoverRings,
     ...selectionRings,

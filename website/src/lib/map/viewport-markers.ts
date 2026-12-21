@@ -54,8 +54,8 @@ export function markersInViewport(
   return markerPage(markers, page);
 }
 
-// Use the same filter predicates for the accessible list and the density pass.
-// With no viewport the layout is world-anchored and stable during panning.
+// Use the same filter predicates for the accessible list and direct activation.
+// Without a viewport the same rows can be reused across pan and zoom.
 export function visibleMarkers(
   filtered: FilteredMapData,
   visibility: LayerVisibility,

@@ -1,4 +1,4 @@
-import { layoutMarkers, nearbyMarkers } from "./marker-layout";
+import { nearbyMarkers } from "./marker-layout";
 import { visibleMarkers } from "./viewport-markers";
 import { describe, expect, test } from "vitest";
 import type {
@@ -275,51 +275,51 @@ describe("direct marker activation", () => {
       null,
     );
   }
-  test("groups across spatial cell boundaries without dropping coincident placements", () => {
+  test("a covered marker stays reachable even at maximum zoom", () => {
     const rows = points([-1, 1, 1, 80]);
-    const layout = layoutMarkers(rows, 0);
-    expect(layout.groups.map((g) => g.rows.length)).toEqual([3]);
-    expect(layout.singles.has(rows[3].entity)).toBe(true);
-    expect(layoutMarkers(rows, 3).groups[0].rows).toHaveLength(3);
-    expect(layout.targets.flatMap((g) => g.rows)).toEqual(rows);
+    expect(nearbyMarkers(rows, 1, 0, 3).map((row) => row.key)).toEqual([
+      rows[1].key,
+      rows[2].key,
+    ]);
+    expect(nearbyMarkers(rows, 1, 0, 0).map((row) => row.key)).toEqual([
+      rows[1].key,
+      rows[2].key,
+      rows[0].key,
+    ]);
   });
   test("a nearby tap reaches the isolated badge, a shared gap offers both and empty space remains empty", () => {
     const rows = points([0, 40]);
-    const layout = layoutMarkers(rows, 0);
-    expect(nearbyMarkers(layout, 12, 0, 0)).toEqual([rows[0]]);
-    expect(nearbyMarkers(layout, 18, 0, 0)).toEqual(rows);
-    expect(nearbyMarkers(layout, -22, 0, 0)).toEqual([rows[0]]);
-    expect(nearbyMarkers(layout, 20, 0, 0)).toEqual(rows);
-    expect(nearbyMarkers(layout, 0, 23, 0)).toEqual([]);
-    expect(layoutMarkers(rows, -1).groups).toHaveLength(1);
-    expect(nearbyMarkers(layoutMarkers(rows, 1), 12, 0, 1)).toEqual([]);
+    const keys = (x: number, y: number, zoom = 0) =>
+      nearbyMarkers(rows, x, y, zoom).map((row) => row.key);
+    expect(keys(12, 0)).toEqual([rows[0].key]);
+    expect(keys(18, 0)).toEqual(rows.map((row) => row.key));
+    expect(keys(-22, 0)).toEqual([rows[0].key]);
+    expect(keys(20, 0)).toEqual(rows.map((row) => row.key));
+    expect(keys(0, 23)).toEqual([]);
+    expect(keys(12, 0, 1)).toEqual([]);
   });
   test.each([-2.44, -1.48, 0, 1, 3])(
     "hit margins stay circular in CSS pixels at zoom %s",
     (zoom) => {
       const rows = points([0]);
-      const layout = layoutMarkers(rows, zoom);
       for (let direction = 0; direction < 8; direction++) {
         const angle = (direction * Math.PI) / 4;
         const hit = (pixels: number) =>
           nearbyMarkers(
-            layout,
+            rows,
             (pixels * Math.cos(angle)) / 2 ** zoom,
             (pixels * Math.sin(angle)) / 2 ** zoom,
             zoom,
           );
-        expect(hit(21.9)).toEqual(rows);
+        expect(hit(21.9).map((row) => row.key)).toEqual([rows[0].key]);
         expect(hit(22.1)).toEqual([]);
       }
     },
   );
-  test("dense groups separate as the player zooms in and honor disabled layers", () => {
+  test("hits separate as the player zooms in and honor disabled layers", () => {
     const rows = points([0, 7.75]);
-    expect(layoutMarkers(rows, -2.44).groups[0].rows).toEqual(rows);
-    expect(layoutMarkers(rows, 3).singles.size).toBe(2);
-    expect(layoutMarkers(rows, 0, rows[1].entity).groups[0].position).toEqual([
-      7.75, 0,
-    ]);
+    expect(nearbyMarkers(rows, 0, 0, -2.44)).toHaveLength(2);
+    expect(nearbyMarkers(rows, 0, 0, 3)).toHaveLength(1);
     expect(
       visibleMarkers(
         createFilteredData(data({ chests: [chest("x", 0)] })),

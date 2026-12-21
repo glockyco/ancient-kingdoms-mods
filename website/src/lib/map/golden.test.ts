@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { visibleMarkers } from "./viewport-markers";
-import { layoutMarkers } from "./marker-layout";
+import { entitySize } from "./marker-layout";
 import { markerRegistry } from "./marker-registry";
 import { createFilteredData, createLayers } from "./layers";
 import {
@@ -65,7 +65,6 @@ const emptyFilteredData = {
 const deckModules = {
   ScatterplotLayer: StubLayer,
   IconLayer: StubLayer,
-  TextLayer: StubLayer,
   PolygonLayer: StubLayer,
   LineLayer: StubLayer,
   TileLayer: StubLayer,
@@ -180,8 +179,6 @@ describe("map golden invariants", () => {
       "elites",
       "fabled",
       "bosses",
-      "marker-groups",
-      "marker-counts",
       "related-highlight-outline",
       "related-highlight",
       "hover-highlight-outline",
@@ -276,20 +273,21 @@ describe("map golden invariants", () => {
     }
   });
 
-  test("rings follow the count badge and hidden results stay compact", () => {
+  test("overlapping badges keep their own positions and hidden results stay compact", () => {
     const first = npc("first", true);
     const second: NpcMapEntity = { ...first, id: "second", position: [2, 2] };
     const hidden: NpcMapEntity = { ...first, id: "hidden", position: [60, 30] };
     const filtered = { ...emptyFilteredData, notableNpcs: [first, second] };
     const visibility = { ...getDefaultLayerVisibility(), notableNpcs: true };
-    const layout = layoutMarkers(
-      visibleMarkers(filtered, visibility, emptyLevelFilter, null),
-      0,
+    const enabledEntities = new Set(
+      visibleMarkers(filtered, visibility, emptyLevelFilter, null).map(
+        (row) => row.entity,
+      ),
     );
     const layers: StubLayer[] = createLayers({
       filtered,
       visibility,
-      layout,
+      enabledEntities,
       modules: deckModules,
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
@@ -298,10 +296,14 @@ describe("map golden invariants", () => {
       selectionData: [second, first, hidden],
     });
     expect(
+      layers.some((layer) => layer.props.data === filtered.notableNpcs),
+    ).toBe(true);
+    expect(
       layers.find((l) => l.id === "selection-highlight")?.props,
     ).toMatchObject({
       data: [
-        { position: first.position, radius: 18 },
+        { position: second.position, radius: entitySize(second) / 2 + 2 },
+        { position: first.position, radius: entitySize(first) / 2 + 2 },
         { position: hidden.position, radius: 4 },
       ],
       filled: false,

@@ -2,7 +2,6 @@ export { Deck, OrthographicView } from "@deck.gl/core";
 export {
   ScatterplotLayer,
   IconLayer,
-  TextLayer,
   PolygonLayer,
   LineLayer,
   BitmapLayer,

@@ -53,11 +53,7 @@
     boundsFromOverrideGroups,
     createInitialViewState,
   } from "#lib/map/initial-view.ts";
-  import {
-    layoutMarkers,
-    nearbyMarkers,
-    zoomBand,
-  } from "#lib/map/marker-layout.ts";
+  import { nearbyMarkers } from "#lib/map/marker-layout.ts";
   import { markerGesture } from "#lib/map/interaction.ts";
   import {
     markersInViewport,
@@ -307,7 +303,9 @@
   const enabledMarkers = $derived(
     visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
   );
-  const band = $derived(zoomBand(currentViewState.zoom));
+  const enabledEntities = $derived(
+    new Set(enabledMarkers.map((row) => row.entity)),
+  );
   let localMarkers = $state.raw<ViewportMarker[] | null>(null);
   let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
@@ -380,9 +378,6 @@
   // primary pin or placement-specific decorations.
   const primaryPlacement = $derived(
     pickedPlacement || selectionData.length === 1 ? selectedEntity : null,
-  );
-  const layout = $derived(
-    layoutMarkers(enabledMarkers, band, primaryPlacement),
   );
 
   // Whether the selection has anything on the map to focus on. This is the
@@ -476,7 +471,7 @@
 
     const layers = createLayers({
       filtered: zoneFocusedData,
-      layout,
+      enabledEntities,
       visibility: layerVisibility,
       modules: deckModules,
       callbacks: {
@@ -502,7 +497,7 @@
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function handleHover(info: any) {
-    if (info.object && info.layer?.id !== "marker-groups") {
+    if (info.object) {
       hoveredEntity = info.object as AnyMapEntity;
       hoverX = info.x;
       hoverY = info.y;
@@ -532,7 +527,7 @@
     if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return;
     const viewport = deckInstance.getViewports()[0];
     const [worldX, worldY] = viewport.unproject([x, y]);
-    const rows = nearbyMarkers(layout, worldX, worldY, viewport.zoom);
+    const rows = nearbyMarkers(enabledMarkers, worldX, worldY, viewport.zoom);
     if (rows.length) {
       if (rows.length === 1) selectMapMarker(rows[0].entity);
       else void openNearby(rows);
@@ -1057,7 +1052,7 @@
         const initialZoneFocusedData = createZoneFocusedData(filteredData!);
         const layers = createLayers({
           filtered: initialZoneFocusedData,
-          layout,
+          enabledEntities,
           visibility: layerVisibility,
           modules: deckModules,
           callbacks: {
@@ -1318,9 +1313,9 @@
 >
   <h1 class="sr-only">Ancient Kingdoms Interactive Map</h1>
   <p id="map-keyboard-help" class="sr-only">
-    Numbers group nearby markers. Choose a number to browse or zoom. Use arrow
-    keys to pan and plus or minus to zoom. Open Markers in view to browse and
-    select visible markers with the keyboard.
+    Select overlapping icons to choose a location or zoom in. Use arrow keys to
+    pan and plus or minus to zoom. Open Markers in view to browse and select
+    visible markers with the keyboard.
   </p>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -1427,7 +1422,7 @@
               class="min-h-10 underline"
               onclick={zoomToNearby}
             >
-              Zoom to group
+              Zoom to locations
             </button>
           {:else if viewportMarkers.total > 0}
             {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
