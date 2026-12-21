@@ -523,3 +523,10 @@ describe("indexed content", () => {
     expect(named).toBeUndefined();
   });
 });
+
+test("evidence pages can be found through the player search index", () => {
+  expect(search("bug").map((doc) => doc.href)).toContain("/known-bugs");
+  expect(search("source coverage").map((doc) => doc.href)).toContain(
+    "/source-coverage",
+  );
+});

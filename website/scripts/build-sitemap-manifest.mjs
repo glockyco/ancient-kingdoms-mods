@@ -1,3 +1,4 @@
+import { gameBugs } from "../src/lib/data/game-bugs.ts";
 import { coverageIndex, sourceNote } from "../src/lib/acquisition/coverage.ts";
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -715,6 +716,13 @@ export async function computeHashes() {
     addHash("/mods/changelog", {
       source: fileHash("src/routes/mods/changelog/+page.svelte"),
       releases: fileHash("mod-downloads.json"),
+    });
+    addHash("/known-bugs", {
+      source: fileHash("src/routes/known-bugs/+page.svelte"),
+      gameBugs,
+      screenshots: Object.values(gameBugs).flatMap((bug) =>
+        bug.images.map(([file]) => fileHash(`static/game-bugs/${file}.webp`)),
+      ),
     });
     addHash("/source-coverage", {
       source: fileHash("src/routes/source-coverage/+page.svelte"),

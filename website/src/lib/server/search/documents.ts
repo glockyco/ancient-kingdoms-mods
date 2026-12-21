@@ -579,6 +579,11 @@ function pageDocs(): IndexedDoc[] {
       "/source-coverage",
       "unknown unresolved sources possible chest rewards",
     ),
+    page(
+      "Known Bugs",
+      "/known-bugs",
+      "bug game defects workarounds screenshots",
+    ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),
   );

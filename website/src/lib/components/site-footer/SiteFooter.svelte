@@ -26,6 +26,7 @@
     { label: "Classes", href: "/classes" },
     { label: "Zones", href: "/zones" },
     { label: "Professions", href: "/professions" },
+    { label: "Known Bugs", href: "/known-bugs" },
     { label: "About", href: "/about" },
   ];
   const projectLinks = [
