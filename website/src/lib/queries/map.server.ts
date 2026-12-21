@@ -239,17 +239,15 @@ function appendEventMonsterMarkers(
   const altarMethods = new Map<string, MethodView[]>();
   for (const method of model.methodViews.values()) {
     if (method.kind !== "kill" || !method.rooted) continue;
-    const event = method.detail.event_kind;
-    if (
-      typeof method.detail.parent_monster_spawn_id !== "string" &&
-      event !== "altar_final"
-    )
+    // A wave can be mapped even when its monsters award no loot.
+    const altarWave = typeof method.detail.altar_id === "string";
+    if (typeof method.detail.parent_monster_spawn_id !== "string" && !altarWave)
       continue;
     const monsterId = String(method.detail.monster_id);
     const definition = definitions.get(monsterId);
     if (!definition)
       throw new Error(`Missing monster marker definition: ${monsterId}`);
-    if (event === "altar_final") {
+    if (altarWave) {
       const methods = altarMethods.get(monsterId) ?? [];
       methods.push(method);
       altarMethods.set(monsterId, methods);
