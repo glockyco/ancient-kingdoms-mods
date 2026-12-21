@@ -495,8 +495,11 @@ function chance(
     toolSuccessBonus: pickaxeSuccessBonus,
   };
   const dropRate =
-    targetChance(results(model, method, assumptions, neededItemId), itemId) ??
-    0;
+    targetChance(
+      results(model, method, assumptions, neededItemId),
+      itemId,
+      method.kind === "gather" ? "attempt" : undefined,
+    ) ?? 0;
   const fatecharmDropRate = method.probabilityFactors.includes("fatecharm")
     ? (targetChance(
         results(

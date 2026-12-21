@@ -1,7 +1,15 @@
 import Database from "better-sqlite3";
 import { expect, test } from "vitest";
 import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
-import { getItemSources } from "./item-sources";
+import {
+  BASELINE_ASSUMPTIONS,
+  calculateMethodProbabilities,
+} from "#lib/acquisition/rules.ts";
+import {
+  getItemSources,
+  loadItemSourceModel,
+  itemProbability,
+} from "./item-sources";
 import { getItemUsages } from "./item-usages";
 
 test("seasonal sources carry drop, quest and containing-pack seasons", async () => {
@@ -102,6 +110,57 @@ test("seasonal shop and currency uses share projected offer seasons", async () =
       "christmas",
       "halloween",
     ]);
+  } finally {
+    db.close();
+  }
+});
+
+test("a successful harvest has its own odds even when a tool is missing or the skill floor blocks attempts", async () => {
+  const db = new Database(DB_SOURCE_PATH, { readonly: true });
+  try {
+    const model = await loadItemSourceModel(db, [
+      "iron_ore",
+      "draconium_ore",
+      "black_pearl",
+    ]);
+    function mining(id: string, toolQuality: number | null) {
+      const method = [...model.methodViews.values()].find(
+        (m) => m.kind === "gather" && m.detail.resource_id === id,
+      )!;
+      return calculateMethodProbabilities(
+        model.rows,
+        model.methods.get(method.methodId)!,
+        method.detail,
+        {
+          assumptions: {
+            ...BASELINE_ASSUMPTIONS,
+            professionFraction: 0,
+            toolQuality,
+          },
+        },
+      );
+    }
+    const iron = mining("iron_ore", 0);
+    expect(itemProbability(iron, "iron_ore", "attempt")).toBeCloseTo(0.8);
+    expect(itemProbability(iron, "iron_ore", "successful_gather")).toBe(1);
+    const missing = mining("iron_ore", null);
+    expect(itemProbability(missing, "iron_ore", "attempt")).toBeNull();
+    expect(itemProbability(missing, "iron_ore", "successful_gather")).toBe(1);
+    const blocked = mining("draconium_ore", 0);
+    expect(itemProbability(blocked, "draconium_ore", "attempt")).toBe(0);
+    expect(itemProbability(blocked, "black_pearl", "attempt")).toBe(0);
+    const conditional = itemProbability(
+      blocked,
+      "black_pearl",
+      "successful_gather",
+    )!;
+    expect(conditional).toBeGreaterThan(0);
+    expect(conditional).toBeLessThan(1);
+    const qualified = mining("draconium_ore", 4);
+    expect(itemProbability(qualified, "black_pearl", "attempt")).toBeCloseTo(
+      conditional * 0.2,
+      10,
+    );
   } finally {
     db.close();
   }

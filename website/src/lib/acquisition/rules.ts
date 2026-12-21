@@ -602,6 +602,9 @@ export function calculateMethodProbabilities(
       : 1;
   }
   const outer = outerSuccess();
+  const harvest =
+    method.kind === "gather" &&
+    (method.rule_id === "mining" || method.rule_id === "herbalism");
   let secondarySurvival: number | null = 1;
   if (method.kind === "gather") {
     const primary = outputs.find((output) => {
@@ -975,13 +978,12 @@ export function calculateMethodProbabilities(
           method.kind === "quest_complete" &&
           targetOutputs.length > 0 &&
           targetOutputs.every((output) => output.condition_slot !== null);
-        const perAttempt =
-          outer === null ||
-          secondarySurvival === null ||
-          questUnknown(entries) ||
-          conditional
+        const reward =
+          secondarySurvival === null || questUnknown(entries) || conditional
             ? null
-            : chance * outer * secondarySurvival;
+            : chance * secondarySurvival;
+        const perAttempt =
+          outer === null || reward === null ? null : outer * reward;
         const delivery =
           targetOutputs.find((output) => output.delivery !== "quest_progress")
             ?.delivery ?? "inventory";
@@ -992,6 +994,13 @@ export function calculateMethodProbabilities(
           "at_least_one",
           binding.event as ProbabilityResult["event"],
         );
+        if (harvest)
+          emit(
+            { kind: "item", itemId, delivery },
+            "successful_gather",
+            reward,
+            reward,
+          );
       }
     }
   }
@@ -1026,7 +1035,8 @@ export function calculateMethodProbabilities(
         : quantity.kind === "range" && quantity.max !== null
           ? (quantity.min + quantity.max) / 2
           : null;
-    let probability: number | null = method.kind === "world_chest" ? 1 : outer;
+    let probability: number | null =
+      method.kind === "world_chest" || harvest ? 1 : outer;
     if (
       output.yield_rule === "all_carried" ||
       (output.condition_slot !== null &&
@@ -1065,6 +1075,11 @@ export function calculateMethodProbabilities(
       )
         probability = 0;
     }
+    // Evaluate the reward before the attempt roll. A blocked or unknown
+    // attempt cannot supply a denominator for conditional odds.
+    const reward = probability;
+    if (harvest)
+      probability = reward === null || outer === null ? null : reward * outer;
     emitAward(
       target,
       probability,
@@ -1072,6 +1087,14 @@ export function calculateMethodProbabilities(
       quantity.kind === "exact" ? "fixed_units" : "range",
       method.kind === "gather" || method.kind === "recipe" ? "attempt" : event,
     );
+    if (harvest)
+      emit(
+        target,
+        "successful_gather",
+        reward,
+        reward === null || expected === null ? null : reward * expected,
+        quantity.kind === "exact" ? "fixed_units" : "range",
+      );
     existing.add(key);
   }
   return Object.freeze(results);

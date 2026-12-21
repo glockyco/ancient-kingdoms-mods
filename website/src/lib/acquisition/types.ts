@@ -603,6 +603,7 @@ export interface ProbabilityResult {
     | "successful_hook"
     | "cast"
     | "attempt"
+    | "successful_gather"
     | "successful_opening"
     | "opening"
     | "parent_award"
