@@ -174,7 +174,7 @@
 {#snippet stepTitle(n: number, title: string)}
   <div class="flex items-center gap-2.5">
     <span
-      class="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold text-foreground"
+      class="flex size-6 shrink-0 items-center justify-center rounded-full border text-sm font-semibold text-foreground"
     >
       {n}
     </span>
@@ -186,7 +186,7 @@
   {#if r.reason}
     <span class="whitespace-nowrap" title={r.reason}>
       <span
-        class="font-semibold text-emerald-400 underline decoration-dotted underline-offset-4"
+        class="font-semibold text-emerald-800 dark:text-emerald-300 underline decoration-dotted underline-offset-4"
       >
         {r.value}
       </span>
@@ -194,7 +194,11 @@
     </span>
   {:else}
     <span class="whitespace-nowrap">
-      <span class="font-semibold tabular-nums text-emerald-400">{r.value}</span>
+      <span
+        class="font-semibold tabular-nums text-emerald-800 dark:text-emerald-300"
+      >
+        {r.value}
+      </span>
       <span class="text-sm text-muted-foreground">
         {r.value === "+1" ? "point" : "points"}
         {r.unit}
@@ -210,11 +214,14 @@
       <li class="flex gap-2.5">
         {#if group.kind === "ok"}
           <Check
-            class="mt-0.5 size-4 shrink-0 text-emerald-400"
+            class="mt-0.5 size-4 shrink-0 text-emerald-800 dark:text-emerald-300"
             aria-hidden="true"
           />
         {:else if group.kind === "no"}
-          <X class="mt-0.5 size-4 shrink-0 text-rose-400" aria-hidden="true" />
+          <X
+            class="mt-0.5 size-4 shrink-0 text-rose-800 dark:text-rose-300"
+            aria-hidden="true"
+          />
         {:else}
           <Info
             class="mt-0.5 size-4 shrink-0 text-muted-foreground"
@@ -240,7 +247,7 @@
       {#each method.steps as step, index (step.text)}
         <li class="flex gap-3 text-sm text-muted-foreground">
           <span
-            class="flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold text-foreground"
+            class="flex size-5 shrink-0 items-center justify-center rounded-full border text-sm font-semibold text-foreground"
           >
             {index + 1}
           </span>
@@ -254,7 +261,7 @@
       {#each method.notes as note (note)}<p>{note}</p>{/each}
       {#if method.link}
         <p>
-          <a href={method.link.href} class="text-blue-400 hover:underline">
+          <a href={method.link.href} class="reference-link">
             {method.link.text}
           </a>
         </p>
@@ -262,7 +269,7 @@
     </div>
     <div class="flex items-center gap-3 border-t bg-muted/30 px-5 py-3">
       <span
-        class="hidden text-xs font-medium tracking-wide text-muted-foreground uppercase sm:inline"
+        class="hidden text-sm font-medium tracking-wide text-muted-foreground uppercase sm:inline"
       >
         Reward
       </span>
@@ -308,7 +315,7 @@
             {#if shrine.x !== null}
               <a
                 href={entityRegistry.virtue_shrine.detailHref(shrine.id)}
-                class="inline-flex shrink-0 items-center gap-1 text-sm text-blue-400 hover:underline"
+                class="inline-flex shrink-0 items-center gap-1 text-sm reference-link"
               >
                 <MapPin class="size-4" aria-hidden="true" />Map
               </a>
@@ -333,19 +340,19 @@
           ? VIRTUE_TONES[virtue.id].soft
           : 'bg-card'}"
       >
-        <p class="text-xs text-muted-foreground">Rank {rank.rank}</p>
+        <p class="text-sm text-muted-foreground">Rank {rank.rank}</p>
         <p class="font-semibold text-foreground">{rankName(rank)}</p>
         <p
           class="mt-2 text-lg font-semibold {effect.negative
-            ? 'text-rose-400'
+            ? 'text-rose-800 dark:text-rose-300'
             : VIRTUE_TONES[virtue.id].text}"
         >
           {effect.value}
         </p>
-        {#if effect.extra}<p class="text-xs text-muted-foreground">
+        {#if effect.extra}<p class="text-sm text-muted-foreground">
             {effect.extra}
           </p>{/if}
-        <p class="mt-1 text-xs tabular-nums text-muted-foreground">
+        <p class="mt-1 text-sm tabular-nums text-muted-foreground">
           {formatNumber(rank.points)} points
         </p>
       </li>
@@ -392,7 +399,7 @@
           <div class="min-w-0">
             <a
               href="/monsters/{quarry.id}"
-              class="block truncate font-medium text-blue-400 hover:underline"
+              class="block truncate font-medium reference-link"
             >
               {quarry.name}
             </a>
@@ -401,9 +408,9 @@
             </p>
           </div>
           <span
-            class="ml-auto rounded px-1.5 py-0.5 text-xs font-medium {quarry.is_boss
-              ? 'bg-amber-500/15 text-amber-400'
-              : 'bg-sky-500/15 text-sky-400'}"
+            class="ml-auto rounded px-1.5 py-0.5 text-sm font-medium {quarry.is_boss
+              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+              : 'bg-sky-500/15 text-sky-800 dark:text-sky-300'}"
           >
             {quarry.is_boss ? "Boss" : "Elite"}
           </span>
@@ -421,7 +428,7 @@
         <li class="rounded-lg border bg-card px-3 py-2.5">
           <a
             href="/zones/{escort.zone_id}"
-            class="block font-medium text-blue-400 hover:underline"
+            class="block font-medium reference-link"
           >
             {escort.zone_name}
           </a>

@@ -195,14 +195,11 @@
               ? ", and "
               : ", "}{/if}<a
             href="/zones/{region.zone_id}"
-            class="text-blue-600 hover:underline dark:text-blue-400"
+            class="reference-link"
           >
             {region.zone_name}
           </a>{/each}. Events in the
-        <a
-          href="/zones/northern_wastes"
-          class="text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <a href="/zones/northern_wastes" class="reference-link">
           Northern Wastes
         </a>
         and city invasions only happen while a level 35 or higher player is online.
@@ -355,11 +352,11 @@
                 <td class="p-3">
                   <a
                     href="/zones/{region.zone_id}"
-                    class="whitespace-nowrap text-blue-600 hover:underline dark:text-blue-400"
+                    class="whitespace-nowrap reference-link"
                   >
                     {region.zone_name}
                   </a>{#if needsLevel35Player(region.zone_number)}<span
-                      class="block text-xs"
+                      class="block text-sm"
                     >
                       Needs a level 35 or higher player online
                     </span>{/if}
@@ -370,13 +367,13 @@
                 <td class="p-3">
                   {#each data.huntTargets.filter((target) => target.region_zone_id === region.zone_id) as target (target.monster_id)}
                     {@const players = huntPlayers(target.max_players)}
-                    <span class="block whitespace-nowrap">
+                    <span class="block whitespace-nowrap min-h-6">
                       <a
                         href="/monsters/{target.monster_id}"
-                        class="text-blue-600 hover:underline dark:text-blue-400"
+                        class="reference-link"
                       >
                         {target.monster_name}
-                      </a>{#if players}<span class="ml-1 text-xs">
+                      </a>{#if players}<span class="ml-1 text-sm">
                           ({players})
                         </span>{/if}
                     </span>
@@ -385,7 +382,7 @@
                 <td class="p-3 whitespace-nowrap">
                   {#if region.cooking_city_name}<a
                       href="#invasion-{region.cooking_city}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
+                      class="reference-link"
                     >
                       {region.cooking_city_name}
                     </a>{:else}—{/if}
@@ -483,7 +480,7 @@
                     {invasion.city_name}
                   </span><a
                     href="/zones/{invasion.zone_id}"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="reference-link"
                   >
                     {invasion.zone_name}
                   </a>
@@ -492,7 +489,7 @@
                 <td class="p-3">
                   {#if invasion.reward_faction_id && invasion.reward_faction_name}<a
                       href="/factions/{invasion.reward_faction_id}"
-                      class="text-blue-600 hover:underline dark:text-blue-400"
+                      class="reference-link"
                     >
                       {invasion.reward_faction_name}
                     </a>{:else}None{/if}

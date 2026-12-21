@@ -288,10 +288,7 @@
       <div class="flex gap-1.5">
         <dt class="text-muted-foreground">Class</dt>
         <dd>
-          <a
-            href="/classes/{pet.classLink.class_id}"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/classes/{pet.classLink.class_id}" class="reference-link">
             {cls}
           </a>
         </dd>
@@ -304,10 +301,7 @@
         <dt class="text-muted-foreground">Races</dt>
         <dd>
           {races.join(" · ")}
-          <a
-            href="/mechanics/mercenary-stats"
-            class="ml-1 text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/mercenary-stats" class="ml-1 reference-link">
             Race Odds and Stat Ranges
           </a>
         </dd>
@@ -394,10 +388,7 @@
         </dl>
         <p class="text-sm text-muted-foreground">
           Ranges include all available races and hire bonuses, but not gear.
-          <a
-            href="/mechanics/mercenary-stats"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/mercenary-stats" class="reference-link">
             Compare the races
           </a>.
         </p>
@@ -427,10 +418,7 @@
         </dl>
         <p class="text-sm text-muted-foreground">
           These limits and prices apply to every class.
-          <a
-            href="/mercenaries#how-it-works"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mercenaries#how-it-works" class="reference-link">
             Hiring, orders, and resurrection
           </a>.
         </p>
@@ -510,10 +498,7 @@
             <p class="mt-1 text-sm">
               Gains one rank per 5 character levels and per 10 total veteran
               points, up to each skill's maximum.
-              <a
-                href="/mercenaries#skill-ranks"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/mercenaries#skill-ranks" class="reference-link">
                 How Skill Ranks Grow
               </a>
             </p>
@@ -545,10 +530,7 @@
             <p>
               Each total veteran point adds 1 to base Attack Power and Spell
               Power.
-              <a
-                href="/mercenaries#how-it-works"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/mercenaries#how-it-works" class="reference-link">
                 Veteran Bonuses Shared by All Mercenaries
               </a>
             </p>
@@ -573,10 +555,7 @@
           <!-- Source: server-scripts/NecromancerMercenarySummons.cs:NeedsCompanion,SummonCompanion; MercenarySummonSkill.cs:UsesReaper,GetPrefab — the mercenary keeps one companion, chosen by the player's level. -->
           <p>
             The mercenary uses
-            <a
-              href="/skills/{summon.skill_id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/skills/{summon.skill_id}" class="reference-link">
               {summon.skill_name}
             </a>
             to keep one undead companion beside it. Your level decides which one.
@@ -602,7 +581,7 @@
                   <td class="py-2 pr-4">
                     <a
                       href={petHref(companion.id, false)}
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       {companion.name}
                     </a>
@@ -678,10 +657,7 @@
                     : ''}"
                 >
                   <td class="py-2 pr-4">
-                    <a
-                      href="/skills/{skill.id}"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/skills/{skill.id}" class="reference-link">
                       {skill.name}
                     </a>
                   </td>
@@ -694,25 +670,16 @@
           <!-- Source: server-scripts/BardMercenarySkills.cs:MaximumCombatSongs,CanUseFinalCadence,NextAttackSkill -->
           <ul class="list-disc space-y-1 pl-5">
             <li>
-              <a
-                href="/skills/{cadence.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/skills/{cadence.id}" class="reference-link">
                 {cadence.name}
               </a> needs level 50 and every combat song active.
             </li>
             <li>
               Its attack priority is {cadence.name}, then
-              <a
-                href="/skills/{strike.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/skills/{strike.id}" class="reference-link">
                 {strike.name}
               </a>, then
-              <a
-                href="/skills/{slash.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
-              >
+              <a href="/skills/{slash.id}" class="reference-link">
                 {slash.name}
               </a>.
             </li>
@@ -740,10 +707,7 @@
           <!-- Source: server-scripts/Combat.cs:1616-1627,1602-1623 — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
           <p>
             From level {DEATH_SAVE_MIN_LEVEL},
-            <a
-              href="/skills/{deathSave.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/skills/{deathSave.id}" class="reference-link">
               {deathSave.name}
             </a>
             saves the mercenary from a lethal hit and briefly makes it invulnerable
@@ -828,16 +792,13 @@
           <li>
             <a
               href="/classes/{pet.classLink.class_id}#equipment"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
+              class="reference-link"
             >
               {cls} gear
             </a> only.
           </li>
           <li>
-            <a
-              href="/mercenaries#equipment"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            <a href="/mercenaries#equipment" class="reference-link">
               Shared Equipment Rules
             </a>
           </li>
@@ -866,12 +827,7 @@
           <Info />
           <p>
             Besides these skills, it disarms traps near you automatically.
-            <a
-              href="/traps"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              Traps
-            </a>
+            <a href="/traps" class="reference-link"> Traps </a>
           </p>
         </Alert>
       {/if}
@@ -888,10 +844,7 @@
       <!-- Source: server-scripts/Npc.cs:1929-1940 — recruiters serve players from level 10. -->
       <p class="mb-3 text-sm text-muted-foreground">
         Hire this class at any recruiter from level 10.
-        <a
-          href="/mercenaries#how-it-works"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mercenaries#how-it-works" class="reference-link">
           Hiring, Commands, and Resurrection
         </a>
       </p>

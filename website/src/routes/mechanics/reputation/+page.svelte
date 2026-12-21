@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { honestyGainBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -89,12 +90,7 @@
 {#snippet honesty()}
   <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — Honesty raises positive gains, rounded, and leaves losses alone. -->
   An active
-  <a
-    href={virtueHref("honesty")}
-    class="text-blue-600 dark:text-blue-400 hover:underline"
-  >
-    Honesty
-  </a>
+  <a href={virtueHref("honesty")} class="reference-link"> Honesty </a>
   blessing adds {bonusRange(honestyGainBonus)} to the gain, rounded.
 {/snippet}
 
@@ -143,7 +139,7 @@
             <div class="min-w-0">
               <a
                 href="/factions/{faction.id}"
-                class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                class="font-medium reference-link"
               >
                 {faction.name}
               </a>
@@ -176,26 +172,26 @@
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UIFactions.cs:78,88,84,80,82,150-154,142-146,159-162,86,136-138,126-130,90,118-122,110-114,94-98,101-106 — adaptTextFaction maps standing to a tier label. -->
-      <div class="overflow-x-auto">
-        <div class="min-w-[640px]">
+      <ScrollRegion label="Reputation bands">
+        <div class="min-w-max">
           <div
-            class="flex h-9 overflow-hidden rounded border border-border text-center text-xs"
+            class="flex h-9 overflow-hidden rounded border border-border text-center text-sm"
           >
             {#each data.tiers as tier, i (tier.id)}
               <div
-                class="flex flex-1 items-center justify-center {TIER_BANDS[
+                class="flex flex-1 items-center justify-center whitespace-nowrap {TIER_BANDS[
                   i
                 ]} {i === 3 ? 'border-l-2 border-border' : ''}"
               >
-                <span class="truncate px-1 font-medium text-foreground">
+                <span class="px-2 font-medium text-foreground">
                   {tier.name}
                 </span>
               </div>
             {/each}
           </div>
         </div>
-      </div>
-      <div class="overflow-x-auto">
+      </ScrollRegion>
+      <ScrollRegion label="Tier thresholds">
         <table class="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -224,16 +220,13 @@
                 <td class="py-2">
                   <!-- Source: server-scripts/UIHousing.cs:Start; server-scripts/PlayerQuests.cs:144-156; server-scripts/UIFactions.cs:adaptTextFaction — house and quest requirements use total points, while the panel shows tier progress. Source: website/data/compendium.db:houses.faction_required, quests.faction_requirements — houses require 21,000 and Trial of the Ancients requires 21,000 with Elven Kingdom. -->
                   {#if tier.id === 5}
-                    <a
-                      href="/mechanics/housing"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
+                    <a href="/mechanics/housing" class="reference-link">
                       Houses
                     </a>
                     at 21&#8239;000.
                     <a
                       href="/quests/29_trial_of_the_ancients"
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="reference-link"
                     >
                       Trial of the Ancients
                     </a>
@@ -249,7 +242,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p>Each table entry is the minimum for its tier.</p>
       <!-- Source: server-scripts/UIFactions.cs:adaptTextFaction — Neutral through Revered display whole points above the tier start, out of the tier's span. -->
       <p>
@@ -261,10 +254,7 @@
       <!-- Source: server-scripts/Npc.cs:1750; PlayerQuests.cs:144-156; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
       <p>
         Quests may require reputation with a faction other than their quest
-        giver's. See <a
-          href="#unlocks"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        giver's. See <a href="#unlocks" class="reference-link">
           reputation requirements
         </a> for access to quests and services.
       </p>
@@ -285,7 +275,7 @@
         Reputation gains depend on the monster's level, maximum Hit Points, and
         rank. Losses depend only on level and rank.
       </p>
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Reputation by monster rank">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -318,14 +308,11 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db monsters.avatar_of_water — its kill applies both faction lists. -->
       <p>
         <span class="block">
-          <a
-            href="/monsters/avatar_of_water"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/monsters/avatar_of_water" class="reference-link">
             Avatar of Water
           </a> is a level 56 boss with 800&#8239;000 maximum Hit Points. Killing it
           raises your reputation with Elven Kingdom, Children of Illithor, and Army
@@ -335,10 +322,7 @@
       <Calculation calculation={reputationExample(56, 800_000)} />
       <!-- Source: server-scripts/Monster.cs:OnDeath — each nearby party player receives the full faction change. -->
       <p>
-        Each <a
-          href="/mechanics/party#shared-rewards"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Each <a href="/mechanics/party#shared-rewards" class="reference-link">
           nearby party player
         </a> receives the full reputation gain or loss from the kill.
       </p>
@@ -359,10 +343,7 @@
       <ul class="list-disc space-y-2 pl-5">
         {#each data.notableNpcs as npc (npc.id)}
           <li>
-            Killing <a
-              href="/npcs/{npc.id}"
-              class="text-blue-600 dark:text-blue-400 hover:underline"
-            >
+            Killing <a href="/npcs/{npc.id}" class="reference-link">
               {npc.name}
             </a>, a Notable NPC, raises your reputation with {#each npc.improveFactions as faction, i (faction.id)}{i ===
               0
@@ -373,7 +354,7 @@
                     : " and "
                   : ", "}<a
                 href="/factions/{faction.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 {faction.name}
               </a>{/each}{#each npc.decreaseFactions as faction, i (faction.id)}{i ===
@@ -385,7 +366,7 @@
                     : " and "
                   : ", "}<a
                 href="/factions/{faction.id}"
-                class="text-blue-600 dark:text-blue-400 hover:underline"
+                class="reference-link"
               >
                 {faction.name}
               </a>{/each}.
@@ -394,10 +375,7 @@
       </ul>
       <Calculation calculation={npcReputation()} />
       <p>
-        Each <a
-          href="/mechanics/party#shared-rewards"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        Each <a href="/mechanics/party#shared-rewards" class="reference-link">
           nearby party player
         </a> receives the full reputation change from an NPC kill.
       </p>
@@ -405,7 +383,7 @@
       <p>
         Turn off Protect NPCs in Settings to attack a <a
           href="/mechanics/combat#targets"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
+          class="reference-link"
         >
           friendly
         </a> NPC. You can fight back without changing the setting if the NPC targets
@@ -431,10 +409,7 @@
         <span class="block">{@render honesty()}</span>
       </p>
       <p>
-        <a
-          href="/professions/adventuring"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/professions/adventuring" class="reference-link">
           Adventurer quests
         </a> give no reputation.
       </p>
@@ -454,10 +429,7 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/RegionalEvents.cs:GrantInvasionReputation — every player who earns the defense reward gains the invasion's faction reward through ApplyVirtueFactionGain. -->
       <p>
-        <a
-          href="/mechanics/regional-events#invasions"
-          class="text-blue-600 dark:text-blue-400 hover:underline"
-        >
+        <a href="/mechanics/regional-events#invasions" class="reference-link">
           Regional Events
         </a>
         lists each city's faction. {@render honesty()}
@@ -512,12 +484,7 @@
       <ul class="list-disc space-y-2 pl-5">
         <li>
           <!-- Source: server-scripts/Npc.cs:InteractNpc; server-scripts/UIFactions.cs:adaptTextFaction — faction vendors require 15,000 total points, shown as Friendly 14,000 / 20,000. -->
-          <a
-            href="/npcs"
-            class="font-bold text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Faction vendors
-          </a>
+          <a href="/npcs" class="font-bold reference-link"> Faction vendors </a>
           require 15&#8239;000 reputation (Friendly 14&#8239;000 / 20&#8239;000 in
           the faction panel).
         </li>
@@ -528,10 +495,7 @@
         </li>
         <li>
           <!-- Source: server-scripts/UIHousing.cs:Start; server-scripts/UIFactions.cs:adaptTextFaction — house purchase checks faction reputation, and Honored begins at 21,000. Source: website/data/compendium.db:houses.faction_required — all nine houses require 21,000. -->
-          <a
-            href="/mechanics/housing"
-            class="font-bold text-blue-600 dark:text-blue-400 hover:underline"
-          >
+          <a href="/mechanics/housing" class="font-bold reference-link">
             Houses
           </a> each require 21&#8239;000 reputation with their own faction (Honored
           0 / 200&#8239;000 in the faction panel).
@@ -554,7 +518,7 @@
         <span class="block">
           NPC prices include a <a
             href="/mechanics/character#attributes"
-            class="text-blue-600 dark:text-blue-400 hover:underline"
+            class="reference-link"
           >
             Charisma discount
           </a>.
