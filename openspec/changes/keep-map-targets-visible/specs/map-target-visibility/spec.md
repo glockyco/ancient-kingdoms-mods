@@ -29,9 +29,15 @@ A crowded overview SHALL draw every enabled marker at its own coordinates with i
 
 #### Scenario: Neighboring or coincident map locations
 
-- **WHEN** a press falls inside multiple visible badge footprints or ambiguous outer margins at any zoom
-- **THEN** the marker list offers the matching enabled locations and a zoom action without replacing any markers with counts
-- **AND** choosing a location opens its own details while dismissing the list preserves the current selection
+- **WHEN** a press falls on overlapping marker icons
+- **THEN** the topmost marker at the pressed pixel opens directly with no intermediate list
+- **AND** zooming in exposes nearby placements while the separately opened keyboard list retains all eligible locations
+
+#### Scenario: Shared margins
+
+- **WHEN** a press misses the painted icons but falls inside two extended hit areas
+- **THEN** the nearest eligible center wins with paint priority breaking ties
+- **AND** a press outside all hit areas cannot activate a nearby point
 
 #### Scenario: First touch near an isolated icon
 

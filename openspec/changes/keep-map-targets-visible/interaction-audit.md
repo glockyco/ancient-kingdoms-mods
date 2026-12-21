@@ -49,10 +49,16 @@ The observations above describe the previous release. On the local branch, isola
 
 On the build from this trial, a scripted 40-step mouse drag at the overview sampled requestAnimationFrame intervals in Chromium. At 1440×900, 114 intervals had median 16.7 ms, p95 16.8 ms and maximum 33.4 ms. At 390×844, 39 intervals had median and p95 16.7 ms and maximum 16.8 ms. Both moved the camera without selection. These are browser callbacks during a short gesture, not a count of frames delivered by a physical display.
 
-## Retain category colors at every zoom
+## Individual colors with a location chooser (chooser superseded)
 
 The player review rejected the count treatment because it obscured category colors. Keep all eligible rows in the point layers at their true coordinates and preserve the selected symbol above its neighbors. Overlap is an intentional tradeoff. Resolve ambiguity only at the press location. A single painted hit takes precedence over extra margins. Several painted hits open the location list, ordered by proximity and paint priority. Empty space outside the margins leaves point selection alone. Selection outlines follow individual positions. Hidden secondary sources keep their compact marks.
 
 The earlier count distributions, screen captures and timing measurements describe the discarded trial.
 
 On the revised Worker build, Chromium passed the overlap list, zoom to locations, pan or pinch without activation, off-center selection and compact or desktop controls at 320×568, 390×844, 844×390, 767×900, 768×1024, 769×900, 1024×768 and 1440×900. The tablet used light mode. A real Chromium 200% zoom check passed. The Grukk center at −2.44 offered Grukk, Karnok and Urzak, with their own category colors and coordinates. WebKit exercised Grukk, Karnok, Escape, Back and Forward at 390 and 1440. A transient tile error during WebKit navigation did not recur on a traced repeat. Physical-device checks remain outstanding.
+
+## Current interaction after player review
+
+Keep every colored marker. Automatic disambiguation added an unwanted intermediate action, so the scoped list, nearest-location sorting for that list and its zoom control have been removed. The ordinary Markers in view list remains opt-in and includes location context. A press uses the topmost enabled point picked by the renderer. If no point covers the pixel, the nearest eligible center within 22 CSS px wins. Drag and pinch cancellation still apply.
+
+At the Grukk camera (174.54, −463.55, −2.44), Urzak's badge covers Grukk's center. Desktop hover identified Urzak at the center and Grukk six pixels left and four up. Direct clicks and emulated taps confirmed both without a list. At (175.8, −455.9, +3) one press opened Karnok. The preview exercises these same locations, off-center Urzak, Back and Forward. Chromium and Playwright WebKit passed the 390 and 1440 width checks. Exactly coincident placements can remain visually covered at maximum zoom. Use the independent marker list for those entries.
