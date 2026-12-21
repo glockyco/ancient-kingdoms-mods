@@ -20,7 +20,7 @@ The map SHALL preserve deliberate camera changes and explicit saved views across
 
 ### Requirement: Overview density preserves access
 
-A crowded overview SHALL preserve selected markers, accessible individual results, filters and direct interaction at inspection zoom.
+A crowded overview SHALL draw every enabled marker at its own coordinates with its category color and symbol, including where markers overlap. It SHALL preserve selected markers, accessible individual results, filters and direct interaction at every zoom.
 
 #### Scenario: Dense zone
 
@@ -29,8 +29,8 @@ A crowded overview SHALL preserve selected markers, accessible individual result
 
 #### Scenario: Neighboring or coincident map locations
 
-- **WHEN** a player activates a count at overview or maximum zoom
-- **THEN** the marker list offers its individual enabled locations and a group zoom action
+- **WHEN** a press falls inside multiple visible badge footprints or ambiguous outer margins at any zoom
+- **THEN** the marker list offers the matching enabled locations and a zoom action without replacing any markers with counts
 - **AND** choosing a location opens its own details while dismissing the list preserves the current selection
 
 #### Scenario: First touch near an isolated icon

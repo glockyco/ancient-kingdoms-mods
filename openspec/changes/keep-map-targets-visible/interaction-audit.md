@@ -36,7 +36,7 @@ Counted default marker centers returned by every page of markersInViewport using
 
 Compare the existing overview with readable individual icons at sparse locations and count markers for dense groups. Keep distinct underlying identities and keyboard access. Zoom a group to its bounds when that separates it. At coincident positions or maximum zoom provide a location-scoped choice using the existing accessible list, with name, type, zone and placement context. The prior prohibition on a separate stacked picker need not prevent scoping the list. Compare by successful target choice, misses, false positives, actions required, readable terrain and frame cost. Retain the current URL and filtering contracts. No implementation was selected by this audit.
 
-## Local implementation recheck
+## Earlier count-marker trial (superseded)
 
 The observations above describe the previous release. On the local branch, isolated badges are 26–32 CSS px and the activation diameter is 44 px. A painted badge takes precedence in an overlapping margin. Ambiguous margins and count badges open the scoped list. No layer is enabled by selection. Direct picks identify a primary placement, while a group representative supplies details only. Iron Ore exposed overlapping full-size rings on hidden sources. Hidden secondary sources now get compact location marks, and visible groups share an outline at their anchor. Very close sources can still merge visually until zoomed.
 
@@ -47,4 +47,12 @@ The observations above describe the previous release. On the local branch, isola
 - The 203 default placements at −2.44 render as 33 groups and five singles. At −1.48 there are 56 groups and 34 singles, at 0 there are 31 and 138, at +3 one and 201. The initial density pass averaged 0.13–0.17 ms over 30 iterations per camera with defaults and 2.4–6.2 ms with 5,802 rows. This measures JavaScript layout only, before adding the reverse group index. It does not measure total frame time or mobile GPU cost.
 - Playwright WebKit also exercised direct selection at 390 and 1440. Physical finger accuracy, stylus input, device Safari, assistive technology and sustained mobile GPU performance remain unverified. Keep these distinct from simulated touch and browser-engine coverage.
 
-On the final local build, a scripted 40-step mouse drag at the overview sampled requestAnimationFrame intervals in Chromium. At 1440×900, 114 intervals had median 16.7 ms, p95 16.8 ms and maximum 33.4 ms. At 390×844, 39 intervals had median and p95 16.7 ms and maximum 16.8 ms. Both moved the camera without selection. These are browser callbacks during a short gesture, not a count of frames delivered by a physical display.
+On the build from this trial, a scripted 40-step mouse drag at the overview sampled requestAnimationFrame intervals in Chromium. At 1440×900, 114 intervals had median 16.7 ms, p95 16.8 ms and maximum 33.4 ms. At 390×844, 39 intervals had median and p95 16.7 ms and maximum 16.8 ms. Both moved the camera without selection. These are browser callbacks during a short gesture, not a count of frames delivered by a physical display.
+
+## Retain category colors at every zoom
+
+The player review rejected the count treatment because it obscured category colors. Keep all eligible rows in the point layers at their true coordinates and preserve the selected symbol above its neighbors. Overlap is an intentional tradeoff. Resolve ambiguity only at the press location. A single painted hit takes precedence over extra margins. Several painted hits open the location list, ordered by proximity and paint priority. Empty space outside the margins leaves point selection alone. Selection outlines follow individual positions. Hidden secondary sources keep their compact marks.
+
+The earlier count distributions, screen captures and timing measurements describe the discarded trial.
+
+On the revised Worker build, Chromium passed the overlap list, zoom to locations, pan or pinch without activation, off-center selection and compact or desktop controls at 320×568, 390×844, 844×390, 767×900, 768×1024, 769×900, 1024×768 and 1440×900. The tablet used light mode. A real Chromium 200% zoom check passed. The Grukk center at −2.44 offered Grukk, Karnok and Urzak, with their own category colors and coordinates. WebKit exercised Grukk, Karnok, Escape, Back and Forward at 390 and 1440. A transient tile error during WebKit navigation did not recur on a traced repeat. Physical-device checks remain outstanding.
