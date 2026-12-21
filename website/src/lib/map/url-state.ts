@@ -33,8 +33,6 @@ export interface MapUrlState {
   entity?: string;
   /** Selected entity type (monster, npc, gathering, etc.) */
   etype?: string;
-  /** Focused zone ID for filtering content */
-  zone?: string;
   /** Selected zone ID for popup display */
   selectedZone?: string;
 }
@@ -123,14 +121,19 @@ export function buildEntityUrl(
 export function parseUrlState(): MapUrlState | null {
   if (!browser) return null;
 
-  const params = new URLSearchParams(getNormalizedUrlSearch());
+  return parseMapQuery(new URLSearchParams(getNormalizedUrlSearch()));
+}
 
+export function parseMapQuery(params: URLSearchParams): MapUrlState | null {
   // Only return state if at least one relevant map param is present
   const hasPositionParams =
     params.has("x") || params.has("y") || params.has("z");
   const hasEntityParams = params.has("entity") && params.has("etype");
   const hasOtherParams =
-    params.has("layers") || params.has("zone") || params.has("szone");
+    params.has("layers") ||
+    params.has("mlvl") ||
+    params.has("gtier") ||
+    params.has("szone");
 
   if (!hasPositionParams && !hasEntityParams && !hasOtherParams) {
     return null;
@@ -182,11 +185,6 @@ export function parseUrlState(): MapUrlState | null {
   if (params.has("entity") && params.has("etype")) {
     state.entity = params.get("entity")!;
     state.etype = params.get("etype")!;
-  }
-
-  // Parse zone focus
-  if (params.has("zone")) {
-    state.zone = params.get("zone")!;
   }
 
   // Parse selected zone for popup
@@ -306,7 +304,6 @@ export interface UrlStateParams {
   levelRanges?: LevelRanges;
   entityId: string | null;
   entityType: string | null;
-  focusedZoneId: string | null;
   selectedZoneId: string | null;
 }
 
@@ -365,11 +362,6 @@ function buildUrl(params: UrlStateParams): string {
   if (params.entityId && params.entityType) {
     urlParams.set("entity", params.entityId);
     urlParams.set("etype", params.entityType);
-  }
-
-  // Zone focus
-  if (params.focusedZoneId) {
-    urlParams.set("zone", params.focusedZoneId);
   }
 
   // Selected zone popup
@@ -450,7 +442,7 @@ export const urlManager = {
   },
 
   /**
-   * Immediate URL sync for preference changes (layers, filters, zone focus).
+   * Immediate URL sync for preference changes (layers and filters).
    * Uses replaceState - does NOT add to browser history.
    */
   syncPreferences(params: UrlStateParams): void {

@@ -78,19 +78,13 @@ describe("accessible viewport markers", () => {
       }),
     );
     expect(
-      markersInViewport(
-        filtered,
-        getDefaultLayerVisibility(),
-        levels,
-        null,
-        viewport,
-      ).total,
+      markersInViewport(filtered, getDefaultLayerVisibility(), levels, viewport)
+        .total,
     ).toBe(0);
     const enabled = markersInViewport(
       filtered,
       urlStateToLayerVisibility(["market_stalls"]),
       levels,
-      null,
       viewport,
     );
     expect(enabled.markers.map((row) => row.entity.id)).toEqual([stall.id]);
@@ -105,7 +99,6 @@ describe("accessible viewport markers", () => {
       createFilteredData(data({ chests: chests.reverse() })),
       visibility,
       levels,
-      null,
       viewport,
     );
     expect(result.total).toBe(VIEWPORT_MARKER_LIMIT + 5);
@@ -121,14 +114,7 @@ describe("accessible viewport markers", () => {
       chest(String(i), i, i === 0 ? "a" : "b"),
     );
     const filtered = createFilteredData(data({ chests }));
-    const second = markersInViewport(
-      filtered,
-      visibility,
-      levels,
-      null,
-      viewport,
-      1,
-    );
+    const second = markersInViewport(filtered, visibility, levels, viewport, 1);
     expect(second.offset).toBe(VIEWPORT_MARKER_LIMIT);
     expect(second.markers.map((row) => row.entity.id)).toEqual(
       chests.slice(VIEWPORT_MARKER_LIMIT).map((c) => c.id),
@@ -137,18 +123,23 @@ describe("accessible viewport markers", () => {
       filtered,
       visibility,
       levels,
-      "a",
-      viewport,
+      { ...viewport, width: 1 },
       1,
     );
     expect(narrowed.offset).toBe(0);
     expect(narrowed.markers[0].entity).toBe(chests[0]);
     expect(
-      markersInViewport(filtered, visibility, levels, "missing", viewport, 1),
+      markersInViewport(
+        filtered,
+        visibility,
+        levels,
+        { ...viewport, x: 500 },
+        1,
+      ),
     ).toEqual({ offset: 0, markers: [], total: 0 });
   });
 
-  test("follows viewport bounds, layer controls and zone focus", () => {
+  test("follows viewport bounds and layer controls across zones", () => {
     const filtered = createFilteredData(
       data({
         chests: [
@@ -159,25 +150,20 @@ describe("accessible viewport markers", () => {
       }),
     );
     expect(
-      markersInViewport(
-        filtered,
-        visibility,
-        levels,
-        "zone",
-        viewport,
-      ).markers.map((row) => row.entity.id),
-    ).toEqual(["near"]);
+      markersInViewport(filtered, visibility, levels, viewport).markers.map(
+        (row) => row.entity.id,
+      ),
+    ).toEqual(["near", "other"]);
     expect(
       markersInViewport(
         filtered,
         { ...visibility, chests: false },
         levels,
-        null,
         viewport,
       ).total,
     ).toBe(0);
     expect(
-      markersInViewport(filtered, visibility, levels, null, {
+      markersInViewport(filtered, visibility, levels, {
         ...viewport,
         x: 100,
       }).markers.map((row) => row.entity.id),
@@ -211,7 +197,6 @@ describe("accessible viewport markers", () => {
       filtered,
       { ...visibility, gatheringPlants: true, gatheringSparks: true },
       { ...levels, gatheringMin: 1, gatheringMax: 1 },
-      null,
       viewport,
     );
     expect(result.markers.map((row) => row.entity.id)).toEqual(["spark"]);
@@ -248,7 +233,6 @@ describe("accessible viewport markers", () => {
         filtered,
         { ...visibility, npcVendors: true },
         levels,
-        null,
         viewport,
       ).total,
     ).toBe(1);
@@ -257,7 +241,6 @@ describe("accessible viewport markers", () => {
         filtered,
         { ...visibility, npcVendors: false },
         levels,
-        null,
         viewport,
       ).total,
     ).toBe(0);
@@ -272,7 +255,6 @@ describe("direct marker activation", () => {
       ),
       visibility,
       levels,
-      null,
     );
   }
   test("the painted marker wins even when another center is closer or coincident", () => {
@@ -313,7 +295,6 @@ describe("direct marker activation", () => {
         createFilteredData(data({ chests: [chest("x", 0)] })),
         { ...visibility, chests: false },
         levels,
-        null,
       ),
     ).toEqual([]);
   });

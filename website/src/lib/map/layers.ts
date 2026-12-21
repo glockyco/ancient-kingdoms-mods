@@ -22,7 +22,6 @@ import {
   type ShrineMapEntity,
 } from "#lib/types/map.ts";
 import { badgeSize, entitySize } from "./marker-layout";
-import type { ZoneFocusedData } from "./zone-filter";
 import { isAnyNpcTypeVisible } from "./visibility";
 import {
   MARKER_FILTERED_DATA_KEYS,
@@ -214,7 +213,6 @@ function createNpcVisibilityBitmask(visibility: LayerVisibility): number {
  * Create all deck.gl layers (optimized: uses pre-filtered data, visible prop, updateTriggers)
  *
  * @param filtered - Combined filtered data (includes all entity arrays)
- * @param focusedZoneId - Zone ID to filter by (null = show all zones)
  * @param selectionData - Pre-computed array of entities to highlight (use EMPTY_SELECTION when none)
  * @param patrolPathData - Pre-computed patrol path data (use EMPTY_PATROL_DATA when none)
  * @param selectedEntity - The actual clicked entity (for primary highlight)
@@ -227,7 +225,7 @@ export interface LayerInteractionInfo {
 }
 
 export interface LayerContext {
-  filtered: ZoneFocusedData;
+  filtered: FilteredMapData;
   enabledEntities?: ReadonlySet<AnyMapEntity>;
   visibility: LayerVisibility;
   modules: DeckModules;
@@ -236,7 +234,6 @@ export interface LayerContext {
   };
   levelFilter: LevelFilter;
   selectedPortalId: string | null;
-  focusedZoneId: string | null;
   selectionData?: AnyMapEntity[];
   patrolPathData?: PatrolPathData;
   relatedEntities?: AnyMapEntity[];
@@ -259,7 +256,6 @@ export function createLayers(context: LayerContext): any[] {
     modules,
     callbacks,
     levelFilter,
-    focusedZoneId,
     selectionData = EMPTY_SELECTION,
     relatedEntities = EMPTY_SELECTION,
     selectedEntity = null,
@@ -287,9 +283,9 @@ export function createLayers(context: LayerContext): any[] {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     extensions?: any[];
 
-    getFilterValue?: (d: T) => number | number[];
+    getFilterValue?: (d: T) => number;
 
-    filterRange?: [number, number] | [number, number][];
+    filterRange?: [number, number];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateTriggers?: Record<string, any>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -344,16 +340,7 @@ export function createLayers(context: LayerContext): any[] {
   }
 
   // Shared extension instances for GPU filtering
-  // filterSize: 1 for zone-only filtering
-  const zoneFilterExt = new DataFilterExtension({ filterSize: 1 });
-  // filterSize: 2 for level+zone filtering (monsters, gathering)
-  const levelZoneFilterExt = new DataFilterExtension({ filterSize: 2 });
-
-  // Helper to check if entity is in focused zone (or if no zone is focused)
-  // Returns 0 for entities without a zone (they won't be rendered anyway due to null position)
-  const isInZone = (zoneId: string | null): number =>
-    !focusedZoneId || zoneId === focusedZoneId ? 1 : 0;
-
+  const filterExt = new DataFilterExtension({ filterSize: 1 });
   // Pre-compute NPC visibility bitmask for GPU filtering
   const npcVisibilityMask = createNpcVisibilityBitmask(visibility);
 
@@ -373,14 +360,10 @@ export function createLayers(context: LayerContext): any[] {
           markerId: marker.id as MarkerId,
           data: data as MonsterMapEntity[],
           visible,
-          extensions: [levelZoneFilterExt],
-          getFilterValue: (d) => [d.level, isInZone(d.zoneId)],
-          filterRange: [
-            [levelFilter.monsterMin, levelFilter.monsterMax],
-            [1, 1],
-          ],
+          extensions: [filterExt],
+          getFilterValue: (d) => d.level,
+          filterRange: [levelFilter.monsterMin, levelFilter.monsterMax],
           updateTriggers: {
-            getFilterValue: focusedZoneId,
             filterRange: [levelFilter.monsterMin, levelFilter.monsterMax],
           },
         });
@@ -390,14 +373,10 @@ export function createLayers(context: LayerContext): any[] {
           markerId: marker.id as MarkerId,
           data: data as GatheringMapEntity[],
           visible,
-          extensions: [levelZoneFilterExt],
-          getFilterValue: (d) => [d.level, isInZone(d.zoneId)],
-          filterRange: [
-            [levelFilter.gatheringMin, levelFilter.gatheringMax],
-            [1, 1],
-          ],
+          extensions: [filterExt],
+          getFilterValue: (d) => d.level,
+          filterRange: [levelFilter.gatheringMin, levelFilter.gatheringMax],
           updateTriggers: {
-            getFilterValue: focusedZoneId,
             filterRange: [levelFilter.gatheringMin, levelFilter.gatheringMax],
           },
         });
@@ -407,49 +386,18 @@ export function createLayers(context: LayerContext): any[] {
           markerId: marker.id as MarkerId,
           data: data as NpcMapEntity[],
           visible,
-          extensions: [levelZoneFilterExt],
-          getFilterValue: (d) => [
-            (d.roleBitmask & npcVisibilityMask) > 0 ? 1 : 0,
-            isInZone(d.zoneId),
-          ],
-          filterRange: [
-            [1, 1],
-            [1, 1],
-          ],
-          updateTriggers: {
-            getFilterValue: [npcVisibilityMask, focusedZoneId],
-          },
-        });
-      case "portal":
-        return createEntityLayer<PortalMapEntity>({
-          id: layer.id,
-          markerId: marker.id as MarkerId,
-          data: data as PortalMapEntity[],
-          visible,
-          extensions: [zoneFilterExt],
+          extensions: [filterExt],
           getFilterValue: (d) =>
-            !focusedZoneId ||
-            d.zoneId === focusedZoneId ||
-            (!d.isClosed && d.destinationZoneId === focusedZoneId)
-              ? 1
-              : 0,
+            (d.roleBitmask & npcVisibilityMask) > 0 ? 1 : 0,
           filterRange: [1, 1],
-          updateTriggers: {
-            getFilterValue: focusedZoneId,
-          },
+          updateTriggers: { getFilterValue: npcVisibilityMask },
         });
-      case "zone":
+      case "none":
         return createEntityLayer({
           id: layer.id,
           markerId: marker.id as MarkerId,
           data,
           visible,
-          extensions: [zoneFilterExt],
-          getFilterValue: (d: AnyMapEntity) => isInZone(d.zoneId),
-          filterRange: [1, 1],
-          updateTriggers: {
-            getFilterValue: focusedZoneId,
-          },
         });
     }
   });
@@ -539,12 +487,6 @@ export function createLayers(context: LayerContext): any[] {
     filled: true,
     pickable: true,
     onHover: callbacks.onHover,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: ZoneBoundary) => isInZone(d.zoneId),
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
 
   const subZonesLayer = new PolygonLayer({
@@ -560,18 +502,9 @@ export function createLayers(context: LayerContext): any[] {
     filled: true,
     pickable: true,
     onHover: callbacks.onHover,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: ZoneBoundary) => isInZone(d.zoneId),
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
 
-  const decorations = createDecorations(
-    { ...context, zoneFilterExt },
-    decorationFamilies,
-  );
+  const decorations = createDecorations(context, decorationFamilies);
   // Redraw the actual selection above overlapping and filtered-out layers.
   // Mirror the foreground icon in the picking pass only while enabled.
   const primaryPickable =

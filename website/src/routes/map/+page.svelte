@@ -42,7 +42,6 @@
     EMPTY_SELECTION,
     EMPTY_RELATION_ARCS,
   } from "#lib/map/selection.ts";
-  import { createZoneFocusedData } from "#lib/map/zone-filter.ts";
   import { INITIAL_VIEW_STATE } from "#lib/map/config.ts";
   import {
     flyTo,
@@ -106,10 +105,6 @@
   let filteredData = $derived(createFilteredData(data.entityData));
   let entityIndex = $derived(createEntityIndex(data.entityData));
   let iconAtlas = $state<IconAtlasData | null>(null);
-
-  // Zone focus state
-  let zoneList = $derived(data.zoneList);
-  let focusedZoneId = $state<string | null>(null);
 
   // Sidebar collapse affects the map container width, so read persisted state
   // before Deck measures the container.
@@ -198,7 +193,6 @@
       levelRanges: entityData?.levelRanges,
       entityId,
       entityType,
-      focusedZoneId,
       selectedZoneId: zoneId,
     };
   }
@@ -306,7 +300,7 @@
   let mapWidth = $state(0);
   let mapHeight = $state(0);
   const enabledMarkers = $derived(
-    visibleMarkers(filteredData, layerVisibility, levelFilter, focusedZoneId),
+    visibleMarkers(filteredData, layerVisibility, levelFilter),
   );
   const enabledEntities = $derived(
     new Set(enabledMarkers.map((row) => row.entity)),
@@ -326,7 +320,6 @@
           filteredData,
           layerVisibility,
           levelFilter,
-          focusedZoneId,
           {
             ...currentViewState,
             width: mapWidth,
@@ -424,11 +417,6 @@
     hovered?.popup?.type === "zone" ? hovered.popup.zone : null,
   );
 
-  // Derived: combined data for layer rendering (stable array references)
-  let zoneFocusedData = $derived(
-    entityData && filteredData ? createZoneFocusedData(filteredData) : null,
-  );
-
   function handleVisibilityChange(newVisibility: LayerVisibility) {
     closeMarkerList();
     layerVisibility = newVisibility;
@@ -455,24 +443,11 @@
     );
   }
 
-  function handleZoneFocusChange(zoneId: string | null) {
-    closeMarkerList();
-    focusedZoneId = zoneId;
-    // Sync URL immediately (replaceState, no history)
-    urlManager.syncPreferences(
-      buildUrlParams(
-        selectedEntityId,
-        selectedEntityType,
-        selectedZone?.zoneId ?? null,
-      ),
-    );
-  }
-
   function updateLayers() {
-    if (!deckInstance || !zoneFocusedData || !deckModules) return;
+    if (!deckInstance || !filteredData || !deckModules) return;
 
     const layers = createLayers({
-      filtered: zoneFocusedData,
+      filtered: filteredData,
       enabledEntities,
       visibility: layerVisibility,
       modules: deckModules,
@@ -481,7 +456,6 @@
       },
       levelFilter,
       selectedPortalId,
-      focusedZoneId,
       selectionData,
       patrolPathData,
       relatedEntities,
@@ -872,9 +846,6 @@
         if (urlState.levelFilter) {
           levelFilter = urlState.levelFilter;
         }
-        if (urlState.zone) {
-          focusedZoneId = urlState.zone;
-        }
         // Only update view state if position was explicitly in URL
         // Otherwise flyToBounds will set it after computing entity bounds
         if (hasPositionParams) {
@@ -1035,10 +1006,8 @@
           zoom: initialViewState.zoom,
         };
 
-        // Create initial layers with zone-focused data
-        const initialZoneFocusedData = createZoneFocusedData(filteredData!);
         const layers = createLayers({
-          filtered: initialZoneFocusedData,
+          filtered: filteredData,
           enabledEntities,
           visibility: layerVisibility,
           modules: deckModules,
@@ -1047,7 +1016,6 @@
           },
           levelFilter,
           selectedPortalId: null,
-          focusedZoneId,
           selectionData,
           patrolPathData,
           relatedEntities: EMPTY_SELECTION,
@@ -1149,9 +1117,6 @@
             levelFilter = urlState.levelFilter;
           }
 
-          // Restore zone focus
-          focusedZoneId = urlState.zone ?? null;
-
           if (urlState.entity && urlState.etype) {
             if (urlState.etype === "item" || urlState.etype === "quest") {
               void selectVirtual(urlState.etype, urlState.entity, true);
@@ -1176,7 +1141,6 @@
           }
         } else {
           applySelection({ popup: null, highlight: null }, "restore");
-          focusedZoneId = null;
         }
 
         if (urlState && hasCamera()) {
@@ -1219,7 +1183,7 @@
     };
   }
 
-  // Re-render layers when visibility, level filter, selection, or zone focus changes
+  // Re-render layers when visibility, level filter, or selection changes
   $effect(() => {
     void layerVisibility;
     void levelFilter;
@@ -1227,7 +1191,7 @@
     void selectionData; // Pre-computed, only changes when selection changes
     void patrolPathData; // Pre-computed, only changes when selectionData changes
     void relatedEntities; // Pre-computed, only changes when selection changes
-    void zoneFocusedData; // Pre-computed, only changes when focusedZoneId changes
+    void filteredData;
     void selectedEntity; // The actual clicked entity (for primary highlight)
     void selectedZone; // The selected zone (for zone highlight)
     void hoverSelectionData; // Hover preview highlights
@@ -1369,9 +1333,6 @@
       onLevelFilterChange={handleLevelFilterChange}
       levelRanges={entityData.levelRanges}
       onSearchClick={() => mapSearch?.show()}
-      zones={zoneList}
-      {focusedZoneId}
-      onZoneFocusChange={handleZoneFocusChange}
       bind:isCollapsed={sidebarCollapsed}
     />
     <!--

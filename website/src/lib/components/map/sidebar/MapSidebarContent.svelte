@@ -11,13 +11,11 @@
   import MousePointerClick from "@lucide/svelte/icons/mouse-pointer-click";
   import type { IconNode } from "lucide";
   import MapSidebarSection from "./MapSidebarSection.svelte";
-  import ZoneFocusSelect from "./ZoneFocusSelect.svelte";
   import LevelFilter from "../LevelFilter.svelte";
   import type {
     LayerVisibility,
     LevelFilter as LevelFilterType,
     LevelRanges,
-    ZoneListItem,
   } from "#lib/types/map.ts";
   import { ZONE_COLORS } from "#lib/map/config.ts";
   import {
@@ -39,12 +37,6 @@
     onLevelFilterChange: (filter: LevelFilterType) => void;
     levelRanges: LevelRanges;
     onSearchClick?: () => void;
-    /** Zone list for zone focus dropdown */
-    zones?: ZoneListItem[];
-    /** Currently focused zone ID */
-    focusedZoneId?: string | null;
-    /** Callback when zone focus changes */
-    onZoneFocusChange?: (zoneId: string | null) => void;
     /** Persisted expanded sections */
     expandedSections?: string[];
     onExpandedSectionsChange?: (sections: string[]) => void;
@@ -57,9 +49,6 @@
     onLevelFilterChange,
     levelRanges,
     onSearchClick,
-    zones = [],
-    focusedZoneId = null,
-    onZoneFocusChange,
     expandedSections = ["monsters", "interactables", "gathering", "zones"],
     onExpandedSectionsChange,
   }: Props = $props();
@@ -320,13 +309,6 @@
     toggleState={getToggleState(visibility, zoneKeys)}
     onToggleAll={() => handleToggleAll(zoneKeys)}
   >
-    {#if zones.length > 0 && onZoneFocusChange}
-      <ZoneFocusSelect
-        {zones}
-        value={focusedZoneId}
-        onchange={onZoneFocusChange}
-      />
-    {/if}
     <div class="space-y-0.5">
       {#each zoneLayers as layer (layer.key)}
         {@render layerToggle(layer)}

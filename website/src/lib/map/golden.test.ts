@@ -9,8 +9,11 @@ import {
   EMPTY_SELECTION,
 } from "./selection";
 import { getDefaultLayerVisibility } from "./url-state";
-import type { MapEntityData, NpcMapEntity } from "#lib/types/map.ts";
-import type { ZoneFocusedData } from "./zone-filter";
+import type {
+  FilteredMapData,
+  MapEntityData,
+  NpcMapEntity,
+} from "#lib/types/map.ts";
 
 // This array is a golden baseline: layer order is deck.gl paint order, so a diff
 // here is a real rendering change and must be reviewed, not blindly re-recorded.
@@ -60,7 +63,7 @@ const emptyFilteredData = {
   traps: [],
   trapsWithDestinations: [],
   subZones: [],
-} satisfies ZoneFocusedData;
+} satisfies FilteredMapData;
 
 const deckModules = {
   ScatterplotLayer: StubLayer,
@@ -94,7 +97,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       iconAtlas: {
         atlas: {} as HTMLCanvasElement,
         mapping: Object.fromEntries(
@@ -124,7 +126,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectionData: EMPTY_SELECTION,
       patrolPathData: EMPTY_PATROL_DATA,
       relatedEntities: EMPTY_SELECTION,
@@ -205,7 +206,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       discoveryArea: area,
     });
     const discovery = layers.find(
@@ -262,7 +262,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: "physical",
-      focusedZoneId: null,
       selectedEntity: selected,
       relationArcData: { arcs: segments, endpoints },
     };
@@ -310,7 +309,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectedEntity: picked,
       selectionData: [picked, duplicate],
       hoverSelectionData: [duplicate],
@@ -341,7 +339,7 @@ describe("map golden invariants", () => {
     const filtered = { ...emptyFilteredData, notableNpcs: [first, second] };
     const visibility = { ...getDefaultLayerVisibility(), notableNpcs: true };
     const enabledEntities = new Set(
-      visibleMarkers(filtered, visibility, emptyLevelFilter, null).map(
+      visibleMarkers(filtered, visibility, emptyLevelFilter).map(
         (row) => row.entity,
       ),
     );
@@ -353,7 +351,6 @@ describe("map golden invariants", () => {
       callbacks: emptyCallbacks,
       levelFilter: emptyLevelFilter,
       selectedPortalId: null,
-      focusedZoneId: null,
       selectionData: [second, first, hidden],
     });
     expect(

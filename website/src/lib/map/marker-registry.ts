@@ -65,7 +65,7 @@ export interface FacetDef<TRow extends MarkerRow> {
 }
 
 export type MarkerLayerFilter =
-  "zone" | "monster-level" | "gathering-level" | "npc" | "portal";
+  "none" | "monster-level" | "gathering-level" | "npc";
 
 export type MarkerSidebarSection =
   "monsters" | "npcs" | "interactables" | "crafting" | "gathering";
@@ -412,7 +412,7 @@ export const markerRegistry = {
     layer: {
       id: "notable-npcs",
       visibilityKey: "notableNpcs",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "npcs",
     },
     decorations: ["movement", "teleporter"],
@@ -463,7 +463,7 @@ export const markerRegistry = {
     layer: {
       id: "portals",
       visibilityKey: "portals",
-      filter: "portal",
+      filter: "none",
       sidebarSection: "interactables",
       quickToggle: true,
     },
@@ -487,7 +487,7 @@ export const markerRegistry = {
     layer: {
       id: "chests",
       visibilityKey: "chests",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
       quickToggle: true,
     },
@@ -509,7 +509,7 @@ export const markerRegistry = {
     layer: {
       id: "treasure",
       visibilityKey: "treasure",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "treasure",
@@ -532,7 +532,7 @@ export const markerRegistry = {
     layer: {
       id: "altars",
       visibilityKey: "altars",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
       quickToggle: true,
     },
@@ -556,7 +556,7 @@ export const markerRegistry = {
     layer: {
       id: "traps",
       visibilityKey: "traps",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "trap",
@@ -578,7 +578,7 @@ export const markerRegistry = {
     layer: {
       id: "houses",
       visibilityKey: "houses",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "house",
@@ -599,7 +599,7 @@ export const markerRegistry = {
     layer: {
       id: "market-stalls",
       visibilityKey: "market_stalls",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "market_stall",
@@ -622,7 +622,7 @@ export const markerRegistry = {
     layer: {
       id: "shrines",
       visibilityKey: "shrines",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "interactables",
     },
     match: (row) => row.type === "shrine",
@@ -690,7 +690,7 @@ export const markerRegistry = {
     layer: {
       id: "gathering-sparks",
       visibilityKey: "gatheringSparks",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "gathering",
       quickToggle: true,
     },
@@ -736,7 +736,7 @@ export const markerRegistry = {
     layer: {
       id: "gathering-other",
       visibilityKey: "gatheringOther",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "gathering",
       quickToggle: true,
     },
@@ -758,7 +758,7 @@ export const markerRegistry = {
     layer: {
       id: "alchemy-tables",
       visibilityKey: "alchemyTables",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "crafting",
     },
     match: (row) => row.type === "alchemy_table",
@@ -779,7 +779,7 @@ export const markerRegistry = {
     layer: {
       id: "forges",
       visibilityKey: "forges",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "crafting",
     },
     match: (row) => row.type === "crafting_station" && !row.isCookingOven,
@@ -800,7 +800,7 @@ export const markerRegistry = {
     layer: {
       id: "cooking-ovens",
       visibilityKey: "cookingOvens",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "crafting",
     },
     match: (row) => row.type === "crafting_station" && row.isCookingOven,
@@ -821,7 +821,7 @@ export const markerRegistry = {
     layer: {
       id: "scribing-tables",
       visibilityKey: "scribingTables",
-      filter: "zone",
+      filter: "none",
       sidebarSection: "crafting",
     },
     match: (row) => row.type === "scribing_table",

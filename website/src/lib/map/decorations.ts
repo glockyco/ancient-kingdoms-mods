@@ -21,7 +21,7 @@ import {
   type PatrolPathData,
   type RelationArcData,
 } from "./selection";
-type Context = LayerContext & { zoneFilterExt: unknown };
+
 type Layers = { areas?: unknown[]; arcs?: unknown[]; destinations?: unknown[] };
 /**
  * Create patrol path layers from pre-computed data.
@@ -84,7 +84,7 @@ function movement({
   selectedEntity,
   patrolPathData = EMPTY_PATROL_DATA,
   modules: { ScatterplotLayer, LineLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   const patrolPathLayers = createPatrolPathLayers(
     patrolPathData,
     ScatterplotLayer,
@@ -132,7 +132,7 @@ function movement({
 function altar({
   selectedEntity,
   modules: { ScatterplotLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   // Altar event radius layer - shows the area for altar events when an altar is selected.
   // Source: server-scripts/DefaultEvent.cs:CheckPlayersUp; server-scripts/AvatarEvent.cs:CheckPlayersUp. The
   // radius centres on the event object, which can sit several yards from the altar.
@@ -191,7 +191,7 @@ function altar({
 function relations({
   relationArcData = EMPTY_RELATION_ARCS,
   modules: { ScatterplotLayer, LineLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   // Relation arcs layer (connects summon spawns to blocker spawns)
   const relationArcsLayer = new LineLayer({
     id: "relation-arcs",
@@ -227,10 +227,8 @@ function portal({
   callbacks,
   filtered,
   visibility,
-  focusedZoneId,
-  zoneFilterExt,
   modules: { LineLayer, ScatterplotLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   const portalArcsLayer = new LineLayer({
     id: "portal-arcs",
     data: filtered.portalsWithDestinations,
@@ -245,18 +243,9 @@ function portal({
     widthUnits: "pixels",
     pickable: true,
     onHover: callbacks.onHover,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: PortalMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.destinationZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
     updateTriggers: {
       getColor: selectedPortalId,
       getWidth: selectedPortalId,
-      getFilterValue: focusedZoneId,
     },
   });
 
@@ -272,17 +261,6 @@ function portal({
     radiusMinPixels: 2,
     radiusMaxPixels: 6,
     pickable: false,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: PortalMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.destinationZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
 
   return { arcs: [portalArcsLayer], destinations: [portalDestinationsLayer] };
@@ -293,10 +271,8 @@ function trap({
   callbacks,
   filtered,
   visibility,
-  focusedZoneId,
-  zoneFilterExt,
   modules: { PolygonLayer, LineLayer, ScatterplotLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   const selectedTrapId =
     selectedEntity?.type === "trap" ? selectedEntity.id : null;
 
@@ -314,18 +290,9 @@ function trap({
     widthUnits: "pixels",
     pickable: true,
     onHover: callbacks.onHover,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: TrapMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.teleportZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
     updateTriggers: {
       getColor: selectedTrapId,
       getWidth: selectedTrapId,
-      getFilterValue: focusedZoneId,
     },
   });
 
@@ -340,17 +307,6 @@ function trap({
     radiusMinPixels: 2,
     radiusMaxPixels: 6,
     pickable: false,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: TrapMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.teleportZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
   const trapAreaData =
     selectedEntity?.type === "trap"
@@ -399,10 +355,8 @@ function trap({
 function teleporter({
   filtered,
   visibility,
-  focusedZoneId,
-  zoneFilterExt,
   modules: { LineLayer, ScatterplotLayer },
-}: Context): Layers {
+}: LayerContext): Layers {
   // Teleporter NPC arcs - connect NPC to teleport destination
   const teleporterArcsLayer = new LineLayer({
     id: "teleporter-arcs",
@@ -414,17 +368,6 @@ function teleporter({
     getWidth: 2,
     widthUnits: "pixels",
     pickable: false,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: NpcMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.teleportZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
 
   // Teleporter destination markers - small dots at destination
@@ -443,17 +386,6 @@ function teleporter({
     radiusMinPixels: 2,
     radiusMaxPixels: 6,
     pickable: false,
-    extensions: [zoneFilterExt],
-    getFilterValue: (d: NpcMapEntity) =>
-      !focusedZoneId ||
-      d.zoneId === focusedZoneId ||
-      d.teleportZoneId === focusedZoneId
-        ? 1
-        : 0,
-    filterRange: [1, 1],
-    updateTriggers: {
-      getFilterValue: focusedZoneId,
-    },
   });
 
   return {
@@ -471,9 +403,9 @@ export const decorationBuilders = {
   portal,
   trap,
   teleporter,
-} satisfies Record<DecorationFamily, (ctx: Context) => Layers>;
+} satisfies Record<DecorationFamily, (ctx: LayerContext) => Layers>;
 export function createDecorations(
-  context: Context,
+  context: LayerContext,
   owners: ReadonlySet<DecorationFamily>,
 ) {
   const areas: unknown[] = [],
