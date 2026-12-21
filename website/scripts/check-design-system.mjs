@@ -25,6 +25,15 @@ export function violations(path, source) {
     if (!match[1] || Number(match[1]) * (match[2] === "rem" ? 16 : 1) < 14)
       flag(match.index, "Use at least text-sm for information.");
   }
+  // Include anchors inside generated HTML such as NPC service descriptions.
+  for (const match of source.matchAll(/<a\s[^>]*?\bclass=["']([^"']+)["']/g)) {
+    const classes = match[1].split(/\s+/);
+    if (
+      classes.includes("hover:underline") &&
+      classes.includes("text-blue-600")
+    )
+      flag(match.index, "Use reference-link for ordinary prose links.");
+  }
   for (const match of source.matchAll(generated)) {
     // These classes are defined explicitly in app.css for all six qualities.
     if (

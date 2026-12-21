@@ -27,3 +27,17 @@ it("allows documented roles and local color owners", () => {
     violations("lib/components/ui/button/button.svelte", "<button>"),
   ).toEqual([]);
 });
+
+it("checks prose links inside service descriptions without rejecting icons", () => {
+  const service = "lib/utils/roles.ts";
+  expect(
+    violations(
+      service,
+      '<a href="/items" class="hover:underline text-blue-600">Items</a>',
+    ),
+  ).toHaveLength(1);
+  expect(
+    violations(service, '<a href="/items" class="reference-link">Items</a>'),
+  ).toEqual([]);
+  expect(violations(service, '<Icon class="text-blue-600" />')).toEqual([]);
+});

@@ -326,17 +326,20 @@
 }
 
 @layer components {
-  .reference-link {
+  .reference-link,
+  .reference-body a:not([class]) {
     color: var(--reference-link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  .reference-link:hover {
+  .reference-link:hover,
+  .reference-body a:not([class]):hover {
     text-decoration-thickness: 2px;
   }
 
-  .reference-link:focus-visible {
+  .reference-link:focus-visible,
+  .reference-body a:not([class]):focus-visible {
     outline: 2px solid var(--focus-visible);
     outline-offset: 2px;
   }
