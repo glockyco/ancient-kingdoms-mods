@@ -123,7 +123,7 @@ export function visibleMarkers(
   return markers;
 }
 
-export function markerPage(
+function markerPage(
   markers: ViewportMarker[],
   page: number,
 ): ViewportMarkerList {

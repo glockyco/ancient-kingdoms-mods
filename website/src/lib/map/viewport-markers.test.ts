@@ -1,4 +1,4 @@
-import { nearbyMarkers } from "./marker-layout";
+import { pickMarker } from "./marker-layout";
 import { visibleMarkers } from "./viewport-markers";
 import { describe, expect, test } from "vitest";
 import type {
@@ -275,28 +275,18 @@ describe("direct marker activation", () => {
       null,
     );
   }
-  test("a covered marker stays reachable even at maximum zoom", () => {
-    const rows = points([-1, 1, 1, 80]);
-    expect(nearbyMarkers(rows, 1, 0, 3).map((row) => row.key)).toEqual([
-      rows[1].key,
-      rows[2].key,
-    ]);
-    expect(nearbyMarkers(rows, 1, 0, 0).map((row) => row.key)).toEqual([
-      rows[1].key,
-      rows[2].key,
-      rows[0].key,
-    ]);
+  test("the painted marker wins even when another center is closer or coincident", () => {
+    const rows = points([0, 1, 1]);
+    expect(pickMarker(rows, 0, 0, -2.44, rows[1].entity)).toBe(rows[1].entity);
+    expect(pickMarker(rows, 1, 0, 3, rows[2].entity)).toBe(rows[2].entity);
   });
-  test("a nearby tap reaches the isolated badge, a shared gap offers both and empty space remains empty", () => {
+  test("an empty pixel in shared margins selects just the nearest location", () => {
     const rows = points([0, 40]);
-    const keys = (x: number, y: number, zoom = 0) =>
-      nearbyMarkers(rows, x, y, zoom).map((row) => row.key);
-    expect(keys(12, 0)).toEqual([rows[0].key]);
-    expect(keys(18, 0)).toEqual(rows.map((row) => row.key));
-    expect(keys(-22, 0)).toEqual([rows[0].key]);
-    expect(keys(20, 0)).toEqual(rows.map((row) => row.key));
-    expect(keys(0, 23)).toEqual([]);
-    expect(keys(12, 0, 1)).toEqual([]);
+    expect(pickMarker(rows, 18, 0, 0, null)).toBe(rows[0].entity);
+    expect(pickMarker(rows, 21, 0, 0, null)).toBe(rows[1].entity);
+    expect(pickMarker(rows, 20, 0, 0, null)).toBe(rows[1].entity);
+    expect(pickMarker(rows, -22, 0, 0, null)).toBe(rows[0].entity);
+    expect(pickMarker(rows, 0, 23, 0, null)).toBeNull();
   });
   test.each([-2.44, -1.48, 0, 1, 3])(
     "hit margins stay circular in CSS pixels at zoom %s",
@@ -305,21 +295,19 @@ describe("direct marker activation", () => {
       for (let direction = 0; direction < 8; direction++) {
         const angle = (direction * Math.PI) / 4;
         const hit = (pixels: number) =>
-          nearbyMarkers(
+          pickMarker(
             rows,
             (pixels * Math.cos(angle)) / 2 ** zoom,
             (pixels * Math.sin(angle)) / 2 ** zoom,
             zoom,
+            null,
           );
-        expect(hit(21.9).map((row) => row.key)).toEqual([rows[0].key]);
-        expect(hit(22.1)).toEqual([]);
+        expect(hit(21.9)).toBe(rows[0].entity);
+        expect(hit(22.1)).toBeNull();
       }
     },
   );
-  test("hits separate as the player zooms in and honor disabled layers", () => {
-    const rows = points([0, 7.75]);
-    expect(nearbyMarkers(rows, 0, 0, -2.44)).toHaveLength(2);
-    expect(nearbyMarkers(rows, 0, 0, 3)).toHaveLength(1);
+  test("disabled layers never extend the tap area", () => {
     expect(
       visibleMarkers(
         createFilteredData(data({ chests: [chest("x", 0)] })),

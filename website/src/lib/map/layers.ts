@@ -931,7 +931,9 @@ export function createLayers(context: LayerContext): any[] {
   });
 
   // Redraw the actual selection above overlapping and filtered-out layers.
-  // This layer owns no picks, so it cannot make a disabled layer selectable.
+  // Mirror the foreground icon in the picking pass only while enabled.
+  const primaryPickable =
+    !!selectedEntity && !!context.enabledEntities?.has(selectedEntity);
   const primary = selectedEntity?.position ? [selectedEntity] : [];
   const primaryMarker = iconAtlas
     ? new IconLayer({
@@ -946,7 +948,8 @@ export function createLayers(context: LayerContext): any[] {
         },
         getSize: entitySize,
         sizeUnits: "pixels",
-        pickable: false,
+        pickable: primaryPickable,
+        onHover: callbacks.onHover,
       })
     : new ScatterplotLayer({
         id: "selected-marker",
@@ -955,7 +958,8 @@ export function createLayers(context: LayerContext): any[] {
         getFillColor: [30, 41, 59],
         getRadius: (row: AnyMapEntity) => entitySize(row) / 2,
         radiusUnits: "pixels",
-        pickable: false,
+        pickable: primaryPickable,
+        onHover: callbacks.onHover,
       });
 
   // A single outline per placement. The opaque shadow makes each state

@@ -11,33 +11,29 @@ export function entitySize(row: AnyMapEntity) {
   return badgeSize(id ? markerRegistry[id].iconSize : 0);
 }
 
-// Resolve ambiguity only on activation. Every enabled badge remains drawn at
-// its real position, even where an opaque neighbor covers the entire glyph.
-export function nearbyMarkers(
+// A rendered pixel is authoritative. Only use distance for the extra
+// activation margin around a badge, never to override the visible icon.
+export function pickMarker(
   markers: readonly ViewportMarker[],
   x: number,
   y: number,
   zoom: number,
+  painted: AnyMapEntity | null,
 ) {
+  if (painted) return painted;
   const scaleSquared = 2 ** (2 * zoom);
-  const hits: ViewportMarker[] = [];
-  const margins: ViewportMarker[] = [];
+  let nearest: ViewportMarker | null = null;
+  let limit = hitRadius ** 2;
   for (const row of markers) {
     const position = row.entity.position;
     if (!position) continue;
-    const distanceSquared =
+    const distance =
       ((position[0] - x) ** 2 + (position[1] - y) ** 2) * scaleSquared;
-    if (distanceSquared > hitRadius ** 2) continue;
-    const radius = badgeSize(row.marker.iconSize) / 2;
-    const candidates = distanceSquared <= radius ** 2 ? hits : margins;
-    candidates.push({ ...row, distanceSquared });
+    if (distance > limit) continue;
+    if (distance === limit && nearest && nearest.marker.z > row.marker.z)
+      continue;
+    nearest = row;
+    limit = distance;
   }
-  // An unambiguous press inside an icon beats adjacent extended margins.
-  // For shared hits, offer the closest locations first, then paint order.
-  return (hits.length ? hits : margins).sort(
-    (a, b) =>
-      a.distanceSquared - b.distanceSquared ||
-      b.marker.z - a.marker.z ||
-      a.key.localeCompare(b.key),
-  );
+  return nearest?.entity ?? null;
 }

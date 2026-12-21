@@ -53,13 +53,11 @@
     boundsFromOverrideGroups,
     createInitialViewState,
   } from "#lib/map/initial-view.ts";
-  import { nearbyMarkers } from "#lib/map/marker-layout.ts";
+  import { pickMarker } from "#lib/map/marker-layout.ts";
   import { markerGesture } from "#lib/map/interaction.ts";
   import {
     markersInViewport,
     visibleMarkers,
-    markerPage as pageOfMarkers,
-    type ViewportMarker,
     VIEWPORT_MARKER_LIMIT,
   } from "#lib/map/viewport-markers.ts";
   import {
@@ -208,7 +206,7 @@
    * This is the single point where all selection state is updated.
    */
   function applySelection(resolved: ResolvedSelection, skipUrlUpdate = false) {
-    closeNearby();
+    closeMarkerList();
     lookup = null;
     expanded = false;
     followSelection = !!resolved.popup && !skipUrlUpdate;
@@ -306,7 +304,6 @@
   const enabledEntities = $derived(
     new Set(enabledMarkers.map((row) => row.entity)),
   );
-  let localMarkers = $state.raw<ViewportMarker[] | null>(null);
   let markerSummary = $state<HTMLElement>();
   let markerListOpen = $state(false);
   let markerPage = $state(0);
@@ -318,20 +315,18 @@
   }
   let viewportMarkers = $derived(
     markerListOpen
-      ? localMarkers
-        ? pageOfMarkers(localMarkers, markerPage)
-        : markersInViewport(
-            filteredData,
-            layerVisibility,
-            levelFilter,
-            focusedZoneId,
-            {
-              ...currentViewState,
-              width: mapWidth,
-              height: mapHeight,
-            },
-            markerPage,
-          )
+      ? markersInViewport(
+          filteredData,
+          layerVisibility,
+          levelFilter,
+          focusedZoneId,
+          {
+            ...currentViewState,
+            width: mapWidth,
+            height: mapHeight,
+          },
+          markerPage,
+        )
       : { markers: [], total: 0, offset: 0 },
   );
 
@@ -428,7 +423,7 @@
   );
 
   function handleVisibilityChange(newVisibility: LayerVisibility) {
-    closeNearby();
+    closeMarkerList();
     layerVisibility = newVisibility;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -441,7 +436,7 @@
   }
 
   function handleLevelFilterChange(newFilter: LevelFilter) {
-    closeNearby();
+    closeMarkerList();
     levelFilter = newFilter;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -454,7 +449,7 @@
   }
 
   function handleZoneFocusChange(zoneId: string | null) {
-    closeNearby();
+    closeMarkerList();
     focusedZoneId = zoneId;
     // Sync URL immediately (replaceState, no history)
     urlManager.syncPreferences(
@@ -527,15 +522,19 @@
     if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return;
     const viewport = deckInstance.getViewports()[0];
     const [worldX, worldY] = viewport.unproject([x, y]);
-    const rows = nearbyMarkers(enabledMarkers, worldX, worldY, viewport.zoom);
-    if (rows.length) {
-      if (rows.length === 1) selectMapMarker(rows[0].entity);
-      else void openNearby(rows);
+    const info = deckInstance.pickObject({ x, y });
+    const target = pickMarker(
+      enabledMarkers,
+      worldX,
+      worldY,
+      viewport.zoom,
+      enabledEntities.has(info?.object) ? info.object : null,
+    );
+    if (target) {
+      selectMapMarker(target);
       return;
     }
-    // Polygons and travel lines use Deck's exact geometry. A point has
-    // priority over a zone underneath it, including its tap margin.
-    const info = deckInstance.pickObject({ x, y });
+    // Preserve the exact geometry of zones and travel lines.
     switch (info?.layer?.id) {
       case "parent-zones":
         applySelection({
@@ -551,38 +550,13 @@
         selectMapMarker(info.object);
         break;
       default:
-        closeNearby();
+        closeMarkerList();
     }
   }
-  function closeNearby() {
+  function closeMarkerList() {
     markerListOpen = false;
-    localMarkers = null;
     markerPage = 0;
   }
-  async function openNearby(rows: ViewportMarker[]) {
-    hoveredEntity = null;
-    localMarkers = rows;
-    markerPage = 0;
-    markerListOpen = true;
-    await tick();
-    markerList?.querySelector("button")?.focus({ preventScroll: true });
-  }
-  function zoomToNearby() {
-    if (!localMarkers) return;
-    const bounds = boundsFromPositions(
-      localMarkers.flatMap(({ entity }) =>
-        entity.position ? [entity.position] : [],
-      ),
-    );
-    if (!bounds) return;
-    closeNearby();
-    markerSummary?.focus();
-    flyToBounds(deckInstance, bounds, {
-      rightPadding: flyToRightPadding,
-      maxZoom: INITIAL_VIEW_STATE.maxZoom,
-    });
-  }
-
   function selectMapMarker(entity: AnyMapEntity) {
     const resolved = resolvePhysicalSelection(
       entity.type,
@@ -789,7 +763,7 @@
       }
     }
     if (e.key === "Escape" && markerListOpen && !searchOpen) {
-      closeNearby();
+      closeMarkerList();
       markerSummary?.focus();
       return;
     }
@@ -1313,9 +1287,9 @@
 >
   <h1 class="sr-only">Ancient Kingdoms Interactive Map</h1>
   <p id="map-keyboard-help" class="sr-only">
-    Select overlapping icons to choose a location or zoom in. Use arrow keys to
-    pan and plus or minus to zoom. Open Markers in view to browse and select
-    visible markers with the keyboard.
+    Zoom in to separate overlapping markers. Use arrow keys to pan and plus or
+    minus to zoom. Open Markers in view to browse and select visible markers
+    with the keyboard.
   </p>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -1395,11 +1369,9 @@
     <details
       bind:open={markerListOpen}
       ontoggle={(event) => {
-        if (!event.currentTarget.open) closeNearby();
+        if (!event.currentTarget.open) closeMarkerList();
       }}
-      class="absolute z-20 {localMarkers
-        ? 'w-80'
-        : 'w-64'} max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
+      class="absolute z-20 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-card text-card-foreground shadow-lg {isDesktop
         ? 'bottom-4 left-[calc(var(--sidebar-width)+1rem)]'
         : 'bottom-[4.5rem] left-4'}"
       style="--sidebar-width: {sidebarWidth}px"
@@ -1408,23 +1380,13 @@
         bind:this={markerSummary}
         class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        {localMarkers
-          ? formatNumber(localMarkers.length) + " markers here"
-          : "Markers in view"}
+        Markers in view
       </summary>
       <div
         class="flex max-h-[calc(100dvh-11rem)] flex-col overflow-y-auto border-t p-2"
       >
         <p class="px-1 pb-2 text-sm text-muted-foreground">
-          {#if localMarkers}
-            <button
-              type="button"
-              class="min-h-10 underline"
-              onclick={zoomToNearby}
-            >
-              Zoom to locations
-            </button>
-          {:else if viewportMarkers.total > 0}
+          {#if viewportMarkers.total > 0}
             {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
               viewportMarkers.offset + viewportMarkers.markers.length,
             )} of {formatNumber(viewportMarkers.total)} markers. Nearest to the view
@@ -1481,7 +1443,7 @@
                   <span class="block">{row.name}</span>
                   <span class="block text-muted-foreground">
                     {row.entity.zoneName}
-                    {#if localMarkers && row.entity.position}
+                    {#if row.entity.position}
                       · {row.marker.label} · {Math.round(
                         row.entity.position[0],
                       )}, {Math.round(-row.entity.position[1])}

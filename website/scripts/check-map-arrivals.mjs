@@ -236,12 +236,12 @@ export async function checkDirectMarkers(page) {
   const { width } = page.viewportSize();
   const canvas = page.getByRole("region", { name: "Interactive world map" });
   const touch = width < 1000;
-  async function press(dx = 0) {
+  async function press(dx = 0, dy = 0) {
     await canvas.waitFor();
     const box = await canvas.boundingBox();
     assert(box);
     const x = box.x + box.width / 2 + dx,
-      y = box.y + box.height / 2;
+      y = box.y + box.height / 2 + dy;
     if (touch) await page.touchscreen.tap(x, y);
     else await page.mouse.click(x, y);
   }
@@ -251,8 +251,9 @@ export async function checkDirectMarkers(page) {
   );
   const boss = spawn.get("urzak_the_untamed");
   const grukk = spawn.get("chieftain_grukk");
+  const karnok = spawn.get("karnok_the_warden");
   db.close();
-  assert(boss && grukk, "Recheck direct marker fixtures");
+  assert(boss && grukk && karnok, "Recheck direct marker fixtures");
   await page.goto(`/map?x=${boss.x}&y=${boss.y}&z=0`, {
     waitUntil: "domcontentloaded",
   });
@@ -269,36 +270,27 @@ export async function checkDirectMarkers(page) {
       0,
     );
   }
-  await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
-    waitUntil: "domcontentloaded",
-  });
-  await press();
   const list = page.getByRole("list", { name: "Markers in view" });
-  const karnok = list.getByRole("button", { name: /Karnok the Warden/ });
-  await karnok.waitFor();
-  const chieftain = list.getByRole("button", { name: /Chieftain Grukk/ });
-  await chieftain.waitFor();
-  assert.equal(new URL(page.url()).searchParams.has("entity"), false);
-  await page.keyboard.press("Escape");
-  await list.waitFor({ state: "hidden" });
-  await press();
-  if (touch) await chieftain.tap();
-  else await chieftain.click();
-  await page.waitForURL(
-    (url) => url.searchParams.get("entity") === "chieftain_grukk",
-  );
-  await list.waitFor({ state: "hidden" });
-  // Start from the same overview so the first pick cannot influence
-  // which placement the second activation reaches.
-  await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
+  // Urzak covers Grukk's center. A few pixels up and left the exposed
+  // section of Grukk's crown is the topmost icon instead.
+  for (const [dx, dy, id] of [
+    [0, 0, "urzak_the_untamed"],
+    [-6, -4, "chieftain_grukk"],
+  ]) {
+    await page.goto(`/map?x=${grukk.x}&y=${grukk.y}&z=-2.44`, {
+      waitUntil: "domcontentloaded",
+    });
+    await press(dx, dy);
+    await page.waitForURL((url) => url.searchParams.has("entity"));
+    assert.equal(new URL(page.url()).searchParams.get("entity"), id);
+    assert.equal(await list.isVisible(), false);
+  }
+  // Only 1.43 CSS pixels separate these centers at overview. At +3 the
+  // second icon is exposed and must also open in one press.
+  await page.goto(`/map?x=${karnok.x}&y=${karnok.y}&z=3`, {
     waitUntil: "domcontentloaded",
   });
   await press();
-  if (touch) await karnok.tap();
-  else {
-    await karnok.focus();
-    await page.keyboard.press("Enter");
-  }
   await page.waitForURL(
     (url) => url.searchParams.get("entity") === "karnok_the_warden",
   );
