@@ -43,3 +43,13 @@ PortalDetails and TrapDetails now own the family-specific rendering. Neither fam
 At 390×844 and 1440×900, captured Molten Scald, the closed Crypt of Decay portal, Old Valorath and Trolls Cave before and after the extraction on local production builds. All eight panel images matched byte for byte. Text and ordered link destinations matched too. The Trolls Cave kill requirement opened Grushk's exact spawn, the key opened Hidden Passage Key and the destination opened the zone. Back restored the original portal for each on both surfaces.
 
 Task 2.1 remains open. Next compare the family-specific bodies with deferred data, including retry and a selection change before the request resolves. Keep shared load state only where the host actually needs it.
+
+### Chest and gathering extraction
+
+ChestDetails and GatheringDetails own their queries, item IDs and presentation. DeferredDetails handles the paint delay, retry, icon availability and cancellation on selection changes. Chest and monster drops share LootRow. EntityPopup still supplies the zone link and navigation callbacks.
+
+Compared the text and ordered links of three chests, Ancient Fishing Spot, Iron Ore, Urzak, Hrimsorr and Fabled Zulkaz before and after extraction on local Chromium at 1440×900 dark and 390×844 dark and light. All 24 matched. The comparison baseline includes the restored rarity colors. The desktop captures matched byte for byte. Checked the phone drawers separately because animation timing can affect the capture.
+
+With the database request blocked, the keyed chest and fishing spot retained their static information. Verified repeated failure offline, keyboard retry after reconnect, drawer expansion, collapse and focus. Releasing a pending chest request after opening Rusty Chest Key left the key selected without stale drops. The preview suite now includes the two outage journeys.
+
+Task 2.1 remains open for other families including NPCs, altars and monsters. Verify their extra state such as portraits, linked altar rewards and spawn details before moving it.

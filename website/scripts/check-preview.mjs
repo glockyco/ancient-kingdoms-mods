@@ -1285,6 +1285,12 @@ try {
   });
   for (const [type, id, result] of [
     ["monster", "urzak_the_untamed", "Savage Blood"],
+    [
+      "chest",
+      "chest_rf_greendungeon1_reward3_1_vault_of_the_vanished_-246_895",
+      "Large Bag of Gems",
+    ],
+    ["gathering_fish", "ancient_fishing_spot_5c78d4f9", "Tideclaw Crab"],
     ["item", "iron_ore", "Rurik Ironbeard"],
     ["quest", "29_urzak", "Kill Urzak"],
   ]) {
@@ -1295,8 +1301,10 @@ try {
         /\/compendium\.db\.[^/]+\.gz$/,
         async (page) => {
           assert.equal(new URL(page.url()).searchParams.get("entity"), id);
-          if (type === "monster")
+          if (type === "monster" || type === "chest")
             assert.match(await page.locator("body").innerText(), /Respawn/);
+          if (type === "gathering_fish")
+            await page.getByText("Any Fishing Rod", { exact: true }).waitFor();
         },
       );
       const sheet = page.locator('[data-slot="drawer-content"]');

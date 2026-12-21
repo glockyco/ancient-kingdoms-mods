@@ -7,8 +7,9 @@
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import PopupCard from "#lib/components/map/PopupCard.svelte";
-  import { gatheringLabel, gatheringRange } from "#lib/utils/gathering-odds.ts";
-  import DropChance from "#lib/components/DropChance.svelte";
+  import LootRow from "./LootRow.svelte";
+  import GatheringDetails from "./GatheringDetails.svelte";
+  import ChestDetails from "./ChestDetails.svelte";
   import MapItemLink from "#lib/components/map/MapItemLink.svelte";
   import MapEntityLink from "#lib/components/map/MapEntityLink.svelte";
   import { buildEntityUrl } from "#lib/map/url-state.ts";
@@ -16,13 +17,10 @@
   import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import {
-    toRomanNumeral,
     formatDuration,
     formatPercent,
     formatSpawnTimeWindow,
-    formatGatheringRespawn,
     formatNumber,
-    formatRange,
   } from "#lib/utils/format.ts";
   import { statName, formatStat } from "#lib/stats.ts";
   import { hasNpcRole } from "#lib/utils/tooltip.ts";
@@ -31,7 +29,6 @@
     type AnyMapEntity,
     type MonsterMapEntity,
     type NpcMapEntity,
-    type ChestMapEntity,
     type TreasureMapEntity,
     type AltarMapEntity,
     type GatheringMapEntity,
@@ -43,24 +40,18 @@
     loadMonsterPopupDetails,
     loadMapItemIconPaths,
     loadNpcPopupDetails,
-    loadChestPopupDetails,
-    loadGatheringPopupDetails,
     loadAltarPopupDetails,
     loadAltarBasicInfo,
     type MonsterPopupDetails,
     type NpcPopupDetails,
-    type ChestPopupDetails,
-    type GatheringPopupDetails,
     type AltarPopupDetails,
   } from "#lib/queries/popup.ts";
-  import type { PopupDropItem } from "#lib/queries/popup.ts";
   import { TRAP_TYPE_LABELS } from "#lib/constants/traps.ts";
   import {
     markerRegistry,
     resolveMarker,
     trapDisplayName,
   } from "#lib/map/marker-registry.ts";
-  import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   interface Props {
     entity: AnyMapEntity;
@@ -114,8 +105,6 @@
     }>
   >([]);
   let npcDetails = $state<NpcPopupDetails | null>(null);
-  let chestDetails = $state<ChestPopupDetails | null>(null);
-  let gatheringDetails = $state<GatheringPopupDetails | null>(null);
   let altarDetails = $state<AltarPopupDetails | null>(null);
   let itemIconPaths = $state<Record<string, string | null> | null>(null);
   let isLoading = $state(false);
@@ -131,10 +120,10 @@
     monsterDetails = null;
     monsterAltarDetails = [];
     npcDetails = null;
-    chestDetails = null;
-    gatheringDetails = null;
     altarDetails = null;
     itemIconPaths = null;
+    isLoading = false;
+    if (currentEntity.type === "chest" || isGathering(currentEntity)) return;
     isLoading = true;
 
     async function loadDetails() {
@@ -193,14 +182,6 @@
           );
           if (cancelled) return;
           npcDetails = details;
-        } else if (currentEntity.type === "chest") {
-          const details = await loadChestPopupDetails(currentEntity.id);
-          if (cancelled) return;
-          chestDetails = details;
-        } else if (isGathering(currentEntity)) {
-          const details = await loadGatheringPopupDetails(currentEntity.id);
-          if (cancelled) return;
-          gatheringDetails = details;
         } else if (currentEntity.type === "altar") {
           const details = await loadAltarPopupDetails(currentEntity.id);
           if (cancelled) return;
@@ -213,11 +194,6 @@
         const itemIds = [
           ...(monsterDetails?.drops.map((drop) => drop.itemId) ?? []),
           ...(npcDetails?.itemsSold.map((item) => item.itemId) ?? []),
-          ...(chestDetails?.drops.map((drop) => drop.itemId) ?? []),
-          ...(gatheringDetails?.drops.map((drop) => drop.itemId) ?? []),
-          ...(gatheringDetails?.fishingOutcomes?.flatMap((outcome) =>
-            outcome.itemId ? [outcome.itemId] : [],
-          ) ?? []),
           ...altarSources.flatMap((altar) => [
             ...altar.rewards.map((reward) => reward.itemId),
             ...altar.bossDrops.flatMap((boss) =>
@@ -317,11 +293,6 @@
     return id.replace(/_[0-9a-f]{8}$/u, "");
   }
 
-  function getFallbackFishLabel(level: number): string {
-    if (level <= 1) return "Tier I fallback fish";
-    return `Tier ${formatRange("I", toRomanNumeral(level - 1))} fallback fish`;
-  }
-
   function getEntityUrl(entity: AnyMapEntity): string | null {
     if (isMonster(entity)) {
       return `/monsters/${entity.monsterId}`;
@@ -386,89 +357,7 @@
   const url = $derived(getEntityUrl(entity));
 </script>
 
-{#snippet lootRow(drop: PopupDropItem)}
-  <div class="flex items-center justify-between gap-2">
-    <MapItemLink
-      itemId={drop.itemId}
-      itemName={drop.itemName}
-      tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-      imageAvailable={itemIconPaths?.[drop.itemId]}
-      quality={drop.quality}
-      standalone
-      onSelect={onSelectItem}
-    />
-    <span class="shrink-0 text-muted-foreground">
-      <DropChance
-        chance={drop.dropRate}
-        fatecharmChance={drop.fatecharmDropRate}
-        fatecharm={drop.fatecharm}
-        {onSelectItem}
-      />
-    </span>
-  </div>
-{/snippet}
-
-<PopupCard
-  title={getDisplayName(entity)}
-  subtitle={getEntityTypeName(entity)}
-  detailsUrl={url}
-  {onClose}
-  {onFocusClick}
-  {mode}
->
-  <span role="status" class="sr-only">
-    {#if isLoading}Loading details for {getDisplayName(
-        entity,
-      )}…{:else if !failed}Details ready for {getDisplayName(entity)}.{/if}
-  </span>
-  {#if failed}
-    <RetryDetails
-      message={isMonster(entity)
-        ? "Monster details couldn’t load. Stats and drops may be missing."
-        : "Some details couldn’t load. Check your connection and try again."}
-      retry={() => attempt++}
-    />
-  {/if}
-  {#if !compact && isMonster(entity) && (!failed || monsterVisualAsset) && monsterImageLayout && monsterImageReservedHeight}
-    <div class="flex justify-center pb-2">
-      <div
-        class="flex w-full items-center justify-center"
-        style={`height: ${monsterImageReservedHeight}px`}
-      >
-        {#if monsterVisualAsset}
-          <img
-            src={generatedImageAsset(monsterVisualAsset.publicPath)}
-            alt={`${getDisplayName(entity)} monster image`}
-            width={monsterVisualAsset.width}
-            height={monsterVisualAsset.height}
-            class="h-auto w-auto max-w-full object-contain [image-rendering:pixelated] {isCompositeMonsterImage
-              ? 'max-h-24'
-              : 'max-h-28'}"
-          />
-        {/if}
-      </div>
-    </div>
-  {/if}
-
-  {#if !compact && entity.type === "npc" && npcDetails?.visualAsset}
-    {@const npcVisualAsset = npcDetails.visualAsset}
-    <div class="flex justify-center pb-2">
-      <img
-        src={generatedImageAsset(npcVisualAsset.publicPath)}
-        alt={`${getDisplayName(entity)} NPC portrait`}
-        width={npcVisualAsset.width}
-        height={npcVisualAsset.height}
-        class="h-auto max-h-28 w-auto max-w-full object-contain [image-rendering:pixelated]"
-      />
-    </div>
-  {/if}
-
-  <!-- NPC Roles (shown first, before Zone) -->
-  {#if entity.type === "npc"}
-    {@const npc = entity as NpcMapEntity}
-    <NpcRoleLabels bitmask={npc.roleBitmask} class="border-b pb-2" />
-  {/if}
-
+{#snippet zone()}
   <div class="flex justify-between">
     <span class="text-muted-foreground">Zone</span>
     {#if displayZoneId}
@@ -484,6 +373,86 @@
       <span>{displayZoneName}</span>
     {/if}
   </div>
+{/snippet}
+
+<PopupCard
+  title={getDisplayName(entity)}
+  subtitle={getEntityTypeName(entity)}
+  detailsUrl={url}
+  {onClose}
+  {onFocusClick}
+  {mode}
+>
+  {#if entity.type === "chest"}
+    <ChestDetails
+      chest={entity}
+      name={getDisplayName(entity)}
+      {zone}
+      {onSelectItem}
+    />
+  {:else if isGathering(entity)}
+    <GatheringDetails
+      gathering={entity}
+      name={getDisplayName(entity)}
+      {zone}
+      {onSelectItem}
+    />
+  {:else}
+    <span role="status" class="sr-only">
+      {#if isLoading}Loading details for {getDisplayName(
+          entity,
+        )}…{:else if !failed}Details ready for {getDisplayName(entity)}.{/if}
+    </span>
+    {#if failed}
+      <RetryDetails
+        message={isMonster(entity)
+          ? "Monster details couldn’t load. Stats and drops may be missing."
+          : "Some details couldn’t load. Check your connection and try again."}
+        retry={() => attempt++}
+      />
+    {/if}
+    {#if !compact && isMonster(entity) && (!failed || monsterVisualAsset) && monsterImageLayout && monsterImageReservedHeight}
+      <div class="flex justify-center pb-2">
+        <div
+          class="flex w-full items-center justify-center"
+          style={`height: ${monsterImageReservedHeight}px`}
+        >
+          {#if monsterVisualAsset}
+            <img
+              src={generatedImageAsset(monsterVisualAsset.publicPath)}
+              alt={`${getDisplayName(entity)} monster image`}
+              width={monsterVisualAsset.width}
+              height={monsterVisualAsset.height}
+              class="h-auto w-auto max-w-full object-contain [image-rendering:pixelated] {isCompositeMonsterImage
+                ? 'max-h-24'
+                : 'max-h-28'}"
+            />
+          {/if}
+        </div>
+      </div>
+    {/if}
+
+    {#if !compact && entity.type === "npc" && npcDetails?.visualAsset}
+      {@const npcVisualAsset = npcDetails.visualAsset}
+      <div class="flex justify-center pb-2">
+        <img
+          src={generatedImageAsset(npcVisualAsset.publicPath)}
+          alt={`${getDisplayName(entity)} NPC portrait`}
+          width={npcVisualAsset.width}
+          height={npcVisualAsset.height}
+          class="h-auto max-h-28 w-auto max-w-full object-contain [image-rendering:pixelated]"
+        />
+      </div>
+    {/if}
+
+    <!-- NPC Roles (shown first, before Zone) -->
+    {#if entity.type === "npc"}
+      {@const npc = entity as NpcMapEntity}
+      <NpcRoleLabels bitmask={npc.roleBitmask} class="border-b pb-2" />
+    {/if}
+
+    {@render zone()}
+  {/if}
   {#if entity.type === "npc" && npcDetails?.subZones.length}
     <div class="flex justify-between gap-2">
       <span class="text-muted-foreground">Area</span>
@@ -753,7 +722,7 @@
         <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
         <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
           {#each filteredMonsterDrops as drop, i (i)}
-            {@render lootRow(drop)}
+            <LootRow {drop} {itemIconPaths} {onSelectItem} />
           {/each}
         </div>
       </div>
@@ -1028,70 +997,6 @@
     />
   {/if}
 
-  <!-- Chest Section -->
-  {#if entity.type === "chest"}
-    {@const chest = entity as ChestMapEntity}
-    {#if chest.keyRequiredName && chest.keyRequiredId}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Key</span>
-        <MapItemLink
-          itemId={chest.keyRequiredId}
-          itemName={chest.keyRequiredName}
-          tooltipHtml={null}
-          onSelect={onSelectItem}
-        />
-      </div>
-    {:else if chest.keyRequiredName}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Key</span>
-        <span>{chest.keyRequiredName}</span>
-      </div>
-    {/if}
-    <div class="flex justify-between">
-      <span class="text-muted-foreground">Respawn</span>
-      <span>{formatDuration(chest.respawnTime)}</span>
-    </div>
-
-    <!-- Drops (lazy-loaded) -->
-    {#if isLoading}
-      <div
-        aria-hidden="true"
-        class="py-2 text-center text-sm text-muted-foreground"
-      >
-        Loading...
-      </div>
-    {:else if chestDetails && chestDetails.drops.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each chestDetails.drops as drop, i (i)}
-            <div>
-              {@render lootRow(drop)}
-              {#if drop.isRandomItem && drop.randomItemOutcomes}
-                <div class="ml-2 truncate text-muted-foreground">
-                  <span>Can Be:</span>
-                  {#each drop.randomItemOutcomes.slice(0, 3) as outcome, j (j)}
-                    <button
-                      type="button"
-                      onclick={() => onSelectItem(outcome.itemId)}
-                      class="cursor-pointer item-link"
-                    >
-                      {outcome.itemName}{j <
-                      Math.min(drop.randomItemOutcomes.length, 3) - 1
-                        ? ","
-                        : ""}
-                    </button>
-                  {/each}
-                  {#if drop.randomItemOutcomes.length > 3}...{/if}
-                </div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/if}
-  {/if}
-
   <!-- Treasure Section -->
   {#if entity.type === "treasure"}
     {@const treasure = entity as TreasureMapEntity}
@@ -1258,135 +1163,11 @@
           </div>
           <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
             {#each bossDrop.drops as drop, i (i)}
-              {@render lootRow(drop)}
+              <LootRow {drop} {itemIconPaths} {onSelectItem} />
             {/each}
           </div>
         </div>
       {/each}
-    {/if}
-  {/if}
-
-  <!-- Gathering Section -->
-  {#if isGathering(entity)}
-    {@const gathering = entity as GatheringMapEntity}
-    {#if entity.type === "gathering_plant" || entity.type === "gathering_mineral" || entity.type === "gathering_fish"}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Tier</span>
-        <span>{toRomanNumeral(gathering.level)}</span>
-      </div>
-    {/if}
-    {#if entity.type === "gathering_fish"}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Tool</span>
-        <span>Any Fishing Rod</span>
-      </div>
-    {:else}
-      {#if gathering.toolRequiredName && gathering.toolRequiredId}
-        <div class="flex justify-between">
-          <span class="text-muted-foreground">Tool</span>
-          <MapItemLink
-            itemId={gathering.toolRequiredId}
-            itemName={gathering.toolRequiredName}
-            tooltipHtml={null}
-            onSelect={onSelectItem}
-          />
-        </div>
-      {:else if gathering.toolRequiredName}
-        <div class="flex justify-between">
-          <span class="text-muted-foreground">Tool</span>
-          <span>{gathering.toolRequiredName}</span>
-        </div>
-      {/if}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Respawn</span>
-        <span>
-          {formatGatheringRespawn(entity.type, gathering.respawnTime)}
-        </span>
-      </div>
-    {/if}
-
-    <!-- Drops (lazy-loaded) -->
-    {#if isLoading}
-      <div
-        aria-hidden="true"
-        class="py-2 text-center text-sm text-muted-foreground"
-      >
-        Loading...
-      </div>
-    {:else if entity.type === "gathering_fish" && gatheringDetails?.fishingOutcomes?.length}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">
-          Per Cast
-        </div>
-        <div class="space-y-1 text-sm">
-          {#each gatheringDetails.fishingOutcomes.filter((outcome) => outcome.kind === "primary_fish") as outcome (outcome.itemId)}
-            <div class="flex items-center justify-between gap-3">
-              {#if outcome.itemId && outcome.itemName}
-                <MapItemLink
-                  itemId={outcome.itemId}
-                  itemName={outcome.itemName}
-                  tooltipHtml={itemIconPaths ? outcome.tooltipHtml : null}
-                  imageAvailable={itemIconPaths?.[outcome.itemId]}
-                  quality={outcome.quality}
-                  class="min-w-0 truncate"
-                  onSelect={onSelectItem}
-                />
-              {/if}
-              <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
-              </span>
-            </div>
-          {/each}
-          {#each gatheringDetails.fishingOutcomes.filter((o) => o.kind === "fallback_fish") as fallback (fallback.kind)}
-            <div class="flex justify-between gap-3">
-              <span class="text-muted-foreground">
-                {getFallbackFishLabel(gathering.level)}
-              </span>
-              <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {gatheringRange(fallback.dropRateMin, fallback.dropRateMax)}
-              </span>
-            </div>
-          {/each}
-          {#each gatheringDetails.fishingOutcomes.filter((outcome) => outcome.kind === "trash" || outcome.kind === "escape" || outcome.kind === "no_catch") as outcome (outcome.kind)}
-            <div class="flex justify-between gap-3">
-              <span class="text-muted-foreground">{outcome.label}</span>
-              <span class="shrink-0 whitespace-nowrap text-muted-foreground">
-                {gatheringRange(outcome.dropRateMin, outcome.dropRateMax)}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
-      <p class="text-sm text-muted-foreground">{FISHING_RANGE_ASSUMPTIONS}</p>
-    {:else if gatheringDetails && gatheringDetails.drops.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each gatheringDetails.drops as drop, i (i)}
-            <div class="space-y-1 py-1 text-sm">
-              <MapItemLink
-                itemId={drop.itemId}
-                itemName={drop.itemName}
-                tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-                imageAvailable={itemIconPaths?.[drop.itemId]}
-                quality={drop.quality}
-                standalone
-                onSelect={onSelectItem}
-              />
-              <span class="block text-muted-foreground">
-                {#if drop.amountMin !== undefined && drop.amountMax !== undefined}
-                  <span class="mr-1">
-                    ×{drop.amountMax !== drop.amountMin
-                      ? formatRange(drop.amountMin, drop.amountMax)
-                      : formatNumber(drop.amountMin)}
-                  </span>
-                {/if}
-                {gatheringLabel(drop.odds)}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
     {/if}
   {/if}
 
