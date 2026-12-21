@@ -1002,8 +1002,17 @@ try {
     }
     await page.locator('a[href="/known-bugs#pickaxe-spelling"]').click();
     await page.waitForURL("**/known-bugs#pickaxe-spelling");
-    await page.locator("article:target summary").click();
-    await page.locator("article:target img").first().waitFor();
+    // Client routing uses pushState, which can scroll to an anchor without
+    // changing CSS :target. Check the actual heading in the viewport.
+    await page.waitForFunction(() => {
+      const heading = document
+        .getElementById(location.hash.slice(1))
+        ?.querySelector("h2");
+      const bounds = heading?.getBoundingClientRect();
+      return bounds && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    });
+    await page.locator("#pickaxe-spelling summary").click();
+    await page.locator("#pickaxe-spelling img").first().waitFor();
   });
 
   await check("Items search after repeated failures", async (page) => {
