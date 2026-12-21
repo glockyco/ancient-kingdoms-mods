@@ -9,6 +9,11 @@ The item and recipe SHALL preserve the game quotation where displayed, name the 
 - **WHEN** the tooltip says 25 and contents say 100 without a verified grant
 - **THEN** the conflict is explicit and neither value is presented as an observed grant
 
+#### Scenario: Only crafting has a measured grant
+
+- **WHEN** a recipe grants 100 arrows and the quoted description says 25
+- **THEN** the recipe and item distinguish the verified crafting result from unverified purchase delivery and a refused use of a directly granted pack
+
 ### Requirement: Attempt and reward labels identify the event
 
 Gathering relations SHALL distinguish a successful attempt from a reward conditional on success and name the relevant tool and skill assumptions.

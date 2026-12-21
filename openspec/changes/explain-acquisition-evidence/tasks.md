@@ -1,10 +1,29 @@
 ## 1. Establish provenance
 
-- [ ] 1.1 Reproduce the pack conflict across tooltip, contents, recipe and actual delivery on a scratch character. Check all pack records on the candidate and record build, method and outcome. Keep unresolved behavior explicitly unverified.
-- [ ] 1.2 Recompute missing sources from rendered public semantics. Reconcile all ten reviewed examples with canonical methods and record evidence per disposition.
+- [x] 1.1 Reproduce the pack conflict across tooltip, contents, recipe and actual delivery on a scratch character. Check all pack records on the candidate and record build, method and outcome. Keep unresolved behavior explicitly unverified.
+- [x] 1.2 Recompute missing sources from rendered public semantics. Reconcile all ten reviewed examples with canonical methods and record evidence per disposition.
+- [ ] 1.3 Verify a purchase separately when a Wandering Merchant actually offers the pack. Record quantity, price paid, inventory delta and whether a pack remains. Keep the vendor result explicitly unverified until then.
+- [ ] 1.4 Reconcile class eligibility and reachability for the six empty class strings before implying that players can open those packs. Distinguish item inspection from a carried source. Check the original game UI and inventory command before classifying a player-facing defect.
+- [ ] 1.5 Present the arrow discrepancy beside item and recipe quantities. Preserve the quoted text and link both surfaces to a single dated observation. Test the item, recipe, arrow sources and map popup for conflicting or overbroad claims.
 
 ## 2. Present and verify
 
 - [ ] 2.1 Label attempt and conditional reward beside their numbers on item, resource and map views. Verify zero, guaranteed, conditional and unknown branches with the Mining calculator.
 - [ ] 2.2 Generate safe contextual explanations and a linked coverage index. Test direct, indirect, unavailable, unknown and excluded fixtures across HTML, search, metadata and totals.
 - [ ] 2.3 Recheck changed evidence in the game-update workflow. Run database-backed projection checks and compare the affected static and hydrated pages in both themes.
+
+## Pack evidence on 21 December 2026
+
+The installed Steam build and export both identify 27455029 (0.10.7.4). On a local host with a confirmed scratch redirect, a new level-one Warrior received one Pack 100 Arrows for inspection. With room for 100 arrows, zero cooldown and a zero minimum level, normal inventory use left one pack and zero arrows. The game's usability check returned false. The pack's required class string was empty. UsableItem.CanUse accepts All or a matching class name for this item type. This test used a directly granted pack and does not establish that players ordinarily receive it.
+
+On the same character the live crafting station consumed one Heavy Lumber. After the craft settled the character held 100 Arrows, the original single test pack and no lumber. The tooltip quotes 25 Wooden Arrows. The fixed definition, recipe and vendor projections all specify 100. No matching merchant was available during the checks. Only the crafting grant is verified.
+
+All 12 live quantities matched the export. Both arrow packs (100 and 25) and the four firework packs (10 each) had empty required class strings. Four emblem packs (10 each) and two festival currency packs (3 each) specified All. The database test compares the visible fixed contents with vendor and recipe outputs including batch size. Definitions alone do not prove that a carried transformation is available.
+
+## Source dispositions on 21 December 2026
+
+The built public item pages contained exactly ten instances of the fallback, one per affected page. Reconcile again at each update.
+
+- Chest of Cleric, Druid, Necromancer, Ranger, Rogue, Warrior and Wizard each have an opening method but no acquisition output granting the chest. Each remains unknown. No evidence establishes removal or unavailability.
+- Gem of Abundance and Scroll of Illumination each have seven portable chest outputs, one from each chest above. All seven methods lack a rooted path. Explain the conditional contents while keeping the parent acquisition unknown.
+- Gold has no item grant. Currency outputs include 370 rooted kill rows, 85 quest completion rows and 133 world chest rows. Treat the item record and the currency separately. These are method output counts for investigation, not public totals or distinct sources.
