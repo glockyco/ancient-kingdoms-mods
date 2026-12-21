@@ -127,6 +127,37 @@ try {
     assert.equal(await page.locator('[aria-busy="true"]').count(), 0);
   }
 
+  await check("Combat effect picker and narrow tables", async (page) => {
+    await page.goto("/mechanics/combat");
+    await page.waitForFunction(() => window.__sitebooted);
+    const picker = page.getByRole("combobox", { name: "Effect", exact: true });
+    await picker.focus();
+    await page.keyboard.press("End");
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(
+      await picker.evaluate((el) => el.selectedIndex === el.options.length - 1),
+    );
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    const region = page
+      .locator('.ref-table [role="group"][tabindex="0"]')
+      .first();
+    await region.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      (el) => el.scrollLeft > 0,
+      await region.elementHandle(),
+    );
+    await page.keyboard.press("Tab");
+    assert.ok(await region.evaluate((el) => el !== document.activeElement));
+  });
+
   const desktop = { width: 1440, height: 900 };
   for (const profession of ["alchemy", "cooking", "lore_keeping"]) {
     await check(
