@@ -18,6 +18,7 @@
   import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
+  import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type { RecipeUsage } from "#lib/types/item-sources.ts";
   import MapLink from "#lib/components/MapLink.svelte";
@@ -1051,27 +1052,7 @@
   {#if cell.column.id === "npc_name"}
     {@render npcReference(vendor.npc_id, vendor.npc_name)}
   {:else if cell.column.id === "price"}
-    <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
-      {#if vendor.currency_item_id}
-        {formatNumber(vendor.price)}
-        <a
-          href={resolve("/items/[id]", { id: vendor.currency_item_id })}
-          class={styles.link}
-        >
-          {vendor.currency_item_name}
-        </a>
-      {:else if vendor.currency_item_name}
-        {formatNumber(vendor.price)}
-        <RedactedEntry kind="item" />
-      {:else}
-        {formatNumber(vendor.price)}g
-      {/if}
-      {#if vendor.amount && vendor.amount > 1}
-        <span class="text-muted-foreground">
-          for {formatNumber(vendor.amount)}
-        </span>
-      {/if}
-    </span>
+    <VendorPrice offer={vendor} />
   {:else if cell.column.id === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
       <span class={styles.wrapCell}>
@@ -1803,27 +1784,10 @@
                 </dd>
               </div>
             {/if}
-            {#if computed.soldBy.length > 0 && computed.soldBy[0].price > 0}
+            {#if computed.soldBy.length > 0}
               <div class={styles.fact}>
                 <dt class={styles.label}>Buy Price</dt>
-                <dd class={styles.valueCurrency}>
-                  {#if computed.soldBy[0].currency_item_id}
-                    {formatNumber(computed.soldBy[0].price)}
-                    <a
-                      href={resolve("/items/[id]", {
-                        id: computed.soldBy[0].currency_item_id,
-                      })}
-                      class={styles.link}
-                    >
-                      {computed.soldBy[0].currency_item_name}
-                    </a>
-                  {:else if computed.soldBy[0].currency_item_name}
-                    {formatNumber(computed.soldBy[0].price)}
-                    <RedactedEntry kind="item" />
-                  {:else}
-                    {formatNumber(computed.soldBy[0].price)}g
-                  {/if}
-                </dd>
+                <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
               </div>
             {/if}
             {#if data.item.sell_price > 0 && data.item.sellable}
@@ -2515,24 +2479,9 @@
         >
           {#each data.sources.seasonal as offer (`${offer.season}_${offer.currency_item_id}_${offer.price}`)}
             <SeasonLabel season={offer.season} variant="inline" />
-            <span class="-mt-2 sm:mt-0 sm:text-right {styles.valueCurrency}">
-              {#if offer.currency_item_id}
-                {formatNumber(offer.price)}
-                <a
-                  href={resolve("/items/[id]", {
-                    id: offer.currency_item_id,
-                  })}
-                  class={styles.link}
-                >
-                  {offer.currency_item_name}
-                </a>
-              {:else}
-                {formatNumber(offer.price)}g
-              {/if}
-              {#if offer.amount > 1}
-                ({formatNumber(offer.amount)}×)
-              {/if}
-            </span>
+            <div class="-mt-2 sm:mt-0 sm:text-right">
+              <VendorPrice {offer} />
+            </div>
           {/each}
         </div>
         <p class={styles.label}>

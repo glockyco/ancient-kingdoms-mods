@@ -32,6 +32,7 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import type {
     NpcQuestOffered,
@@ -353,20 +354,7 @@
       });
     }
 
-    cols.push(
-      {
-        accessorKey: "price",
-        header: "Price",
-        size: 100,
-      },
-      {
-        id: "currency",
-        header: "Currency",
-        size: 220,
-        minSize: 220,
-        accessorFn: (row) => row.currency_item_name ?? "Gold",
-      },
-    );
+    cols.push({ accessorKey: "price", header: "Price", minSize: 100 });
 
     return cols;
   });
@@ -388,14 +376,7 @@
   );
   const seasonalColumns: ColumnDef<SeasonalItemSold>[] = [
     { accessorKey: "item_name", header: "Item", minSize: 250 },
-    { accessorKey: "price", header: "Price", size: 100 },
-    {
-      id: "currency",
-      header: "Currency",
-      size: 220,
-      minSize: 220,
-      accessorFn: (row) => row.currency_item_name ?? "Gold",
-    },
+    { accessorKey: "price", header: "Price", minSize: 100 },
   ];
 
   // Drop columns
@@ -551,17 +532,7 @@
       />
     </div>
   {:else if cell.column.id === "price"}
-    <span class="ml-auto">{formatNumber(row.original.price)}</span>
-  {:else if cell.column.id === "currency"}
-    {#if row.original.currency_item_id}
-      <a href="/items/{row.original.currency_item_id}" class="reference-link">
-        {row.original.currency_item_name}
-      </a>
-    {:else if row.original.currency_item_name}
-      <RedactedEntry kind="item" />
-    {:else}
-      <span class="text-currency">Gold</span>
-    {/if}
+    <VendorPrice offer={row.original} />
   {:else if cell.column.id === "reputation"}
     {#if row.original.faction_required > 0}
       <span class="text-purple-600 dark:text-purple-400">
