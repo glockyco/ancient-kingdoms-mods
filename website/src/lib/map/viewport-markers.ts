@@ -40,8 +40,35 @@ export function markersInViewport(
   viewport: MarkerViewport,
   page = 0,
 ): ViewportMarkerList {
-  const halfWidth = viewport.width / 2 ** viewport.zoom / 2;
-  const halfHeight = viewport.height / 2 ** viewport.zoom / 2;
+  const markers = visibleMarkers(
+    filtered,
+    visibility,
+    levels,
+    focusedZoneId,
+    viewport,
+  );
+  markers.sort(
+    (a, b) =>
+      a.distanceSquared - b.distanceSquared || a.key.localeCompare(b.key),
+  );
+  return markerPage(markers, page);
+}
+
+// Use the same filter predicates for the accessible list and the density pass.
+// With no viewport the layout is world-anchored and stable during panning.
+export function visibleMarkers(
+  filtered: FilteredMapData,
+  visibility: LayerVisibility,
+  levels: LevelFilter,
+  focusedZoneId: string | null,
+  viewport?: MarkerViewport,
+): ViewportMarker[] {
+  const halfWidth = viewport
+    ? viewport.width / 2 ** viewport.zoom / 2
+    : Infinity;
+  const halfHeight = viewport
+    ? viewport.height / 2 ** viewport.zoom / 2
+    : Infinity;
   const markers: ViewportMarker[] = [];
   for (const marker of Object.values(markerRegistry) as MarkerDef[]) {
     const { visibilityKey, filter } = marker.layer;
@@ -49,8 +76,8 @@ export function markersInViewport(
     for (const entity of filtered[marker.filteredDataKey] as AnyMapEntity[]) {
       const position = entity.position;
       if (!position) continue;
-      const dx = position[0] - viewport.x;
-      const dy = position[1] - viewport.y;
+      const dx = position[0] - (viewport?.x ?? 0);
+      const dy = position[1] - (viewport?.y ?? 0);
       if (Math.abs(dx) > halfWidth || Math.abs(dy) > halfHeight) continue;
       if (
         focusedZoneId &&
@@ -93,10 +120,13 @@ export function markersInViewport(
       });
     }
   }
-  markers.sort(
-    (a, b) =>
-      a.distanceSquared - b.distanceSquared || a.key.localeCompare(b.key),
-  );
+  return markers;
+}
+
+export function markerPage(
+  markers: ViewportMarker[],
+  page: number,
+): ViewportMarkerList {
   // A filter or zoom change can remove the current page.
   const last = Math.max(
     0,

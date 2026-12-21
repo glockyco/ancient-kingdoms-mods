@@ -1,3 +1,5 @@
+import { layoutMarkers, nearbyMarkers } from "./marker-layout";
+import { visibleMarkers } from "./viewport-markers";
 import { describe, expect, test } from "vitest";
 import type {
   ChestMapEntity,
@@ -259,5 +261,53 @@ describe("accessible viewport markers", () => {
         viewport,
       ).total,
     ).toBe(0);
+  });
+});
+
+describe("direct marker activation", () => {
+  function points(xs: number[]) {
+    return visibleMarkers(
+      createFilteredData(
+        data({ chests: xs.map((x, i) => chest(String(i), x)) }),
+      ),
+      visibility,
+      levels,
+      null,
+    );
+  }
+  test("groups across spatial cell boundaries without dropping coincident placements", () => {
+    const rows = points([-1, 1, 1, 80]);
+    const layout = layoutMarkers(rows, 0);
+    expect(layout.groups.map((g) => g.rows.length)).toEqual([3]);
+    expect(layout.singles.has(rows[3].entity)).toBe(true);
+    expect(layoutMarkers(rows, 3).groups[0].rows).toHaveLength(3);
+    expect(layout.targets.flatMap((g) => g.rows)).toEqual(rows);
+  });
+  test("a nearby tap reaches the isolated badge, a shared gap offers both and empty space remains empty", () => {
+    const rows = points([0, 40]);
+    const layout = layoutMarkers(rows, 0);
+    expect(nearbyMarkers(layout, 12, 0, 0)).toEqual([rows[0]]);
+    expect(nearbyMarkers(layout, 18, 0, 0)).toEqual(rows);
+    expect(nearbyMarkers(layout, -22, 0, 0)).toEqual([rows[0]]);
+    expect(nearbyMarkers(layout, 20, 0, 0)).toEqual(rows);
+    expect(nearbyMarkers(layout, 0, 23, 0)).toEqual([]);
+    expect(layoutMarkers(rows, -1).groups).toHaveLength(1);
+    expect(nearbyMarkers(layoutMarkers(rows, 1), 12, 0, 1)).toEqual([]);
+  });
+  test("dense groups separate as the player zooms in and honor disabled layers", () => {
+    const rows = points([0, 7.75]);
+    expect(layoutMarkers(rows, -2.44).groups[0].rows).toEqual(rows);
+    expect(layoutMarkers(rows, 3).singles.size).toBe(2);
+    expect(layoutMarkers(rows, 0, rows[1].entity).groups[0].position).toEqual([
+      7.75, 0,
+    ]);
+    expect(
+      visibleMarkers(
+        createFilteredData(data({ chests: [chest("x", 0)] })),
+        { ...visibility, chests: false },
+        levels,
+        null,
+      ),
+    ).toEqual([]);
   });
 });
