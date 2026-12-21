@@ -11,7 +11,7 @@ Decide who owns the defect before you write anything.
 
 | Observation | Owner | Action |
 |---|---|---|
-| The game contradicts its own code or interface | The game | Write a report in `docs/game-bugs/` |
+| The game contradicts its own code or interface | The game | Write a report in `website/src/lib/data/game-bugs.ts` |
 | Published data disagrees with the game | This repository | Fix the exporter or the curated source |
 | A tool misreads correct game behaviour | This repository | Fix the tool |
 
@@ -34,9 +34,15 @@ State plainly which parts you observed and which parts you derived from source. 
 
 ## Instrumentation is not part of the defect
 
-A reproduction often needs a state the player reaches by play, such as gold or a character level. Reaching that state through a command is instrumentation. Name it in the report and keep it out of the defect description.
+A reproduction often needs a state the player reaches by play, such as gold or a character level. Reaching that state through a command is instrumentation. Record the method and build in the commit. Keep instrumentation, hashes, session logs and private paths off the public page.
 
 A defect claim must not depend on a value that only a tool can set. When the claim needs such a value, the state is not reachable and the report is wrong.
+
+## Registry and links
+
+Add an entry with a stable id to `website/src/lib/data/game-bugs.ts`. State the player impact and workaround first. Include repeatable unmodded steps, the expected result, the measured outcome and the game members that explain it. Preserve the observed version and Steam build separately from later reviews. Add a GameBugNote beside each affected rule. Check the report anchor, note links and search in the local preview.
+
+Review each frame for private details, chat, disallowed content under `redactions.toml` and embedded metadata. Give each approved WebP a unique filename and caption. Use `website/static/game-bugs/` because the pipeline replaces generated images. Run `pnpm --filter website test game-bugs` to check the asset inventory.
 
 ## Screenshots
 
@@ -55,17 +61,17 @@ Capture the state before the action and the state after it. Capture a correct ca
 Screenshots are about 2.5 MB each. Convert an image to WebP before you commit it, and commit only the images a report cites.
 
 ```sh
-nix shell nixpkgs#libwebp --command cwebp -q 82 -resize 1400 0 in.png -o docs/game-bugs/evidence/out.webp
+nix shell nixpkgs#libwebp --command cwebp -q 82 -resize 1400 0 in.png -o website/static/game-bugs/out.webp
 ```
 
 ## Mods and credibility
 
-The measurements come from a modded, macOS CrossOver installation. A developer can dismiss a report for either reason, so remove both objections.
+Separate the observed game behavior from the test environment.
 
 - Cite with `File.cs:Member` where one member holds the cause, because Markdown line ranges are not verified; the developer can then confirm the defect by reading, without reproducing it.
 - Give steps a player can follow with no mods installed.
-- Say that the mods only read state and drive the game's own commands.
-- Say that the defect is in game logic rather than in the platform.
+- Record which commands and tools were used in the verification commit.
+- Check that the game logic explains the result.
 - Do not report a defect that only appears under Wine until you have separated the platform from the game.
 
 ## Do not exploit a defect

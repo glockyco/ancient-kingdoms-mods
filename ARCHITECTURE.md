@@ -20,7 +20,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 - `tests/`: C# tests for the mods and `build-tool`. They compile repository sources and need no game install.
 - `scripts/`: the server-script snapshot script and the clean-checkout check.
 - `openspec/`: required behavior (`specs/`) and planned changes (`changes/`).
-- `docs/game-bugs/`: defect reports about the game itself, for its developer.
+- `website/src/lib/data/game-bugs.ts`: defect reports about the game itself, for its developer.
 
 ## Boundaries
 
