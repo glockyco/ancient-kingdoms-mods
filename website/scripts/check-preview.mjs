@@ -1188,6 +1188,81 @@ try {
     { colorScheme: "light", viewport: { width: 1440, height: 900 } },
   );
 
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check(
+      "Map camera controls " + viewport.width,
+      async (page) => {
+        const map = page.getByRole("region", { name: "Interactive world map" });
+        const more = page.getByRole("button", { name: "Zoom in", exact: true });
+        const less = page.getByRole("button", {
+          name: "Zoom out",
+          exact: true,
+        });
+        const camera = (x, y, z) =>
+          page.waitForFunction(
+            ([x, y, z]) => {
+              const url = new URL(location.href).searchParams;
+              return ["x", "y", "z"].every(
+                (key, i) =>
+                  url.has(key) && Number(url.get(key)) === [x, y, z][i],
+              );
+            },
+            [x, y, z],
+          );
+        await page.goto("/map?x=10&y=-280&z=0");
+        await map.waitFor();
+        for (
+          let i = 0;
+          i < 5 && !(await map.evaluate((el) => document.activeElement === el));
+          i++
+        )
+          await page.keyboard.press("Tab");
+        assert.ok(
+          await map.evaluate(
+            (el) =>
+              el.matches(":focus-visible") &&
+              getComputedStyle(el).outlineStyle !== "none",
+          ),
+        );
+        await page.keyboard.press("Shift+=");
+        await camera(10, -280, 1);
+        await page.keyboard.press("=");
+        await camera(10, -280, 2);
+        await page.keyboard.press("ArrowRight");
+        await camera(26, -280, 2);
+        await page.keyboard.press("ArrowUp");
+        await camera(26, -296, 2);
+        await page.keyboard.press("-");
+        await camera(26, -296, 1);
+        for (let i = 0; i < 6; i++) await page.keyboard.press("-");
+        await camera(26, -296, -3);
+        assert.ok(await less.isDisabled());
+        for (let i = 0; i < 9; i++) await page.keyboard.press("=");
+        await camera(26, -296, 4);
+        assert.ok(await more.isDisabled());
+        await page.goto(
+          "/map?entity=urzak_the_untamed&etype=monster&x=10&y=-280&z=1",
+        );
+        await page
+          .getByRole("button", { name: "Focus on map" })
+          .first()
+          .waitFor();
+        for (const button of [less, more]) {
+          assert.equal(await button.count(), 1);
+          const box = await button.boundingBox();
+          assert.ok(box.width >= 44 && box.height >= 44);
+          if (viewport === phone) await button.tap();
+          else await button.click();
+          await camera(10, -280, button === less ? 0 : 1);
+          assert.equal(
+            new URL(page.url()).searchParams.get("entity"),
+            "urzak_the_untamed",
+          );
+        }
+      },
+      { viewport, hasTouch: viewport === phone },
+    );
+  }
   await check("compact arrival geometry", checkMapArrivals);
 
   await check("explicit camera and selection history", async (page) => {
