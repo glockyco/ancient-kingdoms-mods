@@ -46,6 +46,7 @@ function source() {
     version,
     lockfile: digestFile(join(repo, "pnpm-lock.yaml")),
     database: digestFile(join(root, "data/compendium.db")),
+    gameBugs: digestTree(join(root, "static/game-bugs")),
     images: digestTree(join(root, "static/images")),
     tiles: digestTree(join(root, "static/tiles")),
   };
@@ -60,7 +61,7 @@ function output() {
     "ancient-kingdoms-compendium-site",
   );
   verifyData(root, assets);
-  for (const name of ["images", "tiles"]) {
+  for (const name of ["images", "tiles", "game-bugs"]) {
     assert.equal(
       digestTree(join(assets, name)),
       digestTree(join(root, "static", name)),

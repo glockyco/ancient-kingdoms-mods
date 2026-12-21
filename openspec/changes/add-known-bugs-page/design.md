@@ -41,7 +41,7 @@ The frame reuses the site's existing `Alert` component in one variant, so the no
 
 ### Evidence in the site's static assets
 
-Screenshots move to `website/static/images/game-bugs/` and keep their WebP files. The entry's caption replaces the report's evidence list.
+Screenshots move to `website/static/game-bugs/` and keep their WebP files. The pipeline replaces the entire generated images directory, so reviewed evidence lives alongside it and the release check compares the evidence tree separately. The entry's caption replaces the report's evidence list.
 
 ### Citations stay with the rule
 

@@ -10,7 +10,7 @@
 
 - [ ] 1.1 Add the typed defect registry module with the fields from design.md and verify `pnpm check` passes with the module and its type exported.
 - [ ] 1.2 Recount the reports at implementation time (11 at audit). Move each confirmed report into a registry entry, rewriting it player facts first, keeping steps, expected behaviour, cause and confirmed version, and dropping the process records design.md lists. Reconcile every report in `docs/game-bugs/` to one current entry, unresolved historical observation or documented retirement.
-- [ ] 1.3 Move the approved screenshots for retained reports into `website/static/images/game-bugs/` with captions in their entries, and verify every image an entry names exists and every moved image is named by an entry.
+- [ ] 1.3 Move the approved screenshots for retained reports into `website/static/game-bugs/` with captions in their entries, and verify every image an entry names exists and every moved image is named by an entry.
 
 ## 2. Known Bugs page
 
