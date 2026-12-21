@@ -163,7 +163,12 @@ try {
   });
 
   const desktop = { width: 1440, height: 900 };
-  for (const profession of ["alchemy", "cooking", "lore_keeping"]) {
+  for (const profession of [
+    "alchemy",
+    "cooking",
+    "lore_keeping",
+    "scroll_mastery",
+  ]) {
     await check(
       profession + " independent links and row disclosure",
       async (page) => {

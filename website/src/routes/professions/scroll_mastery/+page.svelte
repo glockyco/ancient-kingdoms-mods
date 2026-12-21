@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { disclosureRow } from "#lib/components/disclosure-row.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { iround } from "#lib/calculation/unity-math.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -31,20 +33,6 @@
       expandedRecipes.delete(recipeId);
     } else {
       expandedRecipes.add(recipeId);
-    }
-  }
-
-  function isInteractiveEvent(e: Event): boolean {
-    const target = e.target as HTMLElement | null;
-    if (!target) return false;
-    const interactive = target.closest("a, button, [role='button']");
-    return !!interactive && interactive !== e.currentTarget;
-  }
-
-  function handleRecipeKeydown(e: KeyboardEvent, recipeId: string) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleRecipe(recipeId);
     }
   }
 
@@ -319,7 +307,7 @@
     </div>
 
     <div class="overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <ScrollRegion label="Scroll recipes">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -337,29 +325,18 @@
                 class="border-t hover:bg-muted/25 {canExpand
                   ? 'cursor-pointer'
                   : ''}"
-                role={canExpand ? "button" : undefined}
-                tabindex={canExpand ? 0 : undefined}
-                onclick={(e) => {
-                  if (!canExpand || isInteractiveEvent(e)) return;
-                  toggleRecipe(recipe.recipe_id);
-                }}
-                onkeydown={(e) => {
-                  if (!canExpand || isInteractiveEvent(e)) return;
-                  handleRecipeKeydown(e, recipe.recipe_id);
-                }}
+                use:disclosureRow
               >
                 <td class="p-3">
                   <div class="flex items-center gap-1">
                     {#if canExpand}
                       <button
                         type="button"
-                        class="rounded p-0.5 transition-colors hover:bg-muted"
+                        data-disclosure
+                        class="grid size-8 place-items-center rounded transition-colors hover:bg-muted"
                         aria-label="{recipe.item_name} ingredients"
                         aria-expanded={isExpanded}
-                        onclick={(e) => {
-                          e.stopPropagation();
-                          toggleRecipe(recipe.recipe_id);
-                        }}
+                        onclick={() => toggleRecipe(recipe.recipe_id)}
                       >
                         {#if isExpanded}
                           <ChevronDown class="h-4 w-4 text-muted-foreground" />
@@ -368,7 +345,7 @@
                         {/if}
                       </button>
                     {:else}
-                      <span class="w-5"></span>
+                      <span class="w-8"></span>
                     {/if}
                     <ItemLink
                       variant="reference"
@@ -409,7 +386,10 @@
                   {/if}
                 </td>
                 <td class="p-3">
-                  <a href="/skills/{recipe.skill_id}" class="reference-link">
+                  <a
+                    href="/skills/{recipe.skill_id}"
+                    class="inline-flex min-h-6 items-center reference-link"
+                  >
                     {recipe.skill_name}
                   </a>
                   <div class="text-sm text-muted-foreground">
@@ -445,7 +425,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   </section>
 
@@ -455,7 +435,7 @@
         <MapPin class="h-5 w-5 text-emerald-500" />
         Scribing Table Locations ({formatNumber(data.locations.length)})
       </h2>
-      <div class="overflow-x-auto rounded-lg border">
+      <ScrollRegion label="Scribing tables" class="rounded-lg border">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -486,7 +466,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </section>
   {/if}
 </div>
