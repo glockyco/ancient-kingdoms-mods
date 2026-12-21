@@ -58,6 +58,7 @@
     marketListHref,
   } from "#lib/data/milldenn-market.ts";
   import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
+  import { gatheringLabel } from "#lib/utils/gathering-odds";
   import { FISHING_RANGE_ASSUMPTIONS } from "#lib/utils/fishing.ts";
   import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import {
@@ -120,22 +121,6 @@
       !classes.includes("all") &&
       !classes.some((id) => id === "withheld" || id === "redacted class"),
     );
-  }
-
-  function formatFishingChanceRange(
-    minChance: number | null,
-    maxChance: number | null,
-  ): string | null {
-    if (minChance == null || maxChance == null) return null;
-    const percent = (chance: number) =>
-      chance > 0 && chance < 0.0005
-        ? "under 0.1%"
-        : formatPercent(chance, { decimals: 1, trailingZeros: true });
-    const minPercent = percent(minChance);
-    const maxPercent = percent(maxChance);
-    return minPercent === maxPercent
-      ? minPercent
-      : formatRange(minPercent, maxPercent);
   }
 
   const romanNumerals = ["I", "II", "III", "IV", "V"];
@@ -290,10 +275,7 @@
         Array.from(
           Map.groupBy(
             (data.sources.gathers ?? []).filter(
-              (g) =>
-                !g.is_fishing_spot ||
-                g.fishing_chance_max == null ||
-                g.fishing_chance_max > 0,
+              (g) => g.odds.kind !== "fishing" || g.odds.max !== 0,
             ),
             (g) =>
               g.is_fishing_spot
@@ -301,9 +283,7 @@
                     g.resource_name,
                     g.zones.map((zone) => zone.zone_id),
                     g.fishing_source_role,
-                    g.fishing_chance_min,
-                    g.fishing_chance_max,
-                    g.actual_drop_chance,
+                    g.odds,
                   ])
                 : g.resource_id,
           ).values(),
@@ -315,7 +295,7 @@
           .map((g) => ({
             gather_item_id: g.resource_id,
             gather_item_name: g.resource_name,
-            rate: g.actual_drop_chance,
+            rate: "max" in g.odds ? g.odds.max : g.odds.attempt,
             amount_min: g.amount_min,
             amount_max: g.amount_max,
             is_fishing_spot: g.is_fishing_spot,
@@ -323,13 +303,7 @@
             fishing_source_role: g.fishing_source_role,
             spawn_id: g.spawn_id,
             zones: g.zones,
-            is_radiant_spark: g.is_radiant_spark,
-            rate_note: g.is_radiant_spark
-              ? "5% + 0.2% per 1% Radiant Seeker (25% at 100%)"
-              : (formatFishingChanceRange(
-                  g.fishing_chance_min,
-                  g.fishing_chance_max,
-                ) ?? undefined),
+            rate_note: gatheringLabel(g.odds),
           })) || [],
 
       foundInChests:
@@ -768,7 +742,7 @@
     {
       accessorKey: "rate",
       header: fishingOnly ? "Chance per Cast" : "Chance",
-      size: 160,
+      size: 212,
     },
 
     ...(computed.gatheredFrom.some((g) => (g.amount_max ?? 0) > 0)
@@ -1176,11 +1150,7 @@
     </a>
   {:else if cell.column.id === "rate"}
     <span class="ml-auto max-w-48 whitespace-normal text-right tabular-nums">
-      {gather.rate_note ??
-        formatPercent(gather.rate, {
-          decimals: 1,
-          trailingZeros: true,
-        })}{gather.is_fishing_spot && !fishingOnly ? " per cast" : ""}
+      {gather.rate_note}
     </span>
   {:else if cell.column.id === "amount"}
     {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}

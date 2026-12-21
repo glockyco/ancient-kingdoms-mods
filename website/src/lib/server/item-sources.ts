@@ -13,7 +13,6 @@ import {
 import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
-  professionAttempt,
 } from "#lib/acquisition/rules.ts";
 import { loadAcquisition } from "./acquisition";
 import type { ItemSources } from "#lib/types/item-sources.ts";
@@ -26,7 +25,7 @@ import {
   calculateChestRewards,
   type CalculatedChestReward,
 } from "#lib/calculation/chest-rewards.ts";
-import { lowestCatchableSkillPercent } from "#lib/utils/fishing.ts";
+import { gatheringReference } from "#lib/acquisition/gathering";
 import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
 import { SEASON_ORDER } from "#lib/data/seasonal-events.ts";
 
@@ -227,30 +226,11 @@ export function augmentUpgradeTransformation(
   };
 }
 
-export interface BestPickaxe {
-  quality: number;
-  /** WeaponItem.miningSuccessBonus of that pickaxe. */
-  successBonus: number;
-}
-
-/** The highest-quality pickaxe, which best-case mining chances assume. */
-export function loadBestPickaxe(db: Database.Database): BestPickaxe {
-  const row = db
-    .prepare(
-      `SELECT quality, weapon_mining_success_bonus AS successBonus FROM items
-       WHERE weapon_category = 'Pickaxe'
-       ORDER BY quality DESC, weapon_mining_success_bonus DESC LIMIT 1`,
-    )
-    .get() as BestPickaxe | undefined;
-  return row ?? { quality: 0, successBonus: 0 };
-}
-
 /** Adapt the canonical methods to the item source rows. */
 export function itemSourcesFromModel(
   model: AcquisitionModel,
   itemId: string,
   bestRodQuality = 0,
-  bestPickaxe: BestPickaxe = { quality: 0, successBonus: 0 },
 ): ItemSources {
   const result: ItemSources = {
     monsters: [],
@@ -523,78 +503,7 @@ export function itemSourcesFromModel(
           : rule && hasTarget(rule.trash_pool_id)
             ? "trash"
             : "fallback";
-      const rodQuality = num(
-        sourceEntity(model, "items", resource.tool_required_id),
-        "quality",
-      );
-      const floor =
-        lowestCatchableSkillPercent(rodQuality, num(resource, "level")) / 100;
-      const fishingChances = fishing
-        ? [
-            itemProbability(
-              calculateMethodProbabilities(
-                model.rows,
-                model.methods.get(method.methodId)!,
-                detail,
-                {
-                  assumptions: {
-                    ...BASELINE_ASSUMPTIONS,
-                    professionFraction: floor,
-                    toolQuality: rodQuality,
-                    costumePieces: 0,
-                  },
-                },
-              ),
-              itemId,
-              "cast",
-            ),
-            itemProbability(
-              calculateMethodProbabilities(
-                model.rows,
-                model.methods.get(method.methodId)!,
-                detail,
-                {
-                  assumptions: {
-                    ...BASELINE_ASSUMPTIONS,
-                    professionFraction: 1,
-                    toolQuality: bestRodQuality,
-                    costumePieces: 3,
-                  },
-                },
-              ),
-              itemId,
-              "cast",
-            ),
-          ].sort((a, b) => (a ?? 0) - (b ?? 0))
-        : [];
-      const mining = method.ruleId === "mining";
-      const toolQuality = mining ? bestPickaxe.quality : bestRodQuality;
-      const toolSuccessBonus = mining ? bestPickaxe.successBonus : 0;
-      const scenario = calculateMethodProbabilities(
-        model.rows,
-        model.methods.get(method.methodId)!,
-        detail,
-        {
-          assumptions: {
-            ...BASELINE_ASSUMPTIONS,
-            professionFraction: detail.resource_kind === "radiant" ? 0 : 1,
-            toolQuality,
-            toolSuccessBonus,
-          },
-        },
-      );
-      const outer =
-        method.ruleId === "herbalism" || mining
-          ? professionAttempt(
-              method.ruleId,
-              num(resource, "level"),
-              1,
-              toolQuality,
-              true,
-              toolSuccessBonus,
-            ).displayed
-          : 1;
-      const harvestChance = itemProbability(scenario, itemId);
+      const odds = gatheringReference(model, method, bestRodQuality)(itemId);
       for (const provider of fishing
         ? method.providers
         : [method.providers[0]]) {
@@ -603,15 +512,10 @@ export function itemSourcesFromModel(
           resource_id: resource.id,
           resource_name: str(resource, "name"),
           drop_rate: rate,
-          actual_drop_chance:
-            harvestChance !== null && outer > 0 ? harvestChance / outer : rate,
-          is_guaranteed: harvestChance === outer,
-          is_radiant_spark: detail.resource_kind === "radiant",
+          odds,
           is_fishing_spot: fishing,
           virtual_location_count: fishing ? 1 : 0,
           fishing_source_role: fishing ? role : null,
-          fishing_chance_min: fishingChances[0] ?? null,
-          fishing_chance_max: fishingChances[1] ?? null,
           spawn_id: fishing ? (provider?.ref.id ?? null) : null,
           // A fishing row stands for one spot, any other resource for all its nodes.
           zones: fishing
@@ -830,12 +734,7 @@ export async function getItemSourcesFromModel(
       "SELECT MAX(quality) AS quality FROM items WHERE weapon_category = 'Fishing Rod'",
     )
     .get() as { quality: number | null };
-  const sources = itemSourcesFromModel(
-    model,
-    itemId,
-    bestRod.quality ?? 0,
-    loadBestPickaxe(db),
-  );
+  const sources = itemSourcesFromModel(model, itemId, bestRod.quality ?? 0);
   sources.chestItems = await chestItemSources(db, model, itemId);
   return sources;
 }
