@@ -6,7 +6,7 @@ Eleven reports live in the repository. Five direct references on four route temp
 
 ## What Changes
 
-- Add a Known Bugs page at `/known-bugs`, linked from the shared site footer, with one entry per reproduced game defect. Each entry stands alone: what happens, who it affects, how to avoid it, steps to reproduce it in an unmodded game, the cause in the game's code, the screenshots, and the game version it was last confirmed on.
+- Add a Known Bugs page at `/known-bugs`, linked from the shared site footer, with one entry per outstanding reproduced game defect. Each entry stands alone: what happens, who it affects, how to avoid it, steps to reproduce it in an unmodded game, the cause in the game's code, the screenshots, and the game version it was last confirmed on.
 - Add a typed `GameBugNote` component for in-context warnings. A page that mentions a defect renders the note, which shares one look and links to the defect's entry on the Known Bugs page.
 - Replace supported warnings across Death, Inventory, Experience and skill detail. Review the remaining reports against the pages that describe their rules.
 - Hold the defects in one typed registry in the website, so the page, the notes and the update workflow read the same entries.

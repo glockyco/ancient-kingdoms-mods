@@ -4,13 +4,13 @@
 
 - [x] 0.1 Reconcile the README with the report files, their observed builds, screenshot references and existing notes.
 - [ ] 0.2 Verify each of the 24 cited screenshots for private or suppressed information before moving it. Exclude both retired character creation images. Retain the old evidence in history.
-- [ ] 0.3 Check the candidate separately for each report. Record current, fixed or unresolved with the supporting observation or source. Preserve the observed build when later code inspection alone supports a rule. Avoid a current warning without current support.
+- [x] 0.3 Check the candidate separately for each report. Record current, fixed or unresolved with the supporting observation or source. Preserve the observed build when later code inspection alone supports a rule. Avoid a current warning without current support.
 
 ## 1. Defect registry and evidence
 
 - [ ] 1.1 Add the typed defect registry module with the fields from design.md and verify `pnpm check` passes with the module and its type exported.
-- [ ] 1.2 Recount the reports at implementation time (11 at audit). Move each confirmed report into a registry entry, rewriting it player facts first, keeping steps, expected behaviour, cause and confirmed version, and dropping the process records design.md lists. Verify that every report in `docs/game-bugs/` has exactly one entry by comparing the two lists.
-- [ ] 1.3 Move the screenshots the reports cite into `website/static/images/game-bugs/` with captions in their entries, and verify every image an entry names exists and every moved image is named by an entry.
+- [ ] 1.2 Recount the reports at implementation time (11 at audit). Move each confirmed report into a registry entry, rewriting it player facts first, keeping steps, expected behaviour, cause and confirmed version, and dropping the process records design.md lists. Reconcile every report in `docs/game-bugs/` to one current entry, unresolved historical observation or documented retirement.
+- [ ] 1.3 Move the approved screenshots for retained reports into `website/static/images/game-bugs/` with captions in their entries, and verify every image an entry names exists and every moved image is named by an entry.
 
 ## 2. Known Bugs page
 
@@ -51,3 +51,23 @@ All eleven report filenames match the index links. The index's version paragraph
 | 0.9.37.2 | 26187479 | Fisherman’s costume slots (8), Beryllium Pickaxe (2) |
 
 The two numeric reports without images need their measured outcomes in text. The five route references cover four distinct reports. The backpack observation is part of a mixed Source comment. Preserve its game member when removing the report path.
+
+## Candidate evidence on 21 December 2026
+
+Compared the exported data for 0.10.7.4 (Steam 27455029) and its game sources with each report. These are source and data checks. The table above remains the record of observed game sessions. Preserve those dates and versions on any migrated evidence. Reproduce uncertain outcomes in the current client before describing them as current.
+
+| Report | Candidate disposition and evidence |
+| --- | --- |
+| Archer Shot | The reported missing separator is fixed in the exported English template. It has three spaces between Bow and the range placeholder. ScriptableSkill.AlignCastRangeWithResourceCost returns the range unchanged without a cost placeholder. Exclude the old warning and screenshots from current publication. |
+| Adventurer’s Guide | The cause remains. Adrenaline Rush still has spaces before the cooldown placeholder. ScriptableSkill.NormalizeCooldownColumn replaces them with a position tag and GameWikiContent removes the tag with an empty replacement. Recheck in-game layout before quoting an affected count. |
+| Beryllium Pickaxe | The exported tooltip still spells the word intrincate. |
+| Fisherman’s costume | Both exported tooltips say Chest. Hat and trousers have the actual slot fields Head and Legs respectively. |
+| Mercenary energy | Player still increases multiplierEnergy. Energy.max returns base energy plus component bonuses without reading that multiplier. |
+| Backpack | PlayerInventory.OnDragAndDrop_InventorySlot_InventorySlot still checks destination greater than 24. The exact first-slot loss needs a current safe reproduction. Keep the existing precaution. |
+| Resurrection | Player still restores Mana from 20 percent of maximum Health in the resurrection handler. Retain the resource cap when describing the result. |
+| Veteran ranks | Three current veteran definitions cost two points. PlayerSkills subtracts the cost on upgrade but GetTotalVeteranPoints and ResetVeteranSkillPoints add base ranks. |
+| Dungeon potion | PotionItem.Use still calls base.Use before the dungeon restriction. UsableItem.Use removes invisibility. Limit the warning to that branch. |
+| Light of the Heavens | The text still says all nearby allies. AreaHealSkill.Apply still filters by runtime type and pet ownership for ordinary area heals. Reconfirm which branch a mercenary cast takes before claiming a current measured result. |
+| Shadowstrike | TargetDamageSkill.ApplyDamage still subtracts half the qualifying offhand bonus, rounded up, before applying the percentage. Keep the skill calculation as the single formula owner. |
+
+Distinguish historically reproduced reports from current entries in the migration ledger. Each report needs one explicit disposition. Archive resolved evidence in history, including the two Archer Shot images, rather than counting it as a live warning. A candidate source check never advances the last reproduced version.

@@ -23,7 +23,7 @@ The shared SiteFooter already links to About from both home variants and other n
 
 ### A typed registry in the website, not Markdown
 
-The entries live in a TypeScript module, one object per defect: id, title, summary, affected players, workaround, steps, expected behaviour, cause, evidence images with captions, and the confirmed game version and Steam build. The page renders every entry. A note takes an entry id and fails type-checking when the id is unknown, so a removed entry cannot leave a note behind.
+The entries live in a TypeScript module, one object per defect: id, title, summary, affected players, workaround, steps, expected behaviour, cause, evidence images with captions, and the observed game version and Steam build, and the latest review with its evidence type and disposition. The page renders every entry. A note takes an entry id and fails type-checking when the id is unknown, so a removed entry cannot leave a note behind.
 
 Alternative: keep Markdown files and render them with a Markdown loader. This adds a dependency and a second content format to the site, and a note's link to a removed file would only fail at build time if extra tooling checked it.
 
@@ -55,7 +55,7 @@ A note sits beside the rule the defect changes, and that rule keeps its `Source:
 
 ## Migration Plan
 
-1. Add the registry with all 11 entries and their evidence, the page, and the component.
+1. Add the registry with the outstanding entries and their reviewed evidence, the page, and the component.
 2. Replace the verified warnings with the component and check the remaining affected rules.
 3. Link the page from the shared site footer, the sitemap and search.
 4. Update the two skills, `.agent/skills/project-documentation/SKILL.md` and `ARCHITECTURE.md`.
