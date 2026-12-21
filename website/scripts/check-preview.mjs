@@ -482,8 +482,8 @@ try {
   );
   // Allow the initial failure to settle, then hold exactly one retry. Any
   // subsequent recovery goes through the real worker and local preview.
+  const database = /\/compendium\.db.*\.gz$/;
   async function holdDatabaseRetry(page, path) {
-    const database = /\/compendium\.db.*\.gz$/;
     const waiting = Promise.withResolvers();
     await page.context().route(database, (route) => route.abort());
     await page.goto(path, {
@@ -510,6 +510,19 @@ try {
     return pending;
   }
 
+  async function failAndRecover(page, sheet, pending) {
+    // The drawer can paint its loading status before its deferred query
+    // starts. Keep the outage active whether it joins the held worker
+    // request or starts a fresh one after that request fails.
+    const unavailable = (route) => route.abort();
+    await page.context().route(database, unavailable);
+    await pending.abort();
+    const retry = sheet.getByRole("button", { name: "Retry" });
+    await retry.waitFor();
+    await page.context().unroute(database, unavailable);
+    await retry.click();
+  }
+
   for (const outcome of ["success", "failure"]) {
     await check(
       "same item restored by Back during late " + outcome,
@@ -530,8 +543,7 @@ try {
         const restored = new URL(page.url()).searchParams;
         assert.equal(restored.get("entity"), "iron_ore");
         if (outcome === "failure") {
-          await pending.abort();
-          await sheet.getByRole("button", { name: "Retry" }).click();
+          await failAndRecover(page, sheet, pending);
         } else {
           await pending.continue();
         }
@@ -571,16 +583,15 @@ try {
       const selected = new URL(page.url()).searchParams.get("entity");
       assert(selected && selected !== "29_urzak");
       if (outcome === "failure") {
-        await pending.abort();
-        await sheet.getByRole("button", { name: "Retry" }).waitFor();
+        await failAndRecover(page, sheet, pending);
       } else {
         await pending.continue();
-        await sheet
-          .getByRole("status")
-          .filter({ hasText: "Details ready for Grimble Stonegear" })
-          .waitFor({ state: "attached" });
-        await sheet.getByRole("link", { name: "View Details" }).waitFor();
       }
+      await sheet
+        .getByRole("status")
+        .filter({ hasText: "Details ready for Grimble Stonegear" })
+        .waitFor({ state: "attached" });
+      await sheet.getByRole("link", { name: "View Details" }).waitFor();
       assert.equal(new URL(page.url()).searchParams.get("entity"), selected);
       assert.equal(
         await sheet.getByText("Kill Urzak", { exact: true }).count(),
