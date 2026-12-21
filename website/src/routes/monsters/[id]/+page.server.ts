@@ -29,10 +29,10 @@ import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
 import { MONSTER_ABILITIES_QUERY } from "#lib/skills/monsterAbilitiesQuery.ts";
 import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
 import { statAtLevel } from "#lib/utils/monster-stats.ts";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import { evaluateOutputQuantity } from "#lib/acquisition/rules.ts";
 import { projectMonsterLoot } from "#lib/acquisition/projections.ts";
-import { contextualMonsterDrops } from "#lib/server/world-acquisition.ts";
+import { contextualMonsterDrops } from "#lib/queries/monster-drops.ts";
 import { monsterFatecharm } from "#lib/utils/fatecharm.ts";
 import {
   formatAltarRequirement,
@@ -168,10 +168,12 @@ export const load: PageServerLoad = async ({
   const contextLabels = [...new Set(Object.values(lootContextLabels))];
   const lootCommonContext =
     contextLabels.length === 1 ? contextLabels[0] : null;
-  const perContextDrops = contextualMonsterDrops(
-    db,
-    loot.contexts,
-    acquisition,
+  const perContextDrops = (
+    await contextualMonsterDrops(
+      acquisitionQuery(db),
+      loot.contexts,
+      acquisition,
+    )
   ).map((drop) => {
     const method = methodsById.get(drop.method_id)!;
     const result = method.probabilityResults.find(

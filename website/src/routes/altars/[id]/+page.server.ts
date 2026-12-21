@@ -6,8 +6,8 @@ import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
 import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import { distinctSubzoneName } from "#lib/utils/format.ts";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
-import { contextualMonsterDrops } from "#lib/server/world-acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
+import { contextualMonsterDrops } from "#lib/queries/monster-drops.ts";
 import type {
   AltarDetailPageData,
   AltarInfo,
@@ -125,8 +125,8 @@ export const load: PageServerLoad = async ({
           }
         | undefined;
 
-      const dropsRaw = contextualMonsterDrops(
-        db,
+      const dropsRaw = await contextualMonsterDrops(
+        acquisitionQuery(db),
         methods.filter(
           (method) =>
             method.kind === "kill" &&
