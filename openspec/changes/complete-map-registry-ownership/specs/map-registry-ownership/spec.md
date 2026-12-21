@@ -6,11 +6,16 @@ Defines consistent physical map selection, popup behavior, marker-owned visual r
 
 ### Requirement: Every physical selection has one marker-owned identity
 
-A click, search result, or restored map URL MUST identify the same physical selection. Monster selections MUST group spawns by monster ID, not spawn ID. A directly selected fishing spot MUST highlight its selection group; an item-source override MUST highlight only the matching source. If a selected entity has no position, its popup MUST remain available without a point highlight.
+A click, search result, or restored map URL MUST identify the same physical selection. Monster marker clicks and template searches MUST group spawns by monster ID. An explicit placement link MUST retain its placement ID and highlight only that eligible placement. A directly selected fishing spot MUST highlight its selection group; an item-source override MUST highlight only the matching source. If a selected entity has no position, its popup MUST remain available without a point highlight.
 
 #### Scenario: Monster spawn selection
 - **WHEN** a visitor clicks one positioned spawn of a monster
 - **THEN** its popup describes the clicked spawn and the map highlights that monster's positioned spawns
+
+#### Scenario: Navigate back to a placement
+- **WHEN** a visitor opens a monster spawn link, selects its zone and navigates back
+- **THEN** the original placement ID and popup return
+- **AND** searching for the monster template selects the group
 
 #### Scenario: Excluded-zone entity selection
 - **WHEN** a visitor follows a map link to an entity without a permitted map position
