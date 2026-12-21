@@ -183,7 +183,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   // Source: server-scripts/Npc.cs:InteractNpc; server-scripts/UINpcTrading.cs:690-699 — the trading window offers only equipment with durability above zero.
   is_essence_trader: {
     description:
-      'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="text-blue-600 dark:text-blue-400 hover:underline">Primal Essence</a>.',
+      'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="reference-link">Primal Essence</a>.',
     details: ["Broken equipment cannot be traded."],
   },
   // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:486 — tab costs use the unlocked count, which starts at one.
@@ -206,7 +206,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   is_veteran_master: {
     description: "Resets your veteran skill points.",
     details: [
-      `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="text-blue-600 dark:text-blue-400 hover:underline">Token of Redemption</a>.`,
+      `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="reference-link">Token of Redemption</a>.`,
     ],
   },
   // Source: server-scripts/Player.cs:5787-5802,13747-13765 — reset clears the current specialization allocation and refuses curses or debuffs.
@@ -243,7 +243,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   // Source: server-scripts/Npc.cs:1897-1911
   is_priestess: {
     description:
-      'Converts <a href="/items/cursed_rune" class="text-blue-600 dark:text-blue-400 hover:underline">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="text-blue-600 dark:text-blue-400 hover:underline">Blessed Runes</a> for 75 gold each.',
+      'Converts <a href="/items/cursed_rune" class="reference-link">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="reference-link">Blessed Runes</a> for 75 gold each.',
   },
   // Source: server-scripts/UINpcTrading.cs:393-399,460-465 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold
   is_augmenter: {
