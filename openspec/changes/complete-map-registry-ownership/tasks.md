@@ -17,16 +17,16 @@
 
 ## 4. Remove zone focus and duplicates
 
-- [ ] 4.1 Remove `ZoneFocusSelect.svelte` and its sidebar/page focus state only after preserving recent accessibility work. Verify the sidebar still supports zone visibility and selected-zone navigation.
-- [ ] 4.2 Remove the `zone` focus parser/writer, `zone-filter.ts` wrapper, and zone dimensions of GPU filters in `url-state.ts`, `layers.ts`, and page state. Verify old `zone` links load without filtering, while `szone`, monster level, and NPC role behavior remains intact.
-- [ ] 4.3 Remove duplicated entity-type unions and obsolete selection, popup, layer, and visibility switches in `MapLink.svelte`, `+page.svelte`, and consumers. Verify existing `entity`/`etype` links and marker `layers` keys still round-trip.
+- [x] 4.1 Remove `ZoneFocusSelect.svelte` and its sidebar/page focus state only after preserving recent accessibility work. Verify the sidebar still supports zone visibility and selected-zone navigation.
+- [x] 4.2 Remove the `zone` focus parser/writer, `zone-filter.ts` wrapper, and zone dimensions of GPU filters in `url-state.ts`, `layers.ts`, and page state. Verify old `zone` links load without filtering, while `szone`, monster level, and NPC role behavior remains intact.
+- [x] 4.3 Remove duplicated entity-type unions and obsolete selection, popup, layer, and visibility switches in `MapLink.svelte`, `+page.svelte`, and consumers. Verify existing `entity`/`etype` links and marker `layers` keys still round-trip.
 
 ## 5. Integrated map review
 
-- [ ] 5.1 Exercise map search, selection, popups, visibility, and browser back/forward at 1440×900 and 390×844 in a real browser. Verify corrected tooltip and popup copy survives the family split.
-- [ ] 5.2 Run focused map selection and registry tests, then `pnpm check`, `pnpm lint`, and the website build. Verify no obsolete wrappers remain and update changed map documentation and tests without pinning internal wording.
+- [x] 5.1 Exercise map search, selection, popups, visibility, and browser back/forward at 1440×900 and 390×844 in a real browser. Verify corrected tooltip and popup copy survives the family split.
+- [x] 5.2 Run focused map selection and registry tests, then `pnpm check`, `pnpm lint`, and the website build. Verify no obsolete wrappers remain and update changed map documentation and tests without pinning internal wording.
 
-- [ ] 5.3 Re-run selection lifetime, failure, compact arrival and keyboard regressions after each popup family moves. Inventory shared zone links before retiring focus. Preserve entity, etype, layers and szone and verify the planned inert zone behavior separately.
+- [x] 5.3 Re-run selection lifetime, failure, compact arrival and keyboard regressions after each popup family moves. Inventory shared zone links before retiring focus. Preserve entity, etype, layers and szone and verify the planned inert zone behavior separately.
 
 ## Selection and popup host review on 21 December 2026
 
@@ -34,7 +34,7 @@ The marker definitions use shared strategies from `physical-selection.ts`. Templ
 
 All 47 focused map tests passed. The local production build validated 4,434 canonical titles and ten lists. All 74 Chromium checks passed. At 390×844 and 1440×900 the placement test follows a zone link, uses Back and Forward, searches for Urzak, reloads the template link and closes a coordinate-free NPC popup without a focus action. Other checks cover keyboard marker activation, focus, delayed results, failed loads and compact drawer geometry.
 
-The shared host supplies actions to both surfaces. Family-specific presentation and loading still live in EntityPopup. Before each extraction, compare the family's current facts, links and loading behavior on both surfaces. Repeat the integrated review after decorations and zone focus change.
+The shared host supplies actions to both surfaces. At this stage family-specific presentation and loading still lived in EntityPopup. Before each extraction, compare the family's current facts, links and loading behavior on both surfaces. Repeat the integrated review after decorations and zone focus change.
 
 ### Portal and trap extraction
 
@@ -42,7 +42,7 @@ PortalDetails and TrapDetails now own the family-specific rendering. Neither fam
 
 At 390×844 and 1440×900, captured Molten Scald, the closed Crypt of Decay portal, Old Valorath and Trolls Cave before and after the extraction on local production builds. All eight panel images matched byte for byte. Text and ordered link destinations matched too. The Trolls Cave kill requirement opened Grushk's exact spawn, the key opened Hidden Passage Key and the destination opened the zone. Back restored the original portal for each on both surfaces.
 
-Task 2.1 remains open. Next compare the family-specific bodies with deferred data, including retry and a selection change before the request resolves. Keep shared load state only where the host actually needs it.
+At this stage task 2.1 remained open. Next compare the family-specific bodies with deferred data, including retry and a selection change before the request resolves. Keep shared load state only where the host actually needs it.
 
 ### Chest and gathering extraction
 
@@ -52,7 +52,7 @@ Compared the text and ordered links of three chests, Ancient Fishing Spot, Iron 
 
 With the database request blocked, the keyed chest and fishing spot retained their static information. Verified repeated failure offline, keyboard retry after reconnect, drawer expansion, collapse and focus. Releasing a pending chest request after opening Rusty Chest Key left the key selected without stale drops. The preview suite now includes the two outage journeys.
 
-Task 2.1 remains open for other families including NPCs, altars and monsters. Verify their extra state such as portraits, linked altar rewards and spawn details before moving it.
+At this stage task 2.1 remained open for other families including NPCs, altars and monsters. Verify their extra state such as portraits, linked altar rewards and spawn details before moving it.
 
 ### Remaining physical popup families
 
@@ -65,3 +65,13 @@ Checked Rurik Ironbeard, Altar of War, Avatar of War, Urzak, Hrimsorr, Broken Ma
 Replaced unused per-row descriptions with registered layer families. The renderer batches shared movement and relation data once, keeps areas below quest geometry and places destination dots immediately before NPCs. Portal requirements stay in the popup. There was no requirements radius in the rendered map.
 
 All 59 focused map tests passed. Registry coverage verifies the owners, and the layer tests check paint order, selected portal width by physical ID, patrol and relation array reuse, wandering suppression and independent travel visibility. No deployed layer ID changed.
+
+### Zone and link cutover
+
+Removed the focus selector, state, wrapper and GPU zone predicates. Checked a legacy zone link with Teleri Elder and a separate link pairing an obsolete zone with a selected zone. The popup survived, toggling Zones updated visibility and the next URL omitted the obsolete parameter. Entity links, aliases and layer keys have round-trip coverage. NPC rendering and the keyboard list share the registry role mask. The production preview exposed an undefined extensions override on unfiltered layers. Layer construction now leaves absent options to deck.gl and the preview catches renderer errors.
+
+### Integrated review
+
+The production build passed 81 Chromium preview checks including direct input, identity, camera controls, search, history, compact arrivals, keyboard access, delayed loads and retry. The phone and desktop cases use 390×844 and 1440×900. The website passed type checking, lint and all 1,748 tests at this cutover.
+
+Additional touch emulation covered 320×568, 390×844 and 844×390. At 390×844 in WebKit an off-center Teleri Elder tap kept the marker in place through expansion, collapse and dismissal. Focus deliberately moved the camera. The title toggles the drawer and zoom remains available above it. This preserves orientation even when a low marker ends up behind the sheet. No physical phone was used.
