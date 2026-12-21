@@ -379,28 +379,78 @@ try {
       assert.equal(await restored(), selected);
     },
   );
-  for (const outcome of ["success", "failure"]) {
-    await check("superseded quest retry with late " + outcome, async (page) => {
-      let paused = false;
-      const waiting = Promise.withResolvers();
-      await page.context().route(/\/compendium\.db.*\.gz$/, (route) => {
-        if (!paused) return route.abort();
+  // Allow the initial failure to settle, then hold exactly one retry. Any
+  // subsequent recovery goes through the real worker and local preview.
+  async function holdDatabaseRetry(page, path) {
+    const database = /\/compendium\.db.*\.gz$/;
+    const waiting = Promise.withResolvers();
+    await page.context().route(database, (route) => route.abort());
+    await page.goto(path, {
+      waitUntil: "domcontentloaded",
+    });
+    const retry = page.getByRole("button", { name: "Retry" });
+    await retry.waitFor();
+    await page.context().unroute(database);
+    await page.context().route(
+      database,
+      (route) => {
         waiting.resolve(route);
-      });
-      await page.goto("/map?entity=29_urzak&etype=quest", {
-        waitUntil: "domcontentloaded",
-      });
-      const retry = page.getByRole("button", { name: "Retry" });
-      await retry.waitFor();
-      paused = true;
-      const request = page.waitForRequest(/\/compendium\.db.*\.gz$/);
-      await retry.click();
-      await request;
-      const pending = await waiting.promise;
-      await page
-        .getByRole("status")
-        .filter({ hasText: "Loading locations…" })
-        .waitFor();
+      },
+      { times: 1 },
+    );
+    const request = page.waitForRequest(database);
+    await retry.click();
+    await request;
+    const pending = await waiting.promise;
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Loading locations…" })
+      .waitFor();
+    return pending;
+  }
+
+  for (const outcome of ["success", "failure"]) {
+    await check(
+      "same item restored by Back during late " + outcome,
+      async (page) => {
+        const pending = await holdDatabaseRetry(
+          page,
+          "/map?entity=iron_ore&etype=item&x=1300&y=650&z=1",
+        );
+        const sheet = page.locator('[data-slot="drawer-content"]');
+        await sheet.getByRole("button", { name: "Close", exact: true }).click();
+        await sheet.waitFor({ state: "detached" });
+        await page.waitForURL((url) => !url.searchParams.has("entity"));
+        await page.goBack();
+        await sheet
+          .getByRole("status")
+          .filter({ hasText: "Loading locations…" })
+          .waitFor();
+        const restored = new URL(page.url()).searchParams;
+        assert.equal(restored.get("entity"), "iron_ore");
+        if (outcome === "failure") {
+          await pending.abort();
+          await sheet.getByRole("button", { name: "Retry" }).click();
+        } else {
+          await pending.continue();
+        }
+        await sheet
+          .getByText("Rurik Ironbeard", { exact: true })
+          .first()
+          .waitFor();
+        const current = new URL(page.url()).searchParams;
+        for (const key of ["entity", "etype", "x", "y", "z"])
+          assert.equal(current.get(key), restored.get(key), key);
+        await page.goForward();
+        await sheet.waitFor({ state: "detached" });
+        assert.equal(new URL(page.url()).searchParams.has("entity"), false);
+      },
+    );
+    await check("superseded quest retry with late " + outcome, async (page) => {
+      const pending = await holdDatabaseRetry(
+        page,
+        "/map?entity=29_urzak&etype=quest",
+      );
       await page.getByRole("button", { name: "Close", exact: true }).click();
       const sheet = page.locator('[data-slot="drawer-content"]');
       await sheet.waitFor({ state: "detached" });
@@ -419,7 +469,6 @@ try {
         .waitFor({ state: "attached" });
       const selected = new URL(page.url()).searchParams.get("entity");
       assert(selected && selected !== "29_urzak");
-      paused = false;
       if (outcome === "failure") {
         await pending.abort();
         await sheet.getByRole("button", { name: "Retry" }).waitFor();
