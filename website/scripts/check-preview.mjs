@@ -131,12 +131,16 @@ try {
     await page.goto("/mechanics/combat");
     await page.waitForFunction(() => window.__sitebooted);
     const picker = page.getByRole("combobox", { name: "Effect", exact: true });
-    await picker.focus();
-    await page.keyboard.press("End");
-    await page.evaluate(() => document.fonts.ready);
-    assert.ok(
-      await picker.evaluate((el) => el.selectedIndex === el.options.length - 1),
+    const longest = await picker.evaluate(
+      (el) =>
+        Array.from(el.options).reduce((a, b) =>
+          a.text.length > b.text.length ? a : b,
+        ).value,
     );
+    await picker.focus();
+    await picker.selectOption(longest);
+    assert.equal(await picker.inputValue(), longest);
+    await page.evaluate(() => document.fonts.ready);
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       assert.ok(
