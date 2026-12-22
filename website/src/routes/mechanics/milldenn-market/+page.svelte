@@ -36,6 +36,12 @@
     needle
       ? list.goods.filter((good) => good.name.toLowerCase().includes(needle))
       : list.goods;
+  const visibleShelves = $derived(
+    shelves.filter((list) => matching(list).length > 0),
+  );
+  const visibleFinds = $derived(
+    finds.filter((list) => matching(list).length > 0),
+  );
   const matchCount = $derived(
     data.lists.reduce((sum, list) => sum + matching(list).length, 0),
   );
@@ -178,79 +184,87 @@
       </div>
 
       <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,PickExclusive; AmbientAdventurer.cs:RefreshMarketStock,TickMarketStall -->
-      <section id="rare-finds" class="space-y-4">
-        <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
-        <p>
-          Traders announce exclusive offers. An exclusive cannot appear while
-          another stall has it or while it is among the most recent half of the
-          exclusive list.
-        </p>
-        {#each finds.filter((list) => matching(list).length > 0) as list (list.id)}
-          <div id={marketListId(list.id)} class="space-y-2">
-            <h3 class="font-medium text-foreground">{list.name}</h3>
-            <p>
-              Opening chance for this group: {formatStockChance(
-                list.stockChance,
-              )}
-            </p>
-            {@render goodsList(matching(list))}
-          </div>
-        {/each}
-      </section>
-
+      {#if visibleFinds.length}
+        <section id="rare-finds" class="space-y-4">
+          <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
+          <p>
+            Traders announce exclusive offers. An exclusive cannot appear while
+            another stall has it or while it is among the most recent half of
+            the exclusive list.
+          </p>
+          {#each visibleFinds as list (list.id)}
+            <div id={marketListId(list.id)} class="space-y-2">
+              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <p>
+                Opening chance for this group: {formatStockChance(
+                  list.stockChance,
+                )}
+              </p>
+              {@render goodsList(matching(list))}
+            </div>
+          {/each}
+        </section>
+      {/if}
       <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
-      <section id="shelves" class="space-y-4">
-        <h2 class="text-base font-semibold text-foreground">Shelves</h2>
-        <p>
-          At opening, each stall draws from different groups. Later it can
-          repeat a group, but it can only hold one ore offer at a time.
-        </p>
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-border text-foreground">
-                <th class="py-2 pr-4 text-left font-medium">Shelf</th>
-                <th class="py-2 pr-4 text-right font-medium">
-                  Opening Chance
-                </th>
-                <th class="py-2 pr-4 text-right font-medium">Lot</th>
-                <th class="py-2 pr-4 text-right font-medium">Items</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each shelves as list (list.id)}
-                <tr class="border-b border-border/50">
-                  <td class="py-2 pr-4">
-                    <a href="#{marketListId(list.id)}" class={link}>
-                      {list.name}
-                    </a>
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono">
-                    {formatStockChance(list.stockChance)}
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono whitespace-nowrap">
-                    {range(list.quantity)}
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono">
-                    {formatNumber(list.goods.length)}
-                  </td>
+
+      {#if visibleShelves.length}
+        <section id="shelves" class="space-y-4">
+          <h2 class="text-base font-semibold text-foreground">Shelves</h2>
+          <p>
+            At opening, each stall draws from different groups. Later it can
+            repeat a group, but it can only hold one ore offer at a time.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-border text-foreground">
+                  <th class="py-2 pr-4 text-left font-medium">Shelf</th>
+                  <th class="py-2 pr-4 text-right font-medium">
+                    Opening Chance
+                  </th>
+                  <th class="py-2 pr-4 text-right font-medium">Lot</th>
+                  <th class="py-2 pr-4 text-right font-medium">
+                    {needle ? "Matches" : "Items"}
+                  </th>
                 </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        {#each shelves.filter((list) => matching(list).length > 0) as list (list.id)}
-          <div id={marketListId(list.id)} class="space-y-2">
-            <h3 class="font-medium text-foreground">{list.name}</h3>
-            <p>
-              Opening chance for this group: {formatStockChance(
-                list.stockChance,
-              )}
-            </p>
-            {@render goodsList(matching(list))}
+              </thead>
+              <tbody>
+                {#each visibleShelves as list (list.id)}
+                  <tr class="border-b border-border/50">
+                    <td class="py-2 pr-4">
+                      <a href="#{marketListId(list.id)}" class={link}>
+                        {list.name}
+                      </a>
+                    </td>
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatStockChance(list.stockChance)}
+                    </td>
+                    <td
+                      class="py-2 pr-4 text-right font-mono whitespace-nowrap"
+                    >
+                      {range(list.quantity)}
+                    </td>
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatNumber(matching(list).length)}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
           </div>
-        {/each}
-      </section>
+          {#each visibleShelves as list (list.id)}
+            <div id={marketListId(list.id)} class="space-y-2">
+              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <p>
+                Opening chance for this group: {formatStockChance(
+                  list.stockChance,
+                )}
+              </p>
+              {@render goodsList(matching(list))}
+            </div>
+          {/each}
+        </section>
+      {/if}
     </Card.Content>
   </Card.Root>
 </div>
