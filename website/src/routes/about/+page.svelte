@@ -143,11 +143,11 @@
     padding: 0;
     list-style: none;
   }
-  /* Each other compendium as an equal card, three in a row with the logo
+  /* Each other compendium as an equal card, two in a row with the logo
      above the name, and full-width rows on phones. */
   .compendiums {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
   .compendiums a {
