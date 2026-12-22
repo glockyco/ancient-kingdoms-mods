@@ -1,4 +1,4 @@
-import { formatDuration, formatPercent } from "#lib/utils/format.ts";
+import { formatPercent } from "#lib/utils/format.ts";
 
 /** Reader-facing names of the market's lists, keyed by exported list id. */
 export const MARKET_LIST_NAMES: Readonly<Record<string, string>> = {
@@ -30,7 +30,7 @@ export function marketListHref(listId: string): string {
 }
 
 /**
- * A chance per restock: one decimal from 1%, two significant digits below it, so the
+ * An opening chance: one decimal from 1%, two significant digits below it, so the
  * rare lists keep a figure that a fixed number of decimals would round to 0.
  */
 export function formatStockChance(chance: number): string {
@@ -38,10 +38,4 @@ export function formatStockChance(chance: number): string {
   const decimals =
     percent >= 1 ? 1 : 1 - Math.floor(Math.log10(Math.max(percent, 1e-9)));
   return formatPercent(chance, { decimals, trailingZeros: true });
-}
-
-/** An average wait in market hours, rounded to the nearest minute. */
-export function formatMarketWait(hours: number | null): string {
-  if (hours === null) return "-";
-  return formatDuration(Math.max(1, Math.round(hours * 60)) * 60);
 }

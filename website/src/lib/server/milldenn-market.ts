@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 import {
   marketDrawScenario,
+  openingChance,
   marketLotPrice,
   marketLotQuantity,
 } from "#lib/acquisition/market.ts";
@@ -21,22 +22,17 @@ export interface MarketGood {
   buyPrice: number;
   quantity: MarketRange;
   price: MarketRange;
-  /** The chance that one restock of one stall offers this item. */
+  /** The chance that the first stall at opening offers this item. */
   stockChance: number;
-  averageWaitHours: number | null;
 }
 
 export interface MarketList {
   id: string;
   kind: MarketListKind;
   name: string;
-  /** The chance that one restock of one stall offers a lot from this list. */
+  /** The chance that the first stall at opening offers a lot from this list. */
   stockChance: number;
   quantity: MarketRange;
-  /** Until a stall offers any item of the list. */
-  averageWaitHours: number | null;
-  /** The wait for one item, when every item of the list has the same. */
-  itemWaitHours: number | null;
   goods: MarketGood[];
 }
 
@@ -64,6 +60,7 @@ export interface MilldennMarket {
   stallCount: MarketRange;
   stockMinutes: MarketRange;
   stockLots: MarketRange;
+  capacity: number;
   /** The fixed price multiple of a dungeon find. */
   dungeonPriceMultiplier: number | null;
   stalls: MarketStall[];
@@ -76,7 +73,7 @@ const MARKET_ID = "milldenn_market";
 // The pipeline crops this window around the fountain (MARKET_MAP_SIZE in zone_artwork.py).
 const MAP_YARDS = { width: 64, depth: 36 };
 
-/** The Milldenn Market's rules, stalls and stock, with each item's chance and wait. */
+/** The Milldenn Market's rules, stalls and stock, with each item's opening chance and price. */
 export function loadMilldennMarket(db: Database.Database): MilldennMarket {
   const definition = db
     .prepare("SELECT * FROM market_definitions WHERE id = ?")
@@ -96,10 +93,13 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
   const goodRows = db
     .prepare(
       `SELECT li.list_id, i.id, i.name, i.quality, i.tooltip_html,
-              i.buy_price, i.max_stack
+              i.buy_price, i.max_stack, d.selection_weight, d.min_price_percent, d.max_price_percent,
+              o.amount_min, o.amount_max
          FROM market_list_items li
          JOIN market_lists l ON l.id = li.list_id
          JOIN items i ON i.id = li.item_id
+         JOIN acquisition_market_details d ON d.list_id=l.id AND d.offered_item_id=i.id
+         JOIN acquisition_outputs o ON o.method_id=d.id AND o.ordinal=0
         WHERE l.market_id = ?
         ORDER BY li.list_id, li.ordinal`,
     )
@@ -111,6 +111,11 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
     tooltip_html: string | null;
     buy_price: number;
     max_stack: number;
+    selection_weight: number;
+    min_price_percent: number;
+    max_price_percent: number;
+    amount_min: number;
+    amount_max: number;
   }>;
 
   const lists: MarketList[] = listRows.map((row) => {
@@ -120,15 +125,17 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
     };
     const stockChance = scenario.listChance(row);
     const entries = goodRows.filter((good) => good.list_id === row.id);
-    // Source: server-scripts/MilldennMarketGoods.cs:Advance — a list draws each entry alike, so an item listed twice comes up twice as often.
-    const multiplicity = new Map<string, number>();
-    for (const entry of entries)
-      multiplicity.set(entry.id, (multiplicity.get(entry.id) ?? 0) + 1);
     const goods = [...new Map(entries.map((entry) => [entry.id, entry]))]
       .map(([, entry]) => {
-        const lot = marketLotQuantity(quantity, Math.max(1, entry.max_stack));
-        const chance =
-          (stockChance * multiplicity.get(entry.id)!) / entries.length;
+        const lot = marketLotQuantity(
+          { min: entry.amount_min, max: entry.amount_max },
+          Math.max(1, entry.max_stack),
+        );
+        const chance = openingChance(
+          stockChance,
+          entry.selection_weight,
+          Number(row.total_weight),
+        );
         return {
           id: entry.id,
           name: entry.name,
@@ -136,25 +143,17 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
           tooltipHtml: entry.tooltip_html,
           buyPrice: entry.buy_price,
           quantity: lot,
-          price: marketLotPrice(entry.buy_price, lot, definition, row),
+          price: marketLotPrice(entry.buy_price, lot, entry),
           stockChance: chance,
-          averageWaitHours: scenario.expectedHours(chance),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-    const itemWaitHours = goods.every(
-      (good) => good.averageWaitHours === goods[0]?.averageWaitHours,
-    )
-      ? (goods[0]?.averageWaitHours ?? null)
-      : null;
     return {
       id: row.id,
       kind: row.kind as MarketListKind,
       name: MARKET_LIST_NAMES[row.id] ?? row.id,
       stockChance,
       quantity,
-      averageWaitHours: scenario.expectedHours(stockChance),
-      itemWaitHours,
       goods,
     };
   });
@@ -182,6 +181,7 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
       min: (definition.stock_seconds_min as number) / 60,
       max: (definition.stock_seconds_max as number) / 60,
     },
+    capacity: Number(definition.capacity),
     stockLots: {
       min: definition.stock_lots_min as number,
       max: definition.stock_lots_max as number,

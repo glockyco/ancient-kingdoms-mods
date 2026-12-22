@@ -1441,7 +1441,7 @@ export function assembleAcquisitionModel(
     let marketLot: MarketLot | undefined;
     if (method.kind === "market") {
       const list = get("market_lists", detail.list_id) as MarketListRow;
-      const definition = get("market_definitions", detail.market_id)!;
+
       const item = get("items", detail.offered_item_id)!;
       const output = outputsByMethod
         .get(id)
@@ -1471,7 +1471,7 @@ export function assembleAcquisitionModel(
         listOrder: list.list_order,
         category: list.category,
         quantity,
-        price: marketLotPrice(gold.amount, quantity, definition, list),
+        price: marketLotPrice(gold.amount, quantity, detail),
       };
     }
     const outputViews = (outputsByMethod.get(id) ?? [])

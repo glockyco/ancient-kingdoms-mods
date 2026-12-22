@@ -244,6 +244,9 @@ export interface MarketDetailRow extends DataRow {
   readonly list_id: string;
   readonly offered_item_id: string;
   readonly multiplicity: number;
+  readonly selection_weight: number;
+  readonly min_price_percent: number;
+  readonly max_price_percent: number;
 }
 export type MarketListKind =
   "shelf" | "finds" | "dungeon_finds" | "market_finds";
@@ -253,6 +256,7 @@ export interface MarketListRow extends DataRow {
   readonly list_order: number;
   readonly category: number;
   readonly item_count: number;
+  readonly total_weight: number;
 }
 export interface MarketRange {
   readonly min: number;
@@ -570,7 +574,7 @@ export type ProbabilityTarget =
   | { kind: "withheld_item"; ordinal: number; delivery: Delivery }
   | { kind: "gold"; delivery: "inventory" | "corpse" };
 export interface MarketDrawAssumptions {
-  readonly timing: "no_purchases";
+  readonly timing: "first_stall_opening";
   readonly stockSeconds: MarketRange;
   readonly expectedStaffedStalls: number;
   readonly independentLots: false;
@@ -612,7 +616,6 @@ export interface ProbabilityResult {
     "at_least_one" | "expected_units" | "fixed_units" | "range";
   readonly probability: number | null;
   readonly expectedQuantity: number | null;
-  readonly expectedMarketHours?: number | null;
   readonly assumptions: ProbabilityAssumptions;
 }
 export interface DirectLocation {

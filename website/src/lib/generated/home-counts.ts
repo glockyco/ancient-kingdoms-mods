@@ -28,7 +28,7 @@ export const HOME_COUNTS: HomeCounts = {
   monsters: 386,
   npcs: 239,
   classes: 8,
-  skills: 842,
+  skills: 843,
   mercenaries: 8,
   summons: 23,
   zones: 27,

@@ -27,6 +27,7 @@ import type {
 import { dataError } from "./queries";
 import {
   marketDrawScenario,
+  openingChance,
   marketLotQuantity,
   type MarketDrawScenario,
 } from "./market";
@@ -335,9 +336,11 @@ export function calculateMethodProbabilities(
       );
       index.marketDraws.set(marketId, draw);
     }
-    const probability =
-      (draw.listChance(list) * Number(detail.multiplicity)) /
-      Number(list.item_count);
+    const probability = openingChance(
+      draw.listChance(list),
+      Number(detail.selection_weight),
+      Number(list.total_weight),
+    );
     const { min, max } = marketLotQuantity(
       { min: output.amount_min, max: output.amount_max },
       Number(item.max_stack),
@@ -356,7 +359,7 @@ export function calculateMethodProbabilities(
         quantityMeaning: min === max ? "fixed_units" : "range",
         probability,
         expectedQuantity: probability * expected,
-        expectedMarketHours: draw.expectedHours(probability),
+
         assumptions: {
           ...BASELINE_ASSUMPTIONS,
           ...scenario.assumptions,

@@ -547,9 +547,6 @@ function createProjector(
           probability: result.probability,
           expectedQuantity: result.expectedQuantity,
           assumptions: result.assumptions,
-          ...(result.expectedMarketHours !== undefined
-            ? { expectedMarketHours: result.expectedMarketHours }
-            : {}),
         })),
       ),
     };

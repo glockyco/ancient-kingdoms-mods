@@ -3,10 +3,8 @@ import type { DataRow, MarketDrawAssumptions, MarketRange } from "./types";
 
 export interface MarketDrawScenario {
   readonly assumptions: MarketDrawAssumptions;
-  /** The chance that one restock of one stall offers a lot from this list. */
+  /** The chance that the first stall at opening offers a lot from this list. */
   listChance(list: DataRow): number;
-  /** Hours until a stall offers something whose chance per restock is given. */
-  expectedHours(stockChance: number): number | null;
 }
 
 export function marketStallName(index: number): string {
@@ -50,7 +48,7 @@ function shelfInclusion(
 }
 
 // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — the finds share one time-dependent roll with successive thresholds, and the lowest 5% of the boss interval offers a dungeon find when that list has items.
-// Source: server-scripts/MilldennMarketGoods.cs:Advance — a restock holds 3 to 5 lots: a find first, then weighted shelves of unused categories. A find uses up the equipment category, and epic equipment is offered only as the first lot.
+// Source: server-scripts/MilldennMarketGoods.cs:Advance — an opening stock holds 3 to 5 lots: a find first, then weighted shelves of unused categories. A find uses up the equipment category, and epic equipment is offered only as the first lot.
 export function marketDrawScenario(
   definition: DataRow,
   lists: readonly DataRow[],
@@ -59,9 +57,9 @@ export function marketDrawScenario(
   const id = definition.id;
   const min = numeric(definition, "stock_seconds_min", id)!;
   const max = numeric(definition, "stock_seconds_max", id)!;
-  const cap = numeric(definition, "find_dt_max_seconds", id)!;
+  const seconds = numeric(definition, "find_dt_first_seconds", id)!;
   const timeConstant = numeric(definition, "find_time_constant_seconds", id)!;
-  const factor = numeric(definition, "market_find_factor", id)!;
+  const exclusiveSeconds = numeric(definition, "exclusive_seconds", id)!;
   const dungeonShare = numeric(definition, "dungeon_find_share", id)!;
   const findCategory = numeric(definition, "find_blocks_category", id)!;
   const lotsMin = numeric(definition, "stock_lots_min", id)!;
@@ -73,21 +71,21 @@ export function marketDrawScenario(
   const hasDungeon = stocked("dungeon_finds");
   const hasMarket = stocked("market_finds");
 
-  // The time since the last restock is that restock's duration.
-  let boss = 0;
-  let dungeon = 0;
+  // At opening the first stall has no prior lots or reserved exclusives.
+  // Average over the uniformly chosen number of staffed stalls. Later arrivals
+  // also depend on sales, unsold items and the history of the whole market.
+  const p = -Math.expm1(-seconds / timeConstant);
+  const dungeon = hasDungeon ? dungeonShare * p : 0;
+  const boss = hasBoss ? p - dungeon : 0;
+  const first = numeric(definition, "stall_count_min", id)!;
+  const last = numeric(definition, "stall_count_max", id)!;
   let market = 0;
-  for (let seconds = min; seconds <= max; seconds++) {
-    const p = -Math.expm1(-Math.min(seconds, cap) / timeConstant);
-    const dungeonPart = hasDungeon ? dungeonShare * p : 0;
-    dungeon += dungeonPart;
-    if (hasBoss) boss += p - dungeonPart;
-    if (hasMarket) market += Math.min(1, factor * p) - p;
-  }
-  const times = max - min + 1;
-  boss /= times;
-  dungeon /= times;
-  market /= times;
+  if (hasMarket)
+    for (let count = first; count <= last; count++) {
+      market +=
+        Math.min(1 - p, seconds / (exclusiveSeconds * count)) /
+        (last - first + 1);
+    }
   const findChance = boss + dungeon + market;
 
   const shelves: Shelf[] = lists
@@ -116,10 +114,10 @@ export function marketDrawScenario(
     (sum, stall) => sum + numeric(stall, "staffed_probability", stall.id)!,
     0,
   );
-  const stocksPerHour = (3600 / ((min + max) / 2)) * expectedStaffedStalls;
+
   return {
     assumptions: {
-      timing: "no_purchases",
+      timing: "first_stall_opening",
       stockSeconds: { min, max },
       expectedStaffedStalls,
       independentLots: false,
@@ -131,11 +129,22 @@ export function marketDrawScenario(
       if (list.kind === "market_finds") return market;
       return shelfChance.get(String(list.id)) ?? 0;
     },
-    expectedHours(stockChance: number): number | null {
-      const stocksWithItemPerHour = stockChance * stocksPerHour;
-      return stocksWithItemPerHour > 0 ? 1 / stocksWithItemPerHour : null;
-    },
   };
+}
+
+export function openingChance(
+  listChance: number,
+  weight: number,
+  total: number,
+) {
+  if (
+    !Number.isSafeInteger(weight) ||
+    !Number.isSafeInteger(total) ||
+    weight <= 0 ||
+    weight > total
+  )
+    throw new Error("Invalid market offer weight");
+  return (listChance * weight) / total;
 }
 
 // Source: server-scripts/MilldennMarketGoods.cs:MakeLot — cap the rolled quantity at maxStack and round the lot price up to whole gold.
@@ -153,15 +162,10 @@ export function marketLotQuantity(
 export function marketLotPrice(
   buyPrice: number,
   quantity: MarketRange,
-  definition: DataRow,
-  list: DataRow,
+  offer: DataRow,
 ): MarketRange {
-  if (list.price_multiplier !== null && list.price_multiplier !== undefined) {
-    const fixed = numeric(list, "price_multiplier", list.id)!;
-    return { min: buyPrice * fixed, max: buyPrice * fixed };
-  }
-  const minPercent = numeric(definition, "price_percent_min", definition.id)!;
-  const maxPercent = numeric(definition, "price_percent_max", definition.id)!;
+  const minPercent = numeric(offer, "min_price_percent", offer.id)!;
+  const maxPercent = numeric(offer, "max_price_percent", offer.id)!;
   return {
     min: Math.ceil((buyPrice * quantity.min * minPercent) / 100),
     max: Math.ceil((buyPrice * quantity.max * maxPercent) / 100),

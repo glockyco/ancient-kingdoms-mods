@@ -1071,12 +1071,12 @@
         </a>
       </div>
       <div class="space-y-3 rounded-md border bg-muted/30 p-4">
-        <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,MakeLot — random shelf goods at 200 to 500 percent of the buy price, and rare boss equipment and market-only items. -->
+        <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,MakeLot — ordinary price band and special offers. -->
         <p class="text-muted-foreground">
-          Traders around the fountain in Milldenn sell random goods at {formatNumber(
+          Traders around the fountain in Milldenn sell ordinary goods at {formatNumber(
             data.market.priceMultiplier.min,
           )} to {formatNumber(data.market.priceMultiplier.max)} times their normal
-          price. Now and then one offers boss equipment or an item sold nowhere else.
+          price. Rare materials, boss equipment and market exclusives can cost more.
         </p>
         <MapLink
           entityId={data.market.stallId}

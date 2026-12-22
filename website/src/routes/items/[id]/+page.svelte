@@ -55,7 +55,6 @@
     MARKET_LIST_NAMES,
     MARKET_PAGE,
     formatStockChance,
-    formatMarketWait,
     marketListHref,
   } from "#lib/data/milldenn-market.ts";
   import { ALL_CLASS_IDS, formatClassName } from "#lib/utils/classes.ts";
@@ -590,16 +589,9 @@
   ];
 
   type MarketRow = (typeof data.sources.market)[number];
-  // The wait comes second, so a phone shows it beside the list without scrolling.
   const marketColumns: ColumnDef<MarketRow>[] = [
     { accessorKey: "listId", header: "Stock", minSize: TEXT },
-    {
-      accessorKey: "expectedMarketHours",
-      header: "Average Wait",
-      size: 124,
-      meta: { wrapHeader: true },
-    },
-    { accessorKey: "stockChance", header: "Chance per Restock", minSize: 168 },
+    { accessorKey: "stockChance", header: "Opening Chance", minSize: 168 },
     { id: "price", header: "Lot Price", minSize: 144, enableSorting: false },
     { id: "lot", header: "Lot", minSize: 88, enableSorting: false },
   ];
@@ -978,9 +970,9 @@
 {/snippet}
 
 {#snippet marketNote()}
-  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders restock every
-  few minutes with a few random lots. The wait is an average that counts only time
-  a player spends in Crescent Coast. A single wait can be much shorter or longer.
+  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders add one offer
+  every three to five minutes even while you’re away. The chance shown is for the
+  first stall’s opening stock.
 {/snippet}
 
 {#snippet renderMarketCell({
@@ -995,10 +987,6 @@
     <a href={marketListHref(lot.listId)} class={styles.link}>
       {MARKET_LIST_NAMES[lot.listId] ?? lot.listId}
     </a>
-  {:else if cell.column.id === "expectedMarketHours"}
-    <span class="ml-auto tabular-nums">
-      {formatMarketWait(lot.expectedMarketHours)}
-    </span>
   {:else if cell.column.id === "stockChance"}
     <span class="ml-auto tabular-nums">
       {formatStockChance(lot.stockChance)}
@@ -2773,7 +2761,7 @@
       columns={marketColumns}
       cell={renderMarketCell}
       urlKey="item-{data.item.id}-market"
-      rightAligned={["expectedMarketHours", "stockChance", "price", "lot"]}
+      rightAligned={["stockChance", "price", "lot"]}
       description={marketNote}
       counted={data.sources.market.length > 1}
     />
