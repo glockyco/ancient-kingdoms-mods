@@ -67,6 +67,7 @@ internal static class SkillEffectExtractor
         if (damageSkill == null)
             return;
 
+        input.armor_penetration = damageSkill.armorPenetration;
         input.damage = new LinearValue(damageSkill.damage.baseValue, damageSkill.damage.bonusPerLevel);
         input.damage_percent = new LinearValue(damageSkill.damagePercent.baseValue, damageSkill.damagePercent.bonusPerLevel);
         input.damage_type = SkillClassification.ExportDamageType(damageSkill.damageType);
@@ -270,7 +271,15 @@ internal static class SkillEffectExtractor
     private static void PopulateBard(ScriptableSkill skill, SkillEffectInput input)
     {
         var bardCharm = skill.TryCast<BardCharmSongSkill>();
-        input.is_bard_song = skill.TryCast<BardSongSkill>() != null
+        var song = skill.TryCast<BardSongSkill>();
+        if (song != null && skill.isMercenarySkill)
+        {
+            var ranks = song.mercenaryRankBonuses;
+            var haste = song.mercenarySpellHasteRankBonuses;
+            if (ranks.x > 0) input.mercenary_rank_bonuses = new double[] { ranks.x, ranks.y, ranks.z };
+            if (haste.x > 0) input.mercenary_spell_haste_rank_bonuses = new double[] { haste.x, haste.y, haste.z };
+        }
+        input.is_bard_song = song != null
             || skill.TryCast<BardAreaSongSkill>() != null
             || bardCharm != null;
 

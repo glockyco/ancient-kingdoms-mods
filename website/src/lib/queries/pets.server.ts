@@ -583,7 +583,7 @@ function getPetSkills(petId: string): ClassSkill[] {
       va.source_field as visual_source_field,
       va.source_type as visual_source_type,
       s.mana_cost,
-      s.energy_cost,
+      s.energy_cost, s.energy_cost_reduction,
       s.cooldown,
       s.cast_time,
       s.duration_base,

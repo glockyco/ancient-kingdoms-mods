@@ -79,6 +79,7 @@ public class SkillExporter : BaseExporter
                     base_value = skill.manaCosts.baseValue,
                     bonus_per_level = skill.manaCosts.bonusPerLevel
                 },
+                energy_cost_reduction = skill.energyCostReduction,
                 energy_cost = new LinearStatBonus
                 {
                     base_value = skill.energyCosts.baseValue,
@@ -114,6 +115,18 @@ public class SkillExporter : BaseExporter
                 tooltip_template = skill.toolTip ?? "",
                 icon_path = skill.image != null ? skill.image.name : null
             };
+
+            // Source: server-scripts/ScriptableSkill.cs:GetEnergyCost — round after applying the reduction to the full rank cost.
+            if (skill.energyCostReduction > 0)
+            {
+                for (var rank = 1; rank <= skill.maxLevel; rank++)
+                {
+                    var raw = skill.energyCosts.Get(rank);
+                    var cost = System.MathF.Ceiling(raw * (1f - skill.energyCostReduction));
+                    if (cost != skill.GetEnergyCost(rank))
+                        throw new System.InvalidOperationException($"Unexpected Rage cost for {skillId} at rank {rank}");
+                }
+            }
 
             // Try to cast to specific skill types and populate type-specific fields
             PopulateDamageSkillFields(skill, skillData);
@@ -156,6 +169,7 @@ public class SkillExporter : BaseExporter
             base_value = damageSkill.damagePercent.baseValue,
             bonus_per_level = damageSkill.damagePercent.bonusPerLevel
         };
+        skillData.armor_penetration = damageSkill.armorPenetration;
         skillData.damage_type = SkillClassification.ExportDamageType(damageSkill.damageType);
         skillData.is_assassination_skill = damageSkill.isAssasinationSkill;
         skillData.is_manaburn_skill = damageSkill.isManaburnSkill;
@@ -258,7 +272,7 @@ public class SkillExporter : BaseExporter
         skillData.can_buff_others = targetBuffSkill.canBuffOthers;
         skillData.is_double_exp_spell = targetBuffSkill.isDoubleExpSpell;
         skillData.also_buff_active_pet = targetBuffSkill.alsoBuffActivePet;
-        // Source: server-scripts/TargetBuffSkill.cs:isToggleStance; Buff.cs:371-381; PlayerSkills.cs:1379-1389 — a toggle stance has no time limit and ends when used again.
+        // Source: server-scripts/TargetBuffSkill.cs:isToggleStance; Buff.cs:375-385; PlayerSkills.cs:1391-1401 — a toggle stance has no time limit and ends when used again.
         skillData.is_toggle_stance = targetBuffSkill.isToggleStance;
     }
 
@@ -437,6 +451,15 @@ public class SkillExporter : BaseExporter
         var bardAreaSong = skill.TryCast<Il2Cpp.BardAreaSongSkill>();
         var bardCharm = skill.TryCast<Il2Cpp.BardCharmSongSkill>();
         skillData.is_bard_song = bardSong != null || bardAreaSong != null || bardCharm != null;
+
+        if (bardSong != null)
+        {
+            skillData.spell_haste_charisma_multiplier = bardSong.spellHasteCharismaMultiplier;
+            var ranks = bardSong.mercenaryRankBonuses;
+            var haste = bardSong.mercenarySpellHasteRankBonuses;
+            if (ranks.x > 0) skillData.mercenary_rank_bonuses = new[] { ranks.x, ranks.y, ranks.z };
+            if (haste.x > 0) skillData.mercenary_spell_haste_rank_bonuses = new[] { haste.x, haste.y, haste.z };
+        }
 
         if (bardCharm != null)
         {

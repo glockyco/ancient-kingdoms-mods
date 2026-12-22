@@ -1,3 +1,4 @@
+import { songRanks } from "#lib/skills/song.ts";
 import type { DamageTerm, DamageType, LinearValue } from "#lib/types/skills.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
@@ -45,6 +46,9 @@ export interface Skill {
   /** Only monsters and NPCs cast the skill, so values are resolved at their fixed rank. */
   npc_caster_only?: boolean;
   is_mercenary_skill?: boolean;
+  armor_penetration?: number;
+  mercenary_rank_bonuses?: number[];
+  mercenary_spell_haste_rank_bonuses?: number[];
   required_weapon_category?: string | null;
   /** Base cast range in yd. */
   cast_range?: number;
@@ -775,8 +779,15 @@ function formatBuffDebuffStats(
   ) => {
     const value = parseLinearValue(skill[key]);
     if (!value || (nonzeroBase && value.base_value === 0)) return;
+    const ranks = songRanks(skill, key);
     parts.push(
-      qualify(signedPercent(value, label, options), notes[key], ...qualifiers),
+      qualify(
+        ranks
+          ? `+${[value.base_value, ...ranks].map(formatPercent).join(" / ")} ${label} at ranks 1 / 10 / 20 / 30`
+          : signedPercent(value, label, options),
+        notes[key],
+        ...qualifiers,
+      ),
     );
   };
 
@@ -817,7 +828,7 @@ function formatBuffDebuffStats(
   // Sleep (speedBonus <= -50f): breaks on any damage hit or DoT tick (BreakMezz, Skills.cs).
   // Root (-50f < speedBonus <= -10f): does NOT break on damage; RemoveRoot self-break timer.
   // Slow (speedBonus > -10f and < 0): pure speed reduction, no CC mechanic.
-  // Source: server-scripts/Monster.cs:1726-1743; Npc.cs:835-852; Pet.cs:2256-2261,2338-2340 (FSM branches); Skills.cs:BreakMezz
+  // Source: server-scripts/Monster.cs:1742-1759; Npc.cs:835-852; Pet.cs:2256-2261,2338-2340 (FSM branches); Skills.cs:BreakMezz
   const speedBonus = parseLinearValue(skill.speed_bonus);
   if (speedBonus) {
     if (speedBonus.base_value <= -50) {
@@ -858,7 +869,7 @@ function formatBuffDebuffStats(
   );
 
   const lifetapHealing = parseLinearValue(skill.lifetap_healing_percent_bonus);
-  // Source: server-scripts/Combat.cs:1443-1454 — lifetapPercent healing multiplies by 1 + lifetapHealingPercentBonus.Get(buff.level).
+  // Source: server-scripts/Combat.cs:DealDamageAt — lifetapPercent healing multiplies by 1 + lifetapHealingPercentBonus.Get(buff.level).
   if (lifetapHealing) {
     parts.push(
       `+${formatLinearPercent(lifetapHealing, options)} lifetap healing`,
@@ -1077,7 +1088,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
     "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   // Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — every potion but Bandages applies its buff at 1 + rank, and each buff level adds 60s.
   elixir_endurance: "potion buff duration +60s × rank (not bandages)",
-  // Source: server-scripts/Monster.cs:1043-1063 — minimap marks never show in Temple of Valaark or the Chambers of Chaos.
+  // Source: server-scripts/Monster.cs:1059-1079 — minimap marks never show in Temple of Valaark or the Chambers of Chaos.
   veteran_awareness:
     "reveals nearby monsters on minimap (not in Temple of Valaark or Chambers of Chaos)",
   // Source: server-scripts/Combat.cs:DealDamageAt,isParry — during the cast, your target's single-target physical hits are blocked and 50% of the damage, rounded and clamped to 1-5,000, is dealt back.
@@ -1120,9 +1131,9 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // bonus to Attack Power. Duration stored in duration_base (10s).
   master_poisoner:
     "Stab deals poison dmg & adds 250% of DEX, resisted by poison res, 10s",
-  // Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
+  // Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
   wild_strike: "next auto attack deals +20% × rank dmg as magic dmg, 5s",
-  // Source: server-scripts/Combat.cs:545-564,805 — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
+  // Source: server-scripts/Combat.cs:545-564,806 — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
   evasion: "avoid the next area or frontal attack, 5s",
   // Source: server-scripts/TargetBuffSkill.cs:261-300 — isCallHeroes teleports all
   // active mercenaries to player position and clears their fear; returns before
@@ -1134,7 +1145,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // stats are in the DB but the gap-closer behavior is hardcoded.
   charge:
     "charge toward target, removes roots, +3.5 speed, +100% accuracy, +5% rage/s, 2s",
-  // Source: server-scripts/PlayerInventory.cs:2844-2858; Player.cs:3755-3762 — the cast before a travel item takes effect, refused in combat.
+  // Source: server-scripts/PlayerInventory.cs:2846-2860; Player.cs:3755-3762 — the cast before a travel item takes effect, refused in combat.
   teleport: "use travel items (out of combat)",
   // Source: server-scripts/Combat.cs:137 — isResourceDepending passive: damage_percent_bonus × (energy.current / energy.max)
   razor_of_wrath:
@@ -1265,6 +1276,11 @@ export function formatSkillEffect(
     parts.push(...formatHealing(skill, options, notes));
   }
 
+  // Source: server-scripts/Combat.cs:DealDamageAt — armor penetration reduces the target's effective AC.
+  if (skill.armor_penetration)
+    parts.push(
+      `ignores ${formatPercent(skill.armor_penetration)} of target AC`,
+    );
   // 3. Crowd control
   parts.push(...formatCrowdControl(skill, options));
 
@@ -1275,7 +1291,7 @@ export function formatSkillEffect(
   // Only monsters enrage from a passive: DealDamageAt scans monster and NPC skill
   // lists alone, and no NPC carries a skill, so a player passive with the flag
   // changes no damage.
-  // Source: server-scripts/Combat.cs:926-969 (enrage scan and damage bonus, non-spell hits only)
+  // Source: server-scripts/Combat.cs:929-972 (enrage scan and damage bonus, non-spell hits only)
   if (skill.skill_type === "passive" && skill.is_enrage) {
     parts.push(`+${formatRange("50%", "75%")} non-spell dmg below 10% hp`);
   }
@@ -1317,7 +1333,7 @@ export function formatSkillEffect(
 
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — RemoveBuff when GetBuffIndexByName(nameSkill) >= 0; otherwise applies the buff.
   if (skill.is_necromancer_reaper_form) parts.push("toggle form");
-  // Source: server-scripts/PlayerSkills.cs:1379-1389; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
+  // Source: server-scripts/PlayerSkills.cs:1391-1401; Buff.cs:375-385 — using a toggle stance again ends it, and it has no time limit.
   if (skill.is_toggle_stance) parts.push("toggle stance");
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.
   if (skill.is_necromancer_pet_buff) {

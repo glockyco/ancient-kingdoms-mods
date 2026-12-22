@@ -9,7 +9,6 @@
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
     formatStockChance,
-    formatMarketWait,
     marketListId,
   } from "#lib/data/milldenn-market.ts";
   import type { MarketGood, MarketList } from "#lib/server/milldenn-market.ts";
@@ -37,27 +36,18 @@
     needle
       ? list.goods.filter((good) => good.name.toLowerCase().includes(needle))
       : list.goods;
+  const visibleShelves = $derived(
+    shelves.filter((list) => matching(list).length > 0),
+  );
+  const visibleFinds = $derived(
+    finds.filter((list) => matching(list).length > 0),
+  );
   const matchCount = $derived(
     data.lists.reduce((sum, list) => sum + matching(list).length, 0),
   );
-  // The smallest lot of the first ore, priced at the lowest and highest multiplier.
-  const example = $derived.by(() => {
-    const good = shelves.find((list) => list.id === "ores")?.goods[0];
-    if (!good) return null;
-    const count = good.quantity.min;
-    const price = (multiplier: number) =>
-      Math.ceil(good.buyPrice * count * multiplier);
-    return {
-      count,
-      name: good.name,
-      buyPrice: good.buyPrice,
-      min: price(data.priceMultiplier.min),
-      max: price(data.priceMultiplier.max),
-    };
-  });
 </script>
 
-{#snippet goodsList(goods: MarketGood[], showWait: boolean)}
+{#snippet goodsList(goods: MarketGood[])}
   <ul class="gap-x-8 md:columns-2">
     {#each goods as good (good.id)}
       <li
@@ -76,11 +66,9 @@
           <span class="text-currency">
             {range(good.price)}g
           </span>
-          {#if showWait}
-            <span class="block text-sm">
-              {formatMarketWait(good.averageWaitHours)}
-            </span>
-          {/if}
+          <span class="block text-sm">
+            ×{range(good.quantity)} · {formatStockChance(good.stockChance)}
+          </span>
         </span>
       </li>
     {/each}
@@ -89,7 +77,7 @@
 
 <Seo
   title="Milldenn Market - Ancient Kingdoms"
-  description="Where the Milldenn Market's traders stand, what they sell, what it costs, and the average wait for each item."
+  description="Where the Milldenn Market's traders stand, what they sell, what it costs, and how the stock rotates."
   path="/mechanics/milldenn-market"
 />
 
@@ -113,35 +101,26 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket,MarketZoneActiveChanged,PopulateMarketStands — the market runs while Crescent Coast is active and staffs the first 5 to 8 stalls in order. -->
+      <!-- Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket,PopulateMarketStands; MilldennMarketGoods.cs:Tick,Advance,AfterSale -->
       <p>
-        The market is open while a player is in
-        <a href="/zones/crescent_coast" class={link}>Crescent Coast</a>.
-        {formatNumber(data.stallCount.min)} to {formatNumber(
-          data.stallCount.max,
-        )}
-        traders stand at the stalls on the map. Stalls 1 to {formatNumber(
+        Look for {proseRange(data.stallCount)} traders around the fountain in
+        <a href="/zones/crescent_coast" class={link}>Crescent Coast</a>. Stalls
+        1 to {formatNumber(
           data.stalls.filter((stall) => stall.alwaysStaffed).length,
-        )} always have one.
+        )} always have a trader.
       </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw; server-scripts/MilldennMarketStock.cs:AfterSale; server-scripts/AmbientAdventurer.cs:TickMarketStall,OnInteract — a restock holds 3 to 5 lots and lasts 180 to 300 seconds, a sale removes only its lot, and interacting with a trader opens its stall. -->
       <p>
-        Each trader offers {proseRange(data.stockLots)} lots at once, each one item
-        or a small stack. Talk to a trader to see and buy them. Every {proseRange(
-          data.stockMinutes,
-        )} minutes the trader restocks with new lots. A lot you buy stays gone until
-        then.
+        Each stall starts with {proseRange(data.stockLots)} offers and adds one every
+        {proseRange(data.stockMinutes)} minutes, even while you’re away from Milldenn.
+        At {data.capacity} offers, the oldest makes way for the next arrival. Buying
+        a lot removes it without changing the schedule.
       </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw — gold = ceil(buyPrice * quantity * Range(200, 501) / 100). -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:MakeLot -->
       <p>
-        A lot costs {formatNumber(data.priceMultiplier.min)} to {formatNumber(
-          data.priceMultiplier.max,
-        )} times the item's normal price. {example
-          ? `${formatNumber(example.count)} ${example.name}, normally ${formatNumber(example.buyPrice)} gold each, cost ${formatNumber(example.min)} to ${formatNumber(example.max)} gold.`
-          : ""}
-        {data.dungeonPriceMultiplier
-          ? `A dungeon find costs ${formatNumber(data.dungeonPriceMultiplier)} times its normal price.`
-          : ""}
+        Ordinary goods cost {proseRange(data.priceMultiplier)} times their normal
+        price. Rare materials and equipment can cost more.
+        {#if data.dungeonPriceMultiplier}Dungeon finds cost {data.dungeonPriceMultiplier}
+          times their normal price.{/if}
       </p>
       {#if data.map}
         {@const map = data.map}
@@ -180,9 +159,9 @@
     <Card.Header>
       <Card.Title>What They Sell</Card.Title>
       <Card.Description>
-        Average Wait is an average over many waits for a trader to offer an
-        item, counting only time the market is open and assuming nobody buys the
-        lots first. A single wait can be much shorter or longer.
+        Each row shows the price for the whole lot, how many items you get and
+        the chance of seeing it in the first stall’s opening stock. Later
+        arrivals depend on what’s still for sale and what other players buy.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
@@ -193,7 +172,7 @@
             type="search"
             bind:value={query}
             placeholder="Item name"
-            class="w-64 rounded-md border border-border bg-background px-3 py-1.5 text-foreground"
+            class="w-full max-w-64 rounded-md border border-border bg-background px-3 py-1.5 text-foreground"
           />
         </label>
         {#if needle}
@@ -204,77 +183,88 @@
         {/if}
       </div>
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:RollFind,Draw — a time-based roll can start a restock with boss equipment, dungeon equipment or a market-only item, and that restock has no equipment shelf lot. -->
-      <section id="rare-finds" class="space-y-4">
-        <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
-        <p>Now and then a restock starts with a rare find.</p>
-        {#each finds.filter((list) => matching(list).length > 0) as list (list.id)}
-          <div id={marketListId(list.id)} class="space-y-2">
-            <h3 class="font-medium text-foreground">{list.name}</h3>
-            <p>
-              Average wait for any of them: {formatMarketWait(
-                list.averageWaitHours,
-              )}. {list.itemWaitHours === null
-                ? ""
-                : `For one in particular: ${formatMarketWait(list.itemWaitHours)}.`}
-            </p>
-            {@render goodsList(matching(list), list.itemWaitHours === null)}
-          </div>
-        {/each}
-      </section>
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,PickExclusive; AmbientAdventurer.cs:RefreshMarketStock,TickMarketStall -->
+      {#if visibleFinds.length}
+        <section id="rare-finds" class="space-y-4">
+          <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
+          <p>
+            Traders announce exclusive offers. An exclusive cannot appear while
+            another stall has it or while it is among the most recent half of
+            the exclusive list.
+          </p>
+          {#each visibleFinds as list (list.id)}
+            <div id={marketListId(list.id)} class="space-y-2">
+              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <p>
+                Opening chance for this group: {formatStockChance(
+                  list.stockChance,
+                )}
+              </p>
+              {@render goodsList(matching(list))}
+            </div>
+          {/each}
+        </section>
+      {/if}
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
-      <section id="shelves" class="space-y-4">
-        <h2 class="text-base font-semibold text-foreground">Shelves</h2>
-        <p>The other lots come from different shelves.</p>
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-border text-foreground">
-                <th class="py-2 pr-4 text-left font-medium">Shelf</th>
-                <th class="py-2 pr-4 text-right font-medium">
-                  Chance per Restock
-                </th>
-                <th class="py-2 pr-4 text-right font-medium">Lot</th>
-                <th class="py-2 pr-4 text-right font-medium">Items</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each shelves as list (list.id)}
-                <tr class="border-b border-border/50">
-                  <td class="py-2 pr-4">
-                    <a href="#{marketListId(list.id)}" class={link}>
-                      {list.name}
-                    </a>
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono">
-                    {formatStockChance(list.stockChance)}
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono whitespace-nowrap">
-                    {range(list.quantity)}
-                  </td>
-                  <td class="py-2 pr-4 text-right font-mono">
-                    {formatNumber(list.goods.length)}
-                  </td>
+      {#if visibleShelves.length}
+        <section id="shelves" class="space-y-4">
+          <h2 class="text-base font-semibold text-foreground">Shelves</h2>
+          <p>
+            At opening, each stall draws from different groups. Later it can
+            repeat a group, but it can only hold one ore offer at a time.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-border text-foreground">
+                  <th class="py-2 pr-4 text-left font-medium">Shelf</th>
+                  <th class="py-2 pr-4 text-right font-medium">
+                    Opening Chance
+                  </th>
+                  <th class="py-2 pr-4 text-right font-medium">Lot</th>
+                  <th class="py-2 pr-4 text-right font-medium">
+                    {needle ? "Matches" : "Items"}
+                  </th>
                 </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        {#each shelves.filter((list) => matching(list).length > 0) as list (list.id)}
-          <div id={marketListId(list.id)} class="space-y-2">
-            <h3 class="font-medium text-foreground">{list.name}</h3>
-            <p>
-              In {formatStockChance(list.stockChance)} of restocks, {proseRange(
-                list.quantity,
-              )} per lot. {list.itemWaitHours === null
-                ? ""
-                : `Average wait for each item: ${formatMarketWait(list.itemWaitHours)}.`}
-            </p>
-            {@render goodsList(matching(list), list.itemWaitHours === null)}
+              </thead>
+              <tbody>
+                {#each visibleShelves as list (list.id)}
+                  <tr class="border-b border-border/50">
+                    <td class="py-2 pr-4">
+                      <a href="#{marketListId(list.id)}" class={link}>
+                        {list.name}
+                      </a>
+                    </td>
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatStockChance(list.stockChance)}
+                    </td>
+                    <td
+                      class="py-2 pr-4 text-right font-mono whitespace-nowrap"
+                    >
+                      {range(list.quantity)}
+                    </td>
+                    <td class="py-2 pr-4 text-right font-mono">
+                      {formatNumber(matching(list).length)}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
           </div>
-        {/each}
-      </section>
+          {#each visibleShelves as list (list.id)}
+            <div id={marketListId(list.id)} class="space-y-2">
+              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <p>
+                Opening chance for this group: {formatStockChance(
+                  list.stockChance,
+                )}
+              </p>
+              {@render goodsList(matching(list))}
+            </div>
+          {/each}
+        </section>
+      {/if}
     </Card.Content>
   </Card.Root>
 </div>

@@ -87,6 +87,31 @@ try {
     assert(rect && rect.width >= 24 && rect.height >= 24, String(control));
   }
 
+  await check(
+    "Market search keeps only navigable shelf links",
+    async (page) => {
+      await page.goto("/mechanics/milldenn-market");
+      await page.waitForFunction(() => window.__sitebooted);
+      const search = page.getByPlaceholder("Item name");
+      await search.fill("Ferryman");
+      await page.getByText("1 item matches").waitFor();
+      assert.equal(await page.locator("#shelves").count(), 0);
+      await search.fill("Draconium Ore");
+      const link = page.locator('#shelves a[href="#stock-ores"]');
+      await link.click();
+      assert.equal(new URL(page.url()).hash, "#stock-ores");
+      await page
+        .locator('#stock-ores a[href="/items/draconium_ore"]')
+        .first()
+        .waitFor();
+      await search.fill("no matches here");
+      await page.getByText("0 items match").waitFor();
+      assert.equal(await page.locator("#shelves, #rare-finds").count(), 0);
+      await search.clear();
+      await page.locator("#rare-finds").waitFor();
+    },
+  );
+
   await check("Fishing spot and rod navigation", async (page) => {
     await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__sitebooted);

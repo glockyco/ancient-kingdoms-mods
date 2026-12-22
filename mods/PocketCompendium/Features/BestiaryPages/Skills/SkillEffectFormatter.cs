@@ -73,13 +73,15 @@ internal static class SkillEffectFormatter
                 parts.Add($"channeled over {skill.channel_pulses} pulses");
             FormatHealing(skill, notes, parts);
         }
+        if (skill.armor_penetration > 0)
+            parts.Add($"ignores {FormatPercent(skill.armor_penetration)} of target AC");
         FormatCrowdControl(skill, castByMonsters, parts);
         FormatSummons(skill, parts);
 
         // Only monsters enrage from a passive: DealDamageAt scans monster and NPC skill
         // lists alone, and no NPC carries a skill, so a player passive with the flag
         // changes no damage.
-        // Source: server-scripts/Combat.cs:926-969 (enrage scan and damage bonus, non-spell hits only)
+        // Source: server-scripts/Combat.cs:929-972 (enrage scan and damage bonus, non-spell hits only)
         if (skill.skill_type == "passive" && skill.is_enrage)
             parts.Add("+50% - 75% non-spell dmg below 10% hp");
         if (skill.is_bard_song)
@@ -106,7 +108,7 @@ internal static class SkillEffectFormatter
             parts.Add($"+{FormatPercent(skill.food_and_drink_buff_duration_bonus_per_level)} duration per rank for your food & drink buffs and your mercenaries' food buffs, not festive food");
         if (skill.is_necromancer_reaper_form)
             parts.Add("toggle form");
-        // Source: server-scripts/PlayerSkills.cs:1379-1389; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
+        // Source: server-scripts/PlayerSkills.cs:1391-1401; Buff.cs:375-385 — using a toggle stance again ends it, and it has no time limit.
         if (skill.is_toggle_stance)
             parts.Add("toggle stance");
         // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.
@@ -488,15 +490,11 @@ internal static class SkillEffectFormatter
 
         // 4. Offense
         AddValue(parts, skill.damage_bonus, "attack power", true, Note(notes, "damage_bonus"));
-        AddPercent(parts, skill.damage_percent_bonus, "attack power", true, Note(notes, "damage_percent_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.damage_percent_bonus, "attack power", Note(notes, "damage_percent_bonus"));
         AddValue(parts, skill.magic_damage_bonus, "spell power", true, Note(notes, "magic_damage_bonus"));
         // Source: server-scripts/Skills.cs:ApplyDamageOverTimeBonuses — an active Reaper Form also multiplies the caster's DoT ticks on others by its spell power bonus.
-        AddPercent(
-            parts,
-            skill.magic_damage_percent_bonus,
-            skill.is_necromancer_reaper_form ? "spell power & DoT dmg" : "spell power",
-            true,
-            Note(notes, "magic_damage_percent_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.magic_damage_percent_bonus,
+            skill.is_necromancer_reaper_form ? "spell power & DoT dmg" : "spell power", Note(notes, "magic_damage_percent_bonus"));
         var lifetapHealing = ParseLinearValue(skill.lifetap_healing_percent_bonus);
         if (lifetapHealing != null)
             parts.Add($"+{FormatLinearPercent(lifetapHealing)} lifetap healing");
@@ -540,13 +538,13 @@ internal static class SkillEffectFormatter
         }
 
         // 5. Attack speed
-        AddPercent(parts, skill.haste_bonus, "haste", true, Note(notes, "haste_bonus"));
-        AddPercent(parts, skill.spell_haste_bonus, "spell casting haste", true, Note(notes, "spell_haste_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.haste_bonus, "haste", Note(notes, "haste_bonus"));
+        AddSongPercent(parts, skill.mercenary_spell_haste_rank_bonuses, skill.spell_haste_bonus, "spell casting haste", Note(notes, "spell_haste_bonus"));
 
         // 7. Hit/chance modifiers
         AddPercent(parts, skill.critical_chance_bonus, "crit", true, Note(notes, "critical_chance_bonus"));
         AddPercent(parts, skill.critical_resist_bonus, "critical resist", true, Note(notes, "critical_resist_bonus"));
-        AddPercent(parts, skill.accuracy_bonus, "accuracy", true, Note(notes, "accuracy_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.accuracy_bonus, "accuracy", Note(notes, "accuracy_bonus"));
         AddPercent(parts, skill.block_chance_bonus, "block", true, Note(notes, "block_chance_bonus"));
         AddPercent(
             parts,
@@ -688,6 +686,17 @@ internal static class SkillEffectFormatter
         if (value == null || (requireNonZeroBase && value.base_value == 0))
             return;
         parts.Add(Qualify(SignedValue(value, label), qualifiers));
+    }
+
+    private static void AddSongPercent(List<string> parts, double[] ranks, LinearValue raw, string label, string note)
+    {
+        if (ranks == null)
+        {
+            AddPercent(parts, raw, label, true, note);
+            return;
+        }
+        if (raw != null && raw.base_value != 0)
+            parts.Add(Qualify($"+{FormatPercent(raw.base_value)} / {FormatPercent(ranks[0])} / {FormatPercent(ranks[1])} / {FormatPercent(ranks[2])} {label} at ranks 1 / 10 / 20 / 30", note));
     }
 
     private static void AddPercent(

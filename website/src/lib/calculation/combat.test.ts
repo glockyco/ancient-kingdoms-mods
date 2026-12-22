@@ -38,6 +38,7 @@ import {
   cleanseCalculation,
   dispelCalculation,
   dealtRageCalculation,
+  dealtRage,
 } from "./combat-rules";
 import { DEFENSE, FIRE_RESIST } from "./inputs";
 
@@ -207,10 +208,18 @@ describe("combat calculations", () => {
     expect(parryDamage(0)).toBe(0);
   });
 
+  it("credits only half of excess armor, preserving criticals and the health cap", () => {
+    expect(dealtRage(1000, 0.6, 400, 400, 999)).toBe(100);
+    expect(dealtRage(1000, 0.8, 200, 200, 999)).toBe(74);
+    expect(dealtRage(1000, 0.8, 200, 400, 999)).toBe(149);
+    expect(dealtRage(1000, 0.8, 200, 400, 150)).toBe(37);
+    expect(dealtRage(1000, 1, 0, 0, 999)).toBe(0);
+  });
   it("floors bounded square-root Rage and grants none for zero damage", () => {
     expect(receivedRage(100)).toBe(3);
     expect(receivedRage(1)).toBe(1);
-    expect(receivedRage(100_000)).toBe(25);
+    expect(receivedRage(100_000)).toBe(75);
+    expect(receivedRage(10000)).toBe(50);
     expect(receivedRage(0)).toBe(0);
   });
 
@@ -221,7 +230,7 @@ describe("combat calculations", () => {
       [0, 0],
       [1, 1],
       [101, 3],
-      [100_000, 25],
+      [100_000, 75],
     ]) {
       expect(
         calculation.example?.({ receivedDamage: damage }).result,

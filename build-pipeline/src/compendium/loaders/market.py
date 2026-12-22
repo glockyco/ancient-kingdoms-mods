@@ -44,7 +44,7 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
     export = MilldennMarketData.model_validate_json(path.read_bytes())
     _validate_references(conn, export)
 
-    definition = export.model_dump(exclude={"fountain", "stalls", "lists"})
+    definition = export.model_dump(exclude={"fountain", "stalls", "lists", "materials"})
     definition.update(
         id=MARKET_ID, fountain_x=export.fountain.x, fountain_y=export.fountain.y
     )
@@ -72,8 +72,8 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
     )
     conn.executemany(
         "INSERT INTO market_lists (id,market_id,kind,list_order,shelf_index,category,"
-        "weight,quantity_min,quantity_max,first_lot_only,price_multiplier,item_count) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        "weight,quantity_min,quantity_max,first_lot_only,price_multiplier,item_count,total_weight) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             (
                 row.id,
@@ -88,6 +88,10 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
                 row.first_lot_only,
                 row.price_multiplier,
                 len(row.item_ids),
+                sum(
+                    export.materials[item].weight if item in export.materials else 1
+                    for item in row.item_ids
+                ),
             )
             for ordinal, row in enumerate(export.lists)
         ),
@@ -100,25 +104,40 @@ def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
             for ordinal, item in enumerate(row.item_ids)
         ),
     )
-    conn.executemany(
-        "INSERT INTO _acquisition_input_market (id,payload) VALUES (?,?)",
-        (
-            (
-                row.id,
-                json.dumps(
-                    {
-                        "id": row.id,
-                        "market_id": MARKET_ID,
-                        "quantity_min": row.quantity_min,
-                        "quantity_max": row.quantity_max,
-                        "multiplicities": Counter(row.item_ids),
-                    }
-                ),
-            )
-            for row in export.lists
-            if row.item_ids
-        ),
-    )
+    # Source: server-scripts/MilldennMarketGoods.cs:MakeLot,Pick
+    price_bands = {
+        "finds": (800, 1500),
+        "market_finds": (500, 1000),
+        "equipment_quality_3": (300, 600),
+    }
+    for row in export.lists:
+        if not row.item_ids:
+            continue
+        prices = price_bands.get(
+            row.id, (export.price_percent_min, export.price_percent_max)
+        )
+        if row.price_multiplier is not None:
+            prices = (row.price_multiplier * 100,) * 2
+        offers = {}
+        for item, multiplicity in Counter(row.item_ids).items():
+            material = export.materials.get(item)
+            offers[item] = {
+                "multiplicity": multiplicity,
+                "selection_weight": multiplicity * (material.weight if material else 1),
+                "min_price_percent": material.min_price * 100
+                if material
+                else prices[0],
+                "max_price_percent": material.max_price * 100
+                if material
+                else prices[1],
+                "quantity_min": material.min_amount if material else row.quantity_min,
+                "quantity_max": material.max_amount if material else row.quantity_max,
+            }
+        payload = {"id": row.id, "market_id": MARKET_ID, "offers": offers}
+        conn.execute(
+            "INSERT INTO _acquisition_input_market (id,payload) VALUES (?,?)",
+            (row.id, json.dumps(payload)),
+        )
     conn.commit()
     console.print(
         f"  [green]OK[/green] Loaded {len(export.stalls)} stalls and {len(export.lists)} stock lists"

@@ -2697,6 +2697,10 @@
       "mechanism": "unoffered_class",
       "reason": "only a class the character creator does not offer has it"
     },
+    "skills:hammer_of_reckoning": {
+      "mechanism": "unoffered_class",
+      "reason": "only a class the character creator does not offer has it"
+    },
     "skills:hold_the_line": {
       "mechanism": "unoffered_class",
       "reason": "only a class the character creator does not offer has it"
@@ -2745,10 +2749,6 @@
       "mechanism": "unoffered_class",
       "reason": "only a class the character creator does not offer has it"
     },
-    "skills:shield_rebuke": {
-      "mechanism": "unoffered_class",
-      "reason": "only a class the character creator does not offer has it"
-    },
     "skills:sunsteel_verdict": {
       "mechanism": "unoffered_class",
       "reason": "only a class the character creator does not offer has it"
@@ -2763,7 +2763,7 @@
     }
   },
   "snapshot": {
-    "game_version": "0.10.7.4",
+    "game_version": "0.10.8.0",
     "keys": "placement"
   },
   "suppressed_positions": {

@@ -193,7 +193,7 @@ export const MECHANICS_GROUPS = [
         title: "Milldenn Market",
         href: "/mechanics/milldenn-market",
         description:
-          "Traders, rare finds, prices, and the average wait for each item",
+          "Traders, rare finds, prices, and opening odds for each item",
         summary: "Random traders",
       },
     ],

@@ -95,9 +95,9 @@ export function immuneDebuffBypass(
 /**
  * How each damage type is mitigated and avoided, mirroring the game one row per type.
  *
- * `stat` is the stat that reduces the damage. Source: server-scripts/Combat.cs:978-998 — the
+ * `stat` is the stat that reduces the damage. Source: server-scripts/Combat.cs:982-1011 — the
  * per-damage-type switch, each read multiplied by 0.0005.
- * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:769-778 —
+ * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:770-779 —
  * Normal damage goes to GetProbResistMeleeDamage, every other type to its own GetProbResist*.
  *
  * Physical is the one type whose stat does double duty. `defense` reduces the damage at 0.0005
@@ -334,7 +334,7 @@ export function skillFacts(
   );
 
   // "Weapon" means any melee weapon (StartsWith match) — not a meaningful restriction.
-  // Source: server-scripts/ScriptableSkill.cs:147 — CheckWeapon matches the equipped weapon category by prefix.
+  // Source: server-scripts/ScriptableSkill.cs:150 — CheckWeapon matches the equipped weapon category by prefix.
   const meaningfulWeapon =
     !!skill.required_weapon_category &&
     skill.required_weapon_category !== "Weapon";
@@ -411,7 +411,7 @@ export function skillFacts(
   const isDebuffType =
     skill.skill_type === "target_debuff" || skill.skill_type === "area_debuff";
 
-  // Source: server-scripts/Combat.cs:1774-1818 — melee debuffs resist with Defense, the others with their matching resistance.
+  // Source: server-scripts/Combat.cs:1813-1857 — melee debuffs resist with Defense, the others with their matching resistance.
   const debuffResistance = skill.is_melee_debuff
     ? statName("armor_class")
     : skill.is_poison_debuff

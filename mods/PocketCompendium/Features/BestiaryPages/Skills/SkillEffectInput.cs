@@ -34,6 +34,9 @@ internal sealed class SkillEffectInput
     // Casters and delivery
     /// <summary>Only monsters and NPCs cast the skill, at their fixed rank.</summary>
     public bool npc_caster_only { get; set; }
+    public double armor_penetration { get; set; }
+    public double[] mercenary_rank_bonuses { get; set; }
+    public double[] mercenary_spell_haste_rank_bonuses { get; set; }
     public bool is_mercenary_skill { get; set; }
     public string required_weapon_category { get; set; }
     /// <summary>Base cast range in yd.</summary>

@@ -33,24 +33,25 @@ describe("Milldenn Market page data", () => {
       (good) => good.id === "ferrymans_knot",
     );
     expect(ferrymansKnot?.quantity).toEqual({ min: 1, max: 1 });
-    expect(ferrymansKnot?.price).toEqual({ min: 7200, max: 18000 });
+    expect(ferrymansKnot?.price).toEqual({ min: 18000, max: 36000 });
     const ironOre = list("ores").goods.find((good) => good.id === "iron_ore");
     expect(ironOre?.quantity).toEqual({ min: 3, max: 9 });
     expect(ironOre?.price).toEqual({ min: 360, max: 2700 });
   });
 
-  test("a rare list is quicker to come up as a whole than one of its items", () => {
+  test("weights ores and draws exclusive items uniformly", () => {
     const marketOnly = list("market_finds");
     expect(marketOnly.goods).toHaveLength(20);
-    expect(marketOnly.itemWaitHours).toBeCloseTo(
-      marketOnly.averageWaitHours! * marketOnly.goods.length,
-      6,
-    );
-    expect(marketOnly.itemWaitHours).toBeGreaterThan(100);
+    for (const good of marketOnly.goods)
+      expect(good.stockChance).toBeCloseTo(marketOnly.stockChance / 20, 12);
+    const ores = list("ores");
+    expect(
+      ores.goods.find((g) => g.id === "draconium_ore")?.stockChance,
+    ).toBeCloseTo(ores.stockChance * 0.02, 12);
     expect(list("dungeon_finds").goods.length).toBeGreaterThan(0);
   });
 
-  test("lots per restock add up to the mean restock size", () => {
+  test("opening odds sum to the mean number of lots", () => {
     const total = data.lists.reduce((sum, entry) => sum + entry.stockChance, 0);
     expect(total).toBeGreaterThan(3);
     expect(total).toBeLessThanOrEqual(4);

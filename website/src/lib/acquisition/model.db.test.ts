@@ -97,20 +97,16 @@ describe("canonical model over the built database", () => {
       expect(knot).toMatchObject({
         listKind: "market_finds",
         quantity: { min: 1, max: 1 },
-        price: { min: 7200, max: 18000 },
+        price: { min: 18000, max: 36000 },
         stallIds: Array.from({ length: 8 }, (_, i) => `market_stall_${i}`),
         zones: [{ zone_id: "crescent_coast", zone_name: "Crescent Coast" }],
-        assumptions: { expectedStaffedStalls: 6.5, timing: "no_purchases" },
+        assumptions: {
+          expectedStaffedStalls: 6.5,
+          timing: "first_stall_opening",
+        },
       });
-      const p =
-        Array.from(
-          { length: 121 },
-          (_, i) => 1 - Math.exp(-(180 + i) / 35100),
-        ).reduce((a, b) => a + b, 0) / 121;
-      expect(knot.stockChance).toBeCloseTo((p * 0.25) / 20, 12);
-      expect(knot.expectedMarketHours).toBeCloseTo(
-        1 / (knot.stockChance * 15 * 6.5),
-      );
+      const p = [5, 6, 7, 8].reduce((sum, n) => sum + 240 / (4500 * n), 0) / 4;
+      expect(knot.stockChance).toBeCloseTo(p / 20, 12);
       expect(itemSourceSummariesFromModel(model, ["ferrymans_knot"])).toEqual([
         expect.objectContaining({ type: "market", name: "Milldenn Market" }),
       ]);

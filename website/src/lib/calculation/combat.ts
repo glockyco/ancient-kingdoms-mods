@@ -408,7 +408,7 @@ export function songCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1056-1075 — positive non-song effects add the selected attribute, with per-effect rounding.
+// Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1070-1089 — positive non-song effects add the selected attribute, with per-effect rounding.
 export function attributeBuff(
   baseValue: number,
   attribute: number,
@@ -782,19 +782,22 @@ export function lifetapCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike — the follow-up's complete damage is multiplied by 100% + 20% per buff rank, rounded; the buff adds no flat Damage.
+// Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — the follow-up's complete damage is multiplied by 100% + 20% per buff rank, rounded; the buff adds no flat Damage.
 export function wildStrikeDamage(damage: number, rank: number) {
   return iround(multiplyF32(damage, addF32(1, multiplyF32(rank, 0.2))));
 }
 
-// Source: server-scripts/Combat.cs:1436-1442,1470-1489,1837-1843 — parry requires remaining positive health damage, rage on being hit returns zero for non-positive damage.
+// Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — parry requires remaining positive health damage, rage on being hit returns zero for non-positive damage.
 export function parryDamage(damage: number) {
   return damage > 0 ? clamp(iround(multiplyF32(damage, 0.5)), 1, 5000) : 0;
 }
+function heavyHitBonus(base: number) {
+  return base > 25 ? addF32(25, multiplyF32(f32(base - 25), 2.5)) : base;
+}
 export function receivedRage(damage: number) {
-  return damage > 0
-    ? floorToInt(clamp(multiplyF32(f32(Math.sqrt(f32(damage))), 0.35), 1, 25))
-    : 0;
+  if (damage <= 0) return 0;
+  const base = multiplyF32(f32(Math.sqrt(f32(damage))), 0.35);
+  return clamp(floorToInt(heavyHitBonus(base)), 1, 75);
 }
 // Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — targeted physical melee hits grant received-hit Rage after mitigation and critical hits, before shields.
 export function receivedHitCalculation(): Calculation {
@@ -807,8 +810,9 @@ export function receivedHitCalculation(): Calculation {
       },
       {
         name: `${statName("rage")} Gained`,
-        expression: "Square root of Damage Counted × 35%",
-        limit: "between 1 and 25 when the hit deals damage, otherwise 0",
+        expression:
+          "Square root of Damage Counted × 35%. Multiply only the portion above 25 by 2.5",
+        limit: "between 1 and 75 when the hit deals damage, otherwise 0",
         rounding: "down",
       },
     ],
@@ -822,7 +826,7 @@ export function receivedHitCalculation(): Calculation {
     example: ({ receivedDamage }) => {
       const root = f32(Math.sqrt(f32(receivedDamage)));
       const scaled = multiplyF32(root, 0.35);
-      const rounded = floorToInt(scaled);
+      const rounded = floorToInt(heavyHitBonus(scaled));
       const result = receivedRage(receivedDamage);
       return {
         given: [
@@ -831,7 +835,7 @@ export function receivedHitCalculation(): Calculation {
         result: `${formatStat("rage", result)} ${statName("rage")} gained`,
         working: [
           `Damage Counted: ${number(receivedDamage)}`,
-          `Rage Gained: floor(√${number(receivedDamage)} × 35%) = ${number(rounded)}${rounded !== result ? `, limited to ${number(result)}` : ""}`,
+          `Rage Gained: floor(${scaled > 25 ? `25 + (√${number(receivedDamage)} × 35% − 25) × 2.5` : `√${number(receivedDamage)} × 35%`}) = ${number(rounded)}${rounded !== result ? `, limited to ${number(result)}` : ""}`,
         ],
       };
     },

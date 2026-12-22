@@ -16,6 +16,19 @@ function playerClasses(id: string): string[] {
   return JSON.parse(row?.player_classes ?? "[]") as string[];
 }
 
+test("the Bard guide examples match the exported shares of the Charisma bonus", () => {
+  const songs = query<{ id: string; share: number; spellHaste: number }>(
+    `SELECT id, charisma_power_bonus_multiplier AS share,
+            spell_haste_charisma_multiplier AS spellHaste
+     FROM skills WHERE id IN ('anthem_of_focus', 'march_of_celerity')
+     ORDER BY id`,
+  );
+  expect(songs).toMatchObject([
+    { id: "anthem_of_focus", share: 0.5 },
+    { id: "march_of_celerity", share: 0.7, spellHaste: 0.5 },
+  ]);
+});
+
 describe("skill effect summaries", () => {
   test("resolve a skill only monsters cast at their fixed rank", () => {
     expect(

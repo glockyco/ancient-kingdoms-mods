@@ -1507,7 +1507,7 @@ class _Normalizer:
             stalls[market].append(stall)
         for stock in self.inputs["market"]:
             market, list_id = stock["market_id"], stock["id"]
-            for item, multiplicity in stock["multiplicities"].items():
+            for item, offer in stock["offers"].items():
                 method = self.method("market", [list_id, item])
                 self.detail(
                     "market",
@@ -1515,7 +1515,10 @@ class _Normalizer:
                     market_id=market,
                     list_id=list_id,
                     offered_item_id=item,
-                    multiplicity=multiplicity,
+                    multiplicity=offer["multiplicity"],
+                    selection_weight=offer["selection_weight"],
+                    min_price_percent=offer["min_price_percent"],
+                    max_price_percent=offer["max_price_percent"],
                 )
                 for stall in stalls[market]:
                     self.provider("market_stalls", method, stall)
@@ -1528,8 +1531,8 @@ class _Normalizer:
                 self.output(
                     method,
                     item,
-                    stock["quantity_min"],
-                    stock["quantity_max"],
+                    offer["quantity_min"],
+                    offer["quantity_max"],
                     rule="market_lot",
                     delivery="inventory",
                 )
@@ -2516,7 +2519,8 @@ def _validate_market(conn: sqlite3.Connection) -> None:
                WHERE o.method_id=d.id AND o.ordinal=0 AND o.yield_rule='market_lot'
                  AND o.item_id=i.id AND o.resource_kind='item' AND o.withheld=0
                  AND o.delivery='inventory' AND o.condition_slot IS NULL
-                 AND o.amount_min=l.quantity_min AND o.amount_max=l.quantity_max
+                 AND o.amount_min >= l.quantity_min AND o.amount_max <= l.quantity_max
+                 AND d.selection_weight BETWEEN d.multiplicity AND l.total_weight
            )
         LIMIT 1
         """

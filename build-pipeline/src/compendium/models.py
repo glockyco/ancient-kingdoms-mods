@@ -879,6 +879,7 @@ class SkillData(BaseModel):
     required_weapon_category: str = ""
     required_weapon_category2: str = ""
     mana_cost: SkillBonus | None = None
+    energy_cost_reduction: float = Field(default=0, ge=0, le=1)
     energy_cost: SkillBonus | None = None
     cooldown: SkillBonus | None = None
     cast_time: SkillBonus | None = None
@@ -915,6 +916,14 @@ class SkillData(BaseModel):
     is_relic: bool = False
     scales_with_charisma: bool = False
     # Multiplier on the bonus a Charisma-scaled buff gains from Charisma.
+    armor_penetration: float = Field(default=0, ge=0, le=1)
+    spell_haste_charisma_multiplier: float = Field(default=1, ge=0)
+    mercenary_rank_bonuses: list[float] | None = Field(
+        default=None, min_length=3, max_length=3
+    )
+    mercenary_spell_haste_rank_bonuses: list[float] | None = Field(
+        default=None, min_length=3, max_length=3
+    )
     charisma_power_bonus_multiplier: float = Field(default=1.0, ge=0.0)
     damage_over_time_bonus_per_charisma_point: float = Field(default=0.0, ge=0.0)
     scales_with_intelligence: bool = False
@@ -1455,6 +1464,21 @@ class MarketListData(BaseModel):
         return self
 
 
+class MarketMaterial(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    weight: int = Field(gt=0)
+    min_amount: int = Field(gt=0)
+    max_amount: int = Field(gt=0)
+    min_price: int = Field(gt=0)
+    max_price: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def check_ranges(self) -> "MarketMaterial":
+        if self.min_amount > self.max_amount or self.min_price > self.max_price:
+            raise ValueError("material range is reversed")
+        return self
+
+
 class MilldennMarketData(BaseModel):
     """The whole of milldenn_market.json."""
 
@@ -1478,9 +1502,10 @@ class MilldennMarketData(BaseModel):
     price_percent_min: int = Field(ge=1)
     price_percent_max: int = Field(ge=1)
     find_time_constant_seconds: int = Field(ge=1)
-    find_dt_max_seconds: int = Field(ge=1)
+    capacity: int = Field(ge=1)
+    materials: dict[str, MarketMaterial]
     find_dt_first_seconds: int = Field(ge=0)
-    market_find_factor: float = Field(ge=1)
+    exclusive_seconds: int = Field(ge=1)
     dungeon_find_share: float = Field(gt=0, lt=1)
     find_blocks_category: int = Field(ge=0)
     buy_range: float = Field(gt=0)
@@ -1502,11 +1527,23 @@ class MilldennMarketData(BaseModel):
             (
                 "first find interval",
                 self.find_dt_first_seconds,
-                self.find_dt_max_seconds,
+                self.stock_seconds_max,
             ),
         ):
             if low > high:
                 raise ValueError(f"{name} range is reversed")
+        material_ids = {
+            item
+            for row in self.lists
+            if row.category in (1, 2, 3)
+            for item in row.item_ids
+        }
+        if set(self.materials) != material_ids:
+            raise ValueError(
+                "market material rules must cover the plants, ores and gems"
+            )
+        if self.stock_lots_max > self.capacity:
+            raise ValueError("opening stock exceeds capacity")
         expected = [
             (
                 shelf_id,

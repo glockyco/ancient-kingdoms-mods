@@ -390,9 +390,12 @@ describe("market lots", () => {
     stock_lots_max: 2,
     stock_seconds_min: 2,
     stock_seconds_max: 4,
-    find_dt_max_seconds: 4,
+    capacity: 6,
+    find_dt_first_seconds: 3,
+    stall_count_min: 1,
+    stall_count_max: 2,
     find_time_constant_seconds: 12,
-    market_find_factor: 1.5,
+    exclusive_seconds: 24,
     dungeon_find_share: 0.25,
     find_blocks_category: 4,
     price_percent_min: 205,
@@ -446,7 +449,8 @@ describe("market lots", () => {
     category: 5,
     item_count: 3,
   };
-  const p = 1 - (Math.exp(-2 / 12) + Math.exp(-3 / 12) + Math.exp(-4 / 12)) / 3;
+  const p = 1 - Math.exp(-3 / 12);
+  const exclusive = (3 / 24 + 3 / 48) / 2;
   const lists = [
     shelf,
     magic,
@@ -457,20 +461,16 @@ describe("market lots", () => {
     marketFinds,
   ];
 
-  it("splits the mean find roll across integer restock times between the find lists", () => {
+  it("splits opening finds and averages exclusive odds over staffed counts", () => {
     const draw = marketDrawScenario(definition, lists, stalls);
     expect(draw.listChance(finds)).toBeCloseTo(0.75 * p, 12);
     expect(draw.listChance(dungeonFinds)).toBeCloseTo(0.25 * p, 12);
-    expect(draw.listChance(marketFinds)).toBeCloseTo(0.5 * p, 12);
-    expect(draw.expectedHours(draw.listChance(marketFinds) / 3)).toBeCloseTo(
-      1 / (((0.5 * p) / 3) * 1200 * 1.5),
-      12,
-    );
+    expect(draw.listChance(marketFinds)).toBeCloseTo(exclusive, 12);
   });
 
   it("takes one shelf per category, keeps epic equipment first, and gives a find's restock no equipment", () => {
     const draw = marketDrawScenario(definition, lists, stalls);
-    const none = 1 - 1.5 * p;
+    const none = 1 - p - exclusive;
     // Without a find: magic first (3/6), epic first (1/6), or plants first and
     // then magic, because epic cannot follow.
     expect(draw.listChance(magic)).toBeCloseTo(none * (3 / 6 + 2 / 6), 12);
@@ -488,7 +488,7 @@ describe("market lots", () => {
     expect(draw.listChance(finds)).toBeCloseTo(p, 12);
   });
 
-  it("uses multiplicity and computes the expected units and total price of capped lots", async () => {
+  it("uses selection weight independently of multiplicity and computes the expected units and total price of capped lots", async () => {
     const f = fixture();
     try {
       f.insert("zone_triggers", { id: "town", name: "Milldenn", zone_id: 1 });
@@ -522,6 +522,7 @@ describe("market lots", () => {
           first_lot_only: 0,
           price_multiplier: null,
           ...list,
+          total_weight: list === shelf ? 10 : list.item_count,
           market_id: definition.id,
           list_order,
           shelf_index: list.kind === "shelf" ? list_order : null,
@@ -536,6 +537,9 @@ describe("market lots", () => {
         list_id: shelf.id,
         offered_item_id: "iron",
         multiplicity: 2,
+        selection_weight: 6,
+        min_price_percent: 205,
+        max_price_percent: 490,
       });
       for (const stall of stalls)
         f.insert("acquisition_providers_market_stalls", {
@@ -578,13 +582,13 @@ describe("market lots", () => {
       const [result] = method.probabilityResults;
       const probability =
         (marketDrawScenario(definition, marketLists, stalls).listChance(shelf) *
-          2) /
-        4;
+          6) /
+        10;
       expect(result).toMatchObject({
         event: "lot",
         assumptions: {
           market: {
-            timing: "no_purchases",
+            timing: "first_stall_opening",
             stockSeconds: { min: 2, max: 4 },
             expectedStaffedStalls: 1.5,
             independentLots: false,
@@ -594,10 +598,6 @@ describe("market lots", () => {
       expect(result.probability).toBeCloseTo(probability, 12);
       expect(result.expectedQuantity).toBeCloseTo(
         (probability * (3 + 4 + 5 + 5 + 5)) / 5,
-        12,
-      );
-      expect(result.expectedMarketHours).toBeCloseTo(
-        1 / (probability * 1200 * 1.5),
         12,
       );
       const tree = await expandAcquisition(f.execute, {
@@ -612,7 +612,9 @@ describe("market lots", () => {
       ).toEqual({ kind: "range", min: 68, max: 270 });
       const fingerprint = publicAcquisitionFingerprint(model, request);
       f.db
-        .prepare("UPDATE market_definitions SET price_percent_max = 600")
+        .prepare(
+          "UPDATE acquisition_market_details SET max_price_percent = 600",
+        )
         .run();
       expect(
         publicAcquisitionFingerprint(await f.model(request), request),
@@ -625,7 +627,13 @@ describe("market lots", () => {
   it("caps both endpoints when the stack holds less than the smallest roll", () => {
     const quantity = marketLotQuantity({ min: 3, max: 9 }, 1);
     expect(quantity).toEqual({ min: 1, max: 1 });
-    expect(marketLotPrice(11, quantity, definition, shelf)).toEqual({
+    expect(
+      marketLotPrice(11, quantity, {
+        id: "test",
+        min_price_percent: 205,
+        max_price_percent: 490,
+      }),
+    ).toEqual({
       min: 23,
       max: 54,
     });
@@ -633,7 +641,11 @@ describe("market lots", () => {
 
   it("prices a dungeon find at its fixed multiple without a roll", () => {
     expect(
-      marketLotPrice(11, { min: 1, max: 1 }, definition, dungeonFinds),
+      marketLotPrice(
+        11,
+        { min: 1, max: 1 },
+        { id: "test", min_price_percent: 2000, max_price_percent: 2000 },
+      ),
     ).toEqual({ min: 220, max: 220 });
   });
 });

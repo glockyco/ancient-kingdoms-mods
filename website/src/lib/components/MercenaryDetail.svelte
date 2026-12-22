@@ -178,7 +178,7 @@
     if (!deathSave) return null;
     const at = (totalVeteranPoints: number) => {
       const rank = deathSaveRank(totalVeteranPoints);
-      // Source: server-scripts/Combat.cs:1604-1610, LinearInt.cs:Get, LinearFloat.cs:Get, BuffSkill.cs:buffTime — the Rage cost is energyCosts.Get(rank) and the buff lasts buffTime.Get(rank).
+      // Source: server-scripts/Combat.cs:DealDamageAt LinearInt.cs:Get, LinearFloat.cs:Get, BuffSkill.cs:buffTime — the Rage cost is energyCosts.Get(rank) and the buff lasts buffTime.Get(rank).
       return {
         rage: linearAt(
           requireLinearValue(
@@ -200,7 +200,7 @@
       now: at(veteran),
       low: at(0),
       high: at(MAX_VETERAN),
-      // Source: server-scripts/Combat.cs:1608 — the cooldown is cooldown.baseValue at every rank.
+      // Source: server-scripts/Combat.cs:DealDamageAt — the cooldown is cooldown.baseValue at every rank.
       cooldown: requireLinearValue(
         deathSave.cooldown,
         `${deathSave.id} cooldown`,
@@ -704,7 +704,7 @@
       </h2>
       <Card.Root class="bg-muted/30">
         <Card.Content class="space-y-4 text-sm">
-          <!-- Source: server-scripts/Combat.cs:1616-1627,1602-1623 — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
+          <!-- Source: server-scripts/Combat.cs:DealDamageAt — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
           <p>
             From level {DEATH_SAVE_MIN_LEVEL},
             <a href="/skills/{deathSave.id}" class="reference-link">
@@ -830,6 +830,16 @@
             <a href="/traps" class="reference-link"> Traps </a>
           </p>
         </Alert>
+      {/if}
+      {#if pet.skills.some((skill) => skill.id === "mercenary_purifying_winds")}
+        <p class="mb-3">
+          At level 40, the Ranger learns <a
+            class="reference-link"
+            href="/skills/mercenary_purifying_winds"
+          >
+            Purifying Winds
+          </a> to cleanse nearby allies of fire and cold debuffs.
+        </p>
       {/if}
       <PetSkillsTable skills={pet.skills} urlKey="pet-{pet.id}-skills" />
     </section>

@@ -91,9 +91,9 @@
       <Calculation calculation={block.calculation} />
     </div>
   {/each}
-  <!-- Source: server-scripts/Combat.cs:769-778,978-998 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
+  <!-- Source: server-scripts/Combat.cs:770-779,982-1011 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
   {#if skill.is_manaburn_skill}
-    <!-- Source: server-scripts/Combat.cs:798-801,970-1011 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
+    <!-- Source: server-scripts/Combat.cs:799-802,974-1025 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
     <p class="text-muted-foreground">
       This skill bypasses avoidance, Armor Class and resistance. It still gets
       random variance, Combat Advantage, the level adjustment and critical hits.
@@ -105,7 +105,7 @@
       </a>.
     </p>
   {:else if damageMechanics}
-    <!-- Source: server-scripts/Combat.cs:309-325,978-998,1779-1820 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
+    <!-- Source: server-scripts/Combat.cs:309-325,982-1011,1818-1859 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
     <p class="text-muted-foreground">
       {#if damageMechanics.avoidance === "block"}
         The target's Armor Class reduces this damage by {DEFENSE_RATES.reductionPerPoint}
@@ -146,7 +146,7 @@
     <RoundingDefinition />
   {/if}
   {#if skill.followup_default_attack && skill.player_classes.includes("ranger")}
-    <!-- Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike; Combat.cs:DealDamageAt,GetProbResistMagic — a Ranger player's next auto attack gains 20% damage per buff rank and uses Magic Resist. -->
+    <!-- Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike; Combat.cs:DealDamageAt,GetProbResistMagic — a Ranger player's next auto attack gains 20% damage per buff rank and uses Magic Resist. -->
     <p class="text-muted-foreground">
       With <a href="/skills/wild_strike" class="reference-link">
         Wild Strike

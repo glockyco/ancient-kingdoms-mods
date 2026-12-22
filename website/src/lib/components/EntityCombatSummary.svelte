@@ -48,6 +48,14 @@
     metadata,
   }: Props = $props();
 
+  // Aim for a 96px long edge on small portraits. Integer scaling keeps
+  // sprite pixels uniform, and larger portraits retain their natural size.
+  const portraitWidth = $derived.by(() => {
+    if (!imageWidth || !imageHeight) return undefined;
+    const scale = Math.round(96 / Math.max(imageWidth, imageHeight));
+    return scale > 1 ? imageWidth * scale : undefined;
+  });
+
   function formatCompactNumber(value: number): string {
     if (value >= 10000) {
       return `${formatNumber(Math.round(value / 1000))}K`;
@@ -128,6 +136,7 @@
             <img
               src={imageSrc}
               alt={imageAlt}
+              style:width={portraitWidth ? `${portraitWidth}px` : undefined}
               width={imageWidth ?? undefined}
               height={imageHeight ?? undefined}
               class="h-auto w-auto max-w-full object-contain [image-rendering:pixelated] max-h-56 md:max-h-64"

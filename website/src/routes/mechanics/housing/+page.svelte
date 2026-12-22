@@ -257,7 +257,7 @@
         <li>Hair color changes beard color at the same time.</li>
         <li>Preview is free. Cancel keeps your previous appearance.</li>
       </ul>
-      <!-- Source: server-scripts/EquipmentItem.cs:330-342, server-scripts/Player.cs:17223-17234 and server-scripts/Database.cs:2073-2089 — using costume equipment consumes the item and stores its appearance for that character. -->
+      <!-- Source: server-scripts/EquipmentItem.cs:330-342, server-scripts/Player.cs:17223-17234 and server-scripts/Database.cs:2077-2093 — using costume equipment consumes the item and stores its appearance for that character. -->
       <p>
         Using a costume item consumes it and saves its appearance to your
         character's wardrobe.

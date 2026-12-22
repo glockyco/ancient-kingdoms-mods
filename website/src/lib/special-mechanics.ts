@@ -58,6 +58,31 @@ const VALAARK_INVULNERABILITY: SpecialMechanic = {
   ],
 };
 
+// Source: server-scripts/LordVaelricVintage.cs:LateUpdate — the encounter timer summons a pair and counts surviving goblets when Vaelric drinks.
+const LAST_VINTAGE: SpecialMechanic = {
+  title: "The Last Vintage",
+  summary: [
+    "During combat, Lord Vaelric tries to summon two ",
+    { href: "/monsters/spectral_goblet", label: "Spectral Goblets" },
+    " every 40 seconds.",
+  ],
+  details: [
+    ["Destroy both goblets within 10 seconds to prevent the heal."],
+    [
+      "Each surviving goblet restores 5% of Vaelric’s maximum Health, up to 10% if both survive.",
+    ],
+  ],
+};
+
+const SPECTRAL_GOBLET_SPAWN: SpecialMechanic = {
+  title: "The Last Vintage",
+  summary: [
+    { href: "/monsters/lord_vaelric", label: "Lord Vaelric" },
+    " summons Spectral Goblets in pairs.",
+  ],
+  details: LAST_VINTAGE.details,
+};
+
 const DRAGONBAIT_STEW_USE: SpecialMechanic = {
   title: "Valaark Vulnerability",
   summary: [
@@ -95,6 +120,8 @@ const CHRYSALIS_REBIRTH: SpecialMechanic = {
 };
 
 const MONSTER_SPECIAL_MECHANICS: Record<string, SpecialMechanic[]> = {
+  lord_vaelric: [LAST_VINTAGE],
+  spectral_goblet: [SPECTRAL_GOBLET_SPAWN],
   valaark: [VALAARK_INVULNERABILITY],
 };
 

@@ -6,6 +6,7 @@ import {
   type EntityDef,
   type SearchableEntityId,
 } from "#lib/entities/registry.ts";
+import { guideCoverage } from "#lib/data/game-guide/coverage.ts";
 import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
 import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
 import type { IndexedDoc } from "#lib/search/engine.ts";
@@ -453,14 +454,19 @@ const builders: Record<SearchableEntityId, Builder> = {
         )
         .all() as RawRow[],
     ),
-  guide_topic: (db) =>
-    rowsToText(
-      db
-        .prepare(
-          "SELECT id, title AS name, 'adventurers guide help' AS keywords, body AS content FROM game_guide_articles ORDER BY id",
-        )
-        .all() as RawRow[],
-    ),
+  guide_topic: (db) => {
+    const articles = db
+      .prepare("SELECT id, title, body FROM game_guide_articles ORDER BY id")
+      .all() as { id: string; title: string; body: string }[];
+    return rowsToText(
+      articles.map(({ id, title, body }) => ({
+        id,
+        name: title,
+        keywords: "adventurers guide help",
+        content: guideCoverage[id]?.searchText ?? body,
+      })),
+    );
+  },
 };
 
 async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {

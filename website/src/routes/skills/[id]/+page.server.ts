@@ -32,6 +32,7 @@ import {
 } from "#lib/skills/skillDetail.ts";
 import { skillMechanicsSpec } from "#lib/utils/skillMechanics.ts";
 import type { AttackPowerExample } from "#lib/skills/mechanics-sections.ts";
+import { rageCost } from "#lib/skills/skill-scaling.ts";
 import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
@@ -184,10 +185,10 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
-// Source: server-scripts/ScriptableSkill.cs:414-429 — name, level, costs, range, cast time and cooldown use the selected skill level.
-// Source: server-scripts/DamageSkill.cs:74-96 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
+// Source: server-scripts/ScriptableSkill.cs:443-459 — name, level, costs, range, cast time and cooldown use the selected skill level.
+// Source: server-scripts/DamageSkill.cs:77-100 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
 // Source: server-scripts/BonusSkill.cs:85-116 — bonus tokens use signed attributes and absolute stat magnitudes.
-// Source: server-scripts/BuffSkill.cs:298-332 — Charisma-scaled buff tooltips include player-specific bonuses.
+// Source: server-scripts/BuffSkill.cs:308-338 — Charisma-scaled buff tooltips include player-specific bonuses.
 // Source: server-scripts/PassiveSkill.cs:65-90 — passive percentage tokens use percentage points.
 // Source: server-scripts/NecromancerBloodPactSkill.cs:64-66 — health and mana percentages take their percent sign from the template.
 // Source: server-scripts/NecromancerDeathBloomSkill.cs:61-82 — health and healing percentage tokens supply their own percent sign.
@@ -203,6 +204,10 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     if (dependency) tokens.add(dependency);
   }
   const values: Record<string, string> = {
+    // Source: server-scripts/TargetProjectileSkill.cs:56-74 — without a readied arrow the tooltip defaults to physical damage.
+    ARROWDAMAGE: "physical damage",
+    READIEDARROW: "",
+    ARMORPENETRATION: formatNumber(100 * (skill.armor_penetration ?? 0)),
     NAME: skill.name,
     LEVEL: "1",
     PETLEVEL: "1",
@@ -212,6 +217,8 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
       const token = field.replaceAll("_", "").toUpperCase();
       if (!tokens.has(token)) continue;
       let number = value.base_value as number;
+      if (field === "energy_cost")
+        number = rageCost(number, skill.energy_cost_reduction);
       if (tooltipPercentFields[field]) number *= 100;
       if (
         [
@@ -280,15 +287,15 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
       { decimals: 2 },
     );
   }
-  // Base attacks depend on the equipped weapon, so their damage line cannot be resolved here.
-  if (skill.base_skill) delete values.DAMAGE;
+  // Source: server-scripts/DamageSkill.cs:82-88 — a base attack needs the caster’s weapon and bonuses. Keep the rest of the line, including penetration and Rage.
+  if (skill.base_skill) values.DAMAGE = "weapon-dependent";
   const castTime = skill.cast_time?.base_value ?? 0;
   const castText =
     castTime <= 0.001 ? "Instant cast" : `${prettySeconds(castTime)} cast`;
   let text = template
     .replaceAll("{CASTTIME} cast", castText)
     .replaceAll("{CASTTIME}", castText);
-  // Source: server-scripts/ScriptableSkill.cs:363-371 — resource-cost tooltips pad the range token.
+  // Source: server-scripts/ScriptableSkill.cs:377-385 — resource-cost tooltips pad the range token.
   if (/\{(?:MANACOSTS|ENERGYCOSTS)\}/.test(text)) {
     text = text.replace(/(\S)(\{CASTRANGE\})/g, "$1 $2");
   }
@@ -402,7 +409,7 @@ export const load: PageServerLoad = async ({
           `SELECT id, name, cooldown, cooldown_category, scroll_instant_use FROM items WHERE id IN (${scrollItemIds.map(() => "?").join(",")}) ORDER BY name`,
           scrollItemIds,
         );
-  // Source: server-scripts/PlayerInventory.cs:606-630 — only instant-use scrolls bypass the 1-second cast.
+  // Source: server-scripts/PlayerInventory.cs:608-632 — only instant-use scrolls bypass the 1-second cast.
   const scrollCastTime =
     scrollItems.length > 0 &&
     scrollItems.every((item) => item.scroll_instant_use)

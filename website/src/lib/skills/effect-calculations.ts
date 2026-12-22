@@ -1,3 +1,4 @@
+import { songRanks, songRankValue, songMultiplier } from "#lib/skills/song.ts";
 import {
   atRank,
   describeInput,
@@ -419,7 +420,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-62; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -502,7 +503,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-62; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,
@@ -647,14 +648,21 @@ export function effectScalingCalculation(
     baseName,
     bonusName,
   } of descriptions) {
+    const ranks = songRanks(skill, effect.key);
+    const multiplier = songMultiplier(skill, effect.key);
+    const separate = song && multiplier !== songMultiplier(skill, "");
+    if (separate)
+      steps.push({
+        name: "Spell Haste Song Power",
+        expression: `100% + ${percent(0.001 * multiplier, { decimals: 2 })} per point of Charisma above 0`,
+        limit: `at most ${percent(1 + 2 * multiplier, { decimals: 2 })}`,
+      });
     if (!(mode === "ward" && ward))
       steps.push({
         name: baseName,
-        expression: effectRankDescription(
-          effect,
-          displayField,
-          skill.max_level,
-        ),
+        expression: ranks
+          ? `Interpolate between ${[displayField.base_value, ...ranks].map((v) => percent(v, { decimals: 2 })).join(" / ")} at ranks 1 / 10 / 20 / 30`
+          : effectRankDescription(effect, displayField, skill.max_level),
       });
     if (!song && (mode === "ward" || (mode === "dot" && factor === 0)))
       continue;
@@ -665,7 +673,7 @@ export function effectScalingCalculation(
     ) {
       steps.push({
         name,
-        expression: `${baseName} × Song Power`,
+        expression: `${baseName} × ${separate ? "Spell Haste " : ""}Song Power`,
         ...(!effectIsFraction(effect) ? { rounding: "nearest" as const } : {}),
         ...(effect.key === "fear_resist_chance_bonus" &&
         skill.fear_resist_chance_bonus_cap > 0
@@ -756,8 +764,15 @@ export function effectScalingCalculation(
           baseName,
           bonusName,
         }) => {
-          const base = atRank(displayField, rank);
-          if (!(mode === "ward" && ward))
+          const ranks = songRanks(skill, effect.key);
+          const base = ranks
+            ? songRankValue(displayField.base_value, ranks, rank)
+            : atRank(displayField, rank);
+          if (ranks)
+            working.push(
+              `${baseName} at rank ${rank} = ${percent(base, { decimals: 3 })}`,
+            );
+          else if (!(mode === "ward" && ward))
             working.push(
               ...effectRankWorkingLines(baseName, effect, displayField, rank),
             );
@@ -767,16 +782,24 @@ export function effectScalingCalculation(
             (song && mode === "ward") ||
             (song && mode === "dot" && factor === 0)
           ) {
+            const multiplier = songMultiplier(skill, effect.key);
+            const effectPower = song
+              ? buffSongPower(attribute, multiplier)
+              : power;
+            if (effectPower !== power)
+              working.push(
+                `Spell Haste Song Power = 100% + ${percent(bardBonus(attribute).limited, { decimals: 2 })} × ${number(multiplier)} = ${percent(effectPower, { decimals: 2 })}`,
+              );
             const raw = effectIsFraction(effect)
-              ? multiplyF32(base, power)
-              : iround(multiplyF32(base, power));
+              ? multiplyF32(base, effectPower)
+              : iround(multiplyF32(base, effectPower));
             result =
               effect.key === "fear_resist_chance_bonus" &&
               skill.fear_resist_chance_bonus_cap > 0
                 ? Math.min(raw, skill.fear_resist_chance_bonus_cap)
                 : raw;
             working.push(
-              `${name}: ${effectFormat(effect, base)} × ${percent(power, { decimals: 2, preserveNonzero: true })} = ${effectFormat(effect, raw)}${effectIsFraction(effect) ? "" : ", rounded"}${raw !== result ? `, limited to ${effectFormat(effect, result)}` : ""}`,
+              `${name}: ${effectFormat(effect, base)} × ${percent(effectPower, { decimals: 2, preserveNonzero: true })} = ${effectFormat(effect, raw)}${effectIsFraction(effect) ? "" : ", rounded"}${raw !== result ? `, limited to ${effectFormat(effect, result)}` : ""}`,
             );
           } else if (mode === "ward") {
             result = attribute;

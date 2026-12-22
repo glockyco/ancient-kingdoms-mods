@@ -26,11 +26,11 @@
     </p>
     <!-- Source: server-scripts/Combat.cs:DealDamageAt — dealt-hit Rage counts auto-attack damage after mitigation and critical hits, before Ward and Mana Shield, capped at current target Health. -->
     <h4>Dealing an Auto Attack</h4>
-    <!-- Source: server-scripts/Combat.cs:DealDamageAt — auto attacks grant 25% of counted damage as Rage, rounded down. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnAttack — auto attacks grant 25% of counted damage as Rage, rounded down. -->
     <Formula calculation={dealtRageCalculation} />
     <!-- Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — targeted physical melee hits grant received-hit Rage after mitigation and critical hits, before shields. -->
     <h4>Receiving a Targeted Physical Melee Hit</h4>
-    <!-- Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — received-hit Rage is 35% of the square root of damage, rounded down and bounded to 1–25 for positive damage. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — received-hit Rage is 35% of the square root of damage, rounded down and bounded to 1–75 for positive damage. -->
     <Formula calculation={receivedHitCalculation()} />
     <!-- Source: server-scripts/Combat.cs:DealDamageAt — projectiles and area attacks give no received-hit Rage, and Warrior and Rogue mercenaries follow the same Rage rules. -->
     <p>
@@ -40,13 +40,13 @@
   </Topic>
 
   <Topic id="wild-strike">
-    <!-- Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike — a Ranger follow-up consumes Wild Strike and multiplies its damage by 1 + 0.2 × rank. -->
+    <!-- Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — a Ranger follow-up consumes Wild Strike and multiplies its damage by 1 + 0.2 × rank. -->
     <p>
       The Ranger's <a href="/skills/wild_strike">Wild Strike</a> empowers the
       next melee auto attack (<a href="/skills/swift_slash">Swift Slash</a>) or
       bow auto attack (<a href="/skills/archer_shot">Archer Shot</a>).
     </p>
-    <!-- Source: server-scripts/DamageSkill.cs:49-52,TryConsumeWildStrike — any Ranger follow-up consumes Wild Strike, multiplies damage by 1 + 0.2 × rank and rounds, with no flat damage bonus. -->
+    <!-- Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — any Ranger follow-up consumes Wild Strike, multiplies damage by 1 + 0.2 × rank and rounds, with no flat damage bonus. -->
     <p>
       Wild Strike multiplies the auto attack's starting damage by 100% + 20% per
       rank, <RoundedTerm />, so rank 5 deals 200%. It adds no flat Attack Power.

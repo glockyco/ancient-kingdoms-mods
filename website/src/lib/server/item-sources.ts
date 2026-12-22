@@ -269,7 +269,6 @@ export function itemSourcesFromModel(
           .map((provider) => provider.ref.id),
         zones: methodZones(model, method),
         stockChance: draw.probability!,
-        expectedMarketHours: draw.expectedMarketHours ?? null,
         assumptions: draw.assumptions.market!,
       });
       continue;

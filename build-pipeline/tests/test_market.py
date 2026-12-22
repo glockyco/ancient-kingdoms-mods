@@ -19,14 +19,14 @@ def export():
     shelves = [
         ("potions", 0, 13, 1, 4, ["potion", "filler", "potion"]),
         ("plants", 1, 14, 3, 9, ["plant"]),
-        ("ores", 2, 7, 3, 9, ["filler"]),
+        ("ores", 2, 7, 1, 9, ["filler"]),
         ("gems", 3, 11, 1, 3, ["filler"]),
         ("equipment_quality_0", 4, 4, 1, 1, ["filler"]),
         ("equipment_quality_1", 4, 13, 1, 1, ["filler"]),
         ("equipment_quality_2", 4, 11, 1, 1, ["filler"]),
         ("equipment_quality_3", 4, 1, 1, 1, ["filler"]),
         ("provisions", 6, 15, 1, 4, ["filler"]),
-        ("sundries", 7, 11, 1, 3, ["rod", "plant"]),
+        ("sundries", 7, 11, 1, 3, ["rod", "potion"]),
     ]
     return {
         "zone_id": "crescent_coast",
@@ -55,9 +55,25 @@ def export():
         "price_percent_min": 200,
         "price_percent_max": 500,
         "find_time_constant_seconds": 35100,
-        "find_dt_max_seconds": 300,
+        "capacity": 6,
+        "materials": {
+            "plant": {
+                "weight": 10,
+                "min_amount": 3,
+                "max_amount": 9,
+                "min_price": 2,
+                "max_price": 5,
+            },
+            "filler": {
+                "weight": 1,
+                "min_amount": 1,
+                "max_amount": 1,
+                "min_price": 5,
+                "max_price": 10,
+            },
+        },
         "find_dt_first_seconds": 240,
-        "market_find_factor": 1.25,
+        "exclusive_seconds": 4500,
         "dungeon_find_share": 0.05,
         "find_blocks_category": 4,
         "buy_range": 2.4,
@@ -142,7 +158,7 @@ def test_market_export_round_trips_positions_rules_and_ordered_stock(conn, tmp_p
 
     assert conn.execute("""
         SELECT id,zone_id,sub_zone_id,fountain_x,fountain_y,stock_seconds_min,stock_seconds_max,
-               price_percent_min,price_percent_max,find_time_constant_seconds,market_find_factor
+               price_percent_min,price_percent_max,find_time_constant_seconds,exclusive_seconds
         FROM market_definitions
     """).fetchall() == [
         (
@@ -156,7 +172,7 @@ def test_market_export_round_trips_positions_rules_and_ordered_stock(conn, tmp_p
             200,
             500,
             35100,
-            1.25,
+            4500,
         )
     ]
     assert conn.execute("""
@@ -264,8 +280,8 @@ def test_market_lots_derive_an_offer_per_item_and_stock_list(conn, tmp_path):
             ("dungeon_crown", "dungeon_finds", 1, 900, 1, 1, 1),
             ("knot", "market_finds", 1, 3600, 1, 1, 1),
             ("plant", "plants", 1, 4, 3, 9, 20),
-            ("plant", "sundries", 1, 4, 1, 3, 20),
             ("potion", "potions", 2, 10, 1, 4, 20),
+            ("potion", "sundries", 1, 10, 1, 3, 20),
             # Consumers cap the roll at max_stack, not the persisted roll bounds.
             ("rod", "sundries", 1, 30, 1, 3, 1),
         )

@@ -216,7 +216,7 @@ const MECHANICS_SECTIONS = [
     id: "knockback",
     shows: ({ skill }) => hasLinearValue(skill.knockback_chance),
   },
-  // Source: server-scripts/Monster.cs:1741-1743 (root threshold speed <= -10f); Skills.cs:1715-1720
+  // Source: server-scripts/Monster.cs:1757-1759 (root threshold speed <= -10f); Skills.cs:1715-1720
   // (BreakMezz, entity.speed <= -50f) — a slow from -10 roots, one from -50 is sleep.
   {
     id: "root",

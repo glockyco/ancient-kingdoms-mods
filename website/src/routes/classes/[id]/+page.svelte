@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rageCostLabel } from "#lib/skills/skill-scaling.ts";
   import { detailTitle } from "#lib/seo/title.ts";
   import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import {
@@ -135,14 +136,20 @@
   // --- Skills Table ---
 
   // Format a LinearValue JSON string as a cost display.
-  function formatSkillCost(raw: string | null): string {
+  function formatSkillCost(
+    raw: string | null,
+    reduction?: number,
+    max = 1,
+  ): string {
     if (!raw) return "—";
     const lv = JSON.parse(raw) as {
       base_value: number;
       bonus_per_level: number;
     };
     if (lv.base_value === 0 && lv.bonus_per_level === 0) return "—";
-    return formatLinearValue(lv, undefined);
+    return reduction
+      ? rageCostLabel(lv, reduction, max)
+      : formatLinearValue(lv, undefined);
   }
 
   // Format a LinearValue JSON string as a cooldown display (e.g. "8s", "—")
@@ -351,6 +358,10 @@
             accessorFn: (row: ClassSkill) =>
               formatSkillCost(
                 costField === "energy_cost" ? row.energy_cost : row.mana_cost,
+                costField === "energy_cost"
+                  ? row.energy_cost_reduction
+                  : undefined,
+                row.max_level,
               ),
           },
         ]),
