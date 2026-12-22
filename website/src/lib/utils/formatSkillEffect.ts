@@ -1,3 +1,4 @@
+import { songRanks } from "#lib/skills/song.ts";
 import type { DamageTerm, DamageType, LinearValue } from "#lib/types/skills.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
@@ -45,6 +46,9 @@ export interface Skill {
   /** Only monsters and NPCs cast the skill, so values are resolved at their fixed rank. */
   npc_caster_only?: boolean;
   is_mercenary_skill?: boolean;
+  armor_penetration?: number;
+  mercenary_rank_bonuses?: number[];
+  mercenary_spell_haste_rank_bonuses?: number[];
   required_weapon_category?: string | null;
   /** Base cast range in yd. */
   cast_range?: number;
@@ -775,8 +779,15 @@ function formatBuffDebuffStats(
   ) => {
     const value = parseLinearValue(skill[key]);
     if (!value || (nonzeroBase && value.base_value === 0)) return;
+    const ranks = songRanks(skill, key);
     parts.push(
-      qualify(signedPercent(value, label, options), notes[key], ...qualifiers),
+      qualify(
+        ranks
+          ? `+${[value.base_value, ...ranks].map(formatPercent).join(" / ")} ${label} at ranks 1 / 10 / 20 / 30`
+          : signedPercent(value, label, options),
+        notes[key],
+        ...qualifiers,
+      ),
     );
   };
 
@@ -787,6 +798,11 @@ function formatBuffDebuffStats(
       "2× XP from kills, gathering, fishing, crafting, cooking, alchemy, scribing & augmentation",
     );
   }
+  // Source: server-scripts/Combat.cs:DealDamageAt — armor penetration reduces the target's effective AC.
+  if (skill.armor_penetration)
+    parts.push(
+      `ignores ${formatPercent(skill.armor_penetration)} of target AC`,
+    );
   if (skill.is_dispel) parts.push("dispels buffs");
   // Source: server-scripts/TargetBuffSkill.cs:156-181 (HasMatchingCleanseDebuff) — cleanse matches on the skill's own debuff type flags
   if (skill.is_cleanse) {

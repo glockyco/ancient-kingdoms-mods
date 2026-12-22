@@ -374,6 +374,9 @@
     "BardSongSkill.cs:Apply": {
       "span": 0
     },
+    "BardSongSkill.cs:GetCombatPercentBonus": {
+      "span": 0
+    },
     "BardSongSkill.cs:GetStackingStrength": {
       "span": 0
     },

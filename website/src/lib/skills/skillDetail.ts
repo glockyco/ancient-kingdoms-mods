@@ -102,6 +102,19 @@ function jsonArray(row: Record<string, unknown>, column: string): unknown[] {
   return parsed;
 }
 
+function rankBonuses(row: Record<string, unknown>, column: string) {
+  if (row[column] == null) return;
+  const values = jsonArray(row, column);
+  if (
+    values.length !== 3 ||
+    !values.every(
+      (n): n is number => typeof n === "number" && Number.isFinite(n),
+    ) ||
+    values[0] <= 0
+  )
+    throw new Error("Invalid song rank bonuses in " + column);
+  return values;
+}
 function count(row: Record<string, unknown>, column: string): number {
   const value = row[column];
   if (typeof value !== "number") {
@@ -204,6 +217,17 @@ export function skillDetailFromRow(
     is_veteran: Boolean(skillRaw.is_veteran),
     is_pet_skill: Boolean(skillRaw.is_pet_skill),
     is_mercenary_skill: Boolean(skillRaw.is_mercenary_skill),
+    armor_penetration: Number(skillRaw.armor_penetration ?? 0),
+    mercenary_rank_bonuses: rankBonuses(skillRaw, "mercenary_rank_bonuses"),
+    mercenary_spell_haste_rank_bonuses: rankBonuses(
+      skillRaw,
+      "mercenary_spell_haste_rank_bonuses",
+    ),
+    spell_haste_charisma_multiplier: Number(
+      skillRaw.spell_haste_charisma_multiplier ??
+        skillRaw.charisma_power_bonus_multiplier ??
+        1,
+    ),
     is_scroll: Boolean(skillRaw.is_scroll),
     is_relic: Boolean(skillRaw.is_relic),
     base_skill: Boolean(skillRaw.base_skill),

@@ -433,6 +433,8 @@ internal static class SkillEffectFormatter
         // Source: server-scripts/Skills.cs:hasDoubleExp; Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32,UserCode_CmdCraftAugment__NetworkIdentity__String__String — double XP covers kills, gathering, fishing, crafting, cooking, alchemy, scribing and augmentation.
         if (skill.is_double_exp_spell)
             parts.Add("2× XP from kills, gathering, fishing, crafting, cooking, alchemy, scribing & augmentation");
+        if (skill.armor_penetration > 0)
+            parts.Add($"ignores {FormatPercent(skill.armor_penetration)} of target AC");
         if (skill.is_dispel)
             parts.Add("dispels buffs");
         if (skill.is_cleanse)
@@ -488,15 +490,11 @@ internal static class SkillEffectFormatter
 
         // 4. Offense
         AddValue(parts, skill.damage_bonus, "attack power", true, Note(notes, "damage_bonus"));
-        AddPercent(parts, skill.damage_percent_bonus, "attack power", true, Note(notes, "damage_percent_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.damage_percent_bonus, "attack power", Note(notes, "damage_percent_bonus"));
         AddValue(parts, skill.magic_damage_bonus, "spell power", true, Note(notes, "magic_damage_bonus"));
         // Source: server-scripts/Skills.cs:ApplyDamageOverTimeBonuses — an active Reaper Form also multiplies the caster's DoT ticks on others by its spell power bonus.
-        AddPercent(
-            parts,
-            skill.magic_damage_percent_bonus,
-            skill.is_necromancer_reaper_form ? "spell power & DoT dmg" : "spell power",
-            true,
-            Note(notes, "magic_damage_percent_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.magic_damage_percent_bonus,
+            skill.is_necromancer_reaper_form ? "spell power & DoT dmg" : "spell power", Note(notes, "magic_damage_percent_bonus"));
         var lifetapHealing = ParseLinearValue(skill.lifetap_healing_percent_bonus);
         if (lifetapHealing != null)
             parts.Add($"+{FormatLinearPercent(lifetapHealing)} lifetap healing");
@@ -540,13 +538,13 @@ internal static class SkillEffectFormatter
         }
 
         // 5. Attack speed
-        AddPercent(parts, skill.haste_bonus, "haste", true, Note(notes, "haste_bonus"));
-        AddPercent(parts, skill.spell_haste_bonus, "spell casting haste", true, Note(notes, "spell_haste_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.haste_bonus, "haste", Note(notes, "haste_bonus"));
+        AddSongPercent(parts, skill.mercenary_spell_haste_rank_bonuses, skill.spell_haste_bonus, "spell casting haste", Note(notes, "spell_haste_bonus"));
 
         // 7. Hit/chance modifiers
         AddPercent(parts, skill.critical_chance_bonus, "crit", true, Note(notes, "critical_chance_bonus"));
         AddPercent(parts, skill.critical_resist_bonus, "critical resist", true, Note(notes, "critical_resist_bonus"));
-        AddPercent(parts, skill.accuracy_bonus, "accuracy", true, Note(notes, "accuracy_bonus"));
+        AddSongPercent(parts, skill.mercenary_rank_bonuses, skill.accuracy_bonus, "accuracy", Note(notes, "accuracy_bonus"));
         AddPercent(parts, skill.block_chance_bonus, "block", true, Note(notes, "block_chance_bonus"));
         AddPercent(
             parts,
@@ -688,6 +686,17 @@ internal static class SkillEffectFormatter
         if (value == null || (requireNonZeroBase && value.base_value == 0))
             return;
         parts.Add(Qualify(SignedValue(value, label), qualifiers));
+    }
+
+    private static void AddSongPercent(List<string> parts, double[] ranks, LinearValue raw, string label, string note)
+    {
+        if (ranks == null)
+        {
+            AddPercent(parts, raw, label, true, note);
+            return;
+        }
+        if (raw != null && raw.base_value != 0)
+            parts.Add(Qualify($"+{FormatPercent(raw.base_value)} / {FormatPercent(ranks[0])} / {FormatPercent(ranks[1])} / {FormatPercent(ranks[2])} {label} at ranks 1 / 10 / 20 / 30", note));
     }
 
     private static void AddPercent(
