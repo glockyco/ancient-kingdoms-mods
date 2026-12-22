@@ -823,24 +823,6 @@
       {/if}
     </div>
 
-    <!-- Source: server-scripts/LordVaelricVintage.cs:LateUpdate — each surviving goblet heals the boss after ten seconds. -->
-    {#if data.monster.id === "lord_vaelric"}
-      <p class="mt-3 max-w-prose">
-        During combat, Lord Vaelric tries to summon two <a
-          class="reference-link"
-          href="/monsters/spectral_goblet"
-        >
-          Spectral Goblets
-        </a> every 40 seconds. Destroy them within 10 seconds. Each surviving goblet
-        restores 5% of his maximum Health.
-      </p>
-    {:else if data.monster.id === "spectral_goblet"}
-      <p class="mt-3 max-w-prose">
-        <a class="reference-link" href="/monsters/lord_vaelric">Lord Vaelric</a> summons
-        these in pairs. Destroy both within 10 seconds to prevent him from recovering
-        up to 10% of his maximum Health.
-      </p>
-    {/if}
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>
         Level {data.monster.level_min === data.monster.level_max
