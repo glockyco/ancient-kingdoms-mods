@@ -164,6 +164,33 @@ describe("skill game tooltips", () => {
     ).toBe("2/3/10/15/50/30");
   });
 
+  it.each([
+    ["stab", 15],
+    ["pierce", 15],
+    ["strong_stab", 30],
+    ["shadowstrike", 30],
+  ] as const)(
+    "retains armor penetration in both views for %s",
+    async (id, amount) => {
+      const data = await loadSkill(id);
+      expect(data.effectSummary).toContain(`ignores ${amount}% of target AC`);
+      expect(data.gameTooltip).toContain(`${amount}%`);
+      if (data.skill.base_skill) {
+        expect(data.gameTooltip).toContain("weapon-dependent");
+        expect(data.gameTooltip).toContain("Generates Rage");
+      }
+    },
+  );
+  it("shows the rounded rank one cost in the game tooltip", async () => {
+    expect((await loadSkill("crippling_strike")).gameTooltip).toContain(
+      "13 rage",
+    );
+  });
+  it("keeps the default bow attack when no arrow is readied", async () => {
+    expect((await loadSkill("archer_shot")).gameTooltip).toContain(
+      "weapon-dependent</b> physical damage",
+    );
+  });
   it("drops unavailable lines rather than displaying an unresolved token", () => {
     expect(
       _fillSkillTooltip({

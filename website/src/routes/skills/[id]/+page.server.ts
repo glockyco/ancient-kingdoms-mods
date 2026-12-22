@@ -204,6 +204,9 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     if (dependency) tokens.add(dependency);
   }
   const values: Record<string, string> = {
+    // Source: server-scripts/TargetProjectileSkill.cs:56-74 — without a readied arrow the tooltip defaults to physical damage.
+    ARROWDAMAGE: "physical damage",
+    READIEDARROW: "",
     ARMORPENETRATION: formatNumber(100 * (skill.armor_penetration ?? 0)),
     NAME: skill.name,
     LEVEL: "1",
@@ -284,8 +287,8 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
       { decimals: 2 },
     );
   }
-  // Base attacks depend on the equipped weapon, so their damage line cannot be resolved here.
-  if (skill.base_skill) delete values.DAMAGE;
+  // Source: server-scripts/DamageSkill.cs:82-88 — a base attack needs the caster’s weapon and bonuses. Keep the rest of the line, including penetration and Rage.
+  if (skill.base_skill) values.DAMAGE = "weapon-dependent";
   const castTime = skill.cast_time?.base_value ?? 0;
   const castText =
     castTime <= 0.001 ? "Instant cast" : `${prettySeconds(castTime)} cast`;

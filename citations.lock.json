@@ -1057,6 +1057,10 @@
       "sha256": "af61caabc0052503fb46446c2a077881fd8a182fb0a4151935788135cc5c3eca",
       "span": 24
     },
+    "DamageSkill.cs:82-88": {
+      "sha256": "d0b0941cc009c5b16cc596f91d7686322972c26e34b960c0e1ced92804621c64",
+      "span": 7
+    },
     "DamageSkill.cs:TryConsumeWildStrike": {
       "span": 0
     },
@@ -5951,6 +5955,10 @@
     "TargetProjectileSkill.cs:361-366": {
       "sha256": "38493f7a8b528479891afcb153f1106dc06cab32068cd949333b2c5406ab1303",
       "span": 6
+    },
+    "TargetProjectileSkill.cs:56-74": {
+      "sha256": "e663722e4b8986102f8d81f4e59979362add3185b4e603caeb9e22d121a5f209",
+      "span": 19
     },
     "TargetProjectileSkill.cs:Apply": {
       "span": 0
