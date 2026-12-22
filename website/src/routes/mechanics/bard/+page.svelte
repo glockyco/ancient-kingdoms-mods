@@ -156,9 +156,19 @@
         <a href="/mechanics/character#attributes" class="reference-link">
           Charisma
         </a>
-        normally increases song power by 0.1% per point above 0, up to a 200% bonus.
-        Discordant Verse receives half that bonus. Wisdom and Intelligence do not
-        strengthen songs.<br />
+        adds 0.1% per point to song power, up to a 200% bonus. Wisdom and Intelligence
+        do not strengthen songs.
+      </p>
+      <!-- Source: server-scripts/BardSongSkill.cs:GetCombatPercentBonus and BuffSkill.cs:ScaleWithCharisma — Anthem of Focus and March of Celerity use the exported song and Spell Haste multipliers. -->
+      <p>
+        Some effects use only part of that bonus. At 1,000 Charisma, a full
+        bonus doubles the listed effect.
+        <EntityLink href="/skills/anthem_of_focus" name="Anthem of Focus" />
+        grants 50% more Accuracy than listed.
+        <EntityLink href="/skills/march_of_celerity" name="March of Celerity" />
+        grants 70% more Haste and 50% more Spell Haste.
+      </p>
+      <p>
         <MechanicsLink section="combat#songs">Song Strength</MechanicsLink> shows
         which effects change and how they round.<br />
         See the <EntityLink href="/classes/bard" name="Bard class page" /> for skills

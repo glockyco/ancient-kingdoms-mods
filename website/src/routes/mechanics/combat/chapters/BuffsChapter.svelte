@@ -196,8 +196,9 @@
     <!-- Source: server-scripts/BuffSkill.cs:ScaleWithCharisma and Skills.cs:GetFinalHealOverTime — songs apply their share of the capped Charisma bonus and skip Wisdom additions. -->
     <p>
       Both beneficial and harmful Bard songs grow stronger with the singer's
-      Charisma. The calculation below shows normal song scaling. Discordant
-      Verse receives half the Charisma bonus.
+      Charisma. The calculation below uses the full bonus. Discordant Verse uses
+      half. For other examples, see
+      <a href="/mechanics/bard#songs">Bard Songs</a> or open the individual skill.
     </p>
     <!-- Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier; BuffSkill.cs:ScaleWithCharisma,ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus; Buff.cs:ScaleWithCharisma — song power scales whole-number and percentage effects, but not Movement Speed or primary attributes. -->
     <Formula calculation={songCalculation()} />

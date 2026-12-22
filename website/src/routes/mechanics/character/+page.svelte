@@ -233,12 +233,10 @@
                   </a>.
                 </span>
                 <span class="block">
-                  Bard songs and <a
-                    href="/skills/final_cadence"
-                    class="reference-link"
-                  >
+                  <a href="/skills/final_cadence" class="reference-link">
                     Final Cadence
-                  </a> gain 0.1% power per point, up to a 200% bonus.
+                  </a> gains 0.1% power per point, up to a 200% bonus. Bard songs
+                  use all or part of that bonus, depending on the effect.
                 </span>
                 <span class="block">
                   <MechanicsLink section="combat#songs">
