@@ -14,11 +14,9 @@ See `scripts/update-server-scripts.sh` for the evidence-acquisition commands and
 
 The build canary opens or updates a `game-update` issue when Steam's public build differs from the build in `citations.lock.json`. Start this procedure from that issue.
 
-Read the target version's Steam build ID from the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/), which names each released version's build. A stale client reports the old build as current, so only that ID proves the update arrived.
+Check the public Steam build for app 2241380 using the build canary or the [SteamDB patch list](https://steamdb.info/app/2241380/patchnotes/). If neither is available, compare the installed Steam application manifest with the public branch returned by Steam app info. Confirm the target version in the running client before decompiling. Verify the final export manifest records that same version and build, the intended locale and a complete export.
 
-The Steam application manifest proves which build is installed. If it stays on the old build after `build-tool update`, inspect `content_log.txt`. No new activity means the request reached a stale client. Do not repeat the request.
-
-Stop the complete CrossOver bottle with `WINEPREFIX=<bottle> <CrossOver bin>/wineserver -k`, and confirm that no `steam.exe` remains, because a running client writes `appinfo.vdf` back. Move `Steam/appcache/appinfo.vdf` aside as `appinfo.vdf.pre-<version>` in the same directory. Start Steam normally, then wait for a new `[Logged On]` entry in `connection_log.txt`. Rerun `build-tool update`. The manifest must name the target build before decompilation starts.
+If the installed build stays behind, inspect Steam’s download queue and content log first. Allow an active download to finish. A stale client can report the old build as current. Try a normal Steam restart when safe. Ask before stopping unrelated bottle processes or changing Steam caches.
 
 Read focused diffs for every game field used by DataExporter and every mechanic named by the changelog. When a diff touches a cited region, confirm that the anchor still names the code its claim describes. Verification compares content, so a passing check proves that the region did not change, not that the claim describes it.
 
@@ -52,7 +50,9 @@ See `build-tool/Commands/CommandCatalog.cs` for the update, launch, build, deplo
 
 When an exporter reads a changed field, update its model, exporter, pipeline schema, and validation before generating new data. MelonLoader must regenerate IL2CPP assemblies after a Unity or metadata change.
 
-If exporter code is unchanged, use `dotnet run --project build-tool export --update`. Add `--screenshots` only when the world map changed. The export keeps the session it replaced, and an unchanged game exports byte-identical files, so a digest that differs between the two sessions' manifests marks changed data. The world map image, `zone_info.json` and `zone_triggers.json` decide whether the map needs new screenshots. Deployment copies Release DLLs but does not prune stale DLLs.
+Use [the scratch database procedure](../hotrepl-runtime-inspection/SKILL.md) before entering the world. Check the export runner before using it. If it enters the world without a verified redirect, launch with the required mods, confirm `isScratch: true`, enter with the selected scratch character, then run `pnpm exec hotrepl run compendium.export '{"screenshots":false}' --timeout-ms 300000 --json`. Set screenshots to true for map changes. Check the result for errors before closing the session with `game.quit`.
+
+Compare export digests, then inspect changed getters even when asset values match. For example, `ScriptableSkill.GetEnergyCost` can change the amount a cast consumes without changing the linear cost fields. The world map image, `zone_info.json` and `zone_triggers.json` decide whether the map needs new screenshots. Deployment copies Release DLLs but does not prune stale DLLs.
 
 ## 4. Regenerate consumers
 
