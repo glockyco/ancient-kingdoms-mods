@@ -79,6 +79,7 @@ public class SkillExporter : BaseExporter
                     base_value = skill.manaCosts.baseValue,
                     bonus_per_level = skill.manaCosts.bonusPerLevel
                 },
+                energy_cost_reduction = skill.energyCostReduction,
                 energy_cost = new LinearStatBonus
                 {
                     base_value = skill.energyCosts.baseValue,
@@ -114,6 +115,18 @@ public class SkillExporter : BaseExporter
                 tooltip_template = skill.toolTip ?? "",
                 icon_path = skill.image != null ? skill.image.name : null
             };
+
+            // Source: server-scripts/ScriptableSkill.cs:GetEnergyCost — round after applying the reduction to the full rank cost.
+            if (skill.energyCostReduction > 0)
+            {
+                for (var rank = 1; rank <= skill.maxLevel; rank++)
+                {
+                    var raw = skill.energyCosts.Get(rank);
+                    var cost = System.MathF.Ceiling(raw * (1f - skill.energyCostReduction));
+                    if (cost != skill.GetEnergyCost(rank))
+                        throw new System.InvalidOperationException($"Unexpected Rage cost for {skillId} at rank {rank}");
+                }
+            }
 
             // Try to cast to specific skill types and populate type-specific fields
             PopulateDamageSkillFields(skill, skillData);

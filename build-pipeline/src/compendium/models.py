@@ -879,6 +879,7 @@ class SkillData(BaseModel):
     required_weapon_category: str = ""
     required_weapon_category2: str = ""
     mana_cost: SkillBonus | None = None
+    energy_cost_reduction: float = Field(default=0, ge=0, le=1)
     energy_cost: SkillBonus | None = None
     cooldown: SkillBonus | None = None
     cast_time: SkillBonus | None = None

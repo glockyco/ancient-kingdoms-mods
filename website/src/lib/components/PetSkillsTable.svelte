@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rageCostLabel } from "#lib/skills/skill-scaling.ts";
   import {
     DataTable,
     type ColumnDef,
@@ -33,6 +34,8 @@
           ? energy
           : null;
     if (!lv) return "—";
+    if (lv === energy && row.energy_cost_reduction)
+      return rageCostLabel(lv, row.energy_cost_reduction, row.max_level);
     return formatLinearValue(lv, undefined);
   }
 

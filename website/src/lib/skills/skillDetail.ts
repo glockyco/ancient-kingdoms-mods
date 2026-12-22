@@ -237,6 +237,7 @@ export function skillDetailFromRow(
 
     // Costs and timing
     mana_cost: parseLinear(skillRaw.mana_cost),
+    energy_cost_reduction: Number(skillRaw.energy_cost_reduction ?? 0),
     energy_cost: parseLinear(skillRaw.energy_cost),
     cooldown: parseLinear(skillRaw.cooldown),
     cast_time: parseLinear(skillRaw.cast_time),

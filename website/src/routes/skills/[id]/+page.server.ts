@@ -32,6 +32,7 @@ import {
 } from "#lib/skills/skillDetail.ts";
 import { skillMechanicsSpec } from "#lib/utils/skillMechanics.ts";
 import type { AttackPowerExample } from "#lib/skills/mechanics-sections.ts";
+import { rageCost } from "#lib/skills/skill-scaling.ts";
 import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
@@ -203,6 +204,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     if (dependency) tokens.add(dependency);
   }
   const values: Record<string, string> = {
+    ARMORPENETRATION: formatNumber(100 * (skill.armor_penetration ?? 0)),
     NAME: skill.name,
     LEVEL: "1",
     PETLEVEL: "1",
@@ -212,6 +214,8 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
       const token = field.replaceAll("_", "").toUpperCase();
       if (!tokens.has(token)) continue;
       let number = value.base_value as number;
+      if (field === "energy_cost")
+        number = rageCost(number, skill.energy_cost_reduction);
       if (tooltipPercentFields[field]) number *= 100;
       if (
         [

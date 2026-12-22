@@ -16,6 +16,17 @@ function skill(overrides: Partial<SkillDetailView> = {}): SkillDetailView {
 }
 
 describe("skill rank scaling", () => {
+  test("rounds the reduced rank total up once", () => {
+    const [cost] = scalingColumns(
+      skill({
+        energy_cost: { base_value: 25, bonus_per_level: 25 },
+        energy_cost_reduction: 0.5,
+      }),
+    );
+    expect([1, 2, 3, 4].map((rank) => computeScalingValue(cost, rank))).toEqual(
+      ["13", "25", "38", "50"],
+    );
+  });
   test("scroll-only skills omit unused costs and timing", () => {
     const subject = skill({
       mana_cost: { base_value: 500, bonus_per_level: 10 },

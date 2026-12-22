@@ -1,3 +1,5 @@
+import { ceilToInt, addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { songRanks, songRankValue } from "./song.ts";
 import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
 import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 import type { StatField } from "#lib/generated/stat-vocabulary.ts";
@@ -7,6 +9,8 @@ import { statField, statFieldName, formatStatField } from "#lib/stats.ts";
 export interface ScalingColumn {
   label: string;
   field: LinearValue;
+  energyReduction?: number;
+  songPoints?: number[];
   isPercent: boolean;
   suffix: string;
   signed?: boolean;
@@ -241,7 +245,11 @@ export function scalingColumns(
         skill.mana_restored_percent?.bonus_per_level;
     if (sharedConversion && def.key === "mana_restored_percent") continue;
     const val = skill[def.key] as LinearValue | null;
-    if (val && val.bonus_per_level !== 0) {
+    const points = songRanks(skill, def.key);
+    if (
+      val &&
+      (val.bonus_per_level !== 0 || (points && val.base_value !== 0))
+    ) {
       const damageTick =
         (def.key === "healing_per_second_bonus" ||
           def.key === "health_percent_per_second_bonus") &&
@@ -262,6 +270,9 @@ export function scalingColumns(
       cols.push({
         label,
         field,
+        songPoints: points,
+        energyReduction:
+          def.key === "energy_cost" ? skill.energy_cost_reduction : undefined,
         isPercent: damageTick
           ? def.key === "health_percent_per_second_bonus"
           : def.isPercent,
@@ -274,8 +285,31 @@ export function scalingColumns(
   return cols;
 }
 
+// Source: server-scripts/ScriptableSkill.cs:GetEnergyCost — apply cost reduction once per cast after rank scaling.
+export function rageCost(raw: number, reduction = 0) {
+  return reduction > 0
+    ? ceilToInt(multiplyF32(raw, addF32(1, -reduction)))
+    : raw;
+}
+export function rageCostLabel(
+  field: LinearValue,
+  reduction: number,
+  max: number,
+) {
+  const first = rageCost(field.base_value, reduction);
+  const last = rageCost(
+    field.base_value + field.bonus_per_level * (max - 1),
+    reduction,
+  );
+  return first === last
+    ? formatNumber(first)
+    : `${formatNumber(first)}–${formatNumber(last)} by rank`;
+}
 export function computeScalingValue(col: ScalingColumn, level: number): string {
-  const raw = col.field.base_value + col.field.bonus_per_level * (level - 1);
+  const linear = col.field.base_value + col.field.bonus_per_level * (level - 1);
+  const raw = col.songPoints
+    ? songRankValue(col.field.base_value, col.songPoints, level)
+    : rageCost(linear, col.energyReduction);
   if (col.stat) return formatStatField(col.stat, raw, { signed: true });
   if (col.isPercent) {
     const percent = formatPercent(raw, { decimals: 2, preserveNonzero: true });

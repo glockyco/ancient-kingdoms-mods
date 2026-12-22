@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rageCostLabel } from "#lib/skills/skill-scaling.ts";
   import { skillTitle } from "#lib/seo/title.ts";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
@@ -714,7 +715,15 @@
           {#if !scrollOnly && skill.energy_cost}
             <div>
               <dt class="text-muted-foreground">Rage Cost</dt>
-              <dd class="font-medium">{formatLinear(skill.energy_cost)}</dd>
+              <dd class="font-medium">
+                {skill.energy_cost_reduction
+                  ? rageCostLabel(
+                      skill.energy_cost,
+                      skill.energy_cost_reduction,
+                      skill.max_level,
+                    )
+                  : formatLinear(skill.energy_cost)}
+              </dd>
             </div>
           {/if}
           {#if !scrollOnly && skill.cast_time}
@@ -1237,7 +1246,10 @@
               <div>
                 <dt class="text-muted-foreground">Attack Power %</dt>
                 <dd class="font-medium">
-                  {formatLinearPercent(skill.damage_percent_bonus)}
+                  {skill.mercenary_rank_bonuses
+                    ? formatLinearPercent(skill.damage_percent_bonus) +
+                      " at rank 1"
+                    : formatLinearPercent(skill.damage_percent_bonus)}
                 </dd>
               </div>
             {/if}
@@ -1253,7 +1265,10 @@
               <div>
                 <dt class="text-muted-foreground">Spell Power %</dt>
                 <dd class="font-medium">
-                  {formatLinearPercent(skill.magic_damage_percent_bonus)}
+                  {skill.mercenary_rank_bonuses
+                    ? formatLinearPercent(skill.magic_damage_percent_bonus) +
+                      " at rank 1"
+                    : formatLinearPercent(skill.magic_damage_percent_bonus)}
                 </dd>
               </div>
             {/if}
@@ -1315,7 +1330,9 @@
               <div>
                 <dt class="text-muted-foreground">Haste</dt>
                 <dd class="font-medium">
-                  {formatLinearPercent(skill.haste_bonus)}
+                  {skill.mercenary_rank_bonuses
+                    ? formatLinearPercent(skill.haste_bonus) + " at rank 1"
+                    : formatLinearPercent(skill.haste_bonus)}
                 </dd>
               </div>
             {/if}
@@ -1323,7 +1340,10 @@
               <div>
                 <dt class="text-muted-foreground">Spell Casting Haste</dt>
                 <dd class="font-medium">
-                  {formatLinearPercent(skill.spell_haste_bonus)}
+                  {skill.mercenary_spell_haste_rank_bonuses
+                    ? formatLinearPercent(skill.spell_haste_bonus) +
+                      " at rank 1"
+                    : formatLinearPercent(skill.spell_haste_bonus)}
                 </dd>
               </div>
             {/if}
@@ -1348,7 +1368,9 @@
               <div>
                 <dt class="text-muted-foreground">Accuracy</dt>
                 <dd class="font-medium">
-                  {formatLinearPercent(skill.accuracy_bonus)}
+                  {skill.mercenary_rank_bonuses
+                    ? formatLinearPercent(skill.accuracy_bonus) + " at rank 1"
+                    : formatLinearPercent(skill.accuracy_bonus)}
                 </dd>
               </div>
             {/if}

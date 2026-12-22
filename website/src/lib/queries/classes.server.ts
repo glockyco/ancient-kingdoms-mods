@@ -90,6 +90,7 @@ export interface ClassSkill extends SkillListRow {
   is_innate?: boolean;
   mana_cost: string | null;
   energy_cost: string | null;
+  energy_cost_reduction?: number;
   cooldown: string | null;
   cast_time: string | null;
   duration_base: number;
@@ -124,7 +125,7 @@ export function getClassSkills(classId: string): ClassSkill[] {
       va.source_type AS visual_source_type,
       s.required_weapon_category,
       s.mana_cost,
-      s.energy_cost,
+      s.energy_cost, s.energy_cost_reduction,
       s.cooldown,
       s.cast_time,
       s.duration_base,

@@ -5321,6 +5321,9 @@
     "ScriptableSkill.cs:CheckWeapon": {
       "span": 0
     },
+    "ScriptableSkill.cs:GetEnergyCost": {
+      "span": 0
+    },
     "ScriptableSkill.cs:LocalizedDisplayName": {
       "span": 0
     },

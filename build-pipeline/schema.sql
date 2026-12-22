@@ -1255,6 +1255,7 @@ CREATE TABLE skills (
     -- Costs and timing (stored as JSON for SkillBonus: {"base_value": X, "bonus_per_level": Y})
     mana_cost TEXT,
     energy_cost TEXT,
+    energy_cost_reduction REAL NOT NULL DEFAULT 0 CHECK (energy_cost_reduction BETWEEN 0 AND 1),
     cooldown TEXT,
     cast_time TEXT,
     cast_range TEXT,

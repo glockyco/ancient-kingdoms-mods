@@ -229,6 +229,7 @@ public static class StatCatalog
         new("skill", nameof(SkillData.prerequisite_level), "Prerequisite skill rank"),
         new("skill", nameof(SkillData.prerequisite2_level), "Prerequisite skill rank"),
         new("skill", nameof(SkillData.mana_cost), "Resource spent on a cast"),
+        new("skill", nameof(SkillData.energy_cost_reduction), "Fraction removed before rounding Rage costs"),
         new("skill", nameof(SkillData.energy_cost), "Resource spent on a cast"),
         new("skill", nameof(SkillData.cooldown), "Skill cooldown, not a character stat"),
         new("skill", nameof(SkillData.cast_time), "Skill cast time, not a character stat"),

@@ -89,6 +89,7 @@ export interface SkillDetailView {
 
   // Costs and timing
   mana_cost: LinearValue | null;
+  energy_cost_reduction?: number;
   energy_cost: LinearValue | null;
   cooldown: LinearValue | null;
   cast_time: LinearValue | null;

@@ -763,6 +763,7 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "duration_base",
     "duration_per_level",
     "energy_cost",
+    "energy_cost_reduction",
     "energy_max_bonus",
     "energy_per_second_bonus",
     "energy_percent_per_second_bonus",

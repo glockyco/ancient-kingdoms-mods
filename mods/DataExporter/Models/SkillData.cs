@@ -45,6 +45,7 @@ public class SkillData
 
     // Costs and timing (Linear values for per-level calculation)
     public LinearStatBonus mana_cost { get; set; }
+    public float energy_cost_reduction { get; set; }
     public LinearStatBonus energy_cost { get; set; }
     public LinearStatBonusFloat cooldown { get; set; }
     public LinearStatBonusFloat cast_time { get; set; }
