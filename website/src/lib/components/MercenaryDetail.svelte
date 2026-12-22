@@ -831,6 +831,16 @@
           </p>
         </Alert>
       {/if}
+      {#if pet.skills.some((skill) => skill.id === "mercenary_purifying_winds")}
+        <p class="mb-3">
+          At level 40, the Ranger learns <a
+            class="reference-link"
+            href="/skills/mercenary_purifying_winds"
+          >
+            Purifying Winds
+          </a> to cleanse nearby allies of fire and cold debuffs.
+        </p>
+      {/if}
       <PetSkillsTable skills={pet.skills} urlKey="pet-{pet.id}-skills" />
     </section>
   {/if}

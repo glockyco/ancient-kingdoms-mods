@@ -90,6 +90,12 @@
 
   <h1 class="text-4xl font-bold">Inventory Mechanics</h1>
 
+  <!-- Source: server-scripts/ItemFinderIndex.cs:Rebuild,Filter,MatchesName — each word matches an item name or its wearer. -->
+  <p class="max-w-prose">
+    The in-game <strong>Item Finder</strong> searches your inventory, backpacks, bank,
+    house chests and equipment, including mercenary gear. To narrow the results, select
+    a storage area or combine part of the item name with the wearer’s name.
+  </p>
   <div id="contents" tabindex="-1" class="scroll-mt-4">
     <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
   </div>

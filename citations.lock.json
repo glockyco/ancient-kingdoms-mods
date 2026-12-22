@@ -2018,6 +2018,15 @@
       "sha256": "bc5101f0d5ebb9a7cf90c800ff4f95d06b065adb974553964c9059d085360bee",
       "span": 26
     },
+    "ItemFinderIndex.cs:Filter": {
+      "span": 0
+    },
+    "ItemFinderIndex.cs:MatchesName": {
+      "span": 0
+    },
+    "ItemFinderIndex.cs:Rebuild": {
+      "span": 0
+    },
     "ItemSlot.cs:23-27": {
       "sha256": "afee63d5f00438ade638efa0f9749b2db1b6ce894984ed1d1a9747f0c18e9cf9",
       "span": 5
@@ -2069,6 +2078,9 @@
     "LocationQuest.cs:13-26": {
       "sha256": "fd1031866193f57a490dd20d219984ce4602d8f78f304aa2d5ea257841cdfaf9",
       "span": 14
+    },
+    "LordVaelricVintage.cs:LateUpdate": {
+      "span": 0
     },
     "MadMageTower.cs:1151-1154": {
       "sha256": "2fb5dc327de70e8cbbca03e5686dd7cc1ea5bac952d76df8666aa4a0e043a626",
