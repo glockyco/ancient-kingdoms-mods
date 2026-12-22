@@ -179,6 +179,10 @@ public class SkillData
     /// Multiplier on the bonus a Charisma-scaled buff gains from Charisma (BuffSkill.ScaleWithCharisma).
     /// 1 keeps the normal bonus, and skills that are not buffs carry the game's default of 1.
     /// </summary>
+    public float armor_penetration { get; set; }
+    public float spell_haste_charisma_multiplier { get; set; } = 1f;
+    public float[] mercenary_rank_bonuses { get; set; }
+    public float[] mercenary_spell_haste_rank_bonuses { get; set; }
     public float charisma_power_bonus_multiplier { get; set; } = 1f;
 
     public float damage_over_time_bonus_per_charisma_point { get; set; }

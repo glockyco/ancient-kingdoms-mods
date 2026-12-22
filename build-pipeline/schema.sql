@@ -1367,6 +1367,10 @@ CREATE TABLE skills (
     is_teleport BOOLEAN DEFAULT 0,
     is_relic BOOLEAN DEFAULT 0,
     scales_with_charisma BOOLEAN DEFAULT 0,
+    armor_penetration REAL NOT NULL DEFAULT 0 CHECK (armor_penetration BETWEEN 0 AND 1),
+    spell_haste_charisma_multiplier REAL NOT NULL DEFAULT 1,
+    mercenary_rank_bonuses TEXT,
+    mercenary_spell_haste_rank_bonuses TEXT,
     charisma_power_bonus_multiplier REAL NOT NULL DEFAULT 1.0,
     damage_over_time_bonus_per_charisma_point REAL NOT NULL DEFAULT 0.0,
     scales_with_intelligence BOOLEAN NOT NULL DEFAULT 0,
@@ -1877,9 +1881,9 @@ CREATE TABLE market_definitions (
     price_percent_min INTEGER NOT NULL,
     price_percent_max INTEGER NOT NULL,
     find_time_constant_seconds INTEGER NOT NULL,
-    find_dt_max_seconds INTEGER NOT NULL,
+    capacity INTEGER NOT NULL,
     find_dt_first_seconds INTEGER NOT NULL,
-    market_find_factor REAL NOT NULL,
+    exclusive_seconds INTEGER NOT NULL,
     dungeon_find_share REAL NOT NULL,
     find_blocks_category INTEGER NOT NULL,
     buy_range REAL NOT NULL
@@ -1908,6 +1912,7 @@ CREATE TABLE market_lists (
     first_lot_only BOOLEAN NOT NULL,
     price_multiplier INTEGER CHECK (price_multiplier > 0),
     item_count INTEGER NOT NULL CHECK (item_count >= 0),
+    total_weight INTEGER NOT NULL CHECK (total_weight >= item_count),
     UNIQUE (market_id, list_order),
     UNIQUE (market_id, shelf_index),
     CHECK ((kind='shelf' AND shelf_index IS NOT NULL AND weight IS NOT NULL AND item_count > 0)
@@ -2160,6 +2165,9 @@ CREATE TABLE acquisition_market_details (
     list_id TEXT NOT NULL REFERENCES market_lists(id) DEFERRABLE INITIALLY DEFERRED,
     offered_item_id TEXT NOT NULL REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED,
     multiplicity INTEGER NOT NULL CHECK (multiplicity > 0),
+    selection_weight INTEGER NOT NULL CHECK (selection_weight > 0),
+    min_price_percent INTEGER NOT NULL CHECK (min_price_percent > 0),
+    max_price_percent INTEGER NOT NULL CHECK (max_price_percent >= min_price_percent),
     UNIQUE (list_id, offered_item_id)
 );
 CREATE TABLE acquisition_cap_xp_details (

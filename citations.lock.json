@@ -27,6 +27,9 @@
     "AmbientAdventurer.cs:OnInteract": {
       "span": 0
     },
+    "AmbientAdventurer.cs:RefreshMarketStock": {
+      "span": 0
+    },
     "AmbientAdventurer.cs:TickMarketStall": {
       "span": 0
     },
@@ -58,9 +61,6 @@
       "span": 0
     },
     "AmbientWorldPopulation.cs:IsUnobserved": {
-      "span": 0
-    },
-    "AmbientWorldPopulation.cs:MarketZoneActiveChanged": {
       "span": 0
     },
     "AmbientWorldPopulation.cs:PopulateMarketStands": {
@@ -2290,6 +2290,10 @@
     "MercenarySummonSkill.cs:UsesReaper": {
       "span": 0
     },
+    "MilldennMarketGoods.cs:24": {
+      "sha256": "78fc2164c58bccccf23095666b45da376621ca838573eb25d30ac831ff5b1647",
+      "span": 1
+    },
     "MilldennMarketGoods.cs:Advance": {
       "span": 0
     },
@@ -2303,6 +2307,12 @@
       "span": 0
     },
     "MilldennMarketGoods.cs:Pick": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:PickExclusive": {
+      "span": 0
+    },
+    "MilldennMarketGoods.cs:Tick": {
       "span": 0
     },
     "MilldennMarketGoods.cs:TryOffer": {

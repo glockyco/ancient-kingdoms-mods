@@ -69,137 +69,56 @@ public sealed class MilldennMarketRowsTests
         Assert.Contains("potions", error.Message);
     }
 
-    [Fact]
-    public void StockTakesOneShelfPerCategoryAndEndsWhenNoShelfIsLeft()
-    {
-        // Five lots wanted. Epic equipment wins the first pick, which uses up the equipment
-        // category, so only potions and plants remain and the stock ends after three lots.
-        var result = Draw(new(), Market(), NoFind,
-            (3, 6, 5),
-            (0, 13, 12), (0, 20, 19), (0, 31, 0), (0, 35, 34),
-            (0, 1, 0), (200, 501, 200),
-            (0, 13, 12), (0, 20, 19),
-            (0, 1, 0), (1, 5, 2), (200, 501, 300),
-            (0, 7, 0),
-            (0, 1, 0), (3, 10, 9), (200, 501, 500),
-            (180, 301, 300));
-        Assert.Equal(new MilldennMarketRows.Drawn(new MilldennMarketRows.Lot[]
-        {
-            new(4, "axe", 1, 180),
-            new(0, "potion", 2, 60),
-            new(1, "herb", 9, 90),
-        }, 300), result);
-    }
-
-    [Fact]
-    public void EpicEquipmentIsOfferedOnlyAsTheFirstLot()
-    {
-        // Potions come first, so equipment can only come from the magic shelf afterwards.
-        var result = Draw(new(), Market(), NoFind,
-            (3, 6, 3),
-            (0, 13, 0), (0, 20, 19), (0, 31, 30), (0, 35, 34),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0), (0, 11, 0),
-            (0, 1, 0), (200, 501, 250),
-            (0, 7, 0),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (180, 301, 180));
-        Assert.Equal(new[] { "potion", "sword", "herb" }, Ids(result));
-    }
-
     [Theory]
-    [InlineData(BossFind, "ring", 200)]
-    [InlineData(MarketFind, "knot", 7200)]
-    public void FindTakesTheFirstLotAndTheEquipmentCategory(float roll, string item, long gold)
+    [InlineData(BossFind, "ring", 800)]
+    [InlineData(DungeonFind, "crown", 10000)]
+    [InlineData(MarketFind, "knot", 18000)]
+    public void FindStartsOpeningAndBlocksEquipment(float roll, string item, long gold)
     {
-        var result = Draw(new(), Market(), roll,
-            (3, 6, 3),
-            (0, 1, 0), (200, 501, 200),
-            (0, 13, 12), (0, 20, 19),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (180, 301, 180));
+        var result = new MilldennMarketRows.Market(5).Tick(Market(), Items, 10, () => roll, (min, _) => min);
         Assert.Equal(new MilldennMarketRows.Lot(5, item, 1, gold), result.Lots[0]);
-        Assert.Equal(new[] { item, "potion", "herb" }, Ids(result));
+        Assert.DoesNotContain(result.Lots, lot => lot.Category == 4);
+        Assert.Equal(190, result.EndsAt);
     }
 
     [Fact]
-    public void DungeonFindCostsTwentyTimesThePriceWithoutARoll()
-    {
-        var result = Draw(new(), Market(), DungeonFind,
-            (3, 6, 3),
-            (0, 1, 0),
-            (0, 13, 12), (0, 20, 19),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (180, 301, 180));
-        Assert.Equal(new MilldennMarketRows.Lot(5, "crown", 1, 10000), result.Lots[0]);
-    }
-
-    [Fact]
-    public void EmptyDungeonListLeavesTheWholeBossIntervalToBossFinds()
+    public void ExclusiveIntervalDependsOnStaffedStalls()
     {
         var data = Market();
+        Assert.Equal("market_finds", MilldennMarketRows.FindKind(data, 240, 0.016f, 5));
+        Assert.Null(MilldennMarketRows.FindKind(data, 240, 0.016f, 8));
         data.lists[4].item_ids.Clear();
-        var result = Draw(new(), data, DungeonFind,
-            (3, 6, 3),
-            (0, 1, 0), (200, 501, 200),
-            (0, 13, 12), (0, 20, 19),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (180, 301, 180));
-        Assert.Equal("ring", result.Lots[0].ItemId);
+        Assert.Equal("finds", MilldennMarketRows.FindKind(data, 240, DungeonFind));
     }
 
     [Fact]
-    public void EmptySelectedFindListFallsThroughToShelves()
-    {
-        var data = Market();
-        data.lists[3].item_ids.Clear();
-        var result = Draw(new(), data, BossFind,
-            (3, 6, 3),
-            (0, 13, 0), (0, 20, 19), (0, 31, 30), (0, 35, 34),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0), (0, 11, 11),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (0, 4, 0),
-            (0, 1, 0), (200, 501, 200),
-            (180, 301, 180));
-        Assert.Equal(new[] { "potion", "herb", "sword" }, Ids(result));
-    }
-
-    [Fact]
-    public void DuplicateItemSpendsItsRollsButIsLeftOut()
-    {
-        var data = Market();
-        data.lists[1].item_ids[0] = "potion";
-        var result = Draw(new(), data, NoFind,
-            (3, 6, 3),
-            (0, 13, 0), (0, 20, 19), (0, 31, 30), (0, 35, 34),
-            (0, 1, 0), (1, 5, 1), (200, 501, 200),
-            (0, 7, 0), (0, 11, 11),
-            (0, 1, 0), (3, 10, 3), (200, 501, 200),
-            (0, 4, 0),
-            (0, 1, 0), (200, 501, 200),
-            (180, 301, 180));
-        Assert.Equal(new[] { "potion", "sword" }, Ids(result));
-    }
-
-    [Fact]
-    public void RecentPickRerollsUnseenEntriesThenAvoidsTheLastPickWhenAllAreRecent()
+    public void ArrivalKeepsUnsoldLotsAndEvictsOnlyTheOldestAtCapacity()
     {
         var data = Single();
-        data.lists[0].item_ids.Add("rod");
-        var stock = new MilldennMarketRows.Stock();
-        Assert.Equal("potion", Draw(stock, data, NoFind, (3, 6, 3), (0, 13, 0), (0, 2, 0),
-            (1, 5, 1), (200, 501, 200), (180, 301, 180)).Lots[0].ItemId);
-        Assert.Equal("rod", Draw(stock, data, NoFind, (3, 6, 3), (0, 13, 0), (0, 2, 0), (0, 1, 0),
-            (1, 5, 1), (200, 501, 200), (180, 301, 180)).Lots[0].ItemId);
-        Assert.Equal("potion", Draw(stock, data, NoFind, (3, 6, 3), (0, 13, 0), (0, 2, 1), (1, 2, 1),
-            (1, 5, 1), (200, 501, 200), (180, 301, 180)).Lots[0].ItemId);
+        data.lists[0].item_ids.AddRange(new[] { "axe", "herb", "rod", "sword", "ring", "crown" });
+        var market = new MilldennMarketRows.Market(1);
+        MilldennMarketRows.Drawn At(double time) => market.Tick(data, Items, time, () => NoFind, (min, _) => min);
+        var first = At(10);
+        Assert.Single(first.Lots);
+        Assert.Equal(first, At(189));
+        var full = At(910);
+        Assert.Equal(6, full.Lots.Count);
+        Assert.Equal(first.Lots[0], full.Lots[0]);
+        var next = At(1090);
+        Assert.Equal(6, next.Lots.Count);
+        Assert.Equal(full.Lots[1], next.Lots[0]);
+        Assert.DoesNotContain(first.Lots[0], next.Lots);
+    }
+
+    [Fact]
+    public void WeightedMaterialsSupplyTheirOwnQuantityAndPriceBand()
+    {
+        var data = Single();
+        data.materials.Add("potion", new(4, 2, 4, 3, 6));
+        var market = new MilldennMarketRows.Market(1);
+        var opening = market.Tick(data, Items, 10, () => NoFind, (_, max) => max - 1);
+        Assert.Equal(new MilldennMarketRows.Lot(0,"potion",4,240), Assert.Single(opening.Lots));
+        Assert.Equal(opening.Lots, market.Tick(data, Items, 310, () => NoFind, (_, max) => max - 1).Lots);
     }
 
     [Theory]
@@ -213,31 +132,6 @@ public sealed class MilldennMarketRowsTests
         Assert.Equal(probability, MilldennMarketRows.StaffedProbability(index, 5, 8));
     }
 
-    private static string[] Ids(MilldennMarketRows.Drawn drawn) =>
-        Array.ConvertAll(new List<MilldennMarketRows.Lot>(drawn.Lots).ToArray(), lot => lot.ItemId);
-
-    private static MilldennMarketRows.Drawn Draw(MilldennMarketRows.Stock stock, MilldennMarketData data,
-        float value, params (int Min, int Max, int Result)[] rolls)
-    {
-        var remaining = new Queue<(int Min, int Max, int Result)>(rolls);
-        var findRolls = 0;
-        var result = stock.Draw(data, Items, 0, () =>
-        {
-            findRolls++;
-            return value;
-        }, (min, max) =>
-        {
-            var roll = remaining.Dequeue();
-            Assert.Equal((roll.Min, roll.Max), (min, max));
-            return roll.Result;
-        });
-        Assert.Empty(remaining);
-        Assert.Equal(1, findRolls);
-        Assert.NotNull(result);
-        return result;
-    }
-
-    // Weights: potions 13, plants 7, magic equipment 4, epic equipment 11 (first lot only).
     private static MilldennMarketData Market() => new("crescent_coast", "zone_trigger_milldenn", new Point2(1, 2), 8)
     {
         lists =

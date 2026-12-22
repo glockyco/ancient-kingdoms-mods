@@ -66,6 +66,10 @@ internal sealed class MilldennMarketExporter : BaseExporter
                 priceMultiplier: MilldennMarketRules.DungeonFindPriceMultiplier));
             data.lists.Add(ReadList(MilldennMarketRows.MarketFinds, MilldennMarketRows.MarketFinds, null,
                 MilldennMarketRules.FindCategory, null, MilldennMarketGoods.marketFinds));
+            foreach (var shelf in shelves)
+                foreach (var item in shelf)
+                    if (MilldennMarketGoods.materials.TryGetValue(item, out var offer))
+                        data.materials[SanitizeId(item.name)] = new(offer.weight, offer.minAmount, offer.maxAmount, offer.minPrice, offer.maxPrice);
             MilldennMarketRows.ValidateReferences(data, items);
             VerifyDraws(data, items, bestiary);
         }
@@ -141,32 +145,36 @@ internal sealed class MilldennMarketExporter : BaseExporter
         MilldennMarketGoods.ResetCatalog();
         Random.InitState(seed);
         double now = 0;
-        var version = 0;
+        const int stallCount = 5;
         for (var i = 0; i < draws; i++)
         {
-            var stock = MilldennMarketGoods.Draw(0, version, now, bestiary);
+            MilldennMarketGoods.Tick(stallCount, now, bestiary);
+            var stock = MilldennMarketGoods.Current(0);
             if (stock.Count == 0)
                 throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game drew an empty stock.");
             var lots = new List<MilldennMarketRows.Lot>(stock.Count);
+            // The new trailing bool changes native array padding. Ask IL2CPP to
+            // index and box each element so interop never guesses the stride.
+            var offers = new Il2CppSystem.Array(stock.lots.Pointer);
             for (var j = 0; j < stock.Count; j++)
             {
-                var lot = stock.lots[j];
+                var lot = offers.GetValue(j).Unbox<MilldennMarketLot>();
                 if (!GameManager.cacheItems.TryGetValue(lot.itemHash, out var item) || item == null)
                     throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game returned unknown item hash {lot.itemHash}.");
                 lots.Add(new(lot.category, SanitizeId(item.name), lot.quantity, lot.gold));
             }
-            expected[i] = new(lots, stock.endsAt);
-            version = stock.version;
-            now = stock.endsAt;
+            expected[i] = new(lots, stock.nextArrival);
+
+            now = stock.nextArrival;
         }
 
         MilldennMarketGoods.ResetCatalog();
         Random.InitState(seed);
-        var model = new MilldennMarketRows.Stock();
+        var model = new MilldennMarketRows.Market(stallCount);
         now = 0;
         for (var i = 0; i < draws; i++)
         {
-            var actual = model.Draw(data, items, now, static () => Random.value, Random.Range);
+            var actual = model.Tick(data, items, now, static () => Random.value, Random.Range);
             if (actual == null || !actual.Equals(expected[i]))
                 throw new InvalidOperationException($"Milldenn Market parity seed {seed}, draw {i + 1}: game {expected[i]}, model {actual}.");
             now = expected[i].EndsAt;

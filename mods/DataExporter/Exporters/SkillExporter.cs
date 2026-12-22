@@ -156,6 +156,7 @@ public class SkillExporter : BaseExporter
             base_value = damageSkill.damagePercent.baseValue,
             bonus_per_level = damageSkill.damagePercent.bonusPerLevel
         };
+        skillData.armor_penetration = damageSkill.armorPenetration;
         skillData.damage_type = SkillClassification.ExportDamageType(damageSkill.damageType);
         skillData.is_assassination_skill = damageSkill.isAssasinationSkill;
         skillData.is_manaburn_skill = damageSkill.isManaburnSkill;
@@ -437,6 +438,15 @@ public class SkillExporter : BaseExporter
         var bardAreaSong = skill.TryCast<Il2Cpp.BardAreaSongSkill>();
         var bardCharm = skill.TryCast<Il2Cpp.BardCharmSongSkill>();
         skillData.is_bard_song = bardSong != null || bardAreaSong != null || bardCharm != null;
+
+        if (bardSong != null)
+        {
+            skillData.spell_haste_charisma_multiplier = bardSong.spellHasteCharismaMultiplier;
+            var ranks = bardSong.mercenaryRankBonuses;
+            var haste = bardSong.mercenarySpellHasteRankBonuses;
+            if (ranks.x > 0) skillData.mercenary_rank_bonuses = new[] { ranks.x, ranks.y, ranks.z };
+            if (haste.x > 0) skillData.mercenary_spell_haste_rank_bonuses = new[] { haste.x, haste.y, haste.z };
+        }
 
         if (bardCharm != null)
         {
