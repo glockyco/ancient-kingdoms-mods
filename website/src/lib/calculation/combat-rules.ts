@@ -1,6 +1,7 @@
 import { statName } from "#lib/stats.ts";
 import type { Calculation } from "#lib/types/calculation.ts";
 import {
+  f32,
   addF32,
   divideF32,
   multiplyF32,
@@ -515,12 +516,37 @@ export const dispelCalculation: Calculation = {
 };
 
 // Source: server-scripts/Combat.cs:DealDamageAt — dealt-hit Rage counts auto-attack damage after mitigation and critical hits, before Ward and Mana Shield, capped at current target Health.
+// Source: server-scripts/Combat.cs:GenerateRageOnAttack — only mitigation above 60% receives half weight.
+export function dealtRage(
+  raw: number,
+  mitigation: number,
+  afterArmor: number,
+  dealt: number,
+  hp: number,
+) {
+  if (dealt <= 0 || afterArmor <= 0) return 0;
+  let credited = dealt;
+  const threshold = f32(0.6);
+  if (f32(mitigation) > threshold) {
+    const adjustment = addF32(
+      threshold,
+      multiplyF32(f32(f32(mitigation) - threshold), 0.5),
+    );
+    credited = iround(
+      multiplyF32(
+        raw - ceilToInt(multiplyF32(raw, adjustment)),
+        divideF32(dealt, afterArmor),
+      ),
+    );
+  }
+  return floorToInt(multiplyF32(Math.min(hp, credited), 0.25));
+}
 export const dealtRageCalculation: Calculation = {
   steps: [
     {
       name: "Damage Counted",
       expression:
-        "Auto attack damage after the target's damage reduction and critical hits, before Ward and Mana Shield",
+        "Auto attack damage before shields. Above 60% mitigation, count only half the excess mitigation, round prevented damage up, then apply the original hit’s damage multiplier and round to nearest",
       limit: "at most the target's current Hit Points",
     },
     {
@@ -530,16 +556,16 @@ export const dealtRageCalculation: Calculation = {
     },
   ],
   example: () => {
-    const damage = Math.min(201, 150);
-    const rage = floorToInt(multiplyF32(damage, 0.25));
+    const damage = Math.min(299, 150);
+    const rage = dealtRage(1000, 0.8, 200, 200, 150);
     return {
       given: [
-        "201 auto attack damage before shields",
+        "1,000 raw auto attack damage, 80% mitigation, no critical hit",
         "150 target current Hit Points",
       ],
       result: `${number(rage)} Rage gained`,
       working: [
-        `Damage Counted: smaller of 201 and 150 = ${number(damage)}`,
+        `Damage Counted: The game stores 70% slightly high, so it rounds 700.00006 up to 701 damage prevented. Smaller of 299 and 150 = ${number(damage)}`,
         `Rage Gained: ${number(damage)} × 25% = ${number(rage)}, rounded down`,
       ],
     };

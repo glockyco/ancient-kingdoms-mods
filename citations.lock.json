@@ -855,6 +855,9 @@
     "Combat.cs:DealDamageAt": {
       "span": 0
     },
+    "Combat.cs:GenerateRageOnAttack": {
+      "span": 0
+    },
     "Combat.cs:GenerateRageOnHit": {
       "span": 0
     },
