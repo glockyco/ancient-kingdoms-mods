@@ -1721,7 +1721,7 @@
             {/if}
             {#if isBackpack && data.item.backpack_is_unique}
               <div class={styles.fact}>
-                <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1138-1152 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
+                <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1140-1154 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
                 <dt class={styles.label}>Unique</dt>
                 <dd>Yes</dd>
               </div>

@@ -354,7 +354,7 @@ export function mercenaryResource(cls: string): MercenaryResource {
 
 /** Source: server-scripts/Npc.cs:1929-1940 — a recruiter serves only players at level 10 or higher. */
 export const MERC_MIN_LEVEL = 10;
-/** Source: server-scripts/Experience.cs:maxVeteranLevel, NetworkManagerMMO.cs:892-896 — total veteran points cap at 200. */
+/** Source: server-scripts/Experience.cs:maxVeteranLevel, NetworkManagerMMO.cs:897-901 — total veteran points cap at 200. */
 export const MAX_VETERAN = 200;
 /** Source: server-scripts/UIMercenaries.cs:584 — a player can have ten hired mercenaries. */
 export const MAX_HIRED = 10;
@@ -405,12 +405,12 @@ export function resurrectionPrice(
   );
 }
 
-/** Source: server-scripts/Combat.cs:1604 — the death-save rank is Mathf.RoundToInt(total veteran points ÷ 10). */
+/** Source: server-scripts/Combat.cs:DealDamageAt — the death-save rank is Mathf.RoundToInt(total veteran points ÷ 10). */
 export function deathSaveRank(veteran: number): number {
   return iround(veteran / 10);
 }
 
-/** Source: server-scripts/Combat.cs:1602 — the death save needs an owner at level 50 or higher. */
+/** Source: server-scripts/Combat.cs:DealDamageAt — the death save needs an owner at level 50 or higher. */
 export const DEATH_SAVE_MIN_LEVEL = 50;
 
 /** P(stat >= target), discrete uniform over integers [lo, hi]. Use for base-combat. */

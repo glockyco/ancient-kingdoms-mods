@@ -120,7 +120,7 @@ export function loadMilldennMarket(db: Database.Database): MilldennMarket {
     };
     const stockChance = scenario.listChance(row);
     const entries = goodRows.filter((good) => good.list_id === row.id);
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw — a list draws each entry alike, so an item listed twice comes up twice as often.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance — a list draws each entry alike, so an item listed twice comes up twice as often.
     const multiplicity = new Map<string, number>();
     for (const entry of entries)
       multiplicity.set(entry.id, (multiplicity.get(entry.id) ?? 0) + 1);

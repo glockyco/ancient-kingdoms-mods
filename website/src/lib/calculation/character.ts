@@ -3,12 +3,12 @@ import type { Calculation } from "#lib/types/calculation.ts";
 import { floorToInt, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 
-// Source: server-scripts/Combat.cs:1341-1349,1354-1415 — Mystic Spark calculates Mana from the pre-shield hit, capped by pre-hit Health, before wards and Mana Shield absorb damage.
+// Source: server-scripts/Combat.cs:DealDamageAt — Mystic Spark calculates Mana from the pre-shield hit, capped by pre-hit Health, before wards and Mana Shield absorb damage.
 export function mysticSparkMana(hit = 200, targetHealth = 150): Calculation {
   const eligible = Math.min(hit, targetHealth);
   const mana = floorToInt(multiplyF32(eligible, 0.35));
   return {
-    // Source: server-scripts/Combat.cs:1341-1415 — Mana gain precedes shield absorption, so the visible hit is usable for an unshielded target.
+    // Source: server-scripts/Combat.cs:DealDamageAt — Mana gain precedes shield absorption, so the visible hit is usable for an unshielded target.
     note: "Use a hit on a target without a ward or Mana Shield. They absorb damage after Mystic Spark counts it, so they lower the damage number you see.",
     steps: [
       {

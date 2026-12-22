@@ -413,7 +413,7 @@ export function computeMechanicsSpec(
     const isAreaBuff = skill.skill_type === "area_buff";
 
     if (skill.is_relic && isAreaBuff) {
-      // Source: server-scripts/AreaBuffSkill.cs:38-41 — isRelic uses caster.level.current * 10.
+      // Source: server-scripts/AreaBuffSkill.cs:47-50 — isRelic uses caster.level.current * 10.
       // Relic items can be used by any player class regardless of skill.player_classes;
       // a single "Player" context covers all of them. No merc/pet path: relics are
       // player-only equipment usables.
@@ -430,7 +430,7 @@ export function computeMechanicsSpec(
           // Source: BardSongSkill.cs — Bard songs use the caster's Charisma.
           src = "player_cha";
         } else if (isAreaBuff && skill.is_mercenary_skill) {
-          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,62 — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
+          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,71 — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
           src =
             skill.id === "leadership"
               ? "player_wis_con_cha_half"
@@ -520,7 +520,7 @@ export function computeMechanicsSpec(
       });
     }
     if (hasMonsters) {
-      // Source: server-scripts/Monster.cs:2239-2245; Npc.cs:1314-1320 — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
+      // Source: server-scripts/Monster.cs:2255-2261; Npc.cs:1314-1320 — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
       const model: TimingModel = isSpell ? "monster_spell" : "monster";
       timingPairs.push({ caster: { kind: "monster" }, model });
     }

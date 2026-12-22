@@ -535,7 +535,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:16083-16087, Monster.cs:3486-3498, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:16083-16087, Monster.cs:3502-3514, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.

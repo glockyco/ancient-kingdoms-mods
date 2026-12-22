@@ -79,7 +79,7 @@ internal static class SkillEffectFormatter
         // Only monsters enrage from a passive: DealDamageAt scans monster and NPC skill
         // lists alone, and no NPC carries a skill, so a player passive with the flag
         // changes no damage.
-        // Source: server-scripts/Combat.cs:926-969 (enrage scan and damage bonus, non-spell hits only)
+        // Source: server-scripts/Combat.cs:929-972 (enrage scan and damage bonus, non-spell hits only)
         if (skill.skill_type == "passive" && skill.is_enrage)
             parts.Add("+50% - 75% non-spell dmg below 10% hp");
         if (skill.is_bard_song)
@@ -106,7 +106,7 @@ internal static class SkillEffectFormatter
             parts.Add($"+{FormatPercent(skill.food_and_drink_buff_duration_bonus_per_level)} duration per rank for your food & drink buffs and your mercenaries' food buffs, not festive food");
         if (skill.is_necromancer_reaper_form)
             parts.Add("toggle form");
-        // Source: server-scripts/PlayerSkills.cs:1379-1389; Buff.cs:371-381 — using a toggle stance again ends it, and it has no time limit.
+        // Source: server-scripts/PlayerSkills.cs:1391-1401; Buff.cs:375-385 — using a toggle stance again ends it, and it has no time limit.
         if (skill.is_toggle_stance)
             parts.Add("toggle stance");
         // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.

@@ -73,25 +73,25 @@ internal static class MilldennMarketRules
     public const int CallSecondsMin = 65, CallSecondsMax = 105;
     // Source: server-scripts/AmbientAdventurer.cs:UserCode_CmdBuyMilldennOffer__Int32__Int32__NetworkConnectionToClient — Buying requires a distance of at most 2.4 units.
     public const float BuyRange = 2.4f;
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw — A stock holds 3 through 5 lots.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance — A stock holds 3 through 5 lots.
     public const int StockLotsMin = 3, StockLotsMax = 5;
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw; AmbientAdventurer.cs:TickMarketStall; MilldennMarketStock.cs:AfterSale — A stock lasts 180 through 300 seconds, and a sale removes its lot without restocking.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance; AmbientAdventurer.cs:TickMarketStall; MilldennMarketGoods.cs:AfterSale — A stock lasts 180 through 300 seconds, and a sale removes its lot without restocking.
     public const int StockSecondsMin = 180, StockSecondsMax = 300;
     // Source: server-scripts/MilldennMarketGoods.cs:MakeLot — Prices round up after applying an integer multiplier of 200 through 500 percent.
     public const int PricePercentMin = 200, PricePercentMax = 500;
-    // Source: server-scripts/MilldennMarketGoods.cs:RollFind — The elapsed time starts at 240 seconds and is clamped to 0 through 300 thereafter.
+    // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — The elapsed time starts at 240 seconds and is clamped to 0 through 300 thereafter.
     public const int FindDtFirstSeconds = 240, FindDtMaxSeconds = 300;
-    // Source: server-scripts/MilldennMarketGoods.cs:RollFind — The exponential find roll uses a time constant of 35100 seconds.
+    // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — The exponential find roll uses a time constant of 35100 seconds.
     public const int FindTimeConstantSeconds = 35100;
-    // Source: server-scripts/MilldennMarketGoods.cs:RollFind — The market-only interval ends at 1.25 times the boss find threshold.
+    // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — The market-only interval ends at 1.25 times the boss find threshold.
     public const double MarketFindFactor = 1.25;
-    // Source: server-scripts/MilldennMarketGoods.cs:RollFind — The lowest 5% of the boss find interval offers a dungeon find when that list has items.
+    // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — The lowest 5% of the boss find interval offers a dungeon find when that list has items.
     public const double DungeonFindShare = 0.05;
     // Source: server-scripts/MilldennMarketGoods.cs:MakeLot — A dungeon find costs 20 times the item's price.
     public const int DungeonFindPriceMultiplier = 20;
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw — A find takes the equipment category, so that stock has no equipment shelf lot.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance — A find takes the equipment category, so that stock has no equipment shelf lot.
     public const int FindBlocksCategory = 4;
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw — Epic equipment is offered only as a stock's first lot.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance — Epic equipment is offered only as a stock's first lot.
     public const int FirstLotOnlyShelf = 7;
     // Source: server-scripts/MilldennMarketGoods.cs:Pick — Item selection keeps the previous five picks for the stall.
     public const int RecentCount = 5;
@@ -102,7 +102,7 @@ internal static class MilldennMarketRules
         9 => 7,
         _ => System.Math.Min(index, 4),
     };
-    // Source: server-scripts/MilldennMarketGoods.cs:Draw — Every find list uses category 5.
+    // Source: server-scripts/MilldennMarketGoods.cs:Advance — Every find list uses category 5.
     public const int FindCategory = 5;
     // Source: server-scripts/MilldennMarketGoods.cs:MakeLot — Category supplies the inclusive range before the item's stack cap.
     public static (int Min, int Max) QuantityRange(int category) => category switch

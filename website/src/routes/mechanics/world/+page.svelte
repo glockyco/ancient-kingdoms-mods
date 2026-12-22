@@ -68,7 +68,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:1020; Skills.cs:2039; Monster.cs:3344,3370 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
+      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:1034; Skills.cs:2039; Monster.cs:3360,3386 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
       <p>
         <span class="block">
           Each player in the world after the first, up to four more, makes
@@ -82,11 +82,8 @@
           Experience and reputation from kills stay the same.
         </span>
       </p>
-      <!-- Source: server-scripts/Database.cs:CanCreateHardcoreCharacter — Hardcore unlocks when a saved character is level 50 or Hardcore. -->
-      <p>
-        The Hardcore option unlocks once one of your characters reaches level
-        50, or once you have a Hardcore character.
-      </p>
+      <!-- Source: server-scripts/UICharacterEditor.cs:573 — The Hardcore toggle is enabled for new characters. -->
+      <p>You can choose Hardcore for your first character.</p>
       <!-- Source: server-scripts/Player.cs:4651-4658,12319-12322 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block">
@@ -128,7 +125,7 @@
           places and entrances.
         </span>
       </p>
-      <!-- Source: server-scripts/Monster.cs:1382-1388,2416-2419 — some monsters only spawn within their configured in-game hour window. -->
+      <!-- Source: server-scripts/Monster.cs:1398-1404,2432-2435 — some monsters only spawn within their configured in-game hour window. -->
       <p>
         <span class="block">
           Some monsters appear only during specific in-game hours.
@@ -139,7 +136,7 @@
           </MechanicsLink> for their timing rules.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMap.cs:204-218,488-496 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
+      <!-- Source: server-scripts/UIMap.cs:207-221,491-499 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
       <p>
         <span class="block">
           <a href="/zones/temple_of_valaark" class="reference-link">
@@ -173,7 +170,7 @@
           Your notes appear on that zone's local map, not the world map.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMapNotesController.cs:133-145 and server-scripts/UIMap.cs:204-218 — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
+      <!-- Source: server-scripts/UIMapNotesController.cs:133-145 and server-scripts/UIMap.cs:207-221 — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
       <p>Temple of Valaark has no map notes.</p>
     </Card.Content>
   </Card.Root>
@@ -209,7 +206,7 @@
       <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
       <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget — a bind scroll is refused in a dungeon. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:1484-1488 — a bind spell is refused in a dungeon. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:1496-1500 — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block">
           <a href="/items/scroll_of_binding" class="reference-link">

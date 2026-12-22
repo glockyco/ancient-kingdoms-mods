@@ -184,10 +184,10 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
-// Source: server-scripts/ScriptableSkill.cs:414-429 — name, level, costs, range, cast time and cooldown use the selected skill level.
-// Source: server-scripts/DamageSkill.cs:74-96 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
+// Source: server-scripts/ScriptableSkill.cs:443-459 — name, level, costs, range, cast time and cooldown use the selected skill level.
+// Source: server-scripts/DamageSkill.cs:77-100 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
 // Source: server-scripts/BonusSkill.cs:85-116 — bonus tokens use signed attributes and absolute stat magnitudes.
-// Source: server-scripts/BuffSkill.cs:298-332 — Charisma-scaled buff tooltips include player-specific bonuses.
+// Source: server-scripts/BuffSkill.cs:308-338 — Charisma-scaled buff tooltips include player-specific bonuses.
 // Source: server-scripts/PassiveSkill.cs:65-90 — passive percentage tokens use percentage points.
 // Source: server-scripts/NecromancerBloodPactSkill.cs:64-66 — health and mana percentages take their percent sign from the template.
 // Source: server-scripts/NecromancerDeathBloomSkill.cs:61-82 — health and healing percentage tokens supply their own percent sign.
@@ -288,7 +288,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
   let text = template
     .replaceAll("{CASTTIME} cast", castText)
     .replaceAll("{CASTTIME}", castText);
-  // Source: server-scripts/ScriptableSkill.cs:363-371 — resource-cost tooltips pad the range token.
+  // Source: server-scripts/ScriptableSkill.cs:377-385 — resource-cost tooltips pad the range token.
   if (/\{(?:MANACOSTS|ENERGYCOSTS)\}/.test(text)) {
     text = text.replace(/(\S)(\{CASTRANGE\})/g, "$1 $2");
   }
@@ -402,7 +402,7 @@ export const load: PageServerLoad = async ({
           `SELECT id, name, cooldown, cooldown_category, scroll_instant_use FROM items WHERE id IN (${scrollItemIds.map(() => "?").join(",")}) ORDER BY name`,
           scrollItemIds,
         );
-  // Source: server-scripts/PlayerInventory.cs:606-630 — only instant-use scrolls bypass the 1-second cast.
+  // Source: server-scripts/PlayerInventory.cs:608-632 — only instant-use scrolls bypass the 1-second cast.
   const scrollCastTime =
     scrollItems.length > 0 &&
     scrollItems.every((item) => item.scroll_instant_use)

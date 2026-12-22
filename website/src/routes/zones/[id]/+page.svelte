@@ -1071,7 +1071,7 @@
         </a>
       </div>
       <div class="space-y-3 rounded-md border bg-muted/30 p-4">
-        <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,RollFind — random shelf goods at 200 to 500 percent of the buy price, and rare boss equipment and market-only items. -->
+        <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,MakeLot — random shelf goods at 200 to 500 percent of the buy price, and rare boss equipment and market-only items. -->
         <p class="text-muted-foreground">
           Traders around the fountain in Milldenn sell random goods at {formatNumber(
             data.market.priceMultiplier.min,

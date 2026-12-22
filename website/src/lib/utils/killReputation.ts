@@ -49,8 +49,8 @@ interface NpcKillReputationInput {
  * Reputation changed per kill for a monster, formatted as a range across its
  * spawn levels (level_min..level_max).
  *
- * Source: server-scripts/Monster.cs:701-727 (formula),
- * 3449-3461 and 3486-3498 (party/solo reward application).
+ * Source: server-scripts/Monster.cs:714-740 (formula),
+ * 3465-3477 and 3502-3514 (party/solo reward application).
  * Improve adds (level.current + Mathf.RoundToInt(maxHealth / 2000)) *
  * (boss 20 / elite 10 / normal 1), where maxHealth excludes the multiplayer
  * health bonus; decrease subtracts level.current *

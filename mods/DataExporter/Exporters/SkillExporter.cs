@@ -258,7 +258,7 @@ public class SkillExporter : BaseExporter
         skillData.can_buff_others = targetBuffSkill.canBuffOthers;
         skillData.is_double_exp_spell = targetBuffSkill.isDoubleExpSpell;
         skillData.also_buff_active_pet = targetBuffSkill.alsoBuffActivePet;
-        // Source: server-scripts/TargetBuffSkill.cs:isToggleStance; Buff.cs:371-381; PlayerSkills.cs:1379-1389 — a toggle stance has no time limit and ends when used again.
+        // Source: server-scripts/TargetBuffSkill.cs:isToggleStance; Buff.cs:375-385; PlayerSkills.cs:1391-1401 — a toggle stance has no time limit and ends when used again.
         skillData.is_toggle_stance = targetBuffSkill.isToggleStance;
     }
 

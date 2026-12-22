@@ -655,7 +655,7 @@
           {/if}
         </dl>
         {#if losesVeteranPoints}
-          <!-- Source: server-scripts/PlayerSkills.cs:2525-2535,2593-2637,3255-3258,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
+          <!-- Source: server-scripts/PlayerSkills.cs:2537-2547,2605-2649,3267-3270,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
           <GameBugNote id="veteran-points">
             Each rank costs {formatNumber(skill.required_skill_points)} veteran points,
             but the game counts it as 1 point toward your Veteran Level and the next

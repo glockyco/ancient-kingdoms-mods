@@ -10,7 +10,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/NecromancerReaperFormSkill.cs:31-42; server-scripts/Buff.cs:371-381 — applying an active form removes it and its timer stays positive while active. -->
+<!-- Source: server-scripts/NecromancerReaperFormSkill.cs:31-42; server-scripts/Buff.cs:375-385 — applying an active form removes it and its timer stays positive while active. -->
 <div class="space-y-2">
   <h3 class="font-semibold">Reaper Form</h3>
   <p class="text-muted-foreground">The form has no time limit.</p>
@@ -39,7 +39,7 @@
     </p>
     <RoundingDefinition />
   {/if}
-  <!-- Source: server-scripts/NetworkManagerMMO.cs:146 — UpdateEnergies repeats every 1 second. -->
+  <!-- Source: server-scripts/NetworkManagerMMO.cs:151 — UpdateEnergies repeats every 1 second. -->
   <!-- Source: server-scripts/Skills.cs:251-260 — recovery ticks skip BreakMezz for NecromancerReaperFormSkill. -->
   <!-- Source: server-scripts/Skills.cs:251-279,1749-1768 — the self-drain has no low-health guard and can kill the caster. -->
   <p class="text-muted-foreground">
@@ -55,7 +55,7 @@
     it from your buff bar, mount{skill.remain_after_death ? "." : ", or die."}
     {#if skill.remain_after_death}The form survives death.{/if}
   </p>
-  <!-- Source: server-scripts/NetworkManagerMMO.cs:803 — restores NecromancerReaperFormSkill when saved remaining time is positive. -->
+  <!-- Source: server-scripts/NetworkManagerMMO.cs:808 — restores NecromancerReaperFormSkill when saved remaining time is positive. -->
   <p class="text-muted-foreground">
     The form persists when you log out and back in.
   </p>

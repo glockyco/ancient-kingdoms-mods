@@ -419,7 +419,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-62; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -502,7 +502,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:279-296,523-586; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,33-62; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,

@@ -86,8 +86,8 @@
   );
 
   // Source: server-scripts/EventAltar.cs:205-217; server-scripts/DefaultEvent.cs:200-213 — altar activation starts the event that spawns each wave.
-  // Source: server-scripts/Monster.cs:838-849,2405-2425 — summonable monsters start hidden and wait for readiness.
-  // Source: server-scripts/Monster.cs:3206-3215 — a slain monster can spawn its configured placeholder.
+  // Source: server-scripts/Monster.cs:854-865,2421-2441 — summonable monsters start hidden and wait for readiness.
+  // Source: server-scripts/Monster.cs:3222-3231 — a slain monster can spawn its configured placeholder.
   function requirementText(target: SlayerTarget): string {
     if (target.spawn_type === "altar") {
       const wave =

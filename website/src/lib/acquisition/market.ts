@@ -49,8 +49,8 @@ function shelfInclusion(
   return inclusion;
 }
 
-// Source: server-scripts/MilldennMarketGoods.cs:RollFind — the finds share one time-dependent roll with successive thresholds, and the lowest 5% of the boss interval offers a dungeon find when that list has items.
-// Source: server-scripts/MilldennMarketGoods.cs:Draw — a restock holds 3 to 5 lots: a find first, then weighted shelves of unused categories. A find uses up the equipment category, and epic equipment is offered only as the first lot.
+// Source: server-scripts/MilldennMarketGoods.cs:TryOffer — the finds share one time-dependent roll with successive thresholds, and the lowest 5% of the boss interval offers a dungeon find when that list has items.
+// Source: server-scripts/MilldennMarketGoods.cs:Advance — a restock holds 3 to 5 lots: a find first, then weighted shelves of unused categories. A find uses up the equipment category, and epic equipment is offered only as the first lot.
 export function marketDrawScenario(
   definition: DataRow,
   lists: readonly DataRow[],

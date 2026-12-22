@@ -124,7 +124,7 @@
           data.stalls.filter((stall) => stall.alwaysStaffed).length,
         )} always have one.
       </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw; server-scripts/MilldennMarketStock.cs:AfterSale; server-scripts/AmbientAdventurer.cs:TickMarketStall,OnInteract — a restock holds 3 to 5 lots and lasts 180 to 300 seconds, a sale removes only its lot, and interacting with a trader opens its stall. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:Advance; server-scripts/MilldennMarketGoods.cs:AfterSale; server-scripts/AmbientAdventurer.cs:TickMarketStall,OnInteract — a restock holds 3 to 5 lots and lasts 180 to 300 seconds, a sale removes only its lot, and interacting with a trader opens its stall. -->
       <p>
         Each trader offers {proseRange(data.stockLots)} lots at once, each one item
         or a small stack. Talk to a trader to see and buy them. Every {proseRange(
@@ -132,7 +132,7 @@
         )} minutes the trader restocks with new lots. A lot you buy stays gone until
         then.
       </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw — gold = ceil(buyPrice * quantity * Range(200, 501) / 100). -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:Advance — gold = ceil(buyPrice * quantity * Range(200, 501) / 100). -->
       <p>
         A lot costs {formatNumber(data.priceMultiplier.min)} to {formatNumber(
           data.priceMultiplier.max,
@@ -204,7 +204,7 @@
         {/if}
       </div>
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:RollFind,Draw — a time-based roll can start a restock with boss equipment, dungeon equipment or a market-only item, and that restock has no equipment shelf lot. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer — a time-based roll can start a restock with boss equipment, dungeon equipment or a market-only item, and that restock has no equipment shelf lot. -->
       <section id="rare-finds" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
         <p>Now and then a restock starts with a rare find.</p>
@@ -223,7 +223,7 @@
         {/each}
       </section>
 
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:Draw,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
+      <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,Category — the other lots come from weighted shelves, at most one per group, the four equipment shelves forming one group, and epic equipment only as the first lot. -->
       <section id="shelves" class="space-y-4">
         <h2 class="text-base font-semibold text-foreground">Shelves</h2>
         <p>The other lots come from different shelves.</p>

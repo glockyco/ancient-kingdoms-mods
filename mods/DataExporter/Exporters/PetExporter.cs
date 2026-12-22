@@ -172,7 +172,7 @@ public class PetExporter : BaseExporter
 
             // Combat applies GameManager.invulWarriorSkill to a Warrior or Rogue
             // mercenary on a lethal hit, so it is an innate skill of both.
-            // Source: server-scripts/Combat.cs:1602-1618,1616-1627
+            // Source: server-scripts/Combat.cs:DealDamageAt
             if (pet.isMercenary && (pet.typeMonster == "Warrior" || pet.typeMonster == "Rogue"))
             {
                 var invulSkill = Il2Cpp.GameManager.singleton?.invulWarriorSkill;
