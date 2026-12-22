@@ -5606,6 +5606,10 @@
     "Skills.cs:hasDoubleExp": {
       "span": 0
     },
+    "SpectralGoblet.cs:66-74": {
+      "sha256": "a4c0e068c264645b3929b13a914807fd73ae193e408b83b7a62337cb716c897a",
+      "span": 9
+    },
     "Strength.cs:15-17": {
       "sha256": "5540467264dbd3ebfd8a8568de76cb9d1c02816f3b93ae7c621f44ff4a373342",
       "span": 3

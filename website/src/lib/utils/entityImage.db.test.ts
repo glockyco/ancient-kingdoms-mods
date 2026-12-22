@@ -10,6 +10,27 @@ interface VisualAssetRow {
 }
 
 describe("entityImageUrl database integration", () => {
+  test("every published monster has a primary sprite", () => {
+    const db = new Database("data/compendium.db", { readonly: true });
+    try {
+      const missing = db
+        .prepare(
+          `
+        SELECT m.id FROM monsters m
+        WHERE NOT EXISTS (
+          SELECT 1 FROM visual_assets v
+          WHERE v.domain = 'monster' AND v.entity_id = m.id AND v.kind = 'primary'
+        )
+        ORDER BY m.id
+      `,
+        )
+        .all();
+      expect(missing).toEqual([]);
+    } finally {
+      db.close();
+    }
+  });
+
   test("matches every published visual asset path", () => {
     const db = new Database("data/compendium.db", { readonly: true });
     try {

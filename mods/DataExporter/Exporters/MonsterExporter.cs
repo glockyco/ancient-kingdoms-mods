@@ -70,7 +70,18 @@ public class MonsterExporter : BaseExporter
             var visualSource = SelectEntityVisualSource(
                 canonical.gameObject,
                 sceneVisualSource?.gameObject);
-            ExportEntitySprite("monster", name, "Monster.gameObject", visualSource);
+            // Source: server-scripts/SpectralGoblet.cs:66-74 — the goblet has a dedicated cup renderer alongside its spell effects.
+            var goblet = visualSource != null ? visualSource.GetComponent<Il2Cpp.SpectralGoblet>() : null;
+            if (goblet != null)
+            {
+                if (VisualAssets != null && VisualAssets.ExportRendererSprite(
+                    "monster", name, "primary", "SpectralGoblet.cup", goblet.cup) == null)
+                    throw new System.InvalidOperationException($"{name}: missing SpectralGoblet.cup sprite");
+            }
+            else
+            {
+                ExportEntitySprite("monster", name, "Monster.gameObject", visualSource);
+            }
             VisualAssets?.ExportSprite(
                 "monster",
                 name,

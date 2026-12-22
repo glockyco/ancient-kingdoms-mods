@@ -54,9 +54,9 @@ public abstract class BaseExporter
     /// <summary>
     /// Exports the primary sprite from the source the object's structure names.
     ///
-    /// A layered creature holds its renderers under a Front child. Every other
-    /// entity holds one SpriteRenderer on the root. No monster or NPC holds both,
-    /// so the structure decides the source. Deciding it on a populated sprite or
+    /// A layered creature holds its renderers under a Front child. A standard
+    /// single-sprite entity holds a SpriteRenderer on the root. Callers handle
+    /// dedicated renderers separately. Deciding on a populated sprite or
     /// an active object instead made the choice depend on the moment of export.
     /// </summary>
     protected void ExportEntitySprite(
