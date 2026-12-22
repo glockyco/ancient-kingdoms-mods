@@ -119,6 +119,14 @@ describe("judged relevance", () => {
     expect(seasonal.filter((judged) => !passed.has(judged))).toEqual([]);
   });
 
+  test("Hardcore search covers permanent death without the obsolete unlock", () => {
+    const modes = docs.find(
+      (doc) => doc.kind === "guide_topic" && doc.id === "world.game-modes",
+    );
+    expect(modes?.content).toMatch(/permanent death/i);
+    expect(modes?.content).not.toMatch(/level[- ]?50|saved characters/i);
+  });
+
   test("every guide article title returns its own section first three", () => {
     const articles = db
       .prepare("SELECT id, title FROM game_guide_articles")

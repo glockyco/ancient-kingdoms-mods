@@ -82,8 +82,6 @@
           Experience and reputation from kills stay the same.
         </span>
       </p>
-      <!-- Source: server-scripts/UICharacterEditor.cs:573 — The Hardcore toggle is enabled for new characters. -->
-      <p>You can choose Hardcore for your first character.</p>
       <!-- Source: server-scripts/Player.cs:4651-4658,12319-12322 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block">

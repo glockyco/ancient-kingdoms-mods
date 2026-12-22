@@ -8,6 +8,8 @@
  */
 export interface GuideCoverage {
   readonly href: string;
+  /** Use reviewed search terms when the original guide contradicts the game. */
+  readonly searchText?: string;
   readonly reviewedBodySha256: string;
 }
 
@@ -363,6 +365,9 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
       "633139e46be96c127a9c84b20390270768c6765167488eddb4bd7fa950a90d37",
   },
   "world.game-modes": {
+    // Source: server-scripts/UICharacterEditor.cs:573 — Hardcore is enabled despite the guide’s level-50 requirement. Recheck on guide changes.
+    searchText:
+      "Single Player local world Multiplayer Online server list Multiplayer LAN host join IP address character selection Hardcore permanent death deletion respawn bind point",
     href: "/mechanics/world#game-modes",
     reviewedBodySha256:
       "9db9793eb71b326427fa45e6716a78482cd78761546809cde79e60a0f6b6aef0",
