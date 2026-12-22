@@ -73,6 +73,8 @@ internal static class SkillEffectFormatter
                 parts.Add($"channeled over {skill.channel_pulses} pulses");
             FormatHealing(skill, notes, parts);
         }
+        if (skill.armor_penetration > 0)
+            parts.Add($"ignores {FormatPercent(skill.armor_penetration)} of target AC");
         FormatCrowdControl(skill, castByMonsters, parts);
         FormatSummons(skill, parts);
 
@@ -433,8 +435,6 @@ internal static class SkillEffectFormatter
         // Source: server-scripts/Skills.cs:hasDoubleExp; Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32,UserCode_CmdCraftAugment__NetworkIdentity__String__String — double XP covers kills, gathering, fishing, crafting, cooking, alchemy, scribing and augmentation.
         if (skill.is_double_exp_spell)
             parts.Add("2× XP from kills, gathering, fishing, crafting, cooking, alchemy, scribing & augmentation");
-        if (skill.armor_penetration > 0)
-            parts.Add($"ignores {FormatPercent(skill.armor_penetration)} of target AC");
         if (skill.is_dispel)
             parts.Add("dispels buffs");
         if (skill.is_cleanse)

@@ -798,11 +798,6 @@ function formatBuffDebuffStats(
       "2× XP from kills, gathering, fishing, crafting, cooking, alchemy, scribing & augmentation",
     );
   }
-  // Source: server-scripts/Combat.cs:DealDamageAt — armor penetration reduces the target's effective AC.
-  if (skill.armor_penetration)
-    parts.push(
-      `ignores ${formatPercent(skill.armor_penetration)} of target AC`,
-    );
   if (skill.is_dispel) parts.push("dispels buffs");
   // Source: server-scripts/TargetBuffSkill.cs:156-181 (HasMatchingCleanseDebuff) — cleanse matches on the skill's own debuff type flags
   if (skill.is_cleanse) {
@@ -1281,6 +1276,11 @@ export function formatSkillEffect(
     parts.push(...formatHealing(skill, options, notes));
   }
 
+  // Source: server-scripts/Combat.cs:DealDamageAt — armor penetration reduces the target's effective AC.
+  if (skill.armor_penetration)
+    parts.push(
+      `ignores ${formatPercent(skill.armor_penetration)} of target AC`,
+    );
   // 3. Crowd control
   parts.push(...formatCrowdControl(skill, options));
 

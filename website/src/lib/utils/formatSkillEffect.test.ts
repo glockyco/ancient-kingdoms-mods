@@ -21,6 +21,20 @@ describe("formatSkillEffect movement debuffs", () => {
 });
 
 describe("formatSkillEffect damage", () => {
+  it.each([0.15, 0.3])(
+    "shows armor penetration on a physical attack without a buff",
+    (armor_penetration) => {
+      const effect = formatSkillEffect({
+        skill_type: "target_damage",
+        damage_type: "Physical",
+        damage: { base_value: 12, bonus_per_level: 12 },
+        armor_penetration,
+      });
+      expect(effect).toContain(
+        `ignores ${armor_penetration * 100}% of target AC`,
+      );
+    },
+  );
   it("multiplies the caster's stats and the listed damage together", () => {
     // Dying Grasp: TargetDamageSkill adds Spell Power to 400, then multiplies the sum by 200%.
     expect(
