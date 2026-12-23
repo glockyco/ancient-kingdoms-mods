@@ -1,6 +1,6 @@
 # Profession guide review for 0.10.8.0
 
-Reviewed the local production build through b797c9f8. These measurements describe the current export. Tests should use the current projection when checking inventory size.
+The first four guides were reviewed through b797c9f8. These measurements describe the current export. Tests should use the current projection when checking inventory size.
 
 | Guide | First section heading on phone | Phone screens | Desktop screens |
 | --- | ---: | ---: | ---: |
@@ -23,3 +23,21 @@ Keep the payoff, controls, live results and labeled graph together. Preserve exa
 ## Verification
 
 The focused suite passed 39 tests across nine files. The metadata test compares both database engines with the export. Project lint, checks, citations and build passed. The browser checks in website/scripts/check-preview.mjs cover the calculator defaults and interactions. Repeat visual review when changing the shared layout or curve.
+
+## Remaining guides
+
+Checked against the same export. Use the existing acquisition model and recipe definitions for sources and providers. The inventories are derived on read. Only Exploring and Lore Keeping use the exported completion denominator.
+
+- Herbalism covers 19 plants and 396 placements. The 21 Twilight Forest Lily placements split into 1 fixed yield, 16 yielding 1–2, 3 yielding 1–3 and 1 yielding 1–4. Bellflower retains all four recipes, four quests and its seller. Checked focus, Escape, hover and direct links on touch.
+- Hunter covers six targets. The slider reaches levels 3 and 51. The bonus to above-Normal drops caps at 50 percentage points.
+- Cooking has 40 recipes. Dragonbait Stew uses one Ember Prawn and one Firecoil Worm and identifies the Valaark interaction. Alchemy has 46 recipes. Cold Resistance Potion needs two Frostheart and one Mossback Perch and gives +50 for ten minutes. Checked the unlock token and provider links. World providers belong to the exact recipe. Home capabilities carry no coordinates.
+- Scroll Mastery separates ten craftable scrolls, four with no recipe and four repair tools. Checked rank 20, reset and the distinction between home and world providers.
+- Adventuring lists 31 quests. Shadowhunter Skarr awards 500 gold and 180,000 XP. Checked the UTC queue day, the separate 24-hour character cooldown, class rewards and vendor prices.
+- Treasure Hunter lists 140 monster sources for Random Map. Each of eight clues has a 12.5% share. The Red Scabbard quest supplies the ninth map. Its dig link opens Everfrost. The relic filter narrows 28 chest outcomes to seven and clears back to 28. The per-opening calculation keeps the chest reward limit and repeated rolls.
+- Exploring counts 47 discoveries including five cities at 10 XP, ten wilderness areas at 25 XP and 32 dungeons at 150 XP. All 45 mapped areas have distinct links centered on their exported boundaries in the existing subZones layer. Fourteen transforms lie outside their bounds. Temple of Valaark and The Northern Halls of Valaark have no bounds. Both remain discoverable in the checklist. Checked filtering, reload and map navigation.
+- Lore Keeping counts all 17 book items. Six drop directly, one comes from a quest and ten combine 36 components. Compared the expanded list with the acquisition projection, including 245 monster entries, the quest and 39 item map actions. The Vigil of Valaark pieces have no public geometry.
+## Final browser review
+
+On the local production build, all 13 guide URLs and the index returned 200 and had descriptions. Tested dark Chromium at 390×844 and 1440×900, both with and without JavaScript. No document overflow in 56 visits. The longest hydrated guide measured 5.76 phone screens (Treasure Hunter) and 3.70 desktop screens (Herbalism). The lowest first section heading was at 563 px on mobile. Clicked both directions between Fishing and Cooking, and between Herbalism and Alchemy. Also sampled the new guides at 360×800 in light mode and 768×1024 in dark mode during development.
+
+The website suite passed 1,770 tests. Project checks, lint, citation validation and the production build passed. Combat and Inventory still need their separate reading-order pass.
