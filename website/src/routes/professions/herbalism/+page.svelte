@@ -139,7 +139,8 @@
       { id: "uses", label: "Uses" },
     ]}
   >
-    Herbalism improves harvest success and opens higher tiers. Gather plants for <a
+    Tier I plants always yield something. At 10% Herbalism, you can attempt all
+    five tiers. Use the harvest in <a
       class="reference-link"
       href="/professions/alchemy"
     >
@@ -155,16 +156,17 @@
     <!-- Source: server-scripts/GatherItem.cs:214-256,352-375 — a growing plant is not ready and a low-skill attempt is refused. -->
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
     <p class="text-muted-foreground">
-      Wait for the plant to mature. It starts regrowing when you attempt to
-      harvest it with enough inventory space and at least a 10% success chance,
-      even if you gather nothing.
+      Even a failed harvest starts the regrowth timer. You need inventory space
+      and at least a 10% success chance to try.
     </p>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->
     <p class="text-muted-foreground">
-      Each plant you gather also counts toward
-      <a href="/mechanics/regional-events#regions" class="reference-link">
-        The Apothecaries' Call
-      </a> while that regional event runs in your region.
+      During <a
+        class="reference-link"
+        href="/mechanics/regional-events#regions"
+      >
+        The Apothecaries’ Call
+      </a>, gather plants in the event region to help meet the goal.
     </p>
   </section>
 

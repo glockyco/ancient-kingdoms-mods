@@ -47,39 +47,22 @@
       { id: "quests", label: "Quests" },
     ]}
   >
-    Raise Alchemy to brew harder potions and lose fewer ingredients to failed
-    attempts. Find materials through <a
-      class="reference-link"
-      href="/professions/fishing"
-    >
-      Fishing
-    </a>
-    and <a class="reference-link" href="/professions/herbalism">Herbalism</a>.
+    A Tier II potion has a 40% chance to succeed at 0% Alchemy. At 30% Alchemy
+    it always succeeds.
   </ProfessionHeader>
   <section
     id="how-it-works"
     class="max-w-2xl space-y-3 text-sm leading-relaxed"
   >
-    <h2 class="text-xl font-semibold">Learning and brewing recipes</h2>
+    <h2 class="text-xl font-semibold">Learning and brewing potions</h2>
     <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
     <p class="text-muted-foreground">
-      <span class="block">
-        Learning a new potion recipe consumes one recipe item.
-      </span>
-      <span class="block">
-        A recipe you already know cannot be learned again.
-      </span>
+      Learning a potion consumes one copy of its recipe.
     </p>
     <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
     <p class="text-muted-foreground">
-      <span class="block">
-        Brewing requires a learned recipe, room for the potion, and at least a
-        10% success chance.
-      </span>
-      <span class="block">
-        You spend ingredients before you know whether the brew succeeds.
-      </span>
-      <span class="block">A failed brew does not return them.</span>
+      At an alchemy table, you need room for the potion and at least a 10%
+      chance of success. A failed brew costs all the ingredients.
     </p>
   </section>
 

@@ -38,39 +38,32 @@
       { id: "locations", label: "Ovens" },
     ]}
   >
-    Raise Cooking to bake more dishes and improve your success with food. Find
-    ingredients through <a class="reference-link" href="/professions/fishing">
-      Fishing
-    </a>
-    and <a class="reference-link" href="/professions/herbalism">Herbalism</a>.
+    Tier I dishes never burn. At 30% Cooking, Tier II dishes are guaranteed too.
   </ProfessionHeader>
   <section
     id="how-it-works"
     class="max-w-2xl space-y-3 text-sm leading-relaxed"
   >
-    <h2 class="text-xl font-semibold">Baking and food buffs</h2>
+    <h2 class="text-xl font-semibold">Cooking at an oven</h2>
     <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
     <p class="text-muted-foreground">
-      <span class="block">Baking needs room for the food.</span>
-      <span class="block">
-        You spend ingredients before you know whether baking succeeds.
-      </span>
-      <span class="block">
-        A failed bake shows burned food in the oven, but gives you no food.
-      </span>
+      Leave room in your inventory for the finished dish. If it burns, you lose
+      all the ingredients.
     </p>
     <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
     <p class="text-muted-foreground">
-      Eating food replaces an active food buff in the same category instead of
-      stacking with it.
+      You can have a food buff and a drink buff at the same time. Eating a
+      second dish in the same category replaces the first buff.
     </p>
-    <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
+    <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking,NearActivity; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
     <p class="text-muted-foreground">
-      Cooking one of a city's listed dishes at an oven there counts toward that
-      city's
-      <a href="/mechanics/regional-events#invasions" class="reference-link">
-        cooking request
-      </a> while that regional event runs.
+      For a <a
+        class="reference-link"
+        href="/mechanics/regional-events#invasions"
+      >
+        city cooking request
+      </a>, bake a listed dish in the requesting city. Stay within 2.5 yd of the
+      oven.
     </p>
   </section>
 

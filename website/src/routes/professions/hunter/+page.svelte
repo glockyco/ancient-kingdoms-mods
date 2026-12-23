@@ -81,42 +81,38 @@
       { id: "targets", label: "Targets" },
     ]}
   >
-    Hunt journal creatures to improve your chances of finding items above Normal
-    quality. Bosses and elites train <a
+    Every 10% Hunting adds 5 percentage points to the drop chance of
+    above-Normal items on hunt targets. For bosses and elites, see <a
       class="reference-link"
       href="/professions/slayer"
     >
       Slayer
-    </a> instead.
+    </a>.
   </ProfessionHeader>
   <section
     id="how-it-works"
     class="max-w-2xl space-y-3 text-sm leading-relaxed"
   >
-    <h2 class="text-xl font-semibold">Discovering hunt targets</h2>
+    <h2 class="text-xl font-semibold">Hunting credit</h2>
     <!-- Source: server-scripts/Monster.cs:3283-3297 — only isHunt kills record Hunting and can improve the skill. -->
+    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
     <p class="text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
-      The first credited kill adds the creature to your Hunting journal. Further kills
-      update its count. The player with the most aggro gets the Hunting skill roll.
+      Your first credited kill adds the animal to your journal. The player with
+      the most aggro gets the chance to gain Hunting skill.
     </p>
     <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
     <p class="text-muted-foreground">
-      <span class="block">
-        Against non-boss Hunting-journal creatures, each 10% Hunting adds 5
-        percentage points to the drop chance of items above Normal quality.
-      </span>
-      <span class="block">
-        This bonus applies before Realm Strength. Normal-quality drops get no
-        bonus.
-      </span>
+      At 20% Hunting, a 3% drop becomes 13% before Realm Strength applies.
+      Normal items get no bonus.
     </p>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
     <p class="text-muted-foreground">
-      Each animal you help kill counts toward
-      <a href="/mechanics/regional-events#regions" class="reference-link">
+      During <a
+        class="reference-link"
+        href="/mechanics/regional-events#regions"
+      >
         A Regional Hunt
-      </a> when that regional event asks for that animal.
+      </a>, everyone who helps kill the requested animal gets event credit.
     </p>
   </section>
 

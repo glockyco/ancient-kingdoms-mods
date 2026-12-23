@@ -5208,6 +5208,9 @@
     "RegionalEvents.cs:GrantInvasionReputation": {
       "span": 0
     },
+    "RegionalEvents.cs:NearActivity": {
+      "span": 0
+    },
     "RegionalEvents.cs:Record": {
       "span": 0
     },
