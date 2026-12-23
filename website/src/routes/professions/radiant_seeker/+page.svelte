@@ -56,7 +56,7 @@
   path="/professions/radiant_seeker"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },

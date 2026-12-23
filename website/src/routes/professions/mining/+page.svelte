@@ -104,7 +104,7 @@
   path="/professions/mining"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -206,8 +206,10 @@
     </p>
   </section>
 
-  <section id="pickaxes" class="space-y-4">
-    <h2 class="text-xl font-semibold">Pickaxes</h2>
+  <details id="pickaxes" class="space-y-4 border-t pt-3">
+    <summary class="cursor-pointer py-2 text-xl font-semibold">
+      Pickaxes ({formatNumber(data.pickaxes.length)})
+    </summary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       You need 40% Mining to use a Rusty Pickaxe on a Tier V node. A Draconium
       Pickaxe works at any skill.
@@ -259,7 +261,7 @@
         </tbody>
       </table>
     </ScrollRegion>
-  </section>
+  </details>
 
   <section id="calculator" class="space-y-4">
     <h2 class="text-xl font-semibold">Success by Skill</h2>
@@ -446,11 +448,13 @@
     </ScrollRegion>
   </section>
 
-  <section id="where" class="space-y-4">
-    <h2 class="text-xl font-semibold">Where to Mine</h2>
+  <details id="where" class="space-y-4 border-t pt-3">
+    <summary class="cursor-pointer py-2 text-xl font-semibold">
+      Where to Mine
+    </summary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      There are {formatNumber(data.totalNodes)} nodes. Each ore is in two to four
-      zones.
+      Compare {formatNumber(data.totalNodes)} mining nodes by zone. Select a map link
+      to find the ore.
     </p>
     <div class="space-y-5">
       {#each data.ores as ore (ore.id)}
@@ -483,7 +487,7 @@
         </div>
       {/each}
     </div>
-  </section>
+  </details>
 
   <section id="gems" class="space-y-4">
     <h2 class="text-xl font-semibold">Bonus Gems</h2>
@@ -526,8 +530,10 @@
     </details>
   </section>
 
-  <section id="uses" class="space-y-4">
-    <h2 class="text-xl font-semibold">What Ore Is For</h2>
+  <details id="uses" class="space-y-4 border-t pt-3">
+    <summary class="cursor-pointer py-2 text-xl font-semibold">
+      What Ore Is For
+    </summary>
     <ul class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
       {#each data.ores as ore (ore.id)}
         <li>
@@ -609,5 +615,5 @@
       </MechanicsLink>
       for the rule.
     </p>
-  </section>
+  </details>
 </div>
