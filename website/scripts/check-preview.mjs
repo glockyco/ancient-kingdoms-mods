@@ -450,6 +450,28 @@ try {
     await plan.getByText("630g", { exact: true }).waitFor();
     assert.match(await plan.innerText(), /11–21/);
   });
+  await check(
+    "Theme and calculator with storage disabled",
+    async (page) => {
+      await page.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Blocked", "SecurityError");
+          },
+        }),
+      );
+      await page.goto("/professions/mining");
+      await page
+        .getByText(/Storage unavailable/)
+        .first()
+        .waitFor();
+      await page.locator("#skill").press("End");
+      assert.equal(await page.locator("#skill").inputValue(), "100");
+      await page.getByRole("button", { name: "Toggle theme" }).first().click();
+      await page.locator("html.light").waitFor();
+    },
+    { viewport: { width: 1440, height: 900 } },
+  );
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

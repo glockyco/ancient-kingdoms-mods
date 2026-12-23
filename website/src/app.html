@@ -57,7 +57,14 @@
     <script>
       // Handle explicit user preference (overrides system preference)
       (function () {
-        const theme = localStorage.getItem("mode-watcher-mode");
+        function read(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        }
+        const theme = read("mode-watcher-mode");
         if (theme === "dark") {
           document.documentElement.classList.add("dark");
         } else if (theme === "light") {
@@ -67,7 +74,7 @@
 
         // The home page's layout choice (HomeLayoutToggle), applied before
         // the first paint so the other layout never flashes.
-        if (localStorage.getItem("home-layout") === "classic") {
+        if (read("home-layout") === "classic") {
           document.documentElement.classList.add("home-classic");
         }
       })();

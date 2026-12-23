@@ -6,7 +6,7 @@
     buildPerson,
     buildWebSite,
   } from "#lib/seo/jsonld.ts";
-  import { ModeWatcher, setMode } from "mode-watcher";
+  import { watchTheme, setMode } from "#lib/theme.svelte.ts";
   import { beforeNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import SearchPalette from "#lib/components/search/SearchPalette.svelte";
@@ -35,6 +35,7 @@
   // The home page shows its own large search field.
   const isHome = $derived(page.url.pathname === "/");
 
+  onMount(watchTheme);
   onMount(() => {
     // Read by the recovery script in app.html.
     (window as { __sitebooted?: boolean }).__sitebooted = true;
@@ -95,7 +96,6 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<ModeWatcher lightClassNames={["light"]} />
 <LoadingOverlay />
 <SearchPalette />
 <a href="#main-content" class="skip-link">Skip to content</a>
