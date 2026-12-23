@@ -15,7 +15,11 @@
   import MapLink from "#lib/components/MapLink.svelte";
   import TrapMechanics from "#lib/components/TrapMechanics.svelte";
   import TrapEffect from "#lib/components/TrapEffect.svelte";
-  import { TRAP_TYPE_LABELS, type TrapType } from "#lib/constants/traps.ts";
+  import {
+    TRAP_TYPE_LABELS,
+    trapMapName,
+    type TrapType,
+  } from "#lib/constants/traps.ts";
   import type { TrapListRow as TrapRow } from "#lib/queries/traps.server.ts";
   import Castle from "@lucide/svelte/icons/castle";
   import Trees from "@lucide/svelte/icons/trees";
@@ -179,7 +183,12 @@
     </IconBadge>
   {:else if cell.column.id === "location"}
     {#if row.original.position_x != null && row.original.position_y != null}
-      <MapLink entityId={row.original.id} entityType="trap" compact />
+      <MapLink
+        entityId={row.original.id}
+        entityType="trap"
+        name={trapMapName(row.original, row.original.zone_name)}
+        compact
+      />
     {:else}
       <span class="text-muted-foreground">No in-game map</span>
     {/if}

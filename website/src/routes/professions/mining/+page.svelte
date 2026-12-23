@@ -438,7 +438,12 @@
               <span class="text-muted-foreground">{ROMAN[ore.tier]}</span>
               {ore.name}
             </h3>
-            <MapLink entityId={ore.id} entityType="resource" compact />
+            <MapLink
+              entityId={ore.id}
+              entityType="resource"
+              name={ore.name}
+              compact
+            />
           </div>
           {#each ore.zones as zone (zone.zone_id)}
             <div
@@ -498,7 +503,12 @@
                     : "Needs " + minimum + "% Mining"}
               </p>
             </div>
-            <MapLink entityId={ore.id} entityType="resource" compact />
+            <MapLink
+              entityId={ore.id}
+              entityType="resource"
+              name={ore.name}
+              compact
+            />
           </div>
           <div
             class="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-3 border-t pt-3 text-right tabular-nums"

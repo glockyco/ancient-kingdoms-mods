@@ -10,19 +10,17 @@
 
 <script lang="ts">
   import MapLink from "#lib/components/MapLink.svelte";
-  type Destination = { id: string; name?: string } & (
+  type Destination = { id: string; name: string } & (
     | { hasMap: boolean }
     | { position_x: number | null; position_y: number | null }
   );
   let {
     entityType,
     row,
-    name,
   }: {
     entityType:
       "monster" | "npc" | "quest" | "altar" | "resource" | "chest" | "trap";
     row: Destination;
-    name?: string;
   } = $props();
   const available = $derived(
     "hasMap" in row
@@ -32,7 +30,7 @@
 </script>
 
 {#if available}
-  <MapLink compact entityId={row.id} {entityType} name={name ?? row.name} />
+  <MapLink compact entityId={row.id} {entityType} name={row.name} />
 {:else}
   <span class="text-muted-foreground">
     <span aria-hidden="true">—</span><span class="sr-only">

@@ -616,7 +616,12 @@
                       {getHouseRequirement(house)}
                     </td>
                     <td class="py-2">
-                      <MapLink entityId={house.id} entityType="house" compact />
+                      <MapLink
+                        entityId={house.id}
+                        entityType="house"
+                        name={house.name}
+                        compact
+                      />
                     </td>
                   </tr>
                 {/each}

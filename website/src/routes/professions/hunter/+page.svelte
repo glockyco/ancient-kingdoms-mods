@@ -257,10 +257,11 @@
               {#if ground.placement}
                 <RowMap
                   entityType="monster"
-                  row={{ id: ground.placement, hasMap: true }}
-                  name="{monster.name} in {ground.name}, level {groundLevels(
-                    ground,
-                  )}"
+                  row={{
+                    id: ground.placement,
+                    name: `${monster.name} in ${ground.name}, level ${groundLevels(ground)}`,
+                    hasMap: true,
+                  }}
                 />
               {/if}
             </header>

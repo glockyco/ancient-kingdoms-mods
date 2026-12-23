@@ -147,11 +147,7 @@
           {/each}
         </div>
       {/if}
-      <MapLink
-        entityId={data.stalls[0].id}
-        entityType="market_stall"
-        name="Milldenn Market stalls"
-      />
+      <MapLink entityId={data.stalls[0].id} entityType="market_stall" />
     </Card.Content>
   </Card.Root>
 

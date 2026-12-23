@@ -57,6 +57,9 @@
   );
   const FactionIcon = $derived(accent.icon);
 
+  // Chests have no names, so a chest is named by its zone.
+  const chestName = (chest: FactionChestRow) =>
+    chest.zone_name ? `Chest in ${chest.zone_name}` : "Chest";
   const GAIN_CLASS = "text-positive";
   const LOSS_CLASS = "text-negative";
 
@@ -340,7 +343,12 @@
       )}
     </span>
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="monster" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="monster"
+      name={row.original.name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}
@@ -388,7 +396,12 @@
       {direction === "improve" ? "+" : "−"}{npcAmount(row.original, direction)}
     </span>
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="npc" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="npc"
+      name={row.original.name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}
@@ -424,12 +437,8 @@
   {#if cell.column.id === "name"}
     <a
       href="/chests/{row.original.id}"
-      aria-label={row.original.zone_name
-        ? `Chest in ${row.original.zone_name}`
-        : "Chest"}
-      title={row.original.zone_name
-        ? `Chest in ${row.original.zone_name}`
-        : "Chest"}
+      aria-label={chestName(row.original)}
+      title={chestName(row.original)}
       class="inline-flex"
     >
       <EntityIcon
@@ -452,7 +461,12 @@
   {:else if cell.column.id === "amount"}
     {@render reputationValue(200, data.faction.id === "the_forsaken")}
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="chest" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="chest"
+      name={chestName(row.original)}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}
@@ -503,7 +517,12 @@
   {:else if cell.column.id === "roles"}
     <RoleBadges roles={row.original.roles} />
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="npc" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="npc"
+      name={row.original.name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}
@@ -531,7 +550,12 @@
   {:else if cell.column.id === "requires"}
     {formatNumber(15000)} reputation
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="npc" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="npc"
+      name={row.original.name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}
@@ -601,7 +625,12 @@
   {:else if cell.column.id === "faction_required"}
     {@render requirementValue(row.original.faction_required)}
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.id} entityType="house" compact />
+    <MapLink
+      entityId={row.original.id}
+      entityType="house"
+      name={row.original.name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}

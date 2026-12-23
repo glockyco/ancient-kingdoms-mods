@@ -619,7 +619,12 @@
                     <h3 class="font-semibold">
                       <EntityLink href="/quests/{quest.id}" name={quest.name} />
                     </h3>
-                    <MapLink entityId={quest.id} entityType="quest" compact />
+                    <MapLink
+                      entityId={quest.id}
+                      entityType="quest"
+                      name={quest.name}
+                      compact
+                    />
                   </div>
                   <dl
                     class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm"
