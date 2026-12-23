@@ -1,3 +1,4 @@
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import {
   loadItemSourceModel,
   getItemSourcesFromModel,
@@ -46,6 +47,7 @@ interface KeyItem {
 }
 
 interface TreasureHunterPageData {
+  monsterPortraits: Record<string, string | null>;
   profession: Profession;
   drops: Awaited<ReturnType<typeof getMonsterSources>>;
   special: Awaited<ReturnType<typeof getQuestSources>>;
@@ -200,9 +202,15 @@ export const load: PageServerLoad =
       ...buriedChestRewards.map((reward) => reward.item_id),
     ]);
 
+    const drops = await getMonsterSources(db, "random_map");
     return {
       profession,
-      drops: await getMonsterSources(db, "random_map"),
+      drops,
+      monsterPortraits: getEntityImagePaths(
+        db,
+        "monster",
+        drops.map((m) => m.monster_id),
+      ),
       special: await getQuestSources(db, "red_scabbard_map"),
 
       treasureMaps,

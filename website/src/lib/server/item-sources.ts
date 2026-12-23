@@ -1,3 +1,4 @@
+import { vendorStanding } from "#lib/utils/vendor-standing.ts";
 import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import type Database from "better-sqlite3";
 import type {
@@ -203,6 +204,19 @@ function monsterRow(
       ).some((e) => e.item_id === itemId && Number(e.quality) > 0),
     };
   }
+  if (detail.event_kind === "authored" && !row.hunt) {
+    row.spawnIds = method.providers.flatMap(({ ref }) =>
+      ref.kind === "monster_spawns" ? [String(ref.id)] : [],
+    );
+    if (monster.does_respawn && num(monster, "respawn_time") > 0) {
+      row.schedule = {
+        seconds: num(monster, "respawn_time"),
+        chance: num(monster, "respawn_probability", 1),
+        start: num(monster, "spawn_time_start"),
+        end: num(monster, "spawn_time_end"),
+      };
+    }
+  }
   if (levels.length) {
     row.monster_level_min = Math.min(...levels);
     row.monster_level_max = Math.max(...levels);
@@ -369,6 +383,7 @@ export function itemSourcesFromModel(
       const gold = inputs.find((input) => input.resource_kind === "gold");
       const offered = sourceEntity(model, "items", detail.offered_item_id);
       const faction = str(npc, "faction") || null;
+      const standing = vendorStanding(npc, offered);
       result.vendors.push({
         item_id: itemId,
         npc_id: npc.id,
@@ -377,7 +392,7 @@ export function itemSourcesFromModel(
         // Source: server-scripts/AmbientWorldPopulation.cs:Spawn — an ambient NPC is copied into the open world around players and has no spawn of its own.
         roams: npc.rolled_level_min != null,
         npc_faction: faction,
-        is_faction_vendor: num(offered, "faction_required_to_buy") > 0,
+        is_faction_vendor: standing > 0,
         price: currency?.amount ?? gold?.amount ?? 0,
         amount: output?.amount_min ?? undefined,
         currency_item_id: currency?.withheld
@@ -388,12 +403,12 @@ export function itemSourcesFromModel(
             ? "Redacted item"
             : str(sourceEntity(model, "items", currency.item_id), "name")
           : null,
-        required_faction:
-          num(offered, "faction_required_to_buy") > 0 ? faction : null,
-        required_reputation_tier:
-          num(offered, "faction_required_to_buy") || null,
+        required_faction: standing ? faction : null,
+        required_reputation_tier: standing || null,
         required_reputation_name:
-          str(offered, "faction_required_tier_name") || null,
+          standing === num(offered, "faction_required_to_buy")
+            ? str(offered, "faction_required_tier_name") || null
+            : null,
       });
     } else if (
       method.kind === "quest_accept" ||

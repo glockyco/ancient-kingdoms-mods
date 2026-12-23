@@ -173,7 +173,7 @@
 
       {#if visibleCount === 0}
         <div class="js-only py-20 text-center">
-          <p class="font-medium">No achievement matches “{query.trim()}”.</p>
+          <p class="font-medium">No achievement matches "{query.trim()}".</p>
           <button
             type="button"
             onclick={() => (query = "")}

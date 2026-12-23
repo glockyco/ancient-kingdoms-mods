@@ -424,6 +424,17 @@
       />
       <SeasonIcons seasons={row.original.seasons} />
     </div>
+    {@const wearableBy = itemClassKeys[row.original.id] ?? []}
+    {#if row.original.slot}
+      <div
+        class="mt-1 whitespace-normal text-sm text-muted-foreground md:hidden"
+      >
+        {formatEquipmentCategory(row.original.slot)}{wearableBy.length &&
+        wearableBy.length < allClasses.length
+          ? " · " + wearableBy.map((c) => formatClassName(c)).join(", ")
+          : ""}
+      </div>
+    {/if}
   {:else if cell.column.id === "item_level"}
     <span class="ml-auto">{row.original.item_level || "-"}</span>
   {:else if cell.column.id === "level_required"}
@@ -593,7 +604,7 @@
   {#if status === "failed"}
     <div class="space-y-2">
       <p role="alert">
-        The full item list couldn’t load. You can browse this page, but search,
+        The full item list couldn't load. You can browse this page, but search,
         filters and sorting are unavailable.
       </p>
       <Button onclick={() => fetchCatalog(true)}>Retry</Button>

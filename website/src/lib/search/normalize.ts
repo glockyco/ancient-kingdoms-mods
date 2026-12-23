@@ -4,7 +4,7 @@
  */
 
 const COMBINING_MARKS = /[\u0300-\u036f]/g;
-const APOSTROPHES = /['’ʼ`]/g;
+const APOSTROPHES = /['\u2019ʼ`]/g;
 const SEPARATORS = /[^0-9a-z]+/;
 
 /** Lower-case words without diacritics; apostrophes join ("Skarr's" → "skarrs"). */

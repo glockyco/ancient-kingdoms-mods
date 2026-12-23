@@ -43,7 +43,7 @@
   <p class="text-sm text-muted-foreground">
     Spend one {@render catalystName()} to upgrade an augment by one quality tier.
     A loose augment is replaced by the upgraded one. A socketed augment stays in its
-    gear, whether it’s in your bags, equipped by you or worn by an active mercenary.
+    gear, whether it's in your bags, equipped by you or worn by an active mercenary.
   </p>
   {#if family}
     <ol

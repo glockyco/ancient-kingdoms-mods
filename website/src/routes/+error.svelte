@@ -10,8 +10,8 @@
     missing
       ? "Page not found"
       : server
-        ? "The server couldn’t load this page"
-        : "This page couldn’t be opened",
+        ? "The server couldn't load this page"
+        : "This page couldn't be opened",
   );
   const context = $derived(missing ? missingEntity(page.url.pathname) : null);
   const destinations = [

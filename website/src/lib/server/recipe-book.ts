@@ -36,6 +36,7 @@ export async function readRecipeBook(
     const tree = await buildRecipeObtainabilityTree(db, d);
     recipes.push({
       id: d.method_id,
+      route: d.id,
       name: d.result_item_name,
       itemId: d.result_item_id,
       tier: d.tier,

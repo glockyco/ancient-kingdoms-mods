@@ -46,7 +46,7 @@ export function nameContexts(
     const grouped = new Map<string, Set<string>>();
     for (const owner of owners) {
       const labels = grouped.get(owner.skill_id) ?? new Set<string>();
-      labels.add(owner.summoner ? "Mercenary’s " + owner.name : owner.name);
+      labels.add(owner.summoner ? "Mercenary's " + owner.name : owner.name);
       grouped.set(owner.skill_id, labels);
     }
     for (const [id, labels] of grouped) {

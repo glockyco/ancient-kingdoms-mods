@@ -479,6 +479,7 @@
   const table = $derived(
     createSvelteTable({
       data,
+      enableSorting: (crawlable?.total ?? data.length) > 1,
       columns,
       state: {
         sorting: displaySorting,
@@ -651,7 +652,7 @@
 
   // Target height for placeholder rows: the smaller of total data or page size
   // This maintains consistent table height when filtering or on partial last pages
-  const targetTableHeight = $derived(Math.min(data.length, pageSize));
+  const targetTableHeight = $derived(Math.min(paginationCount, pageSize));
 
   // Calculate grid template columns for visible columns
   const visibleColumnIds = $derived(
@@ -958,9 +959,7 @@
                     </span>
                   {/if}
                   {#if cell.column.columnDef.meta?.wrap}
-                    <div
-                      class="min-w-0 max-w-64 whitespace-normal wrap-break-word"
-                    >
+                    <div class="min-w-0 whitespace-normal wrap-break-word">
                       {@render content()}
                     </div>
                   {:else}
@@ -1129,6 +1128,9 @@
     }
     .data-table-container :global(.stacked-name > td:first-child) {
       padding-bottom: 0;
+    }
+    .data-table-container:not(.reflow) :global(.identifier-cell) {
+      padding-inline: 0.5rem;
     }
     .data-table-container :global([data-compact]) {
       padding-inline: 0.5rem;

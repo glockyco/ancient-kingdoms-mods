@@ -31,9 +31,20 @@
   import { SvelteSet } from "svelte/reactivity";
   let { book, kind }: { book: RecipeBookData; kind: "cooking" | "alchemy" } =
     $props();
+  import { snapshot } from "$app/navigation";
   let level = $state(0);
   let filter = $state("");
   const chosen = new SvelteSet<number>();
+  snapshot({
+    id: "profession-book",
+    capture: () => ({ level, filter, tiers: [...chosen] }),
+    restore: (value) => {
+      level = value.level;
+      filter = value.filter;
+      chosen.clear();
+      for (const t of value.tiers) chosen.add(t);
+    },
+  });
   const cooking = $derived(kind === "cooking");
   const name = $derived(cooking ? "Cooking" : "Alchemy");
   const rule = $derived(PROFESSION_MECHANICS[kind]);
@@ -111,10 +122,11 @@
       skillLabel={name + " skill"}
     />
     <p class="mt-3 text-sm leading-relaxed">
-      {#if training}Each successful {cooking ? "bake" : "brew"} on an eligible recipe
-        has a {Number(
+      {#if training}Chance to gain skill after a successful {cooking
+          ? "bake"
+          : "brew"} on an eligible recipe · {Number(
           (skillGainChance(rule.skillGain, level) * 100).toFixed(2),
-        )}% chance to raise your skill.{:else}No further skill gain.{/if}
+        )}%{:else}No further skill gain.{/if}
     </p>
   </ProfessionCalculator>
 </section>
@@ -211,6 +223,12 @@
                         recipe.gain.max.toFixed(2) + "%",
                       )} per skill gain{/if}
                   </p>
+                  <a
+                    class="reference-link inline-flex min-h-11 items-center"
+                    href="/recipes/{recipe.route}?skill={level}#materials"
+                  >
+                    Plan this recipe
+                  </a>
                   {#if recipe.teacher}{@const teacher = recipe.teacher}
                     <p>
                       Learn from <ItemLink

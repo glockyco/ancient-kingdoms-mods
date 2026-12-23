@@ -2921,6 +2921,10 @@
       "sha256": "acc1a20acf5567fe7946dae66dcfa60c71f9bbdd322661639ce2d35fe11fbaae",
       "span": 12
     },
+    "Npc.cs:1992-2002": {
+      "sha256": "65c778b3d3bd00243313ab5a492e3a4af8b348ca81c08552a29c359b643ed7bd",
+      "span": 11
+    },
     "Npc.cs:678": {
       "sha256": "2b60aee24def2a704ca0494b5716ad3d6b885d5898497f2b1d45342c656da065",
       "span": 1

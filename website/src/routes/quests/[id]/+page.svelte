@@ -250,10 +250,6 @@
       onselect={showDetails}
       compact
       sections={[
-        { id: "chain", label: "Quest chain" },
-        ...(data.preparation.items.length
-          ? [{ id: "supplies", label: "Items to bring" }]
-          : []),
         ...(hasRequirements
           ? [{ id: "requirements", label: "Requirements" }]
           : []),
@@ -265,83 +261,84 @@
       ]}
     />
   {/if}
-  <!-- Quest Chain (at top for context) -->
   {#if hasQuestChain && data.chainGraph}
-    <section id="chain">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          <GitBranch class="h-5 w-5 text-indigo-500" />
-          Quest Chain
-        </h2>
-        <span class="text-sm text-muted-foreground">
-          Step {data.chainGraph.currentDepth + 1} of {data.chainGraph.maxDepth +
-            1}
-        </span>
-      </div>
-      <div class="bg-muted/30 rounded-md border p-4">
-        <QuestChainGraph graph={data.chainGraph} />
-      </div>
-      <!-- Quick nav links -->
-      <div class="flex items-center justify-between text-sm mt-2 px-1">
-        <div>
-          {#if data.predecessors.length === 1}
-            <a
-              href="/quests/{data.predecessors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              &larr; {data.predecessors[0].name}
-            </a>
-          {:else if data.predecessors.length > 1}
-            <a
-              href="/quests/{data.predecessors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              &larr; {data.predecessors[0].name}
-            </a>
-            <span class="text-muted-foreground">
-              (+{data.predecessors.length - 1} more)
+    {#key data.quest.id}
+      <section>
+        <details id="chain" class="reference-disclosure">
+          <summary class="px-4">
+            <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
+            Quest chain
+            <span class="ml-1 text-sm text-muted-foreground">
+              Step {data.chainGraph.currentDepth + 1} of {data.chainGraph
+                .maxDepth + 1}
             </span>
-          {/if}
+          </summary>
+          <div class="p-4 border-t">
+            <QuestChainGraph graph={data.chainGraph} />
+          </div>
+        </details>
+        <!-- Quick nav links -->
+        <div class="flex items-center justify-between text-sm mt-2 px-1">
+          <div>
+            {#if data.predecessors.length === 1}
+              <a
+                href="/quests/{data.predecessors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                &larr; {data.predecessors[0].name}
+              </a>
+            {:else if data.predecessors.length > 1}
+              <a
+                href="/quests/{data.predecessors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                &larr; {data.predecessors[0].name}
+              </a>
+              <span class="text-muted-foreground">
+                (+{data.predecessors.length - 1} more)
+              </span>
+            {/if}
+          </div>
+          <div>
+            {#if data.successors.length === 1}
+              <a
+                href="/quests/{data.successors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                {data.successors[0].name} &rarr;
+              </a>
+            {:else if data.successors.length > 1}
+              <span class="text-muted-foreground">
+                (+{data.successors.length - 1} more)
+              </span>
+              <a
+                href="/quests/{data.successors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                {data.successors[0].name} &rarr;
+              </a>
+            {/if}
+          </div>
         </div>
-        <div>
-          {#if data.successors.length === 1}
-            <a
-              href="/quests/{data.successors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              {data.successors[0].name} &rarr;
-            </a>
-          {:else if data.successors.length > 1}
-            <span class="text-muted-foreground">
-              (+{data.successors.length - 1} more)
-            </span>
-            <a
-              href="/quests/{data.successors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              {data.successors[0].name} &rarr;
-            </a>
-          {/if}
-        </div>
-      </div>
-    </section>
+      </section>
+    {/key}
   {/if}
 
   {#if data.preparation.items.length}
-    <details id="supplies" class="rounded-xl border bg-card px-4">
-      <summary class="cursor-pointer py-4 font-semibold">
+    <details id="supplies" class="reference-disclosure px-4">
+      <summary>
         Items to bring ({data.preparation.steps} quests)
       </summary>
       <div class="space-y-3 pb-4 text-sm">
         <p class="text-muted-foreground">
           This list starts with the current quest. {#if data.preparation.items.some((i) => i.keep)}You
-            can reuse items marked “Keep”. The number is the most you’ll need at
+            can reuse items marked "Keep". The number is the most you'll need at
             once.{/if}
-          {#if data.preparation.items.some((i) => i.amount)}“Hand in” adds up
+          {#if data.preparation.items.some((i) => i.amount)}"Hand in" adds up
             what you give away.{/if}
           Check each quest for keys, equipment and other objectives. {#if data.preparation.branch}This
             list stops before the chain branches or joins another quest.{/if}
@@ -433,14 +430,15 @@
 
       <!-- NPCs -->
       {#if data.startNpc}
+        {@const sameNpc = data.endNpc?.id === data.startNpc.id}
         <section id="contacts">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <User class="h-5 w-5 text-blue-500" />
-            NPCs
+            {sameNpc ? "Start and hand in" : "NPCs"}
           </h2>
           <div class="bg-muted/30 rounded-md border p-4 space-y-3">
-            <div class={FACT_ROW}>
-              <span class={FACT_LABEL}>Start:</span>
+            <div class={sameNpc ? undefined : FACT_ROW}>
+              {#if !sameNpc}<span class={FACT_LABEL}>Start:</span>{/if}
               <span class={FACT_VALUE}>
                 <EntityLink
                   href="/npcs/{data.startNpc.id}"
@@ -469,7 +467,7 @@
                 {/if}
               </span>
             </div>
-            {#if data.endNpc}
+            {#if data.endNpc && data.endNpc.id !== data.startNpc.id}
               <div class={FACT_ROW}>
                 <span class={FACT_LABEL}>Hand in:</span>
                 <span class={FACT_VALUE}>
@@ -592,6 +590,12 @@
               </div>
             {/each}
 
+            {#if data.gatherItems.length}<p
+                class="text-sm text-muted-foreground"
+              >
+                Gather these after accepting the quest. You can use or sell them
+                before turning it in.
+              </p>{/if}
             <!-- Gather items (GatherQuest - progress tracked, items never removed) -->
             {#each data.gatherItems as item, i (i)}
               <div class="flex flex-wrap items-center gap-2">
@@ -607,6 +611,13 @@
               </div>
             {/each}
 
+            {#if data.gatherInventoryItems.length || data.requiredItems.length}
+              <p class="text-sm text-muted-foreground">
+                {data.quest.remove_items_on_complete
+                  ? "You hand these over when you finish the quest. If you're short, equipped items can be taken too. Stored keys stay with you."
+                  : "Have these with you when you turn in the quest. You keep them afterward."}
+              </p>
+            {/if}
             <!-- Gather inventory items (GatherInventoryQuest) -->
             <!-- Have = keep items, Deliver = items consumed -->
             {#each data.gatherInventoryItems as item, i (i)}
@@ -648,6 +659,11 @@
               </div>
             {/each}
 
+            {#if data.equipItems.length}<p
+                class="text-sm text-muted-foreground"
+              >
+                Wear all of these at once. You keep them after the quest.
+              </p>{/if}
             <!-- Equip items (EquipItemQuest) -->
             {#each data.equipItems as item, i (i)}
               <div class="flex flex-wrap items-center gap-2">
@@ -705,6 +721,9 @@
 
             <!-- Alchemy quest potion -->
             {#if data.potionItem}
+              <p class="text-sm text-muted-foreground">
+                Brew these after accepting the quest. You keep the potions.
+              </p>
               <div class="flex flex-wrap items-center gap-2">
                 <Badge
                   class="rounded min-w-20 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"

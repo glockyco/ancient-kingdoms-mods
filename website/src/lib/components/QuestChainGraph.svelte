@@ -18,10 +18,10 @@
   // Find current node for auto-scroll
   const currentNode = $derived(graph.nodes.find((n) => n.isCurrent));
 
-  // Auto-scroll to center current quest on mount
+  // A collapsed chain has no width until the player opens it.
+  let containerWidth = $state(0);
   $effect(() => {
-    if (scrollContainer && currentNode) {
-      const containerWidth = scrollContainer.clientWidth;
+    if (scrollContainer && currentNode && containerWidth) {
       const nodeCenter = currentNode.x + NODE_WIDTH / 2;
       const scrollTarget = nodeCenter - containerWidth / 2;
       scrollContainer.scrollLeft = Math.max(0, scrollTarget);
@@ -144,6 +144,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={scrollContainer}
+  bind:clientWidth={containerWidth}
   class="overflow-x-auto scrollbar-thin select-none"
   class:cursor-grab={!isDragging}
   class:cursor-grabbing={isDragging}

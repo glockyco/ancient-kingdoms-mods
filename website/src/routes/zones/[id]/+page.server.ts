@@ -493,14 +493,27 @@ export const load: PageServerLoad = async ({
     description,
     monsters,
     npcs,
+    playerClasses: (
+      db.prepare("SELECT name FROM classes ORDER BY name").all() as {
+        name: string;
+      }[]
+    ).map((c) => c.name),
     offers: db
       .prepare(
-        `SELECT DISTINCT q.id,q.name,COALESCE(q.display_type,q.quest_type) AS quest_type,q.level_recommended,q.veteran_level_recommended,m.npc_id
+        `SELECT DISTINCT q.id,q.name,COALESCE(q.display_type,q.quest_type) AS quest_type,q.level_recommended,q.veteran_level_recommended,m.npc_id,q.level_required,
+ EXISTS(SELECT 1 FROM quest_predecessors p WHERE p.quest_id=q.id) AS hasPrevious,
+ (SELECT json_group_array(c.name ORDER BY cr.ordinal) FROM quest_class_requirements cr JOIN classes c ON c.id=cr.class_id WHERE cr.quest_id=q.id) AS classes
  FROM npc_spawns s JOIN npc_quest_memberships m ON m.npc_id=s.npc_id AND m.role='offer'
  JOIN quests q ON q.id=m.quest_id WHERE s.zone_id=?
  ORDER BY q.level_recommended,q.veteran_level_recommended,q.name,m.npc_id`,
       )
-      .all(params.id) as ZoneDetailData["offers"],
+      .all(params.id)
+      .map((raw) => {
+        const row = raw as Omit<ZoneDetailData["offers"][number], "classes"> & {
+          classes: string;
+        };
+        return { ...row, classes: JSON.parse(row.classes) as string[] };
+      }),
     gatherResources,
     chests,
     traps,

@@ -1208,7 +1208,7 @@
   >
     {#if request.failed}
       <RetryDetails
-        message="Locations couldn’t load. Check your connection and try again."
+        message="Locations couldn't load. Check your connection and try again."
         retry={() => {
           const follow = followSelection;
           void selectVirtual(request.type, request.id, true);

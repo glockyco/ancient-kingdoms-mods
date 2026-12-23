@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MapLink from "#lib/components/MapLink.svelte";
   import RecipePlanner from "#lib/components/RecipePlanner.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -15,6 +16,44 @@
   import ListTree from "@lucide/svelte/icons/list-tree";
   let { data } = $props();
 
+  let goal = $state<number | undefined>(1);
+  let skill = $state(0);
+  let planning = $state(false);
+  let reserve = $state(false);
+  let owned = $state<Record<string, number | undefined>>({});
+  import { afterNavigate, snapshot } from "$app/navigation";
+  snapshot({
+    id: "recipe-budget",
+    capture: () => ({
+      planning,
+      goal,
+      skill,
+      reserve,
+      owned: $state.snapshot(owned),
+    }),
+    restore: (value) => {
+      ({ planning, goal, skill, reserve, owned } = value);
+    },
+    reset: () => {
+      planning = false;
+      reset();
+    },
+  });
+  afterNavigate(({ to, type }) => {
+    if (to?.url.hash === "#materials") planning = true;
+    if (type === "popstate") return;
+    const raw = to?.url.searchParams.get("skill");
+    if (raw && /^(?:100|[1-9]?[0-9])$/.test(raw)) {
+      skill = Number(raw);
+      planning = true;
+    }
+  });
+  function reset() {
+    goal = 1;
+    skill = 0;
+    reserve = false;
+    owned = {};
+  }
   function getRecipeIcon(type: string) {
     switch (type) {
       case "Alchemy":
@@ -93,8 +132,12 @@
 
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <RecipeIcon class="h-8 w-8 text-muted-foreground" />
-      <h1 class="text-3xl font-bold">{data.recipe.result_item_name}</h1>
+      <div class="flex items-center gap-3 min-w-0">
+        <RecipeIcon class="size-8 shrink-0 text-muted-foreground" />
+        <h1 class="text-3xl font-bold text-balance">
+          {data.recipe.result_item_name}
+        </h1>
+      </div>
       <span
         class="px-2 py-1 rounded text-sm font-medium {getTypeColor(
           data.recipe.type,
@@ -150,7 +193,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
       {#if data.recipe.taught_by_recipe_id && data.recipe.taught_by_recipe_name}
         <div>
-          <div class="text-sm text-muted-foreground mb-1">Taught By</div>
+          <div class="text-sm text-muted-foreground mb-1">Learn once</div>
           <ItemLink
             itemId={data.recipe.taught_by_recipe_id}
             itemName={data.recipe.taught_by_recipe_name}
@@ -228,13 +271,50 @@
   </section>
 
   {#if hasIngredients && data.canPlan && output?.amount && data.recipe.outputs.length === 1}
-    {#key data.recipe.id}<RecipePlanner {data} {output} />{/key}
+    {#key data.recipe.id}<RecipePlanner
+        bind:planning
+        {data}
+        {output}
+        bind:goal
+        bind:skill
+        bind:reserve
+        bind:owned
+        {reset}
+      />{/key}
+  {/if}
+  {#if data.providers.length && (data.recipe.type === "Alchemy" || data.recipe.type === "Cooking")}
+    <details class="reference-disclosure px-5">
+      <summary>
+        {data.recipe.type === "Alchemy" ? "Alchemy tables" : "Cooking ovens"} ({data
+          .providers.length})
+      </summary>
+      <ul class="grid md:grid-cols-2 gap-x-6 pb-3">
+        {#each data.providers as station (station.id)}
+          <li
+            class="flex items-center justify-between gap-3 border-t py-2 text-sm"
+          >
+            <span>
+              {station.zone_name ?? station.name}{#if station.sub_zone_name}
+                · {station.sub_zone_name}{/if}
+            </span>
+            <MapLink
+              compact
+              entityId={station.id}
+              entityType={data.recipe.type === "Alchemy"
+                ? "alchemy_table"
+                : "crafting_station"}
+              name={station.zone_name ?? station.name}
+            />
+          </li>
+        {/each}
+      </ul>
+    </details>
   {/if}
   {#if hasIngredients}
     <section class="bg-muted/30 rounded-md border p-4">
       <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">
         <ListTree class="h-5 w-5 text-muted-foreground" />
-        How to Obtain Ingredients
+        Sources for one batch
       </h2>
 
       <div class="bg-background rounded-md p-4 border overflow-x-auto">

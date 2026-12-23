@@ -1,3 +1,4 @@
+import { levelingExamples } from "../src/lib/queries/leveling.server.ts";
 import { gameBugs } from "../src/lib/data/game-bugs.ts";
 import { coverageIndex, sourceNote } from "../src/lib/acquisition/coverage.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -51,6 +52,7 @@ const PROVIDER_ENTITIES = {
 };
 const PROFESSION_DATA_TABLES = {
   adventuring: [
+    "visual_assets",
     "npcs",
     "npc_spawns",
     "zones",
@@ -59,10 +61,18 @@ const PROFESSION_DATA_TABLES = {
     "monsters",
     "items",
   ],
-  alchemy: ["alchemy_recipes", "alchemy_tables", "items", "npcs", "quests"],
+  alchemy: [
+    "visual_assets",
+    "alchemy_recipes",
+    "alchemy_tables",
+    "items",
+    "npcs",
+    "quests",
+  ],
   cooking: ["crafting_recipes", "crafting_stations", "items"],
   exploring: ["zone_triggers", "zones", "monster_spawns", "monsters"],
   fishing: [
+    "visual_assets",
     "gathering_resources",
     "gathering_resource_spawns",
     "zones",
@@ -71,10 +81,13 @@ const PROFESSION_DATA_TABLES = {
     "crafting_recipes",
     "alchemy_recipes",
   ],
-  herbalism: ["gathering_resources", "items"],
+  herbalism: ["visual_assets", "npcs", "gathering_resources", "items"],
   hunter: ["monsters", "zones", "visual_assets"],
   lore_keeping: ["items", "visual_assets", "monsters"],
   mining: [
+    "visual_assets",
+    "quest_class_requirements",
+    "classes",
     "gathering_resources",
     "gathering_resource_spawns",
     "zones",
@@ -96,7 +109,13 @@ const PROFESSION_DATA_TABLES = {
     "zones",
     "visual_assets",
   ],
-  treasure_hunter: ["items", "treasure_locations", "zones", "zone_triggers"],
+  treasure_hunter: [
+    "items",
+    "treasure_locations",
+    "zones",
+    "zone_triggers",
+    "visual_assets",
+  ],
 };
 
 /**
@@ -893,6 +912,7 @@ async function addMechanicsHashes(db, addHash, context) {
         break;
       case "experience":
         rows = {
+          examples: levelingExamples(db),
           items: rowsByIds(db, "items", [
             "token_of_redemption",
             "scroll_of_knowledge_v",
@@ -1021,6 +1041,9 @@ async function addMechanicsHashes(db, addHash, context) {
         };
         break;
       }
+      case "combat":
+        rows = rowsByIds(db, "skills", ["shadowstrike"]);
+        break;
       case "reputation":
         rows = {
           tiers: tableRows(db, "reputation_tiers"),

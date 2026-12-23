@@ -1,3 +1,4 @@
+import { withLocations } from "#lib/server/list-locations.ts";
 import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import { detailTitle } from "#lib/seo/title.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -67,6 +68,7 @@ export const load: PageServerLoad = async ({
   params,
 }): Promise<
   MonsterDetailData & {
+    hasMap: boolean;
     title: string;
     regionalInvasions: RegionalInvasion[];
     regionalHunts: RegionalHuntTarget[];
@@ -1010,6 +1012,7 @@ export const load: PageServerLoad = async ({
       ? "Level " + monster.level_min
       : "Levels " + monster.level_min + "–" + monster.level_max;
   return {
+    hasMap: withLocations(db, "monster", [{ id: monster.id }])[0].hasMap,
     title: detailTitle(monster.name.trim(), {
       family: "Monster",
       source:

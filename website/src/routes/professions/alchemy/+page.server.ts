@@ -140,9 +140,10 @@ export const load: PageServerLoad = async () => {
   const npcImagePaths = getEntityImagePaths(
     db,
     "npc",
-    quests.flatMap((quest) =>
-      quest.npc_to_find ? [quest.npc_to_find.npc_id] : [],
-    ),
+    quests.flatMap((quest) => [
+      ...quest.starts.map((n) => n.id),
+      ...(quest.npc_to_find ? [quest.npc_to_find.npc_id] : []),
+    ]),
   );
   return {
     profession,

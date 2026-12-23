@@ -300,15 +300,35 @@
   ): string {
     return formatFraction(value, options);
   }
-  import { afterNavigate } from "$app/navigation";
+  import { snapshot } from "$app/navigation";
   let query = $state("");
-  afterNavigate(({ from, to }) => {
-    if (from?.url.pathname !== to?.url.pathname) query = "";
+  let playerClass = $state("");
+  let playerLevel = $state<number>();
+  let starters = $state(false);
+  let offersOpen = $state(false);
+  snapshot({
+    id: "zone-offers",
+    capture: () => ({ query, offersOpen, playerClass, playerLevel, starters }),
+    restore: (value) => {
+      ({ query, offersOpen, playerClass, playerLevel, starters } = value);
+    },
+    reset: () => {
+      query = "";
+      playerClass = "";
+      playerLevel = undefined;
+      starters = false;
+      offersOpen = false;
+    },
   });
   const offers = $derived(
     data.offers.flatMap((offer) => {
       const npc = data.npcs.find((n) => n.id === offer.npc_id);
       return npc &&
+        (!playerClass ||
+          !offer.classes.length ||
+          offer.classes.includes(playerClass)) &&
+        (!playerLevel || playerLevel >= offer.level_required) &&
+        (!starters || !offer.hasPrevious) &&
         [npc.name, offer.name].some((s) =>
           s.toLowerCase().includes(query.trim().toLowerCase()),
         )
@@ -766,25 +786,76 @@
     </nav>
   {/if}
   {#if data.offers.length}
-    <details id="quests" class="rounded-xl border bg-card px-4">
-      <summary class="cursor-pointer py-4 font-semibold">
+    <details
+      bind:open={offersOpen}
+      id="quests"
+      class="reference-disclosure px-4"
+    >
+      <summary>
         Quest offers ({data.offers.length})
       </summary>
       <div class="pb-4 space-y-3">
+        <p class="text-sm text-muted-foreground">
+          Sorted by recommended level. Check each quest for other requirements.
+        </p>
         <div
-          class="flex flex-wrap justify-between items-center gap-3 text-sm text-muted-foreground"
+          class="js-only grid grid-cols-2 items-end gap-3 text-sm sm:grid-cols-[1fr_7rem_1fr] lg:grid-cols-[12rem_7rem_auto_1fr]"
         >
-          <span>
-            Sorted by recommended level. Check the quest for prerequisites.
-          </span>
+          <label class="grid gap-1">
+            Class <select
+              class="min-h-11 w-full rounded-lg border bg-background px-2 text-base"
+              bind:value={playerClass}
+            >
+              <option value="">
+                All classes
+              </option>{#each data.playerClasses as name (name)}<option
+                  value={name}
+                >
+                  {name}
+                </option>{/each}
+            </select>
+          </label>
+          <label class="grid gap-1">
+            Your level <input
+              class="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+              type="number"
+              min="1"
+              placeholder="Any"
+              bind:value={playerLevel}
+            />
+          </label>
+          <label
+            class="col-span-full sm:col-span-1 flex items-center gap-2 min-h-11"
+          >
+            <input class="size-4" type="checkbox" bind:checked={starters} />No
+            prior quest
+          </label>
           <input
             type="search"
-            class="js-only min-h-11 w-full rounded-lg border bg-background px-3 text-foreground sm:w-72"
+            class="col-span-full lg:col-span-1 min-h-11 w-full rounded-lg border bg-background px-3 text-base"
             placeholder="Find a quest or NPC"
             aria-label="Find a quest or NPC"
             bind:value={query}
           />
         </div>
+        {#if offers.length !== data.offers.length}
+          <div
+            class="flex justify-between items-center text-sm text-muted-foreground"
+          >
+            <span>{offers.length} of {data.offers.length} offers</span><button
+              type="button"
+              class="reference-link min-h-10"
+              onclick={() => {
+                query = "";
+                playerClass = "";
+                playerLevel = undefined;
+                starters = false;
+              }}
+            >
+              Reset filters
+            </button>
+          </div>
+        {/if}
         <ul class="divide-y border-t">
           {#each offers as offer (offer.id + ":" + offer.npc_id)}
             <li
@@ -796,13 +867,22 @@
                   offer.veteran_level_recommended,
                 )}
               </span>
-              <span class="flex items-center gap-2">
-                <QuestTypeIcon type={offer.quest_type} /><a
-                  href="/quests/{offer.id}"
-                  class="reference-link"
-                >
-                  {offer.name}
-                </a>
+              <span class="flex items-start gap-2">
+                <QuestTypeIcon type={offer.quest_type} /><span>
+                  <a href="/quests/{offer.id}" class="reference-link">
+                    {offer.name}
+                  </a><span class="block text-muted-foreground text-sm">
+                    {[
+                      offer.level_required > 1
+                        ? "Requires Lv. " + offer.level_required
+                        : null,
+                      ...offer.classes,
+                      offer.hasPrevious ? "Prior quest" : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
               </span>
               <span class="col-start-2 sm:col-start-3 flex items-center gap-2">
                 <a class="reference-link" href="/npcs/{offer.npc.id}">

@@ -105,3 +105,9 @@ Use the same database with both executors. Compare complete page payloads and re
 - Repeat dark at 390 × 844 and 1440 × 900 on home, Items, Mining, Experience, Urzak, Iron Ore resource, Iron Ore item, Inventory, Shadowstrike, Fishing and the selected Urzak map. Compare light mobile and the affected light desktop routes. Add 360 and 430 for responsive changes. Exercise keyboard, touch, no-script fallbacks and cache states. A clean automated scan alone is insufficient.
 - Track time to actionable details separately from target visibility, query counts and transfer size. Compare equivalent data, browser, device and cache state. Preserve the prior release for rollback. Revert the affected slice if the candidate corrupts identity, suppresses known facts or loses navigation.
 - Reconcile active tasks and archive evidence when an owner finishes. Update links to the archive and advance the next unblocked slice. Do not mark unrelated behavior complete because a planning record moved.
+
+## Current queue after #181
+
+[Finish player journeys](../finish-player-journeys/tasks.md) owns the follow-up to 22c76ad1. Fix standing and merchant access first, then Back navigation, crafting continuity, search, farm and quest comparison, table and entity presentation. Pull the mechanics guide work into this cycle. Twilight Forest already has searchable offers. Extend the pilot instead of rebuilding it.
+
+Next evaluate static same-slot comparisons and reputation goals. Keep character-aware swaps and target damage behind the shared model, and travel optimization behind the wayfinding evidence decision. Retain the prior data migration and release obligations.

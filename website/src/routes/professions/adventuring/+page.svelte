@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
+  import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { compareRecommendedLevels } from "#lib/utils/quests.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
@@ -19,11 +22,7 @@
     type ClassName,
   } from "#lib/utils/classes.ts";
   import Backpack from "@lucide/svelte/icons/backpack";
-  import Scroll from "@lucide/svelte/icons/scroll";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import Users from "@lucide/svelte/icons/users";
-  import Store from "@lucide/svelte/icons/store";
 
   let { data } = $props();
 
@@ -310,10 +309,12 @@
     ]}
   >
     Each Adventurer quest awards gold, XP, one Adventure Essence and one rune.
-    Higher Adventuring lets you buy more items from vendors. For animal drops
-    see <a class="reference-link" href="/professions/hunter"> Hunter </a>. For
-    protection against bosses and elites see
-    <a class="reference-link" href="/professions/slayer">Slayer</a>.
+    Higher Adventuring unlocks more <a
+      class="reference-link"
+      href="#adventurer-vendor-unlocks"
+    >
+      vendor items
+    </a>.
   </ProfessionHeader>
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
   <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,778-779 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
@@ -322,7 +323,7 @@
     <h2 class="text-xl font-semibold">Which quest comes next?</h2>
     <p class="text-sm max-w-2xl leading-relaxed">
       Every taskgiver offers the same next quest. They skip quests above your
-      level or Veteran Level and any you’ve completed in the past 24 hours.
+      level or Veteran Level and any you've completed in the past 24 hours.
       Recommended levels range from {questLevelRange}.
     </p>
     <dl
@@ -354,8 +355,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <Scroll class="h-5 w-5 text-orange-500" />
-          Adventurer Quests ({formatNumber(data.quests.length)})
+          Adventurer quests ({formatNumber(data.quests.length)})
         </h2>
       </div>
       {#if hasClassRewards}
@@ -383,7 +383,7 @@
       >
         <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm">Queue Date</span>
+            <span class="text-sm">Queue date</span>
             <button
               type="button"
               class="rounded-md border bg-background px-3 py-1.5 text-sm transition-colors hover:bg-muted"
@@ -407,20 +407,24 @@
             />
           </div>
 
-          <label class="flex items-center gap-2 text-sm">
+          <label
+            class="grid grid-cols-[3rem_1fr] items-center gap-2 text-sm max-sm:w-full sm:flex"
+          >
             <span class="text-muted-foreground">Sort</span>
             <select
               bind:value={selectedSort}
               class="field-text rounded-md border bg-background px-2 py-1"
             >
-              <option value="queue">Selected Queue Order</option>
+              <option value="queue">Queue order</option>
               <option value="level">Level</option>
               <option value="name">Name</option>
-              <option value="adventuring">Adventuring Gain</option>
+              <option value="adventuring">Adventuring gain</option>
             </select>
           </label>
 
-          <label class="flex items-center gap-2 text-sm">
+          <label
+            class="grid grid-cols-[3rem_1fr] items-center gap-2 text-sm max-sm:w-full sm:flex"
+          >
             <span class="text-muted-foreground">Type</span>
             <select
               bind:value={selectedType}
@@ -440,40 +444,34 @@
           Queue order for {selectedDate} UTC.
         </p>
       </noscript>
-      <ScrollRegion label="Quest queue">
+      <ProfessionTable label="Quest queue">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
-              <th class="p-3 text-right font-medium">#</th>
-              <th class="p-3 text-left font-medium">Type</th>
               <th class="p-3 text-left font-medium">Quest</th>
               <th class="p-3 text-left font-medium">Objective</th>
               <th class="p-3 text-left font-medium">Rewards</th>
               {#if hasClassRewards}
-                <th class="p-3 text-left font-medium">Class Reward</th>
+                <th class="p-3 text-left font-medium">Class reward</th>
               {/if}
               <th class="p-3 text-right font-medium">Adventuring</th>
-              <th class="p-3 text-right font-medium">Rec. Level</th>
-              <th class="p-3 text-right font-medium">
-                Required Veteran Level
-              </th>
+              <th class="p-3 text-right font-medium">Rec. level</th>
             </tr>
           </thead>
           <tbody>
             {#each !mounted || fullQueue ? displayedQuests : displayedQuests.slice(0, previewSize) as quest (quest.id)}
               <tr class="border-t hover:bg-muted/25">
-                <td class="p-3 text-right text-muted-foreground">
-                  {queueRank.get(quest.id) ?? "—"}
-                </td>
                 <td class="p-3">
-                  <QuestTypeBadge type={quest.display_type} />
-                </td>
-                <td class="p-3">
+                  <div class="mb-1.5 flex items-center gap-2">
+                    <span class="tabular-nums text-muted-foreground">
+                      #{queueRank.get(quest.id) ?? "-"}
+                    </span><QuestTypeBadge type={quest.display_type} />
+                  </div>
                   <a href="/quests/{quest.id}" class="reference-link">
                     {quest.name}
                   </a>
                 </td>
-                <td class="p-3">
+                <td data-label="Objective" class="p-3">
                   {#if quest.objectives.length > 0}
                     {#each quest.objectives as objective (objective.target_id)}
                       <div class="flex items-center gap-1">
@@ -512,7 +510,7 @@
                     <span class="text-muted-foreground">—</span>
                   {/if}
                 </td>
-                <td class="p-3">
+                <td data-label="Rewards" class="p-3">
                   <div class="mb-1 text-sm tabular-nums">
                     <span class="text-amber-800 dark:text-amber-300">
                       {formatNumber(quest.reward_gold)} gold
@@ -533,12 +531,10 @@
                       />{#if item.amount > 1}
                         ×{item.amount}{/if}
                     </div>
-                  {:else}
-                    <span class="text-muted-foreground">—</span>
                   {/each}
                 </td>
                 {#if hasClassRewards}
-                  <td class="p-3">
+                  <td data-label="Class reward" class="p-3">
                     {#each quest.reward_items.filter((i) => i.class_specific && (!mounted || i.class_specific.toLowerCase() === selectedClass)) as item (item.item_id + ":" + item.class_specific)}
                       {@const link = data.itemLinkData[item.item_id]}
                       <div>
@@ -559,26 +555,26 @@
                     {/each}
                   </td>
                 {/if}
-                <td class="p-3 text-right">
+                <td data-label="Skill gain" class="p-3 text-right">
                   {#if quest.reward_adventuring_skill > 0}
-                    <span
-                      class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-sm text-emerald-800 dark:text-emerald-300"
-                    >
+                    <span class="text-positive tabular-nums">
                       +{(quest.reward_adventuring_skill * 100).toFixed(2)}%
                     </span>
                   {:else}
                     <span class="text-muted-foreground">—</span>
                   {/if}
                 </td>
-                <td class="p-3 text-right">{quest.level_recommended}</td>
-                <td class="p-3 text-right">
-                  {quest.veteran_level_recommended || "None"}
+                <td data-label="Rec. level" class="p-3 text-right">
+                  {formatRecommendedLevel(
+                    quest.level_recommended,
+                    quest.veteran_level_recommended,
+                  )}
                 </td>
               </tr>
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
       {#if mounted && displayedQuests.length > previewSize}<button
           type="button"
           class="min-h-11 w-full border-t text-sm font-medium hover:bg-muted"
@@ -596,8 +592,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <Store class="h-5 w-5 text-amber-500" />
-          Adventurer Vendor Unlocks ({formatNumber(data.vendorUnlocks.length)})
+          Vendor unlocks ({formatNumber(data.vendorUnlocks.length)})
         </h2>
       </div>
 
@@ -635,17 +630,20 @@
                 />
                 {#if unlock.standing > 0 || !sellerLabel(unlock.sold_by.length)}
                   <div class="mt-1 text-sm text-muted-foreground">
-                    Sold by
-                    {#each unlock.sold_by as seller, index (seller.npc_id)}
-                      <a href="/npcs/{seller.npc_id}" class="reference-link">
-                        {seller.npc_name}
-                      </a>{#if unlock.standing > 0}
-                        · {seller.faction}
-                        {unlock.standingLabel ??
-                          formatNumber(unlock.standing)}{/if}{index <
-                      unlock.sold_by.length - 1
-                        ? ", "
-                        : ""}
+                    {#each unlock.sold_by as seller (seller.npc_id)}
+                      <div class="flex flex-wrap gap-2 items-center py-1">
+                        <span>Sold by</span><CharacterLink
+                          domain="npc"
+                          id={seller.npc_id}
+                          name={seller.npc_name}
+                          portraits={data.npcImagePaths}
+                        />
+                        {#if unlock.standing > 0}<span>
+                            {seller.faction}
+                            {unlock.standingLabel ??
+                              formatNumber(unlock.standing)}
+                          </span>{/if}
+                      </div>
                     {/each}
                   </div>
                 {/if}
@@ -681,8 +679,7 @@
     {#if data.questGivers.length > 0}
       <details id="adventurer-taskgivers" class="space-y-4">
         <summary class="cursor-pointer py-3 text-lg font-semibold">
-          <Users class="inline h-5 w-5 text-blue-500" />
-          Adventurer Taskgivers ({formatNumber(data.questGivers.length)})
+          Quest givers ({formatNumber(data.questGivers.length)})
         </summary>
         <div class="grid gap-3">
           {#each data.questGivers as giver (giver.npc_id)}
@@ -720,8 +717,7 @@
     {#if data.merchants.length > 0}
       <details id="adventurer-vendors" class="space-y-4">
         <summary class="cursor-pointer py-3 text-lg font-semibold">
-          <Store class="inline h-5 w-5 text-amber-500" />
-          Adventurer Vendors ({formatNumber(data.merchants.length)})
+          Adventurer vendors ({formatNumber(data.merchants.length)})
         </summary>
         <div class="grid gap-3">
           {#each data.merchants as merchant (merchant.npc_id)}

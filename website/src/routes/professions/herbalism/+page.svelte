@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { validCount, batchesNeeded } from "#lib/utils/quantities.ts";
@@ -53,10 +54,15 @@
   const selection = $derived(
     harvestOptions.find((o) => o.product.id === productId) ?? harvestOptions[0],
   );
+  let planning = $state(false);
   afterNavigate(({ to }) => {
     const requested = to?.url.searchParams.get("item");
-    if (requested && harvestOptions.some((o) => o.product.id === requested))
+    if (requested && harvestOptions.some((o) => o.product.id === requested)) {
+      planning = true;
       productId = requested;
+      const count = Number(to?.url.searchParams.get("quantity"));
+      desired = validCount(count) ? count : 10;
+    }
   });
   const series = $derived(
     tiers.map((tier) => ({
@@ -152,14 +158,10 @@
       { id: "uses", label: "Uses" },
     ]}
   >
-    Tier I plants always yield something. At 10% Herbalism, you can attempt all
-    five tiers. Use the harvest in <a
-      class="reference-link"
-      href="/professions/alchemy"
-    >
-      Alchemy
+    Gather herbs for <a class="reference-link" href="/professions/alchemy">
+      potions
     </a>
-    and <a class="reference-link" href="/professions/cooking">Cooking</a>.
+    and <a class="reference-link" href="/professions/cooking">meals</a>.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Harvesting plants</h2>
@@ -167,11 +169,11 @@
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
       <GatheringStep title="Check the plant">
-        Wait for the plant to finish growing. You need inventory space and at
-        least a 10% success chance to try.
+        Choose a fully grown plant and leave room in your inventory. You need at
+        least a 10% chance to harvest it.
       </GatheringStep><GatheringStep title="Harvest">
-        The plant starts growing back as soon as you try to gather it, even if
-        the harvest fails.
+        Tier I harvests always succeed. At 10% Herbalism you can try all five
+        tiers. Even a failed harvest starts the regrowth timer.
       </GatheringStep>
     </GuideColumns>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->
@@ -180,7 +182,7 @@
         class="reference-link"
         href="/mechanics/regional-events#regions"
       >
-        The Apothecaries’ Call
+        The Apothecaries' Call
       </a>, gather plants in the event region to help meet the goal.
     </p>
   </section>
@@ -267,11 +269,13 @@
   {#if selection}
     {@const { plant, product } = selection}
     {@const chance = getSuccessChance(plant.level)}
-    <section id="harvest-plan" class="space-y-4">
-      <h2 class="text-xl font-semibold">How many harvests?</h2>
-      <div
-        class="grid rounded-xl border bg-card md:grid-cols-[2fr_3fr] text-sm"
-      >
+    <details
+      id="harvest-plan"
+      bind:open={planning}
+      class="reference-disclosure"
+    >
+      <summary class="px-5"> How many harvests? </summary>
+      <div class="grid border-t md:grid-cols-[2fr_3fr] text-sm">
         <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
           <label class="block font-medium">
             Ingredient
@@ -348,21 +352,31 @@
                     failed harvest gives no items and the plant must regrow.{/if}
                 </p>{/if}
               {#each product.vendors as vendor (vendor.id)}
-                <p class="border-t pt-3">
-                  <a class="reference-link" href="/npcs/{vendor.id}">
-                    {vendor.name}
-                  </a>
-                  {#if vendor.gold !== null}· <strong class="tabular-nums">
-                      {formatNumber(vendor.gold * desired)}g
-                    </strong>
-                    for {desired} ({vendor.gold}g each){/if}
-                </p>
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+                >
+                  <CharacterLink
+                    domain="npc"
+                    id={vendor.id}
+                    name={vendor.name}
+                    portraits={data.portraits}
+                  />
+                  {#if vendor.gold !== null}<span>
+                      <strong class="tabular-nums">
+                        {formatNumber(vendor.gold * desired)}g
+                      </strong>
+                      for {desired} ({vendor.gold}g each)
+                    </span>{/if}
+                  {#if vendor.access}<span class="w-full text-muted-foreground">
+                      {vendor.access}
+                    </span>{/if}
+                </div>
               {/each}
             {:else}<p>Enter a whole number from 1 to 999,999.</p>{/if}
           </div>
         </div>
       </div>
-    </section>
+    </details>
   {/if}
   <section id="plants" class="space-y-4">
     <h2 class="text-xl font-semibold">

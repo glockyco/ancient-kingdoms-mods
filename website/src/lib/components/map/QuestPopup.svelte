@@ -136,7 +136,7 @@
   <PopupCard title="Error" {onClose} {mode}>
     {#if error === "unavailable"}
       <RetryDetails
-        message="The quest details couldn’t load."
+        message="The quest details couldn't load."
         retry={() => attempt++}
       />
     {:else}

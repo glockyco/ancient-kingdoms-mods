@@ -1,7 +1,9 @@
 <script lang="ts">
+  import Scroll from "@lucide/svelte/icons/scroll";
+  import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
+  import StationLocations from "#lib/components/professions/StationLocations.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { iround } from "#lib/calculation/unity-math.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -12,7 +14,6 @@
   import Package from "@lucide/svelte/icons/package";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import Scroll from "@lucide/svelte/icons/scroll";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
   import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
@@ -21,7 +22,6 @@
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
 
-  import MapPin from "@lucide/svelte/icons/map-pin";
   import { SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
 
@@ -144,8 +144,8 @@
       { id: "scribing-tables", label: "Tables" },
     ]}
   >
-    {data.profession.description} Higher mastery increases the rank of scaling spells.
-    Fixed spells always cast at rank 1.
+    Craft scrolls and cast spells from them. Some spells gain ranks as your
+    mastery rises. Others stay at rank 1.
   </ProfessionHeader>
   <section class="space-y-4" id="how-it-works">
     <h2 class="text-xl font-semibold text-foreground">Scribing and casting</h2>
@@ -181,7 +181,7 @@
         />
         <p class="text-sm leading-relaxed text-muted-foreground">
           Divide mastery by five and round to the nearest rank, up to the
-          spell’s cap. Halfway values round to the even rank, so 12.5% gives
+          spell's cap. Halfway values round to the even rank, so 12.5% gives
           rank 2.
         </p>
       {/snippet}
@@ -216,13 +216,12 @@
   <section id="craftable-scrolls" class="space-y-4">
     <div>
       <h2 class="flex items-center gap-2 text-xl font-semibold">
-        <Scroll class="h-5 w-5 text-purple-500" />
-        Craftable Scrolls ({formatNumber(data.recipes.length)})
+        Craftable scrolls ({formatNumber(data.recipes.length)})
       </h2>
     </div>
 
     <div class="overflow-hidden rounded-lg border">
-      <ScrollRegion label="Scroll recipes">
+      <ProfessionTable label="Scroll recipes">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -248,7 +247,7 @@
                       <button
                         type="button"
                         data-disclosure
-                        class="grid size-8 place-items-center rounded transition-colors hover:bg-muted"
+                        class="grid shrink-0 size-8 place-items-center rounded transition-colors hover:bg-muted"
                         aria-label="{recipe.item_name} ingredients"
                         aria-expanded={isExpanded}
                         onclick={() => toggleRecipe(recipe.recipe_id)}
@@ -274,7 +273,7 @@
                     />
                   </div>
                 </td>
-                <td class="p-3">
+                <td data-label="Materials" class="p-3">
                   {#if recipe.obtainabilityTree.recipe?.materials}
                     <div
                       class="flex flex-col gap-1 2xl:flex-row 2xl:flex-wrap 2xl:gap-x-3 2xl:gap-y-1"
@@ -300,7 +299,7 @@
                     <span class="text-muted-foreground">—</span>
                   {/if}
                 </td>
-                <td class="p-3">
+                <td data-label="Casts" class="p-3">
                   <a
                     href="/skills/{recipe.skill_id}"
                     class="inline-flex min-h-6 items-center reference-link"
@@ -314,7 +313,7 @@
                     )}
                   </div>
                 </td>
-                <td class="p-3">
+                <td data-label="Scaling" class="p-3">
                   {#if formatScalingSummary(recipe)}
                     {formatScalingSummary(recipe)}
                   {:else}
@@ -344,7 +343,7 @@
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
     </div>
   </section>
 
@@ -384,41 +383,13 @@
   {#if data.locations.length > 0}
     <section id="scribing-tables" class="space-y-4">
       <h2 class="flex items-center gap-2 text-xl font-semibold">
-        <MapPin class="h-5 w-5 text-emerald-500" />
-        Scribing Table Locations ({formatNumber(data.locations.length)})
+        Scribing tables ({formatNumber(data.locations.length)})
       </h2>
-      <ScrollRegion label="Scribing tables" class="rounded-lg border">
-        <table class="w-full whitespace-nowrap">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="p-3 text-left font-medium">Zone</th>
-              <th class="p-3 text-left font-medium">Sub-Zone</th>
-              <th class="p-3 text-left font-medium">Map</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.locations as location (location.id)}
-              <tr class="border-t hover:bg-muted/30">
-                <td class="p-3">
-                  <a href="/zones/{location.zone_id}" class="reference-link">
-                    {location.zone_name}
-                  </a>
-                </td>
-                <td class="p-3 text-muted-foreground">
-                  {location.sub_zone_name ?? "—"}
-                </td>
-                <td class="p-3">
-                  <MapLink
-                    entityId={location.id}
-                    entityType="scribing_table"
-                    compact
-                  />
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </ScrollRegion>
+      <StationLocations
+        label="Scribing tables"
+        locations={data.locations}
+        entityType="scribing_table"
+      />
     </section>
   {/if}
 </ProfessionGuide>

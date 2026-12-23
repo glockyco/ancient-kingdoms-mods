@@ -1,3 +1,4 @@
+import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import { readProfession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
@@ -109,5 +110,12 @@ export const load: PageServerLoad = async () => {
       charisma: raw.book_charisma_gain,
     },
   }));
-  return { profession, books, components };
+  const monsterPortraits = getEntityImagePaths(
+    db,
+    "monster",
+    [...origins, ...parts].flatMap((row) =>
+      row.monsters.map((m) => m.monster_id),
+    ),
+  );
+  return { profession, books, components, monsterPortraits };
 };

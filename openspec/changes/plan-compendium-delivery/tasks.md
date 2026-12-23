@@ -48,7 +48,8 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 ## Entity usability follow-up
 
 - [ ] Verify [item and profession journeys](../improve-entity-reading/tasks.md) on the integrated candidate.
-- [ ] Scope the Twilight Forest pilot, then boss navigation and accessible stats. Check desktop comparison and touch discovery separately.
+- [x] Extend the Twilight Forest pilot through [player journeys](../finish-player-journeys/review.md). Check local offers, return navigation, merchant gates and zone fallbacks.
+- [ ] Verify remaining boss navigation and accessible stats separately from the completed quest pilot. Check desktop comparison and touch discovery separately.
 - [ ] Reconcile the remaining guide, reference and home work with the P2 domain migrations before starting the planning trials.
 
 ## Player decisions
@@ -64,3 +65,5 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 - [x] P3 Check the class pilot and [model prerequisites](../plan-shared-game-model/tasks.md) before the [equipment trial](../trial-character-objectives-and-gear/tasks.md) and target combat comparison. Record remaining limits for each [decision](design.md#current-guide-cycle).
 
 See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.
+
+- [x] P1 [Simplify reference pages](../simplify-reference-pages/tasks.md) across guides and entity lookups.

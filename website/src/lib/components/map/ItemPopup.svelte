@@ -200,7 +200,7 @@
   <PopupCard title="Error" {onClose} {mode}>
     {#if error === "unavailable"}
       <RetryDetails
-        message="The item details couldn’t load."
+        message="The item details couldn't load."
         retry={() => attempt++}
       />
     {:else}
@@ -295,7 +295,7 @@
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
           {#each details.vendors.filter((vendor) => vendor.seasons.length === 0) as vendor, i (i)}
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-x-2">
               <MapEntityLink
                 href={buildEntityUrl(vendor.npcId, "npc")}
                 onSelect={() => onSelectNpc(vendor.npcId)}
@@ -303,7 +303,11 @@
                 onHoverEnd={() => onHoverNpc?.(null)}
               >
                 {vendor.npcName}
-              </MapEntityLink>
+              </MapEntityLink>{#if vendor.access}<span
+                  class="block basis-full text-muted-foreground"
+                >
+                  {vendor.access}
+                </span>{/if}
               <span class="shrink-0 text-sm text-muted-foreground">
                 {#if vendor.currencyItemName !== null}
                   {formatNumber(vendor.price)}x {vendor.currencyItemName}
@@ -363,7 +367,11 @@
                     onHoverEnd={() => onHoverNpc?.(null)}
                   >
                     {vendor.npcName}
-                  </MapEntityLink>
+                  </MapEntityLink>{#if vendor.access}<span
+                      class="block basis-full text-muted-foreground"
+                    >
+                      {vendor.access}
+                    </span>{/if}
                 </div>
               {/each}
             </div>

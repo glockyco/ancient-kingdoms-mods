@@ -170,7 +170,7 @@
 </span>
 {#if failed}
   <RetryDetails
-    message="Monster details couldn’t load. Stats and drops may be missing."
+    message="Monster details couldn't load. Stats and drops may be missing."
     retry={() => attempt++}
   />
 {/if}

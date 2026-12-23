@@ -9,10 +9,12 @@
 </script>
 
 <script lang="ts">
+  import CharacterLink from "./CharacterLink.svelte";
   import SeasonLabel from "./SeasonLabel.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   interface Props {
     groups: SourceLinkGroup[];
+    portraits?: Record<"npc" | "monster", Record<string, string | null>>;
     /**
      * Sources shown per type before the rest collapse into "+N more". Tune it
      * per surface: a wide table carries more names than a narrow one.
@@ -24,7 +26,13 @@
     emptyLabel?: string;
   }
 
-  let { groups, limit = 3, itemId, emptyLabel = "Unknown" }: Props = $props();
+  let {
+    groups,
+    portraits,
+    limit = 3,
+    itemId,
+    emptyLabel = "Unknown",
+  }: Props = $props();
 </script>
 
 {#if groups.length > 0}
@@ -33,27 +41,38 @@
       {@const config = SOURCE_TYPE_CONFIG[group.type]}
       {@const shown = group.sources.slice(0, limit)}
       {@const hidden = group.sources.length - shown.length}
-      <span class="flex flex-wrap items-center gap-1.5">
-        <config.icon
-          class="h-4 w-4 shrink-0 {config.color}"
-          aria-hidden="true"
-        />
-        {#each shown as source, index (`${source.id}:${source.seasons?.join(",") ?? ""}`)}
+      {@const domain =
+        group.type === "vendor"
+          ? "npc"
+          : group.type === "drop"
+            ? "monster"
+            : null}
+      <span class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        {#if !portraits || !domain}
+          <config.icon
+            class="h-4 w-4 shrink-0 {config.color}"
+            aria-hidden="true"
+          />
+        {/if}
+        {#each shown as source (`${source.id}:${source.seasons?.join(",") ?? ""}`)}
           {#if group.type === "seasonal" && source.seasons?.length}
             {#each source.seasons as season (season)}
               <SeasonLabel {season} variant="inline" />
             {/each}
           {:else}
-            <a href="{config.linkPrefix}{source.id}" class="reference-link">
-              {source.name}
-            </a>
+            {#if portraits && domain}<CharacterLink
+                {domain}
+                id={source.id}
+                name={source.name}
+                portraits={portraits[domain]}
+              />{:else}
+              <a href="{config.linkPrefix}{source.id}" class="reference-link">
+                {source.name}
+              </a>{/if}
             {#each source.seasons ?? [] as season (season)}
               <SeasonLabel {season} variant="inline" />
             {/each}
           {/if}
-          {#if index < shown.length - 1}<span class="text-muted-foreground">
-              ,
-            </span>{/if}
         {/each}
         {#if hidden > 0}
           <a

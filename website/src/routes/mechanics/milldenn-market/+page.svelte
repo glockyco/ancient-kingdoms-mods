@@ -111,7 +111,7 @@
       </p>
       <p>
         Each stall starts with {proseRange(data.stockLots)} offers and adds one every
-        {proseRange(data.stockMinutes)} minutes, even while you’re away from Milldenn.
+        {proseRange(data.stockMinutes)} minutes, even while you're away from Milldenn.
         At {data.capacity} offers, the oldest makes way for the next arrival. Buying
         a lot removes it without changing the schedule.
       </p>
@@ -160,8 +160,8 @@
       <Card.Title>What They Sell</Card.Title>
       <Card.Description>
         Each row shows the price for the whole lot, how many items you get and
-        the chance of seeing it in the first stall’s opening stock. Later
-        arrivals depend on what’s still for sale and what other players buy.
+        the chance of seeing it in the first stall's opening stock. Later
+        arrivals depend on what's still for sale and what other players buy.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">

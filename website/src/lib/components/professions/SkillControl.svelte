@@ -4,7 +4,14 @@
     label,
     value = $bindable(),
     max = 100,
-  }: { id: string; label: string; value: number; max?: number } = $props();
+    step = 1,
+  }: {
+    id: string;
+    label: string;
+    value: number;
+    max?: number;
+    step?: number;
+  } = $props();
 </script>
 
 <label for={id} class="block space-y-2 text-sm">
@@ -16,6 +23,7 @@
     type="range"
     min="0"
     {max}
+    {step}
     bind:value
     aria-valuetext={value + "%"}
     class="js-only h-11 w-full accent-amber-600 dark:accent-amber-400"

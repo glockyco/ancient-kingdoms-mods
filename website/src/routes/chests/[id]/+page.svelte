@@ -176,7 +176,7 @@
           If you have the key, you use it automatically. Without a key, you can
           use
           <a href="/items/lockpicks" class="reference-link">Lockpicks</a>
-          if you’ve learned
+          if you've learned
           <a href="/skills/lockpicking" class="reference-link">Lockpicking</a>.
           Each try costs one lockpick and has a 20% chance to open the lock. If
           you fail, you have to wait for the chest to respawn.
@@ -217,7 +217,7 @@
         {#if rewardChance < 1}
           <p>
             This chest has a {formatPercent(rewardChance)} chance to contain loot.
-            If it’s empty, you’ll have to wait for it to respawn.{#if data.chest.key_required_id}
+            If it's empty, you'll have to wait for it to respawn.{#if data.chest.key_required_id}
               You keep your key or lockpick in that case.{/if}
           </p>
         {/if}

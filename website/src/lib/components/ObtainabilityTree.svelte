@@ -63,23 +63,24 @@
     <div class="flex flex-wrap items-center gap-1.5 py-1 pl-4">
       <config.icon class="h-4 w-4 shrink-0 {config.color}" />
       <span class="text-muted-foreground">{config.label}:</span>
-      <div class="flex flex-wrap items-center gap-1">
-        {#each sources as source, i (`${source.id}_${i}`)}
-          {#if type === "seasonal" && source.seasons?.length}
-            {#each source.seasons as season (season)}
-              <SeasonLabel {season} variant="inline" />
-            {/each}
-          {:else}
-            <a href="{config.linkPrefix}{source.id}" class="reference-link">
-              {source.name}
-            </a>
-            {#each source.seasons ?? [] as season (season)}
-              <SeasonLabel {season} variant="inline" />
-            {/each}
-          {/if}
-          {#if i < sources.length - 1 || moreCount > 0}
-            <span class="text-muted-foreground">,</span>
-          {/if}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {#each sources as source, i (`${source.id}_${i}`)}<span>
+            {#if type === "seasonal" && source.seasons?.length}
+              {#each source.seasons as season (season)}
+                <SeasonLabel {season} variant="inline" />
+              {/each}
+            {:else}
+              <a href="{config.linkPrefix}{source.id}" class="reference-link">
+                {source.name}
+              </a>
+              {#if source.standing}<span class="text-muted-foreground">
+                  (requires {source.standing})
+                </span>{/if}
+              {#each source.seasons ?? [] as season (season)}
+                <SeasonLabel {season} variant="inline" />
+              {/each}
+            {/if}
+          </span>
         {/each}
         {#if moreCount > 0}
           <span class="text-muted-foreground">
@@ -173,26 +174,27 @@
               </button>
               <config.icon class="h-4 w-4 shrink-0 {config.color}" />
               <span class="text-muted-foreground">{config.label}:</span>
-              <div class="flex items-center gap-1">
-                {#each sources as source, i (`${source.id}_${i}`)}
-                  {#if type === "seasonal" && source.seasons?.length}
-                    {#each source.seasons as season (season)}
-                      <SeasonLabel {season} variant="inline" />
-                    {/each}
-                  {:else}
-                    <a
-                      href="{config.linkPrefix}{source.id}"
-                      class="reference-link"
-                    >
-                      {source.name}
-                    </a>
-                    {#each source.seasons ?? [] as season (season)}
-                      <SeasonLabel {season} variant="inline" />
-                    {/each}
-                  {/if}
-                  {#if i < sources.length - 1 || moreCount > 0}
-                    <span class="text-muted-foreground">,</span>
-                  {/if}
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {#each sources as source, i (`${source.id}_${i}`)}<span>
+                    {#if type === "seasonal" && source.seasons?.length}
+                      {#each source.seasons as season (season)}
+                        <SeasonLabel {season} variant="inline" />
+                      {/each}
+                    {:else}
+                      <a
+                        href="{config.linkPrefix}{source.id}"
+                        class="reference-link"
+                      >
+                        {source.name}
+                      </a>
+                      {#if source.standing}<span class="text-muted-foreground">
+                          (requires {source.standing})
+                        </span>{/if}
+                      {#each source.seasons ?? [] as season (season)}
+                        <SeasonLabel {season} variant="inline" />
+                      {/each}
+                    {/if}
+                  </span>
                 {/each}
                 {#if moreCount > 0}
                   <span class="text-muted-foreground">

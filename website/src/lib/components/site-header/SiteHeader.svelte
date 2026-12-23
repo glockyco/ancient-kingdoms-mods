@@ -128,7 +128,7 @@
   <!-- The bar shares the container of the overview pages, so the brand lines
        up with their headings. -->
   <div class="bar-inner container mx-auto px-8">
-    <a class="brand" href="/">
+    <a class="brand" href="/" aria-label="Ancient Kingdoms Compendium">
       <img src="/logo.webp" width="36" height="36" alt="" />
       <span class="brand-copy">
         <strong>Ancient Kingdoms</strong>
@@ -676,10 +676,6 @@
       padding-inline: calc(0.5rem + var(--entry-pad));
     }
   }
-  /* Below 30rem the brand, Browse, search, theme switch, and Ko-fi no longer
-     fit, and the bar widened every page past the screen. The Browse panel
-     already links Ko-fi in its footer, so the bar drops it, tightens its
-     spacing, and lets the brand text clip as a last resort. */
   @media (max-width: 30rem) {
     .kofi {
       display: none;
@@ -694,16 +690,7 @@
       gap: 0.45rem;
     }
     .brand-copy {
-      min-width: 0;
-    }
-    .brand-copy strong,
-    .brand-copy span {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .brand-copy strong {
-      font-size: 0.9375rem;
+      display: none;
     }
   }
 </style>

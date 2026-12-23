@@ -24,6 +24,7 @@
   } from "#lib/calculation/inputs.ts";
   import { statName } from "#lib/stats.ts";
 
+  let { penetration }: { penetration: import("svelte").Snippet } = $props();
   const DEFENSE_STATS = [
     { input: DEFENSE, id: "armor_class" },
     { input: MAGIC_RESIST, id: "magic_resist" },
@@ -172,6 +173,8 @@
       ]}
     />
   </Topic>
+
+  <Topic id="armor-penetration">{@render penetration()}</Topic>
 
   <Topic id="ward-and-mana-shield">
     <!-- Source: server-scripts/Combat.cs:DealDamageAt — Ward absorbs first; Mana Shield spends Mana one-for-one and removes its buff when damage exceeds remaining Mana. -->

@@ -1,3 +1,4 @@
+import { getEntityImagePaths } from "./entity-image-paths.ts";
 import type Database from "better-sqlite3";
 import type { ItemSourceType } from "#lib/constants/source-types.ts";
 import type { AcquisitionModel, MethodView } from "#lib/acquisition/types.ts";
@@ -221,4 +222,22 @@ export function getMinimumSourceLevel(
     source.source_level === null ? [] : [source.source_level],
   );
   return levels.length ? Math.min(...levels) : null;
+}
+
+export function sourcePortraits(
+  db: Database.Database,
+  sources: ItemSourceSummary[],
+) {
+  return {
+    npc: getEntityImagePaths(
+      db,
+      "npc",
+      sources.filter((s) => s.type === "vendor").map((s) => s.id),
+    ),
+    monster: getEntityImagePaths(
+      db,
+      "monster",
+      sources.filter((s) => s.type === "drop").map((s) => s.id),
+    ),
+  };
 }

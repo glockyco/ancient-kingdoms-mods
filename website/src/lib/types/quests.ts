@@ -207,6 +207,7 @@ export interface QuestListView {
   class_requirements: string[];
   quest_giver_id: string | null;
   quest_giver_name: string | null;
+  offerZones: string[];
   quest_giver_count: number;
 }
 

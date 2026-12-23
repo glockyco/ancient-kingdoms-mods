@@ -27,6 +27,19 @@
   // Skill level state (0-100%)
   let skillLevel = $state(0);
   let animal = $state("");
+  import { afterNavigate, snapshot } from "$app/navigation";
+  snapshot({
+    id: "hunt",
+    capture: () => ({ animal, skillLevel, monsterLevel }),
+    restore: (value) => {
+      ({ animal, skillLevel, monsterLevel } = value);
+    },
+  });
+  afterNavigate(({ to, type }) => {
+    if (type === "popstate") return;
+    const target = to?.url.searchParams.get("animal");
+    animal = data.monsters.find((m) => m.id === target)?.id ?? "";
+  });
   const targets = $derived(
     data.monsters.filter((m) => !animal || animal === m.id),
   );
@@ -82,13 +95,8 @@
       { id: "targets", label: "Drops by location" },
     ]}
   >
-    Hunting increases the chance of getting Uncommon and Magic cuts of meat.
-    Common meat and hides get no bonus. For bosses and elites, see <a
-      class="reference-link"
-      href="/professions/slayer"
-    >
-      Slayer
-    </a>.
+    Hunting improves your chances of getting Uncommon and Magic cuts of meat
+    from animals. It has no effect on Common meat or hides.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Hunting credit</h2>
@@ -97,12 +105,12 @@
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
       <p>
         Your first credited kill adds the animal to your journal. The player
-        with the most aggro can gain Hunting skill. That player’s skill also
+        with the most aggro can gain Hunting skill. That player's skill also
         determines the meat drop bonus.
       </p>
       <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
       <p>
-        Every 10% Hunting adds 5 percentage points (pp) to each eligible cut’s
+        Every 10% Hunting adds 5 percentage points (pp) to each eligible cut's
         chance. At 20% Hunting, Panther Loin rises from 10% to 20%. Panther Hide
         has two 4% chances per kill. Your chance of getting at least one stays
         at 7.84%.

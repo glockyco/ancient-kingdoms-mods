@@ -35,7 +35,7 @@
     { id: "how-it-works", label: "Kill credit" },
     { id: "mastery", label: "Mastery calculator" },
     { id: "payoff", label: "Damage reduction" },
-    { id: "targets", label: "Slayer Targets" },
+    { id: "targets", label: "Slayer targets" },
   ];
 
   function getClassification(target: SlayerTarget): string {
@@ -356,7 +356,7 @@
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String -->
     <p class="max-w-3xl text-pretty leading-relaxed">
       Approach a <a href="#targets" class="reference-link">boss or elite</a>
-      to add it to your character’s Bestiary with zero kills. Loot is discovered separately.
+      to add it to your character's Bestiary with zero kills. Loot is discovered separately.
       A kill counts for the player who drew the most attention, or the owner of the
       mercenary or summon that did. Nearby party members also get credit.
     </p>
@@ -369,7 +369,7 @@
     data-target-count={data.targets.length}
     class="space-y-4"
   >
-    <h2 class="text-xl font-semibold">Slayer Targets</h2>
+    <h2 class="text-xl font-semibold">Slayer targets</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Only bosses and elites grant Slayer mastery. Regular monsters and hunt
       targets do not.

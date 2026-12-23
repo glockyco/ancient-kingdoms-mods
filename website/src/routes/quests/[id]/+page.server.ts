@@ -1,3 +1,4 @@
+import { questReputationGain } from "#lib/utils/reputation.ts";
 import { nameContexts } from "#lib/server/name-context.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -125,32 +126,13 @@ export const load: PageServerLoad = async ({
     class_withheld: number;
   }[];
   const rewardItems: QuestRewardItem[] = [];
-  const reputationRewards: { faction: string; amount: number }[] = [];
+
   for (const method of acquisition.methodViews.values()) {
     if (
       method.kind !== "quest_complete" ||
       method.detail.quest_id !== params.id
     )
       continue;
-    for (const effect of method.effects) {
-      const faction = acquisition.entities
-        .get("factions")
-        ?.get(String(effect.faction_id));
-      if (
-        faction &&
-        typeof effect.delta === "number" &&
-        effect.delta > 0 &&
-        !reputationRewards.some(
-          (reward) =>
-            reward.faction === faction.name && reward.amount === effect.delta,
-        )
-      ) {
-        reputationRewards.push({
-          faction: String(faction.name),
-          amount: effect.delta,
-        });
-      }
-    }
     for (const output of method.outputs) {
       if (output.resource_kind !== "item") continue;
       const slot = rewardSlots.find(
@@ -318,6 +300,11 @@ export const load: PageServerLoad = async ({
   const startNpcs = questNpcs.filter((npc) => npc.role === "offer");
   const endNpcs = questNpcs.filter((npc) => npc.role === "complete");
   const startNpc = quest.is_adventurer_quest ? null : (startNpcs[0] ?? null);
+  const gain = questReputationGain(quest.level_recommended);
+  const reputationRewards =
+    startNpc?.faction && gain > 0
+      ? [{ faction: startNpc.faction, amount: gain }]
+      : [];
   const endNpc = endNpcs[0] ?? null;
 
   // Build quest chain graph

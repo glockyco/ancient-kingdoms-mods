@@ -29,15 +29,8 @@
 </script>
 
 <script lang="ts">
-  import { afterNavigate } from "$app/navigation";
   import PageSections from "#lib/components/PageSections.svelte";
   import AchievementLink from "#lib/components/AchievementLink.svelte";
-
-  function revealSection() {
-    const target = document.querySelector(":target");
-    if (target instanceof HTMLDetailsElement) target.open = true;
-  }
-  afterNavigate(revealSection);
 
   let {
     profession,
@@ -50,9 +43,10 @@
   }: Props = $props();
 </script>
 
-<svelte:window onhashchange={revealSection} />
 <header class="space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+  <div
+    class="flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+  >
     <div class="flex items-center gap-3">
       <div class="inline-flex rounded-xl p-2 {iconBackgroundClass}">
         <ProfessionIcon {profession} fallback={Icon} color={iconClass} />

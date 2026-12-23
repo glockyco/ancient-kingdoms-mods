@@ -7,9 +7,16 @@
     compact?: boolean;
     /** What the map shows, so a list of compact links reads apart to assistive technology. */
     name?: string;
+    label?: string;
   }
 
-  let { entityId, entityType, compact = false, name }: Props = $props();
+  let {
+    entityId,
+    entityType,
+    compact = false,
+    name,
+    label = "Map",
+  }: Props = $props();
 
   const mapUrl = $derived(buildEntityUrl(entityId, entityType));
 </script>
@@ -22,7 +29,7 @@
     title="View on map"
   >
     <MapPin class="h-3.5 w-3.5" />
-    Map
+    {label}
   </a>
 {:else}
   <a
