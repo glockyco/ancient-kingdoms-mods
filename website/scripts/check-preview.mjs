@@ -1985,7 +1985,7 @@ try {
         assert.equal(await link.count(), 1);
         await link.click();
         await page.waitForURL("**/known-bugs");
-        assert.equal(await page.locator("article[id]").count(), 10);
+        assert.equal(await page.locator("article[id]").count(), 9);
         if (!classic) {
           await page.goto("/about");
           assert.equal(await link.count(), 1);
