@@ -1,3 +1,4 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import { formatNumber } from "#lib/utils/format.ts";
@@ -8,7 +9,7 @@ import {
   getMonsterSources,
   getQuestSources,
 } from "#lib/server/item-sources.ts";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import { projectItemSources } from "#lib/acquisition/projections.ts";
 
 export const prerender = true;
@@ -39,16 +40,7 @@ interface LoreBook {
 }
 
 interface LoreKeepingPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    tracking_type: string;
-    tracking_denominator: number | null;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   books: LoreBook[];
 }
 
@@ -70,23 +62,7 @@ interface RawBook {
 export const load: PageServerLoad = async (): Promise<LoreKeepingPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      tracking_type,
-      tracking_denominator,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'lore_keeping'
-  `,
-    )
-    .get() as LoreKeepingPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "lore_keeping");
 
   const rawBooks = db
     .prepare(

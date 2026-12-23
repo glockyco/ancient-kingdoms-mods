@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
@@ -23,39 +25,16 @@ interface TierXp {
 }
 
 interface HerbalismPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   resources: (HerbalismResource & { hasMap: boolean })[];
   resourceCounts: TierCount[];
   xpByTier: TierXp[];
 }
 
-export const load: PageServerLoad = (): HerbalismPageData => {
+export const load: PageServerLoad = async (): Promise<HerbalismPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'herbalism'
-  `,
-    )
-    .get() as HerbalismPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "herbalism");
 
   const resources = db
     .prepare(

@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
@@ -15,39 +17,14 @@ interface ExploringArea {
 }
 
 interface ExploringPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    tracking_type: string;
-    tracking_denominator: number | null;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   areas: ExploringArea[];
 }
 
-export const load: PageServerLoad = (): ExploringPageData => {
+export const load: PageServerLoad = async (): Promise<ExploringPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      tracking_type,
-      tracking_denominator,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'exploring'
-  `,
-    )
-    .get() as ExploringPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "exploring");
 
   const areas = db
     .prepare(

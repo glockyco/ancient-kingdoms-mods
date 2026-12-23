@@ -1,3 +1,4 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
@@ -26,15 +27,7 @@ interface RadiantSparkResource {
 }
 
 export interface RadiantSeekerPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   resource: RadiantSparkResource;
   recipe_count: number;
 }
@@ -42,22 +35,10 @@ export interface RadiantSeekerPageData {
 export async function getRadiantSeekerPageData(
   db: Database.Database = getDb(),
 ): Promise<RadiantSeekerPageData> {
-  const profession = db
-    .prepare(
-      `
-      SELECT
-        id,
-        name,
-        description,
-        category,
-        max_level,
-        achievement_id,
-        (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-      FROM professions
-      WHERE id = 'radiant_seeker'
-    `,
-    )
-    .get() as RadiantSeekerPageData["profession"];
+  const profession = await readProfession(
+    acquisitionQuery(db),
+    "radiant_seeker",
+  );
 
   const rawResource = db
     .prepare(

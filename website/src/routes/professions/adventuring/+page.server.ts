@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
@@ -68,15 +70,7 @@ interface AdventurerNpc {
 }
 
 interface AdventuringPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   questGivers: AdventurerNpc[];
   merchants: AdventurerNpc[];
   quests: AdventurerQuest[];
@@ -90,22 +84,7 @@ interface AdventuringPageData {
 export const load = (async (): Promise<AdventuringPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'adventuring'
-  `,
-    )
-    .get() as AdventuringPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "adventuring");
 
   const questGivers = db
     .prepare(

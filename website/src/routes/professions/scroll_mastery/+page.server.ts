@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import type { ObtainabilityNode } from "#lib/types/recipes.ts";
@@ -35,15 +37,7 @@ interface StationLocation {
 }
 
 interface ScrollMasteryPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   recipes: ScribingRecipe[];
   locations: StationLocation[];
   stats: {
@@ -196,22 +190,10 @@ export const load: PageServerLoad =
   async (): Promise<ScrollMasteryPageData> => {
     const db = getDb();
 
-    const profession = db
-      .prepare(
-        `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'scroll_mastery'
-  `,
-      )
-      .get() as ScrollMasteryPageData["profession"];
+    const profession = await readProfession(
+      acquisitionQuery(db),
+      "scroll_mastery",
+    );
 
     const rawScrollEffects = db
       .prepare(

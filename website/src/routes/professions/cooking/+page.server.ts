@@ -1,3 +1,5 @@
+import { readProfession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import {
@@ -10,20 +12,7 @@ export const prerender = true;
 export const load: PageServerLoad = async () => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `SELECT p.*, a.name AS achievement_name FROM professions p
-      LEFT JOIN achievements a ON a.id=p.achievement_id WHERE p.id='cooking'`,
-    )
-    .get() as {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  const profession = await readProfession(acquisitionQuery(db), "cooking");
   const routes = db
     .prepare(
       `SELECT DISTINCT crafting_recipe_id AS id FROM acquisition_recipe_details WHERE display_kind='cooking'`,

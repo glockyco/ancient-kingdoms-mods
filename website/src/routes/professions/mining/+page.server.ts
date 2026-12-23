@@ -1,7 +1,8 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import type { MethodView } from "#lib/acquisition/types.ts";
 import {
@@ -77,15 +78,7 @@ interface OreVendor {
 }
 
 interface MiningPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   ores: MiningOre[];
   pickaxes: Pickaxe[];
   quests: OreQuest[];
@@ -105,22 +98,7 @@ interface RawOre {
 export const load: PageServerLoad = async (): Promise<MiningPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'mining'
-  `,
-    )
-    .get() as MiningPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "mining");
 
   const rawOres = db
     .prepare(

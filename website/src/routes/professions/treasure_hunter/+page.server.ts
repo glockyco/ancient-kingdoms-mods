@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
@@ -44,15 +46,7 @@ interface KeyItem {
 }
 
 interface TreasureHunterPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   stats: TreasureHunterStats;
   treasureMaps: TreasureMapRow[];
   buriedChestRewards: ChestRewardRow[];
@@ -85,22 +79,10 @@ export const load: PageServerLoad =
   async (): Promise<TreasureHunterPageData> => {
     const db = getDb();
 
-    const profession = db
-      .prepare(
-        `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'treasure_hunter'
-  `,
-      )
-      .get() as TreasureHunterPageData["profession"];
+    const profession = await readProfession(
+      acquisitionQuery(db),
+      "treasure_hunter",
+    );
 
     const rawMaps = db
       .prepare(

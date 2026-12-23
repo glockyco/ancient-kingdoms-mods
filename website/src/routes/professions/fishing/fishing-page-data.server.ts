@@ -1,5 +1,6 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import type Database from "better-sqlite3";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
@@ -96,15 +97,7 @@ interface FishRecipeRow {
 }
 
 export interface FishingPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   spots: FishingSpot[];
   trashFish: TrashFishItem[];
   fishPoolsByQuality: Record<number, FishPoolItem[]>;
@@ -127,15 +120,7 @@ export interface FishingPageData {
 export async function loadFishingPageData(
   db: Database.Database,
 ): Promise<FishingPageData> {
-  const profession = db
-    .prepare(
-      `
-      SELECT id, name, description, category, max_level, achievement_id, (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-      FROM professions
-      WHERE id = 'fishing'
-    `,
-    )
-    .get() as FishingPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "fishing");
 
   const spotRows = db
     .prepare(
