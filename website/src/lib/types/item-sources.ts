@@ -135,6 +135,7 @@ export interface SeasonalShopSource {
  * Item obtained from quest (reward or provided on start)
  */
 export interface QuestSource {
+  amount: number | null;
   item_id: string;
   quest_id: string;
   quest_name: string;

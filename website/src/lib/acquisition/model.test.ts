@@ -2089,6 +2089,14 @@ describe("conditional quantities and finite requirements", () => {
         kind: "requirements",
         entities: [{ kind: "quest", id: "class-quest" }],
       });
+      const itemModel = await f.model({ kind: "items", itemIds: ["arrows"] });
+      expect(itemSourcesFromModel(itemModel, "arrows").quests).toContainEqual(
+        expect.objectContaining({
+          quest_id: "class-quest",
+          amount: 50,
+          class_restriction: JSON.stringify(["ranger"]),
+        }),
+      );
       const outputs = model.methodViews.get("class-reward")!.outputs;
       expect(outputs.map((output) => output.requirements)).toEqual([
         outputs[0].requirements,
