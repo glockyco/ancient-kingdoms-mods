@@ -928,7 +928,7 @@
                 <td data-label="Tier" class="p-3">
                   {toRomanNumeral(spot.level)}
                 </td>
-                <td data-label="Fish" class="p-3">
+                <td class="p-3">
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.drops as drop (drop.item_id)}
                       <span class="inline-flex items-center gap-1">

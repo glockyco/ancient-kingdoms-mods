@@ -693,6 +693,59 @@ try {
     await card.locator("select").first().selectOption("stab");
     assert.equal(await card.locator("select").last().inputValue(), "1");
   });
+  await check(
+    "Profession objectives, variants and rewards fit the guide",
+    async (page) => {
+      for (const [route, section] of [
+        ["mining", "#uses"],
+        ["fishing", "#fishing-spots"],
+        ["alchemy", "#quests"],
+        ["adventuring", "#adventurer-quests"],
+        ["scroll_mastery", "#craftable-scrolls"],
+      ]) {
+        await page.goto("/professions/" + route);
+        await page.waitForFunction(() => window.__sitebooted);
+        const list = page.locator(section);
+        const summary = list.locator(":scope > summary");
+        if (await summary.count()) await summary.press("Enter");
+        await page.evaluate(() => document.fonts.ready);
+        const rows = list.locator("tbody tr");
+        await rows.first().waitFor();
+        if (route === "mining") {
+          const variants = rows.filter({
+            hasText: "Journey into the Frozen Abyss",
+          });
+          assert.equal(await variants.count(), 4);
+          assert.equal(
+            new Set(await variants.locator("td:first-child").allInnerTexts())
+              .size,
+            4,
+          );
+        }
+        if (route === "alchemy")
+          await rows
+            .first()
+            .locator('a[href^="/npcs/"] img')
+            .evaluate((image) => image.decode());
+        assert(
+          await rows.evaluateAll((elements) =>
+            elements.every((row) =>
+              [...row.cells].every((cell) => {
+                const rect = cell.getBoundingClientRect();
+                return (
+                  rect.left >= 0 &&
+                  rect.right <= innerWidth &&
+                  cell.scrollWidth <= cell.clientWidth + 1
+                );
+              }),
+            ),
+          ),
+          route + " has a clipped table cell",
+        );
+      }
+    },
+    { viewport: { width: 320, height: 700 } },
+  );
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);
