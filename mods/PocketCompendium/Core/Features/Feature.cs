@@ -8,7 +8,7 @@ namespace PocketCompendium.Core.Features;
 /// while its switch is on, calls <see cref="Update"/> every frame while it runs, and stops it for
 /// the session when it fails.
 /// </summary>
-public abstract class Feature
+public abstract class Feature : IStoppable
 {
     /// <param name="initialSwitch">Where the switch starts for a player without a saved value, when
     /// that differs from on, such as a value carried over from the feature this one came out of.</param>
