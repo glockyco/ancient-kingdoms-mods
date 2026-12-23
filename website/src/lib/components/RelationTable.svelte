@@ -24,6 +24,7 @@
    * relation has, and long relations page ten rows at a time.
    */
   let {
+    reflow = false,
     title,
     labelledBy,
     initialColumnVisibility,
@@ -39,6 +40,8 @@
     count,
     counted = true,
   }: {
+    /** Keep source fields together on narrow screens while retaining sortable headers. */
+    reflow?: boolean;
     initialColumnVisibility?: VisibilityState;
     /** Disable for relations whose full link set must be available before hydration. */
     paginateStaticHtml?: boolean;
@@ -102,6 +105,7 @@
 
 {#snippet table(label: string)}
   <DataTable
+    {reflow}
     data={rows}
     columns={allColumns}
     {renderCell}

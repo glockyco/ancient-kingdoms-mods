@@ -2518,6 +2518,7 @@
   {/if}
   {#if data.workstation}
     <RelationTable
+      reflow
       title="Placed in the World"
       mapTarget={(row) => ({
         entityId: row.id,
@@ -2572,6 +2573,7 @@
   <!-- Dropped By -->
   {#if computed.droppedBy.length > 1}
     <RelationTable
+      reflow
       title="Dropped By"
       paginateStaticHtml={false}
       mapTarget={(drop) =>
@@ -2587,6 +2589,7 @@
   <!-- Dropped by Altar Boss -->
   {#if computed.rewardedByAltars.length > 0}
     <RelationTable
+      reflow
       title="Dropped by Altar Boss"
       mapTarget={(altar) =>
         mapTarget("altar")(altar.altar_id, altar.altar_name)}
@@ -2602,6 +2605,7 @@
   <!-- Sold By -->
   {#if computed.soldBy.length > 1}
     <RelationTable
+      reflow
       title="Sold By"
       mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
       rows={computed.soldBy}
@@ -2672,6 +2676,7 @@
   <!-- Rewarded by Treasure Maps -->
   {#if computed.rewardedByTreasureMaps.length > 0}
     <RelationTable
+      reflow
       title="Rewarded by Treasure Maps"
       rows={computed.rewardedByTreasureMaps}
       columns={treasureMapColumns}
@@ -2862,6 +2867,7 @@
   <!-- Gathered From -->
   {#if computed.gatheredFrom.length > 1}
     <RelationTable
+      reflow
       title="Gathered From"
       mapTarget={gatherTarget}
       rows={computed.gatheredFrom}
@@ -2878,6 +2884,7 @@
   <!-- Found in Chests -->
   {#if computed.foundInChests.length > 0}
     <RelationTable
+      reflow
       title="Found in Chests"
       mapTarget={(chest) =>
         mapTarget("chest")(chest.chest_id, chestName(chest.zone_name))}
@@ -2914,6 +2921,7 @@
   <!-- Milldenn Market -->
   {#if data.sources.market.length > 1}
     <RelationTable
+      reflow
       title="Milldenn Market"
       mapTarget={marketMapTarget}
       rows={data.sources.market}

@@ -9,6 +9,8 @@ export async function checkDropRelations(page, interactive) {
     })
     .last();
   const links = section.locator('tbody a[href*="monsters/"]');
+  const container = section.locator(".data-table-container");
+  assert(await container.evaluate((el) => el.scrollWidth <= el.clientWidth));
   const expected = interactive ? 10 : 16;
   await links.nth(expected - 1).waitFor({ state: "attached" });
   if (interactive) await links.nth(10).waitFor({ state: "detached" });
