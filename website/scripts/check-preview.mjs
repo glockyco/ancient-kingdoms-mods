@@ -476,6 +476,26 @@ try {
       await graph.waitFor();
     },
   );
+  for (const viewport of [phone, { width: 1440, height: 900 }]) {
+    await check(
+      "Single quest reward and recipe " + viewport.width,
+      async (page) => {
+        await page.goto("/items/unpowered_imperial_executioner");
+        await page.waitForFunction(() => window.__sitebooted);
+        const main = page.locator("main");
+        await main.locator(".tooltip-body").first().waitFor();
+        const text = await main.innerText();
+        assert.match(text, /Choose instead of Unpowered Requiem of Valorath/);
+        assert.match(text, /Warrior/);
+        assert.match(text, /50 \(VT 175\)/);
+        assert.equal(await main.locator("table").count(), 0);
+        await main.locator('a[href="/quests/14_an_empires_legacy"]').waitFor();
+        await main.getByRole("link", { name: "View recipe" }).click();
+        await page.waitForURL(/\/recipes\//);
+      },
+      { viewport, hasTouch: viewport === phone },
+    );
+  }
   await check("Readable combat and reputation details", async (page) => {
     await page.goto("/monsters/valaark");
     await page.waitForFunction(() => window.__sitebooted);
