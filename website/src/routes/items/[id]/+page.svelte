@@ -616,7 +616,18 @@
   const canRepeat = $derived(
     computed.droppedBy.some((row) => row.repeatableChance !== undefined),
   );
+  import { snapshot } from "$app/navigation";
   let kills = $state<number | undefined>(1);
+  snapshot({
+    id: "drop-kills",
+    capture: () => ({ kills }),
+    restore: (value) => {
+      kills = value.kills;
+    },
+    reset: () => {
+      kills = 1;
+    },
+  });
 
   type AltarDropRow = (typeof computed.rewardedByAltars)[number];
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [

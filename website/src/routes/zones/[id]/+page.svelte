@@ -300,10 +300,19 @@
   ): string {
     return formatFraction(value, options);
   }
-  import { afterNavigate } from "$app/navigation";
+  import { snapshot } from "$app/navigation";
   let query = $state("");
-  afterNavigate(({ from, to }) => {
-    if (from?.url.pathname !== to?.url.pathname) query = "";
+  let offersOpen = $state(false);
+  snapshot({
+    id: "zone-offers",
+    capture: () => ({ query, offersOpen }),
+    restore: (value) => {
+      ({ query, offersOpen } = value);
+    },
+    reset: () => {
+      query = "";
+      offersOpen = false;
+    },
   });
   const offers = $derived(
     data.offers.flatMap((offer) => {
@@ -766,7 +775,11 @@
     </nav>
   {/if}
   {#if data.offers.length}
-    <details id="quests" class="rounded-xl border bg-card px-4">
+    <details
+      bind:open={offersOpen}
+      id="quests"
+      class="rounded-xl border bg-card px-4"
+    >
       <summary class="cursor-pointer py-4 font-semibold">
         Quest offers ({data.offers.length})
       </summary>

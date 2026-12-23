@@ -472,6 +472,11 @@ try {
     await plan.getByText("90% or better").click();
     await plan.getByText("Ingredients for 59 tries").waitFor();
     await plan.getByText("118 total · Need 111 more").waitFor();
+    await plan.locator('a[href="/items/rose_essence"]').first().click();
+    await page.waitForURL("**/items/rose_essence");
+    await page.goBack();
+    await plan.getByText("118 total · Need 111 more").waitFor();
+    assert.equal(await goal.inputValue(), "19");
     await skill.fill("30");
     await plan.getByText("38 total · Need 31 more").waitFor();
     await plan.getByText("Reset").click();

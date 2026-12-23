@@ -15,6 +15,25 @@
   import ListTree from "@lucide/svelte/icons/list-tree";
   let { data } = $props();
 
+  let goal = $state<number | undefined>(1);
+  let skill = $state(0);
+  let reserve = $state(false);
+  let owned = $state<Record<string, number | undefined>>({});
+  import { snapshot } from "$app/navigation";
+  snapshot({
+    id: "recipe-budget",
+    capture: () => ({ goal, skill, reserve, owned: $state.snapshot(owned) }),
+    restore: (value) => {
+      ({ goal, skill, reserve, owned } = value);
+    },
+    reset,
+  });
+  function reset() {
+    goal = 1;
+    skill = 0;
+    reserve = false;
+    owned = {};
+  }
   function getRecipeIcon(type: string) {
     switch (type) {
       case "Alchemy":
@@ -228,7 +247,15 @@
   </section>
 
   {#if hasIngredients && data.canPlan && output?.amount && data.recipe.outputs.length === 1}
-    {#key data.recipe.id}<RecipePlanner {data} {output} />{/key}
+    {#key data.recipe.id}<RecipePlanner
+        {data}
+        {output}
+        bind:goal
+        bind:skill
+        bind:reserve
+        bind:owned
+        {reset}
+      />{/key}
   {/if}
   {#if hasIngredients}
     <section class="bg-muted/30 rounded-md border p-4">

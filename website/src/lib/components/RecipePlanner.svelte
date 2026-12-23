@@ -7,8 +7,23 @@
     RecipeDetailPageData,
     RecipeResult,
   } from "#lib/types/recipes.ts";
-  let { data, output }: { data: RecipeDetailPageData; output: RecipeResult } =
-    $props();
+  let {
+    data,
+    output,
+    goal = $bindable(),
+    skill = $bindable(),
+    reserve = $bindable(),
+    owned = $bindable(),
+    reset,
+  }: {
+    data: RecipeDetailPageData;
+    output: RecipeResult;
+    goal: number | undefined;
+    skill: number;
+    reserve: boolean;
+    owned: Record<string, number | undefined>;
+    reset: () => void;
+  } = $props();
   import SkillControl from "./professions/SkillControl.svelte";
   import { alchemySuccessPercent } from "#lib/utils/alchemy.ts";
   import { cookingSuccessPercent } from "#lib/utils/cooking.ts";
@@ -20,10 +35,6 @@
       return cookingSuccessPercent(recipe.tier, level, recipe.food);
     return 100;
   }
-  let goal = $state<number | undefined>(1);
-  let skill = $state(0);
-  let reserve = $state(false);
-  let owned = $state<Record<string, number | undefined>>({});
   const chance = $derived(chanceAt(skill));
   const minimum = $derived.by(() => {
     for (let i = 0; i <= 100; i++) if (chanceAt(i) > 0) return i;
@@ -34,12 +45,6 @@
   );
   const field =
     "min-h-11 w-20 sm:w-24 rounded-md border bg-background px-2 text-right tabular-nums";
-  function reset() {
-    goal = 1;
-    skill = 0;
-    reserve = false;
-    owned = {};
-  }
 </script>
 
 <section
