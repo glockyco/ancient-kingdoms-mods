@@ -531,7 +531,11 @@
     </div>
   </section>
 
-  <section id="targets" class="space-y-4">
+  <section
+    id="targets"
+    data-target-count={data.targets.length}
+    class="space-y-4"
+  >
     <h2 class="text-xl font-semibold">Slayer Targets</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Only bosses and elites give Slayer mastery. Regular monsters and hunt
@@ -559,7 +563,6 @@
       showSearch={true}
       showColumnToggle={true}
       zebraStripe={true}
-      paginateStaticHtml={true}
       searchPlaceholder="Search targets..."
       class="bg-muted/30"
     />

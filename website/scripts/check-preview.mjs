@@ -112,6 +112,37 @@ try {
     },
   );
 
+  let lateTarget;
+  await check(
+    "Slayer exposes all target rows before hydration",
+    async (page) => {
+      await page.goto("/professions/slayer");
+      const targets = page.locator("#targets");
+      const count = Number(await targets.getAttribute("data-target-count"));
+      const rows = targets.locator("tbody tr");
+      assert(count > 20);
+      assert.equal(await rows.count(), count);
+      lateTarget = (
+        await rows.last().locator('a[href^="/monsters/"]').first().innerText()
+      ).trim();
+      assert(lateTarget);
+      await page.getByText(/minimum of 100 targets/).waitFor();
+    },
+    { javaScriptEnabled: false },
+  );
+  await check("Slayer search reaches the last static target", async (page) => {
+    await page.goto("/professions/slayer");
+    await page.waitForFunction(() => window.__sitebooted);
+    const targets = page.locator("#targets");
+    const rows = targets.locator("tbody tr");
+    assert.equal(await rows.count(), 20);
+    const search = targets.getByPlaceholder("Search targets...");
+    await search.fill(lateTarget);
+    await rows.getByText(lateTarget, { exact: true }).first().waitFor();
+    await search.clear();
+    await rows.nth(19).waitFor();
+  });
+
   await check("Fishing spot and rod navigation", async (page) => {
     await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__sitebooted);
