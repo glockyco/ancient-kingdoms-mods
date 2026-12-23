@@ -55,8 +55,16 @@
   let pickedLevel = $state(20);
   const xpToNext = $derived(XP_TO_NEXT_LEVEL[pickedLevel - 1]);
   const xpBehind = $derived(earnedAt(pickedLevel));
-  const xpAhead = $derived(TOTAL_TO_CAP - xpBehind);
-  const journeyDone = $derived((xpBehind / TOTAL_TO_CAP) * 100);
+  let progress = $state<number | undefined>(0);
+  const validProgress = $derived(
+    progress !== undefined &&
+      Number.isInteger(progress) &&
+      progress >= 0 &&
+      progress < xpToNext,
+  );
+  const earned = $derived(validProgress ? (progress ?? 0) : 0);
+  const xpAhead = $derived(TOTAL_TO_CAP - xpBehind - earned);
+  const journeyDone = $derived(((xpBehind + earned) / TOTAL_TO_CAP) * 100);
 
   // Log-scale plot of the per-level cost. The curve visibly bends at level 40,
   // where the growth factor drops from 1.258 to 1.18.
@@ -273,6 +281,85 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6">
+      <div class="space-y-3 rounded-md border border-border bg-muted/20 p-4">
+        <label
+          class="flex flex-wrap items-baseline gap-x-3 text-sm"
+          for="level-picker"
+        >
+          <span class="font-semibold">At Level</span>
+          <span class="font-mono text-lg font-medium text-foreground">
+            {pickedLevel}
+          </span>
+        </label>
+        <input
+          id="level-picker"
+          type="range"
+          min="1"
+          max={LEVEL_CAP - 1}
+          bind:value={pickedLevel}
+          class="w-full accent-emerald-500"
+        />
+        <label class="js-only flex flex-wrap items-center gap-3 text-sm">
+          XP earned this level
+          <input
+            type="number"
+            min="0"
+            max={xpToNext - 1}
+            bind:value={progress}
+            aria-invalid={!validProgress}
+            class="min-h-11 w-40 rounded-lg border bg-background px-3 text-base tabular-nums"
+          />
+          <span class="text-muted-foreground">
+            of {formatNumber(xpToNext)} XP
+          </span>
+        </label>
+        {#if !validProgress}<p role="alert" class="text-sm">
+            Enter a whole number from 0 to {formatNumber(xpToNext - 1)} or choose
+            a higher level.
+          </p>
+        {:else}
+          <dl
+            aria-live="polite"
+            class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4"
+          >
+            <div>
+              <dt class="text-sm text-muted-foreground">
+                XP left to level {pickedLevel + 1}
+              </dt>
+              <dd
+                class="text-xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
+              >
+                {formatNumber(xpToNext - earned)}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">
+                Total XP to Reach Level {pickedLevel}
+              </dt>
+              <dd class="font-mono text-foreground">
+                {formatNumber(xpBehind)}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">
+                XP Left to Level {LEVEL_CAP}
+              </dt>
+              <dd class="font-mono text-foreground">{formatNumber(xpAhead)}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">
+                Progress from Level 1 to {LEVEL_CAP}
+              </dt>
+              <dd class="font-mono text-foreground">
+                {formatPercent(journeyDone / 100, {
+                  decimals: journeyDone < 1 ? 2 : 1,
+                  trailingZeros: true,
+                })}
+              </dd>
+            </div>
+          </dl>{/if}
+      </div>
+
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Experience.cs:current and GetRequiredExperience — each full experience bar consumes its own cost and advances the level, and the requirement curve changes shape at level 40. -->
         <span class="block">
@@ -357,57 +444,6 @@
             Character Level
           </text>
         </svg>
-      </div>
-
-      <div class="space-y-3 rounded-md border border-border bg-muted/20 p-4">
-        <label
-          class="flex flex-wrap items-baseline gap-x-3 text-sm"
-          for="level-picker"
-        >
-          <span class="font-semibold">At Level</span>
-          <span class="font-mono text-lg font-medium text-foreground">
-            {pickedLevel}
-          </span>
-        </label>
-        <input
-          id="level-picker"
-          type="range"
-          min="1"
-          max={LEVEL_CAP - 1}
-          bind:value={pickedLevel}
-          class="w-full accent-emerald-500"
-        />
-        <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div>
-            <dt class="text-sm text-muted-foreground">
-              To Level {pickedLevel + 1}
-            </dt>
-            <dd class="font-mono text-foreground">{formatNumber(xpToNext)}</dd>
-          </div>
-          <div>
-            <dt class="text-sm text-muted-foreground">
-              Total XP to Reach Level {pickedLevel}
-            </dt>
-            <dd class="font-mono text-foreground">{formatNumber(xpBehind)}</dd>
-          </div>
-          <div>
-            <dt class="text-sm text-muted-foreground">
-              XP Left to Level {LEVEL_CAP}
-            </dt>
-            <dd class="font-mono text-foreground">{formatNumber(xpAhead)}</dd>
-          </div>
-          <div>
-            <dt class="text-sm text-muted-foreground">
-              Progress from Level 1 to {LEVEL_CAP}
-            </dt>
-            <dd class="font-mono text-foreground">
-              {formatPercent(journeyDone / 100, {
-                decimals: journeyDone < 1 ? 2 : 1,
-                trailingZeros: true,
-              })}
-            </dd>
-          </div>
-        </dl>
       </div>
 
       <details class="group">
