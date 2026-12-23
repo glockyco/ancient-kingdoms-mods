@@ -2,10 +2,11 @@
   import type { PageSection } from "./page-sections";
 
   interface Props {
+    compact?: boolean;
     sections: readonly PageSection[];
   }
 
-  let { sections }: Props = $props();
+  let { sections, compact = false }: Props = $props();
 </script>
 
 <!--
@@ -17,16 +18,28 @@
   The rules and the label are what stop it reading as a stray group of links
   between the intro and the first section.
 -->
-<nav aria-label="Page sections" class="border-y py-3.5">
-  <p class="mb-2.5 text-sm uppercase tracking-wider text-muted-foreground">
-    On This Page
-  </p>
-  <ul class="flex flex-wrap items-baseline gap-x-5 gap-y-1.5 text-sm">
+<nav
+  aria-label="Page sections"
+  class={compact ? "border-y" : "border-y py-3.5"}
+>
+  {#if !compact}<p
+      class="mb-2.5 text-sm uppercase tracking-wider text-muted-foreground"
+    >
+      On This Page
+    </p>{/if}
+  <ul
+    class={[
+      "flex flex-wrap items-baseline text-sm",
+      compact ? "gap-x-5" : "gap-x-5 gap-y-1.5",
+    ]}
+  >
     {#each sections as section (section.id)}
       <li>
         <a
           href="#{section.id}"
-          class="text-foreground/80 transition-colors hover:text-foreground hover:underline"
+          class={compact
+            ? "reference-link inline-flex min-h-11 items-center font-medium"
+            : "text-foreground/80 transition-colors hover:text-foreground hover:underline"}
         >
           {section.label}
         </a>

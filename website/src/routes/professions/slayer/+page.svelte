@@ -332,7 +332,7 @@
   path="/professions/slayer"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -350,11 +350,9 @@
   >
     <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
     <p>
-      Defeat bosses and elites to raise Slayer mastery across your account.
-      <strong class="font-semibold text-foreground">
-        At 10% mastery, their attacks start dealing less damage to you, your
-        mercenaries and your summons. The reduction reaches 10% at full mastery.
-      </strong>
+      Defeat bosses and elites to raise Slayer mastery across your account. At
+      10% mastery, their attacks start dealing less damage to you, your
+      mercenaries and your summons. The reduction reaches 10% at full mastery.
     </p>
   </ProfessionHeader>
 

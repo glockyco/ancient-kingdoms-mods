@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -148,19 +149,21 @@
     </a>
     and <a class="reference-link" href="/professions/cooking">Cooking</a>.
   </ProfessionHeader>
-  <section
-    id="how-it-works"
-    class="max-w-2xl space-y-3 text-sm leading-relaxed"
-  >
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Harvesting plants</h2>
     <!-- Source: server-scripts/GatherItem.cs:214-256,352-375 — a growing plant is not ready and a low-skill attempt is refused. -->
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
-    <p class="text-muted-foreground">
-      Even a failed harvest starts the regrowth timer. You need inventory space
-      and at least a 10% success chance to try.
-    </p>
+    <ol class="divide-y">
+      <GatheringStep title="Check the plant">
+        Wait for the plant to finish growing. You need inventory space and at
+        least a 10% success chance to try.
+      </GatheringStep><GatheringStep title="Harvest">
+        The plant starts growing back as soon as you try to gather it, even if
+        the harvest fails.
+      </GatheringStep>
+    </ol>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->
-    <p class="text-muted-foreground">
+    <p class="text-sm text-muted-foreground">
       During <a
         class="reference-link"
         href="/mechanics/regional-events#regions"

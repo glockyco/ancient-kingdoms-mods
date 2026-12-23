@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber, formatPercent } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -24,10 +25,10 @@
 
   const mechanics = PROFESSION_MECHANICS.radiant_seeker;
   const sections = [
-    { id: "how-it-works", label: "How Radiant Sparks Work" },
-    { id: "chance", label: "Aether Chance" },
-    { id: "locations", label: "Spark Locations" },
-    { id: "combat", label: "Radiant Aether in Combat" },
+    { id: "how-it-works", label: "Gathering sparks" },
+    { id: "chance", label: "Aether chance" },
+    { id: "locations", label: "Spark locations" },
+    { id: "combat", label: "Aether in combat" },
   ];
 
   let skillLevel = $state(mechanics.startingBonus.percent);
@@ -59,7 +60,7 @@
   path="/professions/radiant_seeker"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -84,56 +85,41 @@
         quality={data.resource.reward_quality}
         tooltipHtml={data.resource.reward_tooltip_html}
         imageAvailable={data.resource.reward_visual_public_path}
-      />.
-      <strong class="font-semibold text-foreground">
-        Your Aether chance increases from 5% at 0 skill to 25% at 100.
-      </strong>
+      />. Your Aether chance increases from 5% at 0 skill to 25% at 100.
     </p>
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How Radiant Sparks Work</h2>
+    <h2 class="text-xl font-semibold">Gathering sparks</h2>
     <ol class="divide-y divide-border">
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3 first:pt-0">
-        <span class="text-sm tabular-nums text-muted-foreground">1</span>
-        <div>
-          <p class="font-medium">Find a Radiant Spark.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            The world has {formatNumber(data.resource.node_count)} sparks in {formatNumber(
-              data.resource.zones.length,
-            )}
-            zones. You do not need a tool.
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="Find a Radiant Spark">
+        <p>
+          The world has {formatNumber(data.resource.node_count)} sparks in {formatNumber(
+            data.resource.zones.length,
+          )}
+          zones. You do not need a tool.
+        </p>
+      </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">2</span>
-        <div>
-          <p class="font-medium">Gather the spark.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            A spark has no success check. Each gather gives {data.resource
-              .gathering_exp}
-            experience and can increase Radiant Seeker.
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="Gather the spark">
+        <p>
+          A spark has no success check. Each gather gives {data.resource
+            .gathering_exp}
+          experience and can increase Radiant Seeker.
+        </p>
+      </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
       <!-- Source: server-scripts/GatherItem.cs:Update -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">3</span>
-        <div>
-          <p class="font-medium">See whether you find Radiant Aether.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Each spark has a 5% to 25% chance to give Radiant Aether, depending
-            on your Radiant Seeker skill. The spark returns after a random
-            {formatNumber(mechanics.respawnSeconds[0])} to {formatNumber(
-              mechanics.respawnSeconds[1],
-            )}
-            seconds (1 minute 40 seconds to 1 hour).
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="See whether you find Radiant Aether">
+        <p>
+          Each spark has a 5% to 25% chance to give Radiant Aether, depending on
+          your Radiant Seeker skill. The spark returns after a random
+          {formatNumber(mechanics.respawnSeconds[0])} to {formatNumber(
+            mechanics.respawnSeconds[1],
+          )}
+          seconds (1 minute 40 seconds to 1 hour).
+        </p>
+      </GatheringStep>
     </ol>
     <!-- Source: server-scripts/ScriptableItem.cs:23-31 — sellPrice, sellable, and tradable are separate item fields. -->
     <!-- Source: exported-data/items.json — radiant_aether has sell_price 15 and tradable false. -->
@@ -144,7 +130,7 @@
   </section>
 
   <section id="chance" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether Chance</h2>
+    <h2 class="text-xl font-semibold">Aether chance</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Seeker increases the chance that a spark gives you Radiant Aether.
       You can gather sparks at any Radiant Seeker skill.
@@ -192,7 +178,7 @@
   <section id="locations" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-semibold">Spark Locations</h2>
+        <h2 class="text-xl font-semibold">Spark locations</h2>
         <p class="mt-1 text-sm text-muted-foreground">
           {formatNumber(data.resource.node_count)} Radiant Sparks across {formatNumber(
             data.resource.zones.length,
@@ -226,7 +212,7 @@
   </section>
 
   <section id="combat" class="space-y-4">
-    <h2 class="text-xl font-semibold">Radiant Aether in Combat</h2>
+    <h2 class="text-xl font-semibold">Aether in combat</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Aether can activate automatically in three combat situations. Each
       activation consumes one Aether.

@@ -44,36 +44,31 @@
 </script>
 
 <header class="space-y-4">
-  <div class="flex items-center gap-3">
-    <div class="inline-flex rounded-lg p-2 {iconBackgroundClass}">
-      <ProfessionIcon {profession} fallback={Icon} color={iconClass} />
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div class="flex items-center gap-3">
+      <div class="inline-flex rounded-xl p-2 {iconBackgroundClass}">
+        <ProfessionIcon {profession} fallback={Icon} color={iconClass} />
+      </div>
+      <div>
+        <p
+          class="text-sm font-medium uppercase tracking-widest text-muted-foreground"
+        >
+          {profession.category}
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight">{profession.name}</h1>
+      </div>
     </div>
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">{profession.name}</h1>
-      <p
-        class="text-sm uppercase tracking-wider text-muted-foreground"
-        aria-label="Category"
-      >
-        {profession.category}
-      </p>
-    </div>
-  </div>
-
-  <div class="max-w-2xl text-balance leading-relaxed">
-    {@render children()}
-  </div>
-
-  {#if profession.achievement_id && profession.achievement_name}
-    <p class="text-sm">
+    {#if profession.achievement_id && profession.achievement_name}
       <AchievementLink
+        class="text-sm"
         achievementId={profession.achievement_id}
         achievementName={profession.achievement_name}
-        text={`At ${capPercent}%, you unlock the ${profession.achievement_name} achievement.`}
+        text={`${profession.achievement_name} · ${capPercent}%`}
       />
-    </p>
-  {/if}
-
-  {#if sections.length >= 4}
-    <PageSections {sections} />
-  {/if}
+    {/if}
+  </div>
+  <div class="max-w-prose text-pretty leading-relaxed">
+    {@render children()}
+  </div>
+  {#if sections.length >= 4}<PageSections {sections} compact />{/if}
 </header>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
@@ -324,7 +325,7 @@
   path="/professions/fishing"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -346,11 +347,11 @@
       { id: "fish-uses", label: "Fish uses" },
     ]}
   >
-    Higher Fishing skill improves your chance of catching fish. A better rod
-    lets you fish at harder spots sooner.
+    Fishing skill improves your catch rate. A better rod lets you use
+    higher-tier spots sooner.
   </ProfessionHeader>
 
-  <section id="how-it-works" class="space-y-3">
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">How to fish</h2>
     <!-- Source: server-scripts/Utils.cs:582-591 — Fishing spot success chance per tier. -->
     <!-- Source: server-scripts/GatherItem.cs:718-726 — < 0.2 spot success hard-blocks fishing. -->
@@ -363,45 +364,44 @@
     <!-- Source: server-scripts/GatherItem.cs:1122-1140 — the second interaction must fall inside the tier's bite window. -->
     <!-- Source: server-scripts/GatherItem.cs:718-728 — rod quality, Fishing skill, and spot tier determine a separate success roll. -->
     <!-- Source: server-scripts/GatherItem.cs:728-817 — after a bite, the spot's fish gets the first chance. On failure, lower-tier fish, trash, or escape can follow. -->
-    <ol
-      class="max-w-3xl list-decimal space-y-2 pl-5 text-pretty leading-relaxed marker:text-muted-foreground"
-    >
-      <li>
-        <strong>Cast.</strong> Carry a
-        <a href="#fishing-rods" class="reference-link">fishing rod</a>
+    <ol class="divide-y">
+      <GatheringStep title="Cast your line">
+        Carry a <a href="#fishing-rods" class="reference-link">fishing rod</a>
         and click a <a href="#fishing-spots" class="reference-link">spot</a>. If
-        your selected rod is unavailable, the game uses the best rod in your
-        inventory.
-      </li>
-      <li>
-        <strong>Wait for the bite.</strong> After {formatRange(
-          castDelay.min,
-          castDelay.max,
-        )} seconds, click the spot again when the fish bites. You have
-        {#each spotTiers as tier, i (tier)}{i
-            ? ", "
-            : ""}{fishingClickWindowSeconds(tier)}s at {formatTier(
-            tier,
-          )}{/each}. An early or late click fails.
-      </li>
-      <li>
-        <strong>Check your odds.</strong> Your rod, skill and the spot’s tier
-        determine the spot roll. Below {formatPercent(rule.floor, 0)} you cannot fish
-        there. On success the game picks one listed fish at random and adds half your
-        Fishing percentage and two percentage points per Fisherman piece to its catch
-        chance.
-      </li>
-      <li>
-        If that fish escapes, you may get a <a
+        your selected rod is unavailable, the game uses the best one in your
+        inventory. Your rod and skill must give you at least {formatPercent(
+          rule.floor,
+          0,
+        )} success at that tier.
+      </GatheringStep>
+      <GatheringStep title="Reel in the fish">
+        <p>
+          Wait {formatRange(castDelay.min, castDelay.max)} seconds for a bite, then
+          click the spot again. Click too early or too late and the fish escapes.
+        </p>
+        <dl
+          aria-label="Time to respond after a bite"
+          class="grid grid-cols-4 divide-x rounded-lg border bg-muted/25 py-3 text-center"
+        >
+          {#each spotTiers as tier (tier)}<div>
+              <dt class="text-sm">{formatTier(tier)}</dt>
+              <dd class="mt-1 font-semibold tabular-nums text-foreground">
+                {fishingClickWindowSeconds(tier)}s
+              </dd>
+            </div>{/each}
+        </dl>
+      </GatheringStep>
+      <GatheringStep title="Check your catch">
+        A successful spot roll awards XP and can raise Fishing until you pass
+        the tier’s skill limit. The game then picks a fish at random. Its catch
+        chance gains half your Fishing percentage plus two percentage points per
+        Fisherman piece. If it escapes, you may get a <a
           class="reference-link"
           href="#fishing-fallback-pools"
         >
           lower-tier fish
-        </a>,
-        <a class="reference-link" href="#fishing-trash">trash</a> or nothing. A successful
-        spot roll awards experience even if you catch nothing and can increase Fishing
-        until you pass the tier’s skill limit.
-      </li>
+        </a>, <a class="reference-link" href="#fishing-trash">trash</a> or nothing.
+      </GatheringStep>
     </ol>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordFish — a fish caught in the region during The Fishers' Request advances its goal. -->
     <p class="mt-4 text-sm text-muted-foreground">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -40,13 +41,13 @@
   const ROMAN = ["I", "II", "III", "IV", "V"];
 
   const sections = [
-    { id: "how-it-works", label: "How Mining and Pickaxes Work" },
+    { id: "how-it-works", label: "How to mine" },
     { id: "pickaxes", label: "Pickaxes" },
-    { id: "calculator", label: "Success by Skill" },
+    { id: "calculator", label: "Calculator" },
     { id: "ores", label: "Ores" },
-    { id: "where", label: "Where to Mine" },
-    { id: "gems", label: "Bonus Gems" },
-    { id: "uses", label: "What Ore Is For" },
+    { id: "where", label: "Where to mine" },
+    { id: "gems", label: "Bonus gems" },
+    { id: "uses", label: "Ore uses" },
   ];
 
   const selectedPickaxe = $derived(data.pickaxes[pickaxeIndex]);
@@ -101,7 +102,7 @@
   path="/professions/mining"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -121,78 +122,60 @@
          pickaxe quality plus 0.5 per skill plus the pickaxe's success bonus, so a
          Draconium pickaxe alone gives 30% and full Mining adds the other 50 points. -->
     <p>
-      Mine ore from nodes across the world. Your skill and your pickaxe together
-      control your chance to get ore from a node.
-      {#if topPickaxe}
-        <strong class="font-semibold text-foreground">
-          A Draconium node with a Draconium pickaxe gives {miningSuccessPercent(
-            4,
-            topPickaxe.quality,
-            0,
-            topPickaxe.mining_success_bonus,
-          ).toFixed(0)}% at 0 Mining and {miningSuccessPercent(
-            4,
-            topPickaxe.quality,
-            100,
-            topPickaxe.mining_success_bonus,
-          ).toFixed(0)}% at 100.
-        </strong>
+      Your pickaxe and Mining skill determine your chance of extracting ore. {#if topPickaxe}
+        With a Draconium pickaxe, your chance of mining Draconium rises from {miningSuccessPercent(
+          4,
+          topPickaxe.quality,
+          0,
+          topPickaxe.mining_success_bonus,
+        ).toFixed(0)}% at 0% skill to {miningSuccessPercent(
+          4,
+          topPickaxe.quality,
+          100,
+          topPickaxe.mining_success_bonus,
+        ).toFixed(0)}% at full skill.
       {/if}
     </p>
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How Mining and Pickaxes Work</h2>
+    <h2 class="text-xl font-semibold">How to mine</h2>
     <ol class="divide-y divide-border">
       <!-- Source: server-scripts/Player.cs:TryGetSelectedPickaxe — the gather needs a
            Pickaxe-category weapon that is not broken. -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3 first:pt-0">
-        <span class="text-sm tabular-nums text-muted-foreground">1</span>
-        <div>
-          <p class="font-medium">Carry a pickaxe.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            On nodes where your success chance is below 100%, a higher-quality
-            <a href="#pickaxes" class="reference-link"> pickaxe </a> can improve it.
-            A broken pickaxe does not work.
-          </p>
-          <!-- Source: server-scripts/Player.cs:12495-12500; server-scripts/PlayerInventory.cs:804-818 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            If no usable pickaxe is selected, the game selects the best one in
-            your inventory.
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="Carry a pickaxe">
+        <p>
+          Use a working <a href="#pickaxes" class="reference-link">pickaxe</a>.
+          Higher quality improves your odds until you reach 100%.
+        </p>
+        <!-- Source: server-scripts/Player.cs:12495-12500; server-scripts/PlayerInventory.cs:804-818 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
+        <p>
+          If no usable pickaxe is selected, the game selects the best one in
+          your inventory.
+        </p>
+      </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — below 0.2 the node
            refuses the attempt outright.
            Source: server-scripts/PlayerInventory.cs:DecreaseDurabilityPickaxe — one
            durability is spent before the success roll, so a failure still costs it. -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">2</span>
-        <div>
-          <p class="font-medium">Click a node.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            If your chance is less than {MINING_SUCCESS_FLOOR * 100}%, you
-            cannot mine the node. Each try costs 1 durability. This includes the
-            tries that fail.
-          </p>
-        </div>
-      </li>
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">3</span>
-        <div>
-          <p class="font-medium">Collect the ore.</p>
-          <!-- Source: server-scripts/GatherItem.cs:408-430,469-480,572-579 — success depletes the node and can give ore and a separate random drop. -->
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            A successful mine gives ore and a separate chance at a <a
-              href="#gems"
-              class="reference-link"
-            >
-              gem
-            </a>. Only a successful attempt depletes the node. A failure leaves
-            it ready.
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="Click a node">
+        <p>
+          If your chance is less than {MINING_SUCCESS_FLOOR * 100}%, you cannot
+          mine the node. Each attempt costs 1 durability, even if it fails.
+        </p>
+      </GatheringStep>
+      <GatheringStep title="Collect the ore">
+        <!-- Source: server-scripts/GatherItem.cs:408-430,469-480,572-579 — success depletes the node and can give ore and a separate random drop. -->
+        <p>
+          Mining yields ore and a separate chance at a <a
+            href="#gems"
+            class="reference-link"
+          >
+            gem
+          </a>. Only a successful attempt depletes the node. A failure leaves it
+          ready.
+        </p>
+      </GatheringStep>
     </ol>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — ore mined in the region during Fires of the Forge advances its goal. -->
     <p class="text-sm text-muted-foreground">
@@ -261,7 +244,7 @@
   </details>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Success by Skill</h2>
+    <h2 class="text-xl font-semibold">Calculator</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       On Tier V ore, each pickaxe quality adds 5% to your success chance. Each
       1% Mining adds another 0.5% to that chance.
@@ -414,7 +397,7 @@
 
   <details id="where" class="space-y-4 border-t pt-3">
     <summary class="cursor-pointer py-2 text-xl font-semibold">
-      Where to Mine
+      Where to mine
     </summary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Compare {formatNumber(data.totalNodes)} mining nodes by zone. Select a map link
@@ -454,7 +437,7 @@
   </details>
 
   <section id="gems" class="space-y-4">
-    <h2 class="text-xl font-semibold">Bonus Gems</h2>
+    <h2 class="text-xl font-semibold">Bonus gems</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Every success makes one more roll for a gem. The chance is between 0.8%
       and 2.5%. Mining skill does not change it.
@@ -496,7 +479,7 @@
 
   <details id="uses" class="space-y-4 border-t pt-3">
     <summary class="cursor-pointer py-2 text-xl font-semibold">
-      What Ore Is For
+      Ore uses
     </summary>
     <ul class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
       {#each data.ores as ore (ore.id)}
