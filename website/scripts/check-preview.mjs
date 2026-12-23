@@ -1353,6 +1353,10 @@ try {
         for (const path of ["/items/arrow", "/recipes/pack_100_arrows"]) {
           await page.goto(path);
           await evidence.waitFor();
+          assert.match(
+            await evidence.locator("..").innerText(),
+            /Pack 100 Arrows tooltip says 25/,
+          );
           assert.equal(
             await evidence.getAttribute("href"),
             "/items/pack_100_arrows#arrow-yield",
@@ -1502,7 +1506,10 @@ try {
       await page.locator("#reports summary").click();
       await page.locator('nav a[href="#backpack"]').click();
       await page.waitForURL("**/known-bugs#backpack");
-      const backpack = await page.locator("article#backpack").textContent();
+      const bagDetails = page.locator("article#backpack summary");
+      await bagDetails.click();
+      const backpack = await page.locator("article#backpack").innerText();
+      await bagDetails.click();
       assert.match(backpack, /Reproduced on\s+0\.9\.34\.0 \(Steam 25548782\)/);
       assert.match(
         backpack,

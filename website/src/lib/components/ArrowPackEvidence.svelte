@@ -2,7 +2,7 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import EvidenceNote from "./EvidenceNote.svelte";
   const result =
-    "Crafting yielded 100 arrows in 0.10.7.4. The tooltip says 25.";
+    "Crafting yielded 100 arrows in 0.10.7.4. The Pack 100 Arrows tooltip says 25.";
   let { full = false }: { full?: boolean } = $props();
 </script>
 
@@ -25,7 +25,7 @@
         </summary>
         <div class="mt-2 max-w-prose space-y-2">
           <p>
-            Crafting with <a
+            On 21 December 2026 (Steam 27455029), crafting with <a
               class="reference-link"
               href="/recipes/pack_100_arrows"
             >
