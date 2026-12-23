@@ -283,8 +283,8 @@
       />{/key}
   {/if}
   {#if data.providers.length && (data.recipe.type === "Alchemy" || data.recipe.type === "Cooking")}
-    <details class="rounded-xl border bg-card px-5">
-      <summary class="py-4 cursor-pointer font-semibold">
+    <details class="reference-disclosure px-5">
+      <summary>
         {data.recipe.type === "Alchemy" ? "Alchemy tables" : "Cooking ovens"} ({data
           .providers.length})
       </summary>

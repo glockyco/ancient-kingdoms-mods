@@ -319,6 +319,19 @@
 }
 
 @layer components {
+  .reference-disclosure {
+    @apply rounded-lg border open:bg-muted/20;
+  }
+
+  .reference-disclosure > summary {
+    @apply min-h-11 cursor-pointer py-3 text-sm font-medium text-muted-foreground;
+  }
+
+  .reference-disclosure[open] > summary,
+  .reference-disclosure > summary:is(:hover, :focus-visible) {
+    color: var(--foreground);
+  }
+
   /* Item names share a palette with game rarities. Let the underline
      identify navigation even without hover, colour or an item image. */
   .item-link {

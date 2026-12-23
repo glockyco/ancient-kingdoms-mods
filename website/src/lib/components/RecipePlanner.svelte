@@ -80,11 +80,9 @@
 <details
   bind:open={planning}
   id="materials"
-  class="js-only rounded-xl border bg-card px-5"
+  class="js-only reference-disclosure px-5"
 >
-  <summary class="cursor-pointer py-4 font-semibold">
-    Plan ingredients for a batch
-  </summary>
+  <summary> Plan ingredients for a batch </summary>
   <div class="space-y-4 border-t py-4">
     <div class="flex justify-between gap-3 items-center">
       <h2 class="font-medium">Material planner</h2>

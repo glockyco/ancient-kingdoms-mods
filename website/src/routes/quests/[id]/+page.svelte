@@ -264,8 +264,8 @@
   {#if hasQuestChain && data.chainGraph}
     {#key data.quest.id}
       <section>
-        <details id="chain" class="rounded-md border bg-muted/30">
-          <summary class="cursor-pointer px-4 py-3 font-medium">
+        <details id="chain" class="reference-disclosure">
+          <summary class="px-4">
             <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
             Quest chain
             <span class="ml-1 text-sm text-muted-foreground">
@@ -329,8 +329,8 @@
   {/if}
 
   {#if data.preparation.items.length}
-    <details id="supplies" class="rounded-xl border bg-card px-4">
-      <summary class="cursor-pointer py-4 font-semibold">
+    <details id="supplies" class="reference-disclosure px-4">
+      <summary>
         Items to bring ({data.preparation.steps} quests)
       </summary>
       <div class="space-y-3 pb-4 text-sm">

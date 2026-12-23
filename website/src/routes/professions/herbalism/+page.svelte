@@ -275,11 +275,9 @@
     <details
       id="harvest-plan"
       bind:open={planning}
-      class="rounded-xl border bg-card"
+      class="reference-disclosure"
     >
-      <summary class="cursor-pointer px-5 py-4 font-semibold">
-        How many harvests?
-      </summary>
+      <summary class="px-5"> How many harvests? </summary>
       <div class="grid border-t md:grid-cols-[2fr_3fr] text-sm">
         <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
           <label class="block font-medium">

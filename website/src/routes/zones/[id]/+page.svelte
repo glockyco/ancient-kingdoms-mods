@@ -789,9 +789,9 @@
     <details
       bind:open={offersOpen}
       id="quests"
-      class="rounded-xl border bg-card px-4"
+      class="reference-disclosure px-4"
     >
-      <summary class="cursor-pointer py-4 font-semibold">
+      <summary>
         Quest offers ({data.offers.length})
       </summary>
       <div class="pb-4 space-y-3">
