@@ -161,6 +161,14 @@ export interface ZoneTrap {
  * Full zone detail data
  */
 export interface ZoneDetailData {
+  offers: {
+    id: string;
+    name: string;
+    quest_type: string;
+    level_recommended: number;
+    veteran_level_recommended: number;
+    npc_id: string;
+  }[];
   zone: {
     id: string;
     name: string;
