@@ -314,15 +314,14 @@
       {#each data.resources as plant (plant.id)}
         {#each plant.products as product (product.id)}
           {#if product.recipes.length + product.quests.length + product.vendors.length}
+            {@const imagePath = data.items[product.id].imagePath}
             <details>
               <summary class="cursor-pointer py-3 font-medium">
                 <span
                   class="inline-flex max-w-[94%] items-center gap-3 align-middle"
                 >
                   <EntityIcon
-                    src={data.items[product.id].imagePath
-                      ? generatedImageAsset(data.items[product.id].imagePath)
-                      : null}
+                    src={imagePath ? generatedImageAsset(imagePath) : null}
                     alt=""
                     fallback={Leaf}
                   />
