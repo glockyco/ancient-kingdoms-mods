@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Plus from "@lucide/svelte/icons/plus";
   import Minus from "@lucide/svelte/icons/minus";
   import { tick } from "svelte";
@@ -1361,7 +1361,8 @@
       >
         <p class="px-1 pb-2 text-sm text-muted-foreground">
           {#if viewportMarkers.total > 0}
-            {formatNumber(viewportMarkers.offset + 1)}–{formatNumber(
+            {formatRange(
+              viewportMarkers.offset + 1,
               viewportMarkers.offset + viewportMarkers.markers.length,
             )} of {formatNumber(viewportMarkers.total)} markers. Nearest to the view
             centre first.

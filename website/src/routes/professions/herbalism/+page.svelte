@@ -330,7 +330,9 @@
                       class="font-medium"
                     >
                       <strong class="mr-1 text-xl tabular-nums">
-                        {bounds.fewest}{#if bounds.most !== bounds.fewest}–{bounds.most}{/if}
+                        {bounds.fewest === bounds.most
+                          ? bounds.fewest
+                          : formatRange(bounds.fewest, bounds.most)}
                       </strong>
                       successful {bounds.most === 1 ? "harvest" : "harvests"}
                     </p>{/if}
@@ -342,7 +344,9 @@
                       >
                         {location.zone}
                       </a>{/each}
-                    · {entry.minimum}{#if entry.maximum !== entry.minimum}–{entry.maximum}{/if}
+                    · {entry.minimum === entry.maximum
+                      ? entry.minimum
+                      : formatRange(entry.minimum, entry.maximum)}
                     per harvest before bonuses
                   </p>
                 </div>

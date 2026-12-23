@@ -295,7 +295,7 @@ export function getQualityBorderClass(quality: number): string {
 
 /**
  * Format gathering resource respawn time with type-specific logic:
- * - Radiant Sparks: Fixed "1m40s – 1h" range
+ * - Radiant Sparks: Fixed "1m40s - 1h" range
  * - Minerals: Range from half respawn to full respawn
  * - Plants/Other: Single value
  *

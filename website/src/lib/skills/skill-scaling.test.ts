@@ -3,6 +3,7 @@ import type { SkillDetailView } from "#lib/types/skills.ts";
 import {
   scalingColumns,
   computeScalingValue,
+  rageCostLabel,
   showLevelScaling,
 } from "./skill-scaling";
 
@@ -16,6 +17,12 @@ function skill(overrides: Partial<SkillDetailView> = {}): SkillDetailView {
 }
 
 describe("skill rank scaling", () => {
+  test("a Rage cost range uses the shared range format", () => {
+    expect(rageCostLabel({ base_value: 10, bonus_per_level: 5 }, 0, 5)).toBe(
+      "10 - 30 by rank",
+    );
+  });
+
   test("rounds the reduced rank total up once", () => {
     const [cost] = scalingColumns(
       skill({

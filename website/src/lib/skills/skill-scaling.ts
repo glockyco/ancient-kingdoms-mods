@@ -1,7 +1,7 @@
 import { ceilToInt, addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { songRanks, songRankValue } from "./song.ts";
 import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
-import { formatNumber, formatPercent } from "#lib/utils/format.ts";
+import { formatNumber, formatPercent, formatRange } from "#lib/utils/format.ts";
 import type { StatField } from "#lib/generated/stat-vocabulary.ts";
 import { statField, statFieldName, formatStatField } from "#lib/stats.ts";
 
@@ -303,7 +303,7 @@ export function rageCostLabel(
   );
   return first === last
     ? formatNumber(first)
-    : `${formatNumber(first)}–${formatNumber(last)} by rank`;
+    : `${formatRange(first, last)} by rank`;
 }
 export function computeScalingValue(col: ScalingColumn, level: number): string {
   const linear = col.field.base_value + col.field.bonus_per_level * (level - 1);

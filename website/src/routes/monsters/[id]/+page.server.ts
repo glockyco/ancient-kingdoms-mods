@@ -25,7 +25,7 @@ import type {
 } from "#lib/types/monsters.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 import { monsterDescription } from "#lib/server/meta-description.ts";
-import { formatNumber, formatPercent } from "#lib/utils/format.ts";
+import { formatNumber, formatPercent, formatRange } from "#lib/utils/format.ts";
 import { getFactionIdsByName } from "#lib/queries/factions.server.ts";
 import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
 import { MONSTER_ABILITIES_QUERY } from "#lib/skills/monsterAbilitiesQuery.ts";
@@ -146,7 +146,7 @@ export const load: PageServerLoad = async ({
               (g) =>
                 g.name +
                 " · Lv. " +
-                (g.low === g.high ? g.low : g.low + "–" + g.high),
+                (g.low === g.high ? g.low : formatRange(g.low, g.high)),
             )
           : [...zones];
       if (method.ruleId === "altar_final_loot") {
@@ -1010,7 +1010,7 @@ export const load: PageServerLoad = async ({
   const levels =
     monster.level_min === monster.level_max
       ? "Level " + monster.level_min
-      : "Levels " + monster.level_min + "–" + monster.level_max;
+      : "Levels " + formatRange(monster.level_min, monster.level_max);
   return {
     hasMap: withLocations(db, "monster", [{ id: monster.id }])[0].hasMap,
     title: detailTitle(monster.name.trim(), {

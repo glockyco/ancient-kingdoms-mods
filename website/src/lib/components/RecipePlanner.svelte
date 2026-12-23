@@ -1,6 +1,6 @@
 <script lang="ts">
   import { recipePlan, validCount } from "#lib/utils/quantities.ts";
-  import { formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
   import type {
@@ -117,9 +117,10 @@
             <p>Raise {recipe.type} to {minimum}% to try this recipe.</p>
           {:else if !plan}
             <p>
-              Enter whole quantities. Choose 1–{recipe.arrow_batch
-                ? 999
-                : "999,999"} to make.
+              Enter whole quantities. Choose {formatRange(
+                1,
+                recipe.arrow_batch ? 999 : 999999,
+              )} to make.
             </p>
           {:else if chance < 100}
             <dl class="grid grid-cols-2 gap-3 border-t pt-3">
