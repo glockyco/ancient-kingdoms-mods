@@ -132,7 +132,7 @@
         These are the odds of getting a {@render keyItem("random_map")}. Which
         map you receive is decided separately.
       </p>
-      <MonsterSources sources={data.drops} />
+      <MonsterSources portraits={data.monsterPortraits} sources={data.drops} />
     </details>
   </section>
   <section id="calculator" class="space-y-4">

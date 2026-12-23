@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -83,7 +84,7 @@
       compact
     />{/if}
 {/snippet}
-{#snippet origins(row: Book | Part)}
+{#snippet origins(row: Book | Part, showName = true)}
   {#each row.quests as quest (quest.quest_id)}
     <p>
       {quest.source_type === "provided" ? "Accept" : "Complete"}
@@ -92,7 +93,11 @@
       </a>
     </p>
   {/each}
-  {#if row.monsters.length}<MonsterSources sources={row.monsters} />{/if}
+  {#if row.monsters.length}<MonsterSources
+      {showName}
+      portraits={data.monsterPortraits}
+      sources={row.monsters}
+    />{/if}
 {/snippet}
 {#snippet sourceSummary(book: Book)}
   {#each book.merges as merge, i (i)}
@@ -112,12 +117,15 @@
   {#if book.monsters.length}
     {@const first = book.monsters[0]}
     <span class="flex items-center gap-1.5">
-      <Skull aria-hidden="true" class="size-4 shrink-0" />
       {#if book.monsters.length === 1}
-        <a class="reference-link" href="/monsters/{first.monster_id}">
-          {first.monster_name}
-        </a>
+        <CharacterLink
+          domain="monster"
+          id={first.monster_id}
+          name={first.monster_name}
+          portraits={data.monsterPortraits}
+        />
       {:else}
+        <Skull aria-hidden="true" class="size-4 shrink-0" />
         {book.monsters.length} monster drops
       {/if}
     </span>
@@ -127,7 +135,7 @@
   <div
     class="space-y-3 border-t bg-background/50 px-3 py-3 text-sm sm:px-5 lg:pl-14"
   >
-    {@render origins(book)}
+    {@render origins(book, book.monsters.length !== 1)}
     {#each book.merges as merge, i (i)}
       <h3 class="font-semibold">
         {i ? "Or combine" : "Combine"} all {merge.component_item_ids.length} pieces

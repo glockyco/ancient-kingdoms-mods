@@ -97,7 +97,13 @@ const PROFESSION_DATA_TABLES = {
     "zones",
     "visual_assets",
   ],
-  treasure_hunter: ["items", "treasure_locations", "zones", "zone_triggers"],
+  treasure_hunter: [
+    "items",
+    "treasure_locations",
+    "zones",
+    "zone_triggers",
+    "visual_assets",
+  ],
 };
 
 /**

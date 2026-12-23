@@ -998,6 +998,11 @@ try {
       const books = page.locator("#books");
       const rows = books.locator(":scope > ul > li");
       assert.equal(await rows.count(), 17);
+      const elder = books
+        .locator('a[href="/monsters/teleri_elder"] img')
+        .first();
+      await elder.scrollIntoViewIfNeeded();
+      await elder.evaluate((img) => img.decode());
       const bonuses = await rows
         .locator(".gains")
         .evaluateAll((nodes) =>
