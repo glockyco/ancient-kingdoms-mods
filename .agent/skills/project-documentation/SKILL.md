@@ -25,6 +25,8 @@ Each fact is written in one document, and other documents link to it. The `docum
 
 ## Writing
 
+For player guides, mod help and examples, use [player-first writing](../player-first-writing/SKILL.md). Keep contributor setup and architecture detail in their own documents.
+
 - Verify every claim against the code or an observation before writing it. Do not introduce a principle, a framing, or a count that the code and specs do not establish.
 - Search for the fact first. When it already has a home, link to it.
 - Describe current behaviour only. Leave out history.

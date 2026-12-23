@@ -1,3 +1,0 @@
-- [ ] 1. Adopt the decision and comparison requirements in reader-facing-copy. Check existing quantity, quotation and disclosure requirements for conflicts.
-- [ ] 2. Route agent guidance, documentation, game updates and defect reporting through one editorial review procedure. Remove conflicting brevity advice.
-- [ ] 3. Check representative cost, conditional chance and unknown-outcome cases against the procedure. Validate OpenSpec and documentation links.
