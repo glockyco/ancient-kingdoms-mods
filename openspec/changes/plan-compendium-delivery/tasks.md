@@ -65,3 +65,5 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 - [x] P3 Check the class pilot and [model prerequisites](../plan-shared-game-model/tasks.md) before the [equipment trial](../trial-character-objectives-and-gear/tasks.md) and target combat comparison. Record remaining limits for each [decision](design.md#current-guide-cycle).
 
 See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.
+
+- [ ] P1 [Simplify reference pages](../simplify-reference-pages/tasks.md) across guides and entity lookups.

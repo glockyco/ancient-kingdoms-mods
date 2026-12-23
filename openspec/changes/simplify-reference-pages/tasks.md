@@ -1,0 +1,4 @@
+- [ ] Prioritize the current objective, skill effect and NPC services.
+- [ ] Simplify guide navigation and separate optional planning from routine lookups.
+- [ ] Remove redundant controls and facts on item and related pages.
+- [ ] Verify desktop and phone layouts, direct links and interactions.
