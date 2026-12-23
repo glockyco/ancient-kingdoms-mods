@@ -36,7 +36,7 @@ import { rageCost } from "#lib/skills/skill-scaling.ts";
 import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
-import { skillLearningAtRank } from "#lib/acquisition/conditions.ts";
+import { learningRanksFor } from "#lib/skills/learning.server.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 import {
   loadShrines,
@@ -502,37 +502,7 @@ export const load: PageServerLoad = async ({
      WHERE ns.skill_id = ? ORDER BY n.name, n.id`,
     [params.id],
   );
-  const learningCurve = (field: "level_requirement" | "skill_point_cost") => {
-    const raw = skillRaw[field];
-    if (typeof raw !== "string")
-      throw new Error(`Missing ${field} for ${skill.id}`);
-    const value = JSON.parse(raw) as {
-      base_value: number;
-      bonus_per_level: number;
-    };
-    if (
-      !Number.isFinite(value.base_value) ||
-      !Number.isFinite(value.bonus_per_level)
-    ) {
-      throw new Error(`Invalid ${field} for ${skill.id}`);
-    }
-    return value;
-  };
-  const learningDefinition = {
-    maxRank: skill.max_level,
-    levelRequirement: learningCurve("level_requirement"),
-    skillPointCost: learningCurve("skill_point_cost"),
-  };
-  const firstLearningRank = skill.learn_default ? 2 : 1;
-  const learningRanks = playerClasses.length
-    ? Array.from(
-        { length: Math.max(0, skill.max_level - firstLearningRank + 1) },
-        (_, index) => {
-          const rank = firstLearningRank + index;
-          return { rank, ...skillLearningAtRank(learningDefinition, rank) };
-        },
-      )
-    : [];
+  const learningRanks = learningRanksFor(skillRaw, skill);
   if (learningRanks.length > 0) {
     skill.level_required = learningRanks[0].requiredLevel;
     skill.required_skill_points = learningRanks[0].pointCost;

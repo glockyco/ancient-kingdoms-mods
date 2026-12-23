@@ -485,6 +485,16 @@ try {
     await page.getByText("2 of 279 results", { exact: true }).waitFor();
     assert.equal(await zone.inputValue(), "abandoned_mines");
   });
+  await check("Rogue skill costs and rank changes", async (page) => {
+    await page.goto("/classes/rogue");
+    await page.waitForFunction(() => window.__sitebooted);
+    const card = page.locator("#progression");
+    await card.locator("select").last().selectOption({ index: 5 });
+    await card.getByText("500%", { exact: true }).waitFor();
+    await card.getByText("350", { exact: true }).waitFor();
+    await card.locator("select").first().selectOption("stab");
+    assert.equal(await card.locator("select").last().inputValue(), "1");
+  });
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);
