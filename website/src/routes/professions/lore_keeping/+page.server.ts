@@ -1,49 +1,14 @@
-import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { readProfession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
-import type Database from "better-sqlite3";
-import { formatNumber } from "#lib/utils/format.ts";
-import type { PageServerLoad } from "./$types";
-import type { ObtainabilityNode } from "#lib/types/recipes.ts";
-import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import {
-  getMonsterSources,
-  getQuestSources,
+  loadItemSourceModel,
+  getItemSourcesFromModel,
 } from "#lib/server/item-sources.ts";
-import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
-import { projectItemSources } from "#lib/acquisition/projections.ts";
-
+import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
+import { itemMapLocations } from "#lib/map/acquisition.ts";
+import type { PageServerLoad } from "./$types";
 export const prerender = true;
-
-interface SourceSummary {
-  type: "drop" | "quest" | "merge" | "unknown";
-  label: string;
-  linkHref?: string;
-}
-
-interface LoreBook {
-  id: string;
-  name: string;
-  tooltip_html: string | null;
-  visual_public_path: string | null;
-  book_text: string;
-  quality: number;
-  obtainabilityTree: ObtainabilityNode;
-  sourceSummary: SourceSummary;
-  statGains: {
-    strength: number;
-    dexterity: number;
-    constitution: number;
-    intelligence: number;
-    wisdom: number;
-    charisma: number;
-  };
-}
-
-interface LoreKeepingPageData {
-  profession: Profession;
-  books: LoreBook[];
-}
-
 interface RawBook {
   id: string;
   name: string;
@@ -59,7 +24,7 @@ interface RawBook {
   book_charisma_gain: number;
 }
 
-export const load: PageServerLoad = async (): Promise<LoreKeepingPageData> => {
+export const load: PageServerLoad = async () => {
   const db = getDb();
 
   const profession = await readProfession(acquisitionQuery(db), "lore_keeping");
@@ -83,129 +48,66 @@ export const load: PageServerLoad = async (): Promise<LoreKeepingPageData> => {
     FROM items i
     LEFT JOIN visual_assets va
       ON va.domain = 'item' AND va.entity_id = i.id AND va.kind = 'icon'
-    WHERE i.book_text IS NOT NULL AND i.book_text != ''
+    WHERE i.item_type = 'book'
     ORDER BY i.name
   `,
     )
     .all() as RawBook[];
 
-  // Build obtainability trees and source summaries for each book
-  const books: LoreBook[] = await Promise.all(
-    rawBooks.map(async (raw) => {
-      const visited = new Set<string>();
-      const obtainabilityTree = await buildObtainabilityTree(
-        db,
-        raw.id,
-        1,
-        0,
-        visited,
-        true,
-      );
-
-      const sourceSummary = await getSourceSummary(
-        db,
-        raw.id,
-        obtainabilityTree,
-      );
-
-      return {
-        id: raw.id,
-        name: raw.name,
-        tooltip_html: raw.tooltip_html,
-        visual_public_path: raw.visual_public_path,
-        book_text: raw.book_text,
-        quality: raw.quality,
-        obtainabilityTree,
-        sourceSummary,
-        statGains: {
-          strength: raw.book_strength_gain,
-          dexterity: raw.book_dexterity_gain,
-          constitution: raw.book_constitution_gain,
-          intelligence: raw.book_intelligence_gain,
-          wisdom: raw.book_wisdom_gain,
-          charisma: raw.book_charisma_gain,
-        },
-      };
+  if (rawBooks.length !== profession.tracking_denominator)
+    throw new Error("Book inventory differs from the Lore Keeping denominator");
+  async function sources(ids: string[]) {
+    const model = await loadItemSourceModel(db, ids);
+    return Promise.all(
+      ids.map(async (id) => {
+        const { monsters, quests, merges, ...other } =
+          await getItemSourcesFromModel(db, model, id);
+        if (Object.values(other).some((rows) => rows.length))
+          throw new Error("Unhandled lore source for " + id);
+        return {
+          id,
+          monsters,
+          quests,
+          merges,
+          hasMap: itemMapLocations(model, id).length > 0,
+        };
+      }),
+    );
+  }
+  const origins = await sources(rawBooks.map((b) => b.id));
+  const parts = await sources([
+    ...new Set(
+      origins.flatMap((o) => o.merges.flatMap((m) => m.component_item_ids)),
+    ),
+  ]);
+  const icons = getItemIconPaths(
+    db,
+    parts.map((p) => p.id),
+  );
+  const components = Object.fromEntries(
+    parts.map((part) => {
+      if (part.merges.length)
+        throw new Error("Nested book component " + part.id);
+      const item = db
+        .prepare("SELECT name,quality,tooltip_html FROM items WHERE id=?")
+        .get(part.id) as Pick<RawBook, "name" | "quality" | "tooltip_html">;
+      return [
+        part.id,
+        { ...part, ...item, visual_public_path: icons[part.id] },
+      ] as const;
     }),
   );
-
-  return { profession, books };
+  const books = rawBooks.map((raw, i) => ({
+    ...raw,
+    ...origins[i],
+    statGains: {
+      strength: raw.book_strength_gain,
+      dexterity: raw.book_dexterity_gain,
+      constitution: raw.book_constitution_gain,
+      intelligence: raw.book_intelligence_gain,
+      wisdom: raw.book_wisdom_gain,
+      charisma: raw.book_charisma_gain,
+    },
+  }));
+  return { profession, books, components };
 };
-
-async function getSourceSummary(
-  db: Database.Database,
-  bookId: string,
-  tree: ObtainabilityNode,
-): Promise<SourceSummary> {
-  // Check for merge first (from obtainability tree)
-  if (tree.merge && tree.merge.materials.length > 0) {
-    const materials = tree.merge.materials;
-    const firstName = materials[0].item_name;
-    const moreCount = materials.length - 1;
-    return {
-      type: "merge",
-      label:
-        moreCount > 0
-          ? `${firstName} + ${formatNumber(moreCount)} more`
-          : firstName,
-    };
-  }
-
-  const monsterSources = await getMonsterSources(db, bookId);
-  if (monsterSources.length > 0) {
-    const monster = monsterSources[0];
-    const zoneName = await getMonsterZone(db, bookId, monster.monster_id);
-    return {
-      type: "drop",
-      label: zoneName
-        ? `${monster.monster_name} (${zoneName})`
-        : monster.monster_name,
-      linkHref: `/monsters/${monster.monster_id}`,
-    };
-  }
-
-  const questSources = await getQuestSources(db, bookId);
-  // Filter to just rewards, not provided items
-  const rewardQuests = questSources.filter((q) => q.source_type === "reward");
-  if (rewardQuests.length > 0) {
-    const quest = rewardQuests[0];
-    return {
-      type: "quest",
-      label: quest.quest_name,
-      linkHref: `/quests/${quest.quest_id}`,
-    };
-  }
-
-  return {
-    type: "unknown",
-    label: "Unknown",
-  };
-}
-
-async function getMonsterZone(
-  db: Database.Database,
-  itemId: string,
-  monsterId: string,
-): Promise<string | null> {
-  const model = await loadAcquisition(db, { kind: "items", itemIds: [itemId] });
-  const zoneIds = new Set(
-    projectItemSources(model, itemId)
-      .methods.filter(
-        (method) =>
-          method.kind === "kill" && method.detail.monster_id === monsterId,
-      )
-      .flatMap((method) =>
-        method.providers.flatMap((provider) =>
-          provider.location?.zoneId ? [provider.location.zoneId] : [],
-        ),
-      ),
-  );
-  return (
-    [...zoneIds]
-      .flatMap((id) => {
-        const zone = model.entities.get("zones")?.get(id);
-        return typeof zone?.name === "string" ? [zone.name] : [];
-      })
-      .join(", ") || null
-  );
-}
