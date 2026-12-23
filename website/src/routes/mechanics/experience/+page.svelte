@@ -698,15 +698,16 @@
       </div>
 
       <div class="space-y-2">
-        <h3 class="font-semibold">Spending and Counting</h3>
+        <h3 class="font-semibold">Spending veteran points</h3>
         <p class="text-sm text-muted-foreground">
-          Veteran points buy ranks in veteran skills. Your total is your unspent
-          points plus your learned veteran ranks.
+          Your Veteran Level is the number of unspent veteran points plus the
+          number of veteran skill ranks you’ve learned.
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints; server-scripts/Experience.cs:max — two-point ranks count and refund only one point. -->
         <GameBugNote id="veteran-points">
-          A two-point rank drops your Veteran Level by one and cuts the next
-          point’s cost by 20&#8239;000 XP. A reset refunds only one point.
+          Spending 2 points on one rank lowers your Veteran Level by 1. You need
+          20&#8239;000 less XP for your next point. If you reset your veteran
+          skills, you get back only 1 of those 2 points.
         </GameBugNote>
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2605-2636 — the paid veteran reset clears ranks and refunds one point per learned rank. -->

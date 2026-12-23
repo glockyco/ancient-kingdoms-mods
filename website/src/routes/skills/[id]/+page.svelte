@@ -656,8 +656,11 @@
           <!-- Source: server-scripts/PlayerSkills.cs:2537-2547,2605-2649,3267-3270,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
           <div class="mt-3">
             <GameBugNote id="veteran-points">
-              A reset refunds only one point per rank. Each rank also counts as
-              one point toward Veteran Level.
+              Each rank you learn lowers your Veteran Level by {formatNumber(
+                skill.required_skill_points - 1,
+              )}. If you reset your veteran skills, you get back only 1 of the {formatNumber(
+                skill.required_skill_points,
+              )} points you spent on that rank.
             </GameBugNote>
           </div>
         {/if}

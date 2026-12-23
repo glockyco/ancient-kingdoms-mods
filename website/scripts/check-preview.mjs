@@ -1586,6 +1586,8 @@ try {
       ["mechanics/inventory", ["backpack", "dungeon-potions"]],
       ["mercenaries", ["mercenary-energy"]],
       ["skills/virtuosity", ["veteran-points"]],
+      ["skills/verse_of_beguilement", ["veteran-points"]],
+      ["skills/final_cadence", ["veteran-points"]],
       ["skills/shadowstrike", ["shadowstrike"]],
       ["skills/light_of_the_heavens", ["cleric-healing"]],
       ["skills/resurrection", ["resurrection"]],
@@ -1602,6 +1604,14 @@ try {
         .locator('[role="note"] a[href^="/known-bugs#"]')
         .evaluateAll((nodes) => nodes.map((a) => a.hash.slice(1)));
       assert.deepEqual(hrefs, ids, path);
+      if (path.startsWith("skills/") && ids.includes("veteran-points")) {
+        const warning = await page
+          .locator('[role="note"]')
+          .filter({ has: page.locator('a[href="/known-bugs#veteran-points"]') })
+          .innerText();
+        assert.match(warning, /lowers your Veteran Level by 1/);
+        assert.match(warning, /get back only 1 of the 2 points/);
+      }
     }
     await page.locator('a[href="/known-bugs#pickaxe-spelling"]').click();
     await page.waitForURL("**/known-bugs#pickaxe-spelling");

@@ -48,7 +48,7 @@ export const gameBugs = {
     title: "Veteran point resets",
     risk: true,
     summary:
-      "Each two-point rank lowers your displayed Veteran Level by one. A reset refunds just one point per rank.",
+      "If you spend 2 points on one rank at Veteran Level 60, you drop to 59. Resetting your veteran skills gives you back only 1 of those 2 points.",
     affected:
       "Bards learning Virtuosity, Verse of Beguilement or Final Cadence.",
     workaround: "Skip the paid reset if you’ve learned a two-point rank.",
@@ -79,7 +79,7 @@ export const gameBugs = {
     title: "Backpack storage",
     risk: true,
     summary:
-      "Dropping your only equipped bag into its first slot makes the bag inaccessible.",
+      "If you have only one backpack equipped, dragging it into its own first storage slot hides the bag and locks you out of it.",
     affected: "Players with one equipped backpack.",
     workaround: "Move the bag to your main inventory before swapping it.",
     steps: [
@@ -106,7 +106,7 @@ export const gameBugs = {
     title: "Invisibility in dungeons",
     risk: true,
     summary:
-      "Trying to use a blocked potion in a dungeon breaks invisibility. You keep the potion.",
+      "Trying to drink a potion that’s forbidden in a dungeon breaks invisibility, even though you keep the potion.",
     affected: "Invisible players using a potion that the dungeon refuses.",
     workaround: "Wait until you leave the dungeon to drink it.",
     steps: [
@@ -145,7 +145,7 @@ export const gameBugs = {
   "cleric-healing": {
     title: "Light of the Heavens",
     summary:
-      "A Cleric mercenary’s Light of the Heavens can heal your mercenaries while leaving you injured.",
+      "Your Cleric mercenary can cast Light of the Heavens and heal the other mercenaries without healing you.",
     affected: "Players relying on Light of the Heavens for their own Health.",
     workaround: "Keep a separate heal ready for yourself.",
     steps: [
@@ -170,7 +170,7 @@ export const gameBugs = {
   "mercenary-energy": {
     title: "Mercenary Rage",
     summary:
-      "Resource quality and veteran points leave Warrior and Rogue mercenaries’ maximum Rage unchanged.",
+      "Warrior and Rogue mercenaries gain no extra Rage capacity from higher resource quality or veteran points.",
     affected: "Players comparing Rage-based mercenaries.",
     workaround: "Compare maximum Rage directly when hiring.",
     steps: [
@@ -217,7 +217,7 @@ export const gameBugs = {
   "fisherman-slots": {
     title: "Fisherman’s Hat and Trousers",
     summary:
-      "Inventory labels both pieces “Chest”. The Wardrobe uses the head and leg slots.",
+      "The Fisherman’s Hat goes on your head and the trousers go on your legs, even though both tooltips say “Chest”.",
     affected: "Players choosing fishing costumes.",
     steps: [
       "Inspect Fisherman’s Hat and Fisherman’s Trousers in Inventory.",
@@ -255,7 +255,7 @@ export const gameBugs = {
   "guide-timing": {
     title: "Cast time and cooldown",
     summary:
-      "The Adventurer’s Guide runs the timers together. Slam takes 0.5 seconds to cast and has a 45-second cooldown.",
+      "Slam takes 0.5 seconds to cast and has a 45-second cooldown. The Adventurer’s Guide prints both times without a space.",
     affected: "Readers of skill pages with both timers.",
     steps: [
       "Open the Adventurer’s Guide and select Classes, Warrior, then Class skills.",
