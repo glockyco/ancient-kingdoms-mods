@@ -60,7 +60,7 @@ public sealed class PanelHost
         Resizing,
     }
 
-    /// <param name="defaultPosition">Top-left corner relative to the screen centre, in canvas units.</param>
+    /// <param name="defaultPosition">Top-left corner relative to the screen centre, in canvas units. Choose it so that the panel's tallest view stays on a 16:9 screen and starts clear of the game's frames, quest tracker, skillbar and chat at their default places.</param>
     /// <param name="defaultSize">Width and maximum height for <see cref="PanelResize.Size"/>. Ignored for <see cref="PanelResize.Scale"/>.</param>
     public PanelHost(SettingsPage page, string name, PanelResize resize, Vector2 defaultPosition, Vector2 defaultSize, Vector2 minSize, Vector2 maxSize)
     {

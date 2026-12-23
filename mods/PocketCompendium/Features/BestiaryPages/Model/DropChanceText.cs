@@ -3,7 +3,10 @@ using System.Globalization;
 
 namespace PocketCompendium.Features.BestiaryPages.Model;
 
-/// <summary>A drop's chance per kill as its slot shows it, with one decimal: 0.492 is "49.2%".</summary>
+/// <summary>
+/// A drop's chance as its slot shows it, with one decimal: 0.492 is "49.2%". It is per kill, not per
+/// player, because the game rolls once and everyone who may loot the corpse shares the result.
+/// </summary>
 internal static class DropChanceText
 {
     public static string Percent(double chance)

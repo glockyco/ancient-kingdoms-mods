@@ -296,6 +296,7 @@ class Checker:
             return
         text = front_page.read_text(encoding="utf-8")
         count = visible_word_count(text)
+        # The front page attracts every new fact. The limit sends a fact to the document that owns it.
         if count >= 1000:
             self._report(
                 "README.md",

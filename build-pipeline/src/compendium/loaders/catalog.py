@@ -188,6 +188,8 @@ DATASETS: tuple[Dataset, ...] = (
         after=("classes",),
         handler=_plain(load_progression),
     ),
+    # Zone names keep the zone data's spelling, such as "The Lone-lands", although
+    # the minimap shows "The Lone-Lands".
     Dataset("zones", ("zone_info.json",), ("zones",), model=ZoneData),
     Dataset(
         "visual_assets",

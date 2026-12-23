@@ -17,7 +17,8 @@
 # Documents are deliberately held for one minute and no longer. A deploy
 # replaces the hashed bundles that the HTML references, so serving a stale
 # document for hours would point browsers at chunks that no longer exist.
-# Sixty seconds is enough to collapse a request flood into one origin read.
+# Sixty seconds is enough to collapse a request flood into one origin read. A
+# deploy therefore purges nothing, and an old page expires within a minute.
 
 /tiles/*
   ! Cache-Control

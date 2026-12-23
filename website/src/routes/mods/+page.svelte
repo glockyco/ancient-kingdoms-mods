@@ -63,6 +63,8 @@
       image: "/mod-pictures/card-fatecharms.webp",
       alt: "The Catacombs Fatecharm beside Captain Aerendyl's level, with its tooltip.",
     },
+    // Retake this picture with a level 50 Warrior in best-in-slot gear with Great augments.
+    // Show only the equipment grid here, so that the marks stay readable.
     {
       title: "Augment Marks",
       text: "Marks each item that has an augment with the augment's icon.",

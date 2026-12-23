@@ -104,7 +104,10 @@ export function seasonOccurrence(
   throw new Error(`${season} has no run after ${instant.toISOString()}`);
 }
 
-/** Whether a UTC instant falls inside the season, both end dates included. */
+/**
+ * Whether a UTC instant falls inside the season, both end dates included. Lists and the map show
+ * seasonal content all year with its season named, so don't use this to hide it.
+ */
 export function seasonIncludes(season: Season, instant: Date): boolean {
   return seasonOccurrence(season, instant).start <= instant;
 }

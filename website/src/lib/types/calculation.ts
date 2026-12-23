@@ -34,7 +34,7 @@ export interface CalculationInput {
   /** Step between values, in the unit the reader types. Percentage inputs accept any fraction. */
   step: number;
   unit?: "%" | "s";
-  /** A stat of the reader's character, kept when they move to another page and shared by every calculation that uses the key. */
+  /** A stat of the reader's character, kept when they move to another page and shared by every calculation that uses the key. Leave it unset for a choice such as a blessing, which applies only to its own page. */
   remember?: boolean;
 }
 

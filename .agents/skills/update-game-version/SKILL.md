@@ -42,6 +42,9 @@ the two and names each disagreement. A failure means the patch added a class or 
 a race allows. Correct `build-pipeline/curated/classes.json`. The build reads that file directly, so
 the correction needs no new export.
 
+Compare the factions and reputation tiers in `build-pipeline/curated/static_data.json` with
+`UIFactions.cs` by hand, because no command checks them.
+
 Commit this phase before you change an exporter. A mechanic whose claim the tool refuses to anchor belongs in this commit, because the reconciliation cannot finish without it.
 
 ## 3. Update exporter compatibility

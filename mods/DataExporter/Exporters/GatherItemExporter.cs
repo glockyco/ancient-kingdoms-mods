@@ -274,6 +274,7 @@ public class GatherItemExporter : BaseExporter
                 continue;
             }
 
+            // GatherItem.spriteIconIndex is a font sprite index for chat text, not artwork.
             var sprite = iconRecord.Source.journalIcon;
             VisualAssets?.ExportSprite(
                 "gathering_resource",

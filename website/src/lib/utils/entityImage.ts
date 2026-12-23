@@ -24,7 +24,8 @@ const ENTITY_SEGMENT_PATTERN = /^[A-Za-z0-9._-]+$/;
  *
  * This intentionally preserves entity ids. The pipeline validates the same character
  * set before writing files, so changing an id here would hide a broken export rather
- * than fix it.
+ * than fix it. A URL does not show that the artwork exists: call this only when the entity
+ * has a visual_assets row, because a missing row means that there is no artwork.
  */
 export function entityImageUrl(
   domain: EntityImageDomain,

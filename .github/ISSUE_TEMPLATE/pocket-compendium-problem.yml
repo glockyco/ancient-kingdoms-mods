@@ -18,6 +18,8 @@ body:
     attributes:
       label: Your setup
       description: The game fills this in when you report from the About page in Pocket Compendium's settings. Otherwise leave it empty.
+      # Plain text keeps each stack frame on its own line. As Markdown, the backtick
+      # in a type name such as Dictionary`2 would open a code span.
       render: text
   - type: textarea
     id: files

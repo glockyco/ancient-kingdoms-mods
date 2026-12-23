@@ -10,6 +10,7 @@ namespace PocketCompendium.Features.Gathering.Ui;
 /// <summary>
 /// One edge arrow to the next watched node: the nearest ready one off screen, or the one ready
 /// first when none is. It picks its node once a second and follows the camera every frame.
+/// Nodes in view get no marker, because the game shows their growth and time itself.
 /// </summary>
 internal sealed class GatherArrow
 {

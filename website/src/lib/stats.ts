@@ -9,7 +9,7 @@ import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 
 /**
  * Where a stat is named. A character context uses the character window's name, and an item stat
- * list uses the item tooltip's name, as the formula-presentation spec requires.
+ * list uses the item tooltip's name.
  */
 export type StatContext = "character" | "item";
 

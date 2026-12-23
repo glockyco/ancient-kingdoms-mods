@@ -5,7 +5,7 @@ description: Decide where a fact belongs and keep the documentation true. Use wh
 
 # Project documentation
 
-Each fact is written in one document, and other documents link to it. The `documentation-structure` spec states the rules, and `pnpm check:docs` enforces the parts a machine can verify.
+Each fact is written in one document, and other documents link to it. `pnpm check:docs` enforces the parts a machine can verify.
 
 ## Where a fact goes
 
@@ -16,7 +16,8 @@ Each fact is written in one document, and other documents link to it. The `docum
 | How the parts fit, an invariant the code relies on, a boundary, a cross-cutting concept, a game runtime fact | `ARCHITECTURE.md`. Only what rarely changes. |
 | What a mod does, its controls, settings, limits, and requirements | `mods/<Mod>/README.md`, plus one line in `mods/README.md` |
 | A step-by-step procedure for recurring work | A skill under `.agents/skills/` |
-| Required behaviour | `openspec/specs/`, through an OpenSpec change |
+| Behaviour that must keep working | A test |
+| The plan for larger work and its decisions | A change under `openspec/changes/` |
 | Why code is written the way it is | A comment beside the code |
 | Why a change was made | The commit message |
 | A redaction rule and its reason | `redactions.toml` |
@@ -27,7 +28,7 @@ Each fact is written in one document, and other documents link to it. The `docum
 
 For player guides, mod help and examples, use [player-first writing](../player-first-writing/SKILL.md). Keep contributor setup and architecture detail in their own documents.
 
-- Verify every claim against the code or an observation before writing it. Do not introduce a principle, a framing, or a count that the code and specs do not establish.
+- Verify every claim against the code or an observation before writing it. Do not introduce a principle, a framing, or a count that the code does not establish.
 - Search for the fact first. When it already has a home, link to it.
 - Describe current behaviour only. Leave out history.
 - Prefer fixing an error message to adding a troubleshooting entry, and fix a defect rather than documenting it as usage.
@@ -35,7 +36,9 @@ For player guides, mod help and examples, use [player-first writing](../player-f
 
 ## Moving or deleting
 
-- Before deleting a document or a section, move any reason the code cannot express to its home, as the `documentation-lifecycle` spec requires.
+- Before deleting a document or a section, move any reason the code cannot express to its home.
+- Four kinds of reason move: a rejected alternative, an outside constraint, a measurement behind a constant and a deliberate omission. Step lists and progress logs do not.
+- Correct or delete a document whose claims are no longer true, also a note, an audit or a dated finding. Open tasks alone do not make a plan stale.
 - Repoint every reference to what moved, then search for the old name to confirm none remains.
 
 ## Checking
@@ -44,6 +47,6 @@ Run `pnpm check:docs`. It reports links, anchors, repository paths, `build-tool`
 
 ## Planning and acceptance
 
-For planned behavior, check the current spec, active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep the acceptance scenarios with their implementation owner. A transfer completes ownership only. Reconcile stale tasks against actual acceptance evidence.
+For planned behavior, check active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep each acceptance check with its implementation owner. A transfer completes ownership only. Reconcile stale tasks against actual acceptance evidence.
 
-Record why a constraint exists. Prefer a reproducible check and observable outcome over instructions tied to a particular assistant, interface or file line number. Keep safeguards for scratch data, redaction, provenance and release authority. Validate changed proposals, linked artifacts and archives with the repository OpenSpec checks in `CONTRIBUTING.md`.
+Record why a constraint exists. Prefer a reproducible check and observable outcome over instructions tied to a particular assistant, interface or file line number. Keep safeguards for scratch data, redaction, provenance and release authority. Check a changed plan with `openspec validate <change> --strict`.

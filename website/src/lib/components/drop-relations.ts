@@ -21,6 +21,7 @@ export function sourceColumns<
   numberWidth: number,
 ): ColumnDef<Row>[] {
   return [
+    // The type icon has its own column, because two icons before a name read as one cluster.
     { id: "type", header: "", size: 40, enableSorting: false },
     {
       accessorKey: "monster_name",

@@ -12,7 +12,8 @@ namespace BuildTool.Commands;
 
 /// <summary>
 /// Brings the game current by asking the Steam client inside the bottle to do it, and proves
-/// the outcome from the application manifest rather than from an exit status.
+/// the outcome from the application manifest rather than from an exit status. It never downloads
+/// the game itself, because a second copy could hold another build than the one the exporter runs in.
 /// </summary>
 public sealed class UpdateCommand : AsyncCommand<UpdateCommand.Settings>
 {

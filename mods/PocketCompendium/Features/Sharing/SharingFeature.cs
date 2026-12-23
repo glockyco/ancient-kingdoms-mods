@@ -18,6 +18,8 @@ namespace PocketCompendium.Features.Sharing;
 /// then each change. A client sends nothing until a host greets it, so it stays silent on a host
 /// without the mod. Two calls registered on the game's chat component carry the messages, which
 /// players without the mod drop with one line in their own log.
+/// Boss state never goes out as a chat message, so on a dedicated server each client keeps its own
+/// estimates.
 /// </summary>
 public sealed class SharingFeature : Feature
 {

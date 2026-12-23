@@ -77,7 +77,8 @@
 </svelte:head>
 
 <!-- Both layouts render; the `home-classic` class on <html>, set before the
-     first paint from the reader's choice, shows one of them. -->
+     first paint from the reader's choice, shows one of them. The title screen has no
+     introductory text, because it would push the links and lists down. -->
 <div class="classic-layout">
   <ClassicHome live={data.live} checkedAt={data.checkedAt} />
 </div>
