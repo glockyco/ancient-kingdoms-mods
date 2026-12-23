@@ -1,3 +1,4 @@
+import { formatNumber } from "#lib/utils/format.ts";
 import type Database from "better-sqlite3";
 import type { MethodView } from "../acquisition/types";
 import {
@@ -287,6 +288,29 @@ async function buildTree(
             ];
           });
         const projected = itemSourcesFromModel(model, id, rod.quality ?? 0);
+        for (const source of sources) {
+          if (source.type !== "vendor") continue;
+          const offers = projected.vendors.filter(
+            (v) => v.npc_id === source.id,
+          );
+          const vendor = offers[0];
+          if (!vendor) continue;
+          if (vendor.required_faction && vendor.required_reputation_tier)
+            source.standing =
+              formatNumber(vendor.required_reputation_tier) +
+              " " +
+              vendor.required_faction +
+              " reputation";
+          if (
+            offers.length === 1 &&
+            !source.seasons?.length &&
+            vendor.amount === 1 &&
+            !vendor.currency_item_id &&
+            !vendor.currency_item_name &&
+            vendor.price > 0
+          )
+            source.unitGold = vendor.price;
+        }
         const dropOrder = new Map<string, number>();
         for (const monster of projected.monsters) {
           if (!dropOrder.has(monster.monster_id))
@@ -302,6 +326,7 @@ async function buildTree(
             type: "gather",
             id: gather.resource_id,
             name: gather.resource_name,
+            plant: gather.odds.kind === "herbalism",
           });
         }
         const order: ObtainabilitySourceType[] = [

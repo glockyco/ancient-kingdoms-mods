@@ -55,8 +55,11 @@
   );
   afterNavigate(({ to }) => {
     const requested = to?.url.searchParams.get("item");
-    if (requested && harvestOptions.some((o) => o.product.id === requested))
+    if (requested && harvestOptions.some((o) => o.product.id === requested)) {
       productId = requested;
+      const count = Number(to?.url.searchParams.get("quantity"));
+      desired = validCount(count) ? count : 10;
+    }
   });
   const series = $derived(
     tiers.map((tier) => ({

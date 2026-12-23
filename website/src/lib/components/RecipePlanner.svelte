@@ -43,6 +43,34 @@
   const plan = $derived(
     recipePlan(goal, output.amount ?? 0, recipe.arrow_batch, chance, reserve),
   );
+  const shopping = $derived.by(() => {
+    if (!plan) return null;
+    const rows = [];
+    for (const mat of data.obtainabilityTree.recipe?.materials ?? []) {
+      const count = Object.hasOwn(owned, mat.item_id) ? owned[mat.item_id] : 0;
+      if (!validCount(count, 0)) return null;
+      const missing = plan.required(mat.item_id, mat.amount) - count;
+      if (missing > 0) rows.push({ missing, sources: mat.sources });
+    }
+    if (rows.length < 2) return null;
+    for (const merchant of rows[0].sources.filter((s) => s.unitGold)) {
+      const prices = rows.map(
+        (row) =>
+          row.sources.find(
+            (s) =>
+              s.id === merchant.id &&
+              s.unitGold &&
+              s.standing === merchant.standing,
+          )?.unitGold,
+      );
+      if (prices.every(Boolean))
+        return {
+          merchant,
+          gold: rows.reduce((sum, row, i) => sum + row.missing * prices[i]!, 0),
+        };
+    }
+    return null;
+  });
   const field =
     "min-h-11 w-20 sm:w-24 rounded-md border bg-background px-2 text-right tabular-nums";
 </script>
@@ -164,6 +192,22 @@
           </h3>
         {/if}
       </div>
+      {#if shopping}<div
+          class="mb-3 rounded-lg border p-3 bg-background text-sm"
+        >
+          <div class="flex flex-wrap justify-between gap-1">
+            <a class="reference-link" href="/npcs/{shopping.merchant.id}">
+              {shopping.merchant.name}
+            </a>
+            <strong class="tabular-nums">
+              {formatNumber(shopping.gold)}g before discounts
+            </strong>
+          </div>
+          <p class="mt-1 text-muted-foreground">
+            Covers all missing ingredients. {#if shopping.merchant.standing}Requires
+              {shopping.merchant.standing}.{/if}
+          </p>
+        </div>{/if}
       <div class="divide-y">
         {#each data.obtainabilityTree.recipe?.materials ?? [] as mat (mat.item_id)}
           {@const total = plan?.required(mat.item_id, mat.amount)}
@@ -215,6 +259,35 @@
                   (owned[mat.item_id] = event.currentTarget.valueAsNumber)}
               />
             </label>
+            {#if total !== undefined && validCount(count, 0) && count < total && mat.sources.some((s) => (s.unitGold && shopping?.merchant.id !== s.id) || s.type === "gather")}
+              <div
+                class="col-span-2 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground sm:pl-9"
+              >
+                {#each mat.sources as source (source.type + ":" + source.id + ":" + source.seasons?.join(","))}
+                  {#if source.unitGold && shopping?.merchant.id !== source.id}<div>
+                      <a class="reference-link" href="/npcs/{source.id}">
+                        {source.name}
+                      </a>
+                      · {formatNumber((total - count) * source.unitGold)}g
+                      before discounts
+                      {#if source.standing}<span class="block text-sm mt-1">
+                          Requires {source.standing}
+                        </span>{/if}
+                    </div>
+                  {:else if source.type === "gather"}<a
+                      aria-label={source.plant && validCount(total - count)
+                        ? "Plan harvest for " + mat.item_name
+                        : "Gather " + source.name}
+                      href={source.plant && validCount(total - count)
+                        ? `/professions/herbalism?item=${mat.item_id}&quantity=${total - count}#harvest-plan`
+                        : `/gather-items/${source.id}`}
+                      class="reference-link"
+                    >
+                      {source.plant ? "Plan harvest" : "Gather " + source.name}
+                    </a>{/if}
+                {/each}
+              </div>
+            {/if}
           </div>
         {/each}
       </div>

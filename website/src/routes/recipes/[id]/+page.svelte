@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MapLink from "#lib/components/MapLink.svelte";
   import RecipePlanner from "#lib/components/RecipePlanner.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -19,7 +20,7 @@
   let skill = $state(0);
   let reserve = $state(false);
   let owned = $state<Record<string, number | undefined>>({});
-  import { snapshot } from "$app/navigation";
+  import { afterNavigate, snapshot } from "$app/navigation";
   snapshot({
     id: "recipe-budget",
     capture: () => ({ goal, skill, reserve, owned: $state.snapshot(owned) }),
@@ -27,6 +28,11 @@
       ({ goal, skill, reserve, owned } = value);
     },
     reset,
+  });
+  afterNavigate(({ to, type }) => {
+    if (type === "popstate") return;
+    const raw = to?.url.searchParams.get("skill");
+    if (raw && /^(?:100|[1-9]?[0-9])$/.test(raw)) skill = Number(raw);
   });
   function reset() {
     goal = 1;
@@ -169,7 +175,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
       {#if data.recipe.taught_by_recipe_id && data.recipe.taught_by_recipe_name}
         <div>
-          <div class="text-sm text-muted-foreground mb-1">Taught By</div>
+          <div class="text-sm text-muted-foreground mb-1">Learn once</div>
           <ItemLink
             itemId={data.recipe.taught_by_recipe_id}
             itemName={data.recipe.taught_by_recipe_name}
@@ -257,11 +263,39 @@
         {reset}
       />{/key}
   {/if}
+  {#if data.providers.length && (data.recipe.type === "Alchemy" || data.recipe.type === "Cooking")}
+    <details class="rounded-xl border bg-card px-5">
+      <summary class="py-4 cursor-pointer font-semibold">
+        {data.recipe.type === "Alchemy" ? "Alchemy tables" : "Cooking ovens"} ({data
+          .providers.length})
+      </summary>
+      <ul class="grid md:grid-cols-2 gap-x-6 pb-3">
+        {#each data.providers as station (station.id)}
+          <li
+            class="flex items-center justify-between gap-3 border-t py-2 text-sm"
+          >
+            <span>
+              {station.zone_name ?? station.name}{#if station.sub_zone_name}
+                · {station.sub_zone_name}{/if}
+            </span>
+            <MapLink
+              compact
+              entityId={station.id}
+              entityType={data.recipe.type === "Alchemy"
+                ? "alchemy_table"
+                : "crafting_station"}
+              name={station.zone_name ?? station.name}
+            />
+          </li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
   {#if hasIngredients}
     <section class="bg-muted/30 rounded-md border p-4">
       <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">
         <ListTree class="h-5 w-5 text-muted-foreground" />
-        How to Obtain Ingredients
+        Sources for one batch
       </h2>
 
       <div class="bg-background rounded-md p-4 border overflow-x-auto">

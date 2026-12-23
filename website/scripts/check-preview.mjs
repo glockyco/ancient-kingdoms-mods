@@ -456,6 +456,27 @@ try {
       /Elven Kingdom:\s+Honored/,
     );
   });
+  await check("Alchemy to station and harvest", async (page) => {
+    await page.goto("/professions/alchemy");
+    await page.locator("input[type=range]").first().fill("30");
+    await page
+      .getByPlaceholder("Search recipes, effects or ingredients")
+      .fill("Greater Potion of Healing");
+    await page.getByText("Plan this recipe", { exact: true }).click();
+    const plan = page.locator("#materials");
+    await plan.getByLabel("Quantity to make").fill("19");
+    await plan.getByLabel("Rose Essence owned").fill("7");
+    await plan.getByText("2 500g before discounts").waitFor();
+    await plan.locator('a[href*="item=rose_essence"]').click();
+    await page.waitForURL(/herbalism/);
+    await page.waitForFunction(
+      () => document.querySelector("#harvest-plan input")?.value === "31",
+    );
+    await page.goBack();
+    await plan.getByText("38 total · Need 31 more").waitFor();
+    await page.getByText("Alchemy tables (7)").click();
+    await page.locator('a[href*="etype=alchemy_table"]').first().waitFor();
+  });
   await check("Recipe planning at fixed skill", async (page) => {
     const plan = page.locator("#materials");
     const goal = plan.getByLabel("Quantity to make");

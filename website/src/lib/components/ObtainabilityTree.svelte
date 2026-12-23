@@ -73,6 +73,9 @@
             <a href="{config.linkPrefix}{source.id}" class="reference-link">
               {source.name}
             </a>
+            {#if source.standing}<span class="text-muted-foreground">
+                (requires {source.standing})
+              </span>{/if}
             {#each source.seasons ?? [] as season (season)}
               <SeasonLabel {season} variant="inline" />
             {/each}
@@ -186,6 +189,9 @@
                     >
                       {source.name}
                     </a>
+                    {#if source.standing}<span class="text-muted-foreground">
+                        (requires {source.standing})
+                      </span>{/if}
                     {#each source.seasons ?? [] as season (season)}
                       <SeasonLabel {season} variant="inline" />
                     {/each}

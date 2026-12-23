@@ -105,7 +105,7 @@ export const load: PageServerLoad = async ({
           ),
       ),
     obtainabilityTree,
-    providers: providers.map(({ id, name }) => ({ id, name })),
+    providers,
     description,
   };
 };

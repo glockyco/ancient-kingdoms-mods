@@ -74,6 +74,9 @@ export type ObtainabilitySourceType =
  * Summary of a source for an item (for linking to source pages)
  */
 export interface SourceSummary {
+  standing?: string;
+  unitGold?: number;
+  plant?: boolean;
   type: ObtainabilitySourceType;
   id: string;
   name: string;
@@ -166,7 +169,12 @@ export interface RecipeDetailPageData {
     quest: { id: string; name: string } | null;
     classes: string[];
   } | null;
-  providers: Array<{ id: string; name: string }>;
+  providers: Array<{
+    id: string;
+    name: string;
+    zone_name: string | null;
+    sub_zone_name: string | null;
+  }>;
   description: string;
   obtainabilityTree: ObtainabilityNode;
 }
