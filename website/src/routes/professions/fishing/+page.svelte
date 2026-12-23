@@ -7,7 +7,8 @@
     return `${(value * 100).toFixed(digits)}%`;
   }
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
   import MapLink from "#lib/components/MapLink.svelte";
@@ -325,15 +326,7 @@
   path="/professions/fishing"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Fish}
@@ -364,7 +357,7 @@
     <!-- Source: server-scripts/GatherItem.cs:1122-1140 — the second interaction must fall inside the tier's bite window. -->
     <!-- Source: server-scripts/GatherItem.cs:718-728 — rod quality, Fishing skill, and spot tier determine a separate success roll. -->
     <!-- Source: server-scripts/GatherItem.cs:728-817 — after a bite, the spot's fish gets the first chance. On failure, lower-tier fish, trash, or escape can follow. -->
-    <ol class="divide-y">
+    <GuideColumns ordered>
       <GatheringStep title="Cast your line">
         Carry a <a href="#fishing-rods" class="reference-link">fishing rod</a>
         and click a <a href="#fishing-spots" class="reference-link">spot</a>. If
@@ -402,9 +395,9 @@
           lower-tier fish
         </a>, <a class="reference-link" href="#fishing-trash">trash</a> or nothing.
       </GatheringStep>
-    </ol>
+    </GuideColumns>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordFish — a fish caught in the region during The Fishers' Request advances its goal. -->
-    <p class="mt-4 text-sm text-muted-foreground">
+    <p class="text-sm leading-relaxed text-muted-foreground">
       Each fish you catch also counts toward
       <a href="/mechanics/regional-events#regions" class="reference-link">
         The Fishers' Request
@@ -412,7 +405,7 @@
     </p>
   </section>
 
-  <section id="calculator" class="space-y-3">
+  <section id="calculator" class="space-y-4">
     <div class="flex items-center gap-2">
       <h2 class="text-xl font-semibold">Fishing Calculator</h2>
     </div>
@@ -897,7 +890,7 @@
     </div>
   </details>
 
-  <section id="fish-uses" class="space-y-3">
+  <section id="fish-uses" class="space-y-4">
     <h2 class="text-xl font-semibold">Fish uses</h2>
     <p>
       Use your catch in <a class="reference-link" href="/professions/cooking">
@@ -976,4 +969,4 @@
       {/if}
     {/each}
   </section>
-</div>
+</ProfessionGuide>

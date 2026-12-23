@@ -2,7 +2,7 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import SlayerCalculator from "./SlayerCalculator.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
@@ -332,15 +332,7 @@
   path="/professions/slayer"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Skull}
@@ -408,4 +400,4 @@
       class="bg-muted/30"
     />
   </section>
-</div>
+</ProfessionGuide>

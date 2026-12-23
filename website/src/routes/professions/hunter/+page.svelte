@@ -4,7 +4,8 @@
   import RowMap from "#lib/components/RowMap.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import Skull from "@lucide/svelte/icons/skull";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -59,15 +60,7 @@
   path="/professions/hunter"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Crosshair}
@@ -87,32 +80,31 @@
       Slayer
     </a>.
   </ProfessionHeader>
-  <section
-    id="how-it-works"
-    class="max-w-2xl space-y-3 text-sm leading-relaxed"
-  >
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Hunting credit</h2>
-    <!-- Source: server-scripts/Monster.cs:3283-3297 — only isHunt kills record Hunting and can improve the skill. -->
-    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
-    <p class="text-muted-foreground">
-      Your first credited kill adds the animal to your journal. The player with
-      the most aggro gets the chance to gain Hunting skill.
-    </p>
-    <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
-    <p class="text-muted-foreground">
-      Every 10% Hunting adds 5 percentage points to each eligible cut’s drop
-      chance. At 20% Hunting, a panther’s chance to drop Panther Loin rises from
-      10% to 20%, while Panther Hide stays at 4%.
-    </p>
-    <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
-    <p class="text-muted-foreground">
-      During <a
-        class="reference-link"
-        href="/mechanics/regional-events#regions"
-      >
-        A Regional Hunt
-      </a>, everyone who helps kill the requested animal gets event credit.
-    </p>
+    <GuideColumns>
+      <!-- Source: server-scripts/Monster.cs:3283-3297 — only isHunt kills record Hunting and can improve the skill. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
+      <p>
+        Your first credited kill adds the animal to your journal. The player
+        with the most aggro gets the chance to gain Hunting skill.
+      </p>
+      <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
+      <p>
+        Every 10% Hunting adds 5 percentage points to each eligible cut’s drop
+        chance. At 20% Hunting, a panther’s chance to drop Panther Loin rises
+        from 10% to 20%, while Panther Hide stays at 4%.
+      </p>
+      <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
+      <p>
+        During <a
+          class="reference-link"
+          href="/mechanics/regional-events#regions"
+        >
+          A Regional Hunt
+        </a>, everyone who helps kill the requested animal gets event credit.
+      </p>
+    </GuideColumns>
   </section>
 
   <section id="calculator" class="space-y-4">
@@ -241,4 +233,4 @@
       </ScrollRegion>
     </div>
   </section>
-</div>
+</ProfessionGuide>

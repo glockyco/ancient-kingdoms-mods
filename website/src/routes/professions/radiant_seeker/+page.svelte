@@ -3,7 +3,8 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber, formatPercent } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
@@ -60,15 +61,7 @@
   path="/professions/radiant_seeker"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Sparkles}
@@ -91,7 +84,7 @@
 
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Gathering sparks</h2>
-    <ol class="divide-y divide-border">
+    <GuideColumns ordered>
       <GatheringStep title="Find a Radiant Spark">
         <p>
           The world has {formatNumber(data.resource.node_count)} sparks in {formatNumber(
@@ -120,7 +113,7 @@
           seconds (1 minute 40 seconds to 1 hour).
         </p>
       </GatheringStep>
-    </ol>
+    </GuideColumns>
     <!-- Source: server-scripts/ScriptableItem.cs:23-31 — sellPrice, sellable, and tradable are separate item fields. -->
     <!-- Source: exported-data/items.json — radiant_aether has sell_price 15 and tradable false. -->
     <p class="text-muted-foreground">
@@ -325,4 +318,4 @@
       </div>
     </div>
   </section>
-</div>
+</ProfessionGuide>

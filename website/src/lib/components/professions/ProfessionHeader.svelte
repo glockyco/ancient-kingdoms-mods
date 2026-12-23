@@ -75,7 +75,7 @@
       />
     {/if}
   </div>
-  <div class="max-w-prose text-pretty leading-relaxed">
+  <div class="text-pretty leading-relaxed">
     {@render children()}
   </div>
   {#if sections.length >= 4}<PageSections {sections} compact />{/if}

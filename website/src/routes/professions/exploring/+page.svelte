@@ -2,7 +2,7 @@
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import Compass from "@lucide/svelte/icons/compass";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -84,15 +84,7 @@
   path="/professions/exploring"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <!-- Source: server-scripts/ZoneTrigger.cs:151-195 — first discoveries award XP by area type and count equally toward Exploring. -->
   <ProfessionHeader
     profession={data.profession}
@@ -205,4 +197,4 @@
         </p>{/each}
     </div>
   </section>
-</div>
+</ProfessionGuide>

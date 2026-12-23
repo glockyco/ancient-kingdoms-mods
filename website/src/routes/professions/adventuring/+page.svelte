@@ -5,7 +5,7 @@
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import Package from "@lucide/svelte/icons/package";
@@ -293,15 +293,7 @@
   path="/professions/adventuring"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <!-- Source: server-scripts/PlayerQuests.cs:709-710,722-737,759-775 — completing an Adventurer quest grants XP, gold, skill and both shared and class-slot items. -->
   <!-- Source: server-scripts/PlayerNpcTrading.cs:357-361 — the player's Adventuring skill gates purchases. -->
   <ProfessionHeader
@@ -326,7 +318,7 @@
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
   <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,778-779 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
-  <section id="how-it-works" class="space-y-3">
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Which quest comes next?</h2>
     <p class="text-sm max-w-2xl leading-relaxed">
       All taskgivers offer the first quest in the queue that matches your level
@@ -764,4 +756,4 @@
       </details>
     {/if}
   </section>
-</div>
+</ProfessionGuide>

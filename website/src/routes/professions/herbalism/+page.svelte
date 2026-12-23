@@ -16,7 +16,8 @@
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import Leaf from "@lucide/svelte/icons/leaf";
   import {
@@ -119,15 +120,7 @@
   path="/professions/herbalism"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Leaf}
@@ -153,7 +146,7 @@
     <h2 class="text-xl font-semibold">Harvesting plants</h2>
     <!-- Source: server-scripts/GatherItem.cs:214-256,352-375 — a growing plant is not ready and a low-skill attempt is refused. -->
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
-    <ol class="divide-y">
+    <GuideColumns ordered>
       <GatheringStep title="Check the plant">
         Wait for the plant to finish growing. You need inventory space and at
         least a 10% success chance to try.
@@ -161,7 +154,7 @@
         The plant starts growing back as soon as you try to gather it, even if
         the harvest fails.
       </GatheringStep>
-    </ol>
+    </GuideColumns>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->
     <p class="text-sm text-muted-foreground">
       During <a
@@ -251,7 +244,7 @@
       />
     </ProfessionCalculator>
   </section>
-  <section id="plants" class="space-y-3">
+  <section id="plants" class="space-y-4">
     <h2 class="text-xl font-semibold">
       Plant directory ({data.resources.length})
     </h2>
@@ -313,7 +306,7 @@
       </details>
     {/each}
   </section>
-  <section id="uses" class="space-y-3">
+  <section id="uses" class="space-y-4">
     <h2 class="text-xl font-semibold">Recipes, quests and vendors</h2>
     <div class="divide-y border-y">
       {#each data.resources as plant (plant.id)}
@@ -423,4 +416,4 @@
       {/each}
     </div>
   </section>
-</div>
+</ProfessionGuide>

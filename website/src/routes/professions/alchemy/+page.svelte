@@ -3,7 +3,8 @@
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
@@ -25,15 +26,7 @@
   path="/professions/alchemy"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={FlaskConical}
@@ -50,21 +43,20 @@
     Brew potions and elixirs to restore health, mana or rage, raise attributes
     and resist damage. Some brews also increase movement speed or combat XP.
   </ProfessionHeader>
-  <section
-    id="how-it-works"
-    class="max-w-2xl space-y-3 text-sm leading-relaxed"
-  >
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Learning recipes and brewing</h2>
-    <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
-    <p class="text-muted-foreground">
-      Learning a recipe consumes one copy. Tier II brews have a 40% success
-      chance at 0% Alchemy and always succeed at 30%.
-    </p>
-    <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
-    <p class="text-muted-foreground">
-      At an alchemy table, you need room for the finished item and at least a
-      10% chance of success. A failed brew costs all the ingredients.
-    </p>
+    <GuideColumns>
+      <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
+      <p>
+        Learning a recipe consumes one copy. Tier II brews have a 40% success
+        chance at 0% Alchemy and always succeed at 30%.
+      </p>
+      <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
+      <p>
+        At an alchemy table, you need room for the finished item and at least a
+        10% chance of success. A failed brew costs all the ingredients.
+      </p>
+    </GuideColumns>
   </section>
 
   <RecipeBook book={data.book} kind="alchemy" />
@@ -255,4 +247,4 @@
       </ScrollRegion>
     </details>
   {/if}
-</div>
+</ProfessionGuide>

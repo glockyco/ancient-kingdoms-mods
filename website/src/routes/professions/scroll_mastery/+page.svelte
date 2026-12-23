@@ -5,7 +5,8 @@
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { iround } from "#lib/calculation/unity-math.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
@@ -128,15 +129,7 @@
   path="/professions/scroll_mastery"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Scroll}
@@ -154,29 +147,28 @@
     {data.profession.description} Higher mastery increases the rank of scaling spells.
     Fixed spells always cast at rank 1.
   </ProfessionHeader>
-  <section
-    class="max-w-2xl space-y-3 text-sm text-muted-foreground leading-relaxed"
-    id="how-it-works"
-  >
+  <section class="space-y-4" id="how-it-works">
     <h2 class="text-xl font-semibold text-foreground">Scribing and casting</h2>
-    <!-- Source: server-scripts/Player.cs:16156-16176,16215-16220; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
-    <p>
-      All current <a class="reference-link" href="#scribing-tables">
-        scribing table
-      </a>
-      recipes succeed. Each craft grants <MechanicsLink
-        section="experience#scribing-xp"
-      >
-        100 XP per character level
-      </MechanicsLink>, or twice that with double XP.
-    </p>
-    <p>
-      Most scrolls take one second to cast. An <MechanicsLink
-        section="inventory#scroll-casting"
-      >
-        interruption
-      </MechanicsLink> costs no charge and starts no cooldown. Fireworks are instant.
-    </p>
+    <GuideColumns>
+      <!-- Source: server-scripts/Player.cs:16156-16176,16215-16220; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
+      <p>
+        All current <a class="reference-link" href="#scribing-tables">
+          scribing table
+        </a>
+        recipes succeed. Each craft grants <MechanicsLink
+          section="experience#scribing-xp"
+        >
+          100 XP per character level
+        </MechanicsLink>, or twice that with double XP.
+      </p>
+      <p>
+        Most scrolls take one second to cast. An <MechanicsLink
+          section="inventory#scroll-casting"
+        >
+          interruption
+        </MechanicsLink> costs no charge and starts no cooldown. Fireworks are instant.
+      </p>
+    </GuideColumns>
   </section>
   <section id="calculator" class="space-y-4">
     <h2 class="text-xl font-semibold">Scroll Mastery calculator</h2>
@@ -429,4 +421,4 @@
       </ScrollRegion>
     </section>
   {/if}
-</div>
+</ProfessionGuide>

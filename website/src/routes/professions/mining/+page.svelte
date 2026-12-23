@@ -4,7 +4,8 @@
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
   import SkillControl from "#lib/components/professions/SkillControl.svelte";
@@ -102,15 +103,7 @@
   path="/professions/mining"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Pickaxe}
@@ -140,7 +133,7 @@
 
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">How to mine</h2>
-    <ol class="divide-y divide-border">
+    <GuideColumns ordered>
       <!-- Source: server-scripts/Player.cs:TryGetSelectedPickaxe — the gather needs a
            Pickaxe-category weapon that is not broken. -->
       <GatheringStep title="Carry a pickaxe">
@@ -176,7 +169,7 @@
           ready.
         </p>
       </GatheringStep>
-    </ol>
+    </GuideColumns>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — ore mined in the region during Fires of the Forge advances its goal. -->
     <p class="text-sm text-muted-foreground">
       Each ore you mine also counts toward
@@ -563,4 +556,4 @@
       for the rule.
     </p>
   </details>
-</div>
+</ProfessionGuide>

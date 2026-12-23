@@ -2,7 +2,8 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
   import MapLink from "#lib/components/MapLink.svelte";
@@ -87,15 +88,7 @@
   path="/professions/treasure_hunter"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={MapIcon}
@@ -116,18 +109,20 @@
   <!-- Source: server-scripts/TreasureLocation.cs:61-63,78-90,119-131,160-163 — digging requires a matching map, a shovel, and room for the reward; success consumes the map and grants 0.5% skill until the 100% cap. -->
   <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
   <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
-  <section class="space-y-3 text-sm leading-relaxed" id="digging">
+  <section class="space-y-4" id="digging">
     <h2 class="text-xl font-semibold">Finding the dig site</h2>
-    <p class="max-w-2xl">
-      Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
-        "shovel",
-      )} and one free inventory slot. A successful dig consumes the map.
-    </p>
-    <p class="max-w-2xl">
-      To open a {@render keyItem("buried_treasure_chest")}, leave {data.buriedChestRewardLimit}
-      slots free, or {data.buriedChestRewardLimit - 1} if it’s the last chest in the
-      stack.
-    </p>
+    <GuideColumns>
+      <p>
+        Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
+          "shovel",
+        )} and one free inventory slot. A successful dig consumes the map.
+      </p>
+      <p>
+        To open a {@render keyItem("buried_treasure_chest")}, leave {data.buriedChestRewardLimit}
+        slots free, or {data.buriedChestRewardLimit - 1} if it’s the last chest in
+        the stack.
+      </p>
+    </GuideColumns>
     <details id="sources" class="border-y">
       <summary class="py-4 cursor-pointer font-semibold">
         Random Map drops ({data.drops.length})
@@ -336,4 +331,4 @@
         </article>{/each}
     </div>
   </section>
-</div>
+</ProfessionGuide>

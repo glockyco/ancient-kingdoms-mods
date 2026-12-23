@@ -2,7 +2,8 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import ChefHat from "@lucide/svelte/icons/chef-hat";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -17,15 +18,7 @@
   path="/professions/cooking"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={ChefHat}
@@ -40,31 +33,30 @@
   >
     Tier I dishes never burn. At 30% Cooking, Tier II dishes are guaranteed too.
   </ProfessionHeader>
-  <section
-    id="how-it-works"
-    class="max-w-2xl space-y-3 text-sm leading-relaxed"
-  >
+  <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Cooking at an oven</h2>
-    <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
-    <p class="text-muted-foreground">
-      Leave room in your inventory for the finished dish. If it burns, you lose
-      all the ingredients.
-    </p>
-    <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
-    <p class="text-muted-foreground">
-      You can have a food buff and a drink buff at the same time. Eating a
-      second dish in the same category replaces the first buff.
-    </p>
-    <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking,NearActivity; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
-    <p class="text-muted-foreground">
-      For a <a
-        class="reference-link"
-        href="/mechanics/regional-events#invasions"
-      >
-        city cooking request
-      </a>, bake a listed dish in the requesting city. Stay within 2.5 yd of the
-      oven.
-    </p>
+    <GuideColumns>
+      <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
+      <p>
+        Leave room in your inventory for the finished dish. If it burns, you
+        lose all the ingredients.
+      </p>
+      <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
+      <p>
+        You can have a food buff and a drink buff at the same time. Eating a
+        second dish in the same category replaces the first buff.
+      </p>
+      <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking,NearActivity; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
+      <p>
+        For a <a
+          class="reference-link"
+          href="/mechanics/regional-events#invasions"
+        >
+          city cooking request
+        </a>, bake a listed dish in the requesting city. Stay within 2.5 yd of
+        the oven.
+      </p>
+    </GuideColumns>
   </section>
 
   <RecipeBook book={data.book} kind="cooking" />
@@ -106,4 +98,4 @@
       </ScrollRegion>
     </details>
   {/if}
-</div>
+</ProfessionGuide>
