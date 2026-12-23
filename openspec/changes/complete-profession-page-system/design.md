@@ -2,7 +2,7 @@
 
 See `proposal.md` for motivation and `specs/profession-pages/spec.md` for behavior. The shipped header and curves are recorded in `specify-profession-pages`. Mining, Radiant Seeker, and Slayer currently use `ProfessionHeader` and `MasteryCurve` (`website/src/routes/professions/{mining,radiant_seeker,slayer}/+page.svelte`). Ten routes do not; Fishing is the validation route before the other nine.
 
-Slayer sets `PAGE_SIZE = 20` at `website/src/routes/professions/slayer/+page.svelte:33` and `paginateStaticHtml={true}` at `:558`. The shared table slices static rows to the page size at `website/src/lib/components/ui/data-table/data-table.svelte:657-664`. Its database-backed test expects 143 targets (`website/src/routes/professions/slayer/slayer-page-data.db.test.ts:5-20`). The former plan's statement that pagination is hydration-only is false for this configuration.
+On game 0.10.8.0 Slayer rendered 20 of 153 rows without JavaScript. The database test checks membership independently. Compare the rendered inventory with the complete current projection, including repeated contexts.
 
 ## Goals / Non-Goals
 
@@ -14,7 +14,7 @@ Slayer sets `PAGE_SIZE = 20` at `website/src/routes/professions/slayer/+page.sve
 
 ### Repair static completeness before declaring Slayer complete
 
-Stop slicing Slayer's static rows; keep 20-row hydrated pagination if the browser remains readable. Check generated HTML with JavaScript disabled for a target after row 20 and the full mastery explanation. Check the interactive filtered table separately. The completion denominator is not the page size: Slayer's account-wide formula caps each target at 50 kills, and the 143 target inventory remains navigable (`website/src/routes/professions/slayer/+page.svelte:500-561`). Do not treat a database-only count assertion as proof of HTML completeness.
+Stop slicing Slayer's static rows; keep 20-row hydrated pagination if the browser remains readable. Check generated HTML with JavaScript disabled for a target after row 20 and the full mastery explanation. Check the interactive filtered table separately. The completion denominator is not the page size: Slayer's account-wide formula caps each target at 50 kills, and the full target inventory remains navigable (`website/src/routes/professions/slayer/+page.svelte:500-561`). Do not treat a database-only count assertion as proof of HTML completeness.
 
 ### Use form that matches each fact
 

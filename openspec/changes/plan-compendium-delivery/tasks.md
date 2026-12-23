@@ -35,3 +35,12 @@ PR #177 merged at 7a944471 for game 0.10.7.4. The merged tree matched the review
 Live Chromium checks passed in dark mode at 390×844 and 1440×900 and light mode at 390×844. Verified neutral catalog links and written quality, reports, coverage, Iron Ore probabilities, Mining, Urzak, zoom and 404 recovery. Direct input opened the foreground marker at two nearby pixels and Karnok at inspection zoom, including history on phone and desktop. The 30 checked asset paths matched local output, including both copies of each mod, the manifest, signature, database, search index and report images. The release public key verified the manifest.
 
 The extra no-upload rehearsal repeated the deployment gate. For routine promotions use the signed deployment command directly after CI, then verify traffic and smoke-test the live site. Use a separate rehearsal when checking the release mechanism itself or when publication is not authorized.
+
+## Integrated releases through 22 December 2026
+
+PR #178 shipped the map registry, stable direct selections and shared altar and drop reads at cffa4a6c. PR #180 shipped game 0.10.8.0 at cf4d42a9 with Pocket Compendium 1.6.7. The signed gate passed 1,767 website tests, 4,436 canonical pages, preview, signatures and artifact identity. Early rollout requests returned mixed versions. Two subsequent production runs passed at 390 dark and light and 1440 dark, including encounter and portrait navigation, Hardcore, Bard, market, Mining and Urzak. Both runs verified the manifest and four download paths. Issue #179 is closed.
+
+## Continuing checks
+
+- [ ] During the next game update, compare changed game rules against all guide surfaces, search text, calculators and exported artwork. Record discrepancies and check the rendered result. Preserve the observed build for evidence that could not be reproduced.
+- [ ] Before and after storage changes record database and search bytes, time to usable detail and peak memory for cold and warm Items, Urzak and profession journeys. Keep device, cache state and dataset comparable.

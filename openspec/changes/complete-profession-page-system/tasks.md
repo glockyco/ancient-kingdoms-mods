@@ -9,7 +9,7 @@
 
 ## 2. Close the four-page validation gate
 
-- [ ] 2.1 Remove Slayer's static row truncation at `website/src/routes/professions/slayer/+page.svelte:544,558` without losing its hydrated 20-row page size; verify generated no-JavaScript HTML contains a target after row 20, all 143 targets, and its full mastery rule. Verify hydrated search and filters reach later targets.
+- [ ] 2.1 Remove Slayer's static row truncation at `website/src/routes/professions/slayer/+page.svelte:544,558` without losing its hydrated 20-row page size; verify generated no-JavaScript HTML contains a target after row 20, every target in the current export, and its full mastery rule. Verify hydrated search and filters reach later targets.
 - [ ] 2.2 Reduce Fishing's bordered hero and metric strip at `website/src/routes/professions/fishing/+page.svelte:297-336` to the shared header and payoff; verify the first fishing fact fits within a 390×844 viewport and existing achievement navigation remains.
 - [ ] 2.3 Preserve Fishing's cast/bite/catch sequence, required rod, drop rates, and numeric calculator while replacing uniform panels with a curve and readable sections; verify one source-backed default numeric outcome against the page and its focused page-data test.
 - [ ] 2.4 Combine Fishing's food and potion uses, disclose secondary lower-tier fallback and trash pools, and link Cooking; verify every former row remains in static HTML and the disclosure is usable without JavaScript.
@@ -24,7 +24,7 @@
 - [ ] 3.5 Migrate `professions/scroll_mastery` to retain its database description and show craftable versus non-craftable scrolls, repair kits, skill effects, and canonical exact providers. Verify each group with actual item data and preserve nonspatial home capabilities.
 - [ ] 3.6 Migrate `professions/adventuring` to show canonical quest gold/experience, vendor costs and faction requirements, distinct daily-offer and completion clocks, and the Hunter/Slayer distinction. Verify one reward and both timing rules from game code and displayed data.
 - [ ] 3.7 Migrate `professions/treasure_hunter` to show canonical Random Map sources and chest outcomes with their events and conditions, a relic filter, clue images, and the Red Scabbard route. Verify non-relic outcomes remain reachable and map use destinations resolve without becoming false sources.
-- [ ] 3.8 Migrate `professions/exploring` to show per-trigger map actions, coordinates/bounds, city/regular/dungeon experience, and completion filters; add a registry-backed `zone_trigger` map entity only if each action resolves to its trigger, and verify 46/46 completion without the index override.
+- [ ] 3.8 Migrate `professions/exploring` to show per-trigger map actions, coordinates/bounds, city/regular/dungeon experience, and completion filters; add a registry-backed `zone_trigger` map entity only if each action resolves to its trigger, and verify completion against the exported tracking denominator without the index override.
 - [ ] 3.9 Migrate `professions/lore_keeping` to show the complete game-defined book inventory, full canonical source alternatives and event-labeled chances, and direct map actions for books and components. Verify completion against the authoritative denominator and each displayed source against the canonical projection.
 
 ## 4. Complete related presentation and integration

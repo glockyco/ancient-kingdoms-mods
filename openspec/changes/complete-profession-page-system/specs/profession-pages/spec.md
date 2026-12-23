@@ -11,12 +11,12 @@ Every profession inventory SHALL include all of its rows and completion facts in
 #### Scenario: Slayer without JavaScript
 
 - **WHEN** a player loads `/professions/slayer` without JavaScript
-- **THEN** all 143 targets, including targets after row 20, and the full mastery explanation are available
+- **THEN** every target in the current export, including targets after row 20, and the full mastery explanation are available
 
 #### Scenario: Slayer with JavaScript
 
 - **WHEN** a player loads Slayer with JavaScript
-- **THEN** the initial table can display 20 rows and its filters can reach all 143 targets
+- **THEN** the initial table can display 20 rows and its filters can reach every target in the current export
 
 ### Requirement: Fishing presents the action without dashboard framing
 

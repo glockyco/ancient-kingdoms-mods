@@ -35,7 +35,8 @@ Each follow-up change cites this design by decision number and lists the facts i
 - [x] 6.1 Stat vocabulary (D2): `unify-stat-vocabulary`, with the item list fix. Archived as `2026-10-17-unify-stat-vocabulary`.
 - [x] 6.2 Game rules (D5): `unify-game-rules`, with the altar tier, primal essence, item level and chest fixes. Archived as `2026-10-17-unify-game-rules`.
 - [x] 6.3 Propose acquisition, usage and requirements (D3, D4) as `unify-acquisition-usage-requirements`, reconciling input gaps, NPC membership and inherited popup scope. Proposal completion is not implementation acceptance. Its tasks own the accepted development corrections and remaining production-build, preview and publication gates.
-- [ ] 6.4 Implement [the first D7 slice](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md), then account for the remaining shared reads and relation components before accepting D7.
+- [x] 6.4 Shipped [the first D7 slice](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md) in #178.
+- [ ] 6.4a Compare the [remaining shared reads](../plan-compendium-delivery/design.md#remaining-shared-reads) and relation components across both SQLite engines before accepting D7.
 - [ ] 6.5 Character model, store and share links (D6, D13, D14).
 - [ ] 6.6 Propose reference kinds: stats, effects with full applier/parameter coverage and mechanic definitions, armor sets, races, crafting stations and token currencies (D2, D3, D9).
 - [ ] 6.7 Zones by level.
