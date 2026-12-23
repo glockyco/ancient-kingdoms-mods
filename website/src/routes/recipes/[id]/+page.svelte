@@ -18,21 +18,35 @@
 
   let goal = $state<number | undefined>(1);
   let skill = $state(0);
+  let planning = $state(false);
   let reserve = $state(false);
   let owned = $state<Record<string, number | undefined>>({});
   import { afterNavigate, snapshot } from "$app/navigation";
   snapshot({
     id: "recipe-budget",
-    capture: () => ({ goal, skill, reserve, owned: $state.snapshot(owned) }),
+    capture: () => ({
+      planning,
+      goal,
+      skill,
+      reserve,
+      owned: $state.snapshot(owned),
+    }),
     restore: (value) => {
-      ({ goal, skill, reserve, owned } = value);
+      ({ planning, goal, skill, reserve, owned } = value);
     },
-    reset,
+    reset: () => {
+      planning = false;
+      reset();
+    },
   });
   afterNavigate(({ to, type }) => {
+    if (to?.url.hash === "#materials") planning = true;
     if (type === "popstate") return;
     const raw = to?.url.searchParams.get("skill");
-    if (raw && /^(?:100|[1-9]?[0-9])$/.test(raw)) skill = Number(raw);
+    if (raw && /^(?:100|[1-9]?[0-9])$/.test(raw)) {
+      skill = Number(raw);
+      planning = true;
+    }
   });
   function reset() {
     goal = 1;
@@ -254,6 +268,7 @@
 
   {#if hasIngredients && data.canPlan && output?.amount && data.recipe.outputs.length === 1}
     {#key data.recipe.id}<RecipePlanner
+        bind:planning
         {data}
         {output}
         bind:goal

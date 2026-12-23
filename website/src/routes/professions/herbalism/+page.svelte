@@ -53,9 +53,11 @@
   const selection = $derived(
     harvestOptions.find((o) => o.product.id === productId) ?? harvestOptions[0],
   );
+  let planning = $state(false);
   afterNavigate(({ to }) => {
     const requested = to?.url.searchParams.get("item");
     if (requested && harvestOptions.some((o) => o.product.id === requested)) {
+      planning = true;
       productId = requested;
       const count = Number(to?.url.searchParams.get("quantity"));
       desired = validCount(count) ? count : 10;
@@ -270,11 +272,15 @@
   {#if selection}
     {@const { plant, product } = selection}
     {@const chance = getSuccessChance(plant.level)}
-    <section id="harvest-plan" class="space-y-4">
-      <h2 class="text-xl font-semibold">How many harvests?</h2>
-      <div
-        class="grid rounded-xl border bg-card md:grid-cols-[2fr_3fr] text-sm"
-      >
+    <details
+      id="harvest-plan"
+      bind:open={planning}
+      class="rounded-xl border bg-card"
+    >
+      <summary class="cursor-pointer px-5 py-4 font-semibold">
+        How many harvests?
+      </summary>
+      <div class="grid border-t md:grid-cols-[2fr_3fr] text-sm">
         <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
           <label class="block font-medium">
             Ingredient
@@ -370,7 +376,7 @@
           </div>
         </div>
       </div>
-    </section>
+    </details>
   {/if}
   <section id="plants" class="space-y-4">
     <h2 class="text-xl font-semibold">

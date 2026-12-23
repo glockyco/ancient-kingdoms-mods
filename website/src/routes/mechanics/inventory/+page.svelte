@@ -136,14 +136,6 @@
     <h2 class="text-xl font-semibold">Storage capacity</h2>
     <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
-    <p class="text-sm leading-relaxed">
-      Need room for loot? <a class="reference-link" href="#bag-plan">
-        Plan your backpacks
-      </a>. To store items in town,
-      <a class="reference-link" href="#bank">price your next bank tab</a>. To
-      share items between characters, check
-      <a class="reference-link" href="#house-chests">house storage</a>.
-    </p>
     <StorageOverview backpacks={data.backpacks} />
     <!-- Source: server-scripts/ItemFinderIndex.cs:Rebuild,Filter,MatchesName — each word matches an item name or its wearer. -->
     <p class="max-w-prose text-sm leading-relaxed">

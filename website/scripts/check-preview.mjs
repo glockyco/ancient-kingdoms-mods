@@ -487,10 +487,12 @@ try {
     const goal = plan.getByLabel("Quantity to make");
     const skill = plan.locator("#recipe-skill");
     await page.goto("/recipes/potion_of_healing");
+    await plan.locator("summary").first().click();
     await goal.fill("19");
     await plan.getByText("19 batches · 100% success").waitFor();
     await plan.getByText("Need 38").waitFor();
     await page.goto("/recipes/greater_potion_of_healing");
+    await plan.locator("summary").first().click();
     await goal.fill("19");
     await plan.getByText("Ingredients for 48 tries").waitFor();
     await plan.getByText("57.8%").waitFor();
@@ -510,6 +512,7 @@ try {
     assert.equal(await skill.inputValue(), "0");
     assert.equal(await plan.getByLabel("Rose Essence owned").inputValue(), "0");
     await page.goto("/recipes/dragonbait_stew");
+    await plan.locator("summary").first().click();
     await plan.getByText("Raise Cooking to 10% to try this recipe.").waitFor();
     await skill.fill("10");
     await plan.getByText("1 batch · 100% success").waitFor();
@@ -1648,6 +1651,7 @@ try {
         const contents = page.getByRole("navigation", {
           name: "Page sections",
         });
+        await contents.locator("summary").press("Enter");
         const links = contents.getByRole("link");
         const targets = await links.evaluateAll((nodes) =>
           nodes.map((link) => link.hash),
@@ -1665,6 +1669,12 @@ try {
         await back.focus();
         await page.keyboard.press("Enter");
         await page.waitForURL("**/inventory#contents");
+        await page.keyboard.press("Tab");
+        assert.ok(
+          await contents
+            .locator("summary")
+            .evaluate((el) => el.matches(":focus-visible")),
+        );
         await page.keyboard.press("Tab");
         assert.ok(
           await links.first().evaluate((el) => el.matches(":focus-visible")),
