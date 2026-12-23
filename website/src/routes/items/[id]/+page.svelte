@@ -57,6 +57,8 @@
     formatEquipmentCategory,
     formatItemType,
     itemListType,
+    formatDuration,
+    formatSpawnTimeWindow,
     formatPercent,
     formatNumber,
     formatRange,
@@ -227,6 +229,7 @@
         ).values(),
       ).map((rolls) => ({
         ...rolls[0],
+        spawnCount: new Set(rolls.flatMap((roll) => roll.spawnIds ?? [])).size,
         monster_level_min: Math.min(
           ...rolls.map((roll) => roll.monster_level_min),
         ),
@@ -613,6 +616,13 @@
       ).values(),
     ].sort((a, b) => a.zone_name.localeCompare(b.zone_name)),
   );
+  const animals = $derived([
+    ...new Set(
+      computed.droppedBy
+        .filter((d) => d.hunt?.boosted)
+        .map((d) => d.monster_id),
+    ),
+  ]);
   const canRepeat = $derived(
     computed.droppedBy.some((row) => row.repeatableChance !== undefined),
   );
@@ -1060,7 +1070,11 @@
   <p class="text-sm text-muted-foreground">
     Odds at 0% Hunting. <a
       class="reference-link"
-      href="/professions/hunter#targets"
+      href={animals.length === 1
+        ? "/professions/hunter?animal=" +
+          encodeURIComponent(animals[0]) +
+          "#targets"
+        : "/professions/hunter#targets"}
     >
       Compare drops at your skill level
     </a>.
@@ -1080,6 +1094,26 @@
       {@render monsterReference(drop.monster_id, drop.monster_name)}
       <SeasonIcons seasons={drop.seasons} />
     </div>
+    {#if drop.spawnCount}
+      {@const schedule = drop.schedule}
+      <div class="mt-1 whitespace-normal text-sm text-muted-foreground">
+        {[
+          drop.spawnCount === 1
+            ? "1 spawn point"
+            : drop.spawnCount + " spawn points",
+          schedule && formatDuration(schedule.seconds) + " respawn",
+          schedule && schedule.chance < 1
+            ? formatPercent(schedule.chance, {
+                decimals: 2,
+                preserveNonzero: true,
+              }) + " spawn chance"
+            : null,
+          schedule && formatSpawnTimeWindow(schedule.start, schedule.end),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+    {/if}
   {:else if field === "level"}
     {@render number(
       drop.monster_level_min === drop.monster_level_max

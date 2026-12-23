@@ -74,6 +74,8 @@ export interface MonsterSource {
   monster_id: string;
   monster_name: string;
   monster_level: number;
+  spawnIds?: string[];
+  schedule?: { seconds: number; chance: number; start: number; end: number };
   monster_level_min: number;
   monster_level_max: number;
   hunt?: { placement: string | null; boosted: boolean };

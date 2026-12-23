@@ -651,7 +651,7 @@
 
   // Target height for placeholder rows: the smaller of total data or page size
   // This maintains consistent table height when filtering or on partial last pages
-  const targetTableHeight = $derived(Math.min(data.length, pageSize));
+  const targetTableHeight = $derived(Math.min(paginationCount, pageSize));
 
   // Calculate grid template columns for visible columns
   const visibleColumnIds = $derived(

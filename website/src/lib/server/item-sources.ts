@@ -204,6 +204,19 @@ function monsterRow(
       ).some((e) => e.item_id === itemId && Number(e.quality) > 0),
     };
   }
+  if (detail.event_kind === "authored" && !row.hunt) {
+    row.spawnIds = method.providers.flatMap(({ ref }) =>
+      ref.kind === "monster_spawns" ? [String(ref.id)] : [],
+    );
+    if (monster.does_respawn && num(monster, "respawn_time") > 0) {
+      row.schedule = {
+        seconds: num(monster, "respawn_time"),
+        chance: num(monster, "respawn_probability", 1),
+        start: num(monster, "spawn_time_start"),
+        end: num(monster, "spawn_time_end"),
+      };
+    }
+  }
   if (levels.length) {
     row.monster_level_min = Math.min(...levels);
     row.monster_level_max = Math.max(...levels);

@@ -27,6 +27,19 @@
   // Skill level state (0-100%)
   let skillLevel = $state(0);
   let animal = $state("");
+  import { afterNavigate, snapshot } from "$app/navigation";
+  snapshot({
+    id: "hunt",
+    capture: () => ({ animal, skillLevel, monsterLevel }),
+    restore: (value) => {
+      ({ animal, skillLevel, monsterLevel } = value);
+    },
+  });
+  afterNavigate(({ to, type }) => {
+    if (type === "popstate") return;
+    const target = to?.url.searchParams.get("animal");
+    animal = data.monsters.find((m) => m.id === target)?.id ?? "";
+  });
   const targets = $derived(
     data.monsters.filter((m) => !animal || animal === m.id),
   );
