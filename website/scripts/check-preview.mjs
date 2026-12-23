@@ -143,6 +143,29 @@ try {
     await rows.nth(19).waitFor();
   });
 
+  await check(
+    "Fishing defaults and inventories without scripts",
+    async (page) => {
+      await page.goto("/professions/fishing");
+      const calculator = page.locator("#calculator");
+      assert.match(await calculator.innerText(), /Spot success\s+80\.0%/);
+      assert.match(await calculator.innerText(), /Skill gain chance\s+52\.0%/);
+      for (const id of [
+        "fishing-rods",
+        "fishing-spots",
+        "fishing-fallback-pools",
+        "fishing-trash",
+        "fish-foods",
+        "fish-potions",
+      ]) {
+        const disclosure = page.locator("#" + id);
+        await disclosure.locator("summary").click();
+        await disclosure.locator("a").first().waitFor();
+      }
+    },
+    { javaScriptEnabled: false },
+  );
+
   await check("Fishing spot and rod navigation", async (page) => {
     await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__sitebooted);

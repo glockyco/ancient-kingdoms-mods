@@ -31,7 +31,6 @@ interface FishDrop {
   quality: number;
   tooltip_html: string | null;
   configured_drop_rate: number;
-  actual_drop_chance: number | null;
 }
 
 interface TrashFishItem {
@@ -167,8 +166,7 @@ export async function loadFishingPageData(
         i.name AS item_name,
         i.quality,
         i.tooltip_html,
-        entry.probability AS configured_drop_rate,
-        NULL AS actual_drop_chance
+        entry.probability AS configured_drop_rate
       FROM acquisition_resource_details detail
       JOIN acquisition_method_pools membership ON membership.method_id = detail.id
       JOIN loot_pools pool ON pool.id = membership.pool_id AND pool.kind = 'fishing_primary'
@@ -343,7 +341,6 @@ export async function loadFishingPageData(
       quality: row.quality,
       tooltip_html: row.tooltip_html,
       configured_drop_rate: row.configured_drop_rate,
-      actual_drop_chance: row.actual_drop_chance,
     });
     dropsBySpot.set(row.resource_id, drops);
   }
