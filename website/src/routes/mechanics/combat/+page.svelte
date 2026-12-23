@@ -35,102 +35,71 @@
         ]}
       />
       <h1 class="mt-4 text-4xl font-bold tracking-tight">Combat</h1>
-      <p class="mt-3 max-w-[72ch] text-lg text-muted-foreground">
-        If an attack lands, the target’s defenses reduce damage before the
-        critical hit roll. Ward absorbs damage before Mana Shield.
-      </p>
       <nav
         aria-label="Damage reference"
-        class="mt-3 flex flex-wrap gap-x-5 text-sm font-medium"
+        class="mt-1 flex flex-wrap gap-x-2.5 sm:gap-x-5 text-sm font-medium"
       >
         <a
-          class="reference-link inline-flex min-h-11 items-center"
+          class="reference-link inline-flex min-h-10 items-center"
           href="#damage-pipeline"
         >
           Hit sequence
         </a>
         <a
-          class="reference-link inline-flex min-h-11 items-center"
+          class="reference-link inline-flex min-h-10 items-center"
           href="#damage-formulas"
         >
           Starting damage
         </a>
         <a
-          class="reference-link inline-flex min-h-11 items-center"
-          href="#mitigation"
+          class="reference-link inline-flex min-h-10 items-center"
+          href="#armor-penetration"
         >
-          Damage reduction
-        </a>
-        <a
-          class="reference-link inline-flex min-h-11 items-center"
-          href="#critical-hits"
-        >
-          Critical hits
-        </a>
-        <a
-          class="reference-link inline-flex min-h-11 items-center"
-          href="#avoidance"
-        >
-          Avoid hits
-        </a>
-        <a
-          class="reference-link inline-flex min-h-11 items-center"
-          href="#haste"
-        >
-          Attack and cast faster
-        </a>
-        <a
-          class="reference-link inline-flex min-h-11 items-center"
-          href="#rage-generation"
-        >
-          Build Rage
+          AC bypass
         </a>
       </nav>
-      <section
-        class="mt-3 rounded-xl border bg-muted/20 p-4 sm:p-5"
-        aria-label="Armor penetration example"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="font-semibold">
-            Armor penetration with <a
-              class="reference-link"
-              href="/skills/shadowstrike"
-            >
-              Shadowstrike
-            </a>
-          </h2>
-          <label class="flex items-center gap-3 text-sm js-only">
-            Skill rank
-            <select
-              class="min-h-11 rounded-lg border px-3 bg-background text-base"
-              bind:value={rank}
-            >
-              {#each data.ranks as row (row.level)}<option value={row.level}>
-                  {row.level}
-                </option>{/each}
-            </select>
-          </label>
-        </div>
-        <dl aria-live="polite" class="my-4 grid grid-cols-3 gap-3 text-sm">
-          {#each [["Rage cost", formatNumber(strike.rage)], ["Attack Power", formatPercent( strike.multiplier, { decimals: 1 } )], ["AC ignored", formatPercent( data.penetration, { decimals: 1 } )]] as [label, value] (label)}
-            <div class="flex flex-col justify-between gap-1">
-              <dt class="text-muted-foreground">{label}</dt>
-              <dd class="font-semibold tabular-nums text-xl">{value}</dd>
-            </div>
-          {/each}
-        </dl>
-        <p class="text-sm leading-relaxed text-muted-foreground">
-          Against a target with 1,000 Armor Class, only {formatNumber(
-            Math.round(1000 * (1 - data.penetration)),
-          )} AC counts for this hit. Raising the rank increases the damage before
-          <a href="#mitigation" class="reference-link">armor reduces it</a>.
-        </p>
-      </section>
     {/snippet}
 
     <TargetsChapter />
     <DamageChapter />
-    <DefenseChapter />
+    <DefenseChapter>
+      {#snippet penetration()}
+        <section aria-label="Armor penetration example">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-medium">
+              <a class="reference-link" href="/skills/shadowstrike">
+                Shadowstrike
+              </a>
+            </p>
+            <label class="flex items-center gap-3 text-sm js-only">
+              Rank
+              <select
+                class="min-h-11 rounded-lg border px-3 bg-background text-base"
+                bind:value={rank}
+              >
+                {#each data.ranks as row (row.level)}<option value={row.level}>
+                    {row.level}
+                  </option>{/each}
+              </select>
+            </label>
+          </div>
+          <dl aria-live="polite" class="my-4 grid grid-cols-3 gap-3 text-sm">
+            {#each [["Rage cost", formatNumber(strike.rage)], ["Attack Power", formatPercent( strike.multiplier, { decimals: 1 } )], ["AC ignored", formatPercent( data.penetration, { decimals: 1 } )]] as [label, value] (label)}
+              <div class="flex flex-col justify-between gap-1">
+                <dt class="text-muted-foreground">{label}</dt>
+                <dd class="font-semibold tabular-nums text-xl">{value}</dd>
+              </div>
+            {/each}
+          </dl>
+          <p class="text-sm leading-relaxed text-muted-foreground">
+            Against a target with 1,000 Armor Class, only {formatNumber(
+              Math.round(1000 * (1 - data.penetration)),
+            )} AC counts for this hit. Raising the rank increases the damage before
+            <a href="#mitigation" class="reference-link">armor reduces it</a>.
+          </p>
+        </section>
+      {/snippet}
+    </DefenseChapter>
     <HealingChapter />
     <BuffsChapter />
     <CrowdControlChapter />

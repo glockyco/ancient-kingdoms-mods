@@ -136,7 +136,7 @@
     {@render header()}
 
     <div
-      class="sticky top-0 z-20 -mx-4 mt-6 border-y border-border bg-background px-4 sm:-mx-8 sm:px-8 lg:hidden"
+      class="sticky top-0 z-20 -mx-4 mt-2 border-y border-border bg-background px-4 sm:-mx-8 sm:px-8 lg:hidden"
     >
       <button
         type="button"
@@ -170,7 +170,7 @@
       {/if}
     </div>
 
-    <div class="space-y-16 pt-10">
+    <div class="space-y-12 pt-5">
       {@render children()}
     </div>
   </div>

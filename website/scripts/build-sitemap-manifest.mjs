@@ -1021,6 +1021,9 @@ async function addMechanicsHashes(db, addHash, context) {
         };
         break;
       }
+      case "combat":
+        rows = rowsByIds(db, "skills", ["shadowstrike"]);
+        break;
       case "reputation":
         rows = {
           tiers: tableRows(db, "reputation_tiers"),

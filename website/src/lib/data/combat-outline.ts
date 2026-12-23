@@ -40,6 +40,7 @@ export const COMBAT_CHAPTERS = [
       { id: "resistance", title: "Defense by Damage Type" },
       { id: "avoidance", title: "Block, Miss and Resist" },
       { id: "mitigation", title: "Damage Reduction" },
+      { id: "armor-penetration", title: "Armor Penetration" },
       { id: "ward-and-mana-shield", title: "Ward and Mana Shield" },
       { id: "damage-shields", title: "Damage Shields" },
     ],
