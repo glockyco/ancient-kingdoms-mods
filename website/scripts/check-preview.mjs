@@ -1432,7 +1432,7 @@ try {
         assert.equal(await gaps.filter({ hasText: "Gold" }).count(), 0);
         await gaps.filter({ hasText: "Gem of Abundance" }).click();
         await page.waitForURL("**/items/gem_of_abundance");
-        const explanation = "How to obtain the chests is still unknown.";
+        const explanation = "The chests have no confirmed source.";
         assert.ok(
           (
             await page
@@ -1449,7 +1449,7 @@ try {
           .getByRole("link", { name: "Chest of Cleric", exact: true })
           .click();
         await page
-          .getByText(/No way to obtain this item has been verified/)
+          .getByText(/No confirmed source for this item/)
           .first()
           .waitFor();
         assert.equal(

@@ -45,13 +45,12 @@ export function classifySource(facts: CoverageFacts): Evidence {
     return {
       kind: "contents",
       explanation:
-        "Listed as a possible chest reward. How to obtain the chests is still unknown.",
+        "Possible chest reward. The chests have no confirmed source.",
       chests: facts.chests,
     };
   return {
     kind: "unknown",
-    explanation:
-      "No way to obtain this item has been verified. It may still be available in the game.",
+    explanation: "No confirmed source for this item.",
   };
 }
 

@@ -22,9 +22,8 @@
     <h1 class="text-3xl font-bold">Item Source Coverage</h1>
     <p class="lead">
       {data.gaps.length}
-      {data.gaps.length === 1 ? "item has" : "items have"} an unresolved source. Each
-      public item listed here counts once. An unknown source does not mean the item
-      is unavailable.
+      {data.gaps.length === 1 ? "item has" : "items have"} no confirmed source. These
+      items may still be obtainable.
     </p>
   </header>
   {#each ["unknown", "contents"] as kind (kind)}
@@ -34,7 +33,12 @@
         <h2 class="text-xl font-semibold">
           {kind === "unknown" ? "Source unknown" : "Possible chest rewards"} ({group.length})
         </h2>
-        <p>{group[0].note.explanation}</p>
+        {#if kind === "contents"}
+          <p class="text-sm text-muted-foreground">
+            The chests that can contain these items also have no confirmed
+            source.
+          </p>
+        {/if}
         <ul class="grid gap-x-4 sm:grid-cols-2">
           {#each group as gap (gap.id)}
             <li>

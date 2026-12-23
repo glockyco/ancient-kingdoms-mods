@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dropChance, sourceColumns } from "#lib/components/drop-relations.ts";
+  import EvidenceNote from "#lib/components/EvidenceNote.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
@@ -2597,7 +2598,29 @@
   {/if}
 
   <!-- Where to get it -->
-  {#if !isArmorSetMetadata && (data.coverage || data.acquisitionNotes.length > 0)}
+  {#if !isArmorSetMetadata && (data.coverage?.kind === "contents" || data.coverage?.kind === "unknown")}
+    <EvidenceNote>
+      {data.coverage.explanation}
+      <a class="reference-link inline-block min-h-6" href="/source-coverage">
+        Source coverage
+      </a>
+      {#if data.coverage.kind === "contents"}
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          {#each data.coverage.chests as chest (chest.id)}
+            <li>
+              <a
+                class="reference-link inline-flex min-h-8 items-center"
+                href={`/items/${chest.id}`}
+              >
+                {chest.name}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </EvidenceNote>
+  {/if}
+  {#if !isArmorSetMetadata && (data.coverage?.kind === "currency" || data.coverage?.kind === "unavailable" || data.acquisitionNotes.length > 0)}
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Sources</Card.Title>
@@ -2606,30 +2629,8 @@
         {#each data.acquisitionNotes as note (note)}
           <p>{note}</p>
         {/each}
-        {#if data.coverage}
+        {#if data.coverage?.kind === "currency" || data.coverage?.kind === "unavailable"}
           <p>{data.coverage.explanation}</p>
-          {#if data.coverage.kind === "contents"}
-            <ul class="flex flex-wrap gap-x-4 gap-y-1">
-              {#each data.coverage.chests as chest (chest.id)}
-                <li>
-                  <a
-                    class="reference-link inline-flex min-h-6 items-center"
-                    href={`/items/${chest.id}`}
-                  >
-                    {chest.name}
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-          {#if data.coverage.kind === "contents" || data.coverage.kind === "unknown"}
-            <a
-              class="reference-link inline-flex min-h-6 items-center"
-              href="/source-coverage"
-            >
-              View all unresolved item sources
-            </a>
-          {/if}
         {/if}
       </Card.Content>
     </Card.Root>
