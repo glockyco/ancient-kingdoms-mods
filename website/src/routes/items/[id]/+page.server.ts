@@ -685,6 +685,7 @@ export const load: PageServerLoad = async ({
         ...Object.values(recipeMaterials).flatMap((materials) =>
           materials.map((material) => material.item_id),
         ),
+        ...sources.vendors.map((vendor) => vendor.currency_item_id),
         ...sources.merges.flatMap((source) => source.component_item_ids),
         ...sources.treasureMaps.map((source) => source.map_item_id),
         ...sources.chests.map((source) => source.key_required_id),

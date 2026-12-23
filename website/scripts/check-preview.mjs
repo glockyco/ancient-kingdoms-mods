@@ -105,6 +105,35 @@ try {
     );
   }
 
+  await check(
+    "Narrow vendor rows keep currency and location together",
+    async (page) => {
+      await page.goto("/items/pack_10_rune_ward_emblems");
+      await page.waitForFunction(() => window.__sitebooted);
+      const vendor = page
+        .locator("main tbody tr")
+        .filter({ hasText: "Adventurer Quirin" });
+      await vendor.getByRole("link", { name: "The Molten Summit" }).waitFor();
+      await vendor.getByRole("link", { name: /on the map/i }).waitFor();
+      const token = vendor.getByRole("link", { name: "Frozen Rune" });
+      await token.scrollIntoViewIfNeeded();
+      assert(
+        await vendor.evaluate((row) => {
+          const table = row.closest(".data-table-container");
+          const name = row.querySelector("td:first-child");
+          return (
+            table.scrollWidth <= table.clientWidth &&
+            getComputedStyle(name).position !== "sticky" &&
+            getComputedStyle(name).backgroundImage === "none"
+          );
+        }),
+      );
+      await token.tap();
+      await page.waitForURL("**/items/frozen_rune");
+    },
+    { viewport: { width: 320, height: 740 } },
+  );
+
   async function checkChartLabels(charts) {
     const sizes = await charts.evaluateAll(async (elements) => {
       await document.fonts.ready;

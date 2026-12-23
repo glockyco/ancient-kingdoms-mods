@@ -619,6 +619,7 @@
   type VendorRow = (typeof computed.soldBy)[number];
   const vendorColumns = $derived<ColumnDef<VendorRow>[]>([
     { accessorKey: "npc_name", header: "NPC", minSize: TEXT },
+    zoneColumn<VendorRow>(),
     {
       accessorKey: "price",
       header: "Price",
@@ -642,7 +643,6 @@
           },
         ]
       : []),
-    zoneColumn<VendorRow>(),
   ]);
 
   // A quest row from rewards, provided items or objectives.
@@ -1030,7 +1030,12 @@
   {#if field === "npc_name"}
     {@render npcReference(vendor.npc_id, vendor.npc_name)}
   {:else if field === "price"}
-    <VendorPrice offer={vendor} />
+    <VendorPrice
+      offer={vendor}
+      currency={vendor.currency_item_id
+        ? data.itemLinks[vendor.currency_item_id]
+        : undefined}
+    />
   {:else if field === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
       {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
@@ -1897,7 +1902,9 @@
             {#if computed.soldBy.length > 0}
               <div class={styles.fact}>
                 <dt class={styles.label}>Buy Price</dt>
-                <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
+                <dd class="min-w-0 [&>span]:whitespace-normal">
+                  {@render vendorField(computed.soldBy[0], "price")}
+                </dd>
               </div>
             {/if}
             {#if data.item.sell_price > 0 && data.item.sellable}
@@ -2604,16 +2611,18 @@
 
   <!-- Sold By -->
   {#if computed.soldBy.length > 1}
-    <RelationTable
-      reflow
-      title="Sold By"
-      mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
-      rows={computed.soldBy}
-      columns={vendorColumns}
-      cell={renderVendorCell}
-      urlKey="item-{data.item.id}-vendors"
-      rightAligned={["price"]}
-    />
+    <div class="offers">
+      <RelationTable
+        reflow
+        title="Sold By"
+        mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
+        rows={computed.soldBy}
+        columns={vendorColumns}
+        cell={renderVendorCell}
+        urlKey="item-{data.item.id}-vendors"
+        rightAligned={["price"]}
+      />
+    </div>
   {/if}
   <!-- Seasonal Shop -->
   {#if data.sources.seasonal.length > 0}
@@ -3128,3 +3137,44 @@
     </Card.Root>
   {/if}
 </div>
+
+<style>
+  @container relation (width < 55rem) {
+    .offers :global(tbody tr:nth-child(even)) {
+      background: transparent;
+    }
+    /* Vendor, location and cost form one offer. The icon is 28px with an 8px gap. */
+    .offers :global(tbody tr) {
+      row-gap: 0.25rem;
+      padding-block: 1rem;
+    }
+    .offers :global(tbody tr td[data-field="npc_name"]) {
+      font-weight: 600;
+    }
+    .offers :global(tbody tr td[data-field="map"]) {
+      grid-row: 1 / 3;
+    }
+    .offers :global(tbody tr td[data-field="zone"]) {
+      grid-column: 1 / 3;
+      grid-row: 2;
+    }
+    .offers :global(tbody tr td[data-field="zone"] a) {
+      color: var(--muted-foreground);
+    }
+    .offers :global(td[data-field="price"] .ml-auto) {
+      margin-inline-start: 0;
+      text-align: left;
+    }
+    .offers :global(tbody tr td:has(.field-label)) {
+      justify-content: flex-start;
+      padding-inline-start: 2.25rem;
+      gap: 0.375rem;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .offers
+      :global(td:is([data-field="zone"], [data-field="price"]) .field-label) {
+      display: none;
+    }
+  }
+</style>
