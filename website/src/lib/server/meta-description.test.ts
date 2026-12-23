@@ -60,6 +60,16 @@ test("learning metadata preserves tier and prerequisite quantities", () => {
   assert.ok(!out.includes("level 1"));
 });
 
+test("a virtue blessing states both of its durations", () => {
+  const out = skillDescription({
+    ...skill,
+    virtue_name: "Honor",
+    effect_summary: "more Accuracy",
+  });
+  assert.ok(out.includes("3 hours"));
+  assert.ok(out.includes("10 hours at rank 5"));
+});
+
 test("non-player skills do not inherit learning requirements", () => {
   const out = skillDescription({
     ...skill,
