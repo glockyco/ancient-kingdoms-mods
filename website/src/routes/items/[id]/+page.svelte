@@ -2161,9 +2161,12 @@
           <!-- Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — learned Elixir Endurance sets a potion buff's rank to 1 + its own rank, except for bandages. -->
         {:else if data.item.potion_buff_id && data.item.cooldown_category !== "Bandages"}
           <p class="mt-4 text-sm text-muted-foreground">
-            <a href="/skills/elixir_endurance" class={styles.link}>
+            If you’ve learned <a
+              href="/skills/elixir_endurance"
+              class={styles.link}
+            >
               Elixir Endurance
-            </a> raises this buff's rank to one more than its own rank.
+            </a>, this buff’s rank equals your Elixir Endurance rank plus 1.
           </p>
         {/if}
         {#if data.blockedDuringSeasons}
@@ -2489,7 +2492,7 @@
         {#if isBackpack}
           <div class="space-y-2 text-muted-foreground">
             <p>
-              Equipping a backpack expands your carry inventory. See
+              Equip this backpack to add inventory slots. See
               <a href="/mechanics/inventory#backpacks" class={styles.link}>
                 backpack storage rules
               </a>

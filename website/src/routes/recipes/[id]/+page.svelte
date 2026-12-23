@@ -129,8 +129,8 @@
     {#if data.recipe.arrow_batch}
       <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
       <p class="mt-2 text-sm text-muted-foreground">
-        You choose how many arrows to make, up to 999. Each ore or reagent tips
-        up to 100 of them. See <a
+        Upgrade up to 999 arrows at once. One of each listed ore or reagent
+        covers up to 100 arrows. For 101 arrows, you need 2 of each. See <a
           href="/mechanics/crafting#arrows"
           class="reference-link"
         >

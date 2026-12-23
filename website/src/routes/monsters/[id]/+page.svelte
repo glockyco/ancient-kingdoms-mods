@@ -1354,21 +1354,23 @@
       </h2>
       {#if data.drops.some((drop) => drop.per_kill_chance !== undefined)}
         <p class="mb-4 text-sm text-muted-foreground">
-          The Drop Chance column is per kill{loot.hasFatecharmChances
+          Drop Chance shows your odds per kill{loot.hasFatecharmChances
             ? " without a Fatecharm"
-            : ""}. Quest items assume an unfinished gathering quest. Other drops
-          assume no quest.
+            : ""}. For quest items, the odds assume you still need the item for
+          an active gathering quest. Other odds assume no active quest.
         </p>
       {/if}
       {#if loot.hasFatecharmChances}
         <p class="mb-4 text-sm text-muted-foreground">
-          The With Fatecharm column consumes one
+          For the higher odds shown under With Fatecharm, you or a nearby party
+          member must carry
           {#each data.fatecharms as item, index (item.id)}
             {#if index > 0}
               or
             {/if}<a href="/items/{item.id}" class="reference-link">
               {item.name}
-            </a>{/each}.
+            </a>{/each} in your main inventory. Each kill consumes one charm for the
+          whole party.
         </p>
       {/if}
 

@@ -847,9 +847,9 @@
       {/if}
       {#if hasHarvestRoll}
         <p class="mb-3 text-sm text-muted-foreground">
-          Per attempt includes the chance of failing with your selected skill{resource.is_mineral
-            ? " and pickaxe"
-            : ""}. On success counts only successful harvests.
+          “Per attempt” is your chance to get the item each time you try with
+          your chosen skill{resource.is_mineral ? " and pickaxe" : ""}. “On
+          success” is your chance to get it if the harvest succeeds.
         </p>
       {/if}
       {#if resource.item_reward_id}

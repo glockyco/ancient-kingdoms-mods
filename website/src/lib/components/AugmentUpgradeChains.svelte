@@ -41,9 +41,9 @@
 <div class="space-y-4">
   <!-- Source: server-scripts/AugmentUpgradeItem.cs:TryUpgrade,TryUpgradeSocketed,GetTargetAugment; PlayerInventory.cs:GetAugmentUpgradeEquipment — a loose augment is consumed with the catalyst, while an augment socketed in gear in the bags, worn by the player or worn by an active mercenary improves in place and only the catalyst is consumed. -->
   <p class="text-sm text-muted-foreground">
-    A {@render catalystName()} raises one augment by one quality, either a loose one
-    or one socketed in gear you or an active mercenary carry. Each step uses up its
-    own catalyst, and a loose augment is used up too.
+    Spend one {@render catalystName()} to upgrade an augment by one quality tier.
+    A loose augment is replaced by the upgraded one. A socketed augment stays in its
+    gear, whether it’s in your bags, equipped by you or worn by an active mercenary.
   </p>
   {#if family}
     <ol
