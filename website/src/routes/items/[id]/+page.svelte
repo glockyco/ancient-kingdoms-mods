@@ -823,16 +823,24 @@
       ? computed.usedInRecipes[0]
       : null,
   );
-  const compactFacts = $derived(
-    data.item.item_type === "general" &&
-      !!data.item.tooltip_html &&
-      !!(reward || recipeUse),
-  );
   const singleDrop = $derived(computed.droppedBy.length === 1);
   const hasOffers = $derived(
     computed.soldBy.length === 1 ||
       computed.gatheredFrom.length === 1 ||
       data.sources.market.length === 1,
+  );
+  const generalTooltip = $derived(
+    data.item.item_type === "general" && !!data.item.tooltip_html,
+  );
+  const materialSources = $derived(
+    generalTooltip &&
+      !reward &&
+      !recipeUse &&
+      data.item.max_stack > 1 &&
+      (hasOffers || singleDrop),
+  );
+  const compactFacts = $derived(
+    generalTooltip && !!(reward || recipeUse || materialSources),
   );
   // A fishing chance is per cast. The header says so when every row is a fishing spot.
   const fishingOnly = $derived(
@@ -2173,7 +2181,7 @@
           {/if}
           <dl
             class={compactFacts
-              ? "flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm empty:hidden [&>div]:flex [&>div]:gap-2 [&>div]:border-0 [&>div]:py-0"
+              ? "flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 first:border-0 first:pt-0 text-sm empty:hidden [&>div]:flex [&>div]:gap-2 [&>div]:border-0 [&>div]:py-0"
               : styles.factList}
           >
             {#if !compactFacts}
@@ -2373,13 +2381,21 @@
       ? "grid grid-cols-1 items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-6"
       : "space-y-6"}
   >
-    {@render gameTooltip()}
-    <div class="min-w-0 space-y-6">
-      {@render itemFacts()}
-      {#if singleDrop && !hasOffers}{@render sourceOptions()}{/if}
-    </div>
+    {#if materialSources}
+      <div class="min-w-0 space-y-4">
+        {@render gameTooltip()}
+        {@render itemFacts()}
+      </div>
+      {@render sourceOptions()}
+    {:else}
+      {@render gameTooltip()}
+      <div class="min-w-0 space-y-6">
+        {@render itemFacts()}
+        {#if singleDrop && !hasOffers}{@render sourceOptions()}{/if}
+      </div>
+    {/if}
   </div>
-  {#if hasOffers}{@render sourceOptions()}{/if}
+  {#if hasOffers && !materialSources}{@render sourceOptions()}{/if}
   <!-- What the item does -->
   <!-- Use Effects -->
   {#if data.item.usage_health > 0 || data.item.usage_mana > 0 || data.item.usage_energy > 0 || data.item.potion_buff_id || data.item.food_buff_id || data.item.relic_buff_id || data.item.scroll_skill_id}
