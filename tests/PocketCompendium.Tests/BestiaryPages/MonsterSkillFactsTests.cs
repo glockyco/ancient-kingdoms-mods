@@ -152,6 +152,15 @@ public class MonsterSkillFactsTests
     }
 
     [Theory]
+    [InlineData("zulkaz", "Summons adds")]
+    [InlineData("kyshf", "Summons adds and area attacks")]
+    [InlineData("varnoth", "Summons you, summons adds, breath in front, area attacks, fear and stuns")]
+    public void SummaryNamesTheMonstersABossSummonsRightAfterSummoningThePlayer(string monster, string expected)
+    {
+        Assert.Equal(expected, SkillCardText.Threats(new MonsterSkillSummary(Skills(monster))));
+    }
+
+    [Theory]
     [InlineData(0.1, false)]
     [InlineData(0.3, false)]
     [InlineData(0.30000000000000004, false)]

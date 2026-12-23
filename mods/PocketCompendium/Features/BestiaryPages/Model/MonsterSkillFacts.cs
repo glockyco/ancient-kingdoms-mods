@@ -18,7 +18,7 @@ internal sealed class SkillDeliveryInput
 internal enum SkillShape { None, Target, AroundCaster, FrontalSquare, GroundZones }
 internal enum SkillThreatKind
 {
-    Area, Frontal, Summon, Dispel, Stun, Fear, Knockback, UncleanseableDebuff, Heal, Enrage,
+    Area, Frontal, Summon, SummonAdds, Dispel, Stun, Fear, Knockback, UncleanseableDebuff, Heal, Enrage,
 }
 
 internal sealed class ControlEffect
@@ -55,6 +55,7 @@ internal sealed class MonsterSkillFacts
     public double GroundZoneDiameter { get; }
     public double GroundWarningSeconds { get; }
     public bool SummonsTarget { get; }
+    public bool SummonsAdds => Effect.skill_type == "summon_monsters" && !SummonsTarget;
     public double SummonMinimumReach => SummonsTarget ? 3 : 0;
     public double SummonMaximumReach => SummonsTarget ? Reach : 0;
     public IReadOnlyList<ControlEffect> Controls { get; }
@@ -157,6 +158,7 @@ internal sealed class MonsterSkillSummary
                     threats.Add(new SkillThreat(SkillThreatKind.Dispel, skill));
             }
             if (skill.SummonsTarget) threats.Add(new SkillThreat(SkillThreatKind.Summon, skill));
+            if (skill.SummonsAdds) threats.Add(new SkillThreat(SkillThreatKind.SummonAdds, skill));
             foreach (var control in skill.Controls) threats.Add(new SkillThreat(control.Kind, skill));
             if (skill.UncleanseableDebuff) threats.Add(new SkillThreat(SkillThreatKind.UncleanseableDebuff, skill));
             if (skill.Heals) threats.Add(new SkillThreat(SkillThreatKind.Heal, skill));
