@@ -33,6 +33,7 @@
   import User from "@lucide/svelte/icons/user";
   import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
+  import SourceRow from "#lib/components/SourceRow.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
@@ -607,7 +608,7 @@
         }
       : null;
   };
-  const marketRange = (range: { min: number; max: number }) =>
+  const formatBounds = (range: { min: number; max: number }) =>
     range.min === range.max
       ? formatNumber(range.min)
       : formatRange(range.min, range.max);
@@ -698,6 +699,16 @@
   ];
 
   type GatherRow = (typeof computed.gatheredFrom)[number];
+  const gatherTarget = (gather: GatherRow) =>
+    mapTarget("resource")(
+      gather.gather_item_id,
+      gather.zones.length === 1
+        ? `${gather.gather_item_name} in ${gather.zones[0].zone_name}`
+        : gather.gather_item_name,
+    );
+  const gatheredMaterial = $derived(
+    computed.gatheredFrom.length > 0 && data.item.item_type === "general",
+  );
   // A fishing chance is per cast. The header says so when every row is a fishing spot.
   const fishingOnly = $derived(
     computed.gatheredFrom.every((g) => g.is_fishing_spot),
@@ -982,21 +993,24 @@
   cell: Cell<MarketRow, unknown>;
   row: Row<MarketRow>;
 })}
-  {@const lot = row.original}
-  {#if cell.column.id === "listId"}
+  {@render lotField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet lotField(lot: MarketRow, field: string)}
+  {#if field === "listId"}
     <a href={marketListHref(lot.listId)} class={styles.link}>
       {MARKET_LIST_NAMES[lot.listId] ?? lot.listId}
     </a>
-  {:else if cell.column.id === "stockChance"}
+  {:else if field === "stockChance"}
     <span class="ml-auto tabular-nums">
       {formatStockChance(lot.stockChance)}
     </span>
-  {:else if cell.column.id === "price"}
+  {:else if field === "price"}
     <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
-      {marketRange(lot.price)}g
+      {formatBounds(lot.price)}g
     </span>
-  {:else if cell.column.id === "lot"}
-    <span class="ml-auto tabular-nums">{marketRange(lot.quantity)}</span>
+  {:else if field === "lot"}
+    <span class="ml-auto tabular-nums">{formatBounds(lot.quantity)}</span>
   {/if}
 {/snippet}
 
@@ -1007,17 +1021,20 @@
   cell: Cell<VendorRow, unknown>;
   row: Row<VendorRow>;
 })}
-  {@const vendor = row.original}
-  {#if cell.column.id === "npc_name"}
+  {@render vendorField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet vendorField(vendor: VendorRow, field: string)}
+  {#if field === "npc_name"}
     {@render npcReference(vendor.npc_id, vendor.npc_name)}
-  {:else if cell.column.id === "price"}
+  {:else if field === "price"}
     <VendorPrice offer={vendor} />
-  {:else if cell.column.id === "requirement"}
+  {:else if field === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
       {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
       {vendor.npc_faction}
     {/if}
-  {:else if cell.column.id === "zone"}
+  {:else if field === "zone"}
     {#if vendor.roams}
       <a href="/mechanics/adventurers#merchants" class={styles.link}>
         Roams the open world
@@ -1111,19 +1128,22 @@
   cell: Cell<GatherRow, unknown>;
   row: Row<GatherRow>;
 })}
-  {@const gather = row.original}
-  {#if cell.column.id === "gather_item_name"}
+  {@render gatherField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet gatherField(gather: GatherRow, field: string)}
+  {#if field === "gather_item_name"}
     <a
       href={resolve("/gather-items/[id]", { id: gather.gather_item_id })}
       class={styles.link}
     >
       {gather.gather_item_name}
     </a>
-  {:else if cell.column.id === "rate"}
+  {:else if field === "rate"}
     <span class="ml-auto max-w-48 whitespace-normal text-right tabular-nums">
       {gather.rate_note}
     </span>
-  {:else if cell.column.id === "amount"}
+  {:else if field === "amount"}
     {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
       {@render number(
         gather.amount_min === gather.amount_max
@@ -1131,7 +1151,7 @@
           : formatRange(gather.amount_min, gather.amount_max),
       )}
     {/if}
-  {:else if cell.column.id === "zone"}
+  {:else if field === "zone"}
     {@render zoneList(gather.zones)}
   {/if}
 {/snippet}
@@ -1384,7 +1404,7 @@
   path={`/items/${data.item.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-4 max-w-5xl">
+<div class="container mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
   <!-- Breadcrumb -->
   <Breadcrumb
     items={[
@@ -1397,18 +1417,31 @@
   <!-- Header -->
   <div>
     <div class="flex flex-wrap items-center gap-3">
-      <h1 class="text-3xl font-bold">{data.item.name}</h1>
+      <div class="mr-auto flex min-w-0 items-center gap-3">
+        {#if data.visualAsset}
+          <img
+            src={generatedImageAsset(data.visualAsset.public_path)}
+            alt=""
+            class="size-12 shrink-0 rounded-xl border bg-muted/50 object-contain p-1.5"
+          />
+        {/if}
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 class="min-w-0 text-3xl font-bold tracking-tight">
+            {data.item.name}
+          </h1>
+          {#if !isArmorSetMetadata}
+            <span
+              class="px-3 py-1 rounded text-sm font-medium text-white {qualityColors[
+                data.item.quality
+              ]}"
+            >
+              {QUALITY_NAMES[data.item.quality]}
+            </span>
+          {/if}
+        </div>
+      </div>
       {#if data.hasMapLocation || (!data.coverage && !isArmorSetMetadata)}
         <MapLink entityId={data.item.id} entityType="item" />
-      {/if}
-      {#if !isArmorSetMetadata}
-        <span
-          class="px-3 py-1 rounded text-sm font-medium text-white {qualityColors[
-            data.item.quality
-          ]}"
-        >
-          {QUALITY_NAMES[data.item.quality]}
-        </span>
       {/if}
       {#each professionLinks as profession (profession.id)}
         <a
@@ -1614,221 +1647,246 @@
     {/if}
   {/snippet}
 
-  <div
-    class={data.item.tooltip_html
-      ? "grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
-      : undefined}
-  >
-    {#if data.item.tooltip_html}
-      <Card.Root class="bg-muted/30">
-        <Card.Header>
-          <Card.Title level={2}>Tooltip</Card.Title>
-        </Card.Header>
-        <Card.Content>
-          <ItemTooltip
-            tooltipHtml={data.item.tooltip_html}
-            visualAsset={data.visualAsset}
-          />
-          {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
-            <GameBugNote id="fisherman-slots" />
-          {:else if data.item.id === "beryllium_pickaxe"}
-            <GameBugNote id="pickaxe-spelling" />
-          {/if}
-        </Card.Content>
-      </Card.Root>
-    {/if}
-    <!-- The item's own facts: the fact list, then the linked versions of what the tooltip shows about its set and fatecharm zone. -->
-    <div class="flex flex-col gap-4">
-      <Card.Root class="@container flex-1 bg-muted/30">
-        <Card.Header>
-          <Card.Title level={2}>Basic Information</Card.Title>
-        </Card.Header>
-        <Card.Content class="space-y-4">
-          <dl class={styles.factList}>
-            <div class={styles.fact}>
-              <dt class={styles.label}>Type</dt>
-              <dd>{itemTypeLabel}</dd>
-            </div>
-            {#if data.item.level_required > 1}
+  {#snippet itemFacts()}
+    <div
+      class={data.item.tooltip_html
+        ? "grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+        : undefined}
+    >
+      {#if data.item.tooltip_html}
+        <Card.Root class="bg-muted/30">
+          <Card.Header>
+            <Card.Title level={2}>Tooltip</Card.Title>
+          </Card.Header>
+          <Card.Content>
+            <ItemTooltip
+              tooltipHtml={data.item.tooltip_html}
+              visualAsset={data.visualAsset}
+            />
+            {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
+              <GameBugNote id="fisherman-slots" />
+            {:else if data.item.id === "beryllium_pickaxe"}
+              <GameBugNote id="pickaxe-spelling" />
+            {/if}
+          </Card.Content>
+        </Card.Root>
+      {/if}
+      <!-- The item's own facts: the fact list, then the linked versions of what the tooltip shows about its set and fatecharm zone. -->
+      <div class="flex flex-col gap-4">
+        <Card.Root class="@container flex-1 bg-muted/30">
+          <Card.Header>
+            <Card.Title level={2}>Basic Information</Card.Title>
+          </Card.Header>
+          <Card.Content class="space-y-4">
+            <dl class={styles.factList}>
               <div class={styles.fact}>
-                <dt class={styles.label}>Req. Level</dt>
-                <dd>{data.item.level_required}</dd>
+                <dt class={styles.label}>Type</dt>
+                <dd>{itemTypeLabel}</dd>
+              </div>
+              {#if data.item.level_required > 1}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Req. Level</dt>
+                  <dd>{data.item.level_required}</dd>
+                </div>
+              {/if}
+              {#if hasSpecificClassRestriction(computed.classRequired)}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Class Required</dt>
+                  <dd>
+                    {computed.classRequired.map(formatClassName).join(", ")}
+                  </dd>
+                </div>
+              {/if}
+              {#if data.item.slot}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Equipment Slot</dt>
+                  <dd>{formatEquipmentCategory(data.item.slot)}</dd>
+                </div>
+              {/if}
+              {#if data.item.weapon_proc_effect_id}
+                <div class={styles.fact}>
+                  <!-- Source: server-scripts/WeaponItem.cs:procOnSpellCast,procOnDirectHeal; Skills.cs:TrySpellCastWeaponProc — a spell-cast weapon rolls after damaging spells instead of on hits, or after direct heals when it is also flagged for them. -->
+                  <dt class={styles.label}>
+                    {!data.item.weapon_proc_on_spell_cast
+                      ? "On-Hit Effect"
+                      : data.item.weapon_proc_on_direct_heal
+                        ? "Heal Effect"
+                        : "Spell-Cast Effect"}
+                  </dt>
+                  <dd>
+                    <a
+                      href="/skills/{data.item.weapon_proc_effect_id}"
+                      class={styles.link}
+                    >
+                      {data.item.weapon_proc_effect_name ||
+                        data.item.weapon_proc_effect_id}
+                    </a>
+                    <span class={styles.label}>
+                      ({(
+                        data.item.weapon_proc_effect_probability * 100
+                      ).toFixed(0)}% chance)
+                    </span>
+                  </dd>
+                </div>
+              {/if}
+              {#if data.item.max_stack > 1}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Max. Stack</dt>
+                  <dd>{formatNumber(data.item.max_stack)}</dd>
+                </div>
+              {/if}
+              {#if data.item.backpack_slots > 0}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Backpack Slots</dt>
+                  <dd>{data.item.backpack_slots}</dd>
+                </div>
+              {/if}
+              {#if isBackpack && data.item.backpack_is_unique}
+                <div class={styles.fact}>
+                  <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1140-1154 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
+                  <dt class={styles.label}>Unique</dt>
+                  <dd>Yes</dd>
+                </div>
+              {/if}
+              {#if computed.maxDurability && !isAugment}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Max. Durability</dt>
+                  <dd>{formatNumber(computed.maxDurability)}</dd>
+                </div>
+              {/if}
+              {#if data.item.mount_speed > 0}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Mount Speed</dt>
+                  <dd>
+                    {formatNumber(data.item.mount_speed, { decimals: 20 })}
+                  </dd>
+                </div>
+              {/if}
+              {#if data.item.food_type}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Food Type</dt>
+                  <dd>{data.item.food_type}</dd>
+                </div>
+              {/if}
+              {#if computed.hasSerenity}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Special Effect</dt>
+                  <dd>
+                    <a href="/skills/serenity" class={styles.link}>Serenity</a>
+                  </dd>
+                </div>
+              {/if}
+              {#if computed.soldBy.length > 0}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Buy Price</dt>
+                  <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
+                </div>
+              {/if}
+              {#if data.item.sell_price > 0 && data.item.sellable}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Sell Price</dt>
+                  <dd class={styles.valueCurrency}>
+                    {formatNumber(data.item.sell_price)}g
+                  </dd>
+                </div>
+              {/if}
+              {#if data.item.primal_essence_value}
+                <!-- Like Sell Price: what a Primal Essence trader gives for the item. -->
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Essence Value</dt>
+                  <dd>
+                    <a href="/items/primal_essence" class={styles.link}>
+                      {formatNumber(data.item.primal_essence_value)} Primal Essence
+                    </a>
+                  </dd>
+                </div>
+              {/if}
+              {#if sacrificeItemLevel(data.item) > 0}
+                {@const points = sacrificeItemPoints(
+                  sacrificeItemLevel(data.item),
+                )}
+                <!-- What the item adds to an offering at a Shrine of Sacrifice. -->
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Sacrifice Value</dt>
+                  <dd>
+                    <a href={virtueHref("sacrifice")} class={styles.link}>
+                      {formatNumber(points, { decimals: 2 })}
+                      {points === 1 ? "point" : "points"}
+                    </a>
+                  </dd>
+                </div>
+              {/if}
+              {#if data.item.item_type !== "augment"}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Tradable</dt>
+                  <dd>{data.item.tradable ? "Yes" : "No"}</dd>
+                </div>
+              {/if}
+              {#if data.workstation}
+                <div class={styles.fact}>
+                  <dt class={styles.label}>Recipes</dt>
+                  <dd>
+                    <a
+                      href="/recipes?recipes.type={data.workstation.type}"
+                      class={styles.link}
+                    >
+                      {formatNumber(data.workstation.recipeCount)}
+                      {data.workstation.type.toLowerCase()}
+                    </a>
+                  </dd>
+                </div>
+              {/if}
+            </dl>
+            {#if unlistedStats.length > 0 || unlistedAttackDelay}
+              <div class="space-y-1">
+                <!-- A description can state a stat in words or with a number, but only stat lines are a stat list. -->
+                <h3 class="text-sm font-semibold">
+                  Not in the Tooltip's Stat Lines
+                </h3>
+                <dl class={styles.factList}>
+                  {#if unlistedAttackDelay}
+                    <div class={styles.fact}>
+                      <dt class={styles.label}>Attack Delay</dt>
+                      <dd>{data.item.weapon_delay}</dd>
+                    </div>
+                  {/if}
+                  {#each unlistedStats as { field, value } (field.field)}
+                    <div class={styles.fact}>
+                      <dt class={styles.label}>
+                        {statFieldName(field, "item")}
+                      </dt>
+                      <dd>{formatStatField(field, value, { signed: true })}</dd>
+                    </div>
+                  {/each}
+                </dl>
               </div>
             {/if}
-            {#if hasSpecificClassRestriction(computed.classRequired)}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Class Required</dt>
-                <dd>
-                  {computed.classRequired.map(formatClassName).join(", ")}
-                </dd>
-              </div>
-            {/if}
-            {#if data.item.slot}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Equipment Slot</dt>
-                <dd>{formatEquipmentCategory(data.item.slot)}</dd>
-              </div>
-            {/if}
-            {#if data.item.weapon_proc_effect_id}
-              <div class={styles.fact}>
-                <!-- Source: server-scripts/WeaponItem.cs:procOnSpellCast,procOnDirectHeal; Skills.cs:TrySpellCastWeaponProc — a spell-cast weapon rolls after damaging spells instead of on hits, or after direct heals when it is also flagged for them. -->
-                <dt class={styles.label}>
-                  {!data.item.weapon_proc_on_spell_cast
-                    ? "On-Hit Effect"
-                    : data.item.weapon_proc_on_direct_heal
-                      ? "Heal Effect"
-                      : "Spell-Cast Effect"}
-                </dt>
-                <dd>
-                  <a
-                    href="/skills/{data.item.weapon_proc_effect_id}"
-                    class={styles.link}
-                  >
-                    {data.item.weapon_proc_effect_name ||
-                      data.item.weapon_proc_effect_id}
-                  </a>
-                  <span class={styles.label}>
-                    ({(data.item.weapon_proc_effect_probability * 100).toFixed(
-                      0,
-                    )}% chance)
-                  </span>
-                </dd>
-              </div>
-            {/if}
-            {#if data.item.max_stack > 1}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Max. Stack</dt>
-                <dd>{formatNumber(data.item.max_stack)}</dd>
-              </div>
-            {/if}
-            {#if data.item.backpack_slots > 0}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Backpack Slots</dt>
-                <dd>{data.item.backpack_slots}</dd>
-              </div>
-            {/if}
-            {#if isBackpack && data.item.backpack_is_unique}
-              <div class={styles.fact}>
-                <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1140-1154 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
-                <dt class={styles.label}>Unique</dt>
-                <dd>Yes</dd>
-              </div>
-            {/if}
-            {#if computed.maxDurability && !isAugment}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Max. Durability</dt>
-                <dd>{formatNumber(computed.maxDurability)}</dd>
-              </div>
-            {/if}
-            {#if data.item.mount_speed > 0}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Mount Speed</dt>
-                <dd>{formatNumber(data.item.mount_speed, { decimals: 20 })}</dd>
-              </div>
-            {/if}
-            {#if data.item.food_type}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Food Type</dt>
-                <dd>{data.item.food_type}</dd>
-              </div>
-            {/if}
-            {#if computed.hasSerenity}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Special Effect</dt>
-                <dd>
-                  <a href="/skills/serenity" class={styles.link}>Serenity</a>
-                </dd>
-              </div>
-            {/if}
-            {#if computed.soldBy.length > 0}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Buy Price</dt>
-                <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
-              </div>
-            {/if}
-            {#if data.item.sell_price > 0 && data.item.sellable}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Sell Price</dt>
-                <dd class={styles.valueCurrency}>
-                  {formatNumber(data.item.sell_price)}g
-                </dd>
-              </div>
-            {/if}
-            {#if data.item.primal_essence_value}
-              <!-- Like Sell Price: what a Primal Essence trader gives for the item. -->
-              <div class={styles.fact}>
-                <dt class={styles.label}>Essence Value</dt>
-                <dd>
-                  <a href="/items/primal_essence" class={styles.link}>
-                    {formatNumber(data.item.primal_essence_value)} Primal Essence
-                  </a>
-                </dd>
-              </div>
-            {/if}
-            {#if sacrificeItemLevel(data.item) > 0}
-              {@const points = sacrificeItemPoints(
-                sacrificeItemLevel(data.item),
-              )}
-              <!-- What the item adds to an offering at a Shrine of Sacrifice. -->
-              <div class={styles.fact}>
-                <dt class={styles.label}>Sacrifice Value</dt>
-                <dd>
-                  <a href={virtueHref("sacrifice")} class={styles.link}>
-                    {formatNumber(points, { decimals: 2 })}
-                    {points === 1 ? "point" : "points"}
-                  </a>
-                </dd>
-              </div>
-            {/if}
-            {#if data.item.item_type !== "augment"}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Tradable</dt>
-                <dd>{data.item.tradable ? "Yes" : "No"}</dd>
-              </div>
-            {/if}
-            {#if data.workstation}
-              <div class={styles.fact}>
-                <dt class={styles.label}>Recipes</dt>
-                <dd>
-                  <a
-                    href="/recipes?recipes.type={data.workstation.type}"
-                    class={styles.link}
-                  >
-                    {formatNumber(data.workstation.recipeCount)}
-                    {data.workstation.type.toLowerCase()}
-                  </a>
-                </dd>
-              </div>
-            {/if}
-          </dl>
-          {#if unlistedStats.length > 0 || unlistedAttackDelay}
-            <div class="space-y-1">
-              <!-- A description can state a stat in words or with a number, but only stat lines are a stat list. -->
-              <h3 class="text-sm font-semibold">
-                Not in the Tooltip's Stat Lines
-              </h3>
-              <dl class={styles.factList}>
-                {#if unlistedAttackDelay}
-                  <div class={styles.fact}>
-                    <dt class={styles.label}>Attack Delay</dt>
-                    <dd>{data.item.weapon_delay}</dd>
-                  </div>
-                {/if}
-                {#each unlistedStats as { field, value } (field.field)}
-                  <div class={styles.fact}>
-                    <dt class={styles.label}>{statFieldName(field, "item")}</dt>
-                    <dd>{formatStatField(field, value, { signed: true })}</dd>
-                  </div>
-                {/each}
-              </dl>
-            </div>
-          {/if}
-        </Card.Content>
-      </Card.Root>
-      {@render identityCards()}
+          </Card.Content>
+        </Card.Root>
+        {@render identityCards()}
+      </div>
     </div>
-  </div>
-
+  {/snippet}
+  {#if gatheredMaterial}
+    <details class="rounded-xl border bg-muted/20">
+      <summary class="cursor-pointer px-4 py-3 text-sm font-medium">
+        <span class="ml-1">Item details</span>
+        {#if data.item.max_stack > 1}<span class="ml-3 text-muted-foreground">
+            Stack {formatNumber(data.item.max_stack)}
+          </span>{/if}
+        {#if data.item.sell_price > 0 && data.item.sellable}<span
+            class="ml-3 text-muted-foreground"
+          >
+            Sell <span class={styles.valueCurrency}>
+              {formatNumber(data.item.sell_price)}g
+            </span>
+          </span>{/if}
+      </summary>
+      <div class="p-3 pt-0">{@render itemFacts()}</div>
+    </details>
+  {:else}
+    {@render itemFacts()}
+  {/if}
   <!-- What the item does -->
   <!-- Use Effects -->
   {#if data.item.usage_health > 0 || data.item.usage_mana > 0 || data.item.usage_energy > 0 || data.item.potion_buff_id || data.item.food_buff_id || data.item.relic_buff_id || data.item.scroll_skill_id}
@@ -2430,8 +2488,84 @@
       rightAligned={["drop_rate"]}
     />
   {/if}
+  {#if computed.soldBy.length === 1 || computed.gatheredFrom.length === 1 || data.sources.market.length === 1}
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold">Where to get it</h2>
+      <div class="divide-y rounded-xl border bg-muted/30 p-4 text-sm sm:p-5">
+        {#if computed.gatheredFrom.length === 1}
+          {@const gather = computed.gatheredFrom[0]}
+          <SourceRow
+            label={gather.is_fishing_spot
+              ? "Fishing · chance per cast"
+              : "Gathering"}
+            target={gatherTarget(gather)}
+          >
+            {#snippet source()}
+              <div>{@render gatherField(gather, "gather_item_name")}</div>
+              <div>{@render gatherField(gather, "zone")}</div>
+            {/snippet}
+            {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
+              <p class="font-medium">
+                Yield {formatBounds({
+                  min: gather.amount_min,
+                  max: gather.amount_max,
+                })}
+              </p>
+            {/if}
+            <p>{gather.rate_note}</p>
+            {#if gather.is_fishing_spot}<p class="text-muted-foreground">
+                {@render fishingAssumptions()}
+              </p>{/if}
+          </SourceRow>
+        {/if}
+        {#if computed.soldBy.length === 1}
+          {@const vendor = computed.soldBy[0]}
+          <SourceRow
+            label="Vendor"
+            target={mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
+          >
+            {#snippet source()}
+              {@render vendorField(vendor, "npc_name")}
+              <div>{@render vendorField(vendor, "zone")}</div>
+            {/snippet}
+            <div class="[&>span]:whitespace-normal">
+              {@render vendorField(vendor, "price")}
+            </div>
+            {#if vendor.npc_faction && vendor.is_faction_vendor}
+              <p>Requires {@render vendorField(vendor, "requirement")}</p>
+            {/if}
+          </SourceRow>
+        {/if}
+        {#if data.sources.market.length === 1}
+          {@const lot = data.sources.market[0]}
+          <SourceRow label="Rotating stock" target={marketMapTarget(lot)}>
+            {#snippet source()}
+              <div>
+                <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a>
+              </div>
+              {@render lotField(lot, "listId")}
+            {/snippet}
+            <p>
+              {@render lotField(lot, "price")} for {@render lotField(
+                lot,
+                "lot",
+              )}
+            </p>
+            <p>
+              {@render lotField(lot, "stockChance")} chance in the first stall’s opening
+              stock.
+            </p>
+            <p class="text-muted-foreground">
+              Traders add one offer every three to five minutes even while
+              you’re away.
+            </p>
+          </SourceRow>
+        {/if}
+      </div>
+    </section>
+  {/if}
   <!-- Sold By -->
-  {#if computed.soldBy.length > 0}
+  {#if computed.soldBy.length > 1}
     <RelationTable
       title="Sold By"
       mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
@@ -2695,16 +2829,10 @@
     </Card.Root>
   {/if}
   <!-- Gathered From -->
-  {#if computed.gatheredFrom.length > 0}
+  {#if computed.gatheredFrom.length > 1}
     <RelationTable
       title="Gathered From"
-      mapTarget={(gather) =>
-        mapTarget("resource")(
-          gather.gather_item_id,
-          gather.zones.length === 1
-            ? `${gather.gather_item_name} in ${gather.zones[0].zone_name}`
-            : gather.gather_item_name,
-        )}
+      mapTarget={gatherTarget}
       rows={computed.gatheredFrom}
       columns={gatherColumns}
       cell={renderGatherCell}
@@ -2753,7 +2881,7 @@
     />
   {/if}
   <!-- Milldenn Market -->
-  {#if data.sources.market.length > 0}
+  {#if data.sources.market.length > 1}
     <RelationTable
       title="Milldenn Market"
       mapTarget={marketMapTarget}
