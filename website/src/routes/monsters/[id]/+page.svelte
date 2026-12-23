@@ -300,7 +300,13 @@
 
   // Skill columns for the abilities table
   const skillColumns: ColumnDef<DisplayMonsterSkill>[] = [
-    { accessorKey: "name", header: "Skill", enableSorting: false },
+    {
+      accessorKey: "name",
+      header: "Skill",
+      minSize: 244,
+      meta: { wrap: true },
+      enableSorting: false,
+    },
     {
       accessorKey: "skill_type",
       meta: { wrap: true },
@@ -711,22 +717,24 @@
   row: Row<DisplayMonsterSkill>;
 })}
   {#if cell.column.id === "name"}
-    <EntityLink
-      href="/skills/{row.original.id}"
-      name={row.original.name}
-      domain="skill"
-      entityId={row.original.id}
-      imageKind="icon"
-      imageAvailable={row.original.visual_public_path}
-      fallback={Sparkles}
-      variant="reference"
-      size={28}
-      class="max-w-full"
-      nameClass="truncate"
-    />
-    {#if row.original.skill_index === 0}
-      <span class="ml-1 text-sm text-muted-foreground">(Default)</span>
-    {/if}
+    <div class="flex flex-wrap items-center gap-x-1">
+      <EntityLink
+        href="/skills/{row.original.id}"
+        name={row.original.name}
+        domain="skill"
+        entityId={row.original.id}
+        imageKind="icon"
+        imageAvailable={row.original.visual_public_path}
+        fallback={Sparkles}
+        variant="reference"
+        size={28}
+        class="max-w-full"
+        nameClass="whitespace-normal"
+      />
+      {#if row.original.skill_index === 0}
+        <span class="text-sm text-muted-foreground">(Default)</span>
+      {/if}
+    </div>
   {:else if cell.column.id === "skill_type"}
     <span class="text-muted-foreground">
       {row.original.skill_type === "summon_monsters" &&
@@ -964,6 +972,7 @@
         {#if allSpawnZones.length > 0}
           <DataTable
             data={allSpawnZones}
+            reflow
             columns={spawnColumns}
             renderCell={renderSpawnCell}
             renderHeader={renderSpawnHeader}
@@ -1400,6 +1409,7 @@
       </h2>
       <DataTable
         data={displayedSkills}
+        reflow
         columns={skillColumns}
         renderCell={renderSkillCell}
         renderHeader={renderSkillHeader}

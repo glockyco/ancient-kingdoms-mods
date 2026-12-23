@@ -476,6 +476,37 @@ try {
       await graph.waitFor();
     },
   );
+  await check("Readable combat and reputation details", async (page) => {
+    await page.goto("/monsters/valaark");
+    await page.waitForFunction(() => window.__sitebooted);
+    assert.equal(await page.locator("#combat").getAttribute("open"), null);
+    await page.locator('a[href="#combat"]').first().click();
+    await page.locator("#combat[open]").waitFor();
+    await page.reload();
+    await page.locator("#combat[open]").waitFor();
+    const skill = page.locator('#abilities a[href^="/skills/"]').first();
+    await skill.waitFor();
+    assert(
+      await skill.evaluate((el) =>
+        [...el.querySelectorAll("span")].every(
+          (s) => s.scrollWidth <= s.clientWidth + 1,
+        ),
+      ),
+    );
+    await page.goto("/factions/elven_kingdom");
+    await page.waitForFunction(() => window.__sitebooted);
+    const vendor = page.locator("main table").first();
+    assert.match(await vendor.innerText(), /Elaris Moonwhisper/);
+    assert(
+      await vendor.evaluate(
+        (table) =>
+          table.getBoundingClientRect().right <= innerWidth &&
+          [...table.querySelectorAll("td")].every(
+            (cell) => cell.scrollWidth <= cell.clientWidth + 1,
+          ),
+      ),
+    );
+  });
   await check("Alchemy to station and harvest", async (page) => {
     await page.goto("/professions/alchemy");
     await page.locator("input[type=range]").first().fill("30");

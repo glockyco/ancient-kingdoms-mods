@@ -405,6 +405,7 @@
     const cols: ColumnDef<NpcSpawnLocation>[] = [
       {
         accessorKey: "zone_name",
+        meta: { wrap: true },
         header: "Zone",
         minSize: 180,
       },
@@ -1013,6 +1014,7 @@
       <div class="space-y-4">
         <DataTable
           data={data.spawns}
+          reflow
           columns={spawnColumns}
           renderCell={renderSpawnCell}
           renderHeader={renderSpawnHeader}
