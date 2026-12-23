@@ -2,10 +2,7 @@ import { readProfession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import {
-  getRecipeDefinitions,
-  buildRecipeObtainabilityTree,
-} from "#lib/server/obtainability.ts";
+import { readRecipeBook } from "#lib/server/recipe-book.ts";
 
 export const prerender = true;
 
@@ -13,37 +10,7 @@ export const load: PageServerLoad = async () => {
   const db = getDb();
 
   const profession = await readProfession(acquisitionQuery(db), "cooking");
-  const routes = db
-    .prepare(
-      `SELECT DISTINCT crafting_recipe_id AS id FROM acquisition_recipe_details WHERE display_kind='cooking'`,
-    )
-    .all() as { id: string }[];
-  const definitions = (
-    await getRecipeDefinitions(
-      db,
-      routes.map((r) => r.id),
-    )
-  ).filter((d) => d.type === "Cooking");
-  const recipes = [];
-  for (const definition of definitions) {
-    const item = db
-      .prepare("SELECT item_type FROM items WHERE id=?")
-      .get(definition.result_item_id) as { item_type: string | null };
-    recipes.push({
-      id: definition.method_id,
-      result_item_id: definition.result_item_id,
-      result_item_name: definition.result_item_name,
-      result_tooltip_html: definition.result_tooltip_html,
-      result_quality: definition.tier,
-      result_item_type: item.item_type,
-      obtainabilityTree: await buildRecipeObtainabilityTree(db, definition),
-    });
-  }
-  recipes.sort(
-    (a, b) =>
-      a.result_quality - b.result_quality ||
-      a.result_item_name.localeCompare(b.result_item_name),
-  );
+  const book = await readRecipeBook(db, "cooking");
   const locations = db
     .prepare(
       `SELECT DISTINCT s.id, s.zone_id, s.zone_name, s.sub_zone_name
@@ -57,26 +24,5 @@ export const load: PageServerLoad = async () => {
     zone_name: string;
     sub_zone_name: string | null;
   }[];
-  const recipeCounts = db
-    .prepare(
-      `SELECT tier, COUNT(*) AS count FROM acquisition_recipe_details
-      WHERE display_kind='cooking' GROUP BY tier ORDER BY tier`,
-    )
-    .all() as { tier: number; count: number }[];
-  const xpByTier = db
-    .prepare(
-      `SELECT tier, MAX(experience) AS xp FROM acquisition_recipe_details
-      WHERE display_kind='cooking' GROUP BY tier ORDER BY tier`,
-    )
-    .all() as { tier: number; xp: number }[];
-  return {
-    profession: {
-      ...profession,
-      description: "Prepare food at cooking stations.",
-    },
-    recipes,
-    locations,
-    recipeCounts,
-    xpByTier,
-  };
+  return { profession, book, locations };
 };

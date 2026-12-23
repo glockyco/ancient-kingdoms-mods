@@ -358,12 +358,36 @@ try {
   });
 
   const desktop = { width: 1440, height: 900 };
-  for (const profession of [
-    "alchemy",
-    "cooking",
-    "lore_keeping",
-    "scroll_mastery",
+  for (const [profession, term, effect] of [
+    ["alchemy", "Cold Resistance Potion", "Increases Cold Resistance"],
+    ["cooking", "Dragonbait Stew", "Valaark"],
   ]) {
+    await check(profession + " recipe navigation and sources", async (page) => {
+      await page.goto("/professions/" + profession);
+      await page.waitForFunction(() => window.__sitebooted);
+      const list = page.locator("#recipes");
+      const tier = list.locator(":scope > details").first();
+      const summary = tier.locator(":scope > summary");
+      await summary.focus();
+      await page.keyboard.press("Space");
+      assert(await tier.evaluate((el) => el.open));
+      await page.keyboard.press("Tab");
+      assert(await tier.locator("a:focus").count());
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      assert(!(await tier.evaluate((el) => el.open)));
+      await list.getByRole("searchbox").fill(term);
+      const recipe = list.locator("article").filter({ hasText: term }).first();
+      assert((await recipe.innerText()).includes(effect));
+      const sources = recipe.locator("summary").first();
+      await sources.tap();
+      await recipe.locator('a[href*="map"]').first().waitFor();
+      await sources.tap();
+      await list.getByRole("button", { name: "Clear", exact: true }).click();
+      assert.equal(await list.getByRole("searchbox").inputValue(), "");
+    });
+  }
+  for (const profession of ["lore_keeping", "scroll_mastery"]) {
     await check(
       profession + " independent links and row disclosure",
       async (page) => {

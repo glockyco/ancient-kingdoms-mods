@@ -2,10 +2,7 @@ import { readProfession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
-import {
-  getRecipeDefinitions,
-  buildRecipeObtainabilityTree,
-} from "#lib/server/obtainability.ts";
+import { readRecipeBook } from "#lib/server/recipe-book.ts";
 import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 
@@ -23,33 +20,7 @@ export const load: PageServerLoad = async () => {
   const db = getDb();
 
   const profession = await readProfession(acquisitionQuery(db), "alchemy");
-  const routes = db.prepare("SELECT id FROM alchemy_recipes").all() as {
-    id: string;
-  }[];
-  const definitions = (
-    await getRecipeDefinitions(
-      db,
-      routes.map((r) => r.id),
-    )
-  ).filter((d) => d.type === "Alchemy");
-  const recipes = [];
-  for (const definition of definitions) {
-    recipes.push({
-      id: definition.method_id,
-      result_item_id: definition.result_item_id,
-      result_item_name: definition.result_item_name,
-      result_tooltip_html: definition.result_tooltip_html,
-      result_quality: definition.result_quality,
-      level_required: definition.tier,
-      alchemy_exp: definition.xp,
-      obtainabilityTree: await buildRecipeObtainabilityTree(db, definition),
-    });
-  }
-  recipes.sort(
-    (a, b) =>
-      a.level_required - b.level_required ||
-      a.result_item_name.localeCompare(b.result_item_name),
-  );
+  const book = await readRecipeBook(db, "alchemy");
   const locations = db
     .prepare(
       `SELECT DISTINCT s.id, s.zone_id, s.zone_name, s.sub_zone_name
@@ -127,8 +98,12 @@ export const load: PageServerLoad = async () => {
   const completionNpcs = db.prepare(`SELECT n.id AS npc_id, n.name AS npc_name
       FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id
       WHERE m.quest_id=? AND m.role='complete' ORDER BY m.ordinal, n.id`);
+  const starts = db.prepare(
+    "SELECT DISTINCT n.id,n.name FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id WHERE m.quest_id=? AND m.role='offer' ORDER BY n.name",
+  );
   const quests = ordered.map((q) => ({
     id: q.id,
+    starts: starts.all(q.id) as { id: string; name: string }[],
     name: q.name,
     display_type: q.display_type,
     level_required: q.level_required,
@@ -150,18 +125,6 @@ export const load: PageServerLoad = async () => {
     reward_gold: q.reward_gold,
     reward_alchemy_skill: q.increase_alchemy_skill,
   }));
-  const recipeCounts = db
-    .prepare(
-      `SELECT tier, COUNT(*) AS count FROM acquisition_recipe_details
-      WHERE display_kind='alchemy' GROUP BY tier ORDER BY tier`,
-    )
-    .all() as { tier: number; count: number }[];
-  const xpByTier = db
-    .prepare(
-      `SELECT tier, MAX(experience) AS xp FROM acquisition_recipe_details
-      WHERE display_kind='alchemy' GROUP BY tier ORDER BY tier`,
-    )
-    .all() as { tier: number; xp: number }[];
   const itemIconPaths = getItemIconPaths(
     db,
     quests.flatMap((q) =>
@@ -183,12 +146,10 @@ export const load: PageServerLoad = async () => {
   );
   return {
     profession,
-    recipes,
+    book,
     locations,
     quests,
     itemIconPaths,
     npcImagePaths,
-    recipeCounts,
-    xpByTier,
   };
 };

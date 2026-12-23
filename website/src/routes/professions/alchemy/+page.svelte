@@ -1,115 +1,31 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
-  import { disclosureRow } from "#lib/components/disclosure-row.ts";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
-  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
   import MapLink from "#lib/components/MapLink.svelte";
-  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
-  import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import CalculatorIcon from "@lucide/svelte/icons/calculator";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import ScrollIcon from "@lucide/svelte/icons/scroll";
-  import { SvelteSet } from "svelte/reactivity";
-  import {
-    alchemySkillGainChancePercent,
-    alchemySkillGainRange,
-    alchemySuccessPercent,
-  } from "#lib/utils/alchemy.ts";
-  import { Input } from "#lib/components/ui/input/index.ts";
-
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import RecipeBook from "#lib/components/professions/RecipeBook.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   let { data } = $props();
-
-  let expandedRecipes = new SvelteSet<string>();
-
-  function toggleRecipe(recipeId: string) {
-    if (expandedRecipes.has(recipeId)) {
-      expandedRecipes.delete(recipeId);
-    } else {
-      expandedRecipes.add(recipeId);
-    }
-  }
-
-  function hasIngredients(recipe: (typeof data.recipes)[0]): boolean {
-    return (
-      !!recipe.obtainabilityTree.recipe &&
-      recipe.obtainabilityTree.recipe.materials.length > 0
-    );
-  }
-
-  // Skill level state (0-100%)
-  let skillLevel = $state(0);
-
-  // Recipe list filters
-  let nameFilter = $state("");
-  let tierFilter = new SvelteSet<number>();
-
-  function toggleTier(tier: number) {
-    if (tierFilter.has(tier)) {
-      tierFilter.delete(tier);
-    } else {
-      tierFilter.add(tier);
-    }
-  }
-
-  const tiersPresent = $derived(
-    [...new Set(data.recipes.map((r) => r.level_required))].sort(
-      (a, b) => a - b,
-    ),
-  );
-
-  const filteredRecipes = $derived(
-    data.recipes.filter((recipe) => {
-      const matchesName = recipe.result_item_name
-        .toLowerCase()
-        .includes(nameFilter.trim().toLowerCase());
-      const matchesTier =
-        tierFilter.size === 0 || tierFilter.has(recipe.level_required);
-      return matchesName && matchesTier;
-    }),
-  );
-
-  const recipeCountLabel = $derived(
-    filteredRecipes.length === data.recipes.length
-      ? formatNumber(data.recipes.length)
-      : `${formatNumber(filteredRecipes.length)} of ${formatNumber(data.recipes.length)}`,
-  );
-
-  // Roman numerals for tier display
-  const romanNumerals = ["I", "II", "III", "IV", "V"];
-
-  // Create a map of tier -> recipe count
-  const recipeCountMap = $derived(
-    new Map(data.recipeCounts.map((rc) => [rc.tier, rc.count])),
-  );
-
-  // Create a map of tier -> XP
-  const xpByTierMap = $derived(
-    new Map(data.xpByTier.map((tx) => [tx.tier, tx.xp])),
-  );
 </script>
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description={`${data.profession.description} View all potions and elixirs you can craft with the Alchemy skill.`}
+  description="Compare potion effects, Alchemy success, recipe unlocks, quest starts and brewing locations."
   path="/professions/alchemy"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -118,38 +34,33 @@
     ]}
   />
 
-  <!-- Header -->
-  <div class="flex items-start gap-4">
-    <div
-      class="w-16 h-16 rounded-lg bg-muted flex items-center justify-center shrink-0"
+  <ProfessionHeader
+    profession={data.profession}
+    icon={FlaskConical}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "how-it-works", label: "Learning" },
+      { id: "calculator", label: "Calculator" },
+      { id: "recipes", label: "Recipes" },
+      { id: "locations", label: "Tables" },
+      { id: "quests", label: "Quests" },
+    ]}
+  >
+    Raise Alchemy to brew harder potions and lose fewer ingredients to failed
+    attempts. Find materials through <a
+      class="reference-link"
+      href="/professions/fishing"
     >
-      <FlaskConical class="h-8 w-8 text-purple-500 dark:text-purple-400" />
-    </div>
-    <div>
-      <div class="flex items-center gap-2">
-        <h1 class="text-3xl font-bold">{data.profession.name}</h1>
-        <span
-          class="px-2 py-0.5 text-sm rounded-full bg-muted text-purple-800 dark:text-purple-300 font-medium"
-        >
-          Crafting
-        </span>
-      </div>
-      <p class="text-muted-foreground mt-1">{data.profession.description}</p>
-
-      <div class="flex items-center gap-4 mt-3 text-muted-foreground">
-        <span>Max. Level: {data.profession.max_level}%</span>
-        {#if data.profession.achievement_id}
-          <AchievementLink
-            achievementId={data.profession.achievement_id}
-            achievementName={data.profession.achievement_name}
-          />
-        {/if}
-      </div>
-    </div>
-  </div>
-
-  <section id="how-it-works" class="rounded-lg border p-5 space-y-3">
-    <h2 class="text-xl font-semibold">How Alchemy and Recipe Learning Work</h2>
+      Fishing
+    </a>
+    and <a class="reference-link" href="/professions/herbalism">Herbalism</a>.
+  </ProfessionHeader>
+  <section
+    id="how-it-works"
+    class="max-w-2xl space-y-3 text-sm leading-relaxed"
+  >
+    <h2 class="text-xl font-semibold">Learning and brewing recipes</h2>
     <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
     <p class="text-muted-foreground">
       <span class="block">
@@ -172,14 +83,12 @@
     </p>
   </section>
 
-  <!-- Station Locations -->
+  <RecipeBook book={data.book} kind="alchemy" />
   {#if data.locations.length > 0}
-    <section class="space-y-4">
-      <h2 class="text-xl font-semibold flex items-center gap-2">
-        <MapPin class="h-5 w-5 text-emerald-500" />
-        Alchemy Table Locations ({formatNumber(data.locations.length)})
-      </h2>
-      <div class="rounded-lg border overflow-x-auto">
+    <details class="border-t" id="locations">
+      <summary class="cursor-pointer py-4 text-lg font-semibold">
+        Alchemy tables ({formatNumber(data.locations.length)})
+      </summary><ScrollRegion label="Alchemy tables">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -210,18 +119,16 @@
             {/each}
           </tbody>
         </table>
-      </div>
-    </section>
+      </ScrollRegion>
+    </details>
   {/if}
 
   <!-- Quest Line -->
   {#if data.quests.length > 0}
-    <section class="space-y-4">
-      <h2 class="text-xl font-semibold flex items-center gap-2">
-        <ScrollIcon class="h-5 w-5 text-orange-500" />
-        Quest Line ({formatNumber(data.quests.length)})
-      </h2>
-      <div class="rounded-lg border overflow-x-auto">
+    <details class="border-t" id="quests">
+      <summary class="cursor-pointer py-4 text-lg font-semibold">
+        The Alchemist Apprentice ({formatNumber(data.quests.length)})
+      </summary><ScrollRegion label="The Alchemist Apprentice">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -246,6 +153,14 @@
                       {quest.name}
                     </a>
                     <QuestFlagBadges {quest} />
+                    {#each quest.starts as npc (npc.id)}<span class="text-sm">
+                        Start with <a
+                          class="reference-link"
+                          href="/npcs/{npc.id}"
+                        >
+                          {npc.name}
+                        </a>
+                      </span>{/each}
                   </div>
                 </td>
                 <td class="p-3">
@@ -353,250 +268,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
-    </section>
+      </ScrollRegion>
+    </details>
   {/if}
-
-  <!-- Calculator -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <CalculatorIcon class="h-5 w-5 text-cyan-500" />
-      Calculator
-    </h2>
-    <div
-      class="rounded-lg border p-3 flex flex-wrap items-center gap-x-6 gap-y-2"
-    >
-      <div class="flex items-center gap-3">
-        <label for="skill-slider" class="shrink-0">Alchemy Skill:</label>
-        <input
-          id="skill-slider"
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          bind:value={skillLevel}
-          class="w-32 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-        />
-        <span class="font-mono w-12">{skillLevel}%</span>
-      </div>
-      <div class="flex items-center gap-2 text-muted-foreground">
-        <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground">
-          {alchemySkillGainChancePercent(skillLevel).toFixed(0)}%
-        </span>
-        <span class="text-sm">(per success)</span>
-      </div>
-    </div>
-    <div class="rounded-lg border overflow-x-auto">
-      <div
-        class="grid whitespace-nowrap"
-        style="grid-template-columns: repeat(5, 1fr);"
-      >
-        <div class="bg-muted/50 p-3 font-medium">Tier</div>
-        <div class="bg-muted/50 p-3 font-medium">Success</div>
-        <div class="bg-muted/50 p-3 font-medium">Skill Gain</div>
-        <div class="bg-muted/50 p-3 font-medium text-right">XP</div>
-        <div class="bg-muted/50 p-3 font-medium text-right">Recipes</div>
-        {#each [0, 1, 2, 3, 4] as tier (tier)}
-          {@const successChance = alchemySuccessPercent(tier, skillLevel)}
-          {@const skillGain = alchemySkillGainRange(tier, skillLevel)}
-          {@const recipeCount = recipeCountMap.get(tier) ?? 0}
-          {@const xp = xpByTierMap.get(tier)}
-          <div class="p-3 font-medium border-t">{romanNumerals[tier]}</div>
-          <div class="p-3 border-t">
-            {#if successChance === 0}
-              <span class="text-muted-foreground">—</span>
-            {:else}
-              <span class="font-mono {getSuccessChanceColor(successChance)}">
-                {successChance.toFixed(0)}%
-              </span>
-            {/if}
-          </div>
-          <div class="p-3 border-t">
-            {#if skillGain}
-              <span class="font-mono">
-                {formatRange(
-                  `${skillGain.min.toFixed(2)}%`,
-                  `${skillGain.max.toFixed(2)}%`,
-                )}
-              </span>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
-          </div>
-          <div class="p-3 text-right border-t">
-            {#if xp}
-              <MechanicsLink section="experience">
-                {formatNumber(xp)}
-              </MechanicsLink>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
-          </div>
-          <div class="p-3 text-right border-t">{formatNumber(recipeCount)}</div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- Recipes Table -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <FlaskConical class="h-5 w-5 text-purple-500" />
-      Recipes ({recipeCountLabel})
-    </h2>
-    <div class="flex flex-wrap items-center gap-3">
-      <Input
-        type="search"
-        placeholder="Filter by name…"
-        bind:value={nameFilter}
-        class="max-w-xs"
-      />
-      {#if tiersPresent.length > 1}
-        <div class="flex flex-wrap items-center gap-1">
-          {#each tiersPresent as tier (tier)}
-            <button
-              type="button"
-              onclick={() => toggleTier(tier)}
-              aria-pressed={tierFilter.has(tier)}
-              class="rounded px-2 py-1 text-sm font-medium transition-colors {tierFilter.has(
-                tier,
-              )
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted/50 hover:bg-muted'}"
-            >
-              Tier {romanNumerals[tier] ?? tier}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </div>
-    <ScrollRegion label="Alchemy recipes" class="rounded-lg border">
-      <div
-        class="grid whitespace-nowrap"
-        style="grid-template-columns: 1fr 2fr 4fr 1fr 2fr;"
-      >
-        <div class="bg-muted/50 p-3 font-medium">Tier</div>
-        <div class="bg-muted/50 p-3 font-medium">Output</div>
-        <div class="bg-muted/50 p-3 font-medium">Ingredients</div>
-        <div class="bg-muted/50 p-3 font-medium">Success</div>
-        <div class="bg-muted/50 p-3 font-medium">Skill Gain</div>
-        {#each filteredRecipes as recipe (recipe.id)}
-          {@const successChance = alchemySuccessPercent(
-            recipe.level_required,
-            skillLevel,
-          )}
-          {@const skillGain = alchemySkillGainRange(
-            recipe.level_required,
-            skillLevel,
-          )}
-          {@const isExpanded = expandedRecipes.has(recipe.id)}
-          {@const canExpand = hasIngredients(recipe)}
-          <div class="contents" use:disclosureRow>
-            <div
-              class="p-3 border-t font-medium"
-              class:cursor-pointer={canExpand}
-            >
-              <div class="flex items-center gap-1">
-                {#if canExpand}
-                  <button
-                    type="button"
-                    data-disclosure
-                    onclick={() => toggleRecipe(recipe.id)}
-                    class="grid size-8 place-items-center rounded hover:bg-muted transition-colors"
-                    aria-label="{recipe.result_item_name} ingredients"
-                    aria-expanded={isExpanded}
-                  >
-                    {#if isExpanded}
-                      <ChevronDown class="h-4 w-4 text-muted-foreground" />
-                    {:else}
-                      <ChevronRight class="h-4 w-4 text-muted-foreground" />
-                    {/if}
-                  </button>
-                {:else}
-                  <span class="w-8"></span>
-                {/if}
-                {romanNumerals[recipe.level_required] ?? recipe.level_required}
-              </div>
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              <ItemLink
-                variant="reference"
-                fallback={Package}
-                itemId={recipe.result_item_id}
-                itemName={recipe.result_item_name}
-                tooltipHtml={recipe.result_tooltip_html}
-                imageAvailable={recipe.obtainabilityTree.visual_public_path}
-                quality={recipe.obtainabilityTree.quality}
-              />
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if recipe.obtainabilityTree.recipe?.materials}
-                <div class="flex gap-3">
-                  {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                    <span class="inline-flex items-center gap-1">
-                      <ItemLink
-                        variant="reference"
-                        fallback={Package}
-                        itemId={mat.item_id}
-                        itemName={mat.item_name}
-                        tooltipHtml={mat.tooltip_html}
-                        imageAvailable={mat.visual_public_path}
-                        quality={mat.quality}
-                      />
-                      <span class="text-muted-foreground">
-                        ×{formatNumber(mat.amount)}
-                      </span>
-                    </span>
-                  {/each}
-                </div>
-              {:else}
-                <span class="text-muted-foreground">—</span>
-              {/if}
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if successChance === 0}
-                <span class="text-muted-foreground">—</span>
-              {:else}
-                <span class="font-mono {getSuccessChanceColor(successChance)}">
-                  {successChance.toFixed(0)}%
-                </span>
-              {/if}
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if skillGain}
-                <span class="font-mono">
-                  {formatRange(
-                    `${skillGain.min.toFixed(2)}%`,
-                    `${skillGain.max.toFixed(2)}%`,
-                  )}
-                </span>
-              {:else}
-                <span class="text-muted-foreground">—</span>
-              {/if}
-            </div>
-          </div>
-          {#if isExpanded && canExpand}
-            <div class="bg-muted/20 p-4" style="grid-column: 1 / -1;">
-              <div class="text-muted-foreground mb-2">
-                How to Obtain Ingredients:
-              </div>
-              <div class="bg-background rounded-md p-3 border overflow-x-auto">
-                <ObtainabilityTree
-                  node={recipe.obtainabilityTree}
-                  defaultExpanded={true}
-                  hideRootLink={true}
-                />
-              </div>
-            </div>
-          {/if}
-        {/each}
-        {#if filteredRecipes.length === 0}
-          <div class="text-muted-foreground p-3" style="grid-column: 1 / -1;">
-            No recipes match your filters.
-          </div>
-        {/if}
-      </div>
-    </ScrollRegion>
-  </section>
 </div>
