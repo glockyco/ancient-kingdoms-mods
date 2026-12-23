@@ -4,16 +4,18 @@
 - [x] 1.2 The Exploring-only index override is removed. `website/src/routes/professions/+page.server.ts` reads the stored tracking denominator directly.
 - [ ] 1.3 Review the existing canonical gathering/chest consumption against acquisition's acceptance record during profession migration. Preserve applicable gold, primary/secondary quantities, conditions and probability events. Do not add a second field-preservation or source path.
 - [ ] 1.4 Review the existing recipe/provider consumption against acquisition's acceptance record during profession migration. Preserve all complete variants, native type classification and exact world/home memberships. Do not repair `CraftingRecipeExporter` independently or invent coordinates for home capabilities.
-- [ ] 1.5 Add a focused profession-count denormalizer under `build-pipeline/src/compendium/denormalizers/professions/` for counts needed by the route inventories; verify each stored total matches the corresponding source rows and does not override game completion rules.
-- [ ] 1.6 Introduce typed profession metadata queries in `website/src/lib/queries/professions.ts` and replace local metadata row interfaces in all thirteen route loaders and the index; verify database-backed query behavior and identical exported names, categories, and achievement links. Keep cited mechanics in `lib/data/professions/mechanics.ts`.
+- [ ] 1.5 Review inventory counts as the remaining routes migrate. Only add a denormalized total for an identified consumer that cannot use the canonical projection. Verify any stored total against its source rows and keep it separate from game completion rules.
+- [x] 1.6 Introduce typed profession metadata queries in `website/src/lib/queries/professions.ts` and replace local metadata row interfaces in all thirteen route loaders and the index; verify database-backed query behavior and identical exported names, categories, and achievement links. Keep cited mechanics in `lib/data/professions/mechanics.ts`.
 
 ## 2. Close the four-page validation gate
 
-- [ ] 2.1 Remove Slayer's static row truncation at `website/src/routes/professions/slayer/+page.svelte:544,558` without losing its hydrated 20-row page size; verify generated no-JavaScript HTML contains a target after row 20, every target in the current export, and its full mastery rule. Verify hydrated search and filters reach later targets.
-- [ ] 2.2 Reduce Fishing's bordered hero and metric strip at `website/src/routes/professions/fishing/+page.svelte:297-336` to the shared header and payoff; verify the first fishing fact fits within a 390×844 viewport and existing achievement navigation remains.
-- [ ] 2.3 Preserve Fishing's cast/bite/catch sequence, required rod, drop rates, and numeric calculator while replacing uniform panels with a curve and readable sections; verify one source-backed default numeric outcome against the page and its focused page-data test.
-- [ ] 2.4 Combine Fishing's food and potion uses, disclose secondary lower-tier fallback and trash pools, and link Cooking; verify every former row remains in static HTML and the disclosure is usable without JavaScript.
-- [ ] 2.5 Review Mining, Radiant Seeker, Slayer, and Fishing together at 1440×900 and 390×844, with and without JavaScript; verify first-fact placement, no page overflow, complete static inventories, hydrated default density, and all four payoff statements before starting the nine routes.
+See the [four-guide review](review.md) for measurements and interaction coverage.
+
+- [x] 2.1 Remove Slayer's static row truncation at `website/src/routes/professions/slayer/+page.svelte:544,558` without losing its hydrated 20-row page size; verify generated no-JavaScript HTML contains a target after row 20, every target in the current export, and its full mastery rule. Verify hydrated search and filters reach later targets.
+- [x] 2.2 Reduce Fishing's bordered hero and metric strip at `website/src/routes/professions/fishing/+page.svelte:297-336` to the shared header and payoff; verify the first fishing fact fits within a 390×844 viewport and existing achievement navigation remains.
+- [x] 2.3 Preserve Fishing's cast/bite/catch sequence, required rod, drop rates, and numeric calculator while replacing uniform panels with a curve and readable sections; verify one source-backed default numeric outcome against the page and its focused page-data test.
+- [x] 2.4 Combine Fishing's food and potion uses, disclose secondary lower-tier fallback and trash pools, and link Cooking; verify every former row remains in static HTML and the disclosure is usable without JavaScript.
+- [x] 2.5 Review Mining, Radiant Seeker, Slayer, and Fishing together at 1440×900 and 390×844, with and without JavaScript; verify first-fact placement, no page overflow, complete static inventories, hydrated default density, and all four payoff statements before starting the nine routes.
 
 ## 3. Migrate nine profession routes
 
@@ -36,4 +38,4 @@
 - [ ] 4.5 Verify all thirteen profession pages and `/professions` at 1440×900 and 390×844 in the actual browser. Confirm first fact within one mobile screen, no horizontal overflow, hydrated default within four desktop/six mobile screens, full inventories and calculator defaults without JavaScript, and readable text.
 - [ ] 4.6 Run relevant page-data and mechanics tests, citation checks, `pnpm check`, `pnpm lint`, and `pnpm build`; inspect generated HTML and source-backed claims. Do not duplicate the `lib/utils/mining.ts` and `treasureHunter` formula tests owned by `FormulaTests`.
 
-- [ ] 4.7 Include Mining as the reading-order reference. Verify Fishing controls retain their visible names, table scroll access and exact values after the design-system work. Keep the four-page acceptance gate ahead of the nine remaining migrations.
+- [x] 4.7 Include Mining as the reading-order reference. Verify Fishing controls retain their visible names, table scroll access and exact values after the design-system work. Keep the four-page acceptance gate ahead of the nine remaining migrations.
