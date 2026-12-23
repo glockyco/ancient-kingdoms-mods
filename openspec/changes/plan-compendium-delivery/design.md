@@ -33,7 +33,18 @@ P1 shipped on 21 December 2026. See the [release record](tasks.md) for productio
 
 Game 0.10.8.0, Steam build 27581459. Release #180 and the archived #178 work are in main. Historical measurements above describe their respective builds. Acquisition still owns the unobserved merchant transaction. Keep that evidence separate from P2.
 
-Follow the P2 table in order, starting at Professions. Integrate verified profession icons with the guides. Before pruning, compare cold and warm lookup times and transfer sizes on the same device, browser, export and routes. Review shared reads in the order below with each domain. P3 research can proceed independently, but character and route features still require the evidence in their own plans.
+The profession guides are implemented locally. The following usability queue takes precedence over unstarted expansion work. Keep historical release evidence above intact. Desktop is the primary audience. Test laptop and wide dark layouts first and retain touch, keyboard, light theme and static access.
+
+| Priority | Next outcome | Acceptance example |
+| --- | --- | --- |
+| P1.1 | [Responsive item details](../improve-entity-reading/tasks.md) and shared relationship rows | Find and map Bellflower without sideways scrolling. Preserve dense comparisons and source evidence. |
+| P1.2 | [Profession spacing and width](../improve-entity-reading/tasks.md) | Fishing timing and Herbalism steps use the available width with consistent section gaps across all guides. |
+| P1.3 | Zone overview and navigation | Reach Twilight Forest resources directly. Show complete names, zone preview, connections and sortable encounter lists. |
+| P1.4 | Monster encounters | Jump to Valaark mechanics, loot or spawns from the summary. Identify stats without hover. |
+| P2 | Shared headers and navigation, then mechanics, classes and mercenaries, NPCs, quests, skills and recipes, then home | Apply proven patterns per domain. Lead Experience with an interactive answer and disclose formulas. Resolve mobile wordmark truncation and repeated version text. |
+| P3 | Additional artwork, social previews and discovery metadata | Retain existing owners. Revisit character and gear pilots after entity journeys are usable. |
+
+Continue technical work in the table below alongside the relevant domain. Before pruning, compare cold and warm lookup times and transfer sizes on the same device, browser, export and routes. Review shared reads in the order below with each domain. P3 research can proceed independently, but character and route features still require the evidence in their own plans.
 
 ## P2 · Consolidate without changing answers
 

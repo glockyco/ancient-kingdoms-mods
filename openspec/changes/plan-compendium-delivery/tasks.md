@@ -44,3 +44,9 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 
 - [ ] During the next game update, compare changed game rules against all guide surfaces, search text, calculators and exported artwork. Record discrepancies and check the rendered result. Preserve the observed build for evidence that could not be reproduced.
 - [ ] Before and after storage changes record database and search bytes, time to usable detail and peak memory for cold and warm Items, Urzak and profession journeys. Keep device, cache state and dataset comparable.
+
+## Entity usability follow-up
+
+- [ ] Verify [item and profession journeys](../improve-entity-reading/tasks.md) on the integrated candidate.
+- [ ] Scope the Twilight Forest pilot, then boss navigation and accessible stats. Check desktop comparison and touch discovery separately.
+- [ ] Reconcile the remaining guide, reference and home work with the P2 domain migrations before starting the planning trials.
