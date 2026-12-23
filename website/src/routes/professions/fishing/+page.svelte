@@ -636,7 +636,6 @@
         ariaLabel="Spot success by Fishing skill and tier with the selected rod"
         skillLabel="Fishing"
         floor={rule.floor}
-        floorLabel="Below the fishing minimum"
       />
     {:else}
       <p class="mt-4 text-sm text-muted-foreground">

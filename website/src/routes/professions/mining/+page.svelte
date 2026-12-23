@@ -68,14 +68,6 @@
     ),
   );
 
-  // Source: server-scripts/GatherItem.cs:OnInteractServer — the skill above which
-  // each tier stops granting mastery, paired with the tiers it silences.
-  const NO_GAIN_BANDS = [
-    { from: 0.25, label: "I" },
-    { from: 0.5, label: formatRange("I", "II") },
-    { from: 0.75, label: formatRange("I", "III") },
-  ];
-
   const curveSeries = $derived(
     data.ores.map((ore) => ({
       id: ore.id,
@@ -273,11 +265,10 @@
           pickaxe.mining_success_bonus * 100
         ).toFixed(0)}% more.
       {/each}
-      In the shaded bands, the node still gives ore and <MechanicsLink
-        section="experience#gathering-xp"
-      >
+      Tiers I, II and III stop granting skill above 25%, 50% and 75% Mining respectively.
+      You still get ore and <MechanicsLink section="experience#gathering-xp">
         experience
-      </MechanicsLink>, but no more Mining skill.
+      </MechanicsLink>.
     </p>
 
     <div class="space-y-5 rounded-lg border p-4 md:p-5">
@@ -338,9 +329,7 @@
         ariaLabel="Mining success chance against skill, one line per ore tier"
         skillLabel="Mining Skill"
         floor={MINING_SUCCESS_FLOOR}
-        floorLabel="You Cannot Mine Below Here"
         unavailableLabel="Cannot Mine"
-        noGainBands={NO_GAIN_BANDS}
       />
 
       <p class="text-pretty text-sm text-muted-foreground">
