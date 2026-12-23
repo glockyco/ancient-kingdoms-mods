@@ -5,6 +5,9 @@
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -16,6 +19,7 @@
     formatGatheringRespawn,
     formatNumber,
     formatRange,
+    formatPercent,
   } from "#lib/utils/format.ts";
   import {
     DWARF_STARTING_MINING_PERCENT,
@@ -31,7 +35,7 @@
   let { data } = $props();
 
   let skillLevel = $state(0);
-  let pickaxeQuality = $state(0);
+  let pickaxeIndex = $state(0);
 
   const ROMAN = ["I", "II", "III", "IV", "V"];
 
@@ -45,10 +49,9 @@
     { id: "uses", label: "What Ore Is For" },
   ];
 
-  const bestPickaxe = $derived(
-    data.pickaxes.find((p) => p.quality === pickaxeQuality) ?? null,
-  );
-  const pickaxeBonus = $derived(bestPickaxe?.mining_success_bonus ?? 0);
+  const selectedPickaxe = $derived(data.pickaxes[pickaxeIndex]);
+  const pickaxeQuality = $derived(selectedPickaxe?.quality ?? 0);
+  const pickaxeBonus = $derived(selectedPickaxe?.mining_success_bonus ?? 0);
   const topPickaxe = $derived(data.pickaxes.at(-1) ?? null);
   const bonusPickaxes = $derived(
     data.pickaxes.filter((p) => p.mining_success_bonus > 0),
@@ -81,7 +84,9 @@
         ),
       // Source: server-scripts/GatherItem.cs:607-615 — no tier grants skill at the cap.
       isEffortlessAt: (skillPercent: number) =>
-        skillPercent >= 100 || isMiningEffortless(ore.tier, skillPercent),
+        skillPercent >= 100 ||
+        skillPercent >= 100 ||
+        isMiningEffortless(ore.tier, skillPercent),
     })),
   );
 
@@ -271,58 +276,48 @@
       </MechanicsLink>.
     </p>
 
-    <div class="space-y-5 rounded-lg border p-4 md:p-5">
-      <div class="flex flex-wrap gap-x-8 gap-y-4">
-        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
-          <label
-            for="skill"
-            class="text-sm uppercase tracking-wider text-muted-foreground"
-          >
-            Mining Skill
-          </label>
-          <input
-            id="skill"
-            type="range"
-            min="0"
-            max="100"
-            bind:value={skillLevel}
-            class="w-44 max-w-full accent-amber-500"
-          />
-          <output class="w-14 text-lg font-semibold tabular-nums">
-            {skillLevel}%
-          </output>
-        </div>
-        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
-          <label
-            for="pickaxe"
-            class="text-sm uppercase tracking-wider text-muted-foreground"
-          >
-            Pickaxe
-          </label>
-          <input
+    <ProfessionCalculator
+      title="Mining setup"
+      reset={() => {
+        skillLevel = 0;
+        pickaxeIndex = 0;
+      }}
+    >
+      {#snippet controls()}
+        <SkillControl id="skill" label="Mining skill" bind:value={skillLevel} />
+        <label class="js-only block space-y-2 text-sm">
+          Pickaxe
+          <select
             id="pickaxe"
-            type="range"
-            min="0"
-            max={data.pickaxes.length - 1}
-            bind:value={pickaxeQuality}
-            class="w-32 max-w-full accent-amber-500"
-          />
-          <output class="text-sm font-medium">
-            {#if bestPickaxe}
-              <ItemLink
-                itemId={bestPickaxe.id}
-                itemName={bestPickaxe.name}
-                quality={bestPickaxe.quality}
-                tooltipHtml={bestPickaxe.tooltip_html}
-                imageAvailable={data.itemIconPaths[bestPickaxe.id]}
-              />
-            {:else}
-              Quality {pickaxeQuality}
-            {/if}
-          </output>
-        </div>
-      </div>
-
+            class="block h-11 w-full rounded-md border bg-background px-3 text-base"
+            bind:value={pickaxeIndex}
+          >
+            {#each data.pickaxes as tool, i (tool.id)}<option value={i}>
+                {tool.name}
+              </option>{/each}
+          </select>
+        </label>
+        <noscript><p>{selectedPickaxe?.name}</p></noscript>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+          You need at least {formatPercent(MINING_SUCCESS_FLOOR, {
+            decimals: 0,
+          })} success to mine an ore. {#if pickaxeBonus > 0}This pickaxe adds {formatPercent(
+              pickaxeBonus,
+              { decimals: 1 },
+            )} success on every tier in addition to its quality bonus.{/if}
+        </p>
+        <!-- Source: server-scripts/GatherItem.cs:607-616 — successful mines can increase skill below the cap; gain chance is 0.95 − 0.6 × miningLevel², and the amount is Random.Range(1, 4) divided by success chance × 1000. -->
+        <p class="text-pretty text-sm text-muted-foreground">
+          Dwarves start at
+          {DWARF_STARTING_MINING_PERCENT}%. Every other race starts at 0%.
+        </p>
+      {/snippet}
+      <CalculatorResults
+        label="Mineable ores"
+        value={mineableTiers.length + " / " + data.ores.length}
+        secondaryLabel="Still grant skill"
+        secondaryValue={formatNumber(payingTiers.length)}
+      />
       <MasteryCurve
         series={curveSeries}
         {skillLevel}
@@ -332,33 +327,13 @@
         unavailableLabel="Cannot Mine"
       />
 
-      <p class="text-pretty text-sm text-muted-foreground">
-        With {bestPickaxe?.name ?? `a quality-${pickaxeQuality} pickaxe`} at {skillLevel}%,
-        you can try {formatNumber(mineableTiers.length)} of {formatNumber(
-          data.ores.length,
-        )} ores.
-        {#if payingTiers.length === 0}
-          None of them gives Mining skill.
-        {:else}
-          {formatNumber(payingTiers.length)}
-          of them still {payingTiers.length === 1 ? "gives" : "give"} Mining skill,
-          at {gainChance.toFixed(0)}% for each success.
-        {/if}
-        The dashed lines show what you cannot mine.
+      <p class="mt-3 text-sm leading-relaxed">
+        {#if payingTiers.length}Each successful attempt on eligible ore has a {Number(
+            gainChance.toFixed(2),
+          )}% chance to increase Mining.{:else}None of these ores can increase
+          your skill.{/if} Dashed lines show ores below the mining minimum.
       </p>
-
-      <!-- Source: server-scripts/GatherItem.cs:607-616 — successful mines can increase skill below the cap; gain chance is 0.95 − 0.6 × miningLevel², and the amount is Random.Range(1, 4) divided by success chance × 1000. -->
-      <p class="text-pretty text-sm text-muted-foreground">
-        Mining is a value from 0% to 100% and has no experience bar. When mining
-        can increase skill, the chance is {miningSkillGainChancePercent(
-          0,
-        ).toFixed(0)}% at 0% Mining and {miningSkillGainChancePercent(
-          50,
-        ).toFixed(0)}% at 50%. At 100%, Mining cannot increase further. Dwarves
-        start at
-        {DWARF_STARTING_MINING_PERCENT}%. Every other race starts at 0%.
-      </p>
-    </div>
+    </ProfessionCalculator>
   </section>
 
   <section id="ores" class="space-y-4">

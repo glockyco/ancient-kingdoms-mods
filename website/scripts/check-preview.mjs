@@ -219,6 +219,39 @@ try {
     }
   });
 
+  await check(
+    "Gathering tools and skill caps update the results and reset",
+    async (page) => {
+      for (const [route, selector] of [
+        ["mining", "#calculator"],
+        ["radiant_seeker", "#chance"],
+      ]) {
+        await page.goto("/professions/" + route);
+        await page.waitForFunction(() => window.__sitebooted);
+        const section = page.locator(selector);
+        const slider = section.getByRole("slider");
+        const results = section.locator("dl");
+        const initial = await results.innerText();
+        if (route === "mining") {
+          const tool = section.getByRole("combobox");
+          await tool.selectOption({
+            index: (await tool.locator("option").count()) - 1,
+          });
+          assert.notEqual(await results.innerText(), initial);
+        } else {
+          assert.match(initial, /87\.5%/);
+        }
+        await slider.press("End");
+        assert.equal(
+          await results.locator("dd").last().innerText(),
+          route === "mining" ? "0" : "0%",
+        );
+        await section.getByRole("button", { name: "Reset" }).tap();
+        assert.equal(await results.innerText(), initial);
+      }
+    },
+  );
+
   async function interrupt(page, path, requestPattern, checkFallback) {
     let fail = true;
     let attempts = 0;

@@ -12,12 +12,15 @@
   import MapLink from "#lib/components/MapLink.svelte";
   import Fish from "@lucide/svelte/icons/fish";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import {
     PROFESSION_MECHANICS,
     rawTierSuccessChance,
   } from "#lib/data/professions/mechanics.ts";
-  import CalculatorIcon from "@lucide/svelte/icons/calculator";
+
   import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
@@ -411,7 +414,6 @@
 
   <section id="calculator" class="space-y-3">
     <div class="flex items-center gap-2">
-      <CalculatorIcon class="h-5 w-5 text-cyan-500" />
       <h2 class="text-xl font-semibold">Fishing Calculator</h2>
     </div>
 
@@ -421,222 +423,236 @@
       )} spots with your chosen rod.
     </p>
     {#if selectedSpot}
-      <div class="mt-4 grid gap-4">
-        <label class="flex items-center gap-3">
-          <span class="shrink-0 text-sm font-medium">Fishing Skill</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
+      <ProfessionCalculator
+        title="Fishing setup"
+        reset={() => {
+          skillLevel = 0;
+          selectSpot(0);
+          selectRod(0);
+          selectedCostumeIds.clear();
+        }}
+      >
+        {#snippet controls()}
+          <SkillControl
+            label="Fishing skill"
+            id="fishing-skill"
             bind:value={skillLevel}
-            class="min-w-0 flex-1"
           />
-          <span class="w-12 shrink-0 text-right text-sm text-muted-foreground">
-            {skillLevel}%
-          </span>
-        </label>
-
-        <SteppedSelect
-          id="fishing-spot-selection"
-          label="Fishing spot"
-          bind:value={selectedSpotId}
-          index={selectedSpotIndex}
-          count={data.spots.length}
-          onselectindex={selectSpot}
-        >
-          {#each data.spots as spot, index (spot.id)}
-            <option value={spot.id}>
-              Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
-              {formatZoneList(spot.zones)}
-            </option>
-          {/each}
-        </SteppedSelect>
-        {#if data.rods.length > 0}
-          <SteppedSelect
-            label="Fishing rod"
-            bind:value={selectedRodId}
-            index={selectedRodIndex}
-            count={data.rods.length}
-            onselectindex={selectRod}
-          >
-            {#each data.rods as rod (rod.item_id)}
-              <option value={rod.item_id}>
-                {rod.item_name}
-              </option>
-            {/each}
-          </SteppedSelect>
-        {:else}
-          <p class="text-sm text-muted-foreground">
-            No fishing rods are listed.
-          </p>
-        {/if}
-        <div>
-          <div
-            class="grid gap-2 rounded-md border bg-background p-2 sm:grid-cols-3"
-          >
-            {#each data.costumePieces as piece (piece.item_id)}
-              <div
-                class="flex min-h-10 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 transition-colors hover:border-cyan-500/30 hover:bg-cyan-500/10"
-              >
-                <input
-                  type="checkbox"
-                  aria-label={piece.item_name}
-                  checked={selectedCostumeIds.has(piece.item_id)}
-                  onchange={(event) =>
-                    toggleCostume(
-                      piece.item_id,
-                      (event.currentTarget as HTMLInputElement).checked,
-                    )}
-                  class="h-4 w-4 rounded border-border accent-primary"
-                />
-                <ItemLink
-                  variant="reference"
-                  fallback={Package}
-                  itemId={piece.item_id}
-                  itemName={piece.item_name}
-                  quality={piece.quality}
-                  tooltipHtml={piece.tooltip_html}
-                  imageAvailable={data.itemIconPaths[piece.item_id]}
-                  colorClass={getQualityTextColorClass(piece.quality)}
-                />
-              </div>
-            {/each}
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 grid grid-cols-2 gap-3 border-y py-4 lg:grid-cols-3">
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">Spot success</div>
-          <div class="text-lg font-semibold tabular-nums">
-            {formatPercent(selectedSpotSuccessChance)}
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">
-            XP per successful roll
-          </div>
-          <div class="text-lg font-semibold tabular-nums">
-            {formatNumber(fishingExperienceForTier(selectedSpot.level))}
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">Skill gain chance</div>
-          <div class="text-lg font-semibold tabular-nums">
-            {formatPercent(selectedSpotSuccessChance * masteryGainChance)}
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">Skill per gain</div>
-          <div class="text-lg font-semibold tabular-nums">
-            {#if !selectedSpotSuccessChance}<span class="text-base">
-                Below the spot minimum
-              </span>{:else if masteryGainChance > 0}
-              {formatRange(
-                `${masteryGainRange.min.toFixed(2)}%`,
-                `${masteryGainRange.max.toFixed(2)}%`,
-              )}
-            {:else if skillLevel >= 100}
-              <span class="text-base">No further skill gain</span>
-            {:else}
-              <span class="text-base">No skill gain at this spot</span>
-            {/if}
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">Click Window</div>
-          <div class="text-lg font-semibold tabular-nums">
-            {fishingClickWindowSeconds(selectedSpot.level).toFixed(2)}s
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm text-muted-foreground">Cast Delay</div>
-          <div class="text-lg font-semibold tabular-nums">
-            {formatRange(`${castDelay.min}s`, `${castDelay.max}s`)}
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 overflow-hidden rounded-lg border">
-        <ScrollRegion label="Outcomes per cast">
-          <table class="w-full whitespace-nowrap">
-            <thead class="bg-muted/50">
-              <tr>
-                <th class="p-3 text-left font-medium">Outcome</th>
-                <th class="p-3 text-right font-medium">
-                  Chance per timed cast
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each outcomeSummaryRows as row (row.label)}
-                <tr class="border-t hover:bg-muted/25">
-                  <td class="p-3">{row.label}</td>
-                  <td class="p-3 text-right font-mono">
-                    {formatPercent(row.chance)}
-                  </td>
-                </tr>
+          <div class="js-only space-y-4">
+            <SteppedSelect
+              id="fishing-spot-selection"
+              label="Fishing spot"
+              bind:value={selectedSpotId}
+              index={selectedSpotIndex}
+              count={data.spots.length}
+              onselectindex={selectSpot}
+            >
+              {#each data.spots as spot, index (spot.id)}
+                <option value={spot.id}>
+                  Spot {index + 1}: {spot.name} ({formatTier(spot.level)}) —
+                  {formatZoneList(spot.zones)}
+                </option>
               {/each}
-            </tbody>
-          </table>
-        </ScrollRegion>
-      </div>
-
-      <details class="border-b py-2">
-        <summary class="cursor-pointer py-2 font-medium">
-          Detailed fish chances
-        </summary>
-        <div class="mt-3 overflow-hidden rounded-lg border">
-          <ScrollRegion label="Fish chances">
-            <table class="w-full whitespace-nowrap">
-              <thead class="bg-muted/50">
-                <tr>
-                  <th class="p-3 text-left font-medium">Fish</th>
-                  <th class="p-3 text-left font-medium">Source</th>
-                  <th class="p-3 text-right font-medium">
-                    Chance per timed cast
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each detailFishRows as row (row.itemId)}
-                  <tr class="border-t hover:bg-muted/25">
-                    <td class="p-3">
-                      <ItemLink
-                        variant="reference"
-                        fallback={Package}
-                        itemId={row.itemId ?? ""}
-                        itemName={row.label}
-                        quality={row.quality ?? undefined}
-                        tooltipHtml={row.tooltipHtml}
-                        imageAvailable={row.itemId
-                          ? data.itemIconPaths[row.itemId]
-                          : null}
-                        colorClass={getQualityTextColorClass(row.quality ?? 0)}
-                      />
-                    </td>
-                    <td class="p-3 text-sm text-muted-foreground">
-                      {row.note}
-                    </td>
-                    <td class="p-3 text-right font-mono">
-                      {formatPercent(row.chance)}
-                    </td>
-                  </tr>
+            </SteppedSelect>
+            <p class="text-sm text-muted-foreground" aria-live="polite">
+              {formatTier(selectedSpot.level)} · {formatZoneList(
+                selectedSpot.zones,
+              )}
+            </p>
+            {#if data.rods.length > 0}
+              <SteppedSelect
+                label="Fishing rod"
+                bind:value={selectedRodId}
+                index={selectedRodIndex}
+                count={data.rods.length}
+                onselectindex={selectRod}
+              >
+                {#each data.rods as rod (rod.item_id)}
+                  <option value={rod.item_id}>
+                    {rod.item_name}
+                  </option>
                 {/each}
-              </tbody>
-            </table>
-          </ScrollRegion>
-        </div>
-      </details>
-      <h3 class="pt-3 font-semibold">Spot success by Fishing skill</h3>
-      <MasteryCurve
-        series={curves}
-        {skillLevel}
-        ariaLabel="Spot success by Fishing skill and tier with the selected rod"
-        skillLabel="Fishing"
-        floor={rule.floor}
-      />
+              </SteppedSelect>
+            {:else}
+              <p class="text-sm text-muted-foreground">
+                No fishing rods are listed.
+              </p>
+            {/if}
+            <div>
+              <div class="grid gap-2 rounded-md border bg-background p-2">
+                {#each data.costumePieces as piece (piece.item_id)}
+                  <div
+                    class="flex min-h-10 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 transition-colors hover:border-border hover:bg-muted"
+                  >
+                    <input
+                      type="checkbox"
+                      aria-label={piece.item_name}
+                      checked={selectedCostumeIds.has(piece.item_id)}
+                      onchange={(event) =>
+                        toggleCostume(
+                          piece.item_id,
+                          (event.currentTarget as HTMLInputElement).checked,
+                        )}
+                      class="size-6 shrink-0 cursor-pointer accent-amber-600 dark:accent-amber-400"
+                    />
+                    <ItemLink
+                      variant="reference"
+                      fallback={Package}
+                      itemId={piece.item_id}
+                      itemName={piece.item_name}
+                      quality={piece.quality}
+                      tooltipHtml={piece.tooltip_html}
+                      imageAvailable={data.itemIconPaths[piece.item_id]}
+                      colorClass={getQualityTextColorClass(piece.quality)}
+                    />
+                  </div>
+                {/each}
+              </div>
+            </div>
+          </div>
+          <noscript>
+            <p class="text-sm">
+              {selectedSpot.name} · {formatTier(selectedSpot.level)} · {data
+                .rods[0]?.item_name} · No costume
+            </p>
+          </noscript>
+        {/snippet}
+        <CalculatorResults
+          label="Spot success"
+          value={formatPercent(selectedSpotSuccessChance)}
+          secondaryLabel="Skill gain chance"
+          secondaryValue={formatPercent(
+            selectedSpotSuccessChance * masteryGainChance,
+          )}
+        />
+        <MasteryCurve
+          series={curves}
+          {skillLevel}
+          ariaLabel="Spot success by Fishing skill and tier with the selected rod"
+          skillLabel="Fishing skill"
+          floor={rule.floor}
+        />
+
+        <p class="mt-2 text-sm text-muted-foreground">
+          Dashed lines fall below the fishing minimum.
+        </p>
+        {#snippet extra()}
+          <div
+            class="grid grid-cols-2 gap-4 border-t p-5 md:grid-cols-4 lg:px-7"
+          >
+            <div class="min-w-0">
+              <div class="text-sm text-muted-foreground">
+                XP per successful roll
+              </div>
+              <div class="text-lg font-semibold tabular-nums">
+                {formatNumber(fishingExperienceForTier(selectedSpot.level))}
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm text-muted-foreground">Skill per gain</div>
+              <div class="text-lg font-semibold tabular-nums">
+                {#if !selectedSpotSuccessChance}<span class="text-base">
+                    Below the spot minimum
+                  </span>{:else if masteryGainChance > 0}
+                  {formatRange(
+                    `${masteryGainRange.min.toFixed(2)}%`,
+                    `${masteryGainRange.max.toFixed(2)}%`,
+                  )}
+                {:else if skillLevel >= 100}
+                  <span class="text-base">No further skill gain</span>
+                {:else}
+                  <span class="text-base">No skill gain at this spot</span>
+                {/if}
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm text-muted-foreground">Click Window</div>
+              <div class="text-lg font-semibold tabular-nums">
+                {fishingClickWindowSeconds(selectedSpot.level).toFixed(2)}s
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm text-muted-foreground">Cast Delay</div>
+              <div class="text-lg font-semibold tabular-nums">
+                {formatRange(`${castDelay.min}s`, `${castDelay.max}s`)}
+              </div>
+            </div>
+          </div>
+          <div class="overflow-hidden border-t text-sm">
+            <ScrollRegion label="Outcomes per cast">
+              <table class="w-full">
+                <thead class="bg-muted/50">
+                  <tr>
+                    <th class="p-3 text-left font-medium">Outcome</th>
+                    <th class="p-3 text-right font-medium">
+                      Chance per timed cast
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each outcomeSummaryRows as row (row.label)}
+                    <tr class="border-t hover:bg-muted/25">
+                      <td class="p-3">{row.label}</td>
+                      <td class="p-3 text-right font-mono">
+                        {formatPercent(row.chance)}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </ScrollRegion>
+          </div>
+
+          <details class="border-t px-5 py-2 text-sm lg:px-7">
+            <summary class="cursor-pointer py-2 font-medium">
+              Detailed fish chances
+            </summary>
+            <div class="mt-3 overflow-hidden rounded-lg border">
+              <ScrollRegion label="Fish chances">
+                <table class="w-full whitespace-nowrap">
+                  <thead class="bg-muted/50">
+                    <tr>
+                      <th class="p-3 text-left font-medium">Fish</th>
+                      <th class="p-3 text-left font-medium">Source</th>
+                      <th class="p-3 text-right font-medium">
+                        Chance per timed cast
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each detailFishRows as row (row.itemId)}
+                      <tr class="border-t hover:bg-muted/25">
+                        <td class="p-3">
+                          <ItemLink
+                            variant="reference"
+                            fallback={Package}
+                            itemId={row.itemId ?? ""}
+                            itemName={row.label}
+                            quality={row.quality ?? undefined}
+                            tooltipHtml={row.tooltipHtml}
+                            imageAvailable={row.itemId
+                              ? data.itemIconPaths[row.itemId]
+                              : null}
+                            colorClass={getQualityTextColorClass(
+                              row.quality ?? 0,
+                            )}
+                          />
+                        </td>
+                        <td class="p-3 text-sm text-muted-foreground">
+                          {row.note}
+                        </td>
+                        <td class="p-3 text-right font-mono">
+                          {formatPercent(row.chance)}
+                        </td>
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </ScrollRegion>
+            </div>
+          </details>
+        {/snippet}
+      </ProfessionCalculator>
     {:else}
       <p class="mt-4 text-sm text-muted-foreground">
         No fishing spots are listed.

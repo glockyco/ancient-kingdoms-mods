@@ -1,10 +1,13 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
-  import { formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber, formatPercent } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import {
@@ -147,27 +150,29 @@
       You can gather sparks at any Radiant Seeker skill.
     </p>
 
-    <div class="space-y-5 rounded-lg border p-4 md:p-5">
-      <div class="flex flex-wrap items-baseline gap-3">
-        <label
-          for="radiant-skill"
-          class="text-sm uppercase tracking-wider text-muted-foreground"
-        >
-          Radiant Seeker Skill
-        </label>
-        <input
+    <ProfessionCalculator
+      title="Spark gathering"
+      reset={() => (skillLevel = mechanics.startingBonus.percent)}
+    >
+      {#snippet controls()}
+        <SkillControl
           id="radiant-skill"
-          type="range"
-          min="0"
-          max={mechanics.capPercent}
+          label="Radiant Seeker skill"
           bind:value={skillLevel}
-          class="w-44 accent-yellow-500"
+          max={mechanics.capPercent}
         />
-        <output class="w-14 text-lg font-semibold tabular-nums">
-          {skillLevel}%
-        </output>
-      </div>
-
+        <!-- Source: server-scripts/Database.cs:CharacterCreate -->
+        <p class="text-pretty text-sm text-muted-foreground">
+          Fire Goblins start with {mechanics.startingBonus.percent}% Radiant
+          Seeker. Every other race starts at 0%.
+        </p>
+      {/snippet}
+      <CalculatorResults
+        label="Aether chance"
+        value={(aetherChance * 100).toFixed(1) + "%"}
+        secondaryLabel="Skill gain chance"
+        secondaryValue={formatPercent(gainChance, { decimals: 1 })}
+      />
       <MasteryCurve
         series={curveSeries}
         {skillLevel}
@@ -177,27 +182,11 @@
         yTicks={[0, 0.1, 0.2, 0.3]}
       />
 
-      <p class="text-pretty text-sm text-muted-foreground">
-        At {skillLevel}% skill, each spark has a
-        <strong class="font-semibold text-foreground">
-          {(aetherChance * 100).toFixed(1)}% chance
-        </strong>
-        to give Radiant Aether.
-        {#if skillLevel < mechanics.capPercent}
-          The chance to add 0.10% to 0.30% Radiant Seeker skill from a spark is {(
-            gainChance * 100
-          ).toFixed(0)}%.
-        {:else}
-          Your Radiant Seeker skill is at the cap.
-        {/if}
+      <p class="mt-4 text-sm leading-relaxed">
+        {#if skillLevel < mechanics.capPercent}Each skill gain adds 0.10% to
+          0.30% Radiant Seeker.{:else}Your Radiant Seeker skill is at the cap.{/if}
       </p>
-
-      <!-- Source: server-scripts/Database.cs:CharacterCreate -->
-      <p class="text-pretty text-sm text-muted-foreground">
-        Fire Goblins start with {mechanics.startingBonus.percent}% Radiant
-        Seeker. Every other race starts at 0%.
-      </p>
-    </div>
+    </ProfessionCalculator>
   </section>
 
   <section id="locations" class="space-y-4">
