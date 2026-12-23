@@ -40,4 +40,12 @@ Checked against the same export. Use the existing acquisition model and recipe d
 
 On the local production build, all 13 guide URLs and the index returned 200 and had descriptions. Tested dark Chromium at 390×844 and 1440×900, both with and without JavaScript. No document overflow in 56 visits. The longest hydrated guide measured 5.76 phone screens (Treasure Hunter) and 3.70 desktop screens (Herbalism). The lowest first section heading was at 563 px on mobile. Clicked both directions between Fishing and Cooking, and between Herbalism and Alchemy. Also sampled the new guides at 360×800 in light mode and 768×1024 in dark mode during development.
 
-The website suite passed 1,770 tests. Project checks, lint, citation validation and the production build passed. Combat and Inventory still need their separate reading-order pass.
+The website suite passed 1,770 tests. Project checks, lint, citation validation and the production build passed.
+
+## Combat, Inventory and guide openings
+
+The mechanics index already omitted the old density warning. Combat now links directly to the hit sequence, starting formulas, mitigation and critical hits. The five stages preserve the 16 ordered steps and the worked example. All 18 attack and weapon rules remain visible as grouped definitions, with terms above values on narrow screens.
+
+Inventory compares separate storage limits. The current six different 14-slot bags and three 12-slot bags add 120 slots to the base 24. The in-game cap on extra space is 121. The ten bank tabs provide 300 slots and the eight distinct chest sections provide 560. The bank planner charges only for new tabs. Going from two to four costs 3,000 gold and adds 60 slots. The complete price table is available without scripts.
+
+Checked Chromium at 390×844, 840×900 and 1440×900 in dark mode and 320×740 in light mode. Verified both mechanics pages and all thirteen guides at phone and desktop sizes with scripts disabled as well. Tested direct fragments, repeated navigation to collapsed inventories, the Combat effect picker, keyboard scrolling, return links and the bank planner. Without scripts, native disclosures can be opened manually after following a link. The gathering guides share their step layout and Fishing shows each tier’s bite window.
