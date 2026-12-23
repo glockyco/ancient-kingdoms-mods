@@ -24,7 +24,11 @@
   let { children } = $props();
 
   function revealSection() {
-    const target = document.querySelector(":target");
+    // On a direct visit the router can finish before the browser sets :target.
+    const fragment = window.location.hash.slice(1);
+    if (!fragment) return;
+    const target =
+      document.getElementById(fragment) ?? document.querySelector(":target");
     if (target instanceof HTMLDetailsElement) target.open = true;
   }
   afterNavigate(revealSection);
