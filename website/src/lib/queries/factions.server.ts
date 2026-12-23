@@ -1,6 +1,17 @@
 import { query, queryOne } from "#lib/db.server.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
-import type { ReputationTier } from "#lib/utils/reputation.ts";
+import {
+  questReputationGain,
+  type ReputationTier,
+} from "#lib/utils/reputation.ts";
+
+// Source: server-scripts/PlayerQuests.cs:773-776 — ordinary hand-ins credit the starting NPC's faction.
+const questGivers = `FROM quests q
+ JOIN npc_quest_memberships o ON o.quest_id=q.id AND o.role='offer'
+ JOIN npcs giver ON giver.id=o.npc_id
+ WHERE q.is_adventurer_quest=0 AND q.level_recommended>0
+ AND EXISTS (SELECT 1 FROM acquisition_quest_details d JOIN acquisition_methods a ON a.id=d.id
+ WHERE d.quest_id=q.id AND d.phase='complete' AND a.rooted=1)`;
 
 export interface FactionListView {
   id: string;
@@ -143,8 +154,8 @@ export function getFactionsList(): FactionListView[] {
        FROM acquisition_kill_details d
        JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
        JOIN monsters m ON m.id = d.monster_id AND m.is_dummy = 0
-       JOIN acquisition_faction_effects e ON e.method_id = am.id
-       WHERE e.faction_id = f.id AND e.delta > 0) AS monster_source_count,
+       JOIN json_each(m.improve_faction) benefit
+       WHERE benefit.value = f.name) AS monster_source_count,
       (SELECT COUNT(*) FROM npcs n
        WHERE n.invincible = 0
          AND EXISTS (SELECT 1 FROM json_each(n.improve_faction) je
@@ -154,11 +165,8 @@ export function getFactionsList(): FactionListView[] {
        JOIN acquisition_methods am ON am.id = p.method_id AND am.rooted = 1
        JOIN acquisition_faction_effects e ON e.method_id = am.id
        WHERE e.faction_id = f.id AND e.delta > 0) AS chest_source_count,
-      (SELECT COUNT(DISTINCT d.quest_id)
-       FROM acquisition_quest_details d
-       JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
-       JOIN acquisition_faction_effects e ON e.method_id = am.id
-       WHERE d.phase = 'complete' AND e.faction_id = f.id AND e.delta > 0) AS quest_source_count,
+      (SELECT COUNT(DISTINCT q.id) ${questGivers}
+       AND giver.faction = f.name) AS quest_source_count,
       (SELECT COUNT(*) FROM houses h WHERE h.faction_id = f.name) AS house_count,
       (SELECT COUNT(DISTINCT i.id) FROM items i
          JOIN acquisition_vendor_details v ON v.offered_item_id = i.id
@@ -214,7 +222,8 @@ function getMonsters(
   factionName: string,
   direction: "improve" | "decrease",
 ): FactionMonsterRow[] {
-  const comparison = direction === "improve" ? "e.delta > 0" : "e.delta < 0";
+  const column =
+    direction === "improve" ? "improve_faction" : "decrease_faction";
   return query<RawMonsterRow>(
     `SELECT m.id, m.name, va.public_path AS visual_public_path,
             m.level_min, m.level_max, m.health,
@@ -226,9 +235,8 @@ function getMonsters(
      WHERE m.is_dummy = 0 AND EXISTS (
        SELECT 1 FROM acquisition_kill_details d
        JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
-       JOIN acquisition_faction_effects e ON e.method_id = am.id
-       JOIN factions f ON f.id = e.faction_id
-       WHERE d.monster_id = m.id AND f.name = ? AND ${comparison}
+       JOIN json_each(m.${column}) effect
+       WHERE d.monster_id = m.id AND effect.value = ?
      )
      ORDER BY m.level_max DESC, m.name`,
     [factionName],
@@ -327,17 +335,15 @@ export function getFactionDetail(id: string): FactionDetail | null {
     [name],
   );
 
-  const questGrants = query<FactionQuestGrantRow>(
-    `SELECT DISTINCT q.id, q.name, q.level_recommended, q.veteran_level_recommended, e.delta AS gain
-     FROM quests q
-     JOIN acquisition_quest_details d ON d.quest_id = q.id AND d.phase = 'complete'
-     JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
-     JOIN acquisition_faction_effects e ON e.method_id = am.id
-     JOIN factions f ON f.id = e.faction_id
-     WHERE f.name = ? AND e.delta > 0
+  const questGrants = query<Omit<FactionQuestGrantRow, "gain">>(
+    `SELECT DISTINCT q.id, q.name, q.level_recommended, q.veteran_level_recommended
+     ${questGivers} AND giver.faction = ?
      ORDER BY q.level_recommended, q.veteran_level_recommended, q.name`,
     [name],
-  );
+  ).map((row) => ({
+    ...row,
+    gain: questReputationGain(row.level_recommended),
+  }));
 
   // Source: server-scripts/RegionalEvents.cs:GrantInvasionReputation — a successful defense raises the invasion's reward faction.
   const invasionGrants = query<FactionInvasionGrantRow>(
