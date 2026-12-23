@@ -3,13 +3,11 @@
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
+  import SlayerCalculator from "./SlayerCalculator.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import Calculation from "#lib/components/Calculation.svelte";
-  import { slayerMasteryCalculation } from "#lib/calculation/slayer.ts";
   import {
     DataTable,
     DataTableFacetedFilter,
@@ -25,10 +23,7 @@
     isRespawnColumn,
     RespawnCells,
   } from "#lib/components/monster-table/index.ts";
-  import {
-    PROFESSION_MECHANICS,
-    thresholdedDamageReduction,
-  } from "#lib/data/professions/mechanics.ts";
+
   import type { SlayerTarget } from "./slayer-page-data.server";
   import Skull from "@lucide/svelte/icons/skull";
 
@@ -36,24 +31,10 @@
 
   const PAGE_SIZE = 20;
 
-  const mechanics = PROFESSION_MECHANICS.slayer;
-  let slayerLevel = $state(mechanics.damageReduction.thresholdPercent);
-  const damageReduction = $derived(
-    thresholdedDamageReduction(mechanics.damageReduction, slayerLevel),
-  );
-  const damageCurve = [
-    {
-      id: "slayer_reduction",
-      label: "Damage Reduction",
-      chanceAt: (skillPercent: number) =>
-        thresholdedDamageReduction(mechanics.damageReduction, skillPercent),
-    },
-  ];
-
   const sections = [
-    { id: "how-it-works", label: "Bestiary Discoveries and Slayer" },
-    { id: "payoff", label: "Damage Reduction" },
-    { id: "mastery", label: "Account-Wide Mastery" },
+    { id: "how-it-works", label: "Kill credit" },
+    { id: "mastery", label: "Mastery calculator" },
+    { id: "payoff", label: "Damage reduction" },
     { id: "targets", label: "Slayer Targets" },
   ];
 
@@ -351,7 +332,7 @@
   path="/professions/slayer"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -369,167 +350,29 @@
   >
     <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
     <p>
-      Defeat bosses and elites to increase Slayer mastery across your account.
+      Defeat bosses and elites to raise Slayer mastery across your account.
       <strong class="font-semibold text-foreground">
-        From 10% Slayer, boss and elite attacks do less damage to you, your
-        mercenaries, and your summons. At 100%, the reduction is 10%.
+        At 10% mastery, their attacks start dealing less damage to you, your
+        mercenaries and your summons. The reduction reaches 10% at full mastery.
       </strong>
     </p>
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Bestiary Discoveries and Slayer</h2>
-    <ol class="divide-y divide-border">
-      <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3 first:pt-0">
-        <span class="text-sm tabular-nums text-muted-foreground">1</span>
-        <div>
-          <p class="font-medium">Find a boss or an elite.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Only these {formatNumber(data.targets.length)} targets give Slayer mastery.
-            When you come near one, your Bestiary adds it with zero kills.
-          </p>
-          <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16574-16581; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Finding a boss does not reveal its drops. You discover loot
-            separately.
-          </p>
-        </div>
-      </li>
-      <!-- Source: server-scripts/Monster.cs:OnDeath -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">2</span>
-        <div>
-          <p class="font-medium">Kill the target.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            The player who drew the most of the monster's attention gets kill
-            credit. In a party, each nearby member also gets
-            <a href="#mastery" class="reference-link"> credit </a>.
-          </p>
-        </div>
-      </li>
-      <!-- Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">3</span>
-        <div>
-          <p class="font-medium">Collect the mastery.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Each credited kill adds 0.02% to
-            <a href="#mastery" class="reference-link"> account Slayer </a>. Only
-            the first 50 kills of each target count. After that, find a new
-            target.
-          </p>
-        </div>
-      </li>
-      <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">4</span>
-        <div>
-          <p class="font-medium">Take less damage.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            From {mechanics.damageReduction.thresholdPercent}% mastery, every
-            boss and elite deals
-            <a href="#payoff" class="reference-link"> less damage </a> to you. The
-            reduction grows to 10% at full mastery.
-          </p>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <section id="payoff" class="space-y-4">
-    <h2 class="text-xl font-semibold">Damage Reduction</h2>
-    <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      Below 10% Slayer, boss and elite hits deal full damage. At 10% Slayer, a
-      100-damage hit loses 1 damage. At 100%, it loses 10. Armor Class and
-      elemental resistance reduce the remaining damage.
+    <h2 class="text-xl font-semibold">Kill credit</h2>
+    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity -->
+    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16574-16581; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
+    <!-- Source: server-scripts/Monster.cs:OnDeath -->
+    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String -->
+    <p class="max-w-3xl text-pretty leading-relaxed">
+      Approach a <a href="#targets" class="reference-link">boss or elite</a>
+      to add it to your character’s Bestiary with zero kills. Loot is discovered separately.
+      A kill counts for the player who drew the most attention, or the owner of the
+      mercenary or summon that did. Nearby party members also get credit.
     </p>
-
-    <div class="space-y-5 rounded-lg border p-4 md:p-5">
-      <div class="flex flex-wrap items-baseline gap-3">
-        <label
-          for="slayer-mastery"
-          class="text-sm uppercase tracking-wider text-muted-foreground"
-        >
-          Slayer Mastery
-        </label>
-        <input
-          id="slayer-mastery"
-          type="range"
-          min="0"
-          max={mechanics.capPercent}
-          bind:value={slayerLevel}
-          class="w-44 accent-red-500"
-        />
-        <output class="w-14 text-lg font-semibold tabular-nums">
-          {slayerLevel}%
-        </output>
-      </div>
-
-      <MasteryCurve
-        series={damageCurve}
-        skillLevel={slayerLevel}
-        ariaLabel="Slayer damage reduction against Slayer mastery"
-        skillLabel="Slayer Mastery"
-        yMax={0.1}
-        yTicks={[0, 0.025, 0.05, 0.075, 0.1]}
-      />
-
-      <p class="text-pretty text-sm text-muted-foreground">
-        {#if slayerLevel < mechanics.damageReduction.thresholdPercent}
-          At {slayerLevel}% mastery, a boss or elite deals full damage. The
-          reduction starts at {mechanics.damageReduction.thresholdPercent}%.
-        {:else}
-          At {slayerLevel}% mastery, a boss or elite deals
-          <strong class="font-semibold text-foreground">
-            {(damageReduction * 100).toFixed(1)}% less damage
-          </strong> to you.
-        {/if}
-      </p>
-
-      <details class="text-sm">
-        <summary class="w-fit cursor-pointer font-medium hover:underline">
-          Exact Damage Rule
-        </summary>
-        <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
-        <div class="mt-2 space-y-2 text-pretty text-muted-foreground">
-          <p>
-            At 10% Slayer, a boss or elite hit loses 1% of its damage, rounded
-            up. Each additional 10% Slayer adds another 1% reduction, up to 10%.
-            Even a 10-damage hit loses 1 damage.
-          </p>
-          <p>A mercenary or summon uses the Slayer mastery of its owner.</p>
-        </div>
-      </details>
-    </div>
   </section>
 
-  <section id="mastery" class="space-y-4">
-    <h2 class="text-xl font-semibold">Account-Wide Mastery</h2>
-    <!-- Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount -->
-    <p class="max-w-2xl text-pretty text-sm text-muted-foreground">
-      The game adds the capped kills of every character on the account, then
-      stops Slayer at 100%. One target adds at most 1% mastery, so 100% needs
-      kills from a minimum of 100 targets.
-    </p>
-
-    <!-- Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount — each target adds 0.02% per account kill up to 50 kills, and the total stops at 100%. -->
-    <Calculation calculation={slayerMasteryCalculation()} />
-
-    <div class="max-w-2xl space-y-3 text-pretty text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Monster.cs:OnDeath -->
-      <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String -->
-      <p>
-        A mercenary or summon that draws the most attention gives kill credit to
-        its owner. In a party, each nearby member gets the same credit.
-      </p>
-      <p>
-        The Bestiary count stays with one character. Slayer mastery is the total
-        for the account, and every race starts at 0%. A kill after the 50-kill
-        limit still increases the Bestiary count, but not Slayer mastery.
-      </p>
-    </div>
-  </section>
+  <SlayerCalculator />
 
   <section
     id="targets"
@@ -538,7 +381,7 @@
   >
     <h2 class="text-xl font-semibold">Slayer Targets</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      Only bosses and elites give Slayer mastery. Regular monsters and hunt
+      Only bosses and elites grant Slayer mastery. Regular monsters and hunt
       targets do not.
     </p>
 

@@ -112,6 +112,35 @@ try {
     },
   );
 
+  await check(
+    "Slayer uses one mastery value for counts and damage",
+    async (page) => {
+      await page.goto("/professions/slayer");
+      await page.waitForFunction(() => window.__sitebooted);
+      const calculator = page.locator("#mastery");
+      const result = calculator.locator("#payoff");
+      const capped = calculator.getByRole("spinbutton", {
+        name: "Targets with 50+ kills",
+      });
+      const other = calculator.getByRole("spinbutton", {
+        name: "Kills on other targets",
+      });
+      await capped.fill("9");
+      await other.fill("49");
+      assert.match(await result.innerText(), /9\.98%/);
+      assert.match(await result.innerText(), /1 more credited kill\./);
+      await other.fill("50");
+      assert.match(await result.innerText(), /1% less/);
+      await calculator.getByText("Mastery %", { exact: true }).tap();
+      const slider = calculator.getByRole("slider");
+      assert.equal(await slider.inputValue(), "10");
+      await slider.press("End");
+      assert.match(await result.innerText(), /10% less/);
+      await calculator.getByRole("button", { name: "Reset" }).tap();
+      assert.match(await result.innerText(), /3\.24%/);
+    },
+  );
+
   let lateTarget;
   await check(
     "Slayer exposes all target rows before hydration",
