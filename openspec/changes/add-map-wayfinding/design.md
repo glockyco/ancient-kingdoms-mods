@@ -1,12 +1,12 @@
 ## Context
 
-Current map data contains distinct portal rows (`queries/map.server.ts:49-82`; `queries/map-search.ts:244-256`) and renders their destinations as straight line segments (`map/layers.ts:691-744`). The game can also travel by NPC offers (`server-scripts/NpcTeleport.cs:16-40`), travel items (`server-scripts/TravelItem.cs:15-42`), and physical portals (`server-scripts/Portal.cs:25-75`). These sources do not establish walkable connectivity between arbitrary map points.
+Current map data contains distinct portal rows (`queries/map.server.ts:49-82`; `queries/map-search.ts:244-256`) and renders their destinations as straight line segments (`portal` in `website/src/lib/map/decorations.ts`). The game can also travel by NPC offers (`server-scripts/NpcTeleport.cs:16-40`), travel items (`server-scripts/TravelItem.cs:15-42`), and physical portals (`server-scripts/Portal.cs:25-75`). These sources do not establish walkable connectivity between arbitrary map points.
 
 ## Goals / Non-Goals
 
 **Goals:** Establish the routing contract before building a graph. After that gate, publish conditional directed travel and an inspectable itinerary.
 
-**Non-Goals:** No portal-only graph, no walking edge from shared parent-zone membership, no class-blind Wizard-only exit, no static destination for bind-point travel. No live map embedded in detail pages; that omission and its static-crop alternative are recorded in `complete-map-registry-ownership/design.md`.
+**Non-Goals:** No portal-only graph, no walking edge from shared parent-zone membership, no class-blind Wizard-only exit, no static destination for bind-point travel. No change to viewport zoom and pan. No live map embedded in detail pages. That omission and its static-crop alternative are recorded in the [map registry design](../archive/2026-12-23-complete-map-registry-ownership/design.md).
 
 ## Decisions
 
@@ -20,9 +20,11 @@ Record a reviewed gate decision in this design before any provider, route table,
 
 Retain one graph edge per usable physical portal, rather than deduplicating by zone pair. Keep direction, mechanism, physical endpoint, cost, requirements, and availability as separate fields. Never let raw database rows bypass release and redaction filtering. Build checks must reject unresolved endpoints, missing required provider families, stale game-version evidence, and routes to redacted or unreleased nodes. Test graph reachability against reviewed source/destination cases rather than row counts alone.
 
+An endpoint in a named sub-zone keeps that sub-zone's identity in the graph and in the itinerary.
+
 ### Separate all-portal visualization from route eligibility
 
-The portal and arc controls have separate visibility keys, but toggling portals also sets the arc key (`map/url-state.ts:56-93`; `map/visibility.ts:8-23`). `layers.ts:691-744` draws enabled destination lines as straight chords. Keep distinct physical arcs in the all-arcs view, subdued by default; use curvature and hover or selection emphasis without merging portals. Differentiate cross-zone and intra-zone arcs. An arc is visual context, not proof that its portal is traversable under the visitor's current conditions. Registry-owned arc production belongs to `complete-map-registry-ownership`; this change owns curvature and interaction.
+The portal and arc controls have separate visibility keys, but toggling portals also sets the arc key (`toggleLayerVisibility` in `website/src/lib/map/visibility.ts`). `portal` in `decorations.ts` draws enabled destination lines as straight chords. Keep distinct physical arcs in the all-arcs view, subdued by default; use curvature and hover or selection emphasis without merging portals. Differentiate cross-zone and intra-zone arcs. An arc is visual context, not proof that its portal is traversable under the visitor's current conditions. Each marker family in `decorations.ts` keeps producing its own arcs. This change owns their curvature and interaction.
 
 ### Retain one search index
 

@@ -9,16 +9,6 @@ The site publishes HTML without a content security policy or browser security he
 - Apply framing, MIME sniffing, referrer, and browser-feature restrictions to both static assets and Worker responses.
 - Check that structured data, tooltips, search, theme selection, and map rendering continue to work.
 
-## Capabilities
-
-### New Capabilities
-
-- `site-security-policy`: Browser security policy for static pages, Worker pages, and assets.
-
-### Modified Capabilities
-
-None.
-
 ## Impact
 
 `website/vite.config.ts`, `website/src/app.html`, `website/_headers`, the SvelteKit server response boundary, and security verification. Use the apex directory site only to check frame permissions.

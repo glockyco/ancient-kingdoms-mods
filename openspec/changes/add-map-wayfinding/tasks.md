@@ -19,7 +19,7 @@
 ## 4. Map presentation — blocked by section 3
 
 - [ ] 4.1 Add source/destination selection and an itinerary on the map. Verify each step displays mechanism, explicit cost, requirements, and unavailable conditions; preserve existing map search index and entity deep links.
-- [ ] 4.2 Replace straight portal chords in `layers.ts:691-744` with faint curved arcs, hover and selected emphasis, and distinct cross-zone and intra-zone treatment. Verify every physical portal remains individually selectable and marker ownership stays with `complete-map-registry-ownership`.
+- [ ] 4.2 Replace the straight portal chords drawn by `portal` in `website/src/lib/map/decorations.ts` with faint curved arcs, hover and selected emphasis, and distinct cross-zone and intra-zone treatment. Verify every physical portal remains individually selectable and the portal marker family still produces its own arcs.
 
 ## 5. Release verification — blocked by sections 1–4
 

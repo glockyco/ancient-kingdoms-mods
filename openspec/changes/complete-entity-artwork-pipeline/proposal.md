@@ -1,6 +1,6 @@
 ## Why
 
-The current database has 13 professions but no profession artwork rows. It also holds zone thumbnails and treasure-map images that their detail pages do not display. Complete the verified, useful consumers without inventing unavailable game art.
+The database publishes icons for all 13 professions, zone thumbnails and treasure-map images, but the profession, zone and treasure-map item pages do not display them. Complete the verified, useful consumers without inventing unavailable game art.
 
 ## What Changes
 
@@ -10,17 +10,6 @@ The current database has 13 professions but no profession artwork rows. It also 
 - Investigate the one named-but-missing item icon in the live icon collection. Fix a verified export gap; do not create a generic or guessed icon.
 
 The item-detail icon already appears in its tooltip. A second prominent icon was rejected and is not part of this change. Search-result artwork and class, chest, recipe-result, and applicable gathering artwork already have consumers.
-
-## Capabilities
-
-### New Capabilities
-
-None.
-
-### Modified Capabilities
-
-- `game-data-export`: Resolve the conditional profession-icon source and the named item icon if a real asset is available.
-- `compendium-build`: Verify publication and show the recorded image on additional high-value detail surfaces.
 
 ## Impact
 

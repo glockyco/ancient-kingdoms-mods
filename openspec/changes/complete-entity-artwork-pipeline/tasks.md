@@ -12,7 +12,7 @@
 
 ## 3. Adopt existing contextual artwork
 
-- [ ] 3.1 Join `zone/thumbnail` by zone identifier in `website/src/routes/zones/[id]/+page.server.ts` and display it by the introduction in `+page.svelte` with recorded width and height. Verify a zone with art and the one without art keep their existing text and links.
+- [ ] 3.1 Join `zone/thumbnail` by zone identifier in `website/src/routes/zones/[id]/+page.server.ts` and display it by the introduction in `+page.svelte` with recorded width and height. Verify a zone with art and a zone without art keep their existing text and links.
 - [ ] 3.2 Load `item/treasure_map` in `website/src/routes/items/[id]/+page.server.ts` and show it in the existing treasure-location card in `+page.svelte`. Verify a map item with art and a missing-art case preserve the card's location and reward information.
 - [ ] 3.3 Run targeted, observable regression checks for the actual new loaders and conditional artwork behavior. Retain a test only if a plausible broken join or absent-art branch makes it fail; otherwise use a focused smoke script and remove it afterward.
 

@@ -9,16 +9,6 @@ Map portal lines show destinations, but the site cannot explain a supported jour
 - Add route search and an itinerary that states requirements, costs, and unavailable segments. Exclude redacted and unreleased content.
 - Keep the all-portals view, replacing straight chords with subdued curved arcs that emphasize hovered or selected physical portals.
 
-## Capabilities
-
-### New Capabilities
-
-- `map-wayfinding`: Evidence-gated travel graph, conditional routes, itinerary, portal-arc interaction, and completeness checks.
-
-### Modified Capabilities
-
-None. `interactive-map-navigation` continues to govern viewport zoom and pan.
-
 ## Impact
 
 Map queries, game-versioned travel evidence, build checks, map layers, map search and interaction, itineraries, and route tests. The first implementation task creates the routing decision record; every edge and UI task depends on approval of that gate.

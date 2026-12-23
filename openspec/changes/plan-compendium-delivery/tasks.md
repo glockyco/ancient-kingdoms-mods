@@ -47,23 +47,23 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 
 ## Entity usability follow-up
 
-- [ ] Verify [item and profession journeys](../improve-entity-reading/tasks.md) on the integrated candidate.
-- [x] Extend the Twilight Forest pilot through [player journeys](../finish-player-journeys/review.md). Check local offers, return navigation, merchant gates and zone fallbacks.
+- [ ] Verify [item and profession journeys](../archive/2026-12-23-improve-entity-reading/tasks.md) on the integrated candidate.
+- [x] Extend the Twilight Forest pilot through [player journeys](../archive/2026-12-23-finish-player-journeys/review.md). Check local offers, return navigation, merchant gates and zone fallbacks.
 - [ ] Verify remaining boss navigation and accessible stats separately from the completed quest pilot. Check desktop comparison and touch discovery separately.
 - [ ] Reconcile the remaining guide, reference and home work with the P2 domain migrations before starting the planning trials.
 
 ## Player decisions
 
-- [x] Verify the [Hunter comparison](../complete-profession-page-system/tasks.md) against overlapping spawn levels and unchanged hides on the integrated candidate.
-- [x] Trace Goat Shank through Hunter, map and monster loot. Verify the baseline and distinct placement links in the [local production preview](../complete-profession-page-system/review.md).
+- [x] Verify the [Hunter comparison](../archive/2026-12-23-complete-profession-page-system/tasks.md) against overlapping spawn levels and unchanged hides on the integrated candidate.
+- [x] Trace Goat Shank through Hunter, map and monster loot. Verify the baseline and distinct placement links in the [local production preview](../archive/2026-12-23-complete-profession-page-system/review.md).
 - [x] During guide review, compare one timed cast with one successful hook and one harvest attempt with one successful harvest. Carry results through to the item pages and fix discrepancies with the owning change. Avoid repeating a calculator where a direct link answers the question.
 
 ## Guide cycle integration
 
-- [x] P1 Compare [gathering](../complete-profession-page-system/tasks.md) and [recipe](../improve-entity-reading/tasks.md) results across guide, item and map. Verify assumptions and recovery.
+- [x] P1 Compare [gathering](../archive/2026-12-23-complete-profession-page-system/tasks.md) and [recipe](../archive/2026-12-23-improve-entity-reading/tasks.md) results across guide, item and map. Verify assumptions and recovery.
 - [x] P2 Exercise zone, encounter, quest and source journeys together while preserving inventories.
 - [x] P3 Check the class pilot and [model prerequisites](../plan-shared-game-model/tasks.md) before the [equipment trial](../trial-character-objectives-and-gear/tasks.md) and target combat comparison. Record remaining limits for each [decision](design.md#current-guide-cycle).
 
 See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.
 
-- [x] P1 [Simplify reference pages](../simplify-reference-pages/tasks.md) across guides and entity lookups.
+- [x] P1 [Simplify reference pages](../archive/2026-12-23-simplify-reference-pages/tasks.md) across guides and entity lookups.

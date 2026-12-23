@@ -8,7 +8,7 @@ Use plan-shared-game-model D6, D10, D11, D13, D14, D15 and D16. The objective re
 
 ## Trial design
 
-Start from Kill Urzak. Distinguish level, veteran points, daily rotation, eligible givers, active hours and patrol. Manual progress is a player note. Handle changed and missing records without guessing. Preview a verified drop for one character and report known deltas, unmet requirements and unsupported effects. Apply and undo only in the draft.
+Start from Kill Urzak. Distinguish level, veteran points, daily rotation, eligible givers, active hours and patrol. Manual progress is a player note that only the character it was recorded for shows. Mark an objective whose record changed identity or is missing as unresolved, without guessing a match. Preview a verified drop for one character and report known deltas, unmet requirements and unsupported effects. A known incompatibility blocks Apply. An unverified effect is named without a number. The original equipment stays until the player applies the preview. Apply and undo only in the draft.
 
 ## Decision gate
 

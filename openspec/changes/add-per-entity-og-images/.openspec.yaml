@@ -1,2 +1,3 @@
-schema: spec-driven
+schema: plan
 created: 2026-09-28
+skip_specs: true

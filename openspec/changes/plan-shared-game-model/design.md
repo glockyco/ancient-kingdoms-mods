@@ -38,7 +38,7 @@ The following boundaries distinguish archived foundations from work tracked by t
 
 - Finding items or effects by their icon, which is too niche.
 - Automated patch diff pages. They have the lowest priority, because the game still adds mechanics often enough that a diff would mostly show export changes.
-- A combat or damage simulator on the site. `openspec/specs/game-calculators/spec.md` forbids an unverified one, and simulation lives in the separate `ancient-kingdoms-sim` project.
+- A combat or damage simulator on the site. Simulation lives in the separate `ancient-kingdoms-sim` project. The retired `/tools/combat-simulator` estimated auto-attack damage without tests, a target model or randomness, so nothing would have caught a wrong figure.
 - A companion mod that exports saves (D12).
 - User accounts, for now (D14).
 
@@ -73,7 +73,7 @@ The [acquisition design](../archive/2026-10-18-unify-acquisition-usage-requireme
 
 ### D4. Requirements (Decided)
 
-One typed vocabulary covers progression, identity, possession, quest/recipe knowledge, profession qualification and world conditions. It preserves phase, subject, conjunctions and alternatives. Costs reference the same input facts instead of independently repeating consumption requirements. The [requirement contract](../../specs/game-requirements/spec.md) defines partial-knowledge evaluation. The active-character feature supplies its facts later.
+One typed vocabulary covers progression, identity, possession, quest/recipe knowledge, profession qualification and world conditions. It preserves phase, subject, conjunctions and alternatives. Costs reference the same input facts instead of independently repeating consumption requirements. `evaluateRequirement` in `website/src/lib/acquisition/conditions.ts` returns met, unmet or unknown, and `conditions.test.ts` covers partial knowledge. The active-character feature supplies its facts later. A past kill or an unordered quest list does not prove a condition on the current world or on today's quest offer.
 
 ### D5. Rules (Decided)
 
