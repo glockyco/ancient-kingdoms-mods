@@ -596,17 +596,27 @@
         }
       : null;
   }
-  const dropColumns = sourceColumns(
-    {
-      ...zoneColumn<DropRow>(),
-      filterFn: (row, _, value) =>
-        row.original.zones.some(
-          (zone) => Array.isArray(value) && value.includes(zone.zone_id),
-        ),
-    },
-    TEXT,
-    NUMBER,
-  );
+  const dropColumns = $derived.by(() => {
+    const columns = sourceColumns(
+      {
+        ...zoneColumn<DropRow>(),
+        filterFn: (row, _, value) =>
+          row.original.zones.some(
+            (zone) => Array.isArray(value) && value.includes(zone.zone_id),
+          ),
+      },
+      TEXT,
+      NUMBER,
+    );
+    if (computed.droppedBy.some((d) => d.spawnCount))
+      columns.push({
+        id: "availability",
+        header: "Spawns",
+        enableSorting: false,
+        size: 196,
+      });
+    return columns;
+  });
   const dropZones = $derived(
     [
       ...new Map(
@@ -1051,8 +1061,8 @@
         Choose 1 to 999,999 whole kills.
       </p>
     {:else if kills > 1}<p class="w-full text-sm text-muted-foreground">
-        Below each eligible rate, see your chance of getting at least one drop
-        in {kills} kills. Assumes independent kills at unchanged base odds.
+        The second percentage is your chance of at least one drop in {kills} independent
+        kills at the same odds.
       </p>{/if}
   {/if}
 {/snippet}
@@ -1095,27 +1105,32 @@
         {@render monsterReference(drop.monster_id, drop.monster_name)}
         <SeasonIcons seasons={drop.seasons} />
       </div>
-      {#if drop.spawnCount}
-        {@const schedule = drop.schedule}
-        <div class="mt-1 whitespace-normal text-sm text-muted-foreground">
-          {[
-            drop.spawnCount === 1
-              ? "1 spawn point"
-              : drop.spawnCount + " spawn points",
-            schedule && formatDuration(schedule.seconds) + " respawn",
-            schedule && schedule.chance < 1
-              ? formatPercent(schedule.chance, {
-                  decimals: 2,
-                  preserveNonzero: true,
-                }) + " spawn chance"
-              : null,
-            schedule && formatSpawnTimeWindow(schedule.start, schedule.end),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </div>
-      {/if}
     </div>
+  {:else if field === "availability"}
+    {#if drop.spawnCount}
+      {@const schedule = drop.schedule}
+      <div
+        class="grid text-right lg:text-left whitespace-normal text-sm tabular-nums"
+      >
+        <span>
+          {drop.spawnCount}
+          {drop.spawnCount === 1 ? "point" : "points"}
+        </span>
+        {#if schedule}
+          {@const active = formatSpawnTimeWindow(schedule.start, schedule.end)}
+          <span class="text-muted-foreground">
+            {formatDuration(schedule.seconds)} respawn
+          </span>
+          {#if schedule.chance < 1}<span>
+              {formatPercent(schedule.chance, {
+                decimals: 2,
+                preserveNonzero: true,
+              })} spawn chance
+            </span>{/if}
+          {#if active}<span>{active} in game</span>{/if}
+        {/if}
+      </div>
+    {:else}<span class="text-muted-foreground">—</span>{/if}
   {:else if field === "level"}
     {@render number(
       drop.monster_level_min === drop.monster_level_max
@@ -1125,7 +1140,7 @@
   {:else if field === "zone"}
     {@render zoneList(drop.zones)}
   {:else if field === "chance"}
-    <span class="ml-auto tabular-nums">
+    <span class="ml-auto text-right tabular-nums">
       <DropChance
         chance={dropChance(drop)}
         fatecharmChance={drop.per_kill_chance_with_fatecharm}
@@ -1139,7 +1154,7 @@
             {drop.repeatableChance < 1 && estimate >= 0.99995
               ? ">99.99%"
               : formatPercent(estimate, { decimals: 2, preserveNonzero: true })} in
-            {kills}
+            {kills} kills
           </span>{/if}
       {/if}
     </span>
