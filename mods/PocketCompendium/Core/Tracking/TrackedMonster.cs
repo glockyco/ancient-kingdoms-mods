@@ -56,9 +56,21 @@ public sealed class TrackedMonster
     {
         get
         {
-            if (!State.IsUp) return Where;
+            var shown = Shown;
+            return shown != null ? (Vector2)shown.transform.position : Where;
+        }
+    }
+
+    /// <summary>Whether <see cref="Position"/> is the monster's own place rather than <see cref="Where"/>.</summary>
+    public bool AtMonster => Shown != null;
+
+    private Monster Shown
+    {
+        get
+        {
+            if (!State.IsUp) return null;
             var live = Placed != null ? Placed : Live;
-            return live != null && live.gameObject.activeInHierarchy ? live.transform.position : Where;
+            return live != null && live.gameObject.activeInHierarchy ? live : null;
         }
     }
 

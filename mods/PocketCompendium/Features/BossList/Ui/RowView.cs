@@ -19,7 +19,7 @@ internal struct RowData
     /// <summary>Whether the row shows the distance and an arrow, for monsters in the player's zone.</summary>
     public bool ShowDistance;
 
-    /// <summary>From the player to the spawn point or altar, in world units, which are yd.</summary>
+    /// <summary>From the player to <see cref="TrackedMonster.Position"/>, in world units, which are yd.</summary>
     public Vector2 Offset;
 
     public double Now;
@@ -28,8 +28,9 @@ internal struct RowData
 
 /// <summary>
 /// One monster in the list: portrait, then name over level, then state over distance, then an
-/// arrow to the spawn point. A chance spawn's chance and a day or night monster's hours follow
-/// the level. The other rules, kill times and roll results stay in the tooltip.
+/// arrow to the monster where the game shows it, otherwise to its spawn point or altar. A chance
+/// spawn's chance and a day or night monster's hours follow the level. The other rules, kill times
+/// and roll results stay in the tooltip.
 /// </summary>
 internal sealed class RowView
 {

@@ -19,7 +19,7 @@ internal static class MonsterTooltip
     private const string SectionGap = "\n<size=50%> </size>";
 
     /// <param name="named">False for an undiscovered monster drawn as a silhouette.</param>
-    /// <param name="distance">The distance to the spawn point in yd, for monsters in the player's zone.</param>
+    /// <param name="distance">The distance to <see cref="TrackedMonster.Position"/> in yd, for monsters in the player's zone.</param>
     public static string Build(TrackedMonster monster, double now, bool named, bool watched, float? distance, Vector2 direction)
     {
         var state = monster.State;
@@ -42,7 +42,7 @@ internal static class MonsterTooltip
         AppendSource(state, now);
 
         if (distance.HasValue)
-            Text.Append("\n<color=#A3B0BF>").Append(monster.Rules.Origin == SpawnOrigin.Altar ? "Altar" : "Spawn point")
+            Text.Append("\n<color=#A3B0BF>").Append(StateText.Place(monster.Rules.Origin, monster.AtMonster))
                 .Append("</color> ").Append(Mathf.RoundToInt(distance.Value)).Append(" yd ").Append(Compass(direction));
 
         int kills = Kills(monster.Key);

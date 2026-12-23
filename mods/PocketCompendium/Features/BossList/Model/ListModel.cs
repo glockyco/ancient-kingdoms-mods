@@ -51,7 +51,7 @@ public struct ListEntry
     public bool Watched;
     public bool Discovered;
 
-    /// <summary>The distance to the spawn point in yd, or NaN outside the player's zone.</summary>
+    /// <summary>The distance in yd to the monster where the game shows it, otherwise to its spawn point or altar, or NaN outside the player's zone.</summary>
     public float Distance;
 }
 
