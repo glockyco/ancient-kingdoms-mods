@@ -8,10 +8,10 @@ Prioritize loss of function or misleading results, then repeated reading and nav
 
 | Order | Change and scope | Ready when | Exit evidence |
 | --- | --- | --- | --- |
-| 0 | [Release rehearsal](../verify-release-candidate/tasks.md) section 1 and baseline journeys | Start now alongside failure reproduction | Record current successes and failures locally. CI orchestration tests require no game files. |
-| 1 | [Failed data loads](../recover-browser-data-loads/tasks.md) | Start now | Interrupt database and item-list fetches. Retain fallback content and retry without reload. No stale busy state or missing-loot ambiguity. |
-| 2 | [Mobile destination](../keep-map-targets-visible/tasks.md) | Independent of loader repair. Integrate both before final camera tests. | Boss, multi-node and quest links remain useful after asynchronous content settles on three phone widths. Preserve explicit camera, Back and keyboard access. |
-| 3 | [Candidate check](../verify-release-candidate/tasks.md) section 2 | Rehearse fixes 1 and 2 together | Preview and uploaded output share identity. No upload on injected failure. Keep later checks incremental. |
+| 0 | [Release rehearsal](../archive/2026-12-23-verify-release-candidate/tasks.md) section 1 and baseline journeys | Start now alongside failure reproduction | Record current successes and failures locally. CI orchestration tests require no game files. |
+| 1 | [Failed data loads](../archive/2026-12-23-recover-browser-data-loads/tasks.md) | Start now | Interrupt database and item-list fetches. Retain fallback content and retry without reload. No stale busy state or missing-loot ambiguity. |
+| 2 | [Mobile destination](../archive/2026-12-23-keep-map-targets-visible/tasks.md) | Independent of loader repair. Integrate both before final camera tests. | Boss, multi-node and quest links remain useful after asynchronous content settles on three phone widths. Preserve explicit camera, Back and keyboard access. |
+| 3 | [Candidate check](../archive/2026-12-23-verify-release-candidate/tasks.md) section 2 | Rehearse fixes 1 and 2 together | Preview and uploaded output share identity. No upload on injected failure. Keep later checks incremental. |
 
 Ship a proven repair independently if gate automation is still under construction. Run the same applicable checks manually and record exact inputs and results. Once the production gate lands, an unavailable or failed check blocks upload. Never publish from this plan alone.
 
@@ -19,13 +19,13 @@ Ship a proven repair independently if gate automation is still under constructio
 
 | Order | Owner | Sequencing and release test |
 | --- | --- | --- |
-| 4 | [Design system](../consolidate-website-design-system/tasks.md) | Keep dark first. Reuse the route matrix and permanent preview checks for focus, overflow, disclosures, static rows and popup recovery. Repeat the affected cases after the table layout change. |
-| 5 | [Selection lifetime](../reuse-map-selection-data/tasks.md) | Retain the single-model and late navigation tests. Warm Back traces show less work. Repeat full reloads without competing builds before making any cold-load claim, especially for Pack 100 Arrows. |
-| 6 | [Table navigation](../improve-reference-table-navigation/tasks.md) | Verify the stacked quality and pinned name beside level or a chosen stat with and without enhancement. Preserve shared links, stale preference recovery and the static page links. Then pilot Inventory returns. |
-| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../add-known-bugs-page/tasks.md) | Attempt and conditional odds, source coverage, ten reports and the repeated bag test are implemented locally. Keep purchase evidence open until a matching natural merchant offers the pack. Preserve uncertainty in the meantime. |
-| 8 | [Profession links](../link-entities-to-profession-pages/tasks.md) and [list map links](../add-map-links-to-list-pages/tasks.md) | Verified all recipe outputs and 49 overview pages. Keep the desktop width and mobile return journeys in preview. |
-| 9 | [Zoom controls](../add-map-zoom-controls/tasks.md) and [error pages](../add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
-| 10 | [Unique titles](../distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
+| 4 | [Design system](../archive/2026-12-23-consolidate-website-design-system/tasks.md) | Keep dark first. Reuse the route matrix and permanent preview checks for focus, overflow, disclosures, static rows and popup recovery. Repeat the affected cases after the table layout change. |
+| 5 | [Selection lifetime](../archive/2026-12-23-reuse-map-selection-data/tasks.md) | Retain the single-model and late navigation tests. Warm Back traces show less work. Repeat full reloads without competing builds before making any cold-load claim, especially for Pack 100 Arrows. |
+| 6 | [Table navigation](../archive/2026-12-23-improve-reference-table-navigation/tasks.md) | Verify the stacked quality and pinned name beside level or a chosen stat with and without enhancement. Preserve shared links, stale preference recovery and the static page links. Then pilot Inventory returns. |
+| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../archive/2026-12-23-add-known-bugs-page/tasks.md) | Attempt and conditional odds, source coverage, ten reports and the repeated bag test are implemented locally. Keep purchase evidence open until a matching natural merchant offers the pack. Preserve uncertainty in the meantime. |
+| 8 | [Profession links](../archive/2026-12-23-link-entities-to-profession-pages/tasks.md) and [list map links](../archive/2026-12-23-add-map-links-to-list-pages/tasks.md) | Verified all recipe outputs and 49 overview pages. Keep the desktop width and mobile return journeys in preview. |
+| 9 | [Zoom controls](../archive/2026-12-23-add-map-zoom-controls/tasks.md) and [error pages](../archive/2026-12-23-add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
+| 10 | [Unique titles](../archive/2026-12-23-distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
 
 P1 shipped on 21 December 2026. See the [release record](tasks.md) for production checks. Keep the Wandering Merchant purchase unverified until a natural offer permits a separate transaction test. Preserve the observed build separately from the review date on future game updates.
 
@@ -33,8 +33,8 @@ P1 shipped on 21 December 2026. See the [release record](tasks.md) for productio
 
 | Owner | Dependency and decision |
 | --- | --- |
-| [Map registry](../complete-map-registry-ownership/tasks.md) | Implemented locally. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
-| [Altar and relation reads](../share-altar-and-relation-reads/tasks.md) | Implemented locally. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
+| [Map registry](../archive/2026-12-23-complete-map-registry-ownership/tasks.md) | Implemented locally. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
+| [Altar and relation reads](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md) | Implemented locally. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
 | [Professions](../complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
 | [Storage audit](../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
 | [Headers](../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
