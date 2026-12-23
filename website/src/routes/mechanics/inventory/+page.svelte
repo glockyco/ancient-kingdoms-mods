@@ -29,9 +29,32 @@
     InventoryMechanicsPageData,
   } from "./+page.server";
 
+  let { data }: { data: InventoryMechanicsPageData } = $props();
   const MAX_VISIBLE_SOURCES_PER_TYPE = 3;
   let unlocked = $state(1);
-  let desired = $state(BANK_TAB_ROWS.length);
+  let desired = $state(2);
+  import {
+    baseSlots,
+    bagSlots,
+    maximumBagSpace,
+  } from "#lib/inventory/capacity.ts";
+  import { snapshot } from "$app/navigation";
+  let bags = $state<string[]>([]);
+  const equipped = $derived(
+    bags.flatMap((id) => data.backpacks.filter((b) => b.id === id)),
+  );
+  const extra = $derived(
+    equipped.reduce((sum, b) => sum + b.backpack_slots, 0),
+  );
+  const usable = $derived(Math.min(extra, maximumBagSpace(data.backpacks)));
+  snapshot({
+    id: "inventory-tools",
+    capture: () => ({ bags: [...bags], unlocked, desired }),
+    restore: (v) => {
+      ({ bags, unlocked, desired } = v);
+    },
+  });
+
   const goldNeeded = $derived(
     BANK_TAB_ROWS[desired - 1].totalCost -
       BANK_TAB_ROWS[unlocked - 1].totalCost,
@@ -42,8 +65,6 @@
       cost,
     }),
   );
-
-  let { data }: { data: InventoryMechanicsPageData } = $props();
 
   function getHouseRequirement(house: HouseStorageLocation): string {
     if (house.faction_id && house.faction_required > 0) {
@@ -115,6 +136,14 @@
     <h2 class="text-xl font-semibold">Storage capacity</h2>
     <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
+    <p class="text-sm leading-relaxed">
+      Need room for loot? <a class="reference-link" href="#bag-plan">
+        Plan your backpacks
+      </a>. To store items in town,
+      <a class="reference-link" href="#bank">price your next bank tab</a>. To
+      share items between characters, check
+      <a class="reference-link" href="#house-chests">house storage</a>.
+    </p>
     <StorageOverview backpacks={data.backpacks} />
     <!-- Source: server-scripts/ItemFinderIndex.cs:Rebuild,Filter,MatchesName — each word matches an item name or its wearer. -->
     <p class="max-w-prose text-sm leading-relaxed">
@@ -123,6 +152,85 @@
       select a storage area or combine part of the item name with the wearer’s name.
     </p>
     {@render returnToContents()}
+  </section>
+  <section
+    id="bag-plan"
+    class="js-only rounded-xl border bg-muted/20 p-4 sm:p-6 space-y-4"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">Backpack planner</h2>
+      <button
+        class="min-h-11 reference-link text-sm"
+        type="button"
+        onclick={() => (bags = [])}
+      >
+        Reset
+      </button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="min-w-0 space-y-3">
+        <label class="grid gap-2 text-sm">
+          Add a backpack
+          <select
+            class="w-full min-h-11 rounded-lg bg-background border px-3 text-base"
+            disabled={bags.length >= bagSlots}
+            onchange={(event) => {
+              const el = event.currentTarget;
+              if (el.value) bags.push(el.value);
+              el.value = "";
+            }}
+          >
+            <option value="">Choose a bag</option>
+            {#each data.backpacks as bag (bag.id)}<option
+                value={bag.id}
+                disabled={bag.backpack_is_unique && bags.includes(bag.id)}
+              >
+                {bag.name} (+{bag.backpack_slots}){bag.backpack_is_unique
+                  ? " · Unique"
+                  : ""}
+              </option>{/each}
+          </select>
+        </label>
+        <ul class="divide-y">
+          {#each equipped as bag, i (i)}
+            <li class="flex items-center gap-3 text-sm">
+              <a class="reference-link" href="/items/{bag.id}">
+                {bag.name}
+              </a><span class="ml-auto tabular-nums">
+                +{bag.backpack_slots}
+              </span><button
+                type="button"
+                class="min-h-11 reference-link"
+                aria-label="Remove {bag.name}"
+                onclick={() => bags.splice(i, 1)}
+              >
+                Remove
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </div>
+      <div class="space-y-2 text-sm">
+        <output class="block text-2xl font-semibold tabular-nums">
+          {baseSlots + usable} inventory slots
+        </output>
+        <p>{baseSlots} base + {usable} from backpacks</p>
+        <p class="text-muted-foreground">
+          {bags.length} of {bagSlots} bags equipped. You can equip each Unique bag
+          only once.
+        </p>
+        {#if extra > usable}<p>
+            You’ve reached the slot limit. A bag with {extra - usable} fewer slots
+            would give you the same capacity.
+          </p>{/if}
+        <a
+          class="reference-link inline-flex min-h-11 items-center"
+          href="#backpacks"
+        >
+          Find backpacks
+        </a>
+      </div>
+    </div>
   </section>
   <section id="backpacks" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
