@@ -597,7 +597,7 @@
       {row.original.zone_name}
     </a>
     {#if distinctSubzoneName(row.original.zone_name, row.original.sub_zone_name)}<span
-        class="text-muted-foreground"
+        class="inline-block text-muted-foreground"
       >
         ({row.original.sub_zone_name})
       </span>{/if}

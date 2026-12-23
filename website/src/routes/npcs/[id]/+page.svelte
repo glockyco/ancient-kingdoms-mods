@@ -611,8 +611,11 @@
   {#if cell.column.id === "zone_name"}
     <a href="/zones/{row.original.zone_id}" class="reference-link">
       {row.original.zone_name}
-    </a>{#if row.original.sub_zone_name}<span class="text-muted-foreground">
-        &nbsp;({row.original.sub_zone_name})
+    </a>
+    {#if row.original.sub_zone_name}<span
+        class="inline-block text-muted-foreground"
+      >
+        ({row.original.sub_zone_name})
       </span>{/if}
   {:else if cell.column.id === "respawn"}
     <span class="ml-auto">{formatTime(data.npc.respawn_time)}</span>

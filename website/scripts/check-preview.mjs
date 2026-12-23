@@ -496,6 +496,27 @@ try {
       { viewport, hasTouch: viewport === phone },
     );
   }
+  await check(
+    "A short spawn location uses the full zone column",
+    async (page) => {
+      await page.goto("/monsters/valaark");
+      await page.waitForFunction(() => window.__sitebooted);
+      await page.evaluate(() => document.fonts.ready);
+      const zone = page.locator("#spawns tbody td").first();
+      assert.match(await zone.innerText(), /Northern Halls of Valaark/);
+      assert(
+        await zone.evaluate((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return (
+            range.getBoundingClientRect().height <=
+            parseFloat(getComputedStyle(cell).lineHeight) + 1
+          );
+        }),
+      );
+    },
+    { viewport: { width: 1440, height: 900 }, hasTouch: false },
+  );
   await check("Readable combat and reputation details", async (page) => {
     await page.goto("/monsters/valaark");
     await page.waitForFunction(() => window.__sitebooted);

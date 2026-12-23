@@ -46,7 +46,7 @@ import { formatNumber } from "#lib/utils/format.ts";
  */
 export const siteTableFeatures = tableFeatures({
   columnMeta: {} as {
-    /** Bound long prose without imposing a fixed width on the grid track. */
+    /** Wrap content at the available cell width, including in reflowed rows. */
     wrap?: boolean;
     /** Let multi-word headings break in dense comparison tables. */
     wrapHeader?: boolean;

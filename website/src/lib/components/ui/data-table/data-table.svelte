@@ -959,9 +959,7 @@
                     </span>
                   {/if}
                   {#if cell.column.columnDef.meta?.wrap}
-                    <div
-                      class="min-w-0 max-w-64 whitespace-normal wrap-break-word"
-                    >
+                    <div class="min-w-0 whitespace-normal wrap-break-word">
                       {@render content()}
                     </div>
                   {:else}
