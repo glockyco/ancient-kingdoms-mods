@@ -657,9 +657,12 @@
       <p>Damaged equipment sells for less.</p>
       <!-- Source: server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice; website/src/routes/items/[id]/+page.svelte — item pages expose Buy Price; the merchant displays the discounted result. -->
       <p>
-        Find your item through the <a href="/items" class="reference-link">
-          item list
-        </a> and use its item page's Buy Price for the purchase calculation.
+        Look up the item’s Buy Price on its <a
+          href="/items"
+          class="reference-link"
+        >
+          item page
+        </a>. Enter that price before discounts.
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />

@@ -8,6 +8,7 @@ export interface GameBug {
   /** Warn before an action that can cost progress, storage or concealment. */
   risk?: boolean;
   shortLabel?: string;
+  note?: string;
   affected: string;
   workaround?: string;
   steps: readonly string[];
@@ -46,6 +47,7 @@ const itemText = { version: "0.9.37.2", build: 26187479 };
 export const gameBugs = {
   "veteran-points": {
     title: "Veteran point resets",
+    note: "The Veteran Master refunds only 1 point per rank. You lose 1 point for every rank that cost 2.",
     risk: true,
     summary:
       "If you spend 2 points on one rank at Veteran Level 60, you drop to 59. Resetting your veteran skills gives you back only 1 of those 2 points.",

@@ -17,7 +17,7 @@
   {:else if children}
     {@render children()}
   {:else if !bug.shortLabel}
-    {bug.summary}
+    {bug.note ?? bug.summary}
   {/if}
   <a class="reference-link inline-block min-h-6" href={"/known-bugs#" + id}>
     {bug.review.status === "supported" && bug.shortLabel

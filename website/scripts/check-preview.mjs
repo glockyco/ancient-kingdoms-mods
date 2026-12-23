@@ -1583,6 +1583,8 @@ try {
     for (const [path, ids] of [
       ["mechanics/death", ["resurrection"]],
       ["mechanics/experience", ["veteran-points"]],
+      ["mechanics/character", ["veteran-points"]],
+      ["items/token_of_redemption", ["veteran-points"]],
       ["mechanics/inventory", ["backpack", "dungeon-potions"]],
       ["mercenaries", ["mercenary-energy"]],
       ["skills/virtuosity", ["veteran-points"]],

@@ -3085,11 +3085,11 @@
       <Card.Header>
         <Card.Title level={2}>Usage</Card.Title>
       </Card.Header>
-      <Card.Content>
+      <Card.Content class="space-y-3">
         <dl class={styles.factList}>
           <div class={styles.fact}>
             <dt class={styles.label}>Purpose</dt>
-            <dd>Resets veteran skill points</dd>
+            <dd>Reset your veteran skills</dd>
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Cost</dt>
@@ -3097,12 +3097,13 @@
             <dd>{formatNumber(10000)}g + Token of Redemption</dd>
           </div>
           <div class={styles.fact}>
-            <dt class={styles.label}>Available From</dt>
+            <dt class={styles.label}>Reset at</dt>
             <dd>
               {@render npcList(data.veteranMasters)}
             </dd>
           </div>
         </dl>
+        <GameBugNote id="veteran-points" />
       </Card.Content>
     </Card.Root>
   {/if}
