@@ -119,7 +119,7 @@ internal static class SkillCardText
         }
         var phrases = new List<string>();
         foreach (var entry in new[] {
-            (SkillThreatKind.Summon, "summons you"),
+            (SkillThreatKind.Summon, "summons you"), (SkillThreatKind.SummonAdds, "summons adds"),
             (SkillThreatKind.Frontal, breathsOnly ? "breath in front" : "attacks in front"),
             (SkillThreatKind.Area, "area attacks"), (SkillThreatKind.Dispel, "buff removal"),
             (SkillThreatKind.Fear, "fear"), (SkillThreatKind.Knockback, "knockback"),
