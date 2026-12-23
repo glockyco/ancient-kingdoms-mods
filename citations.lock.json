@@ -4495,6 +4495,10 @@
       "sha256": "8b0a05b9cb141f779da05d799c75e08a57e3ccf85165f6ceb4d4b6c115838f98",
       "span": 69
     },
+    "PlayerNpcTrading.cs:357-361": {
+      "sha256": "ff3b23b4c834a07416a996389139d0cb8273956d853b43fbce59e9d945440056",
+      "span": 5
+    },
     "PlayerNpcTrading.cs:438-506": {
       "sha256": "4608c68a8d80e011eccc125c191bf1642a0a67df0bfe16ac0a8cbf8acae9c43e",
       "span": 69
@@ -4622,6 +4626,14 @@
       "sha256": "960dae8dd088282a294f8c5bb8fbc6e37ee406cb3be9348ec76b6757c5b900e7",
       "span": 22
     },
+    "PlayerQuests.cs:709-710": {
+      "sha256": "2a2ce85fed62703af6ae42fc8b55652175e016ea0a1fe06a29328de0579e647b",
+      "span": 2
+    },
+    "PlayerQuests.cs:722-737": {
+      "sha256": "e52577cba104f0d5048bf6167b675b222a5b14a54a158febce8dc8f8471bf3bd",
+      "span": 16
+    },
     "PlayerQuests.cs:723-724": {
       "sha256": "4de1048bb3c2f004e9124e10445b47006f64cb941b7b67c924abc2f08bfa38df",
       "span": 2
@@ -4629,6 +4641,10 @@
     "PlayerQuests.cs:727-729": {
       "sha256": "72c22f045342371d34749dcaf9727bf9ccd61e0a413106531ac92cb6ef426dd4",
       "span": 3
+    },
+    "PlayerQuests.cs:759-775": {
+      "sha256": "98384975c81db378141006b13c0c882a7a6df0558f551eee4ed3011b18844fcb",
+      "span": 17
     },
     "PlayerQuests.cs:773-776": {
       "sha256": "e6ffa6a23e4dd8cf66ea19308f27b5d52e6e1aea6bc6fbde1bb99e3739ee70f3",

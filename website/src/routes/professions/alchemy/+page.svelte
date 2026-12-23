@@ -21,7 +21,7 @@
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description="Compare potion effects, Alchemy success, recipe unlocks, quest starts and brewing locations."
+  description="Compare potions and elixirs by effect, ingredients and brewing chance. Find recipes, quests and alchemy tables."
   path="/professions/alchemy"
 />
 
@@ -47,22 +47,23 @@
       { id: "quests", label: "Quests" },
     ]}
   >
-    A Tier II potion has a 40% chance to succeed at 0% Alchemy. At 30% Alchemy
-    it always succeeds.
+    Brew potions and elixirs to restore health, mana or rage, raise attributes
+    and resist damage. Some brews also increase movement speed or combat XP.
   </ProfessionHeader>
   <section
     id="how-it-works"
     class="max-w-2xl space-y-3 text-sm leading-relaxed"
   >
-    <h2 class="text-xl font-semibold">Learning and brewing potions</h2>
+    <h2 class="text-xl font-semibold">Learning recipes and brewing</h2>
     <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
     <p class="text-muted-foreground">
-      Learning a potion consumes one copy of its recipe.
+      Learning a recipe consumes one copy. Tier II brews have a 40% success
+      chance at 0% Alchemy and always succeed at 30%.
     </p>
     <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
     <p class="text-muted-foreground">
-      At an alchemy table, you need room for the potion and at least a 10%
-      chance of success. A failed brew costs all the ingredients.
+      At an alchemy table, you need room for the finished item and at least a
+      10% chance of success. A failed brew costs all the ingredients.
     </p>
   </section>
 

@@ -32,17 +32,17 @@
   const descriptions: Record<string, string> = {
     fishing: "Catch fish for cooking and alchemy.",
     herbalism: "Gather herbs for potions and meals.",
-    mining: "Mine ore and gems for crafting.",
-    radiant_seeker: "Gather Radiant Aether for combat.",
-    alchemy: "Brew potions that restore health, mana or rage.",
-    cooking: "Prepare meals that grant temporary buffs.",
-    scroll_mastery: "Scribe scrolls to cast spells at higher ranks.",
-    adventuring: "Complete guild quests for gold, XP and class rewards.",
-    hunter: "Hunt animals for a better chance at higher-quality loot.",
-    slayer: "Defeat bosses and elites to take less damage from them.",
+    mining: "Mine ore for crafting, with a chance to find gems.",
+    radiant_seeker: "Collect Radiant Sparks for a chance at Radiant Aether.",
+    alchemy: "Brew potions and elixirs for healing, buffs and resistances.",
+    cooking: "Cook meals that grant temporary buffs.",
+    scroll_mastery: "Craft scrolls and cast the spells they contain.",
+    adventuring: "Earn Adventure Essence and runes from Adventurer quests.",
+    hunter: "Improve your chances of finding better cuts of meat.",
+    slayer: "Take less damage from bosses and elites as Slayer improves.",
     exploring: "Earn XP by discovering cities, wilderness areas and dungeons.",
     lore_keeping: "Read books to permanently raise your attributes.",
-    treasure_hunter: "Dig up buried treasure and search chests for relics.",
+    treasure_hunter: "Dig up buried treasure for a chance at relics.",
   };
   const collectionNode = $derived(
     buildCollectionPage({

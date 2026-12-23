@@ -289,7 +289,7 @@
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description="Check the UTC Adventurer quest queue, 24-hour cooldowns, gold, XP, class rewards and vendor prices."
+  description="Check the UTC Adventurer quest queue, 24-hour cooldowns, gold, XP, Adventure Essence, runes and vendor prices."
   path="/professions/adventuring"
 />
 
@@ -302,6 +302,8 @@
     ]}
   />
 
+  <!-- Source: server-scripts/PlayerQuests.cs:709-710,722-737,759-775 — completing an Adventurer quest grants XP, gold, skill and both shared and class-slot items. -->
+  <!-- Source: server-scripts/PlayerNpcTrading.cs:357-361 — the player's Adventuring skill gates purchases. -->
   <ProfessionHeader
     profession={data.profession}
     icon={Backpack}
@@ -315,12 +317,10 @@
       { id: "adventurer-vendors", label: "Vendors" },
     ]}
   >
-    Adventurer quests unlock guild purchases. For animal drops see <a
-      class="reference-link"
-      href="/professions/hunter"
-    >
-      Hunter
-    </a>. For protection against bosses and elites see
+    Each Adventurer quest awards gold, XP, one Adventure Essence and one rune.
+    Higher Adventuring lets you buy more items from vendors. For animal drops
+    see <a class="reference-link" href="/professions/hunter"> Hunter </a>. For
+    protection against bosses and elites see
     <a class="reference-link" href="/professions/slayer">Slayer</a>.
   </ProfessionHeader>
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
@@ -445,7 +445,7 @@
     <div class="overflow-hidden rounded-lg border">
       <noscript>
         <p class="p-3 text-sm">
-          Queue order for {selectedDate} UTC. All class rewards are listed.
+          Queue order for {selectedDate} UTC.
         </p>
       </noscript>
       <ScrollRegion label="Quest queue">

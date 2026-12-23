@@ -25,9 +25,7 @@
   let monsterLevel = $state(untrack(() => low));
   // Source: server-scripts/Monster.cs:3385-3386
   const bonus = (level: number) => level / 200;
-  const series = [
-    { id: "quality", label: "Quality drop bonus", chanceAt: bonus },
-  ];
+  const series = [{ id: "quality", label: "Meat drop bonus", chanceAt: bonus }];
   // Source: server-scripts/Monster.cs:3286-3294 — Hunting gains stop at 100%.
   function getSkillGainChance(): number {
     if (skillLevel >= 100) return 0;
@@ -57,7 +55,7 @@
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description="Find Hunting journal targets by level and zone, compare skill gains, and see how Hunter improves above-Normal item drop chances."
+  description="Find hunt targets by level and zone and calculate how Hunting affects Uncommon and Magic meat drops."
   path="/professions/hunter"
 />
 
@@ -81,8 +79,8 @@
       { id: "targets", label: "Targets" },
     ]}
   >
-    Every 10% Hunting adds 5 percentage points to the drop chance of
-    above-Normal items on hunt targets. For bosses and elites, see <a
+    Hunting increases the chance of getting Uncommon and Magic cuts of meat.
+    Common meat and hides get no bonus. For bosses and elites, see <a
       class="reference-link"
       href="/professions/slayer"
     >
@@ -100,10 +98,11 @@
       Your first credited kill adds the animal to your journal. The player with
       the most aggro gets the chance to gain Hunting skill.
     </p>
-    <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
+    <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
     <p class="text-muted-foreground">
-      At 20% Hunting, a 3% drop becomes 13% before Realm Strength applies.
-      Normal items get no bonus.
+      Every 10% Hunting adds 5 percentage points to each eligible cut’s drop
+      chance. At 20% Hunting, a panther’s chance to drop Panther Loin rises from
+      10% to 20%, while Panther Hide stays at 4%.
     </p>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
     <p class="text-muted-foreground">
@@ -153,15 +152,15 @@
         </p>
       {/snippet}
       <CalculatorResults
-        label="Drop bonus"
-        value={"+" + Number((bonus(skillLevel) * 100).toFixed(1)) + "%"}
+        label="Meat drop bonus"
+        value={"+" + Number((bonus(skillLevel) * 100).toFixed(1)) + " pp"}
         secondaryLabel="Skill gain per kill"
         secondaryValue={Number(getSkillGainChance().toFixed(1)) + "%"}
       />
       <MasteryCurve
         {series}
         {skillLevel}
-        ariaLabel="Added drop chance by Hunting skill"
+        ariaLabel="Bonus to Uncommon and Magic meat drops by Hunting skill"
         skillLabel="Hunting skill"
         yMax={0.5}
         yTicks={[0, 0.125, 0.25, 0.375, 0.5]}
