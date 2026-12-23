@@ -30,6 +30,7 @@
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ChambersZoneOverview from "#lib/components/chambers/ChambersZoneOverview.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import ZoneOverview from "#lib/components/ZoneOverview.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -338,85 +339,20 @@
         : [];
     }),
   );
-  function encounterLabel(row: ZoneMonster) {
-    return {
-      name: row.name,
-      level:
-        "(Lv. " +
-        (row.level_max === row.level_min
-          ? row.level_min
-          : formatRange(row.level_min, row.level_max)) +
-        ")",
-    };
-  }
-  const destinations = $derived(
+  const sections = $derived(
     [
-      { id: "bosses", title: "Bosses", rows: bosses.map(encounterLabel) },
-      { id: "elites", title: "Elites", rows: elites.map(encounterLabel) },
+      { id: "quests", title: "Quest Offers", count: data.offers.length },
+      { id: "creatures", title: "Creatures", count: creatures.length },
+      { id: "altars", title: "Altars", count: data.altars.length },
+      { id: "chests", title: "Chests", count: data.chests.length },
       {
-        id: "creatures",
-        title: "Creatures",
-        rows: creatures.map(encounterLabel),
+        id: "resources",
+        title: "Resources",
+        count: data.gatherResources.length,
       },
-      { id: "altars", title: "Altars", rows: data.altars },
-      {
-        id: "chests",
-        title: "Chests",
-        rows: data.chests.map((chest) => ({ name: chest.key_required_name })),
-      },
-      { id: "resources", title: "Resources", rows: data.gatherResources },
-      { id: "npcs", title: "NPCs", rows: data.npcs },
-      {
-        id: "connections",
-        title: "Connected Zones",
-        rows: data.connectedZones,
-      },
-    ].filter((group) => group.rows.length),
+      { id: "npcs", title: "NPCs", count: data.npcs.length },
+    ].filter((section) => section.count),
   );
-
-  /** Columns that leave no entry alone in a row. Below `lg` the overview is a list. */
-  function overviewColumns(count: number): string {
-    if (count === 2) return "lg:grid-cols-2";
-    if (count === 3 || count === 6) return "lg:grid-cols-3";
-    if (count === 5) return "lg:grid-cols-5";
-    return "lg:grid-cols-4";
-  }
-
-  interface PreviewLine {
-    readonly text: string;
-    /** Stays whole when a long name is cut. */
-    readonly level?: string;
-  }
-
-  /** Up to three lines: every name, or two names and how many more there are. */
-  function overviewPreview(
-    group: (typeof destinations)[number],
-  ): PreviewLine[] {
-    if (group.id === "chests") {
-      const keyed = data.chests.filter((chest) => chest.key_required_id).length;
-      return keyed ? [{ text: keyed + " with a listed key" }] : [];
-    }
-    const lines: PreviewLine[] =
-      group.id === "npcs" && roleOptions.length
-        ? roleOptions.map((role) => ({ text: role.label }))
-        : group.id === "resources"
-          ? [
-              plants.length ? "Plants" : "",
-              minerals.length ? "Ore" : "",
-              fishingSpots.length ? "Fishing" : "",
-              radiantSparks.length ? "Radiant Sparks" : "",
-              otherResources.length ? "Other" : "",
-            ]
-              .filter(Boolean)
-              .map((text) => ({ text }))
-          : group.rows.map((row) => ({
-              text: row.name ?? "",
-              level: "level" in row ? row.level : undefined,
-            }));
-    return lines.length > 3
-      ? [...lines.slice(0, 2), { text: "+" + (lines.length - 2) + " more" }]
-      : lines;
-  }
 </script>
 
 {#snippet renderMonsterCell({
@@ -794,45 +730,14 @@
     </p>
   {/if}
 
-  {#if destinations.length > 1}
-    <nav
-      aria-label="Explore this zone"
-      class="grid overflow-hidden rounded-xl border bg-card {overviewColumns(
-        destinations.length,
-      )}"
-    >
-      {#each destinations as group (group.id)}
-        {@const preview = overviewPreview(group)}
-        <a
-          href={"#" + group.id}
-          class="grid min-w-0 grid-cols-[8.75rem_1.5rem_minmax(0,1fr)] items-baseline gap-x-2 px-4 py-2.5 shadow-[0_0_0_1px_var(--border)] hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset lg:flex lg:flex-wrap lg:content-start lg:p-4"
-        >
-          <span class="font-semibold whitespace-nowrap">
-            <span class="reference-link">{group.title}</span>
-          </span>
-          <span
-            class="text-right font-semibold tabular-nums text-muted-foreground"
-          >
-            {group.rows.length}
-          </span>
-          <span
-            class="truncate pl-2 text-sm text-muted-foreground lg:mt-1.5 lg:w-full lg:space-y-0.5 lg:pl-0"
-          >
-            {#each preview as line, index (index)}
-              <span class="lg:flex lg:gap-1">
-                <span class="lg:truncate">
-                  {line.text}
-                </span>{#if line.level}<span class="hidden shrink-0 lg:inline">
-                    {line.level}
-                  </span>{/if}<span class="lg:hidden">
-                  {index < preview.length - 1 ? ", " : ""}
-                </span>
-              </span>
-            {/each}
-          </span>
-        </a>
-      {/each}
-    </nav>
+  {#if !data.chambers}
+    <ZoneOverview
+      zoneName={data.zone.name}
+      picture={data.picture}
+      monsters={[...bosses, ...elites]}
+      connections={data.connectedZones}
+      {sections}
+    />
   {/if}
   {#if data.offers.length}
     <details

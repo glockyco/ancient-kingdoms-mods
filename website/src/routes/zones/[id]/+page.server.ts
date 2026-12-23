@@ -18,6 +18,7 @@ import type {
   ZoneTrap,
   ZoneAltar,
   ZoneConnection,
+  ZonePicture,
   ZoneSubZone,
   ZoneRenewalSage,
 } from "#lib/types/zones.ts";
@@ -402,7 +403,9 @@ export const load: PageServerLoad = async ({
     SELECT DISTINCT
       z.id,
       z.name,
-      z.is_dungeon
+      z.is_dungeon,
+      z.level_min,
+      z.level_max
     FROM portals p
     JOIN zones z ON z.id = p.to_zone_id
     WHERE p.from_zone_id = ? AND p.to_zone_id IS NOT NULL AND p.to_zone_id != ?
@@ -534,6 +537,13 @@ export const load: PageServerLoad = async ({
       ]),
     ]),
     connectedZones,
+    picture:
+      (db
+        .prepare(
+          `SELECT public_path, width, height FROM visual_assets
+            WHERE domain = 'zone' AND kind = 'shot' AND entity_id = ?`,
+        )
+        .get(zone.id) as ZonePicture | undefined) ?? null,
     subZones,
     renewalSage: renewalSage ?? null,
     eventRegion: getZoneEventRegion(zone.id),
