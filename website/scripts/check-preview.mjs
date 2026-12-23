@@ -472,6 +472,19 @@ try {
     },
     { viewport: { width: 1440, height: 900 } },
   );
+  await check("Sapphire sources by zone and eligible kills", async (page) => {
+    await page.goto("/items/sapphire");
+    const zone = page.getByLabel("Drop zone");
+    await zone.selectOption({ label: "Abandoned Mines" });
+    await page.getByLabel("Kills", { exact: true }).fill("25");
+    await page.getByText("63.96% in 25", { exact: true }).waitFor();
+    await page.waitForFunction(() =>
+      location.search.includes("abandoned_mines"),
+    );
+    await page.reload();
+    await page.getByText("2 of 279 results", { exact: true }).waitFor();
+    assert.equal(await zone.inputValue(), "abandoned_mines");
+  });
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

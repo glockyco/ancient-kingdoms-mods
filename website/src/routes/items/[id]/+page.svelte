@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { dropChance, sourceColumns } from "#lib/components/drop-relations.ts";
+  import {
+    repeatedDrop,
+    dropChance,
+    sourceColumns,
+  } from "#lib/components/drop-relations.ts";
   import EvidenceNote from "#lib/components/EvidenceNote.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
@@ -213,6 +217,7 @@
             m.is_elite,
             m.hunt,
             m.drop_rate,
+            m.repeatableChance,
             m.per_kill_chance,
             m.per_kill_chance_with_fatecharm,
             m.fatecharm?.id,
@@ -588,7 +593,30 @@
         }
       : null;
   }
-  const dropColumns = sourceColumns(zoneColumn<DropRow>(), TEXT, NUMBER);
+  const dropColumns = sourceColumns(
+    {
+      ...zoneColumn<DropRow>(),
+      filterFn: (row, _, value) =>
+        row.original.zones.some(
+          (zone) => Array.isArray(value) && value.includes(zone.zone_id),
+        ),
+    },
+    TEXT,
+    NUMBER,
+  );
+  const dropZones = $derived(
+    [
+      ...new Map(
+        computed.droppedBy
+          .flatMap((row) => row.zones)
+          .map((z) => [z.zone_id, z]),
+      ).values(),
+    ].sort((a, b) => a.zone_name.localeCompare(b.zone_name)),
+  );
+  const canRepeat = $derived(
+    computed.droppedBy.some((row) => row.repeatableChance !== undefined),
+  );
+  let kills = $state<number | undefined>(1);
 
   type AltarDropRow = (typeof computed.rewardedByAltars)[number];
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [
@@ -963,6 +991,50 @@
   </ul>
 {/snippet}
 
+{#snippet dropToolbar({
+  table,
+}: {
+  table: import("#lib/components/ui/data-table/index.ts").TanstackTable<DropRow>;
+})}
+  {#if dropZones.length > 1}
+    <select
+      class="min-h-10 max-w-full rounded-lg border bg-background px-3 text-sm"
+      aria-label="Drop zone"
+      value={(
+        table.getColumn("zone")?.getFilterValue() as string[] | undefined
+      )?.[0] ?? ""}
+      onchange={(event) =>
+        table
+          .getColumn("zone")
+          ?.setFilterValue(
+            event.currentTarget.value ? [event.currentTarget.value] : undefined,
+          )}
+    >
+      <option value="">All zones</option>
+      {#each dropZones as zone (zone.zone_id)}<option value={zone.zone_id}>
+          {zone.zone_name}
+        </option>{/each}
+    </select>
+  {/if}
+  {#if canRepeat}
+    <label class="flex items-center gap-2 text-sm">
+      Kills <input
+        type="number"
+        min="1"
+        max="999999"
+        bind:value={kills}
+        class="min-h-10 w-24 rounded-lg border bg-background px-2 text-right"
+      />
+    </label>
+    {#if !kills || repeatedDrop(1, kills) === null}<p class="w-full text-sm">
+        Choose 1 to 999,999 whole kills.
+      </p>
+    {:else if kills > 1}<p class="w-full text-sm text-muted-foreground">
+        Below each eligible rate, see your chance of getting at least one drop
+        in {kills} kills. Assumes independent kills at unchanged base odds.
+      </p>{/if}
+  {/if}
+{/snippet}
 {#snippet renderDropCell({
   cell,
   row,
@@ -1012,6 +1084,17 @@
         fatecharmChance={drop.per_kill_chance_with_fatecharm}
         fatecharm={drop.fatecharm}
       />
+      {#if drop.repeatableChance !== undefined && kills && kills > 1}
+        {@const estimate = repeatedDrop(drop.repeatableChance, kills)}
+        {#if estimate !== null}<span
+            class="block text-right text-sm text-muted-foreground"
+          >
+            {drop.repeatableChance < 1 && estimate >= 0.99995
+              ? ">99.99%"
+              : formatPercent(estimate, { decimals: 2, preserveNonzero: true })} in
+            {kills}
+          </span>{/if}
+      {/if}
     </span>
   {/if}
 {/snippet}
@@ -2703,6 +2786,12 @@
   <!-- Dropped By -->
   {#if computed.droppedBy.length > 1}
     <RelationTable
+      searchPlaceholder={computed.droppedBy.length > 10
+        ? "Search monsters or zones"
+        : undefined}
+      renderToolbar={computed.droppedBy.length > 10 || canRepeat
+        ? dropToolbar
+        : undefined}
       reflow
       title="Dropped By"
       paginateStaticHtml={false}

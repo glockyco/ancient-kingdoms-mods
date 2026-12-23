@@ -328,6 +328,17 @@ export function itemSourcesFromModel(
               itemId,
             ) ?? undefined;
       } else if (targetChance !== null) row.drop_rate = targetChance;
+      // Source: server-scripts/Monster.cs:OnDeath — normal drops roll independently per eligible kill.
+      if (
+        targetChance !== null &&
+        !row.is_boss &&
+        !row.hunt &&
+        !row.seasons.length &&
+        !method.probabilityFactors.length &&
+        targetChance > 0 &&
+        targetChance <= 1
+      )
+        row.repeatableChance = targetChance;
       result.monsters.push(row);
     } else if (method.kind === "vendor" && seasons.length) {
       const currency = inputs.find((input) => input.resource_kind === "item");

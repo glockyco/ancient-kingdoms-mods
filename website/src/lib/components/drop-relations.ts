@@ -102,3 +102,17 @@ export function lootRelation(
 
   return { columns: cols, hasFatecharmChances };
 }
+
+/** Chance of at least one drop across independent kills with unchanged odds. */
+export function repeatedDrop(rate: number, kills: number) {
+  if (
+    !Number.isInteger(kills) ||
+    kills < 1 ||
+    kills > 999999 ||
+    !Number.isFinite(rate) ||
+    rate < 0 ||
+    rate > 1
+  )
+    return null;
+  return -Math.expm1(kills * Math.log1p(-rate));
+}

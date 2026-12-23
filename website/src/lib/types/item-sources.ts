@@ -69,6 +69,7 @@ export type ZoneUsageType = Exclude<ItemUsageType, "augment_upgrade">;
  * Item dropped by monster
  */
 export interface MonsterSource {
+  repeatableChance?: number;
   item_id: string;
   monster_id: string;
   monster_name: string;
