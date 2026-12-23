@@ -60,7 +60,7 @@ public sealed class StagingTests : IDisposable
         Install("old", "1.0.2");
         Stage("new", "1.0.3");
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.True(settled.Updated);
         Assert.Equal(ModVersion.Parse("1.0.3"), settled.Installed);
@@ -77,7 +77,7 @@ public sealed class StagingTests : IDisposable
         Install("dev build", installed);
         Stage("new", "1.0.3");
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.False(settled.Updated);
         Assert.Equal("dev build", File.ReadAllText(_files.Installed));
@@ -89,7 +89,7 @@ public sealed class StagingTests : IDisposable
     {
         Stage("new", "1.0.3");
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.False(settled.Updated);
         Assert.False(File.Exists(_files.Installed));
@@ -101,7 +101,7 @@ public sealed class StagingTests : IDisposable
     {
         string renamed = InstallAs("PocketCompendium (1).dll", "renamed", "1.0.2");
 
-        var settled = Staging.Settle(_files, path => VersionWith(renamed, "renamed", path));
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, path => VersionWith(renamed, "renamed", path));
 
         Assert.False(settled.Updated);
         Assert.Equal(ModVersion.Parse("1.0.2"), settled.Installed);
@@ -115,7 +115,7 @@ public sealed class StagingTests : IDisposable
         string renamed = InstallAs("PocketCompendium (1).dll", "renamed", "1.0.2");
         Stage("new", "1.0.3");
 
-        var settled = Staging.Settle(_files, path => VersionWith(renamed, "renamed", path));
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, path => VersionWith(renamed, "renamed", path));
 
         Assert.True(settled.Updated);
         Assert.Equal("new", File.ReadAllText(_files.Installed));
@@ -129,7 +129,7 @@ public sealed class StagingTests : IDisposable
         string renamed = InstallAs("PocketCompendium (1).dll", "renamed", "1.0.2");
         Install("manual", "1.0.3");
 
-        var settled = Staging.Settle(_files, path => VersionWith(renamed, "renamed", path));
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, path => VersionWith(renamed, "renamed", path));
 
         Assert.False(settled.Updated);
         Assert.Equal(ModVersion.Parse("1.0.3"), settled.Installed);
@@ -143,7 +143,7 @@ public sealed class StagingTests : IDisposable
         string renamed = InstallAs("PocketCompendium (1).dll", "renamed", "1.0.4");
         Install("old", "1.0.3");
 
-        var settled = Staging.Settle(_files, path => VersionWith(renamed, "renamed", path));
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, path => VersionWith(renamed, "renamed", path));
 
         Assert.Equal(ModVersion.Parse("1.0.4"), settled.Installed);
         Assert.Equal(File.ReadAllBytes(typeof(StagingTests).Assembly.Location), File.ReadAllBytes(_files.Installed));
@@ -156,10 +156,39 @@ public sealed class StagingTests : IDisposable
         File.WriteAllText(_files.Installed, "not a mod");
         Stage("new", "1.0.3");
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.True(settled.Updated);
         Assert.Null(settled.Replaced);
+        Assert.Equal("new", File.ReadAllText(_files.Installed));
+    }
+
+    [Fact]
+    public void A_waiting_version_is_thrown_away_once_the_player_wants_no_updates()
+    {
+        string renamed = InstallAs("PocketCompendium (1).dll", "renamed", "1.0.1");
+        Install("old", "1.0.2");
+        Stage("new", "1.0.3");
+
+        var settled = Staging.Settle(_files, UpdateAnswer.Off, path => VersionWith(renamed, "renamed", path));
+
+        Assert.False(settled.Updated);
+        Assert.NotNull(settled.Discarded);
+        Assert.Equal("old", File.ReadAllText(_files.Installed));
+        Assert.False(Staging.HasStaged(_files));
+        // The Mods folder still ends up with one copy.
+        Assert.False(File.Exists(renamed));
+    }
+
+    [Fact]
+    public void A_version_the_player_clicked_Install_for_is_put_in_place()
+    {
+        Install("old", "1.0.2");
+        Stage("new", "1.0.3");
+
+        var settled = Staging.Settle(_files, UpdateAnswer.Tell, VersionOf);
+
+        Assert.True(settled.Updated);
         Assert.Equal("new", File.ReadAllText(_files.Installed));
     }
 
@@ -170,7 +199,7 @@ public sealed class StagingTests : IDisposable
         Stage("new", "1.0.3");
         File.WriteAllText(_files.Staged, "tampered");
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.False(settled.Updated);
         Assert.NotNull(settled.Discarded);
@@ -185,7 +214,7 @@ public sealed class StagingTests : IDisposable
         Stage("new", "1.0.3");
         File.Delete(_files.StagedHash);
 
-        var settled = Staging.Settle(_files, VersionOf);
+        var settled = Staging.Settle(_files, UpdateAnswer.Install, VersionOf);
 
         Assert.False(settled.Updated);
         Assert.Equal("old", File.ReadAllText(_files.Installed));

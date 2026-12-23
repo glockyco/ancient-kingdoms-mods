@@ -27,6 +27,10 @@ public static class Startup
 
     private static MelonLogger.Instance _log;
     private static UpdateFiles _files;
+    private static UpdateAnswer? _answer;
+
+    // Pocket Compendium cancels it when the player changes the answer while the check still runs.
+    private static readonly CancellationTokenSource _work = new();
     private static Task<Checked> _check;
     private static readonly TaskCompletionSource _loaderChecked = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static DateTime _waitEnds;
@@ -38,14 +42,15 @@ public static class Startup
         _log = new MelonLogger.Instance("Pocket Compendium Updater");
         _files = new UpdateFiles(MelonEnvironment.UserDataDirectory, MelonEnvironment.ModsDirectory, MelonEnvironment.PluginsDirectory, MelonEnvironment.MelonLoaderDirectory);
         _waitEnds = DateTime.UtcNow + MaxWait;
+        _answer = UpdateSettings.Load(_files.Settings).Answer;
         Settle();
         RemoveOldLoaderFiles();
-        var answer = UpdateSettings.Load(_files.Settings).Answer;
         // A player who deleted Pocket Compendium and left this plugin wants nothing checked or installed.
-        bool installs = _failure == null && _files.Copies().Count > 0 && answer == UpdateAnswer.Install;
+        bool installs = _failure == null && _files.Copies().Count > 0 && _answer == UpdateAnswer.Install;
         bool restartNeeded = false;
         if (installs)
         {
+            UpdateHandoff.ShareWork(_work);
             _check = Task.Run(Check);
             // A download still running may be writing the file an install would read, so it waits.
             if (_loaderChecked.Task.Wait(Remaining()))
@@ -53,7 +58,7 @@ public static class Startup
             else
                 _log.Msg("The update check is still running. A new MelonLoader it finds installs at the next start.");
         }
-        StartupGuard.Run(_files, answer, restartNeeded, _log);
+        StartupGuard.Run(_files, _answer, restartNeeded, _log);
     }
 
     public static void BeforeMods()
@@ -63,7 +68,8 @@ public static class Startup
         {
             _log.Msg($"The download is still running after {MaxWait.TotalSeconds:0} seconds. It finishes while the game runs and installs at the next start.");
             UpdateHandoff.Publish(UpdateOutcome.Downloading);
-            _check.ContinueWith(task => Publish(task.Result, late: true), TaskScheduler.Default);
+            // Pocket Compendium checks by itself for a changed answer, so a stopped check reports nothing.
+            _check.ContinueWith(task => { if (!_work.IsCancellationRequested) Publish(task.Result, late: true); }, TaskScheduler.Default);
             return;
         }
 
@@ -97,7 +103,7 @@ public static class Startup
     {
         try
         {
-            var settled = Staging.Settle(_files, VersionOf);
+            var settled = Staging.Settle(_files, _answer, VersionOf);
             if (settled.Discarded != null) _log.Warning("Threw away the waiting download: " + settled.Discarded + ".");
             if (settled.Updated)
             {
@@ -188,7 +194,8 @@ public static class Startup
         if (listed == null || listed.Build <= InstalledLoader() || LoaderUpdate.StagedBuild(_files) == listed.Build) return;
         try
         {
-            byte[] zip = await client.FetchLoaderAsync(listed).ConfigureAwait(false);
+            byte[] zip = await client.FetchLoaderAsync(listed, _work.Token).ConfigureAwait(false);
+            _work.Token.ThrowIfCancellationRequested();
             LoaderUpdate.StageDownload(_files, listed.Build, zip, listed.Sha256);
             _log.Msg($"Downloaded MelonLoader build {listed.Build}.");
         }
@@ -202,7 +209,7 @@ public static class Startup
         }
     }
 
-    // Never throws: every failure becomes the outcome the report carries.
+    // Never throws: every failure becomes the outcome the report carries. A stopped check has no outcome.
     private static async Task<Checked> Check()
     {
         VerifiedList list = null;
@@ -212,7 +219,7 @@ public static class Startup
             using var client = new UpdateClient(UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
             try
             {
-                list = await client.FetchListAsync().ConfigureAwait(false);
+                list = await client.FetchListAsync(_work.Token).ConfigureAwait(false);
                 await CheckLoader(client, list.List).ConfigureAwait(false);
             }
             finally
@@ -225,10 +232,14 @@ public static class Startup
             if (listed == null || installed != null && listed.Version <= installed.Value)
                 return new Checked(UpdateOutcome.UpToDate, list);
 
-            byte[] file = await client.FetchFileAsync(listed).ConfigureAwait(false);
-            Staging.Stage(_files, file, listed.Sha256);
+            await Staging.DownloadAsync(client, listed, _files, _work.Token).ConfigureAwait(false);
             _log.Msg($"Downloaded Pocket Compendium {listed.Version}.");
             return new Checked(UpdateOutcome.Downloaded, list, listed.Version.ToString());
+        }
+        catch (OperationCanceledException) when (_work.IsCancellationRequested)
+        {
+            _log.Msg("The answer about updates changed, so the update check stopped.");
+            return null;
         }
         catch (UpdateException e)
         {

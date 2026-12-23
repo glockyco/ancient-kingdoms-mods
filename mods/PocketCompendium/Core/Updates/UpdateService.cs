@@ -116,9 +116,12 @@ internal sealed class UpdateService
         _work.Cancel();
         _work = new CancellationTokenSource();
         _generation++;
+        UpdateHandoff.StopWork();
         _settings.Answer = answer;
         Save();
-        if (Card is UpdateCard.Out) Card = UpdateCard.None;
+        // With the other answers, only a click on Install after the change may leave a file for the next start.
+        bool discarded = answer != UpdateAnswer.Install && DiscardDownload();
+        if (Card == UpdateCard.Out || discarded && Card != UpdateCard.Updated) Card = UpdateCard.None;
         Status = UpdateStatus.None;
         Changed();
         Begin(atStart: false);
@@ -152,9 +155,7 @@ internal sealed class UpdateService
             try
             {
                 using var client = new UpdateClient(UpdateSite.Address, _publicKey);
-                byte[] file = await client.FetchFileAsync(offered, token).ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                Staging.Stage(_files, file, offered.Sha256);
+                await Staging.DownloadAsync(client, offered, _files, token).ConfigureAwait(false);
                 WriteUpdater();
                 Log.Msg($"Downloaded Pocket Compendium {offered.Version}. It loads the next time the game starts.");
                 return () => Show(UpdateStatus.Downloaded, offered.Version, UpdateCard.Downloaded);
@@ -213,9 +214,7 @@ internal sealed class UpdateService
                     return () => Listed(verified.List, UpdateStatus.Out, listed.Version, UpdateCard.Out);
 
                 // Installing, but the updater didn't run this start: the version loads at the next one.
-                byte[] file = await client.FetchFileAsync(listed, token).ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                Staging.Stage(_files, file, listed.Sha256);
+                await Staging.DownloadAsync(client, listed, _files, token).ConfigureAwait(false);
                 Log.Msg($"Downloaded Pocket Compendium {listed.Version}. It loads the next time the game starts.");
                 return () => Listed(verified.List, UpdateStatus.Downloaded, listed.Version, UpdateCard.None);
             }
@@ -285,6 +284,23 @@ internal sealed class UpdateService
         Log.Warning($"Pocket Compendium {staged} was downloaded at an earlier start, but the updater did not install it.");
         Show(UpdateStatus.InstallFailed, staged, UpdateCard.InstallFailed);
         return true;
+    }
+
+    // Returns whether a download waited and is gone.
+    private bool DiscardDownload()
+    {
+        if (!Staging.HasStaged(_files)) return false;
+        try
+        {
+            Staging.Discard(_files);
+            Log.Msg("The answer about updates changed, so the waiting download was thrown away.");
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning("Could not throw away the waiting download: " + e.Message);
+            return false;
+        }
     }
 
     private ModVersion? StagedVersion() =>
