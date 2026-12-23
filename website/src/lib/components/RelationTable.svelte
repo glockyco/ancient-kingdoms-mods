@@ -134,7 +134,9 @@
 {:else}
   <section class="space-y-3">
     <h2 id="{urlKey}-title" class="font-semibold leading-none">
-      {title}{counted ? ` (${formatNumber(count ?? rows.length)})` : ""}
+      {title}{counted && (count ?? rows.length) > 1
+        ? ` (${formatNumber(count ?? rows.length)})`
+        : ""}
     </h2>
     {#if description}
       <div class="text-sm text-muted-foreground">{@render description()}</div>

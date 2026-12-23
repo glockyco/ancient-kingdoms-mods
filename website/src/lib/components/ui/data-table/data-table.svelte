@@ -479,6 +479,7 @@
   const table = $derived(
     createSvelteTable({
       data,
+      enableSorting: (crawlable?.total ?? data.length) > 1,
       columns,
       state: {
         sorting: displaySorting,
