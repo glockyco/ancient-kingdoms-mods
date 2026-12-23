@@ -1,4 +1,7 @@
 <script lang="ts">
+  import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
+  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import StationLocations from "#lib/components/professions/StationLocations.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -10,13 +13,11 @@
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
-  import MapLink from "#lib/components/MapLink.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import RecipeBook from "#lib/components/professions/RecipeBook.svelte";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   let { data } = $props();
 </script>
 
@@ -64,38 +65,11 @@
     <details class="border-t" id="locations">
       <summary class="cursor-pointer py-4 text-lg font-semibold">
         Alchemy tables ({formatNumber(data.locations.length)})
-      </summary><ScrollRegion label="Alchemy tables">
-        <table class="w-full whitespace-nowrap">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="text-left p-3 font-medium">Zone</th>
-              <th class="text-left p-3 font-medium">Sub-Zone</th>
-              <th class="text-left p-3 font-medium">Map</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.locations as location (location.id)}
-              <tr class="border-t hover:bg-muted/30">
-                <td class="p-3">
-                  <a href="/zones/{location.zone_id}" class="reference-link">
-                    {location.zone_name}
-                  </a>
-                </td>
-                <td class="p-3 text-muted-foreground">
-                  {location.sub_zone_name ?? "—"}
-                </td>
-                <td class="p-3">
-                  <MapLink
-                    entityId={location.id}
-                    entityType="alchemy_table"
-                    compact
-                  />
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </ScrollRegion>
+      </summary><StationLocations
+        label="Alchemy tables"
+        locations={data.locations}
+        entityType="alchemy_table"
+      />
     </details>
   {/if}
 
@@ -104,13 +78,11 @@
     <details class="border-t" id="quests">
       <summary class="cursor-pointer py-4 text-lg font-semibold">
         The Alchemist Apprentice ({formatNumber(data.quests.length)})
-      </summary><ScrollRegion label="The Alchemist Apprentice">
+      </summary><ProfessionTable label="The Alchemist Apprentice">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
-              <th class="text-left p-3 font-medium w-12">#</th>
-              <th class="text-left p-3 font-medium">Type</th>
-              <th class="text-left p-3 font-medium">Quest</th>
+              <th class="p-3 text-left font-medium">Quest</th>
               <th class="text-left p-3 font-medium">Objective</th>
               <th class="text-left p-3 font-medium">Rewards</th>
               <th class="text-right p-3 font-medium">Level</th>
@@ -119,33 +91,36 @@
           <tbody>
             {#each data.quests as quest, i (quest.id)}
               <tr class="border-t hover:bg-muted/30">
-                <td class="p-3 text-muted-foreground">{i + 1}</td>
                 <td class="p-3">
-                  <QuestTypeBadge type={quest.display_type} />
-                </td>
-                <td class="p-3">
+                  <div class="mb-1.5 flex items-center gap-2">
+                    <span class="tabular-nums text-muted-foreground">
+                      #{i + 1}
+                    </span><QuestTypeBadge type={quest.display_type} />
+                  </div>
                   <div class="flex flex-col gap-1">
                     <a href="/quests/{quest.id}" class="reference-link">
                       {quest.name}
                     </a>
                     <QuestFlagBadges {quest} />
-                    {#each quest.starts as npc (npc.id)}<span class="text-sm">
-                        Start with <a
-                          class="reference-link"
-                          href="/npcs/{npc.id}"
-                        >
-                          {npc.name}
-                        </a>
-                      </span>{/each}
+                    {#each quest.starts as npc (npc.id)}<div
+                        class="flex items-center flex-wrap gap-2 text-sm"
+                      >
+                        <span class="text-muted-foreground">
+                          Start with
+                        </span><CharacterLink
+                          domain="npc"
+                          id={npc.id}
+                          name={npc.name}
+                          portraits={data.npcImagePaths}
+                        />
+                      </div>{/each}
                   </div>
                 </td>
-                <td class="p-3">
+                <td data-label="Objective" class="p-3">
                   {#if quest.objective_items.length > 0}
                     <div class="flex flex-wrap gap-x-3 gap-y-1">
                       {#each quest.objective_items as item, index (`${item.item_id}_${index}`)}
-                        <span
-                          class="inline-flex items-center gap-1 whitespace-nowrap"
-                        >
+                        <span class="inline-flex items-center gap-1">
                           {#if item.item_id}
                             <ItemLink
                               variant="reference"
@@ -166,9 +141,7 @@
                       {/each}
                     </div>
                   {:else if quest.potion_to_brew}
-                    <span
-                      class="inline-flex items-center gap-1 whitespace-nowrap"
-                    >
+                    <span class="inline-flex items-center gap-1">
                       {#if quest.potion_to_brew.item_id}
                         <ItemLink
                           itemId={quest.potion_to_brew.item_id}
@@ -206,7 +179,7 @@
                     <span class="text-muted-foreground">—</span>
                   {/if}
                 </td>
-                <td class="p-3">
+                <td data-label="Rewards" class="p-3">
                   <div class="flex flex-col gap-1">
                     {#if quest.reward_gold > 0}
                       <span class="text-amber-600 dark:text-amber-400">
@@ -234,7 +207,7 @@
                     {/if}
                   </div>
                 </td>
-                <td class="p-3 text-right">
+                <td data-label="Level" class="p-3 text-right">
                   {formatRecommendedLevel(
                     quest.level_recommended,
                     quest.veteran_level_recommended,
@@ -244,7 +217,7 @@
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
     </details>
   {/if}
 </ProfessionGuide>

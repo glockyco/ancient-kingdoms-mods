@@ -52,6 +52,7 @@ const PROVIDER_ENTITIES = {
 };
 const PROFESSION_DATA_TABLES = {
   adventuring: [
+    "visual_assets",
     "npcs",
     "npc_spawns",
     "zones",
@@ -60,7 +61,14 @@ const PROFESSION_DATA_TABLES = {
     "monsters",
     "items",
   ],
-  alchemy: ["alchemy_recipes", "alchemy_tables", "items", "npcs", "quests"],
+  alchemy: [
+    "visual_assets",
+    "alchemy_recipes",
+    "alchemy_tables",
+    "items",
+    "npcs",
+    "quests",
+  ],
   cooking: ["crafting_recipes", "crafting_stations", "items"],
   exploring: ["zone_triggers", "zones", "monster_spawns", "monsters"],
   fishing: [
@@ -72,7 +80,7 @@ const PROFESSION_DATA_TABLES = {
     "crafting_recipes",
     "alchemy_recipes",
   ],
-  herbalism: ["gathering_resources", "items"],
+  herbalism: ["visual_assets", "npcs", "gathering_resources", "items"],
   hunter: ["monsters", "zones", "visual_assets"],
   lore_keeping: ["items", "visual_assets", "monsters"],
   mining: [

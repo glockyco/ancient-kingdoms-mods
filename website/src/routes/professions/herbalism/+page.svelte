@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { validCount, batchesNeeded } from "#lib/utils/quantities.ts";
@@ -351,20 +352,25 @@
                     failed harvest gives no items and the plant must regrow.{/if}
                 </p>{/if}
               {#each product.vendors as vendor (vendor.id)}
-                <p class="border-t pt-3">
-                  <a class="reference-link" href="/npcs/{vendor.id}">
-                    {vendor.name}
-                  </a>
-                  {#if vendor.gold !== null}· <strong class="tabular-nums">
-                      {formatNumber(vendor.gold * desired)}g
-                    </strong>
-                    for {desired} ({vendor.gold}g each){/if}
-                  {#if vendor.access}<span
-                      class="block text-muted-foreground mt-1"
-                    >
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+                >
+                  <CharacterLink
+                    domain="npc"
+                    id={vendor.id}
+                    name={vendor.name}
+                    portraits={data.portraits}
+                  />
+                  {#if vendor.gold !== null}<span>
+                      <strong class="tabular-nums">
+                        {formatNumber(vendor.gold * desired)}g
+                      </strong>
+                      for {desired} ({vendor.gold}g each)
+                    </span>{/if}
+                  {#if vendor.access}<span class="w-full text-muted-foreground">
                       {vendor.access}
                     </span>{/if}
-                </p>
+                </div>
               {/each}
             {:else}<p>Enter a whole number from 1 to 999,999.</p>{/if}
           </div>
