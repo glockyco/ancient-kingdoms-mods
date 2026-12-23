@@ -4120,6 +4120,10 @@
     "PlayerAttribute.cs:value": {
       "span": 0
     },
+    "PlayerBank.cs:12": {
+      "sha256": "5532d31d7c8b07f2a7a62796db281042f1a039b1cb2c8e91a1ca764a87c5dc40",
+      "span": 1
+    },
     "PlayerBank.cs:400-459": {
       "sha256": "a64992d61cf0bcef30c22d4ad747a7f97de00c9ab7cef19e11892e45b5815c0d",
       "span": 60
@@ -4424,9 +4428,17 @@
       "sha256": "d60b4e36290a7adaf74689c085d25843982ecb5360dfb4052be33a0c0036fbd3",
       "span": 6
     },
+    "PlayerInventory.cs:69": {
+      "sha256": "1fca9aa295111751fc1a7f73b26e1fe7c04a134e593601afdf77c46d2a58f6a8",
+      "span": 1
+    },
     "PlayerInventory.cs:709-720": {
       "sha256": "01440d620cb9a9062730cc8d2ab86df49ed2b963352bfcabf2ba3602070c4713",
       "span": 12
+    },
+    "PlayerInventory.cs:709-735": {
+      "sha256": "7a28bc745e77489be10ee95c2177377f5dad0084f9d2fd59d98a760098b4ca42",
+      "span": 27
     },
     "PlayerInventory.cs:744-770": {
       "sha256": "98ec203ff45627ab4c9b6302cde55ed8905b49be2cccf82867a9705c28515b25",
@@ -6078,6 +6090,10 @@
     "UIBank.cs:294-307": {
       "sha256": "6f921bebfb7406304a55ae6d7abbc78197069fb0f2bd215f00534d3b9ef0a073",
       "span": 14
+    },
+    "UIBank.cs:47": {
+      "sha256": "2c0cac2984d32a13f1e126d5f1c349624ce342be2670a80fe633860dde12683a",
+      "span": 1
     },
     "UIBank.cs:83-99": {
       "sha256": "cb5a4e5555930ed5c026d74964d600e8874627f57a6e807e7248e1821630407d",

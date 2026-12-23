@@ -9,7 +9,11 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import Seo from "#lib/components/Seo.svelte";
-  import * as Card from "#lib/components/ui/card/index.ts";
+  import StorageOverview from "./StorageOverview.svelte";
+  import {
+    bankTabs as BANK_TAB_ROWS,
+    bankTabSize,
+  } from "#lib/inventory/capacity.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import { repairCost, merchantPrice } from "#lib/calculation/inventory.ts";
   import { EQUIPMENT_TEMPLATE_COSTS } from "#lib/data/equipment-templates.ts";
@@ -26,14 +30,12 @@
   } from "./+page.server";
 
   const MAX_VISIBLE_SOURCES_PER_TYPE = 3;
-  const BANK_TAB_COSTS = [
-    0, 200, 1000, 2000, 5000, 10000, 15000, 20000, 50000, 100000,
-  ];
-  const BANK_TAB_ROWS = BANK_TAB_COSTS.map((cost, index) => ({
-    tab: index + 1,
-    cost,
-    totalSlots: (index + 1) * 30,
-  }));
+  let unlocked = $state(1);
+  let desired = $state(BANK_TAB_ROWS.length);
+  const goldNeeded = $derived(
+    BANK_TAB_ROWS[desired - 1].totalCost -
+      BANK_TAB_ROWS[unlocked - 1].totalCost,
+  );
   const EQUIPMENT_TEMPLATE_ROWS = EQUIPMENT_TEMPLATE_COSTS.map(
     (cost, index) => ({
       template: index + 1,
@@ -79,7 +81,7 @@
   path="/mechanics/inventory"
 />
 
-<div class="container mx-auto max-w-5xl space-y-8 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -88,23 +90,20 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold">Inventory Mechanics</h1>
+  <h1 class="text-4xl font-bold">Inventory</h1>
 
-  <!-- Source: server-scripts/ItemFinderIndex.cs:Rebuild,Filter,MatchesName — each word matches an item name or its wearer. -->
-  <p class="max-w-prose">
-    The in-game <strong>Item Finder</strong> searches your inventory, backpacks, bank,
-    house chests and equipment, including mercenary gear. To narrow the results, select
-    a storage area or combine part of the item name with the wearer’s name.
-  </p>
   <div id="contents" tabindex="-1" class="scroll-mt-4">
-    <PageSections sections={MECHANICS_SECTIONS["/mechanics/inventory"]} />
+    <PageSections
+      compact
+      sections={MECHANICS_SECTIONS["/mechanics/inventory"]}
+    />
   </div>
 
   {#snippet returnToContents()}
-    <div class="px-4">
+    <div>
       <a
         href="#contents"
-        class="reference-link inline-flex min-h-8 items-center gap-1 text-sm"
+        class="reference-link inline-flex min-h-11 items-center gap-1 text-sm"
       >
         <ArrowUp class="size-4" aria-hidden="true" />
         Back to contents
@@ -112,52 +111,28 @@
     </div>
   {/snippet}
 
-  <Card.Root id="overview" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Storage at a Glance</Card.Title>
-      <Card.Description>
-        Compare storage capacity for one character with storage shared across
-        your account.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-6">
-      <ScrollRegion label="Storage capacity">
-        <table class="w-full border-collapse text-sm">
-          <thead>
-            <tr class="border-b border-border">
-              <th class="py-2 pr-4 text-left font-medium">Storage</th>
-              <th class="py-2 pr-4 text-left font-medium">Scope</th>
-              <th class="py-2 pr-4 text-left font-medium">Capacity</th>
-              <th class="py-2 text-left font-medium">How to Expand</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
-            <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
-            {#each [["Inventory", "Character", "24 base inventory slots plus backpack storage", "Equip backpacks"], ["Backpack slots", "Character", "9 dedicated bag slots", "Fixed"], ["Mount slot", "Character", "1 mount, outside your bags", "Fixed"], ["Bank item storage", "Character", "300 slots, 30 per tab", "Unlock bank tabs with gold"], ["House chests", "Account (on the server where you bought the house)", "560 slots, 8 chest sections", "Buy a house, then buy chests"], ["Banked gold", "Account", "Separate gold vault", "Fixed"], ["Equipment", "Character", "16 equipped slots", "Fixed"], ["Keys", "Character", "Separate key storage", "Fixed"]] as row (row[0])}
-              <tr class="border-b border-border/50 hover:bg-muted/30">
-                <td class="py-2 pr-4 font-medium">{row[0]}</td>
-                <td class="py-2 pr-4">{row[1]}</td>
-                <td class="py-2 pr-4">{row[2]}</td>
-                <td class="py-2">{row[3]}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </ScrollRegion>
-    </Card.Content>
+  <section id="overview" class="space-y-4">
+    <h2 class="text-xl font-semibold">Storage capacity</h2>
+    <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
+    <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
+    <StorageOverview backpacks={data.backpacks} />
+    <!-- Source: server-scripts/ItemFinderIndex.cs:Rebuild,Filter,MatchesName — each word matches an item name or its wearer. -->
+    <p class="max-w-prose text-sm leading-relaxed">
+      The in-game <strong>Item Finder</strong> searches your inventory, backpacks,
+      bank, house chests and equipment, including mercenary gear. To narrow the results,
+      select a storage area or combine part of the item name with the wearer’s name.
+    </p>
     {@render returnToContents()}
-  </Card.Root>
-
-  <Card.Root id="backpacks" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Backpacks</Card.Title>
-      <Card.Description>
+  </section>
+  <section id="backpacks" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Backpacks</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Equip up to nine backpacks in the Combined Backpack window. Each bag
         adds storage beyond your 24 base inventory slots.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-5">
+      </p>
+    </header>
+    <div class="space-y-5">
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/UIBigBackpack.cs:ShowBigBackpack; GameManager.cs:OnBackpackKeyPressed — the Backpack input action shows or hides the UIBigBackpack panel. -->Open
@@ -312,54 +287,79 @@
       {:else}
         <p class="text-sm text-muted-foreground">No backpack data found.</p>
       {/if}
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="bank" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Bank Tabs and Gold</Card.Title>
-    </Card.Header>
-    <Card.Content class="space-y-5">
+  <section id="bank" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Bank Tabs and Gold</h2>
+    </header>
+    <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Player.cs:421 — characters start with one bank tab unlocked. -->
         <!-- Source: server-scripts/Player.cs:16254-16279 and 16289-16317 — bank gold withdraw and deposit commands. -->
-        <span class="block">
-          New characters start with bank tab 1 unlocked.
-        </span>
-        <span class="block">Unlock additional tabs in order.</span>
-        <span class="block">
-          Depositing transfers carried gold to your account's vault.
-        </span>
-        <span class="block">
-          Withdrawing transfers vault gold back to your character.
-        </span>
+        Your first tab is free. Buy additional tabs in order. Each character has separate
+        tabs, but every character on the account can deposit and withdraw gold from
+        the same vault.
       </p>
       <!-- Source: server-scripts/Npc.cs:1744,1781-1786 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
-      <p class="text-sm text-muted-foreground">
-        Open the bank at a banker while alive and out of combat.
-      </p>
       <!-- Source: server-scripts/UIBank.cs:83-99 — bank closes without a living, out-of-combat player targeting a nearby banker within 2 units. -->
       <p class="text-sm text-muted-foreground">
-        <span class="block">
-          The bank stays open only while you are alive, out of combat, and
-          within 2 yd of the selected banker.
-        </span>
-        <span class="block">Moving away or entering combat closes it.</span>
+        Stay alive, out of combat and within 2 yd of the selected banker to keep
+        the bank open.
       </p>
       <!-- Source: server-scripts/PlayerBank.cs:400-459 — Auto Stack moves carried stackable items only when the selected tab already contains that item, filling existing stacks before empty slots. -->
       <p class="text-sm text-muted-foreground">
-        <span class="block">Auto Stack checks the selected tab only.</span>
-        <span class="block">
-          It deposits stackable items from your inventory only if that tab
-          already has the item.
-        </span>
-        <span class="block">
-          It fills matching stacks, then uses empty slots in that tab for any
-          remainder.
-        </span>
-        <span class="block">Other items stay in your inventory.</span>
+        <strong class="text-foreground">Auto Stack</strong> deposits only items already
+        present in the selected tab. It fills matching stacks first, then uses empty
+        slots in that tab.
       </p>
+      <div class="js-only grid rounded-xl border bg-muted/20 sm:grid-cols-2">
+        <div class="space-y-3 p-5">
+          {#each ["Tabs owned", "Target tabs"] as label, i (label)}
+            <label
+              class="flex items-center justify-between gap-3 text-sm font-medium"
+            >
+              {label}
+              <select
+                class="min-h-11 rounded-md border bg-background px-3 text-foreground"
+                value={i === 0 ? unlocked : desired}
+                onchange={(event) => {
+                  const count = Number(event.currentTarget.value);
+                  if (i === 0) {
+                    unlocked = count;
+                    desired = Math.max(count, desired);
+                  } else desired = count;
+                }}
+              >
+                {#each BANK_TAB_ROWS as row (row.tab)}
+                  <option
+                    value={row.tab}
+                    disabled={i === 1 && row.tab < unlocked}
+                  >
+                    {row.tab}
+                  </option>
+                {/each}
+              </select>
+            </label>
+          {/each}
+        </div>
+        <output
+          class="flex flex-col justify-center gap-2 border-t p-5 sm:border-l sm:border-t-0"
+        >
+          <span class="text-sm text-muted-foreground">Gold needed</span>
+          <strong
+            class="text-3xl tabular-nums text-amber-800 dark:text-amber-300"
+          >
+            {formatNumber(goldNeeded)}
+          </strong>
+          <span class="text-sm">
+            {unlocked * bankTabSize} → {desired * bankTabSize} slots · {bankTabSize *
+              (desired - unlocked)} added
+          </span>
+        </output>
+      </div>
       <ScrollRegion label="Bank tab prices">
         <!-- Source: server-scripts/UIBank.cs:294-307 — bank tab unlock price ladder. -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32 — server charges current unlock price before increasing unlocked bank tabs. -->
@@ -386,15 +386,15 @@
           </tbody>
         </table>
       </ScrollRegion>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="house-chests" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>House Chests and Shared Storage</Card.Title>
-    </Card.Header>
-    <Card.Content class="space-y-6">
+  <section id="house-chests" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">House Chests and Shared Storage</h2>
+    </header>
+    <div class="space-y-6">
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Housing.cs:36-52 — entering an unowned house area opens the house purchase flow. -->
         <!-- Source: server-scripts/ChestHouse.cs:OnInteractClient and UserCode_CmdOpenChestHouse__NetworkIdentity__String — only the owning account can open house chest UI. -->
@@ -585,19 +585,19 @@
           </p>
         {/if}
       </div>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="item-movement" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Item Movement and Stacks</Card.Title>
-      <Card.Description>
+  <section id="item-movement" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Item Movement and Stacks</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Items fill base inventory slots before backpack storage slots. You can
         split stacks or move items between storage locations.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content>
+      </p>
+    </header>
+    <div>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/PlayerInventory.cs:744-770 — preferred slot order yields base slots first, then unlocked backpack extension slots. -->New
@@ -633,17 +633,17 @@
           Items tagged No-Destroy cannot be destroyed.
         </li>
       </ul>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
-  <Card.Root id="merchants" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Merchants, Buyback, and Repairs</Card.Title>
-      <Card.Description>
+  </section>
+  <section id="merchants" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Merchants, Buyback, and Repairs</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Buy, sell, or repair gear at a merchant. Buy back recently sold items.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      </p>
+    </header>
+    <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerNpcTrading.cs:346-414 — trading requires an idle player near a merchant; purchases check token or gold cost and storage for the full delivered quantity, including pack contents. -->
       <p>
         <span class="block">
@@ -706,19 +706,19 @@
         their equipment templates, for the total of the single repair prices.
       </p>
       <Calculation calculation={repairCost(data.repairRates)} />
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="loot" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Loot Pickup</Card.Title>
-      <Card.Description>
+  <section id="loot" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Loot Pickup</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Gold, keys, quest items, and rolled drops enter different storage
         locations when you collect them.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content>
+      </p>
+    </header>
+    <div>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
           <!-- Source: server-scripts/PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean — loot pickup states and 2.4-unit reach check. -->Loot
@@ -762,19 +762,19 @@
           and scrolls. Quest-only items do not roll.
         </li>
       </ul>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="equipment-templates" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Equipment Templates</Card.Title>
-      <Card.Description>
+  <section id="equipment-templates" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Equipment Templates</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,490-497,1684-1690 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      </p>
+    </header>
+    <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:571-580 — template 2 through 5 unlock prices. -->
       <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {#each EQUIPMENT_TEMPLATE_ROWS as row (row.template)}
@@ -837,18 +837,18 @@
           Templates belong to one character and do not carry across your other characters.
         </li>
       </ul>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="durability-and-repair" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Equipment Durability and Repair</Card.Title>
-      <Card.Description>
+  <section id="durability-and-repair" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Equipment Durability and Repair</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Broken equipment loses its bonuses until repaired.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      </p>
+    </header>
+    <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:OnStartServer; website/data/compendium.db:items.stats.max_durability — 16 equipment slots, most gear 10 points; Rusty Pickaxe 10, other pickaxes 20–250. -->
       <p>
         You have 16 equipment slots. Most gear has 10 durability points. The
@@ -934,18 +934,18 @@
         <a href="#merchants" class="reference-link"> Merchant repairs </a>
         cover carried gear and show the repair price.
       </p>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="armor-sets" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Armor Sets</Card.Title>
-      <Card.Description>
+  <section id="armor-sets" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Armor Sets</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Only working pieces of the same set count.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      </p>
+    </header>
+    <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1629-1640; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
       <ScrollRegion label="Item set bonuses">
         <table class="w-full border-collapse text-sm">
@@ -991,19 +991,19 @@
           </a>.
         </span>
       </p>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 
-  <Card.Root id="consumables" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title>Consumables and Item Types</Card.Title>
-      <Card.Description>
+  <section id="consumables" class="space-y-4 border-t pt-6">
+    <header class="space-y-2">
+      <h2 class="text-xl font-semibold">Consumables and Item Types</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
         Use potions and food for buffs, or scrolls to activate skills without
         learning them.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
+      </p>
+    </header>
+    <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PotionItem.cs:99-108,142-167, server-scripts/FoodItem.cs:14-36 and server-scripts/ScrollItem.cs:133-168 — potions restore resources or apply buffs, food and drink apply buffs, and spell scrolls invoke skills. -->
       <p>
         <span class="block">Potions restore resources or apply buffs.</span>
@@ -1113,7 +1113,7 @@
           A merchant might buy an item that you cannot trade to another player.
         </span>
       </p>
-    </Card.Content>
+    </div>
     {@render returnToContents()}
-  </Card.Root>
+  </section>
 </div>

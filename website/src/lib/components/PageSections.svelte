@@ -41,7 +41,7 @@
             ? "reference-link inline-flex min-h-11 items-center font-medium"
             : "text-foreground/80 transition-colors hover:text-foreground hover:underline"}
         >
-          {section.label}
+          {compact ? (section.shortLabel ?? section.label) : section.label}
         </a>
       </li>
     {/each}
