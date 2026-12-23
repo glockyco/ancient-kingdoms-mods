@@ -361,7 +361,12 @@ try {
         nodes.map((node) => node.getAttribute("href")).sort(),
       );
       await compare.click();
-      await page.waitForURL(/hunter#targets$/);
+      await page.waitForURL(/hunter\?animal=goat#targets$/);
+      await page.waitForFunction(
+        () =>
+          document.querySelector('[aria-label="Hunt target"]')?.value ===
+          "goat",
+      );
       const guidePins = page.locator('#targets a[href*="map?entity=goat_"]');
       assert.deepEqual(
         await guidePins.evaluateAll((nodes) =>
@@ -531,12 +536,56 @@ try {
     },
     { viewport: { width: 1440, height: 900 } },
   );
+  await check("Zone offers retain eligibility on return", async (page) => {
+    await page.goto("/zones/twilight_forest");
+    await page.waitForFunction(() => window.__sitebooted);
+    const offers = page.locator("#quests");
+    await offers.locator("summary").tap();
+    await offers.locator("select").selectOption("Rogue");
+    await offers.getByLabel("Your level").fill("5");
+    await offers.getByLabel("No prior quest").check();
+    await offers.getByText("The Alchemist Apprentice I", { exact: true }).tap();
+    await page.waitForURL("**/quests/the_alchemist_apprentice_i");
+    await page.goBack();
+    await offers.getByRole("button", { name: "Reset filters" }).waitFor();
+    assert.equal(await offers.locator("select").inputValue(), "Rogue");
+    assert.equal(await offers.getByLabel("Your level").inputValue(), "5");
+    assert(await offers.getByLabel("No prior quest").isChecked());
+    await offers.getByRole("button", { name: "Reset filters" }).tap();
+    assert.equal(await offers.locator("select").inputValue(), "");
+  });
+  await check("Bag limits and XP remaining", async (page) => {
+    await page.goto("/mechanics/inventory#bag-plan");
+    await page.waitForFunction(() => window.__sitebooted);
+    const bag = page.locator("#bag-plan select");
+    await bag.selectOption("ashwing_backpack");
+    assert(await bag.locator('[value="ashwing_backpack"]').isDisabled());
+    await bag.selectOption("cave_bag");
+    await bag.selectOption("cave_bag");
+    assert.match(
+      await page.locator("#bag-plan output").innerText(),
+      /50 inventory slots/,
+    );
+    await page.goto("/mechanics/experience#levels");
+    await page.waitForFunction(() => window.__sitebooted);
+    const xp = page.locator("#levels input[type=number]");
+    await xp.fill("100");
+    assert.match(
+      (await page.locator("#levels dl[aria-live]").innerText()).replace(
+        /\s/g,
+        "",
+      ),
+      /6010/,
+    );
+    await xp.fill("-1");
+    await page.locator("#levels [role=alert]").waitFor();
+  });
   await check("Sapphire sources by zone and eligible kills", async (page) => {
     await page.goto("/items/sapphire");
     const zone = page.getByLabel("Drop zone");
     await zone.selectOption({ label: "Abandoned Mines" });
     await page.getByLabel("Kills", { exact: true }).fill("25");
-    await page.getByText("63.96% in 25", { exact: true }).waitFor();
+    await page.getByText("63.96% in 25 kills", { exact: true }).waitFor();
     await page.waitForFunction(() =>
       location.search.includes("abandoned_mines"),
     );
@@ -695,6 +744,13 @@ try {
     await page.goto("/mechanics/combat");
     await page.waitForFunction(() => window.__sitebooted);
     const nav = page.getByRole("navigation", { name: "Damage reference" });
+    await nav.getByText("AC bypass").tap();
+    const example = page.getByRole("region", {
+      name: "Armor penetration example",
+    });
+    await example.locator("select").selectOption("6");
+    for (const value of ["350", "500%", "30%"])
+      await example.getByText(value, { exact: true }).waitFor();
     await nav.getByText("Hit sequence").tap();
     await page.waitForURL("**/combat#damage-pipeline");
     assert.equal(await page.locator("#damage-pipeline ol li").count(), 16);
