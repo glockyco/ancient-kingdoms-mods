@@ -1090,6 +1090,19 @@
     </a>.
   </p>
 {/snippet}
+{#snippet encounterRequirement(drop: DropRow)}
+  {#if drop.monster_id === "valaark"}<p
+      class="mt-1 whitespace-normal text-sm text-muted-foreground"
+    >
+      Bring <a class="reference-link" href="/items/dragonbait_stew">
+        Dragonbait Stew
+      </a>
+      to break his
+      <a class="reference-link" href="/monsters/{drop.monster_id}#mechanics">
+        invulnerability
+      </a>.
+    </p>{/if}
+{/snippet}
 {#snippet dropField(drop: DropRow, field: string)}
   {#if field === "type"}
     <MonsterTypeIcon
@@ -1105,30 +1118,19 @@
         {@render monsterReference(drop.monster_id, drop.monster_name)}
         <SeasonIcons seasons={drop.seasons} />
       </div>
-      {#if drop.monster_id === "valaark"}<p
-          class="mt-1 whitespace-normal text-sm text-muted-foreground"
-        >
-          Bring <a class="reference-link" href="/items/dragonbait_stew">
-            Dragonbait Stew
-          </a>
-          to break his
-          <a
-            class="reference-link"
-            href="/monsters/{drop.monster_id}#mechanics"
-          >
-            invulnerability
-          </a>.
-        </p>{/if}
+      {@render encounterRequirement(drop)}
     </div>
-  {:else if field === "availability"}
+  {:else if field === "availability" || field === "compact-availability"}
     {#if drop.spawnCount}
       {@const schedule = drop.schedule}
       <div
-        class="grid text-right lg:text-left whitespace-normal text-sm tabular-nums"
+        class={field === "compact-availability"
+          ? "flex flex-wrap gap-x-3 text-muted-foreground text-sm tabular-nums"
+          : "grid text-right lg:text-left whitespace-normal text-sm tabular-nums"}
       >
         <span>
           {drop.spawnCount}
-          {drop.spawnCount === 1 ? "point" : "points"}
+          {drop.spawnCount === 1 ? "spawn point" : "spawn points"}
         </span>
         {#if schedule}
           {@const active = formatSpawnTimeWindow(schedule.start, schedule.end)}
@@ -1958,6 +1960,11 @@
               <p class="text-muted-foreground">
                 Level {@render dropField(drop, "level")}
               </p>
+              {#if drop.spawnCount}{@render dropField(
+                  drop,
+                  "compact-availability",
+                )}{/if}
+              {@render encounterRequirement(drop)}
             </SourceRow>
           {/if}
           {#if computed.gatheredFrom.length === 1}

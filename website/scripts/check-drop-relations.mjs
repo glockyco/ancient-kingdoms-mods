@@ -41,10 +41,13 @@ export async function checkDropRelations(page, interactive) {
     })
     .last();
   const monster = source.locator('a[href$="/monsters/valaark"]');
+  await source.locator('a[href="/items/dragonbait_stew"]').waitFor();
   assert.match(await source.innerText(), /6\.3%/);
   await page.locator("main .tooltip-content").first().waitFor();
   await monster.click();
   await page.waitForURL("**/monsters/valaark");
+  await page.getByText("Exact location unavailable").waitFor();
+  await page.locator('a[href="/zones/temple_of_valaark"]').first().waitFor();
   const item = page.locator('tr a[href$="/items/valaarks_worldheart"]').first();
   const loot = await item.locator("xpath=ancestor::tr").innerText();
   assert.match(loot, /6\.3%/);
