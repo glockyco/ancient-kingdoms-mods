@@ -86,7 +86,7 @@ try {
         for (const kind of ["resource", "npc", "market_stall"]) {
           await sources.locator('a[href*="etype=' + kind + '"]').waitFor();
         }
-        assert.match(await sources.innerText(), /first stall’s opening stock/);
+        assert.match(await sources.innerText(), /first stall's opening stock/);
         await sources.locator("summary").click();
         await sources.getByText(/Traders add one offer/).waitFor();
         assert(
@@ -1793,8 +1793,8 @@ try {
         const facts = await section.innerText();
         assert.match(facts, /25 Wooden Arrows/);
         assert.match(facts, /added 100 arrows/);
-        assert.match(facts, /Wandering Merchant’s pack wasn’t tested/);
-        assert.match(facts, /Warrior couldn’t open/);
+        assert.match(facts, /Wandering Merchant's pack wasn't tested/);
+        assert.match(facts, /Warrior couldn't open/);
         await section.locator("summary").click();
         assert.equal(await detail.getAttribute("open"), null);
         if (javaScriptEnabled) {
@@ -2074,7 +2074,7 @@ try {
           [
             "skills/mercenary_bone_arrow",
             "Bone Arrow",
-            "Mercenary’s Skeleton Archer",
+            "Mercenary's Skeleton Archer",
           ],
           [
             "quests/21_journey_into_the_frozen_abyss_advisor",

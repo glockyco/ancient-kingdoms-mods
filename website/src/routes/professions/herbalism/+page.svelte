@@ -185,7 +185,7 @@
         class="reference-link"
         href="/mechanics/regional-events#regions"
       >
-        The Apothecaries’ Call
+        The Apothecaries' Call
       </a>, gather plants in the event region to help meet the goal.
     </p>
   </section>

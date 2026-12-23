@@ -604,7 +604,7 @@
   {#if status === "failed"}
     <div class="space-y-2">
       <p role="alert">
-        The full item list couldn’t load. You can browse this page, but search,
+        The full item list couldn't load. You can browse this page, but search,
         filters and sorting are unavailable.
       </p>
       <Button onclick={() => fetchCatalog(true)}>Retry</Button>

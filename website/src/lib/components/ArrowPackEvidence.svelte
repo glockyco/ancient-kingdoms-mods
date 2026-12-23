@@ -31,13 +31,13 @@
             >
               one Heavy Lumber
             </a>
-            added 100 arrows directly to inventory. The tooltip reads “A Pack of 25
-            Wooden Arrows.”
+            added 100 arrows directly to inventory. The tooltip reads "A Pack of 25
+            Wooden Arrows."
           </p>
           <p>
-            A level 1 Warrior couldn’t open a separately supplied pack. It
-            stayed in the bag and gave no arrows. The Wandering Merchant’s pack
-            wasn’t tested.
+            A level 1 Warrior couldn't open a separately supplied pack. It
+            stayed in the bag and gave no arrows. The Wandering Merchant's pack
+            wasn't tested.
           </p>
         </div>
       </details>

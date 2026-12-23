@@ -45,7 +45,7 @@ export async function checkServerFailure() {
   assert.equal(response.status, 500);
   const body = await response.text();
   assert.ok(!body.includes(sentinel));
-  assert.match(body, /500 · The server couldn’t load this page/);
+  assert.match(body, /500 · The server couldn't load this page/);
   assert.match(body, /Recovery links/);
   assert.match(body, /noindex/);
 }

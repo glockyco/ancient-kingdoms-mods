@@ -53,7 +53,7 @@ export const gameBugs = {
       "If you spend 2 points on one rank at Veteran Level 60, you drop to 59. Resetting your veteran skills gives you back only 1 of those 2 points.",
     affected:
       "Bards learning Virtuosity, Verse of Beguilement or Final Cadence.",
-    workaround: "Skip the paid reset if you’ve learned a two-point rank.",
+    workaround: "Skip the paid reset if you've learned a two-point rank.",
     steps: [
       "On a test Bard with 60 veteran points, spend 50 on one-point ranks. Check that the character sheet still shows VT 60.",
       "Learn Virtuosity and then Verse of Beguilement. The sheet dropped to VT 59 and then VT 58. The experience needed for the next point fell by 20,000 each time.",
@@ -62,7 +62,7 @@ export const gameBugs = {
     expected:
       "Allocating ranks preserves earned progression and resetting returns every point spent.",
     cause:
-      "PlayerSkills.GetTotalVeteranPoints and ResetVeteranSkillPoints count ranks. The upgrade command charges each rank’s full point cost.",
+      "PlayerSkills.GetTotalVeteranPoints and ResetVeteranSkillPoints count ranks. The upgrade command charges each rank's full point cost.",
     observed: build25863605,
     review: both,
     images: [
@@ -108,7 +108,7 @@ export const gameBugs = {
     title: "Invisibility in dungeons",
     risk: true,
     summary:
-      "Trying to drink a potion that’s forbidden in a dungeon breaks invisibility, even though you keep the potion.",
+      "Trying to drink a potion that's forbidden in a dungeon breaks invisibility, even though you keep the potion.",
     affected: "Invisible players using a potion that the dungeon refuses.",
     workaround: "Wait until you leave the dungeon to drink it.",
     steps: [
@@ -133,13 +133,13 @@ export const gameBugs = {
       "Resurrection restores Mana equal to 20% of your maximum Health, up to your Mana cap.",
     affected: "Mana users whose maximum Health differs from maximum Mana.",
     steps: [
-      "Record a character’s maximum Health and Mana. Die to a monster and release your spirit.",
+      "Record a character's maximum Health and Mana. Die to a monster and release your spirit.",
       "Have another player use Resurrection or a Scroll of Resurrection on your remains.",
       "Accept and check Mana before regeneration. In two trials a Druid with 1,060 Health and 880 Mana returned with 212 Mana.",
     ],
     expected: "Restoring 20% of maximum Mana would give that Druid 176 Mana.",
     cause:
-      "Player’s CmdResurrect handler uses maximum Health for both resources. EnergyResource.current caps the result at the resource maximum.",
+      "Player's CmdResurrect handler uses maximum Health for both resources. EnergyResource.current caps the result at the resource maximum.",
     observed: build25863605,
     review: source,
     images: [],
@@ -177,7 +177,7 @@ export const gameBugs = {
     workaround: "Compare maximum Rage directly when hiring.",
     steps: [
       "Hire two Warriors of the same level with different resource quality. Remove their equipment and compare maximum Rage.",
-      "Repeat with two unequipped Clerics and compare Mana. The measured Warriors both had 670 Rage despite multipliers of 0.9781 and 1.0235. The Clerics’ Mana differed.",
+      "Repeat with two unequipped Clerics and compare Mana. The measured Warriors both had 670 Rage despite multipliers of 0.9781 and 1.0235. The Clerics' Mana differed.",
     ],
     expected:
       "Resource quality and veteran increases affect maximum Rage as they do maximum Mana.",
@@ -217,12 +217,12 @@ export const gameBugs = {
     ],
   },
   "fisherman-slots": {
-    title: "Fisherman’s Hat and Trousers",
+    title: "Fisherman's Hat and Trousers",
     summary:
-      "The Fisherman’s Hat goes on your head and the trousers go on your legs, even though both tooltips say “Chest”.",
+      'The Fisherman\'s Hat goes on your head and the trousers go on your legs, even though both tooltips say "Chest".',
     affected: "Players choosing fishing costumes.",
     steps: [
-      "Inspect Fisherman’s Hat and Fisherman’s Trousers in Inventory.",
+      "Inspect Fisherman's Hat and Fisherman's Trousers in Inventory.",
       "Unlock both, then equip, remove and equip them again in the Wardrobe.",
       "Compare the equipped slots with another copy of each item in Inventory.",
     ],
@@ -250,18 +250,18 @@ export const gameBugs = {
       ["witch-hat-correct-slot", "Witch Hat shows Head in Inventory."],
       [
         "fishermans-garb-correct-slot",
-        "Fisherman’s Garb correctly shows Chest.",
+        "Fisherman's Garb correctly shows Chest.",
       ],
     ],
   },
   "guide-timing": {
     title: "Cast time and cooldown",
     summary:
-      "Slam takes 0.5 seconds to cast and has a 45-second cooldown. The Adventurer’s Guide prints both times without a space.",
+      "Slam takes 0.5 seconds to cast and has a 45-second cooldown. The Adventurer's Guide prints both times without a space.",
     affected: "Readers of skill pages with both timers.",
     steps: [
-      "Open the Adventurer’s Guide and select Classes, Warrior, then Class skills.",
-      "Select Slam and read the line below its resource cost. The recorded line reads “0.5s cast45s cooldown”.",
+      "Open the Adventurer's Guide and select Classes, Warrior, then Class skills.",
+      'Select Slam and read the line below its resource cost. The recorded line reads "0.5s cast45s cooldown".',
     ],
     expected: "A visible gap separates cast time from cooldown.",
     cause:
@@ -271,20 +271,20 @@ export const gameBugs = {
     images: [
       [
         "wiki-skill-cast-and-cooldown-joined",
-        "Slam’s joined timing text in the in-game guide.",
+        "Slam's joined timing text in the in-game guide.",
       ],
     ],
   },
   "pickaxe-spelling": {
     shortLabel: "Tooltip typo",
     title: "Beryllium Pickaxe description",
-    summary: "The English tooltip reads “intrincate” instead of “intricate”.",
+    summary: 'The English tooltip reads "intrincate" instead of "intricate".',
     affected: "Players inspecting a Beryllium Pickaxe.",
     steps: [
       "Inspect a Beryllium Pickaxe in Inventory.",
       "Close and reopen Inventory and inspect the description again.",
     ],
-    expected: "The description uses the spelling “intricate”.",
+    expected: 'The description uses the spelling "intricate".',
     cause:
       "The English text supplied to ScriptableItem.ToolTip contains the extra letter.",
     observed: itemText,

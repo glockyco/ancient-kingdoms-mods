@@ -98,7 +98,7 @@
 
   {#if failed}
     <RetryDetails
-      message="The zone details couldn’t load."
+      message="The zone details couldn't load."
       retry={() => attempt++}
     />
   {:else if !details}

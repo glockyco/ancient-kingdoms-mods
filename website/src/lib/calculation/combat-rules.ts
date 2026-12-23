@@ -546,7 +546,7 @@ export const dealtRageCalculation: Calculation = {
     {
       name: "Damage Counted",
       expression:
-        "Auto attack damage before shields. Above 60% mitigation, count only half the excess mitigation, round prevented damage up, then apply the original hit’s damage multiplier and round to nearest",
+        "Auto attack damage before shields. Above 60% mitigation, count only half the excess mitigation, round prevented damage up, then apply the original hit's damage multiplier and round to nearest",
       limit: "at most the target's current Hit Points",
     },
     {

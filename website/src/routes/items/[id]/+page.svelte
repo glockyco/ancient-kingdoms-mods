@@ -1242,8 +1242,8 @@
 
 {#snippet marketNote()}
   <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a> traders add one offer
-  every three to five minutes even while you’re away. The chance shown is for the
-  first stall’s opening stock.
+  every three to five minutes even while you're away. The chance shown is for the
+  first stall's opening stock.
 {/snippet}
 
 {#snippet renderMarketCell({
@@ -2079,7 +2079,7 @@
                 )}
               </p>
               <p class="text-muted-foreground">
-                {@render lotField(lot, "stockChance")} chance in the first stall’s
+                {@render lotField(lot, "stockChance")} chance in the first stall's
                 opening stock.
               </p>
               <details class="text-muted-foreground">
@@ -2090,7 +2090,7 @@
                 </summary>
                 <p class="mt-1">
                   Traders add one offer every three to five minutes even while
-                  you’re away.
+                  you're away.
                 </p>
               </details>
             </SourceRow>
@@ -2555,12 +2555,12 @@
           <!-- Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — learned Elixir Endurance sets a potion buff's rank to 1 + its own rank, except for bandages. -->
         {:else if data.item.potion_buff_id && data.item.cooldown_category !== "Bandages"}
           <p class="mt-4 text-sm text-muted-foreground">
-            If you’ve learned <a
+            If you've learned <a
               href="/skills/elixir_endurance"
               class={styles.link}
             >
               Elixir Endurance
-            </a>, this buff’s rank equals your Elixir Endurance rank plus 1.
+            </a>, this buff's rank equals your Elixir Endurance rank plus 1.
           </p>
         {/if}
         {#if data.blockedDuringSeasons}

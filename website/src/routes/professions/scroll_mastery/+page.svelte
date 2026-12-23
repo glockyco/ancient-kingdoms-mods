@@ -181,7 +181,7 @@
         />
         <p class="text-sm leading-relaxed text-muted-foreground">
           Divide mastery by five and round to the nearest rank, up to the
-          spell’s cap. Halfway values round to the even rank, so 12.5% gives
+          spell's cap. Halfway values round to the even rank, so 12.5% gives
           rank 2.
         </p>
       {/snippet}

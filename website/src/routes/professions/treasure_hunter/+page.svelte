@@ -119,7 +119,7 @@
       </p>
       <p>
         To open a {@render keyItem("buried_treasure_chest")}, leave {data.buriedChestRewardLimit}
-        slots free, or {data.buriedChestRewardLimit - 1} if it’s the last chest in
+        slots free, or {data.buriedChestRewardLimit - 1} if it's the last chest in
         the stack.
       </p>
     </GuideColumns>

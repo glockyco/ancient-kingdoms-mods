@@ -20,14 +20,14 @@ test("use the actual summoner and caster for homonymous skills even when gamepla
   const contexts = nameContexts(db, "skill");
   expect(contexts.get("mercenary_grave_bolt")).toBe("Necromancer Mercenary");
   expect(contexts.get("mercenary_skeleton_archer_shot")).toBe(
-    "Mercenary’s Skeleton Archer",
+    "Mercenary's Skeleton Archer",
   );
   expect(contexts.get("grave_bolt")).toBeUndefined();
   expect(contexts.get("mercenary_bone_arrow")).toBe(
-    "Mercenary’s Skeleton Archer",
+    "Mercenary's Skeleton Archer",
   );
   expect(contexts.get("bone_arrow")).toBe("Skeleton Archer");
   expect(contexts.get("mercenary_soul_reaping")).toBe(
-    "Mercenary’s Frost Reaper",
+    "Mercenary's Frost Reaper",
   );
 });

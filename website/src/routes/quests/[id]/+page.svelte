@@ -336,9 +336,9 @@
       <div class="space-y-3 pb-4 text-sm">
         <p class="text-muted-foreground">
           This list starts with the current quest. {#if data.preparation.items.some((i) => i.keep)}You
-            can reuse items marked “Keep”. The number is the most you’ll need at
+            can reuse items marked "Keep". The number is the most you'll need at
             once.{/if}
-          {#if data.preparation.items.some((i) => i.amount)}“Hand in” adds up
+          {#if data.preparation.items.some((i) => i.amount)}"Hand in" adds up
             what you give away.{/if}
           Check each quest for keys, equipment and other objectives. {#if data.preparation.branch}This
             list stops before the chain branches or joins another quest.{/if}
@@ -614,7 +614,7 @@
             {#if data.gatherInventoryItems.length || data.requiredItems.length}
               <p class="text-sm text-muted-foreground">
                 {data.quest.remove_items_on_complete
-                  ? "You hand these over when you finish the quest. If you’re short, equipped items can be taken too. Stored keys stay with you."
+                  ? "You hand these over when you finish the quest. If you're short, equipped items can be taken too. Stored keys stay with you."
                   : "Have these with you when you turn in the quest. You keep them afterward."}
               </p>
             {/if}

@@ -287,7 +287,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
       { decimals: 2 },
     );
   }
-  // Source: server-scripts/DamageSkill.cs:82-88 — a base attack needs the caster’s weapon and bonuses. Keep the rest of the line, including penetration and Rage.
+  // Source: server-scripts/DamageSkill.cs:82-88 — a base attack needs the caster's weapon and bonuses. Keep the rest of the line, including penetration and Rage.
   if (skill.base_skill) values.DAMAGE = "weapon-dependent";
   const castTime = skill.cast_time?.base_value ?? 0;
   const castText =

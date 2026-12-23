@@ -19,6 +19,11 @@ export function violations(path, source) {
       path + ":" + source.slice(0, index).split("\n").length + " " + message,
     );
   }
+  const smartQuote =
+    /[\u2018\u2019\u201c\u201d]|&(?:[lr]d?quo|#(?:821[67]|822[01]|x201[89cd]));/gi;
+  for (const match of source.matchAll(smartQuote)) {
+    flag(match.index, "Use straight quotes and apostrophes.");
+  }
   for (const match of source.matchAll(
     /\btext-xs\b|(?:\btext-\[|\bfont-size\s*:\s*)([\d.]+)(px|rem)\b/g,
   )) {

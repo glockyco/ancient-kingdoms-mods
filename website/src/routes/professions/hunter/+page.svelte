@@ -110,12 +110,12 @@
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
       <p>
         Your first credited kill adds the animal to your journal. The player
-        with the most aggro can gain Hunting skill. That player’s skill also
+        with the most aggro can gain Hunting skill. That player's skill also
         determines the meat drop bonus.
       </p>
       <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
       <p>
-        Every 10% Hunting adds 5 percentage points (pp) to each eligible cut’s
+        Every 10% Hunting adds 5 percentage points (pp) to each eligible cut's
         chance. At 20% Hunting, Panther Loin rises from 10% to 20%. Panther Hide
         has two 4% chances per kill. Your chance of getting at least one stays
         at 7.84%.

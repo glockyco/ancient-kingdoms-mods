@@ -793,7 +793,7 @@
         <h3 class="font-semibold">Spending veteran points</h3>
         <p class="text-sm text-muted-foreground">
           Your Veteran Level is the number of unspent veteran points plus the
-          number of veteran skill ranks you’ve learned.
+          number of veteran skill ranks you've learned.
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints; server-scripts/Experience.cs:max — two-point ranks count and refund only one point. -->
         <GameBugNote id="veteran-points">

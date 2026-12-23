@@ -92,5 +92,5 @@
 </div>
 <p class="text-sm text-muted-foreground">
   Each character also has 16 equipment slots, one mount slot and separate key
-  storage. These don’t use bag space.
+  storage. These don't use bag space.
 </p>

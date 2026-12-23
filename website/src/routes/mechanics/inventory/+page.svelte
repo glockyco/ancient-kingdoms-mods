@@ -141,7 +141,7 @@
     <p class="max-w-prose text-sm leading-relaxed">
       The in-game <strong>Item Finder</strong> searches your inventory, backpacks,
       bank, house chests and equipment, including mercenary gear. To narrow the results,
-      select a storage area or combine part of the item name with the wearer’s name.
+      select a storage area or combine part of the item name with the wearer's name.
     </p>
     {@render returnToContents()}
   </section>
@@ -212,7 +212,7 @@
           only once.
         </p>
         {#if extra > usable}<p>
-            You’ve reached the slot limit. A bag with {extra - usable} fewer slots
+            You've reached the slot limit. A bag with {extra - usable} fewer slots
             would give you the same capacity.
           </p>{/if}
         <a
@@ -757,7 +757,7 @@
       <p>Damaged equipment sells for less.</p>
       <!-- Source: server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice; website/src/routes/items/[id]/+page.svelte — item pages expose Buy Price; the merchant displays the discounted result. -->
       <p>
-        Look up the item’s Buy Price on its <a
+        Look up the item's Buy Price on its <a
           href="/items"
           class="reference-link"
         >

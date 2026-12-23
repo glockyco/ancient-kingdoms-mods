@@ -1114,7 +1114,7 @@
           <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff — a new buff expires existing buffs with the same category. -->
           <p class="text-sm">
             {#if data.categorySkills.length <= 6}
-              You can’t stack this effect with {#each data.categorySkills as other, index (other.id)}{#if index > 0}{index ===
+              You can't stack this effect with {#each data.categorySkills as other, index (other.id)}{#if index > 0}{index ===
                   data.categorySkills.length - 1
                     ? " or "
                     : ", "}{/if}<a
@@ -1129,7 +1129,7 @@
             {/if}
             The newest effect replaces the previous one.
             {#if groupHasMercenaryAreaBuff}
-              A mercenary’s area buff skips anyone who already has an effect in
+              A mercenary's area buff skips anyone who already has an effect in
               this group.
             {/if}
             <a

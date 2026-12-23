@@ -64,7 +64,7 @@
 </span>
 {#if failed}
   <RetryDetails
-    message="Some details couldn’t load. Check your connection and try again."
+    message="Some details couldn't load. Check your connection and try again."
     retry={() => attempt++}
   />
 {/if}

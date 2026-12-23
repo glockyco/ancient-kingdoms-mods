@@ -322,7 +322,7 @@
     <h2 class="text-xl font-semibold">Which quest comes next?</h2>
     <p class="text-sm max-w-2xl leading-relaxed">
       Every taskgiver offers the same next quest. They skip quests above your
-      level or Veteran Level and any you’ve completed in the past 24 hours.
+      level or Veteran Level and any you've completed in the past 24 hours.
       Recommended levels range from {questLevelRange}.
     </p>
     <dl

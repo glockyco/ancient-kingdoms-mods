@@ -41,3 +41,21 @@ it("checks prose links inside service descriptions without rejecting icons", () 
   ).toEqual([]);
   expect(violations(service, '<Icon class="text-blue-600" />')).toEqual([]);
 });
+
+it.each([
+  "\u2018",
+  "\u2019",
+  "\u201c",
+  "\u201d",
+  "&ldquo;",
+  "&#8217;",
+  "&#x201D;",
+])("rejects smart punctuation in page copy: %s", (source) => {
+  expect(violations("routes/quests/[id]/+page.svelte", source)).toHaveLength(1);
+});
+
+it("allows straight quotes in copy", () => {
+  expect(violations("lib/data/game-bugs.ts", 'It\'s marked "Keep".')).toEqual(
+    [],
+  );
+});

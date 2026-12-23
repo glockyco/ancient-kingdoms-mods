@@ -443,7 +443,7 @@
       </GatheringStep>
       <GatheringStep title="Check your catch">
         A successful cast earns XP even if the fish escapes. It can also raise
-        Fishing until you pass the tier’s skill limit. You hook a random fish
+        Fishing until you pass the tier's skill limit. You hook a random fish
         from that spot. Every 10% Fishing adds 5 percentage points to your
         chance of landing it. Each Fisherman costume piece adds another 2. If it
         escapes, you may get a <a
@@ -474,7 +474,7 @@
       </a>
       or check one of {formatNumber(data.stats.spot_count)} spots below. The odds
       assume you click in time. Spot success means you hook a fish. Check the catch
-      chances below to see what you’ll bring home.
+      chances below to see what you'll bring home.
     </p>
     {#if selectedSpot}
       <ProfessionCalculator

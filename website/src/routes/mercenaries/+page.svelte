@@ -417,11 +417,11 @@
               </span>
               <span class="block">
                 Each Veteran Level adds 0.25% of base Hit Points to your
-                mercenary’s maximum Hit Points. Mercenaries who use Mana also
+                mercenary's maximum Hit Points. Mercenaries who use Mana also
                 gain 0.25% of their base Mana per Veteran Level.
               </span>
               <span class="block">
-                Your Veteran Level doesn’t change how many songs a Bard can keep
+                Your Veteran Level doesn't change how many songs a Bard can keep
                 active.
               </span>
             </p>

@@ -200,7 +200,7 @@
   <PopupCard title="Error" {onClose} {mode}>
     {#if error === "unavailable"}
       <RetryDetails
-        message="The item details couldn’t load."
+        message="The item details couldn't load."
         retry={() => attempt++}
       />
     {:else}
