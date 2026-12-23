@@ -25,8 +25,8 @@
 ## 5. Spikes
 
 - [x] 5.1 Save spike on a copy of a real save: cipher settings, date encoding, stored quest ids, and opening it in a browser (D12).
-- [ ] 5.2 Measure encoded build sizes with 0, 4 and 10 geared mercenaries (D14).
-- [ ] 5.3 Keep the previous export at each game update and compare ids, to settle whether ids are stable.
+- [x] 5.2 Measure encoded build sizes with 0, 4 and 10 geared mercenaries (D14). See [measurement and limits](measurements.md).
+- [ ] 5.3 Keep the previous export at each game update and compare ids, to settle whether ids are stable. [One pair compared](measurements.md). Repeat on the next export.
 
 ## 6. Follow-up changes
 
