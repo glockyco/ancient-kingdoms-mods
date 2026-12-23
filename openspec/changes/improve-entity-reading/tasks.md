@@ -12,6 +12,12 @@
 
 - [x] 3.1 Record visual and interaction checks including dark laptop, wide desktop, tablet, phone, light and static cases.
 
+## 4. Contextual evidence
+
+- [x] 4.1 Distinguish gameplay risks from text errors. Keep the specific consequence visible and link to stable reports.
+- [x] 4.2 Keep observed and reviewed builds separate. Test report navigation, expanding steps and accessing screenshots with scripts disabled.
+- [x] 4.3 Use one dated arrow observation across items, recipes and map popups. Keep unconfirmed item sources separate from defects.
+
 ## Local evidence for game 0.10.8.0
 
 - Desktop first. Checked the Bellflower source panel and uses, armor and merchant presentations in Chromium at 1280, 1440 and 1920. Compared 320, 390 and 840 widths, both color schemes across the sample and static navigation at 390 and 1440. Recipe amounts and quest level sorting, stock disclosure, map and Back, hover and touch currency links, drop pagination and the Valaark round trip were exercised.
@@ -20,3 +26,7 @@
 - Repeated a 44-item sample on the production build at 1280 dark, 320 dark and 840 light. Included long names and tooltips, faction and token offers, redacted currency, quest requirements, uncertain sources, altar rewards, armor sets and large drops. No document or comparison table overflow. At 320 long breadcrumbs still truncate while the page heading wraps. This is Chromium emulation, not physical-device coverage.
 - Website checks passed with zero Svelte diagnostics, 1,774 tests and a production build covering 4,436 canonical routes and ten paginated lists. Keep release and production verification separate.
 - On fd7e7d9b all 98 preview checks passed, including static crafted profession links, source and currency navigation, recovery, desktop and phone map arrivals and the warm service worker.
+
+## Contextual evidence checks
+
+The local production build passed nine focused preview checks covering pack quantities, map links, source coverage, report links, screenshots and footer navigation. The report index retains ten stable anchors and 22 local screenshots. Chromium checks covered dark 1280 and 320 and light 840 on that build, plus 1440 and 390 with and without scripts during development. The game observations retain their original builds. Merchant delivery remains open in explain-acquisition-evidence task 1.3.

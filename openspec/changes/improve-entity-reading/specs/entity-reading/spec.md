@@ -24,3 +24,24 @@ Profession guides SHALL share vertical spacing rules and adapt numbered instruct
 #### Scenario: Read fishing instructions
 - **WHEN** the guide moves between narrow and wide layouts
 - **THEN** the steps retain their sequence, all tier timings remain readable and the calculator link reaches its heading
+
+### Requirement: Proportionate gameplay notes
+
+The site SHALL keep a consequential risk and any necessary action visible beside the relevant rule. Minor text defects SHALL use a quiet report link. Known defects, dated observations and gaps in source coverage SHALL remain distinguishable. Technical details SHALL be reachable without JavaScript on static pages.
+
+#### Scenario: An action can cost a player progress
+
+- **WHEN** a player checks a two-point veteran rank
+- **THEN** the one-point refund is visible before opening a report
+- **AND** the report link leads directly to the defect with the original build, subsequent review, steps and screenshots available on demand
+
+#### Scenario: A tooltip conflicts with one tested delivery path
+
+- **WHEN** a player inspects the arrow pack, recipe, arrows or map information
+- **THEN** the note identifies the conflicting quantities and limits the observation to crafting
+- **AND** the linked test details distinguish the merchant offer and separately supplied pack from the measured crafting result
+
+#### Scenario: A source is uncertain
+
+- **WHEN** an item is listed as a possible reward from a chest with no confirmed source
+- **THEN** the page keeps the chest links and uncertainty visible and links to source coverage without labelling the item unavailable or defective
