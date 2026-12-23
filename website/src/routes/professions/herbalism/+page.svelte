@@ -344,8 +344,8 @@
                 </div>
               {/each}
               {#if chance >= successFloorPercent}<p>
-                  {Number(chance.toFixed(2))}% success per attempt.{#if chance < 100}
-                    Failed attempts give no items and the plant must regrow.{/if}
+                  {Number(chance.toFixed(2))}% success per attempt. {#if chance < 100}A
+                    failed harvest gives no items and the plant must regrow.{/if}
                 </p>{/if}
               {#each product.vendors as vendor (vendor.id)}
                 <p class="border-t pt-3">

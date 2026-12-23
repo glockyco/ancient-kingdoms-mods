@@ -343,8 +343,8 @@
             once.{/if}
           {#if data.preparation.items.some((i) => i.amount)}“Hand in” adds up
             what you give away.{/if}
-          Check each quest for keys, equipment and other objectives.{#if data.preparation.branch}
-            This list stops before the chain branches or joins another quest.{/if}
+          Check each quest for keys, equipment and other objectives. {#if data.preparation.branch}This
+            list stops before the chain branches or joins another quest.{/if}
         </p>
         <ul class="divide-y border-t">
           {#each data.preparation.items as item (item.id)}
