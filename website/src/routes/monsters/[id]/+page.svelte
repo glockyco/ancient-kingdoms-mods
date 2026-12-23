@@ -783,7 +783,23 @@
   <div>
     <div class="flex items-center gap-3 flex-wrap">
       <h1 class="text-3xl font-bold">{data.monster.name}</h1>
-      <MapLink entityId={data.monster.id} entityType="monster" />
+      {#if data.hasMap}<MapLink
+          entityId={data.monster.id}
+          entityType="monster"
+        />
+      {:else if allSpawnZones.length}
+        {@const first = allSpawnZones[0]}
+        {#if allSpawnZones.every((z) => z.zone_id === first.zone_id)}
+          <a class="reference-link" href="/zones/{first.zone_id}">
+            View {first.zone_name}
+          </a>
+        {:else}<a class="reference-link" href="#spawns">
+            View spawn zones
+          </a>{/if}
+        <span class="text-sm text-muted-foreground">
+          Exact location unavailable
+        </span>
+      {/if}
       {#if data.monster.is_fabled}
         <span
           class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"

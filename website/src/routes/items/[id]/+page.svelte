@@ -1105,6 +1105,20 @@
         {@render monsterReference(drop.monster_id, drop.monster_name)}
         <SeasonIcons seasons={drop.seasons} />
       </div>
+      {#if drop.monster_id === "valaark"}<p
+          class="mt-1 whitespace-normal text-sm text-muted-foreground"
+        >
+          Bring <a class="reference-link" href="/items/dragonbait_stew">
+            Dragonbait Stew
+          </a>
+          to break his
+          <a
+            class="reference-link"
+            href="/monsters/{drop.monster_id}#mechanics"
+          >
+            invulnerability
+          </a>.
+        </p>{/if}
     </div>
   {:else if field === "availability"}
     {#if drop.spawnCount}
@@ -1708,7 +1722,7 @@
           {/if}
         </div>
       </div>
-      {#if data.hasMapLocation || (!data.coverage && !isArmorSetMetadata)}
+      {#if data.hasMapLocation}
         <MapLink entityId={data.item.id} entityType="item" />
       {/if}
       {#each professionLinks as profession (profession.id)}

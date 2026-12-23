@@ -190,6 +190,12 @@
   );
 
   // Check if NPC has combat stats (health > 0 indicates a combatant)
+  const serviceNpc = $derived(
+    activeRoles.length > 0 ||
+      data.itemsSold.length > 0 ||
+      data.questsOffered.length > 0 ||
+      data.questsCompletedHere.length > 0,
+  );
   const hasCombatStats = $derived(data.npc.health > 0);
 
   // Build resistances array for display (only non-zero values)
@@ -636,7 +642,7 @@
   path={`/npcs/${data.npc.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
+<div class="container mx-auto p-4 sm:p-8 space-y-6 max-w-5xl">
   <!-- Breadcrumb -->
   <Breadcrumb
     items={[
@@ -649,7 +655,14 @@
   <!-- Header -->
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{data.npc.name}</h1>
+      <div class="flex items-center gap-3 min-w-0">
+        {#if serviceNpc && npcImageSrc}<img
+            class="size-10 shrink-0 object-contain"
+            src={npcImageSrc}
+            alt=""
+          />{/if}
+        <h1 class="text-2xl sm:text-3xl font-bold">{data.npc.name}</h1>
+      </div>
       {#if data.spawns.length > 0}
         <MapLink entityId={data.npc.id} entityType="npc" />
       {/if}
@@ -667,10 +680,6 @@
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>{rolledLevelText ?? `Level ${data.npc.level}`}</span>
-      <OnKillFactions
-        effects={npcKillReputation(data.npc)}
-        factionIds={data.factionIds}
-      />
     </div>
     {#if data.npc.season}
       <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE,UpdateServer_DEAD — seasonal NPCs are hidden outside the Winter Festival. -->
@@ -689,65 +698,234 @@
     {/if}
   </div>
 
-  <!-- Header Summary Card -->
-  <EntityCombatSummary
-    titleId="npc-summary-title"
-    title="NPC Summary"
-    imageSrc={npcImageSrc}
-    imageAlt={`${data.npc.name} NPC sprite`}
-    imageWidth={data.visualAsset?.width}
-    imageHeight={data.visualAsset?.height}
-    health={stats.health}
-    damage={stats.damage}
-    magicDamage={stats.magic_damage}
-    defense={stats.defense}
-    magicResist={stats.magic_resist}
-    poisonResist={stats.poison_resist}
-    fireResist={stats.fire_resist}
-    coldResist={stats.cold_resist}
-    diseaseResist={stats.disease_resist}
-  >
-    {#snippet metadata()}
-      {#if data.npc.race && !data.rolled}
-        <div
-          class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
-          title="Race"
+  {#if data.itemsSold.length || questsOfferedRows.length}
+    <nav
+      aria-label="NPC shortcuts"
+      class="flex flex-wrap gap-x-5 text-sm font-medium"
+    >
+      {#if data.itemsSold.length}<a
+          href="#shop"
+          class="reference-link inline-flex items-center min-h-11"
         >
-          <span
-            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-800 text-slate-100 shadow-sm"
-            aria-hidden="true"
-          >
-            <User class="h-5 w-5" />
-          </span>
-          <span class="sr-only">Race: </span>
-          <span class="min-w-0 text-lg font-semibold break-words">
-            {data.npc.race}
-          </span>
-        </div>
-      {/if}
-      {#if data.npc.faction}
-        <div
-          class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
-          title="Faction"
+          Items for sale ({data.itemsSold.length})
+        </a>{/if}
+      {#if questsOfferedRows.length}<a
+          href="#offers"
+          class="reference-link inline-flex items-center min-h-11"
         >
-          <span
-            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-700 text-amber-50 shadow-sm"
-            aria-hidden="true"
+          Quest offers ({questsOfferedRows.length})
+        </a>{/if}
+    </nav>
+  {/if}
+  {#snippet battle()}
+    <OnKillFactions
+      effects={npcKillReputation(data.npc)}
+      factionIds={data.factionIds}
+    />
+    <!-- Header Summary Card -->
+    <EntityCombatSummary
+      titleId="npc-summary-title"
+      title="NPC Summary"
+      imageSrc={npcImageSrc}
+      imageAlt={`${data.npc.name} NPC sprite`}
+      imageWidth={data.visualAsset?.width}
+      imageHeight={data.visualAsset?.height}
+      health={stats.health}
+      damage={stats.damage}
+      magicDamage={stats.magic_damage}
+      defense={stats.defense}
+      magicResist={stats.magic_resist}
+      poisonResist={stats.poison_resist}
+      fireResist={stats.fire_resist}
+      coldResist={stats.cold_resist}
+      diseaseResist={stats.disease_resist}
+    >
+      {#snippet metadata()}
+        {#if data.npc.race && !data.rolled}
+          <div
+            class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
+            title="Race"
           >
-            <Shield class="h-5 w-5" />
-          </span>
-          <span class="sr-only">Faction: </span>
-          <span class="min-w-0 text-lg font-semibold break-words">
-            <FactionLink
-              name={data.npc.faction}
-              id={data.factionIds[data.npc.faction]}
-            />
-          </span>
-        </div>
-      {/if}
-    {/snippet}
-  </EntityCombatSummary>
+            <span
+              class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-800 text-slate-100 shadow-sm"
+              aria-hidden="true"
+            >
+              <User class="h-5 w-5" />
+            </span>
+            <span class="sr-only">Race: </span>
+            <span class="min-w-0 text-lg font-semibold break-words">
+              {data.npc.race}
+            </span>
+          </div>
+        {/if}
+        {#if data.npc.faction}
+          <div
+            class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
+            title="Faction"
+          >
+            <span
+              class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-700 text-amber-50 shadow-sm"
+              aria-hidden="true"
+            >
+              <Shield class="h-5 w-5" />
+            </span>
+            <span class="sr-only">Faction: </span>
+            <span class="min-w-0 text-lg font-semibold break-words">
+              <FactionLink
+                name={data.npc.faction}
+                id={data.factionIds[data.npc.faction]}
+              />
+            </span>
+          </div>
+        {/if}
+      {/snippet}
+    </EntityCombatSummary>
 
+    <!-- Combat Stats Section -->
+    {#if hasCombatStats}
+      <section>
+        <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
+          <Sword class="h-5 w-5 text-red-500" />
+          Combat Stats
+        </h2>
+        <div class="bg-muted/30 rounded-md border p-4">
+          {#if data.rolled}
+            <div class="mb-4 js-only">
+              <div class="flex flex-wrap items-center gap-4">
+                <label for="npc-level" class="text-sm text-muted-foreground">
+                  {data.npc.name} Level
+                </label>
+                <input
+                  id="npc-level"
+                  type="range"
+                  min={data.rolled.levelMin}
+                  max={data.rolled.levelMax}
+                  bind:value={rolledLevel}
+                  class="flex-1 max-w-xs"
+                />
+                <span class="text-sm font-medium w-8">{rolledLevel}</span>
+              </div>
+            </div>
+          {/if}
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div>
+              <div class="text-sm text-muted-foreground">Level</div>
+              <div class="font-medium">{stats.level}</div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">
+                {statName("health")}
+              </div>
+              <div class="font-medium">{formatNumber(stats.health)}</div>
+            </div>
+            {#if stats.mana > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">Mana</div>
+                <div class="font-medium">{formatNumber(stats.mana)}</div>
+              </div>
+            {/if}
+            <div>
+              <div class="text-sm text-muted-foreground">Attack Power</div>
+              <div class="font-medium">{formatNumber(stats.damage)}</div>
+            </div>
+            {#if stats.magic_damage > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">Spell Power</div>
+                <div class="font-medium">
+                  {formatNumber(stats.magic_damage)}
+                </div>
+              </div>
+            {/if}
+            <div>
+              <div class="text-sm text-muted-foreground">Armor Class</div>
+              <div class="font-medium">{formatNumber(stats.defense)}</div>
+            </div>
+            {#if stats.block_chance > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">Block Chance</div>
+                <div class="font-medium">
+                  {formatPercent(stats.block_chance)}
+                </div>
+              </div>
+            {/if}
+            {#if stats.critical_chance > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">Critical Strike</div>
+                <div class="font-medium">
+                  {formatPercent(stats.critical_chance)}
+                </div>
+              </div>
+            {/if}
+            {#if stats.accuracy > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">
+                  {statName("accuracy")}
+                </div>
+                <div class="font-medium">
+                  {formatPercent(stats.accuracy)}
+                </div>
+              </div>
+            {/if}
+          </div>
+
+          {#if resistances.length > 0 || abilities.length > 0}
+            <div class="mt-4 pt-4 border-t flex flex-col md:flex-row gap-4">
+              {#if resistances.length > 0}
+                <div class="md:w-[500px] shrink-0">
+                  <div class="text-sm text-muted-foreground mb-2">
+                    Resistances
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    {#each resistances as resist (resist.name)}
+                      <span
+                        class="inline-flex items-center rounded-md px-2 py-1 text-sm
+                        {resist.value > 0
+                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                          : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}"
+                      >
+                        {resist.name}: {formatNumber(resist.value)}
+                      </span>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
+              {#if abilities.length > 0}
+                <div class="flex-1">
+                  <div class="text-sm text-muted-foreground mb-2">Special</div>
+                  <div class="flex flex-wrap gap-2">
+                    {#each abilities as ability (ability.label)}
+                      <span
+                        class="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        {ability.label}
+                      </span>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
+            </div>
+          {/if}
+
+          <!-- Gold Drop (if any) -->
+          {#if data.npc.gold_max > 0}
+            <div class="mt-4 pt-4 border-t">
+              <div class="text-sm text-muted-foreground mb-1">Gold Drop</div>
+              <div class="font-medium text-currency">
+                {formatRange(data.npc.gold_min, data.npc.gold_max)}
+                gold
+                {#if data.npc.probability_drop_gold < 1}
+                  <span class="text-muted-foreground font-normal">
+                    ({formatPercent(data.npc.probability_drop_gold)} chance)
+                  </span>
+                {/if}
+              </div>
+            </div>
+          {/if}
+        </div>
+      </section>
+    {/if}
+  {/snippet}
+  {#if !serviceNpc}{@render battle()}{/if}
   {#if data.rolled}
     <!-- Source: server-scripts/AmbientAdventurer.cs:Initialize — each copy gets a generated name and the look of one appearance template, picked at random. -->
     <section>
@@ -848,150 +1026,6 @@
     </section>
   {/if}
 
-  <!-- Combat Stats Section -->
-  {#if hasCombatStats}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Sword class="h-5 w-5 text-red-500" />
-        Combat Stats
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4">
-        {#if data.rolled}
-          <div class="mb-4 js-only">
-            <div class="flex flex-wrap items-center gap-4">
-              <label for="npc-level" class="text-sm text-muted-foreground">
-                {data.npc.name} Level
-              </label>
-              <input
-                id="npc-level"
-                type="range"
-                min={data.rolled.levelMin}
-                max={data.rolled.levelMax}
-                bind:value={rolledLevel}
-                class="flex-1 max-w-xs"
-              />
-              <span class="text-sm font-medium w-8">{rolledLevel}</span>
-            </div>
-          </div>
-        {/if}
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <div>
-            <div class="text-sm text-muted-foreground">Level</div>
-            <div class="font-medium">{stats.level}</div>
-          </div>
-          <div>
-            <div class="text-sm text-muted-foreground">
-              {statName("health")}
-            </div>
-            <div class="font-medium">{formatNumber(stats.health)}</div>
-          </div>
-          {#if stats.mana > 0}
-            <div>
-              <div class="text-sm text-muted-foreground">Mana</div>
-              <div class="font-medium">{formatNumber(stats.mana)}</div>
-            </div>
-          {/if}
-          <div>
-            <div class="text-sm text-muted-foreground">Attack Power</div>
-            <div class="font-medium">{formatNumber(stats.damage)}</div>
-          </div>
-          {#if stats.magic_damage > 0}
-            <div>
-              <div class="text-sm text-muted-foreground">Spell Power</div>
-              <div class="font-medium">
-                {formatNumber(stats.magic_damage)}
-              </div>
-            </div>
-          {/if}
-          <div>
-            <div class="text-sm text-muted-foreground">Armor Class</div>
-            <div class="font-medium">{formatNumber(stats.defense)}</div>
-          </div>
-          {#if stats.block_chance > 0}
-            <div>
-              <div class="text-sm text-muted-foreground">Block Chance</div>
-              <div class="font-medium">
-                {formatPercent(stats.block_chance)}
-              </div>
-            </div>
-          {/if}
-          {#if stats.critical_chance > 0}
-            <div>
-              <div class="text-sm text-muted-foreground">Critical Strike</div>
-              <div class="font-medium">
-                {formatPercent(stats.critical_chance)}
-              </div>
-            </div>
-          {/if}
-          {#if stats.accuracy > 0}
-            <div>
-              <div class="text-sm text-muted-foreground">
-                {statName("accuracy")}
-              </div>
-              <div class="font-medium">
-                {formatPercent(stats.accuracy)}
-              </div>
-            </div>
-          {/if}
-        </div>
-
-        {#if resistances.length > 0 || abilities.length > 0}
-          <div class="mt-4 pt-4 border-t flex flex-col md:flex-row gap-4">
-            {#if resistances.length > 0}
-              <div class="md:w-[500px] shrink-0">
-                <div class="text-sm text-muted-foreground mb-2">
-                  Resistances
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  {#each resistances as resist (resist.name)}
-                    <span
-                      class="inline-flex items-center rounded-md px-2 py-1 text-sm
-                        {resist.value > 0
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}"
-                    >
-                      {resist.name}: {formatNumber(resist.value)}
-                    </span>
-                  {/each}
-                </div>
-              </div>
-            {/if}
-            {#if abilities.length > 0}
-              <div class="flex-1">
-                <div class="text-sm text-muted-foreground mb-2">Special</div>
-                <div class="flex flex-wrap gap-2">
-                  {#each abilities as ability (ability.label)}
-                    <span
-                      class="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      {ability.label}
-                    </span>
-                  {/each}
-                </div>
-              </div>
-            {/if}
-          </div>
-        {/if}
-
-        <!-- Gold Drop (if any) -->
-        {#if data.npc.gold_max > 0}
-          <div class="mt-4 pt-4 border-t">
-            <div class="text-sm text-muted-foreground mb-1">Gold Drop</div>
-            <div class="font-medium text-currency">
-              {formatRange(data.npc.gold_min, data.npc.gold_max)}
-              gold
-              {#if data.npc.probability_drop_gold < 1}
-                <span class="text-muted-foreground font-normal">
-                  ({formatPercent(data.npc.probability_drop_gold)} chance)
-                </span>
-              {/if}
-            </div>
-          </div>
-        {/if}
-      </div>
-    </section>
-  {/if}
-
   <!-- Roles Section -->
   {#if activeRoles.length > 0}
     <section>
@@ -1074,20 +1108,50 @@
     </section>
   {/if}
 
-  <!-- Item Drops Section -->
-  {#if data.drops.length > 0}
-    <section>
+  <!-- Items for Sale Section -->
+  {#if data.itemsSold.length > 0}
+    <section id="shop">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Gem class="h-5 w-5 text-amber-500" />
-        Item Drops ({formatNumber(data.drops.length)})
+        <ShoppingBag class="h-5 w-5 text-green-500" />
+        Items for Sale ({formatNumber(data.itemsSold.length)})
       </h2>
       <DataTable
-        data={data.drops}
-        columns={dropColumns}
-        renderCell={renderDropCell}
-        renderHeader={renderDropHeader}
-        initialSorting={[{ id: "rate", desc: true }]}
-        urlKey="npc-{data.npc.id}-drops"
+        data={data.itemsSold}
+        columns={itemsSoldColumns}
+        renderCell={renderItemSoldCell}
+        renderHeader={renderItemSoldHeader}
+        initialSorting={[{ id: "item_name", desc: false }]}
+        urlKey="npc-{data.npc.id}-items"
+        pageSize={10}
+        zebraStripe={true}
+        class="bg-muted/30"
+      />
+    </section>
+  {/if}
+
+  <!-- Seasonal stock follows the year-round stock because it is on sale only during events. -->
+  {#if seasonalRows.length > 0}
+    <section>
+      <div class="mb-4 flex items-center gap-2">
+        <h2 class="flex items-center gap-2 text-xl font-semibold">
+          <ShoppingBag class="h-5 w-5 text-green-500" />
+          Seasonal Stock ({formatNumber(seasonalRows.length)})
+        </h2>
+        <a
+          href={SEASONAL_EVENTS_HREF}
+          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+        >
+          <CircleHelp class="h-4 w-4" />
+          How Seasonal Events Work
+        </a>
+      </div>
+      <DataTable
+        data={seasonalRows}
+        columns={seasonalColumns}
+        renderCell={renderItemSoldCell}
+        renderHeader={renderItemSoldHeader}
+        initialSorting={[]}
+        urlKey="npc-{data.npc.id}-seasonal"
         pageSize={10}
         zebraStripe={true}
         class="bg-muted/30"
@@ -1097,7 +1161,7 @@
 
   <!-- Quests Section -->
   {#if questsOfferedRows.length > 0}
-    <section>
+    <section id="offers">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Scroll class="h-5 w-5 text-orange-500" />
         Quests ({formatNumber(
@@ -1142,50 +1206,21 @@
     </section>
   {/if}
 
-  <!-- Items for Sale Section -->
-  {#if data.itemsSold.length > 0}
+  {#if serviceNpc}{@render battle()}{/if}
+  <!-- Item Drops Section -->
+  {#if data.drops.length > 0}
     <section>
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <ShoppingBag class="h-5 w-5 text-green-500" />
-        Items for Sale ({formatNumber(data.itemsSold.length)})
+        <Gem class="h-5 w-5 text-amber-500" />
+        Item Drops ({formatNumber(data.drops.length)})
       </h2>
       <DataTable
-        data={data.itemsSold}
-        columns={itemsSoldColumns}
-        renderCell={renderItemSoldCell}
-        renderHeader={renderItemSoldHeader}
-        initialSorting={[{ id: "item_name", desc: false }]}
-        urlKey="npc-{data.npc.id}-items"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </section>
-  {/if}
-
-  <!-- Seasonal stock follows the year-round stock because it is on sale only during events. -->
-  {#if seasonalRows.length > 0}
-    <section>
-      <div class="mb-4 flex items-center gap-2">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <ShoppingBag class="h-5 w-5 text-green-500" />
-          Seasonal Stock ({formatNumber(seasonalRows.length)})
-        </h2>
-        <a
-          href={SEASONAL_EVENTS_HREF}
-          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
-        >
-          <CircleHelp class="h-4 w-4" />
-          How Seasonal Events Work
-        </a>
-      </div>
-      <DataTable
-        data={seasonalRows}
-        columns={seasonalColumns}
-        renderCell={renderItemSoldCell}
-        renderHeader={renderItemSoldHeader}
-        initialSorting={[]}
-        urlKey="npc-{data.npc.id}-seasonal"
+        data={data.drops}
+        columns={dropColumns}
+        renderCell={renderDropCell}
+        renderHeader={renderDropHeader}
+        initialSorting={[{ id: "rate", desc: true }]}
+        urlKey="npc-{data.npc.id}-drops"
         pageSize={10}
         zebraStripe={true}
         class="bg-muted/30"
