@@ -91,13 +91,24 @@ export const load = (async () => {
   const vendors = db
     .prepare(
       `
- SELECT DISTINCT d.offered_item_id AS item_id,n.id,n.name
+ SELECT DISTINCT d.offered_item_id AS item_id,n.id,n.name,
+ (SELECT CASE WHEN COUNT(*)=1 AND i.resource_kind='gold' AND c.phase='purchase'
+ AND c.quantity_rule='fixed' AND c.selection_rule='always' AND EXISTS (
+ SELECT 1 FROM acquisition_outputs o WHERE o.method_id=d.id AND o.item_id=d.offered_item_id
+ AND o.withheld=0 AND o.yield_rule='fixed' AND o.amount_min=1 AND o.amount_max=1)
+ THEN i.amount END FROM acquisition_cost_groups c JOIN acquisition_inputs i ON i.cost_group_id=c.id
+ WHERE c.method_id=d.id) AS gold
  FROM acquisition_vendor_details d JOIN acquisition_providers_npcs p ON p.method_id=d.id
  JOIN npcs n ON n.id=p.npc_id
  WHERE d.offered_item_id IN (SELECT value FROM json_each(?)) ORDER BY n.name
  `,
     )
-    .all(ids) as { item_id: string; id: string; name: string }[];
+    .all(ids) as {
+    item_id: string;
+    id: string;
+    name: string;
+    gold: number | null;
+  }[];
   return {
     profession,
     items: getItemLinkData(db, [

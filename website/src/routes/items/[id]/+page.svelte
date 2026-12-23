@@ -306,6 +306,7 @@
             amount_min: g.amount_min,
             amount_max: g.amount_max,
             is_fishing_spot: g.is_fishing_spot,
+            herbalism: g.odds.kind === "herbalism",
             mining:
               g.odds.kind === "mining"
                 ? g.odds.reward === 1
@@ -1820,6 +1821,12 @@
                 </p>
               {/if}
               <p class="text-muted-foreground">{gather.rate_note}</p>
+              {#if gather.herbalism}<a
+                  class="reference-link"
+                  href="/professions/herbalism?item={data.item.id}#harvest-plan"
+                >
+                  Plan a harvest
+                </a>{/if}
               {#if gather.mining}{@render miningLink()}{/if}
               {#if gather.is_fishing_spot}<p class="text-muted-foreground">
                   {@render fishingAssumptions()}

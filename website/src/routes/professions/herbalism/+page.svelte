@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { validCount, batchesNeeded } from "#lib/utils/quantities.ts";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -40,6 +42,21 @@
     ...new Set(data.resources.map((plant) => plant.level)),
   ]);
   let selectedTier = $state(0);
+  let desired = $state<number | undefined>(10);
+  let productId = $state("");
+  const harvestOptions = $derived(
+    data.resources
+      .flatMap((plant) => plant.products.map((product) => ({ plant, product })))
+      .sort((a, b) => a.product.name.localeCompare(b.product.name)),
+  );
+  const selection = $derived(
+    harvestOptions.find((o) => o.product.id === productId) ?? harvestOptions[0],
+  );
+  afterNavigate(({ to }) => {
+    const requested = to?.url.searchParams.get("item");
+    if (requested && harvestOptions.some((o) => o.product.id === requested))
+      productId = requested;
+  });
   const series = $derived(
     tiers.map((tier) => ({
       id: String(tier),
@@ -129,6 +146,7 @@
     sections={[
       { id: "how-it-works", label: "Harvesting" },
       { id: "calculator", label: "Calculator" },
+      { id: "harvest-plan", label: "Quantities" },
       { id: "plants", label: "Plant directory" },
       { id: "uses", label: "Uses" },
     ]}
@@ -244,6 +262,106 @@
       />
     </ProfessionCalculator>
   </section>
+  {#if selection}
+    {@const { plant, product } = selection}
+    {@const chance = getSuccessChance(plant.level)}
+    <section id="harvest-plan" class="space-y-4">
+      <h2 class="text-xl font-semibold">How many harvests?</h2>
+      <div
+        class="grid rounded-xl border bg-card md:grid-cols-[2fr_3fr] text-sm"
+      >
+        <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
+          <label class="block font-medium">
+            Ingredient
+            <select
+              class="mt-2 block w-full min-h-11 rounded-lg border bg-background px-3"
+              value={product.id}
+              onchange={(event) => (productId = event.currentTarget.value)}
+            >
+              {#each harvestOptions as option (option.plant.id)}<option
+                  value={option.product.id}
+                >
+                  {option.product.name}
+                </option>{/each}
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2 font-medium">
+            Quantity
+            <input
+              type="number"
+              min="1"
+              max="999999"
+              bind:value={desired}
+              class="min-h-11 w-28 rounded-lg border bg-background px-3 text-right"
+            />
+          </label>
+          <p>
+            {skillLevel}% Herbalism
+            <a class="reference-link ml-2" href="#calculator">Change skill</a>
+          </p>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            {@render item(product.id, product.name)}<RowMap
+              entityType="resource"
+              row={plant}
+            />
+          </div>
+          <div aria-live="polite" class="space-y-3">
+            {#if validCount(desired)}
+              {#if chance < successFloorPercent}<p class="font-medium">
+                  You need at least a {successFloorPercent}% chance to harvest
+                  this plant.
+                </p>{/if}
+              {#each product.yields.filter((y, index, rows) => rows.findIndex((r) => r.minimum === y.minimum && r.maximum === y.maximum) === index) as entry (entry.minimum + ":" + entry.maximum)}
+                {@const bounds = batchesNeeded(
+                  desired,
+                  entry.minimum,
+                  entry.maximum,
+                )}
+                <div>
+                  {#if chance >= successFloorPercent && bounds}<p
+                      class="font-medium"
+                    >
+                      <strong class="mr-1 text-xl tabular-nums">
+                        {bounds.fewest}{#if bounds.most !== bounds.fewest}–{bounds.most}{/if}
+                      </strong>
+                      successful {bounds.most === 1 ? "harvest" : "harvests"}
+                    </p>{/if}
+                  <p class="text-muted-foreground">
+                    {#each product.yields.filter((y) => y.minimum === entry.minimum && y.maximum === entry.maximum) as location, i (location.zone_id)}{#if i},
+                      {/if}<a
+                        class="reference-link"
+                        href="/zones/{location.zone_id}"
+                      >
+                        {location.zone}
+                      </a>{/each}
+                    · {entry.minimum}{#if entry.maximum !== entry.minimum}–{entry.maximum}{/if}
+                    per harvest before bonuses
+                  </p>
+                </div>
+              {/each}
+              {#if chance >= successFloorPercent}<p>
+                  {Number(chance.toFixed(2))}% success per attempt.{#if chance < 100}
+                    Failed attempts give no items and the plant must regrow.{/if}
+                </p>{/if}
+              {#each product.vendors as vendor (vendor.id)}
+                <p class="border-t pt-3">
+                  <a class="reference-link" href="/npcs/{vendor.id}">
+                    {vendor.name}
+                  </a>{#if vendor.gold !== null}
+                    · <strong class="tabular-nums">
+                      {formatNumber(vendor.gold * desired)}g
+                    </strong>
+                    for {desired} ({vendor.gold}g each){/if}
+                </p>
+              {/each}
+            {:else}<p>Enter a whole number from 1 to 999,999.</p>{/if}
+          </div>
+        </div>
+      </div>
+    </section>
+  {/if}
   <section id="plants" class="space-y-4">
     <h2 class="text-xl font-semibold">
       Plant directory ({data.resources.length})
