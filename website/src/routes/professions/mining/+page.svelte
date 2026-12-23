@@ -26,6 +26,7 @@
   import {
     DWARF_STARTING_MINING_PERCENT,
     MINING_SUCCESS_FLOOR,
+    minimumMiningSkill,
     isMineable,
     isMiningEffortless,
     miningSkillGainChancePercent,
@@ -431,23 +432,49 @@
 
   <section id="gems" class="space-y-4">
     <h2 class="text-xl font-semibold">Bonus gems</h2>
-    <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      Every success makes one more roll for a gem. The chance is between 0.8%
-      and 2.5%. Mining skill does not change it.
+    <p class="text-sm text-muted-foreground">
+      Only successful attempts can yield a gem. A better pickaxe helps you get
+      ore more often. Once you get the ore, the gem chance stays the same.
     </p>
-    <details class="group">
-      <summary class="cursor-pointer text-sm reference-link">
-        Every Gem Pool
-      </summary>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2">
-        {#each data.ores.filter((ore) => ore.gems.length > 0) as ore (ore.id)}
-          <div class="space-y-1.5 rounded-lg border p-3.5">
-            <h3 class="text-sm font-medium">
-              <span class="text-muted-foreground">{ROMAN[ore.tier]}</span>
-              {ore.name}
-            </h3>
+    <p class="text-sm font-medium">
+      {selectedPickaxe?.name} · {skillLevel}% Mining
+      <a class="reference-link ml-2" href="#calculator">Change setup</a>
+    </p>
+    <div class="grid gap-4 md:grid-cols-2">
+      {#each data.ores.filter((ore) => ore.gems.length > 0) as ore (ore.id)}
+        {@const success = miningSuccessPercent(
+          ore.tier,
+          pickaxeQuality,
+          skillLevel,
+          pickaxeBonus,
+        )}
+        {@const minimum = minimumMiningSkill(
+          ore.tier,
+          pickaxeQuality,
+          pickaxeBonus,
+        )}
+        <div class="rounded-xl border bg-card p-4 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-base">{ore.name}</h3>
+              <p class="text-muted-foreground">
+                {success
+                  ? formatPercent(success / 100, { decimals: 2 }) + " success"
+                  : minimum === null
+                    ? "Requires another pickaxe"
+                    : "Needs " + minimum + "% Mining"}
+              </p>
+            </div>
+            <MapLink entityId={ore.id} entityType="resource" compact />
+          </div>
+          <div
+            class="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-3 border-t pt-3 text-right tabular-nums"
+          >
+            <span class="text-left text-muted-foreground">Gem</span>
+            <span class="text-muted-foreground">Per try</span>
+            <span class="text-muted-foreground">On success</span>
             {#each ore.gems as gem (gem.item_id)}
-              <div class="flex items-center justify-between gap-3 text-sm">
+              <div class="text-left">
                 <ItemLink
                   variant="reference"
                   fallback={Package}
@@ -457,19 +484,66 @@
                   tooltipHtml={gem.tooltip_html}
                   imageAvailable={data.itemIconPaths[gem.item_id]}
                 />
-                <span class="tabular-nums text-muted-foreground">
-                  {gem.chance === null
-                    ? "Unknown"
-                    : `${(gem.chance * 100).toFixed(1)}% per success`}
-                </span>
               </div>
+              <strong>
+                {!success
+                  ? "—"
+                  : gem.chance === null
+                    ? "Unknown"
+                    : formatPercent((gem.chance * success) / 100, {
+                        decimals: 2,
+                        preserveNonzero: true,
+                      })}
+              </strong>
+              <span class="text-muted-foreground">
+                {gem.chance === null
+                  ? "Unknown"
+                  : formatPercent(gem.chance, {
+                      decimals: 2,
+                      preserveNonzero: true,
+                    })}
+              </span>
             {/each}
           </div>
-        {/each}
-      </div>
+        </div>
+      {/each}
+    </div>
+    <details>
+      <summary class="cursor-pointer reference-link text-sm">
+        Minimum Mining by pickaxe
+      </summary>
+      <ScrollRegion label="Minimum Mining by pickaxe">
+        <table class="mt-3 w-full text-sm tabular-nums text-right">
+          <thead>
+            <tr>
+              <th class="text-left">
+                Pickaxe
+              </th>{#each data.ores as ore (ore.id)}<th class="p-2">
+                  {ore.name}
+                </th>{/each}
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {#each data.pickaxes as tool (tool.id)}
+              <tr>
+                <th class="text-left font-medium py-3">
+                  {tool.name}
+                </th>{#each data.ores as ore (ore.id)}
+                  {@const threshold = minimumMiningSkill(
+                    ore.tier,
+                    tool.quality,
+                    tool.mining_success_bonus,
+                  )}
+                  <td class="p-2">
+                    {threshold === null ? "—" : threshold + "%"}
+                  </td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </ScrollRegion>
     </details>
   </section>
-
   <details id="uses" class="space-y-4 border-t pt-3">
     <summary class="cursor-pointer py-2 text-xl font-semibold">
       Ore uses

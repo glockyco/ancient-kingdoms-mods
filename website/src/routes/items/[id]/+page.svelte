@@ -306,6 +306,12 @@
             amount_min: g.amount_min,
             amount_max: g.amount_max,
             is_fishing_spot: g.is_fishing_spot,
+            mining:
+              g.odds.kind === "mining"
+                ? g.odds.reward === 1
+                  ? "ore"
+                  : "gem"
+                : null,
             virtual_location_count: g.virtual_location_count,
             fishing_source_role: g.fishing_source_role,
             spawn_id: g.spawn_id,
@@ -1212,6 +1218,16 @@
   {/if}
 {/snippet}
 
+{#snippet miningLink()}
+  <a
+    class="reference-link"
+    href={computed.gatheredFrom.some((g) => g.mining === "gem")
+      ? "/professions/mining#gems"
+      : "/professions/mining#calculator"}
+  >
+    Compare pickaxes and Mining chances
+  </a>
+{/snippet}
 {#snippet renderGatherCell({
   cell,
   row,
@@ -1804,6 +1820,7 @@
                 </p>
               {/if}
               <p class="text-muted-foreground">{gather.rate_note}</p>
+              {#if gather.mining}{@render miningLink()}{/if}
               {#if gather.is_fishing_spot}<p class="text-muted-foreground">
                   {@render fishingAssumptions()}
                 </p>{/if}
@@ -2992,7 +3009,9 @@
       rightAligned={["rate", "amount"]}
       description={computed.gatheredFrom.some((g) => g.is_fishing_spot)
         ? fishingAssumptions
-        : undefined}
+        : computed.gatheredFrom.some((g) => g.mining)
+          ? miningLink
+          : undefined}
     />
   {/if}
   <!-- Found in Chests -->

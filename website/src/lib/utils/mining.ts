@@ -121,3 +121,14 @@ export function miningSkillGainRange(
 // grants Children of Illithor standing, the Dwarf faction, also sets miningLevel
 // to 0.05. Every other race starts at 0.
 export const DWARF_STARTING_MINING_PERCENT = mechanics.startingBonus.percent;
+
+/** First whole skill percentage accepted by the calculator for this tool. */
+export function minimumMiningSkill(
+  tier: number,
+  quality: number,
+  bonus = 0,
+): number | null {
+  for (let skill = 0; skill <= 100; skill++)
+    if (isMineable(tier, quality, skill, bonus)) return skill;
+  return null;
+}
