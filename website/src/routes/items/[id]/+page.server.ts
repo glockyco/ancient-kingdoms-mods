@@ -69,6 +69,11 @@ export const entries: EntryGenerator = () => {
   return items.map((item) => ({ id: item.id }));
 };
 
+type QuestDetails = Record<
+  string,
+  { type: string; givers: { id: string; name: string }[] }
+>;
+
 type MapLinks = Record<
   | "monster"
   | "npc"
@@ -89,6 +94,7 @@ export const load: PageServerLoad = async ({
     hasMapLocation: boolean;
     /** Related entities with a visible map location for this item, by map category. */
     mapLinks: MapLinks;
+    questDetails: QuestDetails;
     coverage: SourceNote | null;
     craftingLinks: ReturnType<typeof craftedProfessions>;
     acquisitionNotes: string[];
@@ -374,6 +380,32 @@ export const load: PageServerLoad = async ({
   const questIds = [
     ...new Set([...sources.quests, ...usages.quests].map((q) => q.quest_id)),
   ];
+  const questDetails: QuestDetails = {};
+  if (questIds.length > 0) {
+    const offers = db
+      .prepare(
+        `SELECT DISTINCT q.id, q.display_type, n.id AS npc_id, n.name
+      FROM quests q
+      LEFT JOIN npc_quest_memberships m ON m.quest_id = q.id AND m.role = 'offer'
+      LEFT JOIN npcs n ON n.id = m.npc_id
+      WHERE q.id IN (SELECT value FROM json_each(?))
+      ORDER BY n.name, n.id`,
+      )
+      .all(JSON.stringify(questIds)) as {
+      id: string;
+      display_type: string;
+      npc_id: string | null;
+      name: string | null;
+    }[];
+    for (const offer of offers) {
+      const details = (questDetails[offer.id] ??= {
+        type: offer.display_type,
+        givers: [],
+      });
+      if (offer.npc_id && offer.name)
+        details.givers.push({ id: offer.npc_id, name: offer.name });
+    }
+  }
   if (questIds.length > 0)
     mapLinks.quest = (
       db
@@ -724,7 +756,11 @@ export const load: PageServerLoad = async ({
       "gathering_resource",
       sources.gathers.map((gather) => gather.resource_id),
     ),
+    questDetails,
     npcImagePaths: getEntityImagePaths(db, "npc", [
+      ...Object.values(questDetails).flatMap(({ givers }) =>
+        givers.map((npc) => npc.id),
+      ),
       ...sources.vendors.map((source) => source.npc_id),
       ...[
         ...augmenters,

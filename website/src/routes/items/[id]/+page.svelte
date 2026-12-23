@@ -28,6 +28,7 @@
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
+  import BookOpen from "@lucide/svelte/icons/book-open";
   import Skull from "@lucide/svelte/icons/skull";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
@@ -655,25 +656,57 @@
     is_repeatable: boolean;
     seasons?: readonly Season[];
     purpose?: string;
-    amount?: number;
+    amount?: number | null;
     completion_requirements?: string[];
-    /** A placeholder row for this many redacted quests, which it does not name. */
     redacted?: number;
   };
-  const questColumns: ColumnDef<QuestRow>[] = [
-    {
-      accessorKey: "quest_name",
-      header: "Quest",
-      minSize: TEXT,
-      meta: { wrap: true },
-    },
-    {
+
+  function questColumns(rows: QuestRow[]): ColumnDef<QuestRow>[] {
+    const columns: ColumnDef<QuestRow>[] = [
+      {
+        accessorKey: "quest_name",
+        header: "Quest",
+        minSize: TEXT,
+        meta: { wrap: true },
+      },
+    ];
+    if (rows.some((q) => data.questDetails[q.quest_id]?.givers.length)) {
+      columns.push({
+        id: "giver",
+        header: "Quest giver",
+        minSize: TEXT,
+        enableSorting: false,
+        meta: { wrap: true },
+      });
+    }
+    if (rows.some((q) => hasSpecificClassRestriction(q.class_restrictions))) {
+      columns.push({
+        id: "classes",
+        header: "Class",
+        minSize: 112,
+        enableSorting: false,
+        meta: { wrap: true },
+      });
+    }
+    if (rows.some((q) => q.purpose || q.amount != null)) {
+      columns.push({
+        id: "objective",
+        header: rows.some((q) => q.purpose) ? "Requirement" : "Quantity",
+        minSize: 112,
+        enableSorting: false,
+      });
+    }
+    columns.push({
       accessorKey: "level_recommended",
       sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
       header: "Rec. level",
       size: 120,
-    },
-  ];
+    });
+    return columns;
+  }
+
+  const questMapTarget = (quest: QuestRow) =>
+    mapTarget("quest")(quest.quest_id, quest.quest_name);
   // The quest page's objective names, so both pages describe a quest's use of the item alike.
   // Source: server-scripts/GatherInventoryQuest.cs:OnCompleted — a quest that removes its items takes them on completion, others only check that you have them.
   const QUEST_ITEM_NEEDS: Record<string, string> = {
@@ -1065,12 +1098,16 @@
       <RedactedEntry kind="quest" slot={false} count={quest.redacted} />
     {/if}
   {:else if cell.column.id === "quest_name"}
-    {@const target = mapTarget("quest")(quest.quest_id, quest.quest_name)}
+    {@const type = data.questDetails[quest.quest_id]?.type}
     {@const need =
       quest.purpose && (QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose)}
     <div class="space-y-1">
       <div class="flex items-center gap-1.5">
-        {#if need}<QuestTypeIcon type={need} />{/if}
+        {#if need === "Read"}<BookOpen
+            class="size-4 shrink-0 text-violet-600 dark:text-violet-400"
+            aria-hidden="true"
+          />
+        {:else if need || type}<QuestTypeIcon type={need || type} />{/if}
         <a
           href={resolve("/quests/[id]", { id: quest.quest_id })}
           class={styles.link}
@@ -1089,29 +1126,43 @@
         {/if}
         <SeasonIcons seasons={quest.seasons ?? []} />
       </div>
-      {#if need || target}
-        <div
-          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground sm:ml-5"
-        >
-          {#if need}<span>
-              {need}{quest.purpose !== "read" && quest.amount
-                ? " " + formatNumber(quest.amount)
-                : ""}
-            </span>{/if}
-          {#if target}<MapLink {...target} compact />{/if}
-        </div>
-      {/if}
-      {#if hasSpecificClassRestriction(quest.class_restrictions)}
-        <p class="text-muted-foreground">
-          {quest.class_restrictions!.map(formatClassName).join(", ")}
-        </p>
-      {/if}
       {#if quest.completion_requirements?.length}
         <p class="mt-1 text-sm text-muted-foreground">
           {quest.completion_requirements.join(", ")}
         </p>
       {/if}
     </div>
+  {:else if cell.column.id === "giver"}
+    {@const givers = data.questDetails[quest.quest_id]?.givers}
+    {#if givers?.length > 1}
+      <details>
+        <summary
+          class="cursor-pointer py-1 text-sm font-medium text-foreground hover:underline"
+        >
+          {givers.length} quest givers<span class="sr-only">
+            for {quest.quest_name}
+          </span>
+        </summary>
+        {@render npcList(givers)}
+      </details>
+    {:else if givers?.length}
+      {@render npcReference(givers[0].id, givers[0].name)}
+    {:else}—{/if}
+  {:else if cell.column.id === "classes"}
+    {#if hasSpecificClassRestriction(quest.class_restrictions)}
+      {quest.class_restrictions.map(formatClassName).join(", ")}
+    {:else}—{/if}
+  {:else if cell.column.id === "objective"}
+    <span class="inline-flex items-center gap-2">
+      {#if quest.purpose}{QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose}{/if}
+      {#if quest.purpose !== "read" && quest.amount}
+        <span
+          class="rounded bg-muted px-2 py-1 text-sm font-medium tabular-nums"
+        >
+          ×{formatNumber(quest.amount)}
+        </span>
+      {:else if !quest.purpose}—{/if}
+    </span>
   {:else if cell.column.id === "level_recommended"}
     {@render number(
       formatRecommendedLevel(
@@ -2662,7 +2713,9 @@
     <RelationTable
       title="Rewarded by Quests"
       rows={computed.rewardedBy as QuestRow[]}
-      columns={questColumns}
+      columns={questColumns(computed.rewardedBy as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
       cell={renderQuestCell}
       urlKey="item-{data.item.id}-quest-rewards"
       initialSorting={[{ id: "level_recommended", desc: false }]}
@@ -2674,7 +2727,9 @@
     <RelationTable
       title="Provided by Quests"
       rows={computed.providedByQuests as QuestRow[]}
-      columns={questColumns}
+      columns={questColumns(computed.providedByQuests as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
       cell={renderQuestCell}
       urlKey="item-{data.item.id}-quest-provided"
       initialSorting={[{ id: "level_recommended", desc: false }]}
@@ -2943,44 +2998,36 @@
   {/if}
 
   <!-- What it is for -->
-  {#if computed.usedInRecipes.length || computed.neededForQuests.length}
-    <div
-      class="grid grid-cols-1 gap-6 {computed.usedInRecipes.length &&
-      computed.neededForQuests.length
-        ? 'lg:grid-cols-2'
-        : ''}"
-    >
-      <!-- Used in Recipes -->
-      {#if computed.usedInRecipes.length > 0}
-        <RelationTable
-          title="Used in Recipes"
-          rows={computed.usedInRecipes}
-          count={(data.usages.recipes?.length ?? 0) +
-            data.redactedRecipes.material}
-          columns={recipeUseColumns}
-          cell={renderRecipeUseCell}
-          urlKey="item-{data.item.id}-recipes"
-          initialSorting={[{ id: "result_item_name", desc: false }]}
-          rightAligned={["amount"]}
-          description={data.regionalCooking.some((r) => r.role === "meat")
-            ? meatRequests
-            : undefined}
-        />
-      {/if}
-      <!-- Required for Quests -->
-      {#if computed.neededForQuests.length > 0}
-        <RelationTable
-          title="Required for Quests"
-          rows={computed.neededForQuests as QuestRow[]}
-          count={(data.usages.quests?.length ?? 0) + data.redactedQuests}
-          columns={questColumns}
-          cell={renderQuestCell}
-          urlKey="item-{data.item.id}-quest-needs"
-          initialSorting={[{ id: "level_recommended", desc: false }]}
-          rightAligned={["level_recommended"]}
-        />
-      {/if}
-    </div>
+  <!-- Used in Recipes -->
+  {#if computed.usedInRecipes.length > 0}
+    <RelationTable
+      title="Used in Recipes"
+      rows={computed.usedInRecipes}
+      count={(data.usages.recipes?.length ?? 0) + data.redactedRecipes.material}
+      columns={recipeUseColumns}
+      cell={renderRecipeUseCell}
+      urlKey="item-{data.item.id}-recipes"
+      initialSorting={[{ id: "result_item_name", desc: false }]}
+      rightAligned={["amount"]}
+      description={data.regionalCooking.some((r) => r.role === "meat")
+        ? meatRequests
+        : undefined}
+    />
+  {/if}
+  <!-- Required for Quests -->
+  {#if computed.neededForQuests.length > 0}
+    <RelationTable
+      title="Required for Quests"
+      rows={computed.neededForQuests as QuestRow[]}
+      count={(data.usages.quests?.length ?? 0) + data.redactedQuests}
+      columns={questColumns(computed.neededForQuests as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
+      cell={renderQuestCell}
+      urlKey="item-{data.item.id}-quest-needs"
+      initialSorting={[{ id: "level_recommended", desc: false }]}
+      rightAligned={["level_recommended"]}
+    />
   {/if}
   {#if data.usages.merges.length > 0 && data.usages.merges[0].all_components.every((component) => component.item_id)}
     <!-- Combine To Create -->
