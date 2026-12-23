@@ -1,3 +1,4 @@
+import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import type Database from "better-sqlite3";
 import type {
   AcquisitionModel,
@@ -193,6 +194,15 @@ function monsterRow(
     seasons: projectMethodSeasons(model, method),
     zones: methodZones(model, method),
   };
+  if (detail.is_hunt && !detail.is_boss) {
+    const grounds = huntGrounds(model, method);
+    row.hunt = {
+      placement: grounds.find((g) => g.placement)?.placement ?? null,
+      boosted: (
+        model.entriesByPool.get(String(detail.loot_pool_id)) ?? []
+      ).some((e) => e.item_id === itemId && Number(e.quality) > 0),
+    };
+  }
   if (levels.length) {
     row.monster_level_min = Math.min(...levels);
     row.monster_level_max = Math.max(...levels);

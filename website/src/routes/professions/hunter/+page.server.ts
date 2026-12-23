@@ -1,3 +1,4 @@
+import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import { readProfession } from "#lib/queries/professions.ts";
 import { projectMonsterLoot } from "#lib/acquisition/projections.ts";
 import { contextualMonsterDrops } from "#lib/queries/monster-drops.ts";
@@ -72,40 +73,12 @@ export const load = (async () => {
     boosted.set(method.methodId, items);
   }
 
-  // Keep the loot method in the grouping. Even the same level in the same
-  // zone can have two pools. Link to a real member of each group.
-  const locations = db
-    .prepare<
-      [],
-      {
-        method: string;
-        monster: string;
-        id: string;
-        name: string;
-        low: number;
-        high: number;
-        placement: string | null;
-      }
-    >(
-      `
-    SELECT k.id AS method, k.monster_id AS monster, z.id, z.name,
-           min(coalesce(s.level,m.level)) AS low, max(coalesce(s.level,m.level)) AS high,
-           min(CASE WHEN s.position_x IS NOT NULL AND s.position_y IS NOT NULL THEN s.id END) AS placement
-    FROM acquisition_kill_details k
-    JOIN monsters m ON m.id=k.monster_id
-    JOIN acquisition_providers_monster_spawns p ON p.method_id=k.id
-    JOIN monster_spawns s ON s.id=p.monster_spawn_id
-    JOIN zones z ON z.id=s.zone_id
-    WHERE k.is_hunt=1 AND NOT k.is_boss AND NOT m.is_dummy
-    GROUP BY k.id,z.id ORDER BY z.name,low,high,k.id
-  `,
-    )
-    .all();
-
-  for (const method of methods) {
-    if (!locations.some((l) => l.method === method.methodId))
-      throw new Error("Missing hunt location for " + method.methodId);
-  }
+  const locations = methods
+    .flatMap((method) => huntGrounds(model, method))
+    .sort(
+      (a, b) =>
+        a.name.localeCompare(b.name) || a.low - b.low || a.high - b.high,
+    );
   const grounds = locations.map((location) => {
     const items = drops
       .filter((drop) => drop.method_id === location.method)

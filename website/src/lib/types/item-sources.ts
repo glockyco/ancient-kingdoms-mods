@@ -75,6 +75,7 @@ export interface MonsterSource {
   monster_level: number;
   monster_level_min: number;
   monster_level_max: number;
+  hunt?: { placement: string | null; boosted: boolean };
   is_boss: boolean;
   is_fabled: boolean;
   is_elite: boolean;

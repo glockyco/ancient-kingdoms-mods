@@ -211,6 +211,7 @@
             m.monster_id,
             m.is_boss,
             m.is_elite,
+            m.hunt,
             m.drop_rate,
             m.per_kill_chance,
             m.per_kill_chance_with_fatecharm,
@@ -569,6 +570,17 @@
   }
 
   type DropRow = (typeof computed.droppedBy)[number];
+  function dropMapTarget(drop: DropRow) {
+    if (!drop.hunt)
+      return mapTarget("monster")(drop.monster_id, drop.monster_name);
+    return drop.hunt.placement
+      ? {
+          entityType: "monster" as const,
+          entityId: drop.hunt.placement,
+          name: drop.monster_name,
+        }
+      : null;
+  }
   const dropColumns = sourceColumns(zoneColumn<DropRow>(), TEXT, NUMBER);
 
   type AltarDropRow = (typeof computed.rewardedByAltars)[number];
@@ -954,9 +966,20 @@
   {@render dropField(row.original, cell.column.id)}
 {/snippet}
 
+{#snippet huntingOdds()}
+  <p class="text-sm text-muted-foreground">
+    Odds at 0% Hunting. <a
+      class="reference-link"
+      href="/professions/hunter#targets"
+    >
+      Compare drops at your skill level
+    </a>.
+  </p>
+{/snippet}
 {#snippet dropField(drop: DropRow, field: string)}
   {#if field === "type"}
     <MonsterTypeIcon
+      isHunt={!!drop.hunt}
       isBoss={drop.is_boss}
       isFabled={drop.is_fabled}
       isElite={drop.is_elite}
@@ -1728,7 +1751,7 @@
               href={resolve("/monsters/[id]", { id: drop.monster_id })}
               imagePath={data.monsterImagePaths[drop.monster_id]}
               fallback={Skull}
-              target={mapTarget("monster")(drop.monster_id, drop.monster_name)}
+              target={dropMapTarget(drop)}
             >
               {#snippet source()}
                 <div class="flex items-center gap-1.5">
@@ -1739,6 +1762,7 @@
                 </div>
               {/snippet}
               <p>Drop chance {@render dropField(drop, "chance")}</p>
+              {#if drop.hunt?.boosted}{@render huntingOdds()}{/if}
               <p class="text-muted-foreground">
                 Level {@render dropField(drop, "level")}
               </p>
@@ -2644,8 +2668,10 @@
       reflow
       title="Dropped By"
       paginateStaticHtml={false}
-      mapTarget={(drop) =>
-        mapTarget("monster")(drop.monster_id, drop.monster_name)}
+      mapTarget={dropMapTarget}
+      description={computed.droppedBy.some((d) => d.hunt?.boosted)
+        ? huntingOdds
+        : undefined}
       rows={computed.droppedBy}
       columns={dropColumns}
       cell={renderDropCell}

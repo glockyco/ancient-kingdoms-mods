@@ -1354,10 +1354,19 @@
       </h2>
       {#if data.drops.some((drop) => drop.per_kill_chance !== undefined)}
         <p class="mb-4 text-sm text-muted-foreground">
-          Drop Chance shows your odds per kill{loot.hasFatecharmChances
-            ? " without a Fatecharm"
-            : ""}. For quest items, the odds assume you still need the item for
-          an active gathering quest. Other odds assume no active quest.
+          {#if data.monster.is_hunt && !data.monster.is_boss}
+            Odds per kill at 0% Hunting. <a
+              class="reference-link"
+              href="/professions/hunter#targets"
+            >
+              Compare drops at your skill level
+            </a>.
+          {:else}
+            Drop Chance shows your odds per kill{loot.hasFatecharmChances
+              ? " without a Fatecharm"
+              : ""}. For quest items, the odds assume you still need the item
+            for an active gathering quest. Other odds assume no active quest.
+          {/if}
         </p>
       {/if}
       {#if loot.hasFatecharmChances}
@@ -1398,6 +1407,7 @@
       {#if data.drops.length > 0}
         <RelationTable
           labelledBy="monster-loot"
+          reflow={Boolean(data.monster.is_hunt)}
           rows={data.drops}
           columns={loot.columns}
           cell={renderDropCell}

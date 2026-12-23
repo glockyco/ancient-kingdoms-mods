@@ -1,3 +1,4 @@
+import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import { detailTitle } from "#lib/seo/title.ts";
 import { getDb } from "#lib/db.server.ts";
 import {
@@ -137,7 +138,15 @@ export const load: PageServerLoad = async ({
           }),
         ),
       ];
-      const labels = [...zones];
+      const labels =
+        method.detail.is_hunt && !method.detail.is_boss
+          ? huntGrounds(acquisition, method).map(
+              (g) =>
+                g.name +
+                " · Lv. " +
+                (g.low === g.high ? g.low : g.low + "–" + g.high),
+            )
+          : [...zones];
       if (method.ruleId === "altar_final_loot") {
         const altarName =
           typeof method.detail.altar_id === "string"

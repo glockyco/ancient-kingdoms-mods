@@ -344,6 +344,45 @@ try {
     );
   }
 
+  await check(
+    "Hunting locations agree across items, monsters and the map",
+    async (page) => {
+      await page.goto("/items/goat_shank");
+      await page.waitForFunction(() => window.__sitebooted);
+      const compare = page.getByRole("link", {
+        name: "Compare drops at your skill level",
+      });
+      await compare.waitFor();
+      const pins = page.locator(
+        'main a[href*="map?entity=goat_"][href*="etype=monster"]',
+      );
+      assert.equal(await pins.count(), 2);
+      const links = await pins.evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("href")).sort(),
+      );
+      await compare.click();
+      await page.waitForURL(/hunter#targets$/);
+      const guidePins = page.locator('#targets a[href*="map?entity=goat_"]');
+      assert.deepEqual(
+        await guidePins.evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("href")).sort(),
+        ),
+        links,
+      );
+      await guidePins.last().tap();
+      await page.waitForURL(/map\?/);
+      await page.getByText("Drops at 0% Hunting", { exact: true }).waitFor();
+      await page.getByText("Goat Shank", { exact: true }).first().waitFor();
+      await page.goto("/monsters/goat");
+      await compare.waitFor();
+      for (const level of ["Lv. 15", "Lv. 6–19"])
+        await page
+          .getByText("The Lone-lands · " + level, { exact: true })
+          .first()
+          .waitFor();
+    },
+  );
+
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);
