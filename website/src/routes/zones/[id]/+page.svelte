@@ -340,9 +340,9 @@
   );
   function encounterLabel(row: ZoneMonster) {
     return {
-      name:
-        row.name +
-        " (Lv. " +
+      name: row.name,
+      level:
+        "(Lv. " +
         (row.level_max === row.level_min
           ? row.level_min
           : formatRange(row.level_min, row.level_max)) +
@@ -368,11 +368,55 @@
       { id: "npcs", title: "NPCs", rows: data.npcs },
       {
         id: "connections",
-        title: "Connected zones",
+        title: "Connected Zones",
         rows: data.connectedZones,
       },
     ].filter((group) => group.rows.length),
   );
+
+  /** Columns that leave no entry alone in a row. Below `lg` the overview is a list. */
+  function overviewColumns(count: number): string {
+    if (count === 2) return "lg:grid-cols-2";
+    if (count === 3 || count === 6) return "lg:grid-cols-3";
+    if (count === 5) return "lg:grid-cols-5";
+    return "lg:grid-cols-4";
+  }
+
+  interface PreviewLine {
+    readonly text: string;
+    /** Stays whole when a long name is cut. */
+    readonly level?: string;
+  }
+
+  /** Up to three lines: every name, or two names and how many more there are. */
+  function overviewPreview(
+    group: (typeof destinations)[number],
+  ): PreviewLine[] {
+    if (group.id === "chests") {
+      const keyed = data.chests.filter((chest) => chest.key_required_id).length;
+      return keyed ? [{ text: keyed + " with a listed key" }] : [];
+    }
+    const lines: PreviewLine[] =
+      group.id === "npcs" && roleOptions.length
+        ? roleOptions.map((role) => ({ text: role.label }))
+        : group.id === "resources"
+          ? [
+              plants.length ? "Plants" : "",
+              minerals.length ? "Ore" : "",
+              fishingSpots.length ? "Fishing" : "",
+              radiantSparks.length ? "Radiant Sparks" : "",
+              otherResources.length ? "Other" : "",
+            ]
+              .filter(Boolean)
+              .map((text) => ({ text }))
+          : group.rows.map((row) => ({
+              text: row.name ?? "",
+              level: "level" in row ? row.level : undefined,
+            }));
+    return lines.length > 3
+      ? [...lines.slice(0, 2), { text: "+" + (lines.length - 2) + " more" }]
+      : lines;
+  }
 </script>
 
 {#snippet renderMonsterCell({
@@ -753,41 +797,38 @@
   {#if destinations.length > 1}
     <nav
       aria-label="Explore this zone"
-      class="flex flex-wrap gap-px overflow-hidden rounded-xl border bg-border"
+      class="grid overflow-hidden rounded-xl border bg-card {overviewColumns(
+        destinations.length,
+      )}"
     >
       {#each destinations as group (group.id)}
+        {@const preview = overviewPreview(group)}
         <a
           href={"#" + group.id}
-          class="min-w-0 flex-[1_1_16rem] bg-card p-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset"
+          class="grid min-w-0 grid-cols-[8.75rem_1.5rem_minmax(0,1fr)] items-baseline gap-x-2 px-4 py-2.5 shadow-[0_0_0_1px_var(--border)] hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset lg:flex lg:flex-wrap lg:content-start lg:p-4"
         >
-          <span class="flex items-center justify-between gap-2 font-semibold">
-            <span class="reference-link">{group.title}</span><span
-              class="tabular-nums"
-            >
-              {group.rows.length}
-            </span>
+          <span class="font-semibold whitespace-nowrap">
+            <span class="reference-link">{group.title}</span>
           </span>
-          <span class="mt-1 block text-sm text-muted-foreground">
-            {#if group.id === "npcs" && roleOptions.length}{roleOptions
-                .slice(0, 4)
-                .map((r) => r.label)
-                .join(" · ")}{roleOptions.length > 4 ? " …" : ""}
-            {:else if group.id === "resources"}{[
-                plants.length ? "Plants" : "",
-                minerals.length ? "Ore" : "",
-                fishingSpots.length ? "Fishing" : "",
-                radiantSparks.length ? "Radiant Sparks" : "",
-                otherResources.length ? "Other" : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            {:else if group.id === "chests"}{data.chests.filter(
-                (c) => c.key_required_id,
-              ).length} with a listed key
-            {:else}{group.rows
-                .slice(0, 2)
-                .map((row) => row.name)
-                .join(" · ")}{group.rows.length > 2 ? " …" : ""}{/if}
+          <span
+            class="text-right font-semibold tabular-nums text-muted-foreground"
+          >
+            {group.rows.length}
+          </span>
+          <span
+            class="truncate pl-2 text-sm text-muted-foreground lg:mt-1.5 lg:w-full lg:space-y-0.5 lg:pl-0"
+          >
+            {#each preview as line, index (index)}
+              <span class="lg:flex lg:gap-1">
+                <span class="lg:truncate">
+                  {line.text}
+                </span>{#if line.level}<span class="hidden shrink-0 lg:inline">
+                    {line.level}
+                  </span>{/if}<span class="lg:hidden">
+                  {index < preview.length - 1 ? ", " : ""}
+                </span>
+              </span>
+            {/each}
           </span>
         </a>
       {/each}
@@ -800,7 +841,7 @@
       class="reference-disclosure px-4"
     >
       <summary>
-        Quest offers ({data.offers.length})
+        Quest Offers ({data.offers.length})
       </summary>
       <div class="pb-4 space-y-3">
         <p class="text-sm text-muted-foreground">
