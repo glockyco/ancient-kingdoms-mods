@@ -165,7 +165,7 @@
               effect.factions.includes(data.faction.name),
           )?.amount_max ?? 0,
       },
-      { id: "location", header: "Map", size: 90, enableSorting: false },
+      { id: "map", header: "Map", size: 90, enableSorting: false },
     ];
   }
 
@@ -186,7 +186,7 @@
               effect.factions.includes(data.faction.name),
           )?.amount_max ?? 0,
       },
-      { id: "location", header: "Map", size: 90, enableSorting: false },
+      { id: "map", header: "Map", size: 90, enableSorting: false },
     ];
   }
 
@@ -204,7 +204,7 @@
       accessorFn: (row) => row.zone_name ?? "",
     },
     { id: "amount", header: "On Loot", size: 130, enableSorting: false },
-    { id: "location", header: "Map", size: 90, enableSorting: false },
+    { id: "map", header: "Map", size: 90, enableSorting: false },
   ];
 
   const questGrantColumns: ColumnDef<FactionQuestGrantRow>[] = [
@@ -228,13 +228,13 @@
     { accessorKey: "name", header: "NPC", minSize: 220 },
     { accessorKey: "level", header: "Level", size: 110 },
     { id: "roles", header: "Roles", minSize: 220, enableSorting: false },
-    { id: "location", header: "Map", size: 90, enableSorting: false },
+    { id: "map", header: "Map", size: 90, enableSorting: false },
   ];
 
   const vendorColumns: ColumnDef<FactionVendorRow>[] = [
     { accessorKey: "name", header: "NPC", minSize: 260 },
     { id: "requires", header: "Requires", minSize: 200, enableSorting: false },
-    { id: "location", header: "Map", size: 90, enableSorting: false },
+    { id: "map", header: "Map", size: 90, enableSorting: false },
   ];
 
   const gatedItemColumns: ColumnDef<FactionGatedItemRow>[] = [
@@ -258,7 +258,7 @@
     },
     { accessorKey: "base_price", header: "Price", size: 140 },
     { accessorKey: "faction_required", header: "Requires", size: 200 },
-    { id: "location", header: "Map", size: 90, enableSorting: false },
+    { id: "map", header: "Map", size: 90, enableSorting: false },
   ];
 
   const questRequirementColumns: ColumnDef<FactionQuestRequirementRow>[] = [
@@ -305,8 +305,10 @@
 {/snippet}
 
 {#snippet requirementValue(value: number)}
-  <span>{tierFor(value)}</span>
-  <span class="text-muted-foreground">&nbsp;({formatNumber(value)})</span>
+  <span>
+    {tierFor(value)}
+    <span class="text-muted-foreground">&nbsp;({formatNumber(value)})</span>
+  </span>
 {/snippet}
 
 {#snippet monsterCell(
@@ -337,7 +339,7 @@
         direction,
       )}
     </span>
-  {:else if cell.column.id === "location"}
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="monster" compact />
   {:else}
     {cell.getValue()}
@@ -385,7 +387,7 @@
     <span class={direction === "improve" ? GAIN_CLASS : LOSS_CLASS}>
       {direction === "improve" ? "+" : "−"}{npcAmount(row.original, direction)}
     </span>
-  {:else if cell.column.id === "location"}
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="npc" compact />
   {:else}
     {cell.getValue()}
@@ -449,7 +451,7 @@
     {/if}
   {:else if cell.column.id === "amount"}
     {@render reputationValue(200, data.faction.id === "the_forsaken")}
-  {:else if cell.column.id === "location"}
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="chest" compact />
   {:else}
     {cell.getValue()}
@@ -500,7 +502,7 @@
     />
   {:else if cell.column.id === "roles"}
     <RoleBadges roles={row.original.roles} />
-  {:else if cell.column.id === "location"}
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="npc" compact />
   {:else}
     {cell.getValue()}
@@ -527,8 +529,8 @@
       size={28}
     />
   {:else if cell.column.id === "requires"}
-    Requires {formatNumber(15000)} reputation
-  {:else if cell.column.id === "location"}
+    {formatNumber(15000)} reputation
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="npc" compact />
   {:else}
     {cell.getValue()}
@@ -568,9 +570,9 @@
     <span>
       {row.original.faction_required_tier_name ??
         tierFor(row.original.faction_required_to_buy)}
-    </span>
-    <span class="text-muted-foreground">
-      &nbsp;({formatNumber(row.original.faction_required_to_buy)})
+      <span class="text-muted-foreground">
+        &nbsp;({formatNumber(row.original.faction_required_to_buy)})
+      </span>
     </span>
   {:else}
     {cell.getValue()}
@@ -598,7 +600,7 @@
     {formatNumber(row.original.base_price)} gold
   {:else if cell.column.id === "faction_required"}
     {@render requirementValue(row.original.faction_required)}
-  {:else if cell.column.id === "location"}
+  {:else if cell.column.id === "map"}
     <MapLink entityId={row.original.id} entityType="house" compact />
   {:else}
     {cell.getValue()}
@@ -714,6 +716,7 @@
             Faction Vendors ({formatNumber(data.faction.vendors.length)})
           </h3>
           <DataTable
+            reflow
             data={data.faction.vendors}
             columns={vendorColumns}
             renderCell={renderVendorCell}
@@ -732,6 +735,7 @@
             Items ({formatNumber(data.faction.gatedItems.length)})
           </h3>
           <DataTable
+            reflow
             data={data.faction.gatedItems}
             columns={gatedItemColumns}
             renderCell={renderGatedItemCell}
@@ -753,6 +757,7 @@
             Houses ({formatNumber(data.faction.houses.length)})
           </h3>
           <DataTable
+            reflow
             data={data.faction.houses}
             columns={houseColumns}
             renderCell={renderHouseCell}
@@ -774,6 +779,7 @@
             )})
           </h3>
           <DataTable
+            reflow
             data={questRequirementRows}
             columns={questRequirementColumns}
             renderCell={renderQuestRequirementCell}
@@ -798,6 +804,7 @@
         Members ({formatNumber(data.faction.members.length)})
       </h2>
       <DataTable
+        reflow
         data={data.faction.members}
         columns={memberColumns}
         renderCell={renderMemberCell}
@@ -818,6 +825,7 @@
           .length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.monstersImprove}
         columns={monsterImproveColumns}
         renderCell={renderMonsterImproveCell}
@@ -841,6 +849,7 @@
           .length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.questGrants}
         columns={questGrantColumns}
         renderCell={renderQuestGrantCell}
@@ -864,6 +873,7 @@
           .length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.invasionGrants}
         columns={invasionGrantColumns}
         renderCell={renderInvasionGrantCell}
@@ -884,6 +894,7 @@
           .length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.npcKillsImprove}
         columns={npcKillImproveColumns}
         renderCell={renderNpcKillImproveCell}
@@ -907,6 +918,7 @@
           .length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.monstersDecrease}
         columns={monsterDecreaseColumns}
         renderCell={renderMonsterDecreaseCell}
@@ -929,6 +941,7 @@
         Reputation Lost by Killing NPCs ({data.faction.npcKillsDecrease.length})
       </h2>
       <DataTable
+        reflow
         data={data.faction.npcKillsDecrease}
         columns={npcKillDecreaseColumns}
         renderCell={renderNpcKillDecreaseCell}
@@ -957,6 +970,7 @@
         reputation with this faction, even when the chest gives no reward.
       </p>
       <DataTable
+        reflow
         data={data.faction.chests}
         columns={chestColumns}
         renderCell={renderChestCell}
