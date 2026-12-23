@@ -175,11 +175,6 @@
       { id: "granted-to", label: "Granted To", show: Boolean(data.season) },
       { id: "granted-by", label: "Granted By", show: Boolean(data.virtue) },
       {
-        id: "appearance",
-        label: "Appearance",
-        show: Boolean(data.visualAsset),
-      },
-      {
         id: "description",
         label: "Description",
         show: Boolean(data.effectSummary || skill.tooltip_template),
@@ -270,7 +265,20 @@
   <!-- Header -->
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">
+      {#if data.visualAsset}
+        <span id="appearance" class="rounded-lg border bg-muted/30 p-1">
+          <EntityIcon
+            src={skillIconSrc}
+            alt=""
+            width={48}
+            height={48}
+            size={48}
+            fallback={ImageIcon}
+            class="object-contain [image-rendering:pixelated]"
+          />
+        </span>
+      {/if}
+      <h1 class="min-w-0 flex-1 text-3xl font-bold">
         {skill.name}{#if data.nameContext}
           <span class="text-xl font-medium text-muted-foreground">
             {` (${data.nameContext})`}
@@ -422,31 +430,6 @@
         <a href={virtueHref(virtue.id)} class="inline-block reference-link">
           How {virtue.name} Works
         </a>
-      </Card.Content>
-    </Card.Root>
-  {/if}
-
-  <!-- Appearance -->
-  {#if data.visualAsset}
-    <Card.Root id="appearance" class="bg-muted/30">
-      <Card.Header>
-        <Card.Title level={2} class="flex items-center gap-2">
-          <ImageIcon class="h-5 w-5 text-purple-500" />
-          Appearance
-        </Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <div class="flex min-h-32 w-full items-center justify-center">
-          <EntityIcon
-            src={skillIconSrc}
-            alt={`${skill.name} icon`}
-            width={128}
-            height={128}
-            size={128}
-            fallback={ImageIcon}
-            class="max-h-40 max-w-full object-contain [image-rendering:pixelated]"
-          />
-        </div>
       </Card.Content>
     </Card.Root>
   {/if}

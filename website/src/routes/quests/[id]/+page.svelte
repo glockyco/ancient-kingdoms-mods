@@ -135,6 +135,10 @@
   });
   let tab = $state("details");
   function showDetails(id: string) {
+    if (id === "chain") {
+      const chain = document.getElementById(id)?.closest("details");
+      if (chain) chain.open = true;
+    }
     if (
       ["requirements", "contacts", "objectives", "rewards"].includes(id) &&
       tab !== "details"
@@ -265,22 +269,21 @@
       ]}
     />
   {/if}
-  <!-- Quest Chain (at top for context) -->
   {#if hasQuestChain && data.chainGraph}
-    <section id="chain">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          <GitBranch class="h-5 w-5 text-indigo-500" />
-          Quest Chain
-        </h2>
-        <span class="text-sm text-muted-foreground">
-          Step {data.chainGraph.currentDepth + 1} of {data.chainGraph.maxDepth +
-            1}
-        </span>
-      </div>
-      <div class="bg-muted/30 rounded-md border p-4">
-        <QuestChainGraph graph={data.chainGraph} />
-      </div>
+    <section>
+      <details class="rounded-md border bg-muted/30">
+        <summary class="cursor-pointer px-4 py-3 font-medium">
+          <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
+          Quest chain
+          <span class="ml-1 text-sm text-muted-foreground">
+            Step {data.chainGraph.currentDepth + 1} of {data.chainGraph
+              .maxDepth + 1}
+          </span>
+        </summary>
+        <div id="chain" class="p-4 border-t">
+          <QuestChainGraph graph={data.chainGraph} />
+        </div>
+      </details>
       <!-- Quick nav links -->
       <div class="flex items-center justify-between text-sm mt-2 px-1">
         <div>
@@ -440,7 +443,11 @@
           </h2>
           <div class="bg-muted/30 rounded-md border p-4 space-y-3">
             <div class={FACT_ROW}>
-              <span class={FACT_LABEL}>Start:</span>
+              <span class={FACT_LABEL}>
+                {data.endNpc?.id === data.startNpc.id
+                  ? "Start and hand in"
+                  : "Start:"}
+              </span>
               <span class={FACT_VALUE}>
                 <EntityLink
                   href="/npcs/{data.startNpc.id}"
@@ -469,7 +476,7 @@
                 {/if}
               </span>
             </div>
-            {#if data.endNpc}
+            {#if data.endNpc && data.endNpc.id !== data.startNpc.id}
               <div class={FACT_ROW}>
                 <span class={FACT_LABEL}>Hand in:</span>
                 <span class={FACT_VALUE}>

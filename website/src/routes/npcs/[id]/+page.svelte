@@ -717,11 +717,11 @@
         </a>{/if}
     </nav>
   {/if}
+  <OnKillFactions
+    effects={npcKillReputation(data.npc)}
+    factionIds={data.factionIds}
+  />
   {#snippet battle()}
-    <OnKillFactions
-      effects={npcKillReputation(data.npc)}
-      factionIds={data.factionIds}
-    />
     <!-- Header Summary Card -->
     <EntityCombatSummary
       titleId="npc-summary-title"
@@ -1206,7 +1206,16 @@
     </section>
   {/if}
 
-  {#if serviceNpc}{@render battle()}{/if}
+  {#if serviceNpc}
+    {#key data.npc.id}
+      <details class="rounded-md border bg-muted/30">
+        <summary class="cursor-pointer px-4 py-3 font-medium">
+          Combat stats{data.npc.gold_max > 0 ? " and gold drops" : ""}
+        </summary>
+        <div class="space-y-5 p-4 pt-0">{@render battle()}</div>
+      </details>
+    {/key}
+  {/if}
   <!-- Item Drops Section -->
   {#if data.drops.length > 0}
     <section>

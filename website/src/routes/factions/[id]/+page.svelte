@@ -675,11 +675,9 @@
     </p>
 
     <p class="mt-2 text-sm text-muted-foreground">
-      The tables below show which monsters, NPCs, quests, and chests change your
-      reputation with this faction. See
       <a href="/mechanics/reputation" class="reference-link">
-        how reputation works
-      </a> for the tiers and formulas.
+        Reputation tiers and formulas
+      </a>
     </p>
   </div>
 
