@@ -978,7 +978,14 @@ try {
     assert(await quest.locator('a[href*="etype=treasure"]').count());
     assert.equal(await quest.locator('a[href="#sources"]').count(), 0);
     const rewards = page.locator("#calculator");
-    await rewards.locator("summary").tap();
+    const slider = rewards.getByRole("slider");
+    const result = rewards.locator("dd").first();
+    const base = await result.innerText();
+    await slider.press("End");
+    assert.notEqual(await result.innerText(), base);
+    await rewards.getByRole("button", { name: "Reset" }).click();
+    assert.equal(await result.innerText(), base);
+    await rewards.locator("#rewards summary").tap();
     const rows = rewards.locator("tbody tr");
     const all = await rows.count();
     const filter = rewards.getByRole("checkbox");
