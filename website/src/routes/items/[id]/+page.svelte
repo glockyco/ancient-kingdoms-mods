@@ -1089,31 +1089,33 @@
       isElite={drop.is_elite}
     />
   {:else if field === "monster_name"}
-    <!-- A long name wraps rather than running into the chance column at tablet widths. -->
-    <div class="flex items-center gap-1.5 whitespace-normal">
-      {@render monsterReference(drop.monster_id, drop.monster_name)}
-      <SeasonIcons seasons={drop.seasons} />
-    </div>
-    {#if drop.spawnCount}
-      {@const schedule = drop.schedule}
-      <div class="mt-1 whitespace-normal text-sm text-muted-foreground">
-        {[
-          drop.spawnCount === 1
-            ? "1 spawn point"
-            : drop.spawnCount + " spawn points",
-          schedule && formatDuration(schedule.seconds) + " respawn",
-          schedule && schedule.chance < 1
-            ? formatPercent(schedule.chance, {
-                decimals: 2,
-                preserveNonzero: true,
-              }) + " spawn chance"
-            : null,
-          schedule && formatSpawnTimeWindow(schedule.start, schedule.end),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+    <div class="min-w-0">
+      <!-- A long name wraps rather than running into the chance column at tablet widths. -->
+      <div class="flex items-center gap-1.5 whitespace-normal">
+        {@render monsterReference(drop.monster_id, drop.monster_name)}
+        <SeasonIcons seasons={drop.seasons} />
       </div>
-    {/if}
+      {#if drop.spawnCount}
+        {@const schedule = drop.schedule}
+        <div class="mt-1 whitespace-normal text-sm text-muted-foreground">
+          {[
+            drop.spawnCount === 1
+              ? "1 spawn point"
+              : drop.spawnCount + " spawn points",
+            schedule && formatDuration(schedule.seconds) + " respawn",
+            schedule && schedule.chance < 1
+              ? formatPercent(schedule.chance, {
+                  decimals: 2,
+                  preserveNonzero: true,
+                }) + " spawn chance"
+              : null,
+            schedule && formatSpawnTimeWindow(schedule.start, schedule.end),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
+      {/if}
+    </div>
   {:else if field === "level"}
     {@render number(
       drop.monster_level_min === drop.monster_level_max
