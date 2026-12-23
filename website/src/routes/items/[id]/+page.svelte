@@ -1518,7 +1518,19 @@
 })}
   {@const source = row.original}
   {#if cell.column.id === "random_item_name"}
-    {@render itemReference(source.random_item_id, source.random_item_name)}
+    <div class="flex min-w-0 flex-col items-start gap-1">
+      {@render itemReference(source.random_item_id, source.random_item_name)}
+      {#if source.assumesTreasureHunterZero}
+        <span class="text-sm text-muted-foreground">
+          At 0% <a
+            href="/professions/treasure_hunter#calculator"
+            class={styles.link}
+          >
+            Treasure Hunter
+          </a>
+        </span>
+      {/if}
+    </div>
   {:else if cell.column.id === "probability"}
     {@render percent(source.probability)}
   {/if}
@@ -2873,6 +2885,16 @@
           Each opening gives up to {formatNumber(data.item.chest_num_items)}
           {data.item.chest_num_items === 1 ? "item" : "items"}. An item cannot
           appear twice in one opening.
+          {#if computed.chestRewards.some((reward) => reward.scales_with_treasure_hunter)}
+            Chances are at 0% Treasure Hunter. Compare them at your skill with
+            the
+            <a
+              href="/professions/treasure_hunter#calculator"
+              class={styles.link}
+            >
+              Treasure Hunter calculator
+            </a>.
+          {/if}
         {/if}
       {/snippet}
     </RelationTable>
