@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { afterNavigate } from "$app/navigation";
   import { tick } from "svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -135,12 +134,6 @@
     return data.quest.tooltip_complete_html[selectedTooltipClass] || null;
   });
   let tab = $state("details");
-  afterNavigate(({ to }) => {
-    if (to?.url.hash === "#chain" || to?.url.hash === "#supplies") {
-      const target = document.querySelector(":target");
-      if (target instanceof HTMLDetailsElement) target.open = true;
-    }
-  });
   function showDetails(id: string) {
     if (
       ["requirements", "contacts", "objectives", "rewards"].includes(id) &&

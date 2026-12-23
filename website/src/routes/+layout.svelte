@@ -7,7 +7,7 @@
     buildWebSite,
   } from "#lib/seo/jsonld.ts";
   import { watchTheme, setMode } from "#lib/theme.svelte.ts";
-  import { beforeNavigate } from "$app/navigation";
+  import { afterNavigate, beforeNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import SearchPalette from "#lib/components/search/SearchPalette.svelte";
   import {
@@ -22,6 +22,12 @@
   import RoundingScope from "#lib/components/RoundingScope.svelte";
 
   let { children } = $props();
+
+  function revealSection() {
+    const target = document.querySelector(":target");
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  afterNavigate(revealSection);
 
   const websiteNode = buildWebSite();
   const organizationNode = buildOrganization();
@@ -94,7 +100,7 @@
 <JsonLd node={organizationNode} />
 <JsonLd node={personNode} />
 
-<svelte:window onkeydown={handleKeydown} />
+<svelte:window onhashchange={revealSection} onkeydown={handleKeydown} />
 
 <LoadingOverlay />
 <SearchPalette />

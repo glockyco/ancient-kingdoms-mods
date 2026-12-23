@@ -1194,188 +1194,202 @@
   {/if}
 
   <!-- Combat Stats Section -->
-  <section id="combat">
-    <h2 class="mb-2 text-xl font-semibold flex items-center gap-2">
-      <Sword class="h-5 w-5 text-red-500" />
-      Combat Stats
-    </h2>
-    <div class="bg-muted/30 rounded-md border p-4">
-      {#if selectedSpawnCombatStats && data.spawnCombatStats.length > 1}
-        <div class="mb-4 space-y-3 rounded-md border bg-background/60 p-3">
-          <div class="flex items-center justify-between gap-3">
-            <label for="spawn-combat-stats-variant" class="text-sm font-medium">
-              Spawn Variant
-            </label>
-            <div
-              class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
+  {#key data.monster.id}
+    <section class="space-y-3">
+      {#if abilities.length}
+        <div
+          class="flex flex-wrap gap-2"
+          aria-label="Special traits"
+          role="group"
+        >
+          {#each abilities as ability (ability.label)}
+            <span
+              class="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200"
             >
-              {selectedSpawnCombatStatIndex + 1} of {data.spawnCombatStats
-                .length}
-            </div>
-          </div>
-
-          <SteppedSelect
-            id="spawn-combat-stats-variant"
-            label="Spawn Variant"
-            bind:value={selectedSpawnCombatStatIndex}
-            index={selectedSpawnCombatStatIndex}
-            count={data.spawnCombatStats.length}
-            onselectindex={selectSpawnCombatStats}
-          >
-            {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
-              <option value={index}>
-                Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
-                {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
-                  stats.zone_names,
-                )}
-              </option>
-            {/each}
-          </SteppedSelect>
-        </div>
-      {:else if !selectedSpawnCombatStats && hasLevelVariance}
-        <div class="mb-4 space-y-4 js-only">
-          <div class="flex flex-wrap items-center gap-4">
-            <label for="monster-level" class="text-sm text-muted-foreground">
-              Monster Level
-            </label>
-            <input
-              id="monster-level"
-              type="range"
-              min={data.monster.level_min}
-              max={data.monster.level_max}
-              bind:value={monsterLevelInput}
-              class="flex-1 max-w-xs"
-            />
-            <span class="text-sm font-medium w-8">{displayLevel}</span>
-          </div>
+              {ability.label}
+            </span>
+          {/each}
         </div>
       {/if}
+      <details
+        id="combat"
+        class="rounded-md border bg-muted/30"
+        open={hasLevelVariance || data.spawnCombatStats.length > 1}
+      >
+        <summary class="cursor-pointer p-4 font-semibold">
+          <Sword class="inline mx-1 size-4 text-red-500" />
+          Combat stats and resistances
+        </summary>
+        <div class="border-t p-4">
+          {#if selectedSpawnCombatStats && data.spawnCombatStats.length > 1}
+            <div class="mb-4 space-y-3 rounded-md border bg-background/60 p-3">
+              <div class="flex items-center justify-between gap-3">
+                <label
+                  for="spawn-combat-stats-variant"
+                  class="text-sm font-medium"
+                >
+                  Spawn Variant
+                </label>
+                <div
+                  class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
+                >
+                  {selectedSpawnCombatStatIndex + 1} of {data.spawnCombatStats
+                    .length}
+                </div>
+              </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        <div>
-          <div class="text-sm text-muted-foreground">Attack Power</div>
-          <div class="font-medium">
-            {formatNumber(displayDamage)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">Spell Power</div>
-          <div class="font-medium">
-            {formatNumber(displayMagicDamage)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">
-            {statName("accuracy")}
-          </div>
-          <div class="font-medium">
-            {formatPercent(displayAccuracy)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">Critical Strike</div>
-          <div class="font-medium">
-            {formatPercent(displayCriticalChance)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">{statName("health")}</div>
-          <div class="font-medium">
-            {formatNumber(displayHealth)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">
-            {statName("health_regen")}
-          </div>
-          <div class="font-medium">
-            {formatNumber(data.monster.health_regen_base, { decimals: 3 })} / sec
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">Armor Class</div>
-          <div class="font-medium">
-            {formatNumber(displayDefense)}
-          </div>
-        </div>
-        <div>
-          <div class="text-sm text-muted-foreground">Block Chance</div>
-          <div class="font-medium">
-            {formatPercent(displayBlockChance)}
-          </div>
-        </div>
-        {#if data.monster.follow_distance > 0}
-          <div>
-            <div class="text-sm text-muted-foreground">
-              <a
-                href="/mechanics/monster-spawns#leashing"
-                class="reference-link"
+              <SteppedSelect
+                id="spawn-combat-stats-variant"
+                label="Spawn Variant"
+                bind:value={selectedSpawnCombatStatIndex}
+                index={selectedSpawnCombatStatIndex}
+                count={data.spawnCombatStats.length}
+                onselectindex={selectSpawnCombatStats}
               >
-                Chase Limit
-              </a>
+                {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
+                  <option value={index}>
+                    Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
+                    {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
+                      stats.zone_names,
+                    )}
+                  </option>
+                {/each}
+              </SteppedSelect>
             </div>
-            <div class="font-medium">
-              {data.monster.chase_limit_scope === "nowhere"
-                ? "None"
-                : `${formatNumber(data.monster.follow_distance, { decimals: 3 })} yd${data.monster.chase_limit_scope === "outside_dungeons" ? " outside dungeons" : ""}`}
+          {:else if !selectedSpawnCombatStats && hasLevelVariance}
+            <div class="mb-4 space-y-4 js-only">
+              <div class="flex flex-wrap items-center gap-4">
+                <label
+                  for="monster-level"
+                  class="text-sm text-muted-foreground"
+                >
+                  Monster Level
+                </label>
+                <input
+                  id="monster-level"
+                  type="range"
+                  min={data.monster.level_min}
+                  max={data.monster.level_max}
+                  bind:value={monsterLevelInput}
+                  class="flex-1 max-w-xs"
+                />
+                <span class="text-sm font-medium w-8">{displayLevel}</span>
+              </div>
             </div>
-          </div>
-        {/if}
-        {#if data.monster.honor_eligible}
-          <div>
-            <div class="text-sm text-muted-foreground">
-              <a href={virtueHref("honor")} class="reference-link"> Honor </a>
-            </div>
-            <div class="font-medium">
-              {formatNumber(
-                honorPointsAtLevel({
-                  level: combatDisplayLevel,
-                  health: displayHealth,
-                  isBoss: data.monster.is_boss,
-                  isElite: data.monster.is_elite,
-                }),
-              )} points
-            </div>
-          </div>
-        {/if}
-      </div>
+          {/if}
 
-      {#if resistances.length > 0 || abilities.length > 0}
-        <div class="mt-4 pt-4 border-t flex flex-col md:flex-row gap-4">
-          {#if resistances.length > 0}
-            <div class="md:w-[500px] shrink-0">
-              <div class="text-sm text-muted-foreground mb-2">Resistances</div>
-              <div class="flex flex-wrap gap-2">
-                {#each resistances as resist (resist.name)}
-                  <span
-                    class="inline-flex items-center rounded-md px-2 py-1 text-sm {resistanceBadgeClass(
-                      resist.value,
-                    )}"
-                  >
-                    {resist.name}: {formatNumber(resist.value)}
-                  </span>
-                {/each}
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div>
+              <div class="text-sm text-muted-foreground">Attack Power</div>
+              <div class="font-medium">
+                {formatNumber(displayDamage)}
               </div>
             </div>
-          {/if}
-          {#if abilities.length > 0}
-            <div class="flex-1">
-              <div class="text-sm text-muted-foreground mb-2">Special</div>
-              <div class="flex flex-wrap gap-2">
-                {#each abilities as ability (ability.label)}
-                  <span
-                    class="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    {ability.label}
-                  </span>
-                {/each}
+            <div>
+              <div class="text-sm text-muted-foreground">Spell Power</div>
+              <div class="font-medium">
+                {formatNumber(displayMagicDamage)}
               </div>
             </div>
-          {/if}
+            <div>
+              <div class="text-sm text-muted-foreground">
+                {statName("accuracy")}
+              </div>
+              <div class="font-medium">
+                {formatPercent(displayAccuracy)}
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">Critical Strike</div>
+              <div class="font-medium">
+                {formatPercent(displayCriticalChance)}
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">
+                {statName("health")}
+              </div>
+              <div class="font-medium">
+                {formatNumber(displayHealth)}
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">
+                {statName("health_regen")}
+              </div>
+              <div class="font-medium">
+                {formatNumber(data.monster.health_regen_base, { decimals: 3 })} /
+                sec
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">Armor Class</div>
+              <div class="font-medium">
+                {formatNumber(displayDefense)}
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-muted-foreground">Block Chance</div>
+              <div class="font-medium">
+                {formatPercent(displayBlockChance)}
+              </div>
+            </div>
+            {#if data.monster.follow_distance > 0}
+              <div>
+                <div class="text-sm text-muted-foreground">
+                  <a
+                    href="/mechanics/monster-spawns#leashing"
+                    class="reference-link"
+                  >
+                    Chase Limit
+                  </a>
+                </div>
+                <div class="font-medium">
+                  {data.monster.chase_limit_scope === "nowhere"
+                    ? "None"
+                    : `${formatNumber(data.monster.follow_distance, { decimals: 3 })} yd${data.monster.chase_limit_scope === "outside_dungeons" ? " outside dungeons" : ""}`}
+                </div>
+              </div>
+            {/if}
+            {#if data.monster.honor_eligible}
+              <div>
+                <div class="text-sm text-muted-foreground">
+                  <a href={virtueHref("honor")} class="reference-link">
+                    Honor
+                  </a>
+                </div>
+                <div class="font-medium">
+                  {formatNumber(
+                    honorPointsAtLevel({
+                      level: combatDisplayLevel,
+                      health: displayHealth,
+                      isBoss: data.monster.is_boss,
+                      isElite: data.monster.is_elite,
+                    }),
+                  )} points
+                </div>
+              </div>
+            {/if}
+          </div>
+
+          <div class="mt-4 border-t pt-4">
+            <div class="text-sm text-muted-foreground mb-2">Resistances</div>
+            <div class="flex flex-wrap gap-2">
+              {#each resistances as resist (resist.name)}
+                <span
+                  class="inline-flex items-center rounded-md px-2 py-1 text-sm {resistanceBadgeClass(
+                    resist.value,
+                  )}"
+                >
+                  {resist.name}: {formatNumber(resist.value)}
+                </span>
+              {/each}
+            </div>
+          </div>
         </div>
-      {/if}
-    </div>
-  </section>
+      </details>
+    </section>
+  {/key}
 
   <!-- Abilities Section -->
   {#if data.skills.length > 0}
