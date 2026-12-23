@@ -428,6 +428,28 @@ try {
     },
   );
 
+  await check("Saved pickaxe and harvest quantities", async (page) => {
+    await page.goto("/items/sapphire");
+    await page.getByText("Compare pickaxes and Mining chances").first().click();
+    await page
+      .locator("#gems")
+      .getByText("Rusty Pickaxe · 0% Mining", { exact: false })
+      .waitFor();
+    const calc = page.locator("#calculator");
+    await calc.locator("#pickaxe").selectOption({ index: 4 });
+    await calc.locator("#skill").press("End");
+    await calc.getByText("Save on this device", { exact: true }).click();
+    await page.reload();
+    await calc.getByText("Saved on this device").waitFor();
+    assert.equal(await calc.locator("#skill").inputValue(), "100");
+    await calc.getByText("Forget", { exact: true }).click();
+    await page.goto("/items/bellflower");
+    await page.getByText("Plan a harvest").first().click();
+    const plan = page.locator("#harvest-plan");
+    await plan.locator("input").fill("21");
+    await plan.getByText("630g", { exact: true }).waitFor();
+    assert.match(await plan.innerText(), /11–21/);
+  });
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

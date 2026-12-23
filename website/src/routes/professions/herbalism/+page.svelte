@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { validCount, batchesNeeded } from "#lib/utils/quantities.ts";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
@@ -231,6 +232,7 @@
             experience
           </MechanicsLink>.
         </p>
+        <GatheringSetup profession="herbalism" bind:skill={skillLevel} />
       {/snippet}
       <CalculatorResults
         label="Harvest success"

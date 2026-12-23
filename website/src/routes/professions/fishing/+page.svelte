@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { formatPercent as displayChance } from "#lib/utils/format.ts";
   import { lowestCatchableSkillPercent } from "#lib/utils/fishing.ts";
@@ -569,6 +570,26 @@
                 .rods[0]?.item_name} · No costume
             </p>
           </noscript>
+          <GatheringSetup
+            profession="fishing"
+            bind:skill={skillLevel}
+            tool={selectedRodId}
+            gear={[...selectedCostumeIds]}
+            apply={({ tool, gear }) => {
+              if (
+                !tool ||
+                !data.rods.some((rod) => rod.item_id === tool) ||
+                !gear.every((id) =>
+                  data.costumePieces.some((piece) => piece.item_id === id),
+                )
+              )
+                return false;
+              selectedRodId = tool;
+              selectedCostumeIds.clear();
+              for (const id of gear) selectedCostumeIds.add(id);
+              return true;
+            }}
+          />
         {/snippet}
         <CalculatorResults
           label="Spot success"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
@@ -288,6 +289,17 @@
           Dwarves start at
           {DWARF_STARTING_MINING_PERCENT}%. Every other race starts at 0%.
         </p>
+        <GatheringSetup
+          profession="mining"
+          bind:skill={skillLevel}
+          tool={selectedPickaxe?.id}
+          apply={({ tool }) => {
+            const index = data.pickaxes.findIndex((p) => p.id === tool);
+            if (index < 0) return false;
+            pickaxeIndex = index;
+            return true;
+          }}
+        />
       {/snippet}
       <CalculatorResults
         label="Mineable ores"
