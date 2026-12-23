@@ -924,13 +924,28 @@ try {
       await page.waitForFunction(() => window.__sitebooted);
       const list = page.locator("#areas");
       const search = list.getByRole("searchbox");
+      const areas = list.locator("li");
+      assert.equal(await areas.count(), 47);
+      const destinations = await areas
+        .locator('a[href*="subZones"]')
+        .evaluateAll((links) => links.map((a) => a.href));
+      assert.equal(destinations.length, 45);
+      assert.equal(new Set(destinations).size, destinations.length);
+      const cities = list.getByRole("button", { name: /Filter by Cities/ });
+      await cities.click();
+      assert.equal(await areas.count(), 5);
       for (const name of ["Bonebreach", "Felarii Village"]) {
         await search.fill(name);
         const area = list.locator("li").filter({ hasText: name }).first();
         const url = new URL(
-          await area.getByRole("link").evaluate((a) => a.href),
+          await area
+            .getByRole("link", { name: /boundaries on map/ })
+            .evaluate((a) => a.href),
         );
-        assert.equal(url.searchParams.get("layers"), "subZones");
+        assert.deepEqual(url.searchParams.get("layers")?.split(",").sort(), [
+          "subZones",
+          "tiles",
+        ]);
         assert(
           ["x", "y", "z"].every(
             (k) =>
@@ -942,8 +957,12 @@ try {
       }
       await search.fill("");
       assert.equal(await list.locator("li input:checked").count(), 2);
+      assert.match(await list.locator("output").innerText(), /4\.26%/);
       await list.getByLabel("Undiscovered only").check();
+      assert.equal(await areas.count(), 3);
       assert.equal(await list.locator("li input:checked").count(), 0);
+      await list.getByRole("button", { name: "Clear filters" }).click();
+      assert.equal(await areas.count(), 47);
       await page.reload();
       await page.waitForFunction(() => window.__sitebooted);
       assert.equal(await list.locator("li input:checked").count(), 2);

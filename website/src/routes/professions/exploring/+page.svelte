@@ -1,24 +1,69 @@
 <script lang="ts">
-  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import {
+    distinctSubzoneName,
+    formatNumber,
+    formatPercent,
+    formatRange,
+  } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import Castle from "@lucide/svelte/icons/castle";
+  import Trees from "@lucide/svelte/icons/trees";
+  import Landmark from "@lucide/svelte/icons/landmark";
+  import Search from "@lucide/svelte/icons/search";
   import Compass from "@lucide/svelte/icons/compass";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import { snapshot } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { onMount } from "svelte";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import type { PageData } from "./$types";
   let { data }: { data: PageData } = $props();
   type Area = PageData["areas"][number];
-  const category = (a: Area) =>
+  const kinds = {
+    City: {
+      label: "Cities",
+      icon: Landmark,
+      color: "text-amber-700 dark:text-amber-300",
+    },
+    Wilderness: {
+      label: "Wilderness",
+      icon: Trees,
+      color: "text-emerald-700 dark:text-emerald-400",
+    },
+    Dungeon: {
+      label: "Dungeons",
+      icon: Castle,
+      color: "text-purple-700 dark:text-purple-300",
+    },
+  };
+  type Kind = keyof typeof kinds;
+  const category = (a: Area): Kind =>
     a.is_dungeon ? "Dungeon" : a.discovery_exp === 10 ? "City" : "Wilderness";
+  const total = $derived(data.areas.length);
+  let selected = $state<Kind | null>(null);
+  let coordinates = $state(false);
+  const categories = $derived(
+    (Object.keys(kinds) as Kind[]).map((kind) => ({
+      kind,
+      ...kinds[kind],
+      entries: data.areas.filter((a) => category(a) === kind),
+    })),
+  );
   const key = "exploring:areas";
   let ready = $state(false),
     query = $state(""),
     remaining = $state(false),
     checked = $state<string[]>([]);
+  snapshot({
+    id: "exploring-filters",
+    capture: () => ({ query, selected, remaining, coordinates }),
+    restore: (state) => {
+      ({ query, selected, remaining, coordinates } = state);
+    },
+  });
   onMount(() => {
     try {
       const ids: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
@@ -40,15 +85,18 @@
   const visible = $derived(
     data.areas.filter(
       (a) =>
+        (!selected || category(a) === selected) &&
         (!remaining || !checked.includes(a.id)) &&
         [a.name, a.zone_name, category(a)].some((v) =>
           v.toLowerCase().includes(query.trim().toLowerCase()),
         ),
     ),
   );
-  const groups = $derived(
-    Object.entries(Object.groupBy(visible, (a) => a.zone_id)),
-  );
+  function clearFilters() {
+    selected = null;
+    remaining = false;
+    query = "";
+  }
   function location(a: Area) {
     const {
       bounds_min_x: left,
@@ -71,7 +119,7 @@
       bottom,
       top,
       href: resolve(
-        `map?layers=subZones&x=${x.toFixed(2)}&y=${(-y).toFixed(2)}&z=${zoom.toFixed(2)}`,
+        `map?layers=subZones,tiles&x=${x.toFixed(2)}&y=${(-y).toFixed(2)}&z=${zoom.toFixed(2)}`,
       ),
     };
   }
@@ -93,107 +141,247 @@
     iconBackgroundClass="bg-muted"
     sections={[]}
   >
-    Earn <MechanicsLink section="experience">experience</MechanicsLink> the first
-    time you enter a city, wilderness area or dungeon. Discover all {data
-      .profession.tracking_denominator} areas to reach 100% Exploring.
+    Earn <MechanicsLink section="experience">XP</MechanicsLink> the first time you
+    enter each area. All {total} discoveries count equally toward Exploring.
   </ProfessionHeader>
 
-  <div
-    class="grid grid-cols-3 divide-x rounded-xl border bg-muted/20 text-center text-sm"
-  >
-    {#each ["City", "Wilderness", "Dungeon"] as kind (kind)}
-      {@const entries = data.areas.filter((a) => category(a) === kind)}
-      <div class="py-4">
-        {kind}<strong class="block text-lg tabular-nums">
-          {entries[0]?.discovery_exp} XP
-        </strong><span class="text-muted-foreground">
-          {entries.length} areas
-        </span>
-      </div>
-    {/each}
-  </div>
-  <section class="space-y-4" id="areas">
-    <h2 class="text-xl font-semibold">Discoveries by zone</h2>
-    {#if ready}
-      <div class="flex flex-wrap gap-4 items-center text-sm">
-        <input
-          class="h-11 w-full rounded-md border bg-background px-3 sm:w-72"
-          type="search"
-          aria-label="Search areas"
-          placeholder="Area, zone or type"
-          bind:value={query}
-        />
-        <label class="flex min-h-11 items-center gap-2">
-          <input type="checkbox" bind:checked={remaining} />Undiscovered only
-        </label>
-        <output class="tabular-nums text-muted-foreground">
-          {checked.length} / {data.profession.tracking_denominator} in this tab ·
-          {formatNumber(
-            (checked.length * 100) / data.profession.tracking_denominator!,
-            { decimals: 2 },
-          )}%
+  <section id="areas" class="space-y-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 class="text-xl font-semibold">Discoveries</h2>
+      {#if ready}
+        <output class="text-sm tabular-nums text-muted-foreground">
+          {checked.length} of {total} in this tab <span class="mx-1">·</span>
+          <strong class="text-foreground">
+            {formatPercent(checked.length / total, { decimals: 2 })}
+          </strong>
         </output>
-      </div>{/if}
-    <div class="divide-y border-y">
-      {#each groups as [zone, entries] (zone)}
-        {#if entries}
-          <details open={query.trim() !== "" || remaining}>
-            <summary class="cursor-pointer py-3 font-medium">
-              {entries[0].zone_name}
-              <span class="ml-2 text-sm text-muted-foreground">
-                {entries.length}
-              </span>
-            </summary>
-            <p class="text-sm text-muted-foreground">
-              <a class="reference-link" href="/zones/{zone}">Zone details</a>
-              {#if entries[0].level_min != null && entries[0].level_max != null}
-                · Monster levels {formatRange(
-                  entries[0].level_min,
-                  entries[0].level_max,
-                )}{/if}
-            </p>
-            <ul class="divide-y">
-              {#each entries as area (area.id)}
-                {@const point = location(area)}
-                <li
-                  class="flex items-center justify-between gap-3 py-3 text-sm"
+      {/if}
+    </div>
+    <div class="grid grid-cols-3 gap-2 sm:gap-4">
+      {#each categories as group (group.kind)}
+        {@const count = group.entries.filter((a) =>
+          checked.includes(a.id),
+        ).length}
+        {@const active = selected === group.kind}
+        <button
+          type="button"
+          disabled={!ready}
+          aria-pressed={active}
+          aria-label="Filter by {group.label}, {count} of {group.entries
+            .length} discovered"
+          onclick={() => (selected = active ? null : group.kind)}
+          class="flex flex-col gap-2 rounded-lg border p-2 text-sm sm:gap-3 sm:p-4 enabled:cursor-pointer enabled:hover:bg-muted/50 {active
+            ? 'border-reference-link bg-muted/50'
+            : 'bg-muted/20'}"
+        >
+          <span
+            class="flex w-full flex-col items-center gap-1 sm:flex-row sm:gap-2"
+          >
+            <group.icon class="size-4 {group.color}" aria-hidden="true" />
+            <span class="font-medium">{group.label}</span>
+            <span class="tabular-nums text-muted-foreground sm:ml-auto">
+              {#if ready}{count} /
+              {/if}{group.entries.length}
+            </span>
+          </span>
+          {#if ready}
+            <span
+              aria-hidden="true"
+              class="h-1 w-full overflow-hidden rounded-full bg-muted {group.color}"
+            >
+              <span
+                class="block h-full bg-current"
+                style:width={(count / group.entries.length) * 100 + "%"}
+              ></span>
+            </span>
+          {/if}
+        </button>
+      {/each}
+    </div>
+
+    {#if ready}
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+        <label class="relative w-full sm:max-w-xs">
+          <Search
+            class="absolute top-3.5 left-3 size-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            aria-label="Search areas"
+            placeholder="Search areas or zones"
+            bind:value={query}
+            class="h-11 w-full rounded-md border bg-background pr-3 pl-9"
+          />
+        </label>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2">
+          <input
+            class="size-4 cursor-pointer"
+            type="checkbox"
+            bind:checked={remaining}
+          />Undiscovered only
+        </label>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2">
+          <input
+            class="size-4 cursor-pointer"
+            type="checkbox"
+            bind:checked={coordinates}
+          />Coordinates
+        </label>
+        {#if selected || query.trim() || remaining}
+          <button
+            type="button"
+            class="reference-link min-h-11"
+            onclick={clearFilters}
+          >
+            Clear filters
+          </button>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="overflow-hidden rounded-xl border bg-muted/20 text-sm">
+      <div
+        aria-hidden="true"
+        class="hidden border-b bg-muted/30 px-4 py-2.5 font-medium text-muted-foreground md:grid md:grid-cols-[1fr_9rem_9rem_5rem_5rem] md:gap-3"
+      >
+        <span>Area</span><span>Type</span><span>Monster levels</span><span
+          class="text-right"
+        >
+          First visit
+        </span><span class="text-right">Map</span>
+      </div>
+      <ul class="divide-y">
+        {#each visible as area (area.id)}
+          {@const point = location(area)}
+          {@const kind = category(area)}
+          {@const Icon = kinds[kind].icon}
+          {@const subzone =
+            distinctSubzoneName(area.zone_name, area.name) &&
+            !area.name.startsWith(area.zone_name + ":")}
+          <li
+            class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-3 py-2 hover:bg-muted/20 md:grid-cols-[1fr_9rem_9rem_5rem_5rem] md:gap-x-3 md:px-4"
+          >
+            <div class="flex min-w-0 items-center">
+              {#if ready}
+                <label
+                  class="-ml-2 flex min-h-11 w-9 shrink-0 cursor-pointer items-center pl-2 md:w-10"
                 >
-                  <div>
-                    <label class="flex items-center gap-2 min-h-11 font-medium">
-                      {#if ready}<input
-                          type="checkbox"
-                          value={area.id}
-                          checked={checked.includes(area.id)}
-                          onchange={(e) =>
-                            (checked = e.currentTarget.checked
-                              ? [...checked, area.id]
-                              : checked.filter((id) => id !== area.id))}
-                        />{/if}{area.name}
-                    </label>
-                    <p class="text-muted-foreground">
-                      {category(area)} · {area.discovery_exp} XP
-                    </p>
-                    {#if point}<p class="tabular-nums text-muted-foreground">
-                        X {coord(point.left)} to {coord(point.right)} · Y {coord(
-                          point.bottom,
-                        )} to {coord(point.top)}
-                      </p>{:else}<p>Location unknown</p>{/if}
-                  </div>
-                  {#if point}<a
-                      class="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 hover:bg-muted"
-                      aria-label="Show {area.name} boundaries on map"
-                      href={point.href}
-                    >
-                      <MapPin class="size-4" />Map
-                    </a>{/if}
-                </li>{/each}
-            </ul>
-          </details>{/if}
-      {:else}<p class="py-4">
-          {checked.length === data.areas.length && remaining
-            ? "All areas discovered."
-            : "No matching areas."}
-        </p>{/each}
+                  <input
+                    aria-label={area.name}
+                    class="size-4 cursor-pointer"
+                    type="checkbox"
+                    value={area.id}
+                    checked={checked.includes(area.id)}
+                    onchange={(e) =>
+                      (checked = e.currentTarget.checked
+                        ? [...checked, area.id]
+                        : checked.filter((id) => id !== area.id))}
+                  />
+                </label>
+              {/if}
+              <div>
+                {#if subzone}<span class="block font-medium">
+                    {area.name}
+                  </span>{/if}
+                <a
+                  class="reference-link {subzone ? '' : 'font-medium'}"
+                  href="/zones/{area.zone_id}"
+                >
+                  {subzone ? area.zone_name : area.name}
+                </a>
+              </div>
+            </div>
+            <div
+              class="col-span-full row-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground md:contents {ready
+                ? 'pl-7'
+                : ''}"
+            >
+              <span class="inline-flex items-center gap-1.5">
+                <Icon
+                  class="size-4 {kinds[kind].color}"
+                  aria-hidden="true"
+                />{kind}
+              </span>
+              <span class="tabular-nums">
+                {#if area.level_min != null && area.level_max != null}
+                  <span class="sr-only">Zone monster levels </span><span
+                    class="md:hidden"
+                    aria-hidden="true"
+                  >
+                    Lv.&nbsp;
+                  </span>{formatRange(area.level_min, area.level_max)}
+                {:else}Unknown{/if}
+              </span>
+              <span class="text-right tabular-nums text-foreground">
+                {area.discovery_exp} XP
+              </span>
+            </div>
+            <div
+              class="col-start-2 row-start-1 justify-self-end md:col-start-5"
+            >
+              {#if point}
+                <a
+                  class="inline-flex min-h-11 items-center gap-1 rounded-md border bg-muted/50 px-2 hover:bg-muted md:min-h-9"
+                  aria-label="Show {area.name} boundaries on map"
+                  href={point.href}
+                >
+                  <MapPin class="size-4" aria-hidden="true" />Map
+                </a>
+              {:else}No map{/if}
+            </div>
+            {#if point && (coordinates || !ready)}
+              <div
+                class="col-span-full flex flex-wrap gap-x-4 tabular-nums text-muted-foreground {ready
+                  ? 'pl-7 md:pl-8'
+                  : ''}"
+              >
+                <span>X {coord(point.left)} to {coord(point.right)}</span>
+                <span>Y {coord(point.bottom)} to {coord(point.top)}</span>
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      {#if !visible.length}
+        <div class="p-5 text-center" role="status">
+          {#if remaining && checked.length === total}
+            All areas discovered.
+          {:else if remaining && selected && !query.trim()}
+            No {selected === "City"
+              ? "cities"
+              : selected === "Wilderness"
+                ? "wilderness areas"
+                : "dungeons"} left to discover.
+          {:else}
+            No matching areas.
+          {/if}
+        </div>
+      {/if}
     </div>
   </section>
 </ProfessionGuide>
+
+<style>
+  @media (forced-colors: none) {
+    input[type="checkbox"] {
+      appearance: none;
+      display: grid;
+      place-content: center;
+      border: 1px solid var(--muted-foreground);
+      border-radius: 0.25rem;
+    }
+    input[type="checkbox"]:checked {
+      background: var(--reference-link);
+      border-color: var(--reference-link);
+    }
+    input[type="checkbox"]:checked::before {
+      content: "";
+      width: 0.35rem;
+      height: 0.625rem;
+      border: solid var(--background);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+  }
+</style>
