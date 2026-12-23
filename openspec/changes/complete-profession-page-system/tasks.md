@@ -42,5 +42,5 @@ See the [four-guide review](review.md) for measurements and interaction coverage
 
 ## Hunter comparison
 
-- [ ] Connect the existing skill control to per-kill item chances for all hunt locations. Preserve independent drops, target links, training ranges and distinct spawn variants.
-- [ ] Verify baseline, changed and capped skill, reset, no-script output, narrow and wide layouts, tooltips and specific map destinations.
+- [x] Connect the existing skill control to per-kill item chances for all hunt locations. Preserve independent drops, target links, training ranges and distinct spawn variants.
+- [x] Verify baseline, changed and capped skill, reset, no-script output, narrow and wide layouts, tooltips and specific map destinations.

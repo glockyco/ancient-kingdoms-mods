@@ -49,3 +49,9 @@ The mechanics index already omitted the old density warning. Combat now links di
 Inventory compares separate storage limits. The current six different 14-slot bags and three 12-slot bags add 120 slots to the base 24. The in-game cap on extra space is 121. The ten bank tabs provide 300 slots and the eight distinct chest sections provide 560. The bank planner charges only for new tabs. Going from two to four costs 3,000 gold and adds 60 slots. The complete price table is available without scripts.
 
 Checked Chromium at 390×844, 840×900 and 1440×900 in dark mode and 320×740 in light mode. Verified both mechanics pages and all thirteen guides at phone and desktop sizes with scripts disabled as well. Tested direct fragments, repeated navigation to collapsed inventories, the Combat effect picker, keyboard scrolling, return links and the bank planner. Without scripts, native disclosures can be opened manually after following a link. The gathering guides share their step layout and Fishing shows each tier’s bite window.
+
+## Hunting comparison
+
+On the 0.10.8.0 export, six animals have twelve location and loot combinations. The database test compares every listed outcome with the acquisition calculation at 0%, 5%, 20%, 99% and 100% Hunting. Two 4% hide rolls give 7.84% for at least one. Dungeon fragments remain at 5%. The Temple of Valaark group has no published coordinates.
+
+Chromium checks covered 320, 390, 840 and 1440 px, dark and light appearances, keyboard adjustments, reset, animal filtering, item hover and static HTML. The production preview linked Goat Shank and Hunter to the same two distinct placements in The Lone-lands. Desktop and phone checks opened the level 15 popup at 20% base chance. The monster page labels both groups and stacks their rates on narrow screens. Release acceptance remains separate.
