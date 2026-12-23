@@ -44,3 +44,13 @@ See the [four-guide review](review.md) for measurements and interaction coverage
 
 - [x] Connect the existing skill control to per-kill item chances for all hunt locations. Preserve independent drops, target links, training ranges and distinct spawn variants.
 - [x] Verify baseline, changed and capped skill, reset, no-script output, narrow and wide layouts, tooltips and specific map destinations.
+
+## Player decisions
+
+- [ ] P1.1 Find a fish. Compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements.
+
+- [ ] P1.2 Find a gem. Show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe.
+
+- [ ] P1.3 Gather a quantity. Show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options.
+
+- [ ] P1.4 Reuse gathering inputs. Offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable.

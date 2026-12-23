@@ -4,6 +4,25 @@
 
 Prioritize loss of function or misleading results, then repeated reading and navigation costs, then broader changes that benefit future features. P0 is the first patch. P1 is the next quality release. P2 and P3 are independent delivery tracks, not prerequisites for a patch. Each row links to the implementation checklist. Recheck paths and dependencies at the start of each slice. Keep release evidence separate from task status.
 
+## Current guide cycle
+
+Use this order for player-facing work. Earlier release numbers below are historical. Keep correctness and accessibility repairs ahead of new features. Each row owns an independently testable decision. Verify dark desktop first, then narrow and wide layouts, light mode, keyboard, touch, static output and linked destinations. Keep deployment acceptance separate.
+
+| Priority | Decision | Acceptance |
+| --- | --- | --- |
+| P1.1 | Find a fish | Compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements. |
+| P1.2 | Find a gem | Show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe. |
+| P1.3 | Gather a quantity | Show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options. |
+| P1.4 | Reuse gathering inputs | Offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable. |
+| P1.5 | Plan recipe quantities | Scale ingredients for a target quantity after owned materials and batch yields. Preserve unlocks, failure costs and uncertain outputs. |
+| P2.1 | Explore a region | Pilot Twilight Forest and compare a dungeon. Surface relevant levels, encounters, gathering, quests, services and connections above complete directories. |
+| P2.2 | Prepare for a boss | Make spawn requirements, defenses, abilities, mechanics and loot directly reachable. Keep Lord Vaelric’s goblets separate from skills. |
+| P2.3 | Prepare for a quest chain | Identify start, objectives, hand-in, rewards and unlocks. Sum only verified consumed items and distinguish checks and alternatives. |
+| P2.4 | Compare many sources | Narrow Sapphire sources by relevant conditions. Preserve complete lists and restrict repeated-kill estimates to independent eligible kills with stable odds. |
+| P3.1 | Compare class progression | Pilot Rogue skill unlocks and rank deltas using verified prerequisites and equipment restrictions. |
+| P3.2 | Compare equipment | Use the reversible gear trial after planner and character prerequisites. Show stat deltas without universal scores. |
+| P3.3 | Evaluate combat | Verify Shadowstrike against a specific target with shared rank, equipment and defense inputs. Withhold unsupported totals. |
+
 ## P0 · Restore reliable lookup
 
 | Order | Change and scope | Ready when | Exit evidence |

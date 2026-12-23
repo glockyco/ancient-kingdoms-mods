@@ -181,3 +181,39 @@ The Combat and Inventory mechanics pages SHALL convey ordered combat steps and s
 
 - **WHEN** a player opens Combat
 - **THEN** the damage pipeline reads as an ordered sequence and formulas have clear categories
+
+### Requirement: Find a fish
+
+The compendium SHALL help players find a fish using verified current data.
+
+#### Scenario: Find a fish in context
+
+- **WHEN** a player wants to find a fish
+- **THEN** compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements.
+
+### Requirement: Find a gem
+
+The compendium SHALL help players find a gem using verified current data.
+
+#### Scenario: Find a gem in context
+
+- **WHEN** a player wants to find a gem
+- **THEN** show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe.
+
+### Requirement: Gather a quantity
+
+The compendium SHALL help players gather a quantity using verified current data.
+
+#### Scenario: Gather a quantity in context
+
+- **WHEN** a player wants to gather a quantity
+- **THEN** show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options.
+
+### Requirement: Reuse gathering inputs
+
+The compendium SHALL help players reuse gathering inputs using verified current data.
+
+#### Scenario: Reuse gathering inputs in context
+
+- **WHEN** a player wants to reuse gathering inputs
+- **THEN** offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable.
