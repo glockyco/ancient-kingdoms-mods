@@ -55,3 +55,11 @@ Checked Chromium at 390×844, 840×900 and 1440×900 in dark mode and 320×740 i
 On the 0.10.8.0 export, six animals have twelve location and loot combinations. The database test compares every listed outcome with the acquisition calculation at 0%, 5%, 20%, 99% and 100% Hunting. Two 4% hide rolls give 7.84% for at least one. Dungeon fragments remain at 5%. The Temple of Valaark group has no published coordinates.
 
 Chromium checks covered 320, 390, 840 and 1440 px, dark and light appearances, keyboard adjustments, reset, animal filtering, item hover and static HTML. The production preview linked Goat Shank and Hunter to the same two distinct placements in The Lone-lands. Desktop and phone checks opened the level 15 popup at 20% base chance. The monster page labels both groups and stacks their rates on narrow screens. Release acceptance remains separate.
+
+## Exploring and Lore Keeping follow-up
+
+Exploring lists all 47 discoveries with zone links, first-visit XP and optional bounds. The category buttons filter the list and show progress across the full checklist. Checks stay in the current tab. The map layer list is explicit, so discovery links must include both terrain and subzone outlines. Verified the first Vault floor visually on desktop and phone. Two Temple of Valaark areas still have no public bounds.
+
+Lore Keeping uses the same bonus and source columns whether or not a map is available. The attribute filter includes every matching book, including multi-attribute titles. Verified that Wisdom finds five books. Opening all 17 books exposes the 39 map actions and 245 monster entries, with six additional links to the direct sources in the collapsed rows. The quest and component sources remain accessible without scripts.
+
+Checked widths from 320 to 1440 CSS pixels in Chromium, including touch and keyboard disclosure, the map round trip, and returning from a book with the attribute filter and expanded row restored. The preview checks cover missing terrain layers and bonus alignment. Ran the affected browser cases against the local development server.
