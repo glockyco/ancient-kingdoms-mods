@@ -95,11 +95,17 @@ Herbalism SHALL show variable yields and material consumers.
 - THEN variable yields and material consumers appear
 
 ### Requirement: Hunter explains discovery and drops
-Hunter SHALL explain discovery and quality drops.
+Hunter SHALL explain discovery, credit and the per-kill drops for each hunt target at the selected Hunting skill. Preserve zone, level, skill gains and map access.
 
 #### Scenario: Hunter inventory
 - WHEN a player reads Hunter
-- THEN discovery and quality drops are explained
+- THEN the initial HTML shows named drops and baseline chances for all targets, including unaffected items
+- AND the explanation distinguishes hunting credit, skill gains and independent item chances
+
+#### Scenario: Compare two hunting grounds
+- WHEN the player adjusts Hunting and resets it
+- THEN affected chances follow the shared acquisition rule and reset to baseline while Common items stay fixed
+- AND different loot at overlapping levels in one zone remains distinguishable with a location for each mapped variant
 
 ### Requirement: Scroll Mastery distinguishes scroll and repair inventories
 Scroll Mastery SHALL distinguish craftable and non-craftable scrolls and repair kits.

@@ -39,3 +39,8 @@ See the [four-guide review](review.md) for measurements and interaction coverage
 - [x] 4.6 Run relevant page-data and mechanics tests, citation checks, `pnpm check`, `pnpm lint`, and `pnpm build`; inspect generated HTML and source-backed claims. Do not duplicate the `lib/utils/mining.ts` and `treasureHunter` formula tests owned by `FormulaTests`.
 
 - [x] 4.7 Include Mining as the reading-order reference. Verify Fishing controls retain their visible names, table scroll access and exact values after the design-system work. Keep the four-page acceptance gate ahead of the nine remaining migrations.
+
+## Hunter comparison
+
+- [ ] Connect the existing skill control to per-kill item chances for all hunt locations. Preserve independent drops, target links, training ranges and distinct spawn variants.
+- [ ] Verify baseline, changed and capped skill, reset, no-script output, narrow and wide layouts, tooltips and specific map destinations.

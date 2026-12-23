@@ -14,5 +14,6 @@ rules:
     - For website changes review dark mode first and preserve light mode and user preferences.
   specs:
     - State observable outcomes with representative success and failure scenarios. Keep audit counts tied to their measured build.
+    - For player-facing changes use reader-facing-copy. Identify the player's decision, concrete outcome and material exceptions. Preserve the distinction between an example and a guarantee.
   tasks:
     - Group work by independently verifiable outcome. Include relevant regression checks and distinguish planning, implementation and release acceptance.

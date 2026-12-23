@@ -50,3 +50,9 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 - [ ] Verify [item and profession journeys](../improve-entity-reading/tasks.md) on the integrated candidate.
 - [ ] Scope the Twilight Forest pilot, then boss navigation and accessible stats. Check desktop comparison and touch discovery separately.
 - [ ] Reconcile the remaining guide, reference and home work with the P2 domain migrations before starting the planning trials.
+
+## Player decisions
+
+- [ ] Verify the [Hunter comparison](../complete-profession-page-system/tasks.md) against overlapping spawn levels and unchanged hides on the integrated candidate.
+- [ ] During the next acquisition review, trace a player from a meat item to the animal and back. Check that the default Hunting assumption is clear on item and monster pages.
+- [ ] During guide review, compare one timed cast with one successful hook and one harvest attempt with one successful harvest. Carry results through to the item pages and fix discrepancies with the owning change. Avoid repeating a calculator where a direct link answers the question.
