@@ -9,11 +9,15 @@
   import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
   import CalculatorIcon from "@lucide/svelte/icons/calculator";
   import MapIcon from "@lucide/svelte/icons/map";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import MonsterSources from "#lib/components/professions/MonsterSources.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
 
+  let relicsOnly = $state(false);
   let skillLevel = $state(0);
 
   const skillFraction = $derived(skillLevel / 100);
@@ -38,7 +42,9 @@
   const displayedChestRewards = $derived(
     adjustedChestRewards
       .filter(
-        (reward) => reward.scales_with_treasure_hunter && !reward.withheld,
+        (reward) =>
+          (!relicsOnly || reward.scales_with_treasure_hunter) &&
+          !reward.withheld,
       )
       .sort((a, b) => a.display_name.localeCompare(b.display_name)),
   );
@@ -63,13 +69,25 @@
   }
 </script>
 
+{#snippet keyItem(id: keyof PageData["keyItems"])}
+  {@const item = data.keyItems[id]}
+  <ItemLink
+    variant="reference"
+    fallback={Package}
+    itemId={id}
+    itemName={item.name}
+    quality={item.quality}
+    tooltipHtml={item.tooltip_html}
+    imageAvailable={data.itemIconPaths[id]}
+  />
+{/snippet}
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description={`${data.profession.description} View treasure map sources, dig-site destinations, Buried Treasure Chest rewards, and Treasure Hunter relic odds.`}
+  description="Find Random Map drops, match clue images to dig sites and compare relic odds per Buried Treasure Chest."
   path="/professions/treasure_hunter"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -78,362 +96,244 @@
     ]}
   />
 
-  <section class="rounded-lg border p-6 md:p-8">
-    <div class="flex flex-wrap items-start gap-4">
-      <div class="rounded-lg bg-amber-500/10 p-3">
-        <MapIcon class="h-7 w-7 text-amber-500 dark:text-amber-400" />
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-            {data.profession.name}
-          </h1>
-        </div>
-        <p class="mt-2 max-w-3xl text-muted-foreground">
-          Find treasure maps, follow their clues, dig up buried rewards, and
-          increase your chance of finding relics in treasure chests.
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.map_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Treasure Maps</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.relic_reward_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Relic Rewards</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.zone_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Destination Zones</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          +{data.stats.skill_gain_percent.toFixed(1)}%
-        </div>
-        <div class="text-sm text-muted-foreground">Skill per Treasure</div>
-      </div>
-    </div>
+  <ProfessionHeader
+    profession={data.profession}
+    icon={MapIcon}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "digging", label: "Digging" },
+      { id: "sources", label: "Map drops" },
+      { id: "calculator", label: "Rewards" },
+      { id: "treasure-maps", label: "Clues" },
+    ]}
+  >
+    Each successful dig adds 0.5% Treasure Hunter. At full mastery, every relic
+    roll in a Buried Treasure Chest gains 10 percentage points.
+  </ProfessionHeader>
+  <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:12-15; server-scripts/Player.cs:12362-12379 — using a treasure map opens its dig-site clue image. -->
+  <!-- Source: server-scripts/TreasureLocation.cs:13-18,31-37 — treasure locations require the matching map in inventory. -->
+  <!-- Source: server-scripts/TreasureLocation.cs:61-63,78-90,119-131,160-163 — digging requires a matching map, a shovel, and room for the reward; success consumes the map and grants 0.5% skill until the 100% cap. -->
+  <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
+  <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
+  <section class="space-y-3 text-sm leading-relaxed" id="digging">
+    <h2 class="text-xl font-semibold">Finding the dig site</h2>
+    <p class="max-w-2xl">
+      Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
+        "shovel",
+      )} and one free inventory slot. A successful dig consumes the map.
+    </p>
+    <p class="max-w-2xl">
+      To open a {@render keyItem("buried_treasure_chest")}, leave {data.buriedChestRewardLimit}
+      slots free, or {data.buriedChestRewardLimit - 1} if it’s the last chest in the
+      stack.
+    </p>
+    <details id="sources" class="border-y">
+      <summary class="py-4 cursor-pointer font-semibold">
+        Random Map drops ({data.drops.length})
+      </summary>
+      <p>
+        These chances are for a {@render keyItem("random_map")} drop before the game
+        chooses a specific map.
+      </p>
+      <MonsterSources sources={data.drops} />
+    </details>
   </section>
-
-  <section class="rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">How It Works</h2>
-
-    <div class="mt-4 divide-y">
-      <div class="grid gap-3 py-4 first:pt-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">1</div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span>
-              Find <ItemLink
-                itemId={data.keyItems.random_map.id}
-                itemName={data.keyItems.random_map.name}
-                quality={data.keyItems.random_map.quality}
-                tooltipHtml={data.keyItems.random_map.tooltip_html}
-                imageAvailable={data.itemIconPaths[data.keyItems.random_map.id]}
-              /> drops.
-            </span>
-            <MapLink entityId="random_map" entityType="item" compact />
-          </div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Each drop gives one of
-            <a href="#treasure-maps" class="reference-link">
-              {formatNumber(data.treasureMaps.length)} treasure maps
-            </a>, and each treasure map leads to a Buried Treasure Chest.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">2</div>
-        <div>
-          <div>Open the map clue.</div>
-          <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:12-15; server-scripts/Player.cs:12362-12379 — using a treasure map opens its dig-site clue image. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Use the treasure map to see its dig-site clue.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">3</div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span>Find the matching dig site.</span>
-            <MapLink
-              entityId="buried_treasure_chest"
-              entityType="item"
-              compact
-            />
-          </div>
-          <!-- Source: server-scripts/TreasureLocation.cs:13-18,31-37 — treasure locations require the matching map in inventory. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Each treasure map points to one dig site. Use the clue or the map
-            links on this page to find it.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">4</div>
-        <div>
-          <div>
-            Dig with a <ItemLink
-              itemId={data.keyItems.shovel.id}
-              itemName={data.keyItems.shovel.name}
-              quality={data.keyItems.shovel.quality}
-              tooltipHtml={data.keyItems.shovel.tooltip_html}
-              imageAvailable={data.itemIconPaths[data.keyItems.shovel.id]}
-            />.
-          </div>
-          <!-- Source: server-scripts/TreasureLocation.cs:61-63,78-90,119-131,160-163 — digging requires a matching map, a shovel, and room for the reward; success consumes the map and grants 0.5% skill until the 100% cap. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Bring a Shovel and at least one free inventory slot. A successful
-            dig awards the treasure and gives +0.5% Treasure Hunter until 100%.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 last:pb-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">5</div>
-        <div>
-          <div>
-            Open the <ItemLink
-              itemId={data.keyItems.buried_treasure_chest.id}
-              itemName={data.keyItems.buried_treasure_chest.name}
-              quality={data.keyItems.buried_treasure_chest.quality}
-              tooltipHtml={data.keyItems.buried_treasure_chest.tooltip_html}
-              imageAvailable={data.itemIconPaths[
-                data.keyItems.buried_treasure_chest.id
-              ]}
-            />.
-          </div>
-          <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Each chest gives up to {data.buriedChestRewardLimit} unique rewards. Treasure
-            Hunter
-            <a href="#calculator" class="reference-link">
-              improves the chance
-            </a> that those rewards include relics.
-          </p>
-          <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Opening the chest requires {data.buriedChestRewardLimit} free inventory
-            slots, or {data.buriedChestRewardLimit - 1} if it is the last chest in
-            its stack.
-          </p>
-          <p
-            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-6 text-muted-foreground"
-          >
-            <span>Max. Level: {data.profession.max_level}%</span>
-            {#if data.profession.achievement_id}
-              <AchievementLink
-                achievementId={data.profession.achievement_id}
-                achievementName={data.profession.achievement_name}
-              />
-            {/if}
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="calculator" class="space-y-4">
     <h2 class="flex items-center gap-2 text-xl font-semibold">
       <CalculatorIcon class="h-5 w-5 text-cyan-500" />
       Relic Reward Calculator
     </h2>
 
-    <div class="rounded-lg border bg-muted/15 p-4">
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <label for="treasure-hunter-skill-slider" class="shrink-0">
-          Treasure Hunter Skill
-        </label>
+    <div class="grid rounded-xl border bg-muted/20 md:grid-cols-[2fr_3fr]">
+      <label class="block space-y-3 p-5 lg:p-7">
+        <span class="flex justify-between gap-2 font-semibold">
+          Treasure Hunter <span class="tabular-nums">{skillLevel}%</span>
+        </span>
         <input
           id="treasure-hunter-skill-slider"
+          class="js-only w-full h-11 accent-amber-600 dark:accent-amber-400"
           type="range"
           min="0"
           max="100"
           step="0.5"
           bind:value={skillLevel}
-          class="h-2 w-48 cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
         />
-        <span class="w-16 font-mono">{skillLevel.toFixed(1)}%</span>
-      </div>
-
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">Relic Chance Bonus</div>
-          <div class="text-xl font-semibold">
+      </label>
+      <div
+        class="grid grid-cols-2 gap-3 p-5 lg:p-7 border-t md:border-t-0 md:border-l"
+        aria-live="polite"
+      >
+        <div>
+          <div class="text-sm text-muted-foreground">Bonus per relic roll</div>
+          <div
+            class="mt-1 text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
+          >
             +{formatPercentagePoints(relicRollBonus)}
           </div>
         </div>
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">Treasures to Cap</div>
-          <div class="text-xl font-semibold">{successfulDigsToCap}</div>
-        </div>
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">Skill Gain</div>
-          <!-- Source: server-scripts/TreasureLocation.cs:87-90 — successful digs grant +0.5% Treasure Hunter until the 100% cap. -->
-          <div class="text-xl font-semibold">+0.5% per treasure until 100%</div>
+        <div>
+          <div class="text-sm text-muted-foreground">Digs to full mastery</div>
+          <div class="mt-1 text-2xl font-semibold tabular-nums">
+            {successfulDigsToCap}
+          </div>
         </div>
       </div>
     </div>
-
-    <div class="overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
-        <table class="w-full whitespace-nowrap">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="p-3 text-left font-medium">Reward</th>
-              <th class="p-3 text-left font-medium">Effect</th>
-              <th class="p-3 text-right font-medium">Baseline</th>
-              <th class="p-3 text-right font-medium">At Selected Skill</th>
-              <th class="p-3 text-right font-medium">
-                Change<sup
-                  class="ml-0.5 text-sm font-normal text-muted-foreground"
-                >
-                  *
-                </sup>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each displayedChestRewards as reward (reward.item_id)}
-              <tr class="border-t hover:bg-muted/25">
-                <td class="p-3">
-                  <ItemLink
-                    variant="reference"
-                    fallback={Package}
-                    itemId={reward.item_id}
-                    itemName={reward.display_name}
-                    quality={reward.quality}
-                    tooltipHtml={reward.tooltip_html}
-                    imageAvailable={data.itemIconPaths[reward.item_id]}
-                  />
-                </td>
-                <td class="p-3">
-                  {#if reward.relic_buff_id}
-                    <a
-                      href="/skills/{reward.relic_buff_id}"
-                      class="reference-link"
-                    >
-                      {reward.relic_buff_name ||
-                        reward.relic_buff_id.replace(/_/g, " ")}
-                    </a>
-                  {:else}
-                    <span class="text-muted-foreground">—</span>
-                  {/if}
-                </td>
-                <td class="p-3 text-right font-mono">
-                  {formatPercent(reward.baseline_open_chance)}
-                </td>
-                <td class="p-3 text-right font-mono">
-                  {formatPercent(reward.adjusted_open_chance)}
-                </td>
-                <td class="p-3 text-right font-mono">
-                  {#if Math.abs(reward.change_from_baseline) < 0.0005}
-                    <span class="text-muted-foreground">—</span>
-                  {:else}
-                    <span
-                      class={reward.change_from_baseline > 0
-                        ? "text-emerald-600 dark:text-emerald-300"
-                        : "text-orange-600 dark:text-orange-300"}
-                    >
-                      {formatSignedPercentagePoints(
-                        reward.change_from_baseline,
-                      )}
-                    </span>
-                  {/if}
-                </td>
+    <details class="border-y">
+      <summary class="cursor-pointer py-4 font-medium">
+        Rewards per chest ({data.buriedChestRewards.length})
+      </summary>
+      <label class="js-only flex gap-2 items-center min-h-11 text-sm">
+        <input type="checkbox" class="size-5" bind:checked={relicsOnly} />Relics
+        only
+      </label>
+      <div class="overflow-hidden rounded-lg border">
+        <ScrollRegion label="Rewards per chest">
+          <table class="w-full whitespace-nowrap">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="p-3 text-left font-medium">Reward</th>
+                <th class="p-3 text-left font-medium">Effect</th>
+                <th class="p-3 text-right font-medium">Baseline</th>
+                <th class="p-3 text-right font-medium">At Selected Skill</th>
+                <th class="p-3 text-right font-medium">
+                  Change<sup
+                    class="ml-0.5 text-sm font-normal text-muted-foreground"
+                  >
+                    *
+                  </sup>
+                </th>
               </tr>
-            {/each}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {#each displayedChestRewards as reward (reward.item_id)}
+                <tr class="border-t hover:bg-muted/25">
+                  <td class="p-3">
+                    <ItemLink
+                      variant="reference"
+                      fallback={Package}
+                      itemId={reward.item_id}
+                      itemName={reward.display_name}
+                      quality={reward.quality}
+                      tooltipHtml={reward.tooltip_html}
+                      imageAvailable={data.itemIconPaths[reward.item_id]}
+                    />
+                  </td>
+                  <td class="p-3">
+                    {#if reward.relic_buff_id}
+                      <a
+                        href="/skills/{reward.relic_buff_id}"
+                        class="reference-link"
+                      >
+                        {reward.relic_buff_name ||
+                          reward.relic_buff_id.replace(/_/g, " ")}
+                      </a>
+                    {:else}
+                      <span class="text-muted-foreground">—</span>
+                    {/if}
+                  </td>
+                  <td class="p-3 text-right font-mono">
+                    {formatPercent(reward.baseline_open_chance)}
+                  </td>
+                  <td class="p-3 text-right font-mono">
+                    {formatPercent(reward.adjusted_open_chance)}
+                  </td>
+                  <td class="p-3 text-right font-mono">
+                    {#if Math.abs(reward.change_from_baseline) < 0.0005}
+                      <span class="text-muted-foreground">—</span>
+                    {:else}
+                      <span
+                        class={reward.change_from_baseline > 0
+                          ? "text-emerald-600 dark:text-emerald-300"
+                          : "text-orange-600 dark:text-orange-300"}
+                      >
+                        {formatSignedPercentagePoints(
+                          reward.change_from_baseline,
+                        )}
+                      </span>
+                    {/if}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+        <!-- Source: server-scripts/ChestItem.cs:24,61 — chest reward selection loop runs up to 10 passes until the slot count is filled. -->
+        <p class="border-t bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
+          <span aria-hidden="true">*</span> The chest checks its rewards up to 10
+          times until it fills the available reward slots. Each check gives relics
+          another chance, so the bonus shown above can have a larger effect per chest.
+        </p>
       </div>
-      <!-- Source: server-scripts/ChestItem.cs:24,61 — chest reward selection loop runs up to 10 passes until the slot count is filled. -->
-      <p class="border-t bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
-        <span aria-hidden="true">*</span> The chest checks its rewards up to 10 times
-        until it fills the available reward slots. Each check gives relics another
-        chance, so the bonus shown above can have a larger effect per chest.
-      </p>
-    </div>
+    </details>
   </section>
   <section id="treasure-maps" class="space-y-4">
     <h2 class="flex items-center gap-2 text-xl font-semibold">
       <MapIcon class="h-5 w-5 text-amber-500" />
       Treasure Maps ({formatNumber(data.treasureMaps.length)})
     </h2>
-
-    <div class="overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
-        <table class="w-full whitespace-nowrap">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="p-3 text-left font-medium">Map</th>
-              <th class="p-3 text-left font-medium">Destination</th>
-              <th class="p-3 text-left font-medium">Reward</th>
-              <th class="p-3 text-left font-medium">Location</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.treasureMaps as map (map.id)}
-              <tr class="border-t hover:bg-muted/25">
-                <td class="p-3">
-                  <ItemLink
-                    variant="reference"
-                    fallback={Package}
-                    itemId={map.id}
-                    itemName={map.name}
-                    quality={map.quality}
-                    tooltipHtml={map.tooltip_html}
-                    imageAvailable={data.itemIconPaths[map.id]}
-                  />
-                </td>
-                <td class="p-3">
-                  <a
-                    href="/zones/{map.destination_zone_id}"
-                    class="reference-link"
-                  >
-                    {map.destination_zone_name}
-                  </a>
-                  {#if map.destination_sub_zone_name && !sameDestination(map.destination_zone_name, map.destination_sub_zone_name)}
-                    <span class="text-muted-foreground">
-                      / {map.destination_sub_zone_name}
-                    </span>
-                  {/if}
-                </td>
-                <td class="p-3">
-                  <ItemLink
-                    variant="reference"
-                    fallback={Package}
-                    itemId={map.reward_item_id}
-                    itemName={map.reward_item_name}
-                    quality={map.reward_quality}
-                    tooltipHtml={map.reward_item_tooltip}
-                    imageAvailable={data.itemIconPaths[map.reward_item_id]}
-                  />
-                </td>
-                <td class="p-3">
-                  <MapLink
-                    entityId={map.treasure_location_id}
-                    entityType="treasure"
-                    compact
-                  />
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {#each data.treasureMaps as map (map.treasure_location_id)}
+        <article class="flex flex-col gap-3 rounded-xl border p-4 text-sm">
+          <ItemLink
+            variant="reference"
+            fallback={Package}
+            itemId={map.id}
+            itemName={map.name}
+            quality={map.quality}
+            tooltipHtml={map.tooltip_html}
+            imageAvailable={data.itemIconPaths[map.id]}
+          />
+          {#if map.treasure_map_image_location}
+            {@const src = generatedImageAsset(map.treasure_map_image_location)}
+            <a href={src} class="block">
+              <img
+                {src}
+                alt={"Dig site clue for " + map.name}
+                class="h-24 sm:h-36 w-full rounded-md bg-muted/40 object-contain"
+                loading="lazy"
+              />
+            </a>
+          {/if}
+          <div class="flex items-center justify-between gap-2">
+            <a class="reference-link" href="/zones/{map.destination_zone_id}">
+              {map.destination_zone_name}{#if map.destination_sub_zone_name && !sameDestination(map.destination_zone_name, map.destination_sub_zone_name)}
+                · {map.destination_sub_zone_name}{/if}
+            </a>
+            <MapLink
+              entityId={map.treasure_location_id}
+              entityType="treasure"
+              compact
+              name={"Dig site for " + map.name}
+            />
+          </div>
+          <p class="text-muted-foreground">
+            {#if map.id === "red_scabbard_map"}{#each data.special as source (source.quest_id)}Provided
+                when you accept <a
+                  class="reference-link"
+                  href="/quests/{source.quest_id}"
+                >
+                  {source.quest_name}
+                </a>.{/each}{:else if map.chance !== null}{formatPercent(
+                map.chance,
+              )} of
+              <a href="#sources" class="reference-link">
+                Random Map drops
+              </a>{/if}
+          </p>
+          <div class="mt-auto border-t pt-3">
+            <ItemLink
+              variant="reference"
+              fallback={Package}
+              itemId={map.reward_item_id}
+              itemName={map.reward_item_name}
+              quality={map.reward_quality}
+              tooltipHtml={map.reward_item_tooltip}
+              imageAvailable={data.itemIconPaths[map.reward_item_id]}
+            />
+          </div>
+        </article>{/each}
     </div>
   </section>
 </div>
