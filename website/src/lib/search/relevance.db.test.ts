@@ -65,6 +65,20 @@ const RECORDED_ENTITY_PASSES = {
   heldOut: { entities: 35, passes: 31 },
 };
 
+/** The entity variants, which the recorded pass counts above cover. */
+const SAMPLED_INTENTS: ReadonlySet<string> = new Set([
+  "exact",
+  "prefix",
+  "typo",
+]);
+
+/** Hand-written cases that miss their rank. Remove a query once it passes. */
+const RECORDED_MISSES: Record<string, readonly string[]> = {
+  // Items and quests named after a town rank above the zone that holds it.
+  development: ["Bonebreach", "Urord Nog", "The Scaled Sanctum"],
+  heldOut: [],
+};
+
 describe("judged relevance", () => {
   // Sampled cases come in variants of one entity: its exact name, a prefix,
   // and a typo. An entity passes only when every variant passes.
@@ -106,6 +120,28 @@ describe("judged relevance", () => {
         passes: entities.size - failed.length,
         failed,
       }).toMatchObject(RECORDED_ENTITY_PASSES[name]);
+    },
+  );
+  test.each([
+    [
+      "development",
+      DEVELOPMENT_CASES,
+      ["category", "concept", "page", "role", "subzone", "synonym"],
+    ],
+    ["heldOut", HELD_OUT_CASES, ["concept", "list", "page", "subzone"]],
+  ] as const)(
+    "%s hand-written cases pass except the recorded misses",
+    (name, cases, intents) => {
+      const written = cases.filter(
+        ({ intent }) => !SAMPLED_INTENTS.has(intent) && intent !== "seasonal",
+      );
+      expect([...new Set(written.map(({ intent }) => intent))].sort()).toEqual(
+        intents,
+      );
+      const passed = new Set(passing(written));
+      expect(
+        written.filter((judged) => !passed.has(judged)).map(({ q }) => q),
+      ).toEqual(RECORDED_MISSES[name]);
     },
   );
   test.each([
