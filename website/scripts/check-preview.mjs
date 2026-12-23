@@ -252,6 +252,34 @@ try {
     },
   );
 
+  await check(
+    "Herbalism recipe previews work with keyboard and pointer",
+    async (page) => {
+      await page.goto("/professions/herbalism");
+      await page.waitForFunction(() => window.__sitebooted);
+      const plant = page
+        .locator("#uses details")
+        .filter({ hasText: "Bellflower" })
+        .first();
+      const summary = plant.locator("summary");
+      await summary.click();
+      const link = plant.locator('a[href^="/items/"]').first();
+      const preview = page.locator('[data-slot="hover-card-content"]');
+      await summary.focus();
+      await page.keyboard.press("Tab");
+      assert(await link.evaluate((node) => node === document.activeElement));
+      await preview.waitFor();
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      await link.hover();
+      await preview.waitFor();
+      assert(
+        (await preview.innerText()).includes((await link.innerText()).trim()),
+      );
+    },
+    { viewport: { width: 1440, height: 900 }, hasTouch: false },
+  );
+
   async function interrupt(page, path, requestPattern, checkFallback) {
     let fail = true;
     let attempts = 0;

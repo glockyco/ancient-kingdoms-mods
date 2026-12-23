@@ -1,3 +1,7 @@
+import {
+  getItemLinkData,
+  getEntityImagePaths,
+} from "#lib/server/entity-image-paths.ts";
 import { readProfession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
@@ -68,7 +72,7 @@ export const load = (async () => {
   const quests = db
     .prepare(
       `
- SELECT objective.id AS objective_id,item.item_id,q.id,q.name,objective.amount,objective.role
+ SELECT objective.id AS objective_id,item.item_id,q.id,q.name,coalesce(q.display_type,q.quest_type) as quest_type,objective.amount,objective.role
  FROM quest_objectives objective JOIN quest_objective_items item ON item.id=objective.id
  JOIN quests q ON q.id=objective.quest_id
  WHERE objective.withheld=0 AND item.item_id IN (SELECT value FROM json_each(?))
@@ -81,6 +85,7 @@ export const load = (async () => {
     name: string;
     amount: number;
     objective_id: string;
+    quest_type: string;
     role: string;
   }[];
   const vendors = db
@@ -95,6 +100,15 @@ export const load = (async () => {
     .all(ids) as { item_id: string; id: string; name: string }[];
   return {
     profession,
+    items: getItemLinkData(db, [
+      ...harvests.map((h) => h.item_id),
+      ...recipes.map((row) => row.id),
+    ]),
+    portraits: getEntityImagePaths(
+      db,
+      "npc",
+      vendors.map((v) => v.id),
+    ),
     resources: withLocations(db, "resource", plants).map((plant) => {
       const yields = harvests.filter((h) => h.resource_id === plant.id);
       const products = new Map(yields.map((h) => [h.item_id, h.name]));

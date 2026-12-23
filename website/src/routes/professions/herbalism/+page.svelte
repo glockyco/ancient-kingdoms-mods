@@ -1,5 +1,12 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import EntityLink from "#lib/components/EntityLink.svelte";
+  import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
+  import Store from "@lucide/svelte/icons/store";
+  import Package from "@lucide/svelte/icons/package";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import RowMap from "#lib/components/RowMap.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
@@ -93,6 +100,18 @@
   }
 </script>
 
+{#snippet item(id: string, name: string)}
+  {@const info = data.items[id]}
+  <ItemLink
+    variant="reference"
+    fallback={Package}
+    itemId={id}
+    itemName={name}
+    imageAvailable={info.imagePath}
+    tooltipHtml={info.tooltipHtml}
+    quality={info.quality}
+  />
+{/snippet}
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
   description="Compare Herbalism success and skill gains by tier. Find plant locations, base yields, recipes, quests and vendors."
@@ -263,10 +282,9 @@
               </div>
               {#each plant.products as product (product.id)}
                 <p>
-                  <a href="/items/{product.id}" class="reference-link">
-                    {product.name}
-                  </a>
-                  · {formatNumber(plant.gathering_exp)} XP
+                  {@render item(product.id, product.name)} · {formatNumber(
+                    plant.gathering_exp,
+                  )} XP
                 </p>
                 {#each product.yields as entry (entry.zone_id + ":" + entry.minimum + ":" + entry.maximum)}
                   <div class="flex justify-between gap-3 text-muted-foreground">
@@ -298,31 +316,102 @@
           {#if product.recipes.length + product.quests.length + product.vendors.length}
             <details>
               <summary class="cursor-pointer py-3 font-medium">
-                {product.name}
-                <span class="ml-2 text-sm font-normal text-muted-foreground">
-                  {product.recipes.length}
-                  {product.recipes.length === 1 ? "recipe" : "recipes"}
+                <span
+                  class="inline-flex max-w-[94%] items-center gap-3 align-middle"
+                >
+                  <EntityIcon
+                    src={data.items[product.id].imagePath
+                      ? generatedImageAsset(data.items[product.id].imagePath)
+                      : null}
+                    alt=""
+                    fallback={Leaf}
+                  />
+                  <span>{product.name}</span>
+                  {#if product.recipes.length}<span
+                      class="text-sm font-normal text-muted-foreground"
+                    >
+                      {product.recipes.length}
+                      {product.recipes.length === 1 ? "recipe" : "recipes"}
+                    </span>{/if}
                 </span>
               </summary>
-              <div class="grid gap-2 pb-4 text-sm sm:grid-cols-2">
-                {#each product.recipes as recipe (recipe.input_id)}<p>
-                    <a class="reference-link" href="/items/{recipe.id}">
-                      {recipe.name}
-                    </a>
-                    · {recipe.kind} · uses {recipe.amount}
-                  </p>{/each}
-                {#each product.quests as quest (quest.objective_id)}<p>
-                    <a class="reference-link" href="/quests/{quest.id}">
-                      {quest.name}
-                    </a>
-                    · {quest.role === "gather_counter" ? "Gather" : "Requires"}
-                    {quest.amount}
-                  </p>{/each}
-                {#each product.vendors as vendor (vendor.id)}<p>
-                    Sold by <a class="reference-link" href="/npcs/{vendor.id}">
-                      {vendor.name}
-                    </a>
-                  </p>{/each}
+              <div
+                class="grid gap-6 pb-6 pt-2 text-sm md:grid-cols-2 md:gap-10"
+              >
+                {#if product.recipes.length}
+                  <div class="min-w-0">
+                    <h3 class="mb-1 font-semibold">Recipes</h3>
+                    <ul class="divide-y">
+                      {#each product.recipes as recipe (recipe.input_id)}
+                        <li
+                          class="flex items-center justify-between gap-3 py-2.5"
+                        >
+                          {@render item(recipe.id, recipe.name)}
+                          <span class="shrink-0 text-muted-foreground">
+                            <span class="capitalize">{recipe.kind}</span>
+                            <span
+                              class="ml-1 inline-block min-w-8 rounded bg-muted px-1.5 py-1 text-center font-medium tabular-nums text-foreground"
+                            >
+                              <span class="sr-only">
+                                {product.name} required
+                              </span>×{recipe.amount}
+                            </span>
+                          </span>
+                        </li>
+                      {/each}
+                    </ul>
+                  </div>{/if}
+                <div class="min-w-0 space-y-5">
+                  {#if product.quests.length}
+                    <div>
+                      <h3 class="mb-1 font-semibold">Quests</h3>
+                      <ul class="divide-y">
+                        {#each product.quests as quest (quest.objective_id)}
+                          <li
+                            class="flex min-h-12 items-center justify-between gap-3 py-2"
+                          >
+                            <span class="flex items-center gap-2">
+                              <QuestTypeIcon type={quest.quest_type} /><a
+                                class="reference-link"
+                                href="/quests/{quest.id}"
+                              >
+                                {quest.name}
+                              </a>
+                            </span>
+                            <span
+                              class="shrink-0 text-muted-foreground tabular-nums"
+                            >
+                              {quest.role === "gather_counter"
+                                ? "Gather"
+                                : "Requires"}
+                              {quest.amount}
+                            </span>
+                          </li>
+                        {/each}
+                      </ul>
+                    </div>{/if}
+                  {#if product.vendors.length}
+                    <div>
+                      <h3 class="mb-2 font-semibold">Sold by</h3>
+                      <ul class="space-y-2">
+                        {#each product.vendors as vendor (vendor.id)}
+                          <li>
+                            <EntityLink
+                              variant="reference"
+                              href="/npcs/{vendor.id}"
+                              name={vendor.name}
+                              domain="npc"
+                              entityId={vendor.id}
+                              imageKind="primary"
+                              imageAvailable={data.portraits[vendor.id]}
+                              fallback={Store}
+                              size={32}
+                            />
+                          </li>
+                        {/each}
+                      </ul>
+                    </div>{/if}
+                </div>
               </div>
             </details>
           {/if}
