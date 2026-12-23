@@ -351,8 +351,8 @@
                 <p class="border-t pt-3">
                   <a class="reference-link" href="/npcs/{vendor.id}">
                     {vendor.name}
-                  </a>{#if vendor.gold !== null}
-                    · <strong class="tabular-nums">
+                  </a>
+                  {#if vendor.gold !== null}· <strong class="tabular-nums">
                       {formatNumber(vendor.gold * desired)}g
                     </strong>
                     for {desired} ({vendor.gold}g each){/if}

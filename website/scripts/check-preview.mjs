@@ -449,6 +449,12 @@ try {
     await plan.locator("input").fill("21");
     await plan.getByText("630g", { exact: true }).waitFor();
     assert.match(await plan.innerText(), /11–21/);
+    assert.match(await plan.innerText(), /Elaris Moonwhisper · 630g for 21/);
+    await page.goto("/mechanics/inventory");
+    assert.match(
+      await page.locator("#house-chests").textContent(),
+      /Elven Kingdom:\s+Honored/,
+    );
   });
   await check(
     "Theme and calculator with storage disabled",

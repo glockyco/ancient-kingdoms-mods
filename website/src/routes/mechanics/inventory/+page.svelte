@@ -512,8 +512,8 @@
                           class="reference-link"
                         >
                           {house.faction_name}
-                        </a>:
-                      {/if}{getHouseRequirement(house)}
+                        </a>:{/if}
+                      {getHouseRequirement(house)}
                     </td>
                     <td class="py-2">
                       <MapLink entityId={house.id} entityType="house" compact />
