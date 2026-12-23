@@ -29,6 +29,27 @@
 
   let { data } = $props();
 
+  const payoff: Record<string, string> = {
+    adventuring: "Complete Adventurer quests to unlock guild purchases.",
+    alchemy: "At 30% Alchemy, Tier II potions always succeed.",
+    cooking:
+      "Tier I dishes never burn. Tier II dishes are safe at 30% Cooking.",
+    exploring:
+      "Earn XP on your first visit to each area. Mastery gives no stat bonus.",
+    fishing: "A better rod lets you fish at harder spots sooner.",
+    herbalism: "At 10% Herbalism, you can gather plants from all five tiers.",
+    hunter:
+      "Hunting improves the odds of above-Normal drops from hunt targets.",
+    lore_keeping:
+      "Each new book raises your attributes once. Mastery adds no extra bonus.",
+    mining: "A better pickaxe improves your odds of mining higher-tier ore.",
+    radiant_seeker:
+      "Raise your chance of finding Radiant Aether from 5% to 25%.",
+    scroll_mastery: "Cast higher ranks of scaling spells from scrolls.",
+    slayer: "Take up to 10% less damage from bosses and elites.",
+    treasure_hunter:
+      "Each successful dig improves your relic odds in Buried Treasure Chests.",
+  };
   const collectionNode = $derived(
     buildCollectionPage({
       path: "/professions",
@@ -187,7 +208,7 @@
 
 <JsonLd node={collectionNode} />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[{ label: "Home", href: "/" }, { label: "Professions" }]}
   />
@@ -212,12 +233,12 @@
           {config.label}
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {#each professions as profession (profession.id)}
             {@const iconConfig = getProfessionIcon(profession.id)}
             <a href="/professions/{profession.id}" class="block group">
               <Card.Root
-                class="h-full transition-colors hover:bg-muted/50 bg-muted/30"
+                class="h-full flex flex-col justify-between transition-colors hover:bg-muted/50 bg-muted/30"
               >
                 <Card.Header>
                   <div class="flex items-center gap-3">
@@ -235,7 +256,7 @@
                         {profession.name}
                       </Card.Title>
                       <Card.Description>
-                        {profession.description}
+                        {payoff[profession.id] ?? profession.description}
                       </Card.Description>
                     </div>
                   </div>
@@ -247,7 +268,7 @@
                     {#if profession.tracking_type === "count_based" && profession.tracking_denominator}
                       {formatNumber(profession.tracking_denominator)}
                       {profession.id === "lore_keeping"
-                        ? "books to collect"
+                        ? "books to read"
                         : "areas to discover"}
                     {:else}
                       {profession.achievement_name ?? "Mastery"} at {profession.max_level}%
