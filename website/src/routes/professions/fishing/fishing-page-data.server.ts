@@ -1,5 +1,6 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import type Database from "better-sqlite3";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import {
   getItemSourceSummaries,
   getMinimumSourceLevel,
@@ -20,6 +21,7 @@ interface FishingSpot {
   tool_required_id: string | null;
   tool_required_name: string | null;
   spawn_count: number;
+  mapped: number;
   zones: Array<{ id: string; name: string }>;
   drops: FishDrop[];
 }
@@ -30,7 +32,6 @@ interface FishDrop {
   quality: number;
   tooltip_html: string | null;
   configured_drop_rate: number;
-  actual_drop_chance: number | null;
 }
 
 interface TrashFishItem {
@@ -96,15 +97,7 @@ interface FishRecipeRow {
 }
 
 export interface FishingPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   spots: FishingSpot[];
   trashFish: TrashFishItem[];
   fishPoolsByQuality: Record<number, FishPoolItem[]>;
@@ -127,15 +120,7 @@ export interface FishingPageData {
 export async function loadFishingPageData(
   db: Database.Database,
 ): Promise<FishingPageData> {
-  const profession = db
-    .prepare(
-      `
-      SELECT id, name, description, category, max_level, achievement_id, (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-      FROM professions
-      WHERE id = 'fishing'
-    `,
-    )
-    .get() as FishingPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "fishing");
 
   const spotRows = db
     .prepare(
@@ -148,6 +133,7 @@ export async function loadFishingPageData(
         gr.tool_required_id,
         tool.name AS tool_required_name,
         1 AS spawn_count,
+        (grs.position_x IS NOT NULL AND grs.position_y IS NOT NULL) AS mapped,
         z.id AS zone_id,
         z.name AS zone_name
       FROM gathering_resources gr
@@ -182,8 +168,7 @@ export async function loadFishingPageData(
         i.name AS item_name,
         i.quality,
         i.tooltip_html,
-        entry.probability AS configured_drop_rate,
-        NULL AS actual_drop_chance
+        entry.probability AS configured_drop_rate
       FROM acquisition_resource_details detail
       JOIN acquisition_method_pools membership ON membership.method_id = detail.id
       JOIN loot_pools pool ON pool.id = membership.pool_id AND pool.kind = 'fishing_primary'
@@ -358,7 +343,6 @@ export async function loadFishingPageData(
       quality: row.quality,
       tooltip_html: row.tooltip_html,
       configured_drop_rate: row.configured_drop_rate,
-      actual_drop_chance: row.actual_drop_chance,
     });
     dropsBySpot.set(row.resource_id, drops);
   }

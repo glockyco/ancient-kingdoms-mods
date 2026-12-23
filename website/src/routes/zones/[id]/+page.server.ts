@@ -493,6 +493,14 @@ export const load: PageServerLoad = async ({
     description,
     monsters,
     npcs,
+    offers: db
+      .prepare(
+        `SELECT DISTINCT q.id,q.name,COALESCE(q.display_type,q.quest_type) AS quest_type,q.level_recommended,q.veteran_level_recommended,m.npc_id
+ FROM npc_spawns s JOIN npc_quest_memberships m ON m.npc_id=s.npc_id AND m.role='offer'
+ JOIN quests q ON q.id=m.quest_id WHERE s.zone_id=?
+ ORDER BY q.level_recommended,q.veteran_level_recommended,q.name,m.npc_id`,
+      )
+      .all(params.id) as ZoneDetailData["offers"],
     gatherResources,
     chests,
     traps,

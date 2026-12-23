@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toggleMode, mode } from "mode-watcher";
+  import { toggleMode, mode } from "#lib/theme.svelte.ts";
   import Sun from "@lucide/svelte/icons/sun";
   import Moon from "@lucide/svelte/icons/moon";
   import { Button } from "#lib/components/ui/button/index.ts";

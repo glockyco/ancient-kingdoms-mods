@@ -5,7 +5,7 @@
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import Package from "@lucide/svelte/icons/package";
@@ -20,7 +20,8 @@
   } from "#lib/utils/classes.ts";
   import Backpack from "@lucide/svelte/icons/backpack";
   import Scroll from "@lucide/svelte/icons/scroll";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Users from "@lucide/svelte/icons/users";
   import Store from "@lucide/svelte/icons/store";
 
@@ -36,6 +37,8 @@
   let selectedType = $state("All");
   let selectedUnlockRequirement = $state("All");
   let currentTime = $state(new Date());
+  let fullQueue = $state(false);
+  const previewSize = 8;
   let mounted = $state(false);
 
   // Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — adventurer quest selection is seeded by DateTime.UtcNow.DayOfYear, so UTC midnight starts a new queue day.
@@ -286,163 +289,67 @@
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description={`${data.profession.description} View the daily Adventurer quest queue, taskgivers, rewards, cooldown rules, and vendor unlocks.`}
+  description="Check the UTC Adventurer quest queue, 24-hour cooldowns, gold, XP, Adventure Essence, runes and vendor prices."
   path="/professions/adventuring"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
+<ProfessionGuide name={data.profession.name}>
+  <!-- Source: server-scripts/PlayerQuests.cs:709-710,722-737,759-775 — completing an Adventurer quest grants XP, gold, skill and both shared and class-slot items. -->
+  <!-- Source: server-scripts/PlayerNpcTrading.cs:357-361 — the player's Adventuring skill gates purchases. -->
+  <ProfessionHeader
+    profession={data.profession}
+    icon={Backpack}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "how-it-works", label: "Timing" },
+      { id: "adventurer-quests", label: "Quests" },
+      { id: "adventurer-vendor-unlocks", label: "Unlocks" },
+      { id: "adventurer-taskgivers", label: "Taskgivers" },
+      { id: "adventurer-vendors", label: "Vendors" },
     ]}
-  />
-
-  <section class="rounded-lg border p-6 md:p-8">
-    <div class="flex flex-wrap items-start gap-4">
-      <div class="rounded-lg bg-orange-500/10 p-3">
-        <Backpack class="h-7 w-7 text-orange-500 dark:text-orange-400" />
+  >
+    Each Adventurer quest awards gold, XP, one Adventure Essence and one rune.
+    Higher Adventuring lets you buy more items from vendors. For animal drops
+    see <a class="reference-link" href="/professions/hunter"> Hunter </a>. For
+    protection against bosses and elites see
+    <a class="reference-link" href="/professions/slayer">Slayer</a>.
+  </ProfessionHeader>
+  <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
+  <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,778-779 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
+  <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
+  <section id="how-it-works" class="space-y-4">
+    <h2 class="text-xl font-semibold">Which quest comes next?</h2>
+    <p class="text-sm max-w-2xl leading-relaxed">
+      Every taskgiver offers the same next quest. They skip quests above your
+      level or Veteran Level and any you’ve completed in the past 24 hours.
+      Recommended levels range from {questLevelRange}.
+    </p>
+    <dl
+      class="grid divide-y rounded-xl border bg-muted/20 md:grid-cols-2 md:divide-x md:divide-y-0"
+    >
+      <div class="space-y-2 p-5">
+        <dt class="text-sm text-muted-foreground">Daily shuffle</dt>
+        <dd class="text-2xl font-semibold tabular-nums">{queueResetTime}</dd>
+        <dd class="text-sm">
+          {#if mounted}Next shuffle in {timeUntilReset} ({localResetTime} local).{:else}The
+            order changes at midnight UTC.{/if}
+        </dd>
       </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-            {data.profession.name}
-          </h1>
-        </div>
-        <p class="mt-2 max-w-3xl text-muted-foreground">
-          Complete Adventurer's Guild tasks to raise Adventuring progress and
-          unlock special vendor purchases.
-        </p>
+      <div class="space-y-2 p-5">
+        <dt class="text-sm text-muted-foreground">Per character, per quest</dt>
+        <dd
+          class="text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
+        >
+          24 hours
+        </dd>
+        <dd class="text-sm">
+          Finish at 23:00 UTC and that quest stays on cooldown until 23:00 UTC
+          the next day.
+        </dd>
       </div>
-    </div>
-
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.quests.length)}
-        </div>
-        <div class="text-sm text-muted-foreground">Adventurer Quests</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.questGivers.length)}
-        </div>
-        <div class="text-sm text-muted-foreground">Taskgivers</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.merchants.length)}
-        </div>
-        <div class="text-sm text-muted-foreground">Vendors</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">{questLevelRange}</div>
-        <div class="text-sm text-muted-foreground">Quest Levels</div>
-      </div>
-    </div>
+    </dl>
   </section>
-
-  <section id="how-it-works" class="rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">Adventurers' Guild Assignments</h2>
-
-    <div class="mt-4 divide-y">
-      <div class="grid gap-3 py-4 first:pt-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">1</div>
-        <div>
-          <div>
-            Visit any
-            <a href="#adventurer-taskgivers" class="reference-link">
-              Adventurer Taskgiver
-            </a> to accept an Adventurer quest.
-          </div>
-          <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Every taskgiver offers the same quest pool. Available quests depend
-            on your character level and total Veteran Points.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">2</div>
-        <div>
-          <div>
-            The shared Adventurer
-            <a href="#adventurer-quests" class="reference-link">
-              quest queue
-            </a>
-            resets daily.
-          </div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            A new quest queue begins at {queueResetTime} each day.
-            {#if mounted}
-              Next reset: {timeUntilReset}, at {localResetTime}.
-            {/if}
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">3</div>
-        <div>
-          <div>
-            <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,778-779 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
-            After you complete an Adventurer quest, it stays on a 24-hour cooldown
-            for your character.
-          </div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
-            The taskgiver offers the first quest in today's queue that meets all three
-            requirements:
-          </p>
-          <ul
-            class="mt-1 list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground"
-          >
-            <li>
-              Its recommended level is at or below your character's level.
-            </li>
-            <li>
-              Its veteran requirement is at or below your total Veteran Points
-              (spent plus unspent). A requirement of 0 requires no Veteran
-              Points.
-            </li>
-            <li>Your character has not completed it in the last 24 hours.</li>
-          </ul>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Completing a quest starts its 24-hour cooldown. The taskgiver then
-            offers the next quest in today's queue that meets all three
-            requirements.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 last:pb-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">4</div>
-        <div>
-          <div>
-            Adventurer
-            <a href="#adventurer-vendor-unlocks" class="reference-link">
-              vendor purchases
-            </a>
-            unlock by Adventuring percentage.
-          </div>
-          <p
-            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-6 text-muted-foreground"
-          >
-            <span>Max. Level: {data.profession.max_level}%</span>
-            {#if data.profession.achievement_id}
-              <AchievementLink
-                achievementId={data.profession.achievement_id}
-                achievementName={data.profession.achievement_name}
-              />
-            {/if}
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="adventurer-quests" class="space-y-4">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -452,19 +359,15 @@
         </h2>
       </div>
       {#if hasClassRewards}
-        <div class="flex flex-wrap gap-1">
+        <div class="js-only flex flex-wrap gap-1">
           <!-- Source: server-scripts/ScriptableQuest.cs:144-177 — quest rewards cover all eight playable classes -->
           {#each ALL_CLASS_IDS as playerClass (playerClass)}
             {@const config = CLASS_CONFIG[playerClass]}
             <button
               type="button"
-              class="rounded px-2 py-1 text-sm transition-colors"
+              class="min-h-11 rounded px-2 py-1 text-sm aria-pressed:bg-muted aria-pressed:ring-1"
+              aria-pressed={selectedClass === playerClass}
               title={`Show ${config.name} class rewards`}
-              style="background-color: {selectedClass === playerClass
-                ? config.color
-                : 'transparent'}; color: {selectedClass === playerClass
-                ? 'white'
-                : config.color}; border: 1px solid {config.color};"
               onclick={() => (selectedClass = playerClass)}
             >
               {config.abbrev}
@@ -474,7 +377,7 @@
       {/if}
     </div>
 
-    <div class="rounded-lg border bg-muted/15 p-4">
+    <div class="js-only rounded-lg border bg-muted/15 p-4">
       <div
         class="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_auto] 2xl:items-center"
       >
@@ -529,19 +432,15 @@
             </select>
           </label>
         </div>
-
-        <div
-          class="text-sm text-muted-foreground 2xl:justify-self-end 2xl:text-right"
-        >
-          Resets daily at {queueResetTime}{#if mounted}<span class="ml-1">
-              · next reset in {timeUntilReset} · local time {localResetTime}
-            </span>{/if}
-        </div>
       </div>
     </div>
-
     <div class="overflow-hidden rounded-lg border">
-      <div class="overflow-x-auto">
+      <noscript>
+        <p class="p-3 text-sm">
+          Queue order for {selectedDate} UTC.
+        </p>
+      </noscript>
+      <ScrollRegion label="Quest queue">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -556,12 +455,12 @@
               <th class="p-3 text-right font-medium">Adventuring</th>
               <th class="p-3 text-right font-medium">Rec. Level</th>
               <th class="p-3 text-right font-medium">
-                Veteran Points Required
+                Required Veteran Level
               </th>
             </tr>
           </thead>
           <tbody>
-            {#each displayedQuests as quest (quest.id)}
+            {#each !mounted || fullQueue ? displayedQuests : displayedQuests.slice(0, previewSize) as quest (quest.id)}
               <tr class="border-t hover:bg-muted/25">
                 <td class="p-3 text-right text-muted-foreground">
                   {queueRank.get(quest.id) ?? "—"}
@@ -614,7 +513,13 @@
                   {/if}
                 </td>
                 <td class="p-3">
-                  {#each quest.reward_items.filter((i) => i.class_specific === null) as item (item.item_id)}
+                  <div class="mb-1 text-sm tabular-nums">
+                    <span class="text-amber-800 dark:text-amber-300">
+                      {formatNumber(quest.reward_gold)} gold
+                    </span>
+                    · {formatNumber(quest.reward_experience)} XP
+                  </div>
+                  {#each quest.reward_items.filter((i) => i.class_specific === null) as item (item.item_id + ":" + item.class_specific)}
                     {@const link = data.itemLinkData[item.item_id]}
                     <div>
                       <ItemLink
@@ -625,7 +530,8 @@
                         imageAvailable={link.imagePath}
                         variant="reference"
                         fallback={Package}
-                      />
+                      />{#if item.amount > 1}
+                        ×{item.amount}{/if}
                     </div>
                   {:else}
                     <span class="text-muted-foreground">—</span>
@@ -633,10 +539,11 @@
                 </td>
                 {#if hasClassRewards}
                   <td class="p-3">
-                    {#each quest.reward_items.filter((i) => i.class_specific?.toLowerCase() === selectedClass) as item (item.item_id)}
+                    {#each quest.reward_items.filter((i) => i.class_specific && (!mounted || i.class_specific.toLowerCase() === selectedClass)) as item (item.item_id + ":" + item.class_specific)}
                       {@const link = data.itemLinkData[item.item_id]}
                       <div>
-                        <ItemLink
+                        {#if !mounted}{item.class_specific} ·
+                        {/if}<ItemLink
                           itemId={item.item_id}
                           itemName={item.item_name}
                           quality={link.quality}
@@ -644,7 +551,8 @@
                           imageAvailable={link.imagePath}
                           variant="reference"
                           fallback={Package}
-                        />
+                        />{#if item.amount > 1}
+                          ×{item.amount}{/if}
                       </div>
                     {:else}
                       <span class="text-muted-foreground">—</span>
@@ -670,7 +578,17 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
+      {#if mounted && displayedQuests.length > previewSize}<button
+          type="button"
+          class="min-h-11 w-full border-t text-sm font-medium hover:bg-muted"
+          aria-expanded={fullQueue}
+          onclick={() => (fullQueue = !fullQueue)}
+        >
+          {fullQueue
+            ? "Show first " + previewSize + " quests"
+            : "Show all " + displayedQuests.length + " quests"}
+        </button>{/if}
     </div>
   </section>
 
@@ -696,19 +614,14 @@
       </label>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="divide-y border-y">
       {#each vendorUnlockGroups as group (group.requirement)}
-        <div class="rounded-lg border p-4">
-          <div class="flex items-center justify-between gap-3">
-            <h3>{group.requirement} Adventuring</h3>
-            <span
-              class="rounded-full border bg-muted/30 px-2 py-0.5 text-sm text-muted-foreground"
-            >
-              {formatNumber(group.unlocks.length)} items
-            </span>
-          </div>
-
-          <div class="mt-4 space-y-3">
+        <details open={selectedUnlockRequirement !== "All"}>
+          <summary class="cursor-pointer py-4 font-medium">
+            {group.requirement} Adventuring · {group.unlocks.length}
+            {group.unlocks.length === 1 ? "item" : "items"}
+          </summary>
+          <div class="grid gap-4 pb-5 sm:grid-cols-2 lg:grid-cols-3">
             {#each group.unlocks as unlock (unlock.item_id)}
               <div class="rounded-md border bg-muted/10 p-3">
                 <ItemLink
@@ -720,13 +633,19 @@
                   tooltipHtml={unlock.tooltip_html}
                   imageAvailable={unlock.visual_public_path}
                 />
-                {#if !sellerLabel(unlock.sold_by.length)}
+                {#if unlock.standing > 0 || !sellerLabel(unlock.sold_by.length)}
                   <div class="mt-1 text-sm text-muted-foreground">
                     Sold by
                     {#each unlock.sold_by as seller, index (seller.npc_id)}
                       <a href="/npcs/{seller.npc_id}" class="reference-link">
                         {seller.npc_name}
-                      </a>{index < unlock.sold_by.length - 1 ? ", " : ""}
+                      </a>{#if unlock.standing > 0}
+                        · {seller.faction}
+                        {unlock.standingLabel ??
+                          formatNumber(unlock.standing)}{/if}{index <
+                      unlock.sold_by.length - 1
+                        ? ", "
+                        : ""}
                     {/each}
                   </div>
                 {/if}
@@ -737,12 +656,14 @@
                         href="/items/{currency.item_id}"
                         class="rounded-full border bg-muted/40 px-2 py-0.5 text-sm reference-link transition-colors hover:bg-muted"
                       >
+                        {formatNumber(currency.price)}
                         {currency.item_name}
                       </a>
                     {:else}
                       <span
                         class="rounded-full border bg-muted/40 px-2 py-0.5 text-sm text-muted-foreground"
                       >
+                        {formatNumber(currency.price)}
                         {currency.item_name}
                       </span>
                     {/if}
@@ -751,18 +672,18 @@
               </div>
             {/each}
           </div>
-        </div>
+        </details>
       {/each}
     </div>
   </section>
 
   <section class="grid gap-6 lg:grid-cols-2">
     {#if data.questGivers.length > 0}
-      <div id="adventurer-taskgivers" class="space-y-4">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <Users class="h-5 w-5 text-blue-500" />
+      <details id="adventurer-taskgivers" class="space-y-4">
+        <summary class="cursor-pointer py-3 text-lg font-semibold">
+          <Users class="inline h-5 w-5 text-blue-500" />
           Adventurer Taskgivers ({formatNumber(data.questGivers.length)})
-        </h2>
+        </summary>
         <div class="grid gap-3">
           {#each data.questGivers as giver (giver.npc_id)}
             <article
@@ -793,15 +714,15 @@
             </article>
           {/each}
         </div>
-      </div>
+      </details>
     {/if}
 
     {#if data.merchants.length > 0}
-      <div id="adventurer-vendors" class="space-y-4">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <Store class="h-5 w-5 text-amber-500" />
+      <details id="adventurer-vendors" class="space-y-4">
+        <summary class="cursor-pointer py-3 text-lg font-semibold">
+          <Store class="inline h-5 w-5 text-amber-500" />
           Adventurer Vendors ({formatNumber(data.merchants.length)})
-        </h2>
+        </summary>
         <div class="grid gap-3">
           {#each data.merchants as merchant (merchant.npc_id)}
             <article
@@ -832,7 +753,7 @@
             </article>
           {/each}
         </div>
-      </div>
+      </details>
     {/if}
   </section>
-</div>
+</ProfessionGuide>

@@ -173,13 +173,13 @@
         />
         <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
         <p class="mt-3">
-          Without the key, a character who has learned
-          <a href="/skills/lockpicking" class="reference-link"> Lockpicking </a>
-          can use
-          <a href="/items/lockpicks" class="reference-link"> Lockpicks </a>
-          instead. After the chest's reward roll succeeds, each attempt uses one and
-          succeeds 20% of the time. A failed attempt still starts the chest's respawn
-          timer.
+          If you have the key, you use it automatically. Without a key, you can
+          use
+          <a href="/items/lockpicks" class="reference-link">Lockpicks</a>
+          if you’ve learned
+          <a href="/skills/lockpicking" class="reference-link">Lockpicking</a>.
+          Each try costs one lockpick and has a 20% chance to open the lock. If
+          you fail, you have to wait for the chest to respawn.
         </p>
       </div>
     </section>
@@ -216,8 +216,9 @@
         <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — a failed reward roll shows an empty chest, and the respawn timer starts before the roll. -->
         {#if rewardChance < 1}
           <p>
-            Each opening has a {formatPercent(rewardChance)} chance to give anything.
-            Otherwise the chest is empty until it respawns.
+            This chest has a {formatPercent(rewardChance)} chance to contain loot.
+            If it’s empty, you’ll have to wait for it to respawn.{#if data.chest.key_required_id}
+              You keep your key or lockpick in that case.{/if}
           </p>
         {/if}
         {#if data.chest.gold_min > 0 || data.chest.gold_max > 0}
@@ -318,18 +319,16 @@
       </h2>
       <div class="bg-muted/30 rounded-md border p-4 space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:580-583; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
-        <p>
-          When an opening gives loot, the chest can add a potion or a scroll.
-        </p>
+        <p>If you get loot, you may also find a potion or a scroll.</p>
         <ul class="list-disc space-y-1 pl-5">
           <li>
-            {formatPercent(supplies.potion_chance)} chance of a potion: the highest-level
-            one for your level and class.
+            {formatPercent(supplies.potion_chance)} chance of a potion. You get the
+            highest tier your class can use at your level.
           </li>
           {#if Number.isFinite(utilityFrom)}
             <li>
-              From level {utilityFrom}, a third of these potions are a utility
-              potion instead.
+              At level {utilityFrom} or higher, each potion has a 1 in 3 chance to
+              be a utility potion.
             </li>
           {/if}
           <li>

@@ -132,6 +132,7 @@ export interface ObtainabilityNode {
  * Recipe detail information
  */
 export interface RecipeDetailInfo {
+  food: boolean;
   id: string;
   result_item_id: string;
   result_item_name: string;
@@ -160,6 +161,11 @@ export interface RecipeDetailInfo {
 export interface RecipeDetailPageData {
   title: string;
   recipe: RecipeDetailInfo;
+  canPlan: boolean;
+  unlock: {
+    quest: { id: string; name: string } | null;
+    classes: string[];
+  } | null;
   providers: Array<{ id: string; name: string }>;
   description: string;
   obtainabilityTree: ObtainabilityNode;

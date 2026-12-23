@@ -23,6 +23,6 @@ A Git-ignored Finder file under static reached the built Worker assets. The outp
 
 ## P1 promotion on 21 December 2026
 
-At 0415f8d9 both signed runs passed the asset guard, production build, preview, signature and identity checks. The deploy run also passed upload. The private reports agree on all source digests. See [production checks](../plan-compendium-delivery/tasks.md).
+At 0415f8d9 both signed runs passed the asset guard, production build, preview, signature and identity checks. The deploy run also passed upload. The private reports agree on all source digests. See [production checks](../../plan-compendium-delivery/tasks.md).
 
 Under heavy local load database tests timed out. Setting VITEST_MAX_WORKERS=1 preserved all tests and deadlines. A separate local preview connection reset after title validation stopped promotion before upload. A fresh full run passed. For future diagnostics, preserve failed test summaries in the private evidence and identify the failing local request path without exposing sensitive data or retrying failed assertions.

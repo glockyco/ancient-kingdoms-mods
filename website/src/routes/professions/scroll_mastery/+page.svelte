@@ -5,17 +5,22 @@
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import { iround } from "#lib/calculation/unity-math.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Package from "@lucide/svelte/icons/package";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import Scroll from "@lucide/svelte/icons/scroll";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import CalculatorIcon from "@lucide/svelte/icons/calculator";
+
   import MapPin from "@lucide/svelte/icons/map-pin";
   import { SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
@@ -91,214 +96,123 @@
   }
 </script>
 
+{#snippet link(id: string, name: string)}
+  {@const item = data.items[id]}
+  <ItemLink
+    variant="reference"
+    fallback={Package}
+    itemId={id}
+    itemName={name}
+    tooltipHtml={item.tooltipHtml}
+    quality={item.quality}
+    imageAvailable={item.imagePath}
+  />
+{/snippet}
+{#snippet providers(recipe: (typeof data.recipes)[number])}<div
+    class="mb-4 flex flex-wrap items-center gap-3"
+  >
+    {#each recipe.stations as id (id)}{@const station = data.locations.find(
+        (l) => l.id === id,
+      )}
+      <span>
+        {station?.zone_name}
+        <MapLink entityType="scribing_table" entityId={id} compact />
+      </span>{/each}
+    {#each recipe.homes as id (id)}<span>
+        At home · {@render link(id, data.homeNames[id])}
+      </span>{/each}
+  </div>
+{/snippet}
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`${data.profession.description} View scroll recipes, Scribing Table locations, rank scaling, and Scroll Mastery gains.`}
   path="/professions/scroll_mastery"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
+<ProfessionGuide name={data.profession.name}>
+  <ProfessionHeader
+    profession={data.profession}
+    icon={Scroll}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "how-it-works", label: "Casting" },
+      { id: "calculator", label: "Calculator" },
+      { id: "craftable-scrolls", label: "Recipes" },
+      { id: "other", label: "Other scrolls" },
+      { id: "repairs", label: "Repairs" },
+      { id: "scribing-tables", label: "Tables" },
     ]}
-  />
-
-  <section class="rounded-lg border p-6 md:p-8">
-    <div class="flex flex-wrap items-start gap-4">
-      <div class="rounded-lg bg-purple-500/10 p-3">
-        <Scroll class="h-7 w-7 text-purple-500 dark:text-purple-400" />
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-            {data.profession.name}
-          </h1>
-        </div>
-        <p class="mt-2 max-w-3xl text-muted-foreground">
-          Craft scrolls and raise Scroll Mastery to strengthen their effects.
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.craftable_scroll_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Craftable Scrolls</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.scaling_scroll_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Scaling Scrolls</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.fixed_rank_scroll_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Fixed-Rank Scrolls</div>
-      </div>
-      <div class="rounded-lg border p-4">
-        <div class="text-2xl font-semibold">
-          {formatNumber(data.stats.scribing_table_count)}
-        </div>
-        <div class="text-sm text-muted-foreground">Scribing Tables</div>
-      </div>
-    </div>
+  >
+    {data.profession.description} Higher mastery increases the rank of scaling spells.
+    Fixed spells always cast at rank 1.
+  </ProfessionHeader>
+  <section class="space-y-4" id="how-it-works">
+    <h2 class="text-xl font-semibold text-foreground">Scribing and casting</h2>
+    <GuideColumns>
+      <!-- Source: server-scripts/Player.cs:16156-16176,16215-16220; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
+      <p>
+        All current <a class="reference-link" href="#scribing-tables">
+          scribing table
+        </a>
+        recipes succeed. Each craft grants <MechanicsLink
+          section="experience#scribing-xp"
+        >
+          100 XP per character level
+        </MechanicsLink>, or twice that with double XP.
+      </p>
+      <p>
+        Most scrolls take one second to cast. An <MechanicsLink
+          section="inventory#scroll-casting"
+        >
+          interruption
+        </MechanicsLink> costs no charge and starts no cooldown. Fireworks are instant.
+      </p>
+    </GuideColumns>
   </section>
-
-  <section id="how-it-works" class="rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">Scrolls and Scroll Mastery</h2>
-
-    <div class="mt-4 divide-y">
-      <div class="grid gap-3 py-4 first:pt-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">1</div>
-        <div>
-          <div>
-            Find a
-            <a href="#scribing-tables" class="reference-link">
-              Scribing Table
-            </a>.
-          </div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Craft scrolls from recipes at a Scribing Table.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">2</div>
-        <div>
-          <div>Craft scrolls.</div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:16156-16176,16215-16220; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. -->
-            All current scroll recipes have 100% crafting success chance. Crafting
-            grants
-            <MechanicsLink section="experience#scribing-xp">
-              Player Level × 100 XP
-            </MechanicsLink>. A double-XP effect doubles this crafting XP.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">3</div>
-        <div>
-          <div>Use scrolls.</div>
-          <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. -->
-          <!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Scrolls cast skills without teaching them. Scaling scrolls cast at
-            one rank per 5% Scroll Mastery, rounded, from rank 1 up to the
-            skill's highest rank. At 37% Scroll Mastery, they cast at rank 7.
-            Exact halves go to the even rank, so 12.5% Scroll Mastery casts at
-            rank 2. Fixed scrolls cast at rank 1. Successful completion consumes
-            one charge unless the scroll has infinite charges. Mastery gains
-            also occur on completion.
-          </p>
-          <!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. -->
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Most scrolls take 1 second to cast. A few, such as fireworks, work
-            instantly. An interrupted scroll uses no charge and starts no
-            cooldown. See <MechanicsLink section="inventory#scroll-casting">
-              scroll casting and interruptions
-            </MechanicsLink>.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 py-4 last:pb-0 md:grid-cols-[2rem_1fr]">
-        <div class="text-sm text-muted-foreground">4</div>
-        <div>
-          <div>Gain Scroll Mastery.</div>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Crafting a scroll or using a scroll can raise Scroll Mastery. Both
-            use the same gain chance, but using a scroll grants more mastery.
-          </p>
-          <p
-            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-6 text-muted-foreground"
-          >
-            <span>Max. Level: {data.profession.max_level}%</span>
-            {#if data.profession.achievement_id}
-              <AchievementLink
-                achievementId={data.profession.achievement_id}
-                achievementName={data.profession.achievement_name}
-              />
-            {/if}
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="calculator" class="space-y-4">
-    <h2 class="flex items-center gap-2 text-xl font-semibold">
-      <CalculatorIcon class="h-5 w-5 text-cyan-500" />
-      Scroll Mastery Calculator
-    </h2>
-
-    <div class="rounded-lg border bg-muted/15 p-4">
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <label for="scroll-mastery-slider" class="shrink-0">
-          Scroll Mastery
-        </label>
-        <input
-          id="scroll-mastery-slider"
-          type="range"
-          min="0"
-          max="100"
-          step="1"
+    <h2 class="text-xl font-semibold">Scroll Mastery calculator</h2>
+    <ProfessionCalculator title="Spell rank" reset={() => (skillLevel = 0)}>
+      {#snippet controls()}
+        <SkillControl
+          label="Scroll Mastery"
+          id="skill-slider"
           bind:value={skillLevel}
-          class="h-2 w-48 cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
         />
-        <span class="w-14 font-mono">{skillLevel}%</span>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+          Divide mastery by five and round to the nearest rank, up to the
+          spell’s cap. Halfway values round to the even rank, so 12.5% gives
+          rank 2.
+        </p>
+      {/snippet}
+      <CalculatorResults
+        label="Scaling spell rank"
+        value={selectedScrollRank + " / 20"}
+        secondaryLabel="Mastery gain chance"
+        secondaryValue={Number(getMasteryGainChance().toFixed(2)) + "%"}
+      />
+      <div
+        class="mt-5 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-1"
+        aria-hidden="true"
+      >
+        {#each Array.from({ length: 20 }, (_, i) => i) as i (i)}<span
+            class="h-6 rounded-sm {i < selectedScrollRank
+              ? 'bg-amber-700 dark:bg-amber-400'
+              : 'bg-muted'}"
+          ></span>{/each}
       </div>
-
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">Scaling Scroll Rank</div>
-          <div class="text-xl font-semibold">{selectedScrollRank}</div>
-        </div>
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">
-            Gain Chance per Craft/Use
-          </div>
-          <div class="text-xl font-semibold">
-            {getMasteryGainChance().toFixed(0)}%
-          </div>
-        </div>
-        <div class="rounded-lg border bg-background p-3">
-          <div class="text-sm text-muted-foreground">
-            Gain Amount per Increase
-          </div>
-          <div class="text-sm leading-6">
-            <!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
-            {#if skillLevel >= 100}
-              <div>No further skill gain</div>
-            {:else}
-              <div>
-                Craft: {formatRange(
-                  `${CRAFT_MASTERY_GAIN_MIN.toFixed(2)}%`,
-                  `${CRAFT_MASTERY_GAIN_MAX.toFixed(2)}%`,
-                )}
-              </div>
-              <div>
-                Use: {formatRange(
-                  `${USE_MASTERY_GAIN_MIN.toFixed(2)}%`,
-                  `${USE_MASTERY_GAIN_MAX.toFixed(2)}%`,
-                )}
-              </div>
-            {/if}
-          </div>
-        </div>
-      </div>
-    </div>
+      <p class="mt-5 text-sm leading-relaxed">
+        {#if skillLevel >= 100}Mastery is at the cap.{:else}A successful mastery
+          roll adds {formatRange(
+            CRAFT_MASTERY_GAIN_MIN + "%",
+            CRAFT_MASTERY_GAIN_MAX + "%",
+          )} when crafting or {formatRange(
+            USE_MASTERY_GAIN_MIN + "%",
+            USE_MASTERY_GAIN_MAX + "%",
+          )} when casting. The game rolls for mastery before it sets the spell rank.{/if}
+      </p>
+    </ProfessionCalculator>
   </section>
-
   <section id="craftable-scrolls" class="space-y-4">
     <div>
       <h2 class="flex items-center gap-2 text-xl font-semibold">
@@ -394,7 +308,10 @@
                     {recipe.skill_name}
                   </a>
                   <div class="text-sm text-muted-foreground">
-                    {formatSkillType(recipe.skill_type)}
+                    <noscript>{@render providers(recipe)}</noscript>
+                    {formatSkillType(recipe.skill_type)} · Rank {getScrollRank(
+                      recipe.skill_max_level,
+                    )}
                   </div>
                 </td>
                 <td class="p-3">
@@ -408,8 +325,9 @@
               {#if isExpanded && canExpand}
                 <tr class="border-t bg-muted/20">
                   <td class="p-4" colspan="4">
+                    {@render providers(recipe)}
                     <div class="mb-2 text-muted-foreground">
-                      How to Obtain Ingredients:
+                      Ingredient sources
                     </div>
                     <div
                       class="overflow-x-auto rounded-md border bg-background p-3"
@@ -430,6 +348,39 @@
     </div>
   </section>
 
+  <details id="other" class="border-t">
+    <summary class="cursor-pointer py-4 text-lg font-semibold">
+      Scrolls without recipes ({data.other.length})
+    </summary>
+    <ul class="divide-y">
+      {#each data.other as scroll (scroll.item_id)}<li
+          class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+        >
+          {@render link(scroll.item_id, scroll.item_name)}
+          <span>
+            <a href="/skills/{scroll.skill_id}" class="reference-link">
+              {scroll.skill_name}
+            </a>
+            · Rank {getScrollRank(scroll.skill_max_level)}
+          </span>
+        </li>{/each}
+    </ul>
+  </details>
+  <details id="repairs" class="border-t">
+    <summary class="cursor-pointer py-4 text-lg font-semibold">
+      Repair kits and hammers ({data.repairs.length})
+    </summary>
+    <p class="text-sm text-muted-foreground">
+      Repairing equipment does not grant Scroll Mastery.
+    </p>
+    <ul class="divide-y">
+      {#each data.repairs as tool (tool.id)}<li
+          class="grid gap-3 py-3 text-sm sm:grid-cols-[1fr_2fr]"
+        >
+          {@render link(tool.id, tool.name)}<span>{tool.effect}</span>
+        </li>{/each}
+    </ul>
+  </details>
   {#if data.locations.length > 0}
     <section id="scribing-tables" class="space-y-4">
       <h2 class="flex items-center gap-2 text-xl font-semibold">
@@ -470,4 +421,4 @@
       </ScrollRegion>
     </section>
   {/if}
-</div>
+</ProfessionGuide>

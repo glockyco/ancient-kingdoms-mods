@@ -57,6 +57,7 @@
     showColumnToggle?: boolean;
     searchPlaceholder?: string;
     columnLabels?: Record<string, string>;
+    reflow?: boolean;
     zebraStripe?: boolean;
     paginateStaticHtml?: boolean;
     /** A list page with its own URL, and the list's total while only that page's rows are loaded. */
@@ -87,6 +88,7 @@
     showColumnToggle = false,
     searchPlaceholder = "Search...",
     columnLabels = {},
+    reflow = false,
     zebraStripe = false,
     paginateStaticHtml = false,
     crawlable,
@@ -824,6 +826,7 @@
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
+    class:reflow
     bind:this={tableContainer}
     onfocusin={revealCell}
     onfocusout={() => tableContainer.classList.remove("unpin")}
@@ -856,6 +859,9 @@
                   : ''} {header.column.id === identifierColumnId
                   ? 'identifier-cell'
                   : ''}"
+                data-sortable={reflow && complete && header.column.getCanSort()
+                  ? ""
+                  : undefined}
                 data-compact={header.column.columnDef.meta?.phoneWidth
                   ? ""
                   : undefined}
@@ -940,11 +946,17 @@
                     : ''} {cell.column.id === identifierColumnId
                     ? 'identifier-cell'
                     : ''}"
+                  data-field={reflow ? cell.column.id : undefined}
                   data-compact={cell.column.columnDef.meta?.phoneWidth
                     ? ""
                     : undefined}
                   style={cellMinWidth(cell.column)}
                 >
+                  {#if reflow && cell.column.id !== identifierColumnId && cell.column.id !== "map" && cell.column.id !== "type"}
+                    <span class="field-label" aria-hidden="true">
+                      {getColumnLabel(cell.column.id)}
+                    </span>
+                  {/if}
                   {#if cell.column.columnDef.meta?.wrap}
                     <div
                       class="min-w-0 max-w-64 whitespace-normal wrap-break-word"
@@ -1148,9 +1160,10 @@
       --sticky-stripe: color-mix(in oklab, var(--muted) 30%, transparent);
     }
 
-    .data-table-container:not(:global(.unpin))
+    .data-table-container:not(.reflow):not(:global(.unpin))
       :global(.stacked-name > :nth-child(2)),
-    .data-table-container:not(:global(.unpin)) :global(.identifier-cell) {
+    .data-table-container:not(.reflow):not(:global(.unpin))
+      :global(.identifier-cell) {
       position: sticky;
       left: 0;
       z-index: 1;
@@ -1167,6 +1180,93 @@
 
     .data-table-container :global(.identifier-cell .whitespace-nowrap) {
       white-space: normal;
+    }
+  }
+  /* The same cells stay in reading order. Group fields by source only when
+     the table's own available width is too small for comparison columns. */
+  .field-label {
+    display: none;
+  }
+  .data-table-container.reflow {
+    container: relation / inline-size;
+  }
+  @container relation (width < 55rem) {
+    .reflow :global(.data-table-grid) {
+      display: block;
+      min-width: 0;
+    }
+    .reflow :global(thead tr) {
+      display: flex;
+      flex-wrap: wrap;
+      padding-inline: 0.5rem;
+    }
+    .reflow :global(th[data-sortable]) {
+      position: static;
+      min-width: 0;
+      padding-inline: 0.5rem;
+      box-shadow: none;
+    }
+    .reflow :global(th:not([data-sortable])) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      min-width: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .reflow :global(tbody tr) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.875rem;
+    }
+    .reflow :global(tbody tr.pointer-events-none) {
+      display: none;
+    }
+    .reflow :global(tbody tr:nth-child(even)) {
+      background: color-mix(in oklab, var(--muted) 30%, transparent);
+    }
+    .reflow :global(tbody tr td[data-field]) {
+      position: static;
+      min-width: 0;
+      grid-column: 1 / -1;
+      padding: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      box-shadow: none;
+      background: transparent;
+    }
+    .reflow :global(td .whitespace-nowrap) {
+      white-space: normal;
+    }
+    .reflow :global(tbody tr td[data-field="type"]) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .reflow :global(tbody tr td.identifier-cell[data-field]) {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+    .reflow :global(tbody tr td[data-field="type"] + td.identifier-cell) {
+      grid-column: 2;
+    }
+    .reflow :global(tbody tr td[data-field="map"]) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .reflow :global(td[data-field="map"] a) {
+      min-height: 2.5rem;
+    }
+    .reflow :global(td):has(.field-label) {
+      justify-content: space-between;
+      gap: 0.75rem;
+      text-align: right;
+    }
+    .reflow .field-label {
+      display: block;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
     }
   }
 </style>

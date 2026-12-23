@@ -578,6 +578,12 @@
     }
     return Object.keys(types).length;
   }
+  let focusId = $state("shadowstrike");
+  let rank = $state(1);
+  const progression = $derived(
+    data.progression.find((p) => p.id === focusId) ?? data.progression[0],
+  );
+  const focused = $derived(data.skills.find((s) => s.id === progression?.id));
 </script>
 
 {#snippet renderSkillCell({
@@ -961,7 +967,7 @@
   path={`/classes/${data.class.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
+<div class="container mx-auto p-4 md:p-8 space-y-6 max-w-6xl">
   <!-- Breadcrumb -->
   <Breadcrumb
     items={[
@@ -1094,6 +1100,137 @@
     {/if}
   </section>
 
+  {#if focused && progression}
+    {@const purchase = progression.ranks.find((r) => r.rank === rank)}
+    {@const pool = focused.is_veteran ? "veteran" : "skill"}
+    <section id="progression" class="space-y-4">
+      <h2 class="text-xl font-semibold">Skill progression</h2>
+      <div
+        class="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] rounded-xl border bg-card text-sm"
+      >
+        <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
+          <label class="block font-medium">
+            Skill
+            <select
+              class="mt-2 block w-full min-h-11 rounded-lg border bg-background px-3"
+              value={focused.id}
+              onchange={(event) => {
+                focusId = event.currentTarget.value;
+                rank = 1;
+              }}
+            >
+              {#each data.progression as entry (entry.id)}<option
+                  value={entry.id}
+                >
+                  {data.skills.find((s) => s.id === entry.id)?.name}
+                </option>{/each}
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2 font-medium">
+            Rank
+            <select
+              class="min-h-11 rounded-lg border bg-background px-3"
+              bind:value={rank}
+            >
+              {#each Array(focused.max_level).keys() as index (index)}<option
+                  value={index + 1}
+                >
+                  {index + 1} of {focused.max_level}
+                </option>{/each}
+            </select>
+          </label>
+          <div class="space-y-2">
+            {#if purchase}
+              <p class="font-medium">
+                Rank {rank} costs {purchase.pointCost}
+                {pool}
+                {purchase.pointCost === 1 ? "point" : "points"}
+              </p>
+            {:else if rank === 1 && progression.learned}<p>
+                Learned at character creation
+              </p>{/if}
+            <p class="text-muted-foreground">
+              {getSkillCategoryDisplay(
+                focused,
+              )}{#if purchase && purchase.requiredLevel > 1}{" · Level " +
+                  purchase.requiredLevel +
+                  " required"}{/if}
+            </p>
+            {#if focused.required_spent_points}<p>
+                Requires {focused.required_spent_points}
+                {pool} points already spent.
+              </p>{/if}
+            {#if focused.prerequisite_skill_id}<p>
+                Requires <a
+                  class="reference-link"
+                  href="/skills/{focused.prerequisite_skill_id}"
+                >
+                  {focused.prerequisite_skill_name}
+                </a>
+                rank {focused.prerequisite_level}
+              </p>{/if}
+            {#if focused.prerequisite2_skill_id}<p>
+                Requires <a
+                  class="reference-link"
+                  href="/skills/{focused.prerequisite2_skill_id}"
+                >
+                  {focused.prerequisite2_skill_name}
+                </a>
+                rank {focused.prerequisite2_level}
+              </p>{/if}
+            {#if focused.required_weapon_category && focused.required_weapon_category !== "Weapon"}<p>
+                Weapon · {focused.required_weapon_category === "WeaponDagger"
+                  ? "Light one-handed weapon in your main hand"
+                  : formatEquipmentCategory(focused.required_weapon_category)}
+              </p>{/if}
+          </div>
+        </div>
+        <div class="p-5 space-y-4" aria-live="polite">
+          <h3 class="font-semibold text-base">
+            <a class="reference-link" href="/skills/{focused.id}">
+              {focused.name}
+            </a>
+          </h3>
+          <p class="text-muted-foreground">{focused.effect}</p>
+          {#if progression.changes.length && focused.max_level > 1}
+            {@const start = rank === 1 ? 1 : rank - 1}
+            <table class="w-full text-right tabular-nums">
+              <thead class="text-muted-foreground">
+                <tr>
+                  <th class="text-left font-medium">Effect</th><th
+                    class="font-medium"
+                  >
+                    Rank {start}
+                  </th><th>Rank {start + 1}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                {#each progression.changes as change, i (i)}
+                  <tr>
+                    <th class="py-2 text-left font-medium">
+                      {change.label}
+                    </th><td
+                      class={rank === start
+                        ? "font-semibold"
+                        : "text-muted-foreground"}
+                    >
+                      {change.values[start - 1]}
+                    </td><td
+                      class={rank === start
+                        ? "text-muted-foreground"
+                        : "font-semibold"}
+                    >
+                      {change.values[start]}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {:else if focused.max_level === 1}<p>Single rank</p>{/if}
+        </div>
+      </div>
+    </section>
+  {/if}
   <!-- Equipment & Weapons Section -->
   {#if data.items.length > 0}
     <section id="equipment" class="scroll-mt-4">

@@ -1,182 +1,70 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
-  import { disclosureRow } from "#lib/components/disclosure-row.ts";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
-  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
-  import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
-  import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import ChefHat from "@lucide/svelte/icons/chef-hat";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
-  import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import CalculatorIcon from "@lucide/svelte/icons/calculator";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import { SvelteSet } from "svelte/reactivity";
-  import {
-    cookingSkillGainChancePercent,
-    cookingSkillGainRange,
-    cookingSuccessPercent,
-  } from "#lib/utils/cooking.ts";
-  import { Input } from "#lib/components/ui/input/index.ts";
-
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import RecipeBook from "#lib/components/professions/RecipeBook.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   let { data } = $props();
-
-  let expandedRecipes = new SvelteSet<string>();
-
-  function toggleRecipe(recipeId: string) {
-    if (expandedRecipes.has(recipeId)) {
-      expandedRecipes.delete(recipeId);
-    } else {
-      expandedRecipes.add(recipeId);
-    }
-  }
-
-  function hasIngredients(recipe: (typeof data.recipes)[0]): boolean {
-    return (
-      !!recipe.obtainabilityTree.recipe &&
-      recipe.obtainabilityTree.recipe.materials.length > 0
-    );
-  }
-
-  // Skill level state (0-100%)
-  let skillLevel = $state(0);
-
-  // Recipe list filters
-  let nameFilter = $state("");
-  let tierFilter = new SvelteSet<number>();
-
-  function toggleTier(tier: number) {
-    if (tierFilter.has(tier)) {
-      tierFilter.delete(tier);
-    } else {
-      tierFilter.add(tier);
-    }
-  }
-
-  const tiersPresent = $derived(
-    [...new Set(data.recipes.map((r) => r.result_quality))].sort(
-      (a, b) => a - b,
-    ),
-  );
-
-  const filteredRecipes = $derived(
-    data.recipes.filter((recipe) => {
-      const matchesName = recipe.result_item_name
-        .toLowerCase()
-        .includes(nameFilter.trim().toLowerCase());
-      const matchesTier =
-        tierFilter.size === 0 || tierFilter.has(recipe.result_quality);
-      return matchesName && matchesTier;
-    }),
-  );
-
-  const recipeCountLabel = $derived(
-    filteredRecipes.length === data.recipes.length
-      ? formatNumber(data.recipes.length)
-      : `${formatNumber(filteredRecipes.length)} of ${formatNumber(data.recipes.length)}`,
-  );
-
-  // Roman numerals for tier display
-  const romanNumerals = ["I", "II", "III", "IV", "V"];
-
-  // Create a map of tier -> recipe count
-  const recipeCountMap = $derived(
-    new Map(data.recipeCounts.map((rc) => [rc.tier, rc.count])),
-  );
-
-  // Create a map of tier -> XP
-  const xpByTierMap = $derived(
-    new Map(data.xpByTier.map((tx) => [tx.tier, tx.xp])),
-  );
 </script>
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description={`${data.profession.description} View all food recipes you can cook with the Cooking skill.`}
+  description="Compare food buffs, Cooking success, fish and plant ingredients and oven locations."
   path="/professions/cooking"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
+<ProfessionGuide name={data.profession.name}>
+  <ProfessionHeader
+    profession={data.profession}
+    icon={ChefHat}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "how-it-works", label: "Baking" },
+      { id: "calculator", label: "Calculator" },
+      { id: "recipes", label: "Recipes" },
+      { id: "locations", label: "Ovens" },
     ]}
-  />
-
-  <!-- Header -->
-  <div class="flex items-start gap-4">
-    <div
-      class="w-16 h-16 rounded-lg bg-muted flex items-center justify-center shrink-0"
-    >
-      <ChefHat class="h-8 w-8 text-orange-500 dark:text-orange-400" />
-    </div>
-    <div>
-      <div class="flex items-center gap-2">
-        <h1 class="text-3xl font-bold">{data.profession.name}</h1>
-        <span
-          class="px-2 py-0.5 text-sm rounded-full bg-muted text-orange-800 dark:text-orange-300 font-medium"
+  >
+    Tier I dishes never burn. At 30% Cooking, Tier II dishes are guaranteed too.
+  </ProfessionHeader>
+  <section id="how-it-works" class="space-y-4">
+    <h2 class="text-xl font-semibold">Cooking at an oven</h2>
+    <GuideColumns>
+      <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
+      <p>
+        Leave room in your inventory for the finished dish. If it burns, you
+        lose all the ingredients.
+      </p>
+      <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
+      <p>
+        You can have a food buff and a drink buff at the same time. Eating a
+        second dish in the same category replaces the first buff.
+      </p>
+      <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking,NearActivity; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
+      <p>
+        For a <a
+          class="reference-link"
+          href="/mechanics/regional-events#invasions"
         >
-          Crafting
-        </span>
-      </div>
-      <p class="text-muted-foreground mt-1">{data.profession.description}</p>
-
-      <div class="flex items-center gap-4 mt-3 text-muted-foreground">
-        <span>Max. Level: {data.profession.max_level}%</span>
-        {#if data.profession.achievement_id}
-          <AchievementLink
-            achievementId={data.profession.achievement_id}
-            achievementName={data.profession.achievement_name}
-          />
-        {/if}
-      </div>
-    </div>
-  </div>
-
-  <section id="how-it-works" class="rounded-lg border p-5 space-y-3">
-    <h2 class="text-xl font-semibold">How Cooking Works</h2>
-    <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
-    <p class="text-muted-foreground">
-      <span class="block">Baking needs room for the food.</span>
-      <span class="block">
-        You spend ingredients before you know whether baking succeeds.
-      </span>
-      <span class="block">
-        A failed bake shows burned food in the oven, but gives you no food.
-      </span>
-    </p>
-    <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
-    <p class="text-muted-foreground">
-      Eating food replaces an active food buff in the same category instead of
-      stacking with it.
-    </p>
-    <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
-    <p class="text-muted-foreground">
-      Cooking one of a city's listed dishes at an oven there counts toward that
-      city's
-      <a href="/mechanics/regional-events#invasions" class="reference-link">
-        cooking request
-      </a> while that regional event runs.
-    </p>
+          city cooking request
+        </a>, bake a listed dish in the requesting city. Stay within 2.5 yd of
+        the oven.
+      </p>
+    </GuideColumns>
   </section>
 
-  <!-- Station Locations -->
+  <RecipeBook book={data.book} kind="cooking" />
   {#if data.locations.length > 0}
-    <section class="space-y-4">
-      <h2 class="text-xl font-semibold flex items-center gap-2">
-        <MapPin class="h-5 w-5 text-emerald-500" />
-        Cooking Oven Locations ({formatNumber(data.locations.length)})
-      </h2>
-      <div class="rounded-lg border overflow-x-auto">
+    <details class="border-t" id="locations">
+      <summary class="cursor-pointer py-4 text-lg font-semibold">
+        Cooking ovens ({formatNumber(data.locations.length)})
+      </summary><ScrollRegion label="Cooking ovens">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -207,253 +95,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
-    </section>
+      </ScrollRegion>
+    </details>
   {/if}
-
-  <!-- Calculator -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <CalculatorIcon class="h-5 w-5 text-cyan-500" />
-      Calculator
-    </h2>
-    <div
-      class="rounded-lg border p-3 flex flex-wrap items-center gap-x-6 gap-y-2"
-    >
-      <div class="flex items-center gap-3">
-        <label for="skill-slider" class="shrink-0">Cooking Skill:</label>
-        <input
-          id="skill-slider"
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          bind:value={skillLevel}
-          class="w-32 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-        />
-        <span class="font-mono w-12">{skillLevel}%</span>
-      </div>
-      <div class="flex items-center gap-2 text-muted-foreground">
-        <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground">
-          {cookingSkillGainChancePercent(skillLevel).toFixed(0)}%
-        </span>
-        <span class="text-sm">(per success)</span>
-      </div>
-    </div>
-    <div class="rounded-lg border overflow-x-auto">
-      <div
-        class="grid whitespace-nowrap"
-        style="grid-template-columns: repeat(5, 1fr);"
-      >
-        <div class="bg-muted/50 p-3 font-medium">Tier</div>
-        <div class="bg-muted/50 p-3 font-medium">Success</div>
-        <div class="bg-muted/50 p-3 font-medium">Skill Gain</div>
-        <div class="bg-muted/50 p-3 font-medium text-right">XP</div>
-        <div class="bg-muted/50 p-3 font-medium text-right">Recipes</div>
-        {#each [0, 1, 2, 3, 4] as tier (tier)}
-          {@const successChance = cookingSuccessPercent(tier, skillLevel, true)}
-          {@const skillGain = cookingSkillGainRange(tier, skillLevel, true)}
-          {@const recipeCount = recipeCountMap.get(tier) ?? 0}
-          {@const xp = xpByTierMap.get(tier)}
-          <div class="p-3 font-medium border-t">{romanNumerals[tier]}</div>
-          <div class="p-3 border-t">
-            {#if successChance === 0}
-              <span class="text-muted-foreground">—</span>
-            {:else}
-              <span class="font-mono {getSuccessChanceColor(successChance)}">
-                {successChance.toFixed(0)}%
-              </span>
-            {/if}
-          </div>
-          <div class="p-3 border-t">
-            {#if skillGain}
-              <span class="font-mono">
-                {formatRange(
-                  `${skillGain.min.toFixed(2)}%`,
-                  `${skillGain.max.toFixed(2)}%`,
-                )}
-              </span>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
-          </div>
-          <div class="p-3 text-right border-t">
-            {#if xp}
-              <MechanicsLink section="experience">
-                {formatNumber(xp)}
-              </MechanicsLink>
-            {:else}
-              <span class="text-muted-foreground">—</span>
-            {/if}
-          </div>
-          <div class="p-3 text-right border-t">{formatNumber(recipeCount)}</div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- Recipes Table -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <FlaskConical class="h-5 w-5 text-purple-500" />
-      Recipes ({recipeCountLabel})
-    </h2>
-    <div class="flex flex-wrap items-center gap-3">
-      <Input
-        type="search"
-        placeholder="Filter by name…"
-        bind:value={nameFilter}
-        class="max-w-xs"
-      />
-      {#if tiersPresent.length > 1}
-        <div class="flex flex-wrap items-center gap-1">
-          {#each tiersPresent as tier (tier)}
-            <button
-              type="button"
-              onclick={() => toggleTier(tier)}
-              aria-pressed={tierFilter.has(tier)}
-              class="rounded px-2 py-1 text-sm font-medium transition-colors {tierFilter.has(
-                tier,
-              )
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted/50 hover:bg-muted'}"
-            >
-              Tier {romanNumerals[tier] ?? tier}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </div>
-    <ScrollRegion label="Cooking recipes" class="rounded-lg border">
-      <div
-        class="grid whitespace-nowrap"
-        style="grid-template-columns: 1fr 2fr 4fr 1fr 2fr;"
-      >
-        <div class="bg-muted/50 p-3 font-medium">Tier</div>
-        <div class="bg-muted/50 p-3 font-medium">Output</div>
-        <div class="bg-muted/50 p-3 font-medium">Ingredients</div>
-        <div class="bg-muted/50 p-3 font-medium">Success</div>
-        <div class="bg-muted/50 p-3 font-medium">Skill Gain</div>
-        {#each filteredRecipes as recipe (recipe.id)}
-          {@const isFood = recipe.result_item_type === "food"}
-          {@const successChance = cookingSuccessPercent(
-            recipe.result_quality,
-            skillLevel,
-            isFood,
-          )}
-          {@const skillGain = cookingSkillGainRange(
-            recipe.result_quality,
-            skillLevel,
-            isFood,
-          )}
-          {@const isExpanded = expandedRecipes.has(recipe.id)}
-          {@const canExpand = hasIngredients(recipe)}
-          <div class="contents" use:disclosureRow>
-            <div
-              class="p-3 border-t font-medium"
-              class:cursor-pointer={canExpand}
-            >
-              <div class="flex items-center gap-1">
-                {#if canExpand}
-                  <button
-                    type="button"
-                    data-disclosure
-                    onclick={() => toggleRecipe(recipe.id)}
-                    class="grid size-8 place-items-center rounded hover:bg-muted transition-colors"
-                    aria-label="{recipe.result_item_name} ingredients"
-                    aria-expanded={isExpanded}
-                  >
-                    {#if isExpanded}
-                      <ChevronDown class="h-4 w-4 text-muted-foreground" />
-                    {:else}
-                      <ChevronRight class="h-4 w-4 text-muted-foreground" />
-                    {/if}
-                  </button>
-                {:else}
-                  <span class="w-8"></span>
-                {/if}
-                {romanNumerals[recipe.result_quality] ?? recipe.result_quality}
-              </div>
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              <ItemLink
-                variant="reference"
-                fallback={Package}
-                itemId={recipe.result_item_id}
-                itemName={recipe.result_item_name}
-                tooltipHtml={recipe.result_tooltip_html}
-                imageAvailable={recipe.obtainabilityTree.visual_public_path}
-                quality={recipe.obtainabilityTree.quality}
-              />
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if recipe.obtainabilityTree.recipe?.materials}
-                <div class="flex gap-3">
-                  {#each recipe.obtainabilityTree.recipe.materials as mat (mat.item_id)}
-                    <span class="inline-flex items-center gap-1">
-                      <ItemLink
-                        variant="reference"
-                        fallback={Package}
-                        itemId={mat.item_id}
-                        itemName={mat.item_name}
-                        tooltipHtml={mat.tooltip_html}
-                        imageAvailable={mat.visual_public_path}
-                        quality={mat.quality}
-                      />
-                      <span class="text-muted-foreground">
-                        ×{formatNumber(mat.amount)}
-                      </span>
-                    </span>
-                  {/each}
-                </div>
-              {:else}
-                <span class="text-muted-foreground">—</span>
-              {/if}
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if successChance === 0}
-                <span class="text-muted-foreground">—</span>
-              {:else}
-                <span class="font-mono {getSuccessChanceColor(successChance)}">
-                  {successChance.toFixed(0)}%
-                </span>
-              {/if}
-            </div>
-            <div class="p-3 border-t" class:cursor-pointer={canExpand}>
-              {#if skillGain}
-                <span class="font-mono">
-                  {formatRange(
-                    `${skillGain.min.toFixed(2)}%`,
-                    `${skillGain.max.toFixed(2)}%`,
-                  )}
-                </span>
-              {:else}
-                <span class="text-muted-foreground">—</span>
-              {/if}
-            </div>
-          </div>
-          {#if isExpanded && canExpand}
-            <div class="bg-muted/20 p-4" style="grid-column: 1 / -1;">
-              <div class="text-muted-foreground mb-2">
-                How to Obtain Ingredients:
-              </div>
-              <div class="bg-background rounded-md p-3 border overflow-x-auto">
-                <ObtainabilityTree
-                  node={recipe.obtainabilityTree}
-                  defaultExpanded={true}
-                  hideRootLink={true}
-                />
-              </div>
-            </div>
-          {/if}
-        {/each}
-        {#if filteredRecipes.length === 0}
-          <div class="text-muted-foreground p-3" style="grid-column: 1 / -1;">
-            No recipes match your filters.
-          </div>
-        {/if}
-      </div>
-    </ScrollRegion>
-  </section>
-</div>
+</ProfessionGuide>

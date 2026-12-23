@@ -1,3 +1,4 @@
+import { huntingDropChance } from "../calculation/hunting";
 import ruleData from "./rules-data.json";
 import { calculateBossLootChance } from "../calculation/boss-loot";
 import { calculateChestRewards } from "../calculation/chest-rewards";
@@ -724,6 +725,12 @@ export function calculateMethodProbabilities(
     const poolId = String(detail.loot_pool_id),
       entries = index.entries.get(poolId) ?? [];
     const isBoss = !!detail.is_boss;
+    const entryChance = (entry: PoolEntry) =>
+      huntingDropChance(
+        entry.probability,
+        entry.quality,
+        detail.is_hunt ? (assumptions.huntingFraction ?? 0) : 0,
+      );
     const usesFatecharm =
       typeof detail.fatecharm_item_id === "string" && assumptions.fatecharm;
     const drops = entries.map((entry) => ({
@@ -781,12 +788,7 @@ export function calculateMethodProbabilities(
                 (index.entries.get(entry.child_pool_id!)?.length ?? 1)
               : Number(entry.item_id === itemId);
           // Monster.OnDeath applies Hunting only to quality-positive hunt entries.
-          const raw =
-            entry.probability +
-            (detail.is_hunt && Number(entry.quality) > 0
-              ? (assumptions.huntingFraction ?? 0) / 2
-              : 0);
-          miss *= 1 - Math.min(1, raw) * contribution;
+          miss *= 1 - entryChance(entry) * contribution;
         }
         chance = 1 - miss;
       }
@@ -818,12 +820,7 @@ export function calculateMethodProbabilities(
       } else {
         let miss = 1;
         for (const entry of members) {
-          const raw =
-            entry.probability +
-            (detail.is_hunt && Number(entry.quality) > 0
-              ? (assumptions.huntingFraction ?? 0) / 2
-              : 0);
-          miss *= 1 - Math.min(1, raw);
+          miss *= 1 - entryChance(entry);
         }
         chance = 1 - miss;
       }

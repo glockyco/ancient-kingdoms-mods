@@ -11,12 +11,12 @@ Every profession inventory SHALL include all of its rows and completion facts in
 #### Scenario: Slayer without JavaScript
 
 - **WHEN** a player loads `/professions/slayer` without JavaScript
-- **THEN** all 143 targets, including targets after row 20, and the full mastery explanation are available
+- **THEN** every target in the current export, including targets after row 20, and the full mastery explanation are available
 
 #### Scenario: Slayer with JavaScript
 
 - **WHEN** a player loads Slayer with JavaScript
-- **THEN** the initial table can display 20 rows and its filters can reach all 143 targets
+- **THEN** the initial table can display 20 rows and its filters can reach every target in the current export
 
 ### Requirement: Fishing presents the action without dashboard framing
 
@@ -95,11 +95,17 @@ Herbalism SHALL show variable yields and material consumers.
 - THEN variable yields and material consumers appear
 
 ### Requirement: Hunter explains discovery and drops
-Hunter SHALL explain discovery and quality drops.
+Hunter SHALL explain discovery, credit and the per-kill drops for each hunt target at the selected Hunting skill. Preserve zone, level, skill gains and map access.
 
 #### Scenario: Hunter inventory
 - WHEN a player reads Hunter
-- THEN discovery and quality drops are explained
+- THEN the initial HTML shows named drops and baseline chances for all targets, including unaffected items
+- AND the explanation distinguishes hunting credit, skill gains and independent item chances
+
+#### Scenario: Compare two hunting grounds
+- WHEN the player adjusts Hunting and resets it
+- THEN affected chances follow the shared acquisition rule and reset to baseline while Common items stay fixed
+- AND different loot at overlapping levels in one zone remains distinguishable with a location for each mapped variant
 
 ### Requirement: Scroll Mastery distinguishes scroll and repair inventories
 Scroll Mastery SHALL distinguish craftable and non-craftable scrolls and repair kits.
@@ -175,3 +181,39 @@ The Combat and Inventory mechanics pages SHALL convey ordered combat steps and s
 
 - **WHEN** a player opens Combat
 - **THEN** the damage pipeline reads as an ordered sequence and formulas have clear categories
+
+### Requirement: Find a fish
+
+The compendium SHALL help players find a fish using verified current data.
+
+#### Scenario: Find a fish in context
+
+- **WHEN** a player wants to find a fish
+- **THEN** compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements.
+
+### Requirement: Find a gem
+
+The compendium SHALL help players find a gem using verified current data.
+
+#### Scenario: Find a gem in context
+
+- **WHEN** a player wants to find a gem
+- **THEN** show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe.
+
+### Requirement: Gather a quantity
+
+The compendium SHALL help players gather a quantity using verified current data.
+
+#### Scenario: Gather a quantity in context
+
+- **WHEN** a player wants to gather a quantity
+- **THEN** show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options.
+
+### Requirement: Reuse gathering inputs
+
+The compendium SHALL help players reuse gathering inputs using verified current data.
+
+#### Scenario: Reuse gathering inputs in context
+
+- **WHEN** a player wants to reuse gathering inputs
+- **THEN** offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable.

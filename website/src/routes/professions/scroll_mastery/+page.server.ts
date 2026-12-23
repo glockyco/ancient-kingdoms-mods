@@ -1,3 +1,7 @@
+import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
+import { useEffect } from "#lib/server/recipe-book.ts";
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import type { ObtainabilityNode } from "#lib/types/recipes.ts";
@@ -23,6 +27,8 @@ interface ScrollEffect {
 }
 
 interface ScribingRecipe extends ScrollEffect {
+  stations: string[];
+  homes: string[];
   recipe_id: string;
   obtainabilityTree: ObtainabilityNode;
 }
@@ -35,23 +41,13 @@ interface StationLocation {
 }
 
 interface ScrollMasteryPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   recipes: ScribingRecipe[];
+  other: ScrollEffect[];
+  repairs: { id: string; name: string; effect: string | null }[];
+  items: ReturnType<typeof getItemLinkData>;
   locations: StationLocation[];
-  stats: {
-    craftable_scroll_count: number;
-    scaling_scroll_count: number;
-    fixed_rank_scroll_count: number;
-    scribing_table_count: number;
-  };
+  homeNames: Record<string, string>;
 }
 
 interface RawScrollEffect {
@@ -196,22 +192,10 @@ export const load: PageServerLoad =
   async (): Promise<ScrollMasteryPageData> => {
     const db = getDb();
 
-    const profession = db
-      .prepare(
-        `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'scroll_mastery'
-  `,
-      )
-      .get() as ScrollMasteryPageData["profession"];
+    const profession = await readProfession(
+      acquisitionQuery(db),
+      "scroll_mastery",
+    );
 
     const rawScrollEffects = db
       .prepare(
@@ -272,6 +256,12 @@ export const load: PageServerLoad =
         recipes.push({
           ...toScrollEffect(row),
           recipe_id: definition.method_id,
+          stations: definition.providers.map((station) => station.id),
+          homes: [
+            ...new Set(
+              definition.method.homeProviders.map((p) => p.structure_item_id),
+            ),
+          ],
           obtainabilityTree: await buildRecipeObtainabilityTree(db, definition),
         });
       }
@@ -290,19 +280,37 @@ export const load: PageServerLoad =
       )
       .all() as StationLocation[];
 
+    const other = rawScrollEffects
+      .filter((row) => !row.recipe_id)
+      .map(toScrollEffect);
+    const repairs = db
+      .prepare(
+        "SELECT id,name FROM items WHERE is_repair_kit=1 ORDER BY quality,name",
+      )
+      .all() as { id: string; name: string }[];
+    const items = getItemLinkData(db, [
+      ...rawScrollEffects.map((row) => row.item_id),
+      ...repairs.map((row) => row.id),
+      ...recipes.flatMap((row) => row.homes),
+    ]);
     return {
       profession,
+      items,
+      other,
+      repairs: repairs.map((row) => ({
+        ...row,
+        effect: useEffect(items[row.id].tooltipHtml),
+      })),
       recipes,
       locations,
-      stats: {
-        craftable_scroll_count: recipes.length,
-        scaling_scroll_count: recipes.filter(
-          (recipe) => recipe.skill_max_level > 1,
-        ).length,
-        fixed_rank_scroll_count: recipes.filter(
-          (recipe) => recipe.skill_max_level <= 1,
-        ).length,
-        scribing_table_count: locations.length,
-      },
+      homeNames: Object.fromEntries(
+        (
+          db
+            .prepare(
+              "SELECT DISTINCT i.id,i.name FROM items i JOIN acquisition_home_providers p ON p.structure_item_id=i.id",
+            )
+            .all() as { id: string; name: string }[]
+        ).map((row) => [row.id, row.name]),
+      ),
     };
   };

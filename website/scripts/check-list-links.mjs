@@ -17,7 +17,9 @@ export async function checkCraftedLinks(page) {
     ["pack_100_arrows", null, ["pack_100_arrows"]],
   ]) {
     await page.goto("/items/" + item);
-    const header = page.locator("h1").locator("..");
+    const header = page
+      .locator("main header")
+      .filter({ has: page.locator("h1") });
     const links = header.locator('a[href^="/professions/"]');
     assert.deepEqual(
       await links.evaluateAll((nodes) => nodes.map((link) => link.pathname)),

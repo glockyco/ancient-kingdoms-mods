@@ -441,10 +441,10 @@
     </h2>
     <!-- Source: server-scripts/AugmentUpgradeItem.cs:TryUpgrade,TryUpgradeSocketed,GetTargetAugment; PlayerInventory.cs:GetAugmentUpgradeEquipment — a catalyst raises a loose augment, used up with it, or the augment socketed in gear in the bags, worn by the player or worn by an active mercenary, which improves in place. -->
     <p class="text-muted-foreground">
-      Adventurer merchants sell the {data.catalyst.item.name} for the reward. It raises
-      one augment by one quality, either a loose one or one socketed in gear you or
-      an active mercenary carry. Each step uses up its own catalyst, and a loose augment
-      is used up too.
+      Trade your reward to an adventurer merchant for a {data.catalyst.item
+        .name}. Each catalyst upgrades one augment by one quality tier. You can
+      upgrade a loose augment or leave it socketed in gear in your bags, on your
+      character or on an active mercenary.
     </p>
     <UpgradeChain
       catalyst={data.catalyst.item}

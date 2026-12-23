@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { lootRelation, dropChance, sourceColumns } from "./drop-relations.ts";
+import {
+  repeatedDrop,
+  lootRelation,
+  dropChance,
+  sourceColumns,
+} from "./drop-relations.ts";
 
 test("both directions sort on per-kill probability and distinguish zero from unknown", () => {
   expect(dropChance({ rate: null })).toBeNull();
@@ -36,4 +41,13 @@ test("loot columns reflect actual notes, bestiary status and accessible Fatechar
     "rate",
     "quality",
   ]);
+});
+
+test("repeated drops preserve small chances and reject invalid trials", () => {
+  expect(repeatedDrop(0.1, 2)).toBeCloseTo(0.19);
+  expect(repeatedDrop(1e-18, 100)).toBeCloseTo(1e-16, 20);
+  expect(repeatedDrop(1, 1)).toBe(1);
+  expect(repeatedDrop(0, 5)).toBe(0);
+  expect(repeatedDrop(0.1, 1.5)).toBeNull();
+  expect(repeatedDrop(1.1, 1)).toBeNull();
 });

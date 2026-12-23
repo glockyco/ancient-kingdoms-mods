@@ -1,3 +1,4 @@
+import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import type Database from "better-sqlite3";
 import type {
   AcquisitionModel,
@@ -193,6 +194,15 @@ function monsterRow(
     seasons: projectMethodSeasons(model, method),
     zones: methodZones(model, method),
   };
+  if (detail.is_hunt && !detail.is_boss) {
+    const grounds = huntGrounds(model, method);
+    row.hunt = {
+      placement: grounds.find((g) => g.placement)?.placement ?? null,
+      boosted: (
+        model.entriesByPool.get(String(detail.loot_pool_id)) ?? []
+      ).some((e) => e.item_id === itemId && Number(e.quality) > 0),
+    };
+  }
   if (levels.length) {
     row.monster_level_min = Math.min(...levels);
     row.monster_level_max = Math.max(...levels);
@@ -318,6 +328,17 @@ export function itemSourcesFromModel(
               itemId,
             ) ?? undefined;
       } else if (targetChance !== null) row.drop_rate = targetChance;
+      // Source: server-scripts/Monster.cs:OnDeath — normal drops roll independently per eligible kill.
+      if (
+        targetChance !== null &&
+        !row.is_boss &&
+        !row.hunt &&
+        !row.seasons.length &&
+        !method.probabilityFactors.length &&
+        targetChance > 0 &&
+        targetChance <= 1
+      )
+        row.repeatableChance = targetChance;
       result.monsters.push(row);
     } else if (method.kind === "vendor" && seasons.length) {
       const currency = inputs.find((input) => input.resource_kind === "item");
@@ -380,19 +401,41 @@ export function itemSourcesFromModel(
     ) {
       const quest = sourceEntity(model, "quests", detail.quest_id);
       if (!quest) continue;
-      const classes =
-        model.rows.facts.quest_reward_slots
-          ?.filter(
-            (slot) =>
-              slot.quest_id === quest.id &&
-              slot.item_id === itemId &&
-              slot.slot_kind === "class",
-          )
-          .map((slot) =>
-            slot.class_withheld ? "redacted class" : String(slot.class_id),
-          ) ?? [];
+      // Bonus ammunition inherits the bow's reward slot. Multiple classes can
+      // receive the same item, so their quantities are alternatives.
+      const outputs = method.outputs.filter((row) => row.item_id === itemId);
+      const slots = new Set(outputs.map((row) => row.condition_slot));
+      const rewardClasses =
+        method.kind === "quest_complete"
+          ? (model.rows.facts.quest_reward_slots ?? [])
+              .filter(
+                (slot) =>
+                  slot.quest_id === quest.id &&
+                  slot.slot_kind === "class" &&
+                  slots.has(Number(slot.ordinal)),
+              )
+              .map((slot) =>
+                slot.class_withheld ? "redacted class" : String(slot.class_id),
+              )
+          : [];
+      const classes = rewardClasses.length
+        ? rewardClasses
+        : (model.rows.facts.quest_class_requirements ?? [])
+            .filter((row) => row.quest_id === quest.id)
+            .map((row) =>
+              row.withheld ? "redacted class" : String(row.class_id),
+            );
       result.quests.push({
         item_id: itemId,
+        amount:
+          output &&
+          outputs.every(
+            (row) =>
+              row.amount_min === output.amount_min &&
+              row.amount_max === output.amount_min,
+          )
+            ? output.amount_min
+            : null,
         quest_id: quest.id,
         quest_name: str(quest, "name"),
         quest_level_required: num(quest, "level_required"),

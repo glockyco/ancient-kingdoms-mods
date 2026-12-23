@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
@@ -11,43 +13,22 @@ interface ExploringArea {
   is_dungeon: boolean;
   level_min: number | null;
   level_max: number | null;
-  discovery_exp: number | null;
+  discovery_exp: number;
+  bounds_min_x: number | null;
+  bounds_max_x: number | null;
+  bounds_min_y: number | null;
+  bounds_max_y: number | null;
 }
 
 interface ExploringPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    tracking_type: string;
-    tracking_denominator: number | null;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   areas: ExploringArea[];
 }
 
-export const load: PageServerLoad = (): ExploringPageData => {
+export const load: PageServerLoad = async (): Promise<ExploringPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      tracking_type,
-      tracking_denominator,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'exploring'
-  `,
-    )
-    .get() as ExploringPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "exploring");
 
   const areas = db
     .prepare(
@@ -76,7 +57,7 @@ export const load: PageServerLoad = (): ExploringPageData => {
          JOIN monsters m ON m.id = ms.monster_id
          WHERE ms.zone_id = z.id)
       ) as level_max,
-      zt.discovery_exp
+zt.bounds_min_x,zt.bounds_max_x,zt.bounds_min_y,zt.bounds_max_y,zt.discovery_exp
     FROM zone_triggers zt
     JOIN zones z ON zt.zone_id = z.zone_id
     ORDER BY z.name, zt.name
@@ -84,5 +65,9 @@ export const load: PageServerLoad = (): ExploringPageData => {
     )
     .all() as ExploringArea[];
 
+  if (areas.length !== profession.tracking_denominator)
+    throw new Error(
+      "Exploring area count differs from the tracking denominator",
+    );
   return { profession, areas };
 };

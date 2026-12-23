@@ -5,6 +5,7 @@
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
+  import ProfessionIcon from "#lib/components/professions/ProfessionIcon.svelte";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   // Category icons
   import Hammer from "@lucide/svelte/icons/hammer";
@@ -28,6 +29,21 @@
 
   let { data } = $props();
 
+  const descriptions: Record<string, string> = {
+    fishing: "Catch fish for cooking and alchemy.",
+    herbalism: "Gather herbs for potions and meals.",
+    mining: "Mine ore for crafting, with a chance to find gems.",
+    radiant_seeker: "Collect Radiant Sparks for a chance at Radiant Aether.",
+    alchemy: "Brew potions and elixirs for healing, buffs and resistances.",
+    cooking: "Cook meals that grant temporary buffs.",
+    scroll_mastery: "Craft scrolls and cast the spells they contain.",
+    adventuring: "Earn Adventure Essence and runes from Adventurer quests.",
+    hunter: "Improve your chances of finding better cuts of meat.",
+    slayer: "Take less damage from bosses and elites as Slayer improves.",
+    exploring: "Earn XP by discovering cities, wilderness areas and dungeons.",
+    lore_keeping: "Read books to permanently raise your attributes.",
+    treasure_hunter: "Dig up buried treasure for a chance at relics.",
+  };
   const collectionNode = $derived(
     buildCollectionPage({
       path: "/professions",
@@ -186,7 +202,7 @@
 
 <JsonLd node={collectionNode} />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[{ label: "Home", href: "/" }, { label: "Professions" }]}
   />
@@ -211,24 +227,30 @@
           {config.label}
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {#each professions as profession (profession.id)}
             {@const iconConfig = getProfessionIcon(profession.id)}
             <a href="/professions/{profession.id}" class="block group">
               <Card.Root
-                class="h-full transition-colors hover:bg-muted/50 bg-muted/30"
+                class="h-full flex flex-col justify-between transition-colors hover:bg-muted/50 bg-muted/30"
               >
                 <Card.Header>
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg {iconConfig.bgColor}">
-                      <iconConfig.icon class="h-6 w-6 {iconConfig.color}" />
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="inline-flex p-2 rounded-lg {iconConfig.bgColor}"
+                    >
+                      <ProfessionIcon
+                        {profession}
+                        fallback={iconConfig.icon}
+                        color={iconConfig.color}
+                      />
                     </div>
                     <div>
                       <Card.Title class="group-hover:underline">
                         {profession.name}
                       </Card.Title>
                       <Card.Description>
-                        {profession.description}
+                        {descriptions[profession.id] ?? profession.description}
                       </Card.Description>
                     </div>
                   </div>
@@ -240,7 +262,7 @@
                     {#if profession.tracking_type === "count_based" && profession.tracking_denominator}
                       {formatNumber(profession.tracking_denominator)}
                       {profession.id === "lore_keeping"
-                        ? "books to collect"
+                        ? "books to read"
                         : "areas to discover"}
                     {:else}
                       {profession.achievement_name ?? "Mastery"} at {profession.max_level}%

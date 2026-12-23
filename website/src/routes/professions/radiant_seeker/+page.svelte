@@ -1,10 +1,15 @@
 <script lang="ts">
+  import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
-  import { formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber, formatPercent } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
+  import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import {
@@ -21,10 +26,10 @@
 
   const mechanics = PROFESSION_MECHANICS.radiant_seeker;
   const sections = [
-    { id: "how-it-works", label: "How Radiant Sparks Work" },
-    { id: "chance", label: "Aether Chance" },
-    { id: "locations", label: "Spark Locations" },
-    { id: "combat", label: "Radiant Aether in Combat" },
+    { id: "how-it-works", label: "Gathering sparks" },
+    { id: "chance", label: "Aether chance" },
+    { id: "locations", label: "Spark locations" },
+    { id: "combat", label: "Aether in combat" },
   ];
 
   let skillLevel = $state(mechanics.startingBonus.percent);
@@ -56,15 +61,7 @@
   path="/professions/radiant_seeker"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Professions", href: "/professions" },
-      { label: data.profession.name },
-    ]}
-  />
-
+<ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
     icon={Sparkles}
@@ -81,57 +78,42 @@
         quality={data.resource.reward_quality}
         tooltipHtml={data.resource.reward_tooltip_html}
         imageAvailable={data.resource.reward_visual_public_path}
-      />.
-      <strong class="font-semibold text-foreground">
-        Your Aether chance increases from 5% at 0 skill to 25% at 100.
-      </strong>
+      />. Your Aether chance increases from 5% at 0 skill to 25% at 100.
     </p>
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How Radiant Sparks Work</h2>
-    <ol class="divide-y divide-border">
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3 first:pt-0">
-        <span class="text-sm tabular-nums text-muted-foreground">1</span>
-        <div>
-          <p class="font-medium">Find a Radiant Spark.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            The world has {formatNumber(data.resource.node_count)} sparks in {formatNumber(
-              data.resource.zones.length,
-            )}
-            zones. You do not need a tool.
-          </p>
-        </div>
-      </li>
+    <h2 class="text-xl font-semibold">Gathering sparks</h2>
+    <GuideColumns ordered>
+      <GatheringStep title="Find a Radiant Spark">
+        <p>
+          The world has {formatNumber(data.resource.node_count)} sparks in {formatNumber(
+            data.resource.zones.length,
+          )}
+          zones. You do not need a tool.
+        </p>
+      </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">2</span>
-        <div>
-          <p class="font-medium">Gather the spark.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            A spark has no success check. Each gather gives {data.resource
-              .gathering_exp}
-            experience and can increase Radiant Seeker.
-          </p>
-        </div>
-      </li>
+      <GatheringStep title="Gather the spark">
+        <p>
+          A spark has no success check. Each gather gives {data.resource
+            .gathering_exp}
+          experience and can increase Radiant Seeker.
+        </p>
+      </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
       <!-- Source: server-scripts/GatherItem.cs:Update -->
-      <li class="grid grid-cols-[1.5rem_1fr] gap-3 py-3">
-        <span class="text-sm tabular-nums text-muted-foreground">3</span>
-        <div>
-          <p class="font-medium">See whether you find Radiant Aether.</p>
-          <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Each spark has a 5% to 25% chance to give Radiant Aether, depending
-            on your Radiant Seeker skill. The spark returns after a random
-            {formatNumber(mechanics.respawnSeconds[0])} to {formatNumber(
-              mechanics.respawnSeconds[1],
-            )}
-            seconds (1 minute 40 seconds to 1 hour).
-          </p>
-        </div>
-      </li>
-    </ol>
+      <GatheringStep title="See whether you find Radiant Aether">
+        <p>
+          Each spark has a 5% to 25% chance to give Radiant Aether, depending on
+          your Radiant Seeker skill. The spark returns after a random
+          {formatNumber(mechanics.respawnSeconds[0])} to {formatNumber(
+            mechanics.respawnSeconds[1],
+          )}
+          seconds (1 minute 40 seconds to 1 hour).
+        </p>
+      </GatheringStep>
+    </GuideColumns>
     <!-- Source: server-scripts/ScriptableItem.cs:23-31 — sellPrice, sellable, and tradable are separate item fields. -->
     <!-- Source: exported-data/items.json — radiant_aether has sell_price 15 and tradable false. -->
     <p class="text-muted-foreground">
@@ -141,33 +123,35 @@
   </section>
 
   <section id="chance" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether Chance</h2>
+    <h2 class="text-xl font-semibold">Aether chance</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Seeker increases the chance that a spark gives you Radiant Aether.
       You can gather sparks at any Radiant Seeker skill.
     </p>
 
-    <div class="space-y-5 rounded-lg border p-4 md:p-5">
-      <div class="flex flex-wrap items-baseline gap-3">
-        <label
-          for="radiant-skill"
-          class="text-sm uppercase tracking-wider text-muted-foreground"
-        >
-          Radiant Seeker Skill
-        </label>
-        <input
+    <ProfessionCalculator
+      title="Spark gathering"
+      reset={() => (skillLevel = mechanics.startingBonus.percent)}
+    >
+      {#snippet controls()}
+        <SkillControl
           id="radiant-skill"
-          type="range"
-          min="0"
-          max={mechanics.capPercent}
+          label="Radiant Seeker skill"
           bind:value={skillLevel}
-          class="w-44 accent-yellow-500"
+          max={mechanics.capPercent}
         />
-        <output class="w-14 text-lg font-semibold tabular-nums">
-          {skillLevel}%
-        </output>
-      </div>
-
+        <!-- Source: server-scripts/Database.cs:CharacterCreate -->
+        <p class="text-pretty text-sm text-muted-foreground">
+          Fire Goblins start with {mechanics.startingBonus.percent}% Radiant
+          Seeker. Every other race starts at 0%.
+        </p>
+      {/snippet}
+      <CalculatorResults
+        label="Aether chance"
+        value={(aetherChance * 100).toFixed(1) + "%"}
+        secondaryLabel="Skill gain chance"
+        secondaryValue={formatPercent(gainChance, { decimals: 1 })}
+      />
       <MasteryCurve
         series={curveSeries}
         {skillLevel}
@@ -177,33 +161,17 @@
         yTicks={[0, 0.1, 0.2, 0.3]}
       />
 
-      <p class="text-pretty text-sm text-muted-foreground">
-        At {skillLevel}% skill, each spark has a
-        <strong class="font-semibold text-foreground">
-          {(aetherChance * 100).toFixed(1)}% chance
-        </strong>
-        to give Radiant Aether.
-        {#if skillLevel < mechanics.capPercent}
-          The chance to add 0.10% to 0.30% Radiant Seeker skill from a spark is {(
-            gainChance * 100
-          ).toFixed(0)}%.
-        {:else}
-          Your Radiant Seeker skill is at the cap.
-        {/if}
+      <p class="mt-4 text-sm leading-relaxed">
+        {#if skillLevel < mechanics.capPercent}Each skill gain adds 0.10% to
+          0.30% Radiant Seeker.{:else}Your Radiant Seeker skill is at the cap.{/if}
       </p>
-
-      <!-- Source: server-scripts/Database.cs:CharacterCreate -->
-      <p class="text-pretty text-sm text-muted-foreground">
-        Fire Goblins start with {mechanics.startingBonus.percent}% Radiant
-        Seeker. Every other race starts at 0%.
-      </p>
-    </div>
+    </ProfessionCalculator>
   </section>
 
   <section id="locations" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-semibold">Spark Locations</h2>
+        <h2 class="text-xl font-semibold">Spark locations</h2>
         <p class="mt-1 text-sm text-muted-foreground">
           {formatNumber(data.resource.node_count)} Radiant Sparks across {formatNumber(
             data.resource.zones.length,
@@ -237,7 +205,7 @@
   </section>
 
   <section id="combat" class="space-y-4">
-    <h2 class="text-xl font-semibold">Radiant Aether in Combat</h2>
+    <h2 class="text-xl font-semibold">Aether in combat</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Aether can activate automatically in three combat situations. Each
       activation consumes one Aether.
@@ -350,4 +318,4 @@
       </div>
     </div>
   </section>
-</div>
+</ProfessionGuide>

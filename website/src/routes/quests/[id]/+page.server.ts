@@ -46,6 +46,7 @@ export const load: PageServerLoad = async ({
   params,
 }): Promise<
   QuestDetailPageData & {
+    preparation: ReturnType<typeof chainSupplies>;
     nameContext?: string;
     npcImagePaths: Record<string, string | null>;
     monsterImagePaths: Record<string, string | null>;
@@ -564,7 +565,9 @@ export const load: PageServerLoad = async ({
     objectives,
   );
 
+  const preparation = chainSupplies(db, chainGraph, params.id);
   const itemIconPaths = getItemIconPaths(db, [
+    ...preparation.items.map((item) => item.id),
     ...rewards.items.flatMap((item) => (item.withheld ? [] : [item.item_id])),
     ...publishedItems([
       ...gatherItems,
@@ -608,6 +611,7 @@ export const load: PageServerLoad = async ({
     adventurerNpcs: quest.is_adventurer_quest ? startNpcs : [],
     reputationRewards,
     chainGraph,
+    preparation,
     predecessors,
     successors,
     killTargets,
@@ -875,4 +879,54 @@ function buildQuestChainGraph(
     currentDepth: currentQuestDepth,
     maxDepth,
   };
+}
+
+// Follow only the single continuation. Forks, joins and undisclosed prerequisites
+// must never produce a combined shopping list.
+function chainSupplies(
+  db: ReturnType<typeof getDb>,
+  graph: QuestChainGraph | null,
+  id: string,
+) {
+  const path = [id];
+  let branch = false;
+  if (graph) {
+    while (path.length < graph.nodes.length) {
+      const next = graph.edges.filter((e) => e.fromId === path.at(-1));
+      if (!next.length) break;
+      const target = next[0].toId;
+      if (
+        next.length !== 1 ||
+        path.includes(target) ||
+        graph.edges.filter((e) => e.toId === target).length !== 1 ||
+        db
+          .prepare(
+            "SELECT 1 FROM quest_predecessors WHERE quest_id=? AND withheld=1",
+          )
+          .get(target)
+      ) {
+        branch = true;
+        break;
+      }
+      path.push(target);
+    }
+  }
+  // Source: server-scripts/GatherInventoryQuest.cs:15-96 — keys and equipped requirements have separate checks.
+  const items =
+    path.length < 2
+      ? []
+      : (db
+          .prepare(
+            `
+ SELECT i.id,i.name,i.quality,i.tooltip_html,
+ SUM(CASE WHEN q.remove_items_on_complete=1 THEN o.amount ELSE 0 END) AS amount,
+ MAX(CASE WHEN q.remove_items_on_complete=0 THEN o.amount ELSE 0 END) AS keep
+ FROM quest_objectives o JOIN quest_objective_items t ON t.id=o.id
+ JOIN quests q ON q.id=o.quest_id JOIN items i ON i.id=t.item_id
+ WHERE o.withheld=0 AND o.role='inventory_primary' AND i.is_key=0 AND i.is_chest_key=0
+ AND q.id IN (SELECT value FROM json_each(?))
+ GROUP BY i.id ORDER BY i.name`,
+          )
+          .all(JSON.stringify(path)) as (QuestItemTarget & { keep: number })[]);
+  return { items, branch, steps: path.length };
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RecipePlanner from "#lib/components/RecipePlanner.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -81,7 +82,7 @@
   path={`/recipes/${data.recipe.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
+<div class="container mx-auto p-4 md:p-8 space-y-6 max-w-5xl">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -129,8 +130,8 @@
     {#if data.recipe.arrow_batch}
       <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
       <p class="mt-2 text-sm text-muted-foreground">
-        You choose how many arrows to make, up to 999. Each ore or reagent tips
-        up to 100 of them. See <a
+        Upgrade up to 999 arrows at once. One of each listed ore or reagent
+        covers up to 100 arrows. For 101 arrows, you need 2 of each. See <a
           href="/mechanics/crafting#arrows"
           class="reference-link"
         >
@@ -162,6 +163,18 @@
         </div>
       {/if}
 
+      {#if data.unlock}
+        <p class="text-sm">
+          Requires {#if data.unlock.quest}completion of <a
+              class="reference-link"
+              href="/quests/{data.unlock.quest.id}"
+            >
+              {data.unlock.quest.name}
+            </a>{#if data.unlock.classes.length}
+              {" · " + data.unlock.classes.join(", ")}{/if}{:else}an undisclosed
+            quest{/if}
+        </p>
+      {/if}
       {#if hasIngredients}
         <div>
           <div class="text-sm text-muted-foreground mb-1">Requires</div>
@@ -214,6 +227,9 @@
     </div>
   </section>
 
+  {#if hasIngredients && data.canPlan && output?.amount && data.recipe.outputs.length === 1}
+    {#key data.recipe.id}<RecipePlanner {data} {output} />{/key}
+  {/if}
   {#if hasIngredients}
     <section class="bg-muted/30 rounded-md border p-4">
       <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">

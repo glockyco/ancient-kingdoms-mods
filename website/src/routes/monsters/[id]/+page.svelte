@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageSections from "#lib/components/PageSections.svelte";
   import RelationTable from "#lib/components/RelationTable.svelte";
   import { dropChance, lootRelation } from "#lib/components/drop-relations.ts";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
@@ -910,9 +911,24 @@
     {/snippet}
   </EntityCombatSummary>
 
+  <PageSections
+    compact
+    sections={[
+      ...(hasAnySpawns ? [{ id: "spawns", label: "Spawns" }] : []),
+      ...(specialMechanics.length
+        ? [{ id: "mechanics", label: "Mechanics" }]
+        : []),
+      { id: "combat", label: "Combat stats" },
+      ...(data.skills.length ? [{ id: "abilities", label: "Abilities" }] : []),
+      ...(hasGold || data.drops.length || data.achievements.length
+        ? [{ id: "monster-loot", label: "Loot" }]
+        : []),
+      ...(data.quests.length ? [{ id: "quests", label: "Quests" }] : []),
+    ]}
+  />
   <!-- Spawns Section -->
   {#if hasAnySpawns}
-    <section>
+    <section id="spawns">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 class="flex items-center gap-2 text-xl font-semibold">
           <MapPin class="h-5 w-5 text-emerald-500" />
@@ -1137,8 +1153,32 @@
     </section>
   {/if}
 
+  {#if specialMechanics.length > 0}
+    <section id="mechanics">
+      <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">
+        <Cog class="h-5 w-5 text-slate-500" />
+        Mechanics
+      </h2>
+      <div class="space-y-4 rounded-md border bg-muted/30 p-4">
+        {#each specialMechanics as mechanic (mechanic.title)}
+          <div class="space-y-2">
+            <h3 class="font-semibold">{mechanic.title}</h3>
+            <p>
+              <SpecialMechanicText parts={mechanic.summary} />
+            </p>
+            <ul class="ml-4 list-disc space-y-1">
+              {#each mechanic.details as detail, index (index)}
+                <li><SpecialMechanicText parts={detail} /></li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
   <!-- Combat Stats Section -->
-  <section>
+  <section id="combat">
     <h2 class="mb-2 text-xl font-semibold flex items-center gap-2">
       <Sword class="h-5 w-5 text-red-500" />
       Combat Stats
@@ -1323,7 +1363,7 @@
 
   <!-- Abilities Section -->
   {#if data.skills.length > 0}
-    <section>
+    <section id="abilities">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Zap class="h-5 w-5 text-purple-500" />
         Abilities ({formatNumber(data.skills.length)})
@@ -1354,21 +1394,32 @@
       </h2>
       {#if data.drops.some((drop) => drop.per_kill_chance !== undefined)}
         <p class="mb-4 text-sm text-muted-foreground">
-          The Drop Chance column is per kill{loot.hasFatecharmChances
-            ? " without a Fatecharm"
-            : ""}. Quest items assume an unfinished gathering quest. Other drops
-          assume no quest.
+          {#if data.monster.is_hunt && !data.monster.is_boss}
+            Odds per kill at 0% Hunting. <a
+              class="reference-link"
+              href="/professions/hunter#targets"
+            >
+              Compare drops at your skill level
+            </a>.
+          {:else}
+            Drop Chance shows your odds per kill{loot.hasFatecharmChances
+              ? " without a Fatecharm"
+              : ""}. For quest items, the odds assume you still need the item
+            for an active gathering quest. Other odds assume no active quest.
+          {/if}
         </p>
       {/if}
       {#if loot.hasFatecharmChances}
         <p class="mb-4 text-sm text-muted-foreground">
-          The With Fatecharm column consumes one
+          For the higher odds shown under With Fatecharm, you or a nearby party
+          member must carry
           {#each data.fatecharms as item, index (item.id)}
             {#if index > 0}
               or
             {/if}<a href="/items/{item.id}" class="reference-link">
               {item.name}
-            </a>{/each}.
+            </a>{/each} in your main inventory. Each kill consumes one charm for the
+          whole party.
         </p>
       {/if}
 
@@ -1396,6 +1447,7 @@
       {#if data.drops.length > 0}
         <RelationTable
           labelledBy="monster-loot"
+          reflow={Boolean(data.monster.is_hunt)}
           rows={data.drops}
           columns={loot.columns}
           cell={renderDropCell}
@@ -1422,7 +1474,7 @@
 
   <!-- Related Quests Section -->
   {#if data.quests.length > 0}
-    <section>
+    <section id="quests">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Scroll class="h-5 w-5 text-orange-500" />
         Related Quests ({formatNumber(data.quests.length)})
@@ -1519,30 +1571,6 @@
           the entry's level and veteran points
         </a>, not the values on this page, and it has no gold or normal drops.
       </p>
-    </section>
-  {/if}
-
-  {#if specialMechanics.length > 0}
-    <section>
-      <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">
-        <Cog class="h-5 w-5 text-slate-500" />
-        Mechanics
-      </h2>
-      <div class="space-y-4 rounded-md border bg-muted/30 p-4">
-        {#each specialMechanics as mechanic (mechanic.title)}
-          <div class="space-y-2">
-            <p>
-              <span class="font-medium">{mechanic.title}: </span>
-              <SpecialMechanicText parts={mechanic.summary} />
-            </p>
-            <ul class="ml-4 list-disc space-y-1">
-              {#each mechanic.details as detail, index (index)}
-                <li><SpecialMechanicText parts={detail} /></li>
-              {/each}
-            </ul>
-          </div>
-        {/each}
-      </div>
     </section>
   {/if}
 

@@ -9,6 +9,8 @@ export async function checkDropRelations(page, interactive) {
     })
     .last();
   const links = section.locator('tbody a[href*="monsters/"]');
+  const container = section.locator(".data-table-container");
+  assert(await container.evaluate((el) => el.scrollWidth <= el.clientWidth));
   const expected = interactive ? 10 : 16;
   await links.nth(expected - 1).waitFor({ state: "attached" });
   if (interactive) await links.nth(10).waitFor({ state: "detached" });
@@ -32,11 +34,15 @@ export async function checkDropRelations(page, interactive) {
   }
   assert.equal(new Set(first).size, 16);
   await page.goto("/items/valaarks_worldheart");
-  const monster = page.locator('tr a[href$="/monsters/valaark"]').first();
-  assert.match(
-    await monster.locator("xpath=ancestor::tr").innerText(),
-    /6\.3%/,
-  );
+  const source = page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: "Where to get it", exact: true }),
+    })
+    .last();
+  const monster = source.locator('a[href$="/monsters/valaark"]');
+  assert.match(await source.innerText(), /6\.3%/);
+  await page.locator("main .tooltip-content").first().waitFor();
   await monster.click();
   await page.waitForURL("**/monsters/valaark");
   const item = page.locator('tr a[href$="/items/valaarks_worldheart"]').first();

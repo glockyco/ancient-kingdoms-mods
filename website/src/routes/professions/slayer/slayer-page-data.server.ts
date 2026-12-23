@@ -1,7 +1,8 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import type { RespawnInfo } from "#lib/types/respawn.ts";
-import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 
 export interface SlayerTarget extends RespawnInfo {
   id: string;
@@ -33,15 +34,7 @@ export interface SlayerTarget extends RespawnInfo {
 }
 
 export interface SlayerPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   targets: SlayerTarget[];
 }
 
@@ -66,16 +59,7 @@ type Monster = Pick<
 export async function getSlayerPageData(
   db: Database.Database = getDb(),
 ): Promise<SlayerPageData> {
-  const profession = db
-    .prepare(
-      `
-      SELECT p.id, p.name, p.description, p.category, p.max_level,
-        p.achievement_id, a.name AS achievement_name
-      FROM professions p JOIN achievements a ON a.id = p.achievement_id
-      WHERE p.id = 'slayer'
-    `,
-    )
-    .get() as SlayerPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "slayer");
   // Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount.
   const monsters = db
     .prepare(

@@ -1,3 +1,14 @@
+import { query } from "#lib/db.server.ts";
+import { learningRanksFor } from "#lib/skills/learning.server.ts";
+import {
+  SKILL_DETAIL_COLUMNS,
+  SKILL_DETAIL_JOINS,
+  skillDetailFromRow,
+} from "#lib/skills/skillDetail.ts";
+import {
+  scalingColumns,
+  computeScalingValue,
+} from "#lib/skills/skill-scaling.ts";
 import {
   getClassById,
   getClassSkills,
@@ -49,6 +60,28 @@ export const load: PageServerLoad = async ({ params }) => {
     class: classData,
     guide: CLASS_GUIDES[className as ClassName],
     skills,
+    progression:
+      classData.id === "rogue"
+        ? query<Record<string, unknown>>(
+            `SELECT ${SKILL_DETAIL_COLUMNS} FROM skills s ${SKILL_DETAIL_JOINS} WHERE s.max_level>0 AND s.id IN (SELECT value FROM json_each(?)) ORDER BY s.name`,
+            [JSON.stringify(skills.map((s) => s.id))],
+          ).map((row) => {
+            const skill = skillDetailFromRow(row);
+            const columns = scalingColumns(skill);
+            const ranks = learningRanksFor(row, skill);
+            return {
+              id: skill.id,
+              learned: skill.learn_default,
+              ranks,
+              changes: columns.map((column) => ({
+                label: column.label,
+                values: Array.from({ length: skill.max_level }, (_, i) =>
+                  computeScalingValue(column, i + 1),
+                ),
+              })),
+            };
+          })
+        : [],
     items,
     itemStatKeys,
     quests: getClassQuests(classData.id),

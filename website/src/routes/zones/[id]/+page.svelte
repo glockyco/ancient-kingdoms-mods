@@ -1,4 +1,6 @@
 <script lang="ts">
+  import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
+  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { detailTitle } from "#lib/seo/title.ts";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { Badge } from "#lib/components/ui/badge/index.ts";
@@ -298,6 +300,56 @@
   ): string {
     return formatFraction(value, options);
   }
+  import { afterNavigate } from "$app/navigation";
+  let query = $state("");
+  afterNavigate(({ from, to }) => {
+    if (from?.url.pathname !== to?.url.pathname) query = "";
+  });
+  const offers = $derived(
+    data.offers.flatMap((offer) => {
+      const npc = data.npcs.find((n) => n.id === offer.npc_id);
+      return npc &&
+        [npc.name, offer.name].some((s) =>
+          s.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+        ? [{ ...offer, npc }]
+        : [];
+    }),
+  );
+  function encounterLabel(row: ZoneMonster) {
+    return {
+      name:
+        row.name +
+        " (Lv. " +
+        row.level_min +
+        (row.level_max !== row.level_min ? "–" + row.level_max : "") +
+        ")",
+    };
+  }
+  const destinations = $derived(
+    [
+      { id: "bosses", title: "Bosses", rows: bosses.map(encounterLabel) },
+      { id: "elites", title: "Elites", rows: elites.map(encounterLabel) },
+      {
+        id: "creatures",
+        title: "Creatures",
+        rows: creatures.map(encounterLabel),
+      },
+      { id: "altars", title: "Altars", rows: data.altars },
+      {
+        id: "chests",
+        title: "Chests",
+        rows: data.chests.map((chest) => ({ name: chest.key_required_name })),
+      },
+      { id: "resources", title: "Resources", rows: data.gatherResources },
+      { id: "npcs", title: "NPCs", rows: data.npcs },
+      {
+        id: "connections",
+        title: "Connected zones",
+        rows: data.connectedZones,
+      },
+    ].filter((group) => group.rows.length),
+  );
 </script>
 
 {#snippet renderMonsterCell({
@@ -598,7 +650,7 @@
   path={`/zones/${data.zone.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
+<div class="container mx-auto p-4 md:p-8 space-y-6 max-w-6xl">
   <!-- Breadcrumb -->
   <Breadcrumb
     items={[
@@ -670,9 +722,106 @@
     </p>
   {/if}
 
+  {#if destinations.length > 1}
+    <nav
+      aria-label="Explore this zone"
+      class="flex flex-wrap gap-px overflow-hidden rounded-xl border bg-border"
+    >
+      {#each destinations as group (group.id)}
+        <a
+          href={"#" + group.id}
+          class="min-w-0 flex-[1_1_16rem] bg-card p-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          <span class="flex items-center justify-between gap-2 font-semibold">
+            <span class="reference-link">{group.title}</span><span
+              class="tabular-nums"
+            >
+              {group.rows.length}
+            </span>
+          </span>
+          <span class="mt-1 block text-sm text-muted-foreground">
+            {#if group.id === "npcs" && roleOptions.length}{roleOptions
+                .slice(0, 4)
+                .map((r) => r.label)
+                .join(" · ")}{roleOptions.length > 4 ? " …" : ""}
+            {:else if group.id === "resources"}{[
+                plants.length ? "Plants" : "",
+                minerals.length ? "Ore" : "",
+                fishingSpots.length ? "Fishing" : "",
+                radiantSparks.length ? "Radiant Sparks" : "",
+                otherResources.length ? "Other" : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            {:else if group.id === "chests"}{data.chests.filter(
+                (c) => c.key_required_id,
+              ).length} with a listed key
+            {:else}{group.rows
+                .slice(0, 2)
+                .map((row) => row.name)
+                .join(" · ")}{group.rows.length > 2 ? " …" : ""}{/if}
+          </span>
+        </a>
+      {/each}
+    </nav>
+  {/if}
+  {#if data.offers.length}
+    <details id="quests" class="rounded-xl border bg-card px-4">
+      <summary class="cursor-pointer py-4 font-semibold">
+        Quest offers ({data.offers.length})
+      </summary>
+      <div class="pb-4 space-y-3">
+        <div
+          class="flex flex-wrap justify-between items-center gap-3 text-sm text-muted-foreground"
+        >
+          <span>
+            Sorted by recommended level. Check the quest for prerequisites.
+          </span>
+          <input
+            type="search"
+            class="js-only min-h-11 w-full rounded-lg border bg-background px-3 text-foreground sm:w-72"
+            placeholder="Find a quest or NPC"
+            aria-label="Find a quest or NPC"
+            bind:value={query}
+          />
+        </div>
+        <ul class="divide-y border-t">
+          {#each offers as offer (offer.id + ":" + offer.npc_id)}
+            <li
+              class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[4rem_1fr_1fr]"
+            >
+              <span class="tabular-nums text-muted-foreground">
+                Lv. {formatRecommendedLevel(
+                  offer.level_recommended,
+                  offer.veteran_level_recommended,
+                )}
+              </span>
+              <span class="flex items-center gap-2">
+                <QuestTypeIcon type={offer.quest_type} /><a
+                  href="/quests/{offer.id}"
+                  class="reference-link"
+                >
+                  {offer.name}
+                </a>
+              </span>
+              <span class="col-start-2 sm:col-start-3 flex items-center gap-2">
+                <a class="reference-link" href="/npcs/{offer.npc.id}">
+                  {offer.npc.name}
+                </a><SeasonIcons
+                  seasons={offer.npc.season ? [offer.npc.season] : []}
+                />
+              </span>
+            </li>
+          {:else}<li class="py-4 text-sm">
+              No matching quests or NPCs.
+            </li>{/each}
+        </ul>
+      </div>
+    </details>
+  {/if}
   <!-- Bosses Section -->
   {#if bosses.length > 0}
-    <section>
+    <section id="bosses">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Crown class="h-5 w-5 text-cyan-500" />
         Bosses ({formatNumber(bosses.length)})
@@ -697,7 +846,7 @@
 
   <!-- Elites Section -->
   {#if elites.length > 0}
-    <section>
+    <section id="elites">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Shield class="h-5 w-5 text-purple-500" />
         Elites ({formatNumber(elites.length)})
@@ -722,7 +871,7 @@
 
   <!-- Creatures Section -->
   {#if creatures.length > 0}
-    <section>
+    <section id="creatures">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Sword class="h-5 w-5 text-red-500" />
         Creatures ({formatNumber(creatures.length)})
@@ -747,7 +896,7 @@
 
   <!-- Altars Section -->
   {#if data.altars.length > 0}
-    <section>
+    <section id="altars">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Flame class="h-5 w-5 text-orange-500" />
         Altars ({formatNumber(data.altars.length)})
@@ -831,7 +980,7 @@
 
   <!-- NPCs Section -->
   {#if data.npcs.length > 0}
-    <section>
+    <section id="npcs">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Users class="h-5 w-5 text-blue-500" />
         NPCs ({formatNumber(data.npcs.length)})
@@ -883,7 +1032,7 @@
 
   <!-- Chests Section -->
   {#if data.chests.length > 0}
-    <section>
+    <section id="chests">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Box class="h-5 w-5 text-sky-500" />
         Chests ({formatNumber(data.chests.length)})
@@ -925,7 +1074,7 @@
 
   <!-- Gathering Resources Section -->
   {#if data.gatherResources.length > 0}
-    <section class="mb-8">
+    <section id="resources" class="mb-8">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Gem class="h-5 w-5 text-amber-500" />
         Resources ({formatNumber(data.gatherResources.length)})
@@ -1300,7 +1449,7 @@
 
   <!-- Zone Connections Section -->
   {#if data.connectedZones.length > 0}
-    <section class="mb-8">
+    <section id="connections" class="mb-8">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <MapPin class="h-5 w-5 text-emerald-500" />
         Connected Zones ({formatNumber(data.connectedZones.length)})

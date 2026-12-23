@@ -1,3 +1,5 @@
+import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
@@ -18,6 +20,7 @@ interface QuestObjective {
 }
 
 interface QuestRewardItem {
+  amount: number;
   item_id: string;
   item_name: string;
   class_specific: string | null;
@@ -35,6 +38,8 @@ interface AdventurerQuest {
   is_adventurer_quest: boolean;
   is_repeatable: boolean;
   objectives: QuestObjective[];
+  reward_gold: number;
+  reward_experience: number;
   reward_items: QuestRewardItem[];
   reward_adventuring_skill: number;
 }
@@ -46,10 +51,9 @@ interface VendorUnlock {
   tooltip_html: string | null;
   visual_public_path: string | null;
   adventuring_level_needed: number;
-  sold_by: {
-    npc_id: string;
-    npc_name: string;
-  }[];
+  standing: number;
+  standingLabel: string | null;
+  sold_by: { faction: string | null; npc_id: string; npc_name: string }[];
   currencies: {
     item_id: string | null;
     item_name: string;
@@ -68,15 +72,7 @@ interface AdventurerNpc {
 }
 
 interface AdventuringPageData {
-  profession: {
-    id: string;
-    name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
+  profession: Profession;
   questGivers: AdventurerNpc[];
   merchants: AdventurerNpc[];
   quests: AdventurerQuest[];
@@ -90,22 +86,7 @@ interface AdventuringPageData {
 export const load = (async (): Promise<AdventuringPageData> => {
   const db = getDb();
 
-  const profession = db
-    .prepare(
-      `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'adventuring'
-  `,
-    )
-    .get() as AdventuringPageData["profession"];
+  const profession = await readProfession(acquisitionQuery(db), "adventuring");
 
   const questGivers = db
     .prepare(
@@ -161,6 +142,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
     is_epic_quest: number;
     is_adventurer_quest: number;
     is_repeatable: number;
+    reward_gold: number;
     reward_experience: number;
   }
 
@@ -178,7 +160,8 @@ export const load = (async (): Promise<AdventuringPageData> => {
       is_epic_quest,
       is_adventurer_quest,
       is_repeatable,
-      reward_experience
+      reward_experience,
+ (SELECT SUM(o.amount_min) FROM acquisition_quest_details d JOIN acquisition_outputs o ON o.method_id=d.id WHERE d.quest_id=quests.id AND d.phase='complete' AND o.resource_kind='gold' AND o.withheld=0) AS reward_gold
     FROM quests
     WHERE is_adventurer_quest = 1
     ORDER BY level_recommended, veteran_level_recommended, name
@@ -229,7 +212,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
       SELECT item_id, amount FROM rewards GROUP BY item_id, amount
       HAVING COUNT(DISTINCT class_specific) = (SELECT COUNT(*) FROM classes)
     )
-    SELECT DISTINCT reward.item_id, reward.item_name,
+    SELECT DISTINCT reward.item_id, reward.item_name,reward.amount,
       CASE WHEN common.item_id IS NOT NULL THEN NULL ELSE reward.class_specific END AS class_specific
     FROM rewards reward LEFT JOIN common_rewards common
       ON common.item_id = reward.item_id AND common.amount = reward.amount
@@ -256,6 +239,8 @@ export const load = (async (): Promise<AdventuringPageData> => {
       is_adventurer_quest: !!raw.is_adventurer_quest,
       is_repeatable: !!raw.is_repeatable,
       objectives,
+      reward_gold: raw.reward_gold ?? 0,
+      reward_experience: raw.reward_experience,
       reward_items: rewardItems,
       reward_adventuring_skill: adventuringSkillIncrease,
     };
@@ -270,7 +255,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
       i.quality,
       i.tooltip_html,
       va.public_path AS visual_public_path,
-      i.adventuring_level_needed,
+      i.adventuring_level_needed,i.faction_required_to_buy AS standing,i.faction_required_tier_name AS standingLabel,n.faction,
       n.id as npc_id,
       n.name as npc_name,
       input.item_id as currency_item_id,
@@ -299,6 +284,9 @@ export const load = (async (): Promise<AdventuringPageData> => {
     adventuring_level_needed: number;
     npc_id: string;
     npc_name: string;
+    faction: string | null;
+    standing: number;
+    standingLabel: string | null;
     currency_item_id: string | null;
     currency_item_name: string | null;
     price: number;
@@ -313,12 +301,18 @@ export const load = (async (): Promise<AdventuringPageData> => {
       tooltip_html: row.tooltip_html,
       visual_public_path: row.visual_public_path,
       adventuring_level_needed: row.adventuring_level_needed,
+      standing: row.standing,
+      standingLabel: row.standingLabel,
       sold_by: [],
       currencies: [],
     };
 
     if (!unlock.sold_by.some((seller) => seller.npc_id === row.npc_id)) {
-      unlock.sold_by.push({ npc_id: row.npc_id, npc_name: row.npc_name });
+      unlock.sold_by.push({
+        faction: row.faction,
+        npc_id: row.npc_id,
+        npc_name: row.npc_name,
+      });
     }
 
     const currencyName = row.currency_item_name ?? "Gold";

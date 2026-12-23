@@ -1692,6 +1692,10 @@
       "sha256": "e2c764504127d3004e203ed423cec9d5c5389fd13cc255e422fdb75c11c70665",
       "span": 12
     },
+    "GatherItem.cs:470-480": {
+      "sha256": "b151e8b8d30c77fe33d012e96bceaa68837405a5d8feaa813232b24d7a882063",
+      "span": 11
+    },
     "GatherItem.cs:471-479": {
       "sha256": "3dc409e8dc71e8970b260f7d843ec0b1889703325d5b72dd1949668a159d2721",
       "span": 9
@@ -2471,6 +2475,10 @@
     "Monster.cs:3381-3386": {
       "sha256": "30c45b9bc2a8ed718635dcb31be87c7bf9b4db994eb8fb1b9fbb1f339c51ad55",
       "span": 6
+    },
+    "Monster.cs:3385-3386": {
+      "sha256": "5c7f37c43284a073d2d956eabe7ced4e09651f45308620009ce5d25abceab5f8",
+      "span": 2
     },
     "Monster.cs:3386": {
       "sha256": "228cc0c9870ec4ee1aae23d5ae17fef2f1b40fa8f89a03744499d3ff7743fd53",
@@ -3489,10 +3497,6 @@
       "sha256": "32997cd4147ffefc95e56abd259bff225ffb93d0d1621f5fe684df6d1f8cd36f",
       "span": 4
     },
-    "Player.cs:16179": {
-      "sha256": "fc7d15a4ac62598138fcf9cc2f50687d1df21b72d8b9924f1f45946839084b86",
-      "span": 1
-    },
     "Player.cs:16190": {
       "sha256": "7f75ad40d7768d47fe1420fd9bc612a6ba7478776d07d506a7d74cd6fffda251",
       "span": 1
@@ -3809,6 +3813,10 @@
       "sha256": "36816a7f97d0c52715ea71141ce1e67a2522479e4bdac8731756f377cb172c97",
       "span": 5
     },
+    "Player.cs:6915-6967": {
+      "sha256": "30c7e9e3505f317a14cb7d984109df50f5d5e16494c4341f9a937596aab9303c",
+      "span": 53
+    },
     "Player.cs:6921-6925": {
       "sha256": "51e1a28d959028b022399cfb4666affb45b4207e6a99cb89d7e5facbe7f4a10b",
       "span": 5
@@ -4076,6 +4084,9 @@
     "Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity": {
       "span": 0
     },
+    "Player.cs:UserCode_TargetRpcUpdateHunting__String": {
+      "span": 0
+    },
     "Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String": {
       "span": 0
     },
@@ -4108,6 +4119,10 @@
     },
     "PlayerAttribute.cs:value": {
       "span": 0
+    },
+    "PlayerBank.cs:12": {
+      "sha256": "5532d31d7c8b07f2a7a62796db281042f1a039b1cb2c8e91a1ca764a87c5dc40",
+      "span": 1
     },
     "PlayerBank.cs:400-459": {
       "sha256": "a64992d61cf0bcef30c22d4ad747a7f97de00c9ab7cef19e11892e45b5815c0d",
@@ -4413,9 +4428,17 @@
       "sha256": "d60b4e36290a7adaf74689c085d25843982ecb5360dfb4052be33a0c0036fbd3",
       "span": 6
     },
+    "PlayerInventory.cs:69": {
+      "sha256": "1fca9aa295111751fc1a7f73b26e1fe7c04a134e593601afdf77c46d2a58f6a8",
+      "span": 1
+    },
     "PlayerInventory.cs:709-720": {
       "sha256": "01440d620cb9a9062730cc8d2ab86df49ed2b963352bfcabf2ba3602070c4713",
       "span": 12
+    },
+    "PlayerInventory.cs:709-735": {
+      "sha256": "7a28bc745e77489be10ee95c2177377f5dad0084f9d2fd59d98a760098b4ca42",
+      "span": 27
     },
     "PlayerInventory.cs:744-770": {
       "sha256": "98ec203ff45627ab4c9b6302cde55ed8905b49be2cccf82867a9705c28515b25",
@@ -4483,6 +4506,10 @@
     "PlayerNpcTrading.cs:346-414": {
       "sha256": "8b0a05b9cb141f779da05d799c75e08a57e3ccf85165f6ceb4d4b6c115838f98",
       "span": 69
+    },
+    "PlayerNpcTrading.cs:357-361": {
+      "sha256": "ff3b23b4c834a07416a996389139d0cb8273956d853b43fbce59e9d945440056",
+      "span": 5
     },
     "PlayerNpcTrading.cs:438-506": {
       "sha256": "4608c68a8d80e011eccc125c191bf1642a0a67df0bfe16ac0a8cbf8acae9c43e",
@@ -4611,6 +4638,14 @@
       "sha256": "960dae8dd088282a294f8c5bb8fbc6e37ee406cb3be9348ec76b6757c5b900e7",
       "span": 22
     },
+    "PlayerQuests.cs:709-710": {
+      "sha256": "2a2ce85fed62703af6ae42fc8b55652175e016ea0a1fe06a29328de0579e647b",
+      "span": 2
+    },
+    "PlayerQuests.cs:722-737": {
+      "sha256": "e52577cba104f0d5048bf6167b675b222a5b14a54a158febce8dc8f8471bf3bd",
+      "span": 16
+    },
     "PlayerQuests.cs:723-724": {
       "sha256": "4de1048bb3c2f004e9124e10445b47006f64cb941b7b67c924abc2f08bfa38df",
       "span": 2
@@ -4618,6 +4653,10 @@
     "PlayerQuests.cs:727-729": {
       "sha256": "72c22f045342371d34749dcaf9727bf9ccd61e0a413106531ac92cb6ef426dd4",
       "span": 3
+    },
+    "PlayerQuests.cs:759-775": {
+      "sha256": "98384975c81db378141006b13c0c882a7a6df0558f551eee4ed3011b18844fcb",
+      "span": 17
     },
     "PlayerQuests.cs:773-776": {
       "sha256": "e6ffa6a23e4dd8cf66ea19308f27b5d52e6e1aea6bc6fbde1bb99e3739ee70f3",
@@ -5197,6 +5236,9 @@
     "RegionalEvents.cs:GrantInvasionReputation": {
       "span": 0
     },
+    "RegionalEvents.cs:NearActivity": {
+      "span": 0
+    },
     "RegionalEvents.cs:Record": {
       "span": 0
     },
@@ -5362,10 +5404,6 @@
       "sha256": "0ac219041455a2e40103877343ef492f3089f836ab1432ed67e7bafd990e169b",
       "span": 36
     },
-    "ScrollItem.cs:148": {
-      "sha256": "a1b7b60c769aeb26a25befd5e2935080cb9aad74405a71f4316a2a8eb46a081c",
-      "span": 1
-    },
     "ScrollItem.cs:148-164": {
       "sha256": "44c75192671f0e15b365b1b07b462a76e0fbc23581340a1804435252f24f0397",
       "span": 17
@@ -5389,10 +5427,6 @@
     "ScrollItem.cs:77-131": {
       "sha256": "b0fc99162e71a2d16d64b84fb26349da592ab30efd80171334f040765d95dac2",
       "span": 55
-    },
-    "ScrollItem.cs:77-176": {
-      "sha256": "bd5088fe1cb3c1641e3ea5dc5e4d89808d505c95d7fec88ce4798b11eb56aa5b",
-      "span": 100
     },
     "ScrollItem.cs:77-79": {
       "sha256": "d420578ddd321f2b3e4353dd6350fcaedcb1bfec6f006b5d9938011edd9ce119",
@@ -6056,6 +6090,10 @@
     "UIBank.cs:294-307": {
       "sha256": "6f921bebfb7406304a55ae6d7abbc78197069fb0f2bd215f00534d3b9ef0a073",
       "span": 14
+    },
+    "UIBank.cs:47": {
+      "sha256": "2c0cac2984d32a13f1e126d5f1c349624ce342be2670a80fe633860dde12683a",
+      "span": 1
     },
     "UIBank.cs:83-99": {
       "sha256": "cb5a4e5555930ed5c026d74964d600e8874627f57a6e807e7248e1821630407d",
@@ -6900,6 +6938,10 @@
     "ZoneTrigger.cs:141-195": {
       "sha256": "1fb5cee338af02e0dcfabbe35be1366ae10d5823843f371e72ef47c38f054ea6",
       "span": 55
+    },
+    "ZoneTrigger.cs:151-195": {
+      "sha256": "56e29914dc91c8f618f922d3d4bd1123672c66f698a9e2faef6b07c52c472d83",
+      "span": 45
     },
     "ZoneTrigger.cs:170-186": {
       "sha256": "82d9b00dc5ea3566bb83ec380b8fd6d7b093967051182cc34d4afb8299b4b332",

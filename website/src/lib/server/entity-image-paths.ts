@@ -7,21 +7,26 @@ import type Database from "better-sqlite3";
  */
 export function getEntityImagePaths(
   db: Database.Database,
-  domain: "monster" | "npc",
+  domain: "monster" | "npc" | "gathering_resource",
   ids: Iterable<string>,
 ): Record<string, string | null> {
   const uniqueIds = [...new Set(ids)];
   if (uniqueIds.length === 0) return {};
-  const table = domain === "monster" ? "monsters" : "npcs";
+  const table = {
+    monster: "monsters",
+    npc: "npcs",
+    gathering_resource: "gathering_resources",
+  }[domain];
+  const kind = domain === "gathering_resource" ? "icon" : "primary";
   const rows = db
     .prepare(
       `SELECT e.id, va.public_path
        FROM ${table} e
        LEFT JOIN visual_assets va
-         ON va.domain = ? AND va.entity_id = e.id AND va.kind = 'primary'
+         ON va.domain = ? AND va.entity_id = e.id AND va.kind = ?
        WHERE e.id IN (SELECT value FROM json_each(?))`,
     )
-    .all(domain, JSON.stringify(uniqueIds)) as Array<{
+    .all(domain, kind, JSON.stringify(uniqueIds)) as Array<{
     id: string;
     public_path: string | null;
   }>;

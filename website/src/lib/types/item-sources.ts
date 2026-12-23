@@ -69,12 +69,14 @@ export type ZoneUsageType = Exclude<ItemUsageType, "augment_upgrade">;
  * Item dropped by monster
  */
 export interface MonsterSource {
+  repeatableChance?: number;
   item_id: string;
   monster_id: string;
   monster_name: string;
   monster_level: number;
   monster_level_min: number;
   monster_level_max: number;
+  hunt?: { placement: string | null; boosted: boolean };
   is_boss: boolean;
   is_fabled: boolean;
   is_elite: boolean;
@@ -135,6 +137,7 @@ export interface SeasonalShopSource {
  * Item obtained from quest (reward or provided on start)
  */
 export interface QuestSource {
+  amount: number | null;
   item_id: string;
   quest_id: string;
   quest_name: string;

@@ -60,6 +60,80 @@ try {
     );
   }
 
+  for (const [width, javaScriptEnabled] of [
+    [1440, true],
+    [390, true],
+    [320, false],
+  ]) {
+    await check(
+      "Bellflower sources and uses at " + width,
+      async (page) => {
+        await page.goto("/items/bellflower");
+        if (javaScriptEnabled)
+          await page.waitForFunction(() => window.__sitebooted);
+        const tooltip = page.locator("main .tooltip-content").first();
+        await tooltip.waitFor();
+        assert.match(await tooltip.innerText(), /Bellflower/);
+        const sources = page
+          .locator("section")
+          .filter({
+            has: page.getByRole("heading", {
+              name: "Where to get it",
+              exact: true,
+            }),
+          })
+          .last();
+        for (const kind of ["resource", "npc", "market_stall"]) {
+          await sources.locator('a[href*="etype=' + kind + '"]').waitFor();
+        }
+        assert.match(await sources.innerText(), /first stall’s opening stock/);
+        await sources.locator("summary").click();
+        await sources.getByText(/Traders add one offer/).waitFor();
+        assert(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <= innerWidth &&
+              [
+                ...document.querySelectorAll("main .data-table-container"),
+              ].every((el) => el.scrollWidth <= el.clientWidth),
+          ),
+        );
+        await page.locator('main a[href*="recipes/"]').first().waitFor();
+        await page.locator('main a[href*="quests/"]').first().waitFor();
+      },
+      { viewport: { width, height: 900 }, javaScriptEnabled },
+    );
+  }
+
+  await check(
+    "Narrow vendor rows keep currency and location together",
+    async (page) => {
+      await page.goto("/items/pack_10_rune_ward_emblems");
+      await page.waitForFunction(() => window.__sitebooted);
+      const vendor = page
+        .locator("main tbody tr")
+        .filter({ hasText: "Adventurer Quirin" });
+      await vendor.getByRole("link", { name: "The Molten Summit" }).waitFor();
+      await vendor.getByRole("link", { name: /on the map/i }).waitFor();
+      const token = vendor.getByRole("link", { name: "Frozen Rune" });
+      await token.scrollIntoViewIfNeeded();
+      assert(
+        await vendor.evaluate((row) => {
+          const table = row.closest(".data-table-container");
+          const name = row.querySelector("td:first-child");
+          return (
+            table.scrollWidth <= table.clientWidth &&
+            getComputedStyle(name).position !== "sticky" &&
+            getComputedStyle(name).backgroundImage === "none"
+          );
+        }),
+      );
+      await token.tap();
+      await page.waitForURL("**/items/frozen_rune");
+    },
+    { viewport: { width: 320, height: 740 } },
+  );
+
   async function checkChartLabels(charts) {
     const sizes = await charts.evaluateAll(async (elements) => {
       await document.fonts.ready;
@@ -112,6 +186,363 @@ try {
     },
   );
 
+  await check(
+    "Slayer uses one mastery value for counts and damage",
+    async (page) => {
+      await page.goto("/professions/slayer");
+      await page.waitForFunction(() => window.__sitebooted);
+      const calculator = page.locator("#mastery");
+      const result = calculator.locator("#payoff");
+      const capped = calculator.getByRole("spinbutton", {
+        name: "Targets with 50+ kills",
+      });
+      const other = calculator.getByRole("spinbutton", {
+        name: "Kills on other targets",
+      });
+      await capped.fill("9");
+      await other.fill("49");
+      assert.match(await result.innerText(), /9\.98%/);
+      assert.match(await result.innerText(), /1 more credited kill\./);
+      await other.fill("50");
+      assert.match(await result.innerText(), /1% less/);
+      await calculator.getByText("Mastery %", { exact: true }).tap();
+      const slider = calculator.getByRole("slider");
+      assert.equal(await slider.inputValue(), "10");
+      await slider.press("End");
+      assert.match(await result.innerText(), /10% less/);
+      await calculator.getByRole("button", { name: "Reset" }).tap();
+      assert.match(await result.innerText(), /3\.24%/);
+    },
+  );
+
+  let lateTarget;
+  await check(
+    "Slayer exposes all target rows before hydration",
+    async (page) => {
+      await page.goto("/professions/slayer");
+      const targets = page.locator("#targets");
+      const count = Number(await targets.getAttribute("data-target-count"));
+      const rows = targets.locator("tbody tr");
+      assert(count > 20);
+      assert.equal(await rows.count(), count);
+      lateTarget = (
+        await rows.last().locator('a[href^="/monsters/"]').first().innerText()
+      ).trim();
+      assert(lateTarget);
+      await page.getByText(/minimum of 100 targets/).waitFor();
+    },
+    { javaScriptEnabled: false },
+  );
+  await check("Slayer search reaches the last static target", async (page) => {
+    await page.goto("/professions/slayer");
+    await page.waitForFunction(() => window.__sitebooted);
+    const targets = page.locator("#targets");
+    const rows = targets.locator("tbody tr");
+    assert.equal(await rows.count(), 20);
+    const search = targets.getByPlaceholder("Search targets...");
+    await search.fill(lateTarget);
+    await rows.getByText(lateTarget, { exact: true }).first().waitFor();
+    await search.clear();
+    await rows.nth(19).waitFor();
+  });
+
+  await check(
+    "Fishing defaults and inventories without scripts",
+    async (page) => {
+      await page.goto("/professions/fishing");
+      const calculator = page.locator("#calculator");
+      assert.match(await calculator.innerText(), /Spot success\s+80\.0%/);
+      assert.match(await calculator.innerText(), /Skill gain chance\s+52\.0%/);
+      for (const id of [
+        "fishing-rods",
+        "fishing-spots",
+        "fishing-fallback-pools",
+        "fishing-trash",
+        "fish-foods",
+        "fish-potions",
+      ]) {
+        const disclosure = page.locator("#" + id);
+        await disclosure.locator("summary").click();
+        await disclosure.locator("a").first().waitFor();
+      }
+    },
+    { javaScriptEnabled: false },
+  );
+
+  for (const [guide, unit] of [
+    ["hunter", "kill"],
+    ["herbalism", "attempt"],
+  ]) {
+    await check(
+      `Skill gain odds and aligned results on ${guide}`,
+      async (page) => {
+        await page.goto("/professions/" + guide);
+        await page.waitForFunction(() => window.__sitebooted);
+        const results = page
+          .locator("#calculator dl")
+          .filter({ hasText: "Chance to gain skill per " + unit });
+        const values = results.locator("dd");
+        await results.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await values.count(), 2);
+        const [bonus, gain] = await values.evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().top),
+        );
+        assert.equal(bonus, gain);
+        const initialChance = guide === "hunter" ? "70%" : "95%";
+        assert.equal(await values.last().innerText(), initialChance);
+        const slider = page.locator("#skill-slider");
+        await slider.press("End");
+        await values.last().filter({ hasText: /^0%$/ }).waitFor();
+        await page
+          .locator("#calculator")
+          .getByRole("button", { name: "Reset" })
+          .click();
+        assert.equal(await slider.inputValue(), "0");
+        assert.equal(await values.last().innerText(), initialChance);
+      },
+    );
+  }
+
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Hunting per-kill drops, scripts " + javaScriptEnabled,
+      async (page) => {
+        await page.goto("/professions/hunter");
+        const targets = page.locator("#targets");
+        const chances = (name) =>
+          targets
+            .locator("dl > div")
+            .filter({ hasText: name })
+            .locator("dd strong")
+            .allInnerTexts();
+        assert.deepEqual(await chances("Panther Hide"), ["7.84%"]);
+        assert.deepEqual(await chances("Goat Shank"), ["10%", "20%"]);
+        assert.deepEqual(await chances("Valaark Fatecharm Fragment"), ["5%"]);
+        if (!javaScriptEnabled) return;
+        await page.waitForFunction(() => window.__sitebooted);
+        const filter = page.getByRole("combobox", { name: "Hunt target" });
+        await filter.selectOption("goat");
+        const pins = targets.getByRole("link", { name: /Show Goat/ });
+        assert.equal(await pins.count(), 2);
+        assert.notEqual(
+          await pins.first().getAttribute("href"),
+          await pins.last().getAttribute("href"),
+        );
+        await page.locator("#skill-slider").press("End");
+        assert.deepEqual(await chances("Goat Shank"), ["60%", "70%"]);
+        assert.deepEqual(await chances("Goat Meat"), ["20%", "30%"]);
+        await filter.selectOption("panther");
+        assert.deepEqual(await chances("Panther Hide"), ["7.84%"]);
+        await page
+          .locator("#calculator")
+          .getByRole("button", { name: "Reset" })
+          .click();
+        assert.deepEqual(await chances("Panther Loin"), ["10%"]);
+      },
+      { javaScriptEnabled },
+    );
+  }
+
+  await check(
+    "Hunting locations agree across items, monsters and the map",
+    async (page) => {
+      await page.goto("/items/goat_shank");
+      await page.waitForFunction(() => window.__sitebooted);
+      const compare = page.getByRole("link", {
+        name: "Compare drops at your skill level",
+      });
+      await compare.waitFor();
+      const pins = page.locator(
+        'main a[href*="map?entity=goat_"][href*="etype=monster"]',
+      );
+      assert.equal(await pins.count(), 2);
+      const links = await pins.evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("href")).sort(),
+      );
+      await compare.click();
+      await page.waitForURL(/hunter#targets$/);
+      const guidePins = page.locator('#targets a[href*="map?entity=goat_"]');
+      assert.deepEqual(
+        await guidePins.evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("href")).sort(),
+        ),
+        links,
+      );
+      await guidePins.last().tap();
+      await page.waitForURL(/map\?/);
+      await page.getByText("Drops at 0% Hunting", { exact: true }).waitFor();
+      await page.getByText("Goat Shank", { exact: true }).first().waitFor();
+      await page.goto("/monsters/goat");
+      await compare.waitFor();
+      for (const level of ["Lv. 15", "Lv. 6–19"])
+        await page
+          .getByText("The Lone-lands · " + level, { exact: true })
+          .first()
+          .waitFor();
+    },
+  );
+
+  await check(
+    "Bloodfin Trout across fishing spots and loadouts",
+    async (page) => {
+      await page.goto("/items/bloodfin_trout");
+      await page
+        .getByText("Compare spots for Bloodfin Trout", { exact: true })
+        .click();
+      const finder = page.locator("#find-fish");
+      await finder
+        .getByText("Bloodfin Trout", { exact: true })
+        .last()
+        .waitFor();
+      assert.equal(
+        await finder.getByRole("combobox").inputValue(),
+        "bloodfin_trout",
+      );
+      assert.equal(await finder.locator("li").count(), 5);
+      assert.equal(
+        await finder.getByText("Unmapped", { exact: true }).count(),
+        2,
+      );
+      assert.equal(
+        await finder.getByText("Needs 29%", { exact: true }).count(),
+        2,
+      );
+      await page.locator("#fishing-skill").press("End");
+      await page
+        .getByRole("combobox", { name: "Fishing rod", exact: true })
+        .selectOption({ index: 8 });
+      assert.equal(await finder.getByText("20%", { exact: true }).count(), 2);
+      const pieces = page.locator("#calculator input[type=checkbox]");
+      assert.equal(await pieces.count(), 3);
+      for (const piece of await pieces.all()) await piece.check();
+      assert.equal(await finder.getByText("22%", { exact: true }).count(), 2);
+      await page
+        .locator("#calculator")
+        .getByRole("button", { name: "Reset" })
+        .click();
+      assert.equal(
+        await finder.getByText("Needs 29%", { exact: true }).count(),
+        2,
+      );
+    },
+  );
+
+  await check("Saved pickaxe and harvest quantities", async (page) => {
+    await page.goto("/items/sapphire");
+    await page.getByText("Compare pickaxes and Mining chances").first().click();
+    await page
+      .locator("#gems")
+      .getByText("Rusty Pickaxe · 0% Mining", { exact: false })
+      .waitFor();
+    const calc = page.locator("#calculator");
+    await calc.locator("#pickaxe").selectOption({ index: 4 });
+    await calc.locator("#skill").press("End");
+    await calc.getByText("Save on this device", { exact: true }).click();
+    await page.reload();
+    await calc.getByText("Saved on this device").waitFor();
+    assert.equal(await calc.locator("#skill").inputValue(), "100");
+    await calc.getByText("Forget", { exact: true }).click();
+    await page.goto("/items/bellflower");
+    await page.getByText("Plan a harvest").first().click();
+    const plan = page.locator("#harvest-plan");
+    await plan.locator("input").fill("21");
+    await plan.getByText("630g", { exact: true }).waitFor();
+    assert.match(await plan.innerText(), /11–21/);
+    assert.match(await plan.innerText(), /Elaris Moonwhisper · 630g for 21/);
+    await page.goto("/mechanics/inventory");
+    assert.match(
+      await page.locator("#house-chests").textContent(),
+      /Elven Kingdom:\s+Honored/,
+    );
+  });
+  await check("Recipe planning at fixed skill", async (page) => {
+    const plan = page.locator("#materials");
+    const goal = plan.getByLabel("Quantity to make");
+    const skill = plan.locator("#recipe-skill");
+    await page.goto("/recipes/potion_of_healing");
+    await goal.fill("19");
+    await plan.getByText("19 batches · 100% success").waitFor();
+    await plan.getByText("Need 38").waitFor();
+    await page.goto("/recipes/greater_potion_of_healing");
+    await goal.fill("19");
+    await plan.getByText("Ingredients for 48 tries").waitFor();
+    await plan.getByText("57.8%").waitFor();
+    await plan.getByLabel("Rose Essence owned").fill("7");
+    await plan.getByText("90% or better").click();
+    await plan.getByText("Ingredients for 59 tries").waitFor();
+    await plan.getByText("118 total · Need 111 more").waitFor();
+    await skill.fill("30");
+    await plan.getByText("38 total · Need 31 more").waitFor();
+    await plan.getByText("Reset").click();
+    assert.equal(await goal.inputValue(), "1");
+    assert.equal(await skill.inputValue(), "0");
+    assert.equal(await plan.getByLabel("Rose Essence owned").inputValue(), "0");
+    await page.goto("/recipes/dragonbait_stew");
+    await plan.getByText("Raise Cooking to 10% to try this recipe.").waitFor();
+    await skill.fill("10");
+    await plan.getByText("1 batch · 100% success").waitFor();
+  });
+  await check(
+    "Theme and calculator with storage disabled",
+    async (page) => {
+      await page.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Blocked", "SecurityError");
+          },
+        }),
+      );
+      await page.goto("/professions/mining");
+      await page
+        .getByText(/Storage unavailable/)
+        .first()
+        .waitFor();
+      await page.locator("#skill").press("End");
+      assert.equal(await page.locator("#skill").inputValue(), "100");
+      await page.getByRole("button", { name: "Toggle theme" }).first().click();
+      await page.locator("html.light").waitFor();
+    },
+    { viewport: { width: 1440, height: 900 } },
+  );
+  await check("Sapphire sources by zone and eligible kills", async (page) => {
+    await page.goto("/items/sapphire");
+    const zone = page.getByLabel("Drop zone");
+    await zone.selectOption({ label: "Abandoned Mines" });
+    await page.getByLabel("Kills", { exact: true }).fill("25");
+    await page.getByText("63.96% in 25", { exact: true }).waitFor();
+    await page.waitForFunction(() =>
+      location.search.includes("abandoned_mines"),
+    );
+    await page.reload();
+    await page.getByText("2 of 279 results", { exact: true }).waitFor();
+    assert.equal(await zone.inputValue(), "abandoned_mines");
+  });
+  await check("Rogue skill costs and rank changes", async (page) => {
+    await page.goto("/classes/rogue");
+    await page.waitForFunction(() => window.__sitebooted);
+    const card = page.locator("#progression");
+    await card.locator("select").last().selectOption({ index: 5 });
+    await card.getByText("500%", { exact: true }).waitFor();
+    await card.getByText("350", { exact: true }).waitFor();
+    await card.locator("select").first().selectOption("stab");
+    assert.equal(await card.locator("select").last().inputValue(), "1");
+  });
+  await check("Fishing links reveal the selected inventory", async (page) => {
+    await page.goto("/professions/fishing#fishing-spots");
+    await page.waitForFunction(() => window.__sitebooted);
+    await page.locator("#fishing-spots[open]").waitFor();
+    const rods = page
+      .getByRole("navigation", { name: "Page sections" })
+      .getByRole("link", { name: "Rods" });
+    await rods.tap();
+    const list = page.locator("#fishing-rods[open]");
+    await list.waitFor();
+    await list.locator("summary").first().press("Enter");
+    await list.waitFor({ state: "detached" });
+    await rods.press("Enter");
+    await list.waitFor();
+  });
   await check("Fishing spot and rod navigation", async (page) => {
     await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__sitebooted);
@@ -135,6 +566,67 @@ try {
       assert.equal(await field.inputValue(), first);
     }
   });
+
+  await check(
+    "Gathering tools and skill caps update the results and reset",
+    async (page) => {
+      for (const [route, selector] of [
+        ["mining", "#calculator"],
+        ["radiant_seeker", "#chance"],
+      ]) {
+        await page.goto("/professions/" + route);
+        await page.waitForFunction(() => window.__sitebooted);
+        const section = page.locator(selector);
+        const slider = section.getByRole("slider");
+        const results = section.locator("dl");
+        const initial = await results.innerText();
+        if (route === "mining") {
+          const tool = section.getByRole("combobox");
+          await tool.selectOption({
+            index: (await tool.locator("option").count()) - 1,
+          });
+          assert.notEqual(await results.innerText(), initial);
+        } else {
+          assert.match(initial, /87\.5%/);
+        }
+        await slider.press("End");
+        assert.equal(
+          await results.locator("dd").last().innerText(),
+          route === "mining" ? "0" : "0%",
+        );
+        await section.getByRole("button", { name: "Reset" }).tap();
+        assert.equal(await results.innerText(), initial);
+      }
+    },
+  );
+
+  await check(
+    "Herbalism recipe previews work with keyboard and pointer",
+    async (page) => {
+      await page.goto("/professions/herbalism");
+      await page.waitForFunction(() => window.__sitebooted);
+      const plant = page
+        .locator("#uses details")
+        .filter({ hasText: "Bellflower" })
+        .first();
+      const summary = plant.locator("summary");
+      await summary.click();
+      const link = plant.locator('a[href^="/items/"]').first();
+      const preview = page.locator('[data-slot="hover-card-content"]');
+      await summary.focus();
+      await page.keyboard.press("Tab");
+      assert(await link.evaluate((node) => node === document.activeElement));
+      await preview.waitFor();
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      await link.hover();
+      await preview.waitFor();
+      assert(
+        (await preview.innerText()).includes((await link.innerText()).trim()),
+      );
+    },
+    { viewport: { width: 1440, height: 900 }, hasTouch: false },
+  );
 
   async function interrupt(page, path, requestPattern, checkFallback) {
     let fail = true;
@@ -176,6 +668,16 @@ try {
   await check("Combat effect picker and narrow tables", async (page) => {
     await page.goto("/mechanics/combat");
     await page.waitForFunction(() => window.__sitebooted);
+    const nav = page.getByRole("navigation", { name: "Damage reference" });
+    await nav.getByText("Hit sequence").tap();
+    await page.waitForURL("**/combat#damage-pipeline");
+    assert.equal(await page.locator("#damage-pipeline ol li").count(), 16);
+    await nav.getByText("Starting damage").press("Enter");
+    await page.waitForURL("**/combat#damage-formulas");
+    assert.equal(
+      await page.locator("#damage-formulas .formulas dt").count(),
+      18,
+    );
     const picker = page.getByRole("combobox", { name: "Effect", exact: true });
     const longest = await picker.evaluate(
       (el) =>
@@ -214,12 +716,109 @@ try {
   });
 
   const desktop = { width: 1440, height: 900 };
-  for (const profession of [
-    "alchemy",
-    "cooking",
-    "lore_keeping",
-    "scroll_mastery",
+  for (const [profession, term, effect] of [
+    ["alchemy", "Cold Resistance Potion", "Increases Cold Resistance"],
+    ["cooking", "Dragonbait Stew", "Valaark"],
   ]) {
+    await check(profession + " recipe navigation and sources", async (page) => {
+      await page.goto("/professions/" + profession);
+      await page.waitForFunction(() => window.__sitebooted);
+      const list = page.locator("#recipes");
+      const tier = list.locator(":scope > details").first();
+      const summary = tier.locator(":scope > summary");
+      await summary.focus();
+      await page.keyboard.press("Space");
+      assert(await tier.evaluate((el) => el.open));
+      await page.keyboard.press("Tab");
+      assert(await tier.locator("a:focus").count());
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      assert(!(await tier.evaluate((el) => el.open)));
+      await list.getByRole("searchbox").fill(term);
+      const recipe = list.locator("article").filter({ hasText: term }).first();
+      assert((await recipe.innerText()).includes(effect));
+      const sources = recipe.locator("summary").first();
+      await sources.tap();
+      await recipe.locator('a[href*="map"]').first().waitFor();
+      await sources.tap();
+      await list.getByRole("button", { name: "Clear", exact: true }).click();
+      assert.equal(await list.getByRole("searchbox").inputValue(), "");
+    });
+  }
+  await check(
+    "Exploring retains checked discoveries through searches",
+    async (page) => {
+      await page.goto("/professions/exploring");
+      await page.waitForFunction(() => window.__sitebooted);
+      const list = page.locator("#areas");
+      const search = list.getByRole("searchbox");
+      for (const name of ["Bonebreach", "Felarii Village"]) {
+        await search.fill(name);
+        const area = list.locator("li").filter({ hasText: name }).first();
+        const url = new URL(
+          await area.getByRole("link").evaluate((a) => a.href),
+        );
+        assert.equal(url.searchParams.get("layers"), "subZones");
+        assert(
+          ["x", "y", "z"].every(
+            (k) =>
+              url.searchParams.has(k) &&
+              Number.isFinite(Number(url.searchParams.get(k))),
+          ),
+        );
+        await area.getByRole("checkbox").check();
+      }
+      await search.fill("");
+      assert.equal(await list.locator("li input:checked").count(), 2);
+      await list.getByLabel("Undiscovered only").check();
+      assert.equal(await list.locator("li input:checked").count(), 0);
+      await page.reload();
+      await page.waitForFunction(() => window.__sitebooted);
+      assert.equal(await list.locator("li input:checked").count(), 2);
+    },
+  );
+  await check("Treasure clues and relic filter", async (page) => {
+    await page.goto("/professions/treasure_hunter");
+    await page.waitForFunction(() => window.__sitebooted);
+    const quest = page
+      .locator("#treasure-maps article")
+      .filter({ hasText: "Red Scabbard" });
+    assert(await quest.locator('a[href^="/quests/"]').count());
+    assert(await quest.locator('a[href*="etype=treasure"]').count());
+    assert.equal(await quest.locator('a[href="#sources"]').count(), 0);
+    const rewards = page.locator("#calculator");
+    await rewards.locator("summary").tap();
+    const rows = rewards.locator("tbody tr");
+    const all = await rows.count();
+    const filter = rewards.getByRole("checkbox");
+    await filter.check();
+    const relics = await rows.count();
+    assert(relics > 0 && relics < all);
+    await filter.uncheck();
+    assert.equal(await rows.count(), all);
+  });
+  await check(
+    "Lore sources and map links without JavaScript",
+    async (page) => {
+      await page.goto("/professions/lore_keeping");
+      const books = page.locator("#books");
+      const record = books
+        .locator(":scope > ul > li")
+        .filter({ hasText: "A Record of the Scaled Tribe" });
+      await record.locator("summary").first().click();
+      await record.locator('a[href$="/monsters/lizardman_zealot"]').waitFor();
+      assert(
+        await record.locator('a[href*="entity=beneath_the_roots"]').count(),
+      );
+      assert(
+        await books
+          .locator('a[href*="/quests/the_rise_of_the_skarrs"]')
+          .count(),
+      );
+    },
+    { javaScriptEnabled: false },
+  );
+  for (const profession of ["lore_keeping", "scroll_mastery"]) {
     await check(
       profession + " independent links and row disclosure",
       async (page) => {
@@ -234,7 +833,11 @@ try {
         await page.keyboard.press("Tab");
         assert.ok(await page.locator("a:focus").count());
         const cell = toggle.locator("..");
-        await cell.click({ position: { x: 1, y: 1 } });
+        if (profession === "lore_keeping") {
+          await cell.getByText(/\+\d+ (STR|DEX|CON|INT|WIS|CHA)/).click();
+        } else {
+          await cell.locator("..").click({ position: { x: 6, y: 6 } });
+        }
         assert.equal(await toggle.getAttribute("aria-expanded"), "true");
       },
     );
@@ -939,6 +1542,24 @@ try {
     await check(
       "Inventory return to contents, scripts " + javaScriptEnabled,
       async (page) => {
+        await page.goto("/mechanics/inventory");
+        if (javaScriptEnabled) {
+          await page.waitForFunction(() => window.__sitebooted);
+          await page
+            .locator("#overview")
+            .getByRole("link", { name: "Bank", exact: true })
+            .tap();
+          const owned = page.getByLabel("Tabs owned");
+          const target = page.getByLabel("Target tabs");
+          await target.selectOption("4");
+          await owned.selectOption("2");
+          assert.match(
+            (await page.locator("#bank output").innerText()).replace(/\s/g, ""),
+            /3000.*60added/,
+          );
+          await owned.selectOption("10");
+          assert.equal(await target.inputValue(), "10");
+        }
         await page.goto("/mechanics/inventory#consumables");
         if (javaScriptEnabled)
           await page.waitForFunction(() => window.__sitebooted);
@@ -987,10 +1608,14 @@ try {
     await check(
       "pack quantity evidence, scripts " + javaScriptEnabled,
       async (page) => {
-        const evidence = page.getByRole("link", { name: "What was tested" });
+        const evidence = page.getByRole("link", { name: "Test details" });
         for (const path of ["/items/arrow", "/recipes/pack_100_arrows"]) {
           await page.goto(path);
           await evidence.waitFor();
+          assert.match(
+            await evidence.locator("..").innerText(),
+            /Pack 100 Arrows tooltip says 25/,
+          );
           assert.equal(
             await evidence.getAttribute("href"),
             "/items/pack_100_arrows#arrow-yield",
@@ -1000,16 +1625,26 @@ try {
         await page.waitForURL("**/items/pack_100_arrows#arrow-yield");
         const section = page.locator("#arrow-yield");
         await section.waitFor();
+        assert.match(
+          await section.locator("summary").innerText(),
+          /100 arrows in 0\.10\.7\.4.*25/,
+        );
+        const detail = section.locator("details");
+        assert.equal(await detail.getAttribute("open"), null);
+        await section.locator("summary").press("Enter");
         const facts = await section.innerText();
         assert.match(facts, /25 Wooden Arrows/);
         assert.match(facts, /added 100 arrows/);
-        assert.match(facts, /hasn’t been verified/);
+        assert.match(facts, /Wandering Merchant’s pack wasn’t tested/);
+        assert.match(facts, /Warrior couldn’t open/);
+        await section.locator("summary").click();
+        assert.equal(await detail.getAttribute("open"), null);
         if (javaScriptEnabled) {
           for (const id of ["pack_100_arrows", "arrow"]) {
             await page.goto("/map?entity=" + id + "&etype=item");
             await page
               .locator('[data-slot="drawer-content"]')
-              .getByRole("link", { name: "What was tested" })
+              .getByRole("link", { name: "Test details" })
               .waitFor();
           }
         }
@@ -1022,7 +1657,7 @@ try {
     "desktop popup vendor and quest targets",
     async (page) => {
       await page.goto("/map?entity=arrow&etype=item");
-      await page.getByRole("link", { name: "What was tested" }).waitFor();
+      await page.getByRole("link", { name: "Test details" }).waitFor();
       const links = page.locator('[data-slot="map-entity-link"]');
       for (const kind of ["npc", "quest"]) {
         const targets = links.and(
@@ -1060,7 +1695,7 @@ try {
         assert.equal(await gaps.filter({ hasText: "Gold" }).count(), 0);
         await gaps.filter({ hasText: "Gem of Abundance" }).click();
         await page.waitForURL("**/items/gem_of_abundance");
-        const explanation = "How to obtain the chests is still unknown.";
+        const explanation = "The chests have no confirmed source.";
         assert.ok(
           (
             await page
@@ -1077,7 +1712,7 @@ try {
           .getByRole("link", { name: "Chest of Cleric", exact: true })
           .click();
         await page
-          .getByText(/No way to obtain this item has been verified/)
+          .getByText(/No confirmed source for this item/)
           .first()
           .waitFor();
         assert.equal(
@@ -1125,7 +1760,15 @@ try {
       await page.goto("/known-bugs");
       const reports = page.locator("article[id]");
       assert.equal(await reports.count(), 10);
+      assert.equal(await reports.locator("details[open]").count(), 0);
+      assert.equal(await reports.locator("ol:visible").count(), 0);
+      await page.locator("#reports summary").click();
+      await page.locator('nav a[href="#backpack"]').click();
+      await page.waitForURL("**/known-bugs#backpack");
+      const bagDetails = page.locator("article#backpack summary");
+      await bagDetails.click();
       const backpack = await page.locator("article#backpack").innerText();
+      await bagDetails.click();
       assert.match(backpack, /Reproduced on\s+0\.9\.34\.0 \(Steam 25548782\)/);
       assert.match(
         backpack,
@@ -1138,6 +1781,7 @@ try {
         await entry.locator("summary").click();
         assert.ok(await entry.locator("ol li").count());
         assert.match(await entry.innerText(), /Steam [0-9]{8}/);
+        assert.match(await entry.innerText(), /Reviewed on/);
         assert.match(await entry.innerText(), /Expected result/);
         assert.match(await entry.innerText(), /Cause/);
       }
@@ -1198,13 +1842,19 @@ try {
     for (const [path, ids] of [
       ["mechanics/death", ["resurrection"]],
       ["mechanics/experience", ["veteran-points"]],
+      ["mechanics/character", ["veteran-points"]],
+      ["items/token_of_redemption", ["veteran-points"]],
       ["mechanics/inventory", ["backpack", "dungeon-potions"]],
       ["mercenaries", ["mercenary-energy"]],
       ["skills/virtuosity", ["veteran-points"]],
+      ["skills/verse_of_beguilement", ["veteran-points"]],
+      ["skills/final_cadence", ["veteran-points"]],
       ["skills/shadowstrike", ["shadowstrike"]],
       ["skills/light_of_the_heavens", ["cleric-healing"]],
       ["skills/resurrection", ["resurrection"]],
       ["skills/slam", ["guide-timing"]],
+      ["items/elixir_of_the_wildstride", ["dungeon-potions"]],
+      ["items/worn_backpack", ["backpack"]],
       ["items/fishermans_hat", ["fisherman-slots"]],
       ["items/fishermans_trousers", ["fisherman-slots"]],
       ["items/beryllium_pickaxe", ["pickaxe-spelling"]],
@@ -1215,6 +1865,14 @@ try {
         .locator('[role="note"] a[href^="/known-bugs#"]')
         .evaluateAll((nodes) => nodes.map((a) => a.hash.slice(1)));
       assert.deepEqual(hrefs, ids, path);
+      if (path.startsWith("skills/") && ids.includes("veteran-points")) {
+        const warning = await page
+          .locator('[role="note"]')
+          .filter({ has: page.locator('a[href="/known-bugs#veteran-points"]') })
+          .innerText();
+        assert.match(warning, /lowers your Veteran Level by 1/);
+        assert.match(warning, /get back only 1 of the 2 points/);
+      }
     }
     await page.locator('a[href="/known-bugs#pickaxe-spelling"]').click();
     await page.waitForURL("**/known-bugs#pickaxe-spelling");

@@ -32,9 +32,38 @@
       />
       <h1 class="mt-4 text-4xl font-bold tracking-tight">Combat</h1>
       <p class="mt-3 max-w-[72ch] text-lg text-muted-foreground">
-        How the game works out hits, defense, healing, effects, speed and
-        threat.
+        If an attack lands, the target’s defenses reduce damage before the
+        critical hit roll. Ward absorbs damage before Mana Shield.
       </p>
+      <nav
+        aria-label="Damage reference"
+        class="mt-3 flex flex-wrap gap-x-5 text-sm font-medium"
+      >
+        <a
+          class="reference-link inline-flex min-h-11 items-center"
+          href="#damage-pipeline"
+        >
+          Hit sequence
+        </a>
+        <a
+          class="reference-link inline-flex min-h-11 items-center"
+          href="#damage-formulas"
+        >
+          Starting damage
+        </a>
+        <a
+          class="reference-link inline-flex min-h-11 items-center"
+          href="#mitigation"
+        >
+          Damage reduction
+        </a>
+        <a
+          class="reference-link inline-flex min-h-11 items-center"
+          href="#critical-hits"
+        >
+          Critical hits
+        </a>
+      </nav>
     {/snippet}
 
     <TargetsChapter />

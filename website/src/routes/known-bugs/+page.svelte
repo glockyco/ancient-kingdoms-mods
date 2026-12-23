@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import { gameBugs, type GameBug } from "#lib/data/game-bugs.ts";
@@ -10,68 +11,97 @@
   description="Reproduced Ancient Kingdoms game bugs, ways to avoid them, affected builds and screenshots."
   path="/known-bugs"
 />
-<div class="container mx-auto max-w-5xl px-4 py-8 sm:px-8">
+<div class="container mx-auto max-w-4xl px-4 py-8 sm:px-8">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Known Bugs" }]} />
-  <header class="page-heading" id="reports">
+  <header class="page-heading scroll-mt-24" id="reports">
     <h1 class="text-3xl font-bold">Known Bugs</h1>
-    <p class="lead">
-      These issues were reproduced in Ancient Kingdoms. Each report lists the
-      build tested in game and a separate review of the code or game data. Later
-      patches may change the result.
-    </p>
+    <details class="mt-3">
+      <summary
+        class="w-fit cursor-pointer py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
+        Jump to a report ({entries.length})
+      </summary>
+      <nav
+        aria-label="Game bug reports"
+        class="grid gap-x-6 text-sm sm:grid-cols-2"
+      >
+        {#each entries as [id, bug] (id)}
+          <a href={"#" + id} class="reference-link flex min-h-10 items-center">
+            {bug.title}
+          </a>
+        {/each}
+      </nav>
+    </details>
   </header>
-  <nav aria-label="Game bug reports" class="mb-8 grid gap-x-6 md:grid-cols-2">
-    {#each entries as [id, bug] (id)}
-      <a href={"#" + id} class="reference-link flex min-h-11 items-center py-2">
-        {bug.title}
-      </a>
-    {/each}
-  </nav>
   {#each entries as [id, bug] (id)}
     <article
       {id}
       aria-labelledby={id + "-title"}
-      class="scroll-mt-24 space-y-3 border-t py-7"
+      class="scroll-mt-24 border-t py-5"
     >
-      <h2 id={id + "-title"} class="text-xl font-semibold">
+      <h2 id={id + "-title"} class="text-lg font-semibold">
         <a href={"#" + id} class="hover:underline">{bug.title}</a>
       </h2>
-      {#if bug.review.status === "unresolved"}<p class="font-medium">
-          Historical observation · Needs another in-game check
-        </p>{/if}
-      <p>{bug.summary}</p>
-      <dl class="grid gap-2 sm:grid-cols-[9rem_1fr]">
-        <dt class="font-semibold">Who it affects</dt>
-        <dd>{bug.affected}</dd>
-        <dt class="font-semibold">What to do</dt>
-        <dd>{bug.workaround}</dd>
-        <dt class="font-semibold">Reproduced on</dt>
-        <dd>{bug.observed.version} (Steam {bug.observed.build})</dd>
-        {#if bug.reproducedAgain}
-          <dt class="font-semibold">Reproduced again</dt>
-          <dd>
-            {bug.reproducedAgain.version} (Steam {bug.reproducedAgain.build})
-          </dd>
-        {/if}
-        <dt class="font-semibold">Reviewed on</dt>
-        <dd>
-          {bug.review.version} (Steam {bug.review.build}) · {bug.review
-            .evidence}{bug.review.status === "supported"
-            ? " review supports the cause"
-            : " only, outcome unconfirmed"}
-        </dd>
-      </dl>
-      <details class="rounded-lg border bg-card px-4">
-        <summary class="cursor-pointer py-3 font-medium">
-          Steps and evidence{bug.images.length
-            ? " (" +
-              bug.images.length +
-              " " +
-              (bug.images.length === 1 ? "screenshot" : "screenshots") +
-              ")"
-            : ""}
+      {#if bug.review.status === "unresolved"}
+        <p class="mt-2 text-sm font-medium">
+          Last seen in {(bug.reproducedAgain ?? bug.observed).version}.
+          Unconfirmed in {bug.review.version}.
+        </p>
+      {/if}
+      <p class="mt-1 max-w-prose leading-relaxed">{bug.summary}</p>
+      {#if bug.workaround}
+        <p class="mt-1 text-sm leading-6 text-muted-foreground">
+          {bug.workaround}
+        </p>
+      {/if}
+      <details class="group mt-2 text-sm">
+        <summary
+          class="flex min-h-10 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 py-1 text-muted-foreground hover:text-foreground"
+        >
+          <ChevronDown
+            class="size-4 shrink-0 group-open:rotate-180"
+            aria-hidden="true"
+          />
+          <span class="font-medium text-foreground">
+            Test details<span class="sr-only"> for {bug.title}</span>
+          </span>
+          {#if bug.images.length}
+            <span>
+              {bug.images.length}
+              {bug.images.length === 1 ? "screenshot" : "screenshots"}
+            </span>
+          {/if}
         </summary>
-        <div class="space-y-3 pb-4">
+        <div
+          class="mt-1 space-y-4 rounded-lg border bg-muted/30 p-4 leading-6 [overflow-wrap:anywhere] sm:p-5"
+        >
+          <dl class="grid gap-x-4 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt class="font-medium text-muted-foreground">Affected players</dt>
+            <dd>{bug.affected}</dd>
+            <dt class="font-medium text-muted-foreground">Reproduced on</dt>
+            <dd>{bug.observed.version} (Steam {bug.observed.build})</dd>
+            {#if bug.reproducedAgain}
+              <dt class="font-medium text-muted-foreground">
+                Reproduced again
+              </dt>
+              <dd>
+                {bug.reproducedAgain.version} (Steam {bug.reproducedAgain
+                  .build})
+              </dd>
+            {/if}
+            <dt class="font-medium text-muted-foreground">Reviewed on</dt>
+            <dd>
+              {bug.review.version} (Steam {bug.review.build}) · {bug.review
+                .evidence === "source"
+                ? "Code checks"
+                : bug.review.evidence === "export"
+                  ? "Data checks"
+                  : "Game code and data"}{bug.review.status === "supported"
+                ? " support the finding."
+                : " inconclusive."}
+            </dd>
+          </dl>
+          <h3 class="border-t pt-4 font-semibold">How to reproduce</h3>
           <ol class="list-decimal space-y-2 pl-5">
             {#each bug.steps as step (step)}<li>{step}</li>{/each}
           </ol>
@@ -103,12 +133,12 @@
           {/if}
         </div>
       </details>
-      <a
-        class="reference-link inline-flex min-h-8 items-center text-sm"
-        href="#reports"
-      >
-        Back to reports
-      </a>
     </article>
   {/each}
+  <a
+    class="reference-link inline-flex min-h-10 items-center text-sm"
+    href="#reports"
+  >
+    Back to reports
+  </a>
 </div>

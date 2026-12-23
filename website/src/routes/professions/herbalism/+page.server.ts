@@ -1,109 +1,139 @@
+import {
+  getItemLinkData,
+  getEntityImagePaths,
+} from "#lib/server/entity-image-paths.ts";
+import { readProfession } from "#lib/queries/professions.ts";
+import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
 
-interface HerbalismResource {
-  id: string;
-  name: string;
-  level: number;
-  tool_required_id: string | null;
-  tool_required_name: string | null;
-}
-
-interface TierCount {
-  tier: number;
-  count: number;
-}
-
-interface TierXp {
-  tier: number;
-  xp: number;
-}
-
-interface HerbalismPageData {
-  profession: {
+export const load = (async () => {
+  const db = getDb();
+  const profession = await readProfession(acquisitionQuery(db), "herbalism");
+  const plants = db
+    .prepare(
+      "SELECT id,name,level,gathering_exp FROM gathering_resources WHERE is_plant=1 ORDER BY level,name",
+    )
+    .all() as {
     id: string;
     name: string;
-    description: string;
-    category: string;
-    max_level: number;
-    achievement_id: string;
-    achievement_name: string;
-  };
-  resources: (HerbalismResource & { hasMap: boolean })[];
-  resourceCounts: TierCount[];
-  xpByTier: TierXp[];
-}
-
-export const load: PageServerLoad = (): HerbalismPageData => {
-  const db = getDb();
-
-  const profession = db
+    level: number;
+    gathering_exp: number;
+  }[];
+  const harvests = db
     .prepare(
       `
-    SELECT
-      id,
-      name,
-      description,
-      category,
-      max_level,
-      achievement_id,
-      (SELECT name FROM achievements WHERE id = achievement_id) AS achievement_name
-    FROM professions
-    WHERE id = 'herbalism'
-  `,
+ SELECT d.resource_id, o.item_id,i.name, o.amount_min AS minimum,o.amount_max AS maximum,z.id AS zone_id,z.name AS zone,COUNT(DISTINCT p.resource_spawn_id) AS nodes
+ FROM acquisition_resource_details d
+ JOIN gathering_resources g ON g.id=d.resource_id AND g.is_plant=1
+ JOIN acquisition_outputs o ON o.method_id=d.id AND o.withheld=0 AND o.yield_rule='extra_gather'
+ JOIN items i ON i.id=o.item_id
+ JOIN acquisition_providers_resource_spawns p ON p.method_id=d.id
+ JOIN gathering_resource_spawns s ON s.id=p.resource_spawn_id
+ JOIN zones z ON z.id=s.zone_id
+ GROUP BY d.resource_id,o.item_id, o.amount_min,o.amount_max,z.id
+ ORDER BY z.name,o.amount_max
+ `,
     )
-    .get() as HerbalismPageData["profession"];
-
-  const resources = db
+    .all() as {
+    resource_id: string;
+    item_id: string;
+    name: string;
+    minimum: number;
+    maximum: number;
+    zone_id: string;
+    zone: string;
+    nodes: number;
+  }[];
+  const ids = JSON.stringify([...new Set(harvests.map((h) => h.item_id))]);
+  const recipes = db
     .prepare(
       `
-    SELECT
-      gr.id,
-      gr.name,
-      gr.level,
-      gr.tool_required_id,
-      i.name as tool_required_name
-    FROM gathering_resources gr
-    LEFT JOIN items i ON i.id = gr.tool_required_id
-    WHERE gr.is_plant = 1
-    ORDER BY gr.level, gr.name
-  `,
+ SELECT input.id AS input_id,input.item_id, result.id, result.name, recipe.display_kind AS kind,input.amount
+ FROM acquisition_inputs input
+ JOIN acquisition_cost_groups cost ON cost.id=input.cost_group_id
+ JOIN acquisition_recipe_details recipe ON recipe.id=cost.method_id
+ JOIN items result ON result.id=recipe.declared_result_item_id
+ WHERE input.withheld=0 AND input.item_id IN (SELECT value FROM json_each(?))
+ ORDER BY kind,result.name
+ `,
     )
-    .all() as HerbalismResource[];
-
-  // Get resource counts per tier
-  const resourceCounts = db
+    .all(ids) as {
+    item_id: string;
+    id: string;
+    name: string;
+    input_id: string;
+    kind: string;
+    amount: number;
+  }[];
+  const quests = db
     .prepare(
       `
-    SELECT level as tier, COUNT(*) as count
-    FROM gathering_resources
-    WHERE is_plant = 1
-    GROUP BY level
-    ORDER BY level
-  `,
+ SELECT objective.id AS objective_id,item.item_id,q.id,q.name,coalesce(q.display_type,q.quest_type) as quest_type,objective.amount,objective.role
+ FROM quest_objectives objective JOIN quest_objective_items item ON item.id=objective.id
+ JOIN quests q ON q.id=objective.quest_id
+ WHERE objective.withheld=0 AND item.item_id IN (SELECT value FROM json_each(?))
+ ORDER BY q.name
+ `,
     )
-    .all() as TierCount[];
-
-  // Get XP per tier (gathering_exp is the same for all resources at the same level)
-  const xpByTier = db
+    .all(ids) as {
+    item_id: string;
+    id: string;
+    name: string;
+    amount: number;
+    objective_id: string;
+    quest_type: string;
+    role: string;
+  }[];
+  const vendors = db
     .prepare(
       `
-    SELECT level as tier, MAX(gathering_exp) as xp
-    FROM gathering_resources
-    WHERE is_plant = 1
-    GROUP BY level
-    ORDER BY level
-  `,
+ SELECT DISTINCT d.offered_item_id AS item_id,n.id,n.name,
+ (SELECT CASE WHEN COUNT(*)=1 AND i.resource_kind='gold' AND c.phase='purchase'
+ AND c.quantity_rule='fixed' AND c.selection_rule='always' AND EXISTS (
+ SELECT 1 FROM acquisition_outputs o WHERE o.method_id=d.id AND o.item_id=d.offered_item_id
+ AND o.withheld=0 AND o.yield_rule='fixed' AND o.amount_min=1 AND o.amount_max=1)
+ THEN i.amount END FROM acquisition_cost_groups c JOIN acquisition_inputs i ON i.cost_group_id=c.id
+ WHERE c.method_id=d.id) AS gold
+ FROM acquisition_vendor_details d JOIN acquisition_providers_npcs p ON p.method_id=d.id
+ JOIN npcs n ON n.id=p.npc_id
+ WHERE d.offered_item_id IN (SELECT value FROM json_each(?)) ORDER BY n.name
+ `,
     )
-    .all() as TierXp[];
-
+    .all(ids) as {
+    item_id: string;
+    id: string;
+    name: string;
+    gold: number | null;
+  }[];
   return {
     profession,
-    resources: withLocations(db, "resource", resources),
-    resourceCounts,
-    xpByTier,
+    items: getItemLinkData(db, [
+      ...harvests.map((h) => h.item_id),
+      ...recipes.map((row) => row.id),
+    ]),
+    portraits: getEntityImagePaths(
+      db,
+      "npc",
+      vendors.map((v) => v.id),
+    ),
+    resources: withLocations(db, "resource", plants).map((plant) => {
+      const yields = harvests.filter((h) => h.resource_id === plant.id);
+      const products = new Map(yields.map((h) => [h.item_id, h.name]));
+      return {
+        ...plant,
+        products: Array.from(products, ([id, name]) => ({
+          id,
+          name,
+          yields: yields.filter((h) => h.item_id === id),
+          recipes: recipes.filter((row) => row.item_id === id),
+          quests: quests.filter((row) => row.item_id === id),
+          vendors: vendors.filter((row) => row.item_id === id),
+        })),
+      };
+    }),
   };
-};
+}) satisfies PageServerLoad;

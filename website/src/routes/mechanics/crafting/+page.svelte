@@ -255,7 +255,10 @@
           Put a stack of {@render link(data.baseArrow)} or crafted arrows with an
           ore, a reagent or both into a {@render link(data.craftStation)}.
         </li>
-        <li>One ore and one reagent tip up to 100 arrows.</li>
+        <li>
+          Each material you add covers up to 100 arrows. For 101 arrows, you
+          need 2 of each material you choose.
+        </li>
         <li>
           Each grade adds 2% damage, and the reagent's damage type replaces
           physical damage.

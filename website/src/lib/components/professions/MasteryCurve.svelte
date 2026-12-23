@@ -4,256 +4,196 @@
     label: string;
     chanceAt: (skillPercent: number) => number;
     isEffortlessAt?: (skillPercent: number) => boolean;
-  }
-
-  export interface NoGainBand {
-    from: number;
-    label: string;
-  }
-
-  interface Props {
-    series: MasteryCurveSeries[];
-    skillLevel: number;
-    ariaLabel: string;
-    skillLabel: string;
-    floor?: number;
-    floorLabel?: string;
-    unavailableLabel?: string;
-    noGainBands?: NoGainBand[];
-    yMax?: number;
-    yTicks?: number[];
+    /** A jump from zero at this exact level, e.g. Slayer mitigation. */
+    activatesAt?: number;
   }
 </script>
 
 <script lang="ts">
   import { formatPercent } from "#lib/utils/format.ts";
-  import { fadeHiddenOverflow } from "#lib/actions/fade-hidden-overflow.ts";
-
   let {
     series,
     skillLevel,
     ariaLabel,
     skillLabel,
     floor = 0,
-    floorLabel = "unavailable below here",
-    unavailableLabel = "unavailable",
-    noGainBands = [],
+    unavailableLabel = "Unavailable",
     yMax = 1,
     yTicks = [0, 0.25, 0.5, 0.75, 1],
-  }: Props = $props();
-
-  const PLOT = { w: 720, h: 280, left: 52, right: 18, top: 16, bottom: 48 };
-  const plotWidth = PLOT.w - PLOT.left - PLOT.right;
-  const plotHeight = PLOT.h - PLOT.top - PLOT.bottom;
-  const xPosition = (fraction: number) => PLOT.left + fraction * plotWidth;
-  const yPosition = (chance: number) =>
-    PLOT.top + (1 - Math.min(yMax, Math.max(0, chance)) / yMax) * plotHeight;
-
-  const STROKES = [
-    "var(--stat-hp)",
-    "var(--stat-mana)",
-    "var(--chart-3)",
-    "var(--stat-spell)",
-    "var(--chart-5)",
+    showMarker = true,
+  }: {
+    series: MasteryCurveSeries[];
+    skillLevel: number;
+    ariaLabel: string;
+    skillLabel: string;
+    floor?: number;
+    unavailableLabel?: string;
+    yMax?: number;
+    yTicks?: number[];
+    showMarker?: boolean;
+  } = $props();
+  const uid = $props.id();
+  const strokes = [
+    "text-amber-700 dark:text-amber-400",
+    "text-sky-700 dark:text-sky-400",
+    "text-emerald-700 dark:text-emerald-400",
+    "text-purple-700 dark:text-purple-300",
+    "text-rose-700 dark:text-rose-400",
   ];
-
+  const y = (chance: number) =>
+    100 - (100 * Math.min(yMax, Math.max(0, chance))) / yMax;
+  const percent = (fraction: number) =>
+    formatPercent(fraction, { decimals: 3 });
   const curves = $derived(
-    series.map((entry, index) => {
-      const unavailable: string[] = [];
+    series.map((entry, i) => {
+      // The game curves are monotone. Split at the usable floor so each stroke
+      // ends exactly where the other starts, even between whole skill levels.
       const available: string[] = [];
-      for (let step = 0; step <= 100; step++) {
-        const chance = entry.chanceAt(step);
-        const point = `${xPosition(step / 100)},${yPosition(chance)}`;
-        if (chance < floor) unavailable.push(point);
-        else available.push(point);
+      const unavailable: string[] = [];
+      let previous = entry.chanceAt(0);
+      for (let x = 0; x <= 100; x++) {
+        const chance = entry.chanceAt(x);
+        if (entry.activatesAt === x) available.push(x + " 100");
+        if (previous < floor && chance >= floor) {
+          const point =
+            x - 1 + (floor - previous) / (chance - previous) + " " + y(floor);
+          unavailable.push(point);
+          available.push(point);
+        }
+        (chance < floor ? unavailable : available).push(x + " " + y(chance));
+        previous = chance;
       }
-      if (unavailable.length > 0 && available.length > 0) {
-        unavailable.push(available[0]);
-      }
-      const chance = entry.chanceAt(skillLevel);
       return {
         ...entry,
-        stroke: STROKES[index % STROKES.length],
-        unavailablePath:
-          unavailable.length > 1 ? `M${unavailable.join("L")}` : null,
-        availablePath: available.length > 1 ? `M${available.join("L")}` : null,
-        chance,
-        available: chance >= floor,
-        effortless: entry.isEffortlessAt?.(skillLevel) ?? false,
+        stroke: strokes[i % strokes.length],
+        available: available.length > 1 ? "M" + available.join("L") : null,
+        unavailable:
+          unavailable.length > 1 ? "M" + unavailable.join("L") : null,
       };
     }),
   );
 </script>
 
-<!-- In narrow containers the chart keeps a readable size and scrolls, so keyboard users need focus to scroll it. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
-  use:fadeHiddenOverflow
-  class="max-w-full overflow-x-auto rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-  role="region"
-  aria-label={ariaLabel}
-  tabindex="0"
->
-  <svg
-    viewBox="0 0 {PLOT.w} {PLOT.h}"
-    class="w-full min-w-[720px]"
-    role="img"
-    aria-label={ariaLabel}
-  >
-    {#each noGainBands as band, index (band.from)}
-      <rect
-        x={xPosition(band.from)}
-        y={PLOT.top}
-        width={plotWidth * (1 - band.from)}
-        height={plotHeight}
-        fill="var(--destructive)"
-        opacity={0.05 + index * 0.02}
-      />
-      <line
-        x1={xPosition(band.from)}
-        y1={PLOT.top}
-        x2={xPosition(band.from)}
-        y2={PLOT.top + plotHeight}
-        stroke="var(--destructive)"
-        stroke-opacity="0.45"
-        stroke-dasharray="3 3"
-      />
-      <text
-        x={xPosition(band.from) + 6}
-        y={PLOT.top + plotHeight - 7}
-        class="fill-muted-foreground text-sm"
-      >
-        {band.label}: no skill
-      </text>
-    {/each}
-
+<figure class="mt-7" aria-label={ariaLabel}>
+  <div class="relative mr-5 ml-11 h-40">
     {#each yTicks as tick (tick)}
-      <line
-        x1={PLOT.left}
-        y1={yPosition(tick)}
-        x2={PLOT.w - PLOT.right}
-        y2={yPosition(tick)}
-        stroke="currentColor"
-        stroke-opacity="0.08"
-      />
-      <text
-        x={PLOT.left - 7}
-        y={yPosition(tick) + 3.5}
-        text-anchor="end"
-        class="fill-muted-foreground text-sm"
+      <div
+        class="absolute w-full border-t"
+        style:bottom={(tick / yMax) * 100 + "%"}
       >
-        {formatPercent(tick, { decimals: 0 })}
-      </text>
+        <span
+          class="absolute right-full mr-2 -translate-y-1/2 text-sm tabular-nums text-muted-foreground"
+        >
+          {percent(tick)}
+        </span>
+      </div>
     {/each}
-
     {#each [0, 25, 50, 75, 100] as tick (tick)}
-      <text
-        x={xPosition(tick / 100)}
-        y={PLOT.h - 28}
-        text-anchor="middle"
-        class="fill-muted-foreground text-sm"
-      >
-        {tick}
-      </text>
-    {/each}
-    <text
-      x={PLOT.left + plotWidth / 2}
-      y={PLOT.h - 5}
-      text-anchor="middle"
-      class="fill-muted-foreground text-sm"
-    >
-      {skillLabel}
-    </text>
-
-    {#if floor > 0}
-      <rect
-        x={PLOT.left}
-        y={yPosition(floor)}
-        width={plotWidth}
-        height={(plotHeight * floor) / yMax}
-        fill="currentColor"
-        opacity="0.05"
-      />
-      <line
-        x1={PLOT.left}
-        y1={yPosition(floor)}
-        x2={PLOT.w - PLOT.right}
-        y2={yPosition(floor)}
-        stroke="currentColor"
-        stroke-opacity="0.35"
-        stroke-dasharray="4 3"
-      />
-      <text
-        x={PLOT.w - PLOT.right - 4}
-        y={yPosition(floor) - 5}
-        text-anchor="end"
-        class="fill-muted-foreground text-sm"
-      >
-        {floorLabel}
-      </text>
-    {/if}
-
-    {#each curves as curve (curve.id)}
-      {#if curve.unavailablePath}
-        <path
-          d={curve.unavailablePath}
-          fill="none"
-          stroke={curve.stroke}
-          stroke-width="2"
-          stroke-dasharray="3 4"
-          stroke-opacity="0.4"
-        />
-      {/if}
-      {#if curve.availablePath}
-        <path
-          d={curve.availablePath}
-          fill="none"
-          stroke={curve.stroke}
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      {/if}
-    {/each}
-
-    <line
-      x1={xPosition(skillLevel / 100)}
-      y1={PLOT.top}
-      x2={xPosition(skillLevel / 100)}
-      y2={PLOT.top + plotHeight}
-      stroke="currentColor"
-      stroke-opacity="0.5"
-    />
-    {#each curves as curve (curve.id)}
-      <circle
-        cx={xPosition(skillLevel / 100)}
-        cy={yPosition(curve.chance)}
-        r={curve.effortless || !curve.available ? 2.5 : 4}
-        fill={curve.effortless || !curve.available
-          ? "var(--background)"
-          : curve.stroke}
-        stroke={curve.stroke}
-        stroke-width="1.6"
-        stroke-opacity={curve.available ? 1 : 0.45}
-      />
-    {/each}
-  </svg>
-</div>
-
-<div class="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-  {#each curves as curve (curve.id)}
-    <span
-      class="flex items-center gap-1.5"
-      class:text-muted-foreground={curve.effortless || !curve.available}
-    >
       <span
-        class="inline-block h-2 w-2 rounded-[2px]"
-        style="background:{curve.stroke}"
-      ></span>
-      {curve.label}{!curve.available
-        ? ` · ${unavailableLabel}`
-        : curve.effortless
-          ? " · no skill gain"
-          : ""}
-    </span>
-  {/each}
-</div>
+        class="absolute top-full mt-2 -translate-x-1/2 text-sm tabular-nums text-muted-foreground"
+        style:left={tick + "%"}
+      >
+        {tick}%
+      </span>
+    {/each}
+    {#if floor > 0}
+      <div
+        class="absolute bottom-0 w-full border-t border-dashed border-muted-foreground/60 bg-muted-foreground/5"
+        style:height={(100 * floor) / yMax + "%"}
+      ></div>
+    {/if}
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      class="absolute inset-0 size-full overflow-visible"
+      aria-hidden="true"
+    >
+      {#each curves as curve (curve.id)}
+        <g class={curve.stroke} fill="none">
+          {#if curve.unavailable}<path
+              d={curve.unavailable}
+              stroke="currentColor"
+              stroke-dasharray="3 4"
+              stroke-opacity=".6"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+            />{/if}
+          {#if curve.available}
+            {#if curves.length === 1 && !curve.unavailable}
+              <defs>
+                <linearGradient id={uid + "-fill"} x1="0" x2="0" y1="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stop-color="currentColor"
+                    stop-opacity=".24"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="currentColor"
+                    stop-opacity=".02"
+                  />
+                </linearGradient>
+              </defs>
+              <path
+                d={curve.available + " V100 H0 Z"}
+                fill={"url(#" + uid + "-fill)"}
+              />
+            {/if}
+            <path
+              d={curve.available}
+              stroke="currentColor"
+              stroke-width="2.5"
+              vector-effect="non-scaling-stroke"
+            />
+          {/if}
+        </g>
+      {/each}
+    </svg>
+    {#if showMarker}
+      <div
+        class="absolute inset-y-0 border-l border-dashed border-current/60 {curves.length ===
+        1
+          ? curves[0].stroke
+          : 'text-muted-foreground'}"
+        style:left={skillLevel + "%"}
+      ></div>
+      {#each curves as curve (curve.id)}
+        {@const value = curve.chanceAt(skillLevel)}
+        <span
+          class="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow {curve.stroke} {value <
+            floor || curve.isEffortlessAt?.(skillLevel)
+            ? 'border-current bg-background'
+            : 'border-background bg-current'}"
+          style:left={skillLevel + "%"}
+          style:top={y(value) + "%"}
+        ></span>
+      {/each}
+    {/if}
+  </div>
+  <figcaption class="mt-9 text-center text-sm text-muted-foreground">
+    {skillLabel}
+  </figcaption>
+</figure>
+{#if curves.length > 1}
+  <ul class="mt-4 divide-y text-sm">
+    {#each curves as curve (curve.id)}
+      {@const value = curve.chanceAt(skillLevel)}
+      <li class="flex flex-wrap items-center gap-2 py-2">
+        <span class="size-2.5 shrink-0 rounded-full bg-current {curve.stroke}"
+        ></span>
+        <span class="flex-1">{curve.label}</span>
+        {#if value < floor}<span class="text-muted-foreground">
+            {unavailableLabel}
+          </span>
+        {:else}
+          {#if curve.isEffortlessAt?.(skillLevel)}<span
+              class="text-muted-foreground"
+            >
+              No skill gain
+            </span>{/if}
+          <span class="font-medium tabular-nums">{percent(value)}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/if}

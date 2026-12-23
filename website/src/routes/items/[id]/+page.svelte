@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { dropChance, sourceColumns } from "#lib/components/drop-relations.ts";
+  import {
+    repeatedDrop,
+    dropChance,
+    sourceColumns,
+  } from "#lib/components/drop-relations.ts";
+  import EvidenceNote from "#lib/components/EvidenceNote.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import {
@@ -28,11 +33,16 @@
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
+  import BookOpen from "@lucide/svelte/icons/book-open";
   import Skull from "@lucide/svelte/icons/skull";
   import Package from "@lucide/svelte/icons/package";
   import User from "@lucide/svelte/icons/user";
   import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
+  import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
+  import Store from "@lucide/svelte/icons/store";
+  import Sprout from "@lucide/svelte/icons/sprout";
+  import SourceRow from "#lib/components/SourceRow.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
@@ -96,8 +106,8 @@
     valueCurrency: "text-currency",
     // Beside the tooltip, one fact per row with its value at the right. A card with
     // the page's width to itself lays facts out in columns, label above value.
-    factList: "grid @2xl:grid-cols-3 @2xl:gap-x-8 @2xl:gap-y-4",
-    fact: "flex items-baseline justify-between gap-4 border-b py-2 last:border-b-0 [&>dd]:text-right @2xl:block @2xl:border-b-0 @2xl:py-0 @2xl:[&>dd]:text-left",
+    factList: "grid @md:grid-cols-2 @md:gap-x-6 @md:gap-y-4 @2xl:grid-cols-3",
+    fact: "flex items-baseline justify-between gap-4 border-b py-2 last:border-b-0 [&>dd]:text-right @md:block @md:border-b-0 @md:py-0 @md:[&>dd]:text-left",
     // A fact whose value is a sentence keeps its label above it at every width.
     proseFact:
       "border-b py-2 last:border-b-0 [&>dd]:mt-1 @2xl:border-b-0 @2xl:py-0 @2xl:[&>dd]:mt-0",
@@ -205,7 +215,9 @@
             m.monster_id,
             m.is_boss,
             m.is_elite,
+            m.hunt,
             m.drop_rate,
+            m.repeatableChance,
             m.per_kill_chance,
             m.per_kill_chance_with_fatecharm,
             m.fatecharm?.id,
@@ -299,6 +311,13 @@
             amount_min: g.amount_min,
             amount_max: g.amount_max,
             is_fishing_spot: g.is_fishing_spot,
+            herbalism: g.odds.kind === "herbalism",
+            mining:
+              g.odds.kind === "mining"
+                ? g.odds.reward === 1
+                  ? "ore"
+                  : "gem"
+                : null,
             virtual_location_count: g.virtual_location_count,
             fishing_source_role: g.fishing_source_role,
             spawn_id: g.spawn_id,
@@ -563,7 +582,41 @@
   }
 
   type DropRow = (typeof computed.droppedBy)[number];
-  const dropColumns = sourceColumns(zoneColumn<DropRow>(), TEXT, NUMBER);
+  function dropMapTarget(drop: DropRow) {
+    if (!drop.hunt)
+      return mapTarget("monster")(drop.monster_id, drop.monster_name);
+    return drop.hunt.placement
+      ? {
+          entityType: "monster" as const,
+          entityId: drop.hunt.placement,
+          name: drop.monster_name,
+        }
+      : null;
+  }
+  const dropColumns = sourceColumns(
+    {
+      ...zoneColumn<DropRow>(),
+      filterFn: (row, _, value) =>
+        row.original.zones.some(
+          (zone) => Array.isArray(value) && value.includes(zone.zone_id),
+        ),
+    },
+    TEXT,
+    NUMBER,
+  );
+  const dropZones = $derived(
+    [
+      ...new Map(
+        computed.droppedBy
+          .flatMap((row) => row.zones)
+          .map((z) => [z.zone_id, z]),
+      ).values(),
+    ].sort((a, b) => a.zone_name.localeCompare(b.zone_name)),
+  );
+  const canRepeat = $derived(
+    computed.droppedBy.some((row) => row.repeatableChance !== undefined),
+  );
+  let kills = $state<number | undefined>(1);
 
   type AltarDropRow = (typeof computed.rewardedByAltars)[number];
   const altarDropColumns: ColumnDef<AltarDropRow>[] = [
@@ -607,7 +660,7 @@
         }
       : null;
   };
-  const marketRange = (range: { min: number; max: number }) =>
+  const formatBounds = (range: { min: number; max: number }) =>
     range.min === range.max
       ? formatNumber(range.min)
       : formatRange(range.min, range.max);
@@ -615,6 +668,7 @@
   type VendorRow = (typeof computed.soldBy)[number];
   const vendorColumns = $derived<ColumnDef<VendorRow>[]>([
     { accessorKey: "npc_name", header: "NPC", minSize: TEXT },
+    zoneColumn<VendorRow>(),
     {
       accessorKey: "price",
       header: "Price",
@@ -638,7 +692,6 @@
           },
         ]
       : []),
-    zoneColumn<VendorRow>(),
   ]);
 
   // A quest row from rewards, provided items or objectives.
@@ -651,35 +704,57 @@
     is_repeatable: boolean;
     seasons?: readonly Season[];
     purpose?: string;
-    amount?: number;
+    amount?: number | null;
     completion_requirements?: string[];
-    /** A placeholder row for this many redacted quests, which it does not name. */
     redacted?: number;
   };
-  const questColumns = (rows: QuestRow[], withNeed: boolean) =>
-    [
-      { accessorKey: "quest_name", header: "Quest", minSize: TEXT },
-      ...(withNeed
-        ? [{ id: "need", header: "Needs", size: 128, enableSorting: false }]
-        : []),
 
+  function questColumns(rows: QuestRow[]): ColumnDef<QuestRow>[] {
+    const columns: ColumnDef<QuestRow>[] = [
       {
-        accessorKey: "level_recommended",
-        sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
-        header: "Rec. Level",
-        size: NUMBER,
+        accessorKey: "quest_name",
+        header: "Quest",
+        minSize: TEXT,
+        meta: { wrap: true },
       },
-      ...(rows.some((q) => hasSpecificClassRestriction(q.class_restrictions))
-        ? [
-            {
-              id: "classes",
-              meta: { wrap: true },
-              header: "Classes",
-              minSize: TEXT,
-            },
-          ]
-        : []),
-    ] as ColumnDef<QuestRow>[];
+    ];
+    if (rows.some((q) => data.questDetails[q.quest_id]?.givers.length)) {
+      columns.push({
+        id: "giver",
+        header: "Quest giver",
+        minSize: TEXT,
+        enableSorting: false,
+        meta: { wrap: true },
+      });
+    }
+    if (rows.some((q) => hasSpecificClassRestriction(q.class_restrictions))) {
+      columns.push({
+        id: "classes",
+        header: "Class",
+        minSize: 112,
+        enableSorting: false,
+        meta: { wrap: true },
+      });
+    }
+    if (rows.some((q) => q.purpose || q.amount != null)) {
+      columns.push({
+        id: "objective",
+        header: rows.some((q) => q.purpose) ? "Requirement" : "Quantity",
+        minSize: 112,
+        enableSorting: false,
+      });
+    }
+    columns.push({
+      accessorKey: "level_recommended",
+      sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
+      header: "Rec. level",
+      size: 120,
+    });
+    return columns;
+  }
+
+  const questMapTarget = (quest: QuestRow) =>
+    mapTarget("quest")(quest.quest_id, quest.quest_name);
   // The quest page's objective names, so both pages describe a quest's use of the item alike.
   // Source: server-scripts/GatherInventoryQuest.cs:OnCompleted — a quest that removes its items takes them on completion, others only check that you have them.
   const QUEST_ITEM_NEEDS: Record<string, string> = {
@@ -698,6 +773,19 @@
   ];
 
   type GatherRow = (typeof computed.gatheredFrom)[number];
+  const gatherTarget = (gather: GatherRow) =>
+    mapTarget("resource")(
+      gather.gather_item_id,
+      gather.zones.length === 1
+        ? `${gather.gather_item_name} in ${gather.zones[0].zone_name}`
+        : gather.gather_item_name,
+    );
+  const singleDrop = $derived(computed.droppedBy.length === 1);
+  const hasOffers = $derived(
+    computed.soldBy.length === 1 ||
+      computed.gatheredFrom.length === 1 ||
+      data.sources.market.length === 1,
+  );
   // A fishing chance is per cast. The header says so when every row is a fishing spot.
   const fishingOnly = $derived(
     computed.gatheredFrom.every((g) => g.is_fishing_spot),
@@ -751,10 +839,13 @@
 
   type RecipeUseRow = (typeof computed.usedInRecipes)[number];
   const recipeUseColumns: ColumnDef<RecipeUseRow>[] = [
-    // The icon takes part of the column, so the result name gets the width a text column would.
-    { accessorKey: "result_item_name", header: "Makes", minSize: TEXT + 40 },
-    { accessorKey: "amount", header: "Amount", size: NUMBER },
-    { id: "recipe", header: "Recipe", minSize: TEXT, enableSorting: false },
+    {
+      accessorKey: "result_item_name",
+      header: "Makes",
+      minSize: TEXT,
+      meta: { wrap: true },
+    },
+    { accessorKey: "amount", header: "Uses", size: 96 },
   ];
 
   type CurrencyRow = (typeof computed.usedAsCurrencyFor)[number];
@@ -900,6 +991,50 @@
   </ul>
 {/snippet}
 
+{#snippet dropToolbar({
+  table,
+}: {
+  table: import("#lib/components/ui/data-table/index.ts").TanstackTable<DropRow>;
+})}
+  {#if dropZones.length > 1}
+    <select
+      class="min-h-10 max-w-full rounded-lg border bg-background px-3 text-sm"
+      aria-label="Drop zone"
+      value={(
+        table.getColumn("zone")?.getFilterValue() as string[] | undefined
+      )?.[0] ?? ""}
+      onchange={(event) =>
+        table
+          .getColumn("zone")
+          ?.setFilterValue(
+            event.currentTarget.value ? [event.currentTarget.value] : undefined,
+          )}
+    >
+      <option value="">All zones</option>
+      {#each dropZones as zone (zone.zone_id)}<option value={zone.zone_id}>
+          {zone.zone_name}
+        </option>{/each}
+    </select>
+  {/if}
+  {#if canRepeat}
+    <label class="flex items-center gap-2 text-sm">
+      Kills <input
+        type="number"
+        min="1"
+        max="999999"
+        bind:value={kills}
+        class="min-h-10 w-24 rounded-lg border bg-background px-2 text-right"
+      />
+    </label>
+    {#if !kills || repeatedDrop(1, kills) === null}<p class="w-full text-sm">
+        Choose 1 to 999,999 whole kills.
+      </p>
+    {:else if kills > 1}<p class="w-full text-sm text-muted-foreground">
+        Below each eligible rate, see your chance of getting at least one drop
+        in {kills} kills. Assumes independent kills at unchanged base odds.
+      </p>{/if}
+  {/if}
+{/snippet}
 {#snippet renderDropCell({
   cell,
   row,
@@ -907,34 +1042,59 @@
   cell: Cell<DropRow, unknown>;
   row: Row<DropRow>;
 })}
-  {@const drop = row.original}
-  {#if cell.column.id === "type"}
+  {@render dropField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet huntingOdds()}
+  <p class="text-sm text-muted-foreground">
+    Odds at 0% Hunting. <a
+      class="reference-link"
+      href="/professions/hunter#targets"
+    >
+      Compare drops at your skill level
+    </a>.
+  </p>
+{/snippet}
+{#snippet dropField(drop: DropRow, field: string)}
+  {#if field === "type"}
     <MonsterTypeIcon
+      isHunt={!!drop.hunt}
       isBoss={drop.is_boss}
       isFabled={drop.is_fabled}
       isElite={drop.is_elite}
     />
-  {:else if cell.column.id === "monster_name"}
+  {:else if field === "monster_name"}
     <!-- A long name wraps rather than running into the chance column at tablet widths. -->
     <div class="flex items-center gap-1.5 whitespace-normal">
       {@render monsterReference(drop.monster_id, drop.monster_name)}
       <SeasonIcons seasons={drop.seasons} />
     </div>
-  {:else if cell.column.id === "level"}
+  {:else if field === "level"}
     {@render number(
       drop.monster_level_min === drop.monster_level_max
         ? drop.monster_level_min
         : formatRange(drop.monster_level_min, drop.monster_level_max),
     )}
-  {:else if cell.column.id === "zone"}
+  {:else if field === "zone"}
     {@render zoneList(drop.zones)}
-  {:else if cell.column.id === "chance"}
+  {:else if field === "chance"}
     <span class="ml-auto tabular-nums">
       <DropChance
         chance={dropChance(drop)}
         fatecharmChance={drop.per_kill_chance_with_fatecharm}
         fatecharm={drop.fatecharm}
       />
+      {#if drop.repeatableChance !== undefined && kills && kills > 1}
+        {@const estimate = repeatedDrop(drop.repeatableChance, kills)}
+        {#if estimate !== null}<span
+            class="block text-right text-sm text-muted-foreground"
+          >
+            {drop.repeatableChance < 1 && estimate >= 0.99995
+              ? ">99.99%"
+              : formatPercent(estimate, { decimals: 2, preserveNonzero: true })} in
+            {kills}
+          </span>{/if}
+      {/if}
     </span>
   {/if}
 {/snippet}
@@ -982,21 +1142,24 @@
   cell: Cell<MarketRow, unknown>;
   row: Row<MarketRow>;
 })}
-  {@const lot = row.original}
-  {#if cell.column.id === "listId"}
+  {@render lotField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet lotField(lot: MarketRow, field: string)}
+  {#if field === "listId"}
     <a href={marketListHref(lot.listId)} class={styles.link}>
       {MARKET_LIST_NAMES[lot.listId] ?? lot.listId}
     </a>
-  {:else if cell.column.id === "stockChance"}
+  {:else if field === "stockChance"}
     <span class="ml-auto tabular-nums">
       {formatStockChance(lot.stockChance)}
     </span>
-  {:else if cell.column.id === "price"}
+  {:else if field === "price"}
     <span class="ml-auto whitespace-nowrap tabular-nums {styles.valueCurrency}">
-      {marketRange(lot.price)}g
+      {formatBounds(lot.price)}g
     </span>
-  {:else if cell.column.id === "lot"}
-    <span class="ml-auto tabular-nums">{marketRange(lot.quantity)}</span>
+  {:else if field === "lot"}
+    <span class="ml-auto tabular-nums">{formatBounds(lot.quantity)}</span>
   {/if}
 {/snippet}
 
@@ -1007,17 +1170,25 @@
   cell: Cell<VendorRow, unknown>;
   row: Row<VendorRow>;
 })}
-  {@const vendor = row.original}
-  {#if cell.column.id === "npc_name"}
+  {@render vendorField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet vendorField(vendor: VendorRow, field: string)}
+  {#if field === "npc_name"}
     {@render npcReference(vendor.npc_id, vendor.npc_name)}
-  {:else if cell.column.id === "price"}
-    <VendorPrice offer={vendor} />
-  {:else if cell.column.id === "requirement"}
+  {:else if field === "price"}
+    <VendorPrice
+      offer={vendor}
+      currency={vendor.currency_item_id
+        ? data.itemLinks[vendor.currency_item_id]
+        : undefined}
+    />
+  {:else if field === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
       {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
       {vendor.npc_faction}
     {/if}
-  {:else if cell.column.id === "zone"}
+  {:else if field === "zone"}
     {#if vendor.roams}
       <a href="/mechanics/adventurers#merchants" class={styles.link}>
         Roams the open world
@@ -1041,9 +1212,16 @@
       <RedactedEntry kind="quest" slot={false} count={quest.redacted} />
     {/if}
   {:else if cell.column.id === "quest_name"}
-    <!-- One block, because the table cell lays out its children in a row. -->
-    <div>
+    {@const type = data.questDetails[quest.quest_id]?.type}
+    {@const need =
+      quest.purpose && (QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose)}
+    <div class="space-y-1">
       <div class="flex items-center gap-1.5">
+        {#if need === "Read"}<BookOpen
+            class="size-4 shrink-0 text-violet-600 dark:text-violet-400"
+            aria-hidden="true"
+          />
+        {:else if need || type}<QuestTypeIcon type={need || type} />{/if}
         <a
           href={resolve("/quests/[id]", { id: quest.quest_id })}
           class={styles.link}
@@ -1068,13 +1246,37 @@
         </p>
       {/if}
     </div>
-  {:else if cell.column.id === "need"}
-    {[
-      QUEST_ITEM_NEEDS[quest.purpose ?? ""] ?? quest.purpose,
-      quest.purpose === "read" ? null : quest.amount,
-    ]
-      .filter(Boolean)
-      .join(" ")}
+  {:else if cell.column.id === "giver"}
+    {@const givers = data.questDetails[quest.quest_id]?.givers}
+    {#if givers?.length > 1}
+      <details>
+        <summary
+          class="cursor-pointer py-1 text-sm font-medium text-foreground hover:underline"
+        >
+          {givers.length} quest givers<span class="sr-only">
+            for {quest.quest_name}
+          </span>
+        </summary>
+        {@render npcList(givers)}
+      </details>
+    {:else if givers?.length}
+      {@render npcReference(givers[0].id, givers[0].name)}
+    {:else}—{/if}
+  {:else if cell.column.id === "classes"}
+    {#if hasSpecificClassRestriction(quest.class_restrictions)}
+      {quest.class_restrictions.map(formatClassName).join(", ")}
+    {:else}—{/if}
+  {:else if cell.column.id === "objective"}
+    <span class="inline-flex items-center gap-2">
+      {#if quest.purpose}{QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose}{/if}
+      {#if quest.purpose !== "read" && quest.amount}
+        <span
+          class="rounded bg-muted px-2 py-1 text-sm font-medium tabular-nums"
+        >
+          ×{formatNumber(quest.amount)}
+        </span>
+      {:else if !quest.purpose}—{/if}
+    </span>
   {:else if cell.column.id === "level_recommended"}
     {@render number(
       formatRecommendedLevel(
@@ -1082,10 +1284,6 @@
         quest.veteran_level_recommended,
       ),
     )}
-  {:else if cell.column.id === "classes"}
-    {hasSpecificClassRestriction(quest.class_restrictions)
-      ? quest.class_restrictions!.map(formatClassName).join(", ")
-      : ""}
   {/if}
 {/snippet}
 
@@ -1104,6 +1302,16 @@
   {/if}
 {/snippet}
 
+{#snippet miningLink()}
+  <a
+    class="reference-link"
+    href={computed.gatheredFrom.some((g) => g.mining === "gem")
+      ? "/professions/mining#gems"
+      : "/professions/mining#calculator"}
+  >
+    Compare pickaxes and Mining chances
+  </a>
+{/snippet}
 {#snippet renderGatherCell({
   cell,
   row,
@@ -1111,19 +1319,22 @@
   cell: Cell<GatherRow, unknown>;
   row: Row<GatherRow>;
 })}
-  {@const gather = row.original}
-  {#if cell.column.id === "gather_item_name"}
+  {@render gatherField(row.original, cell.column.id)}
+{/snippet}
+
+{#snippet gatherField(gather: GatherRow, field: string)}
+  {#if field === "gather_item_name"}
     <a
       href={resolve("/gather-items/[id]", { id: gather.gather_item_id })}
       class={styles.link}
     >
       {gather.gather_item_name}
     </a>
-  {:else if cell.column.id === "rate"}
+  {:else if field === "rate"}
     <span class="ml-auto max-w-48 whitespace-normal text-right tabular-nums">
       {gather.rate_note}
     </span>
-  {:else if cell.column.id === "amount"}
+  {:else if field === "amount"}
     {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
       {@render number(
         gather.amount_min === gather.amount_max
@@ -1131,7 +1342,7 @@
           : formatRange(gather.amount_min, gather.amount_max),
       )}
     {/if}
-  {:else if cell.column.id === "zone"}
+  {:else if field === "zone"}
     {@render zoneList(gather.zones)}
   {/if}
 {/snippet}
@@ -1223,16 +1434,20 @@
       <RedactedEntry kind="recipe" slot={false} count={recipe.redacted} />
     {/if}
   {:else if cell.column.id === "result_item_name"}
-    {@render itemReference(recipe.result_item_id, recipe.result_item_name)}
+    <div class="flex min-w-0 flex-col items-start gap-1">
+      {@render itemReference(recipe.result_item_id, recipe.result_item_name)}
+      <a
+        href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
+        class="reference-link text-sm sm:ml-9"
+      >
+        {recipe.recipe_type.charAt(0).toUpperCase() +
+          recipe.recipe_type.slice(1)} recipe
+      </a>
+    </div>
   {:else if cell.column.id === "amount"}
-    {@render number(recipe.amount)}
-  {:else if cell.column.id === "recipe"}
-    <a
-      href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
-      class={styles.link}
-    >
-      {recipe.recipe_type.charAt(0).toUpperCase() + recipe.recipe_type.slice(1)} recipe
-    </a>
+    <span class="ml-auto rounded bg-muted px-2 py-1 font-medium tabular-nums">
+      ×{formatNumber(recipe.amount)}
+    </span>
   {/if}
 {/snippet}
 
@@ -1372,6 +1587,16 @@
 
 {#snippet fishingAssumptions()}
   {FISHING_RANGE_ASSUMPTIONS}
+  {#if data.fishing_role === "fish"}
+    <a
+      class="reference-link"
+      href="/professions/fishing?fish={encodeURIComponent(
+        data.item.id,
+      )}#find-fish"
+    >
+      Compare spots for {data.item.name}
+    </a>
+  {/if}
 {/snippet}
 
 {#snippet meatRequests()}
@@ -1384,7 +1609,7 @@
   path={`/items/${data.item.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-4 max-w-5xl">
+<div class="container mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
   <!-- Breadcrumb -->
   <Breadcrumb
     items={[
@@ -1394,25 +1619,41 @@
     ]}
   />
 
-  <!-- Header -->
-  <div>
+  <header>
     <div class="flex flex-wrap items-center gap-3">
-      <h1 class="text-3xl font-bold">{data.item.name}</h1>
+      <div class="mr-auto flex min-w-0 items-center gap-3">
+        {#if data.visualAsset && !data.item.tooltip_html}
+          <img
+            src={generatedImageAsset(data.visualAsset.public_path)}
+            alt=""
+            class="size-12 shrink-0 rounded-xl border bg-muted/50 object-contain p-1.5"
+          />
+        {/if}
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 class="min-w-0 text-balance text-3xl font-bold tracking-tight">
+            {data.item.name}
+          </h1>
+          {#if !isArmorSetMetadata}
+            <span
+              class="px-3 py-1 rounded text-sm font-medium text-white {qualityColors[
+                data.item.quality
+              ]}"
+            >
+              {QUALITY_NAMES[data.item.quality]}
+            </span>
+          {/if}
+        </div>
+      </div>
       {#if data.hasMapLocation || (!data.coverage && !isArmorSetMetadata)}
         <MapLink entityId={data.item.id} entityType="item" />
       {/if}
-      {#if !isArmorSetMetadata}
-        <span
-          class="px-3 py-1 rounded text-sm font-medium text-white {qualityColors[
-            data.item.quality
-          ]}"
-        >
-          {QUALITY_NAMES[data.item.quality]}
-        </span>
-      {/if}
       {#each professionLinks as profession (profession.id)}
         <a
-          href="/professions/{profession.id}"
+          href={profession.id === "fishing" && data.fishing_role === "fish"
+            ? "/professions/fishing?fish=" +
+              encodeURIComponent(data.item.id) +
+              "#find-fish"
+            : "/professions/" + profession.id}
           class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
@@ -1424,13 +1665,8 @@
         <DungeonRestrictionBadge allowDungeon={false} />
       {/if}
     </div>
-  </div>
+  </header>
 
-  <!--
-    The tooltip sits beside the item's facts, and both cards end at the same
-    height. The fact list has one fact per row, so it grows with the item as the
-    tooltip does. An item without a tooltip shows its facts at full width.
-  -->
   {#snippet fatecharmTargets()}
     {#if data.fatecharmZone}
       <div class={styles.fact}>
@@ -1614,34 +1850,158 @@
     {/if}
   {/snippet}
 
-  <div
-    class={data.item.tooltip_html
-      ? "grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
-      : undefined}
-  >
-    {#if data.item.tooltip_html}
-      <Card.Root class="bg-muted/30">
-        <Card.Header>
-          <Card.Title level={2}>Tooltip</Card.Title>
-        </Card.Header>
-        <Card.Content>
-          <ItemTooltip
-            tooltipHtml={data.item.tooltip_html}
-            visualAsset={data.visualAsset}
-          />
-          {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
-            <GameBugNote id="fisherman-slots" />
-          {:else if data.item.id === "beryllium_pickaxe"}
-            <GameBugNote id="pickaxe-spelling" />
+  {#snippet sourceOptions()}
+    {#if hasOffers || singleDrop}
+      <section class="space-y-4">
+        <h2 class="text-xl font-semibold">Where to get it</h2>
+        <div
+          class="@container divide-y rounded-xl border bg-muted/30 p-4 text-sm sm:p-5"
+        >
+          {#if singleDrop}
+            {@const drop = computed.droppedBy[0]}
+            <SourceRow
+              label="Monster drop"
+              name={drop.monster_name}
+              href={resolve("/monsters/[id]", { id: drop.monster_id })}
+              imagePath={data.monsterImagePaths[drop.monster_id]}
+              fallback={Skull}
+              target={dropMapTarget(drop)}
+            >
+              {#snippet source()}
+                <div class="flex items-center gap-1.5">
+                  {@render dropField(drop, "type")}<span>
+                    {@render dropField(drop, "zone")}
+                  </span>
+                  <SeasonIcons seasons={drop.seasons} />
+                </div>
+              {/snippet}
+              <p>Drop chance {@render dropField(drop, "chance")}</p>
+              {#if drop.hunt?.boosted}{@render huntingOdds()}{/if}
+              <p class="text-muted-foreground">
+                Level {@render dropField(drop, "level")}
+              </p>
+            </SourceRow>
           {/if}
-        </Card.Content>
-      </Card.Root>
+          {#if computed.gatheredFrom.length === 1}
+            {@const gather = computed.gatheredFrom[0]}
+            <SourceRow
+              label={gather.is_fishing_spot ? "Fishing" : "Gathering"}
+              name={gather.gather_item_name}
+              href={resolve("/gather-items/[id]", {
+                id: gather.gather_item_id,
+              })}
+              imagePath={data.resourceImagePaths[gather.gather_item_id]}
+              fallback={gather.is_fishing_spot ? FishIcon : Sprout}
+              target={gatherTarget(gather)}
+            >
+              {#snippet source()}{@render gatherField(gather, "zone")}{/snippet}
+              {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
+                <p class="font-medium">
+                  Yield {formatBounds({
+                    min: gather.amount_min,
+                    max: gather.amount_max,
+                  })}
+                </p>
+              {/if}
+              <p class="text-muted-foreground">{gather.rate_note}</p>
+              {#if gather.herbalism}<a
+                  class="reference-link"
+                  href="/professions/herbalism?item={data.item.id}#harvest-plan"
+                >
+                  Plan a harvest
+                </a>{/if}
+              {#if gather.mining}{@render miningLink()}{/if}
+              {#if gather.is_fishing_spot}<p class="text-muted-foreground">
+                  {@render fishingAssumptions()}
+                </p>{/if}
+            </SourceRow>
+          {/if}
+          {#if computed.soldBy.length === 1}
+            {@const vendor = computed.soldBy[0]}
+            <SourceRow
+              label="Vendor"
+              name={vendor.npc_name}
+              href={resolve("/npcs/[id]", { id: vendor.npc_id })}
+              imagePath={data.npcImagePaths[vendor.npc_id]}
+              fallback={User}
+              target={mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
+            >
+              {#snippet source()}
+                <div>{@render vendorField(vendor, "zone")}</div>
+              {/snippet}
+              <div class="[&>span]:whitespace-normal">
+                {@render vendorField(vendor, "price")}
+              </div>
+              {#if vendor.npc_faction && vendor.is_faction_vendor}
+                <p>Requires {@render vendorField(vendor, "requirement")}</p>
+              {/if}
+            </SourceRow>
+          {/if}
+          {#if data.sources.market.length === 1}
+            {@const lot = data.sources.market[0]}
+            <SourceRow
+              label="Rotating stock"
+              name="Milldenn Market"
+              href={MARKET_PAGE}
+              fallback={Store}
+              target={marketMapTarget(lot)}
+            >
+              {#snippet source()}{@render lotField(lot, "listId")}{/snippet}
+              <p class="font-medium">
+                {@render lotField(lot, "price")} for {@render lotField(
+                  lot,
+                  "lot",
+                )}
+              </p>
+              <p class="text-muted-foreground">
+                {@render lotField(lot, "stockChance")} chance in the first stall’s
+                opening stock.
+              </p>
+              <details class="text-muted-foreground">
+                <summary
+                  class="cursor-pointer text-sm underline-offset-4 hover:underline"
+                >
+                  Stock rotation
+                </summary>
+                <p class="mt-1">
+                  Traders add one offer every three to five minutes even while
+                  you’re away.
+                </p>
+              </details>
+            </SourceRow>
+          {/if}
+        </div>
+      </section>
     {/if}
+  {/snippet}
+  {#snippet gameTooltip()}
+    {#if data.item.tooltip_html}
+      <div class="min-w-0 space-y-3">
+        <ItemTooltip
+          tooltipHtml={data.item.tooltip_html}
+          visualAsset={data.visualAsset}
+        />
+        {#if data.item.id === "fishermans_hat" || data.item.id === "fishermans_trousers"}
+          <GameBugNote id="fisherman-slots" />
+        {:else if data.item.id === "beryllium_pickaxe"}
+          <GameBugNote id="pickaxe-spelling" />
+        {:else if data.item.potion_buff_id && !data.item.potion_buff_allow_dungeon}
+          <GameBugNote id="dungeon-potions">
+            Trying to drink this in a dungeon breaks invisibility even though
+            the potion fails.
+          </GameBugNote>
+        {:else if isBackpack}
+          <GameBugNote id="backpack" />
+        {/if}
+      </div>
+    {/if}
+  {/snippet}
+  {#snippet itemFacts()}
     <!-- The item's own facts: the fact list, then the linked versions of what the tooltip shows about its set and fatecharm zone. -->
     <div class="flex flex-col gap-4">
       <Card.Root class="@container flex-1 bg-muted/30">
         <Card.Header>
-          <Card.Title level={2}>Basic Information</Card.Title>
+          <Card.Title level={2}>Item details</Card.Title>
         </Card.Header>
         <Card.Content class="space-y-4">
           <dl class={styles.factList}>
@@ -1723,7 +2083,9 @@
             {#if data.item.mount_speed > 0}
               <div class={styles.fact}>
                 <dt class={styles.label}>Mount Speed</dt>
-                <dd>{formatNumber(data.item.mount_speed, { decimals: 20 })}</dd>
+                <dd>
+                  {formatNumber(data.item.mount_speed, { decimals: 20 })}
+                </dd>
               </div>
             {/if}
             {#if data.item.food_type}
@@ -1743,7 +2105,9 @@
             {#if computed.soldBy.length > 0}
               <div class={styles.fact}>
                 <dt class={styles.label}>Buy Price</dt>
-                <dd><VendorPrice offer={computed.soldBy[0]} /></dd>
+                <dd class="min-w-0 [&>span]:whitespace-normal">
+                  {@render vendorField(computed.soldBy[0], "price")}
+                </dd>
               </div>
             {/if}
             {#if data.item.sell_price > 0 && data.item.sellable}
@@ -1816,7 +2180,9 @@
                 {/if}
                 {#each unlistedStats as { field, value } (field.field)}
                   <div class={styles.fact}>
-                    <dt class={styles.label}>{statFieldName(field, "item")}</dt>
+                    <dt class={styles.label}>
+                      {statFieldName(field, "item")}
+                    </dt>
                     <dd>{formatStatField(field, value, { signed: true })}</dd>
                   </div>
                 {/each}
@@ -1827,8 +2193,20 @@
       </Card.Root>
       {@render identityCards()}
     </div>
-  </div>
+  {/snippet}
 
+  <div
+    class={data.item.tooltip_html
+      ? "grid grid-cols-1 items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-6"
+      : "space-y-6"}
+  >
+    {@render gameTooltip()}
+    <div class="min-w-0 space-y-6">
+      {@render itemFacts()}
+      {#if singleDrop && !hasOffers}{@render sourceOptions()}{/if}
+    </div>
+  </div>
+  {#if hasOffers}{@render sourceOptions()}{/if}
   <!-- What the item does -->
   <!-- Use Effects -->
   {#if data.item.usage_health > 0 || data.item.usage_mana > 0 || data.item.usage_energy > 0 || data.item.potion_buff_id || data.item.food_buff_id || data.item.relic_buff_id || data.item.scroll_skill_id}
@@ -1928,9 +2306,12 @@
           <!-- Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — learned Elixir Endurance sets a potion buff's rank to 1 + its own rank, except for bandages. -->
         {:else if data.item.potion_buff_id && data.item.cooldown_category !== "Bandages"}
           <p class="mt-4 text-sm text-muted-foreground">
-            <a href="/skills/elixir_endurance" class={styles.link}>
+            If you’ve learned <a
+              href="/skills/elixir_endurance"
+              class={styles.link}
+            >
               Elixir Endurance
-            </a> raises this buff's rank to one more than its own rank.
+            </a>, this buff’s rank equals your Elixir Endurance rank plus 1.
           </p>
         {/if}
         {#if data.blockedDuringSeasons}
@@ -2256,7 +2637,7 @@
         {#if isBackpack}
           <div class="space-y-2 text-muted-foreground">
             <p>
-              Equipping a backpack expands your carry inventory. See
+              Equip this backpack to add inventory slots. See
               <a href="/mechanics/inventory#backpacks" class={styles.link}>
                 backpack storage rules
               </a>
@@ -2350,6 +2731,7 @@
   {/if}
   {#if data.workstation}
     <RelationTable
+      reflow
       title="Placed in the World"
       mapTarget={(row) => ({
         entityId: row.id,
@@ -2364,7 +2746,29 @@
   {/if}
 
   <!-- Where to get it -->
-  {#if !isArmorSetMetadata && (data.coverage || data.acquisitionNotes.length > 0)}
+  {#if !isArmorSetMetadata && (data.coverage?.kind === "contents" || data.coverage?.kind === "unknown")}
+    <EvidenceNote>
+      {data.coverage.explanation}
+      <a class="reference-link inline-block min-h-6" href="/source-coverage">
+        Source coverage
+      </a>
+      {#if data.coverage.kind === "contents"}
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          {#each data.coverage.chests as chest (chest.id)}
+            <li>
+              <a
+                class="reference-link inline-flex min-h-8 items-center"
+                href={`/items/${chest.id}`}
+              >
+                {chest.name}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </EvidenceNote>
+  {/if}
+  {#if !isArmorSetMetadata && (data.coverage?.kind === "currency" || data.coverage?.kind === "unavailable" || data.acquisitionNotes.length > 0)}
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Sources</Card.Title>
@@ -2373,41 +2777,28 @@
         {#each data.acquisitionNotes as note (note)}
           <p>{note}</p>
         {/each}
-        {#if data.coverage}
+        {#if data.coverage?.kind === "currency" || data.coverage?.kind === "unavailable"}
           <p>{data.coverage.explanation}</p>
-          {#if data.coverage.kind === "contents"}
-            <ul class="flex flex-wrap gap-x-4 gap-y-1">
-              {#each data.coverage.chests as chest (chest.id)}
-                <li>
-                  <a
-                    class="reference-link inline-flex min-h-6 items-center"
-                    href={`/items/${chest.id}`}
-                  >
-                    {chest.name}
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-          {#if data.coverage.kind === "contents" || data.coverage.kind === "unknown"}
-            <a
-              class="reference-link inline-flex min-h-6 items-center"
-              href="/source-coverage"
-            >
-              View all unresolved item sources
-            </a>
-          {/if}
         {/if}
       </Card.Content>
     </Card.Root>
   {/if}
   <!-- Dropped By -->
-  {#if computed.droppedBy.length > 0}
+  {#if computed.droppedBy.length > 1}
     <RelationTable
+      searchPlaceholder={computed.droppedBy.length > 10
+        ? "Search monsters or zones"
+        : undefined}
+      renderToolbar={computed.droppedBy.length > 10 || canRepeat
+        ? dropToolbar
+        : undefined}
+      reflow
       title="Dropped By"
       paginateStaticHtml={false}
-      mapTarget={(drop) =>
-        mapTarget("monster")(drop.monster_id, drop.monster_name)}
+      mapTarget={dropMapTarget}
+      description={computed.droppedBy.some((d) => d.hunt?.boosted)
+        ? huntingOdds
+        : undefined}
       rows={computed.droppedBy}
       columns={dropColumns}
       cell={renderDropCell}
@@ -2419,6 +2810,7 @@
   <!-- Dropped by Altar Boss -->
   {#if computed.rewardedByAltars.length > 0}
     <RelationTable
+      reflow
       title="Dropped by Altar Boss"
       mapTarget={(altar) =>
         mapTarget("altar")(altar.altar_id, altar.altar_name)}
@@ -2430,17 +2822,21 @@
       rightAligned={["drop_rate"]}
     />
   {/if}
+
   <!-- Sold By -->
-  {#if computed.soldBy.length > 0}
-    <RelationTable
-      title="Sold By"
-      mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
-      rows={computed.soldBy}
-      columns={vendorColumns}
-      cell={renderVendorCell}
-      urlKey="item-{data.item.id}-vendors"
-      rightAligned={["price"]}
-    />
+  {#if computed.soldBy.length > 1}
+    <div class="offers">
+      <RelationTable
+        reflow
+        title="Sold By"
+        mapTarget={(vendor) => mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
+        rows={computed.soldBy}
+        columns={vendorColumns}
+        cell={renderVendorCell}
+        urlKey="item-{data.item.id}-vendors"
+        rightAligned={["price"]}
+      />
+    </div>
   {/if}
   <!-- Seasonal Shop -->
   {#if data.sources.seasonal.length > 0}
@@ -2480,10 +2876,10 @@
   {#if computed.rewardedBy.length > 0}
     <RelationTable
       title="Rewarded by Quests"
-      mapTarget={(quest) =>
-        mapTarget("quest")(quest.quest_id, quest.quest_name)}
       rows={computed.rewardedBy as QuestRow[]}
-      columns={questColumns(computed.rewardedBy as QuestRow[], false)}
+      columns={questColumns(computed.rewardedBy as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
       cell={renderQuestCell}
       urlKey="item-{data.item.id}-quest-rewards"
       initialSorting={[{ id: "level_recommended", desc: false }]}
@@ -2494,10 +2890,10 @@
   {#if computed.providedByQuests.length > 0}
     <RelationTable
       title="Provided by Quests"
-      mapTarget={(quest) =>
-        mapTarget("quest")(quest.quest_id, quest.quest_name)}
       rows={computed.providedByQuests as QuestRow[]}
-      columns={questColumns(computed.providedByQuests as QuestRow[], false)}
+      columns={questColumns(computed.providedByQuests as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
       cell={renderQuestCell}
       urlKey="item-{data.item.id}-quest-provided"
       initialSorting={[{ id: "level_recommended", desc: false }]}
@@ -2507,6 +2903,7 @@
   <!-- Rewarded by Treasure Maps -->
   {#if computed.rewardedByTreasureMaps.length > 0}
     <RelationTable
+      reflow
       title="Rewarded by Treasure Maps"
       rows={computed.rewardedByTreasureMaps}
       columns={treasureMapColumns}
@@ -2695,16 +3092,11 @@
     </Card.Root>
   {/if}
   <!-- Gathered From -->
-  {#if computed.gatheredFrom.length > 0}
+  {#if computed.gatheredFrom.length > 1}
     <RelationTable
+      reflow
       title="Gathered From"
-      mapTarget={(gather) =>
-        mapTarget("resource")(
-          gather.gather_item_id,
-          gather.zones.length === 1
-            ? `${gather.gather_item_name} in ${gather.zones[0].zone_name}`
-            : gather.gather_item_name,
-        )}
+      mapTarget={gatherTarget}
       rows={computed.gatheredFrom}
       columns={gatherColumns}
       cell={renderGatherCell}
@@ -2713,12 +3105,15 @@
       rightAligned={["rate", "amount"]}
       description={computed.gatheredFrom.some((g) => g.is_fishing_spot)
         ? fishingAssumptions
-        : undefined}
+        : computed.gatheredFrom.some((g) => g.mining)
+          ? miningLink
+          : undefined}
     />
   {/if}
   <!-- Found in Chests -->
   {#if computed.foundInChests.length > 0}
     <RelationTable
+      reflow
       title="Found in Chests"
       mapTarget={(chest) =>
         mapTarget("chest")(chest.chest_id, chestName(chest.zone_name))}
@@ -2753,8 +3148,9 @@
     />
   {/if}
   <!-- Milldenn Market -->
-  {#if data.sources.market.length > 0}
+  {#if data.sources.market.length > 1}
     <RelationTable
+      reflow
       title="Milldenn Market"
       mapTarget={marketMapTarget}
       rows={data.sources.market}
@@ -2782,6 +3178,21 @@
       description={data.regionalCooking.some((r) => r.role === "meat")
         ? meatRequests
         : undefined}
+    />
+  {/if}
+  <!-- Required for Quests -->
+  {#if computed.neededForQuests.length > 0}
+    <RelationTable
+      title="Required for Quests"
+      rows={computed.neededForQuests as QuestRow[]}
+      count={(data.usages.quests?.length ?? 0) + data.redactedQuests}
+      columns={questColumns(computed.neededForQuests as QuestRow[])}
+      reflow
+      mapTarget={questMapTarget}
+      cell={renderQuestCell}
+      urlKey="item-{data.item.id}-quest-needs"
+      initialSorting={[{ id: "level_recommended", desc: false }]}
+      rightAligned={["level_recommended"]}
     />
   {/if}
   {#if data.usages.merges.length > 0 && data.usages.merges[0].all_components.every((component) => component.item_id)}
@@ -2812,23 +3223,6 @@
       </Card.Content>
     </Card.Root>
   {/if}
-  <!-- Required for Quests -->
-  {#if computed.neededForQuests.length > 0}
-    <RelationTable
-      title="Required for Quests"
-      mapTarget={(quest) =>
-        quest.redacted
-          ? null
-          : mapTarget("quest")(quest.quest_id, quest.quest_name)}
-      rows={computed.neededForQuests as QuestRow[]}
-      count={(data.usages.quests?.length ?? 0) + data.redactedQuests}
-      columns={questColumns(computed.neededForQuests as QuestRow[], true)}
-      cell={renderQuestCell}
-      urlKey="item-{data.item.id}-quest-needs"
-      initialSorting={[{ id: "level_recommended", desc: false }]}
-      rightAligned={["level_recommended"]}
-    />
-  {/if}
   <!-- Currency For -->
   {#if computed.usedAsCurrencyFor.length > 0}
     <RelationTable
@@ -2846,11 +3240,11 @@
       <Card.Header>
         <Card.Title level={2}>Usage</Card.Title>
       </Card.Header>
-      <Card.Content>
+      <Card.Content class="space-y-3">
         <dl class={styles.factList}>
           <div class={styles.fact}>
             <dt class={styles.label}>Purpose</dt>
-            <dd>Resets veteran skill points</dd>
+            <dd>Reset your veteran skills</dd>
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Cost</dt>
@@ -2858,12 +3252,13 @@
             <dd>{formatNumber(10000)}g + Token of Redemption</dd>
           </div>
           <div class={styles.fact}>
-            <dt class={styles.label}>Available From</dt>
+            <dt class={styles.label}>Reset at</dt>
             <dd>
               {@render npcList(data.veteranMasters)}
             </dd>
           </div>
         </dl>
+        <GameBugNote id="veteran-points" />
       </Card.Content>
     </Card.Root>
   {/if}
@@ -2955,3 +3350,44 @@
     </Card.Root>
   {/if}
 </div>
+
+<style>
+  @container relation (width < 55rem) {
+    .offers :global(tbody tr:nth-child(even)) {
+      background: transparent;
+    }
+    /* Vendor, location and cost form one offer. The icon is 28px with an 8px gap. */
+    .offers :global(tbody tr) {
+      row-gap: 0.25rem;
+      padding-block: 1rem;
+    }
+    .offers :global(tbody tr td[data-field="npc_name"]) {
+      font-weight: 600;
+    }
+    .offers :global(tbody tr td[data-field="map"]) {
+      grid-row: 1 / 3;
+    }
+    .offers :global(tbody tr td[data-field="zone"]) {
+      grid-column: 1 / 3;
+      grid-row: 2;
+    }
+    .offers :global(tbody tr td[data-field="zone"] a) {
+      color: var(--muted-foreground);
+    }
+    .offers :global(td[data-field="price"] .ml-auto) {
+      margin-inline-start: 0;
+      text-align: left;
+    }
+    .offers :global(tbody tr td:has(.field-label)) {
+      justify-content: flex-start;
+      padding-inline-start: 2.25rem;
+      gap: 0.375rem;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .offers
+      :global(td:is([data-field="zone"], [data-field="price"]) .field-label) {
+      display: none;
+    }
+  }
+</style>

@@ -407,26 +407,22 @@
       <div class="grid grid-cols-1 gap-3 py-4 md:grid-cols-[2rem_1fr]">
         <div class="text-sm text-muted-foreground">4</div>
         <div>
-          <div>It levels up with you.</div>
+          <div>Your mercenaries match your level.</div>
           <div class="mt-1 space-y-2 text-sm leading-6 text-muted-foreground">
             <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel,5291-5316,13456-13471; PetSkills.cs:RefreshSkillLevels; Health.cs:MaxBeforeRealmScaling; Mana.cs:28-41; Energy.cs:27-39; BardMercenarySkills.cs:71-80 — veteran points increase maximum Health and usable Mana, but not maximum Rage or the Bard song limit. -->
             <p>
-              <span class="block">A mercenary always has your level.</span>
               <span class="block">
-                Its attributes and resistances grow as the
-                <a href="#growth" class={link}>growth table</a> shows.
+                See how their attributes and resistances change in the
+                <a href="#growth" class={link}>growth table</a>.
               </span>
               <span class="block">
-                Each total veteran point adds 0.25% of base Hit Points to
-                maximum Hit Points. For Mana users other than Bards, it also
-                adds 0.25% of base Mana to maximum Mana.
+                Each Veteran Level adds 0.25% of base Hit Points to your
+                mercenary’s maximum Hit Points. Mercenaries who use Mana also
+                gain 0.25% of their base Mana per Veteran Level.
               </span>
               <span class="block">
-                Warriors and Rogues keep the same maximum Rage as total veteran
-                points rise.
-              </span>
-              <span class="block">
-                Total veteran points do not change a Bard's active-song limit.
+                Your Veteran Level doesn’t change how many songs a Bard can keep
+                active.
               </span>
             </p>
             <GameBugNote id="mercenary-energy" />
@@ -449,8 +445,8 @@
                 <!-- Source: server-scripts/Player.cs:13143-13149,13459-13466 — hiring and resummoning add total veteran points to both base damage values after restoring the shared hire roll, including zero. -->
                 <p class="font-medium">Veteran Attack Power and Spell Power</p>
                 <p>
-                  Each of your total veteran points adds 1 to the mercenary's
-                  base Attack Power and Spell Power.
+                  Each Veteran Level gives your mercenary 1 base Attack Power
+                  and 1 base Spell Power.
                 </p>
               </div>
             </Alert>

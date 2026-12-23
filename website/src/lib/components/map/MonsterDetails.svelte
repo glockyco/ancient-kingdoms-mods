@@ -397,7 +397,9 @@
   </div>
 {:else if filteredMonsterDrops.length > 0}
   <div class="border-t pt-2">
-    <div class="mb-1 text-sm font-medium text-muted-foreground">Drops</div>
+    <div class="mb-1 text-sm font-medium text-muted-foreground">
+      Drops{monster.isHunt ? " at 0% Hunting" : ""}
+    </div>
     <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
       {#each filteredMonsterDrops as drop, i (i)}
         <LootRow {drop} {itemIconPaths} {onSelectItem} />

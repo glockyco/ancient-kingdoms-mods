@@ -1,0 +1,7 @@
+# Ancient Kingdoms Compendium
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for workflow and [ARCHITECTURE.md](ARCHITECTURE.md) for ownership. Check the current [specs](openspec/specs/) and the relevant [active change](openspec/changes/) before editing.
+
+## Write for players
+
+For new or revised player-facing text, including generated labels, follow [reader-facing copy](openspec/specs/reader-facing-copy/spec.md) and use the [player-first writing skill](.agent/skills/player-first-writing/SKILL.md). Start with the decision a player is making. Check that they can see what they get, what they risk and what changes if they choose differently. Preserve the game's own words when quoting it.

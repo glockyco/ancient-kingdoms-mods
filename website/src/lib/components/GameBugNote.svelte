@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { Alert } from "#lib/components/ui/alert/index.ts";
+  import EvidenceNote from "./EvidenceNote.svelte";
   import {
     gameBugs,
     type GameBug,
@@ -11,19 +11,17 @@
   const bug: GameBug = $derived(gameBugs[id]);
 </script>
 
-<Alert variant="warning" role="note" class="my-3 block space-y-1">
-  <strong>
-    {bug.review.status === "unresolved"
-      ? "Previously reported game bug"
-      : "Known game bug"}
-  </strong>
-  <div>
-    {#if children}{@render children()}{:else}{bug.summary}{/if}
-  </div>
-  <a
-    class="inline-flex min-h-6 items-center underline underline-offset-2"
-    href={"/known-bugs#" + id}
-  >
-    View report and evidence<span class="sr-only"> for {bug.title}</span>
+<EvidenceNote risk={bug.review.status === "supported" && bug.risk}>
+  {#if bug.review.status === "unresolved"}
+    Last seen in {(bug.reproducedAgain ?? bug.observed).version}. {bug.summary}
+  {:else if children}
+    {@render children()}
+  {:else if !bug.shortLabel}
+    {bug.note ?? bug.summary}
+  {/if}
+  <a class="reference-link inline-block min-h-6" href={"/known-bugs#" + id}>
+    {bug.review.status === "supported" && bug.shortLabel
+      ? bug.shortLabel
+      : "Bug report"}<span class="sr-only"> for {bug.title}</span>
   </a>
-</Alert>
+</EvidenceNote>

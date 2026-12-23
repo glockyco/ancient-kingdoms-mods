@@ -526,7 +526,7 @@ export interface FishingRoleRangeParams {
 
 /** Explains the two numbers of every per-cast range from `fishingRangeForRole`, for display beside the range. */
 export const FISHING_RANGE_ASSUMPTIONS =
-  "The first chance is with the weakest rod and Fishing skill that can fish here. The second is with the best rod, 100% Fishing and the full Fisherman costume.";
+  "These odds compare two setups, listed from lower to higher chance. One uses the minimum rod and skill for this spot. The other uses the best rod, 100% Fishing and the full Fisherman set. Other setups can give different odds.";
 
 // Single entry point that picks the right per-cast range helper for a fishing
 // source role, so consumers never re-decide the formula.

@@ -6,9 +6,13 @@ import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
 } from "#lib/acquisition/rules.ts";
-import { fishDropChancePerSuccessfulHook } from "#lib/utils/fishing.ts";
+import {
+  fishDropChancePerSuccessfulHook,
+  fishingSpotSuccessChance,
+  fishingMasteryGainChance,
+} from "#lib/utils/fishing.ts";
 
-function createDb() {
+function createDb(tier: 0 | 1 = 1) {
   const db = new Database(":memory:");
   db.exec(readFileSync("../build-pipeline/schema.sql", "utf8"));
   db.exec(`
@@ -35,7 +39,7 @@ function createDb() {
     INSERT INTO fish VALUES ('cooking_fish', 0), ('alchemy_fish', 0), ('trash_fish', 1), ('ember_prawn', 0), ('firecoil_worm', 0);
     INSERT INTO zones (id, zone_id, name) VALUES ('zone_a', 0, 'Zone A');
     INSERT INTO gathering_resources (id, name, level, tool_required_id, is_fishing_spot)
-      VALUES ('rough_fishing_spot', 'Rough Fishing Spot', 1, 'rusty_fishing_rod', 1);
+      VALUES ('rough_fishing_spot', '${tier === 0 ? "Calm" : "Rough"} Fishing Spot', ${tier}, 'rusty_fishing_rod', 1);
     INSERT INTO gathering_resource_spawns (id, resource_id, zone_id) VALUES
       ('spawn_1', 'rough_fishing_spot', 'zone_a'), ('spawn_2', 'rough_fishing_spot', 'zone_a');
     INSERT INTO acquisition_methods (id, kind, rule_id, rooted, source_level_hint) VALUES
@@ -45,12 +49,12 @@ function createDb() {
       ('food_method', 'recipe', 'cooking', 0, NULL),
       ('stew_method', 'recipe', 'cooking', 0, NULL),
       ('potion_method', 'recipe', 'alchemy', 0, NULL);
-    INSERT INTO acquisition_resource_details VALUES ('fishing', 'rough_fishing_spot', 'fishing', 1, 0, 0);
+    INSERT INTO acquisition_resource_details VALUES ('fishing', 'rough_fishing_spot', 'fishing', ${tier}, 0, 0);
     INSERT INTO acquisition_providers_resource_spawns VALUES
       ('provider_1', 'fishing', 'spawn_1', NULL), ('provider_2', 'fishing', 'spawn_2', NULL);
     INSERT INTO loot_pools VALUES ('primary', 'fishing_primary'), ('trash', 'fishing_trash'), ('fallback', 'fishing_fallback');
     INSERT INTO acquisition_method_pools VALUES ('spot_pool', 'fishing', 'primary', 0, 'successful_hook');
-    INSERT INTO loot_fishing_rules VALUES ('fishing_rule', 'primary', 'trash', 'fallback', 1);
+    INSERT INTO loot_fishing_rules VALUES ('fishing_rule', 'primary', 'trash', 'fallback', ${tier});
     INSERT INTO acquisition_method_fishing_rules VALUES ('fishing', 'fishing', 'fishing_rule');
     INSERT INTO loot_pool_entries (id, pool_id, ordinal, item_id, resolution, probability, duplicate_group, cap, counts_equipment, guaranteed_equipment_candidate, quest_gate, scales_with_treasure_hunter, quality) VALUES
       ('cook', 'primary', 0, 'cooking_fish', 'direct', 0.2, 0, 1, 0, 0, 'none', 0, 0),
@@ -91,6 +95,22 @@ function createDb() {
 }
 
 describe("loadFishingPageData", () => {
+  test("a timed Tier I cast with the starter rod gives a 52% chance of skill gain", async () => {
+    const db = createDb(0);
+    try {
+      const data = await loadFishingPageData(db);
+      const baseline = {
+        fishingPercent: 0,
+        spotTier: data.spots[0].level,
+        rodQuality: data.rods[0].quality,
+      };
+      const success = fishingSpotSuccessChance(baseline);
+      expect(success).toBeCloseTo(0.8);
+      expect(success * fishingMasteryGainChance(baseline)).toBeCloseTo(0.52);
+    } finally {
+      db.close();
+    }
+  });
   test("loads canonical rod methods, fishing pools, and recipe inputs", async () => {
     const db = createDb();
     try {
@@ -107,6 +127,14 @@ describe("loadFishingPageData", () => {
         min_source_level: 35,
         sources: [{ type: "crafting", id: "crafted_fishing_rod_recipe" }],
       });
+      const baseline = {
+        fishingPercent: 0,
+        spotTier: data.spots[0].level,
+        rodQuality: data.rods[0].quality,
+      };
+      const success = fishingSpotSuccessChance(baseline);
+      expect(success).toBeCloseTo(0.3);
+      expect(success * fishingMasteryGainChance(baseline)).toBeCloseTo(0.195);
       expect(data.stats.spot_count).toBe(2);
       expect(data.spots.map((spot) => spot.id)).toEqual(["spawn_1", "spawn_2"]);
       expect(data.spots[0].drops.map((drop) => drop.item_id)).toEqual([

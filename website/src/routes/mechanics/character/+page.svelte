@@ -1,6 +1,7 @@
 <script lang="ts">
   import { statName } from "#lib/stats.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import GameBugNote from "#lib/components/GameBugNote.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
@@ -491,19 +492,18 @@
         </p>
         <!-- Source: server-scripts/Player.cs:GetTotalAttributePoints,ChangeAttributeSpec — each allocation has level.current - 1 + GetTotalVeteranPoints points; switching applies attribute differences and recalculates unspent points. -->
         <p>
-          Each specialization also has its own assigned and unspent attribute
-          points. Its total is your level minus 1, plus your total veteran
-          points.
+          Each specialization has its own attribute allocation. You can spend
+          one point for each level after level 1, plus one for each Veteran
+          Level.
         </p>
+        <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints — the character window shows the computed total. -->
         <p>
-          Your total veteran points count unspent points plus learned veteran
-          ranks. They appear as VT beside your level in the character window.
-        </p>
-        <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints — ranks that cost 2 points count and refund only 1 point. -->
-        <p>
-          <a href="/mechanics/experience#veteran-points" class="reference-link">
-            Veteran point counting and reset losses
-          </a> explains how the game miscounts ranks that cost 2 veteran points.
+          Find your <a
+            href="/mechanics/experience#veteran-points"
+            class="reference-link"
+          >
+            Veteran Level
+          </a> beside your level in the character window, marked VT.
         </p>
         <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17884-17887 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
         <p>
@@ -567,6 +567,7 @@
             {/if}.
           </span>
         </p>
+        <GameBugNote id="veteran-points" />
       </div>
     </Card.Content>
   </Card.Root>

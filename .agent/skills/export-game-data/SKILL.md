@@ -115,3 +115,5 @@ manifest. Visual-only exporters share `visual-assets.manifest` and need no entit
 A successful compile proves nothing about runtime discovery, because a query that matches no scene
 object returns empty rather than failing. Run a real export and read what it produced.
 `mods/DataExporter/Exporters/BaseExporter.cs` is the current implementation pattern.
+
+When a field feeds a player-facing comparison, trace one exported value and a contrasting variant through the consuming page using [player-first writing](../player-first-writing/SKILL.md). Preserve the source identity, units and conditions needed to distinguish them. Keep editorial explanations in the consumer.

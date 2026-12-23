@@ -408,8 +408,7 @@
           <div>
             <p class="font-medium">Complete the objective.</p>
             <p class="mt-0.5 text-pretty text-sm text-muted-foreground">
-              What counts depends on the quest type. Abandoning a quest deletes
-              its progress.
+              If you abandon a quest, you lose all progress on it.
             </p>
           </div>
         </li>

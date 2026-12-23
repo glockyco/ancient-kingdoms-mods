@@ -12,7 +12,7 @@
 
 - [x] 3.1 Revise `prune-unread-database-data`: retain the dead-column audit and progression tables. Publication continuity follows acquisition's private one-time date reconciliation.
 - [x] 3.2 Fold the pack/random popup requirements into `unify-acquisition-usage-requirements` and remove the superseded standalone proposal. The successor retains inspection, quantities/probabilities and nonspatial-source behavior.
-- [x] 3.3 Transfer the superseded server-only proposal to [share-altar-and-relation-reads](../share-altar-and-relation-reads/tasks.md). Its implementation and acceptance remain open under 6.4.
+- [x] 3.3 Transfer the superseded server-only proposal to [share-altar-and-relation-reads](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md). Its implementation and acceptance remain open under 6.4.
 - [x] 3.4 Add WebAssembly to the content security policy of `add-security-headers`. That change's own tasks verify the database worker under the policy.
 - [x] 3.5 Land `simplify-pipeline-loader-registration` and `harden-export-sessions` before the vocabulary and rules change, which adds a dataset and export fields. Both are archived.
 
@@ -25,8 +25,8 @@
 ## 5. Spikes
 
 - [x] 5.1 Save spike on a copy of a real save: cipher settings, date encoding, stored quest ids, and opening it in a browser (D12).
-- [ ] 5.2 Measure encoded build sizes with 0, 4 and 10 geared mercenaries (D14).
-- [ ] 5.3 Keep the previous export at each game update and compare ids, to settle whether ids are stable.
+- [x] 5.2 Measure encoded build sizes with 0, 4 and 10 geared mercenaries (D14). See [measurement and limits](measurements.md).
+- [ ] 5.3 Keep the previous export at each game update and compare ids, to settle whether ids are stable. [One pair compared](measurements.md). Repeat on the next export.
 
 ## 6. Follow-up changes
 
@@ -35,7 +35,8 @@ Each follow-up change cites this design by decision number and lists the facts i
 - [x] 6.1 Stat vocabulary (D2): `unify-stat-vocabulary`, with the item list fix. Archived as `2026-10-17-unify-stat-vocabulary`.
 - [x] 6.2 Game rules (D5): `unify-game-rules`, with the altar tier, primal essence, item level and chest fixes. Archived as `2026-10-17-unify-game-rules`.
 - [x] 6.3 Propose acquisition, usage and requirements (D3, D4) as `unify-acquisition-usage-requirements`, reconciling input gaps, NPC membership and inherited popup scope. Proposal completion is not implementation acceptance. Its tasks own the accepted development corrections and remaining production-build, preview and publication gates.
-- [ ] 6.4 Implement [the first D7 slice](../share-altar-and-relation-reads/tasks.md), then account for the remaining shared reads and relation components before accepting D7.
+- [x] 6.4 Shipped [the first D7 slice](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md) in #178.
+- [ ] 6.4a Compare the [remaining shared reads](../plan-compendium-delivery/design.md#remaining-shared-reads) and relation components across both SQLite engines before accepting D7.
 - [ ] 6.5 Character model, store and share links (D6, D13, D14).
 - [ ] 6.6 Propose reference kinds: stats, effects with full applier/parameter coverage and mechanic definitions, armor sets, races, crafting stations and token currencies (D2, D3, D9).
 - [ ] 6.7 Zones by level.
