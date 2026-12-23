@@ -354,38 +354,44 @@
 
   <h1>Mercenary Stats</h1>
 
-  <details class="howto">
-    <summary>How to Read These Ranges</summary>
-    <div class="howto-body">
-      <p>
-        Set your level and total veteran points to compare stats without gear.
-        Each mercenary keeps the rolls from when you hired them. Maximum Hit
-        Points and maximum Mana roll separately. Attack Power and Spell Power
-        share one roll.
-      </p>
-      <p>
-        Hiring at a higher level gives you a chance at higher Attack Power and
-        Spell Power bonuses. Mercenaries gain stats as your level and total
-        veteran points rise.
-      </p>
-      <p>
-        If a recruiter cannot hire its preferred race for your class, it picks a
-        random race available to that class. A dash marks an unavailable class
-        and race combination. Drassar cannot be hired.
-      </p>
-      <p>
-        Warriors and Rogues use Rage, and Bards use songs instead of Mana. See <a
-          href="/mercenaries#how-it-works"
-        >
-          mercenary growth and skill ranks
-        </a>.
-      </p>
-      <Calculation
-        calculation={mercenaryStats(cd, level, veteran, data.curves, cRace)}
-      />
+  <nav class="flex flex-wrap gap-x-5 text-sm" aria-label="Mercenary tools">
+    <a class="reference-link inline-flex items-center min-h-11" href="#hiring">
+      Hiring odds and cost
+    </a>
+    <a class="reference-link inline-flex items-center min-h-11" href="#ranges">
+      Compare class stats
+    </a>
+  </nav>
+  <div id="hire-result" class="my-4 rounded-xl border p-4 bg-muted/20">
+    <p class="text-sm mb-3 font-medium">{cRace} {cCls} · {recruiter}</p>
+    <div class="stats3" aria-live="polite">
+      <div class="stat3">
+        <span class="k">Chance per hire</span><span class="v">
+          {formatPercent(pTotal, {
+            decimals: 2,
+            preserveNonzero: true,
+          })}
+        </span>
+      </div>
+      <div class="stat3">
+        <span class="k">Average hires</span><span class="v">
+          {Number.isFinite(avgHires)
+            ? `${formatNumber(avgHires, { decimals: 1 })}`
+            : "—"}
+        </span>
+      </div>
+      <div class="stat3">
+        <span class="k">Average gold</span><span class="v">
+          {Number.isFinite(avgGold)
+            ? `${formatNumber(Math.round(avgGold))}`
+            : "—"}
+        </span>
+      </div>
     </div>
-  </details>
-
+    {#if pRace === 0 && impossibleText}<p class="text-sm">
+        {impossibleText}
+      </p>{/if}
+  </div>
   <section class="controls" aria-label="Query controls">
     <div class="controls-grid">
       <NumberField
@@ -405,121 +411,10 @@
         max={OWNER_LIMITS.veteran[1]}
         onchange={(v) => setMercenaryOwner("veteran", v)}
       />
-      <div class="chips">
-        <span class="chips-label">Classes</span>
-        <button
-          type="button"
-          class="chip"
-          aria-pressed={active.size === CLASS_NAMES.length}
-          onclick={() => {
-            if (active.size === CLASS_NAMES.length) active.clear();
-            else {
-              active.clear();
-              for (const cls of CLASS_NAMES) active.add(cls);
-            }
-          }}
-        >
-          All
-        </button>
-        {#each CLASS_NAMES as cls (cls)}
-          <button
-            type="button"
-            class="chip"
-            aria-pressed={active.has(cls)}
-            onclick={() => toggleClass(cls)}
-          >
-            {cls}
-          </button>
-        {/each}
-      </div>
     </div>
   </section>
 
-  <div>
-    {#each shown as c (c.cls)}
-      {@const cols = columnsFor(c)}
-      {@const dom = columnDomains(c, cols)}
-      <section class="class-sec">
-        <div class="class-head">
-          <div class="class-id">
-            <span class="class-name">{c.cls}</span>
-            <span class={`resource ${c.role === "energy" ? "rage" : "mana"}`}>
-              {c.resource === "Songs" ? c.resource : statName(c.resource)}
-            </span>
-          </div>
-          <div class="class-meta">
-            <span class="basehp">
-              Base {statName("health")}
-              <b class="tnum">{formatStat("health", c.hpCurve)}</b>
-            </span>
-            <span class="attrs">
-              {#each Object.entries(ATTRS) as [key, id] (key)}<span
-                  class="attr"
-                >
-                  {statName(id)}<b>{formatStat(id, c.attrs[key])}</b>
-                </span>{/each}
-            </span>
-          </div>
-        </div>
-        <ScrollRegion class="rounded-lg border" label="{c.cls} stats by race">
-          <table>
-            <thead>
-              <tr>
-                <th>Race</th>
-                {#each cols as k (k)}
-                  <th title={RANGE_NOTE}>
-                    <span class="colmark" style={`background:${STAT_HUE[k]}`}
-                    ></span>{statName(STAT_IDS[k])}
-                  </th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each RACE_ORDER as race (race)}
-                {@const r = c.rows.find((x) => x.race === race)!}
-                <tr class:ineligible={!r.eligible}>
-                  <td class="race">
-                    {race}{#if r.eligible && !listedByClass[c.cls].includes(race)}<span
-                        class="racenote"
-                        title="No recruiter hires this race."
-                      >
-                        cannot be hired
-                      </span>{:else if r.preferredOnly}<span
-                        class="racenote"
-                        title="Only a recruiter that prefers this race can hire it for this class."
-                      >
-                        recruiter only
-                      </span>{/if}
-                  </td>
-                  {#if r.eligible}
-                    {#each cols as k (k)}
-                      {@const cell = statRange(r, k)}
-                      {@const low = formatStat(STAT_IDS[k], cell[0])}
-                      {@const high = formatStat(STAT_IDS[k], cell[1])}
-                      <td class="cell">
-                        <div class="cell-val">
-                          <!-- The lower bound and separator are muted, so this range spells out formatRange's " - ". The outer span keeps the spaces, which a flex item would trim. -->
-                          <span><span class="lo">{low} -</span> {high}</span>
-                        </div>
-                        <div class="bar">
-                          <span style={barStyle(cell, dom[k], STAT_HUE[k])}
-                          ></span>
-                        </div>
-                      </td>
-                    {/each}
-                  {:else}
-                    {#each cols as k (k)}<td class="na">–</td>{/each}
-                  {/if}
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </ScrollRegion>
-      </section>
-    {/each}
-  </div>
-
-  <section class="cost-sec" aria-label="Hiring cost and odds">
+  <section id="hiring" class="cost-sec" aria-label="Hiring cost and odds">
     <h2>Hiring Odds &amp; Cost</h2>
     <p class="sub">
       Choose a class, race, and recruiter, then set the lowest stats you would
@@ -634,30 +529,12 @@
         </div>
       </div>
       <div class="cost-outputs">
-        <div class="stats3">
-          <div class="stat3">
-            <span class="k">Qualifying Hire Chance</span><span class="v">
-              {formatPercent(pTotal, {
-                decimals: 2,
-                preserveNonzero: true,
-              })}
-            </span>
-          </div>
-          <div class="stat3">
-            <span class="k">Expected Hires</span><span class="v">
-              {Number.isFinite(avgHires)
-                ? `about ${formatNumber(avgHires, { decimals: 1 })}`
-                : "∞"}
-            </span>
-          </div>
-          <div class="stat3">
-            <span class="k">Expected Gold</span><span class="v">
-              {Number.isFinite(avgGold)
-                ? `about ${formatNumber(Math.round(avgGold))}`
-                : "∞"}
-            </span>
-          </div>
-        </div>
+        <a
+          class="reference-link inline-flex items-center min-h-11 text-sm"
+          href="#hire-result"
+        >
+          View hiring estimate
+        </a>
         {#if pRace === 0 && impossibleText}
           <p class="eq zero">{impossibleText}</p>
         {:else}
@@ -730,6 +607,149 @@
       </div>
     </div>
   </section>
+  <h2 id="ranges" class="text-xl font-bold mt-10 mb-3">Compare class stats</h2>
+  <details class="howto">
+    <summary>How to Read These Ranges</summary>
+    <div class="howto-body">
+      <p>
+        Set your level and total veteran points to compare stats without gear.
+        Each mercenary keeps the rolls from when you hired them. Maximum Hit
+        Points and maximum Mana roll separately. Attack Power and Spell Power
+        share one roll.
+      </p>
+      <p>
+        Hiring at a higher level gives you a chance at higher Attack Power and
+        Spell Power bonuses. Mercenaries gain stats as your level and total
+        veteran points rise.
+      </p>
+      <p>
+        If a recruiter cannot hire its preferred race for your class, it picks a
+        random race available to that class. A dash marks an unavailable class
+        and race combination. Drassar cannot be hired.
+      </p>
+      <p>
+        Warriors and Rogues use Rage, and Bards use songs instead of Mana. See <a
+          href="/mercenaries#how-it-works"
+        >
+          mercenary growth and skill ranks
+        </a>.
+      </p>
+      <Calculation
+        calculation={mercenaryStats(cd, level, veteran, data.curves, cRace)}
+      />
+    </div>
+  </details>
+
+  <div class="chips">
+    <span class="chips-label">Classes</span>
+    <button
+      type="button"
+      class="chip"
+      aria-pressed={active.size === CLASS_NAMES.length}
+      onclick={() => {
+        if (active.size === CLASS_NAMES.length) active.clear();
+        else {
+          active.clear();
+          for (const cls of CLASS_NAMES) active.add(cls);
+        }
+      }}
+    >
+      All
+    </button>
+    {#each CLASS_NAMES as cls (cls)}
+      <button
+        type="button"
+        class="chip"
+        aria-pressed={active.has(cls)}
+        onclick={() => toggleClass(cls)}
+      >
+        {cls}
+      </button>
+    {/each}
+  </div>
+  <div>
+    {#each shown as c (c.cls)}
+      {@const cols = columnsFor(c)}
+      {@const dom = columnDomains(c, cols)}
+      <section class="class-sec">
+        <div class="class-head">
+          <div class="class-id">
+            <span class="class-name">{c.cls}</span>
+            <span class={`resource ${c.role === "energy" ? "rage" : "mana"}`}>
+              {c.resource === "Songs" ? c.resource : statName(c.resource)}
+            </span>
+          </div>
+          <div class="class-meta">
+            <span class="basehp">
+              Base {statName("health")}
+              <b class="tnum">{formatStat("health", c.hpCurve)}</b>
+            </span>
+            <span class="attrs">
+              {#each Object.entries(ATTRS) as [key, id] (key)}<span
+                  class="attr"
+                >
+                  {statName(id)}<b>{formatStat(id, c.attrs[key])}</b>
+                </span>{/each}
+            </span>
+          </div>
+        </div>
+        <ScrollRegion class="rounded-lg border" label="{c.cls} stats by race">
+          <table>
+            <thead>
+              <tr>
+                <th>Race</th>
+                {#each cols as k (k)}
+                  <th title={RANGE_NOTE}>
+                    <span class="colmark" style={`background:${STAT_HUE[k]}`}
+                    ></span>{statName(STAT_IDS[k])}
+                  </th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each RACE_ORDER as race (race)}
+                {@const r = c.rows.find((x) => x.race === race)!}
+                <tr class:ineligible={!r.eligible}>
+                  <td class="race">
+                    {race}{#if r.eligible && !listedByClass[c.cls].includes(race)}<span
+                        class="racenote"
+                        title="No recruiter hires this race."
+                      >
+                        cannot be hired
+                      </span>{:else if r.preferredOnly}<span
+                        class="racenote"
+                        title="Only a recruiter that prefers this race can hire it for this class."
+                      >
+                        recruiter only
+                      </span>{/if}
+                  </td>
+                  {#if r.eligible}
+                    {#each cols as k (k)}
+                      {@const cell = statRange(r, k)}
+                      {@const low = formatStat(STAT_IDS[k], cell[0])}
+                      {@const high = formatStat(STAT_IDS[k], cell[1])}
+                      <td class="cell">
+                        <div class="cell-val">
+                          <!-- The lower bound and separator are muted, so this range spells out formatRange's " - ". The outer span keeps the spaces, which a flex item would trim. -->
+                          <span><span class="lo">{low} -</span> {high}</span>
+                        </div>
+                        <div class="bar">
+                          <span style={barStyle(cell, dom[k], STAT_HUE[k])}
+                          ></span>
+                        </div>
+                      </td>
+                    {/each}
+                  {:else}
+                    {#each cols as k (k)}<td class="na">–</td>{/each}
+                  {/if}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      </section>
+    {/each}
+  </div>
 </div>
 
 <style>
@@ -827,6 +847,9 @@
     outline-offset: 2px;
   }
 
+  #ranges {
+    scroll-margin-top: 11rem;
+  }
   .class-sec {
     margin-bottom: 2.75rem;
   }
@@ -1031,9 +1054,8 @@
   }
 
   .cost-sec {
-    margin: 3.5rem 0 1rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+    scroll-margin-top: 11rem;
   }
   .cost-sec > h2 {
     font-size: 1.25rem;
@@ -1149,14 +1171,13 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
-    padding-bottom: 1.1rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 0.85rem;
+    font-variant-numeric: tabular-nums;
   }
   .stat3 {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.4rem;
+    justify-content: space-between;
   }
   .stat3 .k {
     font-size: 0.875rem;
@@ -1224,8 +1245,18 @@
     .topbar {
       align-items: flex-start;
     }
-    .field-grid,
     .stats3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .stat3 .k {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .stat3 .v {
+      font-size: clamp(1rem, 5vw, 1.35rem);
+    }
+    .field-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }

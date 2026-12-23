@@ -366,7 +366,14 @@
           Extra experience after a level-up counts toward the next level.
         </span>
       </p>
-      <Calculation calculation={levelExperience(XP_TO_NEXT_LEVEL)} />
+      <details>
+        <summary class="cursor-pointer font-medium text-sm">
+          How much XP a full level takes
+        </summary>
+        <div class="mt-3">
+          <Calculation calculation={levelExperience(XP_TO_NEXT_LEVEL)} />
+        </div>
+      </details>
 
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
