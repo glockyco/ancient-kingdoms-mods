@@ -454,7 +454,12 @@ try {
     await plan.locator("input").fill("21");
     await plan.getByText("630g", { exact: true }).waitFor();
     assert.match(await plan.innerText(), /11–21/);
-    assert.match(await plan.innerText(), /Elaris Moonwhisper · 630g for 21/);
+    const seller = plan.getByRole("link", { name: "Elaris Moonwhisper" });
+    await seller.locator("img").evaluate((image) => image.decode());
+    assert.match(
+      await plan.innerText(),
+      /Elaris Moonwhisper\s+630g for 21 \(30g each\)/,
+    );
     await page.goto("/mechanics/inventory");
     assert.match(
       await page.locator("#house-chests").textContent(),
