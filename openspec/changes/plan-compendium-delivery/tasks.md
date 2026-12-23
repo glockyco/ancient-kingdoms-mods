@@ -66,4 +66,4 @@ PR #178 shipped the map registry, stable direct selections and shared altar and 
 
 See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.
 
-- [ ] P1 [Simplify reference pages](../simplify-reference-pages/tasks.md) across guides and entity lookups.
+- [x] P1 [Simplify reference pages](../simplify-reference-pages/tasks.md) across guides and entity lookups.
