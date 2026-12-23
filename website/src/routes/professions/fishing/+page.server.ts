@@ -1,3 +1,4 @@
+import { sourcePortraits } from "#lib/server/item-source-summary.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { loadFishingPageData } from "./fishing-page-data.server";
@@ -21,5 +22,12 @@ export const load: PageServerLoad = async () => {
       ...recipe.ingredients.map((item) => item.item_id),
     ]),
   ]);
-  return { ...data, itemIconPaths };
+  return {
+    ...data,
+    itemIconPaths,
+    toolPortraits: sourcePortraits(
+      db,
+      data.rods.flatMap((r) => r.sources),
+    ),
+  };
 };

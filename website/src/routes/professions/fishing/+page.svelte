@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { formatPercent as displayChance } from "#lib/utils/format.ts";
@@ -29,7 +30,7 @@
 
   import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
+  import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
   import {
     fishFallbackPoolForSpotTier,
     fishOutcomeRowsForSpot,
@@ -51,7 +52,6 @@
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
-  const MAX_VISIBLE_SOURCES_PER_TYPE = 3;
 
   let skillLevel = $state(0);
   let selectedCostumeIds = new SvelteSet<string>();
@@ -297,7 +297,7 @@
     return [
       { label: "Failed spot roll", chance: 1 - selectedSpotSuccessChance },
       { label: "Fish from This Spot", chance: primaryFish },
-      { label: "Fish from Lower Tiers", chance: fallbackFish },
+      { label: "Fish from lower tiers", chance: fallbackFish },
       { label: "Trash Catch", chance: trash },
       { label: "Fish Escapes", chance: escape },
     ];
@@ -315,7 +315,7 @@
 
   function getFallbackSummaryForSpot(level: number): string {
     const fishCount = getFallbackFishForSpot(level).length;
-    if (fishCount === 0) return "—";
+    if (fishCount === 0) return "";
     return `${getFallbackTierLabelsForSpot(level)} (${formatNumber(fishCount)})`;
   }
 
@@ -323,33 +323,6 @@
     return (fishPoolsByQuality[tier - 1] ?? []).filter(
       (fish) => data.acquisitionItems[fish.itemId],
     );
-  }
-
-  function getSourcesByType(
-    sources: PageData["rods"][number]["sources"],
-  ): [
-    PageData["rods"][number]["sources"][number]["type"],
-    PageData["rods"][number]["sources"],
-  ][] {
-    const grouped: [
-      PageData["rods"][number]["sources"][number]["type"],
-      PageData["rods"][number]["sources"],
-    ][] = [];
-
-    for (const source of sources) {
-      const group = grouped.find(([type]) => type === source.type);
-      if (group) {
-        group[1].push(source);
-      } else {
-        grouped.push([source.type, [source]]);
-      }
-    }
-
-    return grouped;
-  }
-
-  function visibleSources<T>(sources: T[]): T[] {
-    return sources.slice(0, MAX_VISIBLE_SOURCES_PER_TYPE);
   }
 
   function selectSpot(index: number): void {
@@ -468,7 +441,7 @@
 
   <section id="calculator" class="space-y-4">
     <div class="flex items-center gap-2">
-      <h2 class="text-xl font-semibold">Fishing Calculator</h2>
+      <h2 class="text-xl font-semibold">Fishing calculator</h2>
     </div>
 
     <p class="text-sm text-muted-foreground">
@@ -645,13 +618,13 @@
               </div>
             </div>
             <div class="min-w-0">
-              <div class="text-sm text-muted-foreground">Click Window</div>
+              <div class="text-sm text-muted-foreground">Click window</div>
               <div class="text-lg font-semibold tabular-nums">
                 {fishingClickWindowSeconds(selectedSpot.level).toFixed(2)}s
               </div>
             </div>
             <div class="min-w-0">
-              <div class="text-sm text-muted-foreground">Cast Delay</div>
+              <div class="text-sm text-muted-foreground">Cast delay</div>
               <div class="text-lg font-semibold tabular-nums">
                 {formatRange(`${castDelay.min}s`, `${castDelay.max}s`)}
               </div>
@@ -672,7 +645,7 @@
                   {#each outcomeSummaryRows as row (row.label)}
                     <tr class="border-t hover:bg-muted/25">
                       <td class="p-3">{row.label}</td>
-                      <td class="p-3 text-right font-mono">
+                      <td class="p-3 text-right tabular-nums">
                         {formatPercent(row.chance)}
                       </td>
                     </tr>
@@ -687,7 +660,7 @@
               Detailed fish chances
             </summary>
             <div class="mt-3 overflow-hidden rounded-lg border">
-              <ScrollRegion label="Fish chances">
+              <ProfessionTable label="Fish chances">
                 <table class="w-full whitespace-nowrap">
                   <thead class="bg-muted/50">
                     <tr>
@@ -717,17 +690,23 @@
                             )}
                           />
                         </td>
-                        <td class="p-3 text-sm text-muted-foreground">
+                        <td
+                          data-label="Source"
+                          class="p-3 text-sm text-muted-foreground"
+                        >
                           {row.note}
                         </td>
-                        <td class="p-3 text-right font-mono">
+                        <td
+                          data-label="Per timed cast"
+                          class="p-3 text-right tabular-nums"
+                        >
                           {formatPercent(row.chance)}
                         </td>
                       </tr>
                     {/each}
                   </tbody>
                 </table>
-              </ScrollRegion>
+              </ProfessionTable>
             </div>
           </details>
         {/snippet}
@@ -857,17 +836,17 @@
   {/if}
   <details id="fishing-rods" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing Rods ({formatNumber(data.rods.length)})
+      Fishing rods ({formatNumber(data.rods.length)})
     </summary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <ScrollRegion label="Fishing rods">
+      <ProfessionTable label="Fishing rods">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
               <th class="p-3 text-left font-medium">Rod</th>
-              <th class="p-3 text-right font-medium">Source Level</th>
-              <th class="p-3 text-left font-medium">Known Sources</th>
+              <th class="p-3 text-right font-medium">Min. source level</th>
+              <th class="p-3 text-left font-medium">Known sources</th>
             </tr>
           </thead>
           <tbody>
@@ -885,65 +864,33 @@
                     colorClass={getQualityTextColorClass(rod.quality)}
                   />
                 </td>
-                <td class="p-3 text-right font-mono">
+                <td data-label="Level" class="p-3 text-right tabular-nums">
                   {#if rod.min_source_level !== null}
                     {rod.min_source_level}
                   {:else}
                     <span class="text-muted-foreground">—</span>
                   {/if}
                 </td>
-                <td class="p-3">
-                  {#if rod.sources.length > 0}
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      {#each getSourcesByType(rod.sources) as [type, sources] (type)}
-                        {@const sourceConfig = SOURCE_TYPE_CONFIG[type]}
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <sourceConfig.icon
-                            class="h-4 w-4 shrink-0 {sourceConfig.color}"
-                            aria-hidden="true"
-                          />
-                          <span class="text-sm text-muted-foreground">
-                            {sourceConfig.label}:
-                          </span>
-                          {#each visibleSources(sources) as source, i (source.id)}
-                            <a
-                              href="{sourceConfig.linkPrefix}{source.id}"
-                              class="reference-link"
-                            >
-                              {source.name}
-                            </a>
-                            {#if i < visibleSources(sources).length - 1}<span
-                                class="text-muted-foreground"
-                              >
-                                ,
-                              </span>{/if}
-                          {/each}
-                          {#if sources.length > MAX_VISIBLE_SOURCES_PER_TYPE}
-                            <a
-                              href="/items/{rod.item_id}"
-                              class="text-sm text-muted-foreground hover:underline"
-                            >
-                              +{sources.length - MAX_VISIBLE_SOURCES_PER_TYPE}
-                              more
-                            </a>
-                          {/if}
-                        </div>
-                      {/each}
-                    </div>
-                  {:else}
-                    <span class="text-muted-foreground">—</span>
-                  {/if}
+                <td data-label="Sources" class="p-3">
+                  <ItemSourceLinks
+                    groups={Array.from(
+                      Map.groupBy(rod.sources, (s) => s.type),
+                      ([type, sources]) => ({ type, sources }),
+                    )}
+                    itemId={rod.item_id}
+                    portraits={data.toolPortraits}
+                  />
                 </td>
               </tr>
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
     </div>
   </details>
   <details id="fishing-spots" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing Spots ({formatNumber(data.spots.length)})
+      Fishing spots ({formatNumber(data.spots.length)})
     </summary>
     <p class="mt-2 text-sm text-muted-foreground">
       These are your base chances of landing each fish after you hook it. Use
@@ -952,25 +899,25 @@
     </p>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <ScrollRegion label="Fishing spots">
+      <ProfessionTable label="Fishing spots">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
-              <th class="p-3 text-left font-medium">#</th>
-              <th class="p-3 text-left font-medium">Spot</th>
+              <th class="w-1/5 p-3 text-left font-medium">Spot</th>
               <th class="p-3 text-left font-medium">Tier</th>
               <th class="p-3 text-left font-medium">Fish</th>
-              <th class="p-3 text-left font-medium">Zones</th>
+              <th class="w-1/6 p-3 text-left font-medium">Zones</th>
               <th class="p-3 text-right font-medium">Map</th>
             </tr>
           </thead>
           <tbody>
             {#each data.spots as spot, index (spot.id)}
+              {@const fallback = getFallbackSummaryForSpot(spot.level)}
               <tr class="border-t align-top hover:bg-muted/25">
-                <td class="p-3 font-mono text-muted-foreground">
-                  {index + 1}
-                </td>
                 <td class="p-3">
+                  <span class="text-muted-foreground tabular-nums">
+                    #{index + 1}
+                  </span>
                   <a
                     href="/gather-items/{spot.resource_id}"
                     class="reference-link"
@@ -978,8 +925,10 @@
                     {spot.name}
                   </a>
                 </td>
-                <td class="p-3">{toRomanNumeral(spot.level)}</td>
-                <td class="p-3">
+                <td data-label="Tier" class="p-3">
+                  {toRomanNumeral(spot.level)}
+                </td>
+                <td data-label="Fish" class="p-3">
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.drops as drop (drop.item_id)}
                       <span class="inline-flex items-center gap-1">
@@ -998,11 +947,12 @@
                         </span>
                       </span>{/each}
                   </div>
-                  <div class="mt-1 text-sm text-muted-foreground">
-                    Lower-tier fish: {getFallbackSummaryForSpot(spot.level)}
-                  </div>
+
+                  {#if fallback}<div class="mt-1 text-sm text-muted-foreground">
+                      Lower-tier fish: {fallback}
+                    </div>{/if}
                 </td>
-                <td class="p-3">
+                <td data-label="Zones" class="p-3">
                   <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {#each spot.zones as zone (zone.id)}
                       <a href="/zones/{zone.id}" class="reference-link">
@@ -1025,13 +975,13 @@
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
     </div>
   </details>
 
   <details id="fishing-fallback-pools" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fish from Lower Tiers
+      Fish from lower tiers
     </summary>
 
     <div class="mt-4 grid gap-4 md:grid-cols-3">
@@ -1062,7 +1012,7 @@
 
   <details id="fishing-trash" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing Trash ({formatNumber(trashFish.length)})
+      Fishing trash ({formatNumber(trashFish.length)})
     </summary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
@@ -1111,12 +1061,12 @@
             {label} ({formatNumber(recipes.length)})
           </summary>
           <div class="mt-4 overflow-hidden rounded-lg border">
-            <ScrollRegion label={label + " ingredients"}>
+            <ProfessionTable label={label + " ingredients"}>
               <table class="w-full whitespace-nowrap">
                 <thead class="bg-muted/50">
                   <tr>
                     <th class="p-3 text-left font-medium">{label}</th>
-                    <th class="p-3 text-left font-medium">Fish Ingredients</th>
+                    <th class="p-3 text-left font-medium">Fish ingredients</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1138,7 +1088,7 @@
                           )}
                         />
                       </td>
-                      <td class="p-3">
+                      <td data-label="Fish" class="p-3">
                         <div class="flex flex-wrap gap-x-3 gap-y-1">
                           {#each recipe.ingredients as ingredient (ingredient.item_id)}
                             <span class="inline-flex items-center gap-1">
@@ -1169,7 +1119,7 @@
                   {/each}
                 </tbody>
               </table>
-            </ScrollRegion>
+            </ProfessionTable>
           </div>
         </details>
       {/if}

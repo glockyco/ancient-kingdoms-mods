@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
   import { validCount, batchesNeeded } from "#lib/utils/quantities.ts";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { compareRecommendedLevels } from "#lib/utils/quests.ts";

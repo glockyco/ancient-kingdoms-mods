@@ -11,6 +11,7 @@ import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import type { MethodView } from "#lib/acquisition/types.ts";
 import {
+  sourcePortraits,
   getItemSourceSummaries,
   getMinimumSourceLevel,
   groupItemSourceSummaries,
@@ -86,6 +87,7 @@ interface OreVendor {
 
 interface MiningPageData {
   profession: Profession;
+  toolPortraits: ReturnType<typeof sourcePortraits>;
   ores: MiningOre[];
   pickaxes: Pickaxe[];
   quests: OreQuest[];
@@ -315,6 +317,10 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     profession,
     ores,
     pickaxes,
+    toolPortraits: sourcePortraits(
+      db,
+      pickaxes.flatMap((p) => p.source_groups.flatMap((g) => g.sources)),
+    ),
     itemIconPaths,
     quests: quests.map((q) => ({ ...q, classes: contexts.get(q.quest_id) })),
     items: getItemLinkData(db, [

@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -239,6 +239,7 @@
               <td data-label="Sources" class="p-3">
                 <ItemSourceLinks
                   groups={pickaxe.source_groups}
+                  portraits={data.toolPortraits}
                   itemId={pickaxe.id}
                   limit={2}
                 />

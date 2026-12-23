@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import StationLocations from "#lib/components/professions/StationLocations.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";

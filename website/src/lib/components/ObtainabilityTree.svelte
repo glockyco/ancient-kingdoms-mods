@@ -63,7 +63,7 @@
     <div class="flex flex-wrap items-center gap-1.5 py-1 pl-4">
       <config.icon class="h-4 w-4 shrink-0 {config.color}" />
       <span class="text-muted-foreground">{config.label}:</span>
-      <div class="flex flex-wrap items-center gap-1">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         {#each sources as source, i (`${source.id}_${i}`)}<span>
             {#if type === "seasonal" && source.seasons?.length}
               {#each source.seasons as season (season)}
@@ -80,11 +80,6 @@
                 <SeasonLabel {season} variant="inline" />
               {/each}
             {/if}
-            {#if i < sources.length - 1 || moreCount > 0}<span
-                class="text-muted-foreground"
-              >
-                ,
-              </span>{/if}
           </span>
         {/each}
         {#if moreCount > 0}
@@ -179,7 +174,7 @@
               </button>
               <config.icon class="h-4 w-4 shrink-0 {config.color}" />
               <span class="text-muted-foreground">{config.label}:</span>
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {#each sources as source, i (`${source.id}_${i}`)}<span>
                     {#if type === "seasonal" && source.seasons?.length}
                       {#each source.seasons as season (season)}
@@ -199,11 +194,6 @@
                         <SeasonLabel {season} variant="inline" />
                       {/each}
                     {/if}
-                    {#if i < sources.length - 1 || moreCount > 0}<span
-                        class="text-muted-foreground"
-                      >
-                        ,
-                      </span>{/if}
                   </span>
                 {/each}
                 {#if moreCount > 0}

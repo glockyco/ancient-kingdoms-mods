@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import type { MonsterSource } from "#lib/types/item-sources.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { formatPercent } from "#lib/utils/format.ts";

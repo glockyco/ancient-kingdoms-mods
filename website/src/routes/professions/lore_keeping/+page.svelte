@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
+  import CharacterLink from "#lib/components/CharacterLink.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
