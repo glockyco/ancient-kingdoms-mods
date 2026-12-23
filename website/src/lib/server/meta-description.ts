@@ -184,7 +184,7 @@ export function itemDescription(item: Item, ctx: ItemMetaContext = {}): string {
     ...(ctx.sources?.augmentUpgrades ?? []),
     ...(ctx.usages?.augmentUpgrades ?? []),
   ];
-  // Source: server-scripts/AugmentUpgradeItem.cs:TryUpgrade; server-scripts/AugmentItem.cs:CanUpgrade — one catalyst and one eligible inventory target produce one next-quality augment.
+  // Source: server-scripts/AugmentUpgradeItem.cs:TryUpgrade,TryUpgradeSocketed; server-scripts/AugmentItem.cs:CanUpgrade — one catalyst raises a loose augment, used up with it, or an augment socketed in gear, which stays there.
   const upgradePhrase = [
     ...new Map(
       upgrades.map((upgrade) => [
@@ -198,7 +198,7 @@ export function itemDescription(item: Item, ctx: ItemMetaContext = {}): string {
     (ctx.sources?.market.length ? " Sold at Milldenn Market." : "") +
     upgradePhrase +
     (upgrades.length
-      ? " Targets must be loose inventory augments with no augment of their own. The result needs inventory space, which consumed inputs or an eligible stack can provide."
+      ? " A loose augment is replaced by the upgraded one. A socketed augment stays in its gear."
       : "")
   );
 }
