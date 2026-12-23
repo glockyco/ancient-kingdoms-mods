@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
+  import CharacterLink from "#lib/components/professions/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -99,6 +101,19 @@
   );
 </script>
 
+{#snippet oreItem(id: string, name: string)}
+  {@const item = data.items[id]}
+  <ItemLink
+    variant="reference"
+    fallback={Package}
+    itemId={id}
+    itemName={name}
+    tooltipHtml={item.tooltipHtml}
+    quality={item.quality}
+    imageAvailable={item.imagePath}
+  />
+{/snippet}
+
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
   description={`Mining raises your success chance on higher-tier ore. ${formatNumber(data.ores.length)} ores across ${formatNumber(data.totalNodes)} nodes, with success odds, respawn timers, bonus gems, and what each ore is used for.`}
@@ -183,7 +198,7 @@
         ).toFixed(0)}% at full skill.
       {/if}
     </p>
-    <ScrollRegion label="Pickaxe sources" class="rounded-lg border">
+    <ProfessionTable label="Pickaxe sources" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-muted/50 text-left text-sm">
@@ -191,7 +206,7 @@
             <th class="whitespace-nowrap p-3 text-right font-medium">
               Tier V at 100 Mining
             </th>
-            <th class="min-w-52 p-3 font-medium">Where to Get It</th>
+            <th class="min-w-52 p-3 font-medium">Sources</th>
           </tr>
         </thead>
         <tbody>
@@ -210,7 +225,10 @@
               </td>
               <!-- Source: server-scripts/Utils.cs:GetSuccessProbMining — on tier 4 the
                    chance is quality × 0.05 plus skill × 0.5 plus the pickaxe's success bonus. -->
-              <td class="p-3 text-right tabular-nums">
+              <td
+                data-label="Tier V at 100%"
+                class="p-3 text-right tabular-nums"
+              >
                 {miningSuccessPercent(
                   4,
                   pickaxe.quality,
@@ -218,7 +236,7 @@
                   pickaxe.mining_success_bonus,
                 ).toFixed(0)}%
               </td>
-              <td class="p-3">
+              <td data-label="Sources" class="p-3">
                 <ItemSourceLinks
                   groups={pickaxe.source_groups}
                   itemId={pickaxe.id}
@@ -229,7 +247,7 @@
           {/each}
         </tbody>
       </table>
-    </ScrollRegion>
+    </ProfessionTable>
   </details>
 
   <section id="calculator" class="space-y-4">
@@ -321,14 +339,14 @@
 
   <section id="ores" class="space-y-4">
     <h2 class="text-xl font-semibold">Ores</h2>
-    <ScrollRegion label="Ore properties" class="rounded-lg border">
+    <ProfessionTable label="Ore properties" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="p-3 font-medium">Tier</th>
             <th class="p-3 font-medium">Ore</th>
             <th class="p-3 text-right font-medium">Success</th>
-            <th class="p-3 text-right font-medium">Skill Gain</th>
+            <th class="p-3 text-right font-medium">Skill gain</th>
             <th class="p-3 text-right font-medium">XP</th>
             <th class="p-3 text-right font-medium">Respawn</th>
             <th class="p-3 text-right font-medium">Nodes</th>
@@ -349,13 +367,15 @@
               pickaxeBonus,
             )}
             <tr class="border-b last:border-0">
-              <td class="p-3 text-muted-foreground">{ROMAN[ore.tier]}</td>
+              <td data-label="Tier" class="p-3 text-muted-foreground">
+                {ROMAN[ore.tier]}
+              </td>
               <td class="p-3">
                 <a href="/gather-items/{ore.id}" class="reference-link">
                   {ore.name}
                 </a>
               </td>
-              <td class="p-3 text-right tabular-nums">
+              <td data-label="Success" class="p-3 text-right tabular-nums">
                 {#if success === 0}
                   <span
                     class="text-muted-foreground"
@@ -368,7 +388,10 @@
                   {success.toFixed(0)}%
                 {/if}
               </td>
-              <td class="p-3 text-right tabular-nums text-muted-foreground">
+              <td
+                data-label="Skill gain"
+                class="p-3 text-right tabular-nums text-muted-foreground"
+              >
                 {#if gain}
                   {formatRange(
                     `${gain.min.toFixed(2)}%`,
@@ -378,21 +401,24 @@
                   —
                 {/if}
               </td>
-              <td class="p-3 text-right tabular-nums">
+              <td data-label="XP" class="p-3 text-right tabular-nums">
                 {formatNumber(ore.gathering_exp)}
               </td>
               <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — depleted minerals respawn between half and the full wait. -->
-              <td class="p-3 text-right tabular-nums text-muted-foreground">
+              <td
+                data-label="Respawn"
+                class="p-3 text-right tabular-nums text-muted-foreground"
+              >
                 {formatGatheringRespawn("Mineral", ore.respawn_time)}
               </td>
-              <td class="p-3 text-right tabular-nums">
+              <td data-label="Nodes" class="p-3 text-right tabular-nums">
                 {formatNumber(ore.node_count)}
               </td>
             </tr>
           {/each}
         </tbody>
       </table>
-    </ScrollRegion>
+    </ProfessionTable>
   </section>
 
   <details id="where" class="space-y-4 border-t pt-3">
@@ -556,23 +582,21 @@
     </summary>
     <ul class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
       {#each data.ores as ore (ore.id)}
-        <li>
-          <span class="text-muted-foreground">{ore.reward_item_name}</span>
-          {#if ore.recipe_count > 0}
-            <a href="/recipes" class="reference-link">
+        <li class="flex items-center gap-2">
+          {#if ore.reward_item_id && ore.reward_item_name}
+            {@render oreItem(ore.reward_item_id, ore.reward_item_name)}
+            <span class="text-muted-foreground">
               {formatNumber(ore.recipe_count)}
               {ore.recipe_count === 1 ? "recipe" : "recipes"}
-            </a>
-          {:else}
-            <span class="text-muted-foreground">no recipes</span>
+            </span>
           {/if}
         </li>
       {/each}
     </ul>
 
     {#if data.quests.length > 0}
-      <h3 class="pt-2 text-sm font-medium">Quests That Need Ore</h3>
-      <ScrollRegion label="Ore quest requirements" class="rounded-lg border">
+      <h3 class="pt-2 text-sm font-medium">Quest requirements</h3>
+      <ProfessionTable label="Ore quest requirements" class="rounded-lg border">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b bg-muted/50 text-left text-sm">
@@ -588,16 +612,21 @@
                 <td class="p-3">
                   <a href="/quests/{quest.quest_id}" class="reference-link">
                     {quest.quest_name}
-                  </a>
+                  </a>{#if quest.classes}<div class="text-muted-foreground">
+                      {quest.classes}
+                    </div>{/if}
                 </td>
-                <td class="p-3 text-muted-foreground">{quest.ore_name}</td>
-                <td class="p-3 text-right tabular-nums">
+                <td data-label="Ore" class="p-3 text-muted-foreground">
+                  {@render oreItem(quest.ore_id, quest.ore_name)}
+                </td>
+                <td data-label="Amount" class="p-3 text-right tabular-nums">
+                  {quest.purpose}
                   {formatNumber(quest.amount)}
-                  <span class="text-sm text-muted-foreground">
-                    {quest.purpose.toLowerCase()}
-                  </span>
                 </td>
-                <td class="p-3 text-right tabular-nums text-muted-foreground">
+                <td
+                  data-label="Level"
+                  class="p-3 text-right tabular-nums text-muted-foreground"
+                >
                   {formatRecommendedLevel(
                     quest.level_recommended,
                     quest.veteran_level_recommended,
@@ -607,33 +636,22 @@
             {/each}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ProfessionTable>
     {/if}
 
-    {#if data.vendors.length > 0}
-      <p class="text-pretty text-sm text-muted-foreground">
-        {#each data.vendors as vendor, index (vendor.npc_id + vendor.ore_name)}
-          {index > 0 ? " " : ""}<a
-            href="/npcs/{vendor.npc_id}"
-            class="reference-link"
-          >
-            {vendor.npc_name}
-          </a>
-          sells {vendor.ore_name}.
+    {#if data.vendors.length}
+      <h3 class="text-sm font-medium">Ore vendors</h3>
+      <ul class="divide-y text-sm">
+        {#each data.vendors as vendor (vendor.npc_id + vendor.ore_id)}
+          <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+            <CharacterLink
+              domain="npc"
+              id={vendor.npc_id}
+              name={vendor.npc_name}
+              portraits={data.portraits}
+            />{@render oreItem(vendor.ore_id, vendor.ore_name)}
+          </li>
         {/each}
-      </p>
-    {/if}
-
-    <p class="text-pretty text-sm text-muted-foreground">
-      Ore also goes into <a href="/professions/alchemy" class="reference-link">
-        Alchemy
-      </a>
-      recipes and other crafting stations. Ore follows the same experience rules as
-      other gathering. See
-      <MechanicsLink section="experience#gathering-xp">
-        Experience
-      </MechanicsLink>
-      for the rule.
-    </p>
+      </ul>{/if}
   </details>
 </ProfessionGuide>

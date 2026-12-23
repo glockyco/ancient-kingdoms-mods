@@ -1,3 +1,8 @@
+import { nameContexts } from "#lib/server/name-context.ts";
+import {
+  getItemLinkData,
+  getEntityImagePaths,
+} from "#lib/server/entity-image-paths.ts";
 import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
@@ -61,6 +66,7 @@ interface Pickaxe {
 }
 
 interface OreQuest {
+  classes?: string;
   quest_id: string;
   quest_name: string;
   ore_id: string;
@@ -72,6 +78,7 @@ interface OreQuest {
 }
 
 interface OreVendor {
+  ore_id: string;
   npc_id: string;
   npc_name: string;
   ore_name: string;
@@ -82,6 +89,8 @@ interface MiningPageData {
   ores: MiningOre[];
   pickaxes: Pickaxe[];
   quests: OreQuest[];
+  items: ReturnType<typeof getItemLinkData>;
+  portraits: Record<string, string | null>;
   vendors: OreVendor[];
   itemIconPaths: Record<string, string | null>;
   totalNodes: number;
@@ -252,6 +261,7 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     };
   });
 
+  const contexts = nameContexts(db, "quest");
   const quests = db
     .prepare(
       `
@@ -285,7 +295,7 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     SELECT
       n.id AS npc_id,
       n.name AS npc_name,
-      i.name AS ore_name
+      i.id AS ore_id, i.name AS ore_name
     FROM acquisition_vendor_details detail
     JOIN acquisition_providers_npcs provider ON provider.method_id = detail.id
     JOIN npcs n ON n.id = provider.npc_id
@@ -306,7 +316,17 @@ export const load: PageServerLoad = async (): Promise<MiningPageData> => {
     ores,
     pickaxes,
     itemIconPaths,
-    quests,
+    quests: quests.map((q) => ({ ...q, classes: contexts.get(q.quest_id) })),
+    items: getItemLinkData(db, [
+      ...ores.flatMap((o) => (o.reward_item_id ? [o.reward_item_id] : [])),
+      ...quests.map((q) => q.ore_id),
+      ...vendors.map((v) => v.ore_id),
+    ]),
+    portraits: getEntityImagePaths(
+      db,
+      "npc",
+      vendors.map((v) => v.npc_id),
+    ),
     vendors,
     totalNodes: ores.reduce((total, ore) => total + ore.node_count, 0),
   };

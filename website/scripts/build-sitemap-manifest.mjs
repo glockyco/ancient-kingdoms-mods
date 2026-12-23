@@ -76,6 +76,9 @@ const PROFESSION_DATA_TABLES = {
   hunter: ["monsters", "zones", "visual_assets"],
   lore_keeping: ["items", "visual_assets", "monsters"],
   mining: [
+    "visual_assets",
+    "quest_class_requirements",
+    "classes",
     "gathering_resources",
     "gathering_resource_spawns",
     "zones",
