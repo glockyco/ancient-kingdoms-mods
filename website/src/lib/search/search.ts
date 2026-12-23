@@ -28,13 +28,14 @@ function post(message: SearchWorkerRequest, client: Worker): void {
 function workerClient(): Worker {
   if (!browser) throw new Error("Search runs only in the browser");
   if (worker) return worker;
-  worker = new Worker(new URL("./search.worker.ts", import.meta.url), {
+  const client = new Worker(new URL("./search.worker.ts", import.meta.url), {
     type: "module",
   });
   // The worker cannot resolve the hashed index URL itself; see
   // src/lib/database-assets.ts. This message is queued before any search.
-  post({ kind: "configure", url: SEARCH_INDEX_URL }, worker);
-  worker.onmessage = (event: MessageEvent<SearchWorkerResponse>) => {
+  post({ kind: "configure", url: SEARCH_INDEX_URL }, client);
+  client.onmessage = (event: MessageEvent<SearchWorkerResponse>) => {
+    if (worker !== client) return;
     const response = event.data;
     const request = pending.get(response.id);
     if (!request) return;
@@ -43,12 +44,17 @@ function workerClient(): Worker {
     if (response.error) request.reject(new Error(response.error));
     else request.resolve([...(response.results ?? [])]);
   };
-  worker.onerror = (event) => {
+  client.onerror = (event) => {
+    if (worker !== client) return;
+    // A failed worker answers nothing, so the next search starts a new one.
+    worker = null;
+    client.terminate();
     const error = new Error(event.message || "Search worker failed");
     for (const request of pending.values()) request.reject(error);
     pending.clear();
   };
-  return worker;
+  worker = client;
+  return client;
 }
 
 /** Start loading the index without blocking the caller. */
