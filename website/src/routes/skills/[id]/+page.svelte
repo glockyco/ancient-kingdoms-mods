@@ -389,7 +389,7 @@
         <Card.Title level={2}>Granted By</Card.Title>
       </Card.Header>
       <Card.Content class="space-y-3 text-sm">
-        <!-- Source: server-scripts/Player.cs:BeginVirtueBlessing,TickVirtuesServer — a shrine grants the blessing for 3 hours online. -->
+        <!-- Source: server-scripts/Player.cs:BeginVirtueBlessing,TickVirtuesServer; VirtueRules.cs:BlessingDuration — a shrine grants the blessing for 3 hours online below rank 5 and 10 hours at rank 5. -->
         <p class="text-pretty">
           A Shrine of {virtue.name} grants this blessing, in
           {#each virtue.shrineZones as zone, index (zone.id)}{index === 0
@@ -398,8 +398,8 @@
                 ? " and "
                 : ", "}<a href="/zones/{zone.id}" class="reference-link">
               {zone.name}
-            </a>{/each}. It lasts 3 hours online, and its strength follows your
-          rank in {virtue.name}.
+            </a>{/each}. It lasts 3 hours online, or 10 hours at rank 5, and its
+          strength follows your rank in {virtue.name}.
         </p>
         <ScrollRegion label="Virtue ranks">
           <table class="w-full text-left">

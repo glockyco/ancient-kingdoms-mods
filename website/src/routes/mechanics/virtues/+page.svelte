@@ -519,6 +519,7 @@
 
   <!-- Source: server-scripts/Player.cs:BeginVirtueBlessing,IsVirtueMastered; VirtueRules.cs:BlessingDuration — one virtue below rank 5 is active at a time, a rank 5 blessing keeps its own timer beside it, and receiving or renewing a blessing sets 3 hours below rank 5 and 10 hours at rank 5. -->
   <!-- Source: server-scripts/Player.cs:TickVirtuesServer — the time counts down only while you are connected. -->
+  <!-- Source: server-scripts/Skills.cs:OnDeath; website/data/compendium.db:skills.remain_after_death — every virtue blessing is marked to survive death. -->
   <!-- Source: server-scripts/Player.cs:UserCode_CmdActivateVirtue__VirtueShrine — Sacrifice needs an offering below rank 5. -->
   <!-- Source: server-scripts/Player.cs:TickVirtuesServer,SynchronizeMercenaryVirtueBlessings,RefreshMercenaryVirtueBlessing — each active mercenary carries every blessing you have, kept in step every second and when it is summoned or revived. -->
   <!-- Source: server-scripts/VirtuePersistence.cs:Read,Save,MigrateAccount — the account keeps each virtue's highest points, and every character on it reads them. -->
@@ -543,7 +544,8 @@
       <li class="rounded-lg border bg-card p-4">
         {@render stepTitle(3, "Do Its Deeds")}
         <p class="mt-2 text-sm text-pretty text-muted-foreground">
-          A blessing lasts 3 hours online. Renew it at a shrine to keep earning.
+          A blessing lasts 3 hours online and stays when you die. Renew it at a
+          shrine to restart its time and keep earning.
         </p>
       </li>
       <li id="ranks-and-titles" class="rounded-lg border bg-card p-4">
