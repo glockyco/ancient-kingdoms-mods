@@ -9,7 +9,9 @@ Apply [reader-facing copy](../../../openspec/specs/reader-facing-copy/spec.md). 
 
 ## Find the question
 
-Open the page where the decision happens. Finish “I need to know whether…” in the player's words. Read the heading, nearby values and links together. If the answer is already visible, remove the duplicate. If a reader still has to do arithmetic or open six pages to choose a target, consider changing the comparison itself.
+Open the page where the decision happens. Finish "I need to know whether..." in the player's words. Read the heading, nearby values and links together. If the answer is already visible, remove the duplicate. If a reader still has to do arithmetic or open six pages to choose a target, consider changing the comparison itself.
+
+Before replacing reviewed copy, check the last change and relevant review notes. Compare the overview card with its guide. Both should identify the activity and the payoff. Keep examples and thresholds beside the action or calculation unless they change whether a player should try it. Use straight quotes and apostrophes in authored text.
 
 ## Check the answer
 
@@ -20,10 +22,12 @@ Open the page where the decision happens. Finish “I need to know whether…”
 
 ## Put the answer where it matters
 
-Lead with the action or outcome. Name any loss or restriction before the player commits. For example, “A rank that costs 2 points refunds only 1 on reset.” Use a short label for a self-explanatory value, comparable rows for alternatives and a control only when the input changes the choice. Link to the relevant location or calculation when that is the next step.
+Lead with the action or outcome. Name any loss or restriction before the player commits. For example, "If the dish burns, you lose all the ingredients." Use a short label for a self-explanatory value, comparable rows for alternatives and a control only when the input changes the choice. Link to the relevant location or calculation when that is the next step.
 
 Keep exact mechanics available. Put supporting formulas or reproduction steps behind a named disclosure or report link when they interrupt the answer. Keep essential information available without hovering. Remove patch history, generic encouragement and directions that restate the interface.
 
 ## Read the result as a player
 
 Check the default view and the changed result against the evidence. Follow the related item, monster, map or guide link and check that a different assumption is labelled. Inspect generated summaries and accessible names if they share the fact. For interactive changes, check reset, keyboard and touch, initial HTML, wide desktop and narrow screens, dark first and light as well. Record the decision tested and any remaining limits in the review.
+
+Compare actual screenshots beside sibling pages. Check a short and a long name, the narrowest supported width and a wide desktop. Look for split words, detached counts, missing spaces around links, and empty columns beside tall tooltips. A page can pass a width check with all of these problems.
