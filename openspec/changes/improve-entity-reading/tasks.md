@@ -33,7 +33,7 @@ The local production build passed nine focused preview checks covering pack quan
 
 ## Player decisions
 
-- [x] P1.5 Plan recipe quantities. Scale ingredients for a target quantity after owned materials and batch yields. Preserve unlocks, failure costs and uncertain outputs.
+- [x] P1.5 Plan recipe quantities. Scale ingredients for a target quantity after owned materials and batch yields. Preserve unlocks, failure costs and uncertain outputs. Use profession chances and skill gates, show expected failures and compare the rounded average with the smallest budget giving at least 90% completion at fixed skill.
 
 - [x] P2.1 Explore a region. Pilot Twilight Forest and compare a dungeon. Surface relevant levels, encounters, gathering, quests, services and connections above complete directories.
 

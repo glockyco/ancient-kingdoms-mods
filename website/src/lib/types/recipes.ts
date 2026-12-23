@@ -132,6 +132,7 @@ export interface ObtainabilityNode {
  * Recipe detail information
  */
 export interface RecipeDetailInfo {
+  food: boolean;
   id: string;
   result_item_id: string;
   result_item_name: string;

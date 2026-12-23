@@ -456,6 +456,33 @@ try {
       /Elven Kingdom:\s+Honored/,
     );
   });
+  await check("Recipe planning at fixed skill", async (page) => {
+    const plan = page.locator("#materials");
+    const goal = plan.getByLabel("Quantity to make");
+    const skill = plan.locator("#recipe-skill");
+    await page.goto("/recipes/potion_of_healing");
+    await goal.fill("19");
+    await plan.getByText("19 batches · 100% success").waitFor();
+    await plan.getByText("Need 38").waitFor();
+    await page.goto("/recipes/greater_potion_of_healing");
+    await goal.fill("19");
+    await plan.getByText("Ingredients for 48 tries").waitFor();
+    await plan.getByText("57.8%").waitFor();
+    await plan.getByLabel("Rose Essence owned").fill("7");
+    await plan.getByText("90% or better").click();
+    await plan.getByText("Ingredients for 59 tries").waitFor();
+    await plan.getByText("118 total · Need 111 more").waitFor();
+    await skill.fill("30");
+    await plan.getByText("38 total · Need 31 more").waitFor();
+    await plan.getByText("Reset").click();
+    assert.equal(await goal.inputValue(), "1");
+    assert.equal(await skill.inputValue(), "0");
+    assert.equal(await plan.getByLabel("Rose Essence owned").inputValue(), "0");
+    await page.goto("/recipes/dragonbait_stew");
+    await plan.getByText("Raise Cooking to 10% to try this recipe.").waitFor();
+    await skill.fill("10");
+    await plan.getByText("1 batch · 100% success").waitFor();
+  });
   await check(
     "Theme and calculator with storage disabled",
     async (page) => {

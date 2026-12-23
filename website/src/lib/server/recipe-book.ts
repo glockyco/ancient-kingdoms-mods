@@ -29,12 +29,10 @@ export async function readRecipeBook(
   const origins = Object.fromEntries(
     sourceRows.map((row) => [row.item_id, row.origin]),
   );
-  const itemType = db.prepare("SELECT item_type FROM items WHERE id=?");
   const homes = db.prepare("SELECT name FROM items WHERE id=?");
   const recipes = [];
   for (const d of definitions) {
     if (d.type !== (kind === "alchemy" ? "Alchemy" : "Cooking")) continue;
-    const result = itemType.get(d.result_item_id) as { item_type: string };
     const tree = await buildRecipeObtainabilityTree(db, d);
     recipes.push({
       id: d.method_id,
@@ -43,7 +41,7 @@ export async function readRecipeBook(
       tier: d.tier,
       xp: d.xp,
       amount: d.result_amount,
-      food: result.item_type === "food",
+      food: d.food,
       tooltip: d.result_tooltip_html,
       effect: useEffect(d.result_tooltip_html),
       tree,
