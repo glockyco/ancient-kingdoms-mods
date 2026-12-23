@@ -28,4 +28,4 @@ The built preview passed overview navigation, boss links and Back for Altar of W
 
 Both drop directions now use RelationTable and a shared per-kill accessor. Valaark's Worldheart agrees across item, monster and popup reads. The phone preview followed both links with and without scripts and verified 6.3% and the boosted 14.8% on the monster. Major Potion of Rage exposes all 16 linked placements in static HTML, including repeated monsters in different zones. The interactive table pages ten and six. Tests cover zero, unknown, note, bestiary and Fatecharm columns. The build checked 4,434 canonical pages and ten paginated lists. Type checks, lint and all 1,751 website tests passed.
 
-Remaining domains are tracked in the [delivery plan](../plan-compendium-delivery/design.md#remaining-shared-reads). This completes the paired example only.
+Remaining domains are tracked in the [delivery plan](../../plan-compendium-delivery/design.md#remaining-shared-reads). This completes the paired example only.
