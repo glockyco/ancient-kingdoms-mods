@@ -1497,7 +1497,12 @@ try {
       await page.goto("/known-bugs");
       const reports = page.locator("article[id]");
       assert.equal(await reports.count(), 10);
-      const backpack = await page.locator("article#backpack").innerText();
+      assert.equal(await reports.locator("details[open]").count(), 0);
+      assert.equal(await reports.locator("ol:visible").count(), 0);
+      await page.locator("#reports summary").click();
+      await page.locator('nav a[href="#backpack"]').click();
+      await page.waitForURL("**/known-bugs#backpack");
+      const backpack = await page.locator("article#backpack").textContent();
       assert.match(backpack, /Reproduced on\s+0\.9\.34\.0 \(Steam 25548782\)/);
       assert.match(
         backpack,
@@ -1510,6 +1515,7 @@ try {
         await entry.locator("summary").click();
         assert.ok(await entry.locator("ol li").count());
         assert.match(await entry.innerText(), /Steam [0-9]{8}/);
+        assert.match(await entry.innerText(), /Reviewed on/);
         assert.match(await entry.innerText(), /Expected result/);
         assert.match(await entry.innerText(), /Cause/);
       }

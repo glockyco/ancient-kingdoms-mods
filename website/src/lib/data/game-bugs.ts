@@ -9,7 +9,7 @@ export interface GameBug {
   risk?: boolean;
   shortLabel?: string;
   affected: string;
-  workaround: string;
+  workaround?: string;
   steps: readonly string[];
   expected: string;
   cause: string;
@@ -45,14 +45,13 @@ const itemText = { version: "0.9.37.2", build: 26187479 };
 
 export const gameBugs = {
   "veteran-points": {
-    title: "Two-point veteran ranks lose a point on reset",
+    title: "Veteran point resets",
     risk: true,
     summary:
       "Each two-point rank lowers your displayed Veteran Level by one. A reset refunds just one point per rank.",
     affected:
       "Bards learning Virtuosity, Verse of Beguilement or Final Cadence.",
-    workaround:
-      "To keep your full point budget, avoid two-point ranks. If you already learned one, avoid paying for a reset.",
+    workaround: "Skip the paid reset if you’ve learned a two-point rank.",
     steps: [
       "On a test Bard with 60 veteran points, spend 50 on one-point ranks. Check that the character sheet still shows VT 60.",
       "Learn Virtuosity and then Verse of Beguilement. The sheet dropped to VT 59 and then VT 58. The experience needed for the next point fell by 20,000 each time.",
@@ -77,13 +76,12 @@ export const gameBugs = {
     ],
   },
   backpack: {
-    title: "The first storage slot can hide the only equipped bag",
+    title: "Backpack storage",
     risk: true,
     summary:
       "Dropping your only equipped bag into its first slot makes the bag inaccessible.",
     affected: "Players with one equipped backpack.",
-    workaround:
-      "Move the bag into base inventory before changing it. Keep it out of its own storage slots.",
+    workaround: "Move the bag to your main inventory before swapping it.",
     steps: [
       "On a disposable character, equip a Worn Backpack in the first bag slot. Leave its four storage slots empty.",
       "Drag the bag to the second storage slot. The game refuses the move.",
@@ -105,12 +103,12 @@ export const gameBugs = {
     ],
   },
   "dungeon-potions": {
-    title: "A refused potion ends invisibility",
+    title: "Invisibility in dungeons",
     risk: true,
     summary:
       "Trying to use a blocked potion in a dungeon breaks invisibility. You keep the potion.",
     affected: "Invisible players using a potion that the dungeon refuses.",
-    workaround: "Wait until you leave the dungeon before using the potion.",
+    workaround: "Wait until you leave the dungeon to drink it.",
     steps: [
       "At level 30 or above, enter Sunken Temple with a Scroll of Invisibility and an Elixir of the Wildstride.",
       "Read the scroll and try to drink the elixir within five seconds. In both tests the character became visible. The elixir remained in inventory and its ten-second recharge started.",
@@ -128,12 +126,10 @@ export const gameBugs = {
     ],
   },
   resurrection: {
-    title: "Resurrection restores Mana based on maximum Health",
+    title: "Mana after Resurrection",
     summary:
       "Resurrection restores Mana equal to 20% of your maximum Health, up to your Mana cap.",
     affected: "Mana users whose maximum Health differs from maximum Mana.",
-    workaround:
-      "Check your Mana before casting again. There is no known way to change the calculation.",
     steps: [
       "Record a character’s maximum Health and Mana. Die to a monster and release your spirit.",
       "Have another player use Resurrection or a Scroll of Resurrection on your remains.",
@@ -147,11 +143,11 @@ export const gameBugs = {
     images: [],
   },
   "cleric-healing": {
-    title: "Light of the Heavens skips the player",
+    title: "Light of the Heavens",
     summary:
       "A Cleric mercenary’s Light of the Heavens can heal your mercenaries while leaving you injured.",
     affected: "Players relying on Light of the Heavens for their own Health.",
-    workaround: "Have another source of healing ready for your character.",
+    workaround: "Keep a separate heal ready for yourself.",
     steps: [
       "Hire a Cleric and two other mercenaries. Give the Cleric enough Mana to cast Light of the Heavens.",
       "Keep everyone close together and injured, with the mercenaries below 60% Health. Watch the party bars when the Cleric casts.",
@@ -172,11 +168,11 @@ export const gameBugs = {
     ],
   },
   "mercenary-energy": {
-    title: "Mercenary resource quality does not raise Rage",
+    title: "Mercenary Rage",
     summary:
       "Resource quality and veteran points leave Warrior and Rogue mercenaries’ maximum Rage unchanged.",
     affected: "Players comparing Rage-based mercenaries.",
-    workaround: "Compare actual maximum Rage before choosing a hire.",
+    workaround: "Compare maximum Rage directly when hiring.",
     steps: [
       "Hire two Warriors of the same level with different resource quality. Remove their equipment and compare maximum Rage.",
       "Repeat with two unequipped Clerics and compare Mana. The measured Warriors both had 670 Rage despite multipliers of 0.9781 and 1.0235. The Clerics’ Mana differed.",
@@ -190,12 +186,12 @@ export const gameBugs = {
     images: [],
   },
   shadowstrike: {
-    title: "Shadowstrike uses less than the displayed attack power",
+    title: "Shadowstrike damage",
     summary:
       "Shadowstrike counts only part of the offhand attack power shown on your character sheet.",
     affected: "Rogues comparing offhand weapons for Shadowstrike.",
     workaround:
-      "Use the skill calculation when comparing weapons. The character sheet alone overstates the offhand contribution.",
+      "Use the calculated damage on the skill page when comparing weapons.",
     steps: [
       "Learn Detect Traps and rank-one Shadowstrike. Equip a Silver Dagger in the main hand and face a training Dummy from the front.",
       "Note attack power and use Shadowstrike. Add a second Silver Dagger and repeat from the same position after cooldown.",
@@ -219,11 +215,10 @@ export const gameBugs = {
     ],
   },
   "fisherman-slots": {
-    title: "Fisherman’s Hat and Trousers both say Chest",
+    title: "Fisherman’s Hat and Trousers",
     summary:
-      "The Wardrobe equips the hat on your head and the trousers on your legs. Inventory labels both “Chest”.",
+      "Inventory labels both pieces “Chest”. The Wardrobe uses the head and leg slots.",
     affected: "Players choosing fishing costumes.",
-    workaround: "Use the slot shown in the Wardrobe.",
     steps: [
       "Inspect Fisherman’s Hat and Fisherman’s Trousers in Inventory.",
       "Unlock both, then equip, remove and equip them again in the Wardrobe.",
@@ -258,11 +253,10 @@ export const gameBugs = {
     ],
   },
   "guide-timing": {
-    title: "The Adventurer’s Guide joins cast time and cooldown",
+    title: "Cast time and cooldown",
     summary:
       "The Adventurer’s Guide runs the timers together. Slam takes 0.5 seconds to cast and has a 45-second cooldown.",
     affected: "Readers of skill pages with both timers.",
-    workaround: "Read the two times separately in the skill details.",
     steps: [
       "Open the Adventurer’s Guide and select Classes, Warrior, then Class skills.",
       "Select Slam and read the line below its resource cost. The recorded line reads “0.5s cast45s cooldown”.",
@@ -281,10 +275,9 @@ export const gameBugs = {
   },
   "pickaxe-spelling": {
     shortLabel: "Tooltip typo",
-    title: "Beryllium Pickaxe misspells “intricate”",
-    summary: "The tooltip misspells “intricate”.",
+    title: "Beryllium Pickaxe description",
+    summary: "The English tooltip reads “intrincate” instead of “intricate”.",
     affected: "Players inspecting a Beryllium Pickaxe.",
-    workaround: "Read the word as “intricate”.",
     steps: [
       "Inspect a Beryllium Pickaxe in Inventory.",
       "Close and reopen Inventory and inspect the description again.",
