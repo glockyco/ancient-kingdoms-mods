@@ -12,6 +12,6 @@ def run() -> int:
         typer.echo(f"{finding.path}:{finding.line}: {finding.problem}")
     typer.echo(f"{len(findings)} documentation problem(s).")
     typer.echo(
-        "See .agent/skills/project-documentation/SKILL.md for where each fact belongs."
+        "See .agents/skills/project-documentation/SKILL.md for where each fact belongs."
     )
     return int(bool(findings))

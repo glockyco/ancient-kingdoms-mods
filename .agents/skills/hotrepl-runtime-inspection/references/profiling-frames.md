@@ -12,7 +12,7 @@ a mod cheaper.
    the same session would time the first one's markers.
 
    ```sh
-   pnpm exec hotrepl eval "$(cat .agent/skills/hotrepl-runtime-inspection/scripts/frame-profiler.csx)"
+   pnpm exec hotrepl eval "$(cat .agents/skills/hotrepl-runtime-inspection/scripts/frame-profiler.csx)"
    ```
 
 3. Choose the methods to time, and the ones a condition may switch off:
@@ -26,7 +26,7 @@ a mod cheaper.
 
    `Prof.Skippable` skips a method while the name of its type is in `Prof.Skipped`.
 
-4. Define the walk with `.agent/skills/hotrepl-runtime-inspection/scripts/frame-walk.csx`, then
+4. Define the walk with `.agents/skills/hotrepl-runtime-inspection/scripts/frame-walk.csx`, then
    start it with a route and a plan. Each step names its condition, the types it switches off,
    whether the player walks, and how many seconds it records:
 
@@ -43,7 +43,7 @@ a mod cheaper.
 
 5. Wait for the plan to finish without evaluating anything, because each `eval` compiles C# on
    the game's main thread and costs the game frames. Then run
-   `.agent/skills/hotrepl-runtime-inspection/scripts/frame-summary.csx`. It prints each condition
+   `.agents/skills/hotrepl-runtime-inspection/scripts/frame-summary.csx`. It prints each condition
    and writes every frame to `UserData/frame-profile.csv` in the game folder.
 
 ## Reading the summary

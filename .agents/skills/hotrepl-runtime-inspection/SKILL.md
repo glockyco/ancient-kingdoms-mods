@@ -160,18 +160,18 @@ A tooltip that follows gamepad focus shows without any pointer: set `GameManager
 Each entry states what goes wrong without it, because a reader who judges relevance from a topic
 usually decides the topic does not apply.
 
-- `.agent/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. Read this before any
+- `.agents/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. Read this before any
   measurement. Without it a measurement runs one shell call at a time, the subject dies between calls,
   and the window returns nothing. It also covers the two events that refuse a listener and the
   coroutine failure that holds the only job slot. A screenshot settles an empty result that scalars
   cannot.
-- `.agent/skills/hotrepl-runtime-inspection/references/commands.md`. Read this before driving the game
+- `.agents/skills/hotrepl-runtime-inspection/references/commands.md`. Read this before driving the game
   by hand. Without it a typed command that already does the work is reimplemented as an `eval`, and
   its arguments and reported fields are guessed.
-- `.agent/skills/hotrepl-runtime-inspection/references/client-and-server.md`. Read this before
+- `.agents/skills/hotrepl-runtime-inspection/references/client-and-server.md`. Read this before
   reporting any figure read from a client. Without it a plain server field reads as zero rather than
   failing, and the zero is published as a measurement.
-- `.agent/skills/hotrepl-runtime-inspection/references/profiling-frames.md`. Read this before measuring
+- `.agents/skills/hotrepl-runtime-inspection/references/profiling-frames.md`. Read this before measuring
   a stutter or a per-frame cost. Without it a single window per condition blames a mod for the game's
   own bursts of slow frames, and frames from two sessions are compared although their pacing differs.
 

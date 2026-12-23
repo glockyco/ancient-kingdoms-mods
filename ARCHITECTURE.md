@@ -1,6 +1,6 @@
 # Architecture
 
-How the parts of this repository fit together, for anyone changing its code. Setup and workflows are in [CONTRIBUTING.md](CONTRIBUTING.md), and step-by-step procedures are in [`.agent/skills`](.agent/skills/).
+How the parts of this repository fit together, for anyone changing its code. Setup and workflows are in [CONTRIBUTING.md](CONTRIBUTING.md), and step-by-step procedures are in [`.agents/skills`](.agents/skills/).
 
 ## Bird's-eye view
 
@@ -33,7 +33,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 
 ## Invariants
 
-- Exporters read authoritative runtime data and never infer a value from a name, a threshold, or proximity. The [export-game-data skill](.agent/skills/export-game-data/SKILL.md) holds the full data contract.
+- Exporters read authoritative runtime data and never infer a value from a name, a threshold, or proximity. The [export-game-data skill](.agents/skills/export-game-data/SKILL.md) holds the full data contract.
 - Missing game data, files, or runtime objects fail the operation. A default is valid only where a field's contract defines absence. `FieldDefaultValueHookFix` is the one sanctioned exception: when its lookup fails, it logs an error and leaves Il2CppInterop's own lookup in place.
 - Export DTOs keep absent optional references nullable rather than substituting empty identifiers or positions, so serialization preserves the distinction between missing data and a real value. Supply required identity and location data when constructing a DTO. Match constructor parameter names to JSON properties so configured snapshots can deserialize them.
 - A hardcoded mechanic cites the decompiled code it comes from, as `// Source: server-scripts/File.cs:Member — claim`, with `#` in Python and `<!-- -->` in Svelte markup. `compendium citations check` fails when the cited lines change. A pass proves only that they did not change.
@@ -46,7 +46,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 ## Cross-cutting concerns
 
 - **Versions.** The installed Steam build, the snapshot recorded in `server-scripts/SNAPSHOT.toml`, and the published `COMPENDIUM_VERSION` in `website/src/lib/constants/version.ts` agree after a game update. The snapshot supplies evidence for hardcoded mechanics. The published version identifies the site's data.
-- **The player's save.** `build-tool export` enters the world as the character in the player's save whose name sorts first. Zone-shot capture uses a character created with `character.create` in the scratch database. The [HotRepl skill](.agent/skills/hotrepl-runtime-inspection/SKILL.md#redirect-before-database-access) describes the redirect.
+- **The player's save.** `build-tool export` enters the world as the character in the player's save whose name sorts first. Zone-shot capture uses a character created with `character.create` in the scratch database. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md#redirect-before-database-access) describes the redirect.
 
 ## Game runtime facts
 
@@ -54,7 +54,7 @@ These hold for mod, exporter, and HotRepl code alike.
 
 - Il2CppInterop exposes a game field as a property, so reflection by field name finds nothing.
 - `GetComponents<T>()` returns every match wrapped as `T`. All six attribute components report `PlayerAttribute`, so tell them apart by the member that holds them.
-- On a client of a remote server, a plain server field reads as zero, and a SyncVar write changes only the local copy. Branch on `NetworkServer.active` and say which source a figure comes from. The [client and server reference](.agent/skills/hotrepl-runtime-inspection/references/client-and-server.md) lists what a client can read and change.
+- On a client of a remote server, a plain server field reads as zero, and a SyncVar write changes only the local copy. Branch on `NetworkServer.active` and say which source a figure comes from. The [client and server reference](.agents/skills/hotrepl-runtime-inspection/references/client-and-server.md) lists what a client can read and change.
 - A refused engine call returns normally and changes nothing. Read the value, act, then read it again.
 - Times defined on the server, such as respawn deadlines, use `NetworkTime.time` plus the network manager's `offsetNetworkTime`, the sum that the game's `getServerTimeCorrected()` returns.
 - `Object.FindObjectsOfType` and `FindObjectsByType` walk every object in the scene, so in the World scene a call stalls the frame for tens of milliseconds whatever it finds. Code that runs during play learns of monsters and gathering spots through a postfix on their `Start`, as Pocket Compendium's tracker does.

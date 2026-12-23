@@ -414,7 +414,7 @@ def test_cli_without_config_and_output(
         if fails
         else ""
     )
-    expected += f"{2 if fails else 0} documentation problem(s).\nSee .agent/skills/project-documentation/SKILL.md for where each fact belongs.\n"
+    expected += f"{2 if fails else 0} documentation problem(s).\nSee .agents/skills/project-documentation/SKILL.md for where each fact belongs.\n"
     assert result.output == expected
 
 
