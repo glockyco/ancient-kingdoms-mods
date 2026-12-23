@@ -3,10 +3,11 @@
 
   interface Props {
     compact?: boolean;
+    onselect?: (id: string) => void;
     sections: readonly PageSection[];
   }
 
-  let { sections, compact = false }: Props = $props();
+  let { sections, compact = false, onselect }: Props = $props();
 </script>
 
 <!--
@@ -47,6 +48,7 @@
               event.button !== 0
             )
               return;
+            onselect?.(section.id);
             const target = document.getElementById(section.id);
             if (target instanceof HTMLDetailsElement) target.open = true;
           }}

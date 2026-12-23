@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from "svelte";
+  import PageSections from "#lib/components/PageSections.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -131,7 +133,19 @@
     }
     return data.quest.tooltip_complete_html[selectedTooltipClass] || null;
   });
+  let tab = $state("details");
+  function showDetails(id: string) {
+    if (
+      ["requirements", "contacts", "objectives", "rewards"].includes(id) &&
+      tab !== "details"
+    ) {
+      tab = "details";
+      tick().then(() => document.getElementById(id)?.scrollIntoView());
+    }
+  }
 </script>
+
+<svelte:window onhashchange={() => showDetails(location.hash.slice(1))} />
 
 {#snippet objectiveItem(item: QuestItemTarget | RedactedQuestTarget)}
   {#if "withheld" in item}
@@ -231,9 +245,29 @@
     </div>
   {/if}
 
+  {#if hasQuestChain}
+    <PageSections
+      onselect={showDetails}
+      compact
+      sections={[
+        { id: "chain", label: "Quest chain" },
+        ...(data.preparation.items.length
+          ? [{ id: "supplies", label: "Items to bring" }]
+          : []),
+        ...(hasRequirements
+          ? [{ id: "requirements", label: "Requirements" }]
+          : []),
+        ...(data.startNpc
+          ? [{ id: "contacts", label: "Start and hand-in" }]
+          : []),
+        ...(hasObjectives ? [{ id: "objectives", label: "Objectives" }] : []),
+        ...(hasRewards ? [{ id: "rewards", label: "Rewards" }] : []),
+      ]}
+    />
+  {/if}
   <!-- Quest Chain (at top for context) -->
   {#if hasQuestChain && data.chainGraph}
-    <section>
+    <section id="chain">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-semibold flex items-center gap-2">
           <GitBranch class="h-5 w-5 text-indigo-500" />
@@ -297,8 +331,40 @@
     </section>
   {/if}
 
+  {#if data.preparation.items.length}
+    <details id="supplies" class="rounded-xl border bg-card px-4">
+      <summary class="cursor-pointer py-4 font-semibold">
+        Items to bring ({data.preparation.steps} quests)
+      </summary>
+      <div class="space-y-3 pb-4 text-sm">
+        <p class="text-muted-foreground">
+          This list starts with the current quest. {#if data.preparation.items.some((i) => i.keep)}You
+            can reuse items marked “Keep”. The number is the most you’ll need at
+            once.{/if}
+          {#if data.preparation.items.some((i) => i.amount)}“Hand in” adds up
+            what you give away.{/if}
+          Check each quest for keys, equipment and other objectives.{#if data.preparation.branch}
+            This list stops before the chain branches or joins another quest.{/if}
+        </p>
+        <ul class="divide-y border-t">
+          {#each data.preparation.items as item (item.id)}
+            <li class="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div>{@render objectiveItem(item)}</div>
+              <div class="flex gap-4 tabular-nums">
+                {#if item.amount}<span>
+                    Hand in <strong>×{item.amount}</strong>
+                  </span>{/if}{#if item.keep}<span>
+                    Keep <strong>×{item.keep}</strong>
+                  </span>{/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </details>
+  {/if}
   <!-- Tabbed Content: Details vs Game Tooltip -->
-  <Tabs.Root value="details" class="w-full">
+  <Tabs.Root bind:value={tab} class="w-full">
     <Tabs.List class="grid w-full grid-cols-2 mb-6">
       <Tabs.Trigger value="details">Details</Tabs.Trigger>
       <Tabs.Trigger value="tooltip">Game Tooltip</Tabs.Trigger>
@@ -308,7 +374,7 @@
     <Tabs.Content value="details" class="space-y-6">
       <!-- Requirements (start conditions) -->
       {#if hasRequirements}
-        <section>
+        <section id="requirements">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <Scroll class="h-5 w-5 text-amber-500" />
             Requirements
@@ -367,7 +433,7 @@
 
       <!-- NPCs -->
       {#if data.startNpc}
-        <section>
+        <section id="contacts">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <User class="h-5 w-5 text-blue-500" />
             NPCs
@@ -405,7 +471,7 @@
             </div>
             {#if data.endNpc}
               <div class={FACT_ROW}>
-                <span class={FACT_LABEL}>End:</span>
+                <span class={FACT_LABEL}>Hand in:</span>
                 <span class={FACT_VALUE}>
                   <EntityLink
                     href="/npcs/{data.endNpc.id}"
@@ -486,7 +552,7 @@
 
       <!-- Objectives -->
       {#if hasObjectives}
-        <section>
+        <section id="objectives">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <Target class="h-5 w-5 text-red-500" />
             Objectives
@@ -729,7 +795,7 @@
 
       <!-- Rewards -->
       {#if hasRewards}
-        <section>
+        <section id="rewards">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <Gift class="h-5 w-5 text-amber-500" />
             Rewards
