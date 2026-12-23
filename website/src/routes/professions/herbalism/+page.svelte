@@ -356,6 +356,11 @@
                       {formatNumber(vendor.gold * desired)}g
                     </strong>
                     for {desired} ({vendor.gold}g each){/if}
+                  {#if vendor.access}<span
+                      class="block text-muted-foreground mt-1"
+                    >
+                      {vendor.access}
+                    </span>{/if}
                 </p>
               {/each}
             {:else}<p>Enter a whole number from 1 to 999,999.</p>{/if}

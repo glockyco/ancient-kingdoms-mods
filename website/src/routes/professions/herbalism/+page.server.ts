@@ -1,3 +1,4 @@
+import { vendorAccess } from "#lib/utils/vendor-standing.ts";
 import {
   getItemLinkData,
   getEntityImagePaths,
@@ -91,7 +92,7 @@ export const load = (async () => {
   const vendors = db
     .prepare(
       `
- SELECT DISTINCT d.offered_item_id AS item_id,n.id,n.name,
+ SELECT DISTINCT d.offered_item_id AS item_id,n.id,n.name,n.roles,n.faction,i2.faction_required_to_buy,
  (SELECT CASE WHEN COUNT(*)=1 AND i.resource_kind='gold' AND c.phase='purchase'
  AND c.quantity_rule='fixed' AND c.selection_rule='always' AND EXISTS (
  SELECT 1 FROM acquisition_outputs o WHERE o.method_id=d.id AND o.item_id=d.offered_item_id
@@ -99,7 +100,7 @@ export const load = (async () => {
  THEN i.amount END FROM acquisition_cost_groups c JOIN acquisition_inputs i ON i.cost_group_id=c.id
  WHERE c.method_id=d.id) AS gold
  FROM acquisition_vendor_details d JOIN acquisition_providers_npcs p ON p.method_id=d.id
- JOIN npcs n ON n.id=p.npc_id
+ JOIN npcs n ON n.id=p.npc_id JOIN items i2 ON i2.id=d.offered_item_id
  WHERE d.offered_item_id IN (SELECT value FROM json_each(?)) ORDER BY n.name
  `,
     )
@@ -108,6 +109,9 @@ export const load = (async () => {
     id: string;
     name: string;
     gold: number | null;
+    roles: string;
+    faction: string | null;
+    faction_required_to_buy: number;
   }[];
   return {
     profession,
@@ -131,7 +135,14 @@ export const load = (async () => {
           yields: yields.filter((h) => h.item_id === id),
           recipes: recipes.filter((row) => row.item_id === id),
           quests: quests.filter((row) => row.item_id === id),
-          vendors: vendors.filter((row) => row.item_id === id),
+          vendors: vendors
+            .filter((row) => row.item_id === id)
+            .map((row) => ({
+              id: row.id,
+              name: row.name,
+              gold: row.gold,
+              access: vendorAccess(row, row),
+            })),
         })),
       };
     }),

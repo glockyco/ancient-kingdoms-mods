@@ -237,7 +237,9 @@
                     onSelect={onSelectItem}
                   />
                 {:else}g{/if}
-              </span>
+              </span>{#if item.access}<span class="text-muted-foreground">
+                  {item.access}
+                </span>{/if}
             </div>
           {/each}
         </div>
@@ -276,7 +278,9 @@
                           onSelect={onSelectItem}
                         />
                       {:else}g{/if}
-                    </span>
+                    </span>{#if item.access}<span class="text-muted-foreground">
+                        {item.access}
+                      </span>{/if}
                   </div>
                 {/each}
               </div>

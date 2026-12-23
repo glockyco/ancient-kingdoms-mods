@@ -1185,8 +1185,10 @@
     />
   {:else if field === "requirement"}
     {#if vendor.npc_faction && vendor.is_faction_vendor}
-      {vendor.required_reputation_name ?? vendor.required_reputation_tier} with
-      {vendor.npc_faction}
+      {#if vendor.required_reputation_name}{vendor.required_reputation_name} ·
+      {/if}
+      {formatNumber(vendor.required_reputation_tier ?? 0)}
+      {vendor.npc_faction} reputation
     {/if}
   {:else if field === "zone"}
     {#if vendor.roams}

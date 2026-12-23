@@ -1,3 +1,4 @@
+import { vendorAccess } from "#lib/utils/vendor-standing.ts";
 import {
   gatheringReference,
   castScenarios,
@@ -105,6 +106,7 @@ export interface PopupQuestInfo {
 }
 
 export interface PopupItemSoldInfo {
+  access: string | null;
   itemId: string;
   itemName: string;
   quality: number;
@@ -240,6 +242,7 @@ export interface ItemPopupAltarSource extends AltarThresholds {
 }
 
 export interface ItemPopupVendor {
+  access: string | null;
   npcId: string;
   npcName: string;
   price: number;
@@ -760,6 +763,10 @@ export async function loadNpcPopupDetails(
     const seasons = projectMethodSeasons(model, method);
     offers.set(`${offeredId}:${price}:${currencyItemId}:${seasons.join(",")}`, {
       ...itemFields(model, offeredId),
+      access: vendorAccess(
+        entity(model, "npcs", npcId),
+        entity(model, "items", offeredId),
+      ),
       price,
       currencyItemId,
       currencyItemName: cost?.withheld
@@ -1217,6 +1224,10 @@ export async function loadItemPopupDetails(
         )
       ) {
         vendors.push({
+          access: vendorAccess(
+            npc,
+            entity(model, "items", method.detail.offered_item_id),
+          ),
           npcId: npc.id,
           npcName: String(npc.name),
           price: cost?.amount ?? 0,

@@ -1,3 +1,4 @@
+import { vendorStanding } from "#lib/utils/vendor-standing.ts";
 import { getDb } from "#lib/db.server.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
 import { error } from "@sveltejs/kit";
@@ -173,7 +174,7 @@ export const load: PageServerLoad = async ({
       price: currency?.amount ?? gold?.amount ?? 0,
       currency_item_id: currency?.withheld ? null : (currency?.item_id ?? null),
       currency_item_name: currencyName,
-      faction_required: item.faction_required_to_buy,
+      faction_required: vendorStanding({ roles }, item),
       faction_tier_name: item.faction_required_tier_name,
     };
     return (seasons.length ? seasons : [null]).map((season) => ({
