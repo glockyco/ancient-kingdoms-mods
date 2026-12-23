@@ -1,13 +1,18 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import RowMap from "#lib/components/RowMap.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import Skull from "@lucide/svelte/icons/skull";
-  import AchievementLink from "#lib/components/AchievementLink.svelte";
-  import CalculatorIcon from "@lucide/svelte/icons/calculator";
+  import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
+  import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
+  import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
+  import SkillControl from "#lib/components/professions/SkillControl.svelte";
+  import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
+  import { untrack } from "svelte";
   import Crosshair from "@lucide/svelte/icons/crosshair";
 
   let { data } = $props();
@@ -15,9 +20,14 @@
   // Skill level state (0-100%)
   let skillLevel = $state(0);
 
-  // Monster level for calculator (1-60)
-  let monsterLevel = $state(1);
-
+  const low = $derived(Math.min(...data.monsters.map((m) => m.level_min)));
+  const high = $derived(Math.max(...data.monsters.map((m) => m.level_max)));
+  let monsterLevel = $state(untrack(() => low));
+  // Source: server-scripts/Monster.cs:3385-3386
+  const bonus = (level: number) => level / 200;
+  const series = [
+    { id: "quality", label: "Quality drop bonus", chanceAt: bonus },
+  ];
   // Source: server-scripts/Monster.cs:3286-3294 — Hunting gains stop at 100%.
   function getSkillGainChance(): number {
     if (skillLevel >= 100) return 0;
@@ -47,11 +57,11 @@
 
 <Seo
   title={detailTitle(data.profession.name, { family: "Profession" })}
-  description={`${data.profession.description} View all hunt targets for the Hunter profession.`}
+  description="Find Hunting journal targets by level and zone, compare skill gains, and see how Hunter improves above-Normal item drop chances."
   path="/professions/hunter"
 />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -60,51 +70,45 @@
     ]}
   />
 
-  <!-- Header -->
-  <div class="flex items-start gap-4">
-    <div
-      class="w-16 h-16 rounded-lg bg-muted flex items-center justify-center shrink-0"
+  <ProfessionHeader
+    profession={data.profession}
+    icon={Crosshair}
+    iconClass="text-amber-700 dark:text-amber-300"
+    iconBackgroundClass="bg-muted"
+    sections={[
+      { id: "how-it-works", label: "Discovery" },
+      { id: "calculator", label: "Calculator" },
+      { id: "targets", label: "Targets" },
+    ]}
+  >
+    Hunt journal creatures to improve your chances of finding items above Normal
+    quality. Bosses and elites train <a
+      class="reference-link"
+      href="/professions/slayer"
     >
-      <Crosshair class="h-8 w-8 text-red-500 dark:text-red-400" />
-    </div>
-    <div>
-      <div class="flex items-center gap-2">
-        <h1 class="text-3xl font-bold">{data.profession.name}</h1>
-        <span
-          class="px-2 py-0.5 text-sm rounded-full bg-muted text-red-800 dark:text-red-300 font-medium"
-        >
-          Combat
-        </span>
-      </div>
-      <p class="text-muted-foreground mt-1">{data.profession.description}</p>
-
-      <div class="flex items-center gap-4 mt-3 text-muted-foreground">
-        <span>Max. Level: {data.profession.max_level}%</span>
-        {#if data.profession.achievement_id}
-          <AchievementLink
-            achievementId={data.profession.achievement_id}
-            achievementName={data.profession.achievement_name}
-          />
-        {/if}
-      </div>
-    </div>
-  </div>
-
-  <section id="how-it-works" class="rounded-lg border p-5 space-y-3">
-    <h2 class="text-xl font-semibold">How Hunting Works</h2>
+      Slayer
+    </a> instead.
+  </ProfessionHeader>
+  <section
+    id="how-it-works"
+    class="max-w-2xl space-y-3 text-sm leading-relaxed"
+  >
+    <h2 class="text-xl font-semibold">Discovering hunt targets</h2>
     <!-- Source: server-scripts/Monster.cs:3283-3297 — only isHunt kills record Hunting and can improve the skill. -->
     <p class="text-muted-foreground">
-      <span class="block">Only creatures in the Hunting journal count.</span>
-      <span class="block">Their kills can improve Hunting skill.</span>
+      <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
+      The first credited kill adds the creature to your Hunting journal. Further kills
+      update its count. The player with the most aggro gets the Hunting skill roll.
     </p>
     <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to above-Normal item drop chances. -->
     <p class="text-muted-foreground">
       <span class="block">
-        Against non-boss Hunting-journal creatures, each 10% Hunting adds 5% to
-        the drop chance of items above Normal quality.
+        Against non-boss Hunting-journal creatures, each 10% Hunting adds 5
+        percentage points to the drop chance of items above Normal quality.
       </span>
       <span class="block">
-        Other creatures and Normal-quality drops get no bonus.
+        This bonus applies before Realm Strength. Normal-quality drops get no
+        bonus.
       </span>
     </p>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
@@ -116,120 +120,130 @@
     </p>
   </section>
 
-  <!-- Calculator -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <CalculatorIcon class="h-5 w-5 text-cyan-500" />
-      Calculator
-    </h2>
-    <div
-      class="rounded-lg border p-3 flex flex-wrap items-center gap-x-6 gap-y-3"
+  <section id="calculator" class="space-y-4">
+    <h2 class="text-xl font-semibold">Hunter calculator</h2>
+    <ProfessionCalculator
+      title="Hunt setup"
+      reset={() => {
+        skillLevel = 0;
+        monsterLevel = low;
+      }}
     >
-      <div class="flex items-center gap-3">
-        <label for="skill-slider" class="shrink-0">Hunting Skill:</label>
-        <input
+      {#snippet controls()}
+        <SkillControl
+          label="Hunting skill"
           id="skill-slider"
-          type="range"
-          min="0"
-          max="100"
-          step="1"
           bind:value={skillLevel}
-          class="w-32 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
         />
-        <span class="font-mono w-12">{skillLevel}%</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <label for="level-slider" class="shrink-0">Monster Level:</label>
-        <input
-          id="level-slider"
-          type="range"
-          min="1"
-          max="60"
-          step="1"
-          bind:value={monsterLevel}
-          class="w-32 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-        />
-        <span class="font-mono w-8">{monsterLevel}</span>
-      </div>
-      <div class="flex items-center gap-2 text-muted-foreground">
-        <span>Skill Gain Chance:</span>
-        <span class="font-mono text-foreground">
-          {getSkillGainChance().toFixed(0)}%
-        </span>
-        <span class="text-sm">(per kill)</span>
-      </div>
-      <div class="flex items-center gap-2 text-muted-foreground">
-        <span>Skill Gain:</span>
-        <span class="font-mono text-foreground">
-          {#if getSkillGainChance() > 0}
-            {formatRange(
-              `${getSkillGainAmount(monsterLevel)[0].toFixed(3)}%`,
-              `${getSkillGainAmount(monsterLevel)[1].toFixed(3)}%`,
-            )}
-          {:else}
-            —
-          {/if}
-        </span>
-      </div>
-    </div>
+        <label class="block text-sm space-y-2">
+          <span class="flex justify-between">
+            Target level <strong class="tabular-nums text-base">
+              {monsterLevel}
+            </strong>
+          </span>
+          <input
+            id="level-slider"
+            type="range"
+            min={low}
+            max={high}
+            bind:value={monsterLevel}
+            class="js-only w-full h-11 accent-amber-600 dark:accent-amber-400"
+          />
+        </label>
+        <!-- Source: server-scripts/Database.cs:CharacterCreate -->
+        <p class="text-sm leading-relaxed text-muted-foreground">
+          Dark Elves start at 5% Hunting. Other races start at 0%. Higher target
+          levels increase the amount gained on a successful roll.
+        </p>
+      {/snippet}
+      <CalculatorResults
+        label="Drop bonus"
+        value={"+" + Number((bonus(skillLevel) * 100).toFixed(1)) + "%"}
+        secondaryLabel="Skill gain per kill"
+        secondaryValue={Number(getSkillGainChance().toFixed(1)) + "%"}
+      />
+      <MasteryCurve
+        {series}
+        {skillLevel}
+        ariaLabel="Added drop chance by Hunting skill"
+        skillLabel="Hunting skill"
+        yMax={0.5}
+        yTicks={[0, 0.125, 0.25, 0.375, 0.5]}
+      />
+      <p class="mt-4 text-sm leading-relaxed" aria-live="polite">
+        {#if skillLevel === 100}Hunting is at the cap.{:else}A successful skill
+          roll at level {monsterLevel} adds {formatRange(
+            getSkillGainAmount(monsterLevel)[0].toFixed(3) + "%",
+            getSkillGainAmount(monsterLevel)[1].toFixed(3) + "%",
+          )} Hunting.{/if}
+      </p>
+    </ProfessionCalculator>
   </section>
-
-  <!-- Monsters Table -->
-  <section class="space-y-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">
-      <Crosshair class="h-5 w-5 text-red-500" />
-      Hunt Targets ({formatNumber(data.monsters.length)})
+  <section id="targets" class="space-y-4">
+    <h2 class="text-xl font-semibold">
+      Hunt targets ({formatNumber(data.monsters.length)})
     </h2>
-    <div class="rounded-lg border overflow-x-auto">
-      <table class="w-full whitespace-nowrap">
-        <thead class="bg-muted/50">
-          <tr>
-            <th class="text-left p-3 font-medium">Name</th>
-            <th class="text-right p-3 font-medium">Min. Level</th>
-            <th class="text-right p-3 font-medium">Max. Level</th>
-            <th class="text-right p-3 font-medium">Skill Gain</th>
-            <th class="text-left p-3 font-medium">Map</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each data.monsters as monster (monster.id)}
-            {@const [minGain, maxGain] = getSkillGainRange(
-              monster.level_min,
-              monster.level_max,
-            )}
-            <tr class="border-t hover:bg-muted/30">
-              <td class="p-3">
-                <EntityLink
-                  href="/monsters/{monster.id}"
-                  name={monster.name}
-                  domain="monster"
-                  entityId={monster.id}
-                  imageKind="primary"
-                  imageAvailable={data.monsterImagePaths[monster.id]}
-                  variant="reference"
-                  size={28}
-                  fallback={Skull}
-                />
-              </td>
-              <td class="p-3 text-right">{monster.level_min}</td>
-              <td class="p-3 text-right">{monster.level_max}</td>
-              <td class="p-3 text-right">
-                <span class="font-mono">
-                  {#if maxGain > 0}
-                    {formatRange(
-                      `${minGain.toFixed(3)}%`,
-                      `${maxGain.toFixed(3)}%`,
-                    )}
-                  {:else}
-                    —
-                  {/if}
-                </span>
-              </td>
-              <td class="p-3"><RowMap entityType="monster" row={monster} /></td>
+    <div class="rounded-lg border">
+      <ScrollRegion label="Hunt targets">
+        <table class="w-full whitespace-nowrap">
+          <thead class="bg-muted/50">
+            <tr>
+              <th class="text-left p-3 font-medium">Name</th>
+              <th class="text-left p-3 font-medium">Zone and level</th>
+              <th class="text-right p-3 font-medium">Skill Gain</th>
+              <th class="text-left p-3 font-medium">Map</th>
             </tr>
-          {/each}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {#each data.monsters as monster (monster.id)}
+              {@const [minGain, maxGain] = getSkillGainRange(
+                monster.level_min,
+                monster.level_max,
+              )}
+              <tr class="border-t hover:bg-muted/30">
+                <td class="p-3">
+                  <EntityLink
+                    href="/monsters/{monster.id}"
+                    name={monster.name}
+                    domain="monster"
+                    entityId={monster.id}
+                    imageKind="primary"
+                    imageAvailable={data.monsterImagePaths[monster.id]}
+                    variant="reference"
+                    size={28}
+                    fallback={Skull}
+                  />
+                </td>
+                <td class="p-3 text-sm">
+                  {#each monster.zones as zone (zone.id)}<div>
+                      <a class="reference-link" href="/zones/{zone.id}">
+                        {zone.name}
+                      </a>
+                      · {zone.low ??
+                        monster.level_min}{#if zone.high !== zone.low}–{zone.high ??
+                          monster.level_max}{/if}
+                    </div>{:else}{monster.level_min}–{monster.level_max}{/each}
+                </td>
+                <td class="p-3 text-right">
+                  <span class="font-mono">
+                    {#if maxGain > 0}
+                      {formatRange(
+                        `${minGain.toFixed(3)}%`,
+                        `${maxGain.toFixed(3)}%`,
+                      )}
+                    {:else}
+                      —
+                    {/if}
+                  </span>
+                </td>
+                <td class="p-3">
+                  <RowMap entityType="monster" row={monster} />
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </ScrollRegion>
     </div>
   </section>
 </div>

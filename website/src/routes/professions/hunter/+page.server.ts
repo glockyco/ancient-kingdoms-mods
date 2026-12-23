@@ -1,4 +1,4 @@
-import { readProfession, type Profession } from "#lib/queries/professions.ts";
+import { readProfession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -14,13 +14,7 @@ interface HunterMonster {
   level_max: number;
 }
 
-interface HunterPageData {
-  profession: Profession;
-  monsters: (HunterMonster & { hasMap: boolean })[];
-  monsterImagePaths: Record<string, string | null>;
-}
-
-export const load: PageServerLoad = async (): Promise<HunterPageData> => {
+export const load = (async () => {
   const db = getDb();
 
   const profession = await readProfession(acquisitionQuery(db), "hunter");
@@ -41,6 +35,20 @@ export const load: PageServerLoad = async (): Promise<HunterPageData> => {
     )
     .all() as HunterMonster[];
 
+  const zones = db
+    .prepare(
+      `SELECT k.monster_id,z.id,z.name,min(s.level) AS low,max(s.level) AS high
+ FROM acquisition_kill_details k JOIN acquisition_providers_monster_spawns p ON p.method_id=k.id
+ JOIN monster_spawns s ON s.id=p.monster_spawn_id JOIN zones z ON z.id=s.zone_id
+ WHERE k.is_hunt=1 GROUP BY k.monster_id,z.id ORDER BY low,z.name`,
+    )
+    .all() as {
+    monster_id: string;
+    id: string;
+    name: string;
+    low: number | null;
+    high: number | null;
+  }[];
   const monsterImagePaths = getEntityImagePaths(
     db,
     "monster",
@@ -48,7 +56,10 @@ export const load: PageServerLoad = async (): Promise<HunterPageData> => {
   );
   return {
     profession,
-    monsters: withLocations(db, "monster", monsters),
+    monsters: withLocations(db, "monster", monsters).map((m) => ({
+      ...m,
+      zones: zones.filter((z) => z.monster_id === m.id),
+    })),
     monsterImagePaths,
   };
-};
+}) satisfies PageServerLoad;

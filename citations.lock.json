@@ -2476,6 +2476,10 @@
       "sha256": "30c45b9bc2a8ed718635dcb31be87c7bf9b4db994eb8fb1b9fbb1f339c51ad55",
       "span": 6
     },
+    "Monster.cs:3385-3386": {
+      "sha256": "5c7f37c43284a073d2d956eabe7ced4e09651f45308620009ce5d25abceab5f8",
+      "span": 2
+    },
     "Monster.cs:3386": {
       "sha256": "228cc0c9870ec4ee1aae23d5ae17fef2f1b40fa8f89a03744499d3ff7743fd53",
       "span": 1
@@ -4078,6 +4082,9 @@
       "span": 0
     },
     "Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity": {
+      "span": 0
+    },
+    "Player.cs:UserCode_TargetRpcUpdateHunting__String": {
       "span": 0
     },
     "Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String": {
