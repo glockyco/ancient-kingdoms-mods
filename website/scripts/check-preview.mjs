@@ -466,10 +466,11 @@ try {
     async (page) => {
       await page.goto("/quests/the_alchemist_apprentice_i");
       await page.waitForFunction(() => window.__sitebooted);
-      const graph = page.locator("#chain");
+      const graph = page.locator("#chain > div");
       assert.equal(await graph.isVisible(), false);
-      await page.locator('a[href="#chain"]').first().click();
+      await page.locator("#chain summary").first().press("Enter");
       await graph.waitFor();
+      await page.goto("/quests/the_alchemist_apprentice_i#chain");
       await page.reload();
       await page.waitForFunction(() => window.__sitebooted);
       await graph.waitFor();

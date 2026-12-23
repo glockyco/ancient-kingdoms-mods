@@ -680,6 +680,10 @@
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>{rolledLevelText ?? `Level ${data.npc.level}`}</span>
+      <OnKillFactions
+        effects={npcKillReputation(data.npc)}
+        factionIds={data.factionIds}
+      />
     </div>
     {#if data.npc.season}
       <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE,UpdateServer_DEAD — seasonal NPCs are hidden outside the Winter Festival. -->
@@ -717,10 +721,6 @@
         </a>{/if}
     </nav>
   {/if}
-  <OnKillFactions
-    effects={npcKillReputation(data.npc)}
-    factionIds={data.factionIds}
-  />
   {#snippet battle()}
     <!-- Header Summary Card -->
     <EntityCombatSummary

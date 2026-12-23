@@ -417,13 +417,12 @@
   <section id="hiring" class="cost-sec" aria-label="Hiring cost and odds">
     <h2>Hiring Odds &amp; Cost</h2>
     <p class="sub">
-      Choose a class, race, and recruiter, then set the lowest stats you would
-      accept. The calculator shows your chance per hire and average gold cost.
+      Set the lowest stats you would accept.
       <!-- Source: server-scripts/UIMercenaries.cs:ButtonSummonMercenary; Player.cs:CmdBuyMercenary — hiring checks active limits below level 40 and the ten-mercenary roster cap. -->
       <span class="block">
-        Each hire joins your party if there is room. Below level 40, dismiss an
-        active mercenary before hiring again if you are at your active limit. If
-        you already have 10 mercenaries, delete one before hiring another.
+        A new hire joins your party if there is room. Below level 40, dismiss an
+        active mercenary if you reach your active limit. If you have 10
+        mercenaries, you must delete one before hiring another.
       </span>
     </p>
     <div class="cost-grid">

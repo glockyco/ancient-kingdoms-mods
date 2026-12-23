@@ -132,8 +132,12 @@
 
   <div>
     <div class="flex items-center gap-3 flex-wrap">
-      <RecipeIcon class="h-8 w-8 text-muted-foreground" />
-      <h1 class="text-3xl font-bold">{data.recipe.result_item_name}</h1>
+      <div class="flex items-center gap-3 min-w-0">
+        <RecipeIcon class="size-8 shrink-0 text-muted-foreground" />
+        <h1 class="text-3xl font-bold text-balance">
+          {data.recipe.result_item_name}
+        </h1>
+      </div>
       <span
         class="px-2 py-1 rounded text-sm font-medium {getTypeColor(
           data.recipe.type,
