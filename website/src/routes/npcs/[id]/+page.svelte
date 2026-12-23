@@ -721,7 +721,7 @@
           href="#offers"
           class="reference-link inline-flex items-center min-h-11"
         >
-          Quest offers ({questsOfferedRows.length})
+          Quest Offers ({questsOfferedRows.length})
         </a>{/if}
     </nav>
   {/if}
