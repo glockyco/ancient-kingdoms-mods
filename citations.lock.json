@@ -6903,6 +6903,10 @@
       "sha256": "1fb5cee338af02e0dcfabbe35be1366ae10d5823843f371e72ef47c38f054ea6",
       "span": 55
     },
+    "ZoneTrigger.cs:151-195": {
+      "sha256": "56e29914dc91c8f618f922d3d4bd1123672c66f698a9e2faef6b07c52c472d83",
+      "span": 45
+    },
     "ZoneTrigger.cs:170-186": {
       "sha256": "82d9b00dc5ea3566bb83ec380b8fd6d7b093967051182cc34d4afb8299b4b332",
       "span": 17
