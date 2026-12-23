@@ -51,6 +51,9 @@
     Array.from(new Set(data.quests.map((q) => q.display_type))).sort(),
   );
 
+  const zones = $derived(
+    [...new Set(data.quests.flatMap((q) => q.offerZones))].sort(),
+  );
   // Get unique classes for filter
   const uniqueClasses = $derived(
     Array.from(
@@ -116,11 +119,12 @@
       size: 180,
       enableSorting: false,
       accessorFn: (row) => row.class_requirements.join(", "),
-      getUniqueValues: (row) => row.class_requirements,
+      getUniqueValues: (row) =>
+        row.class_requirements.length ? row.class_requirements : uniqueClasses,
       filterFn: (row, _columnId, filterValue: string[]) => {
         const classes = row.original.class_requirements;
         if (!filterValue || filterValue.length === 0) return true;
-        return classes.some((c) => filterValue.includes(c));
+        return !classes.length || classes.some((c) => filterValue.includes(c));
       },
     },
     {
@@ -176,6 +180,15 @@
       },
     },
     {
+      id: "zone",
+      accessorFn: (row) => row.offerZones,
+      enableHiding: false,
+      getUniqueValues: (row) => row.offerZones,
+      filterFn: (row, _, values: string[]) =>
+        !values?.length ||
+        row.original.offerZones.some((z) => values.includes(z)),
+    },
+    {
       id: "season",
       accessorFn: (row) => row.seasons,
       enableHiding: false,
@@ -198,6 +211,7 @@
     quest_giver: "Quest Giver",
     display_type_filter: "Type Filter",
     flags_filter: "Categories Filter",
+    zone: "Starting zone",
     season: "Season",
   };
 </script>
@@ -227,6 +241,17 @@
         {row.original.name}
       </a>
       <SeasonIcons seasons={row.original.seasons} />
+    </div>
+    <div class="mt-1 whitespace-normal text-sm text-muted-foreground md:hidden">
+      {[
+        row.original.level_required
+          ? "Requires Lv. " + row.original.level_required
+          : null,
+        ...row.original.class_requirements,
+        row.original.quest_giver_name,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
     </div>
   {:else if cell.column.id === "display_type"}
     <QuestTypeBadge type={row.original.display_type} />
@@ -285,6 +310,12 @@
   {@const classCol = table.getColumn("class")}
   {@const levelCol = table.getColumn("level_required")}
   {@const seasonCol = table.getColumn("season")}
+  {@const zoneCol = table.getColumn("zone")}
+  {#if zoneCol}<DataTableFacetedFilter
+      column={zoneCol}
+      title="Starting zone"
+      options={zones.map((value) => ({ value, label: value }))}
+    />{/if}
   {#if typeCol}
     <DataTableFacetedFilter
       column={typeCol}
@@ -361,6 +392,7 @@
     initialColumnVisibility={{
       display_type_filter: false,
       flags_filter: false,
+      zone: false,
       season: false,
     }}
     urlKey="quests"

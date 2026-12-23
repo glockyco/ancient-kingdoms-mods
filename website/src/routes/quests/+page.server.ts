@@ -17,11 +17,16 @@ const loadData = async (): Promise<
   const memberships = db
     .prepare(
       `
-    SELECT m.quest_id, n.id, n.name FROM npc_quest_memberships m
-    JOIN npcs n ON n.id = m.npc_id WHERE m.role = 'offer' ORDER BY n.name, n.id
+    SELECT DISTINCT m.quest_id, n.id, n.name,z.name as zone FROM npc_quest_memberships m
+    JOIN npcs n ON n.id = m.npc_id LEFT JOIN npc_spawns s ON s.npc_id=n.id LEFT JOIN zones z ON z.id=s.zone_id WHERE m.role = 'offer' ORDER BY n.name, n.id
   `,
     )
-    .all() as Array<{ quest_id: string; id: string; name: string }>;
+    .all() as Array<{
+    quest_id: string;
+    id: string;
+    name: string;
+    zone: string | null;
+  }>;
   const classes = db
     .prepare(
       `
@@ -36,6 +41,7 @@ const loadData = async (): Promise<
     Omit<
       QuestListView,
       | "class_requirements"
+      | "offerZones"
       | "quest_giver_id"
       | "quest_giver_name"
       | "quest_giver_count"
@@ -60,6 +66,13 @@ const loadData = async (): Promise<
     class_requirements: classes
       .filter((row) => row.quest_id === q.id)
       .map((row) => row.name),
+    offerZones: [
+      ...new Set(
+        memberships.flatMap((row) =>
+          row.quest_id === q.id && row.zone ? [row.zone] : [],
+        ),
+      ),
+    ].sort(),
     quest_giver_id:
       memberships.find((row) => row.quest_id === q.id)?.id ?? null,
     quest_giver_name:

@@ -592,6 +592,12 @@
               </div>
             {/each}
 
+            {#if data.gatherItems.length}<p
+                class="text-sm text-muted-foreground"
+              >
+                Gather these after accepting the quest. You can use or sell them
+                before turning it in.
+              </p>{/if}
             <!-- Gather items (GatherQuest - progress tracked, items never removed) -->
             {#each data.gatherItems as item, i (i)}
               <div class="flex flex-wrap items-center gap-2">
@@ -607,6 +613,13 @@
               </div>
             {/each}
 
+            {#if data.gatherInventoryItems.length || data.requiredItems.length}
+              <p class="text-sm text-muted-foreground">
+                {data.quest.remove_items_on_complete
+                  ? "You hand these over when you finish the quest. If you’re short, equipped items can be taken too. Stored keys stay with you."
+                  : "Have these with you when you turn in the quest. You keep them afterward."}
+              </p>
+            {/if}
             <!-- Gather inventory items (GatherInventoryQuest) -->
             <!-- Have = keep items, Deliver = items consumed -->
             {#each data.gatherInventoryItems as item, i (i)}
@@ -648,6 +661,11 @@
               </div>
             {/each}
 
+            {#if data.equipItems.length}<p
+                class="text-sm text-muted-foreground"
+              >
+                Wear all of these at once. You keep them after the quest.
+              </p>{/if}
             <!-- Equip items (EquipItemQuest) -->
             {#each data.equipItems as item, i (i)}
               <div class="flex flex-wrap items-center gap-2">
@@ -705,6 +723,9 @@
 
             <!-- Alchemy quest potion -->
             {#if data.potionItem}
+              <p class="text-sm text-muted-foreground">
+                Brew these after accepting the quest. You keep the potions.
+              </p>
               <div class="flex flex-wrap items-center gap-2">
                 <Badge
                   class="rounded min-w-20 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
