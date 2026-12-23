@@ -74,6 +74,36 @@ export const load: PageServerLoad = async ({
   return {
     title: recipeTitle(recipe.result_item_name, recipe.type, unique?.item_name),
     recipe,
+    // Source: server-scripts/CraftingItems.cs:CanCraft — both the quest and class must match.
+    unlock: method.detail.required_quest_withheld
+      ? { quest: null, classes: [] }
+      : typeof method.detail.required_quest_id === "string"
+        ? {
+            quest: db
+              .prepare("SELECT id,name FROM quests WHERE id=?")
+              .get(method.detail.required_quest_id) as {
+              id: string;
+              name: string;
+            },
+            classes: (
+              db
+                .prepare(
+                  "SELECT c.name FROM quest_class_requirements r JOIN classes c ON c.id=r.class_id WHERE r.quest_id=? ORDER BY r.ordinal",
+                )
+                .all(method.detail.required_quest_id) as { name: string }[]
+            ).map((row) => row.name),
+          }
+        : null,
+    canPlan:
+      method.costGroups.length === 1 &&
+      method.costGroups.every(
+        (group) =>
+          group.quantity_rule === "fixed" &&
+          group.selection_rule === "always" &&
+          group.inputs.every(
+            (input) => !input.withheld && input.resource_kind === "item",
+          ),
+      ),
     obtainabilityTree,
     providers: providers.map(({ id, name }) => ({ id, name })),
     description,
