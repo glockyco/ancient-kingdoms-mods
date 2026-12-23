@@ -656,6 +656,7 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "max_veteran_points",
     "veteran_skill_points_per_veteran",
   ],
+  quest_class_requirements: ["quest_id", "ordinal", "class_id"],
   quests: [
     "display_type",
     "id",

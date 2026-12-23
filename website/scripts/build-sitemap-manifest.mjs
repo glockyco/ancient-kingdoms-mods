@@ -72,6 +72,7 @@ const PROFESSION_DATA_TABLES = {
   cooking: ["crafting_recipes", "crafting_stations", "items"],
   exploring: ["zone_triggers", "zones", "monster_spawns", "monsters"],
   fishing: [
+    "visual_assets",
     "gathering_resources",
     "gathering_resource_spawns",
     "zones",
