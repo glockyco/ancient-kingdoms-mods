@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityLink from "#lib/components/EntityLink.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Package from "@lucide/svelte/icons/package";
@@ -52,10 +53,21 @@
   const earnedAt = (level: number) =>
     level <= 1 ? 0 : LEVEL_ROWS[level - 2].total;
 
+  import { snapshot } from "$app/navigation";
   let pickedLevel = $state(20);
+  const examples = $derived(
+    data.examples.filter((example) => example.level === pickedLevel),
+  );
   const xpToNext = $derived(XP_TO_NEXT_LEVEL[pickedLevel - 1]);
   const xpBehind = $derived(earnedAt(pickedLevel));
   let progress = $state<number | undefined>(0);
+  snapshot({
+    id: "experience-level",
+    capture: () => ({ pickedLevel, progress }),
+    restore: (value) => {
+      ({ pickedLevel, progress } = value);
+    },
+  });
   const validProgress = $derived(
     progress !== undefined &&
       Number.isInteger(progress) &&
@@ -358,6 +370,43 @@
               </dd>
             </div>
           </dl>{/if}
+        {#if examples.length}
+          <div class="border-t pt-3">
+            <h3 class="font-semibold">
+              Where to fight level {pickedLevel} monsters
+            </h3>
+            <ul class="mt-1 divide-y text-sm">
+              {#each examples as example (example.zoneId)}
+                <li
+                  class="grid items-center gap-x-4 gap-y-1.5 py-3 md:grid-cols-[1fr_1fr_auto]"
+                >
+                  <EntityLink
+                    variant="reference"
+                    domain="monster"
+                    entityId={example.monsterId}
+                    imageKind="primary"
+                    imageAvailable={example.image}
+                    name={example.monster}
+                    size={28}
+                    href="/monsters/{example.monsterId}"
+                  />
+                  <div class="flex flex-wrap gap-x-2 pl-9 md:pl-0">
+                    <a class="reference-link" href="/zones/{example.zoneId}">
+                      {example.zone}
+                    </a>
+                    {#if example.dungeon}<span class="text-muted-foreground">
+                        Dungeon
+                      </span>{/if}
+                  </div>
+                  <span class="pl-9 md:pl-0 text-muted-foreground tabular-nums">
+                    {example.points}
+                    {example.points === 1 ? "spawn point" : "spawn points"}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
       </div>
 
       <p class="text-sm text-muted-foreground">

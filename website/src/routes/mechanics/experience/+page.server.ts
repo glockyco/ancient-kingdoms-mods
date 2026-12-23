@@ -1,3 +1,4 @@
+import { levelingExamples } from "#lib/queries/leveling.server.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import type { PageServerLoad } from "./$types";
@@ -24,6 +25,7 @@ interface NamedRef {
 }
 
 interface ExperiencePageData {
+  examples: ReturnType<typeof levelingExamples>;
   redemptionToken: ItemRef | null;
   maxLevelReward: ItemRef | null;
   xpScrolls: Array<NamedRef & ItemLinkData & { xp: number }>;
@@ -191,6 +193,9 @@ export const load: PageServerLoad = (): ExperiencePageData => {
     })),
     veteranMaster: veteranMaster ?? null,
     discoveryCities,
+    examples: levelingExamples(db).filter(
+      (row) => row.level > 0 && row.level < rules.max_level,
+    ),
     maxLevel: rules.max_level,
     maxVeteranPoints: rules.max_veteran_points,
     attributeGains,

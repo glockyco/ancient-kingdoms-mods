@@ -1,3 +1,4 @@
+import { levelingExamples } from "../src/lib/queries/leveling.server.ts";
 import { gameBugs } from "../src/lib/data/game-bugs.ts";
 import { coverageIndex, sourceNote } from "../src/lib/acquisition/coverage.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -893,6 +894,7 @@ async function addMechanicsHashes(db, addHash, context) {
         break;
       case "experience":
         rows = {
+          examples: levelingExamples(db),
           items: rowsByIds(db, "items", [
             "token_of_redemption",
             "scroll_of_knowledge_v",
