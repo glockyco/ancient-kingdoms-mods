@@ -187,35 +187,6 @@ export const gameBugs = {
     review: source,
     images: [],
   },
-  shadowstrike: {
-    title: "Shadowstrike damage",
-    summary:
-      "Shadowstrike counts only part of the offhand attack power shown on your character sheet.",
-    affected: "Rogues comparing offhand weapons for Shadowstrike.",
-    workaround:
-      "Use the calculated damage on the skill page when comparing weapons.",
-    steps: [
-      "Learn Detect Traps and rank-one Shadowstrike. Equip a Silver Dagger in the main hand and face a training Dummy from the front.",
-      "Note attack power and use Shadowstrike. Add a second Silver Dagger and repeat from the same position after cooldown.",
-      "The sheet rose from 69 to 120 attack power. The second hit used 190 damage before mitigation, below the 240 suggested by the 200% tooltip.",
-    ],
-    expected:
-      "The advertised percentage applies to the full attack power shown.",
-    cause:
-      "TargetDamageSkill.ApplyDamage removes part of the offhand bonus before applying the skill percentage.",
-    observed: combat,
-    review: source,
-    images: [
-      [
-        "shadowstrike-empty-offhand-before",
-        "One dagger gives 69 attack power.",
-      ],
-      [
-        "shadowstrike-equipped-offhand-after",
-        "Two daggers give 120 attack power with the same tooltip.",
-      ],
-    ],
-  },
   "fisherman-slots": {
     title: "Fisherman's Hat and Trousers",
     summary:

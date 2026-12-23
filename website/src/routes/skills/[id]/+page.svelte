@@ -522,9 +522,7 @@
             {@html convertTooltip(data.gameTooltip)}
           </div>
         {/if}
-        {#if skill.id === "shadowstrike"}
-          <GameBugNote id="shadowstrike" />
-        {:else if skill.id === "light_of_the_heavens"}
+        {#if skill.id === "light_of_the_heavens"}
           <GameBugNote id="cleric-healing" />
         {:else if skill.id === "resurrection"}
           <GameBugNote id="resurrection" />

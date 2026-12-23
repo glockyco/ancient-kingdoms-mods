@@ -1917,7 +1917,8 @@ try {
     async (page) => {
       await page.goto("/known-bugs");
       const reports = page.locator("article[id]");
-      assert.equal(await reports.count(), 10);
+      assert.equal(await reports.count(), 9);
+      assert.equal(await page.locator("article#shadowstrike").count(), 0);
       assert.equal(await reports.locator("details[open]").count(), 0);
       assert.equal(await reports.locator("ol:visible").count(), 0);
       await page.locator("#reports summary").click();
@@ -1950,7 +1951,7 @@ try {
         "Expanded reports fit the viewport",
       );
       const evidence = page.locator("article img");
-      assert.equal(await evidence.count(), 22);
+      assert.equal(await evidence.count(), 20);
       for (const img of await evidence.all()) {
         const src = await img.getAttribute("src");
         assert.ok(src.startsWith("/game-bugs/"));
@@ -2007,7 +2008,7 @@ try {
       ["skills/virtuosity", ["veteran-points"]],
       ["skills/verse_of_beguilement", ["veteran-points"]],
       ["skills/final_cadence", ["veteran-points"]],
-      ["skills/shadowstrike", ["shadowstrike"]],
+      ["skills/shadowstrike", []],
       ["skills/light_of_the_heavens", ["cleric-healing"]],
       ["skills/resurrection", ["resurrection"]],
       ["skills/slam", ["guide-timing"]],
