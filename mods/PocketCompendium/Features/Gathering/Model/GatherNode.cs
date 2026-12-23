@@ -34,7 +34,7 @@ internal sealed class GatherType
     /// <summary>The game's level, which it shows as one higher. A fish's is its easiest spot's.</summary>
     public int Level { get; internal set; }
 
-    /// <summary>The watch key, which keeps a herb and a fish of one name apart.</summary>
+    /// <summary>The watch key, which keeps a herb and a fish of one name apart. The settings save it, so it never changes.</summary>
     public string Key { get; }
 
     /// <summary>The zones it grows in, or for a fish the zones of the spots that list it.</summary>
