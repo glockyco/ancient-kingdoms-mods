@@ -11,7 +11,7 @@
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import { mysticSparkMana } from "#lib/calculation/character.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import { getQualityTextColorClass } from "#lib/utils/format.ts";
+  import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
   import {
     honorAccuracyBonus,
     honorCriticalResistBonus,
@@ -456,8 +456,8 @@
         <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill; website/data/compendium.db skills.tier — all veteran skills have tier 0, which allows every choice. -->
         <p>
           <span class="block">
-            At level 50, further XP grants veteran points while your total is
-            below 200.
+            At level {data.maxLevel}, further XP grants veteran points while
+            your total is below {formatNumber(data.maxVeteranPoints)}.
           </span>
           <span class="block">
             Veteran skill upgrades cost veteran points and follow rank and
