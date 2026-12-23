@@ -130,6 +130,7 @@ export function verifyCandidate(steps, record, upload) {
     unchanged();
     evidence.output = steps.output();
   });
+  stage("redactions", steps.redactions);
   stage("preview", steps.preview);
   stage("signature", steps.signature);
   stage("identity", () => {

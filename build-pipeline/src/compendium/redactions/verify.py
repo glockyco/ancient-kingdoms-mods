@@ -16,6 +16,7 @@ The second rule matches identifiers and not names. Prose that names a redacted
 zone remains published, so a display name is not a match.
 """
 
+import json
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -205,20 +206,26 @@ def path_findings(
     return findings
 
 
-def file_findings(path: Path, identifiers: set[str], surface: str) -> list[Finding]:
-    """Published text in one file that names removed content.
+def search_index_findings(path: Path, identifiers: set[str]) -> list[Finding]:
+    """Search results that name removed content.
 
     The search index is written by the website build after the pipeline exits,
-    so this pass reads it from disk.
+    so this pass reads it from disk. It reads the stored documents, which hold
+    every identifier and link of the index. The term dictionary holds single
+    lowercase words of published prose, so a sentence with the word "rekindles"
+    would match the removed skill `rekindle`.
     """
-    if not identifiers or not path.is_file():
+    if not identifiers:
         return []
 
     matcher = _matcher(identifiers)
-    text = path.read_text(encoding="utf-8", errors="ignore")
+    documents = json.loads(path.read_text(encoding="utf-8"))["docs"]
     return [
-        Finding(surface, "", path.name, identifier)
-        for identifier in _found_in(matcher, text)
+        Finding("search index", field, f"{document['kind']}:{document['id']}", name)
+        for document in documents
+        for field, value in document.items()
+        if isinstance(value, str)
+        for name in _found_in(matcher, value)
     ]
 
 
