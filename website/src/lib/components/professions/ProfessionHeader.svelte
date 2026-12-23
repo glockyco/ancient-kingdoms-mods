@@ -2,12 +2,19 @@
   import type { Component, Snippet } from "svelte";
   import type { PageSection } from "#lib/components/page-sections.ts";
 
-  export interface ProfessionHeaderData {
-    name: string;
-    category: string;
-    achievement_id?: string | null;
-    achievement_name?: string | null;
-  }
+  import type { Profession } from "#lib/queries/professions.ts";
+  import ProfessionIcon from "./ProfessionIcon.svelte";
+
+  export type ProfessionHeaderData = Pick<
+    Profession,
+    | "name"
+    | "category"
+    | "achievement_id"
+    | "achievement_name"
+    | "icon_path"
+    | "icon_width"
+    | "icon_height"
+  >;
 
   interface Props {
     profession: ProfessionHeaderData;
@@ -38,8 +45,8 @@
 
 <header class="space-y-4">
   <div class="flex items-center gap-3">
-    <div class="rounded-lg p-2.5 {iconBackgroundClass}">
-      <Icon class="h-6 w-6 {iconClass}" />
+    <div class="inline-flex rounded-lg p-2 {iconBackgroundClass}">
+      <ProfessionIcon {profession} fallback={Icon} color={iconClass} />
     </div>
     <div>
       <h1 class="text-3xl font-bold tracking-tight">{profession.name}</h1>

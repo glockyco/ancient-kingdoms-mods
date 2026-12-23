@@ -5,6 +5,7 @@
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import * as Card from "#lib/components/ui/card/index.ts";
+  import ProfessionIcon from "#lib/components/professions/ProfessionIcon.svelte";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   // Category icons
   import Hammer from "@lucide/svelte/icons/hammer";
@@ -220,8 +221,14 @@
               >
                 <Card.Header>
                   <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg {iconConfig.bgColor}">
-                      <iconConfig.icon class="h-6 w-6 {iconConfig.color}" />
+                    <div
+                      class="inline-flex p-2 rounded-lg {iconConfig.bgColor}"
+                    >
+                      <ProfessionIcon
+                        {profession}
+                        fallback={iconConfig.icon}
+                        color={iconConfig.color}
+                      />
                     </div>
                     <div>
                       <Card.Title class="group-hover:underline">
