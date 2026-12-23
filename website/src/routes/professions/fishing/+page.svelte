@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { formatPercent as displayChance } from "#lib/utils/format.ts";
+  import { lowestCatchableSkillPercent } from "#lib/utils/fishing.ts";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
@@ -145,14 +148,18 @@
     fishingMasteryGainRange(selectedSpotSuccessChance),
   );
 
-  const outcomeRows = $derived.by(() => {
-    if (!selectedSpot) return [];
+  function outcomesForSpot(spot: PageData["spots"][number]) {
+    const success = fishingSpotSuccessChance({
+      rodQuality: selectedRodQuality,
+      fishingPercent: skillLevel,
+      spotTier: spot.level,
+    });
 
     const method = data.spotMethods.find((method) =>
       method.providers.some(
         (provider) =>
           provider.ref.kind === "resource_spawns" &&
-          provider.ref.id === selectedSpot.id,
+          provider.ref.id === spot.id,
       ),
     );
     const binding =
@@ -165,9 +172,7 @@
     const spotDrops = data.spotAcquisitionRows.poolEntries
       .filter((entry) => entry.pool_id === rule?.primary_pool_id)
       .map((entry) => {
-        const fish = selectedSpot.drops.find(
-          (drop) => drop.item_id === entry.item_id,
-        );
+        const fish = spot.drops.find((drop) => drop.item_id === entry.item_id);
         return {
           itemId: entry.item_id ?? entry.id,
           itemName: fish?.item_name ?? "",
@@ -177,13 +182,15 @@
         };
       });
 
-    return [
-      ...fishOutcomeRowsForSpot({
+    return {
+      spot,
+      success,
+      rows: fishOutcomeRowsForSpot({
         spotDrops,
         fishPoolsByQuality,
         fishingPercent: skillLevel,
         fishermanCostumePieces,
-        spotTier: selectedSpot.level,
+        spotTier: spot.level,
       }).map((row) => {
         if (!isFishOutcome(row)) {
           return {
@@ -193,7 +200,7 @@
             tooltipHtml: null,
             quality: null,
             note: null,
-            chance: selectedSpotSuccessChance * row.chancePerBite,
+            chance: success * row.chancePerBite,
           };
         }
         return {
@@ -206,12 +213,60 @@
             row.kind === "primary_fish"
               ? "Fish from this spot"
               : "Lower-tier fish",
-          chance: selectedSpotSuccessChance * row.chancePerBite,
+          chance: success * row.chancePerBite,
         };
       }),
-    ];
-  });
+    };
+  }
 
+  const comparisons = $derived(data.spots.map(outcomesForSpot));
+  const outcomeRows = $derived(comparisons[selectedSpotIndex]?.rows ?? []);
+  const fishOptions = $derived.by(() => {
+    const ids = new Set(
+      comparisons.flatMap((c) =>
+        c.rows.flatMap((row) => (row.itemId ? [row.itemId] : [])),
+      ),
+    );
+    return Array.from(ids, (id) => ({ id, ...data.acquisitionItems[id] })).sort(
+      (a, b) => a.name.localeCompare(b.name),
+    );
+  });
+  let targetId = $state("");
+  afterNavigate(({ to }) => {
+    const requested = to?.url.searchParams.get("fish");
+    if (requested && fishOptions.some((fish) => fish.id === requested))
+      targetId = requested;
+  });
+  const target = $derived(
+    fishOptions.find((fish) => fish.id === targetId) ?? fishOptions[0],
+  );
+  const ranked = $derived(
+    comparisons
+      .flatMap(({ spot, success, rows }, index) => {
+        const matches = rows.filter((row) => row.itemId === target?.id);
+        if (!matches.length) return [];
+        const chance = matches.reduce((sum, row) => sum + row.chance, 0);
+        const minimum = success
+          ? null
+          : Math.ceil(
+              lowestCatchableSkillPercent(selectedRodQuality, spot.level),
+            );
+        return [
+          {
+            spot,
+            index,
+            chance,
+            success,
+            minimum,
+            primary: matches.some((row) => row.kind === "primary_fish"),
+          },
+        ];
+      })
+      .sort(
+        (a, b) =>
+          b.chance - a.chance || b.success - a.success || a.index - b.index,
+      ),
+  );
   const detailFishRows = $derived(
     outcomeRows
       .filter((row) => row.itemId)
@@ -335,6 +390,7 @@
     sections={[
       { id: "how-it-works", label: "How to fish" },
       { id: "calculator", label: "Calculator" },
+      { id: "find-fish", label: "Find a fish" },
       { id: "fishing-rods", label: "Rods" },
       { id: "fishing-spots", label: "Spots" },
       { id: "fish-uses", label: "Fish uses" },
@@ -412,9 +468,12 @@
     </div>
 
     <p class="text-sm text-muted-foreground">
-      Compare all {formatNumber(data.stats.spot_count)} spots with your chosen rod.
-      The odds assume you click in time. Spot success means you hook a fish. Check
-      the catch chances below to see what you’ll bring home.
+      <a href="#find-fish" class="reference-link">
+        Compare spots for {target?.name}
+      </a>
+      or check one of {formatNumber(data.stats.spot_count)} spots below. The odds
+      assume you click in time. Spot success means you hook a fish. Check the catch
+      chances below to see what you’ll bring home.
     </p>
     {#if selectedSpot}
       <ProfessionCalculator
@@ -655,6 +714,123 @@
       </p>
     {/if}
   </section>
+  {#if target}
+    <section id="find-fish" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-semibold">Find a fish</h2>
+        <select
+          class="js-only h-11 max-w-full rounded-md border bg-background px-3"
+          aria-label="Target fish"
+          value={target.id}
+          onchange={(event) => (targetId = event.currentTarget.value)}
+        >
+          {#each fishOptions as fish (fish.id)}
+            <option value={fish.id}>{fish.name}</option>
+          {/each}
+        </select>
+      </div>
+      {#if ranked[0]?.chance > 0}
+        <p class="text-sm leading-relaxed" aria-live="polite">
+          At your best matching spot, expect about <strong>
+            {formatNumber(ranked[0].chance * 100, { decimals: 2 })}
+            {target.name}
+          </strong> per 100 timed casts on average.
+        </p>
+      {/if}
+      <div class="overflow-hidden rounded-xl border bg-muted/20">
+        <header
+          class="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/30 p-4"
+        >
+          <ItemLink
+            variant="reference"
+            fallback={Fish}
+            itemId={target.id}
+            itemName={target.name}
+            quality={target.quality}
+            imageAvailable={target.icon_path}
+            tooltipHtml={target.tooltip_html}
+            colorClass={getQualityTextColorClass(target.quality)}
+          />
+          <div
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
+          >
+            <span>{skillLevel}% Fishing</span><span>
+              {selectedRod?.item_name}
+            </span>
+            <span>
+              Fisherman set {fishermanCostumePieces}/{data.costumePieces.length}
+            </span>
+            <a class="reference-link js-only" href="#calculator">
+              Change setup
+            </a>
+          </div>
+        </header>
+        <ul class="divide-y">
+          {#each ranked as row (row.spot.id)}
+            <li
+              class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-4 text-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_5rem]"
+            >
+              <div class="min-w-0">
+                <a
+                  class="reference-link font-medium"
+                  href="/gather-items/{row.spot.resource_id}"
+                >
+                  {row.spot.name}
+                </a>
+                <div class="text-muted-foreground">
+                  {formatZoneList(row.spot.zones)} · #{row.index + 1}
+                </div>
+              </div>
+              <div
+                class="col-start-1 row-start-2 text-muted-foreground md:col-auto md:row-auto"
+              >
+                {row.primary ? "Direct catch" : "After another fish escapes"}
+                <div>
+                  {fishingClickWindowSeconds(row.spot.level)}s to reel in
+                </div>
+              </div>
+              <div class="text-right tabular-nums">
+                {#if row.success}
+                  <strong class="text-base">
+                    {displayChance(row.chance, {
+                      decimals: 2,
+                      preserveNonzero: true,
+                    })}
+                  </strong>
+                  <div class="text-muted-foreground">per cast</div>
+                {:else}
+                  <strong>
+                    {row.minimum === null
+                      ? "Better rod needed"
+                      : "Needs " + row.minimum + "%"}
+                  </strong>
+                  {#if row.minimum !== null}<div class="text-muted-foreground">
+                      Fishing
+                    </div>{/if}
+                {/if}
+              </div>
+              <div class="text-right">
+                {#if row.spot.mapped}<MapLink
+                    entityId={row.spot.id}
+                    entityType="resource"
+                    compact
+                    name="{row.spot.name} #{row.index + 1} in {formatZoneList(
+                      row.spot.zones,
+                    )}"
+                  />
+                {:else}<span class="text-muted-foreground">Unmapped</span>{/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </div>
+      <p class="text-sm leading-relaxed text-muted-foreground">
+        Odds assume you reel in on time. {#if ranked.some((row) => !row.primary)}You
+          can also catch {target.name} when a higher-tier fish escapes. Fisherman
+          pieces help land the first fish, so you get fewer second chances.{/if}
+      </p>
+    </section>
+  {/if}
   <details id="fishing-rods" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
       Fishing Rods ({formatNumber(data.rods.length)})
@@ -812,11 +988,14 @@
                   </div>
                 </td>
                 <td class="p-3 text-right">
-                  <MapLink
-                    entityId={spot.resource_id}
-                    entityType="resource"
-                    compact
-                  />
+                  {#if spot.mapped}<MapLink
+                      entityId={spot.id}
+                      entityType="resource"
+                      compact
+                      name="{spot.name} #{index + 1} in {formatZoneList(
+                        spot.zones,
+                      )}"
+                    />{:else}Unmapped{/if}
                 </td>
               </tr>
             {/each}

@@ -383,6 +383,51 @@ try {
     },
   );
 
+  await check(
+    "Bloodfin Trout across fishing spots and loadouts",
+    async (page) => {
+      await page.goto("/items/bloodfin_trout");
+      await page
+        .getByText("Compare spots for Bloodfin Trout", { exact: true })
+        .click();
+      const finder = page.locator("#find-fish");
+      await finder
+        .getByText("Bloodfin Trout", { exact: true })
+        .last()
+        .waitFor();
+      assert.equal(
+        await finder.getByRole("combobox").inputValue(),
+        "bloodfin_trout",
+      );
+      assert.equal(await finder.locator("li").count(), 5);
+      assert.equal(
+        await finder.getByText("Unmapped", { exact: true }).count(),
+        2,
+      );
+      assert.equal(
+        await finder.getByText("Needs 29%", { exact: true }).count(),
+        2,
+      );
+      await page.locator("#fishing-skill").press("End");
+      await page
+        .getByRole("combobox", { name: "Fishing rod", exact: true })
+        .selectOption({ index: 8 });
+      assert.equal(await finder.getByText("20%", { exact: true }).count(), 2);
+      const pieces = page.locator("#calculator input[type=checkbox]");
+      assert.equal(await pieces.count(), 3);
+      for (const piece of await pieces.all()) await piece.check();
+      assert.equal(await finder.getByText("22%", { exact: true }).count(), 2);
+      await page
+        .locator("#calculator")
+        .getByRole("button", { name: "Reset" })
+        .click();
+      assert.equal(
+        await finder.getByText("Needs 29%", { exact: true }).count(),
+        2,
+      );
+    },
+  );
+
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

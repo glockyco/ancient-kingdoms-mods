@@ -21,6 +21,7 @@ interface FishingSpot {
   tool_required_id: string | null;
   tool_required_name: string | null;
   spawn_count: number;
+  mapped: number;
   zones: Array<{ id: string; name: string }>;
   drops: FishDrop[];
 }
@@ -132,6 +133,7 @@ export async function loadFishingPageData(
         gr.tool_required_id,
         tool.name AS tool_required_name,
         1 AS spawn_count,
+        (grs.position_x IS NOT NULL AND grs.position_y IS NOT NULL) AS mapped,
         z.id AS zone_id,
         z.name AS zone_name
       FROM gathering_resources gr

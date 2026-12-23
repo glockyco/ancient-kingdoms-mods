@@ -1487,6 +1487,16 @@
 
 {#snippet fishingAssumptions()}
   {FISHING_RANGE_ASSUMPTIONS}
+  {#if data.fishing_role === "fish"}
+    <a
+      class="reference-link"
+      href="/professions/fishing?fish={encodeURIComponent(
+        data.item.id,
+      )}#find-fish"
+    >
+      Compare spots for {data.item.name}
+    </a>
+  {/if}
 {/snippet}
 
 {#snippet meatRequests()}
@@ -1539,7 +1549,11 @@
       {/if}
       {#each professionLinks as profession (profession.id)}
         <a
-          href="/professions/{profession.id}"
+          href={profession.id === "fishing" && data.fishing_role === "fish"
+            ? "/professions/fishing?fish=" +
+              encodeURIComponent(data.item.id) +
+              "#find-fish"
+            : "/professions/" + profession.id}
           class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
