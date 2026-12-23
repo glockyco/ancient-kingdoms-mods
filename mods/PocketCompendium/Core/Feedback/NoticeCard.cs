@@ -8,11 +8,11 @@ using UnityEngine.UI;
 namespace PocketCompendium.Core.Feedback;
 
 /// <summary>
-/// Tells the player that a feature stopped after an error, until they close it: "World markers
-/// stopped" over "An error turned it off.", with Report and Turn on again. It sits on the panel
-/// layer and moves, locks and resets like a panel. The settings' example shows the same card with
-/// example text, so a player can place it before anything stops. Several stops share the card's
-/// place, newest first.
+/// Tells the player that a feature or the respawn tracker stopped after an error, until they close
+/// it: "World markers stopped" over "An error turned it off.", with Report, and Turn on again where
+/// that works. It sits on the panel layer and moves, locks and resets like a panel. The settings'
+/// example shows the same card with example text, so a player can place it before anything stops.
+/// Several stops share the card's place, newest first.
 /// </summary>
 internal sealed class NoticeCard
 {
@@ -26,7 +26,7 @@ internal sealed class NoticeCard
     private static readonly Color ExampleRing = new(0.906f, 0.698f, 0.290f, 0.16f);
 
     private readonly PanelHost _host;
-    private readonly List<Feature> _stops = new();
+    private readonly List<IStoppable> _stops = new();
     private readonly List<RectTransform> _dragHandles = new();
     private bool _example;
     private string _shown;
@@ -43,10 +43,10 @@ internal sealed class NoticeCard
         _host = new PanelHost(page, "NoticeCard", PanelResize.Scale, new Vector2(-932f, -217f), Vector2.zero, Vector2.zero, Vector2.zero);
     }
 
-    public void Add(Feature feature)
+    public void Add(IStoppable part)
     {
-        _stops.Remove(feature);
-        _stops.Add(feature);
+        _stops.Remove(part);
+        _stops.Add(part);
     }
 
     public void ShowExample() => _example = true;
@@ -54,9 +54,9 @@ internal sealed class NoticeCard
     public void Update(bool inWorld)
     {
         // A feature turned on again from its settings row needs its card no more.
-        _stops.RemoveAll(feature => !feature.Failed);
-        var feature = _stops.Count > 0 ? _stops[_stops.Count - 1] : null;
-        if (!inWorld || (!_example && feature == null))
+        _stops.RemoveAll(stop => !stop.Failed);
+        var part = _stops.Count > 0 ? _stops[_stops.Count - 1] : null;
+        if (!inWorld || (!_example && part == null))
         {
             _host.SetVisible(false);
             return;
@@ -64,8 +64,8 @@ internal sealed class NoticeCard
 
         _host.Create();
         _host.SetVisible(true);
-        string shown = _example ? "\nexample" : feature.Title + "\n" + feature.CanTurnOnAgain;
-        if (shown != _shown) Build(feature);
+        string shown = _example ? "\nexample" : part.Title + "\n" + part.CanTurnOnAgain;
+        if (shown != _shown) Build(part);
 
         _host.UpdateGrip();
         if (_primary.Update())
@@ -75,27 +75,27 @@ internal sealed class NoticeCard
         }
         else if (_secondary != null && _secondary.Update())
         {
-            feature.TurnOnAgain();
-            _stops.Remove(feature);
+            part.TurnOnAgain();
+            _stops.Remove(part);
         }
         else if (Pointer.Clicked(_close))
         {
             if (_example) _example = false;
-            else _stops.Remove(feature);
+            else _stops.Remove(part);
         }
 
         _host.Update(_dragHandles);
     }
 
-    private void Build(Feature feature)
+    private void Build(IStoppable part)
     {
         if (_body != null) Object.Destroy(_body.gameObject);
-        _shown = _example ? "\nexample" : feature.Title + "\n" + feature.CanTurnOnAgain;
+        _shown = _example ? "\nexample" : part.Title + "\n" + part.CanTurnOnAgain;
 
-        string title = _example ? "Example: notices show here" : feature.Title + " stopped";
+        string title = _example ? "Example: notices show here" : part.Title + " stopped";
         string line = _example ? "Drag this card where you want it." : "An error turned it off.";
         string primary = _example ? "Done" : "Report";
-        string secondary = !_example && feature.CanTurnOnAgain ? "Turn on again" : null;
+        string secondary = !_example && part.CanTurnOnAgain ? "Turn on again" : null;
 
         _body = HudFactory.Rect("card", _host.Rect).GetComponent<RectTransform>();
         float textWidth = Width - TextX - CrossSpace;

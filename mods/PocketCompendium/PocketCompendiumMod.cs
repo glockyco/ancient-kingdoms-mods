@@ -90,6 +90,7 @@ public sealed class PocketCompendiumMod : MelonMod
             "Shows an example card so you can move it where you want it.",
             _noticeCard.ShowExample);
         _features.StoppedAfterError += _noticeCard.Add;
+        _tracker.StoppedAfterError += _noticeCard.Add;
         _updates = new UpdateService(Info.Version);
         _startScreen = new StartScreen(_updates, _layout);
         _settings = new SettingsWindow(new[]

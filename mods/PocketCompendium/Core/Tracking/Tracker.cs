@@ -6,6 +6,7 @@ using Il2Cpp;
 using Il2CppInterop.Runtime;
 using Il2CppMirror;
 using MelonLoader.Utils;
+using PocketCompendium.Core.Features;
 using PocketCompendium.Core.Game;
 using PocketCompendium.Core.Text;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace PocketCompendium.Core.Tracking;
 /// dedicated server's kill notices, and remembers that per server. The tracker only reads: it
 /// never changes a deadline, roll, window or spawn.
 /// </summary>
-public sealed class Tracker
+public sealed class Tracker : IStoppable
 {
     private const float RefreshSeconds = 0.5f;
     private const float SaveSeconds = 10f;
@@ -67,6 +68,15 @@ public sealed class Tracker
     /// <summary>Set after tracking threw. It stays off until the game restarts, and other features keep running.</summary>
     public bool Failed { get; private set; }
 
+    public string Title => "Respawn tracking";
+
+    public bool CanTurnOnAgain => false;
+
+    public bool TurnOnAgain() => false;
+
+    /// <summary>Raised once, after tracking threw. The features that read the tracker show nothing from then on.</summary>
+    public event Action<IStoppable> StoppedAfterError;
+
     public TrackedMonster Find(string key) => key != null && _byKey.TryGetValue(key, out var monster) ? monster : null;
 
     /// <summary>Runs every frame. Tracking stops, and the memory is saved, while no feature wants it.</summary>
@@ -82,7 +92,8 @@ public sealed class Tracker
         {
             Failed = true;
             Forget();
-            Log.Error("Respawn tracking stopped after an error", exception);
+            Log.Error($"{Title} stopped after an error", exception);
+            StoppedAfterError?.Invoke(this);
         }
     }
 
