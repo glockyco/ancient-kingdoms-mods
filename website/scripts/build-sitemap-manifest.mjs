@@ -72,7 +72,7 @@ const PROFESSION_DATA_TABLES = {
     "alchemy_recipes",
   ],
   herbalism: ["gathering_resources", "items"],
-  hunter: ["monsters"],
+  hunter: ["monsters", "zones", "visual_assets"],
   lore_keeping: ["items", "visual_assets", "monsters"],
   mining: [
     "gathering_resources",
@@ -1241,7 +1241,13 @@ function addProfessionHashes(db, addHash, context) {
       ].includes(slug)
     )
       acquisition = professionAcquisition(db, slug, context);
-    else if (slug === "adventuring")
+    else if (slug === "hunter") {
+      const monsterIds = all(
+        db,
+        "SELECT DISTINCT monster_id FROM acquisition_kill_details WHERE is_hunt=1 AND NOT is_boss ORDER BY monster_id",
+      ).map((row) => row.monster_id);
+      acquisition = context.fingerprint("monsters", { monsterIds });
+    } else if (slug === "adventuring")
       acquisition = context.fingerprint("requirements", {
         entities: context.requirementEntities.filter(
           (entity) => entity.kind === "quest",
@@ -1252,6 +1258,11 @@ function addProfessionHashes(db, addHash, context) {
       .filter((file) => file.endsWith("-page-data.server.ts"))
       .sort()
       .map((file) => fileHash(join(directory, file)));
+    if (slug === "hunter")
+      helpers.push(
+        fileHash("src/lib/calculation/hunting.ts"),
+        fileHash("src/lib/queries/hunt-grounds.ts"),
+      );
     addHash(`/professions/${slug}`, {
       profession,
       achievement: rowById(db, "achievements", profession.achievement_id),
