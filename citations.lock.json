@@ -1692,6 +1692,10 @@
       "sha256": "e2c764504127d3004e203ed423cec9d5c5389fd13cc255e422fdb75c11c70665",
       "span": 12
     },
+    "GatherItem.cs:470-480": {
+      "sha256": "b151e8b8d30c77fe33d012e96bceaa68837405a5d8feaa813232b24d7a882063",
+      "span": 11
+    },
     "GatherItem.cs:471-479": {
       "sha256": "3dc409e8dc71e8970b260f7d843ec0b1889703325d5b72dd1949668a159d2721",
       "span": 9
