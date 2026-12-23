@@ -15,7 +15,7 @@ Each fact is written in one document, and other documents link to it. The `docum
 | How to set up, run a workflow, check, or recover from a failure | `CONTRIBUTING.md` |
 | How the parts fit, an invariant the code relies on, a boundary, a cross-cutting concept, a game runtime fact | `ARCHITECTURE.md`. Only what rarely changes. |
 | What a mod does, its controls, settings, limits, and requirements | `mods/<Mod>/README.md`, plus one line in `mods/README.md` |
-| A step-by-step procedure for recurring work | A skill under `.agent/skills/` |
+| A step-by-step procedure for recurring work | A skill under `.agents/skills/` |
 | Required behaviour | `openspec/specs/`, through an OpenSpec change |
 | Why code is written the way it is | A comment beside the code |
 | Why a change was made | The commit message |

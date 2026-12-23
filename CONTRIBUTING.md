@@ -1,6 +1,6 @@
 # Working on this repository
 
-How to set up, run, check, and troubleshoot this repository. How the parts fit together is in [ARCHITECTURE.md](ARCHITECTURE.md), and step-by-step procedures for recurring work are in [`.agent/skills`](.agent/skills/).
+How to set up, run, check, and troubleshoot this repository. How the parts fit together is in [ARCHITECTURE.md](ARCHITECTURE.md), and step-by-step procedures for recurring work are in [`.agents/skills`](.agents/skills/).
 
 ## Requirements
 
@@ -34,7 +34,7 @@ A first build runs every step, in this order. Later builds repeat only the steps
 
 1. `dotnet run --project build-tool export` exports the game data. Add `--screenshots` on first setup and when the world map changes, and `--update` to update the game through Steam first. The command installs nothing, so the HotRepl host and the mods must already be deployed. It needs a character in the save and refuses to start while the game runs. Each run becomes a new session under `exported-data/` only when every file checks out, as `exported-data/README.md` describes.
 2. `./scripts/update-server-scripts.sh <version>` decompiles the installed server code. `<version>` is the `game_version` in the active session's `manifest.json`.
-3. Capture zone shots on first setup, when a zone is added, and when a focal point in `build-pipeline/zone_shot_focal_points.json` changes. Authored zones use world focal points. Procedural Chambers shots and illustrations require real entered scratch-run layouts, not a world warp. The [HotRepl skill](.agent/skills/hotrepl-runtime-inspection/SKILL.md#capture-zone-shots) gives the procedure and visual-review gate.
+3. Capture zone shots on first setup, when a zone is added, and when a focal point in `build-pipeline/zone_shot_focal_points.json` changes. Authored zones use world focal points. Procedural Chambers shots and illustrations require real entered scratch-run layouts, not a world warp. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md#capture-zone-shots) gives the procedure and visual-review gate.
 4. `uv run compendium tiles` in `build-pipeline/` stitches the screenshots into the world image and the map tiles.
 5. `uv run compendium build` in `build-pipeline/` builds the database and the images. It needs the stitched world image and a zone shot for every published zone. It replaces its outputs only when every step succeeds.
 
@@ -56,7 +56,7 @@ Run `check:preview` after `pnpm build`. It starts its own loopback server and us
 
 ### Verify a production candidate
 
-Start from a clean checkout with the locked dependencies, Chromium, game build inputs, generated images, map tiles and the current database. Follow the [game update procedure](.agent/skills/update-game-version/SKILL.md) when refreshing the source data. Use the private signing key described below only in the release environment. Run `UPDATE_SIGNING_KEY=<file> pnpm verify:release` for a signed rehearsal. It has no upload step. Without the key the unsigned build can exercise the earlier checks and must fail signature verification.
+Start from a clean checkout with the locked dependencies, Chromium, game build inputs, generated images, map tiles and the current database. Follow the [game update procedure](.agents/skills/update-game-version/SKILL.md) when refreshing the source data. Use the private signing key described below only in the release environment. Run `UPDATE_SIGNING_KEY=<file> pnpm verify:release` for a signed rehearsal. It has no upload step. Without the key the unsigned build can exercise the earlier checks and must fail signature verification.
 
 Preparation regenerates the downloads and website inputs. The gate requires every tracked website test file and every test to pass, runs the production build including prerender link and pagination checks, and exercises the local preview. It checks the signature and both local copies of each signed mod download in the built assets. It compares the source, inputs and Cloudflare output again before upload. The command prints a private report path under `.local/releases/`. Keep its revision, declared game version, digests and stage results with the release record. Never commit reports or credentials. A running or failed stage is incomplete. Correct the problem and start over, including committing any intended generated changes.
 
@@ -82,7 +82,7 @@ pnpm exec hotrepl info --json
 pnpm exec hotrepl run world.summary '{}' --json
 ```
 
-`launch --wait` returns once MelonLoader has loaded. HotReplCommands registers its commands a little later, so an early `run` can fail with `commandNotFound`. Never attach while an export holds the connection. The [HotRepl skill](.agent/skills/hotrepl-runtime-inspection/SKILL.md) covers the typed commands and how to measure live behaviour.
+`launch --wait` returns once MelonLoader has loaded. HotReplCommands registers its commands a little later, so an early `run` can fail with `commandNotFound`. Never attach while an export holds the connection. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md) covers the typed commands and how to measure live behaviour.
 
 If another session holds the game, ask for a turn in that session's Tern tab and return control afterwards. Do not take over its HotRepl connection.
 
@@ -92,13 +92,13 @@ Test updater changes on Windows as well as CrossOver. On Windows, launch through
 
 ### Update to a new game version
 
-The [update-game-version skill](.agent/skills/update-game-version/SKILL.md) gives the order and the gates.
+The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) gives the order and the gates.
 
 ## Making changes
 
 - Plan a behaviour change as an OpenSpec change under [`openspec/changes`](openspec/changes/). [`openspec/specs`](openspec/specs/) holds the current requirements. A change record states each decision and the evidence behind it, never who made, approved or rejected it.
 - Commit messages follow Conventional Commits, and commitlint checks them. A message explains the change on its own. It names no OpenSpec task or decision numbers, because those are neither unique nor permanent, and no person who asked for or approved the change, because that is not why the change exists.
-- Put each new fact in the document that owns it. The [project-documentation skill](.agent/skills/project-documentation/SKILL.md) says which one.
+- Put each new fact in the document that owns it. The [project-documentation skill](.agents/skills/project-documentation/SKILL.md) says which one.
 - Keep the invariants in [ARCHITECTURE.md](ARCHITECTURE.md#invariants).
 
 ## Working files

@@ -28,7 +28,7 @@ Treat a reading of the decompiled source as a hypothesis. A report needs an obse
 5. Repeat the sequence. A defect that appears once is an observation. A defect that repeats is evidence.
 6. Confirm that the player save is unchanged. Compare its content hash against the hash from before the run.
 
-A timing, a cadence, or any behaviour that needs a held state also needs a sampler inside the game. Use `.agent/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. A behaviour that only a client of a remote server shows needs the pair in `.agent/skills/hotrepl-runtime-inspection/references/client-and-server.md`.
+A timing, a cadence, or any behaviour that needs a held state also needs a sampler inside the game. Use `.agents/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. A behaviour that only a client of a remote server shows needs the pair in `.agents/skills/hotrepl-runtime-inspection/references/client-and-server.md`.
 
 State plainly which parts you observed and which parts you derived from source. Never present a derivation as a measurement.
 

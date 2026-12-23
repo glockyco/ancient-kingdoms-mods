@@ -117,7 +117,7 @@ def test_creates_a_label_and_issue_when_none_is_open(repo: Path) -> None:
     body = issue_create[issue_create.index("--body") + 1]
     assert "last reconciled Steam build 27000000" in body
     assert "https://steamdb.info/app/2241380/patchnotes/" in body
-    assert ".agent/skills/update-game-version/SKILL.md" in body
+    assert ".agents/skills/update-game-version/SKILL.md" in body
 
 
 def test_open_issue_with_public_build_is_left_alone(repo: Path) -> None:

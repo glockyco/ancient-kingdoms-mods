@@ -140,7 +140,7 @@ def run(
         body = (
             f"The repository last reconciled Steam build {recorded}.\n\n"
             f"[SteamDB patch notes](https://steamdb.info/app/{_APP_ID}/patchnotes/)\n\n"
-            "Follow `.agent/skills/update-game-version/SKILL.md` to reconcile the new build."
+            "Follow `.agents/skills/update-game-version/SKILL.md` to reconcile the new build."
         )
         if dry_run:
             print(
