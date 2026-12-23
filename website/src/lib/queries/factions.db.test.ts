@@ -17,3 +17,18 @@ test("standing lists agree with published kill and ordinary quest sources", () =
     expect(detail.questGrants.map((q) => q.id)).not.toContain("29_urzak");
   }
 });
+
+test("one kill can improve multiple factions and cost standing with another", () => {
+  const id = "air_elemental";
+  for (const faction of [
+    "elven_kingdom",
+    "children_of_illithor",
+    "army_of_order",
+  ]) {
+    const gains = getFactionDetail(faction)!.monstersImprove;
+    expect(gains.filter((row) => row.id === id)).toHaveLength(1);
+  }
+  const gods = getFactionDetail("ancient_gods")!;
+  expect(gods.monstersDecrease.filter((row) => row.id === id)).toHaveLength(1);
+  expect(gods.monstersImprove.some((row) => row.id === id)).toBe(false);
+});
