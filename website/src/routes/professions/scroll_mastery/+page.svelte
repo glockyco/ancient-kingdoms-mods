@@ -116,7 +116,13 @@
       )}
       <span>
         {station?.zone_name}
-        <MapLink entityType="scribing_table" entityId={id} compact />
+        <MapLink
+          entityType="scribing_table"
+          entityId={id}
+          name="Scribing Table in {station?.sub_zone_name ??
+            station?.zone_name}"
+          compact
+        />
       </span>{/each}
     {#each recipe.homes as id (id)}<span>
         At home · {@render link(id, data.homeNames[id])}

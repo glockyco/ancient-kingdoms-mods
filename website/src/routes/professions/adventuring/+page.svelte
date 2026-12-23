@@ -706,7 +706,12 @@
                     <span> / {giver.sub_zone_name ?? "Unknown area"}</span>
                   </div>
                 </div>
-                <MapLink entityId={giver.npc_id} entityType="npc" compact />
+                <MapLink
+                  entityId={giver.npc_id}
+                  entityType="npc"
+                  name={giver.npc_name}
+                  compact
+                />
               </div>
             </article>
           {/each}
@@ -744,7 +749,12 @@
                     <span> / {merchant.sub_zone_name ?? "Unknown area"}</span>
                   </div>
                 </div>
-                <MapLink entityId={merchant.npc_id} entityType="npc" compact />
+                <MapLink
+                  entityId={merchant.npc_id}
+                  entityType="npc"
+                  name={merchant.npc_name}
+                  compact
+                />
               </div>
             </article>
           {/each}

@@ -1,6 +1,6 @@
 <script lang="ts" generics="TData extends RowData">
   import type { RowData } from "@tanstack/table-core";
-  import type { ComponentProps, Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import {
     DataTable,
     type Cell,
@@ -11,13 +11,8 @@
     type TanstackTable,
     type VisibilityState,
   } from "#lib/components/ui/data-table/index.ts";
-  import MapLink from "#lib/components/MapLink.svelte";
+  import MapLink, { type MapTarget } from "#lib/components/MapLink.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
-
-  type MapTarget = Pick<
-    ComponentProps<typeof MapLink>,
-    "entityId" | "entityType" | "name"
-  >;
 
   /**
    * A full-width section listing one relation of an entity, such as the

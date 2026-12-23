@@ -222,7 +222,12 @@
     </IconBadge>
   {:else if cell.column.id === "location"}
     {#if row.original.position_x != null && row.original.position_y != null}
-      <MapLink entityId={row.original.id} entityType="chest" compact />
+      <MapLink
+        entityId={row.original.id}
+        entityType="chest"
+        name={`Chest in ${row.original.zone_name}`}
+        compact
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

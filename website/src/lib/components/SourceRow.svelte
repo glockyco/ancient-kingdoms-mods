@@ -2,7 +2,7 @@
   import type { ComponentProps, Snippet } from "svelte";
   import EntityIcon from "./EntityIcon.svelte";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
-  import MapLink from "./MapLink.svelte";
+  import MapLink, { type MapTarget } from "./MapLink.svelte";
 
   let {
     label,
@@ -19,10 +19,7 @@
     href: string;
     imagePath?: string | null;
     fallback: ComponentProps<typeof EntityIcon>["fallback"];
-    target: Pick<
-      ComponentProps<typeof MapLink>,
-      "entityId" | "entityType" | "name"
-    > | null;
+    target: MapTarget | null;
     source: Snippet;
     children: Snippet;
   } = $props();

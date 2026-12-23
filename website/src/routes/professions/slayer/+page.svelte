@@ -241,7 +241,12 @@
     </span>
   {:else if cell.column.id === "map"}
     {#if target.position_x !== null && target.position_y !== null}
-      <MapLink entityId={target.id} entityType="monster" compact />
+      <MapLink
+        entityId={target.id}
+        entityType="monster"
+        name={target.name}
+        compact
+      />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

@@ -298,6 +298,8 @@
                           ? "crafting_station"
                           : "alchemy_table"}
                         entityId={station.id}
+                        name="{station.name} in {station.sub_zone_name ??
+                          station.zone_name}"
                         compact
                       />
                     </li>{/each}

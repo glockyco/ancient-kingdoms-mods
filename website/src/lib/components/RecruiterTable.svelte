@@ -74,7 +74,12 @@
       {row.original.zone_name}
     </a>
   {:else if cell.column.id === "map"}
-    <MapLink entityId={row.original.npc_id} entityType="npc" compact={true} />
+    <MapLink
+      entityId={row.original.npc_id}
+      entityType="npc"
+      name={row.original.npc_name}
+      compact
+    />
   {:else}
     {cell.getValue()}
   {/if}

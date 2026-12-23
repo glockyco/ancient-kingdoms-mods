@@ -1,6 +1,7 @@
 <script lang="ts">
   import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
   import { statName } from "#lib/stats.ts";
+  import { trapMapName } from "#lib/constants/traps.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { detailTitle } from "#lib/seo/title.ts";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
@@ -555,8 +556,7 @@
   {#if cell.column.id === "map"}
     <RowMap
       entityType="chest"
-      row={row.original}
-      name={`Chest in ${data.zone.name}`}
+      row={{ ...row.original, name: `Chest in ${data.zone.name}` }}
     />
   {:else if cell.column.id === "name"}
     <a
@@ -644,7 +644,13 @@
   row: Row<ZoneTrap>;
 })}
   {#if cell.column.id === "map"}
-    <RowMap entityType="trap" row={row.original} />
+    <RowMap
+      entityType="trap"
+      row={{
+        ...row.original,
+        name: trapMapName(row.original, data.zone.name),
+      }}
+    />
   {:else if cell.column.id === "effect"}
     <TrapEffect
       effectSkillId={row.original.effect_skill_id}
