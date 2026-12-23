@@ -63,3 +63,11 @@ Exploring lists all 47 discoveries with zone links, first-visit XP and optional 
 Lore Keeping uses the same bonus and source columns whether or not a map is available. The attribute filter includes every matching book, including multi-attribute titles. Verified that Wisdom finds five books. Opening all 17 books exposes the 39 map actions and 245 monster entries, with six additional links to the direct sources in the collapsed rows. The quest and component sources remain accessible without scripts.
 
 Checked widths from 320 to 1440 CSS pixels in Chromium, including touch and keyboard disclosure, the map round trip, and returning from a book with the attribute filter and expanded row restored. The preview checks cover missing terrain layers and bonus alignment. Ran the affected browser cases against the local development server.
+
+## Treasure Hunter and profession directory review
+
+The Treasure Hunter calculator uses the selected relic's chance per chest. The average assumes every chest is opened at the selected skill. Random Map sources can be searched by monster or zone. Checked skill changes in half-point increments, relic selection, reset, filtering and map clues.
+
+Lore Keeping shows the source portrait once for a direct drop. Expanding the row reveals its location and chance. Fishing rods, pickaxes, Alchemy quest starters and the Herbalism planner use the same character links. Mining distinguishes the four class variants of Journey into the Frozen Abyss. The station directories share zone, subzone and map placement.
+
+Reviewed all 13 guides at desktop and phone widths in Chromium. Additional checks at 320, 840 and 1024 pixels covered narrow tables and wrapping. Opening Fishing spots from a direct link now expands the list on first load. The preview suite checks the Teleri Elder image, Mining variants and table cell widths at 320 pixels. Checked the affected browser cases on the local development server. Production verification remains separate.
