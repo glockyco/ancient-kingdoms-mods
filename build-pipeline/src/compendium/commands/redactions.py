@@ -170,6 +170,8 @@ def _verify(repo_root: Path, config: dict) -> int:
     it is not: during the 0.9.31.0 update this reported a clean result while two
     unreleased armour set bonuses were published, because the recorded set
     predated them.
+
+    A surface that is not built fails the check, because nothing proved it.
     """
     identifiers = _scan_identifiers(repo_root, config)
     website_dir = repo_root / config["paths"]["website_dir"]
@@ -181,7 +183,7 @@ def _verify(repo_root: Path, config: dict) -> int:
     missing: list[str] = []
 
     if search_index.exists():
-        findings += verify.file_findings(search_index, identifiers, "search index")
+        findings += verify.search_index_findings(search_index, identifiers)
     else:
         missing.append("search index")
 
@@ -197,9 +199,6 @@ def _verify(repo_root: Path, config: dict) -> int:
     else:
         missing.append("prerendered output")
 
-    for surface in missing:
-        console.print(f"  [yellow]skipped[/yellow] {surface} is not built")
-
     # Withheld challenge content has no identifier to find, so its own gate reads the
     # raw export and the policy, and scans every surface including the browser copies.
     policy = load_redactions().challenge_policy
@@ -209,16 +208,16 @@ def _verify(repo_root: Path, config: dict) -> int:
         policy,
     )
     findings += challenge_findings
-    for surface in not_built:
-        console.print(
-            f"  [yellow]skipped[/yellow] challenge scan of {surface}: not built"
-        )
+    missing += [surface for surface in not_built if surface not in missing]
 
     surviving = verify.report(findings, load_redactions().allowances)
     if surviving:
         console.print(f"[red]{len(surviving)} published values name removed content")
         for finding in sorted(surviving, key=str)[:40]:
             console.print(f"  {finding}")
+    for surface in missing:
+        console.print(f"[red]Not checked:[/red] {surface} is not built")
+    if surviving or missing:
         return 1
 
     console.print(

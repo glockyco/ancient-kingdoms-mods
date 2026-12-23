@@ -18,6 +18,7 @@ function fixture() {
     tests: () => 1,
     build: vi.fn(),
     output: () => "output",
+    redactions: vi.fn(),
     preview: vi.fn(),
     signature: vi.fn(),
   };
@@ -33,6 +34,7 @@ test("rehearsal and production have identical requirements before upload", () =>
     "inputs",
     "tests",
     "build",
+    "redactions",
     "preview",
     "signature",
     "identity",
@@ -51,6 +53,7 @@ test.each([
   "tests",
   "build",
   "output",
+  "redactions",
   "preview",
   "signature",
 ])("a failed %s cannot reach upload", (name) => {

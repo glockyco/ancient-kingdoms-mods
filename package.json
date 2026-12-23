@@ -22,6 +22,7 @@
     "check:py": "cd build-pipeline && uv run mypy . && uv run vulture src/ --min-confidence 80",
     "check:citations": "cd build-pipeline && uv run compendium citations check",
     "check:redactions": "cd build-pipeline && uv run compendium redactions check",
+    "verify:redactions": "cd build-pipeline && uv run compendium redactions verify",
     "check:clean": "./scripts/check-clean-checkout.sh",
     "check:docs": "cd build-pipeline && uv run compendium docs check",
     "check:knip": "knip",

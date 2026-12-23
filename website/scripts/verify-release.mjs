@@ -140,6 +140,8 @@ export function runRelease(upload) {
       // between verification of generated data and prerendering.
       build: () => run(process.execPath, ["scripts/build.mjs"]),
       output,
+      // Exits with an error for removed content and for a surface that is not built.
+      redactions: () => run("pnpm", ["-w", "run", "verify:redactions"]),
       preview: () => run(process.execPath, ["scripts/check-preview.mjs"]),
       signature: () => verifyBuiltMods(root, assets),
     },
