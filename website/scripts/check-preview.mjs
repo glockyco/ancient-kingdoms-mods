@@ -387,6 +387,79 @@ try {
       assert.equal(await list.getByRole("searchbox").inputValue(), "");
     });
   }
+  await check(
+    "Exploring retains checked discoveries through searches",
+    async (page) => {
+      await page.goto("/professions/exploring");
+      await page.waitForFunction(() => window.__sitebooted);
+      const list = page.locator("#areas");
+      const search = list.getByRole("searchbox");
+      for (const name of ["Bonebreach", "Felarii Village"]) {
+        await search.fill(name);
+        const area = list.locator("li").filter({ hasText: name }).first();
+        const url = new URL(
+          await area.getByRole("link").evaluate((a) => a.href),
+        );
+        assert.equal(url.searchParams.get("layers"), "subZones");
+        assert(
+          ["x", "y", "z"].every(
+            (k) =>
+              url.searchParams.has(k) &&
+              Number.isFinite(Number(url.searchParams.get(k))),
+          ),
+        );
+        await area.getByRole("checkbox").check();
+      }
+      await search.fill("");
+      assert.equal(await list.locator("li input:checked").count(), 2);
+      await list.getByLabel("Undiscovered only").check();
+      assert.equal(await list.locator("li input:checked").count(), 0);
+      await page.reload();
+      await page.waitForFunction(() => window.__sitebooted);
+      assert.equal(await list.locator("li input:checked").count(), 2);
+    },
+  );
+  await check("Treasure clues and relic filter", async (page) => {
+    await page.goto("/professions/treasure_hunter");
+    await page.waitForFunction(() => window.__sitebooted);
+    const quest = page
+      .locator("#treasure-maps article")
+      .filter({ hasText: "Red Scabbard" });
+    assert(await quest.locator('a[href^="/quests/"]').count());
+    assert(await quest.locator('a[href*="etype=treasure"]').count());
+    assert.equal(await quest.locator('a[href="#sources"]').count(), 0);
+    const rewards = page.locator("#calculator");
+    await rewards.locator("summary").tap();
+    const rows = rewards.locator("tbody tr");
+    const all = await rows.count();
+    const filter = rewards.getByRole("checkbox");
+    await filter.check();
+    const relics = await rows.count();
+    assert(relics > 0 && relics < all);
+    await filter.uncheck();
+    assert.equal(await rows.count(), all);
+  });
+  await check(
+    "Lore sources and map links without JavaScript",
+    async (page) => {
+      await page.goto("/professions/lore_keeping");
+      const books = page.locator("#books");
+      const record = books
+        .locator(":scope > ul > li")
+        .filter({ hasText: "A Record of the Scaled Tribe" });
+      await record.locator("summary").first().click();
+      await record.locator('a[href$="/monsters/lizardman_zealot"]').waitFor();
+      assert(
+        await record.locator('a[href*="entity=beneath_the_roots"]').count(),
+      );
+      assert(
+        await books
+          .locator('a[href*="/quests/the_rise_of_the_skarrs"]')
+          .count(),
+      );
+    },
+    { javaScriptEnabled: false },
+  );
   for (const profession of ["lore_keeping", "scroll_mastery"]) {
     await check(
       profession + " independent links and row disclosure",
@@ -402,7 +475,11 @@ try {
         await page.keyboard.press("Tab");
         assert.ok(await page.locator("a:focus").count());
         const cell = toggle.locator("..");
-        await cell.click({ position: { x: 1, y: 1 } });
+        if (profession === "lore_keeping") {
+          await cell.getByText(/\+\d+ (STR|DEX|CON|INT|WIS|CHA)/).click();
+        } else {
+          await cell.locator("..").click({ position: { x: 6, y: 6 } });
+        }
         assert.equal(await toggle.getAttribute("aria-expanded"), "true");
       },
     );
