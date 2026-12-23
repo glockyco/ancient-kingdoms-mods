@@ -34,6 +34,8 @@
   import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
+  import Store from "@lucide/svelte/icons/store";
+  import Sprout from "@lucide/svelte/icons/sprout";
   import SourceRow from "#lib/components/SourceRow.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
@@ -1666,16 +1668,19 @@
             {@const drop = computed.droppedBy[0]}
             <SourceRow
               label="Monster drop"
+              name={drop.monster_name}
+              href={resolve("/monsters/[id]", { id: drop.monster_id })}
+              imagePath={data.monsterImagePaths[drop.monster_id]}
+              fallback={Skull}
               target={mapTarget("monster")(drop.monster_id, drop.monster_name)}
             >
               {#snippet source()}
-                <div class="flex items-center gap-2">
-                  {@render dropField(drop, "type")}{@render dropField(
-                    drop,
-                    "monster_name",
-                  )}
+                <div class="flex items-center gap-1.5">
+                  {@render dropField(drop, "type")}<span>
+                    {@render dropField(drop, "zone")}
+                  </span>
+                  <SeasonIcons seasons={drop.seasons} />
                 </div>
-                <div>{@render dropField(drop, "zone")}</div>
               {/snippet}
               <p>Drop chance {@render dropField(drop, "chance")}</p>
               <p class="text-muted-foreground">
@@ -1686,15 +1691,16 @@
           {#if computed.gatheredFrom.length === 1}
             {@const gather = computed.gatheredFrom[0]}
             <SourceRow
-              label={gather.is_fishing_spot
-                ? "Fishing · chance per cast"
-                : "Gathering"}
+              label={gather.is_fishing_spot ? "Fishing" : "Gathering"}
+              name={gather.gather_item_name}
+              href={resolve("/gather-items/[id]", {
+                id: gather.gather_item_id,
+              })}
+              imagePath={data.resourceImagePaths[gather.gather_item_id]}
+              fallback={gather.is_fishing_spot ? FishIcon : Sprout}
               target={gatherTarget(gather)}
             >
-              {#snippet source()}
-                <div>{@render gatherField(gather, "gather_item_name")}</div>
-                <div>{@render gatherField(gather, "zone")}</div>
-              {/snippet}
+              {#snippet source()}{@render gatherField(gather, "zone")}{/snippet}
               {#if gather.amount_min != null && gather.amount_max != null && gather.amount_max > 0}
                 <p class="font-medium">
                   Yield {formatBounds({
@@ -1703,7 +1709,7 @@
                   })}
                 </p>
               {/if}
-              <p>{gather.rate_note}</p>
+              <p class="text-muted-foreground">{gather.rate_note}</p>
               {#if gather.is_fishing_spot}<p class="text-muted-foreground">
                   {@render fishingAssumptions()}
                 </p>{/if}
@@ -1713,10 +1719,13 @@
             {@const vendor = computed.soldBy[0]}
             <SourceRow
               label="Vendor"
+              name={vendor.npc_name}
+              href={resolve("/npcs/[id]", { id: vendor.npc_id })}
+              imagePath={data.npcImagePaths[vendor.npc_id]}
+              fallback={User}
               target={mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
             >
               {#snippet source()}
-                {@render vendorField(vendor, "npc_name")}
                 <div>{@render vendorField(vendor, "zone")}</div>
               {/snippet}
               <div class="[&>span]:whitespace-normal">
@@ -1729,27 +1738,35 @@
           {/if}
           {#if data.sources.market.length === 1}
             {@const lot = data.sources.market[0]}
-            <SourceRow label="Rotating stock" target={marketMapTarget(lot)}>
-              {#snippet source()}
-                <div>
-                  <a href={MARKET_PAGE} class={styles.link}>Milldenn Market</a>
-                </div>
-                {@render lotField(lot, "listId")}
-              {/snippet}
-              <p>
+            <SourceRow
+              label="Rotating stock"
+              name="Milldenn Market"
+              href={MARKET_PAGE}
+              fallback={Store}
+              target={marketMapTarget(lot)}
+            >
+              {#snippet source()}{@render lotField(lot, "listId")}{/snippet}
+              <p class="font-medium">
                 {@render lotField(lot, "price")} for {@render lotField(
                   lot,
                   "lot",
                 )}
               </p>
-              <p>
+              <p class="text-muted-foreground">
                 {@render lotField(lot, "stockChance")} chance in the first stall’s
                 opening stock.
               </p>
-              <p class="text-muted-foreground">
-                Traders add one offer every three to five minutes even while
-                you’re away.
-              </p>
+              <details class="text-muted-foreground">
+                <summary
+                  class="cursor-pointer text-sm underline-offset-4 hover:underline"
+                >
+                  Stock rotation
+                </summary>
+                <p class="mt-1">
+                  Traders add one offer every three to five minutes even while
+                  you’re away.
+                </p>
+              </details>
             </SourceRow>
           {/if}
         </div>

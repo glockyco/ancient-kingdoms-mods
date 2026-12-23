@@ -60,6 +60,51 @@ try {
     );
   }
 
+  for (const [width, javaScriptEnabled] of [
+    [1440, true],
+    [390, true],
+    [320, false],
+  ]) {
+    await check(
+      "Bellflower sources and uses at " + width,
+      async (page) => {
+        await page.goto("/items/bellflower");
+        if (javaScriptEnabled)
+          await page.waitForFunction(() => window.__sitebooted);
+        const tooltip = page.locator("main .tooltip-content").first();
+        await tooltip.waitFor();
+        assert.match(await tooltip.innerText(), /Bellflower/);
+        const sources = page
+          .locator("section")
+          .filter({
+            has: page.getByRole("heading", {
+              name: "Where to get it",
+              exact: true,
+            }),
+          })
+          .last();
+        for (const kind of ["resource", "npc", "market_stall"]) {
+          await sources.locator('a[href*="etype=' + kind + '"]').waitFor();
+        }
+        assert.match(await sources.innerText(), /first stall’s opening stock/);
+        await sources.locator("summary").click();
+        await sources.getByText(/Traders add one offer/).waitFor();
+        assert(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <= innerWidth &&
+              [
+                ...document.querySelectorAll("main .data-table-container"),
+              ].every((el) => el.scrollWidth <= el.clientWidth),
+          ),
+        );
+        await page.locator('main a[href*="recipes/"]').first().waitFor();
+        await page.locator('main a[href*="quests/"]').first().waitFor();
+      },
+      { viewport: { width, height: 900 }, javaScriptEnabled },
+    );
+  }
+
   async function checkChartLabels(charts) {
     const sizes = await charts.evaluateAll(async (elements) => {
       await document.fonts.ready;

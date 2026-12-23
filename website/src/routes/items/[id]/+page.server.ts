@@ -111,6 +111,7 @@ export const load: PageServerLoad = async ({
     fatecharmBosses: { id: string; name: string }[];
     itemLinks: ReturnType<typeof getItemLinkData>;
     monsterImagePaths: ReturnType<typeof getEntityImagePaths>;
+    resourceImagePaths: ReturnType<typeof getEntityImagePaths>;
     npcImagePaths: ReturnType<typeof getEntityImagePaths>;
   }
 > => {
@@ -716,6 +717,11 @@ export const load: PageServerLoad = async ({
         ...sources.altars.map((source) => source.final_wave_boss_id),
         ...fatecharmBosses.map((boss) => boss.id),
       ].filter((id): id is string => Boolean(id)),
+    ),
+    resourceImagePaths: getEntityImagePaths(
+      db,
+      "gathering_resource",
+      sources.gathers.map((gather) => gather.resource_id),
     ),
     npcImagePaths: getEntityImagePaths(db, "npc", [
       ...sources.vendors.map((source) => source.npc_id),
