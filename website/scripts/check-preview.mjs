@@ -195,6 +195,21 @@ try {
     { javaScriptEnabled: false },
   );
 
+  await check("Fishing links reveal the selected inventory", async (page) => {
+    await page.goto("/professions/fishing#fishing-spots");
+    await page.waitForFunction(() => window.__sitebooted);
+    await page.locator("#fishing-spots[open]").waitFor();
+    const rods = page
+      .getByRole("navigation", { name: "Page sections" })
+      .getByRole("link", { name: "Rods" });
+    await rods.tap();
+    const list = page.locator("#fishing-rods[open]");
+    await list.waitFor();
+    await list.locator("summary").first().press("Enter");
+    await list.waitFor({ state: "detached" });
+    await rods.press("Enter");
+    await list.waitFor();
+  });
   await check("Fishing spot and rod navigation", async (page) => {
     await page.goto("/professions/fishing", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__sitebooted);
@@ -320,6 +335,16 @@ try {
   await check("Combat effect picker and narrow tables", async (page) => {
     await page.goto("/mechanics/combat");
     await page.waitForFunction(() => window.__sitebooted);
+    const nav = page.getByRole("navigation", { name: "Damage reference" });
+    await nav.getByText("Hit sequence").tap();
+    await page.waitForURL("**/combat#damage-pipeline");
+    assert.equal(await page.locator("#damage-pipeline ol li").count(), 16);
+    await nav.getByText("Starting damage").press("Enter");
+    await page.waitForURL("**/combat#damage-formulas");
+    assert.equal(
+      await page.locator("#damage-formulas .formulas dt").count(),
+      18,
+    );
     const picker = page.getByRole("combobox", { name: "Effect", exact: true });
     const longest = await picker.evaluate(
       (el) =>
@@ -1184,6 +1209,24 @@ try {
     await check(
       "Inventory return to contents, scripts " + javaScriptEnabled,
       async (page) => {
+        await page.goto("/mechanics/inventory");
+        if (javaScriptEnabled) {
+          await page.waitForFunction(() => window.__sitebooted);
+          await page
+            .locator("#overview")
+            .getByRole("link", { name: "Bank", exact: true })
+            .tap();
+          const owned = page.getByLabel("Tabs owned");
+          const target = page.getByLabel("Target tabs");
+          await target.selectOption("4");
+          await owned.selectOption("2");
+          assert.match(
+            (await page.locator("#bank output").innerText()).replace(/\s/g, ""),
+            /3000.*60added/,
+          );
+          await owned.selectOption("10");
+          assert.equal(await target.inputValue(), "10");
+        }
         await page.goto("/mechanics/inventory#consumables");
         if (javaScriptEnabled)
           await page.waitForFunction(() => window.__sitebooted);
