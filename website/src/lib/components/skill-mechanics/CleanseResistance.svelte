@@ -6,7 +6,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/Buff.cs:18; BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply; AreaBuffSkill.cs:Apply; Skills.cs:GetFinalDamageDoT — elemental type matching, three layers, cleanser Accuracy and rounded-up 85%/70% damage-over-time ticks. -->
+<!-- Source: server-scripts/Buff.cs:18; BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply; AreaBuffSkill.cs:Apply; Skills.cs:GetFinalDamageDoT — elemental type matching, three layers, cleanser Accuracy and rounded-up 75%/60% damage-over-time ticks. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Cleanse Resist</h3>
   {#if !skill.is_disease_debuff && !skill.is_poison_debuff && !skill.is_cold_debuff && !skill.is_fire_debuff && !skill.is_magic_debuff}
@@ -19,33 +19,32 @@
     </p>
   {:else}
     <p class="text-muted-foreground">
-      <span class="block">
-        This debuff has {formatPercent(skill.prob_ignore_cleanse, {
-          decimals: 2,
-          preserveNonzero: true,
-        })} Cleanse Resist and three layers. Cleansing removes the debuff only after
-        all three are gone.
-      </span>
-      <span class="block">
-        A matching cleanse always removes one layer. Each of the other two
-        layers has an independent {formatPercent(
-          1 - skill.prob_ignore_cleanse,
-          {
-            decimals: 2,
-            preserveNonzero: true,
-          },
-        )} × (100% + 35% of the cleansing caster's Accuracy) chance of removal, limited
-        to 0% - 100%. At 100%, one cast removes all three layers. See
-        <a class="reference-link" href="/mechanics/combat#cleanse">
-          cleanse calculations
-        </a>.
-      </span>
+      A matching cleanse removes at least one of the three layers. You may need
+      up to three casts to clear the debuff.
       {#if (skill.healing_per_second_bonus?.base_value ?? 0) < 0}
         <span class="block">
-          After a cleanse removes layers, each damage tick deals 75% with two
-          layers left and 60% with one, rounded up.
+          Each tick deals 75% of its usual damage with two layers left and 60%
+          with one, rounded up.
         </span>
       {/if}
     </p>
+    <details class="text-sm text-muted-foreground">
+      <summary class="cursor-pointer py-1 font-medium text-foreground">
+        Chance to remove extra layers
+      </summary>
+      <p>
+        With {formatPercent(skill.prob_ignore_cleanse, {
+          decimals: 2,
+          preserveNonzero: true,
+        })} Cleanse Resist and 0% Accuracy, each of the two extra layers has a {formatPercent(
+          1 - skill.prob_ignore_cleanse,
+          { decimals: 2, preserveNonzero: true },
+        )} chance to come off. Each layer rolls separately. Multiply that chance by
+        (100% + 35% of the cleanser’s Accuracy), capped at 100%. See
+        <a class="reference-link" href="/mechanics/combat#cleanse">
+          cleanse calculations
+        </a>.
+      </p>
+    </details>
   {/if}
 </div>

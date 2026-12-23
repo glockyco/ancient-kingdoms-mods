@@ -10,15 +10,17 @@
   <h3 class="font-semibold">Stun</h3>
   <p class="text-muted-foreground">
     <span class="block">A feared target cannot be stunned.</span>
-    <span class="block">A shorter stun cannot shorten an existing stun.</span>
+    <span class="block">
+      A second stun only extends the first if it would end later.
+    </span>
     {#if facts.usedByMonster}
       <span class="block">
-        A stunned player is dismounted. A player riding a <a
+        A stun knocks you off your mount. Riding a <a
           class="reference-link"
           href="/items/bear_mount"
         >
           Bear Mount
-        </a> resists 90% of stuns.
+        </a> gives you a 90% chance to resist the stun.
       </span>
     {/if}
   </p>

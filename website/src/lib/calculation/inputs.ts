@@ -105,7 +105,7 @@ export const DISEASE_RESIST = characterStat(
 
 // Source: server-scripts/UICharacterInfo.cs:Update; server-scripts/PlayerSkills.cs:GetTotalVeteranPoints; server-scripts/Experience.cs:ShowVeteranLevelUp — the character window's VT total (Veteran Level) includes unspent points and learned base ranks.
 export const TOTAL_VETERAN_POINTS_NOTE =
-  'Total veteran points (Veteran Level) are your unspent veteran points plus your learned veteran skill ranks. The character window shows them as the VT number beside your level, as in "Level 50 (VT 20)". Use 0 if no VT number appears.';
+  "Use the VT number beside your level in the character window. “Level 50 (VT 20)” means 20 veteran points. Use 0 if no VT number appears.";
 
 export const TOTAL_VETERAN_POINTS: CalculationInput = {
   ...situational("veteran", "Total Veteran Points", 20),

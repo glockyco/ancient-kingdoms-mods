@@ -11,7 +11,7 @@
 
 {#if first}
   <p class="text-muted-foreground">
-    Rounded means to the nearest whole number. Exact halves go to the even
-    number, so 2.5 becomes 2.
+    Round to the nearest whole number. Halfway between two numbers, use the even
+    one. For example, 2.5 rounds to 2 and 3.5 rounds to 4.
   </p>
 {/if}

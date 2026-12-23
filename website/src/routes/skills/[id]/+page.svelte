@@ -496,7 +496,7 @@
             <Tabs.Content value="tooltip">
               {#if !granted}
                 <p class="mb-3 text-sm text-muted-foreground">
-                  Rank 1. Base values before equipment and attribute bonuses.
+                  Rank 1 values exclude bonuses from gear and attributes.
                 </p>
               {/if}
               <div class="text-sm whitespace-pre-wrap">
@@ -531,7 +531,7 @@
         {:else}
           {#if !granted}
             <p class="mb-3 text-sm text-muted-foreground">
-              Rank 1. Base values before equipment and attribute bonuses.
+              Rank 1 values exclude bonuses from gear and attributes.
             </p>
           {/if}
           <div class="text-sm whitespace-pre-wrap">
@@ -1131,7 +1131,7 @@
           <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff — a new buff expires existing buffs with the same category. -->
           <p class="text-sm">
             {#if data.categorySkills.length <= 6}
-              Does not stack with {#each data.categorySkills as other, index (other.id)}{#if index > 0}{index ===
+              You can’t stack this effect with {#each data.categorySkills as other, index (other.id)}{#if index > 0}{index ===
                   data.categorySkills.length - 1
                     ? " or "
                     : ", "}{/if}<a
@@ -1142,13 +1142,12 @@
                 </a>
               {/each}.
             {:else}
-              Does not stack with the {formatNumber(data.categorySkills.length)}
-              other {skill.buff_category} effects.
+              You can have only one {skill.buff_category} effect at a time.
             {/if}
-            The newest one replaces the others.
+            The newest effect replaces the previous one.
             {#if groupHasMercenaryAreaBuff}
-              Exception: a mercenary's area buff skips anyone who already has
-              one of these effects.
+              A mercenary’s area buff skips anyone who already has an effect in
+              this group.
             {/if}
             <a
               class="reference-link"
@@ -1583,7 +1582,7 @@
             {/if}
             {#if skill.is_permanent && !skill.is_necromancer_reaper_form}
               <p class="text-muted-foreground">
-                The game hides the timer, but the effect still has a duration.
+                This effect can expire even though you see no timer.
               </p>
             {/if}
           </div>

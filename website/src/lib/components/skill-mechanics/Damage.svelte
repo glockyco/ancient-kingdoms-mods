@@ -83,9 +83,8 @@
       {/if}
       {#if block.kind === "monster_magic" || block.kind === "monster_melee"}
         <p class="text-muted-foreground">
-          The caster adds its own {block.stats
-            .map((stat) => stat.label)
-            .join(" and ")}, which its page lists for its level.
+          Use the caster’s {block.stats.map((stat) => stat.label).join(" and ")} at
+          its current level to estimate the damage.
         </p>
       {/if}
       <Calculation calculation={block.calculation} />

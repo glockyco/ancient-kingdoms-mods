@@ -6,8 +6,8 @@
 </script>
 
 <!-- Source: server-scripts/Combat.cs:GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison,GetProbResistFire,GetProbResistCold,GetProbResistDisease — Armor Class against physical debuffs or the matching resist adds 0.0005 per point, the level term and the caster's Accuracy adjust it, and the chance stays within 0–0.9. -->
-Each point of the target's {stat} adds {rates.resistChancePerPoint} to its chance
-to resist {resists}. Each 1% of the caster's Accuracy subtracts 1% from that
-chance. Each level the target is above the caster adds {rates.levelTermPerLevel},
-and each level below subtracts {rates.levelTermPerLevel}, up to {rates.maxLevelTerm}
-either way. The chance stays between 0% and {rates.maxAvoidance}.
+The target’s chance to resist {resists} rises by {rates.resistChancePerPoint} per
+point of {stat}. Add {rates.levelTermPerLevel} for each level above the caster or
+subtract it for each level below, up to {rates.maxLevelTerm} either way. Each 1% of
+caster Accuracy lowers the chance by one percentage point. The final chance ranges
+from 0% to {rates.maxAvoidance}.
