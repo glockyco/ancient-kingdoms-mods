@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
   import { tick } from "svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -134,6 +135,12 @@
     return data.quest.tooltip_complete_html[selectedTooltipClass] || null;
   });
   let tab = $state("details");
+  afterNavigate(({ to }) => {
+    if (to?.url.hash === "#chain") {
+      showDetails("chain");
+      document.getElementById("chain")?.closest("details")?.scrollIntoView();
+    }
+  });
   function showDetails(id: string) {
     if (id === "chain") {
       const chain = document.getElementById(id)?.closest("details");
@@ -270,68 +277,70 @@
     />
   {/if}
   {#if hasQuestChain && data.chainGraph}
-    <section>
-      <details class="rounded-md border bg-muted/30">
-        <summary class="cursor-pointer px-4 py-3 font-medium">
-          <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
-          Quest chain
-          <span class="ml-1 text-sm text-muted-foreground">
-            Step {data.chainGraph.currentDepth + 1} of {data.chainGraph
-              .maxDepth + 1}
-          </span>
-        </summary>
-        <div id="chain" class="p-4 border-t">
-          <QuestChainGraph graph={data.chainGraph} />
-        </div>
-      </details>
-      <!-- Quick nav links -->
-      <div class="flex items-center justify-between text-sm mt-2 px-1">
-        <div>
-          {#if data.predecessors.length === 1}
-            <a
-              href="/quests/{data.predecessors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              &larr; {data.predecessors[0].name}
-            </a>
-          {:else if data.predecessors.length > 1}
-            <a
-              href="/quests/{data.predecessors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              &larr; {data.predecessors[0].name}
-            </a>
-            <span class="text-muted-foreground">
-              (+{data.predecessors.length - 1} more)
+    {#key data.quest.id}
+      <section>
+        <details class="rounded-md border bg-muted/30">
+          <summary class="cursor-pointer px-4 py-3 font-medium">
+            <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
+            Quest chain
+            <span class="ml-1 text-sm text-muted-foreground">
+              Step {data.chainGraph.currentDepth + 1} of {data.chainGraph
+                .maxDepth + 1}
             </span>
-          {/if}
+          </summary>
+          <div id="chain" class="p-4 border-t">
+            <QuestChainGraph graph={data.chainGraph} />
+          </div>
+        </details>
+        <!-- Quick nav links -->
+        <div class="flex items-center justify-between text-sm mt-2 px-1">
+          <div>
+            {#if data.predecessors.length === 1}
+              <a
+                href="/quests/{data.predecessors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                &larr; {data.predecessors[0].name}
+              </a>
+            {:else if data.predecessors.length > 1}
+              <a
+                href="/quests/{data.predecessors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                &larr; {data.predecessors[0].name}
+              </a>
+              <span class="text-muted-foreground">
+                (+{data.predecessors.length - 1} more)
+              </span>
+            {/if}
+          </div>
+          <div>
+            {#if data.successors.length === 1}
+              <a
+                href="/quests/{data.successors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                {data.successors[0].name} &rarr;
+              </a>
+            {:else if data.successors.length > 1}
+              <span class="text-muted-foreground">
+                (+{data.successors.length - 1} more)
+              </span>
+              <a
+                href="/quests/{data.successors[0].id}"
+                class="reference-link"
+                data-sveltekit-preload-data="hover"
+              >
+                {data.successors[0].name} &rarr;
+              </a>
+            {/if}
+          </div>
         </div>
-        <div>
-          {#if data.successors.length === 1}
-            <a
-              href="/quests/{data.successors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              {data.successors[0].name} &rarr;
-            </a>
-          {:else if data.successors.length > 1}
-            <span class="text-muted-foreground">
-              (+{data.successors.length - 1} more)
-            </span>
-            <a
-              href="/quests/{data.successors[0].id}"
-              class="reference-link"
-              data-sveltekit-preload-data="hover"
-            >
-              {data.successors[0].name} &rarr;
-            </a>
-          {/if}
-        </div>
-      </div>
-    </section>
+      </section>
+    {/key}
   {/if}
 
   {#if data.preparation.items.length}

@@ -461,6 +461,20 @@ try {
       /Elven Kingdom:\s+Honored/,
     );
   });
+  await check(
+    "Quest chain opens by choice and by direct link",
+    async (page) => {
+      await page.goto("/quests/the_alchemist_apprentice_i");
+      await page.waitForFunction(() => window.__sitebooted);
+      const graph = page.locator("#chain");
+      assert.equal(await graph.isVisible(), false);
+      await page.locator('a[href="#chain"]').first().click();
+      await graph.waitFor();
+      await page.reload();
+      await page.waitForFunction(() => window.__sitebooted);
+      await graph.waitFor();
+    },
+  );
   await check("Alchemy to station and harvest", async (page) => {
     await page.goto("/professions/alchemy");
     await page.locator("input[type=range]").first().fill("30");
