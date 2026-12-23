@@ -1122,5 +1122,35 @@
     "intent": "seasonal",
     "expect": ["/items?items.season=halloween"],
     "k": 1
+  },
+  {
+    "q": "how to fish",
+    "intent": "concept",
+    "expect": ["/professions/fishing#how-it-works"],
+    "k": 1
+  },
+  {
+    "q": "where to level",
+    "intent": "concept",
+    "expect": ["/mechanics/experience#levels"],
+    "k": 1
+  },
+  {
+    "q": "leveling",
+    "intent": "concept",
+    "expect": ["/mechanics/experience#levels"],
+    "k": 1
+  },
+  {
+    "q": "first quest",
+    "intent": "concept",
+    "expect": ["/quests#how-quests-work"],
+    "k": 1
+  },
+  {
+    "q": "rogue armor",
+    "intent": "concept",
+    "expect": ["/items?items.item_type=equipment&items.class=rogue"],
+    "k": 1
   }
 ]

@@ -536,7 +536,7 @@ async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {
         aliases:
           `${text.aliases} ${kind === "monster" || kind === "npc" ? seasonTerms : ""}`.trim(),
         href: def.detailHref(text.entityId),
-        label: def.label,
+        label: kind === "recipe" ? "Crafting recipe" : def.label,
         detail:
           [context, seasonNames || text.detail].filter(Boolean).join(" · ") ||
           null,
@@ -550,7 +550,7 @@ async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {
   return docs;
 }
 
-function pageDocs(): IndexedDoc[] {
+function pageDocs(db: Database.Database): IndexedDoc[] {
   // A page's subtitle names what the page covers, so it counts as an alias.
   const page = (name: string, href: string, aliases: string): IndexedDoc => ({
     kind: "page",
@@ -586,6 +586,38 @@ function pageDocs(): IndexedDoc[] {
       ),
   );
   docs.push(...overviews.values());
+  const classes = db
+    .prepare("SELECT id,name FROM classes ORDER BY id")
+    .all() as { id: string; name: string }[];
+  for (const entry of classes) {
+    docs.push({
+      ...page(
+        entry.name + " Armor",
+        "/items?items.item_type=equipment&items.class=" +
+          encodeURIComponent(entry.id),
+        entry.name + " armour equipment gear wearable",
+      ),
+      kind: "list",
+      label: "Equipment",
+    });
+  }
+  docs.push(
+    page(
+      "How to fish",
+      "/professions/fishing#how-it-works",
+      "catch fish fishing rod reel bite",
+    ),
+    page(
+      "Starting quests",
+      "/quests#how-quests-work",
+      "first quest start accept track hand in beginner",
+    ),
+    page(
+      "Leveling",
+      "/mechanics/experience#levels",
+      "where to level gain experience level up xp",
+    ),
+  );
   docs.push(
     page(
       "Item Source Coverage",
@@ -675,7 +707,7 @@ export async function buildSearchDocuments(
 ): Promise<IndexedDoc[]> {
   tableColumnsCache.clear();
   return [
-    ...withSections([...(await entityDocs(db)), ...pageDocs()]),
+    ...withSections([...(await entityDocs(db)), ...pageDocs(db)]),
     ...listDocs(),
   ];
 }
