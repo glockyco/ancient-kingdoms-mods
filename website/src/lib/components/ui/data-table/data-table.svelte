@@ -1129,6 +1129,9 @@
     .data-table-container :global(.stacked-name > td:first-child) {
       padding-bottom: 0;
     }
+    .data-table-container:not(.reflow) :global(.identifier-cell) {
+      padding-inline: 0.5rem;
+    }
     .data-table-container :global([data-compact]) {
       padding-inline: 0.5rem;
       white-space: normal;

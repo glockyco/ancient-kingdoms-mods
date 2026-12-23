@@ -390,8 +390,12 @@
   );
 
   const itemColumns: ColumnDef<ClassItem>[] = [
-    { accessorKey: "name", header: "Name" },
-    { accessorKey: "item_level", header: "Item Level" },
+    { accessorKey: "name", header: "Name", meta: { wrap: true } },
+    {
+      accessorKey: "item_level",
+      header: "Item Level",
+      meta: { phoneWidth: 102, wrapHeader: true },
+    },
     {
       accessorKey: "level_required",
       header: "Level",
@@ -746,7 +750,6 @@
       imageAvailable={row.original.visual_public_path}
       fallback={Package}
       variant="reference"
-      maxWidth="185px"
     />
   {:else if cell.column.id === "sources"}
     {@const sources = row.original.sources}

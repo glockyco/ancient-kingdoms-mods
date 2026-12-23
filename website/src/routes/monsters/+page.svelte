@@ -91,12 +91,6 @@
 
   const columns: ColumnDef<MonsterRow>[] = [
     {
-      id: "icon",
-      size: 50,
-      enableSorting: false,
-      enableHiding: false,
-    },
-    {
       accessorKey: "name",
       enableHiding: false,
       minSize: 200,
@@ -105,6 +99,7 @@
     {
       accessorKey: "level_min",
       size: 110,
+      meta: { phoneWidth: 80 },
       filterFn: (
         row,
         _columnId,
@@ -194,7 +189,6 @@
 
   const columnLabels: Record<string, string> = {
     map: "Map",
-    icon: "",
     name: "Name",
     level_min: "Level",
     health: statName("health"),
@@ -217,7 +211,7 @@
 </script>
 
 {#snippet renderHeader({ header }: { header: Header<MonsterRow, unknown> })}
-  {#if header.id === "icon" || header.id === "classification" || header.id === "zone_ids"}
+  {#if header.id === "classification" || header.id === "zone_ids"}
     <span></span>
   {:else if header.id === "level_min" || header.id === "health" || header.id === "damage" || header.id === "magic_damage" || header.id === "defense" || header.id === "magic_resist" || header.id === "poison_resist" || header.id === "fire_resist" || header.id === "cold_resist" || header.id === "disease_resist" || header.id === "respawn_time" || header.id === "respawn_chance" || header.id === "special"}
     <span class="ml-auto">{columnLabels[header.id] ?? header.id}</span>
@@ -235,16 +229,13 @@
 })}
   {#if cell.column.id === "map"}
     <RowMap entityType="monster" row={row.original} />
-  {:else if cell.column.id === "icon"}
-    <div class="flex justify-center">
+  {:else if cell.column.id === "name"}
+    <div class="flex w-full items-center gap-1.5">
       <MonsterTypeIcon
         isBoss={row.original.is_boss}
         isFabled={row.original.is_fabled}
         isElite={row.original.is_elite}
       />
-    </div>
-  {:else if cell.column.id === "name"}
-    <div class="flex items-center gap-1.5">
       <EntityLink
         href="/monsters/{row.original.id}"
         name={row.original.name}
@@ -255,7 +246,7 @@
         imageAvailable={row.original.visual_public_path}
         fallback={Skull}
         size={32}
-        class="flex"
+        class="flex max-[23rem]:flex-col max-[23rem]:items-start"
       />
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
