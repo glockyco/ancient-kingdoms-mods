@@ -7,7 +7,7 @@ import {
   getRegionalInvasions,
   getRegionalInvasionAttackers,
 } from "#lib/queries/regional-events.server.ts";
-import { getDb } from "#lib/db.server.ts";
+import { getDb, queryOne } from "#lib/db.server.ts";
 import {
   getEntityImagePaths,
   getItemLinkData,
@@ -17,10 +17,15 @@ export const prerender = true;
 
 export const load = (() => {
   const db = getDb();
+  const progression = queryOne<{ max_level: number }>(
+    "SELECT max_level FROM progression_rules",
+  );
+  if (!progression) throw new Error("Missing progression_rules.max_level");
   const attackers = getRegionalInvasionAttackers();
   const regions = getRegionalEventRegions();
   const dishes = getRegionalCookingDishes();
   return {
+    maxLevel: progression.max_level,
     settings: getRegionalEventSettings(),
     invasions: getRegionalInvasions().map((invasion) => {
       const cookingRegion = regions.find(

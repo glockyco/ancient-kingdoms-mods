@@ -420,9 +420,11 @@
       <!-- Source: server-scripts/RegionalEvents.cs:Record,GrantInvasionReputation — each player who earns the reward of a city invasion gains the invasion's faction standing. -->
       <p>
         Help at least 3 times and be in the region when the goal is reached. You
-        get 20 + 10 × your level in gold (520 at level 50) and 25% of a full
-        level's XP. At level 50 this is Veteran XP. Defending a city also raises
-        your standing with its faction by {formatNumber(invasionStanding)}.
+        get 20 + 10 × your level in gold ({formatNumber(
+          20 + 10 * data.maxLevel,
+        )} at level {data.maxLevel}) and 25% of a full level's XP. At level {data.maxLevel}
+        this is Veteran XP. Defending a city also raises your standing with its faction
+        by {formatNumber(invasionStanding)}.
       </p>
     </Card.Content>
   </Card.Root>

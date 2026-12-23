@@ -1,4 +1,4 @@
-import { getDb } from "#lib/db.server.ts";
+import { getDb, queryOne } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import { loadHumilityMultipliers } from "#lib/queries/virtues.server.ts";
 
@@ -46,7 +46,17 @@ export const load: PageServerLoad = () => {
         visual_public_path: string | null;
       }
     | undefined;
+  const progression = queryOne<{
+    max_level: number;
+    max_veteran_points: number;
+  }>("SELECT max_level, max_veteran_points FROM progression_rules");
+  if (!progression)
+    throw new Error(
+      "Missing progression_rules.max_level and max_veteran_points",
+    );
   return {
+    maxLevel: progression.max_level,
+    maxVeteranPoints: progression.max_veteran_points,
     humilityMultipliers: loadHumilityMultipliers(),
     skillMaster: namedMasters.find((npc) => npc.roles.is_skill_master) ?? null,
     attributeMaster:
