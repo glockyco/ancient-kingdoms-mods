@@ -214,7 +214,15 @@ internal sealed class UpdateService
                     return () => Listed(verified.List, UpdateStatus.Out, listed.Version, UpdateCard.Out);
 
                 // Installing, but the updater didn't run this start: the version loads at the next one.
-                await Staging.DownloadAsync(client, listed, _files, token).ConfigureAwait(false);
+                try
+                {
+                    await Staging.DownloadAsync(client, listed, _files, token).ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    Log.Warning("Could not keep the new Pocket Compendium: " + e.Message);
+                    return () => Listed(verified.List, UpdateStatus.InstallFailed, listed.Version, UpdateCard.InstallFailed);
+                }
                 Log.Msg($"Downloaded Pocket Compendium {listed.Version}. It loads the next time the game starts.");
                 return () => Listed(verified.List, UpdateStatus.Downloaded, listed.Version, UpdateCard.None);
             }
@@ -222,11 +230,6 @@ internal sealed class UpdateService
             {
                 Log.Msg("Could not check for a new Pocket Compendium: " + e.Message);
                 return () => Show(UpdateStatus.CheckFailed, null, UpdateCard.None);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Log.Warning("Could not keep the new Pocket Compendium: " + e.Message);
-                return () => Show(UpdateStatus.InstallFailed, null, UpdateCard.None);
             }
         }, null);
     }

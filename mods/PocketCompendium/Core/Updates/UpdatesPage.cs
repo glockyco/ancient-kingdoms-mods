@@ -32,7 +32,8 @@ internal sealed class UpdatesPage : ISettingsContent
         y += UpdateUi.Height(UpdateUi.Text(parent, UpdateWords.Summary, x, y, width, 12.5f, Theme.Muted)) + 4f;
 
         var status = _updates.Answer is null or UpdateAnswer.Off ? UpdateStatus.None : _updates.Status;
-        string version = _updates.Version?.ToString();
+        // Like the card: a failure to settle the Mods folder names no version, and is about the running one.
+        string version = (_updates.Version ?? _updates.Running).ToString();
         switch (status)
         {
             case UpdateStatus.Checking:
