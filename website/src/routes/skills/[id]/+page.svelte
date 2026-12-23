@@ -540,10 +540,7 @@
           </div>
         {/if}
         {#if skill.id === "shadowstrike"}
-          <GameBugNote id="shadowstrike">
-            The game tooltip overstates the offhand contribution. Use the
-            calculated effect above.
-          </GameBugNote>
+          <GameBugNote id="shadowstrike" />
         {:else if skill.id === "light_of_the_heavens"}
           <GameBugNote id="cleric-healing" />
         {:else if skill.id === "resurrection"}
@@ -657,13 +654,12 @@
         </dl>
         {#if losesVeteranPoints}
           <!-- Source: server-scripts/PlayerSkills.cs:2537-2547,2605-2649,3267-3270,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
-          <GameBugNote id="veteran-points">
-            Each rank costs {formatNumber(skill.required_skill_points)} veteran points,
-            but the game counts it as 1 point toward your Veteran Level and the next
-            veteran point's experience cost. A token reset refunds 1 point per rank,
-            so each reset loses {formatNumber(skill.required_skill_points - 1)}
-            {skill.required_skill_points - 1 === 1 ? "point" : "points"} per rank.
-          </GameBugNote>
+          <div class="mt-3">
+            <GameBugNote id="veteran-points">
+              A reset refunds only one point per rank. Each rank also counts as
+              one point toward Veteran Level.
+            </GameBugNote>
+          </div>
         {/if}
       </Card.Content>
     </Card.Root>

@@ -5,6 +5,9 @@ interface Build {
 export interface GameBug {
   title: string;
   summary: string;
+  /** Warn before an action that can cost progress, storage or concealment. */
+  risk?: boolean;
+  shortLabel?: string;
   affected: string;
   workaround: string;
   steps: readonly string[];
@@ -43,8 +46,9 @@ const itemText = { version: "0.9.37.2", build: 26187479 };
 export const gameBugs = {
   "veteran-points": {
     title: "Two-point veteran ranks lose a point on reset",
+    risk: true,
     summary:
-      "Each two-point rank lowers the displayed Veteran Level by one. A paid reset refunds only one of the two points.",
+      "Each two-point rank lowers your displayed Veteran Level by one. A reset refunds just one point per rank.",
     affected:
       "Bards learning Virtuosity, Verse of Beguilement or Final Cadence.",
     workaround:
@@ -74,8 +78,9 @@ export const gameBugs = {
   },
   backpack: {
     title: "The first storage slot can hide the only equipped bag",
+    risk: true,
     summary:
-      "Dropping your only equipped backpack onto its first storage slot hides the bag from both windows. The bag stays in that slot, but you lose access to it.",
+      "Dropping your only equipped bag into its first slot makes the bag inaccessible.",
     affected: "Players with one equipped backpack.",
     workaround:
       "Move the bag into base inventory before changing it. Keep it out of its own storage slots.",
@@ -101,8 +106,9 @@ export const gameBugs = {
   },
   "dungeon-potions": {
     title: "A refused potion ends invisibility",
+    risk: true,
     summary:
-      "Trying to drink a dungeon-restricted potion inside a dungeon breaks invisibility even though the potion stays in your bag.",
+      "Trying to use a blocked potion in a dungeon breaks invisibility. You keep the potion.",
     affected: "Invisible players using a potion that the dungeon refuses.",
     workaround: "Wait until you leave the dungeon before using the potion.",
     steps: [
@@ -124,7 +130,7 @@ export const gameBugs = {
   resurrection: {
     title: "Resurrection restores Mana based on maximum Health",
     summary:
-      "Accepting resurrection restores 20% of maximum Health as Mana, up to your Mana cap.",
+      "Resurrection restores Mana equal to 20% of your maximum Health, up to your Mana cap.",
     affected: "Mana users whose maximum Health differs from maximum Mana.",
     workaround:
       "Check your Mana before casting again. There is no known way to change the calculation.",
@@ -143,7 +149,7 @@ export const gameBugs = {
   "cleric-healing": {
     title: "Light of the Heavens skips the player",
     summary:
-      "A Cleric mercenary’s area heal can restore nearby mercenaries while leaving their injured owner unhealed.",
+      "A Cleric mercenary’s Light of the Heavens can heal your mercenaries while leaving you injured.",
     affected: "Players relying on Light of the Heavens for their own Health.",
     workaround: "Have another source of healing ready for your character.",
     steps: [
@@ -168,7 +174,7 @@ export const gameBugs = {
   "mercenary-energy": {
     title: "Mercenary resource quality does not raise Rage",
     summary:
-      "A Warrior or Rogue mercenary gains no maximum Rage from the resource quality roll or its veteran multiplier increases.",
+      "Resource quality and veteran points leave Warrior and Rogue mercenaries’ maximum Rage unchanged.",
     affected: "Players comparing Rage-based mercenaries.",
     workaround: "Compare actual maximum Rage before choosing a hire.",
     steps: [
@@ -186,7 +192,7 @@ export const gameBugs = {
   shadowstrike: {
     title: "Shadowstrike uses less than the displayed attack power",
     summary:
-      "With an offhand weapon equipped, Shadowstrike applies its percentage to a reduced attack power value.",
+      "Shadowstrike counts only part of the offhand attack power shown on your character sheet.",
     affected: "Rogues comparing offhand weapons for Shadowstrike.",
     workaround:
       "Use the skill calculation when comparing weapons. The character sheet alone overstates the offhand contribution.",
@@ -215,7 +221,7 @@ export const gameBugs = {
   "fisherman-slots": {
     title: "Fisherman’s Hat and Trousers both say Chest",
     summary:
-      "Inventory labels both costumes as chest pieces. The Wardrobe equips the hat on the head and the trousers on the legs.",
+      "The Wardrobe equips the hat on your head and the trousers on your legs. Inventory labels both “Chest”.",
     affected: "Players choosing fishing costumes.",
     workaround: "Use the slot shown in the Wardrobe.",
     steps: [
@@ -254,7 +260,7 @@ export const gameBugs = {
   "guide-timing": {
     title: "The Adventurer’s Guide joins cast time and cooldown",
     summary:
-      "The in-game guide can run the cast time into the cooldown, making two timers look like one.",
+      "The Adventurer’s Guide runs the timers together. Slam takes 0.5 seconds to cast and has a 45-second cooldown.",
     affected: "Readers of skill pages with both timers.",
     workaround: "Read the two times separately in the skill details.",
     steps: [
@@ -274,8 +280,9 @@ export const gameBugs = {
     ],
   },
   "pickaxe-spelling": {
+    shortLabel: "Tooltip typo",
     title: "Beryllium Pickaxe misspells “intricate”",
-    summary: "The Beryllium Pickaxe description reads “intrincate”.",
+    summary: "The tooltip misspells “intricate”.",
     affected: "Players inspecting a Beryllium Pickaxe.",
     workaround: "Read the word as “intricate”.",
     steps: [

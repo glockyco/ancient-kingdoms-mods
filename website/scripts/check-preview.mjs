@@ -1349,7 +1349,7 @@ try {
     await check(
       "pack quantity evidence, scripts " + javaScriptEnabled,
       async (page) => {
-        const evidence = page.getByRole("link", { name: "What was tested" });
+        const evidence = page.getByRole("link", { name: "Test details" });
         for (const path of ["/items/arrow", "/recipes/pack_100_arrows"]) {
           await page.goto(path);
           await evidence.waitFor();
@@ -1362,16 +1362,26 @@ try {
         await page.waitForURL("**/items/pack_100_arrows#arrow-yield");
         const section = page.locator("#arrow-yield");
         await section.waitFor();
+        assert.match(
+          await section.locator("summary").innerText(),
+          /100 arrows in 0\.10\.7\.4.*25/,
+        );
+        const detail = section.locator("details");
+        assert.equal(await detail.getAttribute("open"), null);
+        await section.locator("summary").press("Enter");
         const facts = await section.innerText();
         assert.match(facts, /25 Wooden Arrows/);
         assert.match(facts, /added 100 arrows/);
-        assert.match(facts, /hasn’t been verified/);
+        assert.match(facts, /Wandering Merchant’s pack wasn’t tested/);
+        assert.match(facts, /Warrior couldn’t open/);
+        await section.locator("summary").click();
+        assert.equal(await detail.getAttribute("open"), null);
         if (javaScriptEnabled) {
           for (const id of ["pack_100_arrows", "arrow"]) {
             await page.goto("/map?entity=" + id + "&etype=item");
             await page
               .locator('[data-slot="drawer-content"]')
-              .getByRole("link", { name: "What was tested" })
+              .getByRole("link", { name: "Test details" })
               .waitFor();
           }
         }
@@ -1384,7 +1394,7 @@ try {
     "desktop popup vendor and quest targets",
     async (page) => {
       await page.goto("/map?entity=arrow&etype=item");
-      await page.getByRole("link", { name: "What was tested" }).waitFor();
+      await page.getByRole("link", { name: "Test details" }).waitFor();
       const links = page.locator('[data-slot="map-entity-link"]');
       for (const kind of ["npc", "quest"]) {
         const targets = links.and(
@@ -1567,6 +1577,8 @@ try {
       ["skills/light_of_the_heavens", ["cleric-healing"]],
       ["skills/resurrection", ["resurrection"]],
       ["skills/slam", ["guide-timing"]],
+      ["items/elixir_of_the_wildstride", ["dungeon-potions"]],
+      ["items/worn_backpack", ["backpack"]],
       ["items/fishermans_hat", ["fisherman-slots"]],
       ["items/fishermans_trousers", ["fisherman-slots"]],
       ["items/beryllium_pickaxe", ["pickaxe-spelling"]],

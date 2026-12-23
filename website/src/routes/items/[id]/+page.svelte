@@ -1839,6 +1839,13 @@
           <GameBugNote id="fisherman-slots" />
         {:else if data.item.id === "beryllium_pickaxe"}
           <GameBugNote id="pickaxe-spelling" />
+        {:else if data.item.potion_buff_id && !data.item.potion_buff_allow_dungeon}
+          <GameBugNote id="dungeon-potions">
+            Trying to drink this in a dungeon breaks invisibility even though
+            the potion fails.
+          </GameBugNote>
+        {:else if isBackpack}
+          <GameBugNote id="backpack" />
         {/if}
       </div>
     {/if}

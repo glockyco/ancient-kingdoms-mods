@@ -176,10 +176,7 @@
             Move an equipped bag into base inventory before changing it.
           </span>
           <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — the guard excludes the first extended slot. -->
-          <GameBugNote id="backpack">
-            Keep your only equipped bag out of its first storage slot. Dropping
-            it there hides the bag and locks the slot that holds it.
-          </GameBugNote>
+          <GameBugNote id="backpack" />
         </li>
       </ul>
 
@@ -1091,16 +1088,12 @@
       {#if data.dungeonRefusedPotions.length > 0}
         <!-- Source: server-scripts/PotionItem.cs:Use; UsableItem.cs:Use — the refusal comes after invisibility ends. -->
         <GameBugNote id="dungeon-potions">
-          {#each data.dungeonRefusedPotions as potion, index (potion.id)}{index >
-            0
+          Trying to drink {#each data.dungeonRefusedPotions as potion, index (potion.id)}{index
               ? ", "
               : ""}<a href="/items/{potion.id}" class="reference-link">
               {potion.name}
             </a>{/each}
-          {data.dungeonRefusedPotions.length === 1 ? "does" : "do"} not work inside
-          dungeons, and trying to drink {data.dungeonRefusedPotions.length === 1
-            ? "it"
-            : "one"} there ends invisibility.
+          in a dungeon breaks invisibility even though the potion fails.
         </GameBugNote>
       {/if}
       <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->

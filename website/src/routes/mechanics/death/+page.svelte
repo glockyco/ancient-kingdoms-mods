@@ -171,9 +171,7 @@
                     Resurrection returns you to your remains after you respawn.
                   </span>
                   <span class="block">
-                    Accepting sets your Hit Points to 60% of maximum Hit Points
-                    and your Mana to 20% of maximum Hit Points, capped at
-                    maximum Mana.
+                    You return with 60% of your maximum Hit Points.
                   </span>
                 </td>
               </tr>

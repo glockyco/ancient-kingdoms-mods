@@ -705,10 +705,8 @@
         </p>
         <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints; server-scripts/Experience.cs:max — two-point ranks count and refund only one point. -->
         <GameBugNote id="veteran-points">
-          Your total includes only 1 point per learned veteran skill rank, even
-          if the rank costs 2 points. This lowers your total by 1 for each
-          2-point rank you learn and cuts the next point's XP cost by
-          20&#8239;000 XP. Resetting refunds only 1 of the 2 points.
+          A two-point rank drops your Veteran Level by one and cuts the next
+          point’s cost by 20&#8239;000 XP. A reset refunds only one point.
         </GameBugNote>
         <p class="text-sm text-muted-foreground">
           <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2605-2636 — the paid veteran reset clears ranks and refunds one point per learned rank. -->

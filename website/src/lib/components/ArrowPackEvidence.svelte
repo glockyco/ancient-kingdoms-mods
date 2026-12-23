@@ -1,36 +1,54 @@
 <script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import EvidenceNote from "./EvidenceNote.svelte";
+  const result =
+    "Crafting yielded 100 arrows in 0.10.7.4. The tooltip says 25.";
   let { full = false }: { full?: boolean } = $props();
 </script>
 
-{#if full}
-  <section
-    id="arrow-yield"
-    aria-labelledby="arrow-yield-title"
-    class="space-y-2 rounded-md border bg-muted/30 p-4 text-sm"
-  >
-    <h2 id="arrow-yield-title" class="text-base font-semibold">
-      How many arrows do you get?
-    </h2>
-    <p>
-      The tooltip says “A Pack of 25 Wooden Arrows.” In a test on version
-      0.10.7.4,
-      <a class="reference-link" href="/recipes/pack_100_arrows">
-        crafting with one Heavy Lumber
+<div id={full ? "arrow-yield" : undefined} class="scroll-mt-24">
+  <EvidenceNote>
+    {#if full}
+      <details>
+        <summary
+          class="group flex cursor-pointer list-none flex-wrap items-center gap-x-1 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {result}
+          <span
+            class="inline-flex items-center gap-1 font-medium text-foreground"
+          >
+            Test details <ChevronDown
+              class="size-3.5 group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </span>
+        </summary>
+        <div class="mt-2 max-w-prose space-y-2">
+          <p>
+            Crafting with <a
+              class="reference-link"
+              href="/recipes/pack_100_arrows"
+            >
+              one Heavy Lumber
+            </a>
+            added 100 arrows directly to inventory. The tooltip reads “A Pack of 25
+            Wooden Arrows.”
+          </p>
+          <p>
+            A level 1 Warrior couldn’t open a separately supplied pack. It
+            stayed in the bag and gave no arrows. The Wandering Merchant’s pack
+            wasn’t tested.
+          </p>
+        </div>
+      </details>
+    {:else}
+      {result}
+      <a
+        class="reference-link inline-block min-h-6"
+        href="/items/pack_100_arrows#arrow-yield"
+      >
+        Test details
       </a>
-      added 100 arrows directly to the inventory. The Wandering Merchant’s delivery
-      hasn’t been verified.
-    </p>
-    <p>
-      A level 1 Warrior given the pack separately couldn’t open it. The pack
-      remained in the inventory and yielded no arrows.
-    </p>
-  </section>
-{:else}
-  <p class="text-sm">
-    The Pack 100 Arrows tooltip says 25. Crafting delivered 100 arrows in
-    version 0.10.7.4.
-    <a class="reference-link" href="/items/pack_100_arrows#arrow-yield">
-      What was tested
-    </a>
-  </p>
-{/if}
+    {/if}
+  </EvidenceNote>
+</div>

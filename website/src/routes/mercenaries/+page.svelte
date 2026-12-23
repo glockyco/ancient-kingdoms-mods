@@ -422,10 +422,6 @@
                 adds 0.25% of base Mana to maximum Mana.
               </span>
               <span class="block">
-                Warriors and Rogues keep the same maximum Rage as total veteran
-                points rise.
-              </span>
-              <span class="block">
                 Total veteran points do not change a Bard's active-song limit.
               </span>
             </p>
