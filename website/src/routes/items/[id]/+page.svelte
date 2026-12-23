@@ -811,6 +811,23 @@
         ? `${gather.gather_item_name} in ${gather.zones[0].zone_name}`
         : gather.gather_item_name,
     );
+  const reward = $derived(
+    computed.rewardedBy.length === 1
+      ? (computed.rewardedBy[0] as QuestRow)
+      : null,
+  );
+  const recipeUse = $derived(
+    computed.usedInRecipes.length === 1 &&
+      !computed.usedInRecipes[0].redacted &&
+      !data.regionalCooking.some((r) => r.role === "meat")
+      ? computed.usedInRecipes[0]
+      : null,
+  );
+  const compactFacts = $derived(
+    data.item.item_type === "general" &&
+      !!data.item.tooltip_html &&
+      !!(reward || recipeUse),
+  );
   const singleDrop = $derived(computed.droppedBy.length === 1);
   const hasOffers = $derived(
     computed.soldBy.length === 1 ||
@@ -1279,6 +1296,60 @@
   {/if}
 {/snippet}
 
+{#snippet questName(quest: QuestRow)}
+  {@const type = data.questDetails[quest.quest_id]?.type}
+  {@const need =
+    quest.purpose && (QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose)}
+  <div class="space-y-1">
+    <div class="flex items-center gap-1.5">
+      {#if need === "Read"}<BookOpen
+          class="size-4 shrink-0 text-violet-600 dark:text-violet-400"
+          aria-hidden="true"
+        />
+      {:else if need || type}<QuestTypeIcon type={need || type} />{/if}
+      <a
+        href={resolve("/quests/[id]", { id: quest.quest_id })}
+        class={styles.link}
+      >
+        {quest.quest_name}
+      </a>
+      <!-- Few quests repeat, so a marker beside the name replaces a column of "Once". -->
+      {#if quest.is_repeatable}
+        <span class="inline-flex shrink-0 p-0.5" title="Repeatable">
+          <RefreshCw
+            class="h-4 w-4 text-green-700 dark:text-green-500"
+            aria-hidden="true"
+          />
+          <span class="sr-only">Repeatable</span>
+        </span>
+      {/if}
+      <SeasonIcons seasons={quest.seasons ?? []} />
+    </div>
+    {#if quest.completion_requirements?.length}
+      <p class="mt-1 text-sm text-muted-foreground">
+        {quest.completion_requirements.join(", ")}
+      </p>
+    {/if}
+  </div>
+{/snippet}
+{#snippet questGiver(quest: QuestRow)}
+  {@const givers = data.questDetails[quest.quest_id]?.givers}
+  {#if givers?.length > 1}
+    <details>
+      <summary
+        class="cursor-pointer py-1 text-sm font-medium text-foreground hover:underline"
+      >
+        {givers.length} quest givers<span class="sr-only">
+          for {quest.quest_name}
+        </span>
+      </summary>
+      {@render npcList(givers)}
+    </details>
+  {:else if givers?.length}
+    {@render npcReference(givers[0].id, givers[0].name)}
+  {:else}—{/if}
+{/snippet}
+
 {#snippet renderQuestCell({
   cell,
   row,
@@ -1292,56 +1363,9 @@
       <RedactedEntry kind="quest" slot={false} count={quest.redacted} />
     {/if}
   {:else if cell.column.id === "quest_name"}
-    {@const type = data.questDetails[quest.quest_id]?.type}
-    {@const need =
-      quest.purpose && (QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose)}
-    <div class="space-y-1">
-      <div class="flex items-center gap-1.5">
-        {#if need === "Read"}<BookOpen
-            class="size-4 shrink-0 text-violet-600 dark:text-violet-400"
-            aria-hidden="true"
-          />
-        {:else if need || type}<QuestTypeIcon type={need || type} />{/if}
-        <a
-          href={resolve("/quests/[id]", { id: quest.quest_id })}
-          class={styles.link}
-        >
-          {quest.quest_name}
-        </a>
-        <!-- Few quests repeat, so a marker beside the name replaces a column of "Once". -->
-        {#if quest.is_repeatable}
-          <span class="inline-flex shrink-0 p-0.5" title="Repeatable">
-            <RefreshCw
-              class="h-4 w-4 text-green-700 dark:text-green-500"
-              aria-hidden="true"
-            />
-            <span class="sr-only">Repeatable</span>
-          </span>
-        {/if}
-        <SeasonIcons seasons={quest.seasons ?? []} />
-      </div>
-      {#if quest.completion_requirements?.length}
-        <p class="mt-1 text-sm text-muted-foreground">
-          {quest.completion_requirements.join(", ")}
-        </p>
-      {/if}
-    </div>
+    {@render questName(quest)}
   {:else if cell.column.id === "giver"}
-    {@const givers = data.questDetails[quest.quest_id]?.givers}
-    {#if givers?.length > 1}
-      <details>
-        <summary
-          class="cursor-pointer py-1 text-sm font-medium text-foreground hover:underline"
-        >
-          {givers.length} quest givers<span class="sr-only">
-            for {quest.quest_name}
-          </span>
-        </summary>
-        {@render npcList(givers)}
-      </details>
-    {:else if givers?.length}
-      {@render npcReference(givers[0].id, givers[0].name)}
-    {:else}—{/if}
+    {@render questGiver(quest)}
   {:else if cell.column.id === "classes"}
     {#if hasSpecificClassRestriction(quest.class_restrictions)}
       {quest.class_restrictions.map(formatClassName).join(", ")}
@@ -2085,15 +2109,79 @@
     <!-- The item's own facts: the fact list, then the linked versions of what the tooltip shows about its set and fatecharm zone. -->
     <div class="flex flex-col gap-4">
       <Card.Root class="@container flex-1 bg-muted/30">
-        <Card.Header>
-          <Card.Title level={2}>Item details</Card.Title>
-        </Card.Header>
+        {#if !compactFacts}
+          <Card.Header>
+            <Card.Title level={2}>Item details</Card.Title>
+          </Card.Header>
+        {/if}
         <Card.Content class="space-y-4">
-          <dl class={styles.factList}>
-            <div class={styles.fact}>
-              <dt class={styles.label}>Type</dt>
-              <dd>{itemTypeLabel}</dd>
-            </div>
+          {#if compactFacts && reward}
+            {@const target = questMapTarget(reward)}
+            <section class="space-y-2">
+              <h2 class="text-sm font-medium text-muted-foreground">
+                Quest reward{reward.amount && reward.amount > 1
+                  ? " ×" + formatNumber(reward.amount)
+                  : ""}
+              </h2>
+              {@render questName(reward)}
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                {#if data.questDetails[reward.quest_id]?.givers.length}
+                  {@render questGiver(reward)}
+                {/if}
+                <span>
+                  Rec. level {formatRecommendedLevel(
+                    reward.level_recommended,
+                    reward.veteran_level_recommended,
+                  )}
+                </span>
+                {#if hasSpecificClassRestriction(reward.class_restrictions) && reward.class_restrictions.join() !== computed.classRequired.join()}
+                  <span>
+                    Quest for {reward.class_restrictions
+                      .map(formatClassName)
+                      .join(", ")}
+                  </span>
+                {/if}
+                {#if target}<MapLink
+                    {...target}
+                    compact
+                    label="Quest map"
+                  />{/if}
+              </div>
+            </section>
+          {/if}
+          {#if compactFacts && recipeUse}
+            <section class="space-y-2 first:border-0 first:pt-0 border-t pt-4">
+              <h2 class="text-sm font-medium text-muted-foreground">
+                Used to make
+              </h2>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {@render itemReference(
+                  recipeUse.result_item_id,
+                  recipeUse.result_item_name,
+                )}
+                <a
+                  class="reference-link text-sm"
+                  href={resolve("/recipes/[id]", { id: recipeUse.recipe_id })}
+                >
+                  View recipe
+                </a>
+                {#if recipeUse.amount > 1}<span class="text-sm">
+                    Uses {formatNumber(recipeUse.amount)}
+                  </span>{/if}
+              </div>
+            </section>
+          {/if}
+          <dl
+            class={compactFacts
+              ? "flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm empty:hidden [&>div]:flex [&>div]:gap-2 [&>div]:border-0 [&>div]:py-0"
+              : styles.factList}
+          >
+            {#if !compactFacts}
+              <div class={styles.fact}>
+                <dt class={styles.label}>Type</dt>
+                <dd>{itemTypeLabel}</dd>
+              </div>
+            {/if}
             {#if data.item.level_required > 1}
               <div class={styles.fact}>
                 <dt class={styles.label}>Req. Level</dt>
@@ -2229,7 +2317,7 @@
                 </dd>
               </div>
             {/if}
-            {#if data.item.item_type !== "augment"}
+            {#if !isAugment && (data.item.tradable || !data.item.tooltip_html?.includes("No-Trade"))}
               <div class={styles.fact}>
                 <dt class={styles.label}>Tradable</dt>
                 <dd>{data.item.tradable ? "Yes" : "No"}</dd>
@@ -2958,7 +3046,7 @@
     </Card.Root>
   {/if}
   <!-- Rewarded by Quests -->
-  {#if computed.rewardedBy.length > 0}
+  {#if computed.rewardedBy.length > 0 && !(compactFacts && reward)}
     <RelationTable
       title="Rewarded by Quests"
       rows={computed.rewardedBy as QuestRow[]}
@@ -3250,7 +3338,7 @@
 
   <!-- What it is for -->
   <!-- Used in Recipes -->
-  {#if computed.usedInRecipes.length > 0}
+  {#if computed.usedInRecipes.length > 0 && !(compactFacts && recipeUse)}
     <RelationTable
       title="Used in Recipes"
       rows={computed.usedInRecipes}
