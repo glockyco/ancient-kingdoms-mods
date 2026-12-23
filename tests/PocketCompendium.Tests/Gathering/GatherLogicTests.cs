@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PocketCompendium.Features.Gathering.Model;
@@ -15,6 +16,15 @@ public sealed class GatherLogicTests
 
     private static GatherNode Spot(string kind, int level, params string[] fish) =>
         new(GatherCategory.Fishing, kind, LoneLands, 0f, 0f, level, fish) { ReadyAt = 0.0 };
+
+    [Fact]
+    public void Watch_keys_stay_as_players_settings_saved_them()
+    {
+        // A renamed category would silently drop every saved watch in it.
+        Assert.Equal(
+            new[] { "Herbs:Chamomile", "Ores:Chamomile", "Fishing:Chamomile", "Sparks:Chamomile" },
+            Enum.GetValues<GatherCategory>().Select(category => new GatherType(category, "Chamomile", 0).Key));
+    }
 
     [Fact]
     public void Ready_and_growing_nodes_count_apart_and_the_next_time_is_the_earliest()
