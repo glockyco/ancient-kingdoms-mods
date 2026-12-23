@@ -304,6 +304,46 @@ try {
     );
   }
 
+  for (const javaScriptEnabled of [false, true]) {
+    await check(
+      "Hunting per-kill drops, scripts " + javaScriptEnabled,
+      async (page) => {
+        await page.goto("/professions/hunter");
+        const targets = page.locator("#targets");
+        const chances = (name) =>
+          targets
+            .locator("dl > div")
+            .filter({ hasText: name })
+            .locator("dd strong")
+            .allInnerTexts();
+        assert.deepEqual(await chances("Panther Hide"), ["7.84%"]);
+        assert.deepEqual(await chances("Goat Shank"), ["10%", "20%"]);
+        assert.deepEqual(await chances("Valaark Fatecharm Fragment"), ["5%"]);
+        if (!javaScriptEnabled) return;
+        await page.waitForFunction(() => window.__sitebooted);
+        const filter = page.getByRole("combobox", { name: "Hunt target" });
+        await filter.selectOption("goat");
+        const pins = targets.getByRole("link", { name: /Show Goat/ });
+        assert.equal(await pins.count(), 2);
+        assert.notEqual(
+          await pins.first().getAttribute("href"),
+          await pins.last().getAttribute("href"),
+        );
+        await page.locator("#skill-slider").press("End");
+        assert.deepEqual(await chances("Goat Shank"), ["60%", "70%"]);
+        assert.deepEqual(await chances("Goat Meat"), ["20%", "30%"]);
+        await filter.selectOption("panther");
+        assert.deepEqual(await chances("Panther Hide"), ["7.84%"]);
+        await page
+          .locator("#calculator")
+          .getByRole("button", { name: "Reset" })
+          .click();
+        assert.deepEqual(await chances("Panther Loin"), ["10%"]);
+      },
+      { javaScriptEnabled },
+    );
+  }
+
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

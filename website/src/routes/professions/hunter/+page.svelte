@@ -1,8 +1,14 @@
 <script lang="ts">
   import { detailTitle } from "#lib/seo/title.ts";
-  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
+  import ItemLink from "#lib/components/ItemLink.svelte";
+  import Package from "@lucide/svelte/icons/package";
+  import { huntingBonus, huntingDropChance } from "#lib/calculation/hunting.ts";
   import RowMap from "#lib/components/RowMap.svelte";
-  import { formatNumber, formatRange } from "#lib/utils/format.ts";
+  import {
+    formatRange,
+    formatPercent,
+    getQualityTextColorClass,
+  } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
@@ -20,12 +26,16 @@
 
   // Skill level state (0-100%)
   let skillLevel = $state(0);
+  let animal = $state("");
+  const targets = $derived(
+    data.monsters.filter((m) => !animal || animal === m.id),
+  );
 
   const low = $derived(Math.min(...data.monsters.map((m) => m.level_min)));
   const high = $derived(Math.max(...data.monsters.map((m) => m.level_max)));
   let monsterLevel = $state(untrack(() => low));
   // Source: server-scripts/Monster.cs:3385-3386
-  const bonus = (level: number) => level / 200;
+  const bonus = (level: number) => huntingBonus(level / 100);
   const series = [{ id: "quality", label: "Meat drop bonus", chanceAt: bonus }];
   // Source: server-scripts/Monster.cs:3286-3294 — Hunting gains stop at 100%.
   function getSkillGainChance(): number {
@@ -69,7 +79,7 @@
     sections={[
       { id: "how-it-works", label: "Hunting credit" },
       { id: "calculator", label: "Calculator" },
-      { id: "targets", label: "Targets" },
+      { id: "targets", label: "Drops by location" },
     ]}
   >
     Hunting increases the chance of getting Uncommon and Magic cuts of meat.
@@ -87,13 +97,15 @@
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
       <p>
         Your first credited kill adds the animal to your journal. The player
-        with the most aggro gets the chance to gain Hunting skill.
+        with the most aggro can gain Hunting skill. That player’s skill also
+        determines the meat drop bonus.
       </p>
       <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
       <p>
         Every 10% Hunting adds 5 percentage points (pp) to each eligible cut’s
-        drop chance. At 20% Hunting, a panther’s chance to drop Panther Loin
-        rises from 10% to 20%, while Panther Hide stays at 4%.
+        chance. At 20% Hunting, Panther Loin rises from 10% to 20%. Panther Hide
+        has two 4% chances per kill. Your chance of getting at least one stays
+        at 7.84%.
       </p>
       <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
       <p>
@@ -164,31 +176,52 @@
             getSkillGainAmount(monsterLevel)[1].toFixed(3) + "%",
           )}.{/if}
       </p>
+      <a class="reference-link mt-2 inline-block text-sm" href="#targets">
+        Compare drops at {skillLevel}% Hunting
+      </a>
     </ProfessionCalculator>
   </section>
   <section id="targets" class="space-y-4">
-    <h2 class="text-xl font-semibold">
-      Hunt targets ({formatNumber(data.monsters.length)})
-    </h2>
-    <div class="rounded-lg border">
-      <ScrollRegion label="Hunt targets">
-        <table class="w-full whitespace-nowrap">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="text-left p-3 font-medium">Name</th>
-              <th class="text-left p-3 font-medium">Zone and level</th>
-              <th class="text-right p-3 font-medium">Possible gain</th>
-              <th class="text-left p-3 font-medium">Map</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.monsters as monster (monster.id)}
-              {@const [minGain, maxGain] = getSkillGainRange(
-                monster.level_min,
-                monster.level_max,
-              )}
-              <tr class="border-t hover:bg-muted/30">
-                <td class="p-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">Drops by location</h2>
+      <div class="js-only flex flex-wrap items-center gap-3 text-sm">
+        <select
+          aria-label="Hunt target"
+          class="h-11 rounded-md border bg-background px-3 text-base"
+          bind:value={animal}
+        >
+          <option value="">All animals</option>
+          {#each data.monsters as m (m.id)}
+            <option value={m.id}>{m.name}</option>
+          {/each}
+        </select>
+        <a href="#calculator" class="reference-link">Change skill</a>
+      </div>
+    </div>
+    <!-- Source: server-scripts/Monster.cs:3381-3386 -->
+    <p class="text-sm leading-relaxed text-muted-foreground">
+      Odds per kill at <strong class="text-foreground">
+        {skillLevel}% Hunting
+      </strong>.
+      {#if skillLevel > 0}Arrows show the change from 0% Hunting.{/if}
+      Animals of the same level can have different drops. Each map link marks one
+      with the listed odds.
+    </p>
+    <div class="grid gap-4 md:grid-cols-2">
+      {#each targets as monster (monster.id)}
+        {#each monster.grounds as ground (ground.method + ground.id)}
+          {@const [minGain, maxGain] = getSkillGainRange(
+            ground.low,
+            ground.high,
+          )}
+          <article
+            class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-muted/20"
+          >
+            <header
+              class="flex items-center justify-between gap-2 border-b bg-muted/30 p-4"
+            >
+              <div class="min-w-0 space-y-1">
+                <h3 class="flex flex-wrap items-center gap-x-2 font-semibold">
                   <EntityLink
                     href="/monsters/{monster.id}"
                     name={monster.name}
@@ -200,37 +233,77 @@
                     size={28}
                     fallback={Skull}
                   />
-                </td>
-                <td class="p-3 text-sm">
-                  {#each monster.zones as zone (zone.id)}<div>
-                      <a class="reference-link" href="/zones/{zone.id}">
-                        {zone.name}
-                      </a>
-                      · {zone.low ??
-                        monster.level_min}{#if zone.high !== zone.low}–{zone.high ??
-                          monster.level_max}{/if}
-                    </div>{:else}{monster.level_min}–{monster.level_max}{/each}
-                </td>
-                <td class="p-3 text-right">
-                  <span class="font-mono">
-                    {#if maxGain > 0}
-                      {formatRange(
-                        `${minGain.toFixed(3)}%`,
-                        `${maxGain.toFixed(3)}%`,
-                      )}
-                    {:else}
-                      —
-                    {/if}
+                  <span class="text-sm font-normal text-muted-foreground">
+                    Lv. {ground.low}{#if ground.low !== ground.high}–{ground.high}{/if}
                   </span>
-                </td>
-                <td class="p-3">
-                  <RowMap entityType="monster" row={monster} />
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </ScrollRegion>
+                </h3>
+                <a class="reference-link text-sm" href="/zones/{ground.id}">
+                  {ground.name}
+                </a>
+              </div>
+              {#if ground.placement}
+                <RowMap
+                  entityType="monster"
+                  row={{ id: ground.placement, hasMap: true }}
+                  name="{monster.name} in {ground.name}, level {ground.low}{ground.high !==
+                  ground.low
+                    ? '–' + ground.high
+                    : ''}"
+                />
+              {/if}
+            </header>
+            <dl class="grid grow divide-y px-4 text-sm">
+              {#each ground.items as item (item.id)}
+                {@const chance = item.boosted
+                  ? huntingDropChance(item.base, item.quality, skillLevel / 100)
+                  : item.base}
+                <div class="flex items-center justify-between gap-2 py-2">
+                  <dt class="min-w-0">
+                    <ItemLink
+                      variant="reference"
+                      fallback={Package}
+                      itemId={item.id}
+                      itemName={item.name}
+                      imageAvailable={item.icon}
+                      tooltipHtml={item.tooltip}
+                      quality={item.quality}
+                      colorClass={getQualityTextColorClass(item.quality)}
+                    />
+                  </dt>
+                  <dd
+                    class="flex shrink-0 flex-wrap items-center justify-end gap-x-2 tabular-nums"
+                  >
+                    {#if chance > item.base}
+                      <span class="text-muted-foreground">
+                        <span class="sr-only">Base chance </span>{formatPercent(
+                          item.base,
+                          { decimals: 2 },
+                        )} →
+                      </span>
+                    {/if}
+                    <strong class="font-semibold">
+                      {formatPercent(chance, { decimals: 2 })}
+                    </strong>
+                  </dd>
+                </div>
+              {/each}
+            </dl>
+            {#if maxGain > 0}
+              <footer
+                class="flex flex-wrap justify-between gap-x-2 border-t px-4 py-3 text-sm text-muted-foreground"
+              >
+                <span>Possible skill gain</span>
+                <span class="tabular-nums">
+                  {formatRange(
+                    minGain.toFixed(3) + "%",
+                    maxGain.toFixed(3) + "%",
+                  )}
+                </span>
+              </footer>
+            {/if}
+          </article>
+        {/each}
+      {/each}
     </div>
   </section>
 </ProfessionGuide>

@@ -12,7 +12,7 @@ test("Hunting boosts only Uncommon and Magic meat, with the advertised panther r
   const drops = db
     .prepare(
       `
-SELECT DISTINCT k.monster_id, e.item_id, e.quality, e.probability
+SELECT k.monster_id, e.item_id, e.quality, e.probability
 FROM acquisition_kill_details k JOIN loot_pool_entries e ON e.pool_id=k.loot_pool_id
 WHERE k.is_hunt AND NOT k.is_boss
 `,
@@ -41,13 +41,16 @@ WHERE k.is_hunt AND NOT k.is_boss
       "sabretooth_rump",
     ]),
   );
-  for (const [id, quality, probability] of [
-    ["panther_loin", 1, 0.1],
-    ["panther_hide", 0, 0.04],
+  for (const [id, quality, probabilities] of [
+    ["panther_loin", 1, [0.1]],
+    ["panther_hide", 0, [0.04, 0.04]],
+    ["sabretooth_hide", 0, [0.04, 0.04]],
   ] as const) {
     expect(
-      drops.filter((row) => row.monster_id === "panther" && row.item_id === id),
-    ).toEqual([{ monster_id: "panther", item_id: id, quality, probability }]);
+      drops
+        .filter((row) => row.item_id === id && row.quality === quality)
+        .map((row) => row.probability),
+    ).toEqual(probabilities);
   }
 });
 
