@@ -57,7 +57,7 @@ internal sealed class UpdateClient : IDisposable
             bytes = await _http.GetByteArrayAsync(_site + "/mods/manifest.json", cancellation).ConfigureAwait(false);
             signature = await _http.GetStringAsync(_site + "/mods/manifest.json.sig", cancellation).ConfigureAwait(false);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        catch (Exception e) when (Failed(e, cancellation))
         {
             throw new UpdateException("the website could not be reached: " + e.Message, e);
         }
@@ -81,7 +81,7 @@ internal sealed class UpdateClient : IDisposable
         {
             file = await _http.GetByteArrayAsync(_site + mod.DownloadPath, cancellation).ConfigureAwait(false);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        catch (Exception e) when (Failed(e, cancellation))
         {
             throw new UpdateException($"{mod.Version} could not be downloaded: " + e.Message, e);
         }
@@ -98,7 +98,7 @@ internal sealed class UpdateClient : IDisposable
         {
             file = await _http.GetByteArrayAsync(loader.DownloadAddress, cancellation).ConfigureAwait(false);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        catch (Exception e) when (Failed(e, cancellation))
         {
             throw new UpdateException($"MelonLoader build {loader.Build} could not be downloaded: " + e.Message, e);
         }
@@ -108,4 +108,9 @@ internal sealed class UpdateClient : IDisposable
     }
 
     public void Dispose() => _http.Dispose();
+
+    // A timeout is a failure and throws TaskCanceledException too. A cancelled request passes through,
+    // because nobody waits for its result.
+    private static bool Failed(Exception e, CancellationToken cancellation) =>
+        e is HttpRequestException || e is TaskCanceledException && !cancellation.IsCancellationRequested;
 }

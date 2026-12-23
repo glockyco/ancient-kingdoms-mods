@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AncientKingdomsMods.Shared.Updates;
 
@@ -53,6 +55,20 @@ internal static class Staging
         UpdateFiles.WriteAtomically(files.StagedHash, Encoding.ASCII.GetBytes(sha256.ToLowerInvariant()));
     }
 
+    /// <summary>Downloads the listed version and leaves it waiting for the next start.</summary>
+    /// <param name="stopped">Cancelled when the player changes the answer the download runs for.</param>
+    /// <exception cref="OperationCanceledException">The answer changed, and nothing waits.</exception>
+    public static async Task DownloadAsync(UpdateClient client, ListedMod mod, UpdateFiles files, CancellationToken stopped)
+    {
+        byte[] file = await client.FetchFileAsync(mod, stopped).ConfigureAwait(false);
+        stopped.ThrowIfCancellationRequested();
+        Stage(files, file, mod.Sha256);
+        if (!stopped.IsCancellationRequested) return;
+        // The answer changed during the write, so Pocket Compendium may have looked for a waiting file too early.
+        Discard(files);
+        stopped.ThrowIfCancellationRequested();
+    }
+
     public static bool HasStaged(UpdateFiles files) => File.Exists(files.Staged);
 
     /// <summary>
@@ -61,13 +77,14 @@ internal static class Staging
     /// copies, the first by name, which can be an older one, so every other copy goes. A Mods folder
     /// without a copy means the player removed the mod, and nothing is put back.
     /// </summary>
+    /// <param name="answer">With <see cref="UpdateAnswer.Off"/> a waiting download is thrown away.</param>
     /// <param name="versionOf">Reads the version a DLL names, or null when it names none or can't be read.</param>
     /// <exception cref="UpdateException">The newest version could not be put under the usual name.</exception>
-    public static Settled Settle(UpdateFiles files, Func<string, ModVersion?> versionOf)
+    public static Settled Settle(UpdateFiles files, UpdateAnswer? answer, Func<string, ModVersion?> versionOf)
     {
         var copies = files.Copies();
         string discarded = null;
-        ModVersion? staged = HasStaged(files) ? Verified(files, versionOf, out discarded) : null;
+        ModVersion? staged = HasStaged(files) ? Verified(files, answer, versionOf, out discarded) : null;
         if (copies.Count == 0)
         {
             Discard(files);
@@ -118,20 +135,25 @@ internal static class Staging
 
     public static void Discard(UpdateFiles files)
     {
+        // The hash goes first, because a download that can't be deleted never installs without it.
         // File.Delete passes over a missing file but not a missing folder.
-        if (File.Exists(files.Staged)) File.Delete(files.Staged);
         if (File.Exists(files.StagedHash)) File.Delete(files.StagedHash);
+        if (File.Exists(files.Staged)) File.Delete(files.Staged);
     }
 
-    // The waiting download's version when it still matches the hash the signed list named. A damaged or
-    // unreadable download is thrown away, and the next check downloads it again.
-    private static ModVersion? Verified(UpdateFiles files, Func<string, ModVersion?> versionOf, out string discarded)
+    // The waiting download's version when the player still wants updates and it matches the hash the signed
+    // list named. Any other download is thrown away, and the next check downloads a damaged one again.
+    private static ModVersion? Verified(UpdateFiles files, UpdateAnswer? answer, Func<string, ModVersion?> versionOf, out string discarded)
     {
         discarded = null;
         try
         {
             string expected = File.Exists(files.StagedHash) ? File.ReadAllText(files.StagedHash).Trim() : "";
-            if (string.Equals(ListSignature.Sha256(File.ReadAllBytes(files.Staged)), expected, StringComparison.OrdinalIgnoreCase))
+            if (answer == UpdateAnswer.Off)
+            {
+                discarded = "the answer is \"Don't check for updates\"";
+            }
+            else if (string.Equals(ListSignature.Sha256(File.ReadAllBytes(files.Staged)), expected, StringComparison.OrdinalIgnoreCase))
             {
                 var version = versionOf(files.Staged);
                 if (version != null) return version;
