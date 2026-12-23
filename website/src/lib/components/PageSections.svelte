@@ -37,6 +37,19 @@
       <li>
         <a
           href="#{section.id}"
+          onclick={(event) => {
+            // Following the same fragment again does not fire hashchange.
+            if (
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey ||
+              event.shiftKey ||
+              event.button !== 0
+            )
+              return;
+            const target = document.getElementById(section.id);
+            if (target instanceof HTMLDetailsElement) target.open = true;
+          }}
           class={compact
             ? "reference-link inline-flex min-h-11 items-center font-medium"
             : "text-foreground/80 transition-colors hover:text-foreground hover:underline"}
