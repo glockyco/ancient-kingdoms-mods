@@ -26,7 +26,7 @@
             source.drop_rate,
           )} per roll
         {:else}{percent(source.drop_rate)} per kill{/if}
-        {#if source.per_kill_chance_with_fatecharm != null}<p
+        {#if source.per_kill_chance_with_fatecharm != null && source.per_kill_chance_with_fatecharm !== source.per_kill_chance}<p
             class="text-muted-foreground"
           >
             {percent(source.per_kill_chance_with_fatecharm)} per kill with Fatecharm

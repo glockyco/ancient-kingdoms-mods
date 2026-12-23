@@ -989,6 +989,31 @@ try {
     assert.equal(await rows.count(), all);
   });
   await check(
+    "Lore book comparisons keep bonus columns aligned",
+    async (page) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/professions/lore_keeping");
+      await page.waitForFunction(() => window.__sitebooted);
+      await page.evaluate(() => document.fonts.ready);
+      const books = page.locator("#books");
+      const rows = books.locator(":scope > ul > li");
+      assert.equal(await rows.count(), 17);
+      const bonuses = await rows
+        .locator(".gains")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().left),
+        );
+      assert.equal(bonuses.length, 17);
+      assert.equal(new Set(bonuses).size, 1);
+      await books.getByRole("combobox").selectOption("wisdom");
+      assert.equal(await rows.count(), 5);
+      for (const row of await rows.all())
+        assert.match(await row.innerText(), /WIS/);
+      await books.getByRole("combobox").selectOption("");
+      assert.equal(await rows.count(), 17);
+    },
+  );
+  await check(
     "Lore sources and map links without JavaScript",
     async (page) => {
       await page.goto("/professions/lore_keeping");
@@ -1025,7 +1050,7 @@ try {
         assert.ok(await page.locator("a:focus").count());
         const cell = toggle.locator("..");
         if (profession === "lore_keeping") {
-          await cell.getByText(/\+\d+ (STR|DEX|CON|INT|WIS|CHA)/).click();
+          await cell.getByText("+2 DEX", { exact: true }).click();
         } else {
           await cell.locator("..").click({ position: { x: 6, y: 6 } });
         }
