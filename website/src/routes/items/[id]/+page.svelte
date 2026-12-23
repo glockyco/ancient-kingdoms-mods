@@ -1434,8 +1434,7 @@
     ]}
   />
 
-  <!-- Header -->
-  <div>
+  <header>
     <div class="flex flex-wrap items-center gap-3">
       <div class="mr-auto flex min-w-0 items-center gap-3">
         {#if data.visualAsset && !data.item.tooltip_html}
@@ -1477,7 +1476,7 @@
         <DungeonRestrictionBadge allowDungeon={false} />
       {/if}
     </div>
-  </div>
+  </header>
 
   {#snippet fatecharmTargets()}
     {#if data.fatecharmZone}
