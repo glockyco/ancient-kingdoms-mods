@@ -47,10 +47,12 @@ See the [four-guide review](review.md) for measurements and interaction coverage
 
 ## Player decisions
 
-- [ ] P1.1 Find a fish. Compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements.
+- [x] P1.1 Find a fish. Compare all matching spots per timed cast using skill, rod and costume. Include lower-tier catches, unavailable spots and exact mapped placements.
 
-- [ ] P1.2 Find a gem. Show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe.
+- [x] P1.2 Find a gem. Show the ore access threshold and chance per attempt alongside the gem chance per successful extraction for the chosen pickaxe.
 
-- [ ] P1.3 Gather a quantity. Show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options.
+- [x] P1.3 Gather a quantity. Show harvest bounds for a target quantity with variable yields, eligibility and failed attempts. Compare vendor options.
 
-- [ ] P1.4 Reuse gathering inputs. Offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable.
+- [x] P1.4 Reuse gathering inputs. Offer an optional local setup with visible assumptions, reset and recovery when storage or gear is unavailable. Keep baseline references usable.
+
+See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.

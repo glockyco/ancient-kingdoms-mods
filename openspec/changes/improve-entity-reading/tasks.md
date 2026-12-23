@@ -33,14 +33,16 @@ The local production build passed nine focused preview checks covering pack quan
 
 ## Player decisions
 
-- [ ] P1.5 Plan recipe quantities. Scale ingredients for a target quantity after owned materials and batch yields. Preserve unlocks, failure costs and uncertain outputs.
+- [x] P1.5 Plan recipe quantities. Scale ingredients for a target quantity after owned materials and batch yields. Preserve unlocks, failure costs and uncertain outputs.
 
-- [ ] P2.1 Explore a region. Pilot Twilight Forest and compare a dungeon. Surface relevant levels, encounters, gathering, quests, services and connections above complete directories.
+- [x] P2.1 Explore a region. Pilot Twilight Forest and compare a dungeon. Surface relevant levels, encounters, gathering, quests, services and connections above complete directories.
 
-- [ ] P2.2 Prepare for a boss. Make spawn requirements, defenses, abilities, mechanics and loot directly reachable. Keep Lord Vaelric’s goblets separate from skills.
+- [x] P2.2 Prepare for a boss. Make spawn requirements, defenses, abilities, mechanics and loot directly reachable. Keep Lord Vaelric’s goblets separate from skills.
 
-- [ ] P2.3 Prepare for a quest chain. Identify start, objectives, hand-in, rewards and unlocks. Sum only verified consumed items and distinguish checks and alternatives.
+- [x] P2.3 Prepare for a quest chain. Identify start, objectives, hand-in, rewards and unlocks. Sum only verified consumed items and distinguish checks and alternatives.
 
-- [ ] P2.4 Compare many sources. Narrow Sapphire sources by relevant conditions. Preserve complete lists and restrict repeated-kill estimates to independent eligible kills with stable odds.
+- [x] P2.4 Compare many sources. Narrow Sapphire sources by relevant conditions. Preserve complete lists and restrict repeated-kill estimates to independent eligible kills with stable odds.
 
-- [ ] P3.1 Compare class progression. Pilot Rogue skill unlocks and rank deltas using verified prerequisites and equipment restrictions.
+- [x] P3.1 Compare class progression. Pilot Rogue skill unlocks and rank deltas using verified prerequisites and equipment restrictions.
+
+See [local guide verification](../plan-compendium-delivery/guide-verification.md) for scope, assumptions and remaining trials.

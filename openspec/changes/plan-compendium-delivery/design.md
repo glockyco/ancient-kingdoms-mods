@@ -6,6 +6,8 @@ Prioritize loss of function or misleading results, then repeated reading and nav
 
 ## Current guide cycle
 
+P1.1 through P3.1 have [local verification](guide-verification.md). P3.2 and P3.3 remain open. Next establish the shared character contract, recoverable store and verified planner. The [first ID and size measurements](../plan-shared-game-model/measurements.md) inform that decision.
+
 Use this order for player-facing work. Earlier release numbers below are historical. Keep correctness and accessibility repairs ahead of new features. Each row owns an independently testable decision. Verify dark desktop first, then narrow and wide layouts, light mode, keyboard, touch, static output and linked destinations. Keep deployment acceptance separate.
 
 | Priority | Decision | Acceptance |
