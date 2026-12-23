@@ -12,7 +12,7 @@ internal static class BestiaryLootRenderer
 {
     private const string DurabilityToken = "{DURABILITY}";
 
-    // Slots added beyond the page's twelve, for monsters with larger loot tables.
+    // Slots added beyond the game's 14, for monsters with larger loot tables.
     private static readonly List<UIBestiaryLoot> ExtraSlots = new();
     private static readonly List<UIBestiaryLoot> Shown = new();
 
@@ -70,7 +70,7 @@ internal static class BestiaryLootRenderer
         _renderedFor = key;
     }
 
-    /// <summary>Returns the page to the game's twelve-slot layout before the game draws it.</summary>
+    /// <summary>Returns the page to the game's own layout, up to 14 slots, before the game draws it.</summary>
     internal static void RestoreGameLayout(UIBestiaryDetail detail)
     {
         foreach (var slot in ExtraSlots)

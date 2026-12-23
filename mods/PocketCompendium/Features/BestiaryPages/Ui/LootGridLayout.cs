@@ -4,9 +4,9 @@ namespace PocketCompendium.Features.BestiaryPages.Ui;
 
 /// <summary>
 /// Picks the loot grid's icon size so that every drop fits the page's loot area. The game's
-/// layout holds 12 icons of 56 px. Larger loot tables get the largest smaller icon that fits, in
-/// whole pixels, keeping the game's spacing. No game references, so the test project compiles
-/// this file directly.
+/// usual spacing holds 12 icons of 56 px, and the game narrows it to show up to 14. Here larger
+/// loot tables keep the usual spacing and get the largest smaller icon that fits, in whole
+/// pixels. No game references, so the test project compiles this file directly.
 /// </summary>
 internal static class LootGridLayout
 {
