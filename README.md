@@ -49,7 +49,7 @@ Exports, generated data, and deployment stay separate. The exporter writes to `e
 
 The tooling runs on macOS, with the game in a CrossOver Steam bottle. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for requirements, setup, workflows, checks, and troubleshooting. A fresh clone needs the local game install and generated data before you can run the site.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains the pipeline and code boundaries. [openspec/specs](openspec/specs/) holds the behavior requirements, and [the Known Bugs registry](website/src/lib/data/game-bugs.ts) holds reports about the game.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the pipeline and code boundaries. [The Known Bugs registry](website/src/lib/data/game-bugs.ts) holds reports about the game.
 
 ## License
 

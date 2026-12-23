@@ -1,6 +1,6 @@
 ## 1. Generate deterministic cards
 
-- [ ] 1.1 Use the built `items`, `monsters`, and `visual_assets` associations with pipeline-owned image paths to render all 1,719 item and 361 monster cards; verify counts against the current database and fail on a missing registered artwork file.
+- [ ] 1.1 Use the built `items`, `monsters`, and `visual_assets` associations with pipeline-owned image paths to render a card for every published item and monster; verify counts against the current database and fail on a missing registered artwork file.
 - [ ] 1.2 Build item and monster templates with accurate type, quality, level/classification, artwork scaling, and text-only variants; visually verify an art-bearing monster, light weapon, missing-art item, and same-name pair at 1200 × 630.
 - [ ] 1.3 Escape database text in SVG, bundle a fixed licensed font, disable system-font loading, and wrap long names; verify markup-like names, punctuation, accented glyphs, and longest names remain legible and same inputs render the same bytes across hosts.
 

@@ -2,7 +2,7 @@
 
 `ProfessionExporter.UpdateIconsFromUI()` resolves one live, valid-scene `UIProfessions` instance and reads each of its 13 named slots at `0/icon.Image.sprite`. The other slot Images are backgrounds, borders and level labels. Runtime inspection with the profession panel closed and open found the same icon sources; two same-state exports produced identical source identities, dimensions and PNG hashes. The database publishes all 13 as `profession/icon` through `visual_assets`; consumer adoption is tracked in task 2.3. The shared search index already looks up this family (`website/src/lib/entities/entity-manifest.json:198-209`; `website/src/lib/server/search/documents.ts:272-299`).
 
-The current database has 24 zone thumbnails for 25 zones and nine `item/treasure_map` source images. The zone detail and treasure-map item detail routes do not read those kinds (`website/src/routes/zones/[id]/+page.server.ts:33-60`; `website/src/routes/items/[id]/+page.server.ts:255-305`). Their visible detail sections omit the artwork (`website/src/routes/zones/[id]/+page.svelte:400-550`; `website/src/routes/items/[id]/+page.svelte:904-945`). The shared image rule and encoding decisions are in `specify-entity-artwork/design.md`.
+The current database has thumbnails for most zones and nine `item/treasure_map` source images. The zone detail and treasure-map item detail routes do not read those kinds (`website/src/routes/zones/[id]/+page.server.ts`; `website/src/routes/items/[id]/+page.server.ts`), so their pages omit the artwork. The shared image rule and encoding decisions are in the [entity artwork design](../archive/2026-09-28-specify-entity-artwork/design.md).
 
 ## Goals / Non-Goals
 
@@ -24,15 +24,14 @@ Join `zone/thumbnail` by zone identifier in the zone detail loader and show the 
 
 ### Handle missing item icons by source class, not a blanket fallback
 
-For 21 surviving armor-bonus-set augments and four `random_*` items, `icon_path` is empty and the runtime exporter records no direct sprite. The game class declarations provide no separate icon field (`server-scripts/ScriptableItem.cs:37-39`; `server-scripts/AugmentItem.cs:5-20`; `server-scripts/RandomItem.cs:3-7`). No authored icon is evidenced, so retain missing artwork and rely on the site's glyph/omission. The `helm_of_the_twilight` item differs: `icon_path` is `Basic/BanditArmor2`, but no `item/icon` was exported. `ItemExporter` calls `GetIcon(icon_path)` only if the named collection is registered and excludes its default sprite (`mods/DataExporter/Exporters/ItemExporter.cs:159-183`). Inspect the live collection registration, lookup result, and direct image. If a non-default sprite exists, correct the export and verify output. Otherwise document the precise runtime absence, not a claim that the game has no sprite.
+For the armor-bonus-set augments and the four `random_*` items, `icon_path` is empty and the runtime exporter records no direct sprite. The game class declarations provide no separate icon field (`server-scripts/ScriptableItem.cs:37-39`; `server-scripts/AugmentItem.cs:5-20`; `server-scripts/RandomItem.cs:3-7`). No authored icon is evidenced, so retain missing artwork and rely on the site's glyph/omission. The missing `helm_of_the_twilight` icon was a game defect that 0.10.7.2 fixed. The build publishes the icon now.
 
 ### Use the existing verification gate
 
-Run two pipeline builds with the same exported and curated input. Compare manifest rows, paths, published dimensions, source hashes, and image-content hashes. Assert no surviving row lacks an owning entity or published file. Measure total image bytes before and after and review affected pages at 1440×900 and 390×844 in a real browser. If a branch adds profession art, compare both runtime exports before the builds. Existing `build-pipeline/src/compendium/visual_assets.py:267-339` and `openspec/specs/compendium-build/spec.md:7-65` define the underlying invariant checks.
+Run two pipeline builds with the same exported and curated input. Compare manifest rows, paths, published dimensions, source hashes, and image-content hashes. Assert no surviving row lacks an owning entity or published file. Measure total image bytes before and after and review affected pages at 1440×900 and 390×844 in a real browser. If a branch adds profession art, compare both runtime exports before the builds. `reconcile` and `_assert_invariants` in `build-pipeline/src/compendium/visual_assets.py` already check owners, paths, files and colliding identifiers in each build.
 
 ## Risks / Trade-offs
 
 - [Risk] Profession slots may initialize only while a panel is visible. → Observe both world entry and panel opening; record which state produces each sprite.
 - [Risk] A photo crop competes with other zone content on mobile. → Reserve intrinsic proportions and inspect the page at 390×844 before accepting the layout.
 - [Risk] Extra image files affect transfer size. → Measure final bytes; do not expand sparse lists as a side effect.
-- [Risk] The named helm icon may resolve only to the collection default. → Do not represent that default as item-specific game art.

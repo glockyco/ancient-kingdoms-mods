@@ -8,16 +8,6 @@ Many database columns lack a direct source-word match in website code. Removing 
 - Remove only proven-unread database storage. Keep the progression tables, which the planned character model reads.
 - Preserve all page data, sitemap URLs and useful lastmod semantics through the shared semantic projector.
 
-## Capabilities
-
-### New Capabilities
-
-- None.
-
-### Modified Capabilities
-
-- `compendium-build`: Store only data required by a current consumer while retaining export validation and published page behavior.
-
 ## Impact
 
 `build-pipeline/schema.sql`, any proven-unused model columns and inserts, redaction references, website SQL, sitemap hashing, database tests, and deployment checks. Column word-search results are candidates, not deletion authority.

@@ -1,19 +1,15 @@
-schema: spec-driven
+schema: plan
 
 context: |
   Ancient Kingdoms Compendium publishes game exports through a Python pipeline,
   SQLite and SvelteKit. Follow CONTRIBUTING.md and ARCHITECTURE.md for workflow
-  and boundaries. Use current specs for shipped behavior and active changes for
-  proposed behavior. Verify stale paths, counts and dependencies against the
-  checkout and relevant archive before using them as requirements.
+  and boundaries. Verify stale paths, counts and dependencies against the
+  checkout and relevant archive before relying on them.
 rules:
   proposal:
     - Extend the existing behavior owner when possible. Identify overlap, scope and any superseded work.
-  design:
     - Record evidence, alternatives, prerequisites and recovery proportional to risk. Distinguish observed behavior from hypotheses.
+    - For player-facing changes use the player-first-writing skill. Identify the player's decision, concrete outcome and material exceptions.
     - For website changes review dark mode first and preserve light mode and user preferences.
-  specs:
-    - State observable outcomes with representative success and failure scenarios. Keep audit counts tied to their measured build.
-    - For player-facing changes use reader-facing-copy. Identify the player's decision, concrete outcome and material exceptions. Preserve the distinction between an example and a guarantee.
   tasks:
     - Group work by independently verifiable outcome. Include relevant regression checks and distinguish planning, implementation and release acceptance.

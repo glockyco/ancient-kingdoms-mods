@@ -1,6 +1,6 @@
 ## Context
 
-The four progression tables remain required. `progression_rules` and `class_level_progression` already have website consumers, including the Experience page, and the shared character model needs the retained progression data. The remaining audit must establish other actual consumers rather than assume these tables are unread. Acquisition owns the semantic sitemap cutover and one-time private date reconciliation before removing its source projections.
+The four progression tables remain required. `progression_rules` and `class_level_progression` already have website consumers, including the Experience page, and the shared character model needs the retained progression data. The remaining audit must establish other actual consumers rather than assume these tables are unread. The [acquisition change](../archive/2026-10-18-unify-acquisition-usage-requirements/tasks.md) owned the semantic sitemap cutover and the one-time private date reconciliation.
 
 ## Goals / Non-Goals
 
@@ -11,9 +11,10 @@ The four progression tables remain required. `progression_rules` and `class_leve
 ## Decisions
 
 1. **Audit before removal.** Enumerate every table and column from `schema.sql` and SQLite `PRAGMA table_info`; inspect explicit and dynamic SQL in website pages, query helpers, scripts, FTS, denormalizers, redaction reference traversal, and statistics. `SELECT *`, SQL JSON operations, dynamic table names, and hash inputs count as reads. The roughly 79 no-word-match columns are candidates, not approved deletions. Record a per-field decision before any schema edit.
+   A table or column that has no reader but that an open change names as an input stays, with its loader and validation.
 2. **Keep the progression tables.** `progression_rules`, `race_progression`, `class_level_progression` and `level_budgets` stay in SQLite with their loader, validation and redaction reference rule. The audit records them as retained for the character model. Deleting them now would only mean restoring them when the rules change lands.
-3. Preserve dates through the canonical metadata contract. Consume acquisition's semantic projector and strict version-2 manifest. Against a trusted version-2 baseline, equal public fingerprints retain their dates even when storage changes. The first historical conversion carries a published date only when the reproduced old hash matches the published manifest and old/new public semantics match. Unprovable legacy dates receive the generation date. Acquisition owns that one-time conversion. Keep no old-schema adapter, bridge CLI, receipt or notification dependency.
-4. **Preserve owner boundaries.** Drop no output used by a current consumer. SQLite remains an internal build input outside `website/static`; original exports remain the source for read-only verification and later game updates.
+3. **Preserve sitemap dates.** Keep the semantic fingerprints and the strict version-2 manifest of `website/scripts/build-sitemap-manifest.mjs`. Against a trusted version-2 baseline, equal public fingerprints retain their dates even when storage changes. The first historical conversion carries a published date only when the reproduced old hash matches the published manifest and old/new public semantics match. Unprovable legacy dates receive the generation date. Acquisition owns that one-time conversion. Keep no old-schema adapter, bridge CLI, receipt or notification dependency.
+4. **Preserve owner boundaries.** Drop no output used by a current consumer. The build keeps validating the exported data behind a removed table or column. SQLite remains an internal build input outside `website/static`; original exports remain the source for read-only verification and later game updates.
 
 ## Risks / Trade-offs
 

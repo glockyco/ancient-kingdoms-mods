@@ -22,6 +22,8 @@ Cloudflare Workers Static Assets permits 100,000 files per Worker version and 25
 
 **Budget and benchmark.** Run complete generation, not a sample. Measure the full deploy bundle file count, each PNG's byte size, total added PNG bytes, and full-build elapsed time against the existing build. Block publication above the paid-plan 100,000-file limit or 25 MiB per file. Use 100 MB generated-OG storage and 60 seconds added full-build time as provisional project budgets; confirm feasible thresholds from a measured full run before freezing them. No known platform limit supplies these latter two numbers. A failed build leaves the previous successful deployment in place.
 
+Every build reports the generated image bytes and the added generation time. Once the two project budgets are confirmed, exceeding either one also fails publication. The error names the limit and the measured value.
+
 **Alternatives rejected:** A second artwork-path convention duplicates the pipeline. Hashing templates alone misses art or font changes; hashing final PNG bytes covers all changes. System font discovery changes bytes by host. Silently using the default card when a referenced image disappears conceals a broken export. Including every family immediately spends file budget without evidence of share value or art coverage.
 
 ## Risks / Trade-offs

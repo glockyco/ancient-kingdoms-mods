@@ -58,8 +58,8 @@ The profession guides are implemented locally. The following usability queue tak
 
 | Priority | Next outcome | Acceptance example |
 | --- | --- | --- |
-| P1.1 | [Responsive item details](../improve-entity-reading/tasks.md) and shared relationship rows | Find and map Bellflower without sideways scrolling. Preserve dense comparisons and source evidence. |
-| P1.2 | [Profession spacing and width](../improve-entity-reading/tasks.md) | Fishing timing and Herbalism steps use the available width with consistent section gaps across all guides. |
+| P1.1 | [Responsive item details](../archive/2026-12-23-improve-entity-reading/tasks.md) and shared relationship rows | Find and map Bellflower without sideways scrolling. Preserve dense comparisons and source evidence. |
+| P1.2 | [Profession spacing and width](../archive/2026-12-23-improve-entity-reading/tasks.md) | Fishing timing and Herbalism steps use the available width with consistent section gaps across all guides. |
 | P1.3 | Zone overview and navigation | Reach Twilight Forest resources directly. Show complete names, zone preview, connections and sortable encounter lists. |
 | P1.4 | Monster encounters | Jump to Valaark mechanics, loot or spawns from the summary. Identify stats without hover. |
 | P2 | Shared headers and navigation, then mechanics, classes and mercenaries, NPCs, quests, skills and recipes, then home | Apply proven patterns per domain. Lead Experience with an interactive answer and disclose formulas. Resolve mobile wordmark truncation and repeated version text. |
@@ -73,7 +73,7 @@ Continue technical work in the table below alongside the relevant domain. Before
 | --- | --- |
 | [Map registry](../archive/2026-12-23-complete-map-registry-ownership/tasks.md) | Shipped in #178. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
 | [Altar and relation reads](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md) | Shipped in #178. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
-| [Professions](../complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
+| [Professions](../archive/2026-12-23-complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
 | [Storage audit](../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
 | [Headers](../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
 | [Structured data](../add-entity-structured-data/tasks.md) | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
@@ -108,6 +108,6 @@ Use the same database with both executors. Compare complete page payloads and re
 
 ## Current queue after #181
 
-[Finish player journeys](../finish-player-journeys/tasks.md) owns the follow-up to 22c76ad1. Fix standing and merchant access first, then Back navigation, crafting continuity, search, farm and quest comparison, table and entity presentation. Pull the mechanics guide work into this cycle. Twilight Forest already has searchable offers. Extend the pilot instead of rebuilding it.
+[Finish player journeys](../archive/2026-12-23-finish-player-journeys/tasks.md) owns the follow-up to 22c76ad1. Fix standing and merchant access first, then Back navigation, crafting continuity, search, farm and quest comparison, table and entity presentation. Pull the mechanics guide work into this cycle. Twilight Forest already has searchable offers. Extend the pilot instead of rebuilding it.
 
 Next evaluate static same-slot comparisons and reputation goals. Keep character-aware swaps and target damage behind the shared model, and travel optimization behind the wayfinding evidence decision. Retain the prior data migration and release obligations.

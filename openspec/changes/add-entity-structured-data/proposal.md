@@ -10,16 +10,6 @@ Shared site and collection JSON-LD exists, but detail pages do not identify the 
 - Verify rendered graphs and representative pages with the Schema.org validator.
 - Do not emit `SearchAction` without a public search URL.
 
-## Capabilities
-
-### New Capabilities
-
-None.
-
-### Modified Capabilities
-
-- `page-metadata`: Add detail-page JSON-LD with truthful entity identity and relationships.
-
 ## Impact
 
 `website/src/lib/seo/jsonld.ts`, its serializer/component, detail loaders and routes for items, monsters, NPCs, quests, zones, skills, summons, mercenaries, altars, gathering resources, factions, classes, chests, recipes, and professions.

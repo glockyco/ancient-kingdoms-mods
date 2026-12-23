@@ -1,0 +1,58 @@
+## Context
+
+See `proposal.md` for motivation. The [archived profession change](../2026-09-28-specify-profession-pages/design.md) records the shipped header and curves. Mining, Radiant Seeker, and Slayer currently use `ProfessionHeader` and `MasteryCurve` (`website/src/routes/professions/{mining,radiant_seeker,slayer}/+page.svelte`). Ten routes do not; Fishing is the validation route before the other nine.
+
+On game 0.10.8.0 Slayer rendered 20 of 153 rows without JavaScript. The database test checks membership independently. Compare the rendered inventory with the complete current projection, including repeated contexts.
+
+## Goals / Non-Goals
+
+**Goals:** Keep the mechanic and payoff near the top, retain exhaustive facts, and distinguish static completeness from hydrated density. Preserve source-backed claims and all existing entity routes.
+
+**Non-Goals:** Player progress tracking, fabricated trainers or quests, a new visual brand, or a universal table component. Entity-to-profession links on item detail routes have their own change.
+
+## Decisions
+
+### Repair static completeness before declaring Slayer complete
+
+Stop slicing Slayer's static rows; keep 20-row hydrated pagination if the browser remains readable. Check generated HTML with JavaScript disabled for a target after row 20 and the full mastery explanation. Check the interactive filtered table separately. The completion denominator is not the page size: Slayer's account-wide formula caps each target at 50 kills, and the full target inventory remains navigable (`website/src/routes/professions/slayer/+page.svelte:500-561`). Do not treat a database-only count assertion as proof of HTML completeness.
+
+### Use form that matches each fact
+
+Retain the ordinary unbordered header in `ProfessionHeader` (`website/src/lib/components/professions/ProfessionHeader.svelte:39-72`). A function uses a curve with a current-position marker; a threshold uses a marked region; a procedure uses ordered steps; a duration uses a timeline; a range or distribution uses a scaled bar; geography gets a map action. A genuine item comparison may stay a table. The demonstrated curve is `MasteryCurve.svelte:57-82,85-218`. Extract `RangeBar` or `Timeline` only after a second real consumer establishes the same meaning as `mechanics/mercenary-stats` or `mechanics/monster-spawns`. Do not create speculative `LocationTable`, `RecipeTable`, `ResourceTable`, `RelatedProfessions`, `HeroPanel`, or `MetricStrip` wrappers. `DataTable` remains appropriate for 100+ rows when cell widths and heights remain stable.
+
+A measured baseline found bordered heroes and metric strips consuming 638–722px of an 844px mobile viewport; first facts sat 2.3–3.7 screens down. Fishing measured 7.6 desktop and 12.5 mobile screens; Slayer measured 8.9 mobile screens. These measurements do not establish current rendered heights. Measure the hydrated defaults at 1440×900 and 390×844. Aim below four and six screens respectively, with the first fact within one mobile viewport and no page-level horizontal overflow. Static pages can exceed those heights to preserve content. Do not shrink type to meet a budget. `PageSections` replaces counts-only metric strips when four or more sections exist (`ProfessionHeader.svelte:69-71`). Keep the useful cast/dig/queue steps, but remove generic “How It Works” framing and borders where they obscure content. Reserve a distinct border for an interactive calculator. Alternate dense tables and lighter explanation rather than nine same-weight cards. Combat's damage pipeline should be sequential, and Inventory should encode storage capacities; then remove the mechanics-index density apology.
+
+### Keep mechanics cited in TypeScript; consolidate metadata separately
+
+`website/src/lib/data/professions/mechanics.ts:1-47,49-173` stores typed payoff, formulas, thresholds, caps, and starting bonuses. The existing calculator modules consume it. Keep symbol-anchored `server-scripts` citations near hardcoded rules and behavior checks for formulas. A citation digest verifies bytes, not whether the formula matches the intended symbol: the herbalism misstatement passed the earlier citation check. Do not move mechanics into `static_data.json` or an unverified `profession_mechanics` database table. If a future table is needed, demand parity with the cited record. `game_config.json` alone is not a published data source until its loader validates it.
+
+Create one `lib/queries/professions.ts` for typed SQL metadata projections currently redeclared in route loaders (for example, `website/src/routes/professions/+page.server.ts:7-18` and `website/src/routes/professions/exploring/+page.server.ts:20-30`). It owns database row shape, not game rules. Separate loaders only when their ownership or lifecycle warrants it. Fishing's `fishing-page-data.server.ts` and its test demonstrate a meaningful data boundary. Behavioral tests should defend query results, not the presence of a loader file. `FormulaTests` is already adding `lib/utils/mining.ts` and `treasureHunter` tests; do not duplicate those.
+
+### Consume canonical source data, then migrate pages
+
+The denominator export repair and removal of the Exploring-only index override are implemented in `ProfessionExporter.cs` and the profession-index loader. Preserve those owners rather than repeating the repair. [Acquisition](../2026-10-18-unify-acquisition-usage-requirements/design.md) owns gathering/chest yields, named probability events, requirements, complete recipe variants and exact world/home memberships. Existing profession loaders already consume that boundary. This change verifies those projections during its page migrations. Do not restore raw reward/material columns, independent source readers or the former `CraftingRecipeExporter` classification logic. Add derived profession inventory counts only when a page needs a count not supplied by those canonical facts. Keep nonspatial home capabilities distinct from locatable world providers. If game-backed profession artwork is still absent, retain current semantic glyphs until a readable export proves otherwise.
+
+### Gate the nine routes on Fishing
+
+First finish Slayer's static-content gate. Reduce Fishing's bordered hero and section-card stack while preserving the bite timing, roll order, required rod, fallback fish, trash, and fish-food/potion data (`website/src/routes/professions/fishing/+page.svelte:297-336,470-745,825-1030`). Use disclosures for secondary fallback and trash outcomes and connect Fishing and Cooking in both directions. Review Fishing with Mining, Radiant Seeker, and Slayer at both viewports with and without JavaScript. Only then migrate Adventuring, Alchemy, Cooking, Exploring, Herbalism, Hunter, Lore Keeping, Scroll Mastery, and Treasure Hunter. The four validation routes span sparse/dense, gathering/combat, calculator/no-calculator, and enrichment/reduction. Do not infer page parity from that set: omit modules that do not apply.
+
+Keep route-specific provenance through the canonical acquisition projections. Herbalism needs plant yield, consumers, quests, vendors, and its Felarii starting rule. Hunter needs discovery, quality drops, and a level control that covers the observed target range. Cooking needs fish and plant ingredients, tooltip-backed food effects, and Dragonbait Stew's Valaark use. Alchemy needs token learning, ingredient professions, quests, and exact table memberships. Scroll Mastery needs source descriptions, non-craftable scrolls, repair kits, effects, and exact scribing-table memberships. Home capabilities remain nonspatial. Adventuring needs quest rewards, vendor requirements, and distinct offer/completion clocks. Treasure Hunter needs Random Map sources, every supported chest outcome with its event and conditions, clue images, and the Red Scabbard route. Exploring needs individual trigger actions, bounds, reward-type distinctions, and completion filters. Lore Keeping needs full book sources, drop rates, and component map links. Verify inventories against the selected export and canonical projections rather than copying historical counts.
+
+### Finish cross-page behavior with existing navigation
+
+Use typed links only where a relationship is evidenced, and keep the rendering route-local until multiple consumers establish a common contract. `website/src/routes/professions/+page.svelte:213-249` currently shows descriptions and completion/level counts, not payoff lines. Populate payoffs from the cited mechanics where available and review count-only professions separately. Build SEO descriptions from real payoff content. `add-entity-structured-data` owns profession page/entity graph wiring; retain truthful fields for that graph as content changes. Add a real `zone_trigger` map action only with a registry-backed entity resolution contract; do not overload zone links. `add-map-links-to-list-pages` owns compact Hunter and Herbalism row actions. Preserve existing map and entity deep links.
+
+## Risks / Trade-offs
+
+- [Full static tables increase HTML size] → Keep pagination as a hydrated enhancement. Measure prerendered size and verify a no-JavaScript reader can still inspect every row.
+- [Derived counts can drift from game rules] Compare stored completion denominators with their cited producer and inventory counts with canonical rows. Inventory size does not override game completion rules.
+- [Version-bound coverage numbers may be stale] Recalculate from the selected verified export and record discrepancies instead of copying historical counts.
+- [Dense pages may pass a height budget by hiding facts] → Inspect complete HTML and the hydrated default separately. Count visible information, not only page height.
+- [Artwork may be exported but not readable] → Keep the current Lucide glyph until an actual game-backed asset is validated.
+
+## Migration Plan
+
+1. Verify the existing denominator repair and acquisition's accepted relation boundary. Add only missing profession metadata/count projections, not duplicate exporter repairs.
+2. Fix Slayer static HTML, then complete the Fishing reduction and four-page review.
+3. Migrate the nine routes, preserve existing detail and map links, and add needed metadata and related links.
+4. Check generated HTML, route data, game citations, and actual 1440×900 and 390×844 browser views before rollout. Revert the offending page change if a review fails; do not conceal missing rows with pagination.
