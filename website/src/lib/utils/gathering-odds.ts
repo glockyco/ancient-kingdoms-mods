@@ -20,7 +20,7 @@ export function gatheringLabel(odds: GatheringOdds) {
     case "radiant":
       return (
         gatheringRange(odds.min, odds.max) +
-        " per attempt at 0–100% Radiant Seeker"
+        ` per attempt at ${formatRange(0, "100%")} Radiant Seeker`
       );
     case "fixed":
       return gatheringPercent(odds.attempt) + " per attempt";

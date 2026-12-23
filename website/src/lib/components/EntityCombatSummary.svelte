@@ -72,7 +72,7 @@
       class="grid grid-cols-2 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(20rem,1.5fr)_minmax(0,1fr)] md:gap-6"
     >
       <div class="order-2 space-y-2 text-sm md:order-none">
-        <div class="flex items-center gap-3" title="Magic Resist">
+        <div class="flex items-center gap-3" title={statName("magic_resist")}>
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-700 text-teal-50 shadow-sm"
             aria-hidden="true"
@@ -82,7 +82,7 @@
           <span class="sr-only">{statName("magic_resist")}: </span>
           <span class="text-lg font-semibold">{formatNumber(magicResist)}</span>
         </div>
-        <div class="flex items-center gap-3" title="Poison Resist">
+        <div class="flex items-center gap-3" title={statName("poison_resist")}>
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-lime-700 text-lime-50 shadow-sm"
             aria-hidden="true"
@@ -94,7 +94,7 @@
             {formatNumber(poisonResist)}
           </span>
         </div>
-        <div class="flex items-center gap-3" title="Fire Resist">
+        <div class="flex items-center gap-3" title={statName("fire_resist")}>
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-700 text-red-50 shadow-sm"
             aria-hidden="true"
@@ -104,7 +104,7 @@
           <span class="sr-only">{statName("fire_resist")}: </span>
           <span class="text-lg font-semibold">{formatNumber(fireResist)}</span>
         </div>
-        <div class="flex items-center gap-3" title="Cold Resist">
+        <div class="flex items-center gap-3" title={statName("cold_resist")}>
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sky-700 text-sky-50 shadow-sm"
             aria-hidden="true"
@@ -114,7 +114,7 @@
           <span class="sr-only">{statName("cold_resist")}: </span>
           <span class="text-lg font-semibold">{formatNumber(coldResist)}</span>
         </div>
-        <div class="flex items-center gap-3" title="Disease Resist">
+        <div class="flex items-center gap-3" title={statName("disease_resist")}>
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-800 text-emerald-50 shadow-sm"
             aria-hidden="true"
@@ -146,7 +146,7 @@
 
         <div
           class="inline-flex items-center gap-2 text-lg font-semibold text-green-700 dark:text-green-400"
-          title="Health"
+          title={statName("health")}
         >
           <Heart class="h-5 w-5 fill-current" aria-hidden="true" />
           <span class="sr-only">{statName("health")}: </span>
@@ -157,7 +157,7 @@
       <div class="order-3 min-w-0 space-y-2 text-sm md:order-none">
         <div
           class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
-          title="Attack Power"
+          title={statName("attack_power")}
         >
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-800 text-red-50 shadow-sm"
@@ -170,7 +170,7 @@
         </div>
         <div
           class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
-          title="Spell Power"
+          title={statName("spell_power")}
         >
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-violet-700 text-violet-50 shadow-sm"
@@ -185,7 +185,7 @@
         </div>
         <div
           class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
-          title="Armor Class"
+          title={statName("armor_class")}
         >
           <span
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-700 text-slate-100 shadow-sm"

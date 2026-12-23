@@ -24,6 +24,11 @@
 
   let { data } = $props();
 
+  const groundLevels = (ground: { low: number; high: number }) =>
+    ground.low === ground.high
+      ? String(ground.low)
+      : formatRange(ground.low, ground.high);
+
   // Skill level state (0-100%)
   let skillLevel = $state(0);
   let animal = $state("");
@@ -242,7 +247,7 @@
                     fallback={Skull}
                   />
                   <span class="text-sm font-normal text-muted-foreground">
-                    Lv. {ground.low}{#if ground.low !== ground.high}–{ground.high}{/if}
+                    Lv. {groundLevels(ground)}
                   </span>
                 </h3>
                 <a class="reference-link text-sm" href="/zones/{ground.id}">
@@ -253,10 +258,9 @@
                 <RowMap
                   entityType="monster"
                   row={{ id: ground.placement, hasMap: true }}
-                  name="{monster.name} in {ground.name}, level {ground.low}{ground.high !==
-                  ground.low
-                    ? '–' + ground.high
-                    : ''}"
+                  name="{monster.name} in {ground.name}, level {groundLevels(
+                    ground,
+                  )}"
                 />
               {/if}
             </header>

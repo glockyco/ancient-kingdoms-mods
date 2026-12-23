@@ -1,5 +1,6 @@
 <script lang="ts">
   import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
+  import { statName } from "#lib/stats.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { detailTitle } from "#lib/seo/title.ts";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
@@ -147,7 +148,7 @@
     },
     {
       accessorKey: "health",
-      header: "Health",
+      header: statName("health"),
       size: 120,
     },
     {
@@ -341,8 +342,9 @@
       name:
         row.name +
         " (Lv. " +
-        row.level_min +
-        (row.level_max !== row.level_min ? "–" + row.level_max : "") +
+        (row.level_max === row.level_min
+          ? row.level_min
+          : formatRange(row.level_min, row.level_max)) +
         ")",
     };
   }
@@ -1307,11 +1309,7 @@
           )} to {formatNumber(data.market.priceMultiplier.max)} times their normal
           price. Rare materials, boss equipment and market exclusives can cost more.
         </p>
-        <MapLink
-          entityId={data.market.stallId}
-          entityType="market_stall"
-          name="Milldenn Market stalls"
-        />
+        <MapLink entityId={data.market.stallId} entityType="market_stall" />
       </div>
     </section>
   {/if}

@@ -380,7 +380,7 @@ try {
       await page.getByText("Goat Shank", { exact: true }).first().waitFor();
       await page.goto("/monsters/goat");
       await compare.waitFor();
-      for (const level of ["Lv. 15", "Lv. 6–19"])
+      for (const level of ["Lv. 15", "Lv. 6 - 19"])
         await page
           .getByText("The Lone-lands · " + level, { exact: true })
           .first()
@@ -453,7 +453,7 @@ try {
     const plan = page.locator("#harvest-plan");
     await plan.locator("input").fill("21");
     await plan.getByText("630g", { exact: true }).waitFor();
-    assert.match(await plan.innerText(), /11–21/);
+    assert.match(await plan.innerText(), /11 - 21/);
     const seller = plan.getByRole("link", { name: "Elaris Moonwhisper" });
     await seller.locator("img").evaluate((image) => image.decode());
     assert.match(
