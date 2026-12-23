@@ -93,10 +93,9 @@
     iconBackgroundClass="bg-muted"
     sections={[]}
   >
-    Discover all {data.profession.tracking_denominator} areas to reach 100%. Each
-    first visit earns <MechanicsLink section="experience">
-      experience
-    </MechanicsLink>. Exploring itself gives no stat bonus.
+    Earn <MechanicsLink section="experience">experience</MechanicsLink> the first
+    time you enter a city, wilderness area or dungeon. Discover all {data
+      .profession.tracking_denominator} areas to reach 100% Exploring.
   </ProfessionHeader>
 
   <div

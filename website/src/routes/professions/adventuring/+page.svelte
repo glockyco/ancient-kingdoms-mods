@@ -310,10 +310,12 @@
     ]}
   >
     Each Adventurer quest awards gold, XP, one Adventure Essence and one rune.
-    Higher Adventuring lets you buy more items from vendors. For animal drops
-    see <a class="reference-link" href="/professions/hunter"> Hunter </a>. For
-    protection against bosses and elites see
-    <a class="reference-link" href="/professions/slayer">Slayer</a>.
+    Higher Adventuring unlocks more <a
+      class="reference-link"
+      href="#adventurer-vendor-unlocks"
+    >
+      vendor items
+    </a>.
   </ProfessionHeader>
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
   <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,778-779 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->

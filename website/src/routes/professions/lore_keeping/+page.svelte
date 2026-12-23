@@ -121,9 +121,9 @@
     iconBackgroundClass="bg-muted"
     sections={[]}
   >
-    Read {data.profession.tracking_denominator} different books on one character to
-    reach 100%. Each book grants its listed attributes once. The house library records
-    the title for your account.
+    Each book permanently raises your character's attributes the first time you
+    read it. Read all {data.profession.tracking_denominator} on one character to reach
+    100%. Your house library records each title for the whole account.
   </ProfessionHeader>
 
   <section id="books">

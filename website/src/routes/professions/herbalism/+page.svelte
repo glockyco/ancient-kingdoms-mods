@@ -157,14 +157,10 @@
       { id: "uses", label: "Uses" },
     ]}
   >
-    Tier I plants always yield something. At 10% Herbalism, you can attempt all
-    five tiers. Use the harvest in <a
-      class="reference-link"
-      href="/professions/alchemy"
-    >
-      Alchemy
+    Gather herbs for <a class="reference-link" href="/professions/alchemy">
+      potions
     </a>
-    and <a class="reference-link" href="/professions/cooking">Cooking</a>.
+    and <a class="reference-link" href="/professions/cooking">meals</a>.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Harvesting plants</h2>
@@ -172,11 +168,11 @@
     <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
       <GatheringStep title="Check the plant">
-        Wait for the plant to finish growing. You need inventory space and at
-        least a 10% success chance to try.
+        Choose a fully grown plant and leave room in your inventory. You need at
+        least a 10% chance to harvest it.
       </GatheringStep><GatheringStep title="Harvest">
-        The plant starts growing back as soon as you try to gather it, even if
-        the harvest fails.
+        Tier I harvests always succeed. At 10% Herbalism you can try all five
+        tiers. Even a failed harvest starts the regrowth timer.
       </GatheringStep>
     </GuideColumns>
     <!-- Source: server-scripts/RegionalEvents.cs:RecordGather — a plant gathered in the region during The Apothecaries' Call advances its goal. -->

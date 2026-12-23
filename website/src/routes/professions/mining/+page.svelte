@@ -113,24 +113,8 @@
     iconBackgroundClass="bg-amber-500/10"
     {sections}
   >
-    <!-- Source: server-scripts/Utils.cs:GetSuccessProbMining — tier V is 0.05 per
-         pickaxe quality plus 0.5 per skill plus the pickaxe's success bonus, so a
-         Draconium pickaxe alone gives 30% and full Mining adds the other 50 points. -->
-    <p>
-      Your pickaxe and Mining skill determine your chance of extracting ore. {#if topPickaxe}
-        With a Draconium pickaxe, your chance of mining Draconium rises from {miningSuccessPercent(
-          4,
-          topPickaxe.quality,
-          0,
-          topPickaxe.mining_success_bonus,
-        ).toFixed(0)}% at 0% skill to {miningSuccessPercent(
-          4,
-          topPickaxe.quality,
-          100,
-          topPickaxe.mining_success_bonus,
-        ).toFixed(0)}% at full skill.
-      {/if}
-    </p>
+    Mine ore for crafting. Each successful attempt also gives you a chance to
+    find a <a class="reference-link" href="#gems">gem</a>.
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
@@ -162,13 +146,8 @@
       <GatheringStep title="Collect the ore">
         <!-- Source: server-scripts/GatherItem.cs:408-430,469-480,572-579 — success depletes the node and can give ore and a separate random drop. -->
         <p>
-          Mining yields ore and a separate chance at a <a
-            href="#gems"
-            class="reference-link"
-          >
-            gem
-          </a>. Only a successful attempt depletes the node. A failure leaves it
-          ready.
+          You can try again if you fail. Only a successful attempt depletes the
+          node.
         </p>
       </GatheringStep>
     </GuideColumns>
@@ -186,8 +165,23 @@
       Pickaxes ({formatNumber(data.pickaxes.length)})
     </summary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      You need 40% Mining to use a Rusty Pickaxe on a Tier V node. A Draconium
-      Pickaxe works at any skill.
+      You need 40% Mining to use a Rusty Pickaxe on a Tier V node.
+      <!-- Source: server-scripts/Utils.cs:GetSuccessProbMining — tier V is 0.05 per
+         pickaxe quality plus 0.5 per skill plus the pickaxe's success bonus, so a
+         Draconium pickaxe alone gives 30% and full Mining adds the other 50 points. -->
+      {#if topPickaxe}
+        With a Draconium Pickaxe, your chance on the same node rises from {miningSuccessPercent(
+          4,
+          topPickaxe.quality,
+          0,
+          topPickaxe.mining_success_bonus,
+        ).toFixed(0)}% at 0% skill to {miningSuccessPercent(
+          4,
+          topPickaxe.quality,
+          100,
+          topPickaxe.mining_success_bonus,
+        ).toFixed(0)}% at full skill.
+      {/if}
     </p>
     <ScrollRegion label="Pickaxe sources" class="rounded-lg border">
       <table class="w-full text-sm">

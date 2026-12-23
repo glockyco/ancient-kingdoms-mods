@@ -144,8 +144,8 @@
       { id: "scribing-tables", label: "Tables" },
     ]}
   >
-    {data.profession.description} Higher mastery increases the rank of scaling spells.
-    Fixed spells always cast at rank 1.
+    Craft scrolls and cast spells from them. Some spells gain ranks as your
+    mastery rises. Others stay at rank 1.
   </ProfessionHeader>
   <section class="space-y-4" id="how-it-works">
     <h2 class="text-xl font-semibold text-foreground">Scribing and casting</h2>

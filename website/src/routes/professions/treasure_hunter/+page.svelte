@@ -101,8 +101,8 @@
       { id: "treasure-maps", label: "Clues" },
     ]}
   >
-    Each successful dig adds 0.5% Treasure Hunter. At full mastery, every relic
-    roll in a Buried Treasure Chest gains 10 percentage points (pp).
+    Follow treasure maps to dig up Buried Treasure Chests. Higher Treasure
+    Hunter skill improves your chances of finding relics inside.
   </ProfessionHeader>
   <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:12-15; server-scripts/Player.cs:12362-12379 — using a treasure map opens its dig-site clue image. -->
   <!-- Source: server-scripts/TreasureLocation.cs:13-18,31-37 — treasure locations require the matching map in inventory. -->
@@ -115,7 +115,8 @@
       <p>
         Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
           "shovel",
-        )} and one free inventory slot. A successful dig consumes the map.
+        )} and one free inventory slot. A successful dig consumes the map and adds
+        0.5% Treasure Hunter until you reach 100%.
       </p>
       <p>
         To open a {@render keyItem("buried_treasure_chest")}, leave {data.buriedChestRewardLimit}
@@ -139,6 +140,9 @@
       <CalculatorIcon class="h-5 w-5 text-cyan-500" />
       Relic Reward Calculator
     </h2>
+    <p class="text-sm text-muted-foreground">
+      At full mastery, each relic roll gains 10 percentage points (pp).
+    </p>
 
     <div class="grid rounded-xl border bg-muted/20 md:grid-cols-[2fr_3fr]">
       <label class="block space-y-3 p-5 lg:p-7">

@@ -397,8 +397,11 @@
       { id: "fish-uses", label: "Fish uses" },
     ]}
   >
-    Fishing skill improves your catch rate. A better rod lets you use
-    higher-tier spots sooner.
+    Catch fish for <a class="reference-link" href="/professions/cooking">
+      Cooking
+    </a>
+    and <a class="reference-link" href="/professions/alchemy">Alchemy</a>. A
+    better rod lets you fish at higher-tier spots sooner.
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">

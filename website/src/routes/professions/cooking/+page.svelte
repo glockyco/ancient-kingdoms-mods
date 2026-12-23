@@ -31,7 +31,8 @@
       { id: "locations", label: "Ovens" },
     ]}
   >
-    Tier I dishes never burn. At 30% Cooking, Tier II dishes are guaranteed too.
+    Cook meals and drinks for temporary bonuses. You can have one food buff and
+    one drink buff at a time.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Cooking at an oven</h2>
@@ -39,12 +40,13 @@
       <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
       <p>
         Leave room in your inventory for the finished dish. If it burns, you
-        lose all the ingredients.
+        lose all the ingredients. Tier I dishes never burn. Tier II dishes stop
+        burning at 30% Cooking.
       </p>
       <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
       <p>
-        You can have a food buff and a drink buff at the same time. Eating a
-        second dish in the same category replaces the first buff.
+        A second meal replaces your food buff. A second drink replaces your
+        drink buff.
       </p>
       <!-- Source: server-scripts/RegionalEvents.cs:RecordCooking,NearActivity; server-scripts/RegionalEventActivities.cs:IsCookingResult — a listed dish cooked at an oven in the requesting city advances its goal. -->
       <p>

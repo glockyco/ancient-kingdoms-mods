@@ -78,7 +78,7 @@
         quality={data.resource.reward_quality}
         tooltipHtml={data.resource.reward_tooltip_html}
         imageAvailable={data.resource.reward_visual_public_path}
-      />. Your Aether chance increases from 5% at 0 skill to 25% at 100.
+      />.
     </p>
   </ProfessionHeader>
 

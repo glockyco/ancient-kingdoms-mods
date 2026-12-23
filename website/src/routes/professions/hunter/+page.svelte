@@ -95,13 +95,8 @@
       { id: "targets", label: "Drops by location" },
     ]}
   >
-    Hunting increases the chance of getting Uncommon and Magic cuts of meat.
-    Common meat and hides get no bonus. For bosses and elites, see <a
-      class="reference-link"
-      href="/professions/slayer"
-    >
-      Slayer
-    </a>.
+    Hunting improves your chances of getting Uncommon and Magic cuts of meat
+    from animals. It has no effect on Common meat or hides.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Hunting credit</h2>
