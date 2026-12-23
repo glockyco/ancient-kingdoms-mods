@@ -14,6 +14,7 @@ export async function checkCraftedLinks(page) {
       ],
     ],
     ["advisor_robe", null, ["advisor_robe"]],
+    ["scepter_of_the_last_oracle", null, ["scepter_of_the_last_oracle"]],
     ["pack_100_arrows", null, ["pack_100_arrows"]],
   ]) {
     await page.goto("/items/" + item);
@@ -30,6 +31,22 @@ export async function checkCraftedLinks(page) {
       await header.evaluate((node) => node.scrollWidth <= node.clientWidth),
       item,
     );
+    if (item === "scepter_of_the_last_oracle") {
+      const tooltip = await page
+        .locator("main .tooltip-content")
+        .first()
+        .boundingBox();
+      const recipe = await page
+        .getByRole("heading", { name: "Crafted from Recipe" })
+        .boundingBox();
+      assert.ok(tooltip && recipe);
+      if (page.viewportSize().width >= 1024) {
+        assert.ok(recipe.x >= tooltip.x + tooltip.width);
+        assert.ok(recipe.y < tooltip.y + tooltip.height);
+      } else {
+        assert.ok(recipe.y >= tooltip.y + tooltip.height);
+      }
+    }
     for (const id of recipes)
       assert.ok(
         await page.locator('a[href$="/recipes/' + id + '"]').count(),

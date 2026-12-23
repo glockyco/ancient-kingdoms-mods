@@ -823,6 +823,14 @@
       ? computed.usedInRecipes[0]
       : null,
   );
+  const hasCraftingRecipe = $derived(
+    computed.craftedFrom.length > 0 && !data.item.taught_by_recipe_id,
+  );
+  const recipeBesideTooltip = $derived(
+    hasCraftingRecipe &&
+      !!data.item.tooltip_html &&
+      (data.item.item_type === "weapon" || data.item.item_type === "equipment"),
+  );
   const singleDrop = $derived(computed.droppedBy.length === 1);
   const hasOffers = $derived(
     computed.soldBy.length === 1 ||
@@ -2091,6 +2099,57 @@
       </section>
     {/if}
   {/snippet}
+  {#snippet craftingRecipe()}
+    <Card.Root class="@container bg-muted/30">
+      <Card.Header>
+        <Card.Title level={2}>Crafted from Recipe</Card.Title>
+      </Card.Header>
+      <Card.Content>
+        <dl class="space-y-4">
+          <!-- Each fact takes the card's width, so names do not wrap in a third of it. An item with several recipes, such as a Venom arrow with either poison reagent, lists each. -->
+          {#each computed.craftedFrom as recipe, index (recipe.variant_id ?? recipe.recipe_id)}
+            <div class="space-y-1">
+              <dt class={styles.label}>{index === 0 ? "Materials" : "Or"}</dt>
+              <dd>
+                {@render materialList(recipe.materials)}
+                {#if computed.craftedFrom.length > 1}
+                  <a
+                    href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
+                    class="mt-1 block text-sm {styles.link}"
+                  >
+                    View the Recipe
+                  </a>
+                {/if}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+        {#if computed.craftedFrom[0].required_quest}
+          {@const gate = computed.craftedFrom[0].required_quest}
+          <p class="mt-3">
+            Requires completing
+            {#if gate.withheld}
+              <span class="text-muted-foreground">{gate.name}</span>.
+            {:else}
+              <a href="/quests/{gate.id}" class={styles.link}>{gate.name}</a>.
+            {/if}
+          </p>
+        {/if}
+        {#if computed.craftedFrom.length === 1}
+          <a
+            href={resolve("/recipes/[id]", {
+              id: computed.craftedFrom[0].recipe_id,
+            })}
+            class="mt-4 inline-block text-sm {styles.link}"
+          >
+            View the Recipe
+          </a>
+        {/if}
+        {@render cookingRequests("dish")}
+      </Card.Content>
+    </Card.Root>
+  {/snippet}
+
   {#snippet gameTooltip()}
     {#if data.item.tooltip_html}
       <div class="min-w-0 space-y-3">
@@ -2391,6 +2450,7 @@
       {@render gameTooltip()}
       <div class="min-w-0 space-y-6">
         {@render itemFacts()}
+        {#if recipeBesideTooltip}{@render craftingRecipe()}{/if}
         {#if singleDrop && !hasOffers}{@render sourceOptions()}{/if}
       </div>
     {/if}
@@ -3100,56 +3160,8 @@
       urlKey="item-{data.item.id}-treasure-maps"
     />
   {/if}
-  <!-- Crafted From (exclude alchemy items which have their own "Crafted by" section) -->
-  {#if computed.craftedFrom && computed.craftedFrom.length > 0 && !data.item.taught_by_recipe_id}
-    <Card.Root class="@container bg-muted/30">
-      <Card.Header>
-        <Card.Title level={2}>Crafted from Recipe</Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <dl class={styles.factList}>
-          <!-- Each fact takes the card's width, so names do not wrap in a third of it. An item with several recipes, such as a Venom arrow with either poison reagent, lists each. -->
-          {#each computed.craftedFrom as recipe, index (recipe.variant_id ?? recipe.recipe_id)}
-            <div class="{styles.fact} @2xl:col-span-3">
-              <dt class={styles.label}>{index === 0 ? "Materials" : "Or"}</dt>
-              <dd>
-                {@render materialList(recipe.materials)}
-                {#if computed.craftedFrom.length > 1}
-                  <a
-                    href={resolve("/recipes/[id]", { id: recipe.recipe_id })}
-                    class="mt-1 block text-sm {styles.link}"
-                  >
-                    View the Recipe
-                  </a>
-                {/if}
-              </dd>
-            </div>
-          {/each}
-        </dl>
-        {#if computed.craftedFrom[0].required_quest}
-          {@const gate = computed.craftedFrom[0].required_quest}
-          <p class="mt-3">
-            Requires completing
-            {#if gate.withheld}
-              <span class="text-muted-foreground">{gate.name}</span>.
-            {:else}
-              <a href="/quests/{gate.id}" class={styles.link}>{gate.name}</a>.
-            {/if}
-          </p>
-        {/if}
-        {#if computed.craftedFrom.length === 1}
-          <a
-            href={resolve("/recipes/[id]", {
-              id: computed.craftedFrom[0].recipe_id,
-            })}
-            class="mt-4 inline-block text-sm {styles.link}"
-          >
-            View the Recipe
-          </a>
-        {/if}
-        {@render cookingRequests("dish")}
-      </Card.Content>
-    </Card.Root>
+  {#if hasCraftingRecipe && !recipeBesideTooltip}
+    {@render craftingRecipe()}
   {/if}
   {#if data.redactedRecipes.result > 0 && !computed.craftedFrom?.length}
     <Card.Root class="@container bg-muted/30">
