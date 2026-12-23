@@ -29,26 +29,20 @@
 
   let { data } = $props();
 
-  const payoff: Record<string, string> = {
-    adventuring: "Complete Adventurer quests to unlock guild purchases.",
-    alchemy: "At 30% Alchemy, Tier II potions always succeed.",
-    cooking:
-      "Tier I dishes never burn. Tier II dishes are safe at 30% Cooking.",
-    exploring:
-      "Earn XP on your first visit to each area. Mastery gives no stat bonus.",
-    fishing: "A better rod lets you fish at harder spots sooner.",
-    herbalism: "At 10% Herbalism, you can gather plants from all five tiers.",
-    hunter:
-      "Hunting improves the odds of above-Normal drops from hunt targets.",
-    lore_keeping:
-      "Each new book raises your attributes once. Mastery adds no extra bonus.",
-    mining: "A better pickaxe improves your odds of mining higher-tier ore.",
-    radiant_seeker:
-      "Raise your chance of finding Radiant Aether from 5% to 25%.",
-    scroll_mastery: "Cast higher ranks of scaling spells from scrolls.",
-    slayer: "Take up to 10% less damage from bosses and elites.",
-    treasure_hunter:
-      "Each successful dig improves your relic odds in Buried Treasure Chests.",
+  const descriptions: Record<string, string> = {
+    fishing: "Catch fish for cooking and alchemy.",
+    herbalism: "Gather herbs for potions and meals.",
+    mining: "Mine ore and gems for crafting.",
+    radiant_seeker: "Gather Radiant Aether for combat.",
+    alchemy: "Brew potions that restore health, mana or rage.",
+    cooking: "Prepare meals that grant temporary buffs.",
+    scroll_mastery: "Scribe scrolls to cast spells at higher ranks.",
+    adventuring: "Complete guild quests for gold, XP and class rewards.",
+    hunter: "Hunt animals for a better chance at higher-quality loot.",
+    slayer: "Defeat bosses and elites to take less damage from them.",
+    exploring: "Earn XP by discovering cities, wilderness areas and dungeons.",
+    lore_keeping: "Read books to permanently raise your attributes.",
+    treasure_hunter: "Dig up buried treasure and search chests for relics.",
   };
   const collectionNode = $derived(
     buildCollectionPage({
@@ -241,7 +235,7 @@
                 class="h-full flex flex-col justify-between transition-colors hover:bg-muted/50 bg-muted/30"
               >
                 <Card.Header>
-                  <div class="flex items-center gap-3">
+                  <div class="flex items-start gap-3">
                     <div
                       class="inline-flex p-2 rounded-lg {iconConfig.bgColor}"
                     >
@@ -256,7 +250,7 @@
                         {profession.name}
                       </Card.Title>
                       <Card.Description>
-                        {payoff[profession.id] ?? profession.description}
+                        {descriptions[profession.id] ?? profession.description}
                       </Card.Description>
                     </div>
                   </div>
