@@ -40,6 +40,22 @@ export async function checkCraftedLinks(page) {
         .getByRole("heading", { name: "Crafted from Recipe" })
         .boundingBox();
       assert.ok(tooltip && recipe);
+      const material = page
+        .locator('main a[href$="/items/unpowered_scepter_of_the_last_oracle"]')
+        .first();
+      assert.ok(
+        await material.evaluate((link) => {
+          const row = link.closest("li");
+          const amount = row.lastElementChild.getBoundingClientRect();
+          const name = link.getBoundingClientRect();
+          return (
+            row.scrollWidth <= row.clientWidth &&
+            amount.left >= name.right &&
+            amount.top < name.bottom &&
+            amount.bottom > name.top
+          );
+        }),
+      );
       if (page.viewportSize().width >= 1024) {
         assert.ok(recipe.x >= tooltip.x + tooltip.width);
         assert.ok(recipe.y < tooltip.y + tooltip.height);

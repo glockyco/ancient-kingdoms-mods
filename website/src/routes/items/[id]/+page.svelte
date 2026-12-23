@@ -1043,9 +1043,9 @@
   materials: readonly { item_id: string; item_name: string; amount: number }[],
 )}
   <!-- An inline grid keeps every icon in one column while the list as a whole sits at the fact row's right edge. -->
-  <ul class="inline-grid justify-items-start gap-y-1 text-left">
+  <ul class="inline-grid max-w-full gap-y-1 text-left">
     {#each materials as material (material.item_id)}
-      <li class="flex flex-wrap items-center gap-x-1.5">
+      <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
         {@render itemReference(material.item_id, material.item_name)}
         <span class="tabular-nums text-muted-foreground">
           ×{formatNumber(material.amount)}
