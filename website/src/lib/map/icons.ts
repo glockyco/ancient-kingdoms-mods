@@ -1,6 +1,7 @@
 /**
  * Generate icon atlas from Lucide icons for deck.gl IconLayer.
  * Creates colored circle backgrounds with white icons overlaid.
+ * Map markers use these glyphs, not game art.
  */
 
 import {

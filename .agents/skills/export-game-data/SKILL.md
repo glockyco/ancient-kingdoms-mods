@@ -16,6 +16,12 @@ Absence follows each field's contract: `null` for a missing reference, `""` for 
 declared default only where the contract defines one. Any other missing value fails the export. The
 JSON writer omits a `null` property unless the model sets `NullValueHandling.Include`.
 
+An exported value describes the game, not the session that read it. It must not depend on the
+exporting character, its progress, the client language, where an actor stands or when the export runs,
+so a difference between two exports of one build is an export defect. When `Awake` or `Start` assigns
+one of two fields that hold a value, read the other one. If only the overwritten field exists, fail
+the export and name the field.
+
 Document a derived value, such as zone containment, at its exporter. JSON property names are
 snake_case, and a path inside an output, such as an image path, is relative to the session directory.
 

@@ -66,6 +66,7 @@ export interface MethodRow {
   readonly rule_id: string;
   readonly setup_method_id: string | null;
   readonly rooted: number;
+  /** The level at which a source is practical, for sorting and display. Real gates are in the method's requirements. */
   readonly source_level_hint: number | null;
 }
 export type Delivery =

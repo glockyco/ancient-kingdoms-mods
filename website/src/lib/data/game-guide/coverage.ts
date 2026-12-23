@@ -4,7 +4,8 @@
  * `reviewedBodySha256` is the SHA-256 of the English article body that the
  * mapped section was last checked against. When a game update edits an
  * article, `coverage.db.test.ts` names it; review the section, then record the
- * new digest.
+ * new digest. A section explains the topic in the compendium's own words, and
+ * where the article and the game code disagree, it states what the code does.
  */
 export interface GuideCoverage {
   readonly href: string;

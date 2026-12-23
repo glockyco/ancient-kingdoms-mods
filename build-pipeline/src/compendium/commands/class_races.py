@@ -1,4 +1,8 @@
-"""Verify the published class and race pairing against the decompiled snapshot."""
+"""Verify the published class and race pairing against the decompiled snapshot.
+
+The build does not run this check, because server-scripts/ is not tracked. It reports
+differences and never edits classes.json, which holds what nothing derives.
+"""
 
 from __future__ import annotations
 

@@ -6,7 +6,7 @@ DataExporter writes each export into a session of its own:
 - Only then does it move the directory to `sessions/<id>/` and point `active-session.json` at it. A failed run changes neither, and its staging directory stays for diagnosis.
 - After a successful run, the export keeps the new session and the one it replaced, and deletes older sessions and staging directories.
 
-The pipeline reads only the session that `active-session.json` names, after checking every file against its manifest. `openspec/specs/game-data-export/spec.md` and `openspec/specs/compendium-build/spec.md` hold the rules.
+The pipeline reads only the session that `active-session.json` names, after checking every file against its manifest. The [export-game-data skill](../.agents/skills/export-game-data/SKILL.md) holds the data contract.
 
 `screenshots/` holds the map screenshots and zone shots. Separate jobs capture them, so they sit outside sessions.
 

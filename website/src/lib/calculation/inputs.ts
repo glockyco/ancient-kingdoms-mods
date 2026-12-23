@@ -6,7 +6,9 @@ import { STATS, type StatId } from "#lib/generated/stat-vocabulary.ts";
  * Inputs every calculation shares. A remembered input describes the reader's
  * character, so its key must mean the same value on every page: the number the
  * game's character window shows. Defaults are round numbers that keep the
- * arithmetic easy to follow, not typical values for any level.
+ * arithmetic easy to follow, not typical values for any level. Offer a virtue
+ * blessing as an input only when no other input already includes it: Armor Class
+ * from the character window includes Humility.
  */
 
 function characterStat(

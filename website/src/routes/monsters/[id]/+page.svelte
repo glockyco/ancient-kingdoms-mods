@@ -1028,7 +1028,7 @@
           <div class="space-y-2">
             {#each data.spawns.summon as summon (summon.zone_id)}
               <div class="bg-muted/30 rounded-md border p-3">
-                <!-- Source: server-scripts/SummonMonster.cs:Update; one living guard holds the monster back, as observed in openspec/changes/add-pocket-compendium/observations.md. Every guard name in the data takes a plural "s". -->
+                <!-- Source: server-scripts/SummonMonster.cs:Update; one living guard holds the monster back, as observed in openspec/changes/archive/2026-11-02-add-pocket-compendium/observations.md. Every guard name in the data takes a plural "s". -->
                 <span>
                   This monster spawns only while {summon.kill_count > 1
                     ? `all ${formatNumber(summon.kill_count)} `

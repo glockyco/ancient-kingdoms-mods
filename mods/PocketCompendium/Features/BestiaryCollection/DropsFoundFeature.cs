@@ -150,7 +150,7 @@ public sealed class DropsFoundFeature : Feature
     }
 }
 
-/// <summary>A tile's bar along its top edge and its hover, clear of the countdown at the bottom.</summary>
+/// <summary>A tile's bar along its top edge and its hover, clear of the countdown at the bottom. Tiles carry no state icons, such as the boss list's dice.</summary>
 internal sealed class TileMark
 {
     private static readonly Color Track = new(0f, 0f, 0f, 0.7f);

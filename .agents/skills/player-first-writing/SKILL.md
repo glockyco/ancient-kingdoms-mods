@@ -1,33 +1,47 @@
 ---
 name: player-first-writing
-description: Write or review player-facing Ancient Kingdoms guides, calculator results, tables, generated descriptions, search and map summaries, tooltips, mod help and defect notes. Use whenever wording or data changes what players see or infer.
+description: The wording decisions for player-facing Ancient Kingdoms text. Read before writing or reviewing guides, labels, tables, generated descriptions, search and map text, tooltips, mod help, changelogs and defect notes.
 ---
 
 # Player-first writing
 
-Apply [reader-facing copy](../../../openspec/specs/reader-facing-copy/spec.md). Keep this review proportional to the decision.
+These decisions hold on the website and in Pocket Compendium. Before you replace reviewed copy, read the commit that last changed it. When a fact changes, update the overview card, the guide, the linked detail and the generated descriptions that state it.
 
-## Find the question
+## Labels
 
-Open the page where the decision happens. Finish "I need to know whether..." in the player's words. Read the heading, nearby values and links together. If the answer is already visible, remove the duplicate. If a reader still has to do arithmetic or open six pages to choose a target, consider changing the comparison itself.
+- Website labels and titles use title-style capitalization: column headers, field labels, headings, standalone links, buttons, tabs, filters, chips and calculation steps. Articles, coordinating conjunctions, "as", "to" before a verb and prepositions of up to four letters are lowercase unless they come first or last, as in "Heal on Hit" and "Skill Gain Chance After Gathering". Running prose uses sentence case.
+- Game names and quoted game text keep the game's spelling, such as "Earring of Awakened light". Don't add "set" to an armor set whose name already ends in it.
+- One value has one label everywhere: "Req. Level", "Rec. Level", "Min. Level", "Max. Level", "Drop Chance", "Maximum Hit Points". A sentence or formula that names a label writes it as the label shows it.
+- A label says what its value is, so that no footnote has to explain a column. Never show an internal identifier, also not in an accessible name.
 
-Before replacing reviewed copy, check the last change and relevant review notes. Compare the overview card with its guide. Both should identify the activity and the payoff. Keep examples and thresholds beside the action or calculation unless they change whether a player should try it. Use straight quotes and apostrophes in authored text.
+## Numbers
 
-## Check the answer
+- Keep maximum pools, healing and regeneration apart. "+100 Maximum Hit Points" must not read as a heal.
+- Show the seconds of a duration. 90 seconds is not "1 minute" or "1.5 minutes".
+- Give a derived number only when the player lacks an input for it, such as the 30 real minutes in every hour that a 20:00 to 08:00 game-time window lasts. Don't turn a 20% chance into kills per token.
+- Write a multiplier or a rate per point as a percentage, such as "0.4% per point". A whole multiple above 10 may read "× 20". Distances are in yd.
+- Write "adds 0.05% Accuracy", not "raises the chance by 0.05%", which can read as a relative change. Use "percentage points" only where the same passage also has a relative change.
+- Don't publish a best or fastest route or an effort per rank. The compendium doesn't keep such rankings current.
+- A companion's ranks start at 1, so an example never uses rank 0. A resistance or cleanse line keeps its rate, the Accuracy interaction and the limits.
 
-- Trace the result through the current game rule, exported data and shared calculation. Check who qualifies, when payment happens and what failure costs. Keep quoted names and tooltips intact. Follow the source citation and redaction rules.
-- Compare a reachable baseline and one changed input. Check an unaffected case and any cap or threshold that changes the recommendation. Inspect different zones, ranks and variants before merging rows. Keep independent drops separate from mutually exclusive choices.
-- Identify the unit and event. A 10% chance rising to 20% gains 10 percentage points. A chance per successful harvest needs the harvest odds before it can become a chance per attempt. A chance to gain skill says nothing about the amount gained.
-- Use the existing data and calculation for changing values. Test a fixed example against a known case. If the result cannot be established, say which part is unknown or omit the unsupported claim. Never infer merchant delivery from a crafting test.
+## Words
 
-## Put the answer where it matters
+- Monsters are "discovered", not "met". Use the game's effect terms, such as "summons". Compact skill summaries write "dmg" and "max hp". An augment mark's frame shows quality, not size.
+- One thought per sentence. A hover states its rule once and doesn't repeat what its row shows.
 
-Lead with the action or outcome. Name any loss or restriction before the player commits. For example, "If the dish burns, you lose all the ingredients." Use a short label for a self-explanatory value, comparable rows for alternatives and a control only when the input changes the choice. Link to the relevant location or calculation when that is the next step.
+## Placement
 
-Keep exact mechanics available. Put supporting formulas or reproduction steps behind a named disclosure or report link when they interrupt the answer. Keep essential information available without hovering. Remove patch history, generic encouragement and directions that restate the interface.
+- State a rule that wastes a resource or time beside the choice, as in "If the dish burns, you lose all the ingredients."
+- Lead with the page's subject. Achievement links are sidenotes, and invasion information follows an entity's own content.
+- Link to the map instead of showing coordinates, because the game doesn't show them.
+- Group equal sources, but keep differences in zone, chance or condition visible.
 
-## Read the result as a player
+## Pocket Compendium, READMEs and changelogs
 
-Check the default view and the changed result against the evidence. Follow the related item, monster, map or guide link and check that a different assumption is labelled. Inspect generated summaries and accessible names if they share the fact. For interactive changes, check reset, keyboard and touch, initial HTML, wide desktop and narrow screens, dark first and light as well. Record the decision tested and any remaining limits in the review.
+- A setting's help fits on one line. An example card starts with "Example:" and says what it shows, as in "Example: notices show here".
+- A feature list gives each feature one sentence and a picture, without a line of facts.
+- A changelog has one short line per change that names what players see or can do. Small visual adjustments and recovery paths get no line of their own.
 
-Compare actual screenshots beside sibling pages. Check a short and a long name, the narrowest supported width and a wide desktop. Look for split words, detached counts, missing spaces around links, and empty columns beside tall tooltips. A page can pass a width check with all of these problems.
+## New explanations
+
+A person chooses new explanations from two to four options shown in place, which start from how large game wikis or popular mods handle the same thing.

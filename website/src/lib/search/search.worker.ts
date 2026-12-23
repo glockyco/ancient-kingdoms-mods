@@ -11,7 +11,8 @@ import {
 /**
  * Loads and queries the search index off the main thread. Parsing the index
  * took a 134 ms long task on a 4x throttled CPU, which froze typing in the
- * palette on its first search.
+ * palette on its first search. Keep the 95th percentile query time at or below
+ * 50 ms once the index has loaded, measured in a browser on a production build.
  */
 
 export type SearchWorkerRequest =

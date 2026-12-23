@@ -11,6 +11,8 @@ export function distinctSubzoneName(
     : subZoneName;
 }
 
+// The locale is fixed so that prerendered and browser-rendered numbers match for
+// every visitor.
 // Building a number format costs far more than using one, and a page formats
 // thousands of numbers, so each set of options keeps its format.
 const numberFormats = new Map<string, Intl.NumberFormat>();

@@ -24,7 +24,7 @@ dotnet run --project build-tool deploy        # copies the built mods into the g
 
 Close the game before `deploy-host` and `deploy`.
 
-Git ignores the local state: `Local.props` and `config.toml`, the exports in `exported-data/` (all but `README.md` and `static_data.json`), `.decompiled/` with its `server-scripts` symlink, `website/data/`, and the generated `images/`, `tiles/`, and `mods/` in `website/static/`. It exists only in the primary checkout, so work there rather than in a worktree.
+Git ignores the local state: `Local.props` and `config.toml`, the exports in `exported-data/` (all but `README.md`), `.decompiled/` with its `server-scripts` symlink, `website/data/`, and the generated `images/`, `tiles/`, and `mods/` in `website/static/`. It exists only in the primary checkout, so work there rather than in a worktree.
 
 ## Workflows
 
@@ -96,7 +96,7 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 
 ## Making changes
 
-- Plan a behaviour change as an OpenSpec change under [`openspec/changes`](openspec/changes/). [`openspec/specs`](openspec/specs/) holds the current requirements. A change record states each decision and the evidence behind it, never who made, approved or rejected it.
+- Plan larger work as an OpenSpec change under [`openspec/changes`](openspec/changes/), with a proposal and tasks. Behavior that must keep working belongs in a test, and a reason that a maintainer needs in a comment beside the code. A change record states each decision and the evidence behind it, never who made, approved or rejected it.
 - Commit messages follow Conventional Commits, and commitlint checks them. A message explains the change on its own. It names no OpenSpec task or decision numbers, because those are neither unique nor permanent, and no person who asked for or approved the change, because that is not why the change exists.
 - Put each new fact in the document that owns it. The [project-documentation skill](.agents/skills/project-documentation/SKILL.md) says which one.
 - Keep the invariants in [ARCHITECTURE.md](ARCHITECTURE.md#invariants).
@@ -114,7 +114,7 @@ Research notes, captures, mood boards, scratch scripts and save copies live in `
 ```
 
 - Each folder under `changes/` and `research/` starts with a `README.md` that names the question it answers and when it can be deleted.
-- Conclusions go into the change's design, a spec, or a commit message. Tracked files never link into `.local/`, because nobody else has it.
+- Conclusions go into the change's proposal or design, a comment beside the code, or a commit message. Tracked files never link into `.local/`, because nobody else has it.
 - A change's folder is deleted once the change is archived. A research folder moves into a change's folder, or is deleted once its conclusions are recorded.
 - `pnpm local:status` lists the folders with their size and newest file. It flags folders without a `README.md` and change folders whose change is archived or missing. It deletes nothing.
 
@@ -136,7 +136,6 @@ pnpm check:citations                         # needs server-scripts
 pnpm check:redactions                        # needs the full export
 pnpm check:clean                             # the build-pipeline CI gates on a clean checkout of HEAD
 pnpm build
-nix build --no-link ".#checks.$(nix eval --raw --impure --expr builtins.currentSystem).openspec"
 ```
 
 `pnpm check:docs` checks the documentation: links, anchors, repository paths, and named commands resolve, every mod has a README, and the front page stays within its budget and lists exactly the published downloads. Mechanics verification covers calculated quantities, eligibility and state transitions, with browser checks for the rendered explanation. Literal prose snapshots are not a correctness gate because wording changes do not establish changed game behavior.

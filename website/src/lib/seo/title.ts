@@ -5,7 +5,10 @@ export interface DetailTitleContext {
   className?: string | null;
 }
 
-/** Context uses loaded display names, never IDs, coordinates or ordinals. */
+/**
+ * Context uses loaded display names, never IDs, coordinates or ordinals. Aim for 60 characters and at
+ * most 70. Shorten or drop context to get there, but never cut the name, invent a level or drop the brand.
+ */
 export function detailTitle(
   name: string,
   context: DetailTitleContext = {},

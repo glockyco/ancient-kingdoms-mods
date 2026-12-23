@@ -104,8 +104,8 @@ internal static class SkillCardText
     public static string Line(MonsterSkillFacts skill, string skillName, string monsterName) => skillName + ": " + Sentence(skill, monsterName);
 
     /// <summary>
-    /// The summary's threats in the order and words of the approved drafts, such as Nyxarion's
-    /// "Summons you, breath in front, fear, knockback and stuns".
+    /// The summary's threats in a fixed order, such as Nyxarion's "Summons you, breath in front, fear,
+    /// knockback and stuns". Reach and numbers stay on the cards. Cast bars are left out.
     /// </summary>
     public static string Threats(MonsterSkillSummary summary)
     {

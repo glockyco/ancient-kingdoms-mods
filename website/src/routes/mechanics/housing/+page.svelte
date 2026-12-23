@@ -16,6 +16,8 @@
     data.furniture.filter((piece) => roles.includes(piece.role));
 </script>
 
+<!-- One table per use, with the use explained once above it. A single table with
+     a use column repeats the use on every row and doesn't fit a phone. -->
 {#snippet furnitureTable(pieces: typeof data.furniture, showSlots = false)}
   <div class="overflow-x-auto">
     <table class="w-full border-collapse text-sm">

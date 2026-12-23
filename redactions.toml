@@ -4,7 +4,8 @@
 # recipe's result out of the crafting journal (UIJournal.cs). There is no
 # configuration to switch this off. A published entry that still needs one of
 # these items, such as a quest objective or a drop, shows a redacted placeholder
-# instead of the item.
+# instead of the item. Game text stays as the game wrote it, also when a quest or
+# a recipe note names or explains redacted content.
 
 # Items whose recipes are left out. The item stays published and every recipe
 # that makes it is removed. The item's page and the pages of the recipe's
@@ -76,10 +77,9 @@ ids = [
 # rune_words is as revealing as solution_order. An empty list publishes no row of
 # the family. A family without an entry, or a field the compendium does not know,
 # fails the build, and no key grants permission by default. Both families stay
-# closed until the developer's answer on which fields may be published is
-# recorded in the OpenSpec change. A spoiler control does not change what is
-# permitted, because it hides nothing in the page data. Change a list only with
-# that recorded answer, then sync the ledger.
+# closed. Ask the game's developer before permitting a field, then sync the
+# ledger. A spoiler control does not change what is permitted, because it hides
+# nothing in the page data.
 [challenges.riddles]
 permitted_fields = []
 

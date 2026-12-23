@@ -22,6 +22,8 @@
   let reserve = $state(false);
   let owned = $state<Record<string, number | undefined>>({});
   import { afterNavigate, snapshot } from "$app/navigation";
+  // Owned counts stay in the history snapshot, not the URL, so a shared link
+  // does not carry a player's inventory.
   snapshot({
     id: "recipe-budget",
     capture: () => ({

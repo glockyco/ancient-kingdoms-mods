@@ -17,6 +17,9 @@
    * The `reference` variant is an atomic icon-and-label unit for structured
    * flex, grid, and table layouts. A parent containing a reference alongside
    * other content remains responsible for aligning that complete composition.
+   * Use `reference` when the entity is the subject of a row, list entry or fact.
+   * Keep `text` in sentences, prices, "+N more" links, lines that name several
+   * monsters and map popups.
    *
    * `imageAvailable` is deliberately nullable: callers can pass the raw
    * `visual_public_path` LEFT JOIN sentinel and the component will not build an

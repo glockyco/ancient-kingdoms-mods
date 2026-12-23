@@ -4,6 +4,7 @@
  * so a page registered here appears in each.
  */
 export interface MechanicsPage {
+  /** The page's visible heading. Page names use "and". Group and card names may use "&". */
   readonly title: string;
   readonly href: string;
   readonly description: string;

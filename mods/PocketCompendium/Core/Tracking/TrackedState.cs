@@ -1,6 +1,6 @@
 namespace PocketCompendium.Core.Tracking;
 
-/// <summary>The one named state of a tracked monster, from the respawn-tracking spec.</summary>
+/// <summary>The one named state of a tracked monster.</summary>
 public enum SpawnState
 {
     /// <summary>Alive and spawned.</summary>
