@@ -79,6 +79,15 @@ export interface ZoneConnection {
   id: string;
   name: string;
   is_dungeon: boolean;
+  level_min: number | null;
+  level_max: number | null;
+}
+
+/** The zone's picture from the game. */
+export interface ZonePicture {
+  public_path: string;
+  width: number;
+  height: number;
 }
 
 /**
@@ -194,6 +203,7 @@ export interface ZoneDetailData {
   traps: ZoneTrap[];
   altars: ZoneAltar[];
   connectedZones: ZoneConnection[];
+  picture: ZonePicture | null;
   subZones: ZoneSubZone[];
   renewalSage: ZoneRenewalSage | null;
   /** The events the zone hosts, when it is a regional event region. */
