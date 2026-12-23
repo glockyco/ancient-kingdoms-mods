@@ -385,10 +385,11 @@
         </dl>
       </GatheringStep>
       <GatheringStep title="Check your catch">
-        A successful spot roll awards XP and can raise Fishing until you pass
-        the tier’s skill limit. The game then picks a fish at random. Its catch
-        chance gains half your Fishing percentage plus two percentage points per
-        Fisherman piece. If it escapes, you may get a <a
+        A successful cast earns XP even if the fish escapes. It can also raise
+        Fishing until you pass the tier’s skill limit. You hook a random fish
+        from that spot. Every 10% Fishing adds 5 percentage points to your
+        chance of landing it. Each Fisherman costume piece adds another 2. If it
+        escapes, you may get a <a
           class="reference-link"
           href="#fishing-fallback-pools"
         >
@@ -411,9 +412,9 @@
     </div>
 
     <p class="text-sm text-muted-foreground">
-      Odds assume you click in time. Compare all {formatNumber(
-        data.stats.spot_count,
-      )} spots with your chosen rod.
+      Compare all {formatNumber(data.stats.spot_count)} spots with your chosen rod.
+      The odds assume you click in time. Spot success means you hook a fish. Check
+      the catch chances below to see what you’ll bring home.
     </p>
     {#if selectedSpot}
       <ProfessionCalculator
@@ -535,14 +536,16 @@
           >
             <div class="min-w-0">
               <div class="text-sm text-muted-foreground">
-                XP per successful roll
+                XP per successful cast
               </div>
               <div class="text-lg font-semibold tabular-nums">
                 {formatNumber(fishingExperienceForTier(selectedSpot.level))}
               </div>
             </div>
             <div class="min-w-0">
-              <div class="text-sm text-muted-foreground">Skill per gain</div>
+              <div class="text-sm text-muted-foreground">
+                Amount per skill gain
+              </div>
               <div class="text-lg font-semibold tabular-nums">
                 {#if !selectedSpotSuccessChance}<span class="text-base">
                     Below the spot minimum
@@ -743,9 +746,9 @@
       Fishing Spots ({formatNumber(data.spots.length)})
     </summary>
     <p class="mt-2 text-sm text-muted-foreground">
-      Each percentage is the base chance to catch that fish once selected. Use
-      the <a href="#calculator" class="reference-link">calculator</a> for odds per
-      timed cast.
+      These are your base chances of landing each fish after you hook it. Use
+      the <a href="#calculator" class="reference-link">calculator</a> for your chances
+      per cast.
     </p>
 
     <div class="mt-4 overflow-hidden rounded-lg border">

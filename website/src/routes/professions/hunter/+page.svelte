@@ -67,7 +67,7 @@
     iconClass="text-amber-700 dark:text-amber-300"
     iconBackgroundClass="bg-muted"
     sections={[
-      { id: "how-it-works", label: "Discovery" },
+      { id: "how-it-works", label: "Hunting credit" },
       { id: "calculator", label: "Calculator" },
       { id: "targets", label: "Targets" },
     ]}
@@ -91,9 +91,9 @@
       </p>
       <!-- Source: server-scripts/Monster.cs:3313,3381-3386 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
       <p>
-        Every 10% Hunting adds 5 percentage points to each eligible cut’s drop
-        chance. At 20% Hunting, a panther’s chance to drop Panther Loin rises
-        from 10% to 20%, while Panther Hide stays at 4%.
+        Every 10% Hunting adds 5 percentage points (pp) to each eligible cut’s
+        drop chance. At 20% Hunting, a panther’s chance to drop Panther Loin
+        rises from 10% to 20%, while Panther Hide stays at 4%.
       </p>
       <!-- Source: server-scripts/RegionalEvents.cs:RecordHuntKill,AddHunter — a requested animal killed during A Regional Hunt advances its goal for each player who helped. -->
       <p>
@@ -139,14 +139,14 @@
         </label>
         <!-- Source: server-scripts/Database.cs:CharacterCreate -->
         <p class="text-sm leading-relaxed text-muted-foreground">
-          Dark Elves start at 5% Hunting. Other races start at 0%. Higher target
-          levels increase the amount gained on a successful roll.
+          Dark Elves start at 5% Hunting. Other races start at 0%. When you gain
+          Hunting skill, higher-level animals give a larger increase.
         </p>
       {/snippet}
       <CalculatorResults
         label="Meat drop bonus"
         value={"+" + Number((bonus(skillLevel) * 100).toFixed(1)) + " pp"}
-        secondaryLabel="Skill gain per kill"
+        secondaryLabel="Chance to gain skill per kill"
         secondaryValue={Number(getSkillGainChance().toFixed(1)) + "%"}
       />
       <MasteryCurve
@@ -158,11 +158,11 @@
         yTicks={[0, 0.125, 0.25, 0.375, 0.5]}
       />
       <p class="mt-4 text-sm leading-relaxed" aria-live="polite">
-        {#if skillLevel === 100}Hunting is at the cap.{:else}A successful skill
-          roll at level {monsterLevel} adds {formatRange(
+        {#if skillLevel === 100}Hunting is at the cap.{:else}A level {monsterLevel}
+          animal can raise your Hunting by {formatRange(
             getSkillGainAmount(monsterLevel)[0].toFixed(3) + "%",
             getSkillGainAmount(monsterLevel)[1].toFixed(3) + "%",
-          )} Hunting.{/if}
+          )}.{/if}
       </p>
     </ProfessionCalculator>
   </section>
@@ -177,7 +177,7 @@
             <tr>
               <th class="text-left p-3 font-medium">Name</th>
               <th class="text-left p-3 font-medium">Zone and level</th>
-              <th class="text-right p-3 font-medium">Skill Gain</th>
+              <th class="text-right p-3 font-medium">Possible gain</th>
               <th class="text-left p-3 font-medium">Map</th>
             </tr>
           </thead>

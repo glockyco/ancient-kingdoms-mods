@@ -102,7 +102,7 @@
     ]}
   >
     Each successful dig adds 0.5% Treasure Hunter. At full mastery, every relic
-    roll in a Buried Treasure Chest gains 10 percentage points.
+    roll in a Buried Treasure Chest gains 10 percentage points (pp).
   </ProfessionHeader>
   <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:12-15; server-scripts/Player.cs:12362-12379 — using a treasure map opens its dig-site clue image. -->
   <!-- Source: server-scripts/TreasureLocation.cs:13-18,31-37 — treasure locations require the matching map in inventory. -->
@@ -128,8 +128,8 @@
         Random Map drops ({data.drops.length})
       </summary>
       <p>
-        These chances are for a {@render keyItem("random_map")} drop before the game
-        chooses a specific map.
+        These are the odds of getting a {@render keyItem("random_map")}. Which
+        map you receive is decided separately.
       </p>
       <MonsterSources sources={data.drops} />
     </details>

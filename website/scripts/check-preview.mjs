@@ -269,6 +269,41 @@ try {
     { javaScriptEnabled: false },
   );
 
+  for (const [guide, unit] of [
+    ["hunter", "kill"],
+    ["herbalism", "attempt"],
+  ]) {
+    await check(
+      `Skill gain odds and aligned results on ${guide}`,
+      async (page) => {
+        await page.goto("/professions/" + guide);
+        await page.waitForFunction(() => window.__sitebooted);
+        const results = page
+          .locator("#calculator dl")
+          .filter({ hasText: "Chance to gain skill per " + unit });
+        const values = results.locator("dd");
+        await results.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await values.count(), 2);
+        const [bonus, gain] = await values.evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().top),
+        );
+        assert.equal(bonus, gain);
+        const initialChance = guide === "hunter" ? "70%" : "95%";
+        assert.equal(await values.last().innerText(), initialChance);
+        const slider = page.locator("#skill-slider");
+        await slider.press("End");
+        await values.last().filter({ hasText: /^0%$/ }).waitFor();
+        await page
+          .locator("#calculator")
+          .getByRole("button", { name: "Reset" })
+          .click();
+        assert.equal(await slider.inputValue(), "0");
+        assert.equal(await values.last().innerText(), initialChance);
+      },
+    );
+  }
+
   await check("Fishing links reveal the selected inventory", async (page) => {
     await page.goto("/professions/fishing#fishing-spots");
     await page.waitForFunction(() => window.__sitebooted);

@@ -321,9 +321,9 @@
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Which quest comes next?</h2>
     <p class="text-sm max-w-2xl leading-relaxed">
-      All taskgivers offer the first quest in the queue that matches your level
-      and total Veteran Points and is off cooldown. Recommended levels range
-      from {questLevelRange}.
+      Every taskgiver offers the same next quest. They skip quests above your
+      level or Veteran Level and any you’ve completed in the past 24 hours.
+      Recommended levels range from {questLevelRange}.
     </p>
     <dl
       class="grid divide-y rounded-xl border bg-muted/20 md:grid-cols-2 md:divide-x md:divide-y-0"
@@ -455,7 +455,7 @@
               <th class="p-3 text-right font-medium">Adventuring</th>
               <th class="p-3 text-right font-medium">Rec. Level</th>
               <th class="p-3 text-right font-medium">
-                Veteran Points Required
+                Required Veteran Level
               </th>
             </tr>
           </thead>

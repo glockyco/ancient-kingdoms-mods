@@ -239,12 +239,12 @@
   <section id="calculator" class="space-y-4">
     <h2 class="text-xl font-semibold">Calculator</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
-      On Tier V ore, each pickaxe quality adds 5% to your success chance. Each
-      1% Mining adds another 0.5% to that chance.
+      On Tier V ore, moving up one pickaxe quality or gaining 10% Mining raises
+      your chance of success by 5 percentage points.
       {#each bonusPickaxes as pickaxe (pickaxe.id)}
         On any ore, the {pickaxe.name} adds {(
           pickaxe.mining_success_bonus * 100
-        ).toFixed(0)}% more.
+        ).toFixed(0)} percentage points.
       {/each}
       Tiers I, II and III stop granting skill above 25%, 50% and 75% Mining respectively.
       You still get ore and <MechanicsLink section="experience#gathering-xp">

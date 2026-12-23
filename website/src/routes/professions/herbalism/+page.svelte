@@ -217,7 +217,7 @@
       <CalculatorResults
         label="Harvest success"
         value={available ? Number(success.toFixed(2)) + "%" : "—"}
-        secondaryLabel="Skill gain per attempt"
+        secondaryLabel="Chance to gain skill per attempt"
         secondaryValue={available
           ? (training
               ? Number(((success * getSkillGainChance()) / 100).toFixed(2))
@@ -250,8 +250,8 @@
     </h2>
     <!-- Source: server-scripts/GatherItem.cs:470-480 -->
     <p class="max-w-2xl text-sm text-muted-foreground">
-      Each successful harvest rolls a quantity within the node’s range before
-      extra gathering bonuses. Expand a tier to compare locations and yields.
+      The yield range shows how much you can gather in one successful harvest
+      before bonuses.
     </p>
     {#each tiers as tier (tier)}
       {@const plants = data.resources.filter((plant) => plant.level === tier)}
