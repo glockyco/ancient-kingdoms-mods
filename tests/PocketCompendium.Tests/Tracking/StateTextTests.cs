@@ -19,6 +19,16 @@ public sealed class StateTextTests
         Assert.Equal(text, StateText.Countdown(seconds));
     }
 
+    [Theory]
+    [InlineData(false, false, "Spawn point")]
+    [InlineData(true, false, "Altar")]
+    [InlineData(false, true, "Monster")]
+    [InlineData(true, true, "Monster")]
+    public void A_distance_names_the_monster_once_it_leads_to_it(bool altar, bool atMonster, string place)
+    {
+        Assert.Equal(place, StateText.Place(altar ? SpawnOrigin.Altar : SpawnOrigin.Placed, atMonster));
+    }
+
     [Fact]
     public void Estimates_carry_a_tilde_and_windows_count_minutes()
     {

@@ -48,6 +48,10 @@ public static class StateText
         return minutes < 60 ? $"{minutes} min ago" : $"{minutes / 60}h {minutes % 60:00}m ago";
     }
 
+    /// <summary>What a distance leads to: the monster where the game shows it, otherwise where it spawns.</summary>
+    public static string Place(SpawnOrigin origin, bool atMonster) =>
+        atMonster ? "Monster" : origin == SpawnOrigin.Altar ? "Altar" : "Spawn point";
+
     /// <summary>The row's value, without its icon.</summary>
     public static string Value(in TrackedState state, double now)
     {
