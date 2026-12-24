@@ -14,6 +14,16 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.7.2",
+          "date": "2026-12-25",
+          "changes": [
+            "Fixes slow connections never finishing a MelonLoader update.",
+            "Fixes slow updates downloading twice.",
+            "Fixes MelonLoader updates in folders with special characters.",
+            "Fixes mods staying off after an interrupted start."
+          ]
+        },
+        {
           "version": "1.7.1",
           "date": "2026-12-24",
           "changes": [
