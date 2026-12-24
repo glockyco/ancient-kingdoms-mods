@@ -63,6 +63,9 @@ public static class Shapes
 
     /// <summary>How far the shapes around an icon reach past its edge, in canvas units.</summary>
     public const float IconReach = 9f;
+
+    /// <summary><see cref="IconReach"/> as a share of the icon's width, for icons of other sizes.</summary>
+    public const float IconReachShare = IconReach / IconUnits;
     private const float IconUnits = 36f;
     private const float IconRadius = 2f;
     private const int IconScale = 2;

@@ -11,6 +11,14 @@ internal enum BuffReminders
     Group,
 }
 
+/// <summary>How the target frame sets the player's own debuffs apart.</summary>
+internal enum OwnDebuffs
+{
+    Off,
+    Frame,
+    Beside,
+}
+
 /// <summary>What the skillbar and the target frame show, and the row's placement, on the Skillbar buffs page.</summary>
 internal sealed class SkillbarBuffsSettings
 {
@@ -30,9 +38,11 @@ internal sealed class SkillbarBuffsSettings
             "Shows reminders that have no button on screen. Click one to hide it.");
 
         page.Section("Target");
-        // Not "OthersSmaller": 1.7.0 saved that as true for everyone, whether they chose it or not.
-        ShrinkOthers = page.Toggle("ShrinkOthers", false, "Shrink others' debuffs",
-            "Makes your own debuffs easier to spot.");
+        OwnDebuffs = page.Choice("OwnDebuffs", SkillbarBuffs.OwnDebuffs.Frame, "Your debuffs",
+            "Puts a gold frame around them, or moves them beside the target.",
+            (SkillbarBuffs.OwnDebuffs.Off, "Off"), (SkillbarBuffs.OwnDebuffs.Frame, "Gold frame"), (SkillbarBuffs.OwnDebuffs.Beside, "Beside"));
+        FadeOthers = page.Toggle("FadeOthers", false, "Fade others' debuffs",
+            "Fades debuffs that others cast on a monster.");
 
         RowPanel = new PanelHost(page, "Row", PanelResize.Scale,
             new Vector2(0f, 150f), Vector2.zero, Vector2.zero, Vector2.zero, fromBottom: true);
@@ -42,6 +52,7 @@ internal sealed class SkillbarBuffsSettings
     public ChoiceSetting<BuffReminders> Missing { get; }
     public ToggleSetting Consumables { get; }
     public ToggleSetting Row { get; }
-    public ToggleSetting ShrinkOthers { get; }
+    public ChoiceSetting<OwnDebuffs> OwnDebuffs { get; }
+    public ToggleSetting FadeOthers { get; }
     public PanelHost RowPanel { get; }
 }
