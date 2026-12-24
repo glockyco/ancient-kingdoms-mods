@@ -21,7 +21,7 @@ from compendium.visual_assets import (
 )
 
 SOURCE_SIZE = (1920, 1080)
-PUBLISHED_SIZE = (960, 540)
+PUBLISHED_SIZE = (1280, 720)
 CAMERA_SIZE = 11.25
 console = Console()
 
@@ -80,6 +80,8 @@ def _focal_points(path: Path) -> tuple[float, dict[str, dict[str, Any]]]:
             override = _number(point, "frame_scale", zone_id)
             if override <= 0:
                 raise ValueError(f"Zone '{zone_id}' requires positive frame_scale")
+        if "light" in point and _number(point, "light", zone_id) <= 0:
+            raise ValueError(f"Zone '{zone_id}' requires positive light")
     return scale, points
 
 
@@ -341,6 +343,13 @@ def publish_zone_shots(
             raise ValueError(
                 f"Zone '{zone_id}' manifest framing must be {source_size[0]}x{source_size[1]}"
             )
+        # Json.NET writes the light as a float32, so 0.8 returns as 0.8 or 0.800000012. Zero means unset.
+        wanted, used = (
+            0.0 if row.get("light") is None else _number(row, "light", zone_id)
+            for row in (point, capture)
+        )
+        if not math.isclose(wanted, used, rel_tol=1e-6):
+            raise ValueError(f"Zone '{zone_id}' capture light differs from focal point")
         timestamp = capture.get("captured_at")
         if not isinstance(timestamp, str):
             raise TypeError(f"Zone '{zone_id}' requires captured_at")

@@ -548,8 +548,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/varensea_island",
       shot: {
         src: "/images/zones/varensea_island/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -560,8 +560,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/crypt_of_decay",
       shot: {
         src: "/images/zones/crypt_of_decay/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -572,8 +572,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/lost_archives",
       shot: {
         src: "/images/zones/lost_archives/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -584,8 +584,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/crescent_coast",
       shot: {
         src: "/images/zones/crescent_coast/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -596,8 +596,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/abandoned_mines",
       shot: {
         src: "/images/zones/abandoned_mines/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -608,8 +608,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/the_forgotten_catacombs",
       shot: {
         src: "/images/zones/the_forgotten_catacombs/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -620,8 +620,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/twilight_forest",
       shot: {
         src: "/images/zones/twilight_forest/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -632,8 +632,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/despair",
       shot: {
         src: "/images/zones/despair/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -644,8 +644,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/the_lone-lands",
       shot: {
         src: "/images/zones/the_lone-lands/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -656,8 +656,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/black_ice_deep",
       shot: {
         src: "/images/zones/black_ice_deep/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -668,8 +668,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/skarrs_lair",
       shot: {
         src: "/images/zones/skarrs_lair/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -680,8 +680,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/lizardmens_den",
       shot: {
         src: "/images/zones/lizardmens_den/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -692,8 +692,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/the_molten_summit",
       shot: {
         src: "/images/zones/the_molten_summit/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -704,8 +704,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/everfrost",
       shot: {
         src: "/images/zones/everfrost/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -716,8 +716,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/trolls_cave",
       shot: {
         src: "/images/zones/trolls_cave/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -728,8 +728,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/the_twisted_haunt",
       shot: {
         src: "/images/zones/the_twisted_haunt/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -740,8 +740,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/krom_razz",
       shot: {
         src: "/images/zones/krom_razz/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -752,8 +752,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/urord_nog_fortress",
       shot: {
         src: "/images/zones/urord_nog_fortress/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -764,8 +764,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/sunken_temple",
       shot: {
         src: "/images/zones/sunken_temple/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -776,8 +776,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/vault_of_the_vanished",
       shot: {
         src: "/images/zones/vault_of_the_vanished/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -788,8 +788,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/winterforge",
       shot: {
         src: "/images/zones/winterforge/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -800,8 +800,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/northern_wastes",
       shot: {
         src: "/images/zones/northern_wastes/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -812,8 +812,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/molten_sanctuary",
       shot: {
         src: "/images/zones/molten_sanctuary/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -824,8 +824,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/temple_of_valaark",
       shot: {
         src: "/images/zones/temple_of_valaark/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -836,8 +836,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/old_valorath",
       shot: {
         src: "/images/zones/old_valorath/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -848,8 +848,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/chambers_of_chaos",
       shot: {
         src: "/images/zones/chambers_of_chaos/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
     {
@@ -860,8 +860,8 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/zones/trial_of_the_ancients",
       shot: {
         src: "/images/zones/trial_of_the_ancients/shot.webp",
-        width: 960,
-        height: 540,
+        width: 1280,
+        height: 720,
       },
     },
   ],

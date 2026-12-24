@@ -60,8 +60,8 @@
         src={shot.src}
         width={shot.width}
         height={shot.height}
-        alt="A pale stone hall seen from above, with skeletons, orcs and constructs standing among stone vases."
-        caption="Real run: the first hall of a Battle chamber."
+        alt="A blue stone hall seen from above, with a giant sword stuck in the floor and skeletons, orcs and a construct around it."
+        caption="Real run: a hall of a Battle chamber."
         priority
       />
     {/if}

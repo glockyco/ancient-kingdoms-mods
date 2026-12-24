@@ -97,7 +97,7 @@ class ZoneShotTests(unittest.TestCase):
             self.conn, self.export_dir, self.static, self.focal_path
         )
 
-    def test_publishes_half_size_photo_with_provenance_and_excludes_unreleased_zones(
+    def test_publishes_reduced_photo_with_provenance_and_excludes_unreleased_zones(
         self,
     ):
         self.assertEqual(1, self.publish())
@@ -109,8 +109,8 @@ class ZoneShotTests(unittest.TestCase):
                 "zone",
                 "forest",
                 "shot",
-                960,
-                540,
+                1280,
+                720,
                 "screenshots/zones/forest.png",
                 "images/zones/forest/shot.webp",
                 "LiveZoneCameraCapture",
@@ -119,7 +119,17 @@ class ZoneShotTests(unittest.TestCase):
         )
         with Image.open(self.static / row[6]) as image:
             self.assertEqual("WEBP", image.format)
-            self.assertEqual((960, 540), image.size)
+            self.assertEqual((1280, 720), image.size)
+
+    def test_rejects_capture_with_another_light(self):
+        self.focal[0]["light"] = 0.8
+        with self.assertRaisesRegex(ValueError, "light differs"):
+            self.publish()
+        self.manifest[0]["light"] = 0.800000012
+        self.assertEqual(1, self.publish())
+        self.focal[0]["light"] = 0
+        with self.assertRaisesRegex(ValueError, "requires positive light"):
+            self.publish()
 
     def add_anchored_temple(self):
         self.conn.execute(
@@ -152,7 +162,7 @@ class ZoneShotTests(unittest.TestCase):
         self.add_anchored_temple()
         self.assertEqual(2, self.publish())
         self.assertEqual(
-            (960, 540),
+            (1280, 720),
             self.conn.execute(
                 "SELECT width, height FROM visual_assets WHERE entity_id = 'temple_of_valaark'"
             ).fetchone(),
@@ -279,7 +289,7 @@ class ZoneShotTests(unittest.TestCase):
             self.publish()
 
     def test_rejects_non_native_source_dimensions(self):
-        Image.new("RGB", (960, 540)).save(self.shots / "forest.png")
+        Image.new("RGB", (1280, 720)).save(self.shots / "forest.png")
         with self.assertRaisesRegex(ValueError, "source framing"):
             self.publish()
 
@@ -348,7 +358,7 @@ class ZoneShotTests(unittest.TestCase):
         self.set_mixed_scales()
         self.assertEqual(2, self.publish())
         self.assertEqual(
-            [("dungeon", 960, 540), ("forest", 960, 540)],
+            [("dungeon", 1280, 720), ("forest", 1280, 720)],
             self.conn.execute(
                 "SELECT entity_id, width, height FROM visual_assets ORDER BY entity_id"
             ).fetchall(),
@@ -356,7 +366,7 @@ class ZoneShotTests(unittest.TestCase):
         for zone_id in ("forest", "dungeon"):
             with Image.open(self.static / f"images/zones/{zone_id}/shot.webp") as image:
                 self.assertEqual("WEBP", image.format)
-                self.assertEqual((960, 540), image.size)
+                self.assertEqual((1280, 720), image.size)
 
     def test_inherits_default_one_with_unchanged_capture_metadata(self):
         self.assertNotIn("frame_scale", self.focal[0])
@@ -450,7 +460,7 @@ class ZoneShotTests(unittest.TestCase):
                 self.set_scale(scale, size)
                 self.assertEqual(1, self.publish())
                 with Image.open(self.static / "images/zones/forest/shot.webp") as image:
-                    self.assertEqual((960, 540), image.size)
+                    self.assertEqual((1280, 720), image.size)
                 self.conn.execute("DELETE FROM visual_assets")
 
     def test_rounds_native_dimensions_with_midpoint_ties_away_from_zero(self):
@@ -556,9 +566,9 @@ class ZoneShotTests(unittest.TestCase):
         self.assertEqual(4, self.publish())
         self.assertEqual(
             [
-                ("illustration_2", 960, 540),
-                ("illustration_3", 960, 540),
-                ("shot", 960, 540),
+                ("illustration_2", 1280, 720),
+                ("illustration_3", 1280, 720),
+                ("shot", 1280, 720),
             ],
             self.conn.execute(
                 "SELECT kind, width, height FROM visual_assets WHERE entity_id = 'chambers_of_chaos' ORDER BY kind"
