@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Il2Cpp;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -18,6 +19,8 @@ public sealed class SkillbarBuffsFeature : Feature
 {
     private const float RefreshSeconds = 0.2f;
     private const float BagSeconds = 1f;
+    private const string SkillKey = "skill:";
+    private const string ItemKey = "item:";
     // Data slots of the two main pages. The extra skillbar's follow.
     // Source: server-scripts/UISkillbar.cs:MainSkillbarDataSlotCount.
     private const int MainSlots = 40;
@@ -35,9 +38,9 @@ public sealed class SkillbarBuffsFeature : Feature
     private readonly Dictionary<string, (Reminder Reminder, BagItem Item)> _consumables = new();
     private readonly List<RowEntry> _entries = new();
     private readonly HashSet<string> _onScreen = new();
-    private readonly HashSet<string> _due = new();
-    // Reminders the player clicked away. Each returns after its buff was on again.
-    private readonly HashSet<string> _hidden = new();
+    // Reminders the player clicked away, with the time their buff ran until, 0 without one. Each
+    // returns once its buff was renewed.
+    private readonly Dictionary<string, double> _hidden = new();
 
     private float _nextRefresh;
     private float _nextBag;
@@ -108,7 +111,7 @@ public sealed class SkillbarBuffsFeature : Feature
 
         if (_row.UpdateInput() is { } clicked)
         {
-            _hidden.Add(clicked);
+            _hidden[clicked] = RunsUntil(player, clicked, GameAccess.ServerTime(manager));
             _nextRefresh = 0f;
         }
 
@@ -126,7 +129,6 @@ public sealed class SkillbarBuffsFeature : Feature
 
         _entries.Clear();
         _onScreen.Clear();
-        _due.Clear();
         FindConsumables(player, now, alive, inDungeon);
 
         var entries = PlayerSkillbar.slots;
@@ -149,11 +151,12 @@ public sealed class SkillbarBuffsFeature : Feature
             }
 
             foreach (var (buff, (reminder, item)) in _consumables)
-                Add("item:" + buff, item.Facts.Icon, ButtonLook.Of(Mine(buff, now), reminder, now, true), ConsumableText(item, reminder));
+                Add(ItemKey + buff, item.Facts.Icon, ButtonLook.Of(Mine(buff, now), reminder, now, true), ConsumableText(item, reminder));
         }
 
-        _hidden.IntersectWith(_due);
-        _entries.RemoveAll(entry => _hidden.Contains(entry.Key));
+        foreach (var (key, until) in _hidden)
+            if (RunsUntil(player, key, now) > until) _hidden.Remove(key);
+        _entries.RemoveAll(entry => _hidden.ContainsKey(entry.Key));
         _row.Show(_entries, SlotAt(bar, 0));
     }
 
@@ -217,14 +220,25 @@ public sealed class SkillbarBuffsFeature : Feature
         var facts = _facts.Skill(reference, skill.level, skill.data);
         if (facts?.KeepUp == null) return;
         var reminder = ReminderFor(player, facts, skill, now, inDungeon);
-        if (reminder.Any) Add("skill:" + reference, facts.Icon, ButtonLook.Of(Active(facts, now), reminder, now, true), SkillText(facts, reminder));
+        if (reminder.Any) Add(SkillKey + reference, facts.Icon, ButtonLook.Of(Active(facts, now), reminder, now, true), SkillText(facts, reminder));
     }
 
-    private void Add(string key, Sprite icon, ButtonLook look, string text)
-    {
-        _due.Add(key);
+    private void Add(string key, Sprite icon, ButtonLook look, string text) =>
         _entries.Add(new RowEntry(key, icon, look, text));
+
+    // When the buff behind a row entry ends, or 0 while it is off. An endless one never ends.
+    private double RunsUntil(Player player, string key, double now)
+    {
+        if (key.StartsWith(ItemKey, StringComparison.Ordinal)) return End(Mine(key.Substring(ItemKey.Length), now));
+        string name = key.Substring(SkillKey.Length);
+        int index = player.skills.GetSkillIndexByName(name);
+        if (index < 0) return 0d;
+        Skill skill = player.skills.skills[index];
+        var facts = _facts.Skill(name, skill.level, skill.data);
+        return facts == null ? 0d : End(Active(facts, now));
     }
+
+    private static double End(Effect? effect) => effect is not { } on ? 0d : on.Endless ? double.MaxValue : on.EndsAt;
 
     private Reminder ReminderFor(Player player, SkillFacts facts, Skill skill, double now, bool inDungeon)
     {
