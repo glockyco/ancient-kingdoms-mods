@@ -4,15 +4,16 @@ using PocketCompendium.Core.Tracking;
 
 namespace PocketCompendium.Features.Gathering.Model;
 
-/// <summary>How many nodes of a type a zone has, how many are ready, and when the next one is.</summary>
+/// <summary>How many nodes of a type a zone has, how many are ready or not seen yet, and when the next one is ready.</summary>
 internal readonly struct TypeSummary
 {
-    public TypeSummary(int total, int ready, double? nextAt, bool estimate)
+    public TypeSummary(int total, int ready, double? nextAt, bool estimate, int unseen = 0)
     {
         Total = total;
         Ready = ready;
         NextAt = nextAt;
         Estimate = estimate;
+        Unseen = unseen;
     }
 
     /// <summary>The zone's nodes of the type, or for a fish the spots that list it.</summary>
@@ -23,8 +24,11 @@ internal readonly struct TypeSummary
     /// <summary>When the first growing node is ready, or null when none grows.</summary>
     public double? NextAt { get; }
 
-    /// <summary>Whether a counted node's time may be out of date.</summary>
+    /// <summary>Whether a counted node's time is unknown or may be out of date.</summary>
     public bool Estimate { get; }
+
+    /// <summary>The nodes a client has never been near.</summary>
+    public int Unseen { get; }
 }
 
 /// <summary>The gathering helper's rules, apart from the game.</summary>
@@ -81,31 +85,33 @@ internal static class GatherLogic
     /// <summary>Counts <paramref name="type"/> among a zone's <paramref name="nodes"/> at server time <paramref name="now"/>.</summary>
     public static TypeSummary Summarize(IReadOnlyList<GatherNode> nodes, GatherType type, double now)
     {
-        int total = 0, ready = 0;
+        int total = 0, ready = 0, unseen = 0;
         double? next = null;
         bool estimate = false;
         foreach (var node in nodes)
         {
             if (!node.Offers(type)) continue;
             total++;
-            estimate |= node.Stale;
-            if (node.IsReady(now)) ready++;
+            estimate |= node.Stale || node.Unseen;
+            if (node.Unseen) unseen++;
+            else if (node.IsReady(now)) ready++;
             else if (next == null || node.ReadyAt < next.Value) next = node.ReadyAt;
         }
 
-        return new TypeSummary(total, ready, next, estimate);
+        return new TypeSummary(total, ready, next, estimate, unseen);
     }
 
     /// <summary>
     /// The node the arrow points to: the nearest ready node of a watched type that
-    /// <paramref name="offScreen"/> accepts, or when no watched node is ready, the one that is ready
-    /// first, if it is off screen. Null when there is none to point to.
+    /// <paramref name="offScreen"/> accepts. When no watched node is ready, the nearest one not seen
+    /// yet, because it may be. When all grow, the one that is ready first, if it is off screen. Null
+    /// when there is none to point to.
     /// </summary>
     public static GatherNode Next(IReadOnlyList<GatherNode> nodes, IReadOnlyList<GatherType> watched, float x, float y,
         double now, Func<GatherNode, bool> offScreen)
     {
-        GatherNode nearest = null, soonest = null;
-        float nearestDistance = float.MaxValue;
+        GatherNode ready = null, unseen = null, soonest = null;
+        float readyDistance = float.MaxValue, unseenDistance = float.MaxValue;
         bool anyReady = false;
         foreach (var node in nodes)
         {
@@ -113,14 +119,11 @@ internal static class GatherLogic
             if (node.IsReady(now))
             {
                 anyReady = true;
-                if (!offScreen(node)) continue;
-                float dx = node.X - x, dy = node.Y - y;
-                float distance = dx * dx + dy * dy;
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearest = node;
-                }
+                TakeNearer(node, ref ready, ref readyDistance);
+            }
+            else if (node.Unseen)
+            {
+                TakeNearer(node, ref unseen, ref unseenDistance);
             }
             else if (soonest == null || node.ReadyAt < soonest.ReadyAt)
             {
@@ -128,19 +131,31 @@ internal static class GatherLogic
             }
         }
 
-        if (anyReady) return nearest;
+        if (anyReady) return ready;
+        if (unseen != null) return unseen;
         return soonest != null && offScreen(soonest) ? soonest : null;
+
+        void TakeNearer(GatherNode node, ref GatherNode nearest, ref float nearestDistance)
+        {
+            if (!offScreen(node)) return;
+            float dx = node.X - x, dy = node.Y - y;
+            float distance = dx * dx + dy * dy;
+            if (distance >= nearestDistance) return;
+            nearestDistance = distance;
+            nearest = node;
+        }
     }
 
     /// <summary>
     /// A zone tile's caption: how many are ready, or when none is, when the next one is, with ~ when
-    /// a count may be out of date.
+    /// a count may be out of date. A question mark when all that isn't ready has not been seen yet.
     /// </summary>
     public static string Caption(TypeSummary summary, double now)
     {
         string mark = summary.Estimate ? "~" : "";
-        if (summary.Ready > 0 || summary.NextAt == null) return mark + summary.Ready;
-        return mark + StateText.Short(summary.NextAt.Value - now);
+        if (summary.Ready > 0) return mark + summary.Ready;
+        if (summary.NextAt != null) return mark + StateText.Short(summary.NextAt.Value - now);
+        return summary.Unseen > 0 ? "?" : mark + "0";
     }
 
     /// <summary>Whether the node offers a watched type.</summary>

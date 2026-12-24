@@ -26,8 +26,9 @@ internal static class BestiaryLootRenderer
     internal static void Reveal(UIBestiaryDetail detail, Monster monster)
     {
         // Item tooltips depend on the monster, the language, and the player's level and class
-        // (requirement colors), the chances on the boss's Fatecharm, and the marks
-        // on two switches, so the slots are rebuilt only when one of those changes.
+        // (requirement colors), the chances on the boss's Fatecharm, the player's Hunter level and
+        // the players in the world, and the marks on two switches and the drops found, so the slots
+        // are rebuilt only when one of those changes.
         var player = Player.localPlayer;
         bool chances = BestiaryPagesFeature.ShowDropChances;
         bool undiscovered = BestiaryPagesFeature.ShowUndiscoveredDrops;
@@ -35,7 +36,9 @@ internal static class BestiaryLootRenderer
         bool armed = charm != null && Fatecharm.Carries(player, charm);
         var key = EntityNameLocalization.LocaleCode + "|" +
                   (player != null ? player.level.current + "|" + player.className : "-") + "|" +
-                  (charm != null ? charm.nameItem : "-") + "|" + armed + "|" + chances + "|" + undiscovered;
+                  (charm != null ? charm.nameItem : "-") + "|" + armed + "|" + chances + "|" + undiscovered + "|" +
+                  (chances ? DropTableReader.HuntBonus(monster) + "|" + DropTableReader.RealmBonus(monster) : "-") + "|" +
+                  (FoundDrops(monster)?.Count ?? 0);
         // The game's Show narrows the spacing of a large page, also of a page drawn already.
         var grid = Grid(detail);
         if (grid != null && grid.spacing != GameSpacing(detail, grid))
@@ -218,12 +221,15 @@ internal static class BestiaryLootRenderer
         return Fatecharm.ForMonster(monster);
     }
 
-    // Source: UIBestiaryDetail.cs:153. The game's record of found drops. Database.cs:getBossesLootDiscovered
-    // loads it for every character in the save, not only the one playing.
-    private static bool IsFound(Monster monster, string itemName)
+    private static bool IsFound(Monster monster, string itemName) => FoundDrops(monster)?.Contains(itemName) ?? false;
+
+    // Source: server-scripts/UIBestiaryDetail.cs:Update; Database.cs:getBossesLootDiscovered. The game's
+    // record of found drops, loaded for every character in the save, not only the one playing. Null
+    // before the first find.
+    private static Il2CppSystem.Collections.Generic.HashSet<string> FoundDrops(Monster monster)
     {
         var record = UIJournal.singleton != null ? UIJournal.singleton.listBossesLootDiscovered : null;
-        return record != null && record.ContainsKey(monster.nameEntity) && record[monster.nameEntity].Contains(itemName);
+        return record != null && record.TryGetValue(monster.nameEntity, out var found) ? found : null;
     }
 
     // Same variants as UIBestiaryDetail.Show adds for Forgotten Altar elites.
@@ -367,7 +373,7 @@ internal static class BestiaryLootRenderer
         if (slot.imageItem != null)
         {
             slot.imageItem.sprite = item.image;
-            // Source: UIBestiaryDetail.cs:161,181. The game's look for a drop not found yet.
+            // Source: server-scripts/UIBestiaryDetail.cs:Update. The game's look for a drop not found yet.
             slot.imageItem.color = hidden ? Color.black : Color.white;
         }
 

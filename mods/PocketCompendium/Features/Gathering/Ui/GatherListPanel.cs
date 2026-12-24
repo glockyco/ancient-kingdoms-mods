@@ -266,7 +266,7 @@ internal sealed class GatherListPanel
         bool shown = _settings.Growing.Value == GrowingNodes.Show;
         _respawningButton.Active = shown;
         _respawningTooltip.Text = shown
-            ? "<b>Hide respawning nodes</b>\nMarks only nodes that are ready to gather, on the map and the minimap."
+            ? "<b>Hide respawning nodes</b>\nLeaves out nodes that are respawning, on the map and the minimap."
             : "<b>Show respawning nodes</b>\nAlso marks nodes that are respawning, on the map and the minimap.";
     }
 

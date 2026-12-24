@@ -40,7 +40,7 @@ internal static class GatherTooltip
             .Append(silhouette ? "???" : NameOf(type, catalogue)).Append("</color></b>\n");
         Text.Append("<size=90%><color=").Append(Grey).Append('>').Append(KindOf(type.Category));
         if (type.Category != GatherCategory.Fishing) Text.Append(" · ").Append(GameText.Level(type.Level + 1));
-        Text.Append(" · ").Append(here ? GameText.ZoneName("", zone) : Zones(type)).Append("</color></size>").Append(SectionGap);
+        Text.Append(" · ").Append(here ? GameText.ZoneName(zone) : Zones(type)).Append("</color></size>").Append(SectionGap);
 
         if (type.Category == GatherCategory.Fishing)
         {
@@ -67,8 +67,10 @@ internal static class GatherTooltip
         }
         else
         {
-            if (here)
+            if (summary.Unseen < summary.Total)
                 Text.Append('\n').Append(summary.Estimate ? "~" : "").Append(summary.Ready).Append(" of ").Append(summary.Total).Append(" ready");
+            if (summary.Unseen > 0)
+                Text.Append('\n').Append(summary.Unseen).Append(" of ").Append(summary.Total).Append(" not seen yet");
             AppendRegrow(type, catalogue);
             if (player != null) AppendTypeChance(type, player);
         }
@@ -149,7 +151,7 @@ internal static class GatherTooltip
     private static string Zones(GatherType type)
     {
         var names = new List<string>();
-        foreach (int zone in type.Zones) names.Add(GameText.ZoneName("", zone));
+        foreach (int zone in type.Zones) names.Add(GameText.ZoneName(zone));
         return string.Join(", ", names);
     }
 

@@ -134,6 +134,23 @@ public class DropChanceCalculatorTests
         Assert.Equal(1, DropChanceCalculator.Calculate(new[] { Equipment("a", 2) }, "a", isBoss: false));
     }
 
+    [Fact]
+    public void ARollBonusRaisesTheItemsOwnRollButNotItsWeightForTheGuaranteedPiece()
+    {
+        static DropEntry Raised(string id, double probability, double bonus) => new()
+        {
+            ItemId = id, ItemName = id, Probability = probability, RollBonus = bonus, CountsAsEquipment = true,
+        };
+
+        // Five players in the world add 0.08 to each roll. No piece rolls in 0.82 * 0.72 * 0.62 of
+        // kills, and the guaranteed one is then "a" in 0.1 of 0.6.
+        var boss = new[] { Raised("a", 0.1, 0.08), Raised("b", 0.2, 0.08), Raised("c", 0.3, 0.08) };
+        Assert.Equal(0.18 + 0.82 * 0.72 * 0.62 / 6, Boss(boss, "a"), 12);
+
+        // A Hunter level of 100 adds 0.5 to a hunt animal's items.
+        Assert.Equal(0.6, DropChanceCalculator.Calculate(new[] { Raised("haunch", 0.1, 0.5) }, "haunch", isBoss: false), 12);
+    }
+
     private sealed class MonsterCase
     {
         public string MonsterId { get; set; } = "";

@@ -67,14 +67,21 @@ internal sealed class GatherNode
     /// <summary>A fishing spot's catch list, by item name. Empty for other nodes.</summary>
     public IReadOnlyList<string> Fish { get; }
 
-    /// <summary>The server time from which it can be gathered.</summary>
+    /// <summary>The server time from which it can be gathered, or 0 until the client has received the node.</summary>
     public double ReadyAt { get; set; }
 
     /// <summary>Whether <see cref="ReadyAt"/> was last seen out of the client's range, so it may be out of date.</summary>
     public bool Stale { get; set; }
 
+    /// <summary>Whether the client has never been near the node, so nobody knows whether it is ready.</summary>
+    public bool Unseen => Category != GatherCategory.Fishing && ReadyAt <= 0.0;
+
     /// <summary>Fishing spots never run out, so they are always ready.</summary>
-    public bool IsReady(double now) => Category == GatherCategory.Fishing || ReadyAt <= now;
+    // Source: server-scripts/GatherItem.cs:OnInteractServer.
+    public bool IsReady(double now) => Category == GatherCategory.Fishing || (ReadyAt > 0.0 && ReadyAt <= now);
+
+    /// <summary>Whether it was gathered and is known to grow back.</summary>
+    public bool IsGrowing(double now) => !Unseen && !IsReady(now);
 
     /// <summary>Whether gathering here can give <paramref name="type"/>.</summary>
     public bool Offers(GatherType type)

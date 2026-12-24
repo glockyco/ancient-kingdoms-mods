@@ -224,7 +224,7 @@ internal sealed class DungeonCard
             return null;
         }
 
-        // Countdowns move once a second, and a watch or a kill changes the tracker's version.
+        // Countdowns move once a second. A watch changed elsewhere shows with the tracker's next refresh.
         int second = Mathf.FloorToInt((float)tracker.Now);
         if (second != _shownSecond || tracker.Version != _shownVersion) Fill(tracker, watchlist);
         return _grid.UpdateInput(true);
@@ -295,7 +295,7 @@ internal sealed class DungeonCard
         // The map draws only its own layer, as for the pins, and new tiles start on the default one.
         int layer = _root.gameObject.layer;
         foreach (var child in _root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
-        _chrome.Title.LocalizedValue = GameText.ZoneName("", _dungeon);
+        _chrome.Title.LocalizedValue = GameText.ZoneName(_dungeon);
         _chrome.Count.Value = up > 0 ? up + " up" : "";
 
         int used = Mathf.Min(Columns, _grid.Count);

@@ -52,7 +52,7 @@ public sealed class SpecialGate
     {
         if (reading.NextSpecialCastTime != _deadline)
         {
-            _held = !double.IsNaN(_deadline) && reading.NextSpecialCastTime - _deadline < Tuning.SpecialGateMinSeconds;
+            _held = !double.IsNaN(_deadline) && reading.NextSpecialCastTime - now <= Tuning.SpecialRetryMaxSeconds;
             _deadline = reading.NextSpecialCastTime;
             _lockStart = now;
         }

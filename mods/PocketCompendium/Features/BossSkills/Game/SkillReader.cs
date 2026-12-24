@@ -77,8 +77,8 @@ public static class SkillReader
             : GateReading.FromObservation(specialCastEnd, cycle, longerReach);
     }
 
-    // Mirrors Monster.cs:1880-1898: with the target beyond the reach of the skill the monster
-    // would use, a ready skill with a longer reach may start at once.
+    // Source: server-scripts/Monster.cs:UpdateServer_MOVING. With the target beyond the reach of the
+    // skill the monster would use, a ready skill with a longer reach may start at once.
     private static bool LongerReachReady(Monster monster, MonsterSkills skills)
     {
         var target = monster.Networktarget;

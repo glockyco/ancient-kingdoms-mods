@@ -10,7 +10,7 @@ internal static class SkillCardDetails
 {
     public static string Hover(MonsterSkillFacts skill, string skillName, string monsterName)
     {
-        // Source: SummonSkillMonsters.cs:30-56. Summoning assigns its own stun end,
+        // Source: server-scripts/SummonSkillMonsters.cs:Apply. Summoning assigns its own stun end,
         // rather than using Combat's ordinary stun rules.
         if (skill.SummonsTarget)
             return $"<b>{skillName}</b>\nSummons {monsterName}'s target from {SkillText.Range(skill.SummonMinimumReach, skill.SummonMaximumReach, "yd")} away and stuns it for {SkillText.Seconds(2)}."
@@ -47,7 +47,7 @@ internal static class SkillCardDetails
             Healing(skill, monsterName, paragraphs);
         if (effect.summon_count_per_cast != 0 && effect.skill_type == "summon_monsters")
         {
-            // Source: SummonSkillMonsters.cs:59-124. Negative count scales with aggroed players and mercenaries.
+            // Source: server-scripts/SummonSkillMonsters.cs:Apply. Negative count scales with aggroed players and mercenaries.
             var count = effect.summon_count_per_cast < 0
                 ? $"{SkillText.Number(1)} {effect.summoned_monster_name} per player or mercenary on its aggro list"
                 : $"{SkillText.Number(effect.summon_count_per_cast ?? 0)} {effect.summoned_monster_name}";
@@ -55,7 +55,7 @@ internal static class SkillCardDetails
         }
         if (skill.Enrages)
         {
-            // Source: SkillEffectFormatter.cs and Combat.cs:863-906. Enrage only changes non-spell damage.
+            // Source: server-scripts/Combat.cs:DealDamageAt. Enrage only changes non-spell damage.
             paragraphs.Add($"Enrage: Below {SkillText.Percent(skill.EnrageBelowHealth.Value)} health, {monsterName} deals {SkillText.Percent(0.5)} to {SkillText.Percent(0.75)} more non-spell damage.");
         }
         var castBar = CastBar(skill, monsterName, "");
@@ -65,14 +65,14 @@ internal static class SkillCardDetails
 
     private static string Delivery(MonsterSkillFacts skill, string monsterName)
     {
-        // Source: AreaDamageSkill.cs:Apply, FrontalDamageSkill.cs:Apply, AreaObjectSpawnSkill.cs:35-47,159.
+        // Source: server-scripts/AreaDamageSkill.cs:Apply; FrontalDamageSkill.cs:Apply; AreaObjectSpawnSkill.cs:SpawnObjects.
         var text = skill.Shape switch
         {
-            // Source: FrontalProjectilesSkill.Apply fires a set number of projectiles at targets in the square.
+            // Source: server-scripts/FrontalProjectilesSkill.cs:Apply fires a set number of projectiles at targets in the square.
             SkillShape.FrontalSquare when skill.Effect.skill_type == "frontal_projectiles" => $"Fires projectiles at targets in a {SkillText.Yards(skill.Reach)} square in front of {monsterName}.",
             SkillShape.FrontalSquare => $"Hits everyone in a {SkillText.Yards(skill.Reach)} square in front of {monsterName}.",
             SkillShape.AroundCaster when skill.Effect.skill_type is "area_buff" or "area_heal" => $"Affects {monsterName} and every monster within {SkillText.Yards(skill.Reach)}.",
-            // Source: AreaDamageSkill.cs:101-105 replaces the area targets with one random target.
+            // Source: server-scripts/AreaDamageSkill.cs:Apply replaces the area targets with one random target.
             SkillShape.AroundCaster when skill.Effect.affects_random_target => $"Hits one random target within {SkillText.Yards(skill.Reach)} of {monsterName}.",
             SkillShape.AroundCaster => $"Hits everyone within {SkillText.Yards(skill.Reach)} of {monsterName}.",
             SkillShape.GroundZones => $"Creates {SkillText.Number(skill.RandomGroundZones)} random ground zones within {SkillText.Yards(skill.Reach)} of {monsterName} and {SkillText.Number(skill.TargetGroundZones)} on its target. Each zone is {SkillText.Yards(skill.GroundZoneDiameter)} wide and warns for {SkillText.Seconds(skill.GroundWarningSeconds)} before it hits.",
@@ -143,7 +143,7 @@ internal static class SkillCardDetails
         var e = skill.Effect;
         var duration = e.is_permanent ? " This effect is permanent." : e.duration_base > 0 ? $" Lasts {SkillText.Seconds(e.duration_base)}." : "";
         var speed = Value(e.speed_bonus);
-        // Source: SkillEffectFormatter.cs:462-471 and website/src/lib/components/skill-mechanics/Root.svelte.
+        // Source: website/src/lib/components/skill-mechanics/Root.svelte.
         if (speed <= -50)
         {
             // Source: website/src/lib/components/skill-mechanics/Sleep.svelte.
@@ -162,12 +162,12 @@ internal static class SkillCardDetails
         }
         if (Value(e.healing_per_second_bonus) < 0)
         {
-            // Source: SkillEffectFormatter.cs:578-590 and website/src/lib/components/skill-mechanics/DebuffResistance.svelte.
+            // Source: website/src/lib/components/skill-mechanics/DebuffResistance.svelte.
             var stat = e.is_melee_debuff || e.damage_over_time_type == "Physical"
                 ? "Armor Class" : ResistStat(e.damage_over_time_type ?? "Magic");
             paragraphs.Add($"Damage over Time: {SkillText.Number(-Value(e.healing_per_second_bonus))} {(e.damage_over_time_type ?? "Magic").ToLowerInvariant()} damage per second. Each point of the target's {stat} reduces each damage tick by {SkillText.Percent(0.0005)}, up to {SkillText.Percent(0.9)}." + duration);
         }
-        // Source: SkillEffectFormatter.cs:594-605, Skills.cs:1663-1669,1897-1903.
+        // Source: server-scripts/Skills.cs:GetFinalDamageDoT; Skills.cs:GetBuffHealthRecoveryBonus.
         if (Value(e.health_percent_per_second_bonus) < 0)
             paragraphs.Add($"Health Drain: Removes {SkillText.Percent(-Value(e.health_percent_per_second_bonus))} of the target's maximum health per second." + duration);
         ResourceChange(paragraphs, e.mana_per_second_bonus, "mana", false, duration);
@@ -175,7 +175,6 @@ internal static class SkillCardDetails
         ResourceChange(paragraphs, e.energy_per_second_bonus, "rage", false, duration);
         ResourceChange(paragraphs, e.energy_percent_per_second_bonus, "maximum rage", true, duration);
         var changes = new List<string>();
-        // Source: SkillEffectFormatter.cs:474-554,623-629 maps the same rank-resolved buff fields.
         AddChange(changes, e.health_max_bonus, "maximum health");
         AddChange(changes, e.health_max_percent_bonus, "maximum health", true);
         AddChange(changes, e.mana_max_bonus, "maximum mana");
@@ -185,7 +184,7 @@ internal static class SkillCardDetails
         AddChange(changes, e.damage_percent_bonus, "Attack Power", true);
         AddChange(changes, e.magic_damage_bonus, "Spell Power");
         AddChange(changes, e.magic_damage_percent_bonus, "Spell Power", true);
-        // Source: SkillEffectFormatter.cs:504-515, Combat.cs:DealDamageAt.
+        // Source: server-scripts/Combat.cs:DealDamageAt.
         var invulnerable = Value(e.defense_bonus) >= 10000 && Value(e.magic_resist_bonus) >= 10000;
         if (invulnerable) paragraphs.Add("Direct Damage Immunity: Makes the wearer immune to direct damage." + duration);
         else
@@ -230,13 +229,13 @@ internal static class SkillCardDetails
     {
         var e = skill.Effect;
         var amounts = new List<string>();
-        // Source: SkillEffectFormatter.cs:FormatHealing and website/src/lib/skills/effect-calculations.ts:healingCalculation.
+        // Source: website/src/lib/skills/effect-calculations.ts:healingCalculation.
         if (Value(e.heals_health) > 0) amounts.Add(SkillText.Number(Value(e.heals_health)) + " health");
         if (Value(e.healing_per_second_bonus) > 0) amounts.Add(SkillText.Number(Value(e.healing_per_second_bonus)) + " health per second");
         if (Value(e.health_percent_per_second_bonus) > 0) amounts.Add(SkillText.Percent(Value(e.health_percent_per_second_bonus)) + " of maximum health per second");
         var text = "Healing: Restores " + SkillText.JoinAnd(amounts) + ".";
         if (!e.is_permanent && e.duration_base > 0) text += $" Lasts {SkillText.Seconds(e.duration_base)}.";
-        // Source: MonsterSkills.cs:95-103, preserved in MonsterSkillFacts.HealBelowHealth.
+        // Source: server-scripts/MonsterSkills.cs:NextSkill, preserved in MonsterSkillFacts.HealBelowHealth.
         if (skill.HealBelowHealth.HasValue) text += $" {monsterName} uses this only below {SkillText.Percent(skill.HealBelowHealth.Value)} health.";
         if (e.skill_type is "target_heal" or "area_heal")
         {
@@ -255,14 +254,14 @@ internal static class SkillCardDetails
 
     private static void ResourceChange(List<string> paragraphs, LinearValue field, string resource, bool percent, string duration)
     {
-        // Source: SkillEffectFormatter.cs:609-621. Signed regeneration applies each second.
+        // Signed regeneration applies each second.
         var value = Value(field);
         if (value != 0) paragraphs.Add($"Resource Change: {(value > 0 ? "Restores" : "Removes")} {(percent ? SkillText.Percent(Math.Abs(value)) + " of " : SkillText.Number(Math.Abs(value)) + " ")}{resource} per second." + duration);
     }
 
     private static string CastBar(MonsterSkillFacts skill, string monsterName, string prefix)
     {
-        // Source: Monster.cs:1085-1108 and UICastBarMonster.cs:30. Only targeted specials show a cast bar.
+        // Source: server-scripts/Monster.cs:TryGetSpecialSkillCastBarData; UICastBarMonster.cs:Update. Only targeted specials show a cast bar.
         if (!skill.IsSpecial) return "";
         return prefix + (skill.HasCastBar
             ? $"The cast bar shows while {monsterName} is your target."

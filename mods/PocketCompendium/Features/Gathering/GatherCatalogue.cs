@@ -88,8 +88,9 @@ internal sealed class GatherCatalogue
     public GatherItem Sample(GatherType type) => _samples.TryGetValue(type.Key, out var item) ? item : null;
 
     /// <summary>
-    /// Reads the ready times of the zone's nodes. A client receives a node only near the player, so
-    /// one out of range keeps the time it last had, which is right until someone else gathers it.
+    /// Reads the ready times of the zone's nodes. A client receives a node only near the player and
+    /// has no time before that. A node out of range keeps the time it last had, which is right until
+    /// someone else gathers it. Mirror deactivates such a node or resets its net id to 0.
     /// </summary>
     public void Refresh(int zone, bool host)
     {
@@ -98,7 +99,7 @@ internal sealed class GatherCatalogue
             var item = ItemOf(node);
             if (item == null) continue;
             node.ReadyAt = item.timeToReady;
-            node.Stale = !host && !item.gameObject.activeInHierarchy;
+            node.Stale = !host && node.Category != GatherCategory.Fishing && (!item.gameObject.activeInHierarchy || item.netId == 0);
         }
     }
 

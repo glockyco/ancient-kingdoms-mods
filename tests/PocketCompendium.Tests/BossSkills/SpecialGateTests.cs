@@ -85,6 +85,16 @@ public sealed class SpecialGateTests
     }
 
     [Fact]
+    public void A_reroll_long_after_the_old_deadline_still_reports_the_monster_as_held()
+    {
+        var gate = new SpecialGate();
+        gate.Evaluate(120, engaged: true, Server(126), anySpecialOffCooldown: true);
+
+        // The game counts the 2 to 4 seconds from the selection, here 4 seconds late.
+        Assert.Equal(GateStatus.Held, gate.Evaluate(130, engaged: true, Server(133), anySpecialOffCooldown: true).Status);
+    }
+
+    [Fact]
     public void Armed_only_while_a_special_is_off_cooldown()
     {
         var gate = new SpecialGate();

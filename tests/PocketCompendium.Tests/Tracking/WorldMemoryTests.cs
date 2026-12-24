@@ -88,6 +88,24 @@ public sealed class WorldMemoryTests
     }
 
     [Fact]
+    public void News_from_later_than_a_lower_server_clock_is_forgotten_and_new_deaths_count()
+    {
+        var world = new WorldMemory();
+        world.KillNotice("Pyroth", Rules, 100.0);
+        world.KillNotice(Key, Rules, 90000.0);
+        world.Observe("Captain Aerendyl", Rules, Alive, 90000.0);
+
+        Assert.True(world.ForgetAfter(500.0));
+        Assert.Null(world.Find(Key));
+        Assert.Null(world.Find("Captain Aerendyl"));
+        Assert.Equal(100.0, world.Find("Pyroth").DeathAt);
+        Assert.False(world.ForgetAfter(500.0));
+
+        Assert.True(world.KillNotice(Key, Rules, 600.0));
+        Assert.Equal(600.0, world.Find(Key).DeathAt);
+    }
+
+    [Fact]
     public void Memory_survives_a_save_and_load()
     {
         var world = new WorldMemory();

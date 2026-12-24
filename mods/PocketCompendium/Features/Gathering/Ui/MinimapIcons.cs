@@ -8,8 +8,9 @@ using UnityEngine.UI;
 namespace PocketCompendium.Features.Gathering.Ui;
 
 /// <summary>
-/// The watched types' nodes as small icons on the minimap, dimmed while they grow back. They sit on
-/// a canvas of their own, so moving them each frame rebuilds neither the game's HUD nor the panels.
+/// The watched types' nodes as small icons on the minimap, bright only while they are ready. They
+/// sit on a canvas of their own, so moving them each frame rebuilds neither the game's HUD nor the
+/// panels.
 /// </summary>
 internal sealed class MinimapIcons
 {
@@ -41,7 +42,7 @@ internal sealed class MinimapIcons
         float reachSquared = reach * reach;
         foreach (var node in nodes)
         {
-            if (hideGrowing && !node.IsReady(now)) continue;
+            if (hideGrowing && node.IsGrowing(now)) continue;
             float dx = node.X - player.x, dy = node.Y - player.y;
             if (dx * dx + dy * dy > reachSquared) continue;
             foreach (var type in watched)
