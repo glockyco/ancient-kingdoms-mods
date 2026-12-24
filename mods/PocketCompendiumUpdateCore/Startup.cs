@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -148,7 +147,7 @@ public static class Startup
             }
 
             var changes = LoaderUpdate.Changes(download.Zip, _files.GameFolder);
-            var result = LoaderUpdate.Install(download.Build, changes, _files, StartHelper);
+            var result = LoaderUpdate.Install(download.Build, changes, _files, LoaderUpdate.StartHelper);
             if (result.Error != null)
             {
                 _log.Warning($"Could not install MelonLoader build {download.Build}: {result.Error}. The next start tries again.");
@@ -170,12 +169,6 @@ public static class Startup
     {
         try { return LoaderBuild.Load(Path.Combine(_files.LoaderFolder, LoaderBuild.FileName)).Number; }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException) { return LoaderBuild.Undeclared.Number; }
-    }
-
-    // Detached, so it keeps running after the game closes, which it waits for.
-    private static void StartHelper(string script)
-    {
-        using var helper = Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"\"{script}\"\"") { UseShellExecute = false, CreateNoWindow = true });
     }
 
     private static void RemoveOldLoaderFiles()
