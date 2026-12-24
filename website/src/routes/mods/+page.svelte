@@ -29,9 +29,9 @@
     },
     {
       title: "Skillbar Buffs",
-      text: "Shows on your skillbar how long buffs and debuffs last and which buffs you or your group are missing.",
+      text: "Shows on your skillbar how long buffs and debuffs last, and reminds you of missing buffs, food and potions.",
       image: "/mod-pictures/card-skillbar-buffs.webp",
-      alt: "Skillbar buttons with the time left in green frames, a missing buff in orange and one that a mercenary is missing in blue.",
+      alt: "Eight skill buttons: green frames with the time left, orange frames on buffs that are missing or about to end, and a blue frame on one that two mercenaries are missing.",
     },
     {
       title: "Bestiary",
