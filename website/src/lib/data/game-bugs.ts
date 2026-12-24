@@ -271,5 +271,26 @@ export const gameBugs = {
       ],
     ],
   },
+  "lone-lands-spelling": {
+    title: "The Lone-Lands spelling",
+    summary:
+      'The map window calls the zone "The Lone-lands". The minimap and the "You have entered" message call it "The Lone-Lands".',
+    affected: "Players in The Lone-Lands with the game in English.",
+    steps: [
+      "Enter The Lone-Lands and read the name above the minimap.",
+      "Open the map and read the title beside it.",
+    ],
+    expected: "The zone has one spelling everywhere.",
+    cause:
+      "UIMap takes the title from the zone list in ZoneInfo. ZoneTrigger supplies the name for the minimap and the message.",
+    observed: reviewBuild,
+    review: source,
+    images: [
+      [
+        "lone-lands-spelling",
+        "The minimap's name at the top and the map window's title below it.",
+      ],
+    ],
+  },
 } as const satisfies Record<string, GameBug>;
 export type GameBugId = keyof typeof gameBugs;
