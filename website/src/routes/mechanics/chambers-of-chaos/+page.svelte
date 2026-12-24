@@ -98,8 +98,8 @@
         src={introShot.src}
         width={introShot.width}
         height={introShot.height}
-        alt="A pale hall seen from above with guardians crowded between stone vases."
-        caption="Real run: the busiest hall of a Manuscript chamber."
+        alt="A purple hall seen from above, with orcs, constructs and skeletons between pink crystals."
+        caption="Real run: a hall of a Riddle chamber."
         priority
       />
     {/if}
@@ -214,8 +214,8 @@
               src={battleShot.src}
               width={battleShot.width}
               height={battleShot.height}
-              alt="A pale stone hall seen from above, with skeletons, orcs and constructs standing among stone vases."
-              caption="Real run: the first hall of a Battle chamber."
+              alt="A blue stone hall seen from above, with a giant sword stuck in the floor and skeletons, orcs and a construct around it."
+              caption="Real run: a hall of a Battle chamber."
             />
           {/if}
         {/snippet}
@@ -303,7 +303,7 @@
               src={manuscriptShot.src}
               width={manuscriptShot.width}
               height={manuscriptShot.height}
-              alt="A light stone hall seen from above, with skeletons and orcs between stone vases."
+              alt="A light stone hall seen from above, with skeletons, orcs and constructs between stone vases."
               caption="Real run: a Manuscript chamber."
             />
           {/if}
