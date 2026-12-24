@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -240,6 +241,17 @@ internal static class LoaderUpdate
         else File.WriteAllLines(files.LoaderOldFiles, kept);
     }
 
+    /// <summary>Starts the helper script detached, so it keeps running after the game closes, which it waits for.</summary>
+    public static void StartHelper(string script)
+    {
+        using var helper = Process.Start(new ProcessStartInfo("cmd.exe", "/c " + Path.GetFileName(script))
+        {
+            WorkingDirectory = Path.GetDirectoryName(script)!,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        });
+    }
+
     private static string Stage(UpdateFiles files, LoaderFile change)
     {
         string staged = Path.Combine(files.LoaderPending, change.Name.Replace('/', Path.DirectorySeparatorChar));
@@ -257,7 +269,8 @@ internal static class LoaderUpdate
     /// A script that waits until each loaded file can be renamed, which Windows allows only once the game
     /// has closed, then moves the staged file into place. It gives up after about 16 hours, so a file that
     /// stays locked for another reason doesn't keep it running. It names files relative to its own folder,
-    /// because cmd.exe misreads a game folder whose name has letters outside ASCII, a percent sign or a caret.
+    /// where <see cref="StartHelper"/> starts it, because cmd.exe misreads a game folder whose name has letters
+    /// outside ASCII, a percent sign or a caret. CrossOver's also misreads the folder in %~dp0.
     /// </summary>
     /// <param name="folder">The folder the script is written to.</param>
     public static string HelperScript(string folder, IReadOnlyList<(string Staged, string Target)> moves)
@@ -265,10 +278,9 @@ internal static class LoaderUpdate
         var script = new StringBuilder();
         script.Append("@echo off\r\n");
         script.Append("rem Puts a fixed MelonLoader's files in place once the game has closed. Written by Pocket Compendium's updater.\r\n");
-        script.Append("pushd \"%~dp0\" || exit /b 1\r\n");
         foreach (var (staged, target) in moves)
             script.Append($"call :place \"{Path.GetRelativePath(folder, staged)}\" \"{Path.GetRelativePath(folder, target)}\" || exit /b 1\r\n");
-        script.Append("del \"%~f0\" & exit /b 0\r\n");
+        script.Append("del \"%~nx0\" & exit /b 0\r\n");
         script.Append(":place\r\n");
         script.Append("set tries=0\r\n");
         script.Append(":again\r\n");
