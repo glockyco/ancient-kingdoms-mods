@@ -14,6 +14,18 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.7.1",
+          "date": "2026-12-24",
+          "changes": [
+            "Debuffs from others on your target have their normal size again. Your own get a gold frame. You can also show them beside the target.",
+            "Drop chances include your Hunter level and the bonus for more players in your world.",
+            "The Bestiary marks a drop you just found when you open the same page again.",
+            "In someone else's world, gathering spots you haven't been near show a question mark instead of looking ready.",
+            "Turning Sharing on or off works without rejoining.",
+            "Bestiary pages show lore, type and class in your game's language."
+          ]
+        },
+        {
           "version": "1.7.0",
           "date": "2026-12-24",
           "changes": [
