@@ -11,8 +11,17 @@
       "id": "pocket-compendium",
       "project": "PocketCompendium",
       "name": "Pocket Compendium",
-      "description": "Quality-of-life features for Ancient Kingdoms: boss timers, monster info, gathering helpers and more.",
+      "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
       "releases": [
+        {
+          "version": "1.7.0",
+          "date": "2026-12-24",
+          "changes": [
+            "Your skillbar shows how long buffs and debuffs last, and reminds you of missing buffs, food and potions.",
+            "The skill summary on Bestiary pages says when a monster summons others.",
+            "After you choose \"Don't check for updates\", a download that is still running no longer installs."
+          ]
+        },
         {
           "version": "1.6.7",
           "date": "2026-12-22",

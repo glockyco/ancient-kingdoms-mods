@@ -1,6 +1,6 @@
 # Pocket Compendium
 
-Pocket Compendium is a MelonLoader mod with quality-of-life features for Ancient Kingdoms: boss timers, monster info, gathering helpers and more.
+Pocket Compendium is a MelonLoader mod with quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.
 
 The mod only displays information. It doesn't change combat, loot, or spawns.
 
