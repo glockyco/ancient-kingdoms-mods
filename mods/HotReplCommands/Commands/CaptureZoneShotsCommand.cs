@@ -12,15 +12,23 @@ using HotReplCommands.Dtos;
 using HotReplCommands.Isolation;
 using HotReplCommands.World;
 using Il2CppInterop.Runtime;
+using Il2CppMirror;
 using MelonLoader;
 using Newtonsoft.Json;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace HotReplCommands.Commands
 {
-    /// <summary>Capture the gameplay camera at native 48 pixels per world unit, without interface overlays.</summary>
+    /// <summary>
+    /// Capture the gameplay camera at native 48 pixels per world unit, without interface overlays. Every
+    /// picture shows 19:00 without weather, a holiday event or the vignette, so that a later capture of the
+    /// same point looks the same. At that hour the daylight is white and at full strength. By day it is
+    /// yellow, which turns snow and stone brown.
+    /// </summary>
     public sealed class CaptureZoneShotsCommand : IControlCommandHandler<ZoneShotsArgs, ZoneShotsResult>
     {
+        private const float Hour = 19f;
         private readonly string _exportDir;
         public CaptureZoneShotsCommand(string exportDir) => _exportDir = WritablePath(exportDir);
         public string Name => "capture.zoneShots";
@@ -82,7 +90,7 @@ namespace HotReplCommands.Commands
             if (args.FrameScale.HasValue && (!double.IsFinite(args.FrameScale.Value) || args.FrameScale.Value <= 0))
                 throw new ArgumentOutOfRangeException(nameof(args.FrameScale), "frameScale must be positive and finite.");
             var points = focal.Zones ?? throw new InvalidDataException("Focal-point zones are null.");
-            ZoneShotStore.Validate(focal);
+            ZoneShotStore.Validate(focal, preview: args.PreviewDirectory != null);
             var runtimeZones = new Dictionary<string, int>();
             foreach (var pair in Il2Cpp.ZoneInfo.zones)
                 runtimeZones.Add(GameIds.Sanitize(pair.Value.name), pair.Key);
@@ -131,6 +139,7 @@ namespace HotReplCommands.Commands
                 var zone = runtimeZones[point.zone_id];
                 ChambersState identity = null;
                 Vector2 position;
+                Color? bloom = null;
                 if (procedural)
                 {
                     if (!args.IncludeCreatures) throw new InvalidOperationException("Procedural captures must preserve creatures.");
@@ -172,6 +181,7 @@ namespace HotReplCommands.Commands
                 player.NetworkidZone = zone;
                 player.outdoorZone = trigger.outdoorZone;
                 player.globalLightIntensityZone = trigger.globalLightIntensity;
+                bloom = trigger.bloomColor;
                 Il2Cpp.EnviromentSystem.singleton.StartChangingBloomColor(trigger.bloomColor);
                 }
                 // Let the game's actual daylight/weather and area-light interpolation settle.
@@ -181,14 +191,17 @@ namespace HotReplCommands.Commands
                     token.ThrowIfCancellationRequested();
                     if (procedural) ChambersRuntime.ReadyRoom(player, identity);
                     else player.combat.Networkinvincible = true;
+                    // The zone's trigger switches the scenery itself, up to a physics step after the warp.
+                    if (!procedural) state.ActivateZones(zone);
                     state.Frame(position);
                     yield return null;
                 }
+                if (!procedural) state.ActivateZones(zone);
                 state.Frame(position);
                 yield return new WaitForEndOfFrame();
                 token.ThrowIfCancellationRequested();
                 if (procedural) ChambersRuntime.ReadyRoom(player, identity);
-                var png = state.Readback();
+                var png = state.Readback(point.light, bloom);
                 token.ThrowIfCancellationRequested();
                 if (procedural) ChambersRuntime.ReadyRoom(player, identity);
                 records.Add((new ZoneShotRecord {
@@ -196,8 +209,15 @@ namespace HotReplCommands.Commands
                     zone_id = point.zone_id, x = point.x, y = point.y,
                     anchor = point.anchor, offset = point.anchor == null ? null : point.offset ?? new float[] { 0, 0 },
                     run_seed = identity?.RunSeed, chamber_index = identity?.ChamberIndex, trial_kind = identity?.TrialKind,
-                    room_camera = point.room_camera, camera_size = shot.CameraSize,
+                    room_camera = point.room_camera, light = point.light, camera_size = shot.CameraSize,
                     width = shot.Width, height = shot.Height, captured_at = DateTime.UtcNow.ToString("o") }, png));
+            }
+            if (args.PreviewDirectory != null)
+            {
+                var previews = WritablePath(args.PreviewDirectory);
+                ZoneShotStore.WritePreviews(previews, records);
+                completion.TrySetResult(ControlCommandResult.Ok(new ZoneShotsResult { Count = records.Count, ManifestPath = null }));
+                yield break;
             }
             var manifest = Path.Combine(output, "manifest.json");
             ZoneShotStore.Merge(output, records);
@@ -240,6 +260,9 @@ namespace HotReplCommands.Commands
             private readonly Color _lightColor, _bloomColor;
             private readonly float _lightIntensity;
             private readonly bool _orthographic;
+            private readonly bool _christmas;
+            private readonly double _timeOffset;
+            private readonly List<(Vignette Vignette, float Intensity)> _vignettes = new();
             private readonly List<(GameObject Object, bool Active)> _objects = new();
             private readonly List<(Behaviour Component, bool Enabled)> _behaviours = new();
             private readonly Dictionary<int, (Renderer Renderer, bool ForceOff)> _renderers = new();
@@ -259,12 +282,26 @@ namespace HotReplCommands.Commands
                 var environment = Il2Cpp.EnviromentSystem.singleton;
                 _lightColor = environment.globalLight.color; _lightIntensity = environment.globalLight.intensity;
                 _bloomColor = environment.bloom.tint.value; _orthographic = camera.orthographic;
+                _christmas = environment.isChristmas;
+                var network = NetworkManager.singleton.TryCast<Il2Cpp.NetworkManagerMMO>();
+                _timeOffset = network.offsetNetworkTime;
                 try
                 {
                     if (!procedural)
                     {
                         foreach (var obj in zones.fullZones) Remember(obj);
                         foreach (var obj in zones.staticEnviroment) Remember(obj);
+                    }
+                    environment.NetworkisChristmas = false;
+                    // A game day lasts 3600 seconds, 150 for each hour.
+                    // Source: server-scripts/Player.cs:2492
+                    network.offsetNetworkTime += Hour * 150 - network.getServerTimeCorrected() % 3600;
+                    foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Vignette>()))
+                    {
+                        var vignette = obj.TryCast<Vignette>();
+                        if (vignette == null) continue;
+                        _vignettes.Add((vignette, vignette.intensity.value));
+                        vignette.intensity.value = 0;
                     }
                     foreach (var b in camera.GetComponentsInChildren<Behaviour>(true))
                     {
@@ -277,6 +314,8 @@ namespace HotReplCommands.Commands
                         if (canvas?.gameObject != null && canvas.gameObject.scene.IsValid()) Disable(canvas);
                     }
                     camera.cullingMask &= ~(1 << 5);
+                    // The hidden player's own light would leave a dark spot in the middle of a brighter room.
+                    if (!procedural && player.lightPlayer != null) Disable(player.lightPlayer);
                 }
                 catch
                 {
@@ -387,8 +426,24 @@ namespace HotReplCommands.Commands
                 // Entity Update can re-enable Renderer.enabled; this independent gate survives it.
                 renderer.forceRenderingOff = true;
             }
-            public byte[] Readback()
+            /// <param name="light">The picture's global light, or null for the zone's own.</param>
+            /// <param name="bloom">The zone's bloom color, or null where the room sets its own atmosphere.</param>
+            public byte[] Readback(float? light, Color? bloom)
             {
+                var environment = Il2Cpp.EnviromentSystem.singleton;
+                if (bloom.HasValue)
+                {
+                    foreach (var weather in new[] { environment.rainSystem, environment.snowSystem, environment.sandStormSystem })
+                        if (weather != null)
+                            foreach (var renderer in weather.GetComponentsInChildren<Renderer>(true)) HideRenderer(renderer);
+                    // The game moves the light towards its target over seconds. Set the target it is heading for.
+                    environment.globalLight.color = _player.outdoorZone
+                        ? environment.lightColor.Evaluate(Hour / 24)
+                        : _player.globalLightColorZone;
+                    environment.bloom.tint.value = bloom.Value;
+                    environment.globalLight.intensity = _player.globalLightIntensityZone;
+                }
+                if (light.HasValue) environment.globalLight.intensity = light.Value;
                 // Suppress messages created by the last game Update before rendering synchronously.
                 HideOverlays();
                 _camera.Render();
@@ -423,11 +478,15 @@ namespace HotReplCommands.Commands
                         var environment = Il2Cpp.EnviromentSystem.singleton;
                         if (environment != null)
                         {
+                            environment.NetworkisChristmas = _christmas;
                             environment.StartChangingBloomColor(_bloomColor);
                             environment.bloom.tint.value = _bloomColor;
                             environment.globalLight.color = _lightColor; environment.globalLight.intensity = _lightIntensity;
                         }
                     }
+                    foreach (var pair in _vignettes) if (pair.Vignette != null) pair.Vignette.intensity.value = pair.Intensity;
+                    var network = NetworkManager.singleton?.TryCast<Il2Cpp.NetworkManagerMMO>();
+                    if (network != null) network.offsetNetworkTime = _timeOffset;
                     foreach (var pair in _objects) if (pair.Object != null) pair.Object.SetActive(pair.Active);
                     foreach (var pair in _renderers.Values) if (pair.Renderer != null) pair.Renderer.forceRenderingOff = pair.ForceOff;
                     foreach (var pair in _behaviours) if (pair.Component != null) pair.Component.enabled = pair.Enabled;

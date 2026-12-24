@@ -123,7 +123,7 @@ namespace HotReplCommands.Tests
             var props = descriptor.ArgsSchema["properties"] as JObject;
             Assert.NotNull(props);
             Assert.Equal(
-                new[] { "captureIds", "focalPointsPath", "frameScale", "includeCreatures", "zoneIds" },
+                new[] { "captureIds", "focalPointsPath", "frameScale", "includeCreatures", "previewDirectory", "zoneIds" },
                 props!.Properties().Select(p => p.Name).OrderBy(n => n).ToArray());
             Assert.True(new ZoneShotsArgs().IncludeCreatures);
             Assert.Null(new ZoneShotsArgs().ZoneIds);
