@@ -193,17 +193,6 @@ def redactions_verify(ctx: typer.Context):
     raise typer.Exit(redactions_cmd.run(ctx.obj, "verify"))
 
 
-@redactions_app.command("explain")
-def redactions_explain(
-    ctx: typer.Context,
-    entity_id: str = typer.Argument(..., help="Entity that is absent from the site"),
-):
-    """Print why one entity is absent from the published compendium."""
-    from compendium.commands import redactions as redactions_cmd
-
-    raise typer.Exit(redactions_cmd.run(ctx.obj, "explain", entity_id=entity_id))
-
-
 docs_app = typer.Typer(help="Check repository documentation references and structure.")
 app.add_typer(docs_app, name="docs")
 

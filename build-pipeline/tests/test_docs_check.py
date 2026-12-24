@@ -220,7 +220,7 @@ def test_path_after_cd_still_fails_when_missing_everywhere(repo: Path) -> None:
         "uv run compendium docs check",
         "compendium citations sync --game-version <version>",
         "compendium classes check-races",
-        "compendium redactions explain entity",
+        "compendium redactions check",
         "compendium --help",
         "build-tool <verb>",
         "pnpm <script>",
