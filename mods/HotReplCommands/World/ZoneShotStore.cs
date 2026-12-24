@@ -12,7 +12,8 @@ namespace HotReplCommands.World
 {
     public static class ZoneShotStore
     {
-        public static void Validate(ZoneShotFocalFile focal)
+        /// <param name="preview">Candidates may repeat a zone, because only one of them is published.</param>
+        public static void Validate(ZoneShotFocalFile focal, bool preview = false)
         {
             if (focal.SchemaVersion != 2) throw new InvalidDataException("Focal schema_version must be 2.");
             if (focal.Zones == null || focal.Zones.Count == 0) throw new InvalidDataException("Focal zones must not be empty.");
@@ -23,14 +24,23 @@ namespace HotReplCommands.World
                 if (point == null || !Segment(point.capture_id) || !Segment(point.zone_id) || !Segment(point.artwork_kind))
                     throw new InvalidDataException("Each focal point requires safe capture_id, zone_id and artwork_kind segments.");
                 if (!ids.Add(point.capture_id)) throw new InvalidDataException($"Duplicate capture ID: {point.capture_id}");
-                if (!artwork.Add(point.zone_id + "/" + point.artwork_kind)) throw new InvalidDataException("Duplicate zone artwork identity.");
+                if (!artwork.Add(point.zone_id + "/" + point.artwork_kind) && !preview) throw new InvalidDataException("Duplicate zone artwork identity.");
                 var mode = point.zone_id == "chambers_of_chaos" ? "procedural_run" :
                     point.zone_id == "temple_of_valaark" ? "suppressed_anchor" : "authored_world";
                 if (point.mode != mode) throw new InvalidDataException($"Invalid capture mode for {point.zone_id}: expected {mode}.");
                 if (point.mode != "procedural_run" && point.artwork_kind != "shot")
                     throw new InvalidDataException("Only procedural captures support illustration kinds.");
+                if (point.light.HasValue && (!float.IsFinite(point.light.Value) || point.light.Value <= 0 || point.light.Value > 3))
+                    throw new InvalidDataException($"Focal-point light must be above 0 and at most 3: {point.capture_id}");
                 point.ValidatePosition();
             }
+        }
+
+        public static void WritePreviews(string directory, IEnumerable<(ZoneShotRecord Record, byte[] Image)> candidates)
+        {
+            Directory.CreateDirectory(directory);
+            foreach (var (record, image) in candidates)
+                AtomicWrite(Path.Combine(directory, record.capture_id + ".png"), image);
         }
 
         public static bool Segment(string value) => !string.IsNullOrWhiteSpace(value) && value != "." && value != ".." &&

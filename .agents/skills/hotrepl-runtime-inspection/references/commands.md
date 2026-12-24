@@ -52,7 +52,7 @@ Neither mode authorizes publishing suppressed geometry.
 Procedural Chambers records use `procedural_run`. Their camera offset is in world units relative
 to the loaded room's entrance, not its private-scene origin. The configured chamber index is zero-based.
 Capture verifies the paid run's owner, seed, room, trial, loaded scene, remaining time and readiness.
-It moves only the camera and keeps the room's lighting, atmosphere and creatures.
+It moves only the camera and keeps the room's atmosphere and creatures.
 The player stays at the entrance, and creatures far from the player are not shown on the client.
 Keep the offset within about 60 units of the entrance, or the frame shows an empty room.
 Death, timeout, cancellation, transition or unload invalidates capture. Cleanup never warps the
@@ -65,9 +65,17 @@ Each receipt identifies its artwork kind and digest-named PNG, dimensions, times
 Procedural receipts also retain seed, chamber, trial and entrance-relative camera offset.
 These private coordinates are provenance, not published geography.
 
+Every picture shows 19:00 without weather, holiday decoration, the vignette or the player's own light,
+because midday light is yellow and lamps are lit in the evening. `light` replaces the zone's global light
+in one picture. Raise it for dungeons, which the game lights for a player who carries a light, until the
+creatures are no longer dark figures.
+
+`previewDirectory` writes each selected point there as `<capture_id>.png` and leaves the manifest alone.
+A preview file may hold several candidates for one zone, so compare them before editing the checked-in file.
+
 Each focal record can override the file's frame scale. `frameScale` is a preview-only override.
 The native gameplay frame scales camera size and pixel dimensions together, maintaining 48 pixels
-per world unit. The pipeline checks configured framing and publishes photographs at 960 by 540.
+per world unit. The pipeline checks configured framing and publishes photographs at 1280 by 720.
 It validates the complete set, including each illustration, before publishing any image.
 
 Review every selected frame by eye. Require three visibly different generated layouts for Chambers,

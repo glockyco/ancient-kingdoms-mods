@@ -76,6 +76,28 @@ public sealed class ProceduralCaptureTests
         Assert.Throws<InvalidDataException>(() => ZoneShotStore.Validate(focal));
     }
 
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(-1f)]
+    [InlineData(3.1f)]
+    [InlineData(float.NaN)]
+    public void FocalLightMustBeUsable(float light)
+    {
+        var focal = new ZoneShotFocalFile { SchemaVersion = 2, FrameScale = 1, Zones = new() { Point() } };
+        focal.Zones[0].light = 1.3f;
+        ZoneShotStore.Validate(focal);
+        focal.Zones[0].light = light;
+        Assert.Throws<InvalidDataException>(() => ZoneShotStore.Validate(focal));
+    }
+
+    [Fact]
+    public void PreviewsAllowSeveralCandidatesForOneZoneButPublicationDoesNot()
+    {
+        var focal = new ZoneShotFocalFile { SchemaVersion = 2, FrameScale = 1, Zones = new() { Point("a"), Point("b") } };
+        ZoneShotStore.Validate(focal, preview: true);
+        Assert.Throws<InvalidDataException>(() => ZoneShotStore.Validate(focal));
+    }
+
     [Fact]
     public void ProceduralPositionRejectsMissingAndWorldCoordinates()
     {

@@ -17,6 +17,7 @@
     <Reference Include="UnityEngine.UIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll" />
     <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ImageConversionModule.dll" />
     <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
+    <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ParticleSystemModule.dll" />
     <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Universal.2D.Runtime.dll" />
     <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Universal.Runtime.dll" />
     <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Core.Runtime.dll" />

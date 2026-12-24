@@ -24,6 +24,12 @@ namespace HotReplCommands.Dtos
         /// <summary>Optional preview override for every zone's configured native gameplay frame scale.</summary>
         [JsonProperty("frameScale")]
         public double? FrameScale { get; set; }
+        /// <summary>
+        /// Absolute folder for candidates. Each selected point is written there as its capture ID, and the
+        /// published pictures and their manifest stay as they are. A zone may then have several points.
+        /// </summary>
+        [JsonProperty("previewDirectory")]
+        public string PreviewDirectory { get; set; }
     }
 
     public sealed class ZoneShotsResult
@@ -65,6 +71,13 @@ namespace HotReplCommands.Dtos
         public string comment { get; set; }
         [JsonProperty("frame_scale", Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
         public double? FrameScale { get; set; }
+
+        /// <summary>
+        /// The global light of the picture, in place of the zone's own. Dungeons are lit for a player who
+        /// carries a light, so without it their rooms disappear in black.
+        /// </summary>
+        [JsonProperty(Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
+        public float? light { get; set; }
 
         /// <summary>Keep withheld positions out of both focal files and capture manifests.</summary>
         public void ValidatePosition()
@@ -119,6 +132,8 @@ namespace HotReplCommands.Dtos
         public Dictionary<string, string> anchor { get; set; }
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public float[] offset { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public float? light { get; set; }
         public float camera_size { get; set; }
         public int width { get; set; }
         public int height { get; set; }

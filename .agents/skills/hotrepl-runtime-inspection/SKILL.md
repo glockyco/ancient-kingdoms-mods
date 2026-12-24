@@ -57,7 +57,7 @@ character after it, because the target is then player data. Quit, relaunch, and 
 
 ## Capture zone shots
 
-Choose character-dense areas for zone shots. Prefer bosses or higher-level areas only when they are reasonably busy, because a lone boss does not represent the zone well.
+Frame a landmark that players recognise, such as a statue, a throne or a camp, with creatures around it. Prefer bosses or higher-level areas only when they are reasonably busy, because a lone boss does not represent the zone well.
 
 `compendium build` needs a shot of every published zone, framed by
 `build-pipeline/zone_shot_focal_points.json`. Capture them in a scratch session. With the mods
@@ -109,6 +109,8 @@ pnpm exec hotrepl run game.quit '{}' --json
 ```
 
 Wait for each entry receipt to report readiness. Review each PNG before keeping it.
+"Waves" rooms start without creatures, so leave and enter again when one comes up.
+Centre the frame on one hall, whose rectangle is in `MadMageTowerRoom.Floorplan.Chambers`.
 The focal file starts at each live entrance. Adjust its room-relative offset and composition note
 to frame representative creatures and scenery, then recapture that ID. Different seeds alone do
 not establish visibly different layouts. Repeat a real entry when the selected layouts look alike.
