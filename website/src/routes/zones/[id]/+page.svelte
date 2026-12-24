@@ -813,7 +813,7 @@
         <ul class="divide-y border-t">
           {#each offers as offer (offer.id + ":" + offer.npc_id)}
             <li
-              class="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[4rem_1fr_1fr]"
+              class="grid grid-cols-[4rem_1fr] items-start gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[4rem_1fr_1fr]"
             >
               <span class="tabular-nums text-muted-foreground">
                 Lv. {formatRecommendedLevel(
