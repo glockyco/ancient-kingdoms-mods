@@ -30,7 +30,8 @@ internal sealed class SkillbarBuffsSettings
             "Shows reminders that have no button on screen. Click one to hide it.");
 
         page.Section("Target");
-        OthersSmaller = page.Toggle("OthersSmaller", true, "Shrink others' debuffs",
+        // Not "OthersSmaller": 1.7.0 saved that as true for everyone, whether they chose it or not.
+        ShrinkOthers = page.Toggle("ShrinkOthers", false, "Shrink others' debuffs",
             "Makes your own debuffs easier to spot.");
 
         RowPanel = new PanelHost(page, "Row", PanelResize.Scale,
@@ -41,6 +42,6 @@ internal sealed class SkillbarBuffsSettings
     public ChoiceSetting<BuffReminders> Missing { get; }
     public ToggleSetting Consumables { get; }
     public ToggleSetting Row { get; }
-    public ToggleSetting OthersSmaller { get; }
+    public ToggleSetting ShrinkOthers { get; }
     public PanelHost RowPanel { get; }
 }
