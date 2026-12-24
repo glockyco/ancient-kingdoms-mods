@@ -31,4 +31,4 @@
 
 - [x] 5.1 Add the feature to the mod's README and the website's mod page with a picture.
 - [x] 5.2 Run the mod's tests, `dotnet run --project build-tool build` and `pnpm check:citations`.
-- [ ] 5.3 Add the changelog line when the version is raised for the release.
+- [x] 5.3 Add the changelog line when the version is raised for the release.
