@@ -102,6 +102,26 @@ public sealed class Label
 public static class HudFactory
 {
     private static readonly Dictionary<int, Material> OutlinedMaterials = new();
+    private static readonly Dictionary<int, Material> ContourMaterials = new();
+
+    /// <summary>
+    /// Swells a label's letters, for a dark copy behind a small label. An outline is drawn half
+    /// inside the letters, which turns small ones grey.
+    /// </summary>
+    public static void Contour(TextMeshProUGUI text)
+    {
+        var source = text.font.material;
+        var key = source.GetInstanceID();
+        if (!ContourMaterials.TryGetValue(key, out var material) || material == null)
+        {
+            material = new Material(source) { name = "PC_Contour" };
+            material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.75f);
+            UnityEngine.Object.DontDestroyOnLoad(material);
+            ContourMaterials[key] = material;
+        }
+
+        text.fontSharedMaterial = material;
+    }
 
     /// <summary>
     /// Gives a label a thin black outline, for times drawn over portraits. The outline lives in a
@@ -127,10 +147,13 @@ public static class HudFactory
 
     public static void Dispose()
     {
-        foreach (var material in OutlinedMaterials.Values)
-            if (material != null)
-                UnityEngine.Object.Destroy(material);
-        OutlinedMaterials.Clear();
+        foreach (var materials in new[] { OutlinedMaterials, ContourMaterials })
+        {
+            foreach (var material in materials.Values)
+                if (material != null)
+                    UnityEngine.Object.Destroy(material);
+            materials.Clear();
+        }
     }
 
     /// <summary>A nine-sliced image, such as a rounded panel from <see cref="Shapes.Rounded"/>.</summary>
