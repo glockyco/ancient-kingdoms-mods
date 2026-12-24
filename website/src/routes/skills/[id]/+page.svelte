@@ -1838,6 +1838,25 @@
   {/if}
 
   <!-- Used by NPCs -->
+  {#snippet npcs()}
+    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {#each data.usedByNpcs as npc (npc.id)}
+        <div class="flex items-center gap-2">
+          <EntityLink
+            href="/npcs/{npc.id}"
+            name={npc.name}
+            domain="npc"
+            entityId={npc.id}
+            imageKind="primary"
+            imageAvailable={data.npcImagePaths[npc.id]}
+            variant="reference"
+            fallback={User}
+            size={28}
+          />
+        </div>
+      {/each}
+    </div>
+  {/snippet}
   {#if data.usedByNpcs.length > 0}
     <Card.Root id="used-by-npcs" class="bg-muted/30">
       <Card.Header>
@@ -1847,25 +1866,6 @@
         </Card.Title>
       </Card.Header>
       <Card.Content>
-        {#snippet npcs()}
-          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {#each data.usedByNpcs as npc (npc.id)}
-              <div class="flex items-center gap-2">
-                <EntityLink
-                  href="/npcs/{npc.id}"
-                  name={npc.name}
-                  domain="npc"
-                  entityId={npc.id}
-                  imageKind="primary"
-                  imageAvailable={data.npcImagePaths[npc.id]}
-                  variant="reference"
-                  fallback={User}
-                  size={28}
-                />
-              </div>
-            {/each}
-          </div>
-        {/snippet}
         <!-- Almost every NPC has the basic attack. -->
         {#if data.usedByNpcs.length > 30}
           <details>
