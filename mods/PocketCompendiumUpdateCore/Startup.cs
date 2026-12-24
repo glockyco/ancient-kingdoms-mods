@@ -187,18 +187,21 @@ public static class Startup
         }
     }
 
-    // Downloads a newer loader build first, because without a working loader no Pocket Compendium loads.
-    private static async Task CheckLoader(UpdateClient client, ModList list)
+    // Runs beside the check for Pocket Compendium, whose small file must not wait for this large one on a
+    // slow connection. Never throws, because nothing awaits it.
+    private static async Task CheckLoader(ModList list)
     {
-        var listed = list.Loader;
-        if (listed == null || listed.Build <= InstalledLoader() || LoaderUpdate.StagedBuild(_files) == listed.Build) return;
         try
         {
+            var listed = list.Loader;
+            if (listed == null || listed.Build <= InstalledLoader() || LoaderUpdate.StagedBuild(_files) == listed.Build) return;
+            using var client = new UpdateClient(UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
             byte[] zip = await client.FetchLoaderAsync(listed, _work.Token).ConfigureAwait(false);
             _work.Token.ThrowIfCancellationRequested();
             LoaderUpdate.StageDownload(_files, listed.Build, zip, listed.Sha256);
             _log.Msg($"Downloaded MelonLoader build {listed.Build}.");
         }
+        catch (OperationCanceledException) when (_work.IsCancellationRequested) { }
         catch (UpdateException e)
         {
             _log.Warning("Could not update MelonLoader: " + e.Message);
@@ -206,6 +209,14 @@ public static class Startup
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             _log.Warning("Could not keep the new MelonLoader: " + e.Message);
+        }
+        catch (Exception e)
+        {
+            _log.Warning("The MelonLoader check failed: " + e.Message);
+        }
+        finally
+        {
+            _loaderChecked.TrySetResult();
         }
     }
 
@@ -220,12 +231,13 @@ public static class Startup
             try
             {
                 list = await client.FetchListAsync(_work.Token).ConfigureAwait(false);
-                await CheckLoader(client, list.List).ConfigureAwait(false);
             }
-            finally
+            catch
             {
                 _loaderChecked.TrySetResult();
+                throw;
             }
+            _ = CheckLoader(list.List);
             listed = list.List.Find(ModList.PocketCompendiumId);
             var installed = Installed();
             // A copy without a readable version is broken, and the listed version replaces it.

@@ -199,6 +199,9 @@ internal sealed class UpdateService
         var report = UpdateHandoff.Read();
         if (report != null) ApplyReport(report);
         if (atStart && NotInstalled(report)) return;
+        // The updater's download still runs, and Update applies its next report. A second download would
+        // write the same file.
+        if (report?.Outcome == UpdateOutcome.Downloading) return;
         if (report != null && (report.List != null || report.Outcome == UpdateOutcome.CheckFailed)) return;
 
         Status = UpdateStatus.Checking;
