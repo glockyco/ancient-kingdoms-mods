@@ -271,11 +271,13 @@
     <Card.Header>
       <Card.Title>Boss Respawn Timers</Card.Title>
       <Card.Description>
-        Boss and elite respawn timers keep running through server restarts.
+        Boss and elite respawn timers stop while your game or the server is off,
+        and continue at the next start.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4">
       <!-- Source: server-scripts/Monster.cs:Start,SetRespawnBosses -->
+      <!-- Source: server-scripts/NetworkManagerMMO.cs:OnStartServer,UpdateServer; Database.cs:CreateServerInfo — the server clock is saved and continues from the saved value, so no time passes while it is off. -->
       <ScrollRegion
         label="Boss timers after a restart"
         class="text-sm text-muted-foreground"
