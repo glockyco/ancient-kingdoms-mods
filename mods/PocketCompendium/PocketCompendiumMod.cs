@@ -40,6 +40,7 @@ public sealed class PocketCompendiumMod : MelonMod
     private Tracker _tracker;
     private UpdateService _updates;
     private StartScreen _startScreen;
+    private SharingFeature _sharing;
     private bool _worldLogged;
 
     public override void OnInitializeMelon()
@@ -65,7 +66,7 @@ public sealed class PocketCompendiumMod : MelonMod
         var augmentMarks = new AugmentMarksFeature();
         var gathering = new GatheringFeature();
         var professions = new ProfessionsFeature();
-        var sharing = new SharingFeature();
+        var sharing = _sharing = new SharingFeature();
         _features.Add(bossList);
         _features.Add(worldMarkers);
         _features.Add(edgeArrows);
@@ -126,6 +127,7 @@ public sealed class PocketCompendiumMod : MelonMod
         PanelMenu.Update(inWorld);
         // The tracker refreshes before the features that read it.
         _tracker.Update(_features.TrackerWanted);
+        _sharing.Listen();
         _features.Update();
         // After the features, which set this frame's hover texts.
         Tooltip.Update();
