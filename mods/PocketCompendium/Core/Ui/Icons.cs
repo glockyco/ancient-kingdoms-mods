@@ -41,7 +41,6 @@ public static class Icons
     public static Sprite LockOpen => Get("lucide-lock-open");
     public static Sprite MessageCircle => Get("message-circle");
     public static Sprite Moon => Get("moon");
-    public static Sprite Move => Get("move");
     public static Sprite Pin => Get("pin");
     public static Sprite RefreshCw => Get("refresh-cw");
     public static Sprite Shield => Get("shield");

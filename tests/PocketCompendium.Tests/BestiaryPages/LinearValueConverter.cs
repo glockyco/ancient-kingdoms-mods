@@ -6,11 +6,9 @@ using Newtonsoft.Json.Linq;
 namespace PocketCompendium.Tests.BestiaryPages;
 
 /// <summary>
-/// Deserializes a parity-corpus LinearValue field, written by the website as an
+/// Deserializes a LinearValue field of a monster skill cast, written by the website as an
 /// object such as <c>{"base_value": 300, "bonus_per_level": 0}</c>, onto
-/// <see cref="LinearValue"/>, whose only constructor takes both components. The
-/// zero-collapse that <c>parseLinearValue</c> performs lives in
-/// <c>SkillEffectFormatter</c>, not here, so this preserves raw values.
+/// <see cref="LinearValue"/>, whose only constructor takes both components.
 /// </summary>
 internal sealed class LinearValueConverter : JsonConverter<LinearValue>
 {

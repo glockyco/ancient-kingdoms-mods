@@ -7,12 +7,10 @@ using PocketCompendium.Features.BestiaryPages.Model;
 namespace PocketCompendium.Features.BestiaryPages.Skills;
 
 /// <summary>
-/// Plain input for <see cref="SkillEffectFormatter"/>, the C# mirror of the
-/// website's <c>Skill</c> interface. Field names match the website's
-/// <c>skillEffectInput</c> output verbatim so the golden parity corpus
-/// deserializes straight onto it, and the runtime <see cref="SkillEffectExtractor"/>
-/// fills the same shape from a live <c>ScriptableSkill</c>. An omitted field
-/// keeps its default, which the formatter reads as "no value".
+/// What the Skills window reads of a skill's effect. <see cref="SkillEffectExtractor"/>
+/// fills it from a live <c>ScriptableSkill</c>. An omitted field keeps its default, which
+/// the readers treat as "no value". Field names match the website's <c>Skill</c> interface,
+/// so the tests load exported monster skills straight onto it.
 ///
 /// Nullable is disabled: this type is compiled into the mod against the stripped
 /// Il2Cpp mscorlib, which lacks the NullableContext attributes.
@@ -28,37 +26,12 @@ internal sealed class SkillEffectInput
     public string damage_type { get; set; }
     public string damage_over_time_type { get; set; }
     public string damage_shield_type { get; set; }
-    public int? max_level { get; set; }
     public MonsterDamageContext monster { get; set; }
-
-    // Casters and delivery
-    /// <summary>Only monsters and NPCs cast the skill, at their fixed rank.</summary>
-    public bool npc_caster_only { get; set; }
-    public double armor_penetration { get; set; }
-    public double[] mercenary_rank_bonuses { get; set; }
-    public double[] mercenary_spell_haste_rank_bonuses { get; set; }
-    public bool is_mercenary_skill { get; set; }
-    public string required_weapon_category { get; set; }
-    /// <summary>Base cast range in yd.</summary>
-    public double cast_range { get; set; }
-    public bool can_buff_self { get; set; }
-    public bool can_buff_others { get; set; }
     public bool area_projectile { get; set; }
-    public bool is_only_for_magic_classes { get; set; }
-    public bool is_undead_illusion { get; set; }
-    public bool ignores_see_invisibility { get; set; }
-    /// <summary>The buff level of the potions that apply the skill, or null when none does.</summary>
-    public int? potion_buff_level { get; set; }
-    /// <summary>Whose kind an unflagged area heal reaches: "player", "pet" or "monster".</summary>
-    public string area_heal_caster { get; set; }
-    /// <summary>How the summary's casters' attributes change each listed value, keyed by field.</summary>
-    public Dictionary<string, string> notes { get; set; }
 
     // Damage
     public LinearValue damage { get; set; }
     public LinearValue damage_percent { get; set; }
-    /// <summary>Terms the summary's casters add to or subtract from listed damage. Empty means listed damage only.</summary>
-    public List<string> damage_terms { get; set; }
     /// <summary>Terms a monster caster adds to listed damage.</summary>
     public List<string> monster_damage_terms { get; set; }
     public LinearValue lifetap_percent { get; set; }
@@ -68,21 +41,13 @@ internal sealed class SkillEffectInput
     public LinearValue stun_time { get; set; }
     public LinearValue fear_chance { get; set; }
     public LinearValue fear_time { get; set; }
-    public LinearValue aggro { get; set; }
-    public bool is_assassination_skill { get; set; }
     public bool is_manaburn_skill { get; set; }
     public double? break_armor_prob { get; set; }
 
     // Healing
     public LinearValue heals_health { get; set; }
     public LinearValue heals_mana { get; set; }
-    public LinearValue charmed_damage_percent { get; set; }
-    public bool is_resurrect_skill { get; set; }
     public bool is_balance_health { get; set; }
-    public LinearValue health_cost_percent { get; set; }
-    public LinearValue mana_restored_percent { get; set; }
-    public LinearValue healing_percent { get; set; }
-    public double healing_percent_per_intelligence { get; set; }
 
     // Buff/debuff stat bonuses
     public LinearValue health_max_bonus { get; set; }
@@ -109,9 +74,7 @@ internal sealed class SkillEffectInput
     public LinearValue accuracy_bonus { get; set; }
     public LinearValue block_chance_bonus { get; set; }
     public LinearValue fear_resist_chance_bonus { get; set; }
-    public double fear_resist_chance_bonus_cap { get; set; }
     public LinearValue damage_shield { get; set; }
-    public LinearValue cooldown_reduction_percent { get; set; }
     public LinearValue heal_on_hit_percent { get; set; }
     public LinearValue healing_per_second_bonus { get; set; }
     public LinearValue health_percent_per_second_bonus { get; set; }
@@ -132,35 +95,10 @@ internal sealed class SkillEffectInput
     public bool is_permanent { get; set; }
 
     // Special flags
-    public bool is_double_exp_spell { get; set; }
-    public bool is_invisibility { get; set; }
-    public string illusion_race { get; set; }
-    public bool is_mana_shield { get; set; }
     public bool is_cleanse { get; set; }
     public bool is_dispel { get; set; }
-    public bool is_teleport { get; set; }
     public bool is_blindness { get; set; }
     public bool is_enrage { get; set; }
-    public bool is_bard_song { get; set; }
-    public bool is_bard_charm { get; set; }
-    public bool is_bard_final_cadence { get; set; }
-    public bool is_bard_virtuosity { get; set; }
-    public double additional_damage_percent_per_song { get; set; }
-    public int additional_active_bard_songs { get; set; }
-    public bool unlimited_active_bard_songs { get; set; }
-    public double bard_song_duration_bonus_per_level { get; set; }
-    public double extra_gather_item_chance { get; set; }
-    public double food_and_drink_buff_duration_bonus_per_level { get; set; }
-    public bool is_pet_skill { get; set; }
-    public int channel_pulses { get; set; }
-    public bool also_buff_active_pet { get; set; }
-    public bool is_necromancer_blood_pact { get; set; }
-    public bool is_necromancer_death_bloom { get; set; }
-    public bool is_necromancer_pet_buff { get; set; }
-    public bool is_necromancer_reaper_form { get; set; }
-    public bool is_toggle_stance { get; set; }
-    public LinearValue lifetap_healing_percent_bonus { get; set; }
-    public LinearValue damage_over_time_execute_bonus { get; set; }
 
     // Summon
     public string summoned_monster_id { get; set; }
@@ -169,7 +107,6 @@ internal sealed class SkillEffectInput
     public int? summon_count_per_cast { get; set; }
     public int? max_active_summons { get; set; }
     public string pet_name { get; set; }
-    public bool is_familiar { get; set; }
 
     // AoE
     public bool affects_random_target { get; set; }

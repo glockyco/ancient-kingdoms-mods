@@ -401,11 +401,9 @@ internal sealed class BossListPanel
     private RowData Data(int index, double now, int playerLevel, Vector2 position, int zone, bool direction)
     {
         var monster = _monsters[index];
-        var entry = _entries[index];
         return new RowData
         {
             Monster = monster,
-            Entry = entry,
             Silhouette = !Discovery.Shown(monster.Key),
             ShowDistance = direction && monster.Zone == zone,
             Offset = monster.Position - position,

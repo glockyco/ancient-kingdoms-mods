@@ -9,12 +9,8 @@ namespace PocketCompendium.Features.BestiaryPages.Skills;
 /// </summary>
 internal sealed class LinearValue
 {
-    public double base_value { get; set; }
-    public double bonus_per_level { get; set; }
-
-    public LinearValue()
-    {
-    }
+    public double base_value { get; }
+    public double bonus_per_level { get; }
 
     public LinearValue(double baseValue, double bonusPerLevel)
     {

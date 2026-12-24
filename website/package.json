@@ -24,7 +24,7 @@
     "gen:home-counts": "node scripts/generate-home-counts.mjs",
     "gen:stat-vocabulary": "node scripts/generate-stat-vocabulary.mjs",
     "gen:home-showcase": "node scripts/generate-home-showcase.mjs",
-    "gen:skill-effect-parity": "tsx scripts/gen-skill-effect-parity.ts",
+    "gen:monster-skill-casts": "tsx scripts/gen-monster-skill-casts.ts",
     "gen:drop-chance-parity": "tsx scripts/gen-drop-chance-parity.ts",
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
     "cf-deploy": "node scripts/deploy.mjs",

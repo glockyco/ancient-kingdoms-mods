@@ -75,19 +75,19 @@ internal static class Catalogue
             if (placed.TryGetValue(key, out var placement))
             {
                 var summonGuards = placement.isSummonable && guards.TryGetValue(key, out var list) ? list : System.Array.Empty<Monster>();
-                monsters.Add(new TrackedMonster(index, definition, placement, tier.Value,
+                monsters.Add(new TrackedMonster(definition, placement, tier.Value,
                     Rules(placement, SpawnOrigin.Placed, summoned: summonGuards.Length > 0),
                     ZoneOf(zones, placement.transform), SpawnPoint(placement), summonGuards, null));
             }
             else if (altars.TryGetValue(key, out var altar))
             {
-                monsters.Add(new TrackedMonster(index, definition, null, tier.Value,
+                monsters.Add(new TrackedMonster(definition, null, tier.Value,
                     Rules(definition, SpawnOrigin.Altar, summoned: false),
                     ZoneOf(zones, altar.Altar), altar.Altar.position, System.Array.Empty<Monster>(), altar.Item));
             }
             else if (placeholderSources.TryGetValue(key, out var source))
             {
-                monsters.Add(new TrackedMonster(index, definition, null, tier.Value,
+                monsters.Add(new TrackedMonster(definition, null, tier.Value,
                     Rules(definition, SpawnOrigin.Placeholder, summoned: false),
                     ZoneOf(zones, source.transform), SpawnPoint(source), new[] { source }, null));
             }

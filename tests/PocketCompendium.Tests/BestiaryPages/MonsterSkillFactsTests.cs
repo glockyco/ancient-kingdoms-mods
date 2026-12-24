@@ -7,10 +7,10 @@ namespace PocketCompendium.Tests.BestiaryPages;
 
 public class MonsterSkillFactsTests
 {
-    private static MonsterSkillFacts[] Skills(string monster) => SkillEffectFormatterTests.LoadCases()
+    private static MonsterSkillFacts[] Skills(string monster) => MonsterSkillCasts.Load()
         .Where(c => c.monster_id == monster)
-        .OrderBy(c => c.delivery!.skill_index)
-        .Select(c => new MonsterSkillFacts(c.input, c.delivery!))
+        .OrderBy(c => c.delivery.skill_index)
+        .Select(c => new MonsterSkillFacts(c.input, c.delivery))
         .ToArray();
 
     private static MonsterSkillFacts Skill(string monster, string skill) =>

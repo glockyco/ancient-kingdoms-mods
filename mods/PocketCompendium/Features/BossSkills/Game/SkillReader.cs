@@ -52,7 +52,7 @@ public static class SkillReader
     public static LiveSkill ReadLive(Monster monster, int index)
     {
         Skill skill = monster.skills.skills[index];
-        return new LiveSkill(skill.cooldownEnd, skill.castTimeEnd);
+        return new LiveSkill(skill.cooldownEnd);
     }
 
     /// <summary>

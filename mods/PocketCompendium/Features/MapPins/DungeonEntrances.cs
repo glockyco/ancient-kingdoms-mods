@@ -283,7 +283,6 @@ internal sealed class DungeonCard
             var data = new RowData
             {
                 Monster = monster,
-                Entry = entry,
                 Silhouette = !shown,
                 Now = tracker.Now,
                 PlayerLevel = playerLevel,

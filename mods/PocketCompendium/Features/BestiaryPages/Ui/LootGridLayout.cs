@@ -13,10 +13,7 @@ internal static class LootGridLayout
     internal const float VanillaCell = 56f;
     internal const float MinCell = 32f;
 
-    internal readonly record struct Layout(float Cell, int Columns, int Capacity)
-    {
-        internal float Scale => Cell / VanillaCell;
-    }
+    internal readonly record struct Layout(float Cell, int Columns, int Capacity);
 
     /// <summary>
     /// The layout for <paramref name="count"/> icons in a <paramref name="width"/> x

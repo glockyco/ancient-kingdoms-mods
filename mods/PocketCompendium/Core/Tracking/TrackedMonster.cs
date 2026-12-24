@@ -8,9 +8,8 @@ namespace PocketCompendium.Core.Tracking;
 /// <summary>One boss, elite or fabled monster from the Bestiary, where it spawns, and its latest state.</summary>
 public sealed class TrackedMonster
 {
-    internal TrackedMonster(int index, Monster definition, Monster placed, Tier tier, SpawnRules rules, int zone, Vector2 where, Monster[] guards, ScriptableItem altarItem)
+    internal TrackedMonster(Monster definition, Monster placed, Tier tier, SpawnRules rules, int zone, Vector2 where, Monster[] guards, ScriptableItem altarItem)
     {
-        Index = index;
         Key = definition.name;
         Definition = definition;
         Placed = placed;
@@ -25,9 +24,6 @@ public sealed class TrackedMonster
 
     /// <summary>The canonical name, which is also the GameObject name and the Bestiary's key.</summary>
     public string Key { get; }
-
-    /// <summary>The position in the Bestiary.</summary>
-    public int Index { get; }
 
     /// <summary>The Bestiary's prefab.</summary>
     public Monster Definition { get; }

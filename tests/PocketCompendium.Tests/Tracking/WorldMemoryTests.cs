@@ -127,7 +127,7 @@ public sealed class WorldMemoryTests
     [Fact]
     public void Unreadable_files_and_lines_are_skipped()
     {
-        Assert.Equal(0, WorldMemory.Parse("something else\nXylevis\t1\tKillNotice\t\n").Count);
+        Assert.Null(WorldMemory.Parse("something else\nXylevis\t1\tKillNotice\t\n").Find("Xylevis"));
 
         var loaded = WorldMemory.Parse("# Pocket Compendium world memory 1\nbroken line\nXylevis\t1\tNoSuchSource\t\nPyroth\t5\tSeenDeath\t\n");
         Assert.Null(loaded.Find("Xylevis"));

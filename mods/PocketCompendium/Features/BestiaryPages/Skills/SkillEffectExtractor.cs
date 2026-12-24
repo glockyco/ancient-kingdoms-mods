@@ -8,16 +8,11 @@ namespace PocketCompendium.Features.BestiaryPages.Skills;
 
 /// <summary>
 /// Builds a <see cref="SkillEffectInput"/> from a live <c>ScriptableSkill</c>, reading
-/// the same fields the DataExporter's <c>SkillExporter</c> does but emitting the
-/// formatter input directly. This is what lets the panel summarize skills present in
-/// NO data export (unreleased/dev game versions): every value comes straight off the
-/// in-memory game object.
+/// the same fields the DataExporter's <c>SkillExporter</c> does. This is what lets the
+/// panel describe skills present in NO data export (unreleased/dev game versions): every
+/// value comes straight off the in-memory game object.
 ///
-/// Field selection mirrors the website's <c>skillEffectInput</c> for a monster
-/// caster, the only caster the panel describes: damage adds the monster's stats,
-/// an area heal reaches monsters, and no notes about a reader's attributes apply.
-/// Every field read by <c>formatSkillEffect</c> is populated so the live panel and
-/// website use the same effect contract.
+/// The panel only describes monster casts, so damage adds the monster's stats.
 /// </summary>
 internal static class SkillEffectExtractor
 {
@@ -28,21 +23,12 @@ internal static class SkillEffectExtractor
             id = GameIds.Sanitize(skill.name),
             skill_type = SkillClassification.DetermineSkillType(skill),
             damage_type = null,
-            is_pet_skill = skill.isPetSkill,
-            is_mercenary_skill = skill.isMercenarySkill,
-            required_weapon_category = string.IsNullOrEmpty(skill.requiredWeaponCategory)
-                ? null
-                : skill.requiredWeaponCategory,
-            cast_range = skill.castRange.baseValue,
             monster = new MonsterDamageContext { damage = damage, magicDamage = magicDamage },
         };
 
         PopulateDamage(skill, input);
         PopulateHeal(skill, input);
-        PopulateTargetBuff(skill, input);
         PopulateBonus(skill, input);
-        PopulateBard(skill, input);
-        PopulateNecromancer(skill, input);
         PopulateSummon(skill, input);
 
         input.ResolveAtLevel(runtimeLevel);
@@ -60,18 +46,15 @@ internal static class SkillEffectExtractor
         });
     }
 
-
     private static void PopulateDamage(ScriptableSkill skill, SkillEffectInput input)
     {
         var damageSkill = skill.TryCast<DamageSkill>();
         if (damageSkill == null)
             return;
 
-        input.armor_penetration = damageSkill.armorPenetration;
         input.damage = new LinearValue(damageSkill.damage.baseValue, damageSkill.damage.bonusPerLevel);
         input.damage_percent = new LinearValue(damageSkill.damagePercent.baseValue, damageSkill.damagePercent.bonusPerLevel);
         input.damage_type = SkillClassification.ExportDamageType(damageSkill.damageType);
-        input.is_assassination_skill = damageSkill.isAssasinationSkill;
         input.is_manaburn_skill = damageSkill.isManaburnSkill;
         input.lifetap_percent = new LinearValue(damageSkill.lifetapPercent.baseValue, damageSkill.lifetapPercent.bonusPerLevel);
         input.knockback_chance = new LinearValue(damageSkill.knockbackChance.baseValue, damageSkill.knockbackChance.bonusPerLevel);
@@ -80,11 +63,7 @@ internal static class SkillEffectExtractor
         input.stun_time = new LinearValue(damageSkill.stunTime.baseValue, damageSkill.stunTime.bonusPerLevel);
         input.fear_chance = new LinearValue(damageSkill.fearChance.baseValue, damageSkill.fearChance.bonusPerLevel);
         input.fear_time = new LinearValue(damageSkill.fearTime.baseValue, damageSkill.fearTime.bonusPerLevel);
-        input.aggro = new LinearValue(damageSkill.aggro.baseValue, damageSkill.aggro.bonusPerLevel);
         input.break_armor_prob = damageSkill.breakArmorProb;
-        var channel = skill.TryCast<ChanneledTargetDamageSkill>();
-        if (channel != null)
-            input.channel_pulses = channel.channelPulses;
 
         var areaDamageSkill = skill.TryCast<AreaDamageSkill>();
         if (areaDamageSkill != null)
@@ -93,9 +72,7 @@ internal static class SkillEffectExtractor
             input.area_projectile = areaDamageSkill.projectile != null;
         }
 
-        // The panel only describes monster casts, so both term lists use the monster rule.
         input.monster_damage_terms = MonsterDamageTerms(skill, input.skill_type, input.damage_type);
-        input.damage_terms = input.monster_damage_terms;
 
         var areaObjectSpawnSkill = skill.TryCast<AreaObjectSpawnSkill>();
         if (areaObjectSpawnSkill != null)
@@ -141,27 +118,6 @@ internal static class SkillEffectExtractor
         input.heals_health = new LinearValue(healSkill.healsHealth.baseValue, healSkill.healsHealth.bonusPerLevel);
         input.heals_mana = new LinearValue(healSkill.healsMana.baseValue, healSkill.healsMana.bonusPerLevel);
         input.is_balance_health = healSkill.isBalanceHealth;
-        // Source: server-scripts/AreaHealSkill.cs:Apply — an unflagged area heal reaches the caster's own kind, and the panel describes monster casters.
-        if (input.skill_type == "area_heal" && !skill.isMercenarySkill && !skill.isPetSkill)
-            input.area_heal_caster = "monster";
-
-        var targetHealSkill = skill.TryCast<TargetHealSkill>();
-        if (targetHealSkill != null)
-            input.is_resurrect_skill = targetHealSkill.isResurrectSkill;
-    }
-
-    private static void PopulateTargetBuff(ScriptableSkill skill, SkillEffectInput input)
-    {
-        var targetBuffSkill = skill.TryCast<TargetBuffSkill>();
-        if (targetBuffSkill == null)
-            return;
-
-        input.is_mana_shield = targetBuffSkill.isManaShield;
-        input.is_double_exp_spell = targetBuffSkill.isDoubleExpSpell;
-        input.also_buff_active_pet = targetBuffSkill.alsoBuffActivePet;
-        input.can_buff_self = targetBuffSkill.canBuffSelf;
-        input.can_buff_others = targetBuffSkill.canBuffOthers;
-        input.is_toggle_stance = targetBuffSkill.isToggleStance;
     }
 
     private static void PopulateBonus(ScriptableSkill skill, SkillEffectInput input)
@@ -208,7 +164,6 @@ internal static class SkillEffectExtractor
         input.energy_per_second_bonus = new LinearValue(bonusSkill.energyPerSecondBonus.baseValue, bonusSkill.energyPerSecondBonus.bonusPerLevel);
         input.speed_bonus = new LinearValue(bonusSkill.speedBonus.baseValue, bonusSkill.speedBonus.bonusPerLevel);
         input.damage_shield = new LinearValue(bonusSkill.damageShield.baseValue, bonusSkill.damageShield.bonusPerLevel);
-        input.cooldown_reduction_percent = new LinearValue(bonusSkill.cooldownReductionPercent.baseValue, bonusSkill.cooldownReductionPercent.bonusPerLevel);
         input.strength_bonus = new LinearValue(bonusSkill.strengthBonus.baseValue, bonusSkill.strengthBonus.bonusPerLevel);
         input.intelligence_bonus = new LinearValue(bonusSkill.intelligenceBonus.baseValue, bonusSkill.intelligenceBonus.bonusPerLevel);
         input.dexterity_bonus = new LinearValue(bonusSkill.dexterityBonus.baseValue, bonusSkill.dexterityBonus.bonusPerLevel);
@@ -226,12 +181,6 @@ internal static class SkillEffectExtractor
             input.duration_base = buffSkill.buffTime.baseValue;
             input.duration_per_level = buffSkill.buffTime.bonusPerLevel;
             input.is_permanent = buffSkill.isPermanent;
-            input.is_invisibility = buffSkill.invisibility;
-            input.ignores_see_invisibility = buffSkill.ignoreSeeInvisibility;
-            input.is_undead_illusion = buffSkill.undeadIlussion;
-            input.illusion_race = string.IsNullOrWhiteSpace(buffSkill.illusionRace)
-                ? null
-                : buffSkill.illusionRace;
             input.is_poison_debuff = buffSkill.isPoisonDebuff;
             input.is_fire_debuff = buffSkill.isFireDebuff;
             input.is_cold_debuff = buffSkill.isColdDebuff;
@@ -244,91 +193,15 @@ internal static class SkillEffectExtractor
             input.damage_shield_type = SkillClassification.ResolveDamageShieldType(buffSkill);
             input.ward_bonus = new LinearValue(buffSkill.wardBonus.baseValue, buffSkill.wardBonus.bonusPerLevel);
             input.fear_resist_chance_bonus = new LinearValue(buffSkill.fearResistChanceBonus.baseValue, buffSkill.fearResistChanceBonus.bonusPerLevel);
-            input.fear_resist_chance_bonus_cap = buffSkill.fearResistChanceBonusCap;
             input.is_blindness = buffSkill.isBlindness;
             input.prob_ignore_cleanse = buffSkill.probIgnoreCleanse;
-            input.is_only_for_magic_classes = buffSkill.isOnlyForMagicClasses;
-            input.lifetap_healing_percent_bonus = new LinearValue(buffSkill.lifetapHealingPercentBonus.baseValue, buffSkill.lifetapHealingPercentBonus.bonusPerLevel);
-
-            var areaBuffSkill = skill.TryCast<AreaBuffSkill>();
-            if (areaBuffSkill != null)
-                input.is_teleport = areaBuffSkill.isTeleport;
         }
 
         var passiveSkill = skill.TryCast<PassiveSkill>();
         if (passiveSkill != null)
         {
             input.is_enrage = passiveSkill.isEnrage;
-            input.additional_active_bard_songs = passiveSkill.additionalActiveBardSongs;
-            input.unlimited_active_bard_songs = passiveSkill.unlimitedActiveBardSongs;
-            input.bard_song_duration_bonus_per_level = passiveSkill.bardSongDurationBonusPerLevel;
-            input.extra_gather_item_chance = passiveSkill.extraGatherItemChance;
-            input.food_and_drink_buff_duration_bonus_per_level = passiveSkill.foodAndDrinkBuffDurationBonusPerLevel;
-            input.damage_over_time_execute_bonus = new LinearValue(passiveSkill.damageOverTimeExecuteBonus.baseValue, passiveSkill.damageOverTimeExecuteBonus.bonusPerLevel);
         }
-    }
-
-    private static void PopulateBard(ScriptableSkill skill, SkillEffectInput input)
-    {
-        var bardCharm = skill.TryCast<BardCharmSongSkill>();
-        var song = skill.TryCast<BardSongSkill>();
-        if (song != null && skill.isMercenarySkill)
-        {
-            var ranks = song.mercenaryRankBonuses;
-            var haste = song.mercenarySpellHasteRankBonuses;
-            if (ranks.x > 0) input.mercenary_rank_bonuses = new double[] { ranks.x, ranks.y, ranks.z };
-            if (haste.x > 0) input.mercenary_spell_haste_rank_bonuses = new double[] { haste.x, haste.y, haste.z };
-        }
-        input.is_bard_song = song != null
-            || skill.TryCast<BardAreaSongSkill>() != null
-            || bardCharm != null;
-
-        if (bardCharm != null)
-        {
-            input.is_bard_charm = true;
-            input.charmed_damage_percent = new LinearValue(
-                bardCharm.charmedDamagePercent.baseValue,
-                bardCharm.charmedDamagePercent.bonusPerLevel);
-        }
-
-        var finalCadence = skill.TryCast<BardFinalCadenceSkill>();
-        if (finalCadence != null)
-        {
-            input.is_bard_final_cadence = true;
-            input.heals_health = new LinearValue(
-                finalCadence.healsHealth.baseValue,
-                finalCadence.healsHealth.bonusPerLevel);
-        }
-
-        var virtuosity = skill.TryCast<BardVirtuositySkill>();
-        if (virtuosity != null)
-        {
-            input.is_bard_virtuosity = true;
-            input.additional_damage_percent_per_song = virtuosity.additionalDamagePercentPerSong;
-        }
-    }
-
-    private static void PopulateNecromancer(ScriptableSkill skill, SkillEffectInput input)
-    {
-        var bloodPact = skill.TryCast<NecromancerBloodPactSkill>();
-        if (bloodPact != null)
-        {
-            input.is_necromancer_blood_pact = true;
-            input.health_cost_percent = new LinearValue(bloodPact.healthCostPercent.baseValue, bloodPact.healthCostPercent.bonusPerLevel);
-            input.mana_restored_percent = new LinearValue(bloodPact.manaRestoredPercent.baseValue, bloodPact.manaRestoredPercent.bonusPerLevel);
-        }
-
-        var deathBloom = skill.TryCast<NecromancerDeathBloomSkill>();
-        if (deathBloom != null)
-        {
-            input.is_necromancer_death_bloom = true;
-            input.health_cost_percent = new LinearValue(deathBloom.healthCostPercent, 0);
-            input.healing_percent = new LinearValue(deathBloom.healingPercent.baseValue, deathBloom.healingPercent.bonusPerLevel);
-            input.healing_percent_per_intelligence = deathBloom.healingPercentPerIntelligence;
-        }
-
-        input.is_necromancer_pet_buff = skill.TryCast<NecromancerPetBuffSkill>() != null;
-        input.is_necromancer_reaper_form = skill.TryCast<NecromancerReaperFormSkill>() != null;
     }
 
     private static void PopulateSummon(ScriptableSkill skill, SkillEffectInput input)
@@ -336,7 +209,6 @@ internal static class SkillEffectExtractor
         var summonSkill = skill.TryCast<SummonSkill>();
         if (summonSkill != null)
         {
-            input.is_familiar = summonSkill.isFamiliar;
             input.pet_name = summonSkill.petPrefab != null ? summonSkill.petPrefab.name : null;
             return;
         }

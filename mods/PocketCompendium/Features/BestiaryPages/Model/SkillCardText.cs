@@ -14,11 +14,10 @@ internal static class SkillCardText
             return $"Summons its target from {SkillText.Range(skill.SummonMinimumReach, skill.SummonMaximumReach, "yd")} away to {monsterName} and stuns it for {SkillText.Seconds(2)}.";
         var sentences = new List<string>();
         var recipients = Recipients(skill);
-        // Source: SkillEffectFormatter.FormatDamage and MonsterDamage.Amount resolve the caster's runtime damage.
         if (skill.Damage.HasValue)
         {
             var hit = $"Deals {SkillText.Number(skill.Damage.Value)}{Type(e.damage_type)} damage to {recipients}";
-            // Source: SkillEffectFormatter.FormatCrowdControl. Area projectiles do not forward lifetap.
+            // Source: server-scripts/AreaDamageSkill.cs:Apply. An area projectile never receives lifetapPercent.
             if (!(e.skill_type == "area_damage" && e.area_projectile) && Value(e.lifetap_percent) > 0)
                 hit += Value(e.lifetap_percent) == 1
                     ? $", which heals {monsterName} by the damage dealt"
@@ -58,12 +57,12 @@ internal static class SkillCardText
                     sentences.Add("Otherwise, " + SkillText.Percent(control.Chance) + " chance to " + action + ".");
             }
         }
-        // Source: SkillEffectFormatter.FormatCrowdControl, Combat.DealDamageAt durability loss.
+        // Source: server-scripts/Combat.cs:DealDamageAt. breakArmorProb takes 1 to 4 durability from a random equipment slot.
         if (e.break_armor_prob > 0)
             sentences.Add($"{SkillText.Percent(e.break_armor_prob.Value)} chance for a random equipped item to lose {SkillText.Range(1, 4, "durability") }.");
         if (e.skill_type == "summon_monsters")
         {
-            // Source: SummonSkillMonsters.Apply and SkillEffectFormatter.FormatSummons.
+            // Source: server-scripts/SummonSkillMonsters.cs:Apply. A numberPetsBySummon of -1 summons one per player or mercenary on the aggro list.
             var name = e.summoned_monster_name ?? e.pet_name ?? e.summoned_monster_id;
             var amount = e.summon_count_per_cast == -1 ? SkillText.Number(1) + " " + name + " per player or mercenary" : SkillText.Number(e.summon_count_per_cast ?? 1) + " " + name;
             var text = "Summons " + amount;
@@ -157,9 +156,9 @@ internal static class SkillCardText
         var e = skill.Effect;
         var debuff = e.skill_type is "target_debuff" or "area_debuff";
         var actions = new List<string>();
-        // Source: SkillEffectFormatter.FormatBuffDebuffStats, including movement thresholds and per-second fields.
         if (e.is_dispel) actions.Add("removes the buffs of " + recipients);
         if (e.is_blindness) actions.Add("blinds " + recipients);
+        // Source: server-scripts/Monster.cs:UpdateServer_IDLE. A speed of -50 or less is sleep, and one of -10 or less is a root.
         var speed = Value(e.speed_bonus);
         if (speed <= -50) actions.Add("puts " + recipients + " to sleep");
         else if (speed <= -10) actions.Add("roots " + recipients);
@@ -233,7 +232,7 @@ internal static class SkillCardText
             sentences.Add(SkillText.Capitalize(text) + ".");
         }
         AddHealthGate(skill, sentences);
-        // Source: BuffSkill.probIgnoreCleanse and SkillEffectFormatter.FormatBuffDebuffStats.
+        // Source: server-scripts/TargetBuffSkill.cs:Apply. A cleanse skips a debuff whose probIgnoreCleanse is 1.
         if (e.prob_ignore_cleanse > 0) sentences.Add(skill.UncleanseableDebuff ? "No cleanse removes this debuff." : SkillText.Percent(e.prob_ignore_cleanse.Value) + " Cleanse Resist.");
     }
 
