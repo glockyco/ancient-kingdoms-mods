@@ -112,7 +112,8 @@ public sealed class SkillbarBuffsFeature : Feature
             _nextRefresh = 0f;
         }
 
-        if (_settings.ShrinkOthers.Value) _targetDebuffs.Update(player, refresh);
+        if (_settings.OwnDebuffs.Value != OwnDebuffs.Off || _settings.FadeOthers.Value)
+            _targetDebuffs.Update(player, refresh, _settings.OwnDebuffs.Value, _settings.FadeOthers.Value);
         else _targetDebuffs.Restore();
     }
 
