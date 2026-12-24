@@ -17,47 +17,47 @@
           "version": "1.7.1",
           "date": "2026-12-24",
           "changes": [
-            "Debuffs from others on your target have their normal size again. Your own get a gold frame. You can also show them beside the target.",
-            "Drop chances include your Hunter level and the bonus for more players in your world.",
-            "The Bestiary marks a drop you just found when you open the same page again.",
-            "In someone else's world, gathering spots you haven't been near show a question mark instead of looking ready.",
-            "Turning Sharing on or off works without rejoining.",
-            "Bestiary pages show lore, type and class in your game's language."
+            "Marks your debuffs on the target instead of shrinking the others.",
+            "Adds an option to show your debuffs beside the target.",
+            "Fixes drop chances for Hunter level and worlds with several players.",
+            "Fixes new drops not being marked right away in the Bestiary.",
+            "Fixes unvisited gathering spots looking ready in other players' worlds.",
+            "Fixes Sharing needing a rejoin after you turn it on or off.",
+            "Shows Bestiary lore, type and class in your game's language."
           ]
         },
         {
           "version": "1.7.0",
           "date": "2026-12-24",
           "changes": [
-            "Your skillbar shows how long buffs and debuffs last, and reminds you of missing buffs, food and potions.",
-            "The skill summary on Bestiary pages says when a monster summons others.",
-            "After you choose \"Don't check for updates\", a download that is still running no longer installs."
+            "Shows on your skillbar how long buffs and debuffs last.",
+            "Reminds you of missing buffs, food and potions.",
+            "Shows in the Bestiary which monsters summon others.",
+            "Fixes updates installing after you turn them off mid-download."
           ]
         },
         {
           "version": "1.6.7",
           "date": "2026-12-22",
-          "changes": ["Updated for game version 0.10.8.0."]
+          "changes": ["Supports game version 0.10.8.0."]
         },
         {
           "version": "1.6.6",
           "date": "2026-12-17",
-          "changes": ["Bestiary pages work again with game version 0.10.7.3."]
+          "changes": ["Fixes Bestiary pages for game version 0.10.7.3."]
         },
         {
           "version": "1.6.5",
           "date": "2026-12-11",
           "changes": [
-            "When a game update stops MelonLoader from loading mods, the game now starts without them and says why, instead of showing an error.",
-            "With \"Install updates for me\", MelonLoader updates now install as the game starts, like Pocket Compendium's."
+            "Starts the game without mods when a game update breaks MelonLoader.",
+            "Installs MelonLoader updates automatically if you allow updates."
           ]
         },
         {
           "version": "1.6.4",
           "date": "2026-12-11",
-          "changes": [
-            "Works again with game version 0.10.7.0, whose update stopped the boss list, bestiary pages and most other panels from opening."
-          ]
+          "changes": ["Supports game version 0.10.7.0."]
         },
         {
           "version": "1.6.3",
@@ -94,7 +94,7 @@
           "date": "2026-11-18",
           "changes": [
             "Makes augment marks larger and easier to read.",
-            "Shows augment marks wherever items with augments appear, such as your mercenary's equipment, shops and the skillbar."
+            "Shows augment marks on mercenary equipment, in shops and on the skillbar."
           ]
         },
         {
@@ -110,7 +110,8 @@
           "version": "1.5.0",
           "date": "2026-11-07",
           "changes": [
-            "Lists every herb, ore, fish and Radiant Spark, and marks the ones you watch on the map and the minimap, with an arrow to the nearest ready one."
+            "Adds a list of all herbs, ores, fish and Radiant Sparks.",
+            "Marks the ones you watch on the maps and points to the nearest."
           ]
         },
         {
@@ -140,7 +141,7 @@
           "version": "1.2.3",
           "date": "2026-11-05",
           "changes": [
-            "Fixes hover tooltips of the Temple of Valaark and Old Valorath dungeon entrances.",
+            "Fixes map tooltips of the Temple of Valaark and Old Valorath.",
             "Makes automatic updates more reliable."
           ]
         },
@@ -189,8 +190,8 @@
           "version": "1.0.1",
           "date": "2026-11-02",
           "changes": [
-            "Fixes Map pins and the Bestiary countdown stopping with an error after you return to the main menu and enter a world again.",
-            "Fixes the Skills window no longer opening with Bestiary pages after you return to the main menu.",
+            "Fixes Map pins and the Bestiary countdown failing after you re-enter a world.",
+            "Fixes the Skills window not opening after you return to the main menu.",
             "Problem reports include every error, with where in the mod it happened."
           ]
         },

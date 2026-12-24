@@ -40,7 +40,7 @@ These decisions hold on the website and in Pocket Compendium. Before you replace
 
 - A setting's help fits on one line. An example card starts with "Example:" and says what it shows, as in "Example: notices show here".
 - A feature list gives each feature one sentence and a picture, without a line of facts.
-- A changelog has one short line per change that names what players see or can do. Small visual adjustments and recovery paths get no line of their own.
+- A changelog has one line of at most 80 characters per change. It starts with a verb and names what players see or can do, as in "Fixes the stutter while walking." Leave out causes and explanations. Small visual adjustments and recovery paths get no line of their own.
 
 ## New explanations
 
