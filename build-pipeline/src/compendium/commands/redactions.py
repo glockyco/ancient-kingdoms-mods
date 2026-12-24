@@ -6,12 +6,14 @@ the point the closure runs, so it reaches the same answer as a build without
 writing the published database.
 """
 
+import json
 import tempfile
 from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
 
+from compendium.commands.tiles import blanked_areas_digest, load_excluded_zones
 from compendium.config import get_curated_dir, get_repo_root
 from compendium.db import create_database
 from compendium.denormalizers import run_before_closure
@@ -27,6 +29,8 @@ from compendium.redactions.ledger import (
 from compendium.session import resolve_export_session
 
 console = Console()
+
+BUILD_OUTPUT_PARTS = ("client", "prerendered", "server")
 
 
 def _removals(
@@ -160,6 +164,17 @@ def _scan_identifiers(repo_root: Path, config: dict) -> set[str]:
     return {removal.entity_id for removal in removals}
 
 
+def _tiles_are_current(manifest_path: Path, session_dir: Path) -> bool:
+    """Whether the published tiles blank the zones that are withheld now.
+
+    Only `compendium tiles` draws the tiles, so a zone withheld later stays
+    visible in them until it runs again.
+    """
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected = blanked_areas_digest(load_excluded_zones(session_dir))
+    return manifest.get("blanked_areas") == expected
+
+
 def _verify(repo_root: Path, config: dict) -> int:
     """Scan the surfaces the website build produces after the pipeline exits.
 
@@ -176,7 +191,9 @@ def _verify(repo_root: Path, config: dict) -> int:
     website_dir = repo_root / config["paths"]["website_dir"]
     search_index = website_dir / "data" / "search-index.json"
     images = website_dir / "static" / "images"
-    prerendered = website_dir / ".svelte-kit" / "output" / "prerendered"
+    output = website_dir / ".svelte-kit" / "output"
+    tiles_manifest = output / "client" / "tiles" / "tiles-manifest.json"
+    session_dir = resolve_export_session(repo_root / config["paths"]["export_dir"])
 
     findings: list[verify.Finding] = []
     missing: list[str] = []
@@ -191,20 +208,31 @@ def _verify(repo_root: Path, config: dict) -> int:
     else:
         missing.append("static/images")
 
-    if prerendered.exists():
-        findings += verify.content_findings(
-            prerendered, identifiers, (".html", ".json", ".js")
-        )
+    findings += verify.path_findings(output, identifiers, "build output")
+    findings += verify.content_findings(
+        output,
+        identifiers,
+        tuple(suffix for suffix in challenge.TEXT_SUFFIXES if suffix != ".gz"),
+        "build output",
+    )
+    findings += verify.compressed_findings(output, identifiers, "build output")
+    missing += [
+        f"build output/{part}"
+        for part in BUILD_OUTPUT_PARTS
+        if not (output / part).exists()
+    ]
+
+    stale_tiles = False
+    if tiles_manifest.exists():
+        stale_tiles = not _tiles_are_current(tiles_manifest, session_dir)
     else:
-        missing.append("prerendered output")
+        missing.append("map tiles")
 
     # Withheld challenge content has no identifier to find, so its own gate reads the
     # raw export and the policy, and scans every surface including the browser copies.
     policy = load_redactions().challenge_policy
     challenge_findings, not_built = challenge.verify_surfaces(
-        website_dir,
-        resolve_export_session(repo_root / config["paths"]["export_dir"]),
-        policy,
+        website_dir, session_dir, policy
     )
     findings += challenge_findings
     missing += [surface for surface in not_built if surface not in missing]
@@ -216,7 +244,12 @@ def _verify(repo_root: Path, config: dict) -> int:
             console.print(f"  {finding}")
     for surface in missing:
         console.print(f"[red]Not checked:[/red] {surface} is not built")
-    if surviving or missing:
+    if stale_tiles:
+        console.print(
+            "[red]The map tiles do not blank the zones that are withheld now.[/red] "
+            "Run `compendium tiles`, then build the website again."
+        )
+    if surviving or missing or stale_tiles:
         return 1
 
     console.print(

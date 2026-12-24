@@ -201,6 +201,12 @@
     "AreaObjectSpawnSkill.cs:AreaObjectSpawner": {
       "span": 0
     },
+    "AreaObjectSpawnSkill.cs:GetCandidates": {
+      "span": 0
+    },
+    "AreaObjectSpawnSkill.cs:SpawnObjects": {
+      "span": 0
+    },
     "ArrowBatch.cs:Cost": {
       "span": 0
     },
@@ -1061,6 +1067,9 @@
       "sha256": "d0b0941cc009c5b16cc596f91d7686322972c26e34b960c0e1ced92804621c64",
       "span": 7
     },
+    "DamageSkill.cs:GetWildStrikeDamageBonus": {
+      "span": 0
+    },
     "DamageSkill.cs:TryConsumeWildStrike": {
       "span": 0
     },
@@ -1163,6 +1172,9 @@
     "Database.cs:TryNormalizeGuildName": {
       "span": 0
     },
+    "Database.cs:getBossesLootDiscovered": {
+      "span": 0
+    },
     "Database.cs:setFactionValue": {
       "span": 0
     },
@@ -1191,6 +1203,9 @@
       "span": 7
     },
     "DefaultEvent.cs:CheckPlayersUp": {
+      "span": 0
+    },
+    "DefaultEvent.cs:ResetEvent": {
       "span": 0
     },
     "DefaultEvent.cs:SummonMonsters": {
@@ -1641,10 +1656,6 @@
       "sha256": "c71a2b58c681a1973043866aa9a85d0112266dcd6d08c4be82f062ad84687b57",
       "span": 15
     },
-    "GatherItem.cs:1136-1142": {
-      "sha256": "da53eab81ac1dad3deb8fa364dfd2af3303b99fbf28bb9aed3a548762d277040",
-      "span": 7
-    },
     "GatherItem.cs:214-256": {
       "sha256": "46e448cf83593479eecc19011bb3254d80793059e7d98cf77063994f3287ae43",
       "span": 43
@@ -1793,10 +1804,6 @@
       "sha256": "50679c212957013a92f2dd9602ef7280ef681e928a6f3b5d62f62a613976c96a",
       "span": 23
     },
-    "GatherItem.cs:728-731": {
-      "sha256": "539e3a5da06787bca121518f265b71f7e06a7f77881059ab02d93e082ccd8ae5",
-      "span": 4
-    },
     "GatherItem.cs:728-817": {
       "sha256": "7f8b22b5d2d576415e6d7b5b7746951f1d9beead0a4060e5e02e86f45e9e9e2f",
       "span": 90
@@ -1804,10 +1811,6 @@
     "GatherItem.cs:730-745": {
       "sha256": "15539b7b98d12929804cae43c308c938c209994e79088c71cd992d432d3a3ac1",
       "span": 16
-    },
-    "GatherItem.cs:737-755": {
-      "sha256": "21d5e4d16571fbff79d8e5a9b63c53d362fe77a0eabd7dcd612ef1cea1565444",
-      "span": 19
     },
     "GatherItem.cs:750-761": {
       "sha256": "5a42d846f99f27e237fd38f13368c916a785c86e57a6e0d24f8859a28ed1d539",
@@ -1833,14 +1836,6 @@
       "sha256": "78de097788713d2c2ea96c2105191308f2c00a5519744509210a5523fe1f817a",
       "span": 32
     },
-    "GatherItem.cs:822-835": {
-      "sha256": "2f7d8f551a76bb7f68bdd662b16c3d55fda5b42e85d0e135daa7048690162a22",
-      "span": 14
-    },
-    "GatherItem.cs:829-831": {
-      "sha256": "83f3711bd1af31cff2e143e5c43d5648de59d4ef045018f69051b804b0b72137",
-      "span": 3
-    },
     "GatherItem.cs:837-844": {
       "sha256": "e3134d1259ad72ac07bb5160708b918a1757e79216a22a3ce7365e9062d45ce3",
       "span": 8
@@ -1856,10 +1851,6 @@
     "GatherItem.cs:845-847": {
       "sha256": "85cea662bb44d441142a251f3a5c75c5c80b57f6855076c04a6b7f955dc0cb02",
       "span": 3
-    },
-    "GatherItem.cs:885-893": {
-      "sha256": "479e152f46e154dcc5442fd4a1e04204416c6484a609c44eb16ec5c5616cd554",
-      "span": 9
     },
     "GatherItem.cs:OnInteractFishServer": {
       "span": 0
@@ -2570,6 +2561,9 @@
     "Monster.cs:CalculateRewardExp": {
       "span": 0
     },
+    "Monster.cs:CountsAsGuaranteedBossEquipment": {
+      "span": 0
+    },
     "Monster.cs:EndBardCharm": {
       "span": 0
     },
@@ -2627,7 +2621,13 @@
     "Monster.cs:Start": {
       "span": 0
     },
+    "Monster.cs:TryAddBossDrop": {
+      "span": 0
+    },
     "Monster.cs:TryGetBossFatecharm": {
+      "span": 0
+    },
+    "Monster.cs:TryGetSpecialSkillCastBarData": {
       "span": 0
     },
     "Monster.cs:UpdateServer_CASTING": {
@@ -2655,6 +2655,9 @@
       "span": 0
     },
     "MonsterSkills.cs:GetBestEscapePosition": {
+      "span": 0
+    },
+    "MonsterSkills.cs:NextSkill": {
       "span": 0
     },
     "MonsterSkills.cs:OnStartServer": {
@@ -2908,10 +2911,6 @@
       "sha256": "5963b70952b7619af708a6d06fa445ddd58e149e0c4bfa0d4731c783ca8a1bf1",
       "span": 7
     },
-    "Npc.cs:1771": {
-      "sha256": "d351c6c4434fa369a8c7f18c9e3c38068d2ca593bdef2452c22935215d7ca13d",
-      "span": 1
-    },
     "Npc.cs:1781-1786": {
       "sha256": "7ef1ac4751f5b407842ba15cc073653300bf2de175758412240150e1bce6f32a",
       "span": 6
@@ -2971,6 +2970,9 @@
       "span": 0
     },
     "Npc.cs:OnInteract": {
+      "span": 0
+    },
+    "Npc.cs:ShowAggroMessage": {
       "span": 0
     },
     "Npc.cs:Start": {
@@ -3441,10 +3443,6 @@
     "Player.cs:14551-14566": {
       "sha256": "211d2a05c07ba7aef024ee804dfd9db467cdaaf3d786e8ab7506d5e3e1c73d75",
       "span": 16
-    },
-    "Player.cs:14578-14585": {
-      "sha256": "f82cfed35b232e8e2ca5237c34b789287d1d8078b39b8d33983800aa19d915f3",
-      "span": 8
     },
     "Player.cs:15300-15313": {
       "sha256": "2faafae183fb39ce0e8c60cc386852204cfd7075a8082fea34279972f4633ca7",
@@ -6159,6 +6157,9 @@
     "UIBestiaryDetail.cs:Show": {
       "span": 0
     },
+    "UIBestiaryDetail.cs:Update": {
+      "span": 0
+    },
     "UIBigBackpack.cs:324-336": {
       "sha256": "6b2a53d35fc4b7a4046c2166c374af8b525e074a6abc5757ce78bce18b092ec1",
       "span": 13
@@ -6171,6 +6172,9 @@
       "span": 26
     },
     "UIBuffs.cs:Update": {
+      "span": 0
+    },
+    "UICastBarMonster.cs:Update": {
       "span": 0
     },
     "UICharacterEditor.cs:573": {
@@ -6527,6 +6531,9 @@
       "span": 0
     },
     "UIQuestTracking.cs:LateUpdate": {
+      "span": 0
+    },
+    "UIQuestTracking.cs:TurnInLine": {
       "span": 0
     },
     "UIQuests.cs:143-159": {
@@ -6929,6 +6936,9 @@
       "sha256": "b4a7445beb9e3fe6521be6bd170aa00fa690cb1052098c9191709ef500291573",
       "span": 1
     },
+    "WeaponItem.cs:ToolTipWeapon": {
+      "span": 0
+    },
     "WeaponItem.cs:procOnDirectHeal": {
       "span": 0
     },
@@ -7017,6 +7027,9 @@
     "ZoneTrigger.cs:94-101": {
       "sha256": "a1d5bba40cd25a626e72b91de2d1a9b18b3d39969daee0eb2beca10499e26c49",
       "span": 8
+    },
+    "ZoneTrigger.cs:ActiveEnviromentHazard": {
+      "span": 0
     },
     "ZoneTrigger.cs:NewZoneDiscovered": {
       "span": 0

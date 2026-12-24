@@ -104,6 +104,7 @@ export type PetStatId = Extract<
   | "disease_resist"
   | "block_chance"
   | "critical_chance"
+  | "accuracy"
 >;
 
 export type PetStatCurves = Record<

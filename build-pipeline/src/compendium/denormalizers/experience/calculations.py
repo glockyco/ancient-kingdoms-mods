@@ -1,14 +1,12 @@
 """Experience calculations denormalizer.
 
-Computes pre-computed EXP values for monsters, zones, gathering resources,
-and crafting/alchemy recipes based on game formulas from server-scripts.
+Computes pre-computed EXP values for monsters, zones and gathering resources
+based on game formulas from server-scripts.
 
 Source references:
 - Source: server-scripts/Monster.cs:CalculateRewardExp — CalculateRewardExp (monster EXP)
 - Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — zone discovery EXP
 - Source: server-scripts/GatherItem.cs:649-658 — gathering EXP by tier
-- Source: server-scripts/Player.cs:16455-16461 — crafting EXP by item quality
-- Source: server-scripts/Player.cs:14578-14585 — alchemy EXP by recipe tier
 """
 
 import sqlite3

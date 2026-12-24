@@ -139,6 +139,22 @@ class Difference:
         return f"{self.kind:12} {self.key}  {self.detail}"
 
 
+def _count_differences(
+    recorded: dict[str, int], current: dict[str, int], what: str
+) -> list[Difference]:
+    """Every key whose recorded count differs from the current one."""
+    differences: list[Difference] = []
+    for key in sorted(set(recorded) | set(current)):
+        was, now = recorded.get(key), current.get(key)
+        if was is None:
+            differences.append(Difference(key, "appeared", f"{now} {what}"))
+        elif now is None:
+            differences.append(Difference(key, "disappeared", f"had {was} {what}"))
+        elif was != now:
+            differences.append(Difference(key, "changed", f"{was} -> {now} {what}"))
+    return differences
+
+
 def compare(recorded: Ledger, current: Ledger) -> list[Difference]:
     """Every difference between the recorded decisions and the current ones."""
     differences: list[Difference] = []
@@ -169,42 +185,16 @@ def compare(recorded: Ledger, current: Ledger) -> list[Difference]:
                 )
             )
 
-    for zone in sorted(set(current.suppressed_zones) - set(recorded.suppressed_zones)):
-        differences.append(Difference(zone, "appeared", "positions suppressed"))
-
-    for zone in sorted(set(recorded.suppressed_zones) - set(current.suppressed_zones)):
-        differences.append(
-            Difference(zone, "disappeared", "positions no longer suppressed")
-        )
-
-    for item in sorted(set(current.hidden_crafting) - set(recorded.hidden_crafting)):
-        differences.append(Difference(item, "appeared", "crafting hidden"))
-
-    for item in sorted(set(recorded.hidden_crafting) - set(current.hidden_crafting)):
-        differences.append(Difference(item, "disappeared", "crafting no longer hidden"))
-
-    for family in sorted(
-        set(current.withheld_challenges) | set(recorded.withheld_challenges)
-    ):
-        was_withheld = recorded.withheld_challenges.get(family)
-        now_withheld = current.withheld_challenges.get(family)
-        if was_withheld is None:
-            differences.append(
-                Difference(
-                    family, "appeared", f"{now_withheld} challenge values withheld"
-                )
-            )
-        elif now_withheld is None:
-            differences.append(
-                Difference(family, "disappeared", "challenge values no longer withheld")
-            )
-        elif was_withheld != now_withheld:
-            differences.append(
-                Difference(
-                    family,
-                    "changed",
-                    f"{was_withheld} -> {now_withheld} challenge values withheld",
-                )
-            )
+    differences += _count_differences(
+        recorded.suppressed_zones, current.suppressed_zones, "position values hidden"
+    )
+    differences += _count_differences(
+        recorded.hidden_crafting, current.hidden_crafting, "recipes hidden"
+    )
+    differences += _count_differences(
+        recorded.withheld_challenges,
+        current.withheld_challenges,
+        "challenge values withheld",
+    )
 
     return differences

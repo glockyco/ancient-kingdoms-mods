@@ -227,7 +227,8 @@ def _parse_tooltip(item: dict, stat_names: dict[str, str | None]) -> str:
             else ""
         ),
         "DELAY": str(item.get("weapon_delay") or 0),
-        "REQUIREDAMMO": item.get("weapon_required_ammo_id") or "",
+        # Source: server-scripts/WeaponItem.cs:ToolTipWeapon
+        "REQUIREDAMMO": item.get("required_ammo_name") or "",
     }
     for field, placeholder in _STAT_PLACEHOLDERS.items():
         replacements[placeholder] = _format_stat(field, stats.get(field, 0))
@@ -332,7 +333,10 @@ def run(conn: sqlite3.Connection) -> None:
             sellable,
             sell_price,
             weapon_delay,
-            weapon_required_ammo_id,
+            (
+                SELECT ammo.name FROM items ammo
+                WHERE ammo.id = items.weapon_required_ammo_id
+            ) AS required_ammo_name,
             augment_armor_set_name,
             augment_armor_set_members,
             augment_attribute_bonuses,

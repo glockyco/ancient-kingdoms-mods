@@ -90,7 +90,6 @@ class PetsLoaderTests(unittest.TestCase):
                             "level": 42,
                             "level_max": 50,
                             "health_multiplier": 1.0,
-                            "health": 2100,
                             "mana": 5040,
                             "icon_path": "icon_wizard",
                             "health_base": 50,

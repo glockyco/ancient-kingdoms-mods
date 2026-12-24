@@ -1806,6 +1806,7 @@ CREATE TABLE pets (
     -- Health.multiplierHealth: maximum Health is round(base Health at level × this).
     health_multiplier REAL NOT NULL,
     mana INTEGER DEFAULT 0,
+    energy INTEGER DEFAULT 0,
     damage INTEGER DEFAULT 0,
     magic_damage INTEGER DEFAULT 0,
     defense INTEGER DEFAULT 0,
@@ -1815,6 +1816,7 @@ CREATE TABLE pets (
     cold_resist INTEGER DEFAULT 0,
     disease_resist INTEGER DEFAULT 0,
     block_chance REAL DEFAULT 0.0,
+    accuracy REAL DEFAULT 0.0,
     critical_chance REAL DEFAULT 0.0,
     -- Combat.fearImmune: fear never lands on this pet.
     fear_immune BOOLEAN NOT NULL DEFAULT 0,
@@ -1832,6 +1834,10 @@ CREATE TABLE pets (
     health_per_level INTEGER DEFAULT 0,
     mana_base INTEGER DEFAULT 0,
     mana_per_level INTEGER DEFAULT 0,
+    energy_base INTEGER DEFAULT 0,
+    energy_per_level INTEGER DEFAULT 0,
+    base_mana_recovery_rate INTEGER DEFAULT 0,
+    base_energy_recovery_rate INTEGER DEFAULT 0,
     damage_base INTEGER DEFAULT 0,
     damage_per_level INTEGER DEFAULT 0,
     magic_damage_base INTEGER DEFAULT 0,
@@ -1850,6 +1856,8 @@ CREATE TABLE pets (
     disease_resist_per_level INTEGER DEFAULT 0,
     block_chance_base REAL DEFAULT 0.0,
     block_chance_per_level REAL DEFAULT 0.0,
+    accuracy_base REAL DEFAULT 0.0,
+    accuracy_per_level REAL DEFAULT 0.0,
     critical_chance_base REAL DEFAULT 0.0,
     critical_chance_per_level REAL DEFAULT 0.0
 );

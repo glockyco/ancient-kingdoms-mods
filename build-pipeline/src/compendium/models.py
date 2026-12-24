@@ -318,6 +318,8 @@ class MonsterData(BaseModel):
 class PetData(BaseModel):
     """Pet data from pets.json (familiars, animal pets, and mercenaries)."""
 
+    model_config = ConfigDict(extra="forbid")
+
     id: str
     name: str
     is_mercenary: bool = False
@@ -329,6 +331,7 @@ class PetData(BaseModel):
     # Health.multiplierHealth: maximum Health is round(base Health at level × this).
     health_multiplier: float
     mana: int = 0
+    energy: int = 0
     damage: int = 0
     magic_damage: int = 0
     defense: int = 0
@@ -338,6 +341,7 @@ class PetData(BaseModel):
     cold_resist: int = 0
     disease_resist: int = 0
     block_chance: float = 0.0
+    accuracy: float = 0.0
     critical_chance: float = 0.0
     # Combat.fearImmune: fear never lands on this pet.
     fear_immune: bool = False
@@ -357,6 +361,10 @@ class PetData(BaseModel):
     health_per_level: int = 0
     mana_base: int = 0
     mana_per_level: int = 0
+    energy_base: int = 0
+    energy_per_level: int = 0
+    base_mana_recovery_rate: int = 0
+    base_energy_recovery_rate: int = 0
     damage_base: int = 0
     damage_per_level: int = 0
     magic_damage_base: int = 0
@@ -375,6 +383,8 @@ class PetData(BaseModel):
     disease_resist_per_level: int = 0
     block_chance_base: float = 0.0
     block_chance_per_level: float = 0.0
+    accuracy_base: float = 0.0
+    accuracy_per_level: float = 0.0
     critical_chance_base: float = 0.0
     critical_chance_per_level: float = 0.0
 

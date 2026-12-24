@@ -159,6 +159,27 @@ class TileValidationTests(unittest.TestCase):
             self.assertEqual((0, 0, 10, 10), self._bounds(zones[0]))
             self.assertEqual((100, 100, 110, 110), self._bounds(zones[1]))
 
+    def test_a_withheld_zone_without_bounds_fails_unless_it_is_generated_per_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            export_dir = Path(tmp)
+            (export_dir / "zone_info.json").write_text(
+                json.dumps(
+                    [
+                        {"id": "old_valorath", "name": "Valorath", "zone_id": 25},
+                        {"id": "chambers_of_chaos", "name": "Chambers", "zone_id": 26},
+                    ]
+                )
+            )
+            (export_dir / "zone_triggers.json").write_text("[]")
+            (export_dir / "chambers_of_chaos.json").write_text(
+                json.dumps({"zone_id": "chambers_of_chaos"})
+            )
+
+            self.assertEqual([], load_excluded_zones(export_dir, {"chambers_of_chaos"}))
+            for zone_id in ("old_valorath", "renamed_zone"):
+                with self.assertRaisesRegex(ValueError, zone_id):
+                    load_excluded_zones(export_dir, {zone_id})
+
     def test_blank_excluded_zones_covers_tilemap_art_beyond_trigger_bounds(self):
         image = Image.new("RGB", (100, 100), "white")
 

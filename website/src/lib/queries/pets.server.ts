@@ -42,6 +42,7 @@ const PET_STATS = [
   "disease_resist",
   "block_chance",
   "critical_chance",
+  "accuracy",
 ] as const;
 const PET_STAT_COLUMNS = PET_STATS.flatMap((field) => [
   `${field}_base`,
@@ -59,7 +60,7 @@ const RESISTS = [
 /** The share of a base stat each total veteran point adds, for one kind of pet. */
 export type PetVeteranRates = Partial<Record<PetStatId, number>>;
 
-// Source: server-scripts/NecromancerPetStats.cs:GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus — each veteran point adds 1% of base Attack Power and Spell Power and 0.25% of base Health, Armor Class and resistances, rounded. Block and critical chance gain nothing.
+// Source: server-scripts/NecromancerPetStats.cs:GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus — each veteran point adds 1% of base Attack Power and Spell Power and 0.25% of base Health, Armor Class and resistances, rounded. Block Chance, Critical Chance and Accuracy gain nothing.
 export const UNDEAD_VETERAN_RATES: PetVeteranRates = {
   attack_power: 0.01,
   spell_power: 0.01,

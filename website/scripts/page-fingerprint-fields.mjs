@@ -565,6 +565,9 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
   ],
   pet_skills: ["is_innate", "pet_id", "skill_id", "skill_index"],
   pets: [
+    "accuracy",
+    "accuracy_base",
+    "accuracy_per_level",
     "block_chance",
     "block_chance_base",
     "block_chance_per_level",
