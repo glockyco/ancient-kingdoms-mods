@@ -117,7 +117,10 @@ public sealed class LoaderUpdateTests : IDisposable
         Assert.Equal("cpp2il 2", Read(Cpp2Il));
         string helper = Assert.Single(_helpers);
         string script = File.ReadAllText(helper);
-        Assert.Contains($"call :place \"{Path.Combine(_files.LoaderPending, "MelonLoader", "net6", "Il2CppInterop.Runtime.dll")}\" \"{InGame(Runtime)}\"", script);
+        string staged = Path.Combine("pending", "MelonLoader", "net6", "Il2CppInterop.Runtime.dll");
+        string target = Path.Combine("..", "..", "..", "..", "MelonLoader", "net6", "Il2CppInterop.Runtime.dll");
+        Assert.Contains($"call :place \"{staged}\" \"{target}\"", script);
+        Assert.DoesNotContain(_game, script);
         Assert.True(script.IndexOf("Il2CppInterop.Runtime.dll", StringComparison.Ordinal) < script.IndexOf(LoaderBuild.FileName, StringComparison.Ordinal));
     }
 
