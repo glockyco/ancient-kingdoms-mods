@@ -1847,23 +1847,34 @@
         </Card.Title>
       </Card.Header>
       <Card.Content>
-        <div class="space-y-2">
-          {#each data.usedByNpcs as npc (npc.id)}
-            <div class="flex items-center gap-2">
-              <EntityLink
-                href="/npcs/{npc.id}"
-                name={npc.name}
-                domain="npc"
-                entityId={npc.id}
-                imageKind="primary"
-                imageAvailable={data.npcImagePaths[npc.id]}
-                variant="reference"
-                fallback={User}
-                size={28}
-              />
-            </div>
-          {/each}
-        </div>
+        {#snippet npcs()}
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {#each data.usedByNpcs as npc (npc.id)}
+              <div class="flex items-center gap-2">
+                <EntityLink
+                  href="/npcs/{npc.id}"
+                  name={npc.name}
+                  domain="npc"
+                  entityId={npc.id}
+                  imageKind="primary"
+                  imageAvailable={data.npcImagePaths[npc.id]}
+                  variant="reference"
+                  fallback={User}
+                  size={28}
+                />
+              </div>
+            {/each}
+          </div>
+        {/snippet}
+        <!-- Almost every NPC has the basic attack. -->
+        {#if data.usedByNpcs.length > 30}
+          <details>
+            <summary class="cursor-pointer">Show all NPCs</summary>
+            <div class="mt-3">{@render npcs()}</div>
+          </details>
+        {:else}
+          {@render npcs()}
+        {/if}
       </Card.Content>
     </Card.Root>
   {/if}
