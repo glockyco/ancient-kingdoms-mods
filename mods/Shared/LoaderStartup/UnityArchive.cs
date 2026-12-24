@@ -42,7 +42,9 @@ internal static class UnityArchive
         if (!assemblies.Any(path => string.Equals(Path.GetFileName(path), "UnityEngine.CoreModule.dll", StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException($"{managedDirectory} holds no UnityEngine.CoreModule.dll.");
 
+        // An interrupted build leaves its part file, and ZipFile creates no archive over an existing file.
         string part = archivePath + ".part";
+        File.Delete(part);
         using (var archive = ZipFile.Open(part, ZipArchiveMode.Create))
         {
             foreach (var assembly in assemblies)
