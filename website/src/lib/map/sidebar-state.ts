@@ -1,22 +1,11 @@
-export const MAP_SIDEBAR_COLLAPSED_KEY = "map-sidebar-collapsed";
+import { readStored, writeStored } from "#lib/utils/storage.ts";
 
-export interface SidebarCollapsedReader {
-  getItem(key: string): string | null;
+const MAP_SIDEBAR_COLLAPSED_KEY = "map-sidebar-collapsed";
+
+export function readStoredSidebarCollapsed(): boolean {
+  return readStored(MAP_SIDEBAR_COLLAPSED_KEY) === "true";
 }
 
-export interface SidebarCollapsedWriter {
-  setItem(key: string, value: string): void;
-}
-
-export function readStoredSidebarCollapsed(
-  storage: SidebarCollapsedReader,
-): boolean {
-  return storage.getItem(MAP_SIDEBAR_COLLAPSED_KEY) === "true";
-}
-
-export function writeStoredSidebarCollapsed(
-  storage: SidebarCollapsedWriter,
-  isCollapsed: boolean,
-): void {
-  storage.setItem(MAP_SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
+export function writeStoredSidebarCollapsed(isCollapsed: boolean): void {
+  writeStored(MAP_SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
 }

@@ -10,7 +10,6 @@ import type {
   NpcQuestOffered,
   NpcItemSold,
   NpcSpawnLocation,
-  NpcSkill,
   NpcRollRules,
 } from "#lib/types/npcs.ts";
 import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
@@ -202,14 +201,6 @@ export const load: PageServerLoad = async ({
         .map((entry) => entry.offer),
     }))
     .filter((group) => group.items.length > 0);
-  const skills = db
-    .prepare(
-      `
-    SELECT s.id, s.name FROM npc_skills ns JOIN skills s ON s.id = ns.skill_id
-    WHERE ns.npc_id = ? GROUP BY s.id ORDER BY MIN(ns.skill_index)
-  `,
-    )
-    .all(params.id) as NpcSkill[];
 
   const welcomeMessages: string[] = npcRaw.welcome_messages
     ? JSON.parse(npcRaw.welcome_messages as string)
@@ -394,7 +385,6 @@ export const load: PageServerLoad = async ({
     respawn_dungeon_id: (npcRaw.respawn_dungeon_id as number) || 0,
     gold_required_respawn_dungeon:
       (npcRaw.gold_required_respawn_dungeon as number) || 0,
-    can_hide_after_spawn: Boolean(npcRaw.can_hide_after_spawn),
 
     // Loot
     gold_min: (npcRaw.gold_min as number) || 0,
@@ -407,7 +397,6 @@ export const load: PageServerLoad = async ({
     aggro_messages: aggroMessages,
     aggro_message_probability:
       (npcRaw.aggro_message_probability as number) || 0,
-    summon_message: (npcRaw.summon_message as string) || "",
 
     // Faction changes (when killed)
     improve_faction: improveFaction,
@@ -525,10 +514,8 @@ export const load: PageServerLoad = async ({
     redactedQuests,
     itemsSold,
     seasonalStock,
-    drops: [],
     spawns,
     summonTriggers,
-    skills,
     respawnDungeonName,
     respawnDungeonZoneId,
     worldBosses,

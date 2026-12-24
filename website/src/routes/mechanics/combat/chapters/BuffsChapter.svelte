@@ -25,11 +25,24 @@
   } from "#lib/calculation/combat-rules.ts";
   import { formatSeconds as seconds } from "#lib/calculation/format.ts";
 
+  type SkillRef = { id: string; name: string };
+  let {
+    resistDebuffs,
+  }: { resistDebuffs: (SkillRef & { weapon_effect: number })[] } = $props();
+
   let buffEffect = $state<BuffEffect>("armorClass");
   const buffEffectOptions = (
     Object.entries(BUFF_EFFECTS) as [BuffEffect, string][]
   ).map(([value, label]) => ({ value, label }));
 </script>
+
+{#snippet skillList(skills: SkillRef[])}
+  {#each skills as skill, i (skill.id)}{i === 0
+      ? ""
+      : i === skills.length - 1
+        ? " and "
+        : ", "}<a href="/skills/{skill.id}">{skill.name}</a>{/each}
+{/snippet}
 
 <Chapter id="buffs-and-debuffs">
   <Topic id="duration-and-stacking">
@@ -256,13 +269,10 @@
     </p>
     <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply — isDecreaseResistsSkill subtracts 30 percentage points. -->
     <p>
-      <a href="/skills/malosi">Malosi</a>,
-      <a href="/skills/spellrend">Spellrend</a>,
-      <a href="/skills/withering_hex">Withering Hex</a>,
-      <a href="/skills/crippling_refrain">Crippling Refrain</a> and
-      <a href="/skills/refrain_of_frailty">Refrain of Frailty</a> subtract 30% from
-      the target's chance to resist them, to at least 0%. Other debuffs that lower
-      resists get no such bonus.
+      {@render skillList(resistDebuffs.filter((s) => !s.weapon_effect))} subtract
+      30% from the target's chance to resist them, to at least 0%. So do the weapon
+      effects {@render skillList(resistDebuffs.filter((s) => s.weapon_effect))}.
+      Other debuffs that lower resists get no such bonus.
     </p>
     <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:210-237 — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
     <p>
@@ -271,8 +281,8 @@
     </p>
     <ul>
       <li>
-        The five skills above and debuffs that grant positive Health
-        Regeneration still affect such a monster unless it is a boss.
+        The skills and weapon effects above and debuffs that grant positive
+        Health Regeneration still affect such a monster unless it is a boss.
       </li>
       <li>
         Debuffs whose only effects are damage over time and optionally a slow

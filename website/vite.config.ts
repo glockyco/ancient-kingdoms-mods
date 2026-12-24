@@ -11,9 +11,14 @@ import { defineConfig } from "vitest/config";
 // default, the build time, renamed that chunk on every build and so rewrote
 // every prerendered page, which each deploy then uploaded again. A hash of
 // what the client code and the service worker's tile cache are built from
-// changes only when they do.
+// changes only when they do. The database and the search index count too,
+// because their content is in the file names that the client code requests. An
+// open tab reloads only when the version changed, so a deploy that replaced
+// those files under the same version would leave it asking for removed ones.
 const VERSION_INPUTS = [
   "src",
+  "data/compendium.db.gz",
+  "data/search-index.json.gz",
   "static/tiles",
   "cloudflare.config.ts",
   "vite.config.ts",

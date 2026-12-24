@@ -42,6 +42,36 @@
     return tiers;
   });
 
+  const nameList = new Intl.ListFormat("en-GB");
+  /** The bosses for each corpse time, most common corpse time first. */
+  const bossCorpseTimes = $derived.by(() => {
+    const times: [number, string[]][] = [];
+    for (const boss of data.bosses) {
+      const entry = times.find(([time]) => time === boss.death_time);
+      if (entry) entry[1].push(boss.name);
+      else times.push([boss.death_time, [boss.name]]);
+    }
+    return times.sort((a, b) => b[1].length - a[1].length || b[0] - a[0]);
+  });
+  const bossCorpseText = $derived(
+    // The comma before the last "and" separates the lists of names.
+    new Intl.ListFormat("en-US").format(
+      bossCorpseTimes.map(
+        ([time, names], i) =>
+          `${formatDuration(time)} for ${i === 0 ? "most bosses" : nameList.format(names.toSorted((a, b) => a.localeCompare(b)))}`,
+      ),
+    ),
+  );
+
+  /** The seconds from a regular monster's death to its return, for the most common timers. */
+  const commonWait = $derived(
+    data.commonCycle.death_time + data.commonCycle.respawn_time,
+  );
+
+  function formatClock(seconds: number): string {
+    return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
+  }
+
   // Cumulative odds for the renewal-cycling table. Every spawn chance that
   // occurs in the rare spawn data (distinct respawn_probability values).
   const RARE_ROLL_CHANCES = [0.2, 0.25, 0.4, 0.5, 0.6, 0.7, 0.75];
@@ -93,22 +123,28 @@
     ];
   }
 
-  // Guard timelines for the summon example schedules. killedAt is the kill
-  // moment as % of the 12-minute axis. Guards stay dead 8 minutes (66.7%).
+  // Guard timelines for the summon example schedules, on a 24-minute axis.
+  // killedAt is the minute of the kill, and each guard stays dead for commonWait.
+  const GUARD_AXIS_MINUTES = 24;
   const slowClearGuards = [
     { label: "Guard 1", killedAt: 0 },
-    { label: "Guard 2", killedAt: 16.7 },
-    { label: "Guard 3", killedAt: 33.3 },
-    { label: "Guard 4", killedAt: 50 },
-    { label: "Guard 5", killedAt: 75 },
+    { label: "Guard 2", killedAt: 4 },
+    { label: "Guard 3", killedAt: 8 },
+    { label: "Guard 4", killedAt: 12 },
+    { label: "Guard 5", killedAt: 18 },
   ];
   const fastClearGuards = [
     { label: "Guard 1", killedAt: 0 },
-    { label: "Guard 2", killedAt: 8.3 },
-    { label: "Guard 3", killedAt: 16.7 },
-    { label: "Guard 4", killedAt: 25 },
-    { label: "Guard 5", killedAt: 33.3 },
+    { label: "Guard 2", killedAt: 1.5 },
+    { label: "Guard 3", killedAt: 3 },
+    { label: "Guard 4", killedAt: 4.5 },
+    { label: "Guard 5", killedAt: 6 },
   ];
+  const axisPercent = (minutes: number) => (minutes / GUARD_AXIS_MINUTES) * 100;
+  const guardReturn = $derived(axisPercent(commonWait / 60));
+  // The roll example's axis puts minute 26, the second roll, at 86%.
+  const rollPercent = (minutes: number) => (minutes / 26) * 86;
+  const rollGuardReturn = $derived(rollPercent(commonWait / 60));
 
   function formatWindowRealTime(monster: SpawnWindowMonster): string {
     const gameHours =
@@ -168,12 +204,14 @@
     <Card.Header>
       <Card.Title>The Respawn Cycle</Card.Title>
       <Card.Description>
-        Most monsters return at full Hit Points 8 minutes after a kill: 2
-        minutes of corpse time followed by a 6-minute respawn timer.
+        A regular monster most often returns at full Hit Points {formatDuration(
+          commonWait,
+        )} after a kill: {formatDuration(data.commonCycle.death_time)} of corpse time
+        followed by a {formatDuration(data.commonCycle.respawn_time)} respawn timer.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: website/data/compendium.db monsters table — most common configuration is death_time 120 with respawn_time 360. -->
+      <!-- Source: server-scripts/Monster.cs:OnDeath — the respawn timer starts when the corpse time ends. -->
       <div class="text-sm">
         <div
           class="grid grid-cols-4 overflow-hidden rounded border border-border text-center"
@@ -182,23 +220,29 @@
             <span class="block truncate font-medium text-foreground">
               Corpse
             </span>
-            <span class="block truncate">lootable · {formatDuration(120)}</span>
+            <span class="block truncate">
+              lootable · {formatDuration(data.commonCycle.death_time)}
+            </span>
           </div>
           <div class="col-span-3 min-w-0 bg-muted/50 px-2 py-2">
             <span class="block truncate font-medium text-foreground">
               Waiting to Respawn
             </span>
             <span class="block truncate">
-              respawn timer · {formatDuration(360)}
+              respawn timer · {formatDuration(data.commonCycle.respawn_time)}
             </span>
           </div>
         </div>
         <div class="grid grid-cols-4 pt-1 font-mono">
           <div class="flex justify-between">
             <span>Kill<br />0:00</span>
-            <span class="translate-x-1/2 text-center">2:00</span>
+            <span class="translate-x-1/2 text-center">
+              {formatClock(data.commonCycle.death_time)}
+            </span>
           </div>
-          <div class="col-span-3 text-right">Respawn<br />8:00</div>
+          <div class="col-span-3 text-right">
+            Respawn<br />{formatClock(commonWait)}
+          </div>
         </div>
       </div>
 
@@ -208,19 +252,21 @@
         shorten the respawn wait.
       </p>
       <p>
-        <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — respawn timers exclude corpse time; respawning enemies excluding Dummy: regular 40–1800 s, elites 480–7200 s, bosses 600–28800 s. -->
+        <!-- Source: server-scripts/Monster.cs:OnDeath — respawn timers exclude corpse time. -->
         <span class="block">
-          Regular monsters have respawn timers from 40 seconds to 30 minutes,
-          most often 6 minutes.
+          Regular monsters have respawn timers from {formatDuration(
+            data.respawnTimers.regular.min,
+          )} to {formatDuration(data.respawnTimers.regular.max)}, most often {formatDuration(
+            data.commonCycle.respawn_time,
+          )}.
         </span>
         <span class="block">
-          Elite respawn timers range from 8 minutes to 2 hours. Boss timers
-          range from 10 minutes to 8 hours (<a
-            href="#bosses"
-            class="reference-link"
-          >
-            see below
-          </a>).
+          Elite respawn timers range from {formatDuration(
+            data.respawnTimers.elite.min,
+          )} to {formatDuration(data.respawnTimers.elite.max)}. Boss timers
+          range from {formatDuration(data.respawnTimers.boss.min)} to {formatDuration(
+            data.respawnTimers.boss.max,
+          )} (<a href="#bosses" class="reference-link">see below</a>).
         </span>
       </p>
     </Card.Content>
@@ -308,9 +354,8 @@
       </ScrollRegion>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
-          <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — boss corpse periods are 300 s, except Var'noth and Velkrax 120 s and Embermaw 60 s. -->
-          A boss's earliest return is its listed timer plus its corpse time: 5 minutes
-          for most bosses, 2 minutes for Var'noth and Velkrax, and 1 minute for Embermaw.
+          <!-- Source: server-scripts/Monster.cs:OnDeath — the respawn timer starts when the corpse time ends. -->
+          A boss's earliest return is its listed timer plus its corpse time: {bossCorpseText}.
         </li>
         <li>
           <!-- Source: server-scripts/Player.cs:UserCode_CmdResetDungeon__Int32__Int64; Monster.cs:UpdateServer_DEAD — renewal clears saved and active deadlines without bypassing guards, chance or spawn windows. -->
@@ -1009,8 +1054,9 @@
 
       <div class="space-y-4 text-sm">
         <p class="font-medium text-foreground">
-          Example schedules: a summon watching five guards, each guard back 8
-          minutes after its death
+          Example schedules: a summon watching five guards, each guard back {formatDuration(
+            commonWait,
+          )} after its death
         </p>
 
         <div>
@@ -1027,12 +1073,15 @@
                   {#if guard.killedAt > 0}
                     <div
                       class="bg-muted/40"
-                      style="width: {guard.killedAt}%"
+                      style="width: {axisPercent(guard.killedAt)}%"
                     ></div>
                   {/if}
                   <div
                     class="bg-red-500/30"
-                    style="width: {Math.min(66.7, 100 - guard.killedAt)}%"
+                    style="width: {Math.min(
+                      guardReturn,
+                      100 - axisPercent(guard.killedAt),
+                    )}%"
                   ></div>
                   <div class="flex-1 bg-muted/40"></div>
                 </div>
@@ -1054,22 +1103,33 @@
                 class="relative h-5 flex-1 font-mono whitespace-nowrap text-muted-foreground"
               >
                 <span class="absolute left-0">0</span>
-                <span class="absolute left-[16.7%] -translate-x-1/2">2</span>
-                <span class="absolute left-[33.3%] -translate-x-1/2">4</span>
-                <span class="absolute left-[50%] -translate-x-1/2">6</span>
-                <span class="absolute left-[66.7%] -translate-x-1/2">8</span>
+                {#each [4, 8, 12, 18] as minute (minute)}
+                  <span
+                    class={[
+                      "absolute -translate-x-1/2",
+                      minute > 8 && "hidden sm:inline",
+                    ]}
+                    style="left: {axisPercent(minute)}%"
+                  >
+                    {minute}
+                  </span>
+                {/each}
                 <span
-                  class="absolute left-[75%] hidden -translate-x-1/2 sm:inline"
+                  class="absolute -translate-x-1/2"
+                  style="left: {guardReturn}%"
                 >
-                  9
+                  {formatClock(commonWait)}
                 </span>
-                <span class="absolute right-0">{formatDuration(720)}</span>
+                <span class="absolute right-0">
+                  {formatDuration(GUARD_AXIS_MINUTES * 60)}
+                </span>
               </div>
             </div>
           </div>
           <p class="mt-1 text-muted-foreground">
-            The first guard returns at minute 8, before the last kill at minute
-            9. All five must be dead together, so the summon cannot appear.
+            The first guard returns at {formatClock(commonWait)}, before the
+            last kill at 18:00. All five must be dead together, so the summon
+            cannot appear.
           </p>
         </div>
 
@@ -1085,12 +1145,15 @@
                   {#if guard.killedAt > 0}
                     <div
                       class="bg-muted/40"
-                      style="width: {guard.killedAt}%"
+                      style="width: {axisPercent(guard.killedAt)}%"
                     ></div>
                   {/if}
                   <div
                     class="bg-red-500/30"
-                    style="width: {Math.min(66.7, 100 - guard.killedAt)}%"
+                    style="width: {Math.min(
+                      guardReturn,
+                      100 - axisPercent(guard.killedAt),
+                    )}%"
                   ></div>
                   <div class="flex-1 bg-muted/40"></div>
                 </div>
@@ -1104,7 +1167,8 @@
                 class="flex h-6 flex-1 overflow-hidden rounded-sm border border-border"
               >
                 <div
-                  class="flex w-[33.3%] items-center justify-center bg-muted/40"
+                  class="flex items-center justify-center bg-muted/40"
+                  style="width: {axisPercent(6)}%"
                 >
                   hidden
                 </div>
@@ -1122,16 +1186,29 @@
                 class="relative h-5 flex-1 font-mono whitespace-nowrap text-muted-foreground"
               >
                 <span class="absolute left-0">0</span>
-                <span class="absolute left-[33.3%] -translate-x-1/2">4</span>
-                <span class="absolute left-[66.7%] -translate-x-1/2">8</span>
-                <span class="absolute right-0">{formatDuration(720)}</span>
+                <span
+                  class="absolute -translate-x-1/2"
+                  style="left: {axisPercent(6)}%"
+                >
+                  6
+                </span>
+                <span
+                  class="absolute -translate-x-1/2"
+                  style="left: {guardReturn}%"
+                >
+                  {formatClock(commonWait)}
+                </span>
+                <span class="absolute right-0">
+                  {formatDuration(GUARD_AXIS_MINUTES * 60)}
+                </span>
               </div>
             </div>
           </div>
           <p class="mt-1 text-muted-foreground">
             <!-- Source: server-scripts/SummonMonster.cs:Update; Monster.cs:UpdateServer_DEAD — the guard check runs at one-second intervals; spawning also requires an elapsed timer and a successful roll. -->
-            All five guards are dead from minute 4 to minute 8. The summon can appear
-            during that window if its timer has ended and its roll succeeds.
+            All five guards are dead from 6:00 to {formatClock(commonWait)}. The
+            summon can appear during that window if its timer has ended and its
+            roll succeeds.
           </p>
         </div>
 
@@ -1140,17 +1217,26 @@
             A 50% summon with a 20-minute interval
           </p>
           <div class="flex h-9 overflow-hidden rounded border border-border">
-            <div class="flex w-[15%] items-center justify-center bg-muted/60">
+            <div
+              class="flex items-center justify-center bg-muted/60"
+              style="width: {rollPercent(6)}%"
+            >
               <span class="truncate px-1">you clear all five</span>
             </div>
             <div class="w-1 shrink-0 bg-blue-500"></div>
-            <div class="flex w-[30%] items-center justify-center bg-muted/60">
+            <div
+              class="flex items-center justify-center bg-muted/60"
+              style="width: {rollGuardReturn - rollPercent(6)}%"
+            >
               <span class="truncate px-1">roll fails, nothing spawns</span>
             </div>
             <div
               class="w-1 shrink-0 border-l-2 border-dashed border-muted-foreground"
             ></div>
-            <div class="flex w-[40%] items-center justify-center bg-muted/60">
+            <div
+              class="flex items-center justify-center bg-muted/60"
+              style="width: {rollPercent(26) - rollGuardReturn}%"
+            >
               <span class="truncate px-1">guards back, clear them again</span>
             </div>
             <div class="w-1 shrink-0 bg-blue-500"></div>
@@ -1164,14 +1250,27 @@
             class="relative mt-1 h-5 font-mono whitespace-nowrap text-muted-foreground"
           >
             <span class="absolute left-0">0</span>
-            <span class="absolute left-[15%] -translate-x-1/2">4</span>
-            <span class="absolute left-[46%] -translate-x-1/2">12</span>
-            <span class="absolute left-[86%] -translate-x-1/2">
-              {formatDuration(1440)}
+            <span
+              class="absolute -translate-x-1/2"
+              style="left: {rollPercent(6)}%"
+            >
+              6
+            </span>
+            <span
+              class="absolute -translate-x-1/2"
+              style="left: {rollGuardReturn}%"
+            >
+              {formatClock(commonWait)}
+            </span>
+            <span
+              class="absolute -translate-x-1/2"
+              style="left: {rollPercent(26)}%"
+            >
+              {formatDuration(26 * 60)}
             </span>
           </div>
           <p class="mt-1 text-muted-foreground">
-            The roll fails at minute 4. The next chance is minute 24, provided
+            The roll fails at minute 6. The next chance is minute 26, provided
             all five guards are dead together again. They can respawn in
             between.
           </p>
@@ -1181,7 +1280,7 @@
           <span
             class="mr-1 inline-block h-3 w-4 translate-y-0.5 rounded-sm bg-red-500/30"
           ></span>
-          guard dead, its 8-minute respawn running ·
+          guard dead for {formatDuration(commonWait)} ·
           <span
             class="mr-1 ml-2 inline-block h-3 w-1 translate-y-0.5 bg-blue-500"
           ></span>

@@ -4,6 +4,7 @@
   import { afterNavigate } from "$app/navigation";
   import { getNormalizedUrlSearch, replacePageUrl } from "#lib/utils/url.ts";
   import { formatNumber } from "#lib/utils/format.ts";
+  import { readStored, writeStored } from "#lib/utils/storage.ts";
   import { parseTableUrlState } from "./url-state";
   import {
     isDefaultPaginationState,
@@ -218,10 +219,10 @@
       const maxAge = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
       const entries: Array<{ key: string; ts: number }> = [];
 
-      // Collect all table-state entries
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key?.startsWith(STORAGE_PREFIX)) {
+      // Collect all table-state entries. Object.keys copies the key list, so
+      // removing an entry does not shift the ones that follow.
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(STORAGE_PREFIX)) {
           try {
             const data = JSON.parse(
               localStorage.getItem(key) || "{}",
@@ -456,14 +457,14 @@
       }
 
       // Periodically clean up old entries (roughly once per session)
-      const lastCleanup = localStorage.getItem("table-state-last-cleanup");
+      const lastCleanup = readStored("table-state-last-cleanup");
       const now = Date.now();
       if (
         !lastCleanup ||
         now - parseInt(lastCleanup, 10) > 24 * 60 * 60 * 1000
       ) {
         cleanupOldEntries();
-        localStorage.setItem("table-state-last-cleanup", String(now));
+        writeStored("table-state-last-cleanup", String(now));
       }
 
       // Normalize numbered routes and restored preferences after hydration.

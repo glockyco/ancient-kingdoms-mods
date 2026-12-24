@@ -954,10 +954,12 @@
       </p>
     </header>
     <div class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerEquipment.cs:OnStartServer; website/data/compendium.db:items.stats.max_durability — 16 equipment slots, most gear 10 points; Rusty Pickaxe 10, other pickaxes 20–250. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:OnStartServer; website/data/compendium.db:items.stats.max_durability — 16 equipment slots, most gear 10 points, and the Rusty Pickaxe 10. -->
       <p>
         You have 16 equipment slots. Most gear has 10 durability points. The
-        Rusty Pickaxe also has 10, and other pickaxes have 20 to 250.
+        Rusty Pickaxe also has 10, and other pickaxes have {formatNumber(
+          data.pickaxeDurability.min,
+        )} to {formatNumber(data.pickaxeDurability.max)}.
       </p>
       <!-- Source: server-scripts/Player.cs:OnDeath — each equipped item loses one durability point. -->
       <p>

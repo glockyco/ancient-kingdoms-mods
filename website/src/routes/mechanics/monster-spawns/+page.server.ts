@@ -8,11 +8,17 @@ export interface BossRespawn {
   id: string;
   name: string;
   level: number;
+  death_time: number;
   respawn_time: number;
   respawn_probability: number;
   is_summonable: number;
   spawn_time_start: number;
   spawn_time_end: number;
+}
+
+export interface TimerRange {
+  min: number;
+  max: number;
 }
 
 export interface SpawnZone {
@@ -61,6 +67,9 @@ export interface RenewalSage {
 }
 
 export interface RespawnMechanicsPageData {
+  /** The corpse time and respawn timer that the most regular monsters share. */
+  commonCycle: { death_time: number; respawn_time: number };
+  respawnTimers: Record<"regular" | "elite" | "boss", TimerRange>;
   bosses: BossRespawn[];
   rareSpawns: RareSpawn[];
   spawnWindowMonsters: SpawnWindowMonster[];
@@ -84,13 +93,50 @@ const ZONES_FOR_MONSTER = `
   )
 `;
 
+// Source: server-scripts/Monster.cs:UpdateServer_DEAD — only a placed monster with respawn set returns after its timer. Training dummies are left out.
+const RESPAWNING_MONSTERS = `
+  SELECT death_time, respawn_time,
+    CASE
+      WHEN is_boss = 1 OR is_world_boss = 1 THEN 'boss'
+      WHEN is_elite = 1 THEN 'elite'
+      ELSE 'regular'
+    END AS kind
+  FROM monsters m
+  WHERE does_respawn = 1 AND is_dummy = 0
+    AND EXISTS (SELECT 1 FROM monster_spawns ms WHERE ms.monster_id = m.id)
+`;
+
 export const load: PageServerLoad = (): RespawnMechanicsPageData => {
   const db = getDb();
+
+  const commonCycle = db
+    .prepare(
+      `
+      SELECT death_time, respawn_time FROM (${RESPAWNING_MONSTERS})
+      WHERE kind = 'regular'
+      GROUP BY death_time, respawn_time
+      ORDER BY COUNT(*) DESC, respawn_time
+      LIMIT 1
+    `,
+    )
+    .get() as RespawnMechanicsPageData["commonCycle"];
+  const respawnTimers = Object.fromEntries(
+    (
+      db
+        .prepare(
+          `
+          SELECT kind, MIN(respawn_time) AS min, MAX(respawn_time) AS max
+          FROM (${RESPAWNING_MONSTERS}) GROUP BY kind
+        `,
+        )
+        .all() as Array<TimerRange & { kind: string }>
+    ).map(({ kind, min, max }) => [kind, { min, max }]),
+  ) as RespawnMechanicsPageData["respawnTimers"];
 
   const bosses = db
     .prepare(
       `
-      SELECT m.id, m.name, m.level, m.respawn_time, m.respawn_probability,
+      SELECT m.id, m.name, m.level, m.death_time, m.respawn_time, m.respawn_probability,
         m.is_summonable, m.spawn_time_start, m.spawn_time_end
       FROM monsters m
       WHERE (m.is_boss = 1 OR m.is_world_boss = 1) AND m.does_respawn = 1
@@ -193,6 +239,8 @@ export const load: PageServerLoad = (): RespawnMechanicsPageData => {
 
   return {
     bosses,
+    commonCycle,
+    respawnTimers,
     rareSpawns,
     spawnWindowMonsters,
     summonTriggers,

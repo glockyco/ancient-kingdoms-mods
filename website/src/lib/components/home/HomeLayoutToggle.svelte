@@ -7,6 +7,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
+  import { writeStored } from "#lib/utils/storage.ts";
   import LayoutList from "@lucide/svelte/icons/layout-list";
   import Castle from "@lucide/svelte/icons/castle";
 
@@ -23,7 +24,7 @@
   function toggle(): void {
     classic = !classic;
     document.documentElement.classList.toggle(CLASSIC_CLASS, classic);
-    localStorage.setItem(HOME_LAYOUT_KEY, classic ? "classic" : "title");
+    writeStored(HOME_LAYOUT_KEY, classic ? "classic" : "title");
   }
 
   const label = $derived(

@@ -81,7 +81,9 @@
   );
 
   // Check which spawn columns to show
-  const showRespawnColumn = $derived(respawnTime > 0);
+  const showRespawnColumn = $derived(
+    data.monster.does_respawn && respawnTime > 0,
+  );
   const showChanceColumn = $derived(data.monster.respawn_probability < 1);
   const showActiveColumn = $derived(
     data.monster.season !== null ||

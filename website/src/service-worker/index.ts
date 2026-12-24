@@ -41,9 +41,14 @@ interface TilesManifest {
   total_size_bytes: number;
 }
 
+// The browser may hold a tile from before this version for days, and this
+// cache would then keep it until the next version. Revalidating costs a
+// request without a body when the tile is unchanged.
+const REVALIDATE: RequestInit = { cache: "no-cache" };
+
 async function precacheEssentialTiles(): Promise<void> {
   try {
-    const response = await fetch("/tiles/tiles-manifest.json");
+    const response = await fetch("/tiles/tiles-manifest.json", REVALIDATE);
     if (!response.ok) return;
 
     const manifest: TilesManifest = await response.json();
@@ -64,7 +69,7 @@ async function precacheEssentialTiles(): Promise<void> {
       await Promise.all(
         batch.map(async (url) => {
           try {
-            const tileResponse = await fetch(url);
+            const tileResponse = await fetch(url, REVALIDATE);
             if (tileResponse.ok) {
               await cache.put(url, tileResponse);
             }
@@ -148,7 +153,7 @@ sw.addEventListener("fetch", (event) => {
         const cached = await caches.match(event.request);
         if (cached) return cached;
 
-        const response = await fetch(event.request);
+        const response = await fetch(event.request, REVALIDATE);
         if (response.ok) {
           const cache = await caches.open(TILES_CACHE_NAME);
           cache.put(event.request, response.clone());

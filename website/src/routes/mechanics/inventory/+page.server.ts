@@ -68,6 +68,8 @@ export interface InventoryMechanicsPageData {
   itemIconPaths: Record<string, string | null>;
   reputationTiers: ReputationTier[];
   armorBreakingSkills: { id: string; name: string; break_armor_prob: number }[];
+  /** The durability range of every pickaxe except the Rusty Pickaxe. */
+  pickaxeDurability: { min: number; max: number };
   dungeonRefusedPotions: { id: string; name: string }[];
   repairRates: { id: string; name: string; rate: number }[];
 }
@@ -197,6 +199,13 @@ export const load: PageServerLoad =
           "SELECT id, name, break_armor_prob FROM skills WHERE break_armor_prob > 0 ORDER BY name",
         )
         .all() as InventoryMechanicsPageData["armorBreakingSkills"],
+      pickaxeDurability: db
+        .prepare(
+          `SELECT MIN(json_extract(stats, '$.max_durability')) AS min,
+             MAX(json_extract(stats, '$.max_durability')) AS max
+           FROM items WHERE weapon_category = 'Pickaxe' AND id != 'rusty_pickaxe'`,
+        )
+        .get() as InventoryMechanicsPageData["pickaxeDurability"],
       // Source: server-scripts/PotionItem.cs:Use — a buff potion whose buff disallows dungeons is refused there.
       dungeonRefusedPotions: db
         .prepare(

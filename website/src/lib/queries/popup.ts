@@ -17,6 +17,7 @@ import {
   itemMapLocations,
 } from "#lib/map/acquisition.ts";
 import {
+  bySeasonOrder,
   projectItemSources,
   projectItemUsages,
   projectMonsterLoot,
@@ -222,7 +223,6 @@ export interface ItemPopupDropper {
   fatecharm?: FatecharmItem;
   isDistributionRoll?: boolean;
   requiresQuest?: boolean;
-  zoneName: string | null;
   seasons: readonly Season[];
 }
 
@@ -361,7 +361,15 @@ export interface QuestRewardItem {
 }
 
 export interface QuestObjective {
-  type: "kill" | "gather" | "have" | "deliver" | "equip" | "find" | "discover";
+  type:
+    | "kill"
+    | "gather"
+    | "have"
+    | "deliver"
+    | "equip"
+    | "brew"
+    | "find"
+    | "discover";
   targetId: string | null;
   targetName: string;
   amount: number;
@@ -606,8 +614,6 @@ function popupDrops(
       a.itemName.localeCompare(b.itemName),
   );
 }
-// Source: server-scripts/Utils.cs:GetSuccessProbMining — the best pickaxe's
-// miningSuccessBonus adds to the chance the popups assume.
 async function providerModel(provider: ProviderRef) {
   const model = await loadBrowserAcquisition({
     kind: "providers",
@@ -1178,11 +1184,7 @@ export async function loadItemPopupDetails(
             entity(model, "monster_spawns", p.ref.id)?.level ?? monster.level,
           ),
         );
-        const zone = entity(
-          model,
-          "zones",
-          positions.find((p) => p.location?.zoneId)?.location?.zoneId,
-        );
+        const seasons = projectMethodSeasons(model, method);
         const row = {
           monsterId: monster.id,
           monsterName: String(monster.name),
@@ -1192,14 +1194,25 @@ export async function loadItemPopupDetails(
           isFabled: Boolean(monster.is_fabled),
           isElite: Boolean(monster.is_elite),
           ...rates,
-          zoneName: zone ? String(zone.name) : null,
-          seasons: projectMethodSeasons(model, method),
+          seasons,
         };
-        const previous = droppers.find(
+        const index = droppers.findIndex(
           (dropper) => dropper.monsterId === monster.id,
         );
-        if (!previous) droppers.push(row);
-        else if (previous.dropRate < row.dropRate) Object.assign(previous, row);
+        if (index === -1) droppers.push(row);
+        else {
+          // A monster has one kill method per loot zone, and the row covers all of them.
+          const previous = droppers[index];
+          droppers[index] = {
+            ...(previous.dropRate < row.dropRate ? row : previous),
+            levelMin: Math.min(previous.levelMin, row.levelMin),
+            levelMax: Math.max(previous.levelMax, row.levelMax),
+            seasons:
+              previous.seasons.length && seasons.length
+                ? bySeasonOrder([...previous.seasons, ...seasons])
+                : [],
+          };
+        }
       }
     } else if (method.kind === "vendor") {
       const npc = entity(model, "npcs", method.detail.npc_id);
@@ -1481,7 +1494,6 @@ export async function loadQuestPopupDetailsBatch(
     const kind = String(objective.kind);
     // Source: server-scripts/UIQuestTracking.cs:LateUpdate — questLocation and finishQuestLocation only place the tracker mark and arrow in the player's zone, so they are not quest steps.
     if (objective.role === "tracking_location") continue;
-    if (kind === "brew") continue;
     const child = children[kind]?.get(objective.id);
     if (!child)
       throw new Error(`Missing quest objective detail ${objective.id}`);
@@ -1505,13 +1517,15 @@ export async function loadQuestPopupDetailsBatch(
         ? "kill"
         : kind === "location"
           ? "discover"
-          : role === "gather_counter"
-            ? "gather"
-            : role === "equipped"
-              ? "equip"
-              : quest?.remove_items_on_complete
-                ? "deliver"
-                : "have";
+          : kind === "brew"
+            ? "brew"
+            : role === "gather_counter"
+              ? "gather"
+              : role === "equipped"
+                ? "equip"
+                : quest?.remove_items_on_complete
+                  ? "deliver"
+                  : "have";
     const objectives = objectivesByQuest.get(String(objective.quest_id)) ?? [];
     if (objective.withheld) {
       const redacted: RedactedKind =

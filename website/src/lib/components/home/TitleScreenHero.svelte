@@ -9,6 +9,7 @@
   import GameVersionBanner from "#lib/components/GameVersionBanner.svelte";
   import HomeSearch from "#lib/components/HomeSearch.svelte";
   import type { GameVersionResult } from "#lib/steam-news-parser.ts";
+  import { readStored, writeStored } from "#lib/utils/storage.ts";
   import MapIcon from "@lucide/svelte/icons/map";
   import Gem from "@lucide/svelte/icons/gem";
   import Pause from "@lucide/svelte/icons/pause";
@@ -34,7 +35,7 @@
   );
 
   $effect(() => {
-    const stored = localStorage.getItem(MOTION_KEY);
+    const stored = readStored(MOTION_KEY);
     if (stored === "play" || stored === "pause") choice = stored;
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     prefersReducedMotion = query.matches;
@@ -45,7 +46,7 @@
 
   function toggleMotion(): void {
     choice = playing ? "pause" : "play";
-    localStorage.setItem(MOTION_KEY, choice);
+    writeStored(MOTION_KEY, choice);
   }
 </script>
 

@@ -681,14 +681,14 @@ function formatCrowdControl(
   }
 
   // Source: server-scripts/Combat.cs:DealDamageAt — only monster and NPC victims record threat, so the threat of a monster's or NPC's skill never reaches a player.
-  // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; AreaDamageSkill.cs:Apply — positive threat from a direct hit adds the caster's maximum Health.
+  // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; AreaDamageSkill.cs:Apply — positive threat from a direct hit adds a third of the caster's maximum Health, rounded.
   const aggro = parseLinearValue(skill.aggro);
   if (aggro && aggro.base_value !== 0 && !castByMonsters(skill, options)) {
     const directHit =
       skill.skill_type === "target_damage" ||
       (skill.skill_type === "area_damage" && !skill.area_projectile);
     const healthThreat =
-      aggro.base_value > 0 && directHit ? " plus caster max hp" : "";
+      aggro.base_value > 0 && directHit ? " plus 1/3 of caster max hp" : "";
     parts.push(
       `${aggro.base_value > 0 ? "+" : ""}${formatLinearValue(aggro, options)} threat${healthThreat}`,
     );

@@ -47,9 +47,25 @@ export const entries: EntryGenerator = () => {
   return zones.map((zone) => ({ id: zone.id }));
 };
 
+/** Damage that a zone deals to everyone inside some of its areas. */
+export interface ZoneHazard {
+  skillId: string;
+  skillName: string;
+  areas: string[];
+  damagePerSecond: number;
+  damageType: string;
+  resistNeeded: number;
+  resistName: string;
+}
+
 export const load: PageServerLoad = async ({
   params,
-}): Promise<ZoneDetailData & { itemLinks: Record<string, ItemLinkData> }> => {
+}): Promise<
+  ZoneDetailData & {
+    itemLinks: Record<string, ItemLinkData>;
+    hazards: ZoneHazard[];
+  }
+> => {
   const db = getDb();
 
   // Get zone basic info with pre-computed level range
@@ -137,7 +153,8 @@ export const load: PageServerLoad = async ({
         WHEN MAX(ms.special_spawn_type = 'altar') THEN 'altar'
         WHEN MAX(ms.special_spawn_type = 'placeholder') THEN 'placeholder'
         ELSE NULL
-      END as special_spawn_type
+      END as special_spawn_type,
+      MAX(ms.spawn_key LIKE 'spawn:%') AS is_placed
     FROM monsters m
     LEFT JOIN visual_assets va
       ON va.domain = 'monster'
@@ -175,6 +192,7 @@ export const load: PageServerLoad = async ({
         spawn_count: number;
         hasMap: number;
         special_spawn_type: string | null;
+        is_placed: number;
       };
       // Use spawn level range if available, otherwise canonical level
       const levelMin = m.level_min ?? m.level;
@@ -197,7 +215,8 @@ export const load: PageServerLoad = async ({
         gold_max: m.gold_max,
         spawn_count: m.spawn_count,
         hasMap: Boolean(m.hasMap),
-        no_respawn: !m.does_respawn,
+        // Source: server-scripts/Monster.cs:OnDeath; server-scripts/DefaultEvent.cs:ResetEvent — a monster spawned by another's death has respawn turned off, and an altar removes its monsters when the event ends.
+        no_respawn: !m.does_respawn || !m.is_placed,
         death_time: m.death_time,
         respawn_time: m.respawn_time,
         respawn_probability: m.respawn_probability,
@@ -501,6 +520,7 @@ export const load: PageServerLoad = async ({
         name: string;
       }[]
     ).map((c) => c.name),
+    hazards: loadZoneHazards(db, zone.id),
     offers: db
       .prepare(
         `SELECT DISTINCT q.id,q.name,COALESCE(q.display_type,q.quest_type) AS quest_type,q.level_recommended,q.veteran_level_recommended,m.npc_id,q.level_required,
@@ -552,6 +572,45 @@ export const load: PageServerLoad = async ({
     market: loadZoneMarket(db, zone.id),
   };
 };
+
+// Source: server-scripts/ZoneTrigger.cs:ActiveEnviromentHazard — a player or mercenary below the resist threshold gets the hazard's debuff, on entry and every 5 seconds.
+function loadZoneHazards(db: Database.Database, zoneId: string): ZoneHazard[] {
+  const rows = db
+    .prepare(
+      `SELECT s.id, s.name, s.damage_over_time_type, s.tooltip_template,
+         json_extract(s.healing_per_second_bonus, '$.base_value') AS health_per_second,
+         json_group_array(zt.name ORDER BY zt.name) AS areas
+       FROM zone_triggers zt
+       JOIN zones z ON z.zone_id = zt.zone_id
+       JOIN skills s ON s.id = zt.environment_hazard_skill_id
+       WHERE z.id = ?
+       GROUP BY s.id
+       ORDER BY s.name`,
+    )
+    .all(zoneId) as Array<{
+    id: string;
+    name: string;
+    damage_over_time_type: string;
+    tooltip_template: string;
+    health_per_second: number;
+    areas: string;
+  }>;
+  return rows.map((row) => {
+    // The game keeps the threshold on the area, and the skill's own text states it.
+    const threshold = /less than (\d+) (\w+ Resist)/.exec(row.tooltip_template);
+    if (!threshold)
+      throw new Error(`Zone hazard ${row.id} states no resist threshold`);
+    return {
+      skillId: row.id,
+      skillName: row.name,
+      areas: JSON.parse(row.areas) as string[],
+      damagePerSecond: -row.health_per_second,
+      damageType: row.damage_over_time_type,
+      resistNeeded: Number(threshold[1]),
+      resistName: threshold[2],
+    };
+  });
+}
 
 function loadZoneMarket(
   db: Database.Database,

@@ -90,9 +90,7 @@
         ),
       // Source: server-scripts/GatherItem.cs:607-615 — no tier grants skill at the cap.
       isEffortlessAt: (skillPercent: number) =>
-        skillPercent >= 100 ||
-        skillPercent >= 100 ||
-        isMiningEffortless(ore.tier, skillPercent),
+        skillPercent >= 100 || isMiningEffortless(ore.tier, skillPercent),
     })),
   );
 

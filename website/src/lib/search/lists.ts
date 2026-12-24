@@ -5,6 +5,8 @@
  * `aliases` are extra words that should find the list.
  */
 import { SEASONS, type Season } from "#lib/data/seasonal-events.ts";
+import { ROLE_CONFIG } from "#lib/utils/roles.ts";
+import type { NpcRoles } from "#lib/types/npcs.ts";
 
 export type ListFilter =
   | { readonly kind: "item-slot"; readonly value: string }
@@ -100,11 +102,17 @@ const itemType = (
   name: string,
   aliases?: string,
 ): FilteredList => ({ name, filter: { kind: "item-type", value }, aliases });
-const role = (value: string, name: string, aliases: string): FilteredList => ({
-  name,
-  filter: { kind: "npc-role", value },
-  aliases,
-});
+/** Extra words that should find the list of NPCs with a role. */
+const ROLE_ALIASES: Partial<Record<keyof NpcRoles, string>> = {
+  is_taskgiver_adventurer: "daily quests dailies",
+  is_merchant: "vendor shop",
+  is_merchant_adventurer: "adv merchant",
+  is_bank: "bank",
+  can_repair_equipment: "repair equipment",
+  is_skill_master: "trainer",
+  is_inkeeper: "inn",
+  is_chambers_of_chaos_keeper: "entrance entry",
+};
 const monsterClass = (value: string, name: string): FilteredList => ({
   name,
   filter: { kind: "monster-class", value },
@@ -151,40 +159,11 @@ export const FILTERED_LISTS: readonly FilteredList[] = [
   itemType("structure", "Furniture", "structures"),
   itemType("travel", "Travel Items"),
   itemType("treasure_map", "Treasure Maps"),
-  role("is_quest_giver", "Quest Givers", "quest giver"),
-  role(
-    "is_taskgiver_adventurer",
-    "Adventurer Taskgivers",
-    "daily quests dailies",
-  ),
-  role("is_merchant", "Merchants", "merchant vendor shop"),
-  role("is_merchant_adventurer", "Adventurer Merchants", "adv merchant"),
-  role("is_faction_vendor", "Faction Vendors", "faction vendor"),
-  role("is_essence_trader", "Essence Traders", "essence trader"),
-  role("is_bank", "Bankers", "banker bank"),
-  role("can_repair_equipment", "Repairs", "repairs repair equipment"),
-  role("is_skill_master", "Skill Masters", "skill master trainer"),
-  role("is_veteran_master", "Veteran Masters", "veteran master"),
-  role("is_reset_attributes", "Attribute Reset NPCs", "attribute reset"),
-  role("is_soul_binder", "Soul Binders", "soul binder"),
-  role("is_barber", "Barbers", "barber"),
-  role("is_inkeeper", "Innkeepers", "innkeeper inn"),
-  role(
-    "is_recruiter_mercenaries",
-    "Mercenary Recruiters",
-    "mercenary recruiter",
-  ),
-  role("is_guild_management", "Guild Managers", "guild manager"),
-  role("is_priestess", "Priestesses", "priestess"),
-  role("is_augmenter", "Augmenters", "augmenter"),
-  role("is_guard", "Guards", "guard"),
-  role("is_renewal_sage", "Renewal Sages", "renewal sage"),
-  role("is_teleporter", "Teleporters", "teleporter"),
-  role(
-    "is_chambers_of_chaos_keeper",
-    "Chambers of Chaos Keepers",
-    "chambers chaos keeper entrance entry",
-  ),
+  ...ROLE_CONFIG.map(({ key, label, pluralLabel }): FilteredList => ({
+    name: pluralLabel,
+    filter: { kind: "npc-role", value: key },
+    aliases: `${label} ${ROLE_ALIASES[key] ?? ""}`.trim(),
+  })),
   monsterClass("boss", "Bosses"),
   monsterClass("fabled", "Fabled Monsters"),
   monsterClass("elite", "Elite Monsters"),

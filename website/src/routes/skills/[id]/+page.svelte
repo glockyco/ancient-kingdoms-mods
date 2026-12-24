@@ -55,6 +55,7 @@
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import Skull from "@lucide/svelte/icons/skull";
   import Cat from "@lucide/svelte/icons/cat";
+  import User from "@lucide/svelte/icons/user";
   import Star from "@lucide/svelte/icons/star";
   import Ghost from "@lucide/svelte/icons/ghost";
   import TrendingUp from "@lucide/svelte/icons/trending-up";
@@ -132,11 +133,16 @@
     !granted &&
       getShowLevelScaling(skill, scalingColumns, hasScrollMasteryScaling),
   );
-  // Source: server-scripts/AreaBuffSkill.cs:Apply — a pet-cast area buff skips a target that already has a different buff of its category.
+  // Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — grouped Wards compare the damage they can still absorb.
+  const isGroupedWard = $derived((skill.ward_bonus?.base_value ?? 0) > 0);
+  // Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff — other grouped Bard songs compare their strength.
+  const isGroupedSong = $derived(skill.is_bard_song && !isGroupedWard);
+  // Source: server-scripts/AreaBuffSkill.cs:Apply — a pet-cast area buff skips a target that already has a different buff of its category. Bard songs are not AreaBuffSkill.
   const groupHasMercenaryAreaBuff = $derived(
-    (skill.skill_type === "area_buff" &&
-      data.usedByPets.some((pet) => pet.is_mercenary)) ||
-      data.categorySkills.some((other) => other.mercenaryAreaBuff),
+    !isGroupedSong &&
+      ((skill.skill_type === "area_buff" &&
+        data.usedByPets.some((pet) => pet.is_mercenary)) ||
+        data.categorySkills.some((other) => other.mercenaryAreaBuff)),
   );
 
   const mechanicsSectionIds = $derived(
@@ -242,6 +248,11 @@
         id: "used-by-monsters",
         label: "Used by Monsters",
         show: data.usedByMonsters.length > 0,
+      },
+      {
+        id: "used-by-npcs",
+        label: "Used by NPCs",
+        show: data.usedByNpcs.length > 0,
       },
     ].filter((section) => section.show),
   );
@@ -1109,7 +1120,7 @@
       </Card.Header>
       <Card.Content class="space-y-4">
         {#if data.categorySkills.length > 0}
-          <!-- Source: server-scripts/Skills.cs:AddOrRefreshBuff — a new buff expires existing buffs with the same category. -->
+          <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff; server-scripts/BardSongSkill.cs:TryApplyAuraBuff — a new buff expires existing buffs with the same category, but a Ward or song that is not stronger is refused. -->
           <p class="text-sm">
             {#if data.categorySkills.length <= 6}
               You can't stack this effect with {#each data.categorySkills as other, index (other.id)}{#if index > 0}{index ===
@@ -1125,7 +1136,14 @@
             {:else}
               You can have only one {skill.buff_category} effect at a time.
             {/if}
-            The newest effect replaces the previous one.
+            {#if isGroupedWard}
+              A new Ward replaces the previous one only if it absorbs more
+              damage than the previous one has left.
+            {:else if isGroupedSong}
+              A new song replaces the previous one only if it is stronger.
+            {:else}
+              The newest effect replaces the previous one.
+            {/if}
             {#if groupHasMercenaryAreaBuff}
               A mercenary's area buff skips anyone who already has an effect in
               this group.
@@ -1812,6 +1830,37 @@
                   ? monster.level_min
                   : formatRange(monster.level_min, monster.level_max)}
               </span>
+            </div>
+          {/each}
+        </div>
+      </Card.Content>
+    </Card.Root>
+  {/if}
+
+  <!-- Used by NPCs -->
+  {#if data.usedByNpcs.length > 0}
+    <Card.Root id="used-by-npcs" class="bg-muted/30">
+      <Card.Header>
+        <Card.Title level={2} class="flex items-center gap-2">
+          <User class="h-5 w-5 text-blue-500" />
+          Used by NPCs ({formatNumber(data.usedByNpcs.length)})
+        </Card.Title>
+      </Card.Header>
+      <Card.Content>
+        <div class="space-y-2">
+          {#each data.usedByNpcs as npc (npc.id)}
+            <div class="flex items-center gap-2">
+              <EntityLink
+                href="/npcs/{npc.id}"
+                name={npc.name}
+                domain="npc"
+                entityId={npc.id}
+                imageKind="primary"
+                imageAvailable={data.npcImagePaths[npc.id]}
+                variant="reference"
+                fallback={User}
+                size={28}
+              />
             </div>
           {/each}
         </div>

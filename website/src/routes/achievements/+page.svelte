@@ -132,7 +132,7 @@
       </nav>
     </aside>
 
-    <main class="min-w-0">
+    <div class="min-w-0">
       <div
         class="js-only sticky top-0 z-10 -mx-2 border-b bg-background/95 px-2 py-4 backdrop-blur-sm"
       >
@@ -288,7 +288,7 @@
           </section>
         {/each}
       </div>
-    </main>
+    </div>
   </div>
 </div>
 

@@ -141,8 +141,12 @@
     ).sort((a, b) => Number.parseFloat(a) - Number.parseFloat(b)),
   ]);
 
+  // A cleared date field shows today's queue.
   const selectedQueueOrder = $derived(
-    shuffleWithDotNetRandom(data.questPoolOrder, utcDayOfYear(selectedDate)),
+    shuffleWithDotNetRandom(
+      data.questPoolOrder,
+      utcDayOfYear(selectedDate || toUtcDateInput(new Date())),
+    ),
   );
 
   const queueRank = $derived(
@@ -266,7 +270,7 @@
 
   function sellerLabel(sellerCount: number): string | null {
     return sellerCount === data.merchants.length
-      ? "All Adventurer Vendors"
+      ? "All Adventurer Merchants"
       : null;
   }
 

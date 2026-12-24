@@ -60,6 +60,8 @@
       // Hidden by default, but needed for type filter
       accessorKey: "type",
       size: 120,
+      filterFn: (row, columnId, values: string[]) =>
+        !values?.length || values.includes(row.getValue(columnId)),
     },
     {
       id: "boss",
@@ -87,6 +89,8 @@
       id: "zone",
       size: 180,
       accessorFn: (row) => row.zoneName,
+      filterFn: (row, columnId, values: string[]) =>
+        !values?.length || values.includes(row.getValue(columnId)),
     },
     mapColumn,
   ];

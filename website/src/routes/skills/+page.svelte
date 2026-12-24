@@ -213,7 +213,7 @@
 <Seo
   title="Skills - Ancient Kingdoms"
   pagination={data.crawlable}
-  description={`${formatNumber(data.skills.length)} skills covering every class, plus monster and pet abilities — damage spells, heals, buffs, debuffs, and summons, with mana costs and tiers.`}
+  description={`${formatNumber(data.skills.length)} skills covering every class, plus monster and pet abilities: damage spells, heals, buffs, debuffs and summons, with the type and effect of each.`}
   path="/skills"
 />
 

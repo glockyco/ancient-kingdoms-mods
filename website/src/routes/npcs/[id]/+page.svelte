@@ -38,7 +38,6 @@
   import type {
     NpcQuestOffered,
     NpcItemSold,
-    NpcDrop,
     NpcSpawnLocation,
   } from "#lib/types/npcs.ts";
   import {
@@ -54,7 +53,6 @@
   import { ICON_BADGE } from "#lib/styles/badge.ts";
   import Scroll from "@lucide/svelte/icons/scroll";
   import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
-  import Gem from "@lucide/svelte/icons/gem";
   import MessageCircle from "@lucide/svelte/icons/message-circle";
   import Package from "@lucide/svelte/icons/package";
   import Sword from "@lucide/svelte/icons/sword";
@@ -125,9 +123,15 @@
     return ROLE_DESCRIPTIONS[role.key]?.details;
   }
 
+  // Source: server-scripts/Npc.cs:ShowAggroMessage — an NPC whose message chance is 0 never says its messages.
+  const aggroMessages = $derived(
+    data.npc.aggro_message_probability > 0 ? data.npc.aggro_messages : [],
+  );
   // Check if NPC has any messages
   const hasMessages = $derived(
-    data.npc.welcome_messages.length > 0 || data.npc.shout_messages.length > 0,
+    data.npc.welcome_messages.length > 0 ||
+      data.npc.shout_messages.length > 0 ||
+      aggroMessages.length > 0,
   );
 
   // A copy of a rolled NPC has its own level, so its stats are read at a chosen level.
@@ -386,20 +390,6 @@
     { accessorKey: "price", header: "Price", minSize: 100 },
   ];
 
-  // Drop columns
-  const dropColumns: ColumnDef<NpcDrop>[] = [
-    {
-      accessorKey: "item_name",
-      header: "Item",
-      minSize: 300,
-    },
-    {
-      accessorKey: "rate",
-      header: "Drop Chance",
-      size: 120,
-    },
-  ];
-
   // Spawn columns (dynamic based on NPC properties)
   const spawnColumns = $derived.by(() => {
     const cols: ColumnDef<NpcSpawnLocation>[] = [
@@ -563,38 +553,6 @@
   header: Header<NpcItemSold, unknown> | Header<SeasonalItemSold, unknown>;
 })}
   {#if header.id === "price"}
-    <span class="ml-auto">{header.column.columnDef.header}</span>
-  {:else}
-    {header.column.columnDef.header}
-  {/if}
-{/snippet}
-
-{#snippet renderDropCell({
-  cell,
-  row,
-}: {
-  cell: Cell<NpcDrop, unknown>;
-  row: Row<NpcDrop>;
-})}
-  {#if cell.column.id === "item_name"}
-    <ItemLink
-      itemId={row.original.item_id}
-      itemName={row.original.item_name}
-      quality={row.original.quality}
-      tooltipHtml={row.original.tooltip_html}
-      imageAvailable={row.original.visual_public_path}
-      variant="reference"
-      fallback={Package}
-    />
-  {:else if cell.column.id === "rate"}
-    <span class="ml-auto">{formatPercent(row.original.rate)}</span>
-  {:else}
-    {cell.getValue()}
-  {/if}
-{/snippet}
-
-{#snippet renderDropHeader({ header }: { header: Header<NpcDrop, unknown> })}
-  {#if header.id === "rate"}
     <span class="ml-auto">{header.column.columnDef.header}</span>
   {:else}
     {header.column.columnDef.header}
@@ -1027,6 +985,28 @@
           zebraStripe={true}
           class="bg-muted/30"
         />
+
+        <!-- Blocked Spawning, worded as on monster pages -->
+        {#each data.summonTriggers as summon (summon.trigger_id + summon.monster_id)}
+          <div class="bg-muted/30 rounded-md border p-3">
+            <!-- Source: server-scripts/SummonMonster.cs:Update; server-scripts/Npc.cs:UpdateServer_DEAD — one living guard holds the NPC back. -->
+            <span>
+              This NPC spawns only while {summon.count > 1
+                ? `all ${formatNumber(summon.count)} `
+                : ""}
+            </span>
+            <a href="/monsters/{summon.monster_id}" class="reference-link">
+              {summon.monster_name}{summon.count > 1 ? "s" : ""}
+            </a>
+            <span> guarding it in </span>
+            <a href="/zones/{summon.zone_id}" class="reference-link">
+              {summon.zone_name}
+            </a>
+            <span>
+              {summon.count > 1 ? " are dead at the same time." : " is dead."}
+            </span>
+          </div>
+        {/each}
       </div>
     </section>
   {/if}
@@ -1221,27 +1201,6 @@
       </details>
     {/key}
   {/if}
-  <!-- Item Drops Section -->
-  {#if data.drops.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Gem class="h-5 w-5 text-amber-500" />
-        Item Drops ({formatNumber(data.drops.length)})
-      </h2>
-      <DataTable
-        data={data.drops}
-        columns={dropColumns}
-        renderCell={renderDropCell}
-        renderHeader={renderDropHeader}
-        initialSorting={[{ id: "rate", desc: true }]}
-        urlKey="npc-{data.npc.id}-drops"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </section>
-  {/if}
-
   <!-- Dialogue Section -->
   {#if hasMessages}
     <section>
@@ -1268,6 +1227,20 @@
             <div class="space-y-1">
               {#each data.npc.shout_messages as message, i (i)}
                 <div class="italic text-muted-foreground">"{message}"</div>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        {#if aggroMessages.length > 0}
+          <div>
+            <div class="text-sm text-muted-foreground mb-2">
+              Messages When a Fight Starts
+            </div>
+            <div class="space-y-1">
+              {#each aggroMessages as message, i (i)}
+                <div class="italic text-muted-foreground">
+                  "{message.trim()}"
+                </div>
               {/each}
             </div>
           </div>

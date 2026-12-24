@@ -50,8 +50,9 @@ const loadData = (): MonstersPageData => {
         WHEN EXISTS (SELECT 1 FROM acquisition_kill_details k WHERE k.monster_id = m.id AND k.event_kind = 'placeholder') THEN 'placeholder'
         ELSE NULL
       END AS special_spawn_type,
-      CASE WHEN NOT EXISTS (SELECT 1 FROM monster_spawns ms WHERE ms.monster_id = m.id)
-        THEN 1 ELSE 0 END AS no_respawn
+      CASE WHEN m.does_respawn = 1
+        AND EXISTS (SELECT 1 FROM monster_spawns ms WHERE ms.monster_id = m.id)
+        THEN 0 ELSE 1 END AS no_respawn
     FROM monsters m
     LEFT JOIN visual_assets va
       ON va.domain = 'monster'

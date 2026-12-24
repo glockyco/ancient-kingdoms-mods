@@ -2,6 +2,7 @@
  * NPC role configuration for display throughout the site.
  */
 
+import type { NPC_ROLE_BITS } from "#lib/types/map.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
 import { formatNumber, formatRange } from "#lib/utils/format.ts";
 
@@ -20,6 +21,8 @@ export interface RoleConfig {
   key: keyof NpcRoles;
   /** Display label */
   label: string;
+  /** Name of a list or map layer of these NPCs */
+  pluralLabel: string;
   /** Role category for icon selection */
   category: RoleCategory;
 }
@@ -42,47 +45,181 @@ export interface RoleDescription {
  * - special: Special services (Priestess, Augmenter)
  * - combat: Combat (Guard)
  * - renewal: Renewal Sage
+ *
+ * Every other place that names a role reads its label from here.
+ * Source: server-scripts/Npc.cs:InteractNpc — the trade windows are titled FACTION VENDOR, ESSENCE TRADER and AUGMENTER.
+ * Source: server-scripts/UIQuestTracking.cs:TurnInLine — a finished adventurer quest says "Speak with a Taskgiver".
  */
 export const ROLE_CONFIG: RoleConfig[] = [
-  { key: "is_quest_giver", label: "Quest Giver", category: "quest" },
+  {
+    key: "is_quest_giver",
+    label: "Quest Giver",
+    pluralLabel: "Quest Givers",
+    category: "quest",
+  },
   {
     key: "is_taskgiver_adventurer",
     label: "Adventurer Taskgiver",
+    pluralLabel: "Adventurer Taskgivers",
     category: "quest",
   },
-  { key: "is_merchant", label: "Merchant", category: "merchant" },
+  {
+    key: "is_merchant",
+    label: "Merchant",
+    pluralLabel: "Merchants",
+    category: "merchant",
+  },
   {
     key: "is_merchant_adventurer",
     label: "Adventurer Merchant",
+    pluralLabel: "Adventurer Merchants",
     category: "merchant",
   },
-  { key: "is_faction_vendor", label: "Faction Vendor", category: "merchant" },
-  { key: "is_essence_trader", label: "Essence Trader", category: "merchant" },
-  { key: "is_bank", label: "Banker", category: "service" },
-  { key: "can_repair_equipment", label: "Repairs", category: "service" },
-  { key: "is_skill_master", label: "Skill Master", category: "service" },
-  { key: "is_veteran_master", label: "Veteran Master", category: "service" },
-  { key: "is_reset_attributes", label: "Attribute Reset", category: "service" },
-  { key: "is_soul_binder", label: "Soul Binder", category: "service" },
-  { key: "is_barber", label: "Barber", category: "service" },
-  { key: "is_inkeeper", label: "Innkeeper", category: "service" },
+  {
+    key: "is_faction_vendor",
+    label: "Faction Vendor",
+    pluralLabel: "Faction Vendors",
+    category: "merchant",
+  },
+  {
+    key: "is_essence_trader",
+    label: "Essence Trader",
+    pluralLabel: "Essence Traders",
+    category: "merchant",
+  },
+  {
+    key: "is_bank",
+    label: "Banker",
+    pluralLabel: "Bankers",
+    category: "service",
+  },
+  {
+    key: "can_repair_equipment",
+    label: "Repairs",
+    pluralLabel: "Repairs",
+    category: "service",
+  },
+  {
+    key: "is_skill_master",
+    label: "Skill Master",
+    pluralLabel: "Skill Masters",
+    category: "service",
+  },
+  {
+    key: "is_veteran_master",
+    label: "Veteran Master",
+    pluralLabel: "Veteran Masters",
+    category: "service",
+  },
+  {
+    key: "is_reset_attributes",
+    label: "Attribute Reset",
+    pluralLabel: "Attribute Reset NPCs",
+    category: "service",
+  },
+  {
+    key: "is_soul_binder",
+    label: "Soul Binder",
+    pluralLabel: "Soul Binders",
+    category: "service",
+  },
+  {
+    key: "is_barber",
+    label: "Barber",
+    pluralLabel: "Barbers",
+    category: "service",
+  },
+  {
+    key: "is_inkeeper",
+    label: "Innkeeper",
+    pluralLabel: "Innkeepers",
+    category: "service",
+  },
   {
     key: "is_recruiter_mercenaries",
     label: "Mercenary Recruiter",
+    pluralLabel: "Mercenary Recruiters",
     category: "service",
   },
-  { key: "is_guild_management", label: "Guild Manager", category: "service" },
-  { key: "is_priestess", label: "Priestess", category: "special" },
-  { key: "is_augmenter", label: "Augmenter", category: "special" },
-  { key: "is_guard", label: "Guard", category: "combat" },
-  { key: "is_renewal_sage", label: "Renewal Sage", category: "renewal" },
-  { key: "is_teleporter", label: "Teleporter", category: "travel" },
+  {
+    key: "is_guild_management",
+    label: "Guild Manager",
+    pluralLabel: "Guild Managers",
+    category: "service",
+  },
+  {
+    key: "is_priestess",
+    label: "Priestess",
+    pluralLabel: "Priestesses",
+    category: "special",
+  },
+  {
+    key: "is_augmenter",
+    label: "Augmenter",
+    pluralLabel: "Augmenters",
+    category: "special",
+  },
+  {
+    key: "is_guard",
+    label: "Guard",
+    pluralLabel: "Guards",
+    category: "combat",
+  },
+  {
+    key: "is_renewal_sage",
+    label: "Renewal Sage",
+    pluralLabel: "Renewal Sages",
+    category: "renewal",
+  },
+  {
+    key: "is_teleporter",
+    label: "Teleporter",
+    pluralLabel: "Teleporters",
+    category: "travel",
+  },
   {
     key: "is_chambers_of_chaos_keeper",
     label: "Chambers of Chaos Keeper",
+    pluralLabel: "Chambers of Chaos Keepers",
     category: "travel",
   },
 ];
+
+type RoleNames = Pick<RoleConfig, "label" | "pluralLabel">;
+
+function roleNames(key: keyof NpcRoles): RoleNames {
+  const config = getRoleConfig(key);
+  if (!config) throw new Error(`No names for the NPC role ${key}`);
+  return config;
+}
+
+/** Names of the roles in the map's role bitmask. */
+export const MAP_ROLE_NAMES: Record<keyof typeof NPC_ROLE_BITS, RoleNames> = {
+  isVendor: roleNames("is_merchant"),
+  isQuestGiver: roleNames("is_quest_giver"),
+  canRepair: roleNames("can_repair_equipment"),
+  isBank: roleNames("is_bank"),
+  isInnkeeper: roleNames("is_inkeeper"),
+  isSoulBinder: roleNames("is_soul_binder"),
+  isSkillTrainer: roleNames("is_skill_master"),
+  isVeteranTrainer: roleNames("is_veteran_master"),
+  isAttributeReset: roleNames("is_reset_attributes"),
+  isFactionVendor: roleNames("is_faction_vendor"),
+  isEssenceTrader: roleNames("is_essence_trader"),
+  isAugmenter: roleNames("is_augmenter"),
+  isPriestess: roleNames("is_priestess"),
+  isRenewalSage: roleNames("is_renewal_sage"),
+  isAdventurerTaskgiver: roleNames("is_taskgiver_adventurer"),
+  isAdventurerVendor: roleNames("is_merchant_adventurer"),
+  isMercenaryRecruiter: roleNames("is_recruiter_mercenaries"),
+  isGuard: roleNames("is_guard"),
+  isTeleporter: roleNames("is_teleporter"),
+  // Only the map names villagers. Other pages show no badge for them.
+  isVillager: { label: "Villager", pluralLabel: "Villagers" },
+  isGuildManagement: roleNames("is_guild_management"),
+  isBarber: roleNames("is_barber"),
+  isChambersOfChaosKeeper: roleNames("is_chambers_of_chaos_keeper"),
+};
 
 /**
  * Get active roles for an NPC.
@@ -296,7 +433,7 @@ export const ROLE_RULES: Partial<Record<keyof NpcRoles, RoleRules>> = {
   },
   is_merchant_adventurer: {
     href: "/professions/adventuring#adventurer-vendor-unlocks",
-    label: "Adventurer Vendor Rewards",
+    label: "Adventurer Merchant Rewards",
   },
   is_faction_vendor: {
     href: "/mechanics/reputation#unlocks",
