@@ -75,7 +75,7 @@
           <li>
             <a
               href="/monsters/{monster.id}"
-              class="group flex items-center gap-2.5"
+              class="group flex items-start gap-2.5"
             >
               <EntityIcon
                 src={monster.visual_public_path
@@ -85,7 +85,11 @@
                 fallback={Crown}
                 size={portrait}
               />
-              <span class="min-w-0 text-sm leading-tight">
+              <!-- A name taller than the portrait grows downward, so a row's portraits stay level. -->
+              <span
+                class="flex min-w-0 flex-col justify-center text-sm leading-tight"
+                style:min-height="{portrait}px"
+              >
                 <span
                   class="block font-medium text-pretty group-hover:underline sm:text-base sm:leading-tight"
                 >
@@ -101,7 +105,7 @@
           </li>
         {/each}
         {#if monsters.length > shown.length}
-          <li class="self-center">
+          <li class="flex items-center" style:height="{portrait}px">
             <a
               href={monsters[shown.length].is_boss ? "#bosses" : "#elites"}
               class="reference-link text-sm"

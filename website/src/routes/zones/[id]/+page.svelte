@@ -813,7 +813,7 @@
         <ul class="divide-y border-t">
           {#each offers as offer (offer.id + ":" + offer.npc_id)}
             <li
-              class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[4rem_1fr_1fr]"
+              class="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[4rem_1fr_1fr]"
             >
               <span class="tabular-nums text-muted-foreground">
                 Lv. {formatRecommendedLevel(
@@ -822,7 +822,10 @@
                 )}
               </span>
               <span class="flex items-start gap-2">
-                <QuestTypeIcon type={offer.quest_type} /><span>
+                <span class="flex h-lh items-center">
+                  <QuestTypeIcon type={offer.quest_type} />
+                </span>
+                <span>
                   <a href="/quests/{offer.id}" class="reference-link">
                     {offer.name}
                   </a><span class="block text-muted-foreground text-sm">
@@ -838,7 +841,9 @@
                   </span>
                 </span>
               </span>
-              <span class="col-start-2 sm:col-start-3 flex items-center gap-2">
+              <span
+                class="col-start-2 flex items-center gap-2 pl-6 sm:col-start-3 sm:pl-0"
+              >
                 <a class="reference-link" href="/npcs/{offer.npc.id}">
                   {offer.npc.name}
                 </a><SeasonIcons

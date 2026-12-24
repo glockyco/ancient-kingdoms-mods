@@ -1226,7 +1226,7 @@
         open={hasLevelVariance || data.spawnCombatStats.length > 1}
       >
         <summary class="cursor-pointer p-4 font-semibold">
-          <Sword class="inline mx-1 size-4 text-red-500" />
+          <Sword class="mx-1 inline size-4 align-[-0.125em] text-red-500" />
           Combat stats and resistances
         </summary>
         <div class="border-t p-4">

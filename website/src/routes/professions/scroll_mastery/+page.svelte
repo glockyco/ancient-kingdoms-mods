@@ -380,7 +380,7 @@
     </p>
     <ul class="divide-y">
       {#each data.repairs as tool (tool.id)}<li
-          class="grid gap-3 py-3 text-sm sm:grid-cols-[1fr_2fr]"
+          class="grid items-center gap-3 py-3 text-sm sm:grid-cols-[1fr_2fr]"
         >
           {@render link(tool.id, tool.name)}<span>{tool.effect}</span>
         </li>{/each}

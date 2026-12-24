@@ -211,7 +211,7 @@
         </thead>
         <tbody>
           {#each data.pickaxes as pickaxe (pickaxe.id)}
-            <tr class="border-b align-top last:border-0">
+            <tr class="border-b align-top [&>td]:leading-7 last:border-0">
               <td class="whitespace-nowrap p-3">
                 <ItemLink
                   variant="reference"
