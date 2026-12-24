@@ -25,6 +25,8 @@ import { marketStallName } from "#lib/acquisition/market.ts";
 interface EntityText {
   readonly entityId: string;
   readonly name: string;
+  /** What the result says it is, where the entity's own label is too broad. */
+  readonly label?: string;
   readonly aliases: string;
   readonly keywords: string;
   readonly content: string;
@@ -83,6 +85,7 @@ function textFromRow(row: RawRow): EntityText | null {
   return {
     entityId,
     name,
+    label: typeof row.label === "string" ? row.label : undefined,
     aliases: "",
     keywords: String(row.keywords ?? "").trim(),
     content: plainText(row.content),
@@ -404,16 +407,14 @@ const builders: Record<SearchableEntityId, Builder> = {
       db
         .prepare(
           `
-        SELECT r.id, i.name AS name, r.type AS keywords, i.tooltip_html AS content
-        FROM (
-          SELECT id, result_item_id, 'crafting recipe' AS type FROM crafting_recipes
-          UNION ALL
-          SELECT id, result_item_id, 'alchemy recipe' AS type FROM alchemy_recipes
-          UNION ALL
-          SELECT id, result_item_id, 'scribing recipe' AS type FROM scribing_recipes
-        ) r
-        JOIN items i ON i.id = r.result_item_id
-        ORDER BY r.id
+        SELECT COALESCE(d.crafting_recipe_id, d.alchemy_recipe_id, d.scribing_recipe_id) AS id,
+          i.name AS name,
+          upper(substr(d.display_kind, 1, 1)) || substr(d.display_kind, 2) || ' Recipe' AS label,
+          d.display_kind || ' recipe' AS keywords,
+          i.tooltip_html AS content
+        FROM acquisition_recipe_details d
+        JOIN items i ON i.id = d.declared_result_item_id
+        ORDER BY 1
       `,
         )
         .all() as RawRow[],
@@ -537,7 +538,7 @@ async function entityDocs(db: Database.Database): Promise<IndexedDoc[]> {
         aliases:
           `${text.aliases} ${kind === "monster" || kind === "npc" ? seasonTerms : ""}`.trim(),
         href: def.detailHref(text.entityId),
-        label: kind === "recipe" ? "Crafting recipe" : def.label,
+        label: text.label ?? def.label,
         detail:
           [context, seasonNames || text.detail].filter(Boolean).join(" · ") ||
           null,

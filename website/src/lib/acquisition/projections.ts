@@ -764,7 +764,8 @@ function rootSeasons(root: RequirementRoot): Season[] {
   return seasons;
 }
 
-const bySeasonOrder = (seasons: Iterable<Season>): readonly Season[] =>
+/** Each season once, in the order of the year's events. */
+export const bySeasonOrder = (seasons: Iterable<Season>): readonly Season[] =>
   Object.freeze(
     [...new Set(seasons)].sort((a, b) => SEASON_ORDER[a] - SEASON_ORDER[b]),
   );

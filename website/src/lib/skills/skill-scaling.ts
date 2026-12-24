@@ -219,11 +219,11 @@ export function scalingColumns(
     });
   }
 
-  // Source: server-scripts/DamageSkill.cs:TryConsumeWildStrike — the empowered auto attack deals 10% more damage per buff rank, a constant in code rather than a skill field.
+  // Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus — the empowered auto attack deals 20% more damage per buff rank, a constant in code rather than a skill field.
   if (skill.id === "wild_strike") {
     cols.push({
       label: "Auto Attack Damage Bonus",
-      field: { base_value: 0.1, bonus_per_level: 0.1 },
+      field: { base_value: 0.2, bonus_per_level: 0.2 },
       isPercent: true,
       suffix: "",
       signed: true,

@@ -339,6 +339,7 @@
         : [];
     }),
   );
+  const areaList = new Intl.ListFormat("en-GB");
   const sections = $derived(
     [
       { id: "quests", title: "Quest Offers", count: data.offers.length },
@@ -739,6 +740,32 @@
       {sections}
     />
   {/if}
+  {#each data.hazards as hazard (hazard.skillId)}
+    <section>
+      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
+        <Flame class="h-5 w-5 text-orange-500" />
+        Zone Hazard
+      </h2>
+      <div class="bg-muted/30 rounded-md border p-4 space-y-2">
+        <!-- Source: server-scripts/ZoneTrigger.cs:ActiveEnviromentHazard — each player and mercenary is checked against their own resist, on entry and every 5 seconds. -->
+        <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT — the matching resist reduces each tick. -->
+        <p class="text-pretty">
+          <a href="/skills/{hazard.skillId}" class="reference-link">
+            {hazard.skillName}
+          </a>
+          deals {formatNumber(hazard.damagePerSecond)}
+          {hazard.damageType} damage each second, before {hazard.resistName}
+          reduces it. It affects you and your mercenaries in {areaList.format(
+            hazard.areas,
+          )}.
+        </p>
+        <p class="text-pretty">
+          Anyone with at least {formatNumber(hazard.resistNeeded)}
+          {hazard.resistName} is not affected. Each mercenary needs that much too.
+        </p>
+      </div>
+    </section>
+  {/each}
   {#if data.offers.length}
     <details
       bind:open={offersOpen}

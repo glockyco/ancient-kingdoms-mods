@@ -43,6 +43,7 @@ import {
   type TreasureMapEntity,
   type LayerVisibility,
 } from "#lib/types/map.ts";
+import { MAP_ROLE_NAMES } from "#lib/utils/roles.ts";
 
 import {
   physicalSelection,
@@ -187,71 +188,41 @@ const monsterMarker = (
   decorations: ["movement", "relations"],
 });
 
-const NPC_FACET_METADATA = {
-  isVendor: { visibilityKey: "npcVendors", label: "Vendors" },
-  isQuestGiver: { visibilityKey: "npcQuestGivers", label: "Quest Givers" },
-  canRepair: { visibilityKey: "npcRepair", label: "Repair" },
-  isBank: { visibilityKey: "npcBanks", label: "Banks" },
-  isInnkeeper: { visibilityKey: "npcInnkeepers", label: "Innkeepers" },
-  isSoulBinder: { visibilityKey: "npcSoulBinders", label: "Soul Binders" },
-  isSkillTrainer: {
-    visibilityKey: "npcSkillTrainers",
-    label: "Skill Trainers",
-  },
-  isVeteranTrainer: {
-    visibilityKey: "npcVeteranTrainers",
-    label: "Veteran Trainers",
-  },
-  isAttributeReset: {
-    visibilityKey: "npcAttributeReset",
-    label: "Attribute Reset",
-  },
-  isFactionVendor: {
-    visibilityKey: "npcFactionVendors",
-    label: "Faction Vendors",
-  },
-  isEssenceTrader: {
-    visibilityKey: "npcEssenceTraders",
-    label: "Essence Traders",
-  },
-  isAugmenter: { visibilityKey: "npcAugmenters", label: "Augmenters" },
-  isPriestess: { visibilityKey: "npcPriestesses", label: "Priestesses" },
-  isRenewalSage: { visibilityKey: "npcRenewalSages", label: "Renewal Sages" },
-  isAdventurerTaskgiver: {
-    visibilityKey: "npcAdventurerTasks",
-    label: "Adventurer Tasks",
-  },
-  isAdventurerVendor: {
-    visibilityKey: "npcAdventurerVendors",
-    label: "Adventurer Vendors",
-  },
-  isMercenaryRecruiter: {
-    visibilityKey: "npcMercenaryRecruiters",
-    label: "Mercenary Recruiters",
-  },
-  isGuard: { visibilityKey: "npcGuards", label: "Guards" },
-  isTeleporter: { visibilityKey: "npcTeleporters", label: "Teleporters" },
-  isVillager: { visibilityKey: "npcVillagers", label: "Villagers" },
-  isGuildManagement: {
-    visibilityKey: "npcGuildManagers",
-    label: "Guild Managers",
-  },
-  isBarber: { visibilityKey: "npcBarbers", label: "Barbers" },
-  isChambersOfChaosKeeper: {
-    visibilityKey: "npcChambersOfChaosKeepers",
-    label: "Chambers of Chaos Keepers",
-  },
-} as const satisfies Record<
+const NPC_FACET_VISIBILITY: Record<
   keyof typeof NPC_ROLE_BITS,
-  { visibilityKey: keyof LayerVisibility; label: string }
->;
+  keyof LayerVisibility
+> = {
+  isVendor: "npcVendors",
+  isQuestGiver: "npcQuestGivers",
+  canRepair: "npcRepair",
+  isBank: "npcBanks",
+  isInnkeeper: "npcInnkeepers",
+  isSoulBinder: "npcSoulBinders",
+  isSkillTrainer: "npcSkillTrainers",
+  isVeteranTrainer: "npcVeteranTrainers",
+  isAttributeReset: "npcAttributeReset",
+  isFactionVendor: "npcFactionVendors",
+  isEssenceTrader: "npcEssenceTraders",
+  isAugmenter: "npcAugmenters",
+  isPriestess: "npcPriestesses",
+  isRenewalSage: "npcRenewalSages",
+  isAdventurerTaskgiver: "npcAdventurerTasks",
+  isAdventurerVendor: "npcAdventurerVendors",
+  isMercenaryRecruiter: "npcMercenaryRecruiters",
+  isGuard: "npcGuards",
+  isTeleporter: "npcTeleporters",
+  isVillager: "npcVillagers",
+  isGuildManagement: "npcGuildManagers",
+  isBarber: "npcBarbers",
+  isChambersOfChaosKeeper: "npcChambersOfChaosKeepers",
+};
 
 const npcFacets: FacetDef[] = Object.entries(NPC_ROLE_BITS).map(([id, bit]) => {
-  const metadata = NPC_FACET_METADATA[id as keyof typeof NPC_ROLE_BITS];
+  const role = id as keyof typeof NPC_ROLE_BITS;
   return {
     id,
-    visibilityKey: metadata.visibilityKey,
-    label: metadata.label,
+    visibilityKey: NPC_FACET_VISIBILITY[role],
+    label: MAP_ROLE_NAMES[role].pluralLabel,
     mask: 1 << bit,
   };
 });

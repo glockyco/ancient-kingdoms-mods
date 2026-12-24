@@ -102,7 +102,7 @@ export const HIGHLIGHT_COLORS = {
   // Related entity colors (for blocker spawns when selecting a summon spawn)
   relatedRing: [251, 146, 60, 255] as [number, number, number, number], // orange-400
   // Preview remains distinct from the committed gold selection.
-  hoverRing: [94, 234, 212, 255] as [number, number, number, number], // yellow-400
+  hoverRing: [94, 234, 212, 255] as [number, number, number, number], // teal-300
 } as const;
 
 /**

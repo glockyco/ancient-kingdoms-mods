@@ -26,9 +26,6 @@ export interface SkillListView {
   name: string;
   visual_public_path: string | null;
   skill_type: string;
-  tier: number;
-  max_level: number;
-  level_required: number;
   player_classes: string[];
   is_spell: boolean;
   is_veteran: boolean;

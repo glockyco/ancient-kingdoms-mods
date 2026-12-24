@@ -81,6 +81,7 @@ export interface SkillDetailPageData {
   usedByMonsters: SkillMonster[];
   monsterImagePaths: Record<string, string | null>;
   usedByNpcs: { id: string; name: string }[];
+  npcImagePaths: Record<string, string | null>;
   learningRanks: { rank: number; requiredLevel: number; pointCost: number }[];
   usedByPets: SkillPet[];
   appliedByTraps: SkillTrapUsage[];
@@ -661,6 +662,11 @@ export const load: PageServerLoad = async ({
         : []),
     ]),
     usedByNpcs,
+    npcImagePaths: getEntityImagePaths(
+      getDb(),
+      "npc",
+      usedByNpcs.map((npc) => npc.id),
+    ),
     learningRanks,
     usedByPets,
     appliedByTraps,

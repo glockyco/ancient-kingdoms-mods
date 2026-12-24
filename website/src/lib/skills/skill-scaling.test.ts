@@ -34,6 +34,12 @@ describe("skill rank scaling", () => {
       ["13", "25", "38", "50"],
     );
   });
+  test("Wild Strike adds 20% auto attack damage per rank", () => {
+    const [bonus] = scalingColumns(skill({ id: "wild_strike" }));
+    expect(
+      [1, 2, 3, 4, 5].map((rank) => computeScalingValue(bonus, rank)),
+    ).toEqual(["+20%", "+40%", "+60%", "+80%", "+100%"]);
+  });
   test("scroll-only skills omit unused costs and timing", () => {
     const subject = skill({
       mana_cost: { base_value: 500, bonus_per_level: 10 },

@@ -65,14 +65,16 @@
     ).values(),
   ]);
 
-  const isVirtue = (id: string): id is VirtueId =>
-    (VIRTUE_IDS as readonly string[]).includes(id);
-
   onMount(() => {
+    // A link can name a virtue or a part of its panel, such as #quarries.
     const fromHash = () => {
       const id = location.hash.slice(1);
-      if (!isVirtue(id)) return;
-      selected = id;
+      const target = document.getElementById(id);
+      const virtue = VIRTUE_IDS.find((panel) =>
+        document.getElementById(panel)?.contains(target),
+      );
+      if (!target || !virtue) return;
+      selected = virtue;
       requestAnimationFrame(() =>
         document.getElementById(id)?.scrollIntoView({ block: "start" }),
       );

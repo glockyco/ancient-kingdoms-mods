@@ -37,6 +37,7 @@
     toggleAllCraftingTypes,
   } from "#lib/map/visibility.ts";
   import { writeStoredSidebarCollapsed } from "#lib/map/sidebar-state.ts";
+  import { readStored, writeStored } from "#lib/utils/storage.ts";
 
   interface Props {
     isDesktop: boolean;
@@ -81,7 +82,7 @@
   let initialized = $state(false);
 
   onMount(() => {
-    const savedSections = localStorage.getItem("map-sidebar-sections");
+    const savedSections = readStored("map-sidebar-sections");
     if (savedSections) {
       try {
         expandedSections = JSON.parse(savedSections);
@@ -95,12 +96,12 @@
 
   function toggleCollapsed() {
     isCollapsed = !isCollapsed;
-    writeStoredSidebarCollapsed(localStorage, isCollapsed);
+    writeStoredSidebarCollapsed(isCollapsed);
   }
 
   function handleExpandedSectionsChange(sections: string[]) {
     expandedSections = sections;
-    localStorage.setItem("map-sidebar-sections", JSON.stringify(sections));
+    writeStored("map-sidebar-sections", JSON.stringify(sections));
   }
 
   // Quick toggle icons for collapsed state

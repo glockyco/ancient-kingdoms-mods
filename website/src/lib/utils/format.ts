@@ -310,7 +310,7 @@ export function formatGatheringRespawn(
   if (type === "gathering_spark" || type === "Radiant Spark") {
     return formatRange("1m40s", "1h");
   }
-  // Source: server-scripts/GatherItem.cs:885-893 — mineral and plant readiness uses Random.Range with half and full timeToWaitReady
+  // Source: server-scripts/GatherItem.cs:OnInteractServer — a mined mineral returns after a random half to full timeToWaitReady, and a harvested plant after the full time.
   if ((type === "gathering_mineral" || type === "Mineral") && respawnTime > 0) {
     const min = formatDuration(respawnTime / 2);
     const max = formatDuration(respawnTime);

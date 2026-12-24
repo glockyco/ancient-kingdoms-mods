@@ -191,6 +191,32 @@ describe("compact map popups on canonical acquisition", () => {
     ]);
   });
 
+  test("a dropper's level range covers its spawns in every loot zone", async () => {
+    const rows = db
+      .prepare(
+        `SELECT o.item_id,k.monster_id,min(s.level) level_min,max(s.level) level_max
+         FROM acquisition_kill_details k
+         JOIN acquisition_outputs o ON o.method_id=k.id
+         JOIN acquisition_providers_monster_spawns p ON p.method_id=k.id
+         JOIN monster_spawns s ON s.id=p.monster_spawn_id
+         WHERE k.monster_id='rat' AND o.item_id IS NOT NULL
+         GROUP BY o.item_id HAVING count(DISTINCT k.id)>1`,
+      )
+      .all() as {
+      item_id: string;
+      monster_id: string;
+      level_min: number;
+      level_max: number;
+    }[];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const popup = await loadItemPopupDetails(row.item_id);
+      expect(
+        popup!.droppers.find((dropper) => dropper.monsterId === row.monster_id),
+      ).toMatchObject({ levelMin: row.level_min, levelMax: row.level_max });
+    }
+  });
+
   test("seasonal drop and quest reward rows retain their seasons", async () => {
     const token = await loadItemPopupDetails("spook_token");
     expect(token!.droppers.length).toBeGreaterThan(0);
@@ -386,7 +412,7 @@ describe("compact map popups on canonical acquisition", () => {
   test("quest objectives retain normalized counter, equipment and location roles", async () => {
     const rows = db
       .prepare(
-        "SELECT o.quest_id,o.kind,o.role,o.amount,q.remove_items_on_complete FROM quest_objectives o JOIN quests q ON q.id=o.quest_id WHERE o.withheld=0 AND o.kind!='brew' AND o.role!='tracking_location' ORDER BY o.quest_id,o.ordinal",
+        "SELECT o.quest_id,o.kind,o.role,o.amount,q.remove_items_on_complete FROM quest_objectives o JOIN quests q ON q.id=o.quest_id WHERE o.withheld=0 AND o.role!='tracking_location' ORDER BY o.quest_id,o.ordinal",
       )
       .all() as {
       quest_id: string;
@@ -395,7 +421,7 @@ describe("compact map popups on canonical acquisition", () => {
       amount: number | null;
       remove_items_on_complete: number;
     }[];
-    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.some((row) => row.kind === "brew")).toBe(true);
     expect(
       rows.some((row) => row.kind === "location" && row.amount === null),
     ).toBe(true);
@@ -408,13 +434,15 @@ describe("compact map popups on canonical acquisition", () => {
           ? "kill"
           : row.kind === "location"
             ? "discover"
-            : row.role === "gather_counter"
-              ? "gather"
-              : row.role === "equipped"
-                ? "equip"
-                : row.remove_items_on_complete
-                  ? "deliver"
-                  : "have";
+            : row.kind === "brew"
+              ? "brew"
+              : row.role === "gather_counter"
+                ? "gather"
+                : row.role === "equipped"
+                  ? "equip"
+                  : row.remove_items_on_complete
+                    ? "deliver"
+                    : "have";
       expect(popups.get(row.quest_id)!.objectives).toContainEqual(
         expect.objectContaining({ type, amount: row.amount ?? 1 }),
       );

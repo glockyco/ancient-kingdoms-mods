@@ -101,7 +101,7 @@
       {/snippet}
     </DefenseChapter>
     <HealingChapter />
-    <BuffsChapter />
+    <BuffsChapter resistDebuffs={data.resistDebuffs} />
     <CrowdControlChapter />
     <SpeedChapter />
     <ThreatChapter />

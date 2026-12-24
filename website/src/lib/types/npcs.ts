@@ -93,7 +93,6 @@ export interface NpcInfo {
   respawn_probability: number;
   respawn_dungeon_id: number;
   gold_required_respawn_dungeon: number;
-  can_hide_after_spawn: boolean;
 
   // Loot
   gold_min: number;
@@ -105,7 +104,6 @@ export interface NpcInfo {
   shout_messages: string[];
   aggro_messages: string[];
   aggro_message_probability: number;
-  summon_message: string;
 
   // Faction changes (when killed)
   improve_faction: string[];
@@ -150,20 +148,6 @@ export interface NpcItemSold {
   faction_tier_name: string | null;
 }
 
-export interface NpcDrop {
-  item_id: string;
-  item_name: string;
-  visual_public_path: string | null;
-  quality: number;
-  rate: number;
-  tooltip_html: string | null;
-}
-
-export interface NpcSkill {
-  id: string;
-  name: string;
-}
-
 export interface NpcSpawnLocation {
   zone_id: string;
   zone_name: string;
@@ -199,8 +183,6 @@ export interface NpcDetailPageData {
     monster_name: string;
     count: number;
   }>;
-  drops: NpcDrop[];
-  skills: NpcSkill[];
   respawnDungeonName: string | null;
   respawnDungeonZoneId: string | null;
   worldBosses: Array<{

@@ -65,7 +65,7 @@
                 ...d.rewardItems.map((item) => item.itemId),
                 ...d.objectives.flatMap((objective) =>
                   objective.targetId &&
-                  ["gather", "have", "deliver", "equip"].includes(
+                  ["gather", "have", "deliver", "equip", "brew"].includes(
                     objective.type,
                   )
                     ? [objective.targetId]
@@ -236,6 +236,18 @@
                   <span>{formatNumber(obj.amount)}×</span>
                 {/if}
                 <RedactedEntry kind={obj.redacted} slot={false} />
+              {:else if obj.type === "brew" && obj.targetId}
+                <span class="text-muted-foreground">Brew</span>
+                <span>{formatNumber(obj.amount)}×</span>
+                <MapItemLink
+                  itemId={obj.targetId}
+                  itemName={obj.targetName}
+                  tooltipHtml={obj.tooltipHtml ?? null}
+                  imageAvailable={itemIconPaths?.[obj.targetId]}
+                  quality={obj.quality}
+                  class="truncate"
+                  onSelect={onSelectItem}
+                />
               {:else if obj.type === "kill"}
                 <span class="text-muted-foreground">Kill</span>
                 <span>{formatNumber(obj.amount)}×</span>
