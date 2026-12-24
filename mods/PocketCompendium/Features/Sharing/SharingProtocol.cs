@@ -12,7 +12,10 @@ public enum MessageKind
 {
     Unknown,
 
-    /// <summary>The host's greeting to a joining player, which tells a modded client it may subscribe.</summary>
+    /// <summary>
+    /// The host's greeting to a joining player, which tells a modded client it may subscribe. A
+    /// client drops the states it has, so a host that stops sharing sends it too.
+    /// </summary>
     Hello,
 
     /// <summary>A modded client's answer to the hello.</summary>

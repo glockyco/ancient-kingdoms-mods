@@ -16,7 +16,8 @@ namespace PocketCompendium.Features.Sharing;
 /// Sends a host's exact states to joining players who run Pocket Compendium. The host greets each
 /// joining player, a modded client answers, and the host sends every state on the server clock,
 /// then each change. A client sends nothing until a host greets it, so it stays silent on a host
-/// without the mod. Two calls registered on the game's chat component carry the messages, which
+/// without the mod. A host that stops sharing greets its subscribers once more, which makes them
+/// drop its states. Two calls registered on the game's chat component carry the messages, which
 /// players without the mod drop with one line in their own log.
 /// Boss state never goes out as a chat message, so on a dedicated server each client keeps its own
 /// estimates.
@@ -47,25 +48,27 @@ public sealed class SharingFeature : Feature
     private int _sentVersion = -1;
     private float _nextRoster;
 
-    // The client's side. A greeting holds until the client disconnects. States wait here until
-    // the tracker has a world to take them.
+    // The client's side. A greeting holds until the client disconnects. The greeting and the states
+    // are kept while the feature is off, because a host greets each player and answers a subscribe
+    // only once. States wait here until the feature runs and the tracker has a world to take them.
     private readonly Dictionary<string, TrackedState> _received = new(StringComparer.Ordinal);
     private bool _greeted;
     private bool _subscribePending;
     private int _appliedSession = -1;
     private bool _receivedChanged;
     private bool _reportedVersion;
+    private bool _listening;
 
     public SharingFeature()
         : base("Sharing", "Sharing", "Shares exact boss times with players in your world who also use " + ModText.Name + ".")
     {
+        _instance = this;
     }
 
     public override bool UsesTracker => true;
 
     protected internal override void Enable()
     {
-        _instance = this;
         if (!Register())
             throw new InvalidOperationException(
                 $"Its calls collide with calls the game or another mod registered, hashes {_rpcHash} and {_commandHash}.");
@@ -73,8 +76,34 @@ public sealed class SharingFeature : Feature
 
     protected internal override void Disable()
     {
-        ResetHost();
-        ResetClient();
+        StopHosting();
+        // The received states stay, so turning the feature on again applies them.
+        _appliedSession = -1;
+        Tracker.Current?.ClearShared();
+    }
+
+    /// <summary>
+    /// Runs every frame, also while the feature is off, so a player who turns it on after joining
+    /// has the host's greeting.
+    /// </summary>
+    internal void Listen()
+    {
+        if (!_listening)
+        {
+            _listening = true;
+            try
+            {
+                Register();
+            }
+            catch (Exception exception)
+            {
+                // Enable registers again, and reports it when that fails too.
+                Log.Warning($"Sharing could not register its calls: {exception.Message}");
+            }
+        }
+
+        // A disconnect ends the greeting, so states from one world never reach the next.
+        if (_greeted && !NetworkClient.isConnected) ResetClient();
     }
 
     protected internal override void Update()
@@ -85,12 +114,7 @@ public sealed class SharingFeature : Feature
             return;
         }
 
-        // A disconnect ends the greeting, so states from one world never reach the next.
-        if (!NetworkClient.isConnected)
-        {
-            if (_greeted) ResetClient();
-            return;
-        }
+        if (!NetworkClient.isConnected) return;
 
         if (_subscribePending && Player.localPlayer != null)
         {
@@ -132,7 +156,7 @@ public sealed class SharingFeature : Feature
         try
         {
             string message = NetworkReaderExtensions.ReadString(reader);
-            if (feature != null && feature.Running && !NetworkServer.active) feature.ReceiveOnClient(message);
+            if (feature != null && !NetworkServer.active) feature.ReceiveOnClient(message);
         }
         catch (Exception exception)
         {
@@ -157,7 +181,12 @@ public sealed class SharingFeature : Feature
     private void HostUpdate()
     {
         var tracker = Tracker.Current;
-        if (tracker == null || !tracker.Ready || tracker.Failed) return;
+        if (tracker == null || tracker.Failed)
+        {
+            if (_clients.Count > 0) StopHosting();
+            return;
+        }
+        if (!tracker.Ready) return;
 
         // A new tracker session means new states, so every present player is greeted again.
         if (tracker.Session != _hostSession)
@@ -246,7 +275,7 @@ public sealed class SharingFeature : Feature
         switch (kind)
         {
             // The answer waits for the next update, which also covers a greeting that arrives
-            // before the local player exists.
+            // before the local player exists or while the feature is off.
             case MessageKind.Hello:
                 ResetClient();
                 _greeted = true;
@@ -267,6 +296,8 @@ public sealed class SharingFeature : Feature
 
     private static void SendToClient(Player player, string message)
     {
+        // A player who left stays in the roster for up to a second.
+        if (player == null || player.connectionToClient == null) return;
         var writer = NetworkWriterPool.Get();
         try
         {
@@ -290,6 +321,23 @@ public sealed class SharingFeature : Feature
         finally
         {
             NetworkWriterPool.Return(writer);
+        }
+    }
+
+    // Every version of the mod drops the host's states on a greeting. Each subscriber then subscribes
+    // again, which this host ignores until it greets the player anew.
+    private void StopHosting()
+    {
+        try
+        {
+            if (!NetworkServer.active) return;
+            foreach (int id in _subscribed)
+                if (_clients.TryGetValue(id, out var player))
+                    SendToClient(player, SharingProtocol.Hello());
+        }
+        finally
+        {
+            ResetHost();
         }
     }
 
