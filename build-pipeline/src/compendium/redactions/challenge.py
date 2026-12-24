@@ -28,12 +28,13 @@ import re
 import sqlite3
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from rich.console import Console
 
-from compendium.redactions.verify import Finding
+from compendium.redactions.verify import Finding, scan_files
 
 console = Console()
 
@@ -415,13 +416,20 @@ def tree_findings(
     """Withheld content in every text file under a directory, gzip copies included."""
     if not root.exists():
         return []
-    findings: list[Finding] = []
-    for path in _files(root, suffixes):
-        for label in scanner.labels(_read_text(path)):
-            findings.append(
-                Finding(surface, "", path.relative_to(root).as_posix(), label)
-            )
-    return findings
+    return scan_files(
+        partial(_withheld_in_file, root, scanner, surface),
+        list(_files(root, suffixes)),
+    )
+
+
+def _withheld_in_file(
+    root: Path, scanner: Scanner, surface: str, path: Path
+) -> list[Finding]:
+    relative = path.relative_to(root).as_posix()
+    return [
+        Finding(surface, "", relative, label)
+        for label in scanner.labels(_read_text(path))
+    ]
 
 
 def _files(root: Path, suffixes: Iterable[str]) -> Iterator[Path]:

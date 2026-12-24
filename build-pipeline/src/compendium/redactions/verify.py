@@ -19,7 +19,10 @@ zone remains published, so a display name is not a match.
 import json
 import re
 import sqlite3
+from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from rich.console import Console
@@ -79,25 +82,49 @@ class SurvivingReference(Exception):
     """Published content still names removed content."""
 
 
-def _matcher(identifiers: set[str]) -> re.Pattern[str]:
-    """One pattern that finds any of the identifiers, whole.
+_WORD = re.compile(r"[A-Za-z0-9_]+")
 
-    A value is read once rather than once per identifier. The surrounding
-    lookarounds carry the whole-identifier rule, so `key_to_old_valorath` does
-    not report `old_valorath`.
 
-    The longest identifier is tried first, so a value holding
-    `old_valorath_token` reports that name rather than the shorter one it
-    contains.
+class Matcher:
+    """Finds any of the identifiers in a text, whole.
+
+    `key_to_old_valorath` does not name `old_valorath`, so an identifier made of
+    word characters is found exactly when it equals a word of the text. Looking
+    the words up in a set keeps the time apart from the number of identifiers.
+    The few identifiers with other characters, such as JSON keys, are searched
+    for one by one.
     """
-    ordered = sorted(identifiers, key=lambda name: (-len(name), name))
-    alternatives = "|".join(re.escape(name) for name in ordered)
-    return re.compile(rf"(?<![A-Za-z0-9_])(?:{alternatives})(?![A-Za-z0-9_])")
+
+    def __init__(self, identifiers: set[str]):
+        self._words = {name for name in identifiers if _WORD.fullmatch(name)}
+        self._others = {
+            name: re.compile(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])")
+            for name in identifiers - self._words
+        }
+
+    def found_in(self, text: str) -> list[str]:
+        """The identifiers this text names, each reported once."""
+        found = self._words.intersection(_WORD.findall(text))
+        found.update(
+            name
+            for name, pattern in self._others.items()
+            if name in text and pattern.search(text)
+        )
+        return sorted(found)
 
 
-def _found_in(matcher: re.Pattern[str], text: str) -> list[str]:
-    """The identifiers this text names, each reported once."""
-    return sorted(set(matcher.findall(text)))
+def scan_files[T](find: Callable[[Path], list[T]], paths: list[Path]) -> list[T]:
+    """What `find` reports for each file, in the order of `paths`.
+
+    A website build holds hundreds of megabytes of pages, so the files are spread
+    over the processor cores. `find` must therefore be picklable.
+    """
+    with ProcessPoolExecutor() as pool:
+        return [
+            finding
+            for found in pool.map(find, paths, chunksize=32)
+            for finding in found
+        ]
 
 
 def _text_columns(conn: sqlite3.Connection, table: str) -> list[str]:
@@ -130,7 +157,7 @@ def scan(conn: sqlite3.Connection, identifiers: set[str]) -> list[Finding]:
     if not identifiers:
         return []
 
-    matcher = _matcher(identifiers)
+    matcher = Matcher(identifiers)
     findings: list[Finding] = []
 
     for table in _tables(conn):
@@ -146,7 +173,7 @@ def scan(conn: sqlite3.Connection, identifiers: set[str]) -> list[Finding]:
                     value = value.decode("utf-8", errors="ignore")
                 if not isinstance(value, str) or not value:
                     continue
-                for identifier in _found_in(matcher, value):
+                for identifier in matcher.found_in(value):
                     findings.append(Finding(table, column, str(row[0]), identifier))
     return findings
 
@@ -195,13 +222,13 @@ def path_findings(
     if not identifiers or not root.exists():
         return []
 
-    matcher = _matcher(identifiers)
+    matcher = Matcher(identifiers)
     findings: list[Finding] = []
     for path in sorted(root.rglob("*")):
         if path.is_dir():
             continue
         relative = path.relative_to(root).as_posix()
-        for identifier in _found_in(matcher, relative):
+        for identifier in matcher.found_in(relative):
             findings.append(Finding(surface, "", relative, identifier))
     return findings
 
@@ -218,14 +245,14 @@ def search_index_findings(path: Path, identifiers: set[str]) -> list[Finding]:
     if not identifiers:
         return []
 
-    matcher = _matcher(identifiers)
+    matcher = Matcher(identifiers)
     documents = json.loads(path.read_text(encoding="utf-8"))["docs"]
     return [
         Finding("search index", field, f"{document['kind']}:{document['id']}", name)
         for document in documents
         for field, value in document.items()
         if isinstance(value, str)
-        for name in _found_in(matcher, value)
+        for name in matcher.found_in(value)
     ]
 
 
@@ -243,16 +270,22 @@ def content_findings(
     if not identifiers or not root.exists():
         return []
 
-    matcher = _matcher(identifiers)
-    findings: list[Finding] = []
-    for path in sorted(root.rglob("*")):
-        if path.suffix not in suffixes or not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        relative = path.relative_to(root).as_posix()
-        for identifier in _found_in(matcher, text):
-            findings.append(Finding(surface, "", relative, identifier))
-    return findings
+    paths = [
+        path
+        for path in sorted(root.rglob("*"))
+        if path.suffix in suffixes and path.is_file()
+    ]
+    return scan_files(
+        partial(_named_in_file, root, Matcher(identifiers), surface), paths
+    )
+
+
+def _named_in_file(
+    root: Path, matcher: Matcher, surface: str, path: Path
+) -> list[Finding]:
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    relative = path.relative_to(root).as_posix()
+    return [Finding(surface, "", relative, name) for name in matcher.found_in(text)]
 
 
 def report(findings: list[Finding], allowances: list[Allowance]) -> list[Finding]:
