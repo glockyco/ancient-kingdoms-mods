@@ -70,6 +70,6 @@ Each setting switches off one thing a player may not want. "You" is for players 
 
 A refresh takes 0.24 ms and runs five times a second. Every other frame costs 0.003 ms. Measured in 0.10.8.0 with 13 buttons in use and three mercenaries, against a limit of 0.3 ms per frame.
 
-## Open question
+## Known limit
 
-- Whether party members who are out of range or not loaded are left out correctly in a joined world. This needs a second player.
+Joined worlds are untested. Party members this client has not loaded are left out by the code (`GroupReader.AddParty`), but no session with a second player has confirmed it.

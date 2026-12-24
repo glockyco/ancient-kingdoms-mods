@@ -15,7 +15,6 @@
 - [x] 2.3 Draw the three states. Screenshots show them side by side with an active buff, in colour and in greyscale.
 - [x] 2.4 Add the row for buffs without a visible button. In the game, a buff on the other page appears in the row and moves to its button when the page changes, also with the extra skillbar off and with a gamepad.
 - [x] 2.5 Cast every kind of buff with a Druid and a Cleric and three mercenaries, the Druid also in a dungeon. Each reminder clears after one cast, and none stays lit for a buff that cannot be cast.
-- [ ] 2.6 Check a joined world with a second player: a party member out of range or not loaded is not counted as lacking a buff.
 
 ## 3. Food and potions
 
