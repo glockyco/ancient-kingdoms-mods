@@ -1,7 +1,9 @@
 // Oblivious, because Pocket Compendium's game references hide the compiler's nullable attributes.
 #nullable disable
 using System;
+using System.IO;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -34,16 +36,20 @@ internal sealed class VerifiedList
 /// </summary>
 internal sealed class UpdateClient : IDisposable
 {
+    // A slow download may take as long as it needs, and only one that stops sending data fails.
+    private static readonly TimeSpan DefaultStallLimit = TimeSpan.FromMinutes(1);
+
     private readonly HttpClient _http;
+    private readonly TimeSpan _stallLimit;
     private readonly string _site;
     private readonly string _publicKey;
 
-    public UpdateClient(string site, string publicKey, HttpMessageHandler handler = null)
+    public UpdateClient(string site, string publicKey, HttpMessageHandler handler = null, TimeSpan? stallLimit = null)
     {
         _http = handler == null ? new HttpClient() : new HttpClient(handler);
-        // Generous, because a download the updater stops waiting for finishes while the game runs and
-        // loads at the next start. The updater's own wait before mods load is shorter.
-        _http.Timeout = TimeSpan.FromMinutes(2);
+        // FetchAsync applies the stall limit instead, because this one would cover the whole download.
+        _http.Timeout = Timeout.InfiniteTimeSpan;
+        _stallLimit = stallLimit ?? DefaultStallLimit;
         _site = site.TrimEnd('/');
         _publicKey = publicKey;
     }
@@ -54,8 +60,8 @@ internal sealed class UpdateClient : IDisposable
         string signature;
         try
         {
-            bytes = await _http.GetByteArrayAsync(_site + "/mods/manifest.json", cancellation).ConfigureAwait(false);
-            signature = await _http.GetStringAsync(_site + "/mods/manifest.json.sig", cancellation).ConfigureAwait(false);
+            bytes = await FetchAsync(_site + "/mods/manifest.json", cancellation).ConfigureAwait(false);
+            signature = Encoding.ASCII.GetString(await FetchAsync(_site + "/mods/manifest.json.sig", cancellation).ConfigureAwait(false));
         }
         catch (Exception e) when (Failed(e, cancellation))
         {
@@ -79,7 +85,7 @@ internal sealed class UpdateClient : IDisposable
         byte[] file;
         try
         {
-            file = await _http.GetByteArrayAsync(_site + mod.DownloadPath, cancellation).ConfigureAwait(false);
+            file = await FetchAsync(_site + mod.DownloadPath, cancellation).ConfigureAwait(false);
         }
         catch (Exception e) when (Failed(e, cancellation))
         {
@@ -96,7 +102,7 @@ internal sealed class UpdateClient : IDisposable
         byte[] file;
         try
         {
-            file = await _http.GetByteArrayAsync(loader.DownloadAddress, cancellation).ConfigureAwait(false);
+            file = await FetchAsync(loader.DownloadAddress, cancellation).ConfigureAwait(false);
         }
         catch (Exception e) when (Failed(e, cancellation))
         {
@@ -109,8 +115,33 @@ internal sealed class UpdateClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    // A timeout is a failure and throws TaskCanceledException too. A cancelled request passes through,
+    private async Task<byte[]> FetchAsync(string address, CancellationToken cancellation)
+    {
+        using var stalled = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        stalled.CancelAfter(_stallLimit);
+        try
+        {
+            using var response = await _http.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, stalled.Token).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            using var body = await response.Content.ReadAsStreamAsync(stalled.Token).ConfigureAwait(false);
+            using var file = new MemoryStream();
+            var buffer = new byte[81920];
+            int read;
+            while ((read = await body.ReadAsync(buffer, stalled.Token).ConfigureAwait(false)) > 0)
+            {
+                file.Write(buffer, 0, read);
+                stalled.CancelAfter(_stallLimit);
+            }
+            return file.ToArray();
+        }
+        catch (OperationCanceledException e) when (!cancellation.IsCancellationRequested)
+        {
+            throw new TimeoutException($"no data arrived for {_stallLimit.TotalSeconds:0} seconds", e);
+        }
+    }
+
+    // A connection that breaks during the download throws IOException. A cancelled request passes through,
     // because nobody waits for its result.
     private static bool Failed(Exception e, CancellationToken cancellation) =>
-        e is HttpRequestException || e is TaskCanceledException && !cancellation.IsCancellationRequested;
+        e is HttpRequestException or TimeoutException or IOException && !cancellation.IsCancellationRequested;
 }

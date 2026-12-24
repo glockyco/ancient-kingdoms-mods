@@ -8,7 +8,7 @@ A build with `-p:UpdateTest=true -p:UpdateKeyFile=<public key file>` verifies wi
 
 ## Loader updates
 
-With "Install updates for me", the update code also installs a newer fixed MelonLoader that the mod list names in its `melonloader` entry, before Pocket Compendium and before MelonLoader generates. It waits for the list and that download within the same 10 seconds, and a download that takes longer installs at the next start. `mods/Shared/LoaderStartup/LoaderUpdate.cs` writes the files MelonLoader loads after plugins in place, renames loaded files to `.old` and writes them anew, and hands files it can't rename to a `cmd.exe` script that moves them once the game has closed. When it replaced a loaded file, the start runs without mods and asks for a restart. The download, the script and the list of `.old` files live in `UserData/PocketCompendium/Updates/loader/`.
+With "Install updates for me", the update code also installs a newer fixed MelonLoader that the mod list names in its `melonloader` entry, before MelonLoader generates. It waits for the list and that download within the same 10 seconds, and a download that takes longer installs at the next start. Both downloads run side by side, and each fails only when no data arrives for a minute. `mods/Shared/LoaderStartup/LoaderUpdate.cs` writes the files MelonLoader loads after plugins in place, renames loaded files to `.old` and writes them anew, and hands files it can't rename to a `cmd.exe` script that moves them once the game has closed. When it replaced a loaded file, the start runs without mods and asks for a restart. The download, the script and the list of `.old` files live in `UserData/PocketCompendium/Updates/loader/`.
 
 ## Start-up checks
 
