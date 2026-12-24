@@ -68,6 +68,7 @@
     <Compile Include="..\..\mods\PocketCompendium\Features\BestiaryPages\Model\SkillCardDetails.cs" Link="Sources\BestiaryPages\SkillCardDetails.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Features\Gathering\Model\*.cs" Link="Sources\Gathering\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\PocketCompendium\Features\Professions\Model\*.cs" Link="Sources\Professions\%(Filename)%(Extension)" />
+    <Compile Include="..\..\mods\PocketCompendium\Features\SkillbarBuffs\Model\*.cs" Link="Sources\SkillbarBuffs\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\Shared\Updates\*.cs" Link="Sources\Updates\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\Shared\MelonInfoReader.cs" Link="Sources\Updates\MelonInfoReader.cs" />
     <Compile Include="..\..\mods\Shared\LoaderStartup\*.cs" Link="Sources\LoaderStartup\%(Filename)%(Extension)" />

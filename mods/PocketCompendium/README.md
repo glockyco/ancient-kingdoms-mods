@@ -60,6 +60,12 @@ Shows the skill cooldowns of the monsters you're fighting.
 
 ![Ancient Cyclops's skills counting down during a fight.](../../assets/pocket-compendium-skills.webp)
 
+### Skillbar buffs
+
+Shows on your skillbar how long buffs and debuffs last and which buffs you or your group are missing.
+
+![A Druid's skillbar: green frames with the time left, orange frames on missing buffs, and a blue frame on one that a mercenary is missing.](../../assets/pocket-compendium-skillbar.webp)
+
 ### Fatecharms
 
 Warns you when killing your target would use your Fatecharm.

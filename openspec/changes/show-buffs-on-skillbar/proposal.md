@@ -14,12 +14,26 @@ The game already solves the first problem for a few skills. `UISkillbarSlot.SetA
 
 Pocket Compendium gets a feature called Skillbar buffs in the Combat group, on by default, with four parts. Each can ship on its own, in this order.
 
-1. The time left on the button. While a skill's effect lasts, its button shows a green frame that drains, like the game's frame for songs, and the time left in the top left corner. A buff counts on you, and a debuff counts on your current target if you cast it. Food, drinks, potions and relics on the skillbar show the time left of their buff.
-2. A reminder of missing buffs. A buff you can keep up shows a thick orange frame with a soft glow when you lack it, and from shortly before it ends. If you have it but someone in your group lacks it, the frame is blue and shows how many do in the bottom right corner. If both apply, the frame is orange with the number. When the button is not on screen, such as on the other skillbar page, the skill's icon appears with the same frame in a small row above the skillbar.
-3. A reminder of food and potions. When the buff of one you used ends and you still carry another, its button or an icon in the same row lights up orange.
+1. The time left on the button. While a skill's effect lasts, its button shows a thin green line around the icon that drains, like the game's frame for songs, and the time left in the top left corner. A buff counts on you, and a debuff counts on your current target. A buff for a single friend counts on a friendly target, or else on whoever in the group has it longest. Food, drinks, potions and relics on the skillbar show the time left of their buff.
+2. A reminder of missing buffs. The icon of a buff you can keep up gets a fine orange line with a soft glow when you lack it, and from shortly before it ends. If you have it but someone in your group lacks it, the glow is blue and a number shows how many do in the bottom right corner. If both apply, the glow is orange with the number. When the button is not on screen, such as on the other skillbar page, the skill's icon appears with the same glow in a small row above the skillbar.
+3. A reminder of food and potions. When the buff of one you used ends and you still carry another, its button or an icon in the same row glows orange.
 4. Your own debuffs on the target. Debuffs from others are drawn smaller and faded on the target and locked target frames, so yours stand out.
 
 Part 1 and part 3 help every class. Part 2 mainly helps Rangers, Clerics, Wizards and Druids, because the other classes have hardly any buff to keep up apart from songs, stances and forms.
+
+## Settings
+
+The feature has one row with its switch in the Combat group, below Boss skills, and a page of its own behind the gear. All five settings are on by default.
+
+| Section | Setting | Values |
+| --- | --- | --- |
+| Skillbar | Time left | on, off |
+| Reminders | Missing buffs | Off, You, Group |
+| Reminders | Food and potions | on, off |
+| Reminders | Row above the skillbar | on, off |
+| Target | Shrink others' debuffs | on, off |
+
+Each setting switches off one thing a player may not want. "You" is for players who leave the group's buffs to others. There is no list of buffs, because the skillbar already is that list, and none for warning times or colours, because the defaults follow each buff's duration. The row is moved and scaled like the other panels and returns to its place through Layout in the General group.
 
 ## Out of scope
 
@@ -33,23 +47,29 @@ Part 1 and part 3 help every class. Part 2 mainly helps Rangers, Clerics, Wizard
 
 - The marks go on the button and use the game's own look, because the player's attention is already there and the frame is known from songs. ESO [built on-button timers into the game](https://alcasthq.com/eso-ability-bar-timers-for-eso-combat/) after an addon had them, and [ComboGlow](https://www.curseforge.com/wow/addons/comboglow) marks World of Warcraft buttons with the same "up" and "gone" states.
 - The row above the skillbar shows only what no visible button can. The main skillbar has two pages of 20 slots and shows one, and players put long buffs on the page they rarely open. A row for every missing buff, as in [BuffReminders](https://github.com/zerbiniandrea/BuffReminders), would repeat the lit buttons. An empty row takes no space. A slot also counts as hidden when the extra skillbar is off, or when a gamepad shows 12 of the 20.
-- The time goes in the top left corner, because the other places are taken: an item's count is at the bottom right, an augment mark at the top right, the cooldown in the middle and the hotkey below the icon. The group count can use the bottom right corner, because only items show a count there.
-- The states differ in shape as well as colour. The active frame is thin, drains and has a time. The missing frame is thick, whole and glows. The group count is a number. A colour-blind player [reported trouble with debuff colours](https://discord.com/channels/901387547110944808/1502113382688620544).
-- Nothing pulses or plays a sound, because a reminder can stay for minutes, for example on the way to a fight.
+- The time goes in the top left corner, because the other places are taken: an item's count is at the bottom right, an augment mark on equipment at the top right, the cooldown in the middle and the hotkey below the icon. The group count can use the bottom right corner, because only items show a count there.
+- Marks hug the icon and leave the button's stone frame visible. A fine bright line sits on the icon's edge, and its light fades within 9 units, so lit neighbours stay separate buttons. A thicker frame with a solid glow merged several lit buttons into one block of colour. The row uses the skillbar's own slot images, so it looks like more of the skillbar.
+- Numbers are white with a dark contour over a shaded corner, so they stay readable on bright icons and beside the game's cooldown number.
+- The states differ in shape as well as colour. An active buff has a thin line that drains and a time. A missing one glows. Blue, for others, keeps the time of your own buff beside their number, which tells it from orange in greyscale. A colour-blind player [reported trouble with debuff colours](https://discord.com/channels/901387547110944808/1502113382688620544).
+- A buff about to end glows in full with its time instead of draining, because a line that drains is almost gone at that point.
+- A glow fades in once. Nothing pulses or plays a sound, because a reminder can stay for minutes, for example on the way to a fight.
 - A buff counts as one to keep up when it lasts at least 60 seconds and at least as long as its cooldown, both as they are for this character. This follows from the game's data, so new skills and items need no list. In 0.10.8.0 it selects 27 class skills besides Reaper Form and Unbound Rage, which the game marks itself. It selects all food except Festive Lollipop, the stat, resistance, speed and experience potions, Rune Ward Emblem and Amulet of Immortality. It leaves out drinks, which last 60 seconds with a cooldown of 90, until Tavern Spirit makes them last as long as the cooldown.
 - Having a class buff on a skillbar is the choice to be reminded of it, so there is no list to maintain.
 - A consumable gets a reminder only after its buff was on you in this session, because players carry potions they don't want to use now. It counts however the buff ended: time, death or a boss that removes buffs. The reminder goes away when you use one, when another fills its slot, when you carry no more, when you click it in the row, or after 5 minutes. Race illusions get none, because they only change your looks.
-- Fearless Stance, which drains rage, and Reckless Devotion, which lowers Wisdom by 500, follow the same rule as consumables. Someone who never uses them isn't told to, and someone who does learns that they ran out. Switching Fearless Stance off yourself brings no reminder.
+- A buff with a drawback follows the same rule as consumables. The drawback is any negative bonus in the game's data, which selects Fearless Stance, which drains rage, and Reckless Devotion, which lowers Wisdom by 500. Someone who never uses them isn't told to, and someone who does learns that they ran out. Cancelling such a buff yourself brings no reminder.
 - Another buff in the same slot counts as present. Aegolism and Divine Shield replace each other, and mercenaries cast versions of player buffs. The game's mercenaries use the same test (`Pet.HasBuffByNameOrCategory`).
 - The group is everyone the buff would reach within its range: you, your living mercenaries, your combat pet, and party members with their mercenaries. Buffs for casters skip Warriors and Rogues. Buffs only for mercenaries or a pet count only those. Spirit of Wolf and Elixir of the Wildstride get no reminder in dungeons, where they don't work.
 - The reminder starts when a tenth of the duration is left, and at most 30 seconds before the end. That is 30 seconds for a 5-minute buff and 6 for Scale Skin. Recasting resets the full duration, so an earlier warning would waste mana.
-- There is no reminder while the skill or item is on cooldown or you are dead, because you cannot act on it.
+- There is no reminder while the skill or item is on cooldown or you are dead, because you cannot act on it. The same holds for a skill that costs more than your maximum mana. Being low on mana for a moment keeps the reminder.
+- A buff for a single friend, Thornspikes, counts as missing only when nobody in the group has it, because it is meant for one of them.
+- The time on a debuff's button counts whoever cast it. The game keeps one entry per name and the last cast replaces it, so a debuff you know also stays at full size on the target after a mercenary renews it.
 - Skills that the game frames itself stay as they are, so no button shows two frames.
-- Debuffs from others shrink as well as fade, because fading alone was hard to tell apart in a sketch. `UITarget.RefreshTargetBuffs` resets each icon's colour on every update, so the mod changes the slot's scale and the opacity of the whole slot, which the game doesn't set.
+- Debuffs from others shrink as well as fade, because fading alone was hard to tell apart in a sketch. This applies to monsters. On a friend every debuff matters, and an effect without a known caster, such as a boss's own weakness, keeps its look. `UITarget.RefreshTargetBuffs` resets each icon's colour on every update, so the mod changes the slot's scale and the opacity of the whole slot, which the game doesn't set.
 
-## Open questions
+## Cost
 
-- Whether the time stays readable beside a cooldown number and an augment mark at the smallest skillbar scale. A screenshot of a full bar settles it.
-- Whether the row needs a place of its own on screens where chat or panels reach the skillbar. It starts movable like the other panels.
-- Whether a debuff stays marked as yours when a mercenary casts the same one. There is one entry per name and the last cast replaces it, so ownership can switch during a fight. If it flickers, part 4 treats any debuff you know as yours.
-- What the feature costs per frame. The limit is a mean rise of 0.3 ms with a full bar, four mercenaries and a target.
+A refresh takes 0.24 ms and runs five times a second. Every other frame costs 0.003 ms. Measured in 0.10.8.0 with 13 buttons in use and three mercenaries, against a limit of 0.3 ms per frame.
+
+## Open question
+
+- Whether party members who are out of range or not loaded are left out correctly in a joined world. This needs a second player.

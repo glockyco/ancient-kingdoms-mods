@@ -40,6 +40,34 @@ public static class Shapes
     public static Sprite Glow => Get("PC_Glow", () => Make("PC_Glow", RoundSize, RoundSize, GlowCoverage, Vector4.zero));
 
     /// <summary>
+    /// The light around an icon: strongest at its edge, fading over <see cref="IconReach"/> units
+    /// outside and faster inside.
+    /// </summary>
+    public static Sprite IconBloom => Get("PC_IconBloom", () => MakeAroundIcon("PC_IconBloom", distance => distance > 0f
+        ? 0.85f * Mathf.Exp(-distance / 2.6f) * Mathf.Clamp01((IconReach - distance) / 4f)
+        : 0.5f * Mathf.Exp(distance / 1.8f)));
+
+    /// <summary>A fine soft line on an icon's edge.</summary>
+    public static Sprite IconLine => Get("PC_IconLine", () => MakeAroundIcon("PC_IconLine", distance => Mathf.Exp(-(distance - 0.2f) * (distance - 0.2f) / 0.7f)));
+
+    /// <summary>A crisp line 1.8 units wide on an icon's edge. Drawn whole, so it can fill radially.</summary>
+    public static Sprite IconRing => Get("PC_IconRing", () => MakeAroundIcon("PC_IconRing", distance => Mathf.Clamp01((0.9f - Mathf.Abs(distance - 0.1f)) * IconScale + 0.5f)));
+
+    /// <summary>Dark in the top left corner and fading out, to keep a number readable over an icon.</summary>
+    public static Sprite CornerShade => Get("PC_CornerShade", () => Make("PC_CornerShade", 64, 64, (x, y) =>
+    {
+        float right = x / 64f;
+        float down = (63 - y) / 42f;
+        return 0.85f * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.4f, 1f, Mathf.Sqrt(right * right + down * down)));
+    }, Vector4.zero));
+
+    /// <summary>How far the shapes around an icon reach past its edge, in canvas units.</summary>
+    public const float IconReach = 9f;
+    private const float IconUnits = 36f;
+    private const float IconRadius = 2f;
+    private const int IconScale = 2;
+
+    /// <summary>
     /// Opaque over its bottom 45%, then fading to nothing at the top, to keep text readable over a
     /// portrait. The text sits on the opaque band.
     /// </summary>
@@ -75,6 +103,19 @@ public static class Shapes
         float fromCentre = (DiscDistance(x, y) + RoundSize / 2f) / (RoundSize / 2f);
         float fade = Mathf.Clamp01((1f - fromCentre) / (2f / 3f));
         return fade * fade;
+    }
+
+    // Covers a skillbar icon of 36 units and its reach, by the distance to the icon's rounded edge.
+    private static Sprite MakeAroundIcon(string name, Func<float, float> coverage)
+    {
+        int size = (int)(IconUnits + 2f * IconReach) * IconScale;
+        return Make(name, size, size, (x, y) =>
+        {
+            float qx = Math.Abs((x + 0.5f - size / 2f) / IconScale) - IconUnits / 2f + IconRadius;
+            float qy = Math.Abs((y + 0.5f - size / 2f) / IconScale) - IconUnits / 2f + IconRadius;
+            float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+            return coverage(outside + Mathf.Min(Mathf.Max(qx, qy), 0f) - IconRadius);
+        }, Vector4.zero);
     }
 
     private static float TriangleCoverage(int x, int y)

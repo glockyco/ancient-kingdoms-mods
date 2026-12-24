@@ -3149,6 +3149,9 @@
       "sha256": "0fd566096cbf3cb164655beb06adbc57caf82844b771e54e9d47f9db8edc4465",
       "span": 47
     },
+    "Pet.cs:AnyoneNeedBuff": {
+      "span": 0
+    },
     "Pet.cs:CanAttack": {
       "span": 0
     },
@@ -3159,6 +3162,9 @@
       "span": 0
     },
     "Pet.cs:GetSupportCandidates": {
+      "span": 0
+    },
+    "Pet.cs:HasBuffByNameOrCategory": {
       "span": 0
     },
     "Pet.cs:HasFrontalAttackSkill": {
@@ -6560,7 +6566,13 @@
     "UISkillbar.cs:MacroNameArgument": {
       "span": 0
     },
+    "UISkillbar.cs:MainSkillbarDataSlotCount": {
+      "span": 0
+    },
     "UISkillbar.cs:OpenMacroMenu": {
+      "span": 0
+    },
+    "UISkillbar.cs:RefreshSkillbarSlot": {
       "span": 0
     },
     "UISkillbar.cs:TickMacro": {
@@ -6616,6 +6628,12 @@
     "UITarget.cs:357-382": {
       "sha256": "aad1a4df5bcffc8df60a9f6887ef801eb1e8decb08cf88e1d46df2d9dca6704a",
       "span": 26
+    },
+    "UITarget.cs:RefreshTargetBuffs": {
+      "span": 0
+    },
+    "UIUtils.cs:FormatBuffTimeRemaining": {
+      "span": 0
     },
     "UIWardrobe.cs:146-180": {
       "sha256": "fad090836f00a884b2359cfbb363b75708a5b54f47f8b0cfb558e255e3bf4e77",

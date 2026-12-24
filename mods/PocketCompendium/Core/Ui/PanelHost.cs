@@ -44,6 +44,7 @@ public sealed class PanelHost
     private readonly Vector2 _defaultSize;
     private readonly Vector2 _minSize;
     private readonly Vector2 _maxSize;
+    private readonly bool _fromBottom;
 
     private GameObject _root;
     private Image _grip;
@@ -62,7 +63,8 @@ public sealed class PanelHost
 
     /// <param name="defaultPosition">Top-left corner relative to the screen centre, in canvas units. Choose it so that the panel's tallest view stays on a 16:9 screen and starts clear of the game's frames, quest tracker, skillbar and chat at their default places.</param>
     /// <param name="defaultSize">Width and maximum height for <see cref="PanelResize.Size"/>. Ignored for <see cref="PanelResize.Scale"/>.</param>
-    public PanelHost(SettingsPage page, string name, PanelResize resize, Vector2 defaultPosition, Vector2 defaultSize, Vector2 minSize, Vector2 maxSize)
+    /// <param name="fromBottom">Places the panel's bottom centre relative to the screen's bottom centre instead, for a panel that belongs to the skillbar on every screen shape and stays centred as its content changes.</param>
+    public PanelHost(SettingsPage page, string name, PanelResize resize, Vector2 defaultPosition, Vector2 defaultSize, Vector2 minSize, Vector2 maxSize, bool fromBottom = false)
     {
         _page = page;
         Name = name;
@@ -71,6 +73,7 @@ public sealed class PanelHost
         _defaultSize = defaultSize;
         _minSize = minSize;
         _maxSize = maxSize;
+        _fromBottom = fromBottom;
         _x = page.Stored(name + "X", defaultPosition.x);
         _y = page.Stored(name + "Y", defaultPosition.y);
         _width = page.Stored(name + "Width", defaultSize.x);
@@ -86,7 +89,7 @@ public sealed class PanelHost
     public string Name { get; }
     public PanelResize Resize { get; }
 
-    /// <summary>The panel's root, with a top-left pivot. Its owner adds content and sets its height.</summary>
+    /// <summary>The panel's root, with a top-left pivot, or a bottom-centre one when placed from the bottom. Its owner adds content and sets its height.</summary>
     public RectTransform Rect { get; private set; }
 
     public bool Exists => _root != null;
@@ -138,9 +141,8 @@ public sealed class PanelHost
 
         _root = HudFactory.Rect("PC_" + _page.Id + Name, Overlay.Panels);
         Rect = _root.GetComponent<RectTransform>();
-        Rect.anchorMin = new Vector2(0.5f, 0.5f);
-        Rect.anchorMax = new Vector2(0.5f, 0.5f);
-        Rect.pivot = new Vector2(0f, 1f);
+        Rect.anchorMin = Rect.anchorMax = _fromBottom ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
+        Rect.pivot = _fromBottom ? new Vector2(0.5f, 0f) : new Vector2(0f, 1f);
         Rect.anchoredPosition = new Vector2(_x.Value, _y.Value);
         Rect.sizeDelta = new Vector2(Resize == PanelResize.Size ? Width : 0f, 0f);
         Rect.localScale = Vector3.one * (Resize == PanelResize.Scale ? Mathf.Clamp(_scale.Value, MinScale, MaxScale) : 1f);
@@ -275,9 +277,11 @@ public sealed class PanelHost
             return;
         }
 
-        // The panel grows with the pointer's horizontal travel, relative to its own width.
+        // The panel grows with the pointer's horizontal travel, relative to its own width. A centred
+        // panel grows to both sides, so its corner follows the pointer at twice the rate.
         float baseWidth = Mathf.Max(1f, Rect.sizeDelta.x);
-        float scale = Mathf.Clamp(_startScale + delta.x / baseWidth, MinScale, MaxScale);
+        float travel = _fromBottom ? delta.x * 2f : delta.x;
+        float scale = Mathf.Clamp(_startScale + travel / baseWidth, MinScale, MaxScale);
         _scale.Value = scale;
         Rect.localScale = Vector3.one * scale;
     }
@@ -289,12 +293,14 @@ public sealed class PanelHost
 
         Vector2 canvas = Overlay.CanvasSize;
         float scale = Rect.localScale.x;
-        Vector2 position = fromSaved ? new Vector2(_x.Value, _y.Value) : Rect.anchoredPosition;
-        var kept = PanelPlacement.KeepVisible(
-            position.x, position.y, canvas.x, canvas.y,
-            Mathf.Max(Rect.sizeDelta.x, HeaderWidth) * scale, Rect.sizeDelta.y * scale, VisibleHeader * scale, EdgeMargin);
-        if (!Mathf.Approximately(kept.X, position.x) || !Mathf.Approximately(kept.Y, position.y))
-            Rect.anchoredPosition = new Vector2(kept.X, kept.Y);
+        float width = Mathf.Max(Rect.sizeDelta.x, HeaderWidth) * scale;
+        float height = Rect.sizeDelta.y * scale;
+        // From the saved point to the top-left corner relative to the screen centre.
+        Vector2 corner = _fromBottom ? new Vector2(-width * 0.5f, height - canvas.y * 0.5f) : Vector2.zero;
+        Vector2 position = (fromSaved ? new Vector2(_x.Value, _y.Value) : Rect.anchoredPosition) + corner;
+        var kept = PanelPlacement.KeepVisible(position.x, position.y, canvas.x, canvas.y, width, height, VisibleHeader * scale, EdgeMargin);
+        var place = new Vector2(kept.X, kept.Y) - corner;
+        if ((place - Rect.anchoredPosition).sqrMagnitude > 0.0001f) Rect.anchoredPosition = place;
     }
 
     /// <summary>Removes the panel from the screen. Its saved place and size stay.</summary>

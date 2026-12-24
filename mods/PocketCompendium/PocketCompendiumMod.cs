@@ -22,6 +22,7 @@ using PocketCompendium.Features.MapPins;
 using PocketCompendium.Features.Professions;
 using PocketCompendium.Features.BossSkills;
 using PocketCompendium.Features.Sharing;
+using PocketCompendium.Features.SkillbarBuffs;
 using PocketCompendium.Features.WorldMarkers;
 
 [assembly: MelonInfo(typeof(PocketCompendium.PocketCompendiumMod), "Pocket Compendium", "1.6.7", "WoW_Much")]
@@ -57,6 +58,7 @@ public sealed class PocketCompendiumMod : MelonMod
         var bestiaryCountdown = new BestiaryCountdownFeature();
         var alerts = new AlertsFeature();
         var bossSkills = new BossSkillsFeature();
+        var skillbarBuffs = new SkillbarBuffsFeature();
         var bestiaryPages = new BestiaryPagesFeature();
         var dropsFound = new DropsFoundFeature();
         var fatecharms = new FatecharmsFeature();
@@ -72,6 +74,7 @@ public sealed class PocketCompendiumMod : MelonMod
         _features.Add(bestiaryCountdown);
         _features.Add(alerts);
         _features.Add(bossSkills);
+        _features.Add(skillbarBuffs);
         _features.Add(bestiaryPages);
         _features.Add(dropsFound);
         _features.Add(fatecharms);
@@ -100,7 +103,7 @@ public sealed class PocketCompendiumMod : MelonMod
             SettingsGroup.Of("Bestiary", Icons.BookOpen, bestiaryPages, bestiaryCountdown, dropsFound),
             SettingsGroup.Of("Gathering", Icons.Leaf, gathering),
             SettingsGroup.Of("Professions", Icons.Hammer, professions),
-            SettingsGroup.Of("Combat", Icons.Swords, bossSkills, fatecharms, augmentMarks),
+            SettingsGroup.Of("Combat", Icons.Swords, bossSkills, skillbarBuffs, fatecharms, augmentMarks),
             SettingsGroup.Drawn(new UpdatesPage(_updates)),
             SettingsGroup.Drawn(new AboutPage(Info.Version, build, _features.Features)),
         }, _layout);
