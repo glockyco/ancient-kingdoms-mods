@@ -18,20 +18,20 @@ internal sealed class SkillbarBuffsSettings
     {
         page.Section("Skillbar");
         TimeLeft = page.Toggle("TimeLeft", true, "Time left",
-            "Shows on each button how long its effect still lasts.");
+            "Shows how long each buff or debuff still lasts.");
 
         page.Section("Reminders");
         Missing = page.Choice("Missing", BuffReminders.Group, "Missing buffs",
-            "Lights up long buffs on your skillbars that you or your group lack.",
+            "Highlights buffs on your skillbar that you or your group don't have.",
             (BuffReminders.Off, "Off"), (BuffReminders.You, "You"), (BuffReminders.Group, "Group"));
         Consumables = page.Toggle("Consumables", true, "Food and potions",
-            "Reminds you when one you used ends and you carry another.");
+            "Reminds you when the buff runs out and you have more.");
         Row = page.Toggle("Row", true, "Row above the skillbar",
-            "Shows reminders whose button is not on screen. Click one to hide it.");
+            "Shows reminders that have no button on screen. Click one to hide it.");
 
         page.Section("Target");
         OthersSmaller = page.Toggle("OthersSmaller", true, "Shrink others' debuffs",
-            "Makes your own debuffs on a monster stand out.");
+            "Makes your own debuffs easier to spot.");
 
         RowPanel = new PanelHost(page, "Row", PanelResize.Scale,
             new Vector2(0f, 150f), Vector2.zero, Vector2.zero, Vector2.zero, fromBottom: true);
