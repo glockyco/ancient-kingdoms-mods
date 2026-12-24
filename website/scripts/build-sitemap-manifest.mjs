@@ -1,4 +1,5 @@
 import { levelingExamples } from "../src/lib/queries/leveling.server.ts";
+import { FAQ } from "../src/lib/data/faq.ts";
 import { gameBugs } from "../src/lib/data/game-bugs.ts";
 import { coverageIndex, sourceNote } from "../src/lib/acquisition/coverage.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -735,6 +736,10 @@ export async function computeHashes() {
     addHash("/mods/changelog", {
       source: fileHash("src/routes/mods/changelog/+page.svelte"),
       releases: fileHash("mod-downloads.json"),
+    });
+    addHash("/faq", {
+      source: fileHash("src/routes/faq/+page.svelte"),
+      questions: FAQ,
     });
     addHash("/known-bugs", {
       source: fileHash("src/routes/known-bugs/+page.svelte"),

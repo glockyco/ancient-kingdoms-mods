@@ -75,7 +75,7 @@ const SAMPLED_INTENTS: ReadonlySet<string> = new Set([
 /** Hand-written cases that miss their rank. Remove a query once it passes. */
 const RECORDED_MISSES: Record<string, readonly string[]> = {
   // Items and quests named after a town rank above the zone that holds it.
-  development: ["Bonebreach", "Urord Nog", "The Scaled Sanctum"],
+  development: ["Bonebreach", "Urord Nog"],
   heldOut: [],
 };
 
@@ -484,7 +484,8 @@ describe("indexed content", () => {
   test("every page and filtered list opens a route that exists", () => {
     const hrefs = docs
       .filter((doc) => doc.kind === "page" || doc.kind === "list")
-      .map((doc) => doc.href.split("?")[0]);
+      // The FAQ page renders its anchors from the same data as these results.
+      .map((doc) => doc.href.split("?")[0].replace(/^\/faq#.*/, "/faq"));
     expect(missingAnchors(hrefs)).toEqual([]);
   });
 
@@ -568,6 +569,20 @@ describe("indexed content", () => {
     ).exec(JSON.stringify(docs))?.[1];
     expect(named).toBeUndefined();
   });
+});
+
+test.each([
+  ["do timers run offline", "timers-offline"],
+  ["where is my save", "save-files"],
+  ["steam cloud", "save-files"],
+  ["rare not spawning", "rare-spawn"],
+  ["reset skills", "reset"],
+  ["merc potions", "mercenary-potions"],
+  ["haste cap", "haste"],
+])("%s finds its answer in the FAQ", (query, id) => {
+  expect(search(query, "palette", 3).map((doc) => doc.href)).toContain(
+    `/faq#${id}`,
+  );
 });
 
 test("evidence pages can be found through the player search index", () => {

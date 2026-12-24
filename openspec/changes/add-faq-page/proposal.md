@@ -52,10 +52,13 @@ These questions come first. The number is how often players asked.
 - An answer that states a number cites its source in the game code like every other guide, so the citation check reports it when a game update changes the code.
 - Questions and answers live in one data file that the page, the search index and the sitemap read, like the known bugs.
 - The page has no list of the newest or most viewed questions. It has one fixed order, with the most asked topics first.
+- Questions are folded, because players come with one question and find it faster among 25 titles than between open answers. A link or search result opens its question.
+- Each topic starts with a strip of a zone's scene, and each question has a small icon from the game. The scenes carry the look on their own, because larger emblems in front of them looked pasted on and covered the titles on phones.
 - No structured data for search engines. Google shows FAQ results only for government and health sites, so it would bring players nothing.
 - Discord supplies the questions. The answers come from the game's code and data, because players' answers are often outdated.
 
-## Open questions
+## Settled while building
 
-- Whether the game syncs saves through Steam Cloud. The store page and the app's cloud settings decide it.
-- What a character keeps in another player's world. The network code that sends the character decides it.
+- Steam Cloud syncs `game.dat`, which holds the characters. The Steam client's file list for the game contains nothing else, so the explored map and the skillbar stay on the computer. The developers say the same on Discord.
+- A character is saved on its player's computer and sent to each world it joins, so it keeps its progress. A house bought online belongs to that server.
+- Respawn timers stop while the game is off. The Monster Spawns page said that they keep running through server restarts, and now says what happens.
