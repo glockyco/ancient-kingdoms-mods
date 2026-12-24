@@ -326,15 +326,15 @@ public sealed class SkillbarBuffsFeature : Feature
             : (reminder.You, reminder.Others) switch
             {
                 (true, 0) => facts.Reach == Reach.OneFriend ? "Nobody in your group has it." : "You don't have it.",
-                (true, 1) => "You and 1 other in your group don't have it.",
-                (true, var others) => "You and " + others + " others in your group don't have it.",
-                (false, 1) => "1 other in your group doesn't have it.",
-                (false, var others) => others + " others in your group don't have it.",
+                (true, 1) => "You and 1 group member don't have it.",
+                (true, var others) => "You and " + others + " group members don't have it.",
+                (false, 1) => "1 group member doesn't have it.",
+                (false, var others) => others + " group members don't have it.",
             };
         return "<b>" + facts.DisplayName + "</b>\n" + state + "\nClick to hide this reminder.";
     }
 
     private static string ConsumableText(BagItem item, Reminder reminder) =>
-        "<b>" + item.Facts.DisplayName + "</b>\n" + (reminder.EndsIn != null ? "Ends soon." : "Its buff ended.") +
-        " You carry " + item.Amount + ".\nClick to hide this reminder.";
+        "<b>" + item.Facts.DisplayName + "</b>\n" + (reminder.EndsIn != null ? "Ends soon." : "The buff is gone.") +
+        " You have " + item.Amount + " left.\nClick to hide this reminder.";
 }
