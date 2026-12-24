@@ -262,11 +262,12 @@ export const FAQ: readonly FaqTopic[] = [
       },
       {
         // Source: server-scripts/Skills.cs:AddOrRefreshBuff — effects of one category replace each other and others stack.
+        // Source: server-scripts/Skills.cs:TryAddOrRefreshBuff; server-scripts/BardSongSkill.cs:TryApplyAuraBuff — a weaker Ward or Bard song is refused.
         id: "buff-stacking",
         image: "skill/shield_of_faith/icon",
         question: "Which buffs stack?",
         answer:
-          "Buffs from different groups stack. Buffs from the same group replace each other, even when the new one is weaker, such as Divine Shield and Shield of Faith. The same goes for debuffs.",
+          "Buffs from different groups stack. Buffs from the same group replace each other, even when the new one is weaker, such as Divine Shield and Shield of Faith. The same goes for debuffs. Wards and Bard songs are different: the stronger one stays.",
         links: [
           {
             href: "/mechanics/combat#duration-and-stacking",
