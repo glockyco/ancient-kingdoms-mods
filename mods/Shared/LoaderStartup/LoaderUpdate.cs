@@ -136,7 +136,7 @@ internal static class LoaderUpdate
                 File.AppendAllLines(files.LoaderOldFiles, old);
             if (deferred.Count > 0)
             {
-                File.WriteAllText(files.LoaderHelper, HelperScript(deferred.Select(item => (item.Staged, item.File.Target)).ToList()), Encoding.ASCII);
+                File.WriteAllText(files.LoaderHelper, HelperScript(files.LoaderUpdates, deferred.Select(item => (item.Staged, item.File.Target)).ToList()), Encoding.ASCII);
                 startHelper(files.LoaderHelper);
             }
             if (written.Concat(swapped).Concat(deferred.Select(item => item.File.Name)).Any(ChangesGeneration))
@@ -256,15 +256,18 @@ internal static class LoaderUpdate
     /// <summary>
     /// A script that waits until each loaded file can be renamed, which Windows allows only once the game
     /// has closed, then moves the staged file into place. It gives up after about 16 hours, so a file that
-    /// stays locked for another reason doesn't keep it running.
+    /// stays locked for another reason doesn't keep it running. It names files relative to its own folder,
+    /// because cmd.exe misreads a game folder whose name has letters outside ASCII, a percent sign or a caret.
     /// </summary>
-    public static string HelperScript(IReadOnlyList<(string Staged, string Target)> moves)
+    /// <param name="folder">The folder the script is written to.</param>
+    public static string HelperScript(string folder, IReadOnlyList<(string Staged, string Target)> moves)
     {
         var script = new StringBuilder();
         script.Append("@echo off\r\n");
         script.Append("rem Puts a fixed MelonLoader's files in place once the game has closed. Written by Pocket Compendium's updater.\r\n");
+        script.Append("pushd \"%~dp0\" || exit /b 1\r\n");
         foreach (var (staged, target) in moves)
-            script.Append($"call :place \"{staged}\" \"{target}\" || exit /b 1\r\n");
+            script.Append($"call :place \"{Path.GetRelativePath(folder, staged)}\" \"{Path.GetRelativePath(folder, target)}\" || exit /b 1\r\n");
         script.Append("del \"%~f0\" & exit /b 0\r\n");
         script.Append(":place\r\n");
         script.Append("set tries=0\r\n");
