@@ -1,7 +1,10 @@
-import { constants, createPublicKey, verify } from "node:crypto";
+import { constants, createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { digestFile } from "./release-candidate.mjs";
+
+export function digestFile(path) {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
 
 function readRequired(path, description) {
   try {
@@ -14,7 +17,7 @@ function readRequired(path, description) {
   }
 }
 
-export function verifyModSignature(manifestPath, publicKeyPath) {
+function verifyModSignature(manifestPath, publicKeyPath) {
   const signaturePath = manifestPath + ".sig";
   const signature = readRequired(signaturePath, "Mod list signature");
   const publicKey = createPublicKey({

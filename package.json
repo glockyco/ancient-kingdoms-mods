@@ -6,7 +6,6 @@
     "dev": "pnpm --filter website dev",
     "build": "pnpm --filter website build",
     "preview": "pnpm --filter website preview",
-    "verify:release": "pnpm --filter website verify:release",
     "cf-deploy": "pnpm --filter website cf-deploy",
     "lint": "pnpm lint:ts && pnpm lint:py",
     "lint:ts": "pnpm --filter website lint",

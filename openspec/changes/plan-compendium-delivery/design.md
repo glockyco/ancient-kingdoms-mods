@@ -101,7 +101,7 @@ Use the same database with both executors. Compare complete page payloads and re
 
 ## Release evidence
 
-- Run focused checks per slice and the repository release gate for the integrated candidate. Record source and game revision, data and build identity, test command, result, failing example and any unverified surface. Keep private captures under the working-file convention in CONTRIBUTING.md.
+- Run focused checks per slice. The deploy command checks the integrated site.
 - Repeat dark at 390 × 844 and 1440 × 900 on home, Items, Mining, Experience, Urzak, Iron Ore resource, Iron Ore item, Inventory, Shadowstrike, Fishing and the selected Urzak map. Compare light mobile and the affected light desktop routes. Add 360 and 430 for responsive changes. Exercise keyboard, touch, no-script fallbacks and cache states. A clean automated scan alone is insufficient.
 - Track time to actionable details separately from target visibility, query counts and transfer size. Compare equivalent data, browser, device and cache state. Preserve the prior release for rollback. Revert the affected slice if the candidate corrupts identity, suppresses known facts or loses navigation.
 - Reconcile active tasks and archive evidence when an owner finishes. Update links to the archive and advance the next unblocked slice. Do not mark unrelated behavior complete because a planning record moved.

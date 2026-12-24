@@ -89,13 +89,13 @@ Set `COMPENDIUM_VERSION` in `website/src/lib/constants/version.ts` last. The liv
 
 The ledger version and `COMPENDIUM_VERSION` describe different things. The ledger names the snapshot the anchors describe, and `COMPENDIUM_VERSION` names the published data. The two differ from phase 2 until this step.
 
-Run focused tests as each concern lands. Before the release gate, reconcile citations:
+Run focused tests as each concern lands. Before publishing, reconcile citations:
 
 ```bash
 uv run compendium citations check
 ```
 
-Run the release gate in `CONTRIBUTING.md`. Record the revision, game build, export identity and checks actually run. Review the changed pages in dark mode first on desktop and phone, then check light mode. Distinguish development results from the built candidate and live release. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
+Review the changed pages in dark mode first on desktop and phone, then check light mode. Distinguish development results from the built candidate and live release. Confirm the game export, pipeline database, map if changed, mechanics pages, downloads, and live version banner.
 
 Before asking to push, start the dev server and list one entry per page that shows a change: its full URL with scheme, host and port, because a bare path cannot be opened from the terminal, what is different there with the old value where one existed, and the changelog line it answers. Name the input to try where a calculator or example shows the change. A change that reaches every item page gets one example item page. Below the entries, list only the changelog lines that no page shows, each with its treatment from phase 4, so a wrong call shows before the deploy. For example:
 
@@ -137,7 +137,7 @@ The pre-commit hooks read the working tree, not the staged change. A staged sour
 
 Follow the commit conventions in `CONTRIBUTING.md`. Keep each completed concern independently verifiable.
 
-After committing the version update, follow [Verify a production candidate](../../../CONTRIBUTING.md#verify-a-production-candidate). Record the private rehearsal result and any missing release inputs. A rehearsal does not authorize publication.
+After committing the version update, ask before you [publish](../../../CONTRIBUTING.md#publish).
 
 ## Known runtime failures
 

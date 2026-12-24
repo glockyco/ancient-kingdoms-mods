@@ -11,7 +11,7 @@
     "publish:mods": "dotnet run --project ../build-tool publish-mods",
     "generate-og": "node scripts/generate-og-image.mjs",
     "preview": "vite preview",
-    "check:preview": "node scripts/check-preview.mjs",
+    "smoke-test": "node scripts/smoke-test.mjs",
     "prepare": "svelte-kit sync",
     "check": "node scripts/check-design-system.mjs && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --project src/service-worker/tsconfig.json --noEmit",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -27,7 +27,6 @@
     "gen:skill-effect-parity": "tsx scripts/gen-skill-effect-parity.ts",
     "gen:drop-chance-parity": "tsx scripts/gen-drop-chance-parity.ts",
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
-    "verify:release": "node scripts/rehearse.mjs",
     "cf-deploy": "node scripts/deploy.mjs",
     "cf-deploy:redirect": "wrangler deploy --config wrangler.redirect.toml",
     "cf-deploy:demo": "pnpm build demo && cf deploy --prebuilt --mode demo"

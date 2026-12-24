@@ -3,8 +3,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "vitest";
-import { digestFile } from "./release-candidate.mjs";
-import { verifyBuiltMods } from "./verify-mod-signature.mjs";
+import { digestFile, verifyBuiltMods } from "./verify-mod-signature.mjs";
 
 test("only the signed manifest and matching built downloads can pass", () => {
   const dir = mkdtempSync(join(tmpdir(), "mod-check-"));
