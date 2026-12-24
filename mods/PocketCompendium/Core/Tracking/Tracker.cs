@@ -38,6 +38,7 @@ public sealed class Tracker : IStoppable
     private bool _host;
     private WorldMemory _memory;
     private bool _memoryChanged;
+    private bool _memoryChecked;
     private float _sessionStart;
     private float _nextRefresh;
     private float _nextSave;
@@ -205,6 +206,7 @@ public sealed class Tracker : IStoppable
         _host = world == HostWorld;
         _memory = _host ? null : Load(world);
         _memoryChanged = false;
+        _memoryChecked = false;
         _sessionStart = Time.unscaledTime;
         _nextRefresh = 0f;
         _nextSave = Time.unscaledTime + SaveSeconds;
@@ -223,6 +225,14 @@ public sealed class Tracker : IStoppable
 
         Now = GameAccess.ServerTime(network);
         Ready = true;
+
+        // Until the offset arrives, the clock can still run on the last server's, so the memory is
+        // judged only after the grace time.
+        if (!_host && !_memoryChecked && time - _sessionStart >= ClockGraceSeconds)
+        {
+            _memoryChecked = true;
+            if (_memory.ForgetAfter(Now)) _memoryChanged = true;
+        }
 
         foreach (var monster in _monsters)
         {

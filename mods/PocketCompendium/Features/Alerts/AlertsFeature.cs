@@ -69,7 +69,7 @@ public sealed class AlertsFeature : Feature
     private static void Announce(Player player, TrackedMonster monster, bool exact)
     {
         string name = Discovery.Shown(monster.Key) ? GameText.EntityName(monster.Key) : "???";
-        string zone = GameText.ZoneName("", monster.Zone);
+        string zone = GameText.ZoneName(monster.Zone);
         string where = string.IsNullOrEmpty(zone) ? "" : " in " + zone;
         player.ShowImportantMessage(name + (exact ? " has spawned" : " is up") + where, Il2Cpp.Utils.colorImportantGolden, showChat: true);
     }

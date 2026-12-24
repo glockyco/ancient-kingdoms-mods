@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace PocketCompendium.Core.Text;
 
 /// <summary>
-/// Matches a monster's free-text zone (<c>Monster.zoneMonster</c>) to one of the game's zones.
-/// The free text drifts from the zone table: "Molten Summit" names "The Molten Summit", and
-/// "The Lone-Lands" names "The Lone-lands". Sub-zones such as "Orc Village" match nothing.
+/// Matches a zone's name in one of the game's texts to one of the game's zones. The texts drift
+/// from the zone table: "Molten Summit" names "The Molten Summit", and "The Lone-Lands" names
+/// "The Lone-lands". Sub-zones such as "Orc Village" match nothing.
 /// No game references, so the test project compiles this file directly.
 /// </summary>
 public static class ZoneNames

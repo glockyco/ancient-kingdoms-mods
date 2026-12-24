@@ -79,22 +79,22 @@ internal sealed class MonsterSkillFacts
             _ => SkillShape.None,
         };
 
-        // Source: steam-26302989-532b02784df9/Monster.cs:1085-1108.
+        // Source: server-scripts/Monster.cs:TryGetSpecialSkillCastBarData.
         // Slot 0 never gets a special cast bar. The strict threshold uses a Unity float.
         HasCastBar = IsSpecial && (float)delivery.cast_time > 0.3f;
-        // Source: ProjectileSkillEffect.FixedUpdate follows Networktarget every frame.
+        // Source: server-scripts/ProjectileSkillEffect.cs:FixedUpdate follows Networktarget every frame.
         ProjectileHoming = effect.skill_type is "target_projectile" or "frontal_projectiles"
             || (effect.skill_type == "area_damage" && effect.area_projectile);
         if (Shape == SkillShape.GroundZones)
         {
-            // Source: AreaObjectSpawnSkill.cs:35-47,159. Size is a diameter.
+            // Source: server-scripts/AreaObjectSpawnSkill.cs:SpawnObjects; AreaObjectSpawnSkill.cs:GetCandidates. Size is a diameter.
             RandomGroundZones = Math.Max(0, effect.area_objects_to_spawn ?? 0);
             TargetGroundZones = 1;
             GroundZoneDiameter = effect.area_object_size ?? 0;
             GroundWarningSeconds = delivery.area_object_delay_damage;
         }
 
-        // Source: SummonSkillMonsters.cs:30-56. A zero summon count summons the target instead.
+        // Source: server-scripts/SummonSkillMonsters.cs:Apply. A zero summon count summons the target instead.
         SummonsTarget = effect.skill_type == "summon_monsters" && effect.summon_count_per_cast == 0;
         var controls = new List<ControlEffect>();
         if (SummonsTarget)
@@ -117,7 +117,7 @@ internal sealed class MonsterSkillFacts
             ? Value(effect.heals_health) > 0 && !effect.is_balance_health
             : effect.skill_type is "target_buff" or "area_buff" &&
                 (Value(effect.healing_per_second_bonus) > 0 || Value(effect.health_percent_per_second_bonus) > 0);
-        // Source: MonsterSkills.cs:95-103 gates TargetHealSkill and regenerating TargetBuffSkill.
+        // Source: server-scripts/MonsterSkills.cs:NextSkill gates TargetHealSkill and regenerating TargetBuffSkill.
         if (Heals && effect.skill_type is "target_heal" or "target_buff")
             HealBelowHealth = 0.75;
         Damage = MonsterDamage.Amount(effect);

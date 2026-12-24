@@ -45,15 +45,17 @@ internal sealed class StartScreen
 
     public void Update()
     {
+        // The settings open over the question and the card, so they alone take the input meanwhile.
+        bool covered = SettingsWindow.Current?.IsOpen ?? false;
         bool menu = MenuOpen();
         bool asking = menu && _updates.Answer == null;
         if (asking && _question == null) BuildQuestion();
         if (!asking && _question != null) CloseQuestion();
-        if (_question != null) HandleQuestion();
+        if (_question != null && !covered) HandleQuestion();
 
         var card = menu && _question == null ? _updates.Card : UpdateCard.None;
         if (card != _cardShown || card != UpdateCard.None && _cardRevision != _updates.Revision) BuildCard(card);
-        if (_card != null) HandleCard();
+        if (_card != null && !covered) HandleCard();
     }
 
     public void Destroy()
@@ -86,6 +88,7 @@ internal sealed class StartScreen
     private void BuildQuestion()
     {
         _question = HudFactory.Rect("PC_UpdatesQuestion", Overlay.Windows);
+        _question.transform.SetAsFirstSibling();
         HudFactory.Stretch(_question.GetComponent<RectTransform>(), Vector2.zero, Vector2.zero);
         var dim = HudFactory.Box("dim", _question.transform, new Color(0f, 0f, 0f, 0.45f));
         dim.raycastTarget = true;
@@ -181,6 +184,7 @@ internal sealed class StartScreen
         bool buttons = primary != null;
 
         _card = HudFactory.Rect("PC_UpdateCard", Overlay.Windows);
+        _card.transform.SetAsFirstSibling();
         var root = _card.GetComponent<RectTransform>();
         var accent = UpdateUi.Panel(root);
 

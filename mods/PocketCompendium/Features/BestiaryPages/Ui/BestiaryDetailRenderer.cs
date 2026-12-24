@@ -38,7 +38,7 @@ internal static class BestiaryDetailRenderer
         }
 
         SetLocalizedText(detail.levelBoss, GameText.Level(monster.level.current));
-        SetLocalizedText(detail.loreBoss, GameText.WithEntityNames(monster.loreBoss));
+        SetLocalizedText(detail.loreBoss, UIJournal.LocalizedLore(monster.loreBoss));
         SetText(detail.hpBoss, FormatHealth(monster.health.max));
         SetText(detail.armorBoss, monster.combat.defense.ToString());
         SetText(detail.magicResistanceBoss, monster.combat.magicResist.ToString());
@@ -46,9 +46,12 @@ internal static class BestiaryDetailRenderer
         SetText(detail.fireResistanceBoss, monster.combat.fireResist.ToString());
         SetText(detail.coldResistanceBoss, monster.combat.coldResist.ToString());
         SetText(detail.diseaseResistanceBoss, monster.combat.diseaseResist.ToString());
-        SetText(detail.typeBoss, monster.typeMonster);
-        SetLocalizedText(detail.classBoss, GameText.ClassName(monster.classMonster));
-        SetLocalizedText(detail.zoneBoss, GameText.ZoneName(monster.zoneMonster, monster.idZone));
+        SetLocalizedText(detail.typeBoss, UIJournal.MonsterTerm(monster.typeMonster));
+        SetLocalizedText(detail.classBoss, UIJournal.MonsterTerm(monster.classMonster));
+        // The game's pages always have a zone text. Other monsters may lack one.
+        SetLocalizedText(detail.zoneBoss, string.IsNullOrWhiteSpace(monster.zoneMonster)
+            ? GameText.ZoneName(monster.idZone)
+            : UIJournal.MonsterZone(monster.zoneMonster));
         SetText(detail.kills, KillText(monster));
 
         BestiaryLootRenderer.Reveal(detail, monster);

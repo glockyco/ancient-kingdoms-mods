@@ -157,7 +157,7 @@ internal sealed class BossListPanel
             if (!_compact)
             {
                 var header = Pooled(_headers, headerCount++, () => new GroupHeaderView(_content));
-                header.Set(GameText.ZoneName("", group.Zone), ListModel.CountText(group, _filter.Zones), !group.Current, width);
+                header.Set(GameText.ZoneName(group.Zone), ListModel.CountText(group, _filter.Zones), !group.Current, width);
                 HudFactory.TopLeft(header.Rect, 0f, y, width, GroupHeaderView.Height);
                 y += GroupHeaderView.Height;
             }
@@ -214,10 +214,14 @@ internal sealed class BossListPanel
             panelWidth = HeaderLeast;
         }
 
-        _empty.SetActive(rowCount == 0 && _groups.Count == 0);
-        if (rowCount == 0 && _groups.Count == 0)
+        // The list says how many monsters its filters hide. The compact style has no such line, and
+        // without a text it would shrink to nothing, with no place left to hover for its header.
+        bool empty = _compact ? rowCount == 0 : _groups.Count == 0;
+        _empty.SetActive(empty);
+        if (empty)
         {
-            _empty.Value = _compact ? "None here" : "No bosses, elites or fabled monsters here.";
+            _empty.Value = !_compact ? "No bosses, elites or fabled monsters here."
+                : _groups.Count == 0 ? "None here" : "All hidden by your filters";
             HudFactory.TopLeft(_empty.Rect, 8f, 0f, panelWidth - 16f, EmptyHeight);
             y = EmptyHeight;
         }

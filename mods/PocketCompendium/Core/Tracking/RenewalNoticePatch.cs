@@ -19,7 +19,7 @@ internal static class RenewalNoticePatch
     private static void ReadMessage(NetworkReader reader)
     {
         var tracker = Tracker.Current;
-        if (_failed || tracker == null || !tracker.Ready || tracker.Exact) return;
+        if (_failed || tracker == null || !tracker.Ready) return;
 
         try
         {

@@ -15,13 +15,6 @@ internal static class GameText
 {
     private const string English = "en";
 
-    // item.class.* covers six classes and the flat keys add Bard and Necromancer. Monster-only
-    // classes such as Paladin have no key, and vanilla shows every class in English.
-    private static readonly HashSet<string> PlayerClasses = new(StringComparer.Ordinal)
-    {
-        "warrior", "cleric", "druid", "ranger", "rogue", "wizard", "bard", "necromancer",
-    };
-
     private static List<KeyValuePair<int, string>> _zones;
 
     public static bool IsEnglish => EntityNameLocalization.LocaleCode == English;
@@ -30,10 +23,6 @@ internal static class GameText
 
     /// <summary>Translates a canonical English entity name, such as a monster's <c>nameEntity</c>.</summary>
     public static string EntityName(string canonical) => EntityNameLocalization.Get(canonical);
-
-    /// <summary>Translates the entity names inside a longer English text, such as boss lore.</summary>
-    public static string WithEntityNames(string text) =>
-        string.IsNullOrEmpty(text) ? string.Empty : EntityNameLocalization.LocalizeReferences(text);
 
     public static string SkillName(ScriptableSkill skill) => skill != null ? skill.LocalizedDisplayName() : string.Empty;
 
@@ -44,35 +33,10 @@ internal static class GameText
 
     public static string FullDurability() => ScriptableItem.LocalizedDurabilityPercent(100);
 
-    public static string ClassName(string className)
+    /// <summary>A zone's name in the player's language.</summary>
+    public static string ZoneName(int zoneId)
     {
-        if (string.IsNullOrWhiteSpace(className) || IsEnglish)
-            return className ?? string.Empty;
-
-        var key = className.Trim().ToLowerInvariant();
-        if (!PlayerClasses.Contains(key))
-            return className;
-
-        return ScriptableItem.LocalizedTerm("class." + key, null) ?? Term(key, className);
-    }
-
-    /// <summary>
-    /// The monster's zone in the player's language. <paramref name="zoneText"/> is the monster's
-    /// free-text zone, translated only when it names one of the game's zones. An empty text falls
-    /// back to <paramref name="zoneId"/>.
-    /// </summary>
-    public static string ZoneName(string zoneText, int zoneId)
-    {
-        var zones = Zones();
-        if (!string.IsNullOrWhiteSpace(zoneText))
-        {
-            if (IsEnglish)
-                return zoneText;
-            var id = ZoneNames.Match(zoneText, zones);
-            return id.HasValue ? ScriptableItem.LocalizedZoneName(id.Value, zoneText) : zoneText;
-        }
-
-        foreach (var zone in zones)
+        foreach (var zone in Zones())
         {
             if (zone.Key == zoneId)
                 return IsEnglish ? zone.Value : ScriptableItem.LocalizedZoneName(zoneId, zone.Value);

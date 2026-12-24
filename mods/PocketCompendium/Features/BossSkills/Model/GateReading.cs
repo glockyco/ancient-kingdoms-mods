@@ -27,9 +27,9 @@ public readonly struct GateReading
 
     /// <summary>
     /// The target is out of the reach of the skill the monster would use, and a special with a
-    /// longer reach is ready. The monster may then cast it without waiting for its deadline
-    /// (Monster.cs:1880-1898).
+    /// longer reach is ready. The monster may then cast it without waiting for its deadline.
     /// </summary>
+    // Source: server-scripts/Monster.cs:UpdateServer_MOVING.
     public readonly bool LongerReachReady;
 
     private GateReading(GateProvenance provenance, double nextSpecialCastTime, double startCombatTime, double basicOnlySkillTimeEnd, double specialCastEnd, double basicCycleSeconds, bool longerReachReady)

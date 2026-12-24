@@ -24,7 +24,7 @@ internal static class MonsterTooltip
     {
         var state = monster.State;
         var rules = monster.Rules;
-        string zone = GameText.ZoneName("", monster.Zone);
+        string zone = GameText.ZoneName(monster.Zone);
 
         Text.Clear();
         string colour = ColorUtility.ToHtmlStringRGB(Theme.Readable(GameAccess.TierColor(monster.Tier)));

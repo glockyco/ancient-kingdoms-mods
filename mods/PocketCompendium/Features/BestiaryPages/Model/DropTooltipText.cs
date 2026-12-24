@@ -17,7 +17,7 @@ internal static class DropTooltipText
     /// <summary>A Forgotten Altar reward's quality, by quality 1 to 4.</summary>
     public enum AltarTier { Normal, Magic, Epic, Legendary }
 
-    // Source: DefaultEvent.cs:236-237. The activator's level plus veteran points picks the reward:
+    // Source: server-scripts/DefaultEvent.cs:SummonMonsters. The activator's level plus veteran points picks the reward:
     // below 40 normal, 40 to 49 magic, 50 to 149 epic, 150 or more legendary. Veteran points are
     // earned only at the level cap. Same wording as the website's formatAltarRequirement.
     public static string Altar(AltarTier tier, int levelCap)

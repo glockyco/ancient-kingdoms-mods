@@ -81,6 +81,9 @@ internal sealed class UpdateService
         if (waiting != null)
         {
             WriteUpdater();
+            // The updater's report is applied first, so Update doesn't replace this card with it.
+            var report = UpdateHandoff.Read();
+            if (report != null) ApplyReport(report);
             Status = UpdateStatus.Downloaded;
             Version = waiting;
             Card = UpdateCard.Downloaded;

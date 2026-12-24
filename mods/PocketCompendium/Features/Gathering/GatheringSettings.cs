@@ -33,7 +33,7 @@ internal sealed class GatheringSettings
         MapPins = page.Toggle("MapPins", true, "Map pins", "Marks every node on the local map.");
         Minimap = page.Toggle("Minimap", true, "Minimap", "Shows the nodes the minimap covers.");
         Arrow = page.Toggle("Arrow", true, "Arrow", "Points to the nearest ready node when it's off screen.");
-        Growing = page.Choice("Growing", GrowingNodes.Show, "Respawning nodes", "Hide marks only nodes that are ready to gather, on the map and the minimap.",
+        Growing = page.Choice("Growing", GrowingNodes.Show, "Respawning nodes", "Hide leaves out nodes that are respawning, on the map and the minimap.",
             (GrowingNodes.Show, "Show"), (GrowingNodes.Hide, "Hide"));
 
         page.Section("List");

@@ -85,7 +85,11 @@ public static class Tooltip
     public static void Update()
     {
         if (!EnsureFrame())
+        {
+            // The game's interface went with the world, and this tooltip outlives it.
+            Hide();
             return;
+        }
 
         var target = Find(out bool gamepad);
         if (target != _target)

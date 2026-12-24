@@ -8,8 +8,8 @@ using UnityEngine;
 namespace PocketCompendium.Features.Gathering.Ui;
 
 /// <summary>
-/// One edge arrow to the next watched node: the nearest ready one off screen, or the one ready
-/// first when none is. It picks its node once a second and follows the camera every frame.
+/// One edge arrow to the next watched node, as <see cref="GatherLogic.Next"/> picks it. It picks its
+/// node once a second and follows the camera every frame.
 /// Nodes in view get no marker, because the game shows their growth and time itself.
 /// </summary>
 internal sealed class GatherArrow
@@ -20,6 +20,7 @@ internal sealed class GatherArrow
     private GatherType _type;
     private GatherNode _shownTarget;
     private int _shownValue;
+    private string _shownMark;
 
     /// <summary>Picks the node to point to, from the current zone's nodes.</summary>
     public void Choose(IReadOnlyList<GatherNode> nodes, IReadOnlyList<GatherType> watched, Vector2 player, double now)
@@ -76,15 +77,18 @@ internal sealed class GatherArrow
         _arrow.Rect.anchoredPosition = WorldView.Local(edge);
         _arrow.Aim(Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, edge.x < centre.x);
 
-        // Positions follow the camera every frame. The text changes only with its node, distance or time.
-        bool ready = _target.IsReady(now);
-        int value = ready
-            ? Mathf.RoundToInt(Vector2.Distance(player, new Vector2(_target.X, _target.Y)))
-            : -(int)System.Math.Ceiling(_target.ReadyAt - now);
-        if (_target == _shownTarget && value == _shownValue) return;
+        // Positions follow the camera every frame. The text changes only with its node, distance or
+        // time, and with the mark for a node not seen yet or seen a while ago.
+        bool growing = _target.IsGrowing(now);
+        int value = growing
+            ? -(int)System.Math.Ceiling(_target.ReadyAt - now)
+            : Mathf.RoundToInt(Vector2.Distance(player, new Vector2(_target.X, _target.Y)));
+        string mark = _target.Unseen ? "? " : _target.Stale ? "~" : "";
+        if (_target == _shownTarget && value == _shownValue && mark == _shownMark) return;
         _shownTarget = _target;
         _shownValue = value;
-        string state = ready ? value + " yd" : (_target.Stale ? "~" : "") + StateText.Short(_target.ReadyAt - now);
+        _shownMark = mark;
+        string state = mark + (growing ? StateText.Short(_target.ReadyAt - now) : value + " yd");
         _arrow.Show(catalogue.Icon(_type), Theme.Steel, Theme.Text, GatherTooltip.NameOf(_type, catalogue), state, false);
     }
 

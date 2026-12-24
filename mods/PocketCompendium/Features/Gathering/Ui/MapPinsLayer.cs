@@ -11,8 +11,9 @@ namespace PocketCompendium.Features.Gathering.Ui;
 
 /// <summary>
 /// Pins on the local map for every node of the watched types, dimmed with a time while it grows
-/// back. The game draws the player's arrow inside the map's picture, so the layer draws it again
-/// above the pins.
+/// back. On a client, one not seen yet is dimmed with a question mark, and ~ marks one out of range.
+/// The game draws the player's arrow inside the map's picture, so the layer draws it again above
+/// the pins.
 /// </summary>
 internal sealed class MapPinsLayer
 {
@@ -69,8 +70,7 @@ internal sealed class MapPinsLayer
             }
 
             if (type == null) continue;
-            bool ready = node.IsReady(now);
-            if (hideGrowing && !ready) continue;
+            if (hideGrowing && node.IsGrowing(now)) continue;
 
             Vector3 viewport = camera.WorldToViewportPoint(new Vector3(node.X, node.Y, 0f));
             if (viewport.x < 0f || viewport.x > 1f || viewport.y < 0f || viewport.y > 1f) continue;
@@ -79,7 +79,7 @@ internal sealed class MapPinsLayer
             var pin = _pins[used++];
             pin.SetActive(true);
             pin.Rect.anchoredPosition = new Vector2(rect.xMin + viewport.x * rect.width, rect.yMin + viewport.y * rect.height);
-            pin.Show(catalogue.Icon(type), ready, node, now);
+            pin.Show(catalogue.Icon(type), node, now);
         }
 
         for (int index = used; index < _pins.Count; index++) _pins[index].SetActive(false);
@@ -157,12 +157,14 @@ internal sealed class MapPinsLayer
             if (Rect.gameObject.activeSelf != active) Rect.gameObject.SetActive(active);
         }
 
-        public void Show(Sprite icon, bool ready, GatherNode node, double now)
+        public void Show(Sprite icon, GatherNode node, double now)
         {
-            _portrait.Set(icon, Theme.Steel, down: !ready, silhouette: false);
-            _tag.gameObject.SetActive(!ready);
-            if (ready) return;
-            _time.Value = StateText.Short(node.ReadyAt - now);
+            _portrait.Set(icon, Theme.Steel, down: !node.IsReady(now), silhouette: false);
+            string text = node.Unseen ? "?"
+                : (node.Stale ? "~" : "") + (node.IsGrowing(now) ? StateText.Short(node.ReadyAt - now) : "");
+            _tag.gameObject.SetActive(text.Length > 0);
+            if (text.Length == 0) return;
+            _time.Value = text;
             var tag = _tag.rectTransform;
             tag.anchorMin = tag.anchorMax = new Vector2(0.5f, 0.5f);
             tag.pivot = new Vector2(0.5f, 1f);

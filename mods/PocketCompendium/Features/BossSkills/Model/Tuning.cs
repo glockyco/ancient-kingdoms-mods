@@ -13,12 +13,13 @@ public static class Tuning
     // basic attack cycle is its cast plus its cooldown plus this.
     public const double RefractorySeconds = 0.5;
 
-    // MonsterSkills.NextSkill pushes its deadline by Random.Range(6, 12) after it selects a skill
-    // and by Random.Range(2, 4) after it finds none. A push below the lower bound came from the
-    // second branch. A client of a remote server never receives the deadline, so it derives a
-    // window from these two bounds instead.
+    // MonsterSkills.NextSkill sets its deadline Random.Range(6, 12) after the current time plus the
+    // cast time when it selects a skill, and Random.Range(2, 4) after the current time when it
+    // finds none, so a new deadline at most four seconds ahead came from the second branch. A client
+    // of a remote server never receives the deadline, so it derives a window from the first bounds.
     public const double SpecialGateMinSeconds = 6.0;
     public const double SpecialGateMaxSeconds = 12.0;
+    public const double SpecialRetryMaxSeconds = 4.0;
 
     // Discovery loop.
     public const float ScanIntervalSeconds = 0.2f;

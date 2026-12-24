@@ -16,6 +16,8 @@ public sealed class DropEntry
     // Boss duplicate caps use ScriptableItem.nameItem, not a localized display name.
     public string ItemName { get; init; } = "";
     public double Probability { get; init; }
+    // Added to the item's own roll. A boss's guaranteed piece is picked by Probability alone.
+    public double RollBonus { get; init; }
     public bool CountsAsEquipment { get; init; }
     public bool RequiresQuest { get; init; }
     // Null is a direct item. An empty array is a random item that awards nothing.
@@ -97,7 +99,7 @@ public static class DropChanceCalculator
                     if (outcome.ItemId == itemId) matches++;
                 contribution = pool.Length == 0 ? 0 : (double)matches / pool.Length;
             }
-            miss *= 1 - Math.Min(1, drop.Probability) * contribution;
+            miss *= 1 - Math.Min(1, drop.Probability + drop.RollBonus) * contribution;
         }
         return 1 - miss;
     }
@@ -141,7 +143,7 @@ public static class DropChanceCalculator
         var initialMiss = 1d;
         foreach (var drop in drops)
         {
-            var chance = Math.Min(1, drop.Probability);
+            var chance = Math.Min(1, drop.Probability + drop.RollBonus);
             outcomes.Clear();
             var miss = 1 - chance;
             var acceptsQuest = !drop.RequiresQuest || (needed?.Contains(drop.ItemId) ?? false);

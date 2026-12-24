@@ -89,6 +89,20 @@ public sealed class WorldMemory
         return true;
     }
 
+    /// <summary>
+    /// Forgets monsters with news from later than <paramref name="now"/>. The address then answers
+    /// with another world, or with an earlier save, whose clock those times do not fit. Returns
+    /// whether the memory changed.
+    /// </summary>
+    public bool ForgetAfter(double now)
+    {
+        bool changed = false;
+        foreach (var entry in _monsters)
+            if (entry.Value.DeathAt > now || entry.Value.SeenUpAt > now)
+                changed |= _monsters.Remove(entry.Key);
+        return changed;
+    }
+
     public string Serialize()
     {
         var text = new StringBuilder(Header).Append('\n');

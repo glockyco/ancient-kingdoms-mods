@@ -111,6 +111,29 @@ public sealed class GatherLogicTests
     }
 
     [Fact]
+    public void Nodes_a_client_has_not_seen_count_as_neither_ready_nor_growing()
+    {
+        var chamomile = new GatherType(GatherCategory.Herbs, "Chamomile", 1);
+        var unseen = Herb("Chamomile", 0f, 0.0);
+
+        Assert.Equal("?", GatherLogic.Caption(GatherLogic.Summarize(new[] { unseen }, chamomile, Now), Now));
+        Assert.Equal("~1", GatherLogic.Caption(GatherLogic.Summarize(new[] { unseen, Herb("Chamomile", 1f, Now - 1) }, chamomile, Now), Now));
+        Assert.Equal("~1:00", GatherLogic.Caption(GatherLogic.Summarize(new[] { unseen, Herb("Chamomile", 1f, Now + 60) }, chamomile, Now), Now));
+    }
+
+    [Fact]
+    public void The_arrow_takes_an_unseen_node_only_without_a_ready_one()
+    {
+        var watched = new List<GatherType> { new(GatherCategory.Herbs, "Chamomile", 1) };
+        var unseen = Herb("Chamomile", 10f, 0.0);
+        var ready = Herb("Chamomile", 90f, Now - 1);
+        var growing = Herb("Chamomile", 5f, Now + 60);
+
+        Assert.Same(ready, GatherLogic.Next(new[] { unseen, ready, growing }, watched, 0f, 0f, Now, _ => true));
+        Assert.Same(unseen, GatherLogic.Next(new[] { growing, unseen }, watched, 0f, 0f, Now, _ => true));
+    }
+
+    [Fact]
     public void The_arrow_takes_the_nearest_ready_node_off_screen()
     {
         var watched = new List<GatherType> { new(GatherCategory.Herbs, "Chamomile", 1) };

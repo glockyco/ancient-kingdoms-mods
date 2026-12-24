@@ -73,7 +73,7 @@ internal static class SkillCardText
         }
         if (e.skill_type is "target_debuff" or "area_debuff" or "target_buff" or "area_buff" or "passive")
             AddBuff(skill, monsterName, recipients, sentences);
-        // Source: AreaHealSkill.Apply and MonsterSkills.cs:95-103, as exposed by MonsterSkillFacts.
+        // Source: server-scripts/AreaHealSkill.cs:Apply; MonsterSkills.cs:NextSkill, as exposed by MonsterSkillFacts.
         if (e.skill_type is "target_heal" or "area_heal")
         {
             var who = e.skill_type == "area_heal" ? monsterName + " and every monster within " + SkillText.Yards(skill.Reach) : monsterName;
@@ -87,12 +87,12 @@ internal static class SkillCardText
                 AddHealthGate(skill, sentences);
             }
         }
-        // Source: Combat.cs:863-906. Enrage modifies non-spell damage below ten percent health.
+        // Source: server-scripts/Combat.cs:DealDamageAt. Enrage modifies non-spell damage below ten percent health.
         if (skill.Enrages) sentences.Add($"Raises {Possessive(monsterName)} non-spell damage by {SkillText.Percent(0.5)} to {SkillText.Percent(0.75)} while below {SkillText.Percent(skill.EnrageBelowHealth.Value)} health.");
-        // Source: AreaObjectSpawnSkill.cs:35-47,159. Each cast adds one zone on the target.
+        // Source: server-scripts/AreaObjectSpawnSkill.cs:SpawnObjects. Each cast adds one zone on the target.
         if (skill.Shape == SkillShape.GroundZones)
             sentences.Add($"Creates {SkillText.Number(skill.RandomGroundZones)} random ground zones and {SkillText.Number(skill.TargetGroundZones)} on the target within {SkillText.Yards(skill.Reach)}, each {SkillText.Yards(skill.GroundZoneDiameter)} wide, with {SkillText.Seconds(skill.GroundWarningSeconds)} warning.");
-        // Source: ProjectileSkillEffect.FixedUpdate follows the network target every frame.
+        // Source: server-scripts/ProjectileSkillEffect.cs:FixedUpdate follows the network target every frame.
         if (skill.ProjectileHoming)
             sentences.Add(e.skill_type == "frontal_projectiles"
                 ? "Each projectile follows its target."
@@ -145,7 +145,7 @@ internal static class SkillCardText
     private static double Value(LinearValue value) => value?.base_value ?? 0;
     private static string Type(string type) => string.IsNullOrEmpty(type) ? "" : " " + type.ToLowerInvariant();
 
-    // Source: MonsterSkills.cs:95-103. A monster picks its healing skills only below 75% health.
+    // A monster picks its healing skills only below 75% health. Source: server-scripts/MonsterSkills.cs:NextSkill.
     private static void AddHealthGate(MonsterSkillFacts skill, List<string> sentences)
     {
         if (skill.HealBelowHealth.HasValue)
