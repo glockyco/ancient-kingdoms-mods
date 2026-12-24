@@ -24,7 +24,6 @@ from compendium.redactions.ledger import (
     UnknownKeySpace,
     compare,
 )
-from compendium.redactions.placement import stem
 from compendium.session import resolve_export_session
 
 console = Console()
@@ -227,59 +226,11 @@ def _verify(repo_root: Path, config: dict) -> int:
     return 0
 
 
-def _explain(repo_root: Path, entity_id: str) -> int:
-    recorded = _read_ledger(repo_root)
-    if recorded is None:
-        return 1
-
-    # A placement is recorded under where it stands, so neither its published
-    # identifier nor a bare entity name is a recorded key. Both reach it through
-    # the part of the identifier that survives a build.
-    wanted = {entity_id, stem(entity_id)}
-    matches = [
-        entry
-        for key, entry in sorted(recorded.removed.items())
-        if key == entity_id
-        or key.split(":", 1)[1] in wanted
-        or key.split(":", 1)[1].split("@", 1)[0] in wanted
-    ]
-    if not matches:
-        console.print(f"{entity_id} is not recorded as removed")
-        return 1
-
-    for entry in matches:
-        console.print(f"[bold]{entry.key}[/bold]")
-        console.print(f"  mechanism: {entry.mechanism}")
-        console.print(f"  reason:    {entry.reason}")
-        if entry.mechanism == "cascade":
-            console.print(f"  pass:      {entry.distance}")
-            console.print("  followed:")
-            for parent in entry.via:
-                console.print(f"    {parent}")
-                _explain_parent(recorded, parent, depth=2)
-    return 0
-
-
-def _explain_parent(ledger: Ledger, key: str, depth: int) -> None:
-    """Print the chain behind one parent, so the reason reaches a seed."""
-    if depth > 6:
-        return
-    entry = ledger.removed.get(key)
-    if entry is None:
-        return
-    indent = "    " * depth
-    console.print(f"{indent}{entry.mechanism}: {entry.reason}")
-    for parent in entry.via:
-        console.print(f"{indent}  {parent}")
-        _explain_parent(ledger, parent, depth + 1)
-
-
 def run(
     config: dict,
     action: str,
     *,
     game_version: str | None = None,
-    entity_id: str | None = None,
 ) -> int:
     """Run a redactions action. Returns a process exit code."""
     repo_root = get_repo_root()
@@ -293,11 +244,6 @@ def run(
             console.print("[red]Error:[/red] --game-version is required")
             return 1
         return _sync(repo_root, config, game_version)
-    if action == "explain":
-        if not entity_id:
-            console.print("[red]Name an entity to explain.[/red]")
-            return 1
-        return _explain(repo_root, entity_id)
 
     console.print(f"[red]Unknown action: {action}[/red]")
     return 1
