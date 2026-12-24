@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -95,6 +97,84 @@ public sealed class UpdateClientTests
 
         var other = new ListedLoader(2, listed.DownloadAddress, zip.Length, UpdateTestData.Sha256(new byte[] { 1 }), listed.Metadata, listed.Unity);
         await Assert.ThrowsAsync<UpdateException>(() => client.FetchLoaderAsync(other, TestContext.Current.CancellationToken));
+    }
+
+    // Sends one byte per read, each after a pause, and with stalls it stops after the first.
+    private sealed class SlowBody : Stream
+    {
+        private readonly byte[] _bytes;
+        private readonly TimeSpan _pause;
+        private readonly Exception? _afterFirst;
+        private readonly bool _stalls;
+        private int _sent;
+
+        public SlowBody(byte[] bytes, TimeSpan pause, bool stalls = false, Exception? afterFirst = null)
+        {
+            _bytes = bytes;
+            _pause = pause;
+            _stalls = stalls;
+            _afterFirst = afterFirst;
+        }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_sent == _bytes.Length) return 0;
+            if (_sent == 1 && _afterFirst != null) throw _afterFirst;
+            await Task.Delay(_sent == 1 && _stalls ? Timeout.InfiniteTimeSpan : _pause, cancellationToken);
+            buffer.Span[0] = _bytes[_sent++];
+            return 1;
+        }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class SlowSite : HttpMessageHandler
+    {
+        private readonly Stream _body;
+        public SlowSite(Stream body) => _body = body;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(_body) });
+    }
+
+    private static readonly byte[] SlowZip = Encoding.ASCII.GetBytes("a slow loader zip");
+
+    private static Task<byte[]> FetchSlowly(Stream body, TimeSpan stallLimit)
+    {
+        var client = new UpdateClient("https://example.test", "", new SlowSite(body), stallLimit);
+        var listed = new ListedLoader(2, "https://github.test/loader.zip", SlowZip.Length, UpdateTestData.Sha256(SlowZip), new[] { 112 }, new[] { "6000.7" });
+        return client.FetchLoaderAsync(listed, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task A_slow_download_may_take_longer_than_the_stall_limit()
+    {
+        // 17 pauses of 100 ms add up to more than the limit of 1 second.
+        Assert.Equal(SlowZip, await FetchSlowly(new SlowBody(SlowZip, TimeSpan.FromMilliseconds(100)), TimeSpan.FromSeconds(1)));
+    }
+
+    [Fact]
+    public async Task A_download_that_stops_sending_data_fails()
+    {
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            FetchSlowly(new SlowBody(SlowZip, TimeSpan.Zero, stalls: true), TimeSpan.FromMilliseconds(200)));
+        Assert.Contains("no data arrived", error.Message);
+    }
+
+    [Fact]
+    public async Task A_connection_that_breaks_during_a_download_is_a_failed_download()
+    {
+        // An IOException would read as a file that couldn't be kept.
+        await Assert.ThrowsAsync<UpdateException>(() =>
+            FetchSlowly(new SlowBody(SlowZip, TimeSpan.Zero, afterFirst: new IOException("reset")), TimeSpan.FromSeconds(5)));
     }
 
     [Fact]
