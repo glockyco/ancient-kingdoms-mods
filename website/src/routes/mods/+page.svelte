@@ -28,6 +28,12 @@
       alt: "Ancient Cyclops casting Earthshatter Slam while his other skills count down.",
     },
     {
+      title: "Skillbar Buffs",
+      text: "Shows on your skillbar how long buffs and debuffs last and which buffs you or your group are missing.",
+      image: "/mod-pictures/card-skillbar-buffs.webp",
+      alt: "Skillbar buttons with the time left in green frames, a missing buff in orange and one that a mercenary is missing in blue.",
+    },
+    {
       title: "Bestiary",
       text: "Shows every monster's Bestiary page, with the chance of each drop and its respawn timer. A bar on each monster fills as you find its drops.",
       image: "/mod-pictures/card-bestiary.webp",
