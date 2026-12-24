@@ -20,7 +20,14 @@ const phone = { width: 390, height: 844 };
 let browser;
 try {
   const { port } = server.httpServer.address();
-  browser = await chromium.launch();
+  // Headless Chromium draws WebGL on the processor, which took 5 seconds for each
+  // map page. On a Mac it can use the GPU, which takes 0.3 seconds.
+  browser = await chromium.launch({
+    args:
+      process.platform === "darwin"
+        ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
+        : [],
+  });
   async function check(name, run, options = {}) {
     console.log("Checking", name);
     const page = await browser.newPage({
