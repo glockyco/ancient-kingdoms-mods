@@ -88,9 +88,16 @@ export function runRelease(upload) {
       env: environment,
       stdio: "inherit",
     });
+  let stageStarted;
   function record(evidence) {
-    const status = evidence.stages.at(-1);
-    console.log("Release check", status.name, status.status);
+    const { name, status } = evidence.stages.at(-1);
+    if (status === "running") {
+      stageStarted = performance.now();
+      console.log("Release check", name, status);
+    } else {
+      const seconds = Math.round((performance.now() - stageStarted) / 1000);
+      console.log("Release check", name, status, "in", seconds, "s");
+    }
     writeFileSync(
       path + ".tmp",
       JSON.stringify(
