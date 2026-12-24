@@ -33,9 +33,9 @@ pre-commit:
     # no file that names them. Every glob therefore includes version.ts: a data
     # update ends by publishing that version, so the check runs exactly once per
     # update. Without it a stale artifact commits silently.
-    - name: website-skill-effect-parity-drift
-      glob: "{website/src/lib/utils/formatSkillEffect.ts,website/src/lib/utils/format.ts,website/src/lib/skills/*.ts,website/scripts/gen-skill-effect-parity.ts,website/src/lib/constants/version.ts,tests/PocketCompendium.Tests/Fixtures/skill-effect-parity.json}"
-      run: nix develop --command pnpm --filter website gen:skill-effect-parity && git diff --exit-code -- tests/PocketCompendium.Tests/Fixtures/skill-effect-parity.json
+    - name: website-monster-skill-casts-drift
+      glob: "{website/src/lib/utils/skillMechanics.ts,website/src/lib/skills/*.ts,website/scripts/gen-monster-skill-casts.ts,website/src/lib/constants/version.ts,tests/PocketCompendium.Tests/Fixtures/monster-skill-casts.json}"
+      run: nix develop --command pnpm --filter website gen:monster-skill-casts && git diff --exit-code -- tests/PocketCompendium.Tests/Fixtures/monster-skill-casts.json
     - name: website-drop-chance-parity-drift
       glob: "{website/src/lib/calculation/boss-loot.ts,website/src/lib/acquisition/*.ts,website/src/lib/acquisition/*.json,website/scripts/gen-drop-chance-parity.ts,website/src/lib/constants/version.ts,tests/PocketCompendium.Tests/Fixtures/drop-chance-parity.json}"
       run: nix develop --command pnpm --filter website gen:drop-chance-parity --check

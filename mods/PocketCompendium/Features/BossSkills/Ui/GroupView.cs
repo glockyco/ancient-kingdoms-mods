@@ -11,7 +11,6 @@ namespace PocketCompendium.Features.BossSkills.Ui;
 
 public sealed class GroupView
 {
-    public readonly uint NetId;
     public readonly GameObject Root;
     public RectTransform HeaderRect { get; }
 
@@ -27,7 +26,6 @@ public sealed class GroupView
 
     public GroupView(Transform parent, EnemyInfo info)
     {
-        NetId = info.NetId;
         _engaged = info.Engaged;
         _monster = info.Monster;
         Root = HudFactory.Rect($"Group_{info.NetId}", parent);

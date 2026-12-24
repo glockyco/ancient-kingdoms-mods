@@ -83,7 +83,6 @@ public sealed class EnemyDiscovery
         {
             NetId = monster.netId,
             Name = GameText.MonsterName(monster),
-            Tier = tier,
             TierColor = GameAccess.TierColor(tier),
             Portrait = GameAccess.Portrait(monster),
             Monster = monster,

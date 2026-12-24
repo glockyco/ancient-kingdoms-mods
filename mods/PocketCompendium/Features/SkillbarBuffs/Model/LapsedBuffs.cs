@@ -28,8 +28,6 @@ public sealed class LapsedBuffs
         public double? ShownAt;
     }
 
-    public bool Any => _lapsed.Count > 0;
-
     /// <summary>The buffs that ended, with the state they last had.</summary>
     public IEnumerable<Effect> Ended => _lapsed.Values.Select(lapse => lapse.Effect);
 

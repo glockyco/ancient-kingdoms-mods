@@ -30,8 +30,6 @@ public sealed class WorldMemory
 
     private readonly Dictionary<string, MonsterMemory> _monsters = new(StringComparer.Ordinal);
 
-    public int Count => _monsters.Count;
-
     public MonsterMemory Find(string key) => _monsters.TryGetValue(key, out var memory) ? memory : null;
 
     /// <summary>Records what the client sees of a monster now. Returns whether the memory changed.</summary>

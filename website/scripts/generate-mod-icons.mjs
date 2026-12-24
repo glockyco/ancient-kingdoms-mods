@@ -43,7 +43,6 @@ const ICONS = [
   ["lucide-lock-open", "lock-open"],
   ["message-circle", "message-circle"],
   ["moon", "moon"],
-  ["move", "move"],
   ["arrow", "navigation-2", true],
   ["pin", "pin"],
   ["refresh-cw", "refresh-cw"],

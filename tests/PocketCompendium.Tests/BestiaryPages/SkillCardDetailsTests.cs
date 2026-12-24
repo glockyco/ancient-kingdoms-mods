@@ -8,8 +8,8 @@ public class SkillCardDetailsTests
 {
     private static MonsterSkillFacts Skill(string monster, string skill)
     {
-        var c = SkillEffectFormatterTests.LoadCases().Single(c => c.monster_id == monster && c.skill_id == skill);
-        return new MonsterSkillFacts(c.input, c.delivery!);
+        var c = MonsterSkillCasts.Load().Single(c => c.monster_id == monster && c.skill_id == skill);
+        return new MonsterSkillFacts(c.input, c.delivery);
     }
 
     [Fact]
@@ -34,11 +34,11 @@ public class SkillCardDetailsTests
     [Fact]
     public void EveryMonsterSkillProducesPlainCompleteHoverText()
     {
-        var cases = SkillEffectFormatterTests.LoadCases().Where(c => c.monster_id != null).ToArray();
+        var cases = MonsterSkillCasts.Load();
         Assert.NotEmpty(cases);
         foreach (var c in cases)
         {
-            var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery!), c.skill_id, c.monster_id!);
+            var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery), c.skill_id, c.monster_id);
             Assert.StartsWith("<b>", text);
             Assert.DoesNotContain("{", text);
             Assert.DoesNotContain(";", text);
@@ -71,8 +71,8 @@ public class SkillCardDetailsTests
     [Fact]
     public void CleanseLayersAndDamageTickReductionAreExplained()
     {
-        var c = SkillEffectFormatterTests.LoadCases().First(c => c.monster_id != null && c.skill_id == "blightstorm");
-        var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery!), "Blightstorm", "Scaleblight");
+        var c = MonsterSkillCasts.Load().First(c => c.skill_id == "blightstorm");
+        var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery), "Blightstorm", "Scaleblight");
         Assert.Contains("40% Cleanse Resist and three layers", text);
         Assert.Contains("60% multiplied by (100% + 35% of the cleansing caster's Accuracy)", text);
         Assert.Contains("75% with two layers left and 60% with one, rounded up", text);
@@ -128,12 +128,11 @@ public class SkillCardDetailsTests
     [Fact]
     public void RandomAreaSkillsDoNotClaimToHitEveryone()
     {
-        var cases = SkillEffectFormatterTests.LoadCases()
-            .Where(c => c.monster_id != null && c.input.affects_random_target).ToArray();
+        var cases = MonsterSkillCasts.Load().Where(c => c.input.affects_random_target).ToArray();
         Assert.NotEmpty(cases);
         foreach (var c in cases)
         {
-            var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery!), c.skill_id, c.monster_id!);
+            var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery), c.skill_id, c.monster_id);
             Assert.Contains("Hits one random target within", text);
             Assert.DoesNotContain("Hits everyone", text);
         }

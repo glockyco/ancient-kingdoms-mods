@@ -167,11 +167,6 @@ public sealed class ButtonView
 
     public RectTransform Rect { get; }
 
-    public string Text
-    {
-        set => _label.Value = value;
-    }
-
     /// <summary>Updates the hover look and reports a click.</summary>
     public bool Update()
     {

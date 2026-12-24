@@ -18,23 +18,23 @@ public class SkillCardTextTests
     [InlineData("scaleblight", "dragon_disease_breath", "Scaleblight", "Deals 7,500 disease damage to everyone in a 5 yd square in front, which heals Scaleblight by the damage dealt. 75% chance to stun for 1.5 s.")]
     public void ApprovedSentencesMatchRuntimeFacts(string monster, string id, string name, string expected)
     {
-        var c = SkillEffectFormatterTests.LoadCases().Single(c => c.monster_id == monster && c.skill_id == id);
-        Assert.Equal(expected, SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery!), name));
+        var c = MonsterSkillCasts.Load().Single(c => c.monster_id == monster && c.skill_id == id);
+        Assert.Equal(expected, SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery), name));
     }
 
     [Fact]
     public void BasicAttackLineIncludesNameAndApprovedSentence()
     {
-        var c = SkillEffectFormatterTests.LoadCases().Single(c => c.monster_id == "nyxarion" && c.skill_id == "dragon_claw_attack");
+        var c = MonsterSkillCasts.Load().Single(c => c.monster_id == "nyxarion" && c.skill_id == "dragon_claw_attack");
         Assert.Equal("Dragon Claw Attack: Deals 1,720 physical damage to the target. 5% chance to stun for 2 s.",
-            SkillCardText.Line(new MonsterSkillFacts(c.input, c.delivery!), "Dragon Claw Attack", "Nyxarion"));
+            SkillCardText.Line(new MonsterSkillFacts(c.input, c.delivery), "Dragon Claw Attack", "Nyxarion"));
     }
 
     [Fact]
     public void ThreatsAreOrderedAndDeduplicatedWithoutNumbers()
     {
-        var skills = SkillEffectFormatterTests.LoadCases().Where(c => c.monster_id == "nyxarion")
-            .Select(c => new MonsterSkillFacts(c.input, c.delivery!)).ToArray();
+        var skills = MonsterSkillCasts.Load().Where(c => c.monster_id == "nyxarion")
+            .Select(c => new MonsterSkillFacts(c.input, c.delivery)).ToArray();
         Assert.Equal("Summons you, breath in front, fear, knockback and stuns", SkillCardText.Threats(new MonsterSkillSummary(skills.Concat(skills).ToArray())));
         Assert.Equal("", SkillCardText.Threats(new MonsterSkillSummary(System.Array.Empty<MonsterSkillFacts>())));
     }
@@ -59,18 +59,18 @@ public class SkillCardTextTests
     [InlineData("rampage", "Raises Monster's non-spell damage by 50% to 75% while below 10% health.")]
     public void OtherMechanicsKeepTheirActionableFacts(string id, string fragment)
     {
-        var c = SkillEffectFormatterTests.LoadCases().First(c => c.monster_id != null && c.skill_id == id);
-        Assert.Contains(fragment, SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery!), "Monster"));
+        var c = MonsterSkillCasts.Load().First(c => c.skill_id == id);
+        Assert.Contains(fragment, SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery), "Monster"));
     }
 
     [Fact]
     public void EveryMonsterSkillHasPlainPunctuatedText()
     {
-        var cases = SkillEffectFormatterTests.LoadCases().Where(c => c.monster_id != null).ToArray();
+        var cases = MonsterSkillCasts.Load();
         Assert.NotEmpty(cases);
         foreach (var c in cases)
         {
-            var sentence = SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery!), "Monster");
+            var sentence = SkillCardText.Sentence(new MonsterSkillFacts(c.input, c.delivery), "Monster");
             Assert.False(string.IsNullOrWhiteSpace(sentence), c.monster_id + "/" + c.skill_id);
             Assert.EndsWith(".", sentence);
             foreach (var forbidden in new[] { "{", "  ", ";", "dmg", "lvl", " hp", " AC " })

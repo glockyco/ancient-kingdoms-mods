@@ -3,7 +3,6 @@ using PocketCompendium.Core.Game;
 using PocketCompendium.Core.Text;
 using PocketCompendium.Core.Tracking;
 using PocketCompendium.Core.Ui;
-using PocketCompendium.Features.BossList.Model;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +12,6 @@ namespace PocketCompendium.Features.BossList.Ui;
 internal struct RowData
 {
     public TrackedMonster Monster;
-    public ListEntry Entry;
     public bool Silhouette;
 
     /// <summary>Whether the row shows the distance and an arrow, for monsters in the player's zone.</summary>
