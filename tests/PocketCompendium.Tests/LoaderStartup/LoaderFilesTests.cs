@@ -111,6 +111,19 @@ public sealed class LoaderFilesTests : IDisposable
     }
 
     [Fact]
+    public void An_archive_build_replaces_what_an_interrupted_one_left()
+    {
+        Write(Path.Combine("Managed", "UnityEngine.CoreModule.dll"), new byte[] { 1 });
+        string archive = Path.Combine(_root, "archive.zip");
+        File.WriteAllText(archive + ".part", "half an archive");
+
+        UnityArchive.Build(Path.Combine(_root, "Managed"), archive);
+
+        using var zip = ZipFile.OpenRead(archive);
+        Assert.Equal("UnityEngine.CoreModule.dll", Assert.Single(zip.Entries).FullName);
+    }
+
+    [Fact]
     public void A_folder_without_the_core_module_builds_no_archive()
     {
         Write(Path.Combine("Managed", "UnityEngine.dll"), new byte[] { 1 });
