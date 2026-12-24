@@ -88,7 +88,7 @@
 
 <Seo
   title="Pocket Compendium - Ancient Kingdoms Mod"
-  description="Pocket Compendium: quality-of-life features for Ancient Kingdoms, with boss timers, monster info, gathering helpers and more."
+  description="Pocket Compendium: quality-of-life features for Ancient Kingdoms, with boss timers, buff reminders, monster info, gathering helpers and more."
   path="/mods"
 />
 
@@ -111,8 +111,8 @@
           </a>
         </p>
         <p class="text-lg text-pretty text-muted-foreground">
-          Quality-of-life features for Ancient Kingdoms: boss timers, monster
-          info, gathering helpers and more.
+          Quality-of-life features for Ancient Kingdoms: boss timers, buff
+          reminders, monster info, gathering helpers and more.
         </p>
       </div>
       <div class="flex flex-wrap gap-3 lg:flex-col">
