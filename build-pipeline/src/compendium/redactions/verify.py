@@ -16,6 +16,7 @@ The second rule matches identifiers and not names. Prose that names a redacted
 zone remains published, so a display name is not a match.
 """
 
+import gzip
 import json
 import re
 import sqlite3
@@ -245,15 +246,49 @@ def search_index_findings(path: Path, identifiers: set[str]) -> list[Finding]:
     if not identifiers:
         return []
 
-    matcher = Matcher(identifiers)
-    documents = json.loads(path.read_text(encoding="utf-8"))["docs"]
+    return _document_findings(
+        path.read_text(encoding="utf-8"), Matcher(identifiers), "search index"
+    )
+
+
+def _document_findings(index: str, matcher: Matcher, surface: str) -> list[Finding]:
     return [
-        Finding("search index", field, f"{document['kind']}:{document['id']}", name)
-        for document in documents
+        Finding(surface, field, f"{document['kind']}:{document['id']}", name)
+        for document in json.loads(index)["docs"]
         for field, value in document.items()
         if isinstance(value, str)
         for name in matcher.found_in(value)
     ]
+
+
+def compressed_findings(
+    root: Path, identifiers: set[str], surface: str
+) -> list[Finding]:
+    """Removed content in the browser database and search index of a website build.
+
+    The build emits both only as gzip copies.
+    """
+    if not identifiers:
+        return []
+
+    findings: list[Finding] = []
+    for path in sorted(root.rglob("*.gz")):
+        data = gzip.decompress(path.read_bytes())
+        if data.startswith(b"SQLite format 3\0"):
+            conn = sqlite3.connect(":memory:")
+            try:
+                conn.deserialize(data)
+                # These findings name their table, so the allowances apply to them.
+                findings += scan(conn, identifiers)
+            finally:
+                conn.close()
+        else:
+            findings += _document_findings(
+                data.decode(),
+                Matcher(identifiers),
+                f"{surface} {path.relative_to(root).as_posix()}",
+            )
+    return findings
 
 
 def content_findings(

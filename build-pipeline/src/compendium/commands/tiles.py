@@ -15,6 +15,7 @@ The stitched source image has north (high game Z) at the top. When generating ti
 World bounds: Game X [-880, 920], Z [-740, 1460]
 """
 
+import hashlib
 import json
 import math
 import shutil
@@ -27,6 +28,7 @@ from rich.console import Console
 from rich.progress import Progress
 
 from compendium.config import get_repo_root
+from compendium.redactions.challenge import load_export
 from compendium.redactions.config import load_redactions
 from compendium.session import resolve_export_session
 
@@ -56,6 +58,10 @@ def load_excluded_zones(
     Trigger bounds are combined per parent zone. Combining all of them into one
     rectangle would erase unrelated map regions lying between two spatially
     separate dungeons.
+
+    A withheld zone without bounds raises, because its artwork would stay
+    visible. Only the Chambers of Chaos may lack them: its rooms are generated
+    for each run, so it has no place on the world map.
     """
     if zone_ids is None:
         zone_ids = redacted_zone_ids()
@@ -73,34 +79,53 @@ def load_excluded_zones(
 
     results: list[dict] = []
 
-    if zone_ids:
-        excluded_zones = {
-            zone["zone_id"]: zone.get("name", zone["id"])
-            for zone in zone_info
-            if zone.get("id") in zone_ids
-        }
+    known_ids = {zone.get("id") for zone in zone_info}
+    unknown_ids = zone_ids - known_ids
+    if unknown_ids:
+        raise ValueError(
+            f"Withheld zones missing from {zone_info_path}: "
+            + ", ".join(sorted(unknown_ids))
+        )
 
-        for zone_id, zone_name in excluded_zones.items():
-            triggers = [
-                trigger
-                for trigger in zone_triggers
-                if trigger.get("zone_id") == zone_id
-                and trigger.get("bounds_min_x") is not None
-            ]
-            if not triggers:
+    for zone in zone_info:
+        if zone.get("id") not in zone_ids:
+            continue
+        triggers = [
+            trigger
+            for trigger in zone_triggers
+            if trigger.get("zone_id") == zone["zone_id"]
+            and trigger.get("bounds_min_x") is not None
+        ]
+        if not triggers:
+            if zone["id"] == load_export(export_dir)["zone_id"]:
                 continue
-
-            results.append(
-                {
-                    "name": zone_name,
-                    "bounds_min_x": min(t["bounds_min_x"] for t in triggers),
-                    "bounds_min_y": min(t["bounds_min_y"] for t in triggers),
-                    "bounds_max_x": max(t["bounds_max_x"] for t in triggers),
-                    "bounds_max_y": max(t["bounds_max_y"] for t in triggers),
-                }
+            raise ValueError(
+                f"Withheld zone {zone['id']} has no trigger bounds, so its map "
+                "artwork cannot be blanked"
             )
 
+        results.append(
+            {
+                "name": zone.get("name", zone["id"]),
+                "bounds_min_x": min(t["bounds_min_x"] for t in triggers),
+                "bounds_min_y": min(t["bounds_min_y"] for t in triggers),
+                "bounds_max_x": max(t["bounds_max_x"] for t in triggers),
+                "bounds_max_y": max(t["bounds_max_y"] for t in triggers),
+            }
+        )
+
     return results
+
+
+def blanked_areas_digest(zones: list[dict]) -> str:
+    """Identify the areas a tile set was blanked in.
+
+    The tiles manifest is published, so it holds this digest instead of the
+    withheld zones' ids and bounds.
+    """
+    bounds = ("bounds_min_x", "bounds_min_y", "bounds_max_x", "bounds_max_y")
+    areas = sorted([zone[key] for key in bounds] for zone in zones)
+    return hashlib.sha256(json.dumps(areas).encode()).hexdigest()
 
 
 def blank_excluded_zones(
@@ -619,7 +644,10 @@ def run(config: dict) -> None:
 
     # Calculate total size and generate manifest
     console.print("Generating tiles manifest...")
-    manifest: dict = {"zoom_levels": {}}
+    manifest: dict = {
+        "blanked_areas": blanked_areas_digest(excluded_zones),
+        "zoom_levels": {},
+    }
     total_size = 0
 
     for z in range(min_zoom, max_zoom + 1):

@@ -28,6 +28,7 @@ class NpcRoleTests(unittest.TestCase):
                         "arbitrary_keeper",
                         json.dumps({"is_chambers_of_chaos_keeper": True}),
                     ),
+                    ("arbitrary_barber", json.dumps({"is_barber": True})),
                     ("mordrath_without_flag", "{}"),
                 ],
             )
@@ -35,6 +36,7 @@ class NpcRoleTests(unittest.TestCase):
                 "INSERT INTO npc_spawns VALUES (?, ?, 0)",
                 [
                     ("keeper_spawn", "arbitrary_keeper"),
+                    ("barber_spawn", "arbitrary_barber"),
                     ("villager_spawn", "mordrath_without_flag"),
                 ],
             )
@@ -47,6 +49,7 @@ class NpcRoleTests(unittest.TestCase):
                 dict(conn.execute("SELECT id, role_bitmask FROM npc_spawns")),
                 {
                     "keeper_spawn": 1 << 22,
+                    "barber_spawn": 1 << 21,
                     "villager_spawn": 1 << 19,
                 },
             )

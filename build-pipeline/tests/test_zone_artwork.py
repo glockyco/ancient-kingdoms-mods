@@ -21,6 +21,28 @@ SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 WORLD_BOUNDS = {"min_x": 0, "max_x": 100, "min_z": 0, "max_z": 100}
 
 
+def _write_withheld_zone(session_dir: Path) -> None:
+    """The zone redactions.toml withholds, placed away from the asserted zones."""
+    (session_dir / "zone_info.json").write_text(
+        json.dumps([{"id": "temple_of_valaark", "zone_id": 24, "name": "Temple"}]),
+        encoding="utf-8",
+    )
+    (session_dir / "zone_triggers.json").write_text(
+        json.dumps(
+            [
+                {
+                    "zone_id": 24,
+                    "bounds_min_x": 0,
+                    "bounds_min_y": 0,
+                    "bounds_max_x": 1,
+                    "bounds_max_y": 1,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
 class ZoneArtworkTests(unittest.TestCase):
     def test_zone_crop_is_north_up_and_uses_game_xz_orientation(self):
         source = Image.new("RGB", (100, 100))
@@ -50,8 +72,7 @@ class ZoneArtworkTests(unittest.TestCase):
             static_dir.mkdir(parents=True)
             session_dir = export_dir / "sessions" / "test"
             session_dir.mkdir(parents=True)
-            (session_dir / "zone_info.json").write_text("[]", encoding="utf-8")
-            (session_dir / "zone_triggers.json").write_text("[]", encoding="utf-8")
+            _write_withheld_zone(session_dir)
             (export_dir / "screenshots" / "metadata.json").write_text(
                 json.dumps({"world_bounds": WORLD_BOUNDS}), encoding="utf-8"
             )
@@ -111,8 +132,7 @@ class ZoneArtworkTests(unittest.TestCase):
             static_dir.mkdir(parents=True)
             session_dir = export_dir / "sessions" / "test"
             session_dir.mkdir(parents=True)
-            (session_dir / "zone_info.json").write_text("[]", encoding="utf-8")
-            (session_dir / "zone_triggers.json").write_text("[]", encoding="utf-8")
+            _write_withheld_zone(session_dir)
             (export_dir / "screenshots" / "metadata.json").write_text(
                 json.dumps({"world_bounds": WORLD_BOUNDS}), encoding="utf-8"
             )

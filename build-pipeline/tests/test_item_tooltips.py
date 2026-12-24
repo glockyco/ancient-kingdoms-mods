@@ -90,6 +90,25 @@ def test_sell_price_uses_narrow_no_break_grouping():
     assert "Quoted game text: 12 345" in result
 
 
+def test_a_bow_names_its_ammo_by_the_items_name(tmp_path):
+    schema = Path(__file__).resolve().parents[1] / "schema.sql"
+    conn = create_database(tmp_path / "tooltips.db", schema)
+    try:
+        conn.execute(
+            "INSERT INTO items (id, name, item_type) VALUES ('arrow', 'Arrow', 'ammo')"
+        )
+        conn.execute(
+            "INSERT INTO items (id, name, item_type, tooltip, weapon_required_ammo_id) "
+            "VALUES ('bow', 'Bow', 'weapon', 'Requires {REQUIREDAMMO}', 'arrow')"
+        )
+        run(conn)
+        assert conn.execute(
+            "SELECT tooltip_html FROM items WHERE id = 'bow'"
+        ).fetchone() == ("Requires Arrow",)
+    finally:
+        conn.close()
+
+
 @pytest.mark.parametrize("item_name", ["Constitution", "Exported Attribute Name"])
 def test_set_bonus_uses_catalogue_item_name(tmp_path, item_name):
     conn = _set_bonus_database(tmp_path, item_name)

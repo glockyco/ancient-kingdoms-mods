@@ -95,6 +95,14 @@ class LedgerComparisonTests(unittest.TestCase):
 
         self.assertEqual([d.kind for d in differences], ["appeared"])
 
+    def test_a_changed_count_of_hidden_positions_is_reported(self):
+        differences = compare(
+            _ledger(zones={"temple": 885}), _ledger(zones={"temple": 3})
+        )
+
+        self.assertEqual([d.kind for d in differences], ["changed"])
+        self.assertIn("885 -> 3", differences[0].detail)
+
 
 class CommittedLedgerTests(unittest.TestCase):
     """The committed ledger is the record the build is checked against."""

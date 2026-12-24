@@ -31,6 +31,7 @@ function curves(overrides: Partial<PetStatCurves> = {}): PetStatCurves {
     "disease_resist",
     "block_chance",
     "critical_chance",
+    "accuracy",
   ];
   return {
     ...Object.fromEntries(
@@ -79,6 +80,7 @@ test("200-point veteran bonuses round half values to even and exclude chances", 
     magic_resist_base: 3,
     block_chance_base: 0.2,
     critical_chance_base: 0.1,
+    accuracy_base: 0.3,
   });
   expect(
     stat(values, 1, "attack_power", UNDEAD_VETERAN_RATES).withVeteran,
@@ -89,7 +91,7 @@ test("200-point veteran bonuses round half values to even and exclude chances", 
   expect(
     stat(values, 1, "magic_resist", UNDEAD_VETERAN_RATES).withVeteran,
   ).toBe(5);
-  for (const id of ["block_chance", "critical_chance"] as const) {
+  for (const id of ["block_chance", "critical_chance", "accuracy"] as const) {
     const chance = stat(values, 1, id, UNDEAD_VETERAN_RATES);
     expect(chance.withVeteran).toBe(chance.atCap);
   }

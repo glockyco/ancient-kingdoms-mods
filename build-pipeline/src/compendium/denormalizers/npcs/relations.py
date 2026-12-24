@@ -105,31 +105,6 @@ def _add_villager_role(conn: sqlite3.Connection) -> int:
     console.print("  Adding is_villager to roles...")
     cursor = conn.cursor()
 
-    # All role keys that indicate a "service" (excludes is_villager itself)
-    service_roles = [
-        "is_merchant",
-        "is_quest_giver",
-        "can_repair_equipment",
-        "is_bank",
-        "is_skill_master",
-        "is_veteran_master",
-        "is_reset_attributes",
-        "is_soul_binder",
-        "is_inkeeper",
-        "is_taskgiver_adventurer",
-        "is_merchant_adventurer",
-        "is_recruiter_mercenaries",
-        "is_guard",
-        "is_faction_vendor",
-        "is_essence_trader",
-        "is_priestess",
-        "is_augmenter",
-        "is_guild_management",
-        "is_renewal_sage",
-        "is_teleporter",
-        "is_chambers_of_chaos_keeper",
-    ]
-
     cursor.execute("SELECT id, roles FROM npcs")
     npcs = cursor.fetchall()
 
@@ -137,9 +112,9 @@ def _add_villager_role(conn: sqlite3.Connection) -> int:
     for npc_id, roles_json in npcs:
         roles = json.loads(roles_json) if roles_json else {}
 
-        # Check if NPC has any service role
-        has_service_role = any(roles.get(role, False) for role in service_roles)
-        is_villager = not has_service_role
+        is_villager = not any(
+            active for role, active in roles.items() if role != "is_villager"
+        )
         roles["is_villager"] = is_villager
 
         cursor.execute(
