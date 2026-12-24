@@ -851,7 +851,7 @@
           </thead>
           <tbody>
             {#each data.rods as rod (rod.item_id)}
-              <tr class="border-t align-top hover:bg-muted/25">
+              <tr class="border-t align-top [&>td]:leading-7 hover:bg-muted/25">
                 <td class="p-3">
                   <ItemLink
                     variant="reference"
@@ -913,7 +913,7 @@
           <tbody>
             {#each data.spots as spot, index (spot.id)}
               {@const fallback = getFallbackSummaryForSpot(spot.level)}
-              <tr class="border-t align-top hover:bg-muted/25">
+              <tr class="border-t align-top [&>td]:leading-7 hover:bg-muted/25">
                 <td class="p-3">
                   <span class="text-muted-foreground tabular-nums">
                     #{index + 1}

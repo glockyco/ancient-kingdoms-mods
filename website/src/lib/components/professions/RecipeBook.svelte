@@ -287,7 +287,7 @@
                     hideRootLink
                   />
                 </ScrollRegion>
-                <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                <ul class="mt-3 grid items-center gap-2 sm:grid-cols-2">
                   {#each recipe.stations as station (station.id)}<li
                       class="flex items-center justify-between gap-2"
                     >

@@ -266,7 +266,9 @@
       <section>
         <details id="chain" class="reference-disclosure">
           <summary class="px-4">
-            <GitBranch class="inline size-4 mx-1 text-muted-foreground" />
+            <GitBranch
+              class="mx-1 inline size-4 align-[-0.125em] text-muted-foreground"
+            />
             Quest chain
             <span class="ml-1 text-sm text-muted-foreground">
               Step {data.chainGraph.currentDepth + 1} of {data.chainGraph

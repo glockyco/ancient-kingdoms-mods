@@ -418,7 +418,7 @@
           </thead>
           <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
             {#each currencies as currency (currency.id)}
-              <tr class="border-b align-top last:border-0">
+              <tr class="border-b last:border-0">
                 <td class="font-medium">{@render itemLink(currency.id)}</td>
                 <td class="space-y-2">
                   {#each currency.earned as line (line)}<p>
@@ -627,7 +627,7 @@
                     />
                   </div>
                   <dl
-                    class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm"
+                    class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm"
                   >
                     <dt>Objective</dt>
                     <dd class="text-foreground">

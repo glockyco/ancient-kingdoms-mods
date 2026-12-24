@@ -300,7 +300,7 @@
             <tbody>
               {#each data.backpacks as backpack (backpack.id)}
                 <tr
-                  class="border-b border-border/50 align-top hover:bg-muted/30"
+                  class="border-b border-border/50 align-top [&>td]:leading-7 hover:bg-muted/30"
                 >
                   <td class="py-2 pr-4">
                     <ItemLink
