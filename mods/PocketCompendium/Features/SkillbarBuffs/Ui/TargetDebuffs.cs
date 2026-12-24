@@ -50,7 +50,8 @@ internal sealed class TargetDebuffs
         var frame = UITarget.singleton;
         if (frame == null) return;
 
-        var target = player.Networktarget;
+        // The frame also shows a monster under the pointer while nothing is selected.
+        var target = player.Networktarget != null ? player.Networktarget : player.targetMouseOver;
         uint id = target != null ? target.netId : 0;
         int count = Children(frame.buffsPanel) * 1000 + Children(frame.targetLockbuffsPanel);
         if (!refresh && id == _shownTarget && count == _shownCount) return;
