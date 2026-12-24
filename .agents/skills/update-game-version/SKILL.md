@@ -77,6 +77,8 @@ Compare item, gathering resource and map odds under matching tool and skill assu
 
 Review each entry in `website/src/lib/data/game-bugs.ts` against the server-script diff and the new export. Record the review build, evidence and disposition separately. Update the observed version and Steam build only after repeating the in-game test on a redirected scratch character. Mark unresolved cases explicitly and qualify any related advice. Remove confirmed fixes together with their GameBugNote references and evidence images. Check the registry test, search, footer, links and static evidence on the built site.
 
+Review the answers in `website/src/lib/data/faq.ts` whose sources changed. Answers repeat numbers from the guides, such as caps, prices and levels, so a changed guide often needs its answer changed too.
+
 **When the patch adds a class:** review silent omissions in `website/src/lib/utils/classes.ts`, `website/src/lib/data/classes/guide.ts`, the class count in `website/src/routes/classes/+page.svelte`, the growth table in `website/src/routes/mechanics/experience/+page.svelte`, and any hard-coded class pickers. `classes check-races` and exporter skill classification fail loudly; passing them does not cover these consumers.
 
 A patch can edit the in-game Adventurer's Guide. `website/src/lib/data/game-guide/coverage.db.test.ts` names every guide article that is new, removed, or edited since its compendium section was reviewed. For each named article, update the section and its digest in `coverage.ts` together.

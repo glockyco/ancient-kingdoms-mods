@@ -7,6 +7,7 @@ import {
   type SearchableEntityId,
 } from "#lib/entities/registry.ts";
 import { guideCoverage } from "#lib/data/game-guide/coverage.ts";
+import { FAQ } from "#lib/data/faq.ts";
 import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
 import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
 import type { IndexedDoc } from "#lib/search/engine.ts";
@@ -628,6 +629,18 @@ function pageDocs(db: Database.Database): IndexedDoc[] {
       "Known Bugs",
       "/known-bugs",
       "bug game defects workarounds screenshots",
+    ),
+    page(
+      "FAQ",
+      "/faq",
+      "frequently asked questions help answers beginner new player",
+    ),
+    ...FAQ.flatMap((topic) =>
+      topic.entries.map((entry) => ({
+        ...page(entry.question, `/faq#${entry.id}`, entry.terms),
+        detail: "FAQ",
+        content: entry.answer,
+      })),
     ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),

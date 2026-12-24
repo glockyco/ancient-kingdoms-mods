@@ -1145,6 +1145,9 @@
     "Database.cs:CreateGuild": {
       "span": 0
     },
+    "Database.cs:CreateServerInfo": {
+      "span": 0
+    },
     "Database.cs:GetGuildManagementText": {
       "span": 0
     },
@@ -1500,6 +1503,9 @@
       "sha256": "e19d17260378bcd132108c10301d0b61c86d71be62b1c1a78bbf503b3f6adfe0",
       "span": 4
     },
+    "FogOfWarManager.cs": {
+      "span": 0
+    },
     "FoodItem.cs:14-36": {
       "sha256": "849afdfad64ea3fd568a039f9163fecb8f74d31286870701bbbe2e3a9d64a7aa",
       "span": 23
@@ -1577,6 +1583,9 @@
       "span": 0
     },
     "GameManager.cs:AttackDelayMercs": {
+      "span": 0
+    },
+    "GameManager.cs:Awake": {
       "span": 0
     },
     "GameManager.cs:ExtraSkillbarKeyPressed": {
@@ -2820,10 +2829,16 @@
     "NetworkManagerMMO.cs:DoServerDisconnect": {
       "span": 0
     },
+    "NetworkManagerMMO.cs:OnServerCharacterSelect": {
+      "span": 0
+    },
     "NetworkManagerMMO.cs:OnServerDisconnect": {
       "span": 0
     },
     "NetworkManagerMMO.cs:OnStartServer": {
+      "span": 0
+    },
+    "NetworkManagerMMO.cs:UpdateServer": {
       "span": 0
     },
     "NetworkManagerMMO.cs:regionalEvents": {
@@ -4098,6 +4113,9 @@
     "Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity": {
       "span": 0
     },
+    "Player.cs:UserCode_TargetRpcSavePlayer": {
+      "span": 0
+    },
     "Player.cs:UserCode_TargetRpcUpdateHunting__String": {
       "span": 0
     },
@@ -4221,6 +4239,9 @@
     "PlayerChest.cs:319": {
       "sha256": "799e0bad637aa3558fb60baa499d58bdda45ed46e1b0ff30a175c35245130ab9",
       "span": 1
+    },
+    "PlayerDead.cs": {
+      "span": 0
     },
     "PlayerDead.cs:103-119": {
       "sha256": "ae1d94b76fb282cd007ac3a3967f7abff2f9924ea6009a48d9541e4eed2451a2",
@@ -4507,6 +4528,9 @@
       "span": 18
     },
     "PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean": {
+      "span": 0
+    },
+    "PlayerNpcTrading.cs": {
       "span": 0
     },
     "PlayerNpcTrading.cs:18": {
@@ -6224,6 +6248,9 @@
     "UICraftingStation.cs:Craft": {
       "span": 0
     },
+    "UICraftingStation.cs:Update": {
+      "span": 0
+    },
     "UIEquipment.cs:Update": {
       "span": 0
     },
@@ -6443,6 +6470,9 @@
       "span": 0
     },
     "UIMercenaries.cs:ResurrectAll": {
+      "span": 0
+    },
+    "UIMercenaries.cs:Update": {
       "span": 0
     },
     "UINpcTrading.cs:1039-1046": {
@@ -6724,6 +6754,9 @@
       "span": 0
     },
     "Utils.cs:defensiveEquipment": {
+      "span": 0
+    },
+    "Utils.cs:getPriceResetSkillsAttributes": {
       "span": 0
     },
     "Utils.cs:getPrimalEssenceAmount": {
