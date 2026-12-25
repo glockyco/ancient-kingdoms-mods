@@ -1,37 +1,7 @@
 ## Context
 
-`ProfessionExporter.UpdateIconsFromUI()` resolves one live, valid-scene `UIProfessions` instance and reads each of its 13 named slots at `0/icon.Image.sprite`. The other slot Images are backgrounds, borders and level labels. Runtime inspection with the profession panel closed and open found the same icon sources; two same-state exports produced identical source identities, dimensions and PNG hashes. The database publishes all 13 as `profession/icon` through `visual_assets`; consumer adoption is tracked in task 2.3. The shared search index already looks up this family (`website/src/lib/entities/entity-manifest.json:198-209`; `website/src/lib/server/search/documents.ts:272-299`).
-
-The current database has thumbnails for most zones and nine `item/treasure_map` source images. The zone detail and treasure-map item detail routes do not read those kinds (`website/src/routes/zones/[id]/+page.server.ts`; `website/src/routes/items/[id]/+page.server.ts`), so their pages omit the artwork. The shared image rule and encoding decisions are in the [entity artwork design](../archive/2026-09-28-specify-entity-artwork/design.md).
-
-## Goals / Non-Goals
-
-**Goals:** Prove any profession source with real runtime evidence. Display existing zone and treasure-map art in the page where it explains the entity. Preserve readable layouts and measurable output.
-
-**Non-Goals:** Do not add an item-detail icon outside the tooltip. Do not add a generic icon to the export for missing item art. Do not alter search artwork, recipe-result links, class cards, chest tables, or gathering lists; those have existing art treatment or deliberate glyph use.
+`visual_assets` holds nine `item/treasure_map` rows. The [entity artwork design](../archive/2026-09-28-specify-entity-artwork/design.md) owns paths and encoding.
 
 ## Decisions
 
-### Verify professions in the game before changing the site
-
-Inspect the live valid-scene `UIProfessions` instance and each of the 13 slot's `0/icon.Image.sprite` values after the game reaches the world. Run `DataExporter` twice from the same game build and UI state. Compare `(domain, id, kind)`, source name, dimensions, and source-content hash. Do not rely on a compile or an empty manifest as proof of missing sprites. If the UI is not initialized, determine whether opening the profession panel exposes the sources without changing their icons. Export only that authoritative child, not a root Image or a guessed decorative sibling. A missing scene instance, slot or icon must identify the missing runtime source and fail rather than fabricate art.
-
-Use the existing `profession/icon` family and `visual_assets` pipeline. A page queries `public_path`, `width`, and `height` for its profession; do not render `professions.icon_path` as a URL. Once a verified set has entered a build, adopt it in overview cards and the corresponding existing guide header patterns. A missing icon keeps the current glyph and layout. Do not create a second icon registry for the 13 guide routes. Coordinate this adoption with `complete-profession-page-system`, which owns profession guide content but not artwork.
-
-### Add only contextual, recorded image surfaces
-
-Join `zone/thumbnail` by zone identifier in the zone detail loader and show the crop by the zone introduction. Fetch `item/treasure_map` in the item detail loader and show it in the existing treasure-location card. Both use `public_path`, `width`, and `height` from `visual_assets`; omit an image with no row. Never derive its existence from a predictable URL. The thumbnail already excludes redacted zones in `build-pipeline/src/compendium/zone_artwork.py:129-193`. A 24-of-25 zone list could also show thumbnails, but the identified need is the detail page; avoid turning a compact numeric table into an image list without a separate UX decision.
-
-### Handle missing item icons by source class, not a blanket fallback
-
-For the armor-bonus-set augments and the four `random_*` items, `icon_path` is empty and the runtime exporter records no direct sprite. The game class declarations provide no separate icon field (`server-scripts/ScriptableItem.cs:37-39`; `server-scripts/AugmentItem.cs:5-20`; `server-scripts/RandomItem.cs:3-7`). No authored icon is evidenced, so retain missing artwork and rely on the site's glyph/omission. The missing `helm_of_the_twilight` icon was a game defect that 0.10.7.2 fixed. The build publishes the icon now.
-
-### Use the existing verification gate
-
-Run two pipeline builds with the same exported and curated input. Compare manifest rows, paths, published dimensions, source hashes, and image-content hashes. Assert no surviving row lacks an owning entity or published file. Measure total image bytes before and after and review affected pages at 1440×900 and 390×844 in a real browser. If a branch adds profession art, compare both runtime exports before the builds. `reconcile` and `_assert_invariants` in `build-pipeline/src/compendium/visual_assets.py` already check owners, paths, files and colliding identifiers in each build.
-
-## Risks / Trade-offs
-
-- [Risk] Profession slots may initialize only while a panel is visible. → Observe both world entry and panel opening; record which state produces each sprite.
-- [Risk] A photo crop competes with other zone content on mobile. → Reserve intrinsic proportions and inspect the page at 390×844 before accepting the layout.
-- [Risk] Extra image files affect transfer size. → Measure final bytes; do not expand sparse lists as a side effect.
+Read `public_path`, `width` and `height` for the item in its loader. Never derive a picture's existence from a predictable URL. Show the picture in the existing treasure location card, at its recorded proportions.

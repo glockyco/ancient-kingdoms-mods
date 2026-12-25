@@ -290,7 +290,3 @@ Each step ships something visible and depends only on the steps it names:
 - Can a Rogue with a two-handed main hand weapon equip an off-hand weapon (`server-scripts/EquipmentItem.cs:130-141`)? A runtime check settles it before the planner allows or blocks it.
 - Which retention period and daily cap suit short links, once real usage is known?
 - Should Safari users who rely on the planner be pointed at adding the site as a web app, which WebKit favors for persistent storage?
-
-## Character trials
-
-[Objectives and gear](../trial-character-objectives-and-gear/design.md) consumes steps 5 and 8 at separate gates. It owns neither storage nor rule definitions. Keep step 9 dependent on the full D7 and planner work.

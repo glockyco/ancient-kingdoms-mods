@@ -6,7 +6,7 @@ Prioritize loss of function or misleading results, then repeated reading and nav
 
 ## Current guide cycle
 
-P1.1 through P3.1 have [local verification](guide-verification.md). P3.2 and P3.3 remain open. Next establish the shared character contract, recoverable store and verified planner. The [first ID and size measurements](../plan-shared-game-model/measurements.md) inform that decision.
+P1.1 through P3.1 have [local verification](guide-verification.md). P3.2 and P3.3 remain open. Next establish the shared character contract, recoverable store and verified planner. The [first ID and size measurements](../../plan-shared-game-model/measurements.md) inform that decision.
 
 Use this order for player-facing work. Earlier release numbers below are historical. Keep correctness and accessibility repairs ahead of new features. Each row owns an independently testable decision. Verify dark desktop first, then narrow and wide layouts, light mode, keyboard, touch, static output and linked destinations. Keep deployment acceptance separate.
 
@@ -29,10 +29,10 @@ Use this order for player-facing work. Earlier release numbers below are histori
 
 | Order | Change and scope | Ready when | Exit evidence |
 | --- | --- | --- | --- |
-| 0 | [Release rehearsal](../archive/2026-12-23-verify-release-candidate/tasks.md) section 1 and baseline journeys | Start now alongside failure reproduction | Record current successes and failures locally. CI orchestration tests require no game files. |
-| 1 | [Failed data loads](../archive/2026-12-23-recover-browser-data-loads/tasks.md) | Start now | Interrupt database and item-list fetches. Retain fallback content and retry without reload. No stale busy state or missing-loot ambiguity. |
-| 2 | [Mobile destination](../archive/2026-12-23-keep-map-targets-visible/tasks.md) | Independent of loader repair. Integrate both before final camera tests. | Boss, multi-node and quest links remain useful after asynchronous content settles on three phone widths. Preserve explicit camera, Back and keyboard access. |
-| 3 | [Candidate check](../archive/2026-12-23-verify-release-candidate/tasks.md) section 2 | Rehearse fixes 1 and 2 together | Preview and uploaded output share identity. No upload on injected failure. Keep later checks incremental. |
+| 0 | [Release rehearsal](../2026-12-23-verify-release-candidate/tasks.md) section 1 and baseline journeys | Start now alongside failure reproduction | Record current successes and failures locally. CI orchestration tests require no game files. |
+| 1 | [Failed data loads](../2026-12-23-recover-browser-data-loads/tasks.md) | Start now | Interrupt database and item-list fetches. Retain fallback content and retry without reload. No stale busy state or missing-loot ambiguity. |
+| 2 | [Mobile destination](../2026-12-23-keep-map-targets-visible/tasks.md) | Independent of loader repair. Integrate both before final camera tests. | Boss, multi-node and quest links remain useful after asynchronous content settles on three phone widths. Preserve explicit camera, Back and keyboard access. |
+| 3 | [Candidate check](../2026-12-23-verify-release-candidate/tasks.md) section 2 | Rehearse fixes 1 and 2 together | Preview and uploaded output share identity. No upload on injected failure. Keep later checks incremental. |
 
 Ship a proven repair independently if gate automation is still under construction. Run the same applicable checks manually and record exact inputs and results. Once the production gate lands, an unavailable or failed check blocks upload. Never publish from this plan alone.
 
@@ -40,13 +40,13 @@ Ship a proven repair independently if gate automation is still under constructio
 
 | Order | Owner | Sequencing and release test |
 | --- | --- | --- |
-| 4 | [Design system](../archive/2026-12-23-consolidate-website-design-system/tasks.md) | Keep dark first. Reuse the route matrix and permanent preview checks for focus, overflow, disclosures, static rows and popup recovery. Repeat the affected cases after the table layout change. |
-| 5 | [Selection lifetime](../archive/2026-12-23-reuse-map-selection-data/tasks.md) | Retain the single-model and late navigation tests. Warm Back traces show less work. Repeat full reloads without competing builds before making any cold-load claim, especially for Pack 100 Arrows. |
-| 6 | [Table navigation](../archive/2026-12-23-improve-reference-table-navigation/tasks.md) | Verify the stacked quality and pinned name beside level or a chosen stat with and without enhancement. Preserve shared links, stale preference recovery and the static page links. Then pilot Inventory returns. |
-| 7 | [Acquisition evidence](../explain-acquisition-evidence/tasks.md) and [known bugs](../archive/2026-12-23-add-known-bugs-page/tasks.md) | Attempt and conditional odds, source coverage, ten reports and the repeated bag test shipped in P1. Keep purchase evidence open until a matching natural merchant offers the pack. Preserve uncertainty in the meantime. |
-| 8 | [Profession links](../archive/2026-12-23-link-entities-to-profession-pages/tasks.md) and [list map links](../archive/2026-12-23-add-map-links-to-list-pages/tasks.md) | Verified all recipe outputs and 49 overview pages. Keep the desktop width and mobile return journeys in preview. |
-| 9 | [Zoom controls](../archive/2026-12-23-add-map-zoom-controls/tasks.md) and [error pages](../archive/2026-12-23-add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
-| 10 | [Unique titles](../archive/2026-12-23-distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
+| 4 | [Design system](../2026-12-23-consolidate-website-design-system/tasks.md) | Keep dark first. Reuse the route matrix and permanent preview checks for focus, overflow, disclosures, static rows and popup recovery. Repeat the affected cases after the table layout change. |
+| 5 | [Selection lifetime](../2026-12-23-reuse-map-selection-data/tasks.md) | Retain the single-model and late navigation tests. Warm Back traces show less work. Repeat full reloads without competing builds before making any cold-load claim, especially for Pack 100 Arrows. |
+| 6 | [Table navigation](../2026-12-23-improve-reference-table-navigation/tasks.md) | Verify the stacked quality and pinned name beside level or a chosen stat with and without enhancement. Preserve shared links, stale preference recovery and the static page links. Then pilot Inventory returns. |
+| 7 | [Acquisition evidence](../2026-12-25-explain-acquisition-evidence/tasks.md) and [known bugs](../2026-12-23-add-known-bugs-page/tasks.md) | Attempt and conditional odds, source coverage, ten reports and the repeated bag test shipped in P1. Keep purchase evidence open until a matching natural merchant offers the pack. Preserve uncertainty in the meantime. |
+| 8 | [Profession links](../2026-12-23-link-entities-to-profession-pages/tasks.md) and [list map links](../2026-12-23-add-map-links-to-list-pages/tasks.md) | Verified all recipe outputs and 49 overview pages. Keep the desktop width and mobile return journeys in preview. |
+| 9 | [Zoom controls](../2026-12-23-add-map-zoom-controls/tasks.md) and [error pages](../2026-12-23-add-site-error-page/tasks.md) | Camera, drawer and local HTTP checks passed. Verify the custom-domain response after an authorized deployment. |
+| 10 | [Unique titles](../2026-12-23-distinguish-detail-page-titles/tasks.md) | The Worker build checks home and static titles against the sitemap. Recheck class and caster context when English names change. |
 
 P1 shipped on 21 December 2026. See the [release record](tasks.md) for production checks. Keep the Wandering Merchant purchase unverified until a natural offer permits a separate transaction test. Preserve the observed build separately from the review date on future game updates.
 
@@ -58,8 +58,8 @@ The profession guides are implemented locally. The following usability queue tak
 
 | Priority | Next outcome | Acceptance example |
 | --- | --- | --- |
-| P1.1 | [Responsive item details](../archive/2026-12-23-improve-entity-reading/tasks.md) and shared relationship rows | Find and map Bellflower without sideways scrolling. Preserve dense comparisons and source evidence. |
-| P1.2 | [Profession spacing and width](../archive/2026-12-23-improve-entity-reading/tasks.md) | Fishing timing and Herbalism steps use the available width with consistent section gaps across all guides. |
+| P1.1 | [Responsive item details](../2026-12-23-improve-entity-reading/tasks.md) and shared relationship rows | Find and map Bellflower without sideways scrolling. Preserve dense comparisons and source evidence. |
+| P1.2 | [Profession spacing and width](../2026-12-23-improve-entity-reading/tasks.md) | Fishing timing and Herbalism steps use the available width with consistent section gaps across all guides. |
 | P1.3 | Zone overview and navigation | Reach Twilight Forest resources directly. Show complete names, zone preview, connections and sortable encounter lists. |
 | P1.4 | Monster encounters | Jump to Valaark mechanics, loot or spawns from the summary. Identify stats without hover. |
 | P2 | Shared headers and navigation, then mechanics, classes and mercenaries, NPCs, quests, skills and recipes, then home | Apply proven patterns per domain. Lead Experience with an interactive answer and disclose formulas. Resolve mobile wordmark truncation and repeated version text. |
@@ -71,14 +71,14 @@ Continue technical work in the table below alongside the relevant domain. Before
 
 | Owner | Dependency and decision |
 | --- | --- |
-| [Map registry](../archive/2026-12-23-complete-map-registry-ownership/tasks.md) | Shipped in #178. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
-| [Altar and relation reads](../archive/2026-12-23-share-altar-and-relation-reads/tasks.md) | Shipped in #178. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
-| [Professions](../archive/2026-12-23-complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
-| [Storage audit](../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
-| [Headers](../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
-| [Structured data](../add-entity-structured-data/tasks.md) | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
-| [Artwork](../complete-entity-artwork-pipeline/tasks.md) | Resume from completed evidence checks. Preserve verified art and confirm runtime availability before expanding coverage. |
-| [Social images](../add-per-entity-og-images/tasks.md) | After identity and artwork settle. Measure complete build cost, asset count and deployment limits before enabling. |
+| [Map registry](../2026-12-23-complete-map-registry-ownership/tasks.md) | Shipped in #178. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
+| [Altar and relation reads](../2026-12-23-share-altar-and-relation-reads/tasks.md) | Shipped in #178. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
+| [Professions](../2026-12-23-complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
+| [Storage audit](../../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
+| [Headers](../../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
+| Structured data | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
+| [Artwork](../../complete-entity-artwork-pipeline/tasks.md) | Resume from completed evidence checks. Preserve verified art and confirm runtime availability before expanding coverage. |
+| Social images | After identity and artwork settle. Measure complete build cost, asset count and deployment limits before enabling. |
 
 ### Remaining shared reads
 
@@ -95,9 +95,9 @@ Use the same database with both executors. Compare complete page payloads and re
 
 ## P3 · Player planning and travel
 
-[Shared game model](../plan-shared-game-model/design.md#order-of-work) owns the dependency order. Work on stable IDs, encoded-size measurements and the character contract can start independently of D7. [Objective and gear trials](../trial-character-objectives-and-gear/tasks.md) start separately after the character store and planner respectively. Keep the saved objective outside the quest chain layout. Gate trip-grouped acquisition on D7 and planner acceptance. Treat the Afallon coverage pattern, Bloodline validation, Erenshor per-character objectives and Idle Raiders preview and undo as design references. Validate local game behavior independently.
+[Shared game model](../../plan-shared-game-model/design.md#order-of-work) owns the dependency order. Work on stable IDs, encoded-size measurements and the character contract can start independently of D7. Objective and gear trials start separately after the character store and planner respectively. Keep the saved objective outside the quest chain layout. Gate trip-grouped acquisition on D7 and planner acceptance. Treat the Afallon coverage pattern, Bloodline validation, Erenshor per-character objectives and Idle Raiders preview and undo as design references. Validate local game behavior independently.
 
-[Wayfinding](../add-map-wayfinding/tasks.md) may research directed movement in parallel. Do not start routing implementation until its evidence gate passes. Retain unknown connectivity instead of inferring walkability from zone membership.
+Wayfinding may research directed movement in parallel. Do not start routing implementation until its evidence gate passes. Retain unknown connectivity instead of inferring walkability from zone membership.
 
 ## Release evidence
 
@@ -108,6 +108,6 @@ Use the same database with both executors. Compare complete page payloads and re
 
 ## Current queue after #181
 
-[Finish player journeys](../archive/2026-12-23-finish-player-journeys/tasks.md) owns the follow-up to 22c76ad1. Fix standing and merchant access first, then Back navigation, crafting continuity, search, farm and quest comparison, table and entity presentation. Pull the mechanics guide work into this cycle. Twilight Forest already has searchable offers. Extend the pilot instead of rebuilding it.
+[Finish player journeys](../2026-12-23-finish-player-journeys/tasks.md) owns the follow-up to 22c76ad1. Fix standing and merchant access first, then Back navigation, crafting continuity, search, farm and quest comparison, table and entity presentation. Pull the mechanics guide work into this cycle. Twilight Forest already has searchable offers. Extend the pilot instead of rebuilding it.
 
 Next evaluate static same-slot comparisons and reputation goals. Keep character-aware swaps and target damage behind the shared model, and travel optimization behind the wayfinding evidence decision. Retain the prior data migration and release obligations.

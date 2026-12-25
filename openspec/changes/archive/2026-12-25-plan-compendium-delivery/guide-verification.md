@@ -1,6 +1,6 @@
 # Guide verification for game 0.10.8.0
 
-Local candidate 7bd465a5 on feat/profession-guides. The [planning measurements](../plan-shared-game-model/measurements.md) identify the database. Publication and live game acceptance remain separate.
+Local candidate 7bd465a5 on feat/profession-guides. The [planning measurements](../../plan-shared-game-model/measurements.md) identify the database. Publication and live game acceptance remain separate.
 
 ## Gathering and crafting
 

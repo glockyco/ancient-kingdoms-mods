@@ -2,7 +2,7 @@
 
 - [x] 1.1 Reproduce the pack conflict across tooltip, contents, recipe and actual delivery on a scratch character. Check all pack records on the candidate and record build, method and outcome. Keep unresolved behavior explicitly unverified.
 - [x] 1.2 Recompute missing sources from rendered public semantics. Reconcile all ten reviewed examples with canonical methods and record evidence per disposition.
-- [ ] 1.3 Verify a purchase separately when a Wandering Merchant actually offers the pack. Record quantity, price paid, inventory delta and whether a pack remains. Keep the vendor result explicitly unverified until then.
+- 1.3 Verify a purchase separately when a Wandering Merchant actually offers the pack. Record quantity, price paid, inventory delta and whether a pack remains. Keep the vendor result explicitly unverified until then. Not done: no matching merchant appeared. The site keeps the vendor result marked as unverified.
 - [x] 1.4 Reconcile class eligibility and reachability for the six empty class strings before implying that players can open those packs. Distinguish item inspection from a carried source. Check the original game UI and inventory command before classifying a player-facing defect.
 - [x] 1.5 Present the arrow discrepancy beside item and recipe quantities. Preserve the quoted text and link both surfaces to a single dated observation. Test the item, recipe, arrow sources and map popup for conflicting or overbroad claims.
 
