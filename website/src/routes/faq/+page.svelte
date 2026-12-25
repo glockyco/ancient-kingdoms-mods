@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import SceneBanner from "#lib/components/SceneBanner.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import { FAQ } from "#lib/data/faq.ts";
 
@@ -35,17 +36,12 @@
         aria-labelledby="{topic.id}-title"
         class="scroll-mt-24 overflow-hidden rounded-xl border bg-card"
       >
-        <div class="banner">
-          <img
-            src={data.pictures[topic.scene].src}
-            alt=""
-            width="1280"
-            height="720"
-            class="scene"
-            style:object-position="50% {topic.sceneY}%"
-          />
-          <h2 id="{topic.id}-title">{topic.title}</h2>
-        </div>
+        <SceneBanner
+          id="{topic.id}-title"
+          title={topic.title}
+          scene={data.pictures[topic.scene].src}
+          sceneY={topic.sceneY}
+        />
         <div class="divide-y">
           {#each topic.entries as entry (entry.id)}
             <details id={entry.id} class="group scroll-mt-24">
@@ -87,49 +83,3 @@
     {/each}
   </div>
 </div>
-
-<style>
-  /* The title stays on a dark edge of the scene in both themes. */
-  .banner {
-    position: relative;
-    height: 8rem;
-    overflow: hidden;
-    background: #05070f;
-    border-bottom: 1px solid var(--border);
-  }
-  .scene {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 78%;
-    height: 100%;
-    object-fit: cover;
-    mask-image: linear-gradient(90deg, transparent, #000 55%);
-  }
-  .banner::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 0;
-    background: linear-gradient(transparent, rgb(5 7 15 / 0.7));
-  }
-  .banner h2 {
-    position: absolute;
-    z-index: 1;
-    bottom: 0.9rem;
-    left: 1.25rem;
-    color: #fff;
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-shadow: 0 2px 6px rgb(0 0 0 / 0.8);
-  }
-  @media (max-width: 40rem) {
-    .banner {
-      height: 6rem;
-    }
-    .banner h2 {
-      left: 1rem;
-      font-size: 1.25rem;
-    }
-  }
-</style>

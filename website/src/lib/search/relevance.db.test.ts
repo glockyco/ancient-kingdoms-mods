@@ -579,6 +579,7 @@ test.each([
   ["reset skills", "reset"],
   ["merc potions", "mercenary-potions"],
   ["haste cap", "haste"],
+  ["where next after krom razz", "next-dungeon"],
 ])("%s finds its answer in the FAQ", (query, id) => {
   expect(search(query, "palette", 3).map((doc) => doc.href)).toContain(
     `/faq#${id}`,

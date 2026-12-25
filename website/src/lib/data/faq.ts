@@ -357,6 +357,18 @@ export const FAQ: readonly FaqTopic[] = [
     sceneY: 40,
     entries: [
       {
+        id: "next-dungeon",
+        image: "monster/king_thrym/portrait",
+        question: "I finished this dungeon. Where do I go next?",
+        answer:
+          "After level 50, most players go through Krom Razz, Sunken Temple, the world bosses, the Vault of the Vanished with Winterforge, Molten Sanctuary, the Temple of Valaark and Old Valorath, in that order. The guide has the usual veteran level and the keys for each.",
+        links: [
+          { href: "/guides/where-to-go-next", label: "Where to Go Next" },
+        ],
+        terms:
+          "progression next boss gear up level 50 veteran vet endgame lost",
+      },
+      {
         // Source: server-scripts/Utils.cs:getPriceResetSkillsAttributes; Player.cs:UserCode_CmdResetAttributes — class skills and attributes share a price by level, and veteran skills need gold and a Token of Redemption.
         id: "reset",
         image: "item/token_of_redemption/icon",

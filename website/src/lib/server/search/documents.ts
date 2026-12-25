@@ -643,6 +643,11 @@ function pageDocs(db: Database.Database): IndexedDoc[] {
         content: entry.answer,
       })),
     ),
+    page(
+      "Where to Go Next",
+      "/guides/where-to-go-next",
+      "progression guide order dungeon boss vet veteran level gear up endgame level 50 wf vov ms tov ov krom sunken",
+    ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),
   );
