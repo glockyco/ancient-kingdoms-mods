@@ -28,7 +28,8 @@ public sealed class LoaderPackageTests : IDisposable
         var header = new byte[48];
         Encoding.ASCII.GetBytes("6000.7.0f1\0").CopyTo(header, 20);
         Write(_game, "ancientkingdoms_Data/globalgamemanagers", header);
-        Write(_game, "MelonLoader/net6/MelonLoader.dll", Assembly("MelonLoader", new Version(0, 7, 3, 0)));
+        Write(_game, "MelonLoader/net6/MelonLoader.dll", MelonLoader(new Version(0, 7, 5, 0)));
+        Write(_game, "MelonLoader/Dependencies/dotnet/host/fxr/6.0.36/hostfxr.dll", "runtime");
         Write(_game, "MelonLoader/net35/MelonLoader.dll", "net35");
         Write(_game, "MelonLoader/net472/MelonLoader.dll", "net472");
         Write(_game, "MelonLoader/Documentation/LICENSE.md", "licence");
@@ -65,10 +66,29 @@ public sealed class LoaderPackageTests : IDisposable
         File.WriteAllBytes(path, bytes);
     }
 
-    private static byte[] Assembly(string name, Version version)
+    // A MelonLoader.dll with the two internals the start-up checks change.
+    private static byte[] MelonLoader(Version version, bool internals = true)
     {
-        var builder = new PersistedAssemblyBuilder(new AssemblyName(name) { Version = version }, typeof(object).Assembly);
-        builder.DefineDynamicModule(name);
+        var builder = new PersistedAssemblyBuilder(new AssemblyName("MelonLoader") { Version = version }, typeof(object).Assembly);
+        var module = builder.DefineDynamicModule("MelonLoader");
+        if (internals)
+        {
+            var core = module.DefineType("MelonLoader.Core");
+            core.DefineField("_success", typeof(bool), FieldAttributes.Private | FieldAttributes.Static);
+            core.CreateType();
+            var config = module.DefineType("MelonLoader.LoaderConfig", TypeAttributes.Public);
+            var engine = config.DefineNestedType("UnityEngineConfig", TypeAttributes.NestedPublic);
+            var offline = engine.DefineProperty("ForceOfflineGeneration", PropertyAttributes.None, typeof(bool), null);
+            var getter = engine.DefineMethod("get_ForceOfflineGeneration", MethodAttributes.Public, typeof(bool), Type.EmptyTypes);
+            getter.GetILGenerator().Emit(OpCodes.Ldc_I4_0);
+            getter.GetILGenerator().Emit(OpCodes.Ret);
+            var setter = engine.DefineMethod("set_ForceOfflineGeneration", MethodAttributes.Assembly, null, new[] { typeof(bool) });
+            setter.GetILGenerator().Emit(OpCodes.Ret);
+            offline.SetGetMethod(getter);
+            offline.SetSetMethod(setter);
+            config.CreateType();
+            engine.CreateType();
+        }
         using var stream = new MemoryStream();
         builder.Save(stream);
         return stream.ToArray();
@@ -91,6 +111,7 @@ public sealed class LoaderPackageTests : IDisposable
         {
             "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg",
             "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Cpp2IL/Cpp2IL.exe",
+            "MelonLoader/Dependencies/dotnet/host/fxr/6.0.36/hostfxr.dll",
             "MelonLoader/Documentation/LICENSE.md",
             "MelonLoader/PocketCompendium/PocketCompendium.UpdateCore.dll",
             "MelonLoader/PocketCompendium/loader.json",
@@ -132,9 +153,27 @@ public sealed class LoaderPackageTests : IDisposable
     [Fact]
     public void Another_melonloader_is_refused()
     {
-        Write(_game, "MelonLoader/net6/MelonLoader.dll", Assembly("MelonLoader", new Version(0, 7, 4, 0)));
+        Write(_game, "MelonLoader/net6/MelonLoader.dll", MelonLoader(new Version(0, 7, 4, 0)));
 
         Assert.Throws<InvalidDataException>(() => LoaderPackage.Build(Inputs, _output));
+    }
+
+    [Fact]
+    public void A_melonloader_without_the_internals_is_refused()
+    {
+        Write(_game, "MelonLoader/net6/MelonLoader.dll", MelonLoader(new Version(0, 7, 5, 0), internals: false));
+
+        var refusal = Assert.Throws<InvalidDataException>(() => LoaderPackage.Build(Inputs, _output));
+        Assert.Contains("internals", refusal.Message);
+    }
+
+    [Fact]
+    public void An_install_without_a_dotnet_runtime_is_refused()
+    {
+        File.Delete(Path.Combine(_game, "MelonLoader/Dependencies/dotnet/host/fxr/6.0.36/hostfxr.dll"));
+
+        var refusal = Assert.Throws<InvalidDataException>(() => LoaderPackage.Build(Inputs, _output));
+        Assert.Contains(".NET runtime", refusal.Message);
     }
 
     [Fact]
