@@ -827,42 +827,6 @@ async function chestItemSources(
 export async function getMonsterSources(db: Database.Database, itemId: string) {
   return (await getItemSources(db, itemId)).monsters;
 }
-export async function getVendorSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).vendors;
-}
 export async function getQuestSources(db: Database.Database, itemId: string) {
   return (await getItemSources(db, itemId)).quests;
-}
-export async function getAltarSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).altars;
-}
-export async function getRecipeSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).recipes;
-}
-export async function getGatherSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).gathers;
-}
-export async function getChestSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).chests;
-}
-export async function getPackSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).packs;
-}
-export async function getRandomSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).randoms;
-}
-export async function getMergeSources(db: Database.Database, itemId: string) {
-  return (await getItemSources(db, itemId)).merges;
-}
-export async function getTreasureMapSources(
-  db: Database.Database,
-  itemId: string,
-) {
-  return (await getItemSources(db, itemId)).treasureMaps;
-}
-export async function getChestItemSources(
-  db: Database.Database,
-  itemId: string,
-) {
-  return (await getItemSources(db, itemId)).chestItems;
 }

@@ -104,25 +104,3 @@ export interface Chest {
   visual_width: number | null;
   visual_height: number | null;
 }
-
-/**
- * Combined detail data - either a resource or a chest
- */
-export type GatherItemDetail =
-  | {
-      type: "resource";
-      resource: GatheringResource;
-      drops: GatheringResourceDrop[];
-      spawns: GatheringResourceSpawn[];
-    }
-  | {
-      type: "chest";
-      chest: Chest;
-    };
-
-/**
- * Data structure returned by the gather item detail page load function
- */
-export interface GatherItemDetailPageData {
-  gatherItem: GatherItemDetail;
-}

@@ -217,9 +217,6 @@ export function createSemanticHasher() {
   }
   return digest;
 }
-export function hashRow(value) {
-  return createSemanticHasher()(value);
-}
 function validateGenerated(generated) {
   if (
     typeof generated !== "string" ||

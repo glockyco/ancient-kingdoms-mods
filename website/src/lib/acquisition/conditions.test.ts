@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   combine,
-  describeRequirement,
   evaluateRequirement,
   predicate,
   skillLearningAtRank,
 } from "./conditions";
-import { evaluateAllCarriedBatch, professionAttempt } from "./rules";
+import { professionAttempt } from "./rules";
 import type {
   RequirementExpression,
   RequirementFacts,
@@ -341,12 +340,6 @@ describe("season conditions", () => {
   it("is unknown without a current time", () => {
     expect(evaluateRequirement(season("halloween"), {}).status).toBe("unknown");
   });
-
-  it("names the season and its dates", () => {
-    expect(describeRequirement(season("christmas"))[0].text).toBe(
-      "During the Winter Festival, December 19 - January 6",
-    );
-  });
 });
 
 describe("learning and quantities", () => {
@@ -391,16 +384,6 @@ describe("learning and quantities", () => {
         1,
       ),
     ).toThrow(RangeError);
-  });
-  it("preserves all-carried batch knowledge without inventing an exact amount", () => {
-    expect(evaluateAllCarriedBatch(3, true)).toEqual({
-      runes: { kind: "exact", value: 3 },
-      gold: { kind: "exact", value: 225 },
-    });
-    expect(evaluateAllCarriedBatch(3, false)).toEqual({
-      runes: { kind: "range", min: 3, max: null },
-      gold: { kind: "range", min: 225, max: null },
-    });
   });
 });
 
@@ -462,6 +445,18 @@ describe("profession attempt floors", () => {
       expect(professionAttempt(profession, 4, 0.1, null).qualified).toBe(true);
     },
   );
+  it("does not assume a missing tool", () => {
+    expect(professionAttempt("fishing", 4, 0, null)).toEqual({
+      raw: 0,
+      qualified: false,
+      displayed: 0,
+    });
+    expect(professionAttempt("fishing", 4, 0.4, 0)).toEqual({
+      raw: 0.2,
+      qualified: true,
+      displayed: 0.2,
+    });
+  });
   it("qualifies cooking before treating a non-food result as certain", () => {
     expect(professionAttempt("cooking", 4, 0.1, null, false).displayed).toBe(1);
     expect(

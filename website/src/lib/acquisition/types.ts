@@ -551,13 +551,6 @@ export interface RequirementResult {
   readonly children: readonly RequirementResult[];
   readonly evidence: readonly string[];
 }
-export interface RequirementDescription {
-  readonly phase: Phase;
-  readonly subject: Subject;
-  readonly enforcement: RequirementRoot["enforcement"];
-  readonly text: string;
-  readonly expression: RequirementExpression;
-}
 export type EvaluatedQuantity =
   | { kind: "exact"; value: number }
   | { kind: "range"; min: number; max: number | null }
@@ -753,32 +746,6 @@ export interface SkillLearningDefinition {
   readonly maxRank: number;
   readonly levelRequirement: { base_value: number; bonus_per_level: number };
   readonly skillPointCost: { base_value: number; bonus_per_level: number };
-}
-export interface AcquisitionTree {
-  readonly itemId: string;
-  readonly amount: number;
-  readonly names: Readonly<Record<string, string>>;
-  readonly sources: ItemSourceView;
-  readonly branches: readonly AcquisitionBranch[];
-  readonly reason?: "depth_limit" | "node_limit" | "cycle";
-  readonly inspectionLink: string;
-}
-export interface AcquisitionBranch {
-  readonly method: MethodView;
-  readonly requestedAmount: number;
-  readonly yieldedAmount: EvaluatedQuantity;
-  readonly batches: number | null;
-  readonly repeatability: Repeatability;
-  readonly requiredExecutions: number | null;
-  readonly plannedExecutions: number | null;
-  readonly uncoveredAmount: number | null;
-  readonly availability: "not_evaluated";
-  readonly ingredients: readonly {
-    readonly input: InputRow;
-    readonly amount: EvaluatedQuantity;
-    readonly acquisition: AcquisitionTree | null;
-  }[];
-  readonly reason?: "cycle";
 }
 export type FingerprintSelection =
   | { kind: "items"; itemIds: readonly string[] }

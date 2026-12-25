@@ -215,7 +215,6 @@ describe("accessible viewport markers", () => {
       isNotable: false,
       renewalDungeonName: null,
       renewalDungeonZoneId: null,
-      isWorldBossReset: false,
       isPatrolling: false,
       patrolWaypoints: null,
       moveDistance: 0,

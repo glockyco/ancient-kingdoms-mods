@@ -121,20 +121,6 @@ export function getActiveQuestFlags(quest: {
 }
 
 /**
- * Get flag config by key.
- */
-export function getQuestFlagConfig(key: string): QuestFlagConfig | undefined {
-  return QUEST_FLAG_CONFIG.find((config) => config.key === key);
-}
-
-/**
- * Get flag label by key.
- */
-export function getQuestFlagLabel(key: string): string {
-  return getQuestFlagConfig(key)?.label ?? key;
-}
-
-/**
  * Replace class rewards that every class receives with one shared reward. A
  * quest that gives each class the same item is giving that item to anyone,
  * so listing it once per class only repeats it.

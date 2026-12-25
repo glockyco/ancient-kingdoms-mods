@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   ALCHEMY_SUCCESS_FLOOR,
-  alchemySkillGainChancePercent,
   alchemySkillGainRange,
   alchemySuccessPercent,
   isAlchemyCraftable,
@@ -88,14 +87,6 @@ describe("isAlchemyEffortless (strict > thresholds)", () => {
   test("level 3+ is never effortless", () => {
     expect(isAlchemyEffortless(3, 100)).toBe(false);
     expect(isAlchemyEffortless(4, 100)).toBe(false);
-  });
-});
-
-describe("alchemySkillGainChancePercent", () => {
-  test("follows the quadratic curve below the cap and stops at mastery", () => {
-    expect(alchemySkillGainChancePercent(0)).toBeCloseTo(95, 5);
-    expect(alchemySkillGainChancePercent(100)).toBe(0);
-    expect(alchemySkillGainChancePercent(50)).toBeCloseTo(80, 5);
   });
 });
 

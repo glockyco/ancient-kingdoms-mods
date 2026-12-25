@@ -1,35 +1,45 @@
 import Database from "better-sqlite3";
 import { describe, expect, test } from "vitest";
 import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
-import { buildObtainabilityTree, getRecipeMaterials } from "./obtainability";
+import { buildObtainabilityTree, getRecipeDefinitions } from "./obtainability";
 
-describe("recipe material reader", () => {
-  test("returns named materials in stable item-name order", async () => {
+describe("recipe definitions", () => {
+  test("list named materials in stable item-name order", async () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
+    const materials = async (recipeId: string) =>
+      (await getRecipeDefinitions(db, [recipeId])).map((definition) =>
+        definition.materials.map(({ item_id, item_name, amount }) => ({
+          item_id,
+          item_name,
+          amount,
+        })),
+      );
     try {
-      expect(
-        await getRecipeMaterials(db, "cold_resistance_potion", "alchemy"),
-      ).toEqual([
-        { item_id: "frostheart", item_name: "Frostheart", amount: 2 },
-        { item_id: "mossback_perch", item_name: "Mossback Perch", amount: 1 },
+      expect(await materials("cold_resistance_potion")).toEqual([
+        [
+          { item_id: "frostheart", item_name: "Frostheart", amount: 2 },
+          { item_id: "mossback_perch", item_name: "Mossback Perch", amount: 1 },
+        ],
       ]);
-      expect(await getRecipeMaterials(db, "advisor_robe", "crafting")).toEqual([
-        {
-          item_id: "advisor_robe_mold",
-          item_name: "Advisor Robe Mold",
-          amount: 1,
-        },
-        { item_id: "icevril_ore", item_name: "Icevril Ore", amount: 5 },
+      expect(await materials("advisor_robe")).toEqual([
+        [
+          {
+            item_id: "advisor_robe_mold",
+            item_name: "Advisor Robe Mold",
+            amount: 1,
+          },
+          { item_id: "icevril_ore", item_name: "Icevril Ore", amount: 5 },
+        ],
       ]);
-      expect(
-        await getRecipeMaterials(db, "fire_nova_scroll", "scribing"),
-      ).toEqual([
-        { item_id: "rune_of_blood", item_name: "Rune of Blood", amount: 1 },
-        {
-          item_id: "words_of_destruction",
-          item_name: "Words of Destruction",
-          amount: 1,
-        },
+      expect(await materials("fire_nova_scroll")).toEqual([
+        [
+          { item_id: "rune_of_blood", item_name: "Rune of Blood", amount: 1 },
+          {
+            item_id: "words_of_destruction",
+            item_name: "Words of Destruction",
+            amount: 1,
+          },
+        ],
       ]);
     } finally {
       db.close();

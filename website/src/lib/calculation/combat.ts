@@ -782,11 +782,6 @@ export function lifetapCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — the follow-up's complete damage is multiplied by 100% + 20% per buff rank, rounded; the buff adds no flat Damage.
-export function wildStrikeDamage(damage: number, rank: number) {
-  return iround(multiplyF32(damage, addF32(1, multiplyF32(rank, 0.2))));
-}
-
 // Source: server-scripts/Combat.cs:DealDamageAt,GenerateRageOnHit — parry requires remaining positive health damage, rage on being hit returns zero for non-positive damage.
 export function parryDamage(damage: number) {
   return damage > 0 ? clamp(iround(multiplyF32(damage, 0.5)), 1, 5000) : 0;

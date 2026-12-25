@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   altarVeteranLevelBonus,
-  altarRewardTier,
   formatAltarRequirement,
   type AltarRewardTier,
 } from "./altar";
@@ -23,33 +22,6 @@ const thresholds = {
   epic_reward_threshold: 50,
   legendary_reward_threshold: 150,
 };
-
-describe("altarRewardTier", () => {
-  test.each<[number, number, AltarRewardTier]>([
-    [39, 0, "common"],
-    [40, 0, "magic"],
-    [49, 0, "magic"],
-    [50, 0, "epic"],
-    [50, 99, "epic"],
-    [50, 100, "legendary"],
-  ])("level %i with %i veteran points receives %s", (level, veteran, tier) => {
-    expect(altarRewardTier(level, veteran, thresholds)).toBe(tier);
-  });
-
-  test("uses exported thresholds rather than fixed tiers", () => {
-    const changed = {
-      magic_reward_threshold: 20,
-      epic_reward_threshold: 70,
-      legendary_reward_threshold: 90,
-    };
-    expect(altarRewardTier(19, 0, changed)).toBe("common");
-    expect(altarRewardTier(20, 0, changed)).toBe("magic");
-    expect(altarRewardTier(50, 19, changed)).toBe("magic");
-    expect(altarRewardTier(50, 20, changed)).toBe("epic");
-    expect(altarRewardTier(50, 39, changed)).toBe("epic");
-    expect(altarRewardTier(50, 40, changed)).toBe("legendary");
-  });
-});
 
 describe("formatAltarRequirement", () => {
   test.each<[AltarRewardTier, string]>([
@@ -96,7 +68,11 @@ describe("formatAltarRequirement", () => {
 
   test("missing fields fail with their names", () => {
     expect(() =>
-      altarRewardTier(40, 0, { ...thresholds, magic_reward_threshold: null }),
+      formatAltarRequirement(
+        "magic",
+        { ...thresholds, magic_reward_threshold: null },
+        50,
+      ),
     ).toThrow("magic_reward_threshold");
     expect(() =>
       formatAltarRequirement(

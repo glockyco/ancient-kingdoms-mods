@@ -20,7 +20,6 @@ import {
   projectMonsterLoot,
   projectProviderMethods,
 } from "./projections";
-import { expandAcquisition } from "./expand";
 import { publicAcquisitionFingerprint } from "./fingerprint";
 import { evaluateRequirement } from "./conditions";
 import { BASELINE_ASSUMPTIONS, calculateMethodProbabilities } from "./rules";
@@ -600,16 +599,6 @@ describe("market lots", () => {
         (probability * (3 + 4 + 5 + 5 + 5)) / 5,
         12,
       );
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "iron",
-        amount: 1,
-        maxDepth: 0,
-        maxNodes: 1,
-      });
-      expect(
-        tree.branches.find((branch) => branch.method.kind === "market")
-          ?.ingredients[0]?.amount,
-      ).toEqual({ kind: "range", min: 68, max: 270 });
       const fingerprint = publicAcquisitionFingerprint(model, request);
       f.db
         .prepare(
@@ -1059,190 +1048,8 @@ describe("canonical source, inspection and provider behavior", () => {
   });
 });
 
-describe("bounded complete alternatives and lifecycle planning", () => {
-  it("expands only the requested recipe alternatives and retains unrooted variants and ingredient sources", async () => {
-    const f = fixture();
-    try {
-      addCreation(f);
-      f.db
-        .prepare("UPDATE acquisition_methods SET rooted=0 WHERE id='recipe-b'")
-        .run();
-      f.cost("result-reuse-cost", "recipe-a", [["arrows", 1]]);
-      for (const id of ["iron-vendor-a", "iron-vendor-b"]) {
-        f.method(id, "vendor");
-        f.insert("acquisition_vendor_details", {
-          id,
-          npc_id: "merchant",
-          offered_item_id: "iron",
-          season: null,
-        });
-        f.insert("acquisition_providers_npcs", {
-          id: `${id}-provider`,
-          method_id: id,
-          npc_id: "merchant",
-        });
-        f.output(`${id}-output`, id, "iron");
-      }
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "arrows",
-        amount: 26,
-        rootRecipeMethodIds: ["recipe-a", "recipe-b"],
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      expect(tree.branches.map((branch) => branch.method.methodId)).toEqual([
-        "recipe-a",
-        "recipe-b",
-      ]);
-      const first = tree.branches[0];
-      expect(first).toMatchObject({
-        plannedExecutions: 2,
-        yieldedAmount: { kind: "exact", value: 50 },
-      });
-      const iron = first.ingredients.find(
-        (ingredient) => ingredient.input.item_id === "iron",
-      )!;
-      expect(iron.amount).toEqual({ kind: "exact", value: 4 });
-      expect(
-        iron.acquisition?.branches.map((branch) => branch.method.methodId),
-      ).toEqual(["iron-vendor-a", "iron-vendor-b"]);
-      expect(
-        first.ingredients
-          .find((ingredient) => ingredient.input.item_id === "arrows")
-          ?.acquisition?.branches.some(
-            (branch) => branch.method.methodId === "vendor",
-          ),
-      ).toBe(true);
-      expect(first.method.providers.map((provider) => provider.ref.id)).toEqual(
-        ["station-a"],
-      );
-      expect(first.method.homeProviders).toHaveLength(2);
-      expect(tree.branches[1]).toMatchObject({
-        plannedExecutions: 3,
-        ingredients: [{ amount: { kind: "exact", value: 9 } }],
-      });
-      const selected = await expandAcquisition(f.execute, {
-        itemId: "arrows",
-        amount: 26,
-        rootRecipeMethodIds: ["recipe-b"],
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      expect(selected.branches.map((branch) => branch.method.methodId)).toEqual(
-        ["recipe-b"],
-      );
-      expect(selected.branches[0]).toMatchObject({
-        plannedExecutions: 3,
-        yieldedAmount: { kind: "exact", value: 30 },
-        ingredients: [{ amount: { kind: "exact", value: 9 } }],
-      });
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("plans immediate-content pack recipes from declared yield without inventing a carried-pack source", async () => {
-    const f = fixture();
-    try {
-      f.insert("crafting_recipes", {
-        id: "pack-recipe",
-        result_item_id: "pack",
-      });
-      f.method("pack-recipe-method", "recipe", "crafting");
-      f.insert("acquisition_recipe_details", {
-        id: "pack-recipe-method",
-        crafting_recipe_id: "pack-recipe",
-        declared_result_item_id: "pack",
-        result_amount: 2,
-        tier: 0,
-        display_kind: "crafting",
-      });
-      f.output("pack-recipe-output", "pack-recipe-method", "arrows", 50);
-      f.cost("pack-recipe-cost", "pack-recipe-method", [
-        ["iron", 2],
-        ["copper", 1],
-      ]);
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "pack",
-        amount: 3,
-        rootRecipeMethodIds: ["pack-recipe-method"],
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      expect(tree.sources.hasKnownSource).toBe(false);
-      expect(tree.branches).toHaveLength(1);
-      expect(tree.branches[0]).toMatchObject({
-        plannedExecutions: 2,
-        yieldedAmount: { kind: "exact", value: 4 },
-        ingredients: [
-          {
-            input: { item_id: "iron" },
-            amount: { kind: "exact", value: 4 },
-            acquisition: { itemId: "iron" },
-          },
-          {
-            input: { item_id: "copper" },
-            amount: { kind: "exact", value: 2 },
-            acquisition: { itemId: "copper" },
-          },
-        ],
-      });
-      const ordinary = await expandAcquisition(f.execute, {
-        itemId: "pack",
-        amount: 3,
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      expect(ordinary.branches).toEqual([]);
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("keeps unknown cooking success per attempt in item and recipe-root expansion", async () => {
-    const f = fixture();
-    try {
-      f.db
-        .prepare(
-          "UPDATE acquisition_methods SET rule_id='cooking' WHERE id='recipe-a'",
-        )
-        .run();
-      f.db
-        .prepare(
-          "UPDATE acquisition_recipe_details SET display_kind='cooking',tier=1 WHERE id='recipe-a'",
-        )
-        .run();
-      for (const rootRecipeMethodIds of [undefined, ["recipe-a", "recipe-b"]]) {
-        const tree = await expandAcquisition(f.execute, {
-          itemId: "arrows",
-          amount: 26,
-          rootRecipeMethodIds,
-          maxDepth: 8,
-          maxNodes: 200,
-        });
-        const recipe = tree.branches.find(
-          (branch) => branch.method.methodId === "recipe-a",
-        )!;
-        expect(recipe).toMatchObject({
-          requiredExecutions: null,
-          plannedExecutions: null,
-          uncoveredAmount: null,
-          yieldedAmount: { kind: "unknown" },
-          ingredients: [{ amount: { kind: "exact", value: 2 } }],
-        });
-        expect(
-          tree.branches.find((branch) => branch.method.methodId === "recipe-b"),
-        ).toMatchObject({
-          plannedExecutions: 3,
-          yieldedAmount: { kind: "exact", value: 30 },
-        });
-      }
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("uses whole recipe batches and leaves once-only and cycle availability explicit", async () => {
+describe("method repeatability", () => {
+  it("tells one-time methods from quest and XP cycles", async () => {
     const f = fixture();
     try {
       addCreation(f);
@@ -1266,123 +1073,25 @@ describe("bounded complete alternatives and lifecycle planning", () => {
         method_id: "cap",
         origin: "cap_xp",
       });
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "arrows",
-        amount: 26,
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      const recipe = tree.branches.find(
-        (branch) => branch.method.methodId === "recipe-a",
-      )!;
-      expect(recipe).toMatchObject({
-        requiredExecutions: 2,
-        plannedExecutions: 2,
-        uncoveredAmount: 0,
-        yieldedAmount: { kind: "exact", value: 50 },
-      });
-      expect(recipe.ingredients[0].amount).toEqual({ kind: "exact", value: 4 });
-      expect(
-        tree.branches.filter((branch) => branch.method.kind === "recipe"),
-      ).toHaveLength(2);
-      expect(
-        tree.branches.find((branch) => branch.method.kind === "creation"),
-      ).toMatchObject({
-        requiredExecutions: 6,
-        plannedExecutions: 1,
-        uncoveredAmount: 21,
-        availability: "not_evaluated",
+      const model = await f.model({ kind: "items", itemIds: ["arrows"] });
+      const methods = [...model.methodViews.values()];
+      expect(model.methodViews.get("recipe-a")!.repeatability).toEqual({
+        kind: "repeatable",
       });
       expect(
-        tree.branches.find(
-          (branch) => branch.method.methodId === "one-time-complete",
-        ),
-      ).toMatchObject({
-        requiredExecutions: 9,
-        plannedExecutions: 1,
-        uncoveredAmount: 23,
-      });
-      expect(
-        tree.branches.find(
-          (branch) => branch.method.methodId === "repeat-complete",
-        ),
-      ).toMatchObject({
-        requiredExecutions: 9,
-        plannedExecutions: null,
-        uncoveredAmount: null,
-        repeatability: { basis: "quest_cycle" },
-      });
-      expect(
-        tree.branches.find((branch) => branch.method.kind === "cap_xp"),
-      ).toMatchObject({
-        requiredExecutions: 26,
-        plannedExecutions: null,
-        uncoveredAmount: null,
-        repeatability: { basis: "xp_cycle" },
-      });
-      const limited = await expandAcquisition(f.execute, {
-        itemId: "arrows",
-        amount: 26,
-        maxDepth: 0,
-        maxNodes: 1,
-      });
-      expect(limited.branches).toHaveLength(tree.branches.length);
-      expect(
-        limited.branches.find(
-          (branch) => branch.method.methodId === "recipe-a",
-        )!.ingredients[0].acquisition,
-      ).toMatchObject({ reason: "depth_limit", inspectionLink: "/items/iron" });
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("keeps a shared ingredient on separate alternatives and marks only path-local cycles", async () => {
-    const f = fixture();
-    try {
-      f.db
-        .prepare(
-          "UPDATE acquisition_inputs SET item_id='iron' WHERE cost_group_id='recipe-b-cost'",
-        )
-        .run();
-      f.insert("crafting_recipes", {
-        id: "iron-recipe",
-        result_item_id: "iron",
-      });
-      f.method("iron-recipe-method", "recipe", "crafting");
-      f.insert("acquisition_recipe_details", {
-        id: "iron-recipe-method",
-        crafting_recipe_id: "iron-recipe",
-        declared_result_item_id: "iron",
-        result_amount: 1,
-        tier: 0,
-        display_kind: "crafting",
-      });
-      f.output("iron-output", "iron-recipe-method", "iron");
-      f.cost("iron-cost", "iron-recipe-method", [["arrows", 1]]);
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "arrows",
-        amount: 1,
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      const recipes = tree.branches.filter(
-        (branch) => branch.method.kind === "recipe",
+        methods.find((method) => method.kind === "creation")!.repeatability,
+      ).toEqual({ kind: "once_per_character" });
+      expect(model.methodViews.get("one-time-complete")!.repeatability).toEqual(
+        { kind: "once_per_character" },
       );
-      expect(
-        recipes.map((branch) => branch.ingredients[0].acquisition?.itemId),
-      ).toEqual(["iron", "iron"]);
-      const nested =
-        recipes[0].ingredients[0].acquisition!.branches[0].ingredients[0]
-          .acquisition!;
-      expect(nested.branches.some((branch) => branch.reason === "cycle")).toBe(
-        true,
-      );
-      expect(
-        nested.branches.some(
-          (branch) => branch.method.methodId === "recipe-b" && !branch.reason,
-        ),
-      ).toBe(true);
+      expect(model.methodViews.get("repeat-complete")!.repeatability).toEqual({
+        kind: "state_dependent",
+        basis: "quest_cycle",
+      });
+      expect(model.methodViews.get("cap")!.repeatability).toEqual({
+        kind: "state_dependent",
+        basis: "xp_cycle",
+      });
     } finally {
       f.db.close();
     }
@@ -2839,23 +2548,6 @@ describe("remaining canonical method and definition families", () => {
         "placed_structure",
       );
       expect(projectDirectGeometry(model, "workbench")).toEqual([]);
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "blessed",
-        amount: 10,
-        maxDepth: 8,
-        maxNodes: 200,
-      });
-      expect(tree.branches[0]).toMatchObject({
-        requiredExecutions: null,
-        plannedExecutions: null,
-        uncoveredAmount: null,
-        yieldedAmount: { kind: "unknown" },
-      });
-      expect(
-        tree.branches[0].ingredients.every(
-          (ingredient) => ingredient.amount.kind === "unknown",
-        ),
-      ).toBe(true);
     } finally {
       f.db.close();
     }
@@ -3748,7 +3440,7 @@ function addAugmentUpgrades(f: Fixture) {
 }
 
 describe("canonical augment upgrades", () => {
-  it("expands each quality step with its own catalyst and keeps both reverse uses", async () => {
+  it("lists an upgrade as a use of its catalyst and of the lower augment", async () => {
     const f = fixture();
     try {
       addAugmentUpgrades(f);
@@ -3765,27 +3457,6 @@ describe("canonical augment upgrades", () => {
             (use) => use.method === upgrade,
           ),
         ).toBe(true);
-      const tree = await expandAcquisition(f.execute, {
-        itemId: "legendary",
-        amount: 2,
-        maxDepth: 4,
-        maxNodes: 30,
-      });
-      expect(tree.branches[0].plannedExecutions).toBe(2);
-      expect(
-        tree.branches[0].ingredients.map((input) => [
-          input.input.item_id,
-          input.amount,
-        ]),
-      ).toEqual([
-        ["catalyst", { kind: "exact", value: 2 }],
-        ["epic", { kind: "exact", value: 2 }],
-      ]);
-      const previous = tree.branches[0].ingredients[1].acquisition!;
-      expect(previous.branches[0].ingredients[0]).toMatchObject({
-        input: { item_id: "catalyst" },
-        amount: { kind: "exact", value: 2 },
-      });
     } finally {
       f.db.close();
     }

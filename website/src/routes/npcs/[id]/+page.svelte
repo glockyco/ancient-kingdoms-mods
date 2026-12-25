@@ -31,7 +31,6 @@
   import FactionLink from "#lib/components/FactionLink.svelte";
   import { npcKillReputation } from "#lib/utils/killReputation.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import EntityLink from "#lib/components/EntityLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
@@ -57,10 +56,8 @@
   import Package from "@lucide/svelte/icons/package";
   import Sword from "@lucide/svelte/icons/sword";
   import User from "@lucide/svelte/icons/user";
-  import Skull from "@lucide/svelte/icons/skull";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Shield from "@lucide/svelte/icons/shield";
-  import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import { getNpcSpecialMechanics } from "#lib/special-mechanics.ts";
   import Cog from "@lucide/svelte/icons/cog";
@@ -84,14 +81,6 @@
   // Source: server-scripts/UINpcTrading.cs:1039-1047 — Charisma can reduce the fee for ordinary dungeons by up to 25%.
   function getRoleDescription(role: RoleConfig): string {
     if (role.key === "is_renewal_sage") {
-      const isWorldBoss = data.npc.respawn_dungeon_id === WORLD_BOSS_DUNGEON_ID;
-
-      if (isWorldBoss) {
-        return data.npc.gold_required_respawn_dungeon > 0
-          ? `Resets World Boss respawn timers for <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold.`
-          : `Resets World Boss respawn timers.`;
-      }
-
       const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="reference-link">${data.respawnDungeonName}</a>`;
 
       return data.npc.gold_required_respawn_dungeon > 0
@@ -1047,45 +1036,6 @@
               >
                 {rules.label}
               </a>
-            {/if}
-            {#if role.key === "is_renewal_sage" && data.worldBosses.length > 0}
-              <div class="mt-3 rounded-md border bg-background/50 p-3">
-                <div class="text-sm font-medium mb-2">World Bosses</div>
-                <div class="space-y-1">
-                  {#each data.worldBosses as boss (boss.id)}
-                    <div
-                      class="flex items-center justify-between gap-2 text-sm"
-                    >
-                      <div class="flex min-w-0 flex-wrap items-center gap-x-1">
-                        <EntityLink
-                          href="/monsters/{boss.id}"
-                          name={boss.name}
-                          domain="monster"
-                          entityId={boss.id}
-                          imageKind="primary"
-                          imageAvailable={data.bossImagePaths[boss.id]}
-                          variant="reference"
-                          fallback={Skull}
-                          size={28}
-                        />
-                        {#if boss.zone_name}
-                          <span class="text-muted-foreground">
-                            (<a
-                              href="/zones/{boss.zone_id}"
-                              class="hover:underline"
-                            >
-                              {boss.zone_name}
-                            </a>)
-                          </span>
-                        {/if}
-                      </div>
-                      <span class="text-muted-foreground shrink-0">
-                        Lv {boss.level}
-                      </span>
-                    </div>
-                  {/each}
-                </div>
-              </div>
             {/if}
           </div>
         {/each}

@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   COOKING_SUCCESS_FLOOR,
-  cookingSkillGainChancePercent,
   cookingSkillGainRange,
   cookingSuccessPercent,
   isCookable,
@@ -94,14 +93,6 @@ describe("isCookingEffortless (strict > thresholds)", () => {
   test("tier 3+ is never effortless", () => {
     expect(isCookingEffortless(3, 100)).toBe(false);
     expect(isCookingEffortless(4, 100)).toBe(false);
-  });
-});
-
-describe("cookingSkillGainChancePercent", () => {
-  test("follows the quadratic curve below the cap and stops at mastery", () => {
-    expect(cookingSkillGainChancePercent(0)).toBeCloseTo(95, 5);
-    expect(cookingSkillGainChancePercent(100)).toBe(0);
-    expect(cookingSkillGainChancePercent(50)).toBeCloseTo(80, 5);
   });
 });
 

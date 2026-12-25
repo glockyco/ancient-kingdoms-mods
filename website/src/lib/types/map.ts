@@ -134,7 +134,6 @@ export interface NpcMapEntity extends MapEntity {
   isNotable: boolean;
   renewalDungeonName: string | null;
   renewalDungeonZoneId: string | null;
-  isWorldBossReset: boolean;
   isPatrolling: boolean;
   patrolWaypoints: [number, number][] | null;
   moveDistance: number; // Wander radius in game units

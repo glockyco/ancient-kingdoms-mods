@@ -15,7 +15,6 @@ import type {
   GatheringResourceDrop,
   GatheringResourceSpawn,
   Chest,
-  GatherItemDetail,
   ResourceDropListView,
 } from "#lib/types/gather-items.ts";
 
@@ -345,12 +344,6 @@ async function attachResourceRewards(
   };
 }
 
-export function getGatheringResourceById(
-  id: string,
-): Promise<GatheringResource | null> {
-  return getGatheringResourceByIdFromDb(getDb(), id);
-}
-
 /** Get canonical pool outcomes, separately from direct primary deliveries. */
 export function getGatheringResourceDropsFromDb(
   db: Database.Database,
@@ -398,12 +391,6 @@ export function getGatheringResourceDropsFromDb(
     .all() as GatheringResourceDrop[];
 
   return [...drops, ...trashDrops];
-}
-
-export function getGatheringResourceDrops(
-  resourceId: string,
-): GatheringResourceDrop[] {
-  return getGatheringResourceDropsFromDb(getDb(), resourceId);
 }
 
 /**
@@ -458,12 +445,6 @@ export function getGatheringResourceSpawnsFromDb(
       ORDER BY spawn_count DESC`,
     )
     .all(resourceId) as GatheringResourceSpawn[];
-}
-
-export function getGatheringResourceSpawns(
-  resourceId: string,
-): GatheringResourceSpawn[] {
-  return getGatheringResourceSpawnsFromDb(getDb(), resourceId);
 }
 
 export interface FishingSpotVariantDetail {
@@ -725,34 +706,4 @@ export function getChestSupplies(id: string): ChestSupplies | null {
       name: string;
     }[],
   };
-}
-
-/**
- * Get a gather item by ID (either resource or chest).
- */
-export async function getGatherItemById(
-  id: string,
-): Promise<GatherItemDetail | null> {
-  const resource = await getGatheringResourceById(id);
-  if (resource) {
-    const drops = getGatheringResourceDrops(resource.id);
-    const spawns = getGatheringResourceSpawns(resource.id);
-    return {
-      type: "resource",
-      resource,
-      drops,
-      spawns,
-    };
-  }
-
-  // Try chest
-  const chest = await getChestById(id);
-  if (chest) {
-    return {
-      type: "chest",
-      chest,
-    };
-  }
-
-  return null;
 }

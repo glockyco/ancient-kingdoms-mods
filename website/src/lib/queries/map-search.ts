@@ -1,5 +1,4 @@
 import { query } from "#lib/db.ts";
-import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
 import { TRAP_TYPE_LABELS, type TrapType } from "#lib/constants/traps.ts";
 import {
   searchEntities,
@@ -35,25 +34,6 @@ export type MapSearchCategory =
   | "portal"
   | "item"
   | "quest";
-
-/** Display order retained for callers which need the legacy map grouping order. */
-export const SEARCH_CATEGORY_ORDER: MapSearchCategory[] = [
-  "zone",
-  "altar",
-  "shrine",
-  "monster",
-  "npc",
-  "resource",
-  "item",
-  "quest",
-  "crafting",
-  "chest",
-  "treasure",
-  "house",
-  "market_stall",
-  "trap",
-  "portal",
-];
 
 export interface MapSearchResult {
   id: string;
@@ -132,8 +112,7 @@ const GEOMETRY_QUERY: Partial<Record<SearchKind, string>> = {
            WHEN json_extract(n.roles, '$.is_quest_giver') = 1
                   OR json_extract(n.roles, '$.isQuestGiver') = 1 THEN 'quest' END subcategory,
       n.keywords, n.roles,
-      CASE WHEN n.respawn_dungeon_id = ${WORLD_BOSS_DUNGEON_ID} THEN 'World Bosses'
-           ELSE rz.name END renewal_dungeon_name,
+      rz.name renewal_dungeon_name,
       NULL quality, NULL display_name
     FROM npcs n
     LEFT JOIN npc_spawns ns ON ns.npc_id = n.id AND ns.position_x IS NOT NULL
@@ -480,9 +459,9 @@ export async function searchMapEntities(
     scope: "map",
     limit: Math.max(limit * 10, 100),
   });
-  const mapMatches = matches.filter((match) =>
-    Boolean(ENTITY_CATEGORY[match.kind]),
-  );
+  const mapMatches = matches
+    .filter((match) => Boolean(ENTITY_CATEGORY[match.kind]))
+    .slice(0, limit);
   if (mapMatches.length === 0) return [];
 
   const grouped = new Map<string, SearchResult[]>();
@@ -519,9 +498,7 @@ export async function searchMapEntities(
     }),
   );
 
-  return mapMatches
-    .slice(0, limit)
-    .map((match) =>
-      toMapSearchResult(match, geometry.get(`${match.kind}:${match.id}`)),
-    );
+  return mapMatches.map((match) =>
+    toMapSearchResult(match, geometry.get(`${match.kind}:${match.id}`)),
+  );
 }

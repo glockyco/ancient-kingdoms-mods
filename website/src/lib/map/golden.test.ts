@@ -240,7 +240,6 @@ describe("map golden invariants", () => {
     isNotable,
     renewalDungeonName: null,
     renewalDungeonZoneId: null,
-    isWorldBossReset: false,
     isPatrolling: false,
     patrolWaypoints: null,
     moveDistance: 0,

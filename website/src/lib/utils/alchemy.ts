@@ -2,7 +2,6 @@ import {
   PROFESSION_MECHANICS,
   isEffortlessAtTier,
   rawTierSuccessChance,
-  skillGainChance,
 } from "#lib/data/professions/mechanics.ts";
 
 const mechanics = PROFESSION_MECHANICS.alchemy;
@@ -60,12 +59,6 @@ export function isAlchemyEffortless(
   skillPercent: number,
 ): boolean {
   return isEffortlessAtTier(mechanics.effortless, level, skillPercent);
-}
-
-// Source: server-scripts/Player.cs:16196-16198 — skill gain chance is
-// Lerp(0.95, 0.35, alchemyLevel²).
-export function alchemySkillGainChancePercent(skillPercent: number): number {
-  return skillGainChance(mechanics.skillGain, skillPercent) * 100;
 }
 
 // Source: server-scripts/Player.cs:16198 — num4 = Random.Range(1, 4) /

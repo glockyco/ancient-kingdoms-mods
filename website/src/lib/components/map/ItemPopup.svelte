@@ -481,9 +481,8 @@
                   {formatAltarRewardTier(altar.tier, altar, altar.maxLevel)}
                 {/if}
                 {#if altar.dropRate > 0 || altar.tier === null}
-                  {#if altar.tier !== null}·{/if}
-                  {#if altar.tier !== null || altar.isDistributionRoll}
-                    {formatPercent(altar.dropRate, {
+                  {#if altar.tier !== null}
+                    · {formatPercent(altar.dropRate, {
                       decimals: 1,
                       trailingZeros: true,
                     })}

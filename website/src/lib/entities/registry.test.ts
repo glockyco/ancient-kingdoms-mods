@@ -1,10 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  entityIds,
-  entityRegistry,
-  searchableEntities,
-  sitemapEntities,
-} from "./registry";
+import { entityIds, entityRegistry, searchableEntities } from "./registry";
 
 describe("entity registry", () => {
   test("registers each entity family exactly once", () => {
@@ -19,15 +14,5 @@ describe("entity registry", () => {
       expect(def.label.length).toBeGreaterThan(0);
       expect(def.pluralLabel.length).toBeGreaterThan(0);
     }
-  });
-
-  test("sitemap metadata is derived from the same registry", () => {
-    expect(sitemapEntities).toEqual(
-      expect.arrayContaining([
-        { table: "items", route: "items" },
-        { table: "monsters", route: "monsters" },
-        { table: "gathering_resources", route: "gather-items" },
-      ]),
-    );
   });
 });

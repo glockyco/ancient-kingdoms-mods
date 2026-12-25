@@ -16,21 +16,17 @@
   let {
     npc,
     zone,
-    onSelectMonster,
     onSelectItem,
     onSelectQuest,
     onSelectZone,
-    onHoverMonster,
     onHoverZone,
     compact,
   }: {
     npc: NpcMapEntity;
     zone: Snippet;
-    onSelectMonster: (monsterId: string) => void;
     onSelectItem: (itemId: string) => void;
     onSelectQuest: (questId: string) => void;
     onSelectZone: (zoneId: string) => void;
-    onHoverMonster?: (monsterId: string | null) => void;
     onHoverZone?: (zoneId: string | null) => void;
     compact?: boolean;
   } = $props();
@@ -42,7 +38,7 @@
 <DeferredDetails
   id={npc.id}
   name={npc.name}
-  load={(id) => loadNpcPopupDetails(id, npc.isWorldBossReset)}
+  load={loadNpcPopupDetails}
   itemIds={(details) => details.itemsSold.map((item) => item.itemId)}
 >
   {#snippet children(npcDetails, isLoading, itemIconPaths)}
@@ -104,48 +100,17 @@
     {/if}
 
     <!-- Renewal Sage dungeon -->
-    {#if hasNpcRole(npc.roleBitmask, "isRenewalSage") && npc.renewalDungeonName}
+    {#if hasNpcRole(npc.roleBitmask, "isRenewalSage") && npc.renewalDungeonZoneId}
       <div class="flex justify-between">
         <span class="text-muted-foreground">Resets</span>
-        {#if npc.renewalDungeonZoneId}
-          <MapEntityLink
-            href={buildEntityUrl(npc.renewalDungeonZoneId, "zone")}
-            onSelect={() => onSelectZone(npc.renewalDungeonZoneId!)}
-            onHoverStart={() => onHoverZone?.(npc.renewalDungeonZoneId!)}
-            onHoverEnd={() => onHoverZone?.(null)}
-          >
-            {npc.renewalDungeonName}
-          </MapEntityLink>
-        {:else}
-          <span class="text-purple-400">{npc.renewalDungeonName}</span>
-        {/if}
-      </div>
-    {/if}
-
-    <!-- World Bosses (for Renewal Sages with world boss reset) -->
-    {#if npcDetails && npcDetails.worldBosses.length > 0}
-      <div class="border-t pt-2">
-        <div class="mb-1 text-sm font-medium text-muted-foreground">
-          World Bosses
-        </div>
-        <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
-          {#each npcDetails.worldBosses as boss (boss.id)}
-            <div class="flex justify-between gap-2">
-              <MapEntityLink
-                href={buildEntityUrl(boss.id, "monster")}
-                onSelect={() => onSelectMonster(boss.id)}
-                onHoverStart={() => onHoverMonster?.(boss.id)}
-                onHoverEnd={() => onHoverMonster?.(null)}
-                class="truncate text-cyan-800 dark:text-cyan-400"
-              >
-                {boss.name}
-              </MapEntityLink>
-              <span class="shrink-0 text-sm text-muted-foreground">
-                Lv {boss.level}
-              </span>
-            </div>
-          {/each}
-        </div>
+        <MapEntityLink
+          href={buildEntityUrl(npc.renewalDungeonZoneId, "zone")}
+          onSelect={() => onSelectZone(npc.renewalDungeonZoneId!)}
+          onHoverStart={() => onHoverZone?.(npc.renewalDungeonZoneId!)}
+          onHoverEnd={() => onHoverZone?.(null)}
+        >
+          {npc.renewalDungeonName}
+        </MapEntityLink>
       </div>
     {/if}
 

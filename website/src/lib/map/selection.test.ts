@@ -102,7 +102,6 @@ describe("map selection", () => {
       isNotable: false,
       renewalDungeonName: null,
       renewalDungeonZoneId: null,
-      isWorldBossReset: false,
       isPatrolling: false,
       patrolWaypoints: null,
       moveDistance: 0,

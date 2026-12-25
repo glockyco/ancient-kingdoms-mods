@@ -13,11 +13,3 @@ export const ICON_BADGE = {
   /** Standard icon size for badges */
   iconSize: "h-4 w-4",
 } as const;
-
-/**
- * Get the full class string for an icon badge.
- */
-export function getIconBadgeClass(isLink: boolean, extra?: string): string {
-  const variant = isLink ? ICON_BADGE.link : ICON_BADGE.static;
-  return `${ICON_BADGE.base} ${variant}${extra ? ` ${extra}` : ""}`;
-}

@@ -3,11 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
 import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
-import {
-  aggregateChestRewards,
-  getItemSources,
-  getGatherSources,
-} from "./item-sources";
+import { aggregateChestRewards, getItemSources } from "./item-sources";
 import { getItemUsages } from "./item-usages";
 
 function fixture() {
@@ -286,7 +282,7 @@ test("ordinary gathering keeps the primary yield range instead of assigning it t
       yield_rule: "uniform_inclusive",
       delivery: "inventory",
     });
-    expect(await getGatherSources(f.db, "ore")).toMatchObject([
+    expect((await getItemSources(f.db, "ore")).gathers).toMatchObject([
       {
         resource_id: "node",
         amount_min: 1,
@@ -440,7 +436,7 @@ test("fishing sources keep each spot and the old two per-cast reference loadouts
       yield_rule: "pool",
       delivery: "inventory",
     });
-    const sources = await getGatherSources(f.db, "eel");
+    const sources = (await getItemSources(f.db, "eel")).gathers;
     expect(sources).toHaveLength(2);
     expect(sources.map((source) => source.spawn_id).sort()).toEqual([
       "first",

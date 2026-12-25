@@ -7,7 +7,7 @@
     buildWebSite,
   } from "#lib/seo/jsonld.ts";
   import { watchTheme, setMode } from "#lib/theme.svelte.ts";
-  import { afterNavigate, beforeNavigate } from "$app/navigation";
+  import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import SearchPalette from "#lib/components/search/SearchPalette.svelte";
   import {
@@ -77,16 +77,6 @@
     if (searchPalette.open) searchPalette.open = false;
     else openSearchPalette();
   }
-
-  // Auto-update service worker on navigation
-  beforeNavigate(async ({ shallow, type }) => {
-    if (shallow && type === "goto") return;
-    if (!("serviceWorker" in navigator)) return;
-    const registration = await navigator.serviceWorker.ready;
-    if (registration.waiting) {
-      registration.waiting.postMessage({ type: "SKIP_WAITING" });
-    }
-  });
 </script>
 
 <svelte:head>

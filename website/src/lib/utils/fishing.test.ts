@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  fishDropChancePerCast,
   fishDropChancePerSuccessfulHook,
   fishingClickWindowSeconds,
   fishingCastDelaySecondsRange,
@@ -12,13 +11,7 @@ import {
   fishEscapeChancePerHook,
   fishLowerTierFishChancePerHook,
   fishOutcomeRowsForSpot,
-  fishOutcomeRangesForSpot,
-  fishDropChanceRange,
-  fishTrashChanceRange,
-  fishFallbackChanceRange,
   lowestCatchableSkillPercent,
-  fishingRangeForRole,
-  fishingFallbackPoolSize,
 } from "./fishing";
 
 describe("fishing utilities", () => {
@@ -79,19 +72,6 @@ describe("fishing utilities", () => {
         fishermanCostumePieces: 3,
       }),
     ).toBeCloseTo(0.115);
-  });
-
-  it("combines spot success and selected fish roll for per-cast chance", () => {
-    expect(
-      fishDropChancePerCast({
-        configuredDropRate: 0.2,
-        fishCountAtSpot: 4,
-        fishingPercent: 40,
-        fishermanCostumePieces: 3,
-        rodQuality: 2,
-        spotTier: 2,
-      }),
-    ).toBeCloseTo(0.0667, 8);
   });
 
   it("matches mastery chance and tier caps", () => {
@@ -231,183 +211,11 @@ describe("fishing utilities", () => {
   });
 });
 
-describe("fishing chance ranges", () => {
+describe("lowest catchable skill", () => {
   it("returns the lowest skill where a rod can hook a fish", () => {
     expect(lowestCatchableSkillPercent(0, 3)).toBeCloseTo(100 / 3);
     expect(lowestCatchableSkillPercent(4, 3)).toBe(0);
     expect(lowestCatchableSkillPercent(0, 0)).toBe(0);
     expect(lowestCatchableSkillPercent(0, 2)).toBeCloseTo(200 / 7);
-  });
-
-  it("compares per-cast drop chances at the two reference loadouts", () => {
-    // Crimson Octopus: 10% configured rate, 5 fish, Tier IV (level 3),
-    // Rusty rod required (q0), Gilded Wyrmhook best (q4).
-    // floor: success(q0,33.33%)=0.2 x (0.10+0.1667)/5 = 0.01067
-    // ceiling: success(q4,100%)=1 x (0.10+0.56)/5 = 0.132
-    expect(
-      fishDropChanceRange({
-        configuredDropRate: 0.1,
-        fishCountAtSpot: 5,
-        spotTier: 3,
-        requiredRodQuality: 0,
-        bestRodQuality: 4,
-      }),
-    ).toEqual({ min: 0.010666666667, max: 0.132 });
-  });
-
-  it("spans the per-cast trash chance and divides by the trash pool", () => {
-    // Tier I (level 0): trash rate 0.3, 2 trash items.
-    // floor: success(q0,0%)=0.8 x 0.3x(1-0.20) / 2 = 0.096
-    // ceiling: success(q4,100%)=1 x 0.3x(1-0.76) / 2 = 0.036
-    expect(
-      fishTrashChanceRange({
-        spotDrops: [{ probability: 0.2 }, { probability: 0.2 }],
-        spotTier: 0,
-        trashCount: 2,
-        requiredRodQuality: 0,
-        bestRodQuality: 4,
-      }),
-    ).toEqual({ min: 0.036, max: 0.096 });
-  });
-
-  it("spans the per-cast fallback chance and divides by the fallback pool", () => {
-    // Tier IV (level 3): lower-tier fish rate 0.9, fallback pool of 3.
-    // floor: success(q0,33.33%)=0.2 x 0.9x(1-0.3667) / 3 = 0.038
-    // ceiling: success(q4,100%)=1 x 0.9x(1-0.76) / 3 = 0.072
-    expect(
-      fishFallbackChanceRange({
-        spotDrops: [{ probability: 0.2 }, { probability: 0.2 }],
-        spotTier: 3,
-        fallbackPoolSize: 3,
-        requiredRodQuality: 0,
-        bestRodQuality: 4,
-      }),
-    ).toEqual({ min: 0.038, max: 0.072 });
-  });
-
-  it("builds per-cast spot outcome ranges with a no-catch remainder", () => {
-    const rows = fishOutcomeRangesForSpot({
-      spotTier: 3,
-      requiredRodQuality: 0,
-      bestRodQuality: 4,
-      spotDrops: [
-        {
-          itemId: "octo",
-          itemName: "Octo",
-          quality: 3,
-          tooltipHtml: null,
-          probability: 0.2,
-        },
-      ],
-      fishPoolsByQuality: {
-        0: [
-          {
-            itemId: "minnow",
-            itemName: "Minnow",
-            quality: 0,
-            tooltipHtml: null,
-          },
-        ],
-      },
-    });
-
-    const kinds = rows.map((row) => row.kind);
-    expect(kinds).toContain("primary_fish");
-    expect(kinds).toContain("fallback_fish");
-    expect(kinds).toContain("trash");
-    expect(kinds).toContain("escape");
-    expect(kinds[kinds.length - 1]).toBe("no_catch");
-
-    const noCatch = rows.find((row) => row.kind === "no_catch")!;
-    // success ranges 0.2 (floor) .. 1 (ceiling) -> no-catch 0 .. 0.8
-    expect(noCatch.chancePerCastMin).toBe(0);
-    expect(noCatch.chancePerCastMax).toBeCloseTo(0.8);
-
-    const primary = rows.find((row) => row.kind === "primary_fish")!;
-    // single configured fish: floor 0.2x0.3667=0.0733; ceiling 1x0.76=0.76
-    expect(primary.chancePerCastMin).toBeCloseTo(0.073333333333);
-    expect(primary.chancePerCastMax).toBeCloseTo(0.76);
-  });
-
-  it("uses identical configured-fish chances for spot and item ranges", () => {
-    const shared = { spotTier: 0, requiredRodQuality: 0, bestRodQuality: 4 };
-    const spotDrops = [0.5, 0.25, 0.1].map((probability, index) => ({
-      probability,
-      itemId: `fish_${index}`,
-      itemName: `Fish ${index}`,
-      quality: 0,
-      tooltipHtml: null,
-    }));
-    const rows = fishOutcomeRangesForSpot({
-      ...shared,
-      spotDrops,
-      fishPoolsByQuality: {},
-    });
-    for (const drop of spotDrops) {
-      const row = rows.find(
-        (entry) => "itemId" in entry && entry.itemId === drop.itemId,
-      )!;
-      const source = fishingRangeForRole({
-        ...shared,
-        spotDrops,
-        role: "primary",
-        configuredDropRate: drop.probability,
-        trashCount: 1,
-        fallbackPoolSize: 0,
-      });
-      expect(row.chancePerCastMin).toBe(source.min);
-      expect(row.chancePerCastMax).toBe(source.max);
-    }
-    expect(rows[0].chancePerCastMin).toBeCloseTo((0.8 * 0.5) / 3);
-    expect(rows[0].chancePerCastMax).toBeCloseTo(1 / 3);
-  });
-
-  it("counts fallback fish strictly below the spot tier", () => {
-    expect(fishingFallbackPoolSize([0, 1, 1, 2], 1)).toBe(1);
-    expect(fishingFallbackPoolSize([0, 1, 1, 2], 3)).toBe(4);
-    expect(fishingFallbackPoolSize([0, 1, 1, 2], 0)).toBe(0);
-  });
-
-  it("routes each fishing role to the matching range helper", () => {
-    const shared = { spotTier: 3, requiredRodQuality: 0, bestRodQuality: 4 };
-    const spotDrops = [{ probability: 0.2 }, { probability: 0.2 }];
-    expect(
-      fishingRangeForRole({
-        role: "primary",
-        configuredDropRate: 0.1,
-        spotDrops,
-        trashCount: 2,
-        fallbackPoolSize: 3,
-        ...shared,
-      }),
-    ).toEqual(
-      fishDropChanceRange({
-        configuredDropRate: 0.1,
-        fishCountAtSpot: 2,
-        ...shared,
-      }),
-    );
-    expect(
-      fishingRangeForRole({
-        role: "trash",
-        configuredDropRate: 0,
-        spotDrops,
-        trashCount: 2,
-        fallbackPoolSize: 3,
-        ...shared,
-      }),
-    ).toEqual(fishTrashChanceRange({ spotDrops, trashCount: 2, ...shared }));
-    expect(
-      fishingRangeForRole({
-        role: "fallback",
-        configuredDropRate: 0,
-        spotDrops,
-        trashCount: 2,
-        fallbackPoolSize: 3,
-        ...shared,
-      }),
-    ).toEqual(
-      fishFallbackChanceRange({ spotDrops, fallbackPoolSize: 3, ...shared }),
-    );
   });
 });

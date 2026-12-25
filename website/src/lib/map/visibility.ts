@@ -109,42 +109,6 @@ export function toggleAllCraftingTypes(
 }
 
 /**
- * Set all NPC types to a specific value
- */
-export function setAllNpcTypes(
-  visibility: LayerVisibility,
-  value: boolean,
-): LayerVisibility {
-  const updates: Partial<LayerVisibility> = {};
-  for (const key of NPC_TYPE_KEYS) {
-    updates[key] = value;
-  }
-
-  return {
-    ...visibility,
-    ...updates,
-  };
-}
-
-/**
- * Set all crafting types to a specific value
- */
-export function setAllCraftingTypes(
-  visibility: LayerVisibility,
-  value: boolean,
-): LayerVisibility {
-  const updates: Partial<LayerVisibility> = {};
-  for (const key of CRAFTING_TYPE_KEYS) {
-    updates[key] = value;
-  }
-
-  return {
-    ...visibility,
-    ...updates,
-  };
-}
-
-/**
  * Check if all layers in a list are visible
  */
 export function areAllLayersVisible(

@@ -150,16 +150,6 @@ export const searchableEntities = entityIds
     (a, b) => entityRegistry[a].order - entityRegistry[b].order,
   ) as unknown as readonly SearchableEntityId[];
 
-export const sitemapEntities = entries
-  .filter((entry) => entry.sitemap)
-  .map((entry) => ({
-    table: entry.table,
-    route: entry.overviewHref.slice(1),
-  }))
-  .filter((entry): entry is { table: string; route: string } =>
-    Boolean(entry.table),
-  );
-
 export function getEntityDef(id: string): EntityDef | undefined {
   return entityRegistry[id as EntityId];
 }

@@ -16,62 +16,6 @@ import type { RecipeTeachingItemRow } from "./queries";
 import { CODE_DEFINED_RULES } from "./rules";
 import { SEASON_ORDER, type Season } from "../data/seasonal-events";
 
-const entityNames = new WeakMap<
-  AcquisitionModel,
-  Readonly<Record<string, string>>
->();
-
-export function projectAcquisitionNames(
-  model: AcquisitionModel,
-): Readonly<Record<string, string>> {
-  const cached = entityNames.get(model);
-  if (cached) return cached;
-  const names: Record<string, string> = Object.create(null);
-  for (const [kind, entities] of model.entities)
-    for (const row of entities.values())
-      if (typeof row.name === "string") {
-        names[row.id] = row.name;
-        names[`${kind}:${row.id}`] = row.name;
-      }
-  for (const [kind, parentKind, parentKey] of [
-    ["monster_spawns", "monsters", "monster_id"],
-    ["npc_spawns", "npcs", "npc_id"],
-  ] as const)
-    for (const row of model.entities.get(kind)?.values() ?? []) {
-      const parent = model.entities
-        .get(parentKind)
-        ?.get(String(row[parentKey]));
-      if (typeof parent?.name === "string") {
-        names[row.id] = parent.name;
-        names[`${kind}:${row.id}`] = parent.name;
-      }
-    }
-  for (const [table, targetTable, targetColumn] of [
-    ["quest_objective_items", "items", "item_id"],
-    ["quest_objective_brews", "items", "item_id"],
-    ["quest_objective_monsters", "monsters", "monster_id"],
-  ] as const)
-    for (const row of model.rows.facts[table] ?? []) {
-      const name = names[`${targetTable}:${row[targetColumn]}`];
-      if (name) names[`quest_objective:${row.id}`] = name;
-    }
-  for (const row of model.rows.facts.quest_objective_locations ?? []) {
-    const zone = names[`zones:${row.zone_id}`];
-    const subZone = names[`zone_triggers:${row.sub_zone_id}`];
-    const name =
-      (typeof row.tracking_quest_location === "string" &&
-        row.tracking_quest_location) ||
-      (subZone && zone && subZone !== zone
-        ? `${subZone} (${zone})`
-        : subZone || zone) ||
-      (typeof row.discovered_location === "string" && row.discovered_location);
-    if (name) names[`quest_objective:${row.id}`] = name;
-  }
-  Object.freeze(names);
-  entityNames.set(model, names);
-  return names;
-}
-
 type RecipeTeachingItem = Pick<
   RecipeTeachingItemRow,
   "id" | "name" | "tooltip_html" | "icon_path"

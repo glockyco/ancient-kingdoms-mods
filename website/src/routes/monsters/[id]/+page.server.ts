@@ -9,7 +9,6 @@ import {
 import { error } from "@sveltejs/kit";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
-import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
 import type {
   MonsterDetailData,
   MonsterInfo,
@@ -878,47 +877,6 @@ export const load: PageServerLoad = async ({
     )
     .all(params.id) as SummonsInfo[];
 
-  // Query renewal sages for world bosses
-  let renewalSages: Array<{
-    id: string;
-    name: string;
-    zoneId: string | null;
-    zoneName: string | null;
-    cost: number;
-  }> = [];
-  if (monster.is_world_boss) {
-    const sageRows = db
-      .prepare(
-        `
-        SELECT
-          n.id,
-          n.name,
-          ns.zone_id,
-          z.name as zone_name,
-          n.gold_required_respawn_dungeon as cost
-        FROM npcs n
-        LEFT JOIN npc_spawns ns ON ns.npc_id = n.id
-        LEFT JOIN zones z ON z.id = ns.zone_id
-        WHERE n.respawn_dungeon_id = ?
-        ORDER BY z.name, n.name
-        `,
-      )
-      .all(WORLD_BOSS_DUNGEON_ID) as Array<{
-      id: string;
-      name: string;
-      zone_id: string | null;
-      zone_name: string | null;
-      cost: number;
-    }>;
-    renewalSages = sageRows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      zoneId: r.zone_id,
-      zoneName: r.zone_name,
-      cost: r.cost,
-    }));
-  }
-
   // Get monster skills/abilities
   const abilityRows = db
     .prepare(MONSTER_ABILITIES_QUERY)
@@ -1056,6 +1014,5 @@ export const load: PageServerLoad = async ({
     skills,
     summons,
     visualAsset,
-    renewalSages,
   };
 };

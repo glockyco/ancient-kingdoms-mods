@@ -19,7 +19,6 @@ import {
   receivedRage,
   songValue,
   spellInterval,
-  wildStrikeDamage,
   buffCalculation,
   buffAttribute,
   timingCalculation,
@@ -192,12 +191,6 @@ describe("combat calculations", () => {
     expect(lifetapHeal(201, 0.2, 0.25)).toBe(50);
     expect(lifetapHeal(3, 0.5, 0)).toBe(1);
     expect(lifetapHeal(0, 0.5, 0.5)).toBe(0);
-  });
-
-  it("rounds Wild Strike's complete empowered hit", () => {
-    expect(wildStrikeDamage(3, 1)).toBe(4);
-    expect(wildStrikeDamage(7, 2)).toBe(10);
-    expect(wildStrikeDamage(5, 5)).toBe(10);
   });
 
   it("bounds Parry after rounding and does not counter a fully absorbed hit", () => {

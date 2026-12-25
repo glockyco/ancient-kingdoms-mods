@@ -31,12 +31,10 @@
     monster,
     zone,
     onSelectMonster,
-    onSelectNpc,
     onSelectAltar,
     onSelectItem,
     onSelectZone,
     onHoverMonster,
-    onHoverNpc,
     onHoverAltar,
     onHoverZone,
     compact,
@@ -44,12 +42,10 @@
     monster: MonsterMapEntity;
     zone: Snippet<[string | null, string]>;
     onSelectMonster: (monsterId: string) => void;
-    onSelectNpc: (npcId: string) => void;
     onSelectAltar: (altarId: string) => void;
     onSelectItem: (itemId: string) => void;
     onSelectZone: (zoneId: string) => void;
     onHoverMonster?: (monsterId: string | null) => void;
-    onHoverNpc?: (npcId: string | null) => void;
     onHoverAltar?: (altarId: string | null) => void;
     onHoverZone?: (zoneId: string | null) => void;
     compact?: boolean;
@@ -82,7 +78,6 @@
           currentEntity.level,
           currentEntity.id,
           isBossOrElite,
-          currentEntity.isWorldBoss,
         );
         if (cancelled) return;
         monsterDetails = details;
@@ -403,37 +398,6 @@
     <div class="max-h-48 space-y-0.5 overflow-y-auto pr-2">
       {#each filteredMonsterDrops as drop, i (i)}
         <LootRow {drop} {itemIconPaths} {onSelectItem} />
-      {/each}
-    </div>
-  </div>
-{/if}
-
-<!-- Renewal Sage for world bosses -->
-{#if monsterDetails && monsterDetails.renewalSages.length > 0}
-  <div class="border-t pt-2">
-    <div class="mb-1 text-sm font-medium text-muted-foreground">Reset By</div>
-    <div class="space-y-0.5">
-      {#each monsterDetails.renewalSages as sage (sage.npcId)}
-        <div class="flex justify-between gap-2">
-          <MapEntityLink
-            href={buildEntityUrl(sage.npcId, "npc")}
-            onSelect={() => onSelectNpc(sage.npcId)}
-            onHoverStart={() => onHoverNpc?.(sage.npcId)}
-            onHoverEnd={() => onHoverNpc?.(null)}
-            class="truncate"
-          >
-            {sage.npcName}
-          </MapEntityLink>
-          <span class="shrink-0 text-sm">
-            {#if sage.cost > 0}
-              <span class="text-muted-foreground">
-                {formatNumber(sage.cost)} gold
-              </span>
-            {:else}
-              <span class="text-muted-foreground">Free</span>
-            {/if}
-          </span>
-        </div>
       {/each}
     </div>
   </div>

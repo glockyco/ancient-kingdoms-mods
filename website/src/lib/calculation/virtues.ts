@@ -54,25 +54,6 @@ export function valorDamageBonus(rank: number): number {
   return 0.01 * rankWeight(rank);
 }
 
-/** The bonus a blessing's rank gives, as a fraction, for its first stated effect. */
-export function blessingBonus(virtue: VirtueId, rank: number): number | null {
-  switch (virtue) {
-    case "compassion":
-      return compassionHealingBonus(rank);
-    case "honor":
-      return honorAccuracyBonus(rank);
-    case "sacrifice":
-      return sacrificeHealthBonus(rank);
-    case "honesty":
-      return honestyGainBonus(rank);
-    case "valor":
-      return valorDamageBonus(rank);
-    case "humility":
-      // The export holds Humility's multipliers.
-      return null;
-  }
-}
-
 // Source: server-scripts/Player.cs:ApplyVirtueFactionGain — only a positive gain rises, rounded half to even.
 export function applyHonestyGain(gain: number, rank: number | null): number {
   if (rank === null || !(gain > 0)) return gain;
@@ -87,14 +68,6 @@ export function combatPoints(
 ): number {
   const above = Math.max(0, Math.min(10, monsterLevel - playerLevel));
   return basePoints + Math.floor(above / 2);
-}
-
-// Source: server-scripts/VirtueRules.cs:IsEligibleMonster — a monster counts when it is at most 2 levels below you.
-export function isEligibleLevel(
-  playerLevel: number,
-  monsterLevel: number,
-): boolean {
-  return monsterLevel >= playerLevel - 2;
 }
 
 // Source: server-scripts/VirtueCombat.cs:OnDeath — a kill gives Compassion 5 and Humility 2 base points.

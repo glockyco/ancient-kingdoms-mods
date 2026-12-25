@@ -1,9 +1,4 @@
-import type {
-  AcquisitionQuery,
-  AcquisitionModel,
-  AcquisitionTree,
-  MethodView,
-} from "./types";
+import type { AcquisitionQuery, AcquisitionModel, MethodView } from "./types";
 
 export interface AcquisitionItem {
   name: string;
@@ -14,7 +9,7 @@ export interface AcquisitionItem {
 
 export async function loadAcquisitionItems(
   execute: AcquisitionQuery,
-  value: AcquisitionModel | AcquisitionTree,
+  model: AcquisitionModel,
 ): Promise<Record<string, AcquisitionItem>> {
   const ids = new Set<string>();
   const visitMethod = (method: MethodView) => {
@@ -30,23 +25,10 @@ export async function loadAcquisitionItems(
         ids.add(home.structure_item_id);
     if (method.setupMethod) visitMethod(method.setupMethod);
   };
-  if ("rows" in value) {
-    for (const item of value.rows.entities.items ?? []) ids.add(item.id);
-    for (const method of value.methodViews.values()) visitMethod(method);
-    for (const entry of value.rows.poolEntries)
-      if (entry.item_id) ids.add(entry.item_id);
-  } else {
-    const visit = (tree: AcquisitionTree) => {
-      ids.add(tree.itemId);
-      for (const method of tree.sources.methods) visitMethod(method);
-      for (const branch of tree.branches) {
-        visitMethod(branch.method);
-        for (const ingredient of branch.ingredients)
-          if (ingredient.acquisition) visit(ingredient.acquisition);
-      }
-    };
-    visit(value);
-  }
+  for (const item of model.rows.entities.items ?? []) ids.add(item.id);
+  for (const method of model.methodViews.values()) visitMethod(method);
+  for (const entry of model.rows.poolEntries)
+    if (entry.item_id) ids.add(entry.item_id);
   const result: Record<string, AcquisitionItem> = {};
   const selected = [...ids];
   for (let offset = 0; offset < selected.length; offset += 200) {

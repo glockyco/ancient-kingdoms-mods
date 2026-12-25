@@ -160,6 +160,4 @@ export const FLY_TO_CONFIG = {
   padding: 1.2,
   /** Maximum zoom level when flying to bounds */
   maxZoom: 2,
-  /** World units of padding when creating bounds from a single position */
-  singlePointPadding: 50,
 } as const;

@@ -265,18 +265,6 @@ export function spawnWindowRealMinutes(
 }
 
 /**
- * Get CSS class for item quality color (uses custom CSS variables)
- * Use for backgrounds/badges
- */
-export function getQualityColorClass(quality: number): string {
-  const id = QUALITY_IDS[quality];
-  if (id) {
-    return `text-quality-${id}`;
-  }
-  return "text-quality-common";
-}
-
-/**
  * Get CSS class for item quality text color (brighter, for readability)
  * Use for text/links
  */

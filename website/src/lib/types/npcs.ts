@@ -91,7 +91,6 @@ export interface NpcInfo {
   // Respawn and behavior
   respawn_time: number;
   respawn_probability: number;
-  respawn_dungeon_id: number;
   gold_required_respawn_dungeon: number;
 
   // Loot
@@ -185,13 +184,6 @@ export interface NpcDetailPageData {
   }>;
   respawnDungeonName: string | null;
   respawnDungeonZoneId: string | null;
-  worldBosses: Array<{
-    id: string;
-    name: string;
-    level: number;
-    zone_id: string | null;
-    zone_name: string | null;
-  }>;
   teleportRoutes: TeleportRoute[];
   visualAsset: EntityVisualAsset | null;
   /** How the game rolls each copy of an ambient NPC, or null for an NPC with its own level, name and look. */

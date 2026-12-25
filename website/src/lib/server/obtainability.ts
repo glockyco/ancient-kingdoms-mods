@@ -192,25 +192,6 @@ export async function getRecipeDefinitions(
     });
 }
 
-// The old flat reader represents one definition. Variant-aware callers use getRecipeDefinitions.
-export async function getRecipeMaterials(
-  db: Database.Database,
-  recipeId: string,
-  recipeType: "crafting" | "alchemy" | "scribing",
-): Promise<Array<{ item_id: string; item_name: string; amount: number }>> {
-  const definitions = await getRecipeDefinitions(db, [recipeId]);
-  const definition = definitions.find((d) =>
-    recipeType === "alchemy"
-      ? d.type === "Alchemy"
-      : recipeType === "scribing"
-        ? d.type === "Scribing"
-        : d.type === "Crafting" || d.type === "Cooking",
-  );
-  return (definition?.materials ?? []).map(
-    ({ item_id, item_name, amount }) => ({ item_id, item_name, amount }),
-  );
-}
-
 export async function buildObtainabilityTree(
   db: Database.Database,
   itemId: string,

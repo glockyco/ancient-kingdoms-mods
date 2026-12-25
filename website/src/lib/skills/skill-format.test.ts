@@ -3,7 +3,6 @@ import {
   formatMasteryNeeded,
   formatPercent,
   hasLinearValue,
-  isNegativeLinear,
   convertTooltip,
 } from "./skill-format";
 import { formatSeconds } from "#lib/calculation/format.ts";
@@ -32,13 +31,9 @@ describe("skill display formatting", () => {
     expect(formatSeconds(3_600_000)).toBe("1\u202F000h");
     expect(formatSeconds(2.45)).toBe("2.45s");
   });
-  test("a level-only value is present but its sign is decided by its base", () => {
+  test("a level-only value is present", () => {
     expect(hasLinearValue(null)).toBe(false);
     expect(hasLinearValue({ base_value: 0, bonus_per_level: -1 })).toBe(true);
-    expect(isNegativeLinear({ base_value: 0, bonus_per_level: -1 })).toBe(
-      false,
-    );
-    expect(isNegativeLinear({ base_value: -1, bonus_per_level: 1 })).toBe(true);
   });
   test("tooltip color survives while layout tags are removed", () => {
     expect(

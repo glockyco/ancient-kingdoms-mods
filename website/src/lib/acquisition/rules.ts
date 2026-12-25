@@ -129,23 +129,6 @@ export function evaluateOutputQuantity(
     : { kind: "range", min: output.amount_min, max };
 }
 
-export function evaluateAllCarriedBatch(
-  knownCount: number,
-  complete: boolean,
-): { runes: EvaluatedQuantity; gold: EvaluatedQuantity } {
-  if (!Number.isInteger(knownCount) || knownCount < 0)
-    throw new RangeError("Invalid carried rune count");
-  const gold = knownCount * CODE_DEFINED_RULES.blessing.goldPerRune;
-  return {
-    runes: complete
-      ? { kind: "exact", value: knownCount }
-      : { kind: "range", min: knownCount, max: null },
-    gold: complete
-      ? { kind: "exact", value: gold }
-      : { kind: "range", min: gold, max: null },
-  };
-}
-
 interface RuleIndex {
   entries: Map<string, PoolEntry[]>;
   bindings: Map<string, DataRow[]>;

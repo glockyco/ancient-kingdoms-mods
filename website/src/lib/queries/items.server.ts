@@ -119,11 +119,6 @@ let itemLocations: Promise<{
   seasons: Record<string, readonly Season[]>;
 }> | null = null;
 
-/** Get direct award locations for the item overview's zone filter. */
-export async function getItemZones(): Promise<ItemZoneInfo[]> {
-  return (await (itemLocations ??= computeItemLocations())).zones;
-}
-
 async function computeItemLocations() {
   const db = getDb();
 

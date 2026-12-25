@@ -69,6 +69,7 @@ async function precacheEssentialTiles(): Promise<void> {
       await Promise.all(
         batch.map(async (url) => {
           try {
+            if (await cache.match(url)) return;
             const tileResponse = await fetch(url, REVALIDATE);
             if (tileResponse.ok) {
               await cache.put(url, tileResponse);
@@ -168,14 +169,6 @@ sw.addEventListener("fetch", (event) => {
 });
 
 sw.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") {
-    sw.skipWaiting();
-  }
-
-  if (event.data?.type === "GET_VERSION") {
-    event.ports[0]?.postMessage({ version });
-  }
-
   // The map page asks for the overview zoom levels once it is open. Warming
   // them on install instead would charge every visitor for a feature most of
   // them never reach.

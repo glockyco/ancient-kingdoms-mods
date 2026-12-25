@@ -33,66 +33,11 @@ export function flyTo(
   });
 }
 
-/**
- * Reset the map view to the initial/default position.
- */
-export function resetView(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  deckInstance: any,
-  options: { duration?: number } = {},
-): void {
-  if (!deckInstance) return;
-
-  const { duration = FLY_TO_CONFIG.duration } = options;
-
-  deckInstance.setProps({
-    initialViewState: {
-      ...INITIAL_VIEW_STATE,
-      transitionDuration: duration,
-      transitionEasing: (t: number) => t * (2 - t),
-    },
-  });
-}
-
-/**
- * Fly to an entity position from search results.
- * Returns true if successful, false if position is null.
- */
-export function flyToPosition(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  deckInstance: any,
-  position: [number, number] | null,
-  currentZoom: number,
-  options: FlyToOptions = {},
-): boolean {
-  if (!position) return false;
-  flyTo(deckInstance, position[0], position[1], currentZoom, {
-    zoom: options.zoom ?? FLY_TO_CONFIG.maxZoom,
-    duration: options.duration ?? FLY_TO_CONFIG.duration,
-  });
-  return true;
-}
-
 export interface Bounds {
   minX: number;
   maxX: number;
   minY: number;
   maxY: number;
-}
-
-/**
- * Create bounds from a single position with padding.
- */
-export function boundsFromPosition(
-  position: [number, number],
-  padding = FLY_TO_CONFIG.singlePointPadding,
-): Bounds {
-  return {
-    minX: position[0] - padding,
-    maxX: position[0] + padding,
-    minY: position[1] - padding,
-    maxY: position[1] + padding,
-  };
 }
 
 /**

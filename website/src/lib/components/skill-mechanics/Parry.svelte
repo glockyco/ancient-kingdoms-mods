@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { parryDamage } from "#lib/calculation/combat.ts";
   import { valorDamageBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
@@ -24,7 +25,7 @@
     <span class="block">
       You counter for half the damage left after Armor Class, Ward and Mana
       Shield, rounded, from 1 to {formatNumber(5000)}. A 400-damage hit returns
-      200. See
+      {formatNumber(parryDamage(400))}. See
       <a class="reference-link" href="/mechanics/combat#parry">
         Parry's calculation
       </a>. Fully absorbed hits do not trigger it.

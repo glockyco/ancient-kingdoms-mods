@@ -14,9 +14,10 @@ export interface FishingSuccessParams {
   spotTier: number;
 }
 
-export interface FishDropParams extends FishingSuccessParams {
+export interface FishDropParams {
   configuredDropRate: number;
   fishCountAtSpot: number;
+  fishingPercent: number;
   fishermanCostumePieces: number;
 }
 
@@ -63,7 +64,6 @@ function fishingLevelFraction(fishingPercent: number): number {
 }
 
 const FISHING_SUCCESS_FLOOR = mechanics.success.floor;
-const CEILING_FISHERMAN_PIECES = 3;
 
 // Source: server-scripts/Utils.cs:582-592 — GetSuccessProbFishing.
 // Source: server-scripts/GatherItem.cs:OnInteractFishServer — values below 0.2 show "Your Fishing skill is too low to fish here." and do not fish.
@@ -89,7 +89,7 @@ export function fishDropChancePerSuccessfulHook({
   fishCountAtSpot,
   fishingPercent,
   fishermanCostumePieces,
-}: Omit<FishDropParams, "rodQuality" | "spotTier">): number {
+}: FishDropParams): number {
   if (fishCountAtSpot <= 0) return 0;
 
   const skill = fishingLevelFraction(fishingPercent);
@@ -98,12 +98,6 @@ export function fishDropChancePerSuccessfulHook({
     configuredDropRate + skill / 2 + costumeBonus,
   );
   return selectedFishChance / fishCountAtSpot;
-}
-
-export function fishDropChancePerCast(params: FishDropParams): number {
-  return (
-    fishingSpotSuccessChance(params) * fishDropChancePerSuccessfulHook(params)
-  );
 }
 
 // Source: server-scripts/GatherItem.cs:OnInteractFishServer — mastery gain chance is Lerp(0.65, 0.1, Fishing²), with low-tier caps.
@@ -309,23 +303,6 @@ export function fishOutcomeRowsForSpot({
   ];
 }
 
-export interface FishChanceRangeBounds {
-  min: number;
-  max: number;
-}
-
-interface FishingLoadout {
-  rodQuality: number;
-  fishingPercent: number;
-}
-
-function chanceBounds(a: number, b: number): FishChanceRangeBounds {
-  return {
-    min: normalizeChance(Math.min(a, b)),
-    max: normalizeChance(Math.max(a, b)),
-  };
-}
-
 // Source: server-scripts/GatherItem.cs:OnInteractFishServer — fishing needs success >= 0.2.
 // Smallest Fishing skill (percent) at which the given rod clears that floor.
 export function lowestCatchableSkillPercent(
@@ -343,340 +320,6 @@ export function lowestCatchableSkillPercent(
   return clamp01((FISHING_SUCCESS_FLOOR - base) / skillFactor) * 100;
 }
 
-// Starting reference loadout: the spot's required rod at
-// the lowest skill clearing the success floor, no costume bonus. Falls back to
-// the best rod only if the required rod can never hook (not possible with the
-// shipped tiers, but kept correct under data changes).
-function fishingFloorLoadout(
-  spotTier: number,
-  requiredRodQuality: number,
-  bestRodQuality: number,
-): FishingLoadout {
-  const requiredFloor = lowestCatchableSkillPercent(
-    requiredRodQuality,
-    spotTier,
-  );
-  const catchable =
-    fishingSpotSuccessChance({
-      rodQuality: requiredRodQuality,
-      fishingPercent: requiredFloor,
-      spotTier,
-    }) > 0;
-  if (catchable) {
-    return { rodQuality: requiredRodQuality, fishingPercent: requiredFloor };
-  }
-  return {
-    rodQuality: bestRodQuality,
-    fishingPercent: lowestCatchableSkillPercent(bestRodQuality, spotTier),
-  };
-}
-
-const fishingCeilingLoadout = (bestRodQuality: number): FishingLoadout => ({
-  rodQuality: bestRodQuality,
-  fishingPercent: 100,
-});
-
-export interface FishDropChanceRangeParams {
-  configuredDropRate: number;
-  fishCountAtSpot: number;
-  spotTier: number;
-  requiredRodQuality: number;
-  bestRodQuality: number;
-}
-
-// Per-cast chance for one configured fish, comparing the two reference loadouts.
-export function fishDropChanceRange({
-  configuredDropRate,
-  fishCountAtSpot,
-  spotTier,
-  requiredRodQuality,
-  bestRodQuality,
-}: FishDropChanceRangeParams): FishChanceRangeBounds {
-  if (fishCountAtSpot <= 0) return { min: 0, max: 0 };
-  const floor = fishingFloorLoadout(
-    spotTier,
-    requiredRodQuality,
-    bestRodQuality,
-  );
-  const ceiling = fishingCeilingLoadout(bestRodQuality);
-  return chanceBounds(
-    fishDropChancePerCast({
-      configuredDropRate,
-      fishCountAtSpot,
-      spotTier,
-      rodQuality: floor.rodQuality,
-      fishingPercent: floor.fishingPercent,
-      fishermanCostumePieces: 0,
-    }),
-    fishDropChancePerCast({
-      configuredDropRate,
-      fishCountAtSpot,
-      spotTier,
-      rodQuality: ceiling.rodQuality,
-      fishingPercent: ceiling.fishingPercent,
-      fishermanCostumePieces: CEILING_FISHERMAN_PIECES,
-    }),
-  );
-}
-
-export interface FishTrashChanceRangeParams {
-  spotDrops: Array<{ probability: number }>;
-  spotTier: number;
-  trashCount: number;
-  requiredRodQuality: number;
-  bestRodQuality: number;
-}
-
-// Per-cast chance of one specific trash item: total trash mass split across the
-// global trash pool, comparing the two reference loadouts.
-export function fishTrashChanceRange({
-  spotDrops,
-  spotTier,
-  trashCount,
-  requiredRodQuality,
-  bestRodQuality,
-}: FishTrashChanceRangeParams): FishChanceRangeBounds {
-  if (trashCount <= 0 || spotDrops.length === 0) return { min: 0, max: 0 };
-  const perCast = (loadout: FishingLoadout, pieces: number): number =>
-    (fishingSpotSuccessChance({
-      rodQuality: loadout.rodQuality,
-      fishingPercent: loadout.fishingPercent,
-      spotTier,
-    }) *
-      fishTrashChancePerHook({
-        spotDrops,
-        fishingPercent: loadout.fishingPercent,
-        fishermanCostumePieces: pieces,
-        spotTier,
-      })) /
-    trashCount;
-  return chanceBounds(
-    perCast(
-      fishingFloorLoadout(spotTier, requiredRodQuality, bestRodQuality),
-      0,
-    ),
-    perCast(fishingCeilingLoadout(bestRodQuality), CEILING_FISHERMAN_PIECES),
-  );
-}
-
-export interface FishFallbackChanceRangeParams {
-  spotDrops: Array<{ probability: number }>;
-  spotTier: number;
-  fallbackPoolSize: number;
-  requiredRodQuality: number;
-  bestRodQuality: number;
-}
-
-// Per-cast chance of one specific lower-tier fallback fish: lower-tier mass split
-// across the fallback pool, comparing the two reference loadouts.
-export function fishFallbackChanceRange({
-  spotDrops,
-  spotTier,
-  fallbackPoolSize,
-  requiredRodQuality,
-  bestRodQuality,
-}: FishFallbackChanceRangeParams): FishChanceRangeBounds {
-  if (fallbackPoolSize <= 0 || spotDrops.length === 0)
-    return { min: 0, max: 0 };
-  const perCast = (loadout: FishingLoadout, pieces: number): number =>
-    (fishingSpotSuccessChance({
-      rodQuality: loadout.rodQuality,
-      fishingPercent: loadout.fishingPercent,
-      spotTier,
-    }) *
-      fishLowerTierFishChancePerHook({
-        spotDrops,
-        fishingPercent: loadout.fishingPercent,
-        fishermanCostumePieces: pieces,
-        spotTier,
-      })) /
-    fallbackPoolSize;
-  return chanceBounds(
-    perCast(
-      fishingFloorLoadout(spotTier, requiredRodQuality, bestRodQuality),
-      0,
-    ),
-    perCast(fishingCeilingLoadout(bestRodQuality), CEILING_FISHERMAN_PIECES),
-  );
-}
-
-// Number of lower-tier fish a spot can award as fallback: non-trash fish whose
-// quality is strictly below the spot tier.
-export function fishingFallbackPoolSize(
-  fishQualities: number[],
-  spotTier: number,
-): number {
-  let count = 0;
-  for (const quality of fishQualities) {
-    if (quality < spotTier) count += 1;
-  }
-  return count;
-}
-
-export interface FishingRoleRangeParams {
-  role: "primary" | "fallback" | "trash" | null;
-  configuredDropRate: number;
-  spotDrops: Array<{ probability: number }>;
-  spotTier: number;
-  requiredRodQuality: number;
-  bestRodQuality: number;
-  trashCount: number;
-  fallbackPoolSize: number;
-}
-
-/** Explains the two numbers of every per-cast range from `fishingRangeForRole`, for display beside the range. */
+/** Explains the two setups of `castScenarios`, for display beside a fishing range. */
 export const FISHING_RANGE_ASSUMPTIONS =
   "These odds compare two setups, listed from lower to higher chance. One uses the minimum rod and skill for this spot. The other uses the best rod, 100% Fishing and the full Fisherman set. Other setups can give different odds.";
-
-// Single entry point that picks the right per-cast range helper for a fishing
-// source role, so consumers never re-decide the formula.
-export function fishingRangeForRole({
-  role,
-  configuredDropRate,
-  spotDrops,
-  spotTier,
-  requiredRodQuality,
-  bestRodQuality,
-  trashCount,
-  fallbackPoolSize,
-}: FishingRoleRangeParams): FishChanceRangeBounds {
-  const shared = { spotTier, requiredRodQuality, bestRodQuality };
-  if (role === "trash") {
-    return fishTrashChanceRange({ spotDrops, trashCount, ...shared });
-  }
-  if (role === "fallback") {
-    return fishFallbackChanceRange({ spotDrops, fallbackPoolSize, ...shared });
-  }
-  return fishDropChanceRange({
-    configuredDropRate,
-    fishCountAtSpot: spotDrops.length,
-    ...shared,
-  });
-}
-
-export type FishingOutcomeRangeRow =
-  | (FishPoolItem & {
-      kind: "primary_fish" | "fallback_fish";
-      chancePerCastMin: number;
-      chancePerCastMax: number;
-    })
-  | {
-      kind: "trash" | "escape" | "no_catch";
-      label: string;
-      chancePerCastMin: number;
-      chancePerCastMax: number;
-    };
-
-export interface FishingOutcomeRangesParams {
-  spotDrops: FishOutcomeSpotDrop[];
-  fishPoolsByQuality: Record<number, FishPoolItem[] | undefined>;
-  spotTier: number;
-  requiredRodQuality: number;
-  bestRodQuality: number;
-}
-
-// Compare the required rod at minimum usable skill without costume bonuses with
-// the best rod at 100% skill and three Fisherman pieces. These are two reference
-// loadouts, not extrema over every possible combination.
-export function fishOutcomeRangesForSpot({
-  spotDrops,
-  fishPoolsByQuality,
-  spotTier,
-  requiredRodQuality,
-  bestRodQuality,
-}: FishingOutcomeRangesParams): FishingOutcomeRangeRow[] {
-  const floor = fishingFloorLoadout(
-    spotTier,
-    requiredRodQuality,
-    bestRodQuality,
-  );
-  const ceiling = fishingCeilingLoadout(bestRodQuality);
-  const lowRows = fishOutcomeRowsForSpot({
-    spotDrops,
-    fishPoolsByQuality,
-    fishingPercent: floor.fishingPercent,
-    fishermanCostumePieces: 0,
-    spotTier,
-  });
-  const highRows = fishOutcomeRowsForSpot({
-    spotDrops,
-    fishPoolsByQuality,
-    fishingPercent: ceiling.fishingPercent,
-    fishermanCostumePieces: CEILING_FISHERMAN_PIECES,
-    spotTier,
-  });
-  const successLow = fishingSpotSuccessChance({
-    rodQuality: floor.rodQuality,
-    fishingPercent: floor.fishingPercent,
-    spotTier,
-  });
-  const successHigh = fishingSpotSuccessChance({
-    rodQuality: ceiling.rodQuality,
-    fishingPercent: ceiling.fishingPercent,
-    spotTier,
-  });
-
-  const fallbackPoolSize = fishFallbackPoolForSpotTier(
-    spotTier,
-    fishPoolsByQuality,
-  ).length;
-  const rows: FishingOutcomeRangeRow[] = lowRows.map((low, index) => {
-    const high = highRows[index] ?? low;
-    // Source: server-scripts/GatherItem.cs:OnInteractFishServer — use the same
-    // configured-fish and fallback rolls as item source ranges.
-    const role =
-      low.kind === "primary_fish"
-        ? "primary"
-        : low.kind === "fallback_fish"
-          ? "fallback"
-          : low.kind === "trash"
-            ? "trash"
-            : null;
-    const bounds = role
-      ? fishingRangeForRole({
-          role,
-          configuredDropRate:
-            "itemId" in low
-              ? (spotDrops.find((drop) => drop.itemId === low.itemId)
-                  ?.probability ?? 0)
-              : 0,
-          spotDrops,
-          spotTier,
-          requiredRodQuality,
-          bestRodQuality,
-          trashCount: 1,
-          fallbackPoolSize,
-        })
-      : chanceBounds(
-          low.chancePerBite * successLow,
-          high.chancePerBite * successHigh,
-        );
-    if ("itemId" in low) {
-      return {
-        kind: low.kind,
-        itemId: low.itemId,
-        itemName: low.itemName,
-        quality: low.quality,
-        tooltipHtml: low.tooltipHtml,
-        chancePerCastMin: bounds.min,
-        chancePerCastMax: bounds.max,
-      };
-    }
-    return {
-      kind: low.kind,
-      label: low.label,
-      chancePerCastMin: bounds.min,
-      chancePerCastMax: bounds.max,
-    };
-  });
-
-  const noCatch = chanceBounds(1 - successLow, 1 - successHigh);
-  rows.push({
-    kind: "no_catch",
-    label: "No Bite",
-    chancePerCastMin: noCatch.min,
-    chancePerCastMax: noCatch.max,
-  });
-
-  return rows;
-}

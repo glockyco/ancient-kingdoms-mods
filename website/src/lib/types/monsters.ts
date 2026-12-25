@@ -350,13 +350,6 @@ export interface MonsterDetailData {
     has_scaled_final_gold: boolean;
   };
   visualAsset: EntityVisualAsset | null;
-  renewalSages: Array<{
-    id: string;
-    name: string;
-    zoneId: string | null;
-    zoneName: string | null;
-    cost: number;
-  }>;
 }
 
 /**

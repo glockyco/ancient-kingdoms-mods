@@ -29,19 +29,6 @@ export function altarVeteranLevelBonus(totalVeteranPoints: number): number {
 }
 
 // Source: server-scripts/DefaultEvent.cs:231-237 — reward tiers compare level plus total veteran points with the altar thresholds.
-export function altarRewardTier(
-  level: number,
-  totalVeteranPoints: number,
-  altar: AltarThresholds,
-): AltarRewardTier {
-  const [magic, epic, legendary] = thresholds(altar);
-  const score = level + totalVeteranPoints;
-  if (score >= legendary) return "legendary";
-  if (score >= epic) return "epic";
-  if (score >= magic) return "magic";
-  return "common";
-}
-
 export function formatAltarRequirement(
   tier: AltarRewardTier,
   altar: AltarThresholds,

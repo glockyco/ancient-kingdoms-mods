@@ -2,13 +2,7 @@ import {
   PROFESSION_MECHANICS,
   rawTierSuccessChance,
 } from "../data/professions/mechanics";
-import {
-  SEASONS,
-  seasonDates,
-  seasonIncludes,
-  seasonInSentence,
-} from "../data/seasonal-events";
-import { formatNumber, toRomanNumeral } from "#lib/utils/format.ts";
+import { SEASONS, seasonIncludes } from "../data/seasonal-events";
 import type {
   AcquisitionRows,
   DataRow,
@@ -20,7 +14,6 @@ import type {
   RequirementPredicate,
   RequirementRoot,
   RequirementResult,
-  RequirementDescription,
   Subject,
   SubjectFacts,
   SkillLearningDefinition,
@@ -676,154 +669,6 @@ export function evaluateRequirement(
     return { status, children, evidence: [] };
   }
   return visit(root.expression);
-}
-function requirementName(
-  names: Readonly<Record<string, string>> | undefined,
-  table: string,
-  id: string,
-): string {
-  return names?.[`${table}:${id}`] ?? names?.[id] ?? id.replaceAll("_", " ");
-}
-function describePredicate(
-  p: RequirementPredicate,
-  names?: Readonly<Record<string, string>>,
-): string {
-  validatePredicate(p);
-  switch (p.kind) {
-    case "withheld":
-      return "A redacted requirement applies";
-    case "metric_at_least": {
-      switch (p.metric) {
-        case "level":
-          return `Level ${formatNumber(p.amount)} or higher`;
-        case "total_veteran_points":
-          return `At least ${formatNumber(p.amount)} total veteran ${p.amount === 1 ? "point" : "points"}`;
-        case "available_skill_points":
-          return `At least ${formatNumber(p.amount)} available skill ${p.amount === 1 ? "point" : "points"}`;
-        case "available_veteran_points":
-          return `At least ${formatNumber(p.amount)} available veteran ${p.amount === 1 ? "point" : "points"}`;
-        case "spent_skill_points":
-          return `At least ${formatNumber(p.amount)} skill ${p.amount === 1 ? "point" : "points"} spent`;
-        case "spent_veteran_points":
-          return `At least ${formatNumber(p.amount)} veteran ${p.amount === 1 ? "point" : "points"} spent`;
-        case "equipped_item_level":
-          return `Total equipped item level ${formatNumber(p.amount)} or higher`;
-        case "adventuring_fraction":
-          return `Adventuring ${p.amount * 100}% or higher`;
-        default:
-          return dataError("description", "unsupported metric");
-      }
-    }
-    case "identity_is":
-      return `${p.identityKind}: ${requirementName(names, p.identityKind === "class" ? "classes" : "races", p.id)}`;
-    case "item_count":
-      return `${formatNumber(p.amount)} ${requirementName(names, "items", p.itemId)} in ${p.location.replaceAll("_", " ")}`;
-    case "faction_at_least":
-      return `${requirementName(names, "factions", p.factionId)} standing at least ${formatNumber(p.standing)}`;
-    case "quest_state":
-      return `${requirementName(names, "quests", p.questId)} ${p.state.replaceAll("_", " ")}`;
-    case "book_read":
-      return `Read ${requirementName(names, "items", p.itemId)}`;
-    case "reward_choice":
-      return `Choose ${requirementName(names, "items", p.itemId)} as the reward`;
-    case "profession_percent":
-      return `${requirementName(names, "professions", p.professionId)} ${p.minimumPercent}%`;
-    case "quest_progress": {
-      const target = names?.[`quest_objective:${p.objectiveId}`];
-      if (target) {
-        switch (p.counterKind) {
-          case "kill":
-            return `Defeat ${target} ×${formatNumber(p.amount)}`;
-          case "gather":
-            return `Gather ${target} ×${formatNumber(p.amount)}`;
-          case "brew":
-            return `Successfully brew ${target} ${p.amount === 1 ? "once" : `${formatNumber(p.amount)} times`}`;
-          case "location":
-            return `Visit ${target}`;
-        }
-      }
-      switch (p.counterKind) {
-        case "kill":
-          return `Defeat the quest's required monsters ×${formatNumber(p.amount)}`;
-        case "gather":
-          return `Gather the quest's required items ×${formatNumber(p.amount)}`;
-        case "brew":
-          return `Successfully brew the required quest item ${p.amount === 1 ? "once" : `${formatNumber(p.amount)} times`}`;
-        case "location":
-          return "Visit the quest location";
-      }
-      return dataError("description", "unsupported quest counter");
-    }
-    case "recipe_known":
-      return `Know the recipe for ${requirementName(names, "items", p.resultItemId)}`;
-    case "skill_base_rank":
-      return `${requirementName(names, "skills", p.skillId)} base rank ${p.rank}`;
-    case "skill_tier_choice":
-      return `An available tier ${p.tier} choice, or upgrade an already chosen skill`;
-    case "profession_floor":
-      return `${p.profession} base success chance at least ${PROFESSION_MECHANICS[p.profession].success.floor * 100}% at tier ${toRomanNumeral(p.tier)}`;
-    case "usable_tool":
-      return `Carry a ${p.category}${p.requiresDurability ? " with durability remaining" : ""}`;
-    case "party_key":
-      return `An online party member sharing keys carries ${requirementName(names, "items", p.itemId)}`;
-    case "current_monster_dead":
-      return `${requirementName(names, "monster_spawns", p.monsterSpawnId)} is dead in the current world instance`;
-    case "event_ready":
-      return `${requirementName(names, "summon_triggers", p.triggerId)} is ready in the current world instance`;
-    case "quest_cycle":
-      return p.cycle === "currently_offered"
-        ? `${requirementName(names, "quests", p.questId)} is currently offered`
-        : `At least ${p.cycle === "repeat_8h" ? 8 : 24} hours since completing ${requirementName(names, "quests", p.questId)}`;
-    case "game_clock_window":
-      return `Game time ${p.includeStart ? "from" : "after"} ${p.startHour}:00 ${p.includeEnd ? "through" : "until"} ${p.endHour}:00`;
-    case "season_active":
-      return `During ${seasonInSentence(p.season)}, ${seasonDates(p.season)}`;
-    case "altar_tier":
-      return `Activating player's level plus total veteran points ${
-        p.maximumScore === null
-          ? `at least ${p.minimumScore}`
-          : `from ${p.minimumScore} to ${p.maximumScore}`
-      }`;
-    case "house_owned":
-      return "Own a house";
-    case "home_station":
-      return `A placed home workstation from ${requirementName(names, "items", p.structureItemId)}`;
-    case "instance_eligible":
-      return p.rule === "essence_ui"
-        ? "The item must have durability remaining"
-        : "Select one item eligible for Primal Essence";
-    case "augment_upgrade_target":
-      return "Select a loose, unaugmented inventory augment";
-    case "augment_upgrade_space":
-      return "Space for the result in a consumed input slot, compatible stack or empty inventory slot";
-    default:
-      return dataError("description", "unsupported predicate");
-  }
-}
-export function describeRequirement(
-  root: RequirementRoot,
-  names?: Readonly<Record<string, string>>,
-): readonly RequirementDescription[] {
-  function describe(
-    e: RequirementExpression,
-    parentKind?: "all" | "any",
-  ): string {
-    if (e.kind === "predicate") return describePredicate(e.predicate, names);
-    if (!e.operands.length) dataError("description", "empty group");
-    const text = e.operands
-      .map((operand) => describe(operand, e.kind))
-      .join(e.kind === "all" ? " and " : " or ");
-    return parentKind && parentKind !== e.kind ? `(${text})` : text;
-  }
-  return [
-    {
-      phase: root.phase,
-      subject: root.subject,
-      enforcement: root.enforcement,
-      text: describe(root.expression),
-      expression: root.expression,
-    },
-  ];
 }
 export function composeRequirements(
   rows: AcquisitionRows,

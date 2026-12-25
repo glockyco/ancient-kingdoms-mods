@@ -7,7 +7,10 @@
   import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Topic from "#lib/components/reference/Topic.svelte";
   import { dealtRageCalculation } from "#lib/calculation/combat-rules.ts";
-  import { receivedHitCalculation } from "#lib/calculation/combat.ts";
+  import {
+    parryDamage,
+    receivedHitCalculation,
+  } from "#lib/calculation/combat.ts";
 </script>
 
 <Chapter id="class-mechanics">
@@ -76,7 +79,8 @@
     <p>
       Your Ward and Mana Shield still absorb the hit first. Parry blocks the
       rest and returns half of it to the attacker, <RoundedTerm />, at least 1
-      and at most 5&#8239;000. For example, 101 remaining damage returns 50.
+      and at most 5&#8239;000. For example, 101 remaining damage returns
+      {parryDamage(101)}.
     </p>
     <!-- Source: server-scripts/Combat.cs:DealDamageAt; VirtueCombat.cs:ApplyValor — Valor raises the counter to an elite or boss after the 5,000 limit. -->
     <p>

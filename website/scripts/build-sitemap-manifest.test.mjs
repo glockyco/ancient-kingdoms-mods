@@ -1,7 +1,6 @@
 import { test, expect } from "vitest";
 import {
   createSemanticHasher,
-  hashRow,
   mergeManifests,
 } from "./build-sitemap-manifest.mjs";
 import { createSemanticComparator } from "../src/lib/acquisition/fingerprint.ts";
@@ -17,6 +16,8 @@ const baseline = (entries) => ({
 const next = (hashes = {}, bareUrls = []) => ({ hashes, bareUrls });
 const merge = (previous, candidate) =>
   mergeManifests(previous, candidate, TODAY, GENERATED);
+// Each call starts without cached digests.
+const hashRow = (value) => createSemanticHasher()(value);
 
 test("unchanged content retains its date while changed and new content receive the generation date", () => {
   const previous = baseline({

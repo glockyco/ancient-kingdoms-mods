@@ -2,7 +2,6 @@ import {
   PROFESSION_MECHANICS,
   isEffortlessAtTier,
   rawTierSuccessChance,
-  skillGainChance,
 } from "#lib/data/professions/mechanics.ts";
 
 const mechanics = PROFESSION_MECHANICS.cooking;
@@ -59,12 +58,6 @@ export function isCookingEffortless(
   cookingPercent: number,
 ): boolean {
   return isEffortlessAtTier(mechanics.effortless, quality, cookingPercent);
-}
-
-// Source: server-scripts/Player.cs:16488-16490 — skill gain chance is
-// Lerp(0.95, 0.35, cookingLevel²).
-export function cookingSkillGainChancePercent(cookingPercent: number): number {
-  return skillGainChance(mechanics.skillGain, cookingPercent) * 100;
 }
 
 // Source: server-scripts/Player.cs:16471-16498 — num3 = Random.Range(1, 4) / (successProbCooking * 3000).

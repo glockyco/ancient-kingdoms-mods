@@ -347,7 +347,7 @@ describe("compact map popups on canonical acquisition", () => {
         expect(source.odds).toEqual(row?.odds);
         if (
           source.odds.kind === "fishing" &&
-          source.fishingSourceRole !== "primary"
+          row?.fishing_source_role !== "primary"
         )
           continue;
         const detail = await loadGatheringPopupDetails(source.resourceId);

@@ -1,11 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import {
-  entityRegistry,
-  searchableEntities,
-  sitemapEntities,
-} from "./registry";
+import { entityRegistry, searchableEntities } from "./registry";
 import manifest from "./entity-manifest.json";
 
 // A directory alone does not establish a navigable detail page.
@@ -53,13 +49,16 @@ describe("entity manifest routes", () => {
       "/achievements#restored-altar",
     );
     expect(searchableEntities).toContain("achievement");
-    expect(sitemapEntities.some((e) => e.table === "achievements")).toBe(false);
+    expect(manifest.find((entry) => entry.id === "achievement")?.sitemap).toBe(
+      false,
+    );
   });
   test("altar pages are searchable and have sitemap entries", () => {
     expect(searchableEntities).toContain("altar");
-    expect(sitemapEntities).toContainEqual({
+    expect(manifest.find((entry) => entry.id === "altar")).toMatchObject({
       table: "altars",
-      route: "altars",
+      overviewHref: "/altars",
+      sitemap: true,
     });
   });
 });

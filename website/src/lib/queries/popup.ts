@@ -9,7 +9,6 @@ import {
 import { query } from "#lib/db.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
-import { WORLD_BOSS_DUNGEON_ID } from "#lib/constants/constants.ts";
 import { monsterFatecharm, type FatecharmItem } from "#lib/utils/fatecharm.ts";
 import { triggerAreaRing } from "#lib/map/trigger-area.ts";
 import {
@@ -86,7 +85,6 @@ export interface PopupDropItem {
   dropRate: number;
   fatecharmDropRate?: number;
   fatecharm?: FatecharmItem;
-  isDistributionRoll?: boolean;
   requiresQuest?: boolean;
   amountMin?: number;
   amountMax?: number;
@@ -128,14 +126,6 @@ export interface PopupAltarReward extends AltarThresholds {
   tooltipHtml: string | null;
 }
 
-export interface PopupRenewalSage {
-  npcId: string;
-  npcName: string;
-  zoneId: string | null;
-  zoneName: string | null;
-  cost: number;
-}
-
 export interface MonsterPopupVisualAsset {
   publicPath: string;
   width: number;
@@ -145,23 +135,15 @@ export interface MonsterPopupVisualAsset {
 
 export interface MonsterPopupDetails {
   drops: PopupDropItem[];
-  renewalSages: PopupRenewalSage[];
   health: number;
   damage: number;
   magicDamage: number;
   visualAsset: MonsterPopupVisualAsset | null;
 }
 
-export interface PopupWorldBoss {
-  id: string;
-  name: string;
-  level: number;
-}
-
 export interface NpcPopupDetails {
   quests: PopupQuestInfo[];
   itemsSold: PopupItemSoldInfo[];
-  worldBosses: PopupWorldBoss[];
   subZones: string[];
   visualAsset: MonsterPopupVisualAsset | null;
 }
@@ -221,7 +203,6 @@ export interface ItemPopupDropper {
   dropRate: number;
   fatecharmDropRate?: number;
   fatecharm?: FatecharmItem;
-  isDistributionRoll?: boolean;
   requiresQuest?: boolean;
   seasons: readonly Season[];
 }
@@ -235,7 +216,6 @@ export interface ItemPopupAltarSource extends AltarThresholds {
   dropRate: number;
   maxLevel: number;
   monsterName?: string;
-  isDistributionRoll?: boolean;
   requiresQuest?: boolean;
   fatecharmDropRate?: number;
   fatecharm?: FatecharmItem;
@@ -266,8 +246,6 @@ export interface ItemPopupGatherSource {
   resourceType: "resource" | "chest";
   odds: GatheringOdds;
   isFishingSpot: boolean;
-  fishingSourceRole: "primary" | "fallback" | "trash" | null;
-  virtualLocationCount: number;
 }
 
 export interface ItemPopupChestSource {
@@ -644,7 +622,6 @@ export async function loadMonsterPopupDetails(
   level: number,
   spawnId: string | null = null,
   isBossOrElite = false,
-  isWorldBoss = false,
 ): Promise<MonsterPopupDetails> {
   const [stats] = await query<{
     health_base: number;
@@ -686,30 +663,9 @@ export async function loadMonsterPopupDetails(
             ),
           )
         : loot.contexts;
-  let renewalSages: PopupRenewalSage[] = [];
-  if (isWorldBoss)
-    renewalSages = (
-      await query<{
-        npc_id: string;
-        npc_name: string;
-        zone_id: string;
-        zone_name: string;
-        cost: number;
-      }>(
-        `SELECT n.id npc_id,n.name npc_name,ns.zone_id,z.name zone_name,n.gold_required_respawn_dungeon cost FROM npcs n JOIN npc_spawns ns ON ns.npc_id=n.id LEFT JOIN zones z ON z.id=ns.zone_id WHERE n.respawn_dungeon_id=?`,
-        [WORLD_BOSS_DUNGEON_ID],
-      )
-    ).map((s) => ({
-      npcId: s.npc_id,
-      npcName: s.npc_name,
-      zoneId: s.zone_id,
-      zoneName: s.zone_name,
-      cost: s.cost,
-    }));
   const offset = Math.max(0, level - 1);
   return {
     drops: popupDrops(model, methods, isBossOrElite),
-    renewalSages,
     health:
       stats?.spawn_health ??
       (stats?.health_base ?? 0) + (stats?.health_per_level ?? 0) * offset,
@@ -733,7 +689,6 @@ export async function loadMonsterPopupDetails(
 
 export async function loadNpcPopupDetails(
   npcId: string,
-  isWorldBossReset = false,
 ): Promise<NpcPopupDetails> {
   const { model, methods } = await providerModel({ kind: "npcs", id: npcId });
   const [visual] = await query<{
@@ -793,11 +748,6 @@ export async function loadNpcPopupDetails(
   return {
     quests,
     itemsSold,
-    worldBosses: isWorldBossReset
-      ? await query<PopupWorldBoss>(
-          "SELECT id,name,level FROM monsters WHERE is_world_boss=1 ORDER BY level,name",
-        )
-      : [],
     subZones: subZones.map((zone) => zone.name),
     visualAsset: visual
       ? {
@@ -1109,36 +1059,12 @@ export async function loadItemPopupDetails(
       const fishing = method.ruleId === "fishing";
       const odds = gatheringReference(model, method, rodQuality)(itemId);
       if (odds.kind === "fishing" && odds.max === 0) continue;
-      let fishingSourceRole: ItemPopupGatherSource["fishingSourceRole"] = null;
-      if (fishing) {
-        const binding = model.rows.facts.acquisition_method_fishing_rules?.find(
-          (row) => row.method_id === method.methodId,
-        );
-        const rule = model.rows.facts.loot_fishing_rules?.find(
-          (row) => row.id === binding?.fishing_rule_id,
-        );
-        if (!rule) throw new Error(`Missing fishing rule ${method.methodId}`);
-        const primary =
-          model.entriesByPool.get(String(rule.primary_pool_id)) ?? [];
-        const trash = model.entriesByPool.get(String(rule.trash_pool_id)) ?? [];
-        fishingSourceRole = primary.some((entry) => entry.item_id === itemId)
-          ? "primary"
-          : trash.some((entry) => entry.item_id === itemId)
-            ? "trash"
-            : "fallback";
-      }
       gatheringSources.push({
         resourceId: resource.id,
         resourceName: String(resource.name),
         resourceType: "resource",
         odds,
         isFishingSpot: fishing,
-        fishingSourceRole,
-        virtualLocationCount: method.providers.filter(
-          (provider) =>
-            provider.location?.geometryVisibility === "visible" &&
-            provider.location.position,
-        ).length,
       });
       continue;
     }
@@ -1657,8 +1583,8 @@ export async function loadZonePopupDetails(
     [zoneId],
   );
   const [sage] = await query<ZonePopupRenewalSage>(
-    `SELECT n.id,n.name,ns.zone_id zoneId,z.name zoneName,n.gold_required_respawn_dungeon goldCost FROM npcs n JOIN npc_spawns ns ON ns.npc_id=n.id JOIN zones z ON z.id=ns.zone_id JOIN zones dz ON dz.zone_id=n.respawn_dungeon_id WHERE dz.id=? AND n.respawn_dungeon_id!=? ORDER BY n.id,ns.id LIMIT 1`,
-    [zoneId, WORLD_BOSS_DUNGEON_ID],
+    `SELECT n.id,n.name,ns.zone_id zoneId,z.name zoneName,n.gold_required_respawn_dungeon goldCost FROM npcs n JOIN npc_spawns ns ON ns.npc_id=n.id JOIN zones z ON z.id=ns.zone_id JOIN zones dz ON dz.zone_id=n.respawn_dungeon_id WHERE dz.id=? ORDER BY n.id,ns.id LIMIT 1`,
+    [zoneId],
   );
   return {
     bosses: monsters.filter((monster) => monster.is_boss),

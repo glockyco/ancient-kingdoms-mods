@@ -31,13 +31,11 @@
     onClose: () => void;
     onFocusClick?: () => void;
     onSelectMonster: (monsterId: string) => void;
-    onSelectNpc: (npcId: string) => void;
     onSelectAltar: (altarId: string) => void;
     onSelectItem: (itemId: string) => void;
     onSelectQuest: (questId: string) => void;
     onSelectZone: (zoneId: string) => void;
     onHoverMonster?: (monsterId: string | null) => void;
-    onHoverNpc?: (npcId: string | null) => void;
     onHoverAltar?: (altarId: string | null) => void;
     onHoverZone?: (zoneId: string | null) => void;
     compact?: boolean;
@@ -49,13 +47,11 @@
     onClose,
     onFocusClick,
     onSelectMonster,
-    onSelectNpc,
     onSelectAltar,
     onSelectItem,
     onSelectQuest,
     onSelectZone,
     onHoverMonster,
-    onHoverNpc,
     onHoverAltar,
     onHoverZone,
     compact = false,
@@ -190,11 +186,9 @@
     <NpcDetails
       npc={entity}
       {zone}
-      {onSelectMonster}
       {onSelectItem}
       {onSelectQuest}
       {onSelectZone}
-      {onHoverMonster}
       {onHoverZone}
       {compact}
     />
@@ -211,12 +205,10 @@
       monster={entity}
       {zone}
       {onSelectMonster}
-      {onSelectNpc}
       {onSelectAltar}
       {onSelectItem}
       {onSelectZone}
       {onHoverMonster}
-      {onHoverNpc}
       {onHoverAltar}
       {onHoverZone}
       {compact}

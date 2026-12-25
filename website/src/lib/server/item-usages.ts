@@ -200,24 +200,3 @@ export async function getItemUsages(
 ): Promise<ItemUsages> {
   return itemUsagesFromModel(await loadItemSourceModel(db, [itemId]), itemId);
 }
-export async function getRecipeUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).recipes;
-}
-export async function getQuestUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).quests;
-}
-export async function getCurrencyUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).currency;
-}
-export async function getAltarUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).altars;
-}
-export async function getPortalUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).portals;
-}
-export async function getChestUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).chests;
-}
-export async function getMergeUsages(db: Database.Database, itemId: string) {
-  return (await getItemUsages(db, itemId)).merges;
-}

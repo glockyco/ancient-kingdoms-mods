@@ -796,28 +796,6 @@ export const markerRegistry = {
 export const NPC_FACETS = markerRegistry.npc.facets;
 export type MarkerId = keyof typeof markerRegistry;
 
-/** All marker presentations that can reveal a registered entity family. */
-export const MARKERS_BY_ENTITY = Object.entries(markerRegistry).reduce(
-  (index, [markerId, marker]) => {
-    const ids = index[marker.entity] ?? [];
-    index[marker.entity] = [...ids, markerId as MarkerId];
-    return index;
-  },
-  {} as Partial<Record<EntityId, MarkerId[]>>,
-);
-
-export type MarkerPresentation = Pick<
-  MarkerDef,
-  | "color"
-  | "icon"
-  | "iconSize"
-  | "borderClass"
-  | "label"
-  | "pluralLabel"
-  | "defaultVisible"
-  | "z"
->;
-
 function deriveMarkerRecord<T>(
   select: (marker: AnyMarkerDef) => T,
 ): Record<MarkerId, T> {
@@ -832,24 +810,12 @@ function deriveMarkerRecord<T>(
 }
 
 export const MARKER_COLORS = deriveMarkerRecord((marker) => marker.color);
-export const MARKER_ICONS = deriveMarkerRecord((marker) => marker.icon);
-export const MARKER_ICON_TYPES = deriveMarkerRecord(
-  (marker) => marker.iconType,
-);
 export const MARKER_ICON_SIZES = deriveMarkerRecord(
   (marker) => marker.iconSize,
-);
-export const MARKER_BORDER_CLASSES = deriveMarkerRecord(
-  (marker) => marker.borderClass,
-);
-export const MARKER_LABELS = deriveMarkerRecord((marker) => marker.label);
-export const MARKER_PLURAL_LABELS = deriveMarkerRecord(
-  (marker) => marker.pluralLabel,
 );
 export const MARKER_DEFAULT_VISIBILITY = deriveMarkerRecord(
   (marker) => marker.defaultVisible,
 );
-export const MARKER_Z_ORDER = deriveMarkerRecord((marker) => marker.z);
 export const MARKER_FILTERED_DATA_KEYS = deriveMarkerRecord(
   (marker) => marker.filteredDataKey,
 );
