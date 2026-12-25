@@ -6,5 +6,5 @@
 
 ## 2. Release
 
-- [ ] 2.1 Get the order and the wording approved.
-- [ ] 2.2 Publish it and check the live page.
+- [x] 2.1 Get the order and the wording approved.
+- [x] 2.2 Publish it and check the live page.
