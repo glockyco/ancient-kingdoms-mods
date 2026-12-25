@@ -20,96 +20,89 @@
   <header class="page-heading">
     <h1 class="text-3xl font-bold">Choosing Mercenaries</h1>
     <p class="mt-2 max-w-prose text-muted-foreground">
-      The parties experienced players use. Other parties work too, as long as
-      someone tanks and someone heals. For hiring, orders and resurrection, see
+      Which ones to bring, and what each one needs. For hiring, orders and
+      resurrection, see
       <a href="/mercenaries" class="reference-link">Mercenaries</a>.
     </p>
   </header>
 
   <div class="mt-6 space-y-8">
     <section
-      id="first-four"
-      aria-labelledby="first-four-title"
+      id="endgame"
+      aria-labelledby="endgame-title"
       class="scroll-mt-24 overflow-hidden rounded-xl border bg-card"
     >
       <SceneBanner
-        id="first-four-title"
-        title="Your First Four"
-        eyebrow="Level 10 to 40"
+        id="endgame-title"
+        title="The Endgame Party"
+        eyebrow="Veteran levels"
         scene={data.scene}
         sceneY={45}
       />
-      <ol class="grid gap-4 p-4 sm:grid-cols-4 sm:p-5">
-        {#each data.firstFour as slot (slot.level)}
-          <li class="flex items-center gap-3 sm:flex-col sm:items-start">
-            <EntityIcon src={slot.merc.icon} alt="" size={48} />
-            <div>
-              <p class="text-sm text-muted-foreground">Level {slot.level}</p>
-              <a href={slot.merc.href} class="reference-link font-medium">
-                {slot.merc.name}
-              </a>
-              <p class="mt-1 text-sm leading-relaxed">{slot.text}</p>
-            </div>
-          </li>
-        {/each}
-      </ol>
-      <p class="border-t px-4 py-3 text-sm sm:px-5">
-        If you tank or heal yourself, skip that mercenary and hire the next one.
-      </p>
-    </section>
-
-    <section id="parties" class="scroll-mt-24">
-      <h2 class="text-2xl font-bold">Four Mercenaries for Your Class</h2>
-      <ul class="mt-4 grid gap-4 md:grid-cols-2">
-        {#each data.parties as party (party.id)}
-          <li class="rounded-xl border bg-card p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="font-semibold">{party.title}</h3>
-              <span class="flex gap-1">
-                {#each party.you as you (you.id)}
-                  <EntityIcon src={you.icon} alt={you.name} size={24} />
-                {/each}
-              </span>
-            </div>
-            <ul class="mt-4 grid grid-cols-4 gap-2 text-center text-sm">
-              {#each party.mercs as merc (merc.id)}
-                <li>
-                  <a
-                    href={merc.href}
-                    class="group flex flex-col items-center gap-1"
-                  >
-                    <EntityIcon src={merc.icon} alt="" size={48} />
-                    <span class="reference-link">{merc.name}</span>
-                  </a>
-                </li>
-              {/each}
-            </ul>
-            <p class="mt-4 text-sm leading-relaxed">{party.text}</p>
+      <ul class="grid grid-cols-5 gap-2 p-4 text-center sm:p-6">
+        {#each data.endgame as merc (merc.id)}
+          <li>
+            <a
+              href={merc.href}
+              class="group flex flex-col items-center gap-2 text-sm font-medium sm:text-base"
+            >
+              <EntityIcon src={merc.icon} alt="" size={56} />
+              <span class="reference-link">{merc.name}</span>
+            </a>
           </li>
         {/each}
       </ul>
-      <p class="mt-4 max-w-prose leading-relaxed">
-        For the last bosses of <a
-          href="/zones/old_valorath"
-          class="reference-link"
-        >
-          Old Valorath
-        </a>, the party that has worked best is Warrior, Cleric, Druid, Bard and
-        Wizard, with you as one of them.
+      <p class="px-4 pb-4 leading-relaxed sm:px-6 sm:pb-6">
+        You are one of the five, and your mercenaries are the other four. This
+        is the usual party since the Bard was added, and the last bosses of
+        <a href="/zones/old_valorath" class="reference-link">Old Valorath</a>
+        leave little room for anything else. If you play a Ranger, Rogue or Necromancer,
+        bring a Warrior, Cleric and Druid, and choose between Bard and Wizard.
       </p>
+    </section>
+
+    <section id="first-four" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold">While You Level Up</h2>
+      <p class="mt-2 max-w-prose text-muted-foreground">
+        Before the endgame, you need someone who tanks and someone who heals.
+        The rest is up to you. If you tank or heal yourself, skip that
+        mercenary.
+      </p>
+      <ol class="mt-4 divide-y overflow-hidden rounded-xl border bg-card">
+        {#each data.firstFour as slot (slot.level)}
+          <li
+            class="grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[4.5rem_11rem_1fr_auto] sm:px-6"
+          >
+            <span class="text-sm text-muted-foreground">
+              Level {slot.level}
+            </span>
+            <span class="font-medium">{slot.title}</span>
+            <span class="col-start-2 text-sm sm:col-start-auto">
+              {slot.text}
+            </span>
+            <span class="col-start-2 flex gap-2 sm:col-start-auto">
+              {#each slot.mercs as merc (merc.id)}
+                <a href={merc.href} title={merc.name}>
+                  <EntityIcon src={merc.icon} alt={merc.name} size={36} />
+                </a>
+              {/each}
+            </span>
+          </li>
+        {/each}
+      </ol>
     </section>
 
     <section id="classes" class="scroll-mt-24">
       <h2 class="text-2xl font-bold">What Each One Adds</h2>
       <p class="mt-2 max-w-prose text-muted-foreground">
-        Give every mercenary gear as good as your own, the Warrior and the
-        healers first.
+        All of them need good gear. Start with the Warrior, because the party
+        depends on it.
       </p>
       <ul class="mt-4 grid gap-4 md:grid-cols-2">
         {#each data.mercenaries as entry (entry.merc.id)}
           <li
             id={entry.merc.id}
-            class="flex scroll-mt-24 flex-col rounded-xl border bg-card p-4 sm:p-5"
+            class="row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-3 rounded-xl border bg-card p-4 sm:p-5"
           >
             <div class="flex items-center gap-3">
               <EntityIcon src={entry.merc.icon} alt="" size={48} />
@@ -122,8 +115,8 @@
                 <p class="text-sm text-muted-foreground">{entry.role}</p>
               </div>
             </div>
-            <p class="mt-3 leading-relaxed">{entry.text}</p>
-            <ul class="mt-3 mb-4 space-y-1 text-sm">
+            <p class="leading-relaxed">{entry.text}</p>
+            <ul class="space-y-1 text-sm">
               {#each entry.skills as skill (skill.href)}
                 <li>
                   <a
@@ -136,7 +129,7 @@
                 </li>
               {/each}
             </ul>
-            <p class="mt-auto border-t pt-3 text-sm">
+            <p class="border-t pt-3 text-sm">
               <span class="font-medium">Gear</span>
               <span class="ml-2">{entry.gear}</span>
             </p>

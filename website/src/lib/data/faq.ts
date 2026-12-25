@@ -127,7 +127,7 @@ export const FAQ: readonly FaqTopic[] = [
         image: "pet/cleric_mercenary/icon",
         question: "Which mercenaries should I bring?",
         answer:
-          "A Warrior to tank and a Cleric to heal, unless you do that yourself. Most players add a Druid third. The rest is damage: a Wizard, Ranger or Bard.",
+          "In the endgame, most players use a Warrior, Cleric, Druid, Wizard and Bard. You are one of the five, and your mercenaries are the other four. While you level up, a Warrior and a Cleric are enough, and the rest is up to you.",
         links: [
           {
             href: "/guides/choosing-mercenaries",
@@ -375,7 +375,7 @@ export const FAQ: readonly FaqTopic[] = [
         image: "monster/king_thrym/portrait",
         question: "I finished this dungeon. Where do I go next?",
         answer:
-          "After level 50, most players go through Krom Razz, Sunken Temple, the world bosses, the Vault of the Vanished with Winterforge, Molten Sanctuary, the Temple of Valaark and Old Valorath, in that order. The guide has the usual veteran level and the keys for each.",
+          "Until about level 40, follow the main quest. After level 50, most players go through Krom Razz, Sunken Temple, the world bosses, the Vault of the Vanished with Winterforge, Molten Sanctuary, the Temple of Valaark and Old Valorath, in that order. The guide has the usual veteran level and the keys for each.",
         links: [
           { href: "/guides/where-to-go-next", label: "Where to Go Next" },
         ],

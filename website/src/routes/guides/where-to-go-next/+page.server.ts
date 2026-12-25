@@ -23,6 +23,37 @@ function stop(db: Database.Database, ref: StopRef) {
   };
 }
 
+function quest(db: Database.Database, id: string) {
+  const giver = db
+    .prepare(
+      `SELECT n.id, n.name FROM npc_quest_memberships q
+       JOIN npcs n ON n.id = q.npc_id
+       WHERE q.quest_id = ? AND q.role = 'offer'`,
+    )
+    .get(id) as { id: string; name: string } | undefined;
+  if (!giver) throw new Error(`Nobody offers the quest ${id}`);
+  return {
+    href: `/quests/${id}`,
+    name: nameOf(db, "quests", id),
+    giver: giver.name,
+    portrait: pictureOf(db, "npc", giver.id, "primary"),
+  };
+}
+
+/** The quests in order, with those that one person gives in a row together. */
+function questsByGiver(db: Database.Database, ids: readonly string[]) {
+  const groups: (Pick<ReturnType<typeof quest>, "giver" | "portrait"> & {
+    quests: { href: string; name: string }[];
+  })[] = [];
+  for (const id of ids) {
+    const { giver, portrait, href, name } = quest(db, id);
+    const last = groups.at(-1);
+    if (last?.giver === giver) last.quests.push({ href, name });
+    else groups.push({ giver, portrait, quests: [{ href, name }] });
+  }
+  return groups;
+}
+
 /** The total item level the doors ask for that a key opens, or 0. */
 function itemLevelNeeded(db: Database.Database, key: string): number {
   return db
@@ -44,11 +75,18 @@ export const load: PageServerLoad = () => {
         ...step,
         scene,
         stops: step.stops.map(({ ref, note }) => ({ ...stop(db, ref), note })),
+        cities: (step.cities ?? []).map((city) => ({
+          name: city.name,
+          quest: quest(db, city.quest),
+          dungeon: stop(db, `zones/${city.zone}`),
+        })),
+        quests: questsByGiver(db, step.quests),
         itemLevel: step.keys.reduce(
-          (most, id) => Math.max(most, itemLevelNeeded(db, id)),
+          (most, { id }) => Math.max(most, itemLevelNeeded(db, id)),
           0,
         ),
-        keys: step.keys.map((id) => ({
+        keys: step.keys.map(({ id, note }) => ({
+          note,
           href: `/items/${id}`,
           name: nameOf(db, "items", id),
           icon: pictureOf(db, "item", id, "icon"),

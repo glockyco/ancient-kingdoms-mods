@@ -1,8 +1,8 @@
 import {
+  ENDGAME_PARTY,
   FIRST_FOUR,
   MERCENARIES,
   type MercenaryClass,
-  PARTIES,
 } from "#lib/data/choosing-mercenaries.ts";
 import { getDb } from "#lib/db.server.ts";
 import { nameOf, pictureOf } from "#lib/server/guide-lookups.ts";
@@ -23,12 +23,11 @@ export const load: PageServerLoad = () => {
   if (!scene) throw new Error("Krom Razz has no picture");
   return {
     scene,
-    firstFour: FIRST_FOUR.map((slot) => ({ ...slot, merc: merc(slot.merc) })),
-    parties: PARTIES.map((party) => ({
-      ...party,
-      you: party.you.map(merc),
-      mercs: party.mercs.map(merc),
+    firstFour: FIRST_FOUR.map((slot) => ({
+      ...slot,
+      mercs: slot.mercs.map(merc),
     })),
+    endgame: ENDGAME_PARTY.map(merc),
     mercenaries: MERCENARIES.map((entry) => ({
       ...entry,
       merc: merc(entry.merc),

@@ -1,6 +1,6 @@
 /**
  * The order in which experienced players take on dungeons and bosses from level
- * 30 to the endgame. The game's data has no such order. It comes from the posts
+ * 1 to the endgame. The game's data has no such order. It comes from the posts
  * named in the add-next-steps-guide proposal, checked for game 0.10.8.0 on
  * 2026-12-25. Names, pictures, keys and resistances come from the database.
  */
@@ -17,24 +17,86 @@ export interface NextStep {
   readonly text: string;
   /** Where to go, in the order the places usually become doable. */
   readonly stops: readonly { readonly ref: StopRef; readonly note: string }[];
+  /** The cities whose main quests start here, each with its first quest and dungeon. */
+  readonly cities?: readonly {
+    readonly name: string;
+    readonly quest: string;
+    readonly zone: string;
+  }[];
+  /** The main quests that lead through the step, in order. */
+  readonly quests: readonly string[];
   /** Items that open a door or summon a boss. */
-  readonly keys: readonly string[];
+  readonly keys: readonly { readonly id: string; readonly note: string }[];
   /** Zones whose air harms everyone below a resistance. */
   readonly hazards: readonly string[];
 }
 
 export const NEXT_STEPS: readonly NextStep[] = [
   {
-    id: "level-30",
-    title: "The First Big Dungeons",
-    level: "Level 30 to 40",
-    scene: "lizardmens_den",
-    sceneY: 40,
-    text: "Pick the dungeon whose monsters are close to your level. In the Lizardmen's Den, the right side is easier than the left.",
+    id: "level-1",
+    title: "Your Home City",
+    level: "Level 1 to 15",
+    scene: "crescent_coast",
+    sceneY: 50,
+    text: "Follow the main quest, which leads you to your city's first dungeon. The other three cities have main quests of their own. Their rewards are much like yours, so do them if you want to explore or need a few more levels. Hire a mercenary at level 10.",
+    cities: [
+      { name: "Milldenn", quest: "1_sailing_the_seas", zone: "lost_archives" },
+      {
+        name: "Alaenanore Village",
+        quest: "1_pack_of_rats",
+        zone: "the_forgotten_catacombs",
+      },
+      {
+        name: "Bonebreach",
+        quest: "1_noises_at_night",
+        zone: "crypt_of_decay",
+      },
+      {
+        name: "Thogh Maldur",
+        quest: "1_shortage_of_supplies",
+        zone: "abandoned_mines",
+      },
+    ],
+    stops: [],
+    quests: [],
+    keys: [],
+    hazards: [],
+  },
+  {
+    id: "level-15",
+    title: "Despair and the Lizardmen",
+    level: "Level 15 to 25",
+    scene: "despair",
+    sceneY: 50,
+    text: "The main quests of all four cities meet here in the Lone-Lands. In the Lizardmen's Den, the right side is easier than the left. Bring two mercenaries for High Priestess Kaex.",
     stops: [
-      { ref: "zones/black_ice_deep", note: "The easiest of the three" },
+      { ref: "zones/despair", note: "Leave the depths for later" },
       { ref: "zones/lizardmens_den", note: "Start on the right side" },
-      { ref: "zones/trolls_cave", note: "Good from the mid-30s to 40" },
+      { ref: "monsters/high_priestess_kaex", note: "Main quest boss" },
+    ],
+    quests: [
+      "12_brothers_in_arms",
+      "13_the_summoning_chamber",
+      "16_first_brood",
+    ],
+    keys: [],
+    hazards: [],
+  },
+  {
+    id: "level-30",
+    title: "Black Ice Deep and Trolls Cave",
+    level: "Level 25 to 40",
+    scene: "black_ice_deep",
+    sceneY: 45,
+    text: "Stay with the main quest. It sends you to Black Ice Deep for the materials of a chest and leg piece, a big upgrade that you craft around level 30. Then go to Trolls Cave until about level 40.",
+    stops: [
+      { ref: "zones/black_ice_deep", note: "Crafted armor and good gold" },
+      { ref: "zones/trolls_cave", note: "From the mid-30s" },
+    ],
+    quests: [
+      "17_black_ice_deep",
+      "24_chronicles_of_the_lost_crown",
+      "25_rekindling_the_royal_radiance",
     ],
     keys: [],
     hazards: [],
@@ -45,12 +107,17 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Level 40 to 50",
     scene: "the_twisted_haunt",
     sceneY: 40,
-    text: "Twisted Haunt gives good experience and gear for everyone. Skarr's Lair gives less experience, but its last boss drops artifacts that damage dealers keep for a long time.",
+    text: "The main quest shows you how to get into the Twisted Haunt, but you must be Honored with the Elven Kingdom first. If you aren't, do quests in the Twilight Forest or kill bosses in the Lizardmen's Den and the Forgotten Catacombs. Skarr's Lair gives less experience, but its last boss drops artifacts that damage dealers keep for a long time.",
     stops: [
       { ref: "zones/the_twisted_haunt", note: "Experience and gear" },
       { ref: "monsters/skreek_venomclaw", note: "Artifacts, late 40s" },
     ],
-    keys: ["ornate_key"],
+    quests: [
+      "29_trial_of_the_ancients",
+      "30_twisted_haunt",
+      "31_shards_of_the_elements",
+    ],
+    keys: [{ id: "ornate_key", note: "Opens the Twisted Haunt" }],
     hazards: [],
   },
   {
@@ -59,13 +126,17 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Veteran level 0 to 10",
     scene: "krom_razz",
     sceneY: 40,
-    text: "Gear up yourself and all your mercenaries here. Leave the last boss for later if he is too hard. The first two fabled bosses are easy and drop upgrades.",
+    text: "From here on, the main quest gets ahead of you, so take your time. Gear up yourself and all your mercenaries, and leave the last boss for later if he is too hard. The first two fabled bosses are easy and drop upgrades.",
     stops: [
       { ref: "zones/krom_razz", note: "Gear for the whole party" },
       { ref: "monsters/fabled_archivist_phaendar", note: "Easy fabled boss" },
       { ref: "monsters/fabled_ancient_spirit", note: "Easy fabled boss" },
     ],
-    keys: ["demon_stone"],
+    quests: [
+      "34_the_scroll_of_divine_restoration",
+      "35_echoes_of_the_demon_wing",
+    ],
+    keys: [{ id: "demon_stone", note: "Krom Razz, to Zarothak" }],
     hazards: [],
   },
   {
@@ -81,6 +152,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
       { ref: "monsters/pyroth", note: "After Ancient Cyclops" },
       { ref: "monsters/nyxarion", note: "After Pyroth" },
     ],
+    quests: [],
     keys: [],
     hazards: [],
   },
@@ -101,7 +173,10 @@ export const NEXT_STEPS: readonly NextStep[] = [
       { ref: "monsters/druvina_mournscale", note: "First in the Vault" },
       { ref: "monsters/captain_kragek", note: "First in Winterforge" },
     ],
-    keys: ["waterstone_of_the_ancients"],
+    quests: ["37_tears_of_eratiath"],
+    keys: [
+      { id: "waterstone_of_the_ancients", note: "Summons Avatar of Water" },
+    ],
     hazards: [],
   },
   {
@@ -110,18 +185,23 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Veteran level 50 to 100",
     scene: "winterforge",
     sceneY: 4,
-    text: "Work through both side by side. Groups of monsters are dangerous in both, so pull few at a time. Winterforge has the better armor sets, and many players stay for a long time.",
+    text: "Work through both side by side. Groups of monsters are dangerous in both, so pull few at a time. King Thrym is easier than Morwyn Bloodmoon, and many players farm Winterforge until far past level 100.",
     stops: [
       { ref: "monsters/north_gates_guardian", note: "Winterforge" },
       { ref: "monsters/king_thrym", note: "Winterforge" },
-      { ref: "monsters/morwyn_bloodmoon", note: "Vault, before Hrimsorr" },
+      { ref: "monsters/morwyn_bloodmoon", note: "Vault, before Vaeltharos" },
       { ref: "monsters/vaeltharos", note: "Last in the Vault" },
       {
         ref: "monsters/hrimsorr_the_glacial_seer",
-        note: "Hard on mercenaries",
+        note: "Usually the last in Winterforge",
       },
     ],
-    keys: ["small_rusty_key", "frosty_key", "crimson_sigil_key"],
+    quests: ["38_whispers_of_the_vanished", "39_the_dragons_veil"],
+    keys: [
+      { id: "frosty_key", note: "Vault, to the first floor" },
+      { id: "small_rusty_key", note: "Vault, to the second floor" },
+      { id: "crimson_sigil_key", note: "Vault, to Vaeltharos" },
+    ],
     hazards: [],
   },
   {
@@ -135,6 +215,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
       { ref: "zones/molten_sanctuary", note: "Gear for everyone" },
       { ref: "monsters/avatar_of_fire", note: "Save him for last" },
     ],
+    quests: [],
     keys: [],
     hazards: ["molten_sanctuary"],
   },
@@ -149,7 +230,12 @@ export const NEXT_STEPS: readonly NextStep[] = [
       { ref: "zones/temple_of_valaark", note: "South wing first" },
       { ref: "monsters/avatar_of_war", note: "In Winterforge" },
     ],
-    keys: ["draconic_key", "key_to_the_north_wing", "glowing_spine_of_war"],
+    quests: [],
+    keys: [
+      { id: "draconic_key", note: "One for everyone in the party" },
+      { id: "key_to_the_north_wing", note: "One for everyone in the party" },
+      { id: "glowing_spine_of_war", note: "Summons Avatar of War" },
+    ],
     hazards: ["temple_of_valaark"],
   },
   {
@@ -164,7 +250,8 @@ export const NEXT_STEPS: readonly NextStep[] = [
       { ref: "monsters/corrupted_valaark", note: "Long fight" },
       { ref: "monsters/avatar_of_hate", note: "The final boss" },
     ],
-    keys: ["key_to_old_valorath"],
+    quests: [],
+    keys: [{ id: "key_to_old_valorath", note: "Opens Old Valorath" }],
     hazards: [],
   },
 ];
