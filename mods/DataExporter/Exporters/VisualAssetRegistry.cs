@@ -69,7 +69,7 @@ public class VisualAssetRegistry
             var width = Math.Max(1, Mathf.RoundToInt(rect.width));
             var height = Math.Max(1, Mathf.RoundToInt(rect.height));
 
-            renderTexture = RenderTexture.GetTemporary(sprite.texture.width, sprite.texture.height, 0, RenderTextureFormat.ARGB32);
+            renderTexture = new RenderTexture(sprite.texture.width, sprite.texture.height, 0, RenderTextureFormat.ARGB32);
             previous = RenderTexture.active;
             Graphics.Blit(sprite.texture, renderTexture);
             RenderTexture.active = renderTexture;
@@ -114,11 +114,9 @@ public class VisualAssetRegistry
         }
         finally
         {
-            if (readable != null)
-                UnityEngine.Object.Destroy(readable);
             RenderTexture.active = previous;
-            if (renderTexture != null)
-                RenderTexture.ReleaseTemporary(renderTexture);
+            Free(readable);
+            Free(renderTexture);
         }
     }
 
@@ -196,7 +194,7 @@ public class VisualAssetRegistry
             var width = Math.Max(1, Mathf.RoundToInt(rawWidth * scale));
             var height = Math.Max(1, Mathf.RoundToInt(rawHeight * scale));
 
-            renderTexture = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            renderTexture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             previous = RenderTexture.active;
 
             cameraObject = new GameObject($"VisualAssetCompositeCamera_{domain}_{entityId}_{kind}");
@@ -260,16 +258,19 @@ public class VisualAssetRegistry
         }
         finally
         {
-            if (readable != null)
-                UnityEngine.Object.Destroy(readable);
             RenderTexture.active = previous;
-            if (renderTexture != null)
-                RenderTexture.ReleaseTemporary(renderTexture);
-            if (cameraObject != null)
-                UnityEngine.Object.Destroy(cameraObject);
-            if (root != null)
-                UnityEngine.Object.Destroy(root);
+            Free(readable);
+            Free(renderTexture);
+            Free(cameraObject);
+            Free(root);
         }
+    }
+
+    // An export runs within one frame. Unity frees destroyed objects and pooled render textures only
+    // when a frame ends, so every image would stay in memory until the export is over.
+    private static void Free(UnityEngine.Object created)
+    {
+        if (created != null) UnityEngine.Object.DestroyImmediate(created);
     }
 
     public void WriteManifest()
