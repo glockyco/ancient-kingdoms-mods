@@ -19,7 +19,10 @@ import { Resvg } from "@resvg/resvg-js";
 const SIZE = 96;
 const STROKE_WIDTH = 2.2;
 
-/** Output file name, Lucide icon name, and whether the shape is filled instead of stroked. */
+/** Lucide's former `navigation-2`, which newer versions no longer include. */
+const ARROW = [["polygon", { points: "12 2 19 21 12 17 5 21 12 2" }]];
+
+/** Output file name, Lucide icon name or shape, and whether the shape is filled instead of stroked. */
 const ICONS = [
   ["check", "check"],
   ["circle-alert", "circle-exclamation-point"],
@@ -43,7 +46,7 @@ const ICONS = [
   ["lucide-lock-open", "lock-open"],
   ["message-circle", "message-circle"],
   ["moon", "moon"],
-  ["arrow", "navigation-2", true],
+  ["arrow", ARROW, true],
   ["pin", "pin"],
   ["refresh-cw", "refresh-cw"],
   ["shield", "shield"],
@@ -70,8 +73,10 @@ function attributes(node) {
     .join(" ");
 }
 
-async function svgFor(lucideName, filled) {
-  const { default: nodes } = await import(`${iconsDir}/${lucideName}.mjs`);
+async function svgFor(icon, filled) {
+  const nodes = Array.isArray(icon)
+    ? icon
+    : (await import(`${iconsDir}/${icon}.mjs`)).default;
   const body = nodes
     .map(([tag, attrs]) => `<${tag} ${attributes(attrs)}/>`)
     .join("");
@@ -81,18 +86,16 @@ async function svgFor(lucideName, filled) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${paint}>${body}</svg>`;
 }
 
-// The folder holds only this script's output, so stale icons are removed before each run.
-mkdirSync(outDir, { recursive: true });
-for (const file of readdirSync(outDir)) rmSync(resolve(outDir, file));
-
-for (const [file, lucideName, filled = false] of ICONS) {
-  const svg = await svgFor(lucideName, filled);
+// Every icon is rendered before the folder changes, so a missing one leaves the old files.
+const files = new Map();
+for (const [file, icon, filled = false] of ICONS) {
+  const svg = await svgFor(icon, filled);
   const image = new Resvg(svg, {
     fitTo: { mode: "width", value: SIZE },
   }).render();
   if (image.width !== SIZE || image.height !== SIZE)
     throw new Error(
-      `${lucideName} rendered at ${image.width}x${image.height}, expected ${SIZE}x${SIZE}`,
+      `${file} rendered at ${image.width}x${image.height}, expected ${SIZE}x${SIZE}`,
     );
 
   // Only coverage matters for a white icon, and alpha is the same whether or not the renderer
@@ -103,10 +106,12 @@ for (const [file, lucideName, filled = false] of ICONS) {
     alpha[index] = source[index * 4 + 3];
 
   // Node's gzip header carries no timestamp, so a rerun writes identical files.
-  writeFileSync(
-    resolve(outDir, `${file}.alpha.gz`),
-    gzipSync(alpha, { level: 9 }),
-  );
-  writeFileSync(resolve(outDir, `${file}.png`), image.asPng());
+  files.set(`${file}.alpha.gz`, gzipSync(alpha, { level: 9 }));
+  files.set(`${file}.png`, image.asPng());
 }
+
+// The folder holds only this script's output, so stale icons go.
+mkdirSync(outDir, { recursive: true });
+for (const file of readdirSync(outDir)) rmSync(resolve(outDir, file));
+for (const [file, bytes] of files) writeFileSync(resolve(outDir, file), bytes);
 console.log(`Rendered ${ICONS.length} icons into ${outDir}`);
