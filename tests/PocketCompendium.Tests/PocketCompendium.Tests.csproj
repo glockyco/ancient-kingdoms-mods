@@ -16,12 +16,6 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="System.Reflection.MetadataLoadContext" Version="11.0.1" />
-    <!-- The MelonLoader the loader zip ships, read as metadata by MelonLoaderInternalsTests. -->
-    <PackageDownload Include="LavaGang.MelonLoader" Version="[0.7.3]" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="$(NuGetPackageRoot)lavagang.melonloader/0.7.3/lib/net6.0/MelonLoader.dll" Link="MelonLoader-0.7.3/MelonLoader.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- Sources without game references, compiled directly. -->

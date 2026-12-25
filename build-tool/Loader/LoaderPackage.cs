@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -126,6 +128,24 @@ public static class LoaderPackage
         var version = AssemblyName.GetAssemblyName(melonLoader).Version;
         if (version != MelonLoaderInternals.Pinned)
             throw new InvalidDataException($"The game install runs MelonLoader {version}, and the start-up checks know {MelonLoaderInternals.Pinned} only.");
+        CheckInternals(melonLoader);
+
+        // This MelonLoader installs no .NET on Windows and looks in this folder before the system's.
+        string dotnet = Path.Combine(gamePath, "MelonLoader", "Dependencies", "dotnet");
+        if (!Files(dotnet).Any(file => Path.GetFileName(file) == "hostfxr.dll"))
+            throw new InvalidDataException($"{dotnet} holds no .NET runtime.");
+    }
+
+    // Reads the shipped MelonLoader.dll as metadata, so none of its code runs.
+    private static void CheckInternals(string melonLoader)
+    {
+        var libraries = Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")
+            .Concat(Directory.GetFiles(Path.GetDirectoryName(melonLoader)!, "*.dll"))
+            .DistinctBy(Path.GetFileName);
+        using var context = new MetadataLoadContext(new PathAssemblyResolver(libraries));
+        var assembly = context.LoadFromAssemblyPath(melonLoader);
+        if (MelonLoaderInternals.Success(assembly) == null || MelonLoaderInternals.OfflineGeneration(assembly) == null)
+            throw new InvalidDataException($"{melonLoader} no longer has the internals the start-up checks change.");
     }
 
     private static IEnumerable<string> Files(string directory)
