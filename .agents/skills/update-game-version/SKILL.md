@@ -63,7 +63,7 @@ Compare export digests, then inspect changed getters even when asset values matc
 
 See `build-pipeline/src/compendium/cli.py` for `tiles`, `build`, and `redactions check`.
 
-Tile validation must pass before replacement. Investigate redaction drift. Run `uv run compendium redactions sync --game-version <version>` only after every new decision is explained. The ledger stamps that version, so it states which export the decisions were taken against.
+Tile validation must pass before replacement. Investigate redaction drift. Run `uv run compendium redactions sync` only after every new decision is explained. The ledger stamps the game version from the export's manifest, so it states which export the decisions were taken against.
 
 Treat each changelog line as a lead. Check what changed in the game and which exports, guides, calculators, search results and popups depend on it. Choose no change, regenerated data, a correction or new guidance. Use [player-first writing](../player-first-writing/SKILL.md) for affected surfaces. Recheck worked examples and default assumptions against the regenerated data. Remove stale restrictions and resolved warnings.
 

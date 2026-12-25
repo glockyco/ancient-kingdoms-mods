@@ -2,11 +2,15 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import typer.main
+from session_fixtures import write_session
 
 from compendium.citations.parser import iter_citation_files
 from compendium.cli import app
+from compendium.commands import redactions as redactions_cmd
+from compendium.redactions.ledger import LEDGER_NAME, Ledger
 
 
 class CitationsCliTests(unittest.TestCase):
@@ -56,24 +60,32 @@ class CitationsCliTests(unittest.TestCase):
 
 
 class RedactionsCliTests(unittest.TestCase):
-    """The redaction ledger stamps a game version, so a sync must be told it.
-
-    Inheriting the recorded value stamped one export with the version of an
-    older one, and no command reported the difference.
-    """
+    """The ledger states which export its decisions were taken against."""
 
     def redactions(self):
         return typer.main.get_command(app).commands["redactions"]
 
-    def test_sync_requires_game_version(self):
-        params = self.redactions().commands["sync"].params
-        option = next(param for param in params if "--game-version" in param.opts)
+    def test_sync_stamps_the_version_of_the_active_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_session(root / "exported-data")
+            Ledger(game_version="0.0.1").write(root / LEDGER_NAME)
+            config = {"paths": {"export_dir": "exported-data"}}
+            with (
+                patch.object(redactions_cmd, "get_repo_root", return_value=root),
+                patch.object(
+                    redactions_cmd, "_removals", return_value=([], {}, {}, {})
+                ),
+            ):
+                self.assertEqual(redactions_cmd.run(config, "sync"), 0)
 
-        self.assertTrue(option.required)
+            ledger = Ledger.read(root / LEDGER_NAME)
 
-    def test_gate_actions_are_runnable_without_arguments(self):
+        self.assertEqual(ledger.game_version, "0.9.35.0")
+
+    def test_every_action_is_runnable_without_arguments(self):
         # lefthook invokes check bare, so a required option would break the gate.
-        for name in ("check", "verify"):
+        for name in ("check", "sync", "verify"):
             with self.subTest(action=name):
                 required = [
                     param

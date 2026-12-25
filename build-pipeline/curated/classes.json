@@ -6,7 +6,6 @@
     "primary_role": "Tank",
     "secondary_role": "Melee DPS",
     "difficulty": 1,
-    "resource_type": "energy",
     "compatible_races": ["human", "elf", "dark_elf", "dwarf", "fire_goblin", "felarii", "drassar"]
   },
   {
@@ -16,7 +15,6 @@
     "primary_role": "Ranged Physical DPS",
     "secondary_role": "Tank",
     "difficulty": 2,
-    "resource_type": "mana",
     "compatible_races": ["human", "dark_elf", "dwarf", "fire_goblin", "felarii", "drassar", "elf"]
   },
   {
@@ -26,7 +24,6 @@
     "primary_role": "Healer",
     "secondary_role": "Debuffing",
     "difficulty": 2,
-    "resource_type": "mana",
     "compatible_races": ["human", "elf", "dark_elf", "dwarf", "fire_goblin", "drassar"]
   },
   {
@@ -36,7 +33,6 @@
     "primary_role": "Melee DPS",
     "secondary_role": "Scout",
     "difficulty": 2,
-    "resource_type": "energy",
     "compatible_races": ["human", "dark_elf", "dwarf", "fire_goblin", "felarii", "drassar"]
   },
   {
@@ -46,7 +42,6 @@
     "primary_role": "Ranged Elemental DPS",
     "secondary_role": "Crowd Control",
     "difficulty": 3,
-    "resource_type": "mana",
     "compatible_races": ["human", "elf", "dark_elf", "fire_goblin", "felarii", "drassar"]
   },
   {
@@ -56,7 +51,6 @@
     "primary_role": "Healer",
     "secondary_role": "Ranged Nature",
     "difficulty": 3,
-    "resource_type": "mana",
     "compatible_races": ["human", "elf", "fire_goblin", "felarii"]
   },
   {
@@ -66,7 +60,6 @@
     "primary_role": "Support",
     "secondary_role": "Debuffer",
     "difficulty": 3,
-    "resource_type": "songs",
     "compatible_races": ["human", "elf", "dark_elf", "fire_goblin", "felarii"]
   },
   {
@@ -76,7 +69,6 @@
     "primary_role": "Ranged Magic DPS",
     "secondary_role": "Debuffer",
     "difficulty": 3,
-    "resource_type": "mana",
     "compatible_races": ["human", "dark_elf", "fire_goblin", "drassar"]
   }
 ]

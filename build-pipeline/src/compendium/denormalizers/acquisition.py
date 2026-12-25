@@ -497,7 +497,9 @@ class _Normalizer:
         self.arrow_upgrades()
 
     def arrow_upgrades(self) -> None:
-        # Source: server-scripts/ArrowBatch.cs:Resolve,Cost — at any station but a cooking oven, an ore sets the grade and a reagent the damage type, one of each per 100 arrows.
+        # Source: server-scripts/ArrowBatch.cs:Resolve,Grade,Element,Cost; AmmoItem.cs:IsRangerArrow
+        # An ore sets the grade and a reagent sets the damage type. Every started
+        # batch of 100 arrows takes one of each.
         rules = _authority()["arrowUpgrade"]
         arrows = [row for row in self.items.values() if row["ammo_crafted_arrow"]]
         if not arrows:
@@ -844,6 +846,7 @@ class _Normalizer:
                         and definition["weapon_category"] == "Bow"
                         and definition["weapon_required_ammo_id"]
                     ):
+                        # Source: server-scripts/PlayerQuests.cs:UserCode_CmdComplete__NetworkIdentity__Int32__Int32
                         self.output(
                             method,
                             definition["weapon_required_ammo_id"],
@@ -1088,6 +1091,8 @@ class _Normalizer:
                             )
                         self.award(method, item, resolve_pack=True)
             if npc["roles"]["is_priestess"]:
+                # Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBlessRunes__Int32
+                # The price counts every carried Cursed Rune, and all are blessed at once.
                 rune_ids = names[authority["blessing"]["cursedRuneName"]]
                 if len(rune_ids) != 1:
                     raise ValueError(
@@ -1108,6 +1113,7 @@ class _Normalizer:
                 )
                 self.output(method, special["blessed_rune"], None, rule="all_carried")
             if npc["roles"]["is_essence_trader"]:
+                # Source: server-scripts/PlayerNpcTrading.cs:UserCode_CmdTradeEssence__String__Int32__Int32
                 for definition in self.items.values():
                     if definition["primal_essence_value"] is None:
                         continue
@@ -1124,6 +1130,7 @@ class _Normalizer:
                     )
 
     def global_grants(self) -> None:
+        # Source: server-scripts/Database.cs:CharacterCreate
         authority = _authority()["creation"]
         names: dict[str, list[str]] = defaultdict(list)
         for item in self.items.values():
@@ -1172,6 +1179,7 @@ class _Normalizer:
                     delivery="equipment",
                     slot=grant["slot"],
                 )
+        # Source: server-scripts/Experience.cs:current
         reward = self.config["special_items"]["max_level_reward"]
         method = self.method("cap_xp", reward)
         self.detail("cap_xp", method, reward_item_id=reward)

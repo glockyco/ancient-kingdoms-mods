@@ -41,5 +41,12 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 
 [tool.vulture]
-min_confidence = 80
+min_confidence = 60
 paths = ["src/"]
+# Pydantic reads the fields and validators of the export models by reflection, so
+# vulture reports every one of them as unused.
+exclude = ["*/compendium/models.py"]
+# Typer calls these functions.
+ignore_decorators = ["@app.callback", "@*.command"]
+# Pillow reads this setting.
+ignore_names = ["MAX_IMAGE_PIXELS"]

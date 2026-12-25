@@ -253,7 +253,7 @@ class ScanSetTests(unittest.TestCase):
         with patch.object(
             redactions_cmd, "_removals", return_value=(current, {}, {}, {})
         ):
-            identifiers = redactions_cmd._scan_identifiers(Path("."), {})
+            identifiers = redactions_cmd._scan_identifiers(Path("."), Path("."))
 
         self.assertEqual(identifiers, {"gloomwarden_armor_bonus_set"})
 
@@ -278,7 +278,7 @@ class ScanSetTests(unittest.TestCase):
             with patch.object(
                 redactions_cmd, "_removals", return_value=(current, {}, {}, {})
             ):
-                identifiers = redactions_cmd._scan_identifiers(repo_root, {})
+                identifiers = redactions_cmd._scan_identifiers(repo_root, repo_root)
 
         self.assertIn("gloomwarden_armor_bonus_set", identifiers)
         self.assertNotIn("old_valorath_token", identifiers)
@@ -296,7 +296,7 @@ class ScanSetTests(unittest.TestCase):
         with patch.object(
             redactions_cmd, "_removals", return_value=(current, {}, {}, {})
         ):
-            identifiers = redactions_cmd._scan_identifiers(Path("."), {})
+            identifiers = redactions_cmd._scan_identifiers(Path("."), Path("."))
 
         findings = verify.scan(conn, identifiers)
 

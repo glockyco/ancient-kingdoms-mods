@@ -1,7 +1,6 @@
 """Zone bounds denormalization.
 
 Computes bounding boxes for each zone from entity positions.
-This mirrors the runtime calculation in layers.ts calculateParentZoneBounds().
 """
 
 import sqlite3
@@ -11,7 +10,7 @@ from rich.console import Console
 
 console = Console()
 
-# Padding around entity positions (matches website constant in layers.ts)
+# Padding around entity positions, in world units.
 BOUNDS_PADDING = 20.0
 
 

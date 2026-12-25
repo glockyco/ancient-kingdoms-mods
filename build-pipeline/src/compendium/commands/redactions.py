@@ -26,21 +26,23 @@ from compendium.redactions.ledger import (
     UnknownKeySpace,
     compare,
 )
-from compendium.session import resolve_export_session
+from compendium.session import export_game_version, resolve_export_session
 
 console = Console()
 
 BUILD_OUTPUT_PARTS = ("client", "prerendered", "server")
 
 
+def _session_dir(repo_root: Path, config: dict) -> Path:
+    return resolve_export_session(repo_root / config["paths"]["export_dir"])
+
+
 def _removals(
-    repo_root: Path, config: dict
+    repo_root: Path, session_dir: Path
 ) -> tuple[list[closure.Removal], dict[str, int], dict[str, int], dict[str, int]]:
-    """The removals the current export and configuration produce."""
+    """The removals this export session and the configuration produce."""
     from compendium.loaders import load_all
 
-    export_root = repo_root / config["paths"]["export_dir"]
-    session_dir = resolve_export_session(export_root)
     curated_dir = get_curated_dir(repo_root)
     schema_path = repo_root / "build-pipeline" / "schema.sql"
 
@@ -58,11 +60,12 @@ def _removals(
     return removals, suppressed, hidden_crafting, withheld
 
 
-def _recompute(repo_root: Path, config: dict) -> Ledger:
-    """Work out what the current export and configuration remove."""
-    removals, suppressed, hidden_crafting, withheld = _removals(repo_root, config)
+def _recompute(repo_root: Path, session_dir: Path) -> Ledger:
+    """Work out what this export session and the configuration remove."""
+    removals, suppressed, hidden_crafting, withheld = _removals(repo_root, session_dir)
 
     return Ledger(
+        game_version=export_game_version(session_dir),
         removed={
             removal.key: Entry(
                 key=removal.key,
@@ -121,7 +124,7 @@ def _check(repo_root: Path, config: dict) -> int:
     if recorded is None:
         return 1
 
-    current = _recompute(repo_root, config)
+    current = _recompute(repo_root, _session_dir(repo_root, config))
     differences = compare(recorded, current)
 
     if not differences:
@@ -138,29 +141,25 @@ def _check(repo_root: Path, config: dict) -> int:
     return 1
 
 
-def _sync(repo_root: Path, config: dict, game_version: str) -> int:
-    # The version is required rather than inherited from the ledger. Carrying the
-    # recorded value forward stamped decisions taken against one export with the
-    # version of an older one, and nothing reported the difference.
+def _sync(repo_root: Path, config: dict) -> int:
     path = _ledger_path(repo_root)
 
-    current = _recompute(repo_root, config)
-    current.game_version = game_version
+    current = _recompute(repo_root, _session_dir(repo_root, config))
     current.write(path)
 
-    console.print(f"[green]Wrote[/green] {path.name} for game {game_version}")
+    console.print(f"[green]Wrote[/green] {path.name} for game {current.game_version}")
     _summarise(current)
     return 0
 
 
-def _scan_identifiers(repo_root: Path, config: dict) -> set[str]:
+def _scan_identifiers(repo_root: Path, session_dir: Path) -> set[str]:
     """What the verification must not find, in the form published data carries it.
 
     These are the published identifiers of the current removals, and never the
     recorded ledger's keys: a placement is recorded under where it stands, and a
     ledger that has not been synced names the previous removals.
     """
-    removals, _, _, _ = _removals(repo_root, config)
+    removals, _, _, _ = _removals(repo_root, session_dir)
     return {removal.entity_id for removal in removals}
 
 
@@ -187,13 +186,13 @@ def _verify(repo_root: Path, config: dict) -> int:
 
     A surface that is not built fails the check, because nothing proved it.
     """
-    identifiers = _scan_identifiers(repo_root, config)
+    session_dir = _session_dir(repo_root, config)
+    identifiers = _scan_identifiers(repo_root, session_dir)
     website_dir = repo_root / config["paths"]["website_dir"]
     search_index = website_dir / "data" / "search-index.json"
     images = website_dir / "static" / "images"
     output = website_dir / ".svelte-kit" / "output"
     tiles_manifest = output / "client" / "tiles" / "tiles-manifest.json"
-    session_dir = resolve_export_session(repo_root / config["paths"]["export_dir"])
 
     findings: list[verify.Finding] = []
     missing: list[str] = []
@@ -237,10 +236,9 @@ def _verify(repo_root: Path, config: dict) -> int:
     findings += challenge_findings
     missing += [surface for surface in not_built if surface not in missing]
 
-    surviving = verify.report(findings, load_redactions().allowances)
-    if surviving:
-        console.print(f"[red]{len(surviving)} published values name removed content")
-        for finding in sorted(surviving, key=str)[:40]:
+    if findings:
+        console.print(f"[red]{len(findings)} published values name removed content")
+        for finding in sorted(findings, key=str)[:40]:
             console.print(f"  {finding}")
     for surface in missing:
         console.print(f"[red]Not checked:[/red] {surface} is not built")
@@ -249,7 +247,7 @@ def _verify(repo_root: Path, config: dict) -> int:
             "[red]The map tiles do not blank the zones that are withheld now.[/red] "
             "Run `compendium tiles`, then build the website again."
         )
-    if surviving or missing or stale_tiles:
+    if findings or missing or stale_tiles:
         return 1
 
     console.print(
@@ -259,12 +257,7 @@ def _verify(repo_root: Path, config: dict) -> int:
     return 0
 
 
-def run(
-    config: dict,
-    action: str,
-    *,
-    game_version: str | None = None,
-) -> int:
+def run(config: dict, action: str) -> int:
     """Run a redactions action. Returns a process exit code."""
     repo_root = get_repo_root()
 
@@ -273,10 +266,7 @@ def run(
     if action == "verify":
         return _verify(repo_root, config)
     if action == "sync":
-        if not game_version:
-            console.print("[red]Error:[/red] --game-version is required")
-            return 1
-        return _sync(repo_root, config, game_version)
+        return _sync(repo_root, config)
 
     console.print(f"[red]Unknown action: {action}[/red]")
     return 1

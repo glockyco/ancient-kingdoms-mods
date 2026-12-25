@@ -171,18 +171,11 @@ def redactions_check(ctx: typer.Context):
 
 
 @redactions_app.command("sync")
-def redactions_sync(
-    ctx: typer.Context,
-    game_version: str = typer.Option(
-        ...,
-        "--game-version",
-        help="Game version the current export came from",
-    ),
-):
+def redactions_sync(ctx: typer.Context):
     """Rewrite redactions.lock.json from the current export."""
     from compendium.commands import redactions as redactions_cmd
 
-    raise typer.Exit(redactions_cmd.run(ctx.obj, "sync", game_version=game_version))
+    raise typer.Exit(redactions_cmd.run(ctx.obj, "sync"))
 
 
 @redactions_app.command("verify")

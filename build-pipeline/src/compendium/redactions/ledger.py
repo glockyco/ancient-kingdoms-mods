@@ -104,8 +104,8 @@ class Ledger:
             raise UnknownKeySpace(
                 f"{LEDGER_NAME} keys its entries by "
                 f"{keys or 'the runtime objects the export read'}, and this build "
-                f"keys them by {KEY_SPACE}. Run `compendium redactions sync "
-                "--game-version <version>` to record the current removals."
+                f"keys them by {KEY_SPACE}. Run `compendium redactions sync` "
+                "to record the current removals."
             )
         return Ledger(
             game_version=data.get("snapshot", {}).get("game_version"),

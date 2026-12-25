@@ -36,11 +36,6 @@ class Reference:
     col: int
     claim: str = ""
 
-    @property
-    def is_symbol(self) -> bool:
-        """Whether the locator names a member instead of a line."""
-        return self.locator is not None and not self.locator[0].isdigit()
-
 
 def _blank_parentheses(text: str) -> str:
     """Replace every parenthesized span with equal-length spaces."""

@@ -23,7 +23,6 @@ def _inputs(tmp_path: Path) -> tuple[Path, Path, list[dict], list[dict]]:
             "description": "Description",
             "primary_role": "Tank",
             "difficulty": 1,
-            "resource_type": "energy",
             "compatible_races": ["human"],
         }
         for index in range(6)

@@ -54,10 +54,6 @@ POLYMORPHIC_REFERENCES: tuple[tuple[str, str, str, str, str], ...] = (
     ("summon_triggers", "summoned_entity_id", "npcs", "summoned_entity_type", "Npc"),
 )
 
-# Columns holding a zone identifier inside a JSON value, with the key that holds
-# it and the target column that fixes its identifier space.
-ZONE_JSON_CARRIERS: tuple[tuple[str, str, str, str], ...] = ()
-
 # Columns holding entity identifiers inside a JSON value. A key of "*" means the
 # value is an array of bare identifiers rather than a list of objects.
 ENTITY_JSON_CARRIERS: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
@@ -219,17 +215,6 @@ def json_identifiers(value: Any, keys: tuple[str, ...]) -> set[str]:
 
     walk(value)
     return found
-
-
-def json_holds(value: Any, key: str, wanted: set[Any]) -> bool:
-    """Whether a decoded JSON value carries one of the wanted values under a key."""
-    if isinstance(value, dict):
-        if key in value and value[key] in wanted:
-            return True
-        return any(json_holds(inner, key, wanted) for inner in value.values())
-    if isinstance(value, list):
-        return any(json_holds(item, key, wanted) for item in value)
-    return False
 
 
 def strip_geometry(value: Any) -> Any:

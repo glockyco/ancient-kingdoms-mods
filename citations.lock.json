@@ -105,6 +105,10 @@
       "sha256": "95d9fc6800fcfa553926312c613b80ca119ce57cbf0f3d9f36e8c07005622672",
       "span": 12
     },
+    "AmmoItem.cs:IsRangerArrow": {
+      "sha256": "3496261b3c6337a700ed5b629c2cd2879a7da59568b06bd89b0f6586675c0159",
+      "span": 11
+    },
     "AmmoItem.cs:Use": {
       "sha256": "470f60a29ce0c3097b1e43780b1235045f68b14cb99e184d27ed16fea745b336",
       "span": 10
@@ -221,10 +225,6 @@
       "sha256": "b8ad89b82c747c9087e64d1c83cd32c9861f72269fd02481dacae8605da65953",
       "span": 26
     },
-    "AreaHealSkill.cs:78-101": {
-      "sha256": "b86b9aececac0d1b3f6307433b1fa29c67082e68c17382e87c0ff0b7442ad68d",
-      "span": 24
-    },
     "AreaHealSkill.cs:Apply": {
       "sha256": "fc2618f3ed3e664851684e0fbdf37f214bec3f2eb8c3788de309b5938e365092",
       "span": 194
@@ -248,6 +248,14 @@
     "ArrowBatch.cs:Cost": {
       "sha256": "b4ed564ed5489e759d056645d386ca9cd7de50ea91cae8b0f63fbeeb30b6e6ef",
       "span": 4
+    },
+    "ArrowBatch.cs:Element": {
+      "sha256": "7c6101cbef697c88dd208b9009acf76bba1957844681bfb507359ed6d0b8e3c8",
+      "span": 19
+    },
+    "ArrowBatch.cs:Grade": {
+      "sha256": "72ed2d693981493f22e06e1e4691e864ae22241408e6447224a41b1607e7527a",
+      "span": 11
     },
     "ArrowBatch.cs:Maximum": {
       "sha256": "e7d8875b083004ae11ec7cc7ebd34c3d2cd7060c63e33d5f5bdb68fc2b0f0f3e",
@@ -3961,10 +3969,6 @@
       "sha256": "b7603d66c9166f07e60ca45e76b41ce4a26d1dee24ee7adce994359cb1964c21",
       "span": 4
     },
-    "Player.cs:16196-16198": {
-      "sha256": "70820cb6ee7b940a08d9df0ef13cb206cefae919749230fcbae8e01ddf3f246e",
-      "span": 3
-    },
     "Player.cs:16198": {
       "sha256": "004ed169341daf2954fb2bf45e18780dd60339db52f9dfa227934ceec379e111",
       "span": 1
@@ -4040,10 +4044,6 @@
     "Player.cs:16483-16486": {
       "sha256": "8ddc467ec570237a4c8e376a74f7893360886215f71f62f2a794af46eec23bb8",
       "span": 4
-    },
-    "Player.cs:16488-16490": {
-      "sha256": "471a0a3240cae4e0502d1e1871b921c5651aae2a0a3e41afe57a851df8a014ea",
-      "span": 3
     },
     "Player.cs:16499-16501": {
       "sha256": "7929f8444c5cc02576de6bf2e38ab682d46fde23c5fbd9d81f0d8a7ecbf8cdb2",
@@ -4508,6 +4508,10 @@
     "Player.cs:UserCode_CmdBindPlayer": {
       "sha256": "1bc7a53b86cf716ba55a7c73e26778720e371156f7b53271a3a3f281be61c421",
       "span": 9
+    },
+    "Player.cs:UserCode_CmdBlessRunes__Int32": {
+      "sha256": "299a0f09b9e4633cc249f259600298ca2503eef1387f8aa863d9eaf4a7969da2",
+      "span": 22
     },
     "Player.cs:UserCode_CmdBrowseBookcase__NetworkIdentity__String": {
       "sha256": "c105a2e878a1e1fab7958de31447a4cf9d7c37eb89d4f80c56c862bec5deb7b4",
@@ -5152,6 +5156,10 @@
     "PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64": {
       "sha256": "ac6f4c63e3d863cd51e2c5bfd2ed771d9f6dca39cdc92a3427b4bb742b484b73",
       "span": 82
+    },
+    "PlayerNpcTrading.cs:UserCode_CmdTradeEssence__String__Int32__Int32": {
+      "sha256": "e5b98d0b86de9b9bc65d5a93dd42b19ffa671d2d704321ca8de835b199bf3434",
+      "span": 19
     },
     "PlayerParty.cs:221-255": {
       "sha256": "2c082885c5c73220c0ca0c79a01dd001374a4a8299e80a762ddc710bf1248c27",

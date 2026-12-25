@@ -118,7 +118,7 @@ jobs:
       - name: Type-check
         run: uv run mypy .
       - name: Dead-code scan
-        run: uv run vulture src/ --min-confidence 80
+        run: uv run vulture
       - name: Tests
         run: uv run pytest
       - name: Documentation

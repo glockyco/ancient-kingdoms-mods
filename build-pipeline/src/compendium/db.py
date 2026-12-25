@@ -3,13 +3,10 @@
 import json
 import sqlite3
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import Any, Protocol, cast
 
 from pydantic import BaseModel
 from rich.console import Console
-
-if TYPE_CHECKING:
-    from compendium.models import QuestData
 
 
 class _IdentifiedInput(Protocol):
@@ -233,10 +230,6 @@ def insert_model(cursor: sqlite3.Cursor, table: str, model: BaseModel) -> None:
             values[field_name] = value if value else None
         else:
             values[field_name] = serialize_value(value)
-    if table == "quests":
-        rewards = cast("QuestData", model).rewards
-        values["reward_gold"] = rewards.gold
-        values["reward_experience"] = rewards.exp
 
     columns = ", ".join(values.keys())
     placeholders = ", ".join(["?"] * len(values))

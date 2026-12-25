@@ -304,7 +304,7 @@ CREATE TABLE altars (
     total_waves INTEGER DEFAULT 0,
     estimated_duration_seconds INTEGER DEFAULT 0,
     waves TEXT,                             -- JSON: full wave data with monsters
-    keywords TEXT                           -- FTS5 search keywords
+    keywords TEXT                           -- Words for the website search index
 );
 
 CREATE INDEX idx_altars_zone_id ON altars(zone_id);
@@ -1197,7 +1197,7 @@ CREATE TABLE quests (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     quest_type TEXT NOT NULL,       -- kill, gather, gather_inventory, location, equip_item, alchemy
-    display_type TEXT,              -- Denormalized: Kill, Collect, Deliver, Obtain, Find, Discover, Equip, Alchemy
+    display_type TEXT,              -- Denormalized: Kill, Gather, Deliver, Have, Find, Discover, Equip, Brew
     level_required INTEGER DEFAULT 0,
     level_recommended INTEGER DEFAULT 0,
     -- Total veteran points before the Adventurer offers this quest; 0 means no gate.
@@ -1584,7 +1584,7 @@ CREATE TABLE traps (
     -- Area the trap covers, one closed ring per collider path in world coordinates
     area_paths TEXT,                        -- JSON: [[[x, y], ...], ...]
 
-    keywords TEXT                           -- FTS5 search keywords
+    keywords TEXT                           -- Words for the website search index
 );
 
 CREATE INDEX idx_traps_zone ON traps(zone_id);
@@ -1670,7 +1670,7 @@ CREATE TABLE chests (
     -- The potion and scroll an opening can add. NULL when the chest has none, or
     -- when it never rolls them: no gold, gift or random drops, or a quest-only gift.
     supplies_id TEXT REFERENCES chest_supplies(id),
-    keywords TEXT                           -- FTS5 search keywords
+    keywords TEXT                           -- Words for the website search index
 );
 
 CREATE INDEX idx_chests_zone ON chests(zone_id);

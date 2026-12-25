@@ -5,7 +5,7 @@ This module handles equipment-specific denormalizations:
 - Skill and member name lookups for armor sets
 - Buff names for potions, food, relics, scrolls, weapon procs
 - Faction tier names
-- Fragment and pack result names
+- Fragment result names
 """
 
 import json
@@ -379,7 +379,7 @@ def run(conn: sqlite3.Connection) -> None:
     - Armor set data (augment_armor_set_id, augment_skill_bonuses, etc.)
     - Skill and member names for armor sets
     - Buff names (potion, food, relic, scroll, weapon proc)
-    - Fragment and pack result names
+    - Fragment result names
     - Faction tier names
     """
     console.print("Denormalizing equipment data...")

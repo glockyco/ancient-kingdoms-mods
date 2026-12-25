@@ -72,15 +72,5 @@
       "Void Squid": "Magic"
     },
     "damagePercentPerGrade": 2
-  },
-  "sources": {
-    "creation": "Database.CharacterCreate",
-    "blessing": "Player.UserCode_CmdBlessRunes",
-    "essence": "Player.UserCode_CmdPrimalEssence",
-    "capXp": "Experience.current",
-    "altar": "DefaultEvent.SummonMonsters",
-    "questClassAmmo": "PlayerQuests.UserCode_CmdComplete__NetworkIdentity__Int32__Int32",
-    "arrowUpgrade": "ArrowBatch.Resolve",
-    "arrowDamage": "TargetProjectileSkill.Apply"
   }
 }

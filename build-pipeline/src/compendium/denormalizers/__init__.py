@@ -182,5 +182,4 @@ def run_all(conn: sqlite3.Connection) -> verify.Subject:
             for removal in removals
             if removal.table == "zones" and removal.entity_id in zone_numbers
         },
-        allowances=redactions.allowances,
     )

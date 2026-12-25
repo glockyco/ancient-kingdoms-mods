@@ -32,7 +32,6 @@ from typing import Literal
 from compendium.redactions.discovery import (
     ENTITY_JSON_CARRIERS,
     SUB_ZONE_TABLE,
-    ZONE_JSON_CARRIERS,
     ZONE_TABLE,
     foreign_keys,
 )
@@ -489,19 +488,6 @@ def resolve(conn: sqlite3.Connection) -> list[Reference]:
                 direction=direction,
                 locus="none",
                 json_keys=keys,
-            )
-        )
-
-    for table, column, key_name, target_column in ZONE_JSON_CARRIERS:
-        references.append(
-            Reference(
-                table=table,
-                column=column,
-                target_table=ZONE_TABLE,
-                target_column=target_column,
-                direction="provided_by",
-                locus="own",
-                json_keys=(key_name,),
             )
         )
 

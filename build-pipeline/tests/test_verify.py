@@ -21,15 +21,12 @@ class VerifyTests(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.references = resolve(self.conn)
 
-    def _subject(self, allowances=None):
-        return verify.Subject(
+    def _check(self):
+        subject = verify.Subject(
             identifiers={REMOVED_ZONE, REMOVED_ITEM},
             zone_numbers={REMOVED_ZONE_NUMBER},
-            allowances=allowances or [],
         )
-
-    def _check(self, allowances=None):
-        verify.check(self.conn, self._subject(allowances), self.references)
+        verify.check(self.conn, subject, self.references)
 
     def _add_item(self, item_id, name, **columns):
         columns.setdefault("travel_zone_id", None)
@@ -112,29 +109,6 @@ class VerifyTests(unittest.TestCase):
         (root / "items" / "key_to_old_valorath" / "icon.webp").write_bytes(b"")
 
         self.assertEqual(verify.path_findings(root, {REMOVED_ZONE}), [])
-
-    def test_an_allowance_covers_the_match_it_names(self):
-        self._add_item("bundle", "Bundle", tooltip_html=f"contains {REMOVED_ITEM}")
-        allowed = verify.Allowance(
-            table="items",
-            column="tooltip_html",
-            identifier=REMOVED_ITEM,
-            reason="a test fixture",
-        )
-
-        self._check([allowed])
-
-    def test_an_allowance_does_not_cover_another_column(self):
-        self._add_item("bundle", "Bundle", tooltip_html=f"contains {REMOVED_ITEM}")
-        allowed = verify.Allowance(
-            table="items",
-            column="description",
-            identifier=REMOVED_ITEM,
-            reason="a different column",
-        )
-
-        with self.assertRaises(verify.SurvivingReference):
-            self._check([allowed])
 
 
 if __name__ == "__main__":

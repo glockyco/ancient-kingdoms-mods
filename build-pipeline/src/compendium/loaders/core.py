@@ -360,9 +360,7 @@ def load_classes(
             # Only merge combat stat fields, don't overwrite manual metadata
             if key.startswith("base_"):
                 item[key] = value
-        # resource_type from combat export is authoritative (detected from prefab scaling)
-        if "resource_type" in combat:
-            item["resource_type"] = combat["resource_type"]
+        item["resource_type"] = combat["resource_type"]
 
     classes = [ClassData(**item) for item in data]
     for cls in classes:

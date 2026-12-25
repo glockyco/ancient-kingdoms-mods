@@ -7,7 +7,6 @@ from pathlib import Path
 from rich.console import Console
 
 from compendium.redactions.challenge import parse_policy
-from compendium.redactions.verify import Allowance
 from compendium.utils.paths import get_repo_root
 
 console = Console()
@@ -29,11 +28,6 @@ class RedactionConfig:
     ``exclude_entity_ids`` names content that must not be published but that no
     rule over the data can select, because it holds no distinguishing reference.
 
-    ``allowances`` records a match that the verification must not report, with
-    the reason for it. Each entry names one table, one column, and one
-    identifier, so an allowance covers the case somebody justified and nothing
-    else.
-
     ``challenge_policy`` lists, per Chambers challenge family, the fields that may be
     published. It is closed by default: an absent or empty entry publishes no row,
     and a policy that is missing or malformed fails the load.
@@ -43,7 +37,6 @@ class RedactionConfig:
     suppress_position_zone_ids: set[str] = field(default_factory=set)
     exclude_zone_ids: set[str] = field(default_factory=set)
     exclude_entity_ids: set[str] = field(default_factory=set)
-    allowances: list[Allowance] = field(default_factory=list)
     challenge_policy: dict[str, frozenset[str]] = field(default_factory=dict)
     # Quests and skills only an unoffered class has, keyed by table. The build
     # fills it from the data, because no character can have them until the
@@ -85,15 +78,6 @@ def load_redactions(config_path: Path | None = None) -> RedactionConfig:
         exclude_entity_ids=set(
             data.get("entities", {}).get("exclude", {}).get("ids", [])
         ),
-        allowances=[
-            Allowance(
-                table=entry["table"],
-                column=entry["column"],
-                identifier=entry["identifier"],
-                reason=entry["reason"],
-            )
-            for entry in data.get("verify", {}).get("allow", [])
-        ],
         challenge_policy=parse_policy(data),
     )
 
@@ -117,7 +101,5 @@ def load_redactions(config_path: Path | None = None) -> RedactionConfig:
             f"  Excluding {len(config.exclude_entity_ids)} named entities: "
             + ", ".join(sorted(config.exclude_entity_ids))
         )
-    if config.allowances:
-        console.print(f"  Allowing {len(config.allowances)} verified matches")
 
     return config

@@ -50,23 +50,6 @@ class Finding:
 
 
 @dataclass(frozen=True)
-class Allowance:
-    """An intended match, and the reason for it."""
-
-    table: str
-    column: str
-    identifier: str
-    reason: str
-
-    def covers(self, finding: Finding) -> bool:
-        return (
-            self.table == finding.table
-            and self.column == finding.column
-            and self.identifier == finding.identifier
-        )
-
-
-@dataclass(frozen=True)
 class Subject:
     """What the verification must not find.
 
@@ -76,7 +59,6 @@ class Subject:
 
     identifiers: set[str]
     zone_numbers: set[int]
-    allowances: list[Allowance]
 
 
 class SurvivingReference(Exception):
@@ -278,7 +260,6 @@ def compressed_findings(
             conn = sqlite3.connect(":memory:")
             try:
                 conn.deserialize(data)
-                # These findings name their table, so the allowances apply to them.
                 findings += scan(conn, identifiers)
             finally:
                 conn.close()
@@ -323,15 +304,6 @@ def _named_in_file(
     return [Finding(surface, "", relative, name) for name in matcher.found_in(text)]
 
 
-def report(findings: list[Finding], allowances: list[Allowance]) -> list[Finding]:
-    """The findings that no allowance covers."""
-    return [
-        finding
-        for finding in findings
-        if not any(allowance.covers(finding) for allowance in allowances)
-    ]
-
-
 def check(
     conn: sqlite3.Connection,
     subject: Subject,
@@ -342,11 +314,10 @@ def check(
 
     Raises `SurvivingReference`, which fails the build.
     """
-    found = scan(conn, subject.identifiers)
-    found += numeric_findings(conn, subject.zone_numbers, references)
+    surviving = scan(conn, subject.identifiers)
+    surviving += numeric_findings(conn, subject.zone_numbers, references)
     if published_files is not None:
-        found += path_findings(published_files, subject.identifiers)
-    surviving = report(found, subject.allowances)
+        surviving += path_findings(published_files, subject.identifiers)
 
     if surviving:
         lines = "\n  ".join(str(finding) for finding in sorted(surviving, key=str))

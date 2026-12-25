@@ -27,6 +27,15 @@ def _read_object(path: Path) -> dict[str, Any]:
     return value
 
 
+def export_game_version(session_dir: Path) -> str:
+    """The game version that a resolved session was exported from."""
+    manifest_path = session_dir / MANIFEST_NAME
+    version = _read_object(manifest_path).get("game_version")
+    if not isinstance(version, str) or not version:
+        raise WrongExportSession(f"{manifest_path}: invalid game_version {version!r}")
+    return version
+
+
 def resolve_export_session(export_root: Path) -> Path:
     """Resolve the active pointer and verify every file before returning its path."""
     pointer_path = export_root / POINTER_NAME

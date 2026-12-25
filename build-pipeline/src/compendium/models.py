@@ -958,47 +958,6 @@ class SkillData(BaseModel):
     # ChanneledTargetDamageSkill damage pulses; 0 for a skill that is not channeled.
     channel_pulses: int = Field(default=0, ge=0)
 
-    @field_validator(
-        "damage_type", "damage_over_time_type", "damage_shield_type", mode="before"
-    )
-    @classmethod
-    def normalize_damage_type(cls, value: object) -> object:
-        return "Physical" if value == "Normal" else value
-
-    @model_validator(mode="after")
-    def resolve_legacy_damage_sources(self) -> "SkillData":
-        if self.damage_over_time_type is None and (
-            self._has_negative(self.healing_per_second_bonus)
-            or self._has_negative(self.health_percent_per_second_bonus)
-        ):
-            self.damage_over_time_type = self._flagged_damage_type()
-        if self.damage_shield_type is None and self._has_positive(self.damage_shield):
-            self.damage_shield_type = self._flagged_damage_type()
-        return self
-
-    def _flagged_damage_type(self) -> DamageType:
-        if self.is_poison_debuff:
-            return "Poison"
-        if self.is_fire_debuff:
-            return "Fire"
-        if self.is_cold_debuff:
-            return "Cold"
-        if self.is_disease_debuff:
-            return "Disease"
-        if self.is_melee_debuff:
-            return "Physical"
-        if self.is_magic_debuff:
-            return "Magic"
-        return "Unknown"
-
-    @staticmethod
-    def _has_negative(value: SkillBonus | None) -> bool:
-        return value is not None and (value.base_value < 0 or value.bonus_per_level < 0)
-
-    @staticmethod
-    def _has_positive(value: SkillBonus | None) -> bool:
-        return value is not None and (value.base_value > 0 or value.bonus_per_level > 0)
-
     # Damage
     damage: SkillBonus | None = None
     damage_percent: SkillBonus | None = None
@@ -1133,7 +1092,7 @@ class ClassData(BaseModel):
     primary_role: str
     secondary_role: str | None = None
     difficulty: int  # 1-3 (Easy, Medium, Hard)
-    resource_type: str  # "mana" or "energy"
+    resource_type: str  # "mana", "energy" or "songs"
     compatible_races: list[str]
 
     # Combat stats from classes_combat.json (LinearInt: actual = base + per_level * (level - 1))
