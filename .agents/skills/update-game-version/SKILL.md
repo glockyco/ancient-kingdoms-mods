@@ -30,6 +30,8 @@ The check cannot detect when a patch falsifies a claim but reports only `changed
 
 Prefer a symbol citation for one named member.
 
+The order and veteran levels in `website/src/lib/data/next-steps.ts` come from players. Review them when a patch adds a dungeon or changes how hard one is.
+
 A curated value that restates a game rule needs the same reconciliation, and the ledger cannot detect a
 rule that changed without moving:
 
