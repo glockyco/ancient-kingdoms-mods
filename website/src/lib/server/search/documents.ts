@@ -648,6 +648,11 @@ function pageDocs(db: Database.Database): IndexedDoc[] {
       "/guides/where-to-go-next",
       "progression guide order dungeon boss vet veteran level gear up endgame level 50 wf vov ms tov ov krom sunken",
     ),
+    page(
+      "Choosing Mercenaries",
+      "/guides/choosing-mercenaries",
+      "best merc mercs party team comp composition setup solo guide merc gear stats which mercenary pull",
+    ),
     page("Map", "/map", "interactive world map locations"),
     page("Mechanics", "/mechanics", "rules reference"),
   );

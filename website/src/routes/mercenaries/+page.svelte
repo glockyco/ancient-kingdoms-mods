@@ -141,7 +141,10 @@
         </h1>
         <p class="mt-2 max-w-3xl text-muted-foreground">
           You can hire mercenaries to fight in your party, and they level up
-          with you.
+          with you. Not sure which to hire? See
+          <a href="/guides/choosing-mercenaries" class={link}>
+            Choosing Mercenaries
+          </a>.
         </p>
       </div>
     </div>

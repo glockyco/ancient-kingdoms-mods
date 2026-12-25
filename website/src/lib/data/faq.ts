@@ -123,6 +123,20 @@ export const FAQ: readonly FaqTopic[] = [
     sceneY: 54,
     entries: [
       {
+        id: "best-mercenaries",
+        image: "pet/cleric_mercenary/icon",
+        question: "Which mercenaries should I bring?",
+        answer:
+          "A Warrior to tank and a Cleric to heal, unless you do that yourself. Most players add a Druid third. The rest is damage: a Wizard, Ranger or Bard.",
+        links: [
+          {
+            href: "/guides/choosing-mercenaries",
+            label: "Choosing Mercenaries",
+          },
+        ],
+        terms: "best merc party team comp composition setup solo which",
+      },
+      {
         // Source: server-scripts/UIMercenaries.cs:Update — the level sets how many mercenaries can be active, and the roster holds ten.
         id: "mercenary-count",
         image: "pet/warrior_mercenary/icon",

@@ -27,6 +27,7 @@
     { label: "Zones", href: "/zones" },
     { label: "Professions", href: "/professions" },
     { label: "Where to Go Next", href: "/guides/where-to-go-next" },
+    { label: "Choosing Mercenaries", href: "/guides/choosing-mercenaries" },
     { label: "FAQ", href: "/faq" },
     { label: "Known Bugs", href: "/known-bugs" },
     { label: "About", href: "/about" },

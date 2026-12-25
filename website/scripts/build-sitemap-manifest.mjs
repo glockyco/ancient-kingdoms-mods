@@ -742,6 +742,10 @@ export async function computeHashes() {
       source: fileHash("src/routes/guides/where-to-go-next/+page.svelte"),
       steps: NEXT_STEPS,
     });
+    addHash("/guides/choosing-mercenaries", {
+      source: fileHash("src/routes/guides/choosing-mercenaries/+page.svelte"),
+      data: fileHash("src/lib/data/choosing-mercenaries.ts"),
+    });
     addHash("/faq", {
       source: fileHash("src/routes/faq/+page.svelte"),
       questions: FAQ,

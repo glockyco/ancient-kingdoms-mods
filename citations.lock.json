@@ -2225,6 +2225,10 @@
       "sha256": "ae4221afd8e2833e8ee025819f0be49c5a01d2ff24e815b13983175a4db42e3f",
       "span": 4
     },
+    "Intelligence.cs:GetIntBonusMagicResistDebuff": {
+      "sha256": "fa7177d5cb2684210f660eb88a7749f180c58b2fb589d6cf6a0656743992b226",
+      "span": 4
+    },
     "Intelligence.cs:GetMagicDamageBonus": {
       "sha256": "8067bdd3a53cf4ecd092008c0e8388c8170954c75a73f8d41a2a62cad23b8146",
       "span": 4
@@ -6371,6 +6375,10 @@
     },
     "Strength.cs:GetEnergyBonus": {
       "sha256": "0135adf41a87290d54c202a294ace6645e84a952a400703b666d54ba90066e5c",
+      "span": 4
+    },
+    "Strength.cs:GetStrBonusDefenseDebuff": {
+      "sha256": "50846c088d04815495603bae03280c001e2fbc9c786d98521f10157bdda7c934",
       "span": 4
     },
     "StrucItemUi.cs:27-45": {
