@@ -6,7 +6,7 @@ Players asked 417 questions about mercenaries on Discord from January 2025 to No
 
 ## What changes
 
-A page at `/guides/choosing-mercenaries` with the order in which to hire the first four, a party for each role the player can have, what each class adds with the stats its gear needs, and how to pull one group at a time. The FAQ, search, the footer and `/mercenaries` link to it.
+A page at `/guides/choosing-mercenaries` with the endgame party, whom to hire while leveling, what each class adds with the stats its gear needs, and how to pull one group at a time. The FAQ, search, the footer and `/mercenaries` link to it.
 
 ## Out of scope
 
@@ -19,4 +19,4 @@ Damage rankings and gear lists. The rules stay on `/mercenaries`.
 
 ## Evidence
 
-Discord posts from May to November 2026 in `.local/research/2026-11-28-faq-corpus/`: svolthoh on 2026-09-27 (usual endgame party, Rogue to Ranger), tmaysn on 2026-11-03 and 2026-11-16 (Druid until Temple of Valaark gear, party for Old Valorath), Tymazen on 2026-10-12, Faith on 2026-05-21 (healing alone as a Druid), Vormehk and Khaelon on 2026-09-28 (Bard), Jean Badou on 2026-11-08 and 2026-11-27 (Bard's survival, Rogue), Alanight on 2026-11-02 and Axel on 2026-11-16 (Necromancer), Mortac on 2026-10-22 and OneDown on 2026-06-11 (pulling).
+Discord posts since the Bard mercenary's release on 2026-09-26, in `.local/research/2026-11-28-faq-corpus/`. Warrior, Cleric, Druid, Wizard and Bard: tmaysn on 2026-11-14 and 2026-11-16, Dino on 2026-11-20, Siens on 2026-11-03, s4credshell on 2026-10-24. Players of other classes keep Warrior, Cleric and Druid and add a Bard (Jean Badou on 2026-10-26, Red on 2026-10-19, Serani on 2026-11-04) or a Wizard (ChumNasty on 2026-11-02, Raistal on 2026-10-27). Before the endgame only a tank and a healer are treated as required (Tymazen on 2026-10-12, Axel on 2026-11-16). Leaving out the Druid has one supporter (tmaysn on 2026-11-03) against several who tried and failed, so the page doesn't suggest it. Pulling: Mortac on 2026-10-22, OneDown on 2026-06-11.

@@ -6,19 +6,9 @@
 
 ## What changes
 
-A page at `/guides/where-to-go-next` with one step per stage from level 30 to Old Valorath. Each step names the veteran levels at which players usually manage it, the dungeons and bosses in the order they become doable, what the entrance needs, and what to be ready for. Every name links to its page.
+A page at `/guides/where-to-go-next` with one step per stage from level 1 to Old Valorath. Each step names the veteran levels at which players usually manage it, the dungeons and bosses in the order they become doable, what the entrance needs, and what to be ready for. Every name links to its page.
 
-| Step | Usual level | Where | Needs |
-| --- | --- | --- | --- |
-| 1 | 30 to 40 | Lizardmen's Den, Trolls Cave, Black Ice Deep | |
-| 2 | 40 to 50 | Twisted Haunt, Skarr's Lair | Ornate Key |
-| 3 | Veteran 0 to 10 | Krom Razz, the easy fabled bosses (Archivist Phaendar, Ancient Spirit) | |
-| 4 | Veteran 10 to 20 | Sunken Temple up to Thalassor, Ancient Cyclops, Pyroth, Nyxarion | |
-| 5 | Veteran 20 to 50 | Thalassor, Avatar of Water, the catacombs' fabled bosses, Scaled Sanctum, Spirit of the Forest, Urzak, Druvina, Captain Kragek | |
-| 6 | Veteran 50 to 100 | The rest of Vault of the Vanished and Winterforge | Vault keys |
-| 7 | Veteran 100 and up | Molten Sanctuary | 500 Fire Resist for everyone |
-| 8 | After Molten Sanctuary | Temple of Valaark, Avatar of War | Draconic Key, 500 Magic Resist for everyone |
-| 9 | After Temple of Valaark | Old Valorath | Key to Old Valorath, total item level 5,000 |
+The steps are in `website/src/lib/data/next-steps.ts`. Until about level 40 they follow the main quest: each city's first dungeon, Despair and the Lizardmen's Den, Black Ice Deep and Trolls Cave. After that they follow the order players agree on. Steps that the main quest leads through link its quests with the people who give them.
 
 The page says that the levels come from players and that gear, class and mercenaries shift them. It has no best route, no gear list and no experience per hour, because the Compendium doesn't keep such rankings current.
 
@@ -36,4 +26,4 @@ The mercenary guide is a change of its own. Boss tactics stay on the monsters' p
 
 ## Evidence
 
-Discord posts from April to November 2026 in `.local/research/2026-11-28-faq-corpus/`. The main ones are Faith on 2026-06-17 and 2026-05-28, Dune on 2026-04-16, 2026-05-01 and 2026-07-19, Axel on 2026-10-06, and the developer MarcTRS on 2026-09-01, who gives Molten Sanctuary, Temple of Valaark, Old Valorath as the intended order.
+Discord posts from April to November 2026 in `.local/research/2026-11-28-faq-corpus/`. The main ones are Faith on 2026-06-17 and 2026-05-28, Dune on 2026-04-16, 2026-05-01 and 2026-07-19, Axel on 2026-10-06, and the developer MarcTRS on 2026-09-01, who gives Molten Sanctuary, Temple of Valaark, Old Valorath as the intended order. For the levels before 40, Dune wrote on 2026-04-27 and 2026-04-28 that the main quest takes players through the dungeons of their level until 40 to 45, and that every city has a chain for levels 1 to 10 with similar rewards. Notes with one or two sources are the right side of the Lizardmen's Den (Jean Badou, 2026-11-24), Trolls Cave until about 40 (Dino and rukashu, November 2026) and King Thrym before Morwyn (Axel, 2026-08-08, tmaysn, 2026-10-22).
