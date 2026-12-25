@@ -458,7 +458,7 @@ public sealed class ConfiguredWorldSnapshot
             Values.Add("housing_catalog", catalog);
         }
 
-        // Source: server-scripts/Structure.cs:isBed,isWardrobe; Bookcase.cs; ChestHouse.cs — the placed prefab's components decide what a piece does.
+        // Source: server-scripts/Structure.cs:isBed,isWardrobe; Bookcase.cs:Bookcase; ChestHouse.cs:ChestHouse — the placed prefab's components decide what a piece does.
         private static string FurnitureRole(GameObject prefab, bool workstation, string id)
         {
             var structure = prefab.GetComponent<Il2Cpp.Structure>();

@@ -66,7 +66,7 @@ public sealed record MilldennMarketList(
 
 internal static class MilldennMarketRules
 {
-    // Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — Staffed stall count rolls from 5 through the number of stands.
+    // Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket — Staffed stall count rolls from 5 through the number of stands.
     public const int StallCountMin = 5;
     // Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — Market traders roll levels 10 through 50.
     public const int TraderLevelMin = 10, TraderLevelMax = 50;

@@ -33,7 +33,9 @@ SNAPSHOT_DIR = "server-scripts"
 # One entry per decompiled assembly, named `steam-<build id>-<digest>`.
 STORE_DIR = ".decompiled"
 
-FAILING_STATUSES = frozenset({"changed", "unresolved", "ambiguous", "unsupported"})
+FAILING_STATUSES = frozenset(
+    {"changed", "unresolved", "ambiguous", "unsupported", "file-only"}
+)
 _STATUS_STYLE = {
     "ok": "green",
     "moved": "yellow",
@@ -42,8 +44,7 @@ _STATUS_STYLE = {
     "unresolved": "red",
     "ambiguous": "red",
     "unsupported": "red",
-    "file-only": "cyan",
-    "symbol": "cyan",
+    "file-only": "red",
 }
 
 
@@ -127,15 +128,16 @@ def _classify(snapshot: Snapshot, target: Target) -> None:
         return
     if target.locator is None:
         target.status = "file-only"
+        target.detail = "name the method or field, so a change to it is noticed"
         return
     if not target.locator[0].isdigit():
-        # A symbol reference cannot be content-hashed, but it must at least name
-        # something that exists, or a typo would pass silently forever.
-        if not snapshot.contains_symbol(target.rel, target.locator):
+        region = snapshot.member(target.rel, target.locator)
+        if not region:
             target.status = "unresolved"
-            target.detail = f"no symbol named {target.locator!r} in {target.rel}"
+            target.detail = f"{target.rel} declares no {target.locator!r}"
             return
-        target.status = "symbol"
+        target.sha256 = snapshot.digest(region)
+        target.span = len(region)
         return
 
     region = snapshot.region(target.rel, target.locator)
@@ -221,7 +223,7 @@ def _compare(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> Non
     # A claim naming code its region lacks is wrong whatever the ledger records,
     # and `sync` refuses to anchor it, so reporting a missing key instead would
     # send the reader to a command that cannot succeed.
-    if target.status == "unsupported":
+    if target.status in {"unsupported", "file-only"}:
         return
     if entry is None:
         target.status = "changed"
@@ -230,8 +232,6 @@ def _compare(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> Non
     if entry.suspect is not None:
         target.status = "suspect"
         target.suspect = entry.suspect
-        return
-    if target.status in {"file-only", "symbol"}:
         return
     if target.status == "suspect":
         return
@@ -244,6 +244,11 @@ def _compare(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> Non
         return
 
     assert target.locator is not None
+    if not target.locator[0].isdigit():
+        # A name follows its declaration, so other content means changed code.
+        target.status = "changed"
+        target.detail = "this declaration changed since it was anchored"
+        return
     hits = snapshot.locate(target.rel, entry.sha256, entry.span)
     if len(hits) == 1:
         target.status = "moved"
@@ -272,11 +277,7 @@ def _print_summary(targets: list[Target], title: str) -> None:
 
 
 def _print_problems(targets: list[Target]) -> None:
-    problems = [
-        target
-        for target in targets
-        if target.status not in {"ok", "file-only", "symbol"}
-    ]
+    problems = [target for target in targets if target.status != "ok"]
     if not problems:
         return
     console.print()
@@ -570,7 +571,9 @@ def _suggest(repo_root: Path) -> int:
     wanted = [
         target
         for target in targets
-        if target.status in {"suspect", "changed"} and target.locator is not None
+        if target.status in {"suspect", "changed"}
+        and target.locator is not None
+        and target.locator[0].isdigit()
     ]
     if not wanted:
         console.print("[green]No suspect or changed citations to investigate.[/green]")

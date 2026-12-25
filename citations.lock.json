@@ -10,85 +10,112 @@
       "span": 4
     },
     "AmbientAdventurer.cs:ApplyStats": {
-      "span": 0
+      "sha256": "5f7def6421dc2f61c05a82a78018abf74f98efb0f361ee5fc95e71b6848a179a",
+      "span": 10
     },
     "AmbientAdventurer.cs:FinishGatheringActivity": {
-      "span": 0
+      "sha256": "20d12d39fc37e0f82a2c54b26bcfb97a95164c0ba51c0b2890a4a90377b0aab0",
+      "span": 34
     },
     "AmbientAdventurer.cs:HasCustomer": {
-      "span": 0
+      "sha256": "8f21f6f7154b97641323f7ec2a42ca5940b005d56ba0fe4ea4dc4d7532e485ce",
+      "span": 15
     },
     "AmbientAdventurer.cs:Initialize": {
-      "span": 0
+      "sha256": "e9536b51bc9c745e88efab89b9006b25c54886bbe7b6738f322de211a1a723c2",
+      "span": 20
     },
     "AmbientAdventurer.cs:InitializeCombatRole": {
-      "span": 0
+      "sha256": "842d3c87a2afbe2f1a983e1b901b309a895f29ac89f494638b9c6ac1429ec9cc",
+      "span": 7
     },
     "AmbientAdventurer.cs:OnInteract": {
-      "span": 0
+      "sha256": "71f82b79cb0f1e5e5180d971279b672245a7bb9249e3829eca164ab5603bcdc4",
+      "span": 52
     },
     "AmbientAdventurer.cs:RefreshMarketStock": {
-      "span": 0
+      "sha256": "f9fcded8a4b74859fa450740c4f098be493f3c70407ba2e2af1998ca816a1b84",
+      "span": 17
     },
     "AmbientAdventurer.cs:TickMarketStall": {
-      "span": 0
+      "sha256": "1736f5f1eab08181309f1a333497fbb60788b69fd28fd36b31257edc26792e4e",
+      "span": 74
     },
     "AmbientAdventurer.cs:UserCode_CmdBuyMilldennOffer__Int32__Int32__NetworkConnectionToClient": {
-      "span": 0
+      "sha256": "9630037828e34178ba9a0bdad37e785c08dcf8dc0aefb2547bac7a54545ab16d",
+      "span": 39
     },
     "AmbientAdventurer.cs:UserCode_CmdGreetTraveler__NetworkConnectionToClient": {
-      "span": 0
+      "sha256": "8fa0720e03a83a8136745658ee32ab655bf93de3520d2ff8dc6ceaa90887e3ec",
+      "span": 41
     },
     "AmbientWorldCombat.cs:AdjustDamage": {
-      "span": 0
+      "sha256": "525f76c73b0457ecef1b89af682456f9cdd3fe40d5f341cb8276ede0b7495eda",
+      "span": 26
     },
     "AmbientWorldCombat.cs:AllowsCombat": {
-      "span": 0
+      "sha256": "d1c265d37d8e70c3fae2d86db5f656627060f0b6e47bec06b4ef17ee1926d417",
+      "span": 24
     },
     "AmbientWorldCombat.cs:IsEligible": {
-      "span": 0
+      "sha256": "b70c69718d13b306873bf9b0988d53c39d2077b90d882fbc24adb15b6aaa686a",
+      "span": 8
     },
     "AmbientWorldCombat.cs:OnMonsterDeath": {
-      "span": 0
+      "sha256": "2256b08e330ed38f5db8bfdc9bcae85990635bf044e4b93279a1c2c7b28ed84f",
+      "span": 28
     },
     "AmbientWorldPlacement.cs:AvailableHuntTarget": {
-      "span": 0
+      "sha256": "535f054c3e196eb0256e5ecbee962483310b8bf38f91e02fbbbe37527effd285",
+      "span": 15
     },
     "AmbientWorldPlacement.cs:IsExteriorZone": {
-      "span": 0
+      "sha256": "1fbb197fcfa6c9e145c2afea2090c7e17a6ed6d17529847ae98a818c6058e332",
+      "span": 8
     },
     "AmbientWorldPopulation.cs:ChooseActivity": {
-      "span": 0
+      "sha256": "24ef8b799d3e4b66d1cc0e4d3ce650328782ee7b2524785fd666d7f3fb8ff3a8",
+      "span": 66
     },
     "AmbientWorldPopulation.cs:IsUnobserved": {
-      "span": 0
+      "sha256": "8072c0e3eba2fc30a626cd9428e190758ddb6e373830d5acbdd57ed7355b781f",
+      "span": 11
     },
     "AmbientWorldPopulation.cs:PopulateMarketStands": {
-      "span": 0
+      "sha256": "c984fd597a3cb95f130a3e95c79eb39724f8743cc036b6699eb8149e0e022069",
+      "span": 40
     },
     "AmbientWorldPopulation.cs:Spawn": {
-      "span": 0
+      "sha256": "4d163dc132a0e5557703ceaa46770b37c901dc1a9e0b3d16200310a0002f49e6",
+      "span": 147
     },
     "AmbientWorldPopulation.cs:TickMilldennMarket": {
-      "span": 0
+      "sha256": "eab4e0206c89cc217d15a8d4dba3081061166380d8d7a4ac8d3f8118a40654cb",
+      "span": 23
     },
     "AmbientWorldPopulation.cs:TickServer": {
-      "span": 0
+      "sha256": "04c7ee9b0b07bca10c8d30cada3b2f5405793e16a24452d5773fff88cb8e88a2",
+      "span": 98
     },
     "AmbientWorldPopulation.cs:VisitTavern": {
-      "span": 0
+      "sha256": "267f8f3b5e80a89568558d60b360677acf46419f5995d201afcc7938b2cc59cf",
+      "span": 63
     },
     "AmmoItem.cs:CanUse": {
-      "span": 0
+      "sha256": "95d9fc6800fcfa553926312c613b80ca119ce57cbf0f3d9f36e8c07005622672",
+      "span": 12
     },
     "AmmoItem.cs:Use": {
-      "span": 0
+      "sha256": "470f60a29ce0c3097b1e43780b1235045f68b14cb99e184d27ed16fea745b336",
+      "span": 10
     },
     "AmmoItem.cs:arrowElement": {
-      "span": 0
+      "sha256": "d3567e81961dc7a556edb532c8250a814a2ec0d74cbabd49dd975b0fd234557b",
+      "span": 1
     },
     "AmmoItem.cs:craftedArrow": {
-      "span": 0
+      "sha256": "75c9f1919c1acdfae2255bc8c77ba7f6036c610824c53cbcdc1a9be07b5c0890",
+      "span": 1
     },
     "AreaBuffSkill.cs:16-18": {
       "sha256": "07d3ca4f05e26d24f69bc4fbcd86457001866bd1411bc4259e31276b463df39a",
@@ -111,13 +138,16 @@
       "span": 1
     },
     "AreaBuffSkill.cs:Apply": {
-      "span": 0
+      "sha256": "d53c61708ddd4c59b88a39f9d921aba02b47293b51de2a2ec7d707992653bdef",
+      "span": 316
     },
     "AreaBuffSkill.cs:CheckDistance": {
-      "span": 0
+      "sha256": "1d5fefb889d0ca86771cc720e6c36be762fd65fe6657d406f4034f06bbbef90c",
+      "span": 4
     },
     "AreaBuffSkill.cs:GetLeadershipAttributeBonus": {
-      "span": 0
+      "sha256": "8a5401f25ac3b6ee018079542f18ca5136676aa4b031ced75032e048574b0b85",
+      "span": 4
     },
     "AreaDamageSkill.cs:141": {
       "sha256": "db3cd25d4c3689a046166440c41c9491beb9687a043ca35657c6363834d367af",
@@ -136,7 +166,8 @@
       "span": 3
     },
     "AreaDamageSkill.cs:Apply": {
-      "span": 0
+      "sha256": "3419079d5a4a1f41c9dc75df5e5b604e922a144b7192e5222b21544491128a64",
+      "span": 135
     },
     "AreaDebuffSkill.cs:126-172": {
       "sha256": "c5df22ececa7dbe2f4fb6dd1266ca62d8c1f1eb5095cfaf51e72ababbca34789",
@@ -171,10 +202,12 @@
       "span": 25
     },
     "AreaDebuffSkill.cs:Apply": {
-      "span": 0
+      "sha256": "bdfeac7cc0f9ec21bb6af33404e2643f863252db6430c7d720a9ccf4ef4065af",
+      "span": 6
     },
     "AreaDebuffSkill.cs:ApplyToCandidates": {
-      "span": 0
+      "sha256": "3131f32f7ba69c20bff12b7a5d9205eac520fdd391c62a2b23973074b8d45f97",
+      "span": 377
     },
     "AreaHealSkill.cs:106-131": {
       "sha256": "799819f452405082554bc25dd0fb70b9a61ef241bef612b0abc2d377760644cc",
@@ -193,55 +226,72 @@
       "span": 24
     },
     "AreaHealSkill.cs:Apply": {
-      "span": 0
+      "sha256": "fc2618f3ed3e664851684e0fbdf37f214bec3f2eb8c3788de309b5938e365092",
+      "span": 194
     },
     "AreaHealSkill.cs:CheckDistance": {
-      "span": 0
+      "sha256": "1d5fefb889d0ca86771cc720e6c36be762fd65fe6657d406f4034f06bbbef90c",
+      "span": 4
     },
     "AreaObjectSpawnSkill.cs:AreaObjectSpawner": {
-      "span": 0
+      "sha256": "98d93a7490e89d6ea19e9bd8f72d1f301a30f4b897386a9cfa93def50cc26e47",
+      "span": 333
     },
     "AreaObjectSpawnSkill.cs:GetCandidates": {
-      "span": 0
+      "sha256": "acb1dcf134a586484261897e504c77f88ad10574b940296814c25d7a4ea5622f",
+      "span": 39
     },
     "AreaObjectSpawnSkill.cs:SpawnObjects": {
-      "span": 0
+      "sha256": "40c4091b4d960b7410a5217bff0619a0fc1cbc7bba900354db947054511dde16",
+      "span": 46
     },
     "ArrowBatch.cs:Cost": {
-      "span": 0
+      "sha256": "b4ed564ed5489e759d056645d386ca9cd7de50ea91cae8b0f63fbeeb30b6e6ef",
+      "span": 4
     },
     "ArrowBatch.cs:Maximum": {
-      "span": 0
+      "sha256": "e7d8875b083004ae11ec7cc7ebd34c3d2cd7060c63e33d5f5bdb68fc2b0f0f3e",
+      "span": 39
     },
     "ArrowBatch.cs:Resolve": {
-      "span": 0
+      "sha256": "24352fdeffb3f5db45616e925316c2095825ba08b9aa06cf758a86a0b92eb843",
+      "span": 61
     },
     "AugmentItem.cs:CanUpgrade": {
-      "span": 0
+      "sha256": "f26217f9c609f0679f1e2428f7250c8180a4ffea3913d2183a9abac4666ec638",
+      "span": 11
     },
     "AugmentItem.cs:isDefensiveAugment": {
-      "span": 0
+      "sha256": "00fa999ec07d5c7db8ae437c77c81fb47feb51079f339a6b87ffb7bd2267c24b",
+      "span": 1
     },
     "AugmentItem.cs:nameArmorSet": {
-      "span": 0
+      "sha256": "1e455a5b0699c13848def676b37dc60f0c98f866483513a1ec4c3e742c082eab",
+      "span": 1
     },
     "AugmentUpgradeItem.cs:GetTargetAugment": {
-      "span": 0
+      "sha256": "6cbb44099055e57a697d0c420dc7ca5eba8d692b6a4f59f6b7200ef680060e7b",
+      "span": 20
     },
     "AugmentUpgradeItem.cs:TryUpgrade": {
-      "span": 0
+      "sha256": "f9da6921363e752dbd8d6e1124ca0e450fc1ed0f9fc5ca206bc2c2c4ffe21741",
+      "span": 78
     },
     "AugmentUpgradeItem.cs:TryUpgradeSocketed": {
-      "span": 0
+      "sha256": "1a4b5250611f23af3d66d59f3ff577d3cbcbdfb891b6e641a1d3f3e75dfa1092",
+      "span": 62
     },
     "AvatarEvent.cs:CheckPlayersUp": {
-      "span": 0
+      "sha256": "ba06cbd48f7372a23435f0608d0a7a46ce02bb39d18948a2ffea28ceb631ae2c",
+      "span": 19
     },
     "AvatarEvent.cs:SummonMonsters": {
-      "span": 0
+      "sha256": "963a63fc6aae6fcdc3d066b4e77f902a7a69b2913456ae8149db892eed3b04ce",
+      "span": 42
     },
     "AvatarEventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity": {
-      "span": 0
+      "sha256": "621762b0b35e6fad35ac1a349fce8538bf786663091880fc30c2de3187dfe998",
+      "span": 15
     },
     "BackpackItem.cs:11-18": {
       "sha256": "93b16d80247bb6c35447a2956abe03a7f4cabccffcef8fc95465a83ad2e9a1c8",
@@ -264,7 +314,8 @@
       "span": 68
     },
     "BardAreaSongSkill.cs:CollectAuraCandidates": {
-      "span": 0
+      "sha256": "cf63285797e62c7c2dabf530610746dfa5f280da3edd3602848315571e951ef1",
+      "span": 12
     },
     "BardCharmSongSkill.cs:121-134": {
       "sha256": "838e92b8df31c6fec1b63c989fbb9f42e86acc26c4736fe85d8e3c1f91da958e",
@@ -299,75 +350,96 @@
       "span": 45
     },
     "BardCharmSongSkill.cs:Apply": {
-      "span": 0
+      "sha256": "7ba5eb69cb33ab785b38662c242f7133f27e046d78024b7ba7daf73d06ce4681",
+      "span": 48
     },
     "BardCharmSongSkill.cs:GetCharmResistChance": {
-      "span": 0
+      "sha256": "5f446aec2b9d59d4ca1c14b6a9143c459e115c939271f9ea737ef21096a0a16d",
+      "span": 6
     },
     "BardCharmSongSkill.cs:GetCharmTarget": {
-      "span": 0
+      "sha256": "72b2f71809fc8b840a279e79cbbe91b5a64855b24dc9007197990ecfb6a15a79",
+      "span": 12
     },
     "BardCharmSongSkill.cs:GetCharmedDamageMultiplier": {
-      "span": 0
+      "sha256": "ca542ea58b90b105ff3938e7851d83e55a01a6438307dbcbd3b151fcf689376f",
+      "span": 4
     },
     "BardCharmSongSkill.cs:IsValidCharmTarget": {
-      "span": 0
+      "sha256": "21f5d8a4bbb033b30358cc3b14cd77a8c7bdaaad56747446f8bb76bb7b9f9892",
+      "span": 12
     },
     "BardFinalCadenceSkill.cs:67-70": {
       "sha256": "785d9a6889aa46438f6d718599a7b363f26fe9fbfa5f48d4dc820e4e90c9383f",
       "span": 4
     },
     "BardFinalCadenceSkill.cs:AddFollower": {
-      "span": 0
+      "sha256": "028aa31a2cb963d1e9332b83257c337956b2323c7abc3f28796c75f36b1d0002",
+      "span": 7
     },
     "BardFinalCadenceSkill.cs:AddHealingAggro": {
-      "span": 0
+      "sha256": "7e54004b36650a22a1753dd7a07dbe3f74bf58cc07fbf6158cdc1b3356697734",
+      "span": 22
     },
     "BardFinalCadenceSkill.cs:AddPlayerAndFollowers": {
-      "span": 0
+      "sha256": "02745c5b04a4ffbacc5869dfe15ded3a0928aea8a32710c10b15f92eca344258",
+      "span": 12
     },
     "BardFinalCadenceSkill.cs:Apply": {
-      "span": 0
+      "sha256": "b5654f6f05b429a8ccaa9e52e019c88a46aa5035f10549d625c925fc4d988481",
+      "span": 30
     },
     "BardFinalCadenceSkill.cs:FindEnemies": {
-      "span": 0
+      "sha256": "4c9449958b2131b5b19730fb844b27d1e0e26fc8a63d98b08de5ed16641278d8",
+      "span": 14
     },
     "BardFinalCadenceSkill.cs:FormatScaledValue": {
-      "span": 0
+      "sha256": "e118f8d1507b591aa14dedbcb0c25934072642db2a895405f2fa72dd34cd99ba",
+      "span": 9
     },
     "BardFinalCadenceSkill.cs:HasRequiredSongsActive": {
-      "span": 0
+      "sha256": "98489a12060f023abd88af645bc4c2ef807f86cd648f53f4235922f6d291b864",
+      "span": 12
     },
     "BardFinalCadenceSkill.cs:HealNearbyAllies": {
-      "span": 0
+      "sha256": "83248bf1662a2af9d8e8fe73d063ecc01b105a64084b3990392befc804e16a8a",
+      "span": 67
     },
     "BardFinalCadenceSkill.cs:ToolTip": {
-      "span": 0
+      "sha256": "8fafb63db36a2e9fb32cad3a075472969a7779112d4b58db9ea157212e6d6176",
+      "span": 8
     },
     "BardMercenarySkills.cs:71-80": {
       "sha256": "adef4a6da1be6c5c81349cf21298e0570c66f5f758796b1eed39305498f669fb",
       "span": 10
     },
     "BardMercenarySkills.cs:CanUseFinalCadence": {
-      "span": 0
+      "sha256": "7fac299c7c03f4e7bcb33ab189aabcb5a4ff6ba793e7d7a0c220b6cf9e387706",
+      "span": 11
     },
     "BardMercenarySkills.cs:LateUpdate": {
-      "span": 0
+      "sha256": "0b0c89f3637c7e5f50d1ab13d3bef1ca2f55ff63790890af704419e87e6fe9ea",
+      "span": 80
     },
     "BardMercenarySkills.cs:MaximumCombatSongs": {
-      "span": 0
+      "sha256": "8c1ee69ff6af9a5737f6e52a1d92990a91df176a2d873a428ee904058dec90d3",
+      "span": 11
     },
     "BardMercenarySkills.cs:NextAttackSkill": {
-      "span": 0
+      "sha256": "804678e6b1a7bc2a87780413f1d7d8d11da759d8b5060f715df15375bbc08dd7",
+      "span": 20
     },
     "BardMercenarySkills.cs:OnStartServer": {
-      "span": 0
+      "sha256": "144e6a74e0a2a263bda77b9ca7c13fedb94bc514d60aec23dd75dfd64fee2b2d",
+      "span": 10
     },
     "BardMercenarySkills.cs:RefreshAura": {
-      "span": 0
+      "sha256": "7b5ffd5171141cf879996dc6343c215c8dae17764b2515125e0622f23ace9ad6",
+      "span": 52
     },
     "BardMercenarySkills.cs:StartSongCast": {
-      "span": 0
+      "sha256": "af6a78b9b110545f36b4dab5089d1855acd32aee44ed41ee20522c85f9ecf699",
+      "span": 30
     },
     "BardSongSkill.cs:104-156": {
       "sha256": "67b107ef55917b71f47e5e42a2b481ef06daa2defd369cd26007ff3568c2c567",
@@ -378,54 +450,68 @@
       "span": 1
     },
     "BardSongSkill.cs:Apply": {
-      "span": 0
+      "sha256": "c8f3dfdddf54ef7612e3c411383412053abc874e8597c6afe2f98ff1a7456e18",
+      "span": 16
     },
     "BardSongSkill.cs:GetCombatPercentBonus": {
-      "span": 0
+      "sha256": "8d355f0c3df05fb062262afc8ef28bd4fe71dddff5950e6d16a57683e84fca25",
+      "span": 13
     },
     "BardSongSkill.cs:GetStackingStrength": {
-      "span": 0
+      "sha256": "b17f5d07f378b477ba2aa6e23dd958c5b547e317a59804a16988c7766af5de54",
+      "span": 4
     },
     "BardSongSkill.cs:TryApplyAuraBuff": {
-      "span": 0
+      "sha256": "4fffe37840939193664e1a3597fe366bc67eb2316da86e212daa76c3e8f49469",
+      "span": 41
     },
     "BardVirtuositySkill.cs:GetAdditionalDamagePercentBonus": {
-      "span": 0
+      "sha256": "c821562661891346858d5fb2e5143c29394ac5064aabf0c201982a597691f8cc",
+      "span": 8
     },
     "BardVirtuositySkill.cs:IsDamageBonusActive": {
-      "span": 0
+      "sha256": "7b1ec7e4edd02964c365705de145b0e9e3bf94b20b825a9131365ab6402a503a",
+      "span": 8
     },
     "BonusSkill.cs:85-116": {
       "sha256": "4959a70657ecf1036794d7a7ad8611e80f6d76b4796c72ef5fdf37262eaaf8d1",
       "span": 32
     },
     "BonusSkill.cs:ToolTip": {
-      "span": 0
+      "sha256": "aba0c50e059ee77141123cd635cff63539ee037fc54c4b9caa5c0df676c26625",
+      "span": 33
     },
     "BonusSkill.cs:ToolTipUpgrade": {
-      "span": 0
+      "sha256": "491e57613fa080168d4ddcf6666a62985d17748b5ac4e01827a8050bc3652823",
+      "span": 468
     },
     "BookItem.cs:32-36": {
       "sha256": "7d83a1814e1ad3816b63ae21a21b10438965cf206ccba5a549ebfd8eda30a59e",
       "span": 5
     },
     "BookItem.cs:libraryDifficulty": {
-      "span": 0
+      "sha256": "64fe17bbe670665dc626bc12ae884f02206a9393b9a0eeeb7396c69019483726",
+      "span": 3
     },
-    "Bookcase.cs": {
-      "span": 0
+    "Bookcase.cs:Bookcase": {
+      "sha256": "2670623fc009c25f1e89ee19a555600c2be750adc70d566ff95f79f286565581",
+      "span": 192
     },
     "Bookcase.cs:BooksPerShelf": {
-      "span": 0
+      "sha256": "fd39a711aab1a40b6e01910350d6319e250271eea0e7161b5866662cbe5ea4bc",
+      "span": 1
     },
     "Bookcase.cs:IsInRange": {
-      "span": 0
+      "sha256": "4e2d39e6bfb1ac748845f9be846dfd832cfdaa82ac3bb652bb6ab939f61aa323",
+      "span": 8
     },
     "Bookcase.cs:SelectTitles": {
-      "span": 0
+      "sha256": "24bf79f3121d2f362711ce83af90fbac85e5d76bb96b79486217c4a7c040385a",
+      "span": 18
     },
     "Bookcase.cs:TryGetLibrary": {
-      "span": 0
+      "sha256": "7a4f38d5daa1bea385af71bf9779dde0645467e7a34f92727af34b650b7712a6",
+      "span": 37
     },
     "Buff.cs:100": {
       "sha256": "f95cec88217e18910f453ca0d5ff24a710d2637726386f50e23c7e33247e2f31",
@@ -472,28 +558,36 @@
       "span": 160
     },
     "Buff.cs:Buff": {
-      "span": 0
+      "sha256": "e09f98617575539f35cc4789966759e85ea93213189e898788703fcde67c6f4d",
+      "span": 387
     },
     "Buff.cs:ScaleWithCharisma": {
-      "span": 0
+      "sha256": "59bfc11ba276f2e507ec7f101dd6aea31400d32e4366ca7924e105adb951d9f3",
+      "span": 8
     },
     "Buff.cs:damageBonus": {
-      "span": 0
+      "sha256": "864f024e626b7ff8174c378eee7dbdb9f37e8ac8555cbb6d2876121dacc2fd6b",
+      "span": 19
     },
     "Buff.cs:defenseBonus": {
-      "span": 0
+      "sha256": "1c94a8e714349012a90a3ac2354faa7ad74413ef639a65715a9ab95b11e788f5",
+      "span": 20
     },
     "Buff.cs:healthMaxBonus": {
-      "span": 0
+      "sha256": "1e8517567f16a08064688785bc2fe0d90f76192288914e04d13c83f2b34fdcff",
+      "span": 15
     },
     "Buff.cs:magicDamageBonus": {
-      "span": 0
+      "sha256": "374867f176fc95a6fd8155b7adcefd4c9250b0053c1bef8f6616aefcea8cccf7",
+      "span": 19
     },
     "Buff.cs:magicResistBonus": {
-      "span": 0
+      "sha256": "6d8b192d81564acf5863ea7b31e35b8b19b02099b5474659848a8c14aa714a66",
+      "span": 19
     },
     "Buff.cs:speedBonus": {
-      "span": 0
+      "sha256": "70b6024f7c3a263f434ef0a0f94fc312d3ba3cdfc6569f1aad2df85ab5b4d428",
+      "span": 1
     },
     "BuffSkill.cs:14-35": {
       "sha256": "9be447ede6681efcad5a0fd24e48a2f1b080dcfedbdadeb9a318911ae05611ff",
@@ -544,62 +638,76 @@
       "span": 11
     },
     "BuffSkill.cs:GetBuffDurationMultiplier": {
-      "span": 0
+      "sha256": "11587622ccc8c7f76f102ac936ed7a8a4b9eb571fe0f76cb8b7b00c953abf486",
+      "span": 8
     },
     "BuffSkill.cs:GetBuffPowerAttribute": {
-      "span": 0
+      "sha256": "5acd68147311fb647aa748f80147139d87cbcefcb217dae5de81d88dcd6c2a11",
+      "span": 20
     },
     "BuffSkill.cs:GetCasterCriticalChance": {
-      "span": 0
+      "sha256": "13c31a9ee3d29bfadb9d4c5812f3fbec9360233bf2d53b7bfd3eabf5aadb3030",
+      "span": 12
     },
     "BuffSkill.cs:GetCharisma": {
-      "span": 0
+      "sha256": "80396940eed2348a9cbb1ae16591ab253e0de657785772d858a5b7ec43c16a78",
+      "span": 16
     },
     "BuffSkill.cs:GetCleanseCountersRemoved": {
-      "span": 0
+      "sha256": "07a43dfe05fe26ba24458364616d3d5809c59662b3a38652728fe21212c39bbd",
+      "span": 23
     },
     "BuffSkill.cs:GetDamageOverTimeAttributeBonus": {
-      "span": 0
+      "sha256": "45d1f8b6beabf3fc49c0b5a64d6dcd22404b821d303f356571937807568f6f58",
+      "span": 9
     },
     "BuffSkill.cs:GetDebuffPowerAttribute": {
-      "span": 0
+      "sha256": "1d6ebd25a274cf13ac55b007782b49a5446b36132dc4ec29c07dc47f3566383a",
+      "span": 34
     },
     "BuffSkill.cs:HasAppearanceIllusion": {
-      "span": 0
+      "sha256": "8b32d6149a986adc58660e3c21b38464076bc60972581c5e59be8429643d9afa",
+      "span": 11
     },
     "BuffSkill.cs:ScaleFearResistChanceBonus": {
-      "span": 0
+      "sha256": "0c935b8c68f033d76e7e98833022d3cc2642171a72922446fc59025cb32fbe73",
+      "span": 9
     },
     "BuffSkill.cs:ScaleHealingPerSecondBonus": {
-      "span": 0
+      "sha256": "db74a2b457ac2a0b10921d2412e31b1c7b3798c323276524271fb1e2654a9a83",
+      "span": 8
     },
     "BuffSkill.cs:ScaleWithCharisma": {
-      "span": 0
+      "sha256": "f7a89ac9aa37e8abe76877bc7843f2ff5526204e8ecc35a7a0db4b39f0a1e092",
+      "span": 20
     },
     "BuffSkill.cs:ToolTip": {
-      "span": 0
+      "sha256": "453b64af2fec7d03a3cfae4a67fb70f5434e51af09159db20791aaf2434dfee9",
+      "span": 9
     },
     "BuffSkill.cs:UsesWisdomForDefensiveBonuses": {
-      "span": 0
+      "sha256": "d9e50a4f93136c99b0bebc940a063264f03f14f88973f9880cc8d347ec856b5b",
+      "span": 19
     },
     "BuffSkill.cs:buffTime": {
-      "span": 0
+      "sha256": "6a242a3c22de5194ab8e2a741557ee3d9ba64e898e9870a99b8b66f780ad6970",
+      "span": 4
     },
     "BuffSkill.cs:damageOverTimeBonusPerIntelligencePoint": {
-      "span": 0
+      "sha256": "b6ce3b8525733fb8bf2fe6fa25bfa7099a478c4adfe2c0c6aa372d2614c62d04",
+      "span": 3
     },
     "BuffSkill.cs:ignoreSeeInvisibility": {
-      "span": 0
+      "sha256": "d8ecea1de680c56e8db945cdc4e6087ed0ea460968dc758c13def67b09f4e923",
+      "span": 2
     },
     "BuffSkill.cs:illusionRace": {
-      "span": 0
+      "sha256": "b350d5ca0414d98800a43e489435307b05ef522ed9524e623a49d2526908c6df",
+      "span": 2
     },
     "ChanneledTargetDamageSkill.cs:24-47": {
       "sha256": "02d3fc94261f092ab06ae38dcff2d2bc1ef3b426968c93ba0a2f77d1af8353b7",
       "span": 24
-    },
-    "ChestHouse.cs": {
-      "span": 0
     },
     "ChestHouse.cs:167-175": {
       "sha256": "7bc920b10354e7828a8040b83814531c47d8fec606891be79438d4b8a856a848",
@@ -609,8 +717,13 @@
       "sha256": "303c7d3c473f41e1495509f33fad77c4a75923fd56eebf42ec5973d94ffae25d",
       "span": 16
     },
+    "ChestHouse.cs:ChestHouse": {
+      "sha256": "a96fb74d88f97279be4340b1a8a93a4b242c4da4671b99047fe46ce84a881e1d",
+      "span": 195
+    },
     "ChestHouse.cs:OnInteractClient": {
-      "span": 0
+      "sha256": "38452ddb14b491adb5f106982897cdef87c24e42978acd2903a71d16f4177597",
+      "span": 53
     },
     "ChestItem.cs:16-20": {
       "sha256": "78abe0e006510ca5bd91dad98b2253be32517c4b7c84b1d81ada169b70a3586f",
@@ -645,7 +758,8 @@
       "span": 6
     },
     "ChestItem.cs:Use": {
-      "span": 0
+      "sha256": "fd2a52d14327197ec21b726c0fb7eb050e29fa6964f9764ea215793cd09b63b8",
+      "span": 62
     },
     "ChestLoot.cs:323-340": {
       "sha256": "b450020d973a263232ceb9e0884c962a4786653a341c0d4d21be3e4beab12705",
@@ -856,88 +970,116 @@
       "span": 30
     },
     "Combat.cs:ApplyCriticalResistToMultiplier": {
-      "span": 0
+      "sha256": "00f528b326d7aa852513800577598a644d2ff7c616be07e7740633c80027b212",
+      "span": 5
     },
     "Combat.cs:ApplyVirtueDefense": {
-      "span": 0
+      "sha256": "4c8f9d96f48b6989769cbb3534f0eee71a2cbb50eff2226587be2d7aa2b0190d",
+      "span": 4
     },
     "Combat.cs:DealDamageAt": {
-      "span": 0
+      "sha256": "791a103603a8bf9a4e284cfedc5dc10c7a12215b7595d7c3493db854809f7e53",
+      "span": 1106
     },
     "Combat.cs:GenerateRageOnAttack": {
-      "span": 0
+      "sha256": "424a0db62e1b96a52c767b8a1786e727e17d23ad85675e329413ad440c2a27e2",
+      "span": 14
     },
     "Combat.cs:GenerateRageOnHit": {
-      "span": 0
+      "sha256": "9ec9dc90681e6e70b028a76b47fe730616714b79fdf223269b325567fad4b634",
+      "span": 13
     },
     "Combat.cs:GetProbResistCold": {
-      "span": 0
+      "sha256": "706e2a2605465450b39dd2d3d05b67a031f69bfe23a5c59474a34837fa9848da",
+      "span": 5
     },
     "Combat.cs:GetProbResistDisease": {
-      "span": 0
+      "sha256": "82e02158f3e188ffdb9aae5dc631d49d06412e26f7a087f5bc73b99c5250572d",
+      "span": 5
     },
     "Combat.cs:GetProbResistFire": {
-      "span": 0
+      "sha256": "570b9d7b430a8dffe43eb0159a51e9d4963a5a89a2e7d368e3a91552885b5964",
+      "span": 5
     },
     "Combat.cs:GetProbResistMagic": {
-      "span": 0
+      "sha256": "08dc3831dc55fcd4b7ac9aa42ef3869622adcd765864e68feadf57f846046873",
+      "span": 5
     },
     "Combat.cs:GetProbResistMeleeDamage": {
-      "span": 0
+      "sha256": "bd23052b8bf227f37ffb1441499abe714edc5e990c00ec011da2414b93b9cfa1",
+      "span": 5
     },
     "Combat.cs:GetProbResistMeleeDebuff": {
-      "span": 0
+      "sha256": "266db13aac2af18e4a760a055f530873124852b7153f6eb5baf1327f672cdff8",
+      "span": 5
     },
     "Combat.cs:GetProbResistPoison": {
-      "span": 0
+      "sha256": "b9d22fa85ac39cfc82c3af9144581c7837a40bab4a2522449c0053642c162fa0",
+      "span": 5
     },
     "Combat.cs:accuracy": {
-      "span": 0
+      "sha256": "e1987e371ca2fb0be0138235dad094024a830b86e5a313b08f7973bc0bf3577f",
+      "span": 13
     },
     "Combat.cs:blockChance": {
-      "span": 0
+      "sha256": "7920994a128775a61d24fa167304f3fbef4612ba04f3d8b9462705081e85a10c",
+      "span": 17
     },
     "Combat.cs:coldResist": {
-      "span": 0
+      "sha256": "e45d5084f7871ccbc8e611cdc428101c25c2bb977050c32b44a800e28329c26e",
+      "span": 13
     },
     "Combat.cs:criticalChance": {
-      "span": 0
+      "sha256": "1597e6c86c25bc9318a283cbd945411f82c5fd6d949269cf8eadfb1a2390236e",
+      "span": 13
     },
     "Combat.cs:criticalResist": {
-      "span": 0
+      "sha256": "b747fd6f0e8775a3436564ebb7a2b7051f0132c662f100d56bcc94a7ed6d4ea7",
+      "span": 13
     },
     "Combat.cs:damage": {
-      "span": 0
+      "sha256": "a59faa13fd2402cea088cef4327d9b35d5a699fcef62042bb875495cf53ce741",
+      "span": 31
     },
     "Combat.cs:defense": {
-      "span": 0
+      "sha256": "01f49f7d61ca70401701ec6c7548c8c995713ce9993dde3061eb5990b8c1f89a",
+      "span": 14
     },
     "Combat.cs:diseaseResist": {
-      "span": 0
+      "sha256": "2fd19ff15e0b081b7f4a3fb044960a9031a2cd3b6248819aff1c4983a0ec1760",
+      "span": 13
     },
     "Combat.cs:fearResistChance": {
-      "span": 0
+      "sha256": "38af1fa85e8c9e11da7af58ed0d56dc81dc24d6a56d09d1c07310418852e6b5a",
+      "span": 13
     },
     "Combat.cs:fireResist": {
-      "span": 0
+      "sha256": "7e2b84f69f358086153a907693f28f0dd36250fc24a7933c1c9097e015c84154",
+      "span": 13
     },
     "Combat.cs:haste": {
-      "span": 0
+      "sha256": "bdea0319a9cd7b3dc2d8a697625da6a0afb9270e0b9f1b4d77c3520a8cc4f8d0",
+      "span": 13
     },
     "Combat.cs:isParry": {
-      "span": 0
+      "sha256": "bb5517717605c138a6bd0612c175152a387d3b824d48a56f0958340aa12ae6b5",
+      "span": 15
     },
     "Combat.cs:magicDamage": {
-      "span": 0
+      "sha256": "6e2ee96f00525bcf79c03eca6471f6e25c3a09a5e9659640d2bf6182e64a75f3",
+      "span": 31
     },
     "Combat.cs:magicResist": {
-      "span": 0
+      "sha256": "dd6d3405af05bb438455a1e6fc8a73b18bee393e15047bc657b05b8650235ed8",
+      "span": 13
     },
     "Combat.cs:poisonResist": {
-      "span": 0
+      "sha256": "1d0222938bbe872f73da40aa776d57ef08a464461ef8760261ec0d0fe8afcb47",
+      "span": 13
     },
     "Combat.cs:spellHaste": {
-      "span": 0
+      "sha256": "99d00e06e807b0eef85671854746fd94b554246d2ef52eeecc6f02a515d1b6b5",
+      "span": 13
     },
     "Constitution.cs:13-15": {
       "sha256": "496a1e56c2558dafba0139d95f092282bfbd375bf06aa645450900b62e911e7f",
@@ -964,16 +1106,20 @@
       "span": 4
     },
     "Constitution.cs:GetBlockChanceBonus": {
-      "span": 0
+      "sha256": "439e9dc00617b4d2465c86f1ff9503cbd1b1361c8215cfd57d755622592a4984",
+      "span": 4
     },
     "Constitution.cs:GetHealthBonus": {
-      "span": 0
+      "sha256": "f539af17ce5e36b652340c0fa501be54aa131324ea739647419c87345b183bce",
+      "span": 4
     },
     "Constitution.cs:GetPoisonResistBonus": {
-      "span": 0
+      "sha256": "76ec07f0fa0bf4d5125ba75a3d02303b12cb92f721ab0f0cb8eb3ec77bb8dd4f",
+      "span": 4
     },
     "CraftingItems.cs:CanCraft": {
-      "span": 0
+      "sha256": "a4baca7fae88d0c993656605f74c91e3c0e93ff116a3c394cb6422b6f3e1808e",
+      "span": 24
     },
     "CraftingStation.cs:19": {
       "sha256": "4f5e884d3fe4de952b06ffe0d9e655d0f77fdaf1b371eec2d0c3b310e0f3df1c",
@@ -1068,10 +1214,12 @@
       "span": 7
     },
     "DamageSkill.cs:GetWildStrikeDamageBonus": {
-      "span": 0
+      "sha256": "eb4c63b998466b4a6ad0f04f5b26a96586d0ecb29e938cd58e36ac63ab815265",
+      "span": 4
     },
     "DamageSkill.cs:TryConsumeWildStrike": {
-      "span": 0
+      "sha256": "77a1e03f5cff5a52d023b1b25f2f17eb64d03d49a7cbae339a05f4916b2aed2e",
+      "span": 19
     },
     "DamageType.cs:1-9": {
       "sha256": "9a10de936e856a92c39be7ff91dc6c12b1c9a908eb83caea195b8420e74ca81c",
@@ -1146,37 +1294,48 @@
       "span": 1
     },
     "Database.cs:CalculateSlayerLevelForAccount": {
-      "span": 0
+      "sha256": "25a1d5941267b4d036b3bcd89c2a2880d558bed86252ef62718cb7cf921ed126",
+      "span": 9
     },
     "Database.cs:CharacterCreate": {
-      "span": 0
+      "sha256": "52319bbaa7161038ea6cc8c137273f32334bc981305df598c4020e794bb72124",
+      "span": 301
     },
     "Database.cs:CreateGuild": {
-      "span": 0
+      "sha256": "666704f30981ccffb139a2d3fb8d738a8be9a5c357e6bdf4992722199e67336a",
+      "span": 54
     },
     "Database.cs:CreateServerInfo": {
-      "span": 0
+      "sha256": "990a9111c07b8ba912d25ea5afa1d4a805a293bda77478bfe3f7f59b9f0fe46f",
+      "span": 15
     },
     "Database.cs:GetGuildManagementText": {
-      "span": 0
+      "sha256": "d696d8274a698d2573ff802799d8b329621cb91cb38e870c4d32abc09f650f60",
+      "span": 34
     },
     "Database.cs:GetGuildMemberCount": {
-      "span": 0
+      "sha256": "a1d99861eca282aa67c7a85f5a4d4ca19da958df84659208a76b49af7c7c4684",
+      "span": 13
     },
     "Database.cs:GetHouseLibraryBooks": {
-      "span": 0
+      "sha256": "7b77997866a3c992910d301705118eb0336c1771955fcd6e6f3bc17490a4fe7b",
+      "span": 8
     },
     "Database.cs:SavePlayer": {
-      "span": 0
+      "sha256": "354c0d66e1358c3a2d1beafe10753072a89d1a00db5c892f75b8803d0816aa22",
+      "span": 127
     },
     "Database.cs:TryNormalizeGuildName": {
-      "span": 0
+      "sha256": "4cdea3ab4068e1d96d28eca8ac7c82ce14bfc170475ce06ee3f44542ba14a93d",
+      "span": 31
     },
     "Database.cs:getBossesLootDiscovered": {
-      "span": 0
+      "sha256": "05871e0b542bd722ebfc705de93adeca6f9387f937dbac0426bd568987ba9945",
+      "span": 17
     },
     "Database.cs:setFactionValue": {
-      "span": 0
+      "sha256": "936930b2d3a19daa54ac425a326d93b58441790815ed845e0dfa4a2b32ae55d6",
+      "span": 9
     },
     "DefaultEvent.cs:137-143": {
       "sha256": "93c445b327dda059e248fbefe034b1e302f5e567ee6d2203c1c590fd248e5e69",
@@ -1203,13 +1362,16 @@
       "span": 7
     },
     "DefaultEvent.cs:CheckPlayersUp": {
-      "span": 0
+      "sha256": "fef64532fda9f1b2e95be44c2f713c936fb190b466d9e823e7c8cdd0b6ca9b64",
+      "span": 20
     },
     "DefaultEvent.cs:ResetEvent": {
-      "span": 0
+      "sha256": "525d2768e990d674b6246d7ae40cd79b9d18919cef60e776a7f745acb55382a1",
+      "span": 11
     },
     "DefaultEvent.cs:SummonMonsters": {
-      "span": 0
+      "sha256": "7e4ca0b26c7cd8cdc32277ba8ed642c7c409263726951e985bf3668adb6af229",
+      "span": 61
     },
     "Dexterity.cs:34-37": {
       "sha256": "41c625fb719d2fbe4695d9112b770110c3495328c4c89a4294a3f71b43816d5f",
@@ -1236,19 +1398,24 @@
       "span": 8
     },
     "Dexterity.cs:GetAccuracyBonus": {
-      "span": 0
+      "sha256": "77e9216b8ab764c305cbf0feead8eda3f13476fe07415a4d8543d2d7169bbfe3",
+      "span": 4
     },
     "Dexterity.cs:GetCriticalChanceBonus": {
-      "span": 0
+      "sha256": "22e7ad4f04254c798a95a5ec2375f49902569db460f6d16e39d258dd40d5759a",
+      "span": 4
     },
     "Dexterity.cs:GetCriticalResistBonus": {
-      "span": 0
+      "sha256": "ef6714dfa5b990c5222baeb50e79bd44e0eba5bdd5419a615532935f7703a597",
+      "span": 4
     },
     "Dexterity.cs:GetPoisonDamageBonusPerPoint": {
-      "span": 0
+      "sha256": "eccc68721b5a40a0198e0e4241fadc8742fe50ba5a4538a56f9824c1470d4814",
+      "span": 4
     },
     "Dexterity.cs:GetRangedAttackBonusPerPoint": {
-      "span": 0
+      "sha256": "1f21578f15a5e604f7ca4055a2bb34e09624c6ab092dd5cade668787eaafc422",
+      "span": 4
     },
     "Energy.cs:12-17": {
       "sha256": "76f5cbc59c75c20aded28096595df0233c055c864d15836e3f99078e687777f0",
@@ -1271,10 +1438,12 @@
       "span": 11
     },
     "Energy.cs:max": {
-      "span": 0
+      "sha256": "52c410fed32ec88e1e16a15f53c0a2fc9adca41162e09698a30c93faf0e3711f",
+      "span": 13
     },
     "Energy.cs:recoveryRate": {
-      "span": 0
+      "sha256": "59c53a9c4011e94b0c0848af6232864d1f1ac6d6e682e72e9f871121a7530973",
+      "span": 12
     },
     "EnergyResource.cs:22-36": {
       "sha256": "f47c270e58dbd6228a8f12d2c1c2650a98da322c73b974ccb1208039cc17726c",
@@ -1285,7 +1454,8 @@
       "span": 12
     },
     "EnergyResource.cs:current": {
-      "span": 0
+      "sha256": "53a635b754bc895a3ed1501a5871e8c594638df8352f7746d9f507646618d47c",
+      "span": 16
     },
     "Entity.cs:244-252": {
       "sha256": "19a470b34ecbb99e1d10ebfc6e37f3b15dde43caeea0c145cbe696ad7572b791",
@@ -1300,22 +1470,28 @@
       "span": 17
     },
     "Entity.cs:checkAggro": {
-      "span": 0
+      "sha256": "eaaf2557a7633c02d7296274cf05666c5ae7aaea99dddaa0202fd5dcbbdc3f9a",
+      "span": 76
     },
     "EnviromentSystem.cs:CheckSpecialEvents": {
-      "span": 0
+      "sha256": "86b57c5252f8b760a7cb9cd3f4eb981078ebc91de1a6e6e0424ab49687380e07",
+      "span": 29
     },
     "EnviromentSystem.cs:OnStartServer": {
-      "span": 0
+      "sha256": "34e941fccd66a5057edec9eb87f1210bd6a9d7e81826c0f995c6e4dd2b9cdce2",
+      "span": 7
     },
     "EpicGatherQuest.cs:MeetsAdditionalRequirements": {
-      "span": 0
+      "sha256": "4016654f42abe28d56a1f1259453cb7f61d564db6eb258d3987288d93902a0ff",
+      "span": 21
     },
     "EpicProfessionRequirement.cs:GetLevel": {
-      "span": 0
+      "sha256": "6218fdafa6de87b97d5b420f0aaddd104351018a6db437726079b10ed34c551d",
+      "span": 13
     },
     "EpicWeaponQuest.cs:TryGetReward": {
-      "span": 0
+      "sha256": "d7cf7291ecb222d6b42b15d87d7a7ebfef53cd427a6a3b06a13a5d1b232f5502",
+      "span": 15
     },
     "EquipItemQuest.cs:9-19": {
       "sha256": "d4d02cf5cadd5589ab5d45803bbf837660ef4d229cb4b06a4e3469204c4cc61a",
@@ -1330,7 +1506,8 @@
       "span": 53
     },
     "Equipment.cs:GetArmorSetResistanceBonus": {
-      "span": 0
+      "sha256": "d3983688dc40661aeb703047c93c23c037c50234edb4a73df7b6d05b38364d65",
+      "span": 43
     },
     "EquipmentItem.cs:119-137": {
       "sha256": "481a334cbfd490fa5bdb487b1b3504ca9b5535bee55a137169055b0ef2ec3961",
@@ -1373,16 +1550,20 @@
       "span": 9
     },
     "EquipmentItem.cs:CanClassUse": {
-      "span": 0
+      "sha256": "288dab7eaff5a8131adc618346bccf3ed6aa82a6d9cf490e168e3c8454096408",
+      "span": 16
     },
     "EquipmentItem.cs:CanEquip": {
-      "span": 0
+      "sha256": "d8d64d7949be937adab3ff084dd938639c2cafb72b5c3c88701bc5e5bb5aaa47",
+      "span": 56
     },
     "EquipmentItem.cs:CanEquipMercenary": {
-      "span": 0
+      "sha256": "708a16087f3599a76ba5633b29e1cf633312acddfd9a687823edf32154ac6aad",
+      "span": 64
     },
     "EquipmentItem.cs:ToolTip": {
-      "span": 0
+      "sha256": "e0a1a14f6028c8e684378ae21067f908477275a6914795e1ff82852d5a1fc6c4",
+      "span": 380
     },
     "EquipmentTemplateSlot.cs:4-9": {
       "sha256": "c4e4b1a6fef721ca8856de9eb74daea479dfd2158e696b0820e314b6738a8eda",
@@ -1393,7 +1574,8 @@
       "span": 13
     },
     "EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity": {
-      "span": 0
+      "sha256": "1d171b92c17068666eddd5d94e096fe34f7099141715a12e61660e1a7c5c3485",
+      "span": 15
     },
     "Experience.cs:114-381": {
       "sha256": "b59eb0a67817617b3b3c3ce1228cb106757fe5057a2c600386618cda2797510e",
@@ -1488,38 +1670,48 @@
       "span": 1
     },
     "Experience.cs:BalanceExperienceReward": {
-      "span": 0
+      "sha256": "6da6badd6ea2d235fb4cb60976296bb910635a5665ae6e8d96c4663e227dfe24",
+      "span": 37
     },
     "Experience.cs:CalculateExperienceShare": {
-      "span": 0
+      "sha256": "4b463d624e7ad26533a8cccb3952b56acabe3a0f758fb5ad5f73795ba8151698",
+      "span": 7
     },
     "Experience.cs:Death": {
-      "span": 0
+      "sha256": "76b7eedea901fc1ef9cc181c9ada361f91188ad8908585462e886784d92972f5",
+      "span": 10
     },
     "Experience.cs:RefreshNecromancerPet": {
-      "span": 0
+      "sha256": "f69087bdec9d2a5a8991a2eba60aec4b91aade4e803b07f9356a7fc43cadd503",
+      "span": 7
     },
     "Experience.cs:ShowVeteranLevelUp": {
-      "span": 0
+      "sha256": "ab26104ff9b2525cf84f7357f477534116f3f268c31898b1fd09583423c8d4ac",
+      "span": 17
     },
     "Experience.cs:UserCode_TargetShowLevelUpChat__Int32__Int32__Int32": {
-      "span": 0
+      "sha256": "34acb048922be9c62f20f7be87112f6bcdd89756d65001ae523c700375d01353",
+      "span": 16
     },
     "Experience.cs:current": {
-      "span": 0
+      "sha256": "689932662630f26af4806bad0d1d449735306fa1a9c80e42ebdbe82c3940898d",
+      "span": 394
     },
     "Experience.cs:max": {
-      "span": 0
+      "sha256": "48a064a0a6cfe736385c40a8da91afc623646fe04cda1e3ee1a8f9e634db805d",
+      "span": 11
     },
     "Experience.cs:maxVeteranLevel": {
-      "span": 0
+      "sha256": "46f3f63b8816effb5b28cdc20519ec81cb330377f5f7aabe070bcdccf1041230",
+      "span": 1
     },
     "ExponentialLong.cs:11-14": {
       "sha256": "e19d17260378bcd132108c10301d0b61c86d71be62b1c1a78bbf503b3f6adfe0",
       "span": 4
     },
-    "FogOfWarManager.cs": {
-      "span": 0
+    "FogOfWarManager.cs:SaveFogOfWar": {
+      "sha256": "79636e9876ade307fffe50ad930e71607492b72fe540fda5a83501394b291887",
+      "span": 9
     },
     "FoodItem.cs:14-36": {
       "sha256": "849afdfad64ea3fd568a039f9163fecb8f74d31286870701bbbe2e3a9d64a7aa",
@@ -1534,10 +1726,12 @@
       "span": 1
     },
     "FoodItem.cs:ToolTip": {
-      "span": 0
+      "sha256": "f4b971757e914168a467fa0a60b9ee42685eb58baad40756a455f7ffa4f4dde6",
+      "span": 31
     },
     "FoodItem.cs:Use": {
-      "span": 0
+      "sha256": "bc8284a64dbe8ba16814a8755aadffb4799f5aa9f7aceb7638a749ceacafdda0",
+      "span": 28
     },
     "FriendlyPetFollowerItem.cs:16-23": {
       "sha256": "3eb0b8ef4f745e2188a793dbd6861de6ec32cd4480649c5bb95f2308af222dfe",
@@ -1572,7 +1766,8 @@
       "span": 9
     },
     "FrontalDamageSkill.cs:Apply": {
-      "span": 0
+      "sha256": "35d922cf8fb4bb764ef322865c4555e210ba034b5a613c44a12fda6a153850bb",
+      "span": 155
     },
     "FrontalProjectilesSkill.cs:102-114": {
       "sha256": "1c8c92b6bfa0f80f7076693e6850834bb9dea2319727caf44d50b755b3a15d4b",
@@ -1595,40 +1790,52 @@
       "span": 22
     },
     "FrontalProjectilesSkill.cs:Apply": {
-      "span": 0
+      "sha256": "9015550862e9108f7181639030a7d0d0974f5496c9a84d18beb6ed6737c522e4",
+      "span": 156
     },
     "GameManager.cs:AttackDelayMercs": {
-      "span": 0
+      "sha256": "d7cfdb09831f3007e3d7d1746b446cf6ecfb08308fd1d67bce0ecfa24f2c8ca0",
+      "span": 63
     },
     "GameManager.cs:Awake": {
-      "span": 0
+      "sha256": "e46cf5d852fe93ab0aece6f9d9c3e31a5c8dadda185870f9c4cb19b8dab30f52",
+      "span": 177
     },
     "GameManager.cs:ExtraSkillbarKeyPressed": {
-      "span": 0
+      "sha256": "88fc85fe216b85b5a73b9b5dab954dec31f6f175df46cf65d387cde2a88e7c24",
+      "span": 70
     },
     "GameManager.cs:IsGameplayUIInputBlocked": {
-      "span": 0
+      "sha256": "e1084730fa48057440f545206a39938e279c10eb1810f509378df32bd05233a1",
+      "span": 12
     },
     "GameManager.cs:OnBackpackKeyPressed": {
-      "span": 0
+      "sha256": "9f1600eea6010106cfe61042980e82e054ae2e5fbc222d1f927097361cc6bb3a",
+      "span": 17
     },
     "GameManager.cs:OnCancelActionKeyPressed": {
-      "span": 0
+      "sha256": "878d30102ba8db507869815c3339edae1739e0e79e14041e44c00bd655319d73",
+      "span": 206
     },
     "GameManager.cs:OnMercenaryAttackKeyPressed": {
-      "span": 0
+      "sha256": "d55dd5087a07788d98f16c5ded2a6fc0789a0ba29fab88a1ac4ea655034637bf",
+      "span": 93
     },
     "GameManager.cs:OnMercenaryHoldPositionKeyPressed": {
-      "span": 0
+      "sha256": "1e11eb41a6b0c7975e8f74e75616cf7eb6f02ef0bd9e1d61ba3af17ccb4aeb04",
+      "span": 22
     },
     "GameManager.cs:OnMercenaryStanceKeyPressed": {
-      "span": 0
+      "sha256": "e2aee60934eda26249a79155cccda986bd8eb8ade639d91c5ab0b5414046a637",
+      "span": 14
     },
     "GameManager.cs:SkillbarKeyPressed": {
-      "span": 0
+      "sha256": "57ba7434d32103fb0013b579da3c295b0ac2860af44c93e098193adce4216618",
+      "span": 73
     },
     "GameManager.cs:TryUseValaarkDragonbaitStew": {
-      "span": 0
+      "sha256": "b5fa20a3ab8e4a323649e5cfbe1a548934af95cc5560b02d43b26da32da9d419",
+      "span": 21
     },
     "GatherInventoryQuest.cs:15-96": {
       "sha256": "10ca0de8a2c61ef7c572998755fd1e1b6d177c34fa2339e8eaadd8f3c3412fa7",
@@ -1643,10 +1850,12 @@
       "span": 1
     },
     "GatherInventoryQuest.cs:IsFulfilled": {
-      "span": 0
+      "sha256": "2704c0dcb4a4ee5a1fd4ade8ea8332766cd3eaf547ea77a446315a010852b84e",
+      "span": 41
     },
     "GatherInventoryQuest.cs:OnCompleted": {
-      "span": 0
+      "sha256": "3a46f6e770f12431c272ae4e9144bf8b3681eef4e166228ca3bc01d1a5ef7bbc",
+      "span": 41
     },
     "GatherItem.cs:1122-1140": {
       "sha256": "8d3380110eb9950dd8533e070db89ff64030ef045cda6721d8fc707ff1542c02",
@@ -1853,16 +2062,20 @@
       "span": 3
     },
     "GatherItem.cs:OnInteractFishServer": {
-      "span": 0
+      "sha256": "e7ebf720bb1b4dae9826067c56773f24ff9810c1ea10f6f84ca4d4fc6882476a",
+      "span": 152
     },
     "GatherItem.cs:OnInteractServer": {
-      "span": 0
+      "sha256": "b06052a409bad0d94cdae4d5c2fe4521cbfeadedf478d435716a0ea420066e33",
+      "span": 347
     },
     "GatherItem.cs:TryGatherItem": {
-      "span": 0
+      "sha256": "18754a88b396e62e9123d0f86f72c943003822358f7171902933bccb65d923aa",
+      "span": 166
     },
     "GatherItem.cs:Update": {
-      "span": 0
+      "sha256": "56e3139d93223244d2cd5653a4bdf853ab6d92c982f73d40ee68aafd6ec55490",
+      "span": 95
     },
     "GatherQuest.cs:21-26": {
       "sha256": "97f1675fa9da2efad322d74f8496deb5f918401235402a006865065c94fb08da",
@@ -1901,16 +2114,20 @@
       "span": 63
     },
     "GuildSystem.cs:AwardBossKillGuildPoints": {
-      "span": 0
+      "sha256": "d837cbf4161c47961a3d76de67a4e6f85db12280c8bb0c74b4a53316c1d32ac0",
+      "span": 15
     },
     "GuildSystem.cs:GetBossGuildPointReward": {
-      "span": 0
+      "sha256": "8b14cc0c214be5cff33a0ab3a8ad2a98ae0540e02d5b1754a8694fc0d4b35181",
+      "span": 4
     },
     "GuildSystem.cs:MaxGuildMembers": {
-      "span": 0
+      "sha256": "7a80bc29e33b7ec7cfea598cdaa5c5da7fcaa3d8f921f98073ba61b72d08469d",
+      "span": 1
     },
     "HealSkill.cs:ToolTip": {
-      "span": 0
+      "sha256": "2645cb0af9014e50683ba6c6046594fb8af25ed56f572a73d9b938b2bb430707",
+      "span": 7
     },
     "Health.cs:120-132": {
       "sha256": "901a22ad5c260a9f3c7a811c9494ec574ec3fa1902cf866437aaa74c58ab087e",
@@ -1921,19 +2138,24 @@
       "span": 1
     },
     "Health.cs:MaxBeforeRealmScaling": {
-      "span": 0
+      "sha256": "f0d3dfd65b7b26dd6329eea0b85cba95757be3ead87fad7bca6553a48ed83d19",
+      "span": 26
     },
     "Health.cs:OnStartServer": {
-      "span": 0
+      "sha256": "f654ea35c200b896593d536b5ca3064b95db62c4d9f6d05368b333573c43bede",
+      "span": 13
     },
     "Health.cs:UpdateRealmTier": {
-      "span": 0
+      "sha256": "e3e4201ecbf68d7f4dae33989471509ce51dd7822bab8be36270f6c10da768d5",
+      "span": 9
     },
     "Health.cs:max": {
-      "span": 0
+      "sha256": "b70b31571ff7804fa96503301efc6a28a177f5f5dfd7aab23b3e3346c08703b4",
+      "span": 1
     },
     "Health.cs:recoveryRate": {
-      "span": 0
+      "sha256": "e51c4a041ad17b9710ffb8d1aadaf0740a0094e5efbb7cae20d90caa9120f19e",
+      "span": 1
     },
     "Housing.cs:13": {
       "sha256": "9c841860b2f57982b47cdbbae6d9d37fc94593a5dab2b9fdd35802518b660f3e",
@@ -1952,7 +2174,8 @@
       "span": 1
     },
     "Housing.cs:OnTriggerEnter2D": {
-      "span": 0
+      "sha256": "63f75e6346bdeca8751ef788cb3ee1df4baea6e24cc38c55b16e8203dbc09b54",
+      "span": 34
     },
     "HousingManager.cs:18-19": {
       "sha256": "ec9959f71974d4eb831ed2def2ee8ad97451b55e6b361ef247b2a7fd07d7faa1",
@@ -1963,7 +2186,8 @@
       "span": 12
     },
     "HousingManager.cs:strucItems": {
-      "span": 0
+      "sha256": "55973d71e628a3d6a7ffbf416f4c67e37577b8d564640ac4d3862837f7dd1e31",
+      "span": 1
     },
     "Intelligence.cs:101-124": {
       "sha256": "30097905fb025b94c1c2f999f20f05b05fdfeec1bbd255270adbfcb3567011a3",
@@ -2002,10 +2226,12 @@
       "span": 4
     },
     "Intelligence.cs:GetMagicDamageBonus": {
-      "span": 0
+      "sha256": "8067bdd3a53cf4ecd092008c0e8388c8170954c75a73f8d41a2a62cad23b8146",
+      "span": 4
     },
     "Intelligence.cs:GetManaBonus": {
-      "span": 0
+      "sha256": "e11dbe62ac6c834213c111176c068c3cce91bce4a1ed68dd547733301a567474",
+      "span": 4
     },
     "InteractablePortal.cs:101": {
       "sha256": "d61d0f7a50de7f0d6e227bb0780fe15c306531f340d9de173ec1577f6991a1d9",
@@ -2020,27 +2246,32 @@
       "span": 35
     },
     "InteractablePortal.cs:OnClick": {
-      "span": 0
+      "sha256": "c2c84a1ae863222053a39405c30ba8f3aca1aa396f015fad96438b7b2b61d6d5",
+      "span": 56
     },
     "Inventory.cs:67-92": {
       "sha256": "bc5101f0d5ebb9a7cf90c800ff4f95d06b065adb974553964c9059d085360bee",
       "span": 26
     },
     "ItemFinderIndex.cs:Filter": {
-      "span": 0
+      "sha256": "204afe2822c709bc9a5cc9e4729415aecbc715d9cb51c7212ae14a77f90bb286",
+      "span": 14
     },
     "ItemFinderIndex.cs:MatchesName": {
-      "span": 0
+      "sha256": "c0b79a9fb820bd6e4345221668a7d7a00e17e9349d518df570bf945506795bc9",
+      "span": 12
     },
     "ItemFinderIndex.cs:Rebuild": {
-      "span": 0
+      "sha256": "66bdd98ed354ed8a969a6727fd88e8daffbff58d6f023d2edf78eb6f814eb008",
+      "span": 56
     },
     "ItemSlot.cs:23-27": {
       "sha256": "afee63d5f00438ade638efa0f9749b2db1b6ce894984ed1d1a9747f0c18e9cf9",
       "span": 5
     },
     "ItemSlot.cs:ToolTip": {
-      "span": 0
+      "sha256": "ba3f88888277e079d755ff7040d7eb2c68c0e5842e5ee1bc96f4b6eed1f124b0",
+      "span": 20
     },
     "ItemsRollSystem.cs:175-182": {
       "sha256": "aa200993af53d220440f43d521a350667c9dc0299c3a6a8e11d9b0732dbee10a",
@@ -2067,189 +2298,244 @@
       "span": 32
     },
     "KillQuest.cs:IsFulfilled": {
-      "span": 0
+      "sha256": "df5d63a20143d4c4dc5d91e353c97c659fe35892c1ed2842b864c5dd90ddb590",
+      "span": 12
     },
     "LinearFloat.cs:10-13": {
       "sha256": "763cec18a21f78f199b888f0cb3d89253af53f25196e69b3b73ff41891d167f0",
       "span": 4
     },
     "LinearFloat.cs:Get": {
-      "span": 0
+      "sha256": "763cec18a21f78f199b888f0cb3d89253af53f25196e69b3b73ff41891d167f0",
+      "span": 4
     },
     "LinearInt.cs:10-13": {
       "sha256": "942f5130d58b1f024aee055d3eac07fc871de26b7f7f91d9dec16a17cb49c661",
       "span": 4
     },
     "LinearInt.cs:Get": {
-      "span": 0
+      "sha256": "942f5130d58b1f024aee055d3eac07fc871de26b7f7f91d9dec16a17cb49c661",
+      "span": 4
     },
     "LocationQuest.cs:13-26": {
       "sha256": "fd1031866193f57a490dd20d219984ce4602d8f78f304aa2d5ea257841cdfaf9",
       "span": 14
     },
     "LordVaelricVintage.cs:LateUpdate": {
-      "span": 0
+      "sha256": "bad6e2a4534c8d7da408931f831d70dd924d5710080db6cd5871f389f94496b4",
+      "span": 64
     },
     "MadMageTower.cs:1151-1154": {
       "sha256": "2fb5dc327de70e8cbbca03e5686dd7cc1ea5bac952d76df8666aa4a0e043a626",
       "span": 4
     },
     "MadMageTower.cs:Answer": {
-      "span": 0
+      "sha256": "e163f34b8526dcc2ae0323ad5e2127f20653435525048cc58a4d51495eaa275a",
+      "span": 17
     },
     "MadMageTower.cs:AwardKillExperience": {
-      "span": 0
+      "sha256": "6fbc0194dd6f05d6766326f38bc9e7b7f8d0975eea22b431f16f906871f13859",
+      "span": 15
     },
     "MadMageTower.cs:Begin": {
-      "span": 0
+      "sha256": "816f1fab80df499b7c674e25045236bb4f04b4eb39b2697724eeb52c90857218",
+      "span": 90
     },
     "MadMageTower.cs:CanTravel": {
-      "span": 0
+      "sha256": "f2d7be789024bc3dd91796f09fd3f8d07346ac667f1c93fd81d88f01d9be3f4c",
+      "span": 8
     },
     "MadMageTower.cs:Exit": {
-      "span": 0
+      "sha256": "1d291a0193ca1477f95d14269a5355aa8a26bf25660cbe8c4253033e0157a8e5",
+      "span": 62
     },
     "MadMageTower.cs:Expired": {
-      "span": 0
+      "sha256": "3cebb92b6ac4c0b9b0dddb4c3043a572e02ecbf703be7ac42484b73943a71739",
+      "span": 8
     },
     "MadMageTower.cs:Find": {
-      "span": 0
+      "sha256": "7ddb8d6c2e3915f171776f5ba26c54585ad7837231532384f91baf68172a1476",
+      "span": 9
     },
     "MadMageTower.cs:Finish": {
-      "span": 0
+      "sha256": "55264786dd4790b828d736ae12187270680c5292e705108305d4c6fedb985b00",
+      "span": 7
     },
     "MadMageTower.cs:Interact": {
-      "span": 0
+      "sha256": "e0d8376375eb0f0016923dd2b1812134f0d8688653d31854396b26f13069b788",
+      "span": 114
     },
     "MadMageTower.cs:LootClue": {
-      "span": 0
+      "sha256": "0b802171762a9123fe1411603243544c01219f55eb458adeba9560c5696d3aaf",
+      "span": 15
     },
     "MadMageTower.cs:MonsterDied": {
-      "span": 0
+      "sha256": "9a867421e77aa60bdefd89ee5db8fdf7e7ae3ea1848101854cfa0bd75f141b07",
+      "span": 80
     },
     "MadMageTower.cs:NormalizeCombat": {
-      "span": 0
+      "sha256": "3c64f3c3fe70aa40d4850be8a25eaedde62285ea91e57b63fe96d525685e34b7",
+      "span": 15
     },
     "MadMageTower.cs:PopulationQuotas": {
-      "span": 0
+      "sha256": "7dca619daf9ed9fbe3aa0a753bdeaef07725ab5484ef3decd05098797cb468ac",
+      "span": 41
     },
     "MadMageTower.cs:Prepare": {
-      "span": 0
+      "sha256": "24e6978ab4b3c93378d5871c24c7b8e33cd0a454282481ed26ab40ea2034687e",
+      "span": 26
     },
     "MadMageTower.cs:Ready": {
-      "span": 0
+      "sha256": "dbc274676d8f6af4539f4711615407e3d693497f5bf04970799fccf9e823562f",
+      "span": 84
     },
     "MadMageTower.cs:Run": {
-      "span": 0
+      "sha256": "3d61ce45661cbc92883358f460def6de19e9cda6f56af1e5836eba54f44a74ae",
+      "span": 111
     },
     "MadMageTower.cs:SelectHuntTarget": {
-      "span": 0
+      "sha256": "7cbbd5f7cfba8861076cdf4f35b37bb07f5a9c7d6939d9e8d64fe7982e49c671",
+      "span": 34
     },
     "MadMageTower.cs:Spawn": {
-      "span": 0
+      "sha256": "6ad4fe48b84922e9d5222138a4c6b3048abbfc872b53d94ede85fd689648f5fe",
+      "span": 119
     },
     "MadMageTower.cs:StartTrial": {
-      "span": 0
+      "sha256": "39b936715cb80a6b3b10221782dd15bb7603261bcd0c37f6b4f1c0ceeacf475a",
+      "span": 36
     },
     "MadMageTower.cs:Update": {
-      "span": 0
+      "sha256": "3b8ce80e1d410c8e511b709cdd1f98c96f6e7d1f94d47d70558b7e785ab1d381",
+      "span": 71
     },
     "MadMageTowerClient.cs:IsTransitioning": {
-      "span": 0
+      "sha256": "c8b5145f181e45cc897feee585ee57da05e3427546dfc19192f5d849173fff2f",
+      "span": 11
     },
     "MadMageTowerClient.cs:Refresh": {
-      "span": 0
+      "sha256": "608bf56abce18c3fbefbb50e90c28771f64a5e3e93b30496476640ce96d70d2b",
+      "span": 62
     },
     "MadMageTowerClient.cs:SceneFor": {
-      "span": 0
+      "sha256": "4a2067240052e619ee318ad8347b9665eab712be6345077499e5cc90806820f5",
+      "span": 9
     },
     "MadMageTowerPuzzles.cs:Definition": {
-      "span": 0
+      "sha256": "138245310cd5908d1bd4c04ef4cecaa6f61053f0f8116550dd7cee652d70acc2",
+      "span": 44
     },
     "MadMageTowerPuzzles.cs:LocaleIndex": {
-      "span": 0
+      "sha256": "21648881b6a3aec284bf74b44b9bfac3448b2dc094fe54c3b52b8cf51a15d576",
+      "span": 18
     },
     "MadMageTowerRiddles.cs:All": {
-      "span": 0
+      "sha256": "3473555c350ffd7f2913eb0f103ee5c56e5eec647b9ea2887707b7602fd37577",
+      "span": 243
     },
     "MadMageTowerRiddles.cs:Riddle": {
-      "span": 0
+      "sha256": "886aa56efb1b29f370d0ebb002ea55c8dfdba8061c7045ea09e65844d0b28379",
+      "span": 8
     },
     "MadMageTowerRiddles.cs:Text": {
-      "span": 0
+      "sha256": "e2614e5263d5a056f73539edf09667ac1f339e899c20a016bd6b39381c101d1a",
+      "span": 26
     },
     "MadMageTowerRules.cs:97-104": {
       "sha256": "c6622f2a52da7f3d4867035400b0d66f854c08964fa8ca4c5abbde37d557babb",
       "span": 8
     },
     "MadMageTowerRules.cs:CompletionExperience": {
-      "span": 0
+      "sha256": "c6622f2a52da7f3d4867035400b0d66f854c08964fa8ca4c5abbde37d557babb",
+      "span": 8
     },
     "MadMageTowerRules.cs:CompletionGold": {
-      "span": 0
+      "sha256": "66c0b79954910d1bd10a0410d3fff678d3cdde34e937220a9829c1df273931e6",
+      "span": 8
     },
     "MadMageTowerRules.cs:EnemyLevel": {
-      "span": 0
+      "sha256": "c9f3650c8b6e48ced589e3664fe0b46da5d4d7dd8a13b5f7298f332748c7529b",
+      "span": 20
     },
     "MadMageTowerRules.cs:Health": {
-      "span": 0
+      "sha256": "4175ec7dcff02da009a276bded172db9750b6c4a77c96d83779bd6f51d4e9c4d",
+      "span": 4
     },
     "MadMageTowerRules.cs:MaximumEnemyLevelBonus": {
-      "span": 0
+      "sha256": "2317530e50f5de070ff01307e887912f9320c06ea65f0f1121b451d6041fcbc6",
+      "span": 4
     },
     "MadMageTowerRules.cs:Power": {
-      "span": 0
+      "sha256": "73888f212c8d1fa0f28b716e5dbd97baeaf9742044b576d76fc9561960ce41b9",
+      "span": 4
     },
     "MadMageTowerRules.cs:Reward": {
-      "span": 0
+      "sha256": "eb510c1bc930ab6408715c65ee1bcee6e8542bfaf2db3485c783b62d6fdca3c1",
+      "span": 20
     },
     "MadMageTowerRules.cs:RunDurationSeconds": {
-      "span": 0
+      "sha256": "2f852a35d8b9c0da6bd140e2be7104f2970720a3276f8f1344ec85c52fe058f0",
+      "span": 1
     },
     "MadMageTowerRules.cs:Trials": {
-      "span": 0
+      "sha256": "19b839a84bb24bd965d92b455fc6bfac78b435a2222508ca23a58f004507b697",
+      "span": 25
     },
     "MadMageTowerScenes.cs:Create": {
-      "span": 0
+      "sha256": "8aba52c0ca015e038f48758c6856f9724b4f8be0028aad28d0d3e7a735d64cd6",
+      "span": 21
     },
     "MadMageTowerText.cs:battle": {
-      "span": 0
+      "sha256": "8499612eef1bf0b2bf610905c8468f7d04c366e7decd6f1f73e0a2e45234b98f",
+      "span": 2
     },
     "MadMageTowerText.cs:findcarrier": {
-      "span": 0
+      "sha256": "f22c4df52b62764ea6b2be8d2a965a54641b17259dd27a7a2245fed88d445b39",
+      "span": 2
     },
     "MadMageTowerText.cs:findpage": {
-      "span": 0
+      "sha256": "569e305f75b4a1c743b46c10247a7693c6f69cafdda916a578ae7239adc53285",
+      "span": 2
     },
     "MadMageTowerText.cs:guardian": {
-      "span": 0
+      "sha256": "9bef9b7f70c80df8108cd13eda97715d1491fd0bd659e2897e46756a65ce8d93",
+      "span": 2
     },
     "MadMageTowerText.cs:hardcore": {
-      "span": 0
+      "sha256": "98ee5edd5f9eeae671743a8ada73994cecdff2718a165e0a64d88b115376f3f1",
+      "span": 2
     },
     "MadMageTowerText.cs:hunt": {
-      "span": 0
+      "sha256": "29f7bffc24d27e8ecd58d50d047e673b4f01e246e413eb9de65df821749b2666",
+      "span": 2
     },
     "MadMageTowerText.cs:loot": {
-      "span": 0
+      "sha256": "a6aa5909a499a632a574627ed1b9c35afa5c82be815abd8e1c0f2c5f45165449",
+      "span": 2
     },
     "MadMageTowerText.cs:pagefound": {
-      "span": 0
+      "sha256": "4f51259ba609e88b8696e22da8f20cbb068a1e68cde963e57319e652b29ace19",
+      "span": 2
     },
     "MadMageTowerText.cs:readpage": {
-      "span": 0
+      "sha256": "40bd210db59c2406410986bf29eb4741ce47ca5ca311746f8aef491ae8d42418",
+      "span": 2
     },
     "MadMageTowerText.cs:riddle": {
-      "span": 0
+      "sha256": "873f1155394616ae80b98242be58873f6c936f37fc5b069621749f0fe9bfb977",
+      "span": 2
     },
     "MadMageTowerText.cs:room": {
-      "span": 0
+      "sha256": "2d63d77d8672cc2ee7e2d874210603e30c434ad5e9fdaf5ca513959419912b86",
+      "span": 2
     },
     "MadMageTowerText.cs:runeprogress": {
-      "span": 0
+      "sha256": "c8cf13f1d8bf06eda356481ab7d8698d531c66a236aa4eb5b469187d32535d45",
+      "span": 2
     },
     "MadMageTowerText.cs:waves": {
-      "span": 0
+      "sha256": "c20aab23c9191026fd344de0121f7578d6a39d5950b2c379a09add71364a939a",
+      "span": 2
     },
     "Mana.cs:28-41": {
       "sha256": "bbbcca7b98f80b0b7af9d1527e363ddb49d29389b47162a845dab84bf02cda4e",
@@ -2260,10 +2546,12 @@
       "span": 27
     },
     "Mana.cs:max": {
-      "span": 0
+      "sha256": "129375277bc21de58fed414e0e3b5402abe1b0aefa1ca2f8ad99806a38d5165a",
+      "span": 15
     },
     "Mana.cs:recoveryRate": {
-      "span": 0
+      "sha256": "b97e11215e429320c53407e14f0716a7669c4760e5644894c098f4bd8b18f3e0",
+      "span": 12
     },
     "MercenaryEquipment.cs:51-116": {
       "sha256": "4083da4eeb70a7c929b18569e723012d257330aeb01145de05dc776e276447d0",
@@ -2278,71 +2566,92 @@
       "span": 40
     },
     "MercenaryEquipment.cs:AdjustItemAttributes": {
-      "span": 0
+      "sha256": "e096c6c3300e0cbb36889e0bbf762a0b32f28aad746bb1162dd8841d2d625d47",
+      "span": 11
     },
     "MercenaryEquipment.cs:AdjustSetThreshold": {
-      "span": 0
+      "sha256": "71560655e770ec0e7e22a4a65b3493b0f6c85d3a85702084275bd7c25a119499",
+      "span": 7
     },
     "MercenaryEquipment.cs:ApplyActiveArmorSetAttributeBonuses": {
-      "span": 0
+      "sha256": "32442bc105a7623dabc59e5967a65746cfebd9d49b0596bfcf6379a250a01a75",
+      "span": 24
     },
     "MercenaryEquipment.cs:CountActiveSetPieces": {
-      "span": 0
+      "sha256": "6a167daa41e578b6937f7fc77caf50f2c20591defffac773c149f0342ab6907b",
+      "span": 16
     },
     "MercenaryEquipment.cs:ExchangeWithStorage": {
-      "span": 0
+      "sha256": "0509d352848e6542769f1c1fcfb5b01d4621d2a9cbb91b2a87fcb87f87a9b69b",
+      "span": 55
     },
     "MercenaryEquipment.cs:InheritEmptySlots": {
-      "span": 0
+      "sha256": "dfd0669b9f7e7248390d90fd42a097e14f70843d681f029173370459833bf793",
+      "span": 22
     },
     "MercenaryEquipment.cs:MaxEquipmentTemplates": {
-      "span": 0
+      "sha256": "cefa54554114e8e3e5f104018729db80967b8acab48dadc28965288107e24848",
+      "span": 1
     },
     "MercenaryEquipment.cs:ModifyEquipmentAttributes": {
-      "span": 0
+      "sha256": "9b93af4be51730586389a669d62eb677073b1da09a508c69d0f786f76d7dbe67",
+      "span": 15
     },
     "MercenaryEquipment.cs:OnEquipmentChanged": {
-      "span": 0
+      "sha256": "4e3e5be2a039d21bffd9b66117b27f273c922a375b12ad4b5459416b570dca43",
+      "span": 37
     },
     "MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32": {
-      "span": 0
+      "sha256": "fc629242e6d65cd0025b8bbaa61df86006b98643d82376e2bb2bbe728b1d23ff",
+      "span": 28
     },
     "MercenaryEquipment.cs:UserCode_CmdSelectMercenaryTemplate__Int32__Boolean": {
-      "span": 0
+      "sha256": "2a23f4050477f2c6d9bbf1acd8c5ee5ba10dd840d632cdc94f3e3569511fabae",
+      "span": 40
     },
     "MercenarySummonSkill.cs:GetPrefab": {
-      "span": 0
+      "sha256": "dc2cba154a39cffe045b9bee1835bbad5b65d4fbd9e268ac157619c7b6301d24",
+      "span": 12
     },
     "MercenarySummonSkill.cs:UsesReaper": {
-      "span": 0
+      "sha256": "f3af131913dc58ae1cc54ce1b3d1c9747d15560d6475b31ccf6f3f3ba633533e",
+      "span": 8
     },
     "MilldennMarketGoods.cs:24": {
       "sha256": "78fc2164c58bccccf23095666b45da376621ca838573eb25d30ac831ff5b1647",
       "span": 1
     },
     "MilldennMarketGoods.cs:Advance": {
-      "span": 0
+      "sha256": "d1624653e0653add0cd9e05fd72092ce22dcca7bd717c4488298e5bf4ef3dd6f",
+      "span": 16
     },
     "MilldennMarketGoods.cs:AfterSale": {
-      "span": 0
+      "sha256": "ee3c6d64bc442427b9aabdb8a8da43708a6c54e6a349d3bc79f8c35e6c19398d",
+      "span": 4
     },
     "MilldennMarketGoods.cs:Category": {
-      "span": 0
+      "sha256": "f68b5755e2b1ec813c73fcfbaf74818d8371282ddc4242e6895fd86e3b150616",
+      "span": 9
     },
     "MilldennMarketGoods.cs:MakeLot": {
-      "span": 0
+      "sha256": "44512186f0dc40b32ca659707d5e747cda3d5665720fbf26c4740ba2f70652d8",
+      "span": 65
     },
     "MilldennMarketGoods.cs:Pick": {
-      "span": 0
+      "sha256": "483643aa9f480be13b2dd570b11dac89de282527f7740f870a4f1f4ca0212819",
+      "span": 31
     },
     "MilldennMarketGoods.cs:PickExclusive": {
-      "span": 0
+      "sha256": "73660876fd6f22dbeebfe731c4fa2fbd3abbd6b8f241a89d7cac018641487ef3",
+      "span": 35
     },
     "MilldennMarketGoods.cs:Tick": {
-      "span": 0
+      "sha256": "0110aecb29ca1af37c76c0ef0be80be08db65b6a91c73e821810bc79431d2b80",
+      "span": 27
     },
     "MilldennMarketGoods.cs:TryOffer": {
-      "span": 0
+      "sha256": "efc6c57cbde33ce3347435eecc412087eac448f19f6c23b9f51eebc9551bb996",
+      "span": 67
     },
     "Monster.cs:1059-1079": {
       "sha256": "d28f147231d3be328f3b2d32088b8d6c348d1d6380ea48cf1a9a14aed9cd729b",
@@ -2553,118 +2862,156 @@
       "span": 11
     },
     "Monster.cs:ApplyValaarkVulnerability": {
-      "span": 0
+      "sha256": "dd34543590c883524147a852cdc3fe65a406acd4578aba4c61232c0bb7957629",
+      "span": 14
     },
     "Monster.cs:BeginBardCharm": {
-      "span": 0
+      "sha256": "479c345189a5fb73b972344286b30d61fb20fec6f040073298d4827f01fc2ef9",
+      "span": 36
     },
     "Monster.cs:CalculateRewardExp": {
-      "span": 0
+      "sha256": "a3460e7f1ae48013d78c99a74000025ddc76698898c35f879a3378aa5199c444",
+      "span": 29
     },
     "Monster.cs:CountsAsGuaranteedBossEquipment": {
-      "span": 0
+      "sha256": "fb06255a10d83855de9f7507903fa75ea550b41b43658d8fc73f923e4f037525",
+      "span": 8
     },
     "Monster.cs:EndBardCharm": {
-      "span": 0
+      "sha256": "9713a5854a06088adcf9a4a067de8225cfd68549e37641b70fdf816fbf1b4041",
+      "span": 34
     },
     "Monster.cs:EventDeathNoLoot": {
-      "span": 0
+      "sha256": "d557a3b112fa3466604ab62f51894f0755cfce60bdf4e57cfbc39f9b1e4e5791",
+      "span": 8
     },
     "Monster.cs:EventEntityTooFarToFollow": {
-      "span": 0
+      "sha256": "59305faa9c15a1b9aa728251d30500c6376ff63153e7fecf9e138639b583a024",
+      "span": 13
     },
     "Monster.cs:EventRespawnTimeElapsed": {
-      "span": 0
+      "sha256": "7659705e823e634bb38f8ecb1415fa871c2d510de923d45da39c78dd7e79c1b9",
+      "span": 8
     },
     "Monster.cs:EventTargetUnreachable": {
-      "span": 0
+      "sha256": "cf5b9bb5c7ae5880e951e48bcd98fc6264515e51f4e0b10650d4c000b886385b",
+      "span": 8
     },
     "Monster.cs:EventTimeDespawn": {
-      "span": 0
+      "sha256": "af31f9e9f3b2abd3cda40bcb28c4c87160888ab9224a5a89efea7388b1cb355a",
+      "span": 8
     },
     "Monster.cs:EventTimeSpawn": {
-      "span": 0
+      "sha256": "5697eb655bc32dd32ad98710c982a463e25339b4eee8ec61a8febd3e0a1beff1",
+      "span": 8
     },
     "Monster.cs:GetFactionGain": {
-      "span": 0
+      "sha256": "f1dfb285729bda5839ca9df2fdbb6c578830d4fc68ae0b32f5e646b341a7eff2",
+      "span": 13
     },
     "Monster.cs:GetFactionLoss": {
-      "span": 0
+      "sha256": "91358a4bf502b01cb4b404ac6a45250c4c7c72ad3ee380ad51f4f3f6b87be14f",
+      "span": 12
     },
     "Monster.cs:GetMaxAggroTarget": {
-      "span": 0
+      "sha256": "cc6fcf5a9d23605651abe72510fcb911d2aa52c41dbd1836638b108eacda9993",
+      "span": 30
     },
     "Monster.cs:IsHourBetween": {
-      "span": 0
+      "sha256": "a4ff289c40255573cb6d5f085d7fcf2853454300e2aa0e3165e11dd85ad40509",
+      "span": 16
     },
     "Monster.cs:OnAggro": {
-      "span": 0
+      "sha256": "2076db9acc778335a0aacc8f46f08d0deb1c260eaf5347065b93a3b50ecfc4a4",
+      "span": 44
     },
     "Monster.cs:OnDeath": {
-      "span": 0
+      "sha256": "b7010aaca09e38343b63deea42de6015a794ce0148d1ad561f4ef05ece7010b0",
+      "span": 382
     },
     "Monster.cs:OnDisable": {
-      "span": 0
+      "sha256": "739e0ac3786efd5e95e7dda1f0dd703e7eedab27d6429e734bd3804483e1eaf6",
+      "span": 23
     },
     "Monster.cs:OnEnable": {
-      "span": 0
+      "sha256": "13e1a7c714f56be1d1495660f0158673b2515ad6962a73222c48504af0afc9c8",
+      "span": 22
     },
     "Monster.cs:RemoveRoot": {
-      "span": 0
+      "sha256": "46139228d68169b7540920c245edcb10a6ac9212cb5d60a4ee12ae56bb50499c",
+      "span": 18
     },
     "Monster.cs:RestoreValaarkInvincibility": {
-      "span": 0
+      "sha256": "804aaeb783fb6260aad292552eb245c231cad52a2f689e9854fafb938770928d",
+      "span": 12
     },
     "Monster.cs:SetRespawnBosses": {
-      "span": 0
+      "sha256": "6c23c07bc5df12082ebe0269403b2b1e6400e5d532ac2a84db7245ca6285e7b4",
+      "span": 29
     },
     "Monster.cs:Start": {
-      "span": 0
+      "sha256": "e0c7705a5c7c9041e3c39c4f7a8abfbfd0b1de5e58b03777640ecf8edfba0456",
+      "span": 95
     },
     "Monster.cs:TryAddBossDrop": {
-      "span": 0
+      "sha256": "e5a9bcf53f7d91c1f979b011be304fbfbbd4ce7eb8c27353cbcfac3506687276",
+      "span": 69
     },
     "Monster.cs:TryGetBossFatecharm": {
-      "span": 0
+      "sha256": "9d3c12a801e683a8691d7a5c8f849b922221549b02eafb476ea50d7f4d91552b",
+      "span": 13
     },
     "Monster.cs:TryGetSpecialSkillCastBarData": {
-      "span": 0
+      "sha256": "3662832ebe5b2c44c24b1d51a454ef04af0e0fe5bd19fbe69054c7e88960dde3",
+      "span": 25
     },
     "Monster.cs:UpdateServer_CASTING": {
-      "span": 0
+      "sha256": "f7697202833678a72dad251ec4e6863335d2c854e3425b8b9c64986e1019470e",
+      "span": 160
     },
     "Monster.cs:UpdateServer_DEAD": {
-      "span": 0
+      "sha256": "0617a33d2cf2e4c9cc4172d822191f0276c95f68db4f501a3a747533f4d55f0d",
+      "span": 75
     },
     "Monster.cs:UpdateServer_FEAR": {
-      "span": 0
+      "sha256": "5f2170da1776002ccb3d7c0a5e50f41460e25fde1e244567ad2c6e6854555180",
+      "span": 22
     },
     "Monster.cs:UpdateServer_IDLE": {
-      "span": 0
+      "sha256": "d6efae4e93ae76ab1eb0801fed3978c821d274ff44f09c113c289017b1ff8389",
+      "span": 244
     },
     "Monster.cs:UpdateServer_MOVING": {
-      "span": 0
+      "sha256": "f66324200cc4b8b3c1aa9a67cb8f182072b2698563aee35c733a8b5bf768fa07",
+      "span": 192
     },
     "Monster.cs:UpdateServer_STUNNED": {
-      "span": 0
+      "sha256": "7e52cd012da29fcef3144bd63dc0084ce729efe53867fc5bb92572ebaa2433c0",
+      "span": 18
     },
     "Monster.cs:UserCode_CmdLootMonster": {
-      "span": 0
+      "sha256": "23dfae3a11c306560f4e3c24d852574a6cc22c16b62f6a3d305f899f30696d4e",
+      "span": 41
     },
     "Monster.cs:speed": {
-      "span": 0
+      "sha256": "fe588ec849900bf376de38ba0505fff50ed057e13490be04f2ee27c0412b33e1",
+      "span": 20
     },
     "MonsterSkills.cs:GetBestEscapePosition": {
-      "span": 0
+      "sha256": "f4e996d9e761e9521ef03da65aff25ac24a7a622d2d9f6014b52d04600cf10c4",
+      "span": 58
     },
     "MonsterSkills.cs:NextSkill": {
-      "span": 0
+      "sha256": "4fd51ca43d90199b6c45ac9f686f783dc2268831017b749bae24098a968fd193",
+      "span": 144
     },
     "MonsterSkills.cs:OnStartServer": {
-      "span": 0
+      "sha256": "46814644017a0c66c7ee9f5d4238ba15d672264b32d6e6d76c79b01783430552",
+      "span": 8
     },
     "MonsterSkills.cs:StartAreaSkillAvoidance": {
-      "span": 0
+      "sha256": "15f889f6b9015ce11a4bbf50be82243da3af1ac6634d9ba1c9950560bf185378",
+      "span": 53
     },
     "MountItem.cs:29-41": {
       "sha256": "5e6f3effd19cb8b9370a5d27f8a1a2b8a490d8306a9541146ee83238f477dfd6",
@@ -2691,16 +3038,20 @@
       "span": 3
     },
     "NecromancerBloodPactSkill.cs:Apply": {
-      "span": 0
+      "sha256": "e5f85135349cb6bd75e1bb88636f90a60ec7970bcb942920698aef916eddafdd",
+      "span": 10
     },
     "NecromancerBloodPactSkill.cs:CanConvert": {
-      "span": 0
+      "sha256": "01bc20a467da92c5c813259178f8bc7ea604778dc9abaad3b4a8e100b1ac402f",
+      "span": 10
     },
     "NecromancerBloodPactSkill.cs:GetHealthCost": {
-      "span": 0
+      "sha256": "2b8a8b0621d69331f6c180ea6c765a91c2c1983abb5f34b10e1bac88393ee848",
+      "span": 4
     },
     "NecromancerBloodPactSkill.cs:GetManaRestored": {
-      "span": 0
+      "sha256": "eb33834cd492c86874b6954daa9478803da9933fc3cf74e0d901f9b7db66768a",
+      "span": 4
     },
     "NecromancerDeathBloomSkill.cs:19-25": {
       "sha256": "5d95fa9f9c46642331855f44aea3aab245b1e1687e652f7e2f149fd94016b4b8",
@@ -2727,61 +3078,80 @@
       "span": 11
     },
     "NecromancerDeathBloomSkill.cs:Apply": {
-      "span": 0
+      "sha256": "fbd32c1508bdf22af93c72a700910e4e237680422666df340c73f9b5a266407f",
+      "span": 8
     },
     "NecromancerDeathBloomSkill.cs:CheckSelf": {
-      "span": 0
+      "sha256": "ad3e25dac1c36296a1a5ed9195ea2bb561659ea6abe9d1ddc67c0ddf78dab101",
+      "span": 8
     },
     "NecromancerDeathBloomSkill.cs:CorrectedTarget": {
-      "span": 0
+      "sha256": "cc95e9c9a105e758183206353084bfa5f395e045c5d1eeda68c40ed03db4328a",
+      "span": 9
     },
     "NecromancerDeathBloomSkill.cs:GetHealingAmount": {
-      "span": 0
+      "sha256": "52ab526ec6689d64e9a372249e5cc191cafdcea391409c397ca7de1c9dc4c7c7",
+      "span": 4
     },
     "NecromancerDeathBloomSkill.cs:GetHealthCost": {
-      "span": 0
+      "sha256": "08fe38fbfbba7749800566dad94cdaf49057ca0e6bc91d34492daa3f96dacb48",
+      "span": 4
     },
     "NecromancerDeathBloomSkill.cs:GetIntelligenceBonus": {
-      "span": 0
+      "sha256": "a1de02d35933a0acd44141b50f6b69f694ec70b248bd05c49827c32b87294d54",
+      "span": 8
     },
     "NecromancerDeathBloomSkill.cs:healthCostPercent": {
-      "span": 0
+      "sha256": "250bcd5e1ec5cfbdcf709716b483a5b20cc78a83b94ae0b91def73b36d12d21b",
+      "span": 2
     },
     "NecromancerMercenaryPet.cs:CanAttack": {
-      "span": 0
+      "sha256": "616b279bcc8e4e5bc9f98470f1441b700736527ccba7136084a6426d79209e34",
+      "span": 8
     },
     "NecromancerMercenaryPet.cs:GetDamageBonus": {
-      "span": 0
+      "sha256": "42b4f075fb0afb8d18e0e39571de833cad58219958b58bdbc3ee108e2347bf19",
+      "span": 4
     },
     "NecromancerMercenaryPet.cs:GetMagicDamageBonus": {
-      "span": 0
+      "sha256": "f2f77e543e329e116a5c8490ba832b78cc2123c50fffe454af9387d97f3e7c26",
+      "span": 4
     },
     "NecromancerMercenaryPet.cs:GetVeteranResistanceBonus": {
-      "span": 0
+      "sha256": "6bdc8699b335b252dbab83289201a536894eec49202c39021941d9976f73c614",
+      "span": 4
     },
     "NecromancerMercenaryPet.cs:RefreshFromSummoner": {
-      "span": 0
+      "sha256": "45136cc86e30075bb8a355c1489bfc40ef507c1c4b967589acfdf54f41496fed",
+      "span": 13
     },
     "NecromancerMercenarySkills.cs:UpdateCast": {
-      "span": 0
+      "sha256": "8710240a4790b21ce44575b57ed2c5e8c93ca06840e4fd8811c0043cf277c36c",
+      "span": 41
     },
     "NecromancerMercenarySummons.cs:HasLivingSummoner": {
-      "span": 0
+      "sha256": "6bc529175b178af084a17fc4b4019f56e6df666a702fd434a32a17ad17cc0f00",
+      "span": 16
     },
     "NecromancerMercenarySummons.cs:LateUpdate": {
-      "span": 0
+      "sha256": "113b504e4ffb2cd8846bc6ca896f9f9e234e0564a2289946577d864fdc310374",
+      "span": 29
     },
     "NecromancerMercenarySummons.cs:NeedsCompanion": {
-      "span": 0
+      "sha256": "2268b8c218adc89c34eead7b4c342f57da7734bdd5b61831af4fb98b08488614",
+      "span": 20
     },
     "NecromancerMercenarySummons.cs:SummonCompanion": {
-      "span": 0
+      "sha256": "19719d0d842f138685c8eddd95c4ca9460b926a650b7ced117d280f7c954aa55",
+      "span": 53
     },
     "NecromancerPetBuffSkill.cs:CheckDistance": {
-      "span": 0
+      "sha256": "d164552dbef9175aa61ee9276bca8d6acd1e14f762b4f21e949fb01b9833d90a",
+      "span": 8
     },
     "NecromancerPetBuffSkill.cs:HasLivingCombatPet": {
-      "span": 0
+      "sha256": "d43736de8202491f0d6600fb28d14dde333ba7b9ec5519b18a0722678f9db943",
+      "span": 8
     },
     "NecromancerPetStats.cs:38": {
       "sha256": "6e20d0511fd6b04d67fd47462c0bfc7c20ea49295a23b8712e2845ab59b3d7ea",
@@ -2792,26 +3162,32 @@
       "span": 1
     },
     "NecromancerPetStats.cs:GetDamageBonus": {
-      "span": 0
+      "sha256": "a945e78c66eb5aae52b81a11f79aadea8c5a56964871909209bad9b855abf908",
+      "span": 4
     },
     "NecromancerPetStats.cs:GetHealthBonus": {
-      "span": 0
+      "sha256": "a9ae25c7600f868c26019dedd34922efb29a72ae2a60778989504cfc104f0088",
+      "span": 4
     },
     "NecromancerPetStats.cs:GetMagicDamageBonus": {
-      "span": 0
+      "sha256": "fc4fdca3b303bc60ffef27ba01d87953041fc64ef136c3d09c1e46f9c2c58a79",
+      "span": 4
     },
     "NecromancerPetStats.cs:GetVeteranBonus": {
-      "span": 0
+      "sha256": "ff895cf27fe9f4ec252545aaee85e3bb5f0ba42904ff1edb71d067b7e821827d",
+      "span": 4
     },
     "NecromancerPetStats.cs:RefreshFromOwner": {
-      "span": 0
+      "sha256": "37b91c20e7e5527a257c82370501e51b622095b3b165e4c24aef07ad16275cb3",
+      "span": 12
     },
     "NecromancerReaperFormSkill.cs:31-42": {
       "sha256": "7c148bcbb3178ed876dde27ee1098fbc060da2bd2b1086fbcae123e31a8b6d53",
       "span": 12
     },
     "NecromancerReaperFormSkill.cs:Apply": {
-      "span": 0
+      "sha256": "ea6670df65d252e03d54b2b1078141c70c2a8e0bf962d1b771a728ed5d2f6c59",
+      "span": 14
     },
     "NetworkManagerMMO.cs:151": {
       "sha256": "7083d40a8ef4d1b3110132150c906081eceae1f83c4cd883b4d9fb876015b3ff",
@@ -2830,22 +3206,28 @@
       "span": 5
     },
     "NetworkManagerMMO.cs:DoServerDisconnect": {
-      "span": 0
+      "sha256": "ab0ebdb7902872b0cf0e27416a299063e41c6a02146d7fe4d227a8bc7fb69fee",
+      "span": 31
     },
     "NetworkManagerMMO.cs:OnServerCharacterSelect": {
-      "span": 0
+      "sha256": "6666efc7cff4cc05f28e632442a04dcc5bc076d2fe1a37073dc7e09440afc6f9",
+      "span": 360
     },
     "NetworkManagerMMO.cs:OnServerDisconnect": {
-      "span": 0
+      "sha256": "09d3e78f57d8eb29b12dc5d2e1932f1b9f24324a05c43152461a282a77fb87c5",
+      "span": 29
     },
     "NetworkManagerMMO.cs:OnStartServer": {
-      "span": 0
+      "sha256": "f06c9833c58fe5d47b4535097feea45c53cdda64a7e1973e3865b8fb7e966b88",
+      "span": 25
     },
     "NetworkManagerMMO.cs:UpdateServer": {
-      "span": 0
+      "sha256": "05351ab02e6837221ce6eb9701254ea803035a103d6f4f811454b9850001e60e",
+      "span": 7
     },
     "NetworkManagerMMO.cs:regionalEvents": {
-      "span": 0
+      "sha256": "c2d0bba322365f0d4b4bc9c4d49debd8f7253540cfe04304ef3aef8130bb2b39",
+      "span": 2
     },
     "Npc.cs:1312-1320": {
       "sha256": "8d525553bd57468b4c6fe80cd1d79ed62b3c851e246ceab15e188fe3a4bf4af0",
@@ -2952,56 +3334,72 @@
       "span": 4
     },
     "Npc.cs:BarberPrice": {
-      "span": 0
+      "sha256": "fc2a0c6a66b57a70d5ecc710001a0e1d1edeb09597c1a7a897a72f2d3550ab30",
+      "span": 1
     },
     "Npc.cs:CalculateRewardExp": {
-      "span": 0
+      "sha256": "5259ebf2021eaa61f411881ee7aab3b255bc7414915b038c029e444e9a3ad978",
+      "span": 4
     },
     "Npc.cs:CanAttack": {
-      "span": 0
+      "sha256": "9adf17f650fdf1340267386339159426d63c234c16826dd35c927027be4c6cce",
+      "span": 10
     },
     "Npc.cs:InteractNpc": {
-      "span": 0
+      "sha256": "95997e3c28a9431d316e8609e6391f5a6499872d521ba0386c31027f59ab0128",
+      "span": 328
     },
     "Npc.cs:OnAggro": {
-      "span": 0
+      "sha256": "9224c1850728a320b6fe41560027f7da86e05e211492d41c207f4624c15fe5d7",
+      "span": 33
     },
     "Npc.cs:OnDeath": {
-      "span": 0
+      "sha256": "97e23e3e759c7b2e55d31c607666434259325210e98e7c12b586fbfb8111b3e3",
+      "span": 179
     },
     "Npc.cs:OnInteract": {
-      "span": 0
+      "sha256": "ce224532cfa197b919c05c48e1a4e9326cd507540d4f4293f251b1bd4688d66b",
+      "span": 15
     },
     "Npc.cs:ShowAggroMessage": {
-      "span": 0
+      "sha256": "c546fd96be2f5588c13649589ad7604f2f74632386593efd2383f585be94ba6a",
+      "span": 33
     },
     "Npc.cs:Start": {
-      "span": 0
+      "sha256": "65ac92c42a7c8ae38f8f1b3a93379de2c0f73f98d87c9235d630d440d9ecebef",
+      "span": 114
     },
     "Npc.cs:UpdateServer_DEAD": {
-      "span": 0
+      "sha256": "0db4ab749f097139ea045c140b738a4f55328610c7cb1822ce77390bad14b043",
+      "span": 60
     },
     "Npc.cs:UpdateServer_IDLE": {
-      "span": 0
+      "sha256": "1a7e4039ca1d5db99ad3ea4597f496e0b12b50bb2b7bcbebb0c8af69d96078ec",
+      "span": 246
     },
     "Npc.cs:UserCode_CmdLootMonster": {
-      "span": 0
+      "sha256": "bcad288a85d71d44b47ffd39c7b0cfe8919c97176188460bf2bffa01bbc04dc6",
+      "span": 31
     },
     "Npc.cs:deathTime": {
-      "span": 0
+      "sha256": "b47ae8e70d62070e1727f52734922c7d80d58af75e4fac85868b0753ca0b24c0",
+      "span": 1
     },
     "Npc.cs:madMageTowerEntry": {
-      "span": 0
+      "sha256": "6874737462ec4f5959c22978545396336ed27c95ce0c3f2edc631eb5bb70e006",
+      "span": 1
     },
     "Npc.cs:speed": {
-      "span": 0
+      "sha256": "0016efa540caee2939b0b02f51cc7141324f7c1e70412bac23dda83e742005bb",
+      "span": 17
     },
     "NpcTeleport.cs:30-49": {
       "sha256": "ba108aaf41334307e5c2a8b7c2fc631398f67ac332956e73d344c0e1c51e6615",
       "span": 20
     },
     "NpcTrading.cs:VisibleSaleItemsFor": {
-      "span": 0
+      "sha256": "d6a8699d3c9c82dd812739005cf04981bfbbf343955b0906b2f9622e6fcbca33",
+      "span": 14
     },
     "PackItem.cs:15": {
       "sha256": "9126d593ef4c607be0cb559afbf2e595a5f123ee62427fd2ddc3133e71245be8",
@@ -3012,7 +3410,8 @@
       "span": 3
     },
     "PackItem.cs:Use": {
-      "span": 0
+      "sha256": "dd9f8880a5a3bb729f54c8563f806f721088696370ecae3b3534e037c45ee0ff",
+      "span": 15
     },
     "Party.cs:11": {
       "sha256": "022c89cbb619a69dd0e59622e0da555362678951cdd73369a73a79329cb34eef",
@@ -3027,36 +3426,44 @@
       "span": 1
     },
     "Party.cs:master": {
-      "span": 0
+      "sha256": "24e380392e9414cc36c3a90762c179192a3cd5f44a42cc994e5a6ffa8d103a99",
+      "span": 12
     },
     "PartySystem.cs:60-85": {
       "sha256": "349f5ee9dfb980f7d68de7303233a3fd2956724a65167d35f51ea7a4cc5cce01",
       "span": 26
     },
     "PartySystem.cs:AddToParty": {
-      "span": 0
+      "sha256": "0f404908be401998d2efbb11d312f031e0286e9c517ee7673c3520099eb19625",
+      "span": 10
     },
     "PartySystem.cs:DismissParty": {
-      "span": 0
+      "sha256": "fb137bd5bd93b8224173c7e9a74e8687a51eed653bfb1e82ac842c9a4e8f0686",
+      "span": 13
     },
     "PartySystem.cs:FormParty": {
-      "span": 0
+      "sha256": "ca79d2d5e4e5a152b117164d9f86a0454b7f13a89960cd63c2e92068793f5ae9",
+      "span": 5
     },
     "PartySystem.cs:KickFromParty": {
-      "span": 0
+      "sha256": "3feb1af4190af37fed4faa7c36c43633019f697c7a23d371418f8f716c58975e",
+      "span": 7
     },
     "PartySystem.cs:LeaveParty": {
-      "span": 0
+      "sha256": "fb24c74a548820c0158bc0c7cf0647400c22a698b79efebb83d6153b27d3a25f",
+      "span": 27
     },
     "PassiveSkill.cs:65-90": {
       "sha256": "b57c06aaa180e723bfdc131cdf23c2042ac8bd28d508fb47374b7172ebd8f2e8",
       "span": 26
     },
     "PassiveSkill.cs:GetBardSongDurationBonus": {
-      "span": 0
+      "sha256": "11a8752feda06cf8101e17b47c3f857a1a764dc01b3c6d0c827cb8da4a200cec",
+      "span": 4
     },
     "PassiveSkill.cs:GetFoodAndDrinkBuffDurationBonus": {
-      "span": 0
+      "sha256": "03f7d72f3363bb3d7267b613e11115fc80bee127e7b702a9e3abddfcf29c5799",
+      "span": 4
     },
     "Pet.cs:1031-1040": {
       "sha256": "aa497b9256feea12eff1bb24537fc494cab794e834b2b079f2272f2790735968",
@@ -3167,64 +3574,84 @@
       "span": 47
     },
     "Pet.cs:AnyoneNeedBuff": {
-      "span": 0
+      "sha256": "10894697a6d66fa67781e5dc1128abd16178796832786312f320861e748051f8",
+      "span": 59
     },
     "Pet.cs:CanAttack": {
-      "span": 0
+      "sha256": "95c62669a7390ab5e2d2cfb95666b5ea44bcb1b9b3e19dce82b66128b368b53d",
+      "span": 12
     },
     "Pet.cs:ComeHereNow": {
-      "span": 0
+      "sha256": "ca7acc69524489c240e16e2c5cbd49b979fef2e1bf267c6129e5e84aa810b36d",
+      "span": 46
     },
     "Pet.cs:GetPreferredRangedAreaClearance": {
-      "span": 0
+      "sha256": "7842ff41b277476a743e0cc068917af869b6b3688281da6e8b40ebd1c571f479",
+      "span": 24
     },
     "Pet.cs:GetSupportCandidates": {
-      "span": 0
+      "sha256": "050cb0d872a8444c9f6a2269f389abeaae079ebe20d9f3373b0306ee3ac2500c",
+      "span": 36
     },
     "Pet.cs:HasBuffByNameOrCategory": {
-      "span": 0
+      "sha256": "a1f1534a238a31317db775cf7da28de7de8848b3e6cc66ac7e12d63111ed4d3f",
+      "span": 16
     },
     "Pet.cs:HasFrontalAttackSkill": {
-      "span": 0
+      "sha256": "f74eeb8a343263729f2dc5ad6fc43cf665efa6d5f1cf142b71444f1c3825fc30",
+      "span": 20
     },
     "Pet.cs:OnAggro": {
-      "span": 0
+      "sha256": "7dfa8a0ad4c8ecf814fe2ef6a70f25c98de36edd0c93259573e96cdeb0daa75d",
+      "span": 13
     },
     "Pet.cs:OnDeath": {
-      "span": 0
+      "sha256": "43ad4cacc9da902474e3c3f13c992ffea7e74a38f903df6c2d8b34830b5a4ed3",
+      "span": 13
     },
     "Pet.cs:SetIndividualHoldPosition": {
-      "span": 0
+      "sha256": "394ece8caf7dc3c36692dd6ab829a16930f7573b7da07a85d6786348c5cb5ef7",
+      "span": 35
     },
     "Pet.cs:TryEvaluateMercenaryRepositioningPath": {
-      "span": 0
+      "sha256": "a5057d13fe6f979bce7b3dba9bdfe58560540123b27a66459da42673100855fb",
+      "span": 32
     },
     "Pet.cs:TryQueueHealSkill": {
-      "span": 0
+      "sha256": "108e7e1147239b06533a31cd5c399c02763b24fa2ee85934a85df33bf46a468f",
+      "span": 36
     },
     "Pet.cs:TryStartAttackIfInRange": {
-      "span": 0
+      "sha256": "ef0969d9b29d871c401a572512d8f46a00e4c72fc1f5fe1dfea629fb6dd19081",
+      "span": 46
     },
     "Pet.cs:TryUseUtilityPotion": {
-      "span": 0
+      "sha256": "99263409d266aed1ce3bcbf6320ad311d1fa5fb74a08972b5d5ec1f872aa2804",
+      "span": 46
     },
     "Pet.cs:UpdateServer": {
-      "span": 0
+      "sha256": "a58b5b9bf60ff3ffd7e66bd02ebc949ac5cedd4894a7ef654670df30f8ea28b4",
+      "span": 40
     },
     "Pet.cs:UpdateServer_CASTING": {
-      "span": 0
+      "sha256": "6fe5e9b60369c2dfe2bd7ebffcd1fb033662871644a648c965da822a74731f2c",
+      "span": 182
     },
     "Pet.cs:UpdateServer_DEAD": {
-      "span": 0
+      "sha256": "3b57168404e7b53c099ec360971704acfe873f13c23e8600961385d7cfedb6e2",
+      "span": 25
     },
     "Pet.cs:UpdateServer_IDLE": {
-      "span": 0
+      "sha256": "3cd3f89aa8c5e927efa84e32770cadbb7b025a46aa01a2ee14d4070bd42deb45",
+      "span": 370
     },
     "Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient": {
-      "span": 0
+      "sha256": "5746ba9b527ef6c83a9457d444da6e6e57172e33aae7c28b8d993b321d9bec29",
+      "span": 50
     },
     "Pet.cs:UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient": {
-      "span": 0
+      "sha256": "2a81f74a0507a4fb926471cc038c10aa51c9255e5b2dcd9add6b39aeafed77af",
+      "span": 20
     },
     "PetFriendly.cs:380-387": {
       "sha256": "902a3e48724038c4c0153f825948fbb9d3a7817b08083b9dd12598dffcdf768d",
@@ -3267,10 +3694,12 @@
       "span": 8
     },
     "PetSkills.cs:NextBuffSkill": {
-      "span": 0
+      "sha256": "9eaa6cdd594ce43ba83b443c2c88946c9d757504ba0c5fdef9a3204b1e27cfd2",
+      "span": 32
     },
     "PetSkills.cs:RefreshSkillLevels": {
-      "span": 0
+      "sha256": "faa54cb90b5f463411338bd97b4e690fca3729515a746fbc80da509b02475ca3",
+      "span": 41
     },
     "Player.cs:10008-10025": {
       "sha256": "1c4104be15264be2613972c6577c07b9ff4b659f74c1fbe9ac819e7e30287523",
@@ -3869,286 +4298,380 @@
       "span": 8
     },
     "Player.cs:AddSleepBuff": {
-      "span": 0
+      "sha256": "3953323f48b8e99d0d566bf07b0644f12c744ea9867cc211992425cec5e84c27",
+      "span": 176
     },
     "Player.cs:ApplyVirtueFactionGain": {
-      "span": 0
+      "sha256": "76f3a87b23657ce91d6a9fc2a5bb9133c997efd3bf61a1dc274c2e87d9ec6c09",
+      "span": 8
     },
     "Player.cs:AssignValorTarget": {
-      "span": 0
+      "sha256": "0d027e8a3629ea8a243b772fc47669e458fb14cf57cfb50ae63a454c4b14bf59",
+      "span": 24
     },
     "Player.cs:AtArrowBench": {
-      "span": 0
+      "sha256": "092ed0f0ae924c47df52529b61edb537fe3121ecdf3d9e83648d0f2d55bc0742",
+      "span": 8
     },
     "Player.cs:BeginVirtueBlessing": {
-      "span": 0
+      "sha256": "09d0bca2990d8d6c2ad83d08102bf2a2db65c3ad6eec6f079ff13197cba986f9",
+      "span": 41
     },
     "Player.cs:CanAttack": {
-      "span": 0
+      "sha256": "86dfd6e0665279422713f1387b7c369dff6604be2fb2d73f8fe4b65c9954b8c2",
+      "span": 12
     },
     "Player.cs:ChangeAttributeSpec": {
-      "span": 0
+      "sha256": "75bfa4024883ae4a71053f1c0c0e0ef0adb687a01eb64fb56925d436451fec46",
+      "span": 18
     },
     "Player.cs:CmdBuyMercenary": {
-      "span": 0
+      "sha256": "e994ac3ca244896b99db2a5e7dcb635db7e6e5b02572a96aa13361f63e62cb22",
+      "span": 11
     },
     "Player.cs:CmdFishing": {
-      "span": 0
+      "sha256": "279cbe9552cc9d0abb117139b39721f4bf510b17dee5591a6d28ad6078bcd6b7",
+      "span": 8
     },
     "Player.cs:CmdOpenChest": {
-      "span": 0
+      "sha256": "d7277abfefbbfdeacf4f6dcacbd1860a37858f52fb3bff8ac7d6fdaf25fcf7f3",
+      "span": 8
     },
     "Player.cs:CmdPortalDestination": {
-      "span": 0
+      "sha256": "40abf17ed4452a61c701a1f754f0b96e66b550687ed162ccf6ce9a58c6dcac3a",
+      "span": 11
     },
     "Player.cs:CompleteValorTarget": {
-      "span": 0
+      "sha256": "e5f21db2366686c3b39429d2b77d76f4b83de04aa1babb72807d72bf498014df",
+      "span": 21
     },
     "Player.cs:DestroyLivingMercenariesOnOwnerDeath": {
-      "span": 0
+      "sha256": "dbaf5bcdd256392bd04ca0bf6a19d6147bec2753936dbf3915db79cf12a410f0",
+      "span": 25
     },
     "Player.cs:EventRefractoryPeriod": {
-      "span": 0
+      "sha256": "7b0f1375b9586aea0a377474aab5cf3d358244554abb00b2eb79ab1061f51133",
+      "span": 8
     },
     "Player.cs:ExportVirtues": {
-      "span": 0
+      "sha256": "0e83168b4494e694bccc6140681f96cb07da3c2a81e4c17bc5ee8258de1e086e",
+      "span": 26
     },
     "Player.cs:GetHomeTravelFailure": {
-      "span": 0
+      "sha256": "f7c5f0348d345850b55bd14819fe56c27249902a9af1a9d9dba8640742770ee7",
+      "span": 21
     },
     "Player.cs:GetMercenaryResurrectionPrice": {
-      "span": 0
+      "sha256": "3d7decd6b4ff2f8736e76350db96ffb3d0e8355b55a09da0c85ae8188718f428",
+      "span": 9
     },
     "Player.cs:GetSkillRefractoryPeriod": {
-      "span": 0
+      "sha256": "9a0d8853a3aa843c86aaa41865e3f9d356e3e294ee0bfae0fb60fdbe6c63ce5f",
+      "span": 39
     },
     "Player.cs:GetTotalAttributePoints": {
-      "span": 0
+      "sha256": "239c5e81e069b6cc2477f4b1458f8009b94925b229b745b0133d541eafe53709",
+      "span": 4
     },
     "Player.cs:HasActiveAppearanceIllusion": {
-      "span": 0
+      "sha256": "5abfbfd999f57084da445b612e1d283eaeb0f3c894c1c7c6e380ae6aa2b02394",
+      "span": 17
     },
     "Player.cs:HasDetectTraps": {
-      "span": 0
+      "sha256": "1c4104be15264be2613972c6577c07b9ff4b659f74c1fbe9ac819e7e30287523",
+      "span": 18
     },
     "Player.cs:HasRadiantAether": {
-      "span": 0
+      "sha256": "dcd69cac8cb27104f329b941b4d893fdc45b142ec41a12f770541fde0f9deb78",
+      "span": 16
     },
     "Player.cs:InitializeAttributeSpecs": {
-      "span": 0
+      "sha256": "6de1cac0136ff3a59e07f8e933a443eb2ab63565ee486486817e7f75d04339d7",
+      "span": 31
     },
     "Player.cs:InitializeVirtues": {
-      "span": 0
+      "sha256": "9a2b1f9b855d54730ce547b815c888ed38d6ba4534dc9afab58cf22506b1193b",
+      "span": 47
     },
     "Player.cs:IsBarberSessionValid": {
-      "span": 0
+      "sha256": "ce5c3ce6848a78e711dbed2faaa1d8d7501970a315afdbf1687344ab33188251",
+      "span": 32
     },
     "Player.cs:IsProtectedFriendlyNpc": {
-      "span": 0
+      "sha256": "e7b252e12c7c8698ad46584e44245919ecc219e4522560afb8f9b42aec19fa07",
+      "span": 17
     },
     "Player.cs:IsVirtueMastered": {
-      "span": 0
+      "sha256": "bba6615651f2250d7ec8f3ac2f1ca1c156703a33e42cfdce4a78038e2485a7a9",
+      "span": 8
     },
     "Player.cs:LateUpdate": {
-      "span": 0
+      "sha256": "a260b50bd8babd8404b7b5a4aaa16b7d1b0f66120a27f08bc648bce8666f7c69",
+      "span": 427
     },
     "Player.cs:LearnBook": {
-      "span": 0
+      "sha256": "370afb067476cb68dd0cccb50f2c604e0daabea28b82b248b12fafe6b804f09c",
+      "span": 62
     },
     "Player.cs:LevelUpMercenaries": {
-      "span": 0
+      "sha256": "aab22354abda52c37fe8983e55cf60145121a26e458b7df6b24bab61d7eb9324",
+      "span": 191
     },
     "Player.cs:OnDeath": {
-      "span": 0
+      "sha256": "9a158f42719cb2503a4cd0d536998b5dec0921c9ec11f580def43e0de875fd53",
+      "span": 83
     },
     "Player.cs:ProcessMercenariesOnPlayerRespawn": {
-      "span": 0
+      "sha256": "937616cda5222f3f6cdd299b0a4e49e096f106f2270a55d30586516238bcd2b4",
+      "span": 50
     },
     "Player.cs:RefreshMercenaryVirtueBlessing": {
-      "span": 0
+      "sha256": "bc49b645ee8a0d778d83f79c1fb049e962a2fe2f12770b8a66f18074b8556acd",
+      "span": 48
     },
     "Player.cs:ReloadSummonedMercenaries": {
-      "span": 0
+      "sha256": "8e4a56df141504c7e17a20e8fa939664ef95a44cae1d3c17b97ad42c89fcf87c",
+      "span": 30
     },
     "Player.cs:RemoveRoot": {
-      "span": 0
+      "sha256": "0a65f4f4b724ba54f44d81565006035d92f6287c22b1f361014cfb43b6be7a64",
+      "span": 20
     },
     "Player.cs:ResurrectMercenaryNearOwner": {
-      "span": 0
+      "sha256": "40ab0357982e7cd319f9260ad8c6280c52947a31dbcbbf648504551a0702e50e",
+      "span": 11
     },
     "Player.cs:Start": {
-      "span": 0
+      "sha256": "da46b22ad95a14eacd0d150661893961ae6b549a6d52f1f4af0f26bad22c1758",
+      "span": 115
     },
     "Player.cs:SuspendMadMageTowerMercenaries": {
-      "span": 0
+      "sha256": "7bed568e888431a5dfc889df3c48a0941f8604d605c704adcebcab81156a503c",
+      "span": 19
     },
     "Player.cs:SynchronizeMercenaryVirtueBlessings": {
-      "span": 0
+      "sha256": "5481141b2dfbc508c9420366b40ff050675c7efb3eeb96220063aa47a40040a4",
+      "span": 32
     },
     "Player.cs:TargetRpcHouse": {
-      "span": 0
+      "sha256": "0578c160a64772e0051b99af88c02c8bb05bec4d2ac585e7cfe3f854e60e33fc",
+      "span": 12
     },
     "Player.cs:TickValorTarget": {
-      "span": 0
+      "sha256": "bbec7d397ac234ac4c080259d09bc5e10add047c283903abb6251a25770c0f3e",
+      "span": 28
     },
     "Player.cs:TickVirtuesServer": {
-      "span": 0
+      "sha256": "740b9ee23348ddd5d23de8b0bcad478b224fd6411e6b2b97b3b04eb276891318",
+      "span": 69
     },
     "Player.cs:TryConsumeRadiantAether": {
-      "span": 0
+      "sha256": "561d9112ed78acab50e63b3ee720026f2d7ef7bcf7eb5ffae024453661e69a3f",
+      "span": 18
     },
     "Player.cs:TryFollowSelectedPlayer": {
-      "span": 0
+      "sha256": "ece43d506c6f27bcbbd7fed52b66b0def6ad12beb3c28bd43bb57492617bdfe8",
+      "span": 22
     },
     "Player.cs:TryGetSelectedPickaxe": {
-      "span": 0
+      "sha256": "af459ec3a0281161276c045ef992d884aa290ec905bb868e23a99a8e670b622f",
+      "span": 10
     },
     "Player.cs:UpdateMercStatsByLevel": {
-      "span": 0
+      "sha256": "03e05741b13be3a232b52152da3584d81432211c605905a6905612cddf5b5d2a",
+      "span": 243
     },
     "Player.cs:UpdateServer_BARBER": {
-      "span": 0
+      "sha256": "e2f29bee1ca3b7e909e27f9b13f9d17ee9b39e4f6aeb2bec17f7632018bab33e",
+      "span": 44
     },
     "Player.cs:UpdateServer_CASTING": {
-      "span": 0
+      "sha256": "e87e05b9c2fd6949518ed9c6abe983c9502a904ae9b830b8d5adcbe3003d512f",
+      "span": 274
     },
     "Player.cs:UpdateServer_DEAD": {
-      "span": 0
+      "sha256": "819aea4ebbdb5541ba925a45c067795704ac0f437d5385c867b59b31fad96c90",
+      "span": 61
     },
     "Player.cs:UserCode_CmdActivateVirtue__VirtueShrine": {
-      "span": 0
+      "sha256": "cb1c49e5172784abc17404e689aa870a0df617838495104f4630c8aa6b9987d7",
+      "span": 31
     },
     "Player.cs:UserCode_CmdApplyBarberAppearance__String__String__String__String__String": {
-      "span": 0
+      "sha256": "e3d848fc1476350cef4c16922a4671a3b303c32cd413bd96eb737b165d12ce43",
+      "span": 47
     },
     "Player.cs:UserCode_CmdBindPlayer": {
-      "span": 0
+      "sha256": "1bc7a53b86cf716ba55a7c73e26778720e371156f7b53271a3a3f281be61c421",
+      "span": 9
     },
     "Player.cs:UserCode_CmdBrowseBookcase__NetworkIdentity__String": {
-      "span": 0
+      "sha256": "c105a2e878a1e1fab7958de31447a4cf9d7c37eb89d4f80c56c862bec5deb7b4",
+      "span": 9
     },
     "Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean": {
-      "span": 0
+      "sha256": "a324e311d8a79a0cce0950104433c38b14c29f943b0e1d0c6a4823716e52c741",
+      "span": 180
     },
     "Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String": {
-      "span": 0
+      "sha256": "ea79f9795b58d0222d3b54a808779a1cfb4a08b692dbd34045f7420c5023925e",
+      "span": 52
     },
     "Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32": {
-      "span": 0
+      "sha256": "bd65ea972630c944f5deaaea8134981b31099f92b34339519a8c7c1b3fad24b2",
+      "span": 132
     },
     "Player.cs:UserCode_CmdCreateGuild__String": {
-      "span": 0
+      "sha256": "15126bcae26366a9ce43609a02ace6873ed7744275abed6e1f6e4801988b864e",
+      "span": 21
     },
     "Player.cs:UserCode_CmdFishing__NetworkIdentity": {
-      "span": 0
+      "sha256": "c3b9e9916ea53e9f2a211d91c2ee2909190451820f3d0aeedce4852528a97e4c",
+      "span": 21
     },
     "Player.cs:UserCode_CmdGatherItem__NetworkIdentity": {
-      "span": 0
+      "sha256": "0d2e7e9e8c699493767f647ad9f492e6ba1021e72322930f1af627b3da2d3c20",
+      "span": 7
     },
     "Player.cs:UserCode_CmdGetExpFromRemains": {
-      "span": 0
+      "sha256": "eb1fac15ac20572a7790411570137360654b4a1efb630631eb37400b93798166",
+      "span": 11
     },
     "Player.cs:UserCode_CmdGetExperienceNewZone__Int64": {
-      "span": 0
+      "sha256": "f122871ff76e784a8b63814ab1a876640af3de3e49de45f2eb0eb1a1bb5406ca",
+      "span": 4
     },
     "Player.cs:UserCode_CmdMakePotion__Int32": {
-      "span": 0
+      "sha256": "e5faeee979afdbb43bb56d2092cfe7ec430f1705cc8e1d01a97ab54be7577037",
+      "span": 139
     },
     "Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion": {
-      "span": 0
+      "sha256": "ac8a8aa1c73bc093f762ebc009351584efdb584d6781581cdd22aa905c26e46b",
+      "span": 13
     },
     "Player.cs:UserCode_CmdRebirth__Int32__Int32__String": {
-      "span": 0
+      "sha256": "9cb762478c48da13787426abfdb0352918dd6b47902c88ee3083615b9cc6f902",
+      "span": 93
     },
     "Player.cs:UserCode_CmdRemoveBuff__String": {
-      "span": 0
+      "sha256": "e9cfeebf33ce3ad441d91797d6c36e14dfbeeb190d4d18ef2cfa29e7627c6b81",
+      "span": 34
     },
     "Player.cs:UserCode_CmdRemoveInvencibleValaark__Int32": {
-      "span": 0
+      "sha256": "9030287679375bf88e2e9aa5f2e4b16c448ddcdf16fd7e27de8528d379bbb23b",
+      "span": 21
     },
     "Player.cs:UserCode_CmdRemoveStruc__UInt32": {
-      "span": 0
+      "sha256": "ce0e23bf0b407c596f14e1e611426121c45dcb3fa813929663cb9487ef8f3adb",
+      "span": 14
     },
     "Player.cs:UserCode_CmdResetAttributes": {
-      "span": 0
+      "sha256": "5d5b69efd0e5e1a5eef6a8ea81b71c36304019ba6c85a82230afe7e49520a8f6",
+      "span": 26
     },
     "Player.cs:UserCode_CmdResetDungeon__Int32__Int64": {
-      "span": 0
+      "sha256": "aeb960c0f00cf40b8dd57e19dce9a910d794fb5d499ef4272eaafda7bf613e6d",
+      "span": 40
     },
     "Player.cs:UserCode_CmdResurrectMerc__String__Int64": {
-      "span": 0
+      "sha256": "603fed3207d527e9b33da2af5e99e49c38809811ea04a3b8cdc04d7f9328d88d",
+      "span": 26
     },
     "Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity": {
-      "span": 0
+      "sha256": "297d043b4acba18fb0b71a4ad35daba619d48c873ebe94a874a2cfc7afc7b942",
+      "span": 39
     },
     "Player.cs:UserCode_CmdSetCurrentSpec__Int32__List_00601__List_00601": {
-      "span": 0
+      "sha256": "1d5bdcee191288f4c00a63a2ff66dbc22d2188480d0965c59dec41e82be94548",
+      "span": 48
     },
     "Player.cs:UserCode_CmdSetHoldPositionPets__Boolean": {
-      "span": 0
+      "sha256": "022a1651d5097b9b0e63ee8ee53f87b3255484dfa647b8b92a57b9a3e20a7a72",
+      "span": 32
     },
     "Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32": {
-      "span": 0
+      "sha256": "966213164524ed58bcd0e5066db827a66a6ba2b469b1e30187b92d61d42e49cd",
+      "span": 14
     },
     "Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion": {
-      "span": 0
+      "sha256": "8cf108fb80b4a799b276b240059406b041216dc5c8afdbb0ac376d93e264add3",
+      "span": 29
     },
     "Player.cs:UserCode_CmdStartBarber__NetworkIdentity": {
-      "span": 0
+      "sha256": "d5bb25714c0f4e5214a205735d74dddfb6284f33a1325ec7d1ee564a47890464",
+      "span": 56
     },
     "Player.cs:UserCode_CmdStartHomeTravel__String": {
-      "span": 0
+      "sha256": "bc6573af1b3e666333cbf7a5d76e0e7750b0dcf44429b428933dcc1625af66da",
+      "span": 23
     },
     "Player.cs:UserCode_CmdTravelHome__String": {
-      "span": 0
+      "sha256": "560f187129cc0504ee51e2e20355c760f57974207a25f81db4d77b2b2ab52fc3",
+      "span": 23
     },
     "Player.cs:UserCode_TargetCompletedQuest__Int32__Int64": {
-      "span": 0
+      "sha256": "aaebaafeeb9676f1d14bed2c7be2c78a51056117160a01f4c10ec5e2c859d1b5",
+      "span": 91
     },
     "Player.cs:UserCode_TargetRpcAddBlind": {
-      "span": 0
+      "sha256": "4ac5e0638929961da9d19c3343279b56f6de86394eda7c4d5ca0e6b9b276e7db",
+      "span": 6
     },
     "Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity": {
-      "span": 0
+      "sha256": "6d0764ab18f290a3732243f277b5585bb30a182f173aeb085c246245d8f4116a",
+      "span": 16
     },
     "Player.cs:UserCode_TargetRpcSavePlayer": {
-      "span": 0
+      "sha256": "00d6a52df9b7fcc22f94f70d86e7f1cb1a3d6b75ccd51f1c0eb8a5b9536a379c",
+      "span": 4
     },
     "Player.cs:UserCode_TargetRpcUpdateHunting__String": {
-      "span": 0
+      "sha256": "2771fa7aa7580f4f73a283f7f79618da3002e2bfc0b02eb99c0b3829392c31a5",
+      "span": 12
     },
     "Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String": {
-      "span": 0
+      "sha256": "d13a1fdb06cfa581c28bd6c9aeda73423e0aca88bfdf429c1f9a418e3ba53430",
+      "span": 66
     },
     "Player.cs:ValorTargetSecondsRemaining": {
-      "span": 0
+      "sha256": "d20635670ae9d0c43b9ad34d8e7dbbee7877a92777fc6ccfbd0f63734d976eff",
+      "span": 11
     },
     "Player.cs:VirtueAccuracy": {
-      "span": 0
+      "sha256": "64a51e6187538fc718437f7637a50f3794b61f70e4e49f9c40fdf16f39fb8256",
+      "span": 1
     },
     "Player.cs:VirtueCriticalResist": {
-      "span": 0
+      "sha256": "db74370016527182e6baad3ff61e4c2b59cc2e5cd04dcf1fd6fe3231736f6b22",
+      "span": 1
     },
     "Player.cs:VirtueDefenseMultiplier": {
-      "span": 0
+      "sha256": "6018126fc553d025827088d7ff58431913745bbc6421de3149bbfcf776437a2d",
+      "span": 1
     },
     "Player.cs:VirtueHealingMultiplier": {
-      "span": 0
+      "sha256": "64d401c3247540aeaf654ea0fd2f77c0b572efbd5da74190d9f9fce367c5179c",
+      "span": 1
     },
     "Player.cs:VirtueHealthMultiplier": {
-      "span": 0
+      "sha256": "3fd4a14ae8ffec9bd5a36e399365de21fa7562a9fd17203a842dff3a83e86ac4",
+      "span": 1
     },
     "Player.cs:isRadiantAetherActivated": {
-      "span": 0
+      "sha256": "dc90c38b7b8d542a0c0f93e5449946d2dd73c82db9e7b458deeb8503d6cd60cf",
+      "span": 8
     },
     "Player.cs:refractoryPeriodSkill": {
-      "span": 0
+      "sha256": "815be0b5f17bcbc6ffa970ae47cc15c7ce6e1c2cc1bbe239479f23a0b0389e4e",
+      "span": 1
     },
     "Player.cs:speed": {
-      "span": 0
+      "sha256": "cf5bf749e2b918b499b49bdf7d3e77a84896c379abaf578a387876b9070e1fa6",
+      "span": 44
     },
     "PlayerAttribute.cs:value": {
-      "span": 0
+      "sha256": "af6d352dee36272375c6cdcf13ac056fdfd7e9dc97a9d2c5e3d4d0f515a83bf9",
+      "span": 3
     },
     "PlayerBank.cs:12": {
       "sha256": "5532d31d7c8b07f2a7a62796db281042f1a039b1cb2c8e91a1ca764a87c5dc40",
@@ -4238,9 +4761,6 @@
       "sha256": "799e0bad637aa3558fb60baa499d58bdda45ed46e1b0ff30a175c35245130ab9",
       "span": 1
     },
-    "PlayerDead.cs": {
-      "span": 0
-    },
     "PlayerDead.cs:103-119": {
       "sha256": "ae1d94b76fb282cd007ac3a3967f7abff2f9924ea6009a48d9541e4eed2451a2",
       "span": 17
@@ -4257,8 +4777,13 @@
       "sha256": "223132b6cf3ae20d11a608398e22357fe6ab16bbbd34356e4f56d47a469a2e7c",
       "span": 14
     },
+    "PlayerDead.cs:OnInteract": {
+      "sha256": "720c269601f6c9093cc3c42190a2c153126859db2b5c90104f2683ddf8f30118",
+      "span": 28
+    },
     "PlayerDead.cs:Start": {
-      "span": 0
+      "sha256": "6823037fdb93080798e53c6bbc836b5ae7037f15c939f7070d95ad8f4850092e",
+      "span": 15
     },
     "PlayerEquipment.cs:1042-1078": {
       "sha256": "339db85534d3968090d5c7df481e2dd135ee170f2b9060c33d1dd544db30d7b4",
@@ -4373,13 +4898,16 @@
       "span": 44
     },
     "PlayerEquipment.cs:GetEquipmentTemplateUnlockPrice": {
-      "span": 0
+      "sha256": "ad60432f282686c8e8bf181ae0124b7592251886b15035aeb6480617dcd0741d",
+      "span": 11
     },
     "PlayerEquipment.cs:OnEquipmentChanged": {
-      "span": 0
+      "sha256": "a64236cdbe8030bbc39880afda40a1cf9f531e623e304a453d9c33b1ea6c7180",
+      "span": 168
     },
     "PlayerEquipment.cs:OnStartServer": {
-      "span": 0
+      "sha256": "f409ebc37bcb633e50968457632a0370d34ae82bf6b27b39bf7533f4a8b0e81c",
+      "span": 4
     },
     "PlayerEquipmentWardrobe.cs:56-71": {
       "sha256": "094071e3fb36ff4fdf4d555d8c5630867f124545922d573a2b66744f5fef5914",
@@ -4486,28 +5014,36 @@
       "span": 15
     },
     "PlayerInventory.cs:DecreaseDurabilityPickaxe": {
-      "span": 0
+      "sha256": "ca8f5fd4f65d9c415113bffef1144c7d5286e3e7d333758b1cd881c068cac01a",
+      "span": 21
     },
     "PlayerInventory.cs:EnumeratePreferredSlotsOrdered": {
-      "span": 0
+      "sha256": "98ec203ff45627ab4c9b6302cde55ed8905b49be2cccf82867a9705c28515b25",
+      "span": 27
     },
     "PlayerInventory.cs:GetAugmentUpgradeEquipment": {
-      "span": 0
+      "sha256": "499f6d329f98cf8119c489d675f515492d14c0ffa59ad1ced683a5b9636cdee9",
+      "span": 17
     },
     "PlayerInventory.cs:OnDragAndClear_InventorySlot": {
-      "span": 0
+      "sha256": "5a06ad3116dd4268b040541f979f974d5e88508a49787d1cceebcbda772272a7",
+      "span": 73
     },
     "PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot": {
-      "span": 0
+      "sha256": "1d9a16a1bfcda3e31690dbd4bde5445ef3192bc50313aafb9b9fa2ad1c9d16e5",
+      "span": 70
     },
     "PlayerInventory.cs:StartScrollCast": {
-      "span": 0
+      "sha256": "0d5d27e3b4e0cd2d2aa41ea89743766b10e2ef4a8e2a20f30091d285873bdd45",
+      "span": 56
     },
     "PlayerInventory.cs:UpdateScrollCast": {
-      "span": 0
+      "sha256": "f08b3122f76f341afb2f7ecff12c29354adea03ae826594c944fc6fd2bab097e",
+      "span": 43
     },
     "PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32": {
-      "span": 0
+      "sha256": "c6e23efe0b3927eaf7288b32b6fd7922adbbb157db84c01b26c813d6172e4605",
+      "span": 30
     },
     "PlayerLooting.cs:126-165": {
       "sha256": "447d75cc6485d0347ffac4add7ca86cfd0b1ea767e773db612bc555d9907e072",
@@ -4526,10 +5062,8 @@
       "span": 18
     },
     "PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean": {
-      "span": 0
-    },
-    "PlayerNpcTrading.cs": {
-      "span": 0
+      "sha256": "a618a271751a805274caf6631916c0eb27b7ff85c24c603b4d63b1128ca91547",
+      "span": 137
     },
     "PlayerNpcTrading.cs:18": {
       "sha256": "eac4684e9544b40c28c44ec27a6a6760b7e21a8d40cc1b45ac13ee10e27d7aeb",
@@ -4572,34 +5106,48 @@
       "span": 32
     },
     "PlayerNpcTrading.cs:CalculateRepairItemPrice": {
-      "span": 0
+      "sha256": "b8a4514148522ecc793a5615a160f9baaea020ff3c5763c6dc06b5bb85aa49a1",
+      "span": 10
     },
     "PlayerNpcTrading.cs:CalculateSellItemPrice": {
-      "span": 0
+      "sha256": "85035a09766958716dd028dda7e147b91d4a54f0d686c98cf113848b125a30c1",
+      "span": 10
     },
     "PlayerNpcTrading.cs:CanRepairAtCurrentNpc": {
-      "span": 0
+      "sha256": "673ff0b528d9e746cf73d86008cb8ece055f804773e95dc94b8e69379f421936",
+      "span": 8
     },
     "PlayerNpcTrading.cs:GetRepairAllContainers": {
-      "span": 0
+      "sha256": "0d8490e93a801a8ed08816e71d33a636c713772149fd9e1aa1ebbaff93e4b54d",
+      "span": 9
     },
     "PlayerNpcTrading.cs:ProcessRepairAll": {
-      "span": 0
+      "sha256": "85eae5ea9272e3701cd556554d24e17c6aa8840c8365712afe67ba9bf73baffd",
+      "span": 35
     },
     "PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64": {
-      "span": 0
+      "sha256": "c5ed02f5438222c63373acb0fd4f941610344cedf133d61bba43f54da9e97fd1",
+      "span": 79
+    },
+    "PlayerNpcTrading.cs:UserCode_CmdRemoveAugment__String__Int32__Int32__Boolean": {
+      "sha256": "d0a05402c933748e4e3aadad585aecb1b11ea6fec83d397fc0137f6f0c8a054a",
+      "span": 23
     },
     "PlayerNpcTrading.cs:UserCode_CmdRepairAll__UInt32__Int64": {
-      "span": 0
+      "sha256": "5f401b8bc6ed47d6b05b66c56773418780f9b2240ce08215702db53f7321b71e",
+      "span": 26
     },
     "PlayerNpcTrading.cs:UserCode_CmdRepairItem__Int32__Int64__Boolean": {
-      "span": 0
+      "sha256": "a33d9d07a84e09f441341c4d96787ef12bc4f9a3082375fba9740c07bb6de2f0",
+      "span": 30
     },
     "PlayerNpcTrading.cs:UserCode_CmdRepairMercenaryItem__String__Int32__Int64": {
-      "span": 0
+      "sha256": "bf322fc38059badecc6a972f088f1a0b612f5aa1552dc29f413500ad145e22fb",
+      "span": 26
     },
     "PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64": {
-      "span": 0
+      "sha256": "ac6f4c63e3d863cd51e2c5bfd2ed771d9f6dca39cdc92a3427b4bb742b484b73",
+      "span": 82
     },
     "PlayerParty.cs:221-255": {
       "sha256": "2c082885c5c73220c0ca0c79a01dd001374a4a8299e80a762ddc710bf1248c27",
@@ -4622,13 +5170,16 @@
       "span": 50
     },
     "PlayerParty.cs:GetMembersInProximity": {
-      "span": 0
+      "sha256": "76c62f43db04ac1b8997fd3c466361033235b599179b2f3b2e7a9298223448f6",
+      "span": 16
     },
     "PlayerParty.cs:UserCode_CmdAcceptInvite": {
-      "span": 0
+      "sha256": "c96b8a9d9378c24976c6ce22c7c3d914d21dbd0bfc5826a927a0b209bf3bce4d",
+      "span": 32
     },
     "PlayerParty.cs:UserCode_CmdInvite__String": {
-      "span": 0
+      "sha256": "2c082885c5c73220c0ca0c79a01dd001374a4a8299e80a762ddc710bf1248c27",
+      "span": 35
     },
     "PlayerQuests.cs:113-121": {
       "sha256": "d99cfdb6be2beff29e5ab5714fed88af6b996068d7fd69fdaa7210dc7f10d41b",
@@ -4711,34 +5262,44 @@
       "span": 15
     },
     "PlayerQuests.cs:CanAcceptInternal": {
-      "span": 0
+      "sha256": "d4cee7fcf980160623e4d64ac7d9e10ebb645d7d223b6538c8c8c3fb84c0e72f",
+      "span": 72
     },
     "PlayerQuests.cs:CanStartQuest": {
-      "span": 0
+      "sha256": "b35b445441f7e316af289b24a1e9910ef90ae590732621504a7f332e65415ce3",
+      "span": 8
     },
     "PlayerQuests.cs:CountComplete": {
-      "span": 0
+      "sha256": "83958a606fcbf993e1fcba588170feda50aecd56cf1cfb0e4d6afaf117e9788e",
+      "span": 12
     },
     "PlayerQuests.cs:OnTriggerEnter2D": {
-      "span": 0
+      "sha256": "2ef5e2532c80035a457f1ff6cb9b6ff9de200357f9cdf700d524bdf34222af9b",
+      "span": 17
     },
     "PlayerQuests.cs:TryStartQuest": {
-      "span": 0
+      "sha256": "f8fd492cd3bdde5eddd8d5338a68ba8c41dd5b0e1078e896b4c51c489ffa3821",
+      "span": 31
     },
     "PlayerQuests.cs:UserCode_CmdComplete__NetworkIdentity__Int32__Int32": {
-      "span": 0
+      "sha256": "bc9d5e9b000e198c8f4096fb4500ff41604481a7ef6a7b1b0f8626c80e6308ba",
+      "span": 100
     },
     "PlayerQuests.cs:UserCode_CmdShareQuest__Int32": {
-      "span": 0
+      "sha256": "5ff315bfb344702e52cea3776b8ccd5fd9475b90a9d623c2812836b94f9edb8c",
+      "span": 28
     },
     "PlayerSkillbar.cs:Load": {
-      "span": 0
+      "sha256": "bc5c498b1b67a6cf75d782cf3993bde2848485a22806d41b8513e3fab69388d2",
+      "span": 19
     },
     "PlayerSkillbar.cs:OnDragAndDrop_SkillbarSlot_SkillbarSlot": {
-      "span": 0
+      "sha256": "2d512ba42b43bf8757985c9f8ea5e09529ed1a88bcf06fe6cfd041c16a3fc45e",
+      "span": 18
     },
     "PlayerSkillbar.cs:SaveMacro": {
-      "span": 0
+      "sha256": "e6d942981ca3b3085d4adf3354cdf4a65a11b027129f315178551f3f7e6087d4",
+      "span": 4
     },
     "PlayerSkills.cs:1008-1051": {
       "sha256": "22ba7c8e2a179fa3525bcb27dc2d7f8aa75dc1c35aeef043f9023fb1400c7adb",
@@ -4945,88 +5506,116 @@
       "span": 11
     },
     "PlayerSkills.cs:ApplyPurchasedRank": {
-      "span": 0
+      "sha256": "8cd7120b9a42bcce655f74d61ffb319699b6e9f42f3586aaa18b0c4c963ee852",
+      "span": 22
     },
     "PlayerSkills.cs:ApproachForSkill": {
-      "span": 0
+      "sha256": "7679baa5232f36d26061c45edd13c50aaacff5ad2cca86c896c3215406e991d4",
+      "span": 9
     },
     "PlayerSkills.cs:BeginBardSong": {
-      "span": 0
+      "sha256": "91ace3194d62eb86dbb7dc34f0af3cf8eb278d4df6220ae071923096de98d93f",
+      "span": 53
     },
     "PlayerSkills.cs:CanContinueBardSong": {
-      "span": 0
+      "sha256": "e9e49590b622921172b4d5f63e6807cb9cec455615efdb30e1da5e2be0c73e93",
+      "span": 37
     },
     "PlayerSkills.cs:CanLearnTierSkill": {
-      "span": 0
+      "sha256": "ee7583bb71214db25c63c6f17aceb769b21297831604f65331b9f4be0d1a9db0",
+      "span": 34
     },
     "PlayerSkills.cs:CanUpgradeVeteran": {
-      "span": 0
+      "sha256": "040b313a4bda6ed3d31aea80c9f7a4a84fd23c9616b15169a4198c37deaf928d",
+      "span": 13
     },
     "PlayerSkills.cs:CancelCast": {
-      "span": 0
+      "sha256": "22e33eefb23ab05caeb09a68cba21736864be2269e00ed69e5b1365d4c375691",
+      "span": 23
     },
     "PlayerSkills.cs:CastTarget": {
-      "span": 0
+      "sha256": "01d3cbda62de12f7f82b59ad631536943e0269a39a403dd7acfbf5a8e3e61c80",
+      "span": 11
     },
     "PlayerSkills.cs:CmdUpgrade": {
-      "span": 0
+      "sha256": "fadc43c425036712e7baa9d0bf75e8c2f00973dd950c7cf7f647b349cdd81187",
+      "span": 8
     },
     "PlayerSkills.cs:CmdUpgradeVeteran": {
-      "span": 0
+      "sha256": "d8ed16933d206897da9d46495e1dbf7d2191d14645bb0399256201b941f12a4a",
+      "span": 8
     },
     "PlayerSkills.cs:CmdUse": {
-      "span": 0
+      "sha256": "b140b7e3da0e421f3eb8924c8c25838f7bec3d9d8efdf118ee60f76a7fdff2d9",
+      "span": 9
     },
     "PlayerSkills.cs:CompleteBardSongCast": {
-      "span": 0
+      "sha256": "d2542dd1b1360ac139b4b3074f48b71fa63007ebda2bd31dcc54b53e60c12549",
+      "span": 59
     },
     "PlayerSkills.cs:FinishCast": {
-      "span": 0
+      "sha256": "f74feb58d677f340d85c621383fd8a6e4c1d0ab1250fc1c3677773faf9fc555c",
+      "span": 41
     },
     "PlayerSkills.cs:GetBardSongDurationMultiplier": {
-      "span": 0
+      "sha256": "b966bc504ead272bbae8f11188c14ea3c106047903efd8d8fb3e39b1579ed76b",
+      "span": 12
     },
     "PlayerSkills.cs:GetFinalCadenceSongBonus": {
-      "span": 0
+      "sha256": "65d90431352ba9d927636d1890f31774f2331803de676ba00194b3e8b48a3fe9",
+      "span": 20
     },
     "PlayerSkills.cs:GetMaximumActiveBardSongs": {
-      "span": 0
+      "sha256": "479e96870ab4cd68223e1cb901c58e1064505f114a562a6a3e417de816768640",
+      "span": 16
     },
     "PlayerSkills.cs:GetTotalVeteranPoints": {
-      "span": 0
+      "sha256": "59c3480f1b6a31b9ed5d601a125523d12c16748d228caed79155515e13c33f63",
+      "span": 12
     },
     "PlayerSkills.cs:RefreshBardSongAura": {
-      "span": 0
+      "sha256": "0ea81c3351f35662d3848ee69cfc93d7ea7a3fa299a6147524221c3e997d358e",
+      "span": 143
     },
     "PlayerSkills.cs:RemoveActiveBardSong": {
-      "span": 0
+      "sha256": "615ad13773b0aad5374bc55a5bf5d808c06eb3934f5cbc4597401820458d4462",
+      "span": 14
     },
     "PlayerSkills.cs:ResetVeteranSkillPoints": {
-      "span": 0
+      "sha256": "daa53d1e9bef0b36534108cfa7dde32a3663484ec4a63f540ac42ae3e3f5ea25",
+      "span": 49
     },
     "PlayerSkills.cs:StartCast": {
-      "span": 0
+      "sha256": "6e5ab1ab1501bf2dd1ca470a24787ad3c57b94de7bd48a0ed98d118f7d72f26f",
+      "span": 75
     },
     "PlayerSkills.cs:StartDefaultAttackAfterMeleeSkill": {
-      "span": 0
+      "sha256": "bb467ab37475677bde5ffce2bc0d7f1ca53360d8a9a5ae2d2986ea9b61945ca2",
+      "span": 23
     },
     "PlayerSkills.cs:StopBardCharm": {
-      "span": 0
+      "sha256": "c38874a75b76b55ed452f1bcdbd74fca849ca237c51ec69e34602cd2472a6f89",
+      "span": 31
     },
     "PlayerSkills.cs:TryUse": {
-      "span": 0
+      "sha256": "e134a4d1f4f70050fc8568ba4b266f5b0de4f34688bbd551deaca30489239a68",
+      "span": 283
     },
     "PlayerSkills.cs:UpdateChannel": {
-      "span": 0
+      "sha256": "4d9235207d1e1bdae030deff561171745aeced9797974ebd4212bb0b19463eef",
+      "span": 45
     },
     "PlayerSkills.cs:UserCode_CmdStopBardSong__Int32": {
-      "span": 0
+      "sha256": "31aabbf2bb069855c17753093bc4633510a1a8dc2673aca752dbb1d882f6d7ec",
+      "span": 21
     },
     "PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32": {
-      "span": 0
+      "sha256": "9414110511d415dbd6cd52971b1c3fa4145df419237db568bb60008b8d3bb6f9",
+      "span": 45
     },
     "PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32": {
-      "span": 0
+      "sha256": "0c206a90a7b0b2feed0681e83f521f416f8c36a7a8cc7a119130682e07683e46",
+      "span": 11
     },
     "Portal.cs:46-53": {
       "sha256": "ec4278855c70e4f270116a083488c0c30023b530e9902c8ad3e5ae1819de9e3c",
@@ -5049,7 +5638,8 @@
       "span": 1
     },
     "Portal.cs:OnTriggerEnter2D": {
-      "span": 0
+      "sha256": "4aee030f0576cd7779d7d91d6f05bf5d5ac7feb231b1bfae25f99a769ac51297",
+      "span": 60
     },
     "PotionItem.cs:142-167": {
       "sha256": "22b28fa2335ef82304ee130480e0f52e94af7989dfb693767a02653709c8885d",
@@ -5080,39 +5670,48 @@
       "span": 10
     },
     "PotionItem.cs:CanUse": {
-      "span": 0
+      "sha256": "97222e0bf3413ad3eb573e81268481f6519e8cb792937637822a2ec26792a3e0",
+      "span": 20
     },
     "PotionItem.cs:GetBuffLevelWithElixirEndurance": {
-      "span": 0
+      "sha256": "6599aa1d3a0adc00beede35d7c166f51f2104cf7a14a67c1f60fc64def1808b1",
+      "span": 16
     },
     "PotionItem.cs:Use": {
-      "span": 0
+      "sha256": "c7ff7f66f85cf9c41ff8d349ac1c3f5dfeb249bfb8aac3f035432dca06f95e51",
+      "span": 122
     },
     "ProjectileSkillEffect.cs:196": {
       "sha256": "056422138b62ac3082db1867236711edb670c8647478d53c70677c1bea3324d7",
       "span": 1
     },
     "ProjectileSkillEffect.cs:FixedUpdate": {
-      "span": 0
+      "sha256": "6240f7de5471b0af742427b38c48dbcc74944b3f8491ad29d44f4bff153d2969",
+      "span": 99
     },
     "RaceRebirthRules.cs:TryPrepare": {
-      "span": 0
+      "sha256": "7587f4690f508541f01ffb737ffc3d47b4b34abf168c6fd0f34ef5afef08d41a",
+      "span": 39
     },
     "RandomItem.cs:6": {
       "sha256": "3e13b7703edced5f3016e98239a2d0b353d8a643e0e3de51f08fcf462931d42f",
       "span": 1
     },
     "RealmStrength.cs:DropChance": {
-      "span": 0
+      "sha256": "62bb5e4c4914019ca110425ae1fd05f4cfde9e5e143d68bb79b1353778e4fb24",
+      "span": 15
     },
     "RealmStrength.cs:ScaleDamage": {
-      "span": 0
+      "sha256": "64e14220ad63a540f8758de65df4e55a32040495cc35196bd58124109df8ea55",
+      "span": 8
     },
     "RealmStrength.cs:ScaleHealth": {
-      "span": 0
+      "sha256": "c3a5f90c0e60eddaaf47d34a28a0ba2ee7bcb3221a4f3fffa3a9f66c7bf35559",
+      "span": 4
     },
     "RealmStrength.cs:TierFor": {
-      "span": 0
+      "sha256": "1658feea50afba0df338b7ad6bcb1b32d41224e9e2c7a3de7c3a68e556f2c74a",
+      "span": 4
     },
     "RegionalEventActivities.cs:150": {
       "sha256": "8091066850c40a0c8b12cd5418a32134c9d34dde8b1844fcf6ef63c73cc73071",
@@ -5131,16 +5730,20 @@
       "span": 23
     },
     "RegionalEventActivities.cs:AddAvailableKinds": {
-      "span": 0
+      "sha256": "7dad0381a3696fa87d6dfa63fce00fb88d85f4d6743871a6bc4d8aae43cf3bff",
+      "span": 15
     },
     "RegionalEventActivities.cs:Discover": {
-      "span": 0
+      "sha256": "dcbc6c63e931443a4621195885904791b35715b9422a2816ce7072ef5a3c0ecb",
+      "span": 98
     },
     "RegionalEventActivities.cs:FindCityDishes": {
-      "span": 0
+      "sha256": "5532078c462d6b1dd85715910a2a4daee5bb964313704a84494f50f89c6def9f",
+      "span": 30
     },
     "RegionalEventActivities.cs:IsCookingResult": {
-      "span": 0
+      "sha256": "3aadfb6f5bcdd211c70b55aff3677f89ff0c089c6f73c98b6305f4e8693b390b",
+      "span": 16
     },
     "RegionalEventProgress.cs:109-113": {
       "sha256": "69b96c10e8940aa4d87587df491d4f805e1a156f02188913c4db449db7a9da06",
@@ -5179,7 +5782,8 @@
       "span": 31
     },
     "RegionalEventProgress.cs:FailInvasion": {
-      "span": 0
+      "sha256": "84e5e1d006be36a0fd0876886b10c075a144e81465e4efa1c38483d4a6aaaab0",
+      "span": 11
     },
     "RegionalEventSettings.cs:6-10": {
       "sha256": "de297eea064239fff42a3bb28b8f0ae207ec8213bc595f74de6783900b30525d",
@@ -5194,10 +5798,12 @@
       "span": 10
     },
     "RegionalEventText.cs:Notice": {
-      "span": 0
+      "sha256": "293c8ddfd015ee5d70fdc4201bca9967bc92775bfce925004b5aca6df92b286e",
+      "span": 13
     },
     "RegionalEventText.cs:TrackingSummary": {
-      "span": 0
+      "sha256": "899c4fcabbd01bdc97ca51238b9048a8ef5215e51704d9c8d32b3e36f999bf99",
+      "span": 19
     },
     "RegionalEvents.cs:120-125": {
       "sha256": "3c1643292caabb8a888c6afc981e842da5d027c77023be1f711852fd9bc3de4d",
@@ -5264,40 +5870,52 @@
       "span": 1
     },
     "RegionalEvents.cs:AddHunter": {
-      "span": 0
+      "sha256": "376fb80cfc89857ecca6cb5999d6acc73ad62f08f3828a4ffe888ac80a94aeea",
+      "span": 7
     },
     "RegionalEvents.cs:CombatRegion": {
-      "span": 0
+      "sha256": "5025c5a0d667239a5236f2aa113cd79f369131412de06db90a5467fed14d3f06",
+      "span": 8
     },
     "RegionalEvents.cs:GrantInvasionReputation": {
-      "span": 0
+      "sha256": "3161c5b22ae10bd95c865c8bc5faa69084d13d8f33c7b289feb9c4b0b18a9e78",
+      "span": 10
     },
     "RegionalEvents.cs:NearActivity": {
-      "span": 0
+      "sha256": "dfca15812b66f257c3d97e14c70c0666834d79b21314b557267e048a3cd4c5b6",
+      "span": 8
     },
     "RegionalEvents.cs:Record": {
-      "span": 0
+      "sha256": "819c5333513912879e15310222348b875f44771631efb21a581249c3602a1473",
+      "span": 32
     },
     "RegionalEvents.cs:RecordCooking": {
-      "span": 0
+      "sha256": "07d1df592dc6a10e3b3098b6f48473409325304dba547db7a3e07f793823a1c8",
+      "span": 7
     },
     "RegionalEvents.cs:RecordFish": {
-      "span": 0
+      "sha256": "0480e209a1b1c1080c3f7d797b1d1090acfa5394684e77128b7a375b6f87fb9c",
+      "span": 7
     },
     "RegionalEvents.cs:RecordGather": {
-      "span": 0
+      "sha256": "c3fdea9a1e0079ee2a99fa0a8348838c6aa4d93f708e6a8ecdc29237e312cd88",
+      "span": 9
     },
     "RegionalEvents.cs:RecordHuntKill": {
-      "span": 0
+      "sha256": "249238316869ea9150fc29bb30c2f99802f702140d132d6ce5569e0a82ebeb5f",
+      "span": 13
     },
     "RegionalEvents.cs:RecordInvasionKill": {
-      "span": 0
+      "sha256": "aab29d330bafec3ed0c54d91db4c48a8edeae69ee58f302e02b2b3ed480d9415",
+      "span": 13
     },
     "RegionalEvents.cs:TickServer": {
-      "span": 0
+      "sha256": "fa3aae7198ff825af9f19c4879dadaf621b6e2324a34aaf2a58c24cf13e156bf",
+      "span": 119
     },
     "RegionalEvents.cs:TryStart": {
-      "span": 0
+      "sha256": "6f27ff31f305a2182eb2c3e7238821a9c5c654eeb175892ebb0398f9f9f8fd6a",
+      "span": 96
     },
     "RegionalInvasions.cs:183-196": {
       "sha256": "66d28f83c9c85f681aba3fa0c3ccfcaab6e94773863b6e310fe1318f2742cca9",
@@ -5308,13 +5926,16 @@
       "span": 30
     },
     "RegionalInvasions.cs:Definitions": {
-      "span": 0
+      "sha256": "c82bc7ce41fe63dba1fa56f4fd9c28319beca9a151f83363e0338698c842bd9b",
+      "span": 1
     },
     "RegionalInvasions.cs:FailIfCityDefeated": {
-      "span": 0
+      "sha256": "15ca4b7b42ad3bb0c94a43fa19bbe42558155db1bf2575cc21ef28d66a7a3ce8",
+      "span": 15
     },
     "RegionalInvasions.cs:Tick": {
-      "span": 0
+      "sha256": "6b2eea3c0302bc631ace7be516c8b2ec6cd57a135ab24b451c7d904e41e79b33",
+      "span": 126
     },
     "RelicItem.cs:12-13": {
       "sha256": "bd9b584a79c3542b75d4d262dfba52709430d46e913f70c93670d6b68ff3c495",
@@ -5333,10 +5954,12 @@
       "span": 5
     },
     "RelicItem.cs:Use": {
-      "span": 0
+      "sha256": "1e72760af7a1e43577e9c92174afa00545444f895b8c49de9ad8322b231a1096",
+      "span": 21
     },
     "SaveStartupGuard.cs:ChoiceRequired": {
-      "span": 0
+      "sha256": "e9a8ca2ea8420dfe0d783deb3c241bb04e1ddc0cdb2f5248c7812d02cc6f032b",
+      "span": 23
     },
     "ScriptableItem.cs:23-31": {
       "sha256": "8129691a9f700a521aa7c2b0fc9d0fe0fa7574fa9f98695f047ec43b50aa9704",
@@ -5347,26 +5970,32 @@
       "span": 1
     },
     "ScriptableItem.cs:LocalizedName": {
-      "span": 0
+      "sha256": "be612650830ce3ce93368cbdce6ec5bc272f5d197efeeb5b871f8511e8106c2f",
+      "span": 8
     },
     "ScriptableItem.cs:LocalizedStatLabel": {
-      "span": 0
+      "sha256": "ebc43b0dd20e7370efa19f289c06bd14b6923702c9a0a5a1729a3eb0fa82ebf3",
+      "span": 40
     },
     "ScriptableItem.cs:SellPriceInGold": {
-      "span": 0
+      "sha256": "f0d3788a7fa579ebb955eec906d466c5cfbfb70f91ae51769608320c65a0a1ed",
+      "span": 8
     },
     "ScriptableItem.cs:ToolTip": {
-      "span": 0
+      "sha256": "a1345f692dd2881c2536816a3943efcef845674c22ee9c17679c40eef8ddfc3e",
+      "span": 38
     },
     "ScriptableQuest.cs:144-177": {
       "sha256": "d6d2a1b70dcd52590523aab6eb6d0f2a50c9e10134b7284710bdc56c4f14805e",
       "span": 34
     },
     "ScriptableQuest.cs:RecommendedLevelLabel": {
-      "span": 0
+      "sha256": "369fe08d7f2fcea1cbecd41ae487979a6c606700a4f5204a2e03192831874617",
+      "span": 11
     },
     "ScriptableQuest.cs:factionsRequirements": {
-      "span": 0
+      "sha256": "c65796fc7331ddabfbc3a5584afe697085b93f52fdfd1b2c5985366454fb3d68",
+      "span": 1
     },
     "ScriptableSkill.cs:105-144": {
       "sha256": "c83139e9e41bc52b5b5b7abf1daa5ee20adc085d37ada8bd565c0d3d5fe00181",
@@ -5413,16 +6042,20 @@
       "span": 18
     },
     "ScriptableSkill.cs:CheckWeapon": {
-      "span": 0
+      "sha256": "86cb9e80d6da59426ea28bc812d495da404733235a1f6e5d4c416c4e500d6d23",
+      "span": 49
     },
     "ScriptableSkill.cs:GetEnergyCost": {
-      "span": 0
+      "sha256": "a97bd857071c3e080150a3d8e22596e8d91a9fa8607d58e338b8bf1c4432381e",
+      "span": 9
     },
     "ScriptableSkill.cs:LocalizedDisplayName": {
-      "span": 0
+      "sha256": "54ef0fcf0f8303aed551837e268aab3530b9a019c45dc29beee0f15f97aa6ece",
+      "span": 4
     },
     "ScriptableSkill.cs:TryActivateRadiantAetherForArea": {
-      "span": 0
+      "sha256": "75a21c66e195f799b06d2d6e293817c5f600ebd632d9b8162a66766fc3483491",
+      "span": 30
     },
     "ScrollItem.cs:11": {
       "sha256": "5f4830fe4853f99d5501edf26ab18dfd69b1f3851ebe95ef1f22eaebf06d0fe0",
@@ -5473,47 +6106,60 @@
       "span": 35
     },
     "ScrollItem.cs:CheckCastTarget": {
-      "span": 0
+      "sha256": "620eb1245ba16db7683bc9233f98caf2a10ea64c74966062bb2bc8ea74eaceb6",
+      "span": 27
     },
     "ScrollItem.cs:Use": {
-      "span": 0
+      "sha256": "c03cab15a2ec9353809347a1e48ab90eb8b72fada67bf8c79832d6575e7f285d",
+      "span": 4
     },
     "ScrollItem.cs:UseAfterCast": {
-      "span": 0
+      "sha256": "428401dc1fdeb5241d3cbb5beaefd0e34d30adafd57e375c0c772ed329ebb562",
+      "span": 101
     },
     "Skill.cs:12": {
       "sha256": "f1569e548b0581569e647d27daab4b461f1ef979466b301c0b1f9c2487c18c81",
       "span": 1
     },
     "Skill.cs:Skill": {
-      "span": 0
+      "sha256": "4d5b5545423dd6fc82913731da1d8aafe6b183745cd9e321fbb0190fcc9769d7",
+      "span": 207
     },
     "Skill.cs:ToolTip": {
-      "span": 0
+      "sha256": "ee61c14414c614e78082228e7160a00183a69a1e5812154887c5f2f068d478d0",
+      "span": 66
     },
     "SkillbarMacro.cs:Validate": {
-      "span": 0
+      "sha256": "e70d7fdca110365ea9ffe5b1b44ed58cb9e2c08e07e842fb387e98c16dd0152d",
+      "span": 42
     },
     "SkillbarMacroCommand.cs:Split": {
-      "span": 0
+      "sha256": "2fbf49f13638f00cd8ad30cb89738004ffcb411f34b54164539cca72caf8faeb",
+      "span": 6
     },
     "SkillbarMacroCommand.cs:TryParse": {
-      "span": 0
+      "sha256": "ca0ff3855bfd6f6a92c22c1d2727ca0190cd79b1cbf6c6d4d981862ecdc6f581",
+      "span": 69
     },
     "SkillbarMacroCommand.cs:TryParseCompanionOrder": {
-      "span": 0
+      "sha256": "75e9e6c9fedc9c94277e249d17fe154f2b6db734ff2c805b21beacc6234775ca",
+      "span": 58
     },
     "SkillbarMacroCompletion.cs:GetSuggestions": {
-      "span": 0
+      "sha256": "1b32fcd0011d2bc8ae87384b5bab8da5445ae35cf4278f187211851f7ea23b86",
+      "span": 106
     },
     "SkillbarMacroSequence.cs:Start": {
-      "span": 0
+      "sha256": "4dbae97f80579c53d784cdf6908c9cb16fadec807262096a8edb7dbb5d900fcc",
+      "span": 16
     },
     "SkillbarMacroSequence.cs:Stop": {
-      "span": 0
+      "sha256": "a8ed3acebb018b703063c2472bd79966d033ae21e61cf425fc2caa30c1f9db71",
+      "span": 7
     },
     "SkillbarMacroSequence.cs:Tick": {
-      "span": 0
+      "sha256": "9a0c71f57b6590b74701384fdf2f2453b050602e33cf4c5c25eb7ad475045de4",
+      "span": 23
     },
     "Skills.cs:1035": {
       "sha256": "67c1aad7eb39ca4a8ec19a25e88a7f774716d1bbd36c49cfef0c1911346396d4",
@@ -5608,73 +6254,96 @@
       "span": 10
     },
     "Skills.cs:AbsorbWithWards": {
-      "span": 0
+      "sha256": "3fa7a8b6b7f2558e81c1e336a0f27b4723edcfcb61892ec95531a39578999bdf",
+      "span": 53
     },
     "Skills.cs:AddOrRefreshBuff": {
-      "span": 0
+      "sha256": "51fad5d06a07aa8cd34682fdb39e7d7c6b81f737162e261607e261e201ac580b",
+      "span": 4
     },
     "Skills.cs:ApplyCriticalToOverTime": {
-      "span": 0
+      "sha256": "72081ed72d573288bc7acc72d8c68f19ef549cd490a9ef6530937d1269901958",
+      "span": 24
     },
     "Skills.cs:ApplyDamageOverTimeBonuses": {
-      "span": 0
+      "sha256": "380580199031dc86b007cb849a41191521f5a23251f3ee4628513771bc9975b3",
+      "span": 29
     },
     "Skills.cs:ApplyFinishedCast": {
-      "span": 0
+      "sha256": "c0b7002b376bc9888fe2a6dd63f8d98a4e832d952c2a9301df0b18e2a19f7a35",
+      "span": 59
     },
     "Skills.cs:BreakMezz": {
-      "span": 0
+      "sha256": "05c86ffad6c1e5f7c813f598e6ce605f709c6ebe05b27b9cd9c62a6744056f73",
+      "span": 18
     },
     "Skills.cs:BreaksPartyInvisibility": {
-      "span": 0
+      "sha256": "02f365776ef2f0e22e36af7775c212c10a547729cf03cd0f1d8486fabed1737c",
+      "span": 9
     },
     "Skills.cs:FinishCast": {
-      "span": 0
+      "sha256": "3848238ee57b0eb7460be7a31904ec6913715d31995a638233bc2d6ff8096827",
+      "span": 38
     },
     "Skills.cs:FinishCastMeleeAttackMonster": {
-      "span": 0
+      "sha256": "82d490eaf4b6f79653fc5ca4bf47e9472ab8d6db05aa15e23455a72cfc75d708",
+      "span": 14
     },
     "Skills.cs:GetBuffHealthRecoveryBonus": {
-      "span": 0
+      "sha256": "61c69ae34869b407633f7d9ebe78eab29c15edb108cabc29781ca2a050a06353",
+      "span": 58
     },
     "Skills.cs:GetCriticalChanceBonus": {
-      "span": 0
+      "sha256": "0f04bfb91f810703f30d1cb9e8fab326292888e98461e828adcbccbe67b90089",
+      "span": 17
     },
     "Skills.cs:GetEnergyRecoveryBonus": {
-      "span": 0
+      "sha256": "e6983024f05a24d22beff3164a1966c37c05bdf44e5c8c0f6dde9f4dcf60fc89",
+      "span": 19
     },
     "Skills.cs:GetFinalDamageDoT": {
-      "span": 0
+      "sha256": "79795e056e51c624f57ded9fd8fb7c78ddd7d68de8b117dac5f59ca271b04414",
+      "span": 316
     },
     "Skills.cs:GetFinalHealOverTime": {
-      "span": 0
+      "sha256": "4a42a5c0235de4ef406219652c6f75a8a51cec4a6b25b1b2d618c71a66ac0afb",
+      "span": 20
     },
     "Skills.cs:GetHealthPercentBonus": {
-      "span": 0
+      "sha256": "03f93aaa74968ee271c920c4a39aeefd333d32b45a1b630e71e1860d7f6e51f7",
+      "span": 35
     },
     "Skills.cs:GetManaRecoveryBonus": {
-      "span": 0
+      "sha256": "4a78c7db9cc8ff00ca9c8c5da0352de180044eae644546400f868860c20ba56b",
+      "span": 19
     },
     "Skills.cs:GetPassiveHealthRecoveryBonus": {
-      "span": 0
+      "sha256": "ca1460fe59fa1fd88515f1c173550df82226ddfecb2dccbf3c13157fc995ab31",
+      "span": 12
     },
     "Skills.cs:HasInvisibilityIgnoringDetection": {
-      "span": 0
+      "sha256": "fc60877a38d99a24e631aea24e950a2e15cbbfefffaa63a2140b2ede13593c4a",
+      "span": 12
     },
     "Skills.cs:OnDeath": {
-      "span": 0
+      "sha256": "942d6594320b4300af4a5983327f28f5bffd76a811d42548f3013c90ca96822b",
+      "span": 75
     },
     "Skills.cs:StartCast": {
-      "span": 0
+      "sha256": "0cbc93709e28a9b69e77a1e005b9386b29e57efc34880321657e67ed4185ea31",
+      "span": 70
     },
     "Skills.cs:TryAddOrRefreshBuff": {
-      "span": 0
+      "sha256": "2527dcba839504187b92d0869007c18bfacc93433e2bc4b9dadb9a25bcef9d05",
+      "span": 120
     },
     "Skills.cs:TrySpellCastWeaponProc": {
-      "span": 0
+      "sha256": "c4b23ab49cd15ddfeaeaea36392baf3ceb0bccaf294ed4d566a36e00a86dd91d",
+      "span": 54
     },
     "Skills.cs:hasDoubleExp": {
-      "span": 0
+      "sha256": "733d4192714d1d16d1312d15587ffd475e2714f8d292e19f40469ba1fc022bad",
+      "span": 11
     },
     "SpectralGoblet.cs:66-74": {
       "sha256": "a4c0e068c264645b3929b13a914807fd73ae193e408b83b7a62337cb716c897a",
@@ -5697,10 +6366,12 @@
       "span": 8
     },
     "Strength.cs:GetDamageBonus": {
-      "span": 0
+      "sha256": "221bd535777161228eac5c046af7cbf34776e099bc0822dea1cf32f52b075a25",
+      "span": 4
     },
     "Strength.cs:GetEnergyBonus": {
-      "span": 0
+      "sha256": "0135adf41a87290d54c202a294ace6645e84a952a400703b666d54ba90066e5c",
+      "span": 4
     },
     "StrucItemUi.cs:27-45": {
       "sha256": "c975f03b8b240267bf408d4184e470b50b21d550465b926820572f169d93e631",
@@ -5715,19 +6386,24 @@
       "span": 8
     },
     "Structure.cs:isBed": {
-      "span": 0
+      "sha256": "a5b8c06b26e3dc82d3d467b0cb44beb271da5348316b37a6e78ededdcb55e6bf",
+      "span": 1
     },
     "Structure.cs:isWardrobe": {
-      "span": 0
+      "sha256": "08e187f0de34fd4ad9e89ab5f1a55e6ddf9bbc00f8ac0bb8bcaaccddb002d1cb",
+      "span": 1
     },
     "SummonMonster.cs:AreAllPlaceholdersDead": {
-      "span": 0
+      "sha256": "8c127bade7731d1a06f44db4ec354d8f9247e0976a5a43ee21e8a183da471c91",
+      "span": 21
     },
     "SummonMonster.cs:IsSummonDead": {
-      "span": 0
+      "sha256": "6b485419a28c86f05815610cd6ae65dc33fa181ec986baacab8da499c41edd5e",
+      "span": 22
     },
     "SummonMonster.cs:Update": {
-      "span": 0
+      "sha256": "1b48689b2fc54b23c7854823cea14b8433774f4c52deea03af997f14e51e2ee0",
+      "span": 38
     },
     "SummonSkill.cs:100": {
       "sha256": "0c4975ff003cca5d77dd2a1d596861d0bd6691d4efd0a7f8b2a3fef8a776216f",
@@ -5762,20 +6438,24 @@
       "span": 16
     },
     "SummonSkill.cs:Apply": {
-      "span": 0
+      "sha256": "2557eb19ad142639040118e03d87932fd3f1671b382feeb171b1ba3bfdbf3331",
+      "span": 79
     },
     "SummonSkill.cs:MatchesPet": {
-      "span": 0
+      "sha256": "8b4bebd695a8b8bb022f953c6d54199ee136a5d91e94c48f8bc348dc55201d79",
+      "span": 8
     },
     "SummonSkill.cs:UsesPetAttackCommand": {
-      "span": 0
+      "sha256": "5fb0593d7bd7fa5f3f2c8e69cfc7d29b052d98a05c04d0169aa4256b2c3431d8",
+      "span": 12
     },
     "SummonSkillMonsters.cs:8": {
       "sha256": "4b562d726ecf69845454e92b841a0dee4851dd49816e7d1652e0e8fe7257af8e",
       "span": 1
     },
     "SummonSkillMonsters.cs:Apply": {
-      "span": 0
+      "sha256": "f28dc6bfb98616db10d0dd217d1c7762ec93706c34f1f882a13cf491229979ac",
+      "span": 101
     },
     "TableUI.cs:71-98": {
       "sha256": "42d57a7301a749a1973fd88650995b9f6d4fbdeacb0864ce0e243b199cb56b64",
@@ -5790,7 +6470,8 @@
       "span": 2
     },
     "TableUI.cs:MakePotion": {
-      "span": 0
+      "sha256": "7361d968047192515c19a8aeef2508172ea2b866d4aadddb71e5d0ba513b9e4a",
+      "span": 46
     },
     "TargetBuffSkill.cs:156-181": {
       "sha256": "eebd09d0ba2211a7b972ff1cdd44f162e1ce49d94560ad2a804f06098940785e",
@@ -5825,19 +6506,24 @@
       "span": 9
     },
     "TargetBuffSkill.cs:Apply": {
-      "span": 0
+      "sha256": "7f9b622c6e8f1a8f8293daf7e7aee60eeec19b60ebc24ba4546dd7168d476fc2",
+      "span": 284
     },
     "TargetBuffSkill.cs:CheckDistance": {
-      "span": 0
+      "sha256": "acae55c16e2381dc5d817fd033fd9cce78fa29217c8a41284f26896043bd77d9",
+      "span": 18
     },
     "TargetBuffSkill.cs:CorrectedTarget": {
-      "span": 0
+      "sha256": "88570ee5d62de0455c7a0b089d2af06d27481fc1ee854c9d806689ea6646f23a",
+      "span": 124
     },
     "TargetBuffSkill.cs:HasMatchingCleanseDebuff": {
-      "span": 0
+      "sha256": "97d814126797264e65290eac3284c3dc294524f9fdd06471759600cc827cf657",
+      "span": 27
     },
     "TargetBuffSkill.cs:isToggleStance": {
-      "span": 0
+      "sha256": "c631fee279b3b893ece34b39bac82d6c2a420bcd5dccbb36b81b764982735be6",
+      "span": 2
     },
     "TargetDamageSkill.cs:137-164": {
       "sha256": "9b778d1c04f35ab386280151e9614559caee6bbc8d47cd92055673c2511b6f9b",
@@ -5896,10 +6582,12 @@
       "span": 1
     },
     "TargetDamageSkill.cs:Apply": {
-      "span": 0
+      "sha256": "20e0c3fb99d862e1e6613047733a814bd4da57859d2ac6e1cf066e316ac4cf2f",
+      "span": 4
     },
     "TargetDamageSkill.cs:ApplyDamage": {
-      "span": 0
+      "sha256": "82192ea28acdc57fd684829586a253335082bfa580dc5799b6ed560eee7523df",
+      "span": 206
     },
     "TargetDebuffSkill.cs:114-164": {
       "sha256": "6aadf26f047ea235fbea091bb759d8f3daac2c38b6e7e70f16af278c33846a03",
@@ -5938,10 +6626,12 @@
       "span": 1
     },
     "TargetDebuffSkill.cs:Apply": {
-      "span": 0
+      "sha256": "e4b20da2fcb2d4ec19df6901e024816840c8a3739ed88bd57f73b40ef5af6ed0",
+      "span": 383
     },
     "TargetDebuffSkill.cs:CorrectedTarget": {
-      "span": 0
+      "sha256": "c02a997fab35ff049d70c969b855820ea335c74c4439d0790e299deac013cf5a",
+      "span": 22
     },
     "TargetHealSkill.cs:113-165": {
       "sha256": "356a69a56b30e6aedd1870229225f674ffbbe000035cc08ca54514ca28f8b318",
@@ -5976,19 +6666,24 @@
       "span": 21
     },
     "TargetHealSkill.cs:Apply": {
-      "span": 0
+      "sha256": "7c424c5e33a17229423400e02ca9aa8fa64bc6db1a4a40b902d447c3356d67b5",
+      "span": 269
     },
     "TargetHealSkill.cs:CheckDistance": {
-      "span": 0
+      "sha256": "54c39dda623f84e63c0da25adf0a52cae6fe5768dcd086e6b6a3413b7e4e0ed3",
+      "span": 18
     },
     "TargetHealSkill.cs:CorrectedTarget": {
-      "span": 0
+      "sha256": "a7ceb2eb32ed0021185ab2a1bd294335b7f4f2339f286233bf4a96040fd5c04c",
+      "span": 82
     },
     "TargetHealSkill.cs:GetDirectHealTarget": {
-      "span": 0
+      "sha256": "b9c6e37bd5016c92a33205d77e708b0faf68fa8baf02f608cceb60b827d2f5ff",
+      "span": 12
     },
     "TargetHealSkill.cs:GetHealingAmount": {
-      "span": 0
+      "sha256": "6b1b0a8e3352f2a177dd43bbb1bed59406e03bba7899570049988acc9480f401",
+      "span": 7
     },
     "TargetProjectileSkill.cs:273-311": {
       "sha256": "dd082554a949cfced2f9f823dede53dfcd3be955b822a66c1c3841905e4dd709",
@@ -6035,13 +6730,16 @@
       "span": 19
     },
     "TargetProjectileSkill.cs:Apply": {
-      "span": 0
+      "sha256": "49325a5d5d82c2125bb8cb7350d473d4a3a42e6c0aa3687ec96b5d2127b7b08c",
+      "span": 155
     },
     "TargetProjectileSkill.cs:ConsumeRequiredWeaponsAmmo": {
-      "span": 0
+      "sha256": "7096ba0d62ea10da6d9a14822d7733f75bea13cabfcbb5f5beedc65df7a956fa",
+      "span": 38
     },
     "TargetProjectileSkill.cs:HasRequiredWeaponAndAmmo": {
-      "span": 0
+      "sha256": "431ff2947878729f1cb638c8c96d7290becb59ca8c1a3fe7962ff7f6e508a152",
+      "span": 39
     },
     "Trap.cs:142-146": {
       "sha256": "06944dd070636930ba8d8a50e7f83acbe03419af7a8a6f54dc925163efd1d052",
@@ -6068,10 +6766,12 @@
       "span": 1
     },
     "Trap.cs:OnInteractServer": {
-      "span": 0
+      "sha256": "42dd9fe3ca1cae8909b5ff5ec8bc067b157ca320b269d827b2167902457c88bd",
+      "span": 21
     },
     "TrapDetection.cs:Update": {
-      "span": 0
+      "sha256": "68144a63c5ee0fbd362586e408a62ac6d90581412b7051d2abd3d88fa8258760",
+      "span": 147
     },
     "TravelItem.cs:15-42": {
       "sha256": "233b74d8e727250b9f13fa394cd47092f378d16053c9f3f45cf15ca62cd881fd",
@@ -6090,7 +6790,8 @@
       "span": 6
     },
     "TravelItem.cs:Use": {
-      "span": 0
+      "sha256": "72f52cfa9aa497bebf7d21981e4b8a932e68e49137f0bb5f77db24c60c0bbe6e",
+      "span": 29
     },
     "TreasureLocation.cs:119-131": {
       "sha256": "db253fd0d4810c0dc3de7b2c0c79cf823832605ee2ea8b991c8720e6e022c1d5",
@@ -6121,7 +6822,8 @@
       "span": 4
     },
     "TrialAncientsEvent.cs:MainCoroutineEvent": {
-      "span": 0
+      "sha256": "cfa7b357a68f1b68d5a8d2388944ab2ff9684d1cf5701254f5abb27137990127",
+      "span": 14
     },
     "UIBank.cs:294-307": {
       "sha256": "6f921bebfb7406304a55ae6d7abbc78197069fb0f2bd215f00534d3b9ef0a073",
@@ -6152,50 +6854,60 @@
       "span": 1
     },
     "UIBestiaryDetail.cs:Awake": {
-      "span": 0
+      "sha256": "258610dc7336fe37bb299793586581fc1abc68e307d6172bb84efdf353c2d6bb",
+      "span": 22
     },
     "UIBestiaryDetail.cs:Show": {
-      "span": 0
+      "sha256": "ee281c65b42546300f34dd9d1339104edf04f1965161aa0bcf0c234eb4d2711e",
+      "span": 124
     },
     "UIBestiaryDetail.cs:Update": {
-      "span": 0
+      "sha256": "c01b6eb02fa42f5485dd9e974ed1adc87cc5cae5e7be8ca6400e922ddfe893f0",
+      "span": 77
     },
     "UIBigBackpack.cs:324-336": {
       "sha256": "6b2a53d35fc4b7a4046c2166c374af8b525e074a6abc5757ce78bce18b092ec1",
       "span": 13
     },
     "UIBigBackpack.cs:ShowBigBackpack": {
-      "span": 0
+      "sha256": "4c89e4880536e296168935265b348c0ebd795f383a803e4b033f7479c5a13831",
+      "span": 23
     },
     "UIBuffs.cs:294-319": {
       "sha256": "29c9c8dbcbf841c385dc70beaeb0354e20cf6af900eb7607a5f9ad8d14b1ed38",
       "span": 26
     },
     "UIBuffs.cs:Update": {
-      "span": 0
+      "sha256": "c473de0c85a10902e5937bc12d6f94c08242e0dc214c1eb7560fc380ec1d1efc",
+      "span": 96
     },
     "UICastBarMonster.cs:Update": {
-      "span": 0
+      "sha256": "5afdb04567893ad4c4ac62a60213f41cfd23326db9ee6c18037132acd96c8761",
+      "span": 23
     },
     "UICharacterEditor.cs:573": {
       "sha256": "d7889896c1f9eec4c8d2cbd68c9551ed516501ba6e39fc8b562147ec9711e315",
       "span": 1
     },
     "UICharacterEditor.cs:CacheCharacterCreationControls": {
-      "span": 0
+      "sha256": "82f12d5692eac23f3cb8d361284a27815a348ca262c8ecf0ffc51b89ea25c650",
+      "span": 50
     },
     "UICharacterEditor.cs:CanChooseClass": {
-      "span": 0
+      "sha256": "840ca0be4d90e1fbc14a2433568acf25ea07869da3159367f05724e9156b18e0",
+      "span": 57
     },
     "UICharacterEditor.cs:SelectRace": {
-      "span": 0
+      "sha256": "505b8d6dc162e6b1084ecd1517e71714df4c34baabf4e0bf3cfa368ca1bc568c",
+      "span": 27
     },
     "UICharacterInfo.cs:358-366": {
       "sha256": "8275ccf95eb4dde208a2317d2f743018835456c82f8e13c9456725dc9ca9885e",
       "span": 9
     },
     "UICharacterInfo.cs:Update": {
-      "span": 0
+      "sha256": "7d5d58ce2f9fa6c9477436946adf399c6775598461508bedb7696087a3671ccc",
+      "span": 189
     },
     "UICharacterSelection.cs:156-207": {
       "sha256": "211c23e878f94c2b49d180d15113d45b0b0bac2f6ba1d46ae999f9eae95569f7",
@@ -6250,13 +6962,16 @@
       "span": 17
     },
     "UICraftingStation.cs:Craft": {
-      "span": 0
+      "sha256": "4cc263e3689c32ac09954ff3adb56a6f86fb4fb96958713941f84f9da7badaad",
+      "span": 81
     },
     "UICraftingStation.cs:Update": {
-      "span": 0
+      "sha256": "0640434f04be0d110f87d922f119446510cb9d2a708654fd8fff843962cb8497",
+      "span": 15
     },
     "UIEquipment.cs:Update": {
-      "span": 0
+      "sha256": "42f1fa2973af2647a99b25c8b16c0a73116c8cf2e34bed2adcf9b4043be5114d",
+      "span": 124
     },
     "UIEquipmentMercenary.cs:204-212": {
       "sha256": "3b795f59d75818ad0d14d9e1216c01307764b74a78aa08bbcd422378a90368b5",
@@ -6267,13 +6982,16 @@
       "span": 4
     },
     "UIEquipmentMercenary.cs:CanDisband": {
-      "span": 0
+      "sha256": "d7bf0d9d4dac9ce00b17c217adecbf37840cc7fd436b6f2dea1436114051e847",
+      "span": 8
     },
     "UIEquipmentMercenary.cs:OnConsumeFoodAndPotionsChanged": {
-      "span": 0
+      "sha256": "ed648c6759bbe232343cefe754fd540787874d7b1b8fc6792254d2d085e0f75e",
+      "span": 10
     },
     "UIEquipmentMercenary.cs:Update": {
-      "span": 0
+      "sha256": "8e7db8ac9a4c2bda6dba587340b1f7058da1b86f7a96559609c7e466023cf27c",
+      "span": 243
     },
     "UIFactions.cs:101-106": {
       "sha256": "dbf90307858ba0365dfa74279dd0b6b2ef399d3b596d6a7cc3ac99ede3604995",
@@ -6356,7 +7074,8 @@
       "span": 5
     },
     "UIFactions.cs:adaptTextFaction": {
-      "span": 0
+      "sha256": "04ef7bb14528db379d5502af2ab438a61eae83f4112e07d3f20fd51ad76defe2",
+      "span": 88
     },
     "UIGuildManagement.cs:168-185": {
       "sha256": "f887d1e606f49b1da8d59d0a5d7d09053c54c7fff7535f3835155620e0aa8589",
@@ -6367,19 +7086,24 @@
       "span": 22
     },
     "UIGuildManagement.cs:Refresh": {
-      "span": 0
+      "sha256": "4c6433a84951f84fbb4592b483c77388bc257f18c0b31c3403fb9cc42915085f",
+      "span": 46
     },
     "UIHousing.cs:Start": {
-      "span": 0
+      "sha256": "b168684e09c999394734abd41d2828d44fa46aa724d99186b2c1af18c574f378",
+      "span": 46
     },
     "UIInventoryTravelSlots.cs:Initialize": {
-      "span": 0
+      "sha256": "3a3e6e15a1f42b8c2e205c48376ba9353d0008e29888ef36b264380e613ee93b",
+      "span": 49
     },
     "UIInventoryTravelSlots.cs:OpenHomes": {
-      "span": 0
+      "sha256": "c6d93925b02fe77f7716dad8e43d614d903f7ef1bf9f69b7018d2e56e769237c",
+      "span": 15
     },
     "UIInventoryTravelSlots.cs:Update": {
-      "span": 0
+      "sha256": "d320f960bbbf255f68018150d2ce48b46001d8c3340d45c103267dda44ad2420",
+      "span": 42
     },
     "UIJournal.cs:120-127": {
       "sha256": "055fefedfb3ba091676aa38343d2f8e858c05a910096ebefff7bac7f18009c74",
@@ -6390,7 +7114,8 @@
       "span": 34
     },
     "UIMacroCommandInput.cs:OnUpdateSelected": {
-      "span": 0
+      "sha256": "969dbb38e2fadd712deb58cf69ffa07763c3258f22ffeb4799722f11beb23298",
+      "span": 63
     },
     "UIMap.cs:207-221": {
       "sha256": "ff99da96fb8934676ab009d1df7498cdb19b5d0adb2a134a5a6495a1fd3260da",
@@ -6401,7 +7126,8 @@
       "span": 9
     },
     "UIMap.cs:changeMap": {
-      "span": 0
+      "sha256": "37de0b7471c62aa329a49437128a5380527b880b534148b0af2be98c6235ac00",
+      "span": 71
     },
     "UIMapNotesController.cs:133-145": {
       "sha256": "4f18ccafaf2cd9069ac8510cb5e1d801eb62dd845c71c9e5accceca4da7972ec",
@@ -6456,28 +7182,36 @@
       "span": 3
     },
     "UIMercenaries.cs:ButtonSummonMercenary": {
-      "span": 0
+      "sha256": "dbf543577cc821491e0dc02e7c4b261589fec4a95b3645d6a7a6c27d49c9fcd5",
+      "span": 74
     },
     "UIMercenaries.cs:CalculatePriceMercenaryLevel": {
-      "span": 0
+      "sha256": "79aafadfef13cac02d28743c585e1502528084d392f2600182ac945df2037edd",
+      "span": 8
     },
     "UIMercenaries.cs:OnDeleteClicked": {
-      "span": 0
+      "sha256": "0aeadc18c27f85c05ca5de8ab813fa476557de5cd30bef7bb7b35f3f59094993",
+      "span": 67
     },
     "UIMercenaries.cs:OnRecallClicked": {
-      "span": 0
+      "sha256": "9328ed2de0ea13d64bb9e0b3ec5fb6d1dfd667015ef71dabd1051df027af7f54",
+      "span": 57
     },
     "UIMercenaries.cs:OnRenameClicked": {
-      "span": 0
+      "sha256": "2b720bf6d81db842c063e176f3a7ec9071460bd8e7bac9273fed944d2ded5a84",
+      "span": 32
     },
     "UIMercenaries.cs:OnResurrectClicked": {
-      "span": 0
+      "sha256": "7fae558c6ed616cab462706585052866add8497cf91de8db9bde708bfae1fa21",
+      "span": 36
     },
     "UIMercenaries.cs:ResurrectAll": {
-      "span": 0
+      "sha256": "038c67b67e874972cbf6a72cac583f466cd65e5b5f35e7b4c6a724371e1c44c5",
+      "span": 27
     },
     "UIMercenaries.cs:Update": {
-      "span": 0
+      "sha256": "1e0f96a5b07bb0b3d9dcee03b3d26e0169142269bd6f5d994f44ff4caf0f4487",
+      "span": 31
     },
     "UINpcTrading.cs:1039-1046": {
       "sha256": "24e56e21fddf789f66c37d4edbc80b08b48ab59613d323894dc1cf8ad944e251",
@@ -6516,48 +7250,60 @@
       "span": 10
     },
     "UINpcTrading.cs:CalculatePurchaseItemPrice": {
-      "span": 0
+      "sha256": "164875a119a56d5bee40b674d1d5793ee66f32e033204855312b287a5491ab09",
+      "span": 9
     },
     "UINpcTrading.cs:CalculateSellItemPrice": {
-      "span": 0
+      "sha256": "8b753b48eeccb2a518441bc3ca0a672b3f64b7acbcf88ce68d3b4546a0c37b71",
+      "span": 10
     },
     "UINpcTrading.cs:Update": {
-      "span": 0
+      "sha256": "d41891e5b3e7621d76dec398942735d966a7d58bbfc6354b8b2e6939e2890ad7",
+      "span": 650
     },
     "UIProfessions.cs:Update": {
-      "span": 0
+      "sha256": "1c9c1feffc58ac6fdfd6668cc4db7a018d93754ffb14bb67ed2809485cc9968b",
+      "span": 158
     },
     "UIQuestSlot.cs:Awake": {
-      "span": 0
+      "sha256": "9793c60a220ba59111140503af95e796e135e47cc5bd779af3a0789c327745c2",
+      "span": 11
     },
     "UIQuestTracking.cs:LateUpdate": {
-      "span": 0
+      "sha256": "017c9a45dd497131206ce728a35e4f384f48ca9b8956b33a2d21591a9847b705",
+      "span": 678
     },
     "UIQuestTracking.cs:TurnInLine": {
-      "span": 0
+      "sha256": "fed758a55e9e3be771f3716b8f2142036e7901257bf565477059e2e11effcf92",
+      "span": 5
     },
     "UIQuests.cs:143-159": {
       "sha256": "366afbbac58c54dcd25e9efdf8f1cfbf6453dfe2f6066b19894d86312d717c26",
       "span": 17
     },
     "UIQuests.cs:RefreshQuests": {
-      "span": 0
+      "sha256": "91dc2e44a642e8c947267edd42250dc42b44407c779ac15b09bab386a5083de4",
+      "span": 153
     },
     "UIQuests.cs:Update": {
-      "span": 0
+      "sha256": "75ee4ca3b0d59031579d19423be0dd5d41ef4be7e87bb14a90d77a888fa5b259",
+      "span": 4
     },
     "UIRebirth.cs:Refresh": {
-      "span": 0
+      "sha256": "78f8884ad90d9347364c6df029aab7418aa2a8d7fade021f8307295beb01e2b1",
+      "span": 78
     },
     "UIRespawn.cs:105-151": {
       "sha256": "7706f46b816130694bf6f32b6ff462e0fb0b15a001448be8e0fc0027dd60cc11",
       "span": 47
     },
     "UIRespawn.cs:Respawn": {
-      "span": 0
+      "sha256": "eb37c269da665a14a413511492a7f23457e49d6a56a00a991966512384d0b127",
+      "span": 39
     },
     "UIRespawn.cs:ShowDestinations": {
-      "span": 0
+      "sha256": "662d141dd11c2f1b7da6abb6f92980e513e93da9b557149f64a0305268f63309",
+      "span": 52
     },
     "UIRollForItem.cs:62-69": {
       "sha256": "a576b5fb0ff590c575ac247a0601f4494293955000555df05018b4478357c011",
@@ -6568,95 +7314,124 @@
       "span": 34
     },
     "UISettings.cs:ConfigureCanvasScaling": {
-      "span": 0
+      "sha256": "a21b9f7a1fe51e5cfeb6d5aafb8f7374b2bb8b01b65e89a366967f3934e4ff60",
+      "span": 15
     },
     "UISettings.cs:InitializeFriendlyNpcToggle": {
-      "span": 0
+      "sha256": "9d452c4e1c20f5f3a69ea8e350701d1828bf76f4456d83f075a19551eee1cfe1",
+      "span": 29
     },
     "UISettings.cs:ProtectFriendlyNpcs": {
-      "span": 0
+      "sha256": "b99ed01d035cb56ca319a9ad009501e499b2ff2e95924f0da6bef0134c3110ec",
+      "span": 1
     },
     "UISettings.cs:SetScalingUI": {
-      "span": 0
+      "sha256": "830fee35a73f288ebeb26379261747b2e69a0439584cf8040dc122a65aedb728",
+      "span": 15
     },
     "UISkillbar.cs:ApplySkillbarSlotDragState": {
-      "span": 0
+      "sha256": "7e1a2998998763ee16edb848cddeccc9acd56f93ea8cedef1cac986c6d822a40",
+      "span": 9
     },
     "UISkillbar.cs:Awake": {
-      "span": 0
+      "sha256": "93a887baaab490c2d08fb46f5d80202278efb766a7bb376109d8e0f6b9078350",
+      "span": 48
     },
     "UISkillbar.cs:ExecuteCompanionMacro": {
-      "span": 0
+      "sha256": "dcb2249fdaabb4b9cf196592818c8366a18c74a13acd18e989ccf8927ddf9b10",
+      "span": 58
     },
     "UISkillbar.cs:ExecuteMacroCommand": {
-      "span": 0
+      "sha256": "26054ee0b6a4effc040afafe5e4add80dbef0207ff7d08b312380414e9302ee7",
+      "span": 82
     },
     "UISkillbar.cs:FindMacroItem": {
-      "span": 0
+      "sha256": "aae6eaaaf2a9341bb7ab494443fe54174d36d87bef5193846b36e8e4ad00dd6f",
+      "span": 18
     },
     "UISkillbar.cs:FindMacroSkill": {
-      "span": 0
+      "sha256": "406dad8ca4de1a576ca43ad143b3579f5da7803295bc12b2a7a7baa86428409f",
+      "span": 18
     },
     "UISkillbar.cs:HandleSlotClick": {
-      "span": 0
+      "sha256": "4af6bf9ab6c1a16b3e64ad525c8de7d844a2223200adedc48e26441370024d9d",
+      "span": 25
     },
     "UISkillbar.cs:MacroNameArgument": {
-      "span": 0
+      "sha256": "1a84ee48850ab1fee621147e9123c84cefcfcaff327a22ba744366d13ecfacb0",
+      "span": 8
     },
     "UISkillbar.cs:MainSkillbarDataSlotCount": {
-      "span": 0
+      "sha256": "aad8a4ea82a692a553d22b582eac0ef59dfa2616135748e84aa5e8ea218d1464",
+      "span": 1
     },
     "UISkillbar.cs:OpenMacroMenu": {
-      "span": 0
+      "sha256": "76710de2e516f0c9c663c237ae11d44bd10455306f46ea4d89f4227322ffabed",
+      "span": 16
     },
     "UISkillbar.cs:RefreshSkillbarSlot": {
-      "span": 0
+      "sha256": "f6b511e20361cccbb6733fbb97506f9dbb708fade5525dce89d912cbb65b00fd",
+      "span": 205
     },
     "UISkillbar.cs:TickMacro": {
-      "span": 0
+      "sha256": "e3229285cfe4ba7ebbc313c81ba76d01a20f6f23c7286bc1a69cf6dfc252aedf",
+      "span": 20
     },
     "UISkillbar.cs:TryRunMacro": {
-      "span": 0
+      "sha256": "814f67518fcca72cd087f2a5a58b00dea15bb1c9211ed657afca2d72cb4e0ede",
+      "span": 33
     },
     "UISkillbar.cs:UseEntry": {
-      "span": 0
+      "sha256": "89781a0818b43ae3bf0ac6c78cbc188d725151126222595ec97544740edd1fff",
+      "span": 62
     },
     "UISkillbarMacros.cs:AcceptCompletion": {
-      "span": 0
+      "sha256": "859b98af2ad449a5152fbf879911257af656e063d1bb39981f16dbed687911f2",
+      "span": 16
     },
     "UISkillbarMacros.cs:Build": {
-      "span": 0
+      "sha256": "2d191f565479be348c0869302cfce6094154230e715d2e4e5689a99650149c6f",
+      "span": 103
     },
     "UISkillbarMacros.cs:BuildIconSelector": {
-      "span": 0
+      "sha256": "10983a1a17a395af6b942463ad6303ffd8b82fcff7590b714dd472ba904d0cde",
+      "span": 24
     },
     "UISkillbarMacros.cs:Delete": {
-      "span": 0
+      "sha256": "ab37e44288a2752ef274089cc47a7af52012ce5c691473dcb78ef35182e72189",
+      "span": 10
     },
     "UISkillbarMacros.cs:MoveCompletion": {
-      "span": 0
+      "sha256": "0f8c5166ca5db99a25980797a05199922a30d39fcf490eed2a304dac77f6f9b9",
+      "span": 26
     },
     "UISkillbarMacros.cs:Open": {
-      "span": 0
+      "sha256": "1c42fa0ab46b08b2aecd14a7bb34f01c3efef606f277459793deeba5b9cf86f1",
+      "span": 38
     },
     "UISkillbarMacros.cs:OpenEditor": {
-      "span": 0
+      "sha256": "cd4ddc7f40bc9c58b9b644777204aad0d0161bfaaf1f589beab26ec04f6ecfa7",
+      "span": 26
     },
     "UISkillbarMacros.cs:RefreshCompletions": {
-      "span": 0
+      "sha256": "57f2874a1ce7038766d36b9768031fb1b5f46fcf8639024b30bd28d6d85ea0f3",
+      "span": 101
     },
     "UISkillbarMacros.cs:Save": {
-      "span": 0
+      "sha256": "4e02b40df37e4be57fe8974b8f5274c7d6b4bd0a08d7d1d46a48acb567a69afd",
+      "span": 33
     },
     "UISkillbarSlot.cs:OnPointerClick": {
-      "span": 0
+      "sha256": "c5bf7e5dd1d624132a924a909054b5cbfb365c6de82a4c3f4aa95df37ef63dbb",
+      "span": 8
     },
     "UISkills.cs:335-366": {
       "sha256": "0e3af4d4c89827c6baaa34f4097302c55ca53ee1cdb6f6861e7a4fd2bdaca771",
       "span": 32
     },
     "UISkills.cs:DualSpecButton2": {
-      "span": 0
+      "sha256": "ac62fb7b64281fdf3a696fa149ae0d209ad53299f447484f828d80ff91844e6a",
+      "span": 41
     },
     "UITarget.cs:357-361": {
       "sha256": "4f3bdcdda7bdf5d30dd25f649d3fc157563e33183cec3ee1fab9ebf25b731cd0",
@@ -6667,10 +7442,12 @@
       "span": 26
     },
     "UITarget.cs:RefreshTargetBuffs": {
-      "span": 0
+      "sha256": "b7d05a4563de244e62dc059760da2752f52fb2d7332edd975c7a21c6930d3f0d",
+      "span": 44
     },
     "UIUtils.cs:FormatBuffTimeRemaining": {
-      "span": 0
+      "sha256": "2be062c522535e72b6b4fefb8514140fef6edcbecf7a4e2a35004ee52da7d88c",
+      "span": 16
     },
     "UIWardrobe.cs:146-180": {
       "sha256": "fad090836f00a884b2359cfbb363b75708a5b54f47f8b0cfb558e255e3bf4e77",
@@ -6701,7 +7478,8 @@
       "span": 1
     },
     "UsableItem.cs:Use": {
-      "span": 0
+      "sha256": "2f9d0b9ee41ad41c50d0508c9eb7bc91ffcedd46885915520eec9fa755e71cc0",
+      "span": 8
     },
     "Utils.cs:423-451": {
       "sha256": "cdfe7bd930e2b0fcc479824501b17bdbcebe4ae8545c8b706991fdaa2c15fcba",
@@ -6740,136 +7518,180 @@
       "span": 17
     },
     "Utils.cs:GetDailyAdventurerQuest": {
-      "span": 0
+      "sha256": "f2494aeaf51b37b39ac99dd3b301e0ed4897bc07affe07b008705566566a2afb",
+      "span": 14
     },
     "Utils.cs:GetFactionRankName": {
-      "span": 0
+      "sha256": "777cecb9d29064ef61cf18b5298e6258ceaec49bb4af7721b2725581596e09e8",
+      "span": 36
     },
     "Utils.cs:GetRandomChar": {
-      "span": 0
+      "sha256": "c7a15ae8f4b6a0fdabdedd9e1038daeb1b7d6aaaf37293991bf3a85014e1f70c",
+      "span": 81
     },
     "Utils.cs:GetSuccessProbAlchemy": {
-      "span": 0
+      "sha256": "4180c30f5286cec8f1e865f32bb3a4bee5334af201f3c8e9cb91ff06dc458e5d",
+      "span": 11
     },
     "Utils.cs:GetSuccessProbFishing": {
-      "span": 0
+      "sha256": "58d80bfd4776ca352a782a737792985b593fe24e18ca9cdc53a813625a193e68",
+      "span": 11
     },
     "Utils.cs:GetSuccessProbHerbalism": {
-      "span": 0
+      "sha256": "b4b954b712310165381d2cca8fda20c783707470b61365bc084205548c97b342",
+      "span": 11
     },
     "Utils.cs:GetSuccessProbMining": {
-      "span": 0
+      "sha256": "7c7508c14702deb5160080fc59e75f61f5711e3a36787c572167080ba97e7ba6",
+      "span": 12
     },
     "Utils.cs:defensiveEquipment": {
-      "span": 0
+      "sha256": "4e9e90c231ce7a3c7a71c97766f02e3e2436a34b62e600a07ed9944803f34b15",
+      "span": 11
     },
     "Utils.cs:getPriceResetSkillsAttributes": {
-      "span": 0
+      "sha256": "aede1b32af6cdbeb6e8b972509f0ca39f18e3564d4f3c73f88129055b6959ea7",
+      "span": 20
     },
     "Utils.cs:getPrimalEssenceAmount": {
-      "span": 0
+      "sha256": "4e6c1725dc7a218d4a3cd25932a04e24256b19d5c8c82bf9d6aad26a4931dfb2",
+      "span": 4
     },
     "Utils.cs:priceResetVeteranSkills": {
-      "span": 0
+      "sha256": "1f395dbeb8c21af8091f9eb6b89644e4862aa82e2eb8afdf7bf10cbe12661620",
+      "span": 1
     },
     "Utils.cs:worldBosses": {
-      "span": 0
+      "sha256": "9fb354ceb40dec8abb76c7f54b1bcc76b74686cf136bace8c231d74eacb2b3ee",
+      "span": 1
     },
     "VirtueCombat.cs:ApplyValor": {
-      "span": 0
+      "sha256": "c4a4a0417a87f21173da4e2b692087529fa92a89cdd225ef323e46ae94e2d4b7",
+      "span": 13
     },
     "VirtueCombat.cs:Assistance": {
-      "span": 0
+      "sha256": "99b589c6de7352482a6dbb3974876d002a214c7b0903367399f3e44bdef1c1ba",
+      "span": 8
     },
     "VirtueCombat.cs:BuffApplied": {
-      "span": 0
+      "sha256": "7f2962eafd86560f5bfd45059eb6c7cf0e1b258d173239623e6451a697a6cc25",
+      "span": 20
     },
     "VirtueCombat.cs:CancelHonor": {
-      "span": 0
+      "sha256": "29a7f46ac571db042111cb295cc5c9d601bc936b2d260bff2c2627d9b87346d6",
+      "span": 18
     },
     "VirtueCombat.cs:ClearFinishedHonorFight": {
-      "span": 0
+      "sha256": "467a5d938a2785de47064255d4cccdf7a3c70e7c9f79230a749fa64b48e6e95e",
+      "span": 20
     },
     "VirtueCombat.cs:HostileAction": {
-      "span": 0
+      "sha256": "31cb8f603f44f4ed43086f647f104f052f0f5c940a8edb8e772dc0ec52b88ac5",
+      "span": 53
     },
     "VirtueCombat.cs:IsHumilitySolo": {
-      "span": 0
+      "sha256": "2af4ccfee70867e171ba7835d9c6e297abae13dc802db5b7aa8d51abca930137",
+      "span": 13
     },
     "VirtueCombat.cs:MonsterHit": {
-      "span": 0
+      "sha256": "1fe0862d71994f4f745411bb1253d826ea255ea4446fc7e8c73268711a294469",
+      "span": 58
     },
     "VirtueCombat.cs:OnDeath": {
-      "span": 0
+      "sha256": "e524bd65bf8027e279caaa8efdb125d233ba2f3d1e6bff780ad4f559ade36e5e",
+      "span": 31
     },
     "VirtueCombat.cs:OnNaturalFlee": {
-      "span": 0
+      "sha256": "39356f3a8070ffefe980dcd29c561152a94d19a0b026d1437d89852034ca6dfa",
+      "span": 16
     },
     "VirtueCombat.cs:ReceivedHealing": {
-      "span": 0
+      "sha256": "8f0a50234cbb5105030de56afd210258dd0729da82e2084170db1a1e218c450f",
+      "span": 8
     },
     "VirtueCombat.cs:ResolveMercy": {
-      "span": 0
+      "sha256": "0475150dbecafb18b2d41983a68fc6f8560ff3a8e6957d4f978fbb4bd3538975",
+      "span": 10
     },
     "VirtueCombat.cs:Tick": {
-      "span": 0
+      "sha256": "7a779cf146e57c42b1322a71882fc76f4c38265079124a85a55056033842bc91",
+      "span": 47
     },
     "VirtueEncounters.cs:Cleanup": {
-      "span": 0
+      "sha256": "3cf5130c6c96bd32ece35559f7c01d35b0026a01dd6ad30fad283c292c01b5a0",
+      "span": 15
     },
     "VirtueEncounters.cs:ClearHonestySearch": {
-      "span": 0
+      "sha256": "8280ffb14fa27a429682b738027652d0376b26047e8bfbf3b77e52aec09fd326",
+      "span": 10
     },
     "VirtueEncounters.cs:CreateHonestySearch": {
-      "span": 0
+      "sha256": "8dfd93fd71a4ea4d9ae2aded54f347531d9dcc472953fb6b7052268024582c31",
+      "span": 69
     },
     "VirtueEncounters.cs:EscortPoints": {
-      "span": 0
+      "sha256": "1f1ebe5ac1f96e0bb6d4e939af740cae510a2c75c02f20f7efdf33176a38306d",
+      "span": 1
     },
     "VirtueEncounters.cs:HonestySpawnChance": {
-      "span": 0
+      "sha256": "3b9aa44ffe059450a93056aee009d13b555d297188e522ce4fccb03972cf0655",
+      "span": 1
     },
     "VirtueEncounters.cs:IsWorldPortalTrip": {
-      "span": 0
+      "sha256": "26a153a55bb279424e12c99faf5b1bac9dfaeb437fbc35d7cb2c25deefa5a0c5",
+      "span": 33
     },
     "VirtueEncounters.cs:MaximumUncollectedBelongings": {
-      "span": 0
+      "sha256": "8577dfbfab049f84cba2292ffa5fb4d15c3d201dce0edb25a93df9720906dfa8",
+      "span": 1
     },
     "VirtueEncounters.cs:ReturnPoints": {
-      "span": 0
+      "sha256": "89fbfc5d5e6273d6d4111906ad0c465ced27760d333dac2a426dc0026e6f2d41",
+      "span": 1
     },
     "VirtueEncounters.cs:TryClaimEscort": {
-      "span": 0
+      "sha256": "428e1477a38356c4b6652e752f431620b87f1ccbd5486f8c2bd8bd4a439c1b3d",
+      "span": 18
     },
     "VirtueEncounters.cs:TryEnterHonestyZone": {
-      "span": 0
+      "sha256": "3898c7f562cd452309482f91e0c5bb9a851fc3074ba547d106e4fb93bcc140a0",
+      "span": 8
     },
     "VirtueEncounters.cs:TryEscortPosition": {
-      "span": 0
+      "sha256": "98a6e436070e602286c553bc2135431b7b263fde0df1dfbb9076bfc381744a38",
+      "span": 13
     },
     "VirtueEncounters.cs:TrySpawnEscort": {
-      "span": 0
+      "sha256": "352466a8e63943e0fd18fa67c22b75b29cc12606dcdd20dad37761f22f942fb4",
+      "span": 27
     },
     "VirtueEscort.cs:OnInteractServer": {
-      "span": 0
+      "sha256": "2e7bbcd7afc0d65169af4a7d32132c6d05fd06bf6be7ef7639555cc4d40fbb5a",
+      "span": 19
     },
     "VirtueEscort.cs:ServerTick": {
-      "span": 0
+      "sha256": "2c0af833875d38def51fd0d84201bde4bd92f7de70063e3a32cbd7b68bc985eb",
+      "span": 101
     },
     "VirtueEscortStats.cs:TryForDungeon": {
-      "span": 0
+      "sha256": "9ed78cbd0060b698b276dffe719b22fa6797bc84eed5bd6a85a60f387986a2b5",
+      "span": 47
     },
     "VirtueLostPlacement.cs:HasEntrancePath": {
-      "span": 0
+      "sha256": "38265d7bc9effc507c5ebc9b0367dc5a40c42f4b77ffd639be22b3c955655a22",
+      "span": 40
     },
     "VirtuePersistence.cs:MigrateAccount": {
-      "span": 0
+      "sha256": "682907668770cfebb737a2543c14326d3f0465ae07e9386241f66398c98d70f3",
+      "span": 22
     },
     "VirtuePersistence.cs:Read": {
-      "span": 0
+      "sha256": "3d61aa5c93425e5af3e621323fad332833fff98bcfd30c26312f351014a992b4",
+      "span": 7
     },
     "VirtuePersistence.cs:Save": {
-      "span": 0
+      "sha256": "0333e93a7a807e99ab9dd19a980645590760ae1b94d70d7bd6aab08f07872e59",
+      "span": 20
     },
     "VirtueRules.cs:151-172": {
       "sha256": "324cdb3e014ab7010a7aa3b56ae4b41b76f258a6bdd6d9c158289eedf03e93c9",
@@ -6880,49 +7702,64 @@
       "span": 1
     },
     "VirtueRules.cs:BlessingDuration": {
-      "span": 0
+      "sha256": "93142d634ac9ea841735c53155a28397210a5ce3fe3e7d1ba2e124e4f6a89945",
+      "span": 8
     },
     "VirtueRules.cs:CombatPoints": {
-      "span": 0
+      "sha256": "252c692d528233199e9f040645015d2795359d46c9c58287c270e7033e053d6c",
+      "span": 4
     },
     "VirtueRules.cs:GetBlessingRank": {
-      "span": 0
+      "sha256": "4492a285d6516a9195422a8a9bbb61a80369c69f011090b4c8abe88ebe81367a",
+      "span": 23
     },
     "VirtueRules.cs:GoldPerPoint": {
-      "span": 0
+      "sha256": "f06b18b1b5d53c4d72f4f5be294ea18c61e2f399cb9c7794365cbd763cb1b250",
+      "span": 1
     },
     "VirtueRules.cs:HonestyDamageOverTimeReduction": {
-      "span": 0
+      "sha256": "324cdb3e014ab7010a7aa3b56ae4b41b76f258a6bdd6d9c158289eedf03e93c9",
+      "span": 22
     },
     "VirtueRules.cs:HonorPoints": {
-      "span": 0
+      "sha256": "7c6ed2c1d7edb58ed0e4f7346c86f6d042a6bb8005979d4961971eeaf9012873",
+      "span": 9
     },
     "VirtueRules.cs:HumilityMultiplier": {
-      "span": 0
+      "sha256": "fedd0571d32f57108715f9506c851bcab3eea08d7e0cbfc1f48a20ed0d7a3ae7",
+      "span": 4
     },
     "VirtueRules.cs:IsEligibleMonster": {
-      "span": 0
+      "sha256": "a2fa453304302e7e874cbc4508d1c1c68dcd7ac31babc38435e3cd25aa526ecf",
+      "span": 8
     },
     "VirtueRules.cs:IsOrdinaryVirtueMonster": {
-      "span": 0
+      "sha256": "60e8ae6928c6a02032aae4bd70e6c529e011a337ea2d551a00c04f1ee1151304",
+      "span": 8
     },
     "VirtueRules.cs:MaxRank": {
-      "span": 0
+      "sha256": "3d88b58825a8158e54fa40227eb0170d9e811e3a68c524672f4fd7fadb9bcd70",
+      "span": 1
     },
     "VirtueRules.cs:SacrificeItemLevel": {
-      "span": 0
+      "sha256": "0a3bace3bebb7b2ea5611c8b47cc89f0781cbdc6dd33f6b65d41a234b1c452a1",
+      "span": 9
     },
     "VirtueRules.cs:SacrificeItemLevelPerPoint": {
-      "span": 0
+      "sha256": "8b50e5d0b6fbe63d4e37c05c4f5d911f39f2945d8c8974dbd9ba997687b79ef6",
+      "span": 1
     },
     "VirtueRules.cs:SacrificeOfferingPoints": {
-      "span": 0
+      "sha256": "a44469808808c2e21bb882b9fd1ec5a9806e86d5048591b25020979c2172020e",
+      "span": 10
     },
     "VirtueRules.cs:Thresholds": {
-      "span": 0
+      "sha256": "6e22521ca6393510c3983d793496c370501c6ad6c3b7831f06c0f94571cfe7e8",
+      "span": 1
     },
     "VirtueText.cs:Entries": {
-      "span": 0
+      "sha256": "6513f9206440c09561f272062fa26a32da7098945ba3c6bc88137c0c0563e4ec",
+      "span": 1
     },
     "WallTrap.cs:24-31": {
       "sha256": "33efcb89833e7eee3fccaad700040272f16dcbd5f700eff9909993ff7d4639cb",
@@ -6937,13 +7774,16 @@
       "span": 1
     },
     "WeaponItem.cs:ToolTipWeapon": {
-      "span": 0
+      "sha256": "661d0a9bbd36a931cb002d9848e53997c5ba8a1ea86f9b1e8ee1c0a82b62c1d7",
+      "span": 9
     },
     "WeaponItem.cs:procOnDirectHeal": {
-      "span": 0
+      "sha256": "12661fa55c1203dc9a1eeacc8af81bb9776ca82fb78147f7fe5b9609c94f0f39",
+      "span": 2
     },
     "WeaponItem.cs:procOnSpellCast": {
-      "span": 0
+      "sha256": "93f7de8f72ad484d84f078a6d39320903d9770a2e02af353942627dbac60ebd6",
+      "span": 2
     },
     "WeatherType.cs:1-10": {
       "sha256": "7dfb3bebad963bc66165ac25bf20241e3b4b8ad7aaeefe1901f0688e5ef9c2e4",
@@ -6970,35 +7810,44 @@
       "span": 9
     },
     "Wisdom.cs:DefenseBuffBonus": {
-      "span": 0
+      "sha256": "cabb28e42ccd2144b65f1d4e7b4071294158293ce34d7a687ac6e394e7403b02",
+      "span": 4
     },
     "Wisdom.cs:GetHealBonus": {
-      "span": 0
+      "sha256": "08c436bc552fdce3b6adacefbdd9f9c8e71780d5da6b538b64fcbd7b2cb8529d",
+      "span": 8
     },
     "Wisdom.cs:GetHealingPerSecondBuffBonus": {
-      "span": 0
+      "sha256": "fe3420082d7e918bec017993baa1016cf49530a7150119e04d104de55be1f029",
+      "span": 18
     },
     "Wisdom.cs:MaxHealthBuffBonus": {
-      "span": 0
+      "sha256": "4261762004d03f4f5d651caa687d596c2e3f6e9b659f6235258f3500f6d64559",
+      "span": 8
     },
     "WorldChestSupplies.cs:Pick": {
-      "span": 0
+      "sha256": "5f548461392bd39e5fed65ee1be9e58fe5bc8f9808a73dba989a7b72dc8ccd9e",
+      "span": 30
     },
     "WorldChestSupplies.cs:Roll": {
-      "span": 0
+      "sha256": "432086038edf56462f49b89b2532689fabdc262ffbecb2536d4bbbfda8c1a80f",
+      "span": 24
     },
     "ZoneInfo.cs:189-205": {
       "sha256": "a603e5bc17255aa41bc285081328b92a1d3ad779d2a96a00e2bf86d5896f3fca",
       "span": 17
     },
     "ZoneInfo.cs:CanReviveAtEntrance": {
-      "span": 0
+      "sha256": "90de8e8c1e9fe248e5376b550e346afe4f611f81793463138afb3423300a6769",
+      "span": 8
     },
     "ZoneInfo.cs:GetEvacuateIdZone": {
-      "span": 0
+      "sha256": "2eca238521290578a7a4f72de43ef16bfd90a34f3c2bcfbdb99ea35fe69920c1",
+      "span": 41
     },
     "ZoneInfo.cs:TryDungeonRespawn": {
-      "span": 0
+      "sha256": "f4331b585a43501595deeb7e38e736c55e3747cdb7f19cf33bf1c28f6fac5c97",
+      "span": 39
     },
     "ZoneTrigger.cs:122-125": {
       "sha256": "daf8d523e3116b59a1279f9a3da319bc772a81b685d2eab61f43995b43c49d7f",
@@ -7029,13 +7878,16 @@
       "span": 8
     },
     "ZoneTrigger.cs:ActiveEnviromentHazard": {
-      "span": 0
+      "sha256": "43ece328faab49e8eb2764d43a0cc47ac28ca6c99f52f3f95dee230ce2f3f474",
+      "span": 29
     },
     "ZoneTrigger.cs:NewZoneDiscovered": {
-      "span": 0
+      "sha256": "20d8c9b5f8ecb128a0f15748ae9506cb708fc6c15ea2d94d13296fc85897d1b0",
+      "span": 56
     },
     "ZoneTrigger.cs:OnTriggerEnter2D": {
-      "span": 0
+      "sha256": "038d19d79b77e37b9b6f06e80579f70963a75d179c25c1da6a50434c0cb859a5",
+      "span": 41
     },
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:17-20": {
       "sha256": "2fad3cfa84fd4ec7390a42a05541fe2c4c7481d21e32a329f09577579a7c2159",
@@ -7046,13 +7898,16 @@
       "span": 14
     },
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier": {
-      "span": 0
+      "sha256": "78f4c0364e422cbf3a1b84a49f06f2e1ba25970ca5328d1ad489e50575fd5c73",
+      "span": 5
     },
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetDiscountPurchaseBonus": {
-      "span": 0
+      "sha256": "2fad3cfa84fd4ec7390a42a05541fe2c4c7481d21e32a329f09577579a7c2159",
+      "span": 4
     },
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetIncreaseSellBonus": {
-      "span": 0
+      "sha256": "1d5f5fb707c2e236a93240f4927ba39db4f7255357a941b3be9c32358a6319fa",
+      "span": 4
     },
     "uMMORPG.Scripts.ScriptableItems/MergeItem.cs:15-48": {
       "sha256": "7c6b83cd92a51305c5555c1a2e39f5b071d6cb21e2d51b7846c44499397bdaa5",

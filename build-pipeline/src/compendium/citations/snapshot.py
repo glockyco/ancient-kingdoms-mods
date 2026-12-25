@@ -13,6 +13,8 @@ _DECLARATION_RE = re.compile(
     r"\b(?:class|struct|interface|enum|get|set)\b|\w+\s*\([^;]*\)\s*$|=>"
 )
 
+_TYPE_RE = re.compile(r"\b(?:class|struct|interface|enum|record)\s+\w")
+
 
 def _indent_width(line: str) -> int:
     """Indentation depth of a line, counting a tab as one level."""
@@ -57,12 +59,96 @@ def is_substantive(lines: Sequence[str]) -> bool:
     return any(any(char.isalnum() or char == "_" for char in line) for line in lines)
 
 
+@dataclass(frozen=True)
+class _Declaration:
+    """One type or member declaration, as a half-open range of line indexes."""
+
+    header: str
+    is_type: bool
+    start: int
+    end: int
+
+    def names(self, symbol: str) -> bool:
+        """Whether this declares `symbol`, rather than using it in its header."""
+        name = re.escape(symbol)
+        if self.is_type:
+            return (
+                re.search(
+                    rf"\b(?:class|struct|interface|enum|record)\s+{name}\b", self.header
+                )
+                is not None
+            )
+        match = re.search(
+            rf"(?<![\w.]){name}\b(?:<[^>]*>)?\s*(?:[(={{;,]|$)", self.header
+        )
+        if match is None:
+            return False
+        before = self.header[: match.start()]
+        # A name after the parameter list or the initializer belongs to another member.
+        return "(" not in before and "=" not in before
+
+
+def _declaration_end(lines: Sequence[str], start: int) -> int:
+    """Return the index after a declaration that starts on `lines[start]`.
+
+    ILSpy puts each brace on its own line at the indentation of the declaration.
+    """
+    indent = _indent_width(lines[start])
+    index = start + 1
+    while index < len(lines) and lines[index].strip():
+        width = _indent_width(lines[index])
+        if width == indent and lines[index].strip() == "{":
+            index += 1
+            while index < len(lines) and not (
+                _indent_width(lines[index]) == indent
+                and lines[index].lstrip().startswith("}")
+            ):
+                index += 1
+            return min(index + 1, len(lines))
+        if width <= indent:
+            break
+        index += 1
+    return index
+
+
+def _declarations(lines: Sequence[str]) -> list[_Declaration]:
+    """List every type and member declaration, leaving out locals and statements."""
+    found: list[_Declaration] = []
+    # Indentation of each enclosing header, and whether it opens a type.
+    enclosing: list[tuple[int, bool]] = []
+    for index, line in enumerate(lines):
+        header = line.strip()
+        if not header or header.startswith(("{", "}", "[", "//")):
+            continue
+        indent = _indent_width(line)
+        while enclosing and enclosing[-1][0] >= indent:
+            enclosing.pop()
+        in_type = not enclosing or enclosing[-1][1]
+        is_type = in_type and not header.endswith(";") and bool(_TYPE_RE.search(header))
+        enclosing.append((indent, is_type))
+        if not in_type:
+            continue
+        start = index
+        # Attributes such as [Command] change what a member does.
+        while (
+            start
+            and lines[start - 1].lstrip().startswith("[")
+            and _indent_width(lines[start - 1]) == indent
+        ):
+            start -= 1
+        found.append(
+            _Declaration(header, is_type, start, _declaration_end(lines, index))
+        )
+    return found
+
+
 class Snapshot:
     """A local server-scripts directory."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
         self._basename_index: dict[str, list[str]] | None = None
+        self._declaration_index: dict[str, tuple[list[str], list[_Declaration]]] = {}
 
     @property
     def identity(self) -> SnapshotIdentity:
@@ -163,10 +249,34 @@ class Snapshot:
         """Hash a region using the snapshot's normalization rule."""
         return digest(lines)
 
-    def contains_symbol(self, rel: str, symbol: str) -> bool:
-        """Whether an identifier appears as a whole word in a script."""
-        text = (self.root / rel).read_text(encoding="utf-8")
-        return re.search(rf"\b{re.escape(symbol)}\b", text) is not None
+    def member(self, rel: str, symbol: str) -> list[str]:
+        """Return the code of every declaration of a type or member.
+
+        Overloads and accessor pairs share a name, so all of them are returned.
+        A name that is only a quoted key, such as an entry of a text table, returns
+        the entry it opens. An unknown name returns nothing.
+        """
+        if rel not in self._declaration_index:
+            lines = (self.root / rel).read_text(encoding="utf-8").splitlines()
+            self._declaration_index[rel] = (lines, _declarations(lines))
+        lines, declarations = self._declaration_index[rel]
+        region = [
+            line
+            for declaration in declarations
+            if declaration.names(symbol)
+            for line in lines[declaration.start : declaration.end]
+        ]
+        if region:
+            return region
+        for index, line in enumerate(lines):
+            if not line.lstrip().startswith(f'"{symbol}"'):
+                continue
+            indent = _indent_width(line)
+            end = index + 1
+            while end < len(lines) and _indent_width(lines[end]) >= indent:
+                end += 1
+            region.extend(lines[index:end])
+        return region
 
     def locate(self, rel: str, sha: str, span: int) -> list[int]:
         """Find all 1-based window starts matching a region digest."""

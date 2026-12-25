@@ -322,7 +322,7 @@ export const FAQ: readonly FaqTopic[] = [
         terms: "mold craft armor blazebound draconium combine",
       },
       {
-        // Source: server-scripts/UICraftingStation.cs:Update; PlayerNpcTrading.cs — attaching happens at a station, one augment per piece, and a merchant removes it for gold.
+        // Source: server-scripts/UICraftingStation.cs:Update; PlayerNpcTrading.cs:UserCode_CmdRemoveAugment__String__Int32__Int32__Boolean — attaching happens at a station, one augment per piece, and a merchant removes it for gold.
         id: "augments",
         image: "item/amethyst_of_warding/icon",
         question: "How do augments work?",
@@ -372,7 +372,7 @@ export const FAQ: readonly FaqTopic[] = [
         terms: "respec refund stat points veteran points talent",
       },
       {
-        // Source: server-scripts/Player.cs:OnDeath,UpdateServer_DEAD; PlayerDead.cs — death costs a tenth of the current level's experience and one durability per worn item, and remains return half the experience.
+        // Source: server-scripts/Player.cs:OnDeath,UpdateServer_DEAD,UserCode_CmdGetExpFromRemains; PlayerDead.cs:OnInteract — death costs a tenth of the current level's experience and one durability per worn item, and remains return half the experience.
         id: "death",
         image: "skill/resurrection_effects/icon",
         question: "What do I lose when I die?",
@@ -383,7 +383,7 @@ export const FAQ: readonly FaqTopic[] = [
       },
       {
         // Source: server-scripts/GameManager.cs:Awake — the save is game.dat in the data folder. The Steam client's file list for the game holds only this file.
-        // Source: server-scripts/FogOfWarManager.cs — the explored map is a file of its own per character.
+        // Source: server-scripts/FogOfWarManager.cs:SaveFogOfWar — the explored map is a file of its own per character.
         id: "save-files",
         image: "item/the_tome_of_winterforge/icon",
         question: "Where are my characters saved?",

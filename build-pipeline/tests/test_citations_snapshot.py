@@ -74,12 +74,77 @@ class SnapshotTests(unittest.TestCase):
             self.assertIsNone(snapshot.identity.game_version)
             self.assertEqual(snapshot.region("Player.cs", "100-110"), [])
 
-    def test_symbol_presence_is_checked_as_a_whole_word(self):
+    def make_declarations(self, directory: str) -> Snapshot:
+        root = Path(directory) / "server-scripts"
+        root.mkdir()
+        (root / "Combat.cs").write_text(
+            """public class Combat : MonoBehaviour
+{
+\tpublic int damage = 5;
+
+\tpublic float Bonus => Scale(damage);
+
+\tpublic int Rage
+\t{
+\t\tget
+\t\t{
+\t\t\treturn damage;
+\t\t}
+\t}
+
+\t[Command]
+\tpublic void Hit(int amount)
+\t{
+\t\tint Local = amount;
+\t\tHit(Local, 1);
+\t}
+
+\tpublic void Hit(int amount, int rank)
+\t{
+\t\tdamage = amount * rank;
+\t}
+
+\tprivate static readonly string[] text = new string[2]
+\t{
+\t\t"loot",
+\t\t"Search the chamber"
+\t};
+}
+""",
+            encoding="utf-8",
+        )
+        return Snapshot(root)
+
+    def test_member_returns_every_declaration_and_no_uses(self):
         with tempfile.TemporaryDirectory() as directory:
-            snapshot = Snapshot(self.make_snapshot(directory))
-            self.assertTrue(snapshot.contains_symbol("Player.cs", "Method"))
-            self.assertFalse(snapshot.contains_symbol("Player.cs", "Metho"))
-            self.assertFalse(snapshot.contains_symbol("Player.cs", "NoSuchMember"))
+            snapshot = self.make_declarations(directory)
+            self.assertEqual(
+                snapshot.member("Combat.cs", "damage"), ["\tpublic int damage = 5;"]
+            )
+            self.assertEqual(
+                snapshot.member("Combat.cs", "Bonus"),
+                ["\tpublic float Bonus => Scale(damage);"],
+            )
+            self.assertEqual(len(snapshot.member("Combat.cs", "Rage")), 7)
+            hits = snapshot.member("Combat.cs", "Hit")
+            self.assertEqual(hits[0], "\t[Command]")
+            self.assertEqual(len(hits), 10)
+            self.assertIn("\t\tdamage = amount * rank;", hits)
+            self.assertEqual(snapshot.member("Combat.cs", "text")[-1], "\t};")
+
+    def test_names_without_a_declaration_return_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = self.make_declarations(directory)
+            for name in ("Hi", "Local", "Scale", "amount", "NoSuchMember"):
+                self.assertEqual(snapshot.member("Combat.cs", name), [], name)
+
+    def test_quoted_key_returns_its_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = self.make_declarations(directory)
+            self.assertEqual(
+                snapshot.member("Combat.cs", "loot"),
+                ['\t\t"loot",', '\t\t"Search the chamber"'],
+            )
 
     def test_substantive_detection(self):
         self.assertFalse(is_substantive(["", "  }", "{"]))

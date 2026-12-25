@@ -347,7 +347,7 @@ CREATE INDEX idx_houses_price ON houses(base_price);
 -- placed piece does, and is NULL for decoration. A bed's row names the buff
 -- resting in it grants.
 -- Source: server-scripts/HousingManager.cs:strucItems; Structure.cs:isBed,isWardrobe;
--- Bookcase.cs; ChestHouse.cs; Player.cs:AddSleepBuff.
+-- Bookcase.cs:Bookcase; ChestHouse.cs:ChestHouse; Player.cs:AddSleepBuff.
 CREATE TABLE house_furniture (
     item_id TEXT PRIMARY KEY REFERENCES items(id) DEFERRABLE INITIALLY DEFERRED,
     ordinal INTEGER NOT NULL UNIQUE,

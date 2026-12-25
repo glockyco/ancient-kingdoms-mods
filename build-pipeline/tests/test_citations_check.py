@@ -6,7 +6,9 @@ from unittest.mock import patch
 from compendium.citations import LockEntry, Reference, Snapshot, digest
 from compendium.citations.lockfile import Lockfile
 from compendium.commands.citations import (
+    FAILING_STATUSES,
     Target,
+    _classify,
     _compare,
     _fix,
     _shift,
@@ -99,6 +101,26 @@ class CompareTests(unittest.TestCase):
             target.span = 1
             _compare(snapshot, target, LockEntry(digest(["beta"]), 1, None))
             self.assertEqual(target.status, "changed")
+
+    def test_rewritten_member_is_changed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = self.build(
+                directory, "public class Player\n{\n\tpublic int level = 60;\n}\n"
+            )
+            target = make_target("Player.cs", "level")
+            _classify(snapshot, target)
+            before = LockEntry(digest(["\tpublic int level = 50;"]), 1, None)
+            _compare(snapshot, target, before)
+            self.assertEqual(target.status, "changed")
+
+    def test_comment_that_names_only_a_file_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = self.build(directory, "public class Player\n{\n}\n")
+            target = make_target("Player.cs", "level")
+            target.locator = None
+            _classify(snapshot, target)
+            _compare(snapshot, target, LockEntry())
+            self.assertIn(target.status, FAILING_STATUSES)
 
     def test_repeated_region_is_ambiguous_and_never_guessed(self):
         with tempfile.TemporaryDirectory() as directory:
