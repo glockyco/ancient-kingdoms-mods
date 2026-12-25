@@ -68,7 +68,7 @@ public class NpcExporter : BaseExporter
             Il2Cpp.Npc canonical = group.FirstOrDefault(n => n.gameObject == null || !n.gameObject.scene.IsValid())
                                  ?? group.First();
 
-            var npcData = new NpcData(name, canonical.name, canonical.race ?? "Unknown")
+            var npcData = new NpcData(name, canonical.name, RequiredText(canonical.race, $"The race of NPC '{canonical.name}'"))
             {
                 // Identity
                 faction = string.IsNullOrEmpty(canonical.faction) ? null : canonical.faction,

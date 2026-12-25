@@ -337,7 +337,10 @@ public class ItemExporter : BaseExporter
         var foodItem = item.TryCast<Il2Cpp.FoodItem>();
         if (foodItem == null) return;
 
-        itemData.food_type = foodItem.typeFood ?? "unknown";
+        // The pages sort food from drinks by this value.
+        if (string.IsNullOrEmpty(foodItem.typeFood))
+            throw new System.InvalidOperationException($"Food '{item.name}' has no food type.");
+        itemData.food_type = foodItem.typeFood;
         itemData.food_buff_level = foodItem.buffLevel;
         if (foodItem.buffEffect != null)
         {

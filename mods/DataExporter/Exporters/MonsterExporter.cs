@@ -115,7 +115,8 @@ public class MonsterExporter : BaseExporter
     internal static MonsterData BuildDefinition(Il2Cpp.Monster canonical, string name)
     {
             var monsterData = new MonsterData(name, canonical.name,
-                canonical.typeMonster ?? "Unknown", canonical.classMonster ?? "Unknown", canonical.zoneMonster ?? "")
+                RequiredText(canonical.typeMonster, $"The type of monster '{canonical.name}'"),
+                RequiredText(canonical.classMonster, $"The class of monster '{canonical.name}'"), canonical.zoneMonster ?? "")
             {
                 // Identity
                 loot_zone_number = canonical.idZone,

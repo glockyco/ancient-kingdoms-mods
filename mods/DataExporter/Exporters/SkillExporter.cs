@@ -326,7 +326,7 @@ public class SkillExporter : BaseExporter
             skillData.duration_base = buffSkill.buffTime.baseValue;
             skillData.duration_per_level = buffSkill.buffTime.bonusPerLevel;
             skillData.remain_after_death = buffSkill.remainAfterDeath;
-            skillData.buff_category = buffSkill.categoryBuff ?? "unknown";
+            skillData.buff_category = RequiredText(buffSkill.categoryBuff, $"The buff category of skill '{skill.name}'");
             skillData.is_invisibility = buffSkill.invisibility;
             skillData.ignores_see_invisibility = buffSkill.ignoreSeeInvisibility;
             skillData.is_undead_illusion = buffSkill.undeadIlussion;

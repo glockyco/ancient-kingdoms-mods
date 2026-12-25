@@ -69,7 +69,7 @@ public static class SkillClassification
         DamageType.Fire => "Fire",
         DamageType.Cold => "Cold",
         DamageType.Disease => "Disease",
-        _ => "Unknown",
+        _ => throw new System.InvalidOperationException($"The damage type {damageType} is not known."),
     };
 
     // Source: server-scripts/Skills.cs:247-249 — negative healing or health-per-second values deal damage.

@@ -286,7 +286,7 @@ public class VisualAssetRegistry
     private static string SafeSegment(string input)
     {
         if (string.IsNullOrEmpty(input))
-            return "unknown";
+            throw new System.InvalidOperationException("A visual asset has no name for its file path.");
 
         return Regex.Replace(input, @"[^A-Za-z0-9_\-.]+", "_");
     }

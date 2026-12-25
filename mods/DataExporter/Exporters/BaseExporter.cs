@@ -330,6 +330,13 @@ public abstract class BaseExporter
         return $"zone_trigger_{SanitizeId(name)}";
     }
 
+    /// <summary>
+    /// Returns a text the game always sets, and fails when it is missing. Some records leave
+    /// theirs blank on purpose, such as the race of a training dummy, so a blank text passes.
+    /// </summary>
+    protected static string RequiredText(string value, string context) =>
+        value ?? throw new System.InvalidOperationException($"{context} is missing.");
+
     /// <summary>The game's zone for a zone number, or an error naming what referred to it.</summary>
     protected static Il2Cpp.Zone RequiredZone(int zone, string context)
     {
