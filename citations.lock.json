@@ -7341,6 +7341,10 @@
       "sha256": "b99ed01d035cb56ca319a9ad009501e499b2ff2e95924f0da6bef0134c3110ec",
       "span": 1
     },
+    "UISettings.cs:RegisterScalingUIRect": {
+      "sha256": "9fea3550a2da71a47dd01c0a70348aa067c9bcff63fe086ef2accf7af11f03db",
+      "span": 24
+    },
     "UISettings.cs:SetScalingUI": {
       "sha256": "830fee35a73f288ebeb26379261747b2e69a0439584cf8040dc122a65aedb728",
       "span": 15

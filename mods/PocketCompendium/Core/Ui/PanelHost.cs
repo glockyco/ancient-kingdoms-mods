@@ -29,6 +29,8 @@ public sealed class PanelHost
     private const float VisibleHeader = 40f;
     private const float MinScale = 0.6f;
     private const float MaxScale = 2f;
+    private const float HiddenShare = 0.25f;
+    private const float GripRoom = GripSize + 2f;
 
     // Every host, created or not, so a reset reaches panels whose feature is off.
     private static readonly List<PanelHost> Hosts = new();
@@ -48,6 +50,8 @@ public sealed class PanelHost
 
     private GameObject _root;
     private Image _grip;
+    private CanvasGroup _group;
+    private float _fittedHeight;
     private Mode _mode;
     private Vector2 _grab;
     private Vector2 _startSize;
@@ -135,6 +139,12 @@ public sealed class PanelHost
     /// <summary>Whether the grip also sets <see cref="MaxHeight"/>. Off for content that always shows in full.</summary>
     public bool ResizesHeight { get; set; } = true;
 
+    /// <summary>
+    /// Whether the panel grows by a strip for the grip while the grip shows. On for a panel that
+    /// ends at its tiles, where the grip would cover the last one.
+    /// </summary>
+    public bool GripBelowContent { get; set; }
+
     public void Create()
     {
         if (_root != null) return;
@@ -146,6 +156,8 @@ public sealed class PanelHost
         Rect.anchoredPosition = new Vector2(_x.Value, _y.Value);
         Rect.sizeDelta = new Vector2(Resize == PanelResize.Size ? Width : 0f, 0f);
         Rect.localScale = Vector3.one * (Resize == PanelResize.Scale ? Mathf.Clamp(_scale.Value, MinScale, MaxScale) : 1f);
+
+        _group = _root.AddComponent<CanvasGroup>();
 
         _grip = HudFactory.Tinted("grip", _root.transform, Shapes.Triangle, Theme.Dim);
         var gripRect = _grip.rectTransform;
@@ -180,8 +192,11 @@ public sealed class PanelHost
     public void SetFittedSize(float width, float height)
     {
         if (Rect == null) return;
-        Rect.sizeDelta = new Vector2(Mathf.Min(width, Width), height);
+        _fittedHeight = height;
+        Rect.sizeDelta = new Vector2(Mathf.Min(width, Width), height + StripHeight);
     }
+
+    private float StripHeight => GripBelowContent && _grip.gameObject.activeSelf ? GripRoom : 0f;
 
     /// <summary>Sets the width of a <see cref="PanelResize.Scale"/> panel, whose content decides it.</summary>
     public void SetContentWidth(float width)
@@ -206,6 +221,7 @@ public sealed class PanelHost
             _grip.gameObject.SetActive(showGrip);
             // The owner adds its content after the grip, so the grip comes back on top when shown.
             if (showGrip) _grip.transform.SetAsLastSibling();
+            if (GripBelowContent) Rect.sizeDelta = new Vector2(Rect.sizeDelta.x, _fittedHeight + StripHeight);
         }
 
         if (_mode == Mode.Idle && showGrip && Pointer.Pressed && Pointer.Over(_grip.rectTransform))
@@ -303,6 +319,23 @@ public sealed class PanelHost
         if ((place - Rect.anchoredPosition).sqrMagnitude > 0.0001f) Rect.anchoredPosition = place;
     }
 
+    /// <summary>
+    /// Hides every panel that one of the game's open windows covers by a quarter or more, because
+    /// the windows are see-through and the panel's text would show between theirs. The panel stays
+    /// active, so its text can still be measured, and ignores the pointer.
+    /// </summary>
+    public static void HideCovered()
+    {
+        foreach (var host in Hosts)
+        {
+            if (host._root == null || !host._root.activeInHierarchy) continue;
+            bool covered = !host.Moving && GameWindows.Cover(host.Rect, HiddenShare);
+            if (host._group.blocksRaycasts != covered) continue;
+            host._group.blocksRaycasts = !covered;
+            host._group.alpha = covered ? 0f : 1f;
+        }
+    }
+
     /// <summary>Removes the panel from the screen. Its saved place and size stay.</summary>
     public void Destroy()
     {
@@ -310,6 +343,7 @@ public sealed class PanelHost
         _root = null;
         Rect = null;
         _grip = null;
+        _group = null;
         _mode = Mode.Idle;
     }
 
