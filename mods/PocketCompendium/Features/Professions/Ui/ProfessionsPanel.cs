@@ -149,6 +149,7 @@ internal sealed class ProfessionsPanel
         Host.HeaderWidth = headerWidth;
         _header.anchoredPosition = new Vector2(0f, _compact ? HeaderHeight : 0f);
         HudFactory.TopLeft(_body, 0f, top, width, height);
+        Host.GripBelowContent = _compact;
         Host.SetFittedSize(width, top + height);
         if (!_compact) SetHeaderShown(true);
         UpdateLooks();

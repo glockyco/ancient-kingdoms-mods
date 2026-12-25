@@ -361,6 +361,7 @@ internal sealed class BossListPanel
         // Compact shows every tile, in as many lines as the width leaves, so only the list scrolls.
         float available = _compact ? _contentHeight : Mathf.Max(TileView.Size, Host.MaxHeight - top - footerHeight);
         Host.ResizesHeight = !_compact;
+        Host.GripBelowContent = _compact;
         _viewportHeight = Mathf.Min(_contentHeight, available);
         _scroll = Mathf.Clamp(_scroll, 0f, Mathf.Max(0f, _contentHeight - _viewportHeight));
 
