@@ -4,6 +4,7 @@
   the structure every compendium's footer shares in its own style.
 -->
 <script lang="ts">
+  import { page } from "$app/state";
   import {
     OTHER_COMPENDIUMS,
     compendiumIconUrl,
@@ -16,6 +17,7 @@
     STEAM_GUIDE_URL,
     STEAM_STORE_URL,
   } from "#lib/constants/links.ts";
+  import { canonicalUrl } from "#lib/seo/site.ts";
   import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
 
   const siteLinks = [
@@ -32,10 +34,15 @@
     { label: "Known Bugs", href: "/known-bugs" },
     { label: "About", href: "/about" },
   ];
-  const projectLinks = [
+  // The form's Page field takes the address of the page the reader is on.
+  const reportUrl = $derived(
+    `${GITHUB_URL}/issues/new?template=website-mistake.yml&page=${encodeURIComponent(canonicalUrl(page.url.pathname))}`,
+  );
+  const projectLinks = $derived([
+    { label: "Report a Mistake", href: reportUrl },
     { label: "Code on GitHub", href: GITHUB_URL },
     { label: "Support on Ko-fi", href: KOFI_URL },
-  ];
+  ]);
   // Every compendium's footer starts this band with its game on Steam and the
   // game's official Discord.
   const communityLinks = [

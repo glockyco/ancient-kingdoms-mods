@@ -1,0 +1,22 @@
+name: Website mistake
+description: Something on the Ancient Kingdoms Compendium website is wrong, missing or broken.
+title: "Website: "
+labels: ["bug", "website"]
+body:
+  - type: markdown
+    attributes:
+      value: You can also post in the #📖-compendium channel on the [game's Discord](https://discord.gg/8MkSWjXwab) or [message wow_much](https://ancient-kingdoms.compendiums.org/contact) on Discord.
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: https://ancient-kingdoms.compendiums.org/items/iron_ore
+    validations:
+      required: true
+  - type: textarea
+    id: mistake
+    attributes:
+      label: What is wrong or missing?
+      description: If you know what it should say, add that too. You can drag screenshots here.
+    validations:
+      required: true
