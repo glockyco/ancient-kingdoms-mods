@@ -17,8 +17,8 @@ internal static class WatchButtonController
     /// <summary>The Watch button, while it is shown, for gamepad navigation.</summary>
     internal static UnityEngine.UI.Selectable VisibleButton => _button?.VisibleSelectable;
 
-    /// <param name="slot">The button's place from the right, after the buttons shown beside it.</param>
-    public static void OnBestiaryUpdate(UIBestiaryDetail detail, int slot)
+    /// <param name="offset">The button's distance from the window's right edge, after the buttons beside it.</param>
+    public static void OnBestiaryUpdate(UIBestiaryDetail detail, float offset)
     {
         var journal = UIJournal.singleton;
         var tracker = Tracker.Current;
@@ -36,7 +36,7 @@ internal static class WatchButtonController
         _button ??= new PageButton("PC_WatchButton", Toggle);
         _button.EnsureCreated(journal);
         bool watched = watchlist.Contains(_key);
-        _button.Show(watched ? "Watching" : "Watch", watched ? Theme.GroupTitle : UnityEngine.Color.white, slot);
+        _button.Show(watched ? "Watching" : "Watch", watched ? Theme.GroupTitle : UnityEngine.Color.white, offset);
     }
 
     internal static void Hide() => _button?.Hide();

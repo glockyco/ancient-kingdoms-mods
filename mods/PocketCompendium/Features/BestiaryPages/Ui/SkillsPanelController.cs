@@ -48,8 +48,8 @@ internal static class SkillsPanelController
         return false;
     }
 
-    /// <summary>Shows or hides the button and window, and returns whether the button shows.</summary>
-    public static bool OnBestiaryUpdate(UIBestiaryDetail detail)
+    /// <summary>Shows or hides the button and window, and returns the offset for the next button.</summary>
+    public static float OnBestiaryUpdate(UIBestiaryDetail detail)
     {
         var journal = UIJournal.singleton;
         if (!BestiaryPagesFeature.ShowSkillsButton ||
@@ -58,7 +58,7 @@ internal static class SkillsPanelController
             journal.currentTab != "Bestiary")
         {
             Hide();
-            return false;
+            return PageButton.FirstOffset;
         }
 
         _window ??= new SkillsWindow(Close);
@@ -66,7 +66,7 @@ internal static class SkillsPanelController
 
         _current = detail.monster;
         _button.EnsureCreated(journal);
-        _button.Show(GameText.Term("Skills", "Skills"), UnityEngine.Color.white, slot: 0);
+        float next = _button.Show(GameText.Term("Skills", "Skills"), UnityEngine.Color.white, PageButton.FirstOffset);
 
         if (_shown && !_window.IsOpen)
         {
@@ -80,7 +80,7 @@ internal static class SkillsPanelController
         if (_window.IsOpen && (_current != _rendered || _renderedLocale != EntityNameLocalization.LocaleCode))
             Render();
         _window.Update();
-        return true;
+        return next;
     }
 
     internal static void Hide()
