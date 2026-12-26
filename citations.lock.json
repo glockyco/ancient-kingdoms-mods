@@ -6329,6 +6329,10 @@
       "sha256": "4a78c7db9cc8ff00ca9c8c5da0352de180044eae644546400f868860c20ba56b",
       "span": 19
     },
+    "Skills.cs:GetOverTimeDamageType": {
+      "sha256": "c87a0310cfac8fb2a8e284377e154e0936d436e13041163f87bc4c9a4292ed2b",
+      "span": 30
+    },
     "Skills.cs:GetPassiveHealthRecoveryBonus": {
       "sha256": "ca1460fe59fa1fd88515f1c173550df82226ddfecb2dccbf3c13157fc995ab31",
       "span": 12
