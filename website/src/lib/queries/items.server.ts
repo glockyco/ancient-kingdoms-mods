@@ -113,6 +113,14 @@ export async function getItemListPayload(): Promise<ItemListPayload> {
   };
 }
 
+/** How many items the item list shows for a zone. */
+export async function getZoneItemCount(zoneId: string): Promise<number> {
+  const { zones } = await (itemLocations ??= computeItemLocations());
+  return new Set(
+    zones.filter((zone) => zone.zone_id === zoneId).map((zone) => zone.item_id),
+  ).size;
+}
+
 // getDb() keeps one connection per process, so these projections share one model load.
 let itemLocations: Promise<{
   zones: ItemZoneInfo[];

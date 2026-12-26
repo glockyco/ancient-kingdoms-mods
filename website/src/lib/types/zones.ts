@@ -203,6 +203,8 @@ export interface ZoneDetailData {
   traps: ZoneTrap[];
   altars: ZoneAltar[];
   connectedZones: ZoneConnection[];
+  /** How many items the item list shows for the zone. */
+  itemCount: number;
   picture: ZonePicture | null;
   subZones: ZoneSubZone[];
   renewalSage: ZoneRenewalSage | null;

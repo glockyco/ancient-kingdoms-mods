@@ -30,6 +30,7 @@ import { loadAcquisition } from "#lib/server/acquisition.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import { projectProviderMethods } from "#lib/acquisition/projections.ts";
 import { chestRewardFields } from "#lib/server/world-acquisition.ts";
+import { getZoneItemCount } from "#lib/queries/items.server.ts";
 import {
   getProsperityRegion,
   getZoneEventRegion,
@@ -547,6 +548,7 @@ export const load: PageServerLoad = async ({
       ]),
     ]),
     connectedZones,
+    itemCount: await getZoneItemCount(zone.id),
     picture:
       (db
         .prepare(
