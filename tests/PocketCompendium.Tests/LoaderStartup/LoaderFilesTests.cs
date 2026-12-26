@@ -96,6 +96,18 @@ public sealed class LoaderFilesTests : IDisposable
         Assert.Null(fresh.UnityVersion);
     }
 
+    // A loader update keeps the generator's config, which still lists the Cpp2IL of the build before.
+    [Fact]
+    public void The_cpp2il_of_the_loader_build_replaces_the_listed_one_and_nothing_else()
+    {
+        string config = Write("Config.cfg", Encoding.UTF8.GetBytes("[Il2CppAssemblyGenerator]\r\nUnityVersion = \"6000.7.1\"\r\nDumperVersion = \"2022.1.0-pre-release.21\"\r\nDumperSCRSVersion = \"2022.1.0-pre-release.21\"\r\n"));
+        var build = LoaderBuild.Parse(Encoding.UTF8.GetBytes("""{ "build": 2, "cpp2il": "2022.1.0-pre-release.22", "metadata": [112], "unity": ["6000.7"] }"""));
+
+        GeneratorConfig.SetCpp2ILVersion(config, build.Cpp2IL!);
+
+        Assert.Equal("[Il2CppAssemblyGenerator]\r\nUnityVersion = \"6000.7.1\"\r\nDumperVersion = \"2022.1.0-pre-release.22\"\r\nDumperSCRSVersion = \"2022.1.0-pre-release.21\"\r\n", File.ReadAllText(config));
+    }
+
     [Fact]
     public void The_unity_archive_holds_the_engine_assemblies_at_its_root()
     {

@@ -10,17 +10,18 @@ namespace AncientKingdomsMods.Shared.LoaderStartup;
 /// <summary>
 /// The fixed MelonLoader build an install runs, read from the <c>loader.json</c> the MelonLoader zip
 /// carries. It names the IL2CPP metadata versions and the Unity versions, as <c>major.minor</c>, that the
-/// build loads mods for.
+/// build loads mods for, and the version MelonLoader knows its Cpp2IL by.
 /// </summary>
 internal sealed class LoaderBuild
 {
     public const string FileName = "loader.json";
 
-    public LoaderBuild(int number, IReadOnlyList<int> metadata, IReadOnlyList<string> unity)
+    public LoaderBuild(int number, IReadOnlyList<int> metadata, IReadOnlyList<string> unity, string? cpp2IL = null)
     {
         Number = number;
         Metadata = metadata;
         Unity = unity;
+        Cpp2IL = cpp2IL;
     }
 
     /// <summary>
@@ -32,6 +33,12 @@ internal sealed class LoaderBuild
     public int Number { get; }
     public IReadOnlyList<int> Metadata { get; }
     public IReadOnlyList<string> Unity { get; }
+
+    /// <summary>
+    /// The version under which the generator's <c>Config.cfg</c> must list the Cpp2IL the build ships, or
+    /// null for a build that doesn't name it. MelonLoader replaces a Cpp2IL listed under another version.
+    /// </summary>
+    public string? Cpp2IL { get; }
 
     /// <summary>Whether the build loads mods for the game's metadata version and Unity version, such as 6000.7.0f1.</summary>
     public bool Supports(int? metadataVersion, string? unityVersion) =>
@@ -56,7 +63,8 @@ internal sealed class LoaderBuild
             var unity = root.GetProperty("unity").EnumerateArray().Select(version => version.GetString() ?? "").ToArray();
             if (unity.Any(version => version.Split('.').Length != 2))
                 throw new FormatException("Unity versions in a loader build name major.minor, such as 6000.7.");
-            return new LoaderBuild(number, metadata, unity);
+            string? cpp2IL = root.TryGetProperty("cpp2il", out var named) ? named.GetString() : null;
+            return new LoaderBuild(number, metadata, unity, cpp2IL);
         }
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
         {

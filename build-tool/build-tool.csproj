@@ -28,6 +28,7 @@
     <!-- package-loader checks the zip's loader.json against the install the way the update code reads both. -->
     <Compile Include="..\mods\Shared\LoaderStartup\LoaderBuild.cs" Link="Linked\LoaderStartup\LoaderBuild.cs" />
     <Compile Include="..\mods\Shared\LoaderStartup\GameFiles.cs" Link="Linked\LoaderStartup\GameFiles.cs" />
+    <Compile Include="..\mods\Shared\LoaderStartup\GeneratorConfig.cs" Link="Linked\LoaderStartup\GeneratorConfig.cs" />
     <Compile Include="..\mods\Shared\LoaderStartup\MelonLoaderInternals.cs" Link="Linked\LoaderStartup\MelonLoaderInternals.cs" />
   </ItemGroup>
 

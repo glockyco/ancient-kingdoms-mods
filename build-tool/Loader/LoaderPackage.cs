@@ -45,6 +45,8 @@ public static class LoaderPackage
         string melonLoader = Path.Combine(inputs.GamePath, "MelonLoader");
         byte[] loaderJson = Read(Path.Combine(loaderDirectory, LoaderBuild.FileName));
         var build = LoaderBuild.Parse(loaderJson);
+        if (build.Cpp2IL == null)
+            throw new InvalidDataException($"loader/{LoaderBuild.FileName} doesn't name its Cpp2IL version, and MelonLoader would replace ours after an update.");
         CheckInstall(inputs.GamePath, build);
 
         var entries = new SortedDictionary<string, Func<byte[]>>(StringComparer.Ordinal)
@@ -65,7 +67,7 @@ public static class LoaderPackage
                 string name = folder + "/" + Relative(Path.Combine(melonLoader, folder), file);
                 if (Derived(name)) continue;
                 entries["MelonLoader/" + name] = name == GeneratorFolder + "Config.cfg"
-                    ? () => Encoding.UTF8.GetBytes(ResetGeneratorConfig(ReadText(file)))
+                    ? () => Encoding.UTF8.GetBytes(GeneratorConfig.WithCpp2ILVersion(ResetGeneratorConfig(ReadText(file)), build.Cpp2IL!))
                     : () => Read(file);
             }
         foreach (var file in Files(Path.Combine(loaderDirectory, "Source")))
@@ -126,8 +128,8 @@ public static class LoaderPackage
         if (!File.Exists(melonLoader))
             throw new InvalidDataException($"The game install has no {melonLoader}.");
         var version = AssemblyName.GetAssemblyName(melonLoader).Version;
-        if (version != MelonLoaderInternals.Pinned)
-            throw new InvalidDataException($"The game install runs MelonLoader {version}, and the start-up checks know {MelonLoaderInternals.Pinned} only.");
+        if (version != MelonLoaderInternals.Shipped)
+            throw new InvalidDataException($"The game install runs MelonLoader {version}, and the loader build ships {MelonLoaderInternals.Shipped}.");
         CheckInternals(melonLoader);
 
         // This MelonLoader installs no .NET on Windows and looks in this folder before the system's.

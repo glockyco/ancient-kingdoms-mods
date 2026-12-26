@@ -42,7 +42,7 @@ public sealed class LoaderPackageTests : IDisposable
         Write(_game, "MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll", "derived");
         Write(_game, "MelonLoader/Latest.log", "log");
 
-        Write(_repo, "loader/loader.json", """{ "build": 2, "metadata": [112], "unity": ["6000.7"] }""");
+        Write(_repo, "loader/loader.json", """{ "build": 2, "cpp2il": "2022.1.0-pre-release.22", "metadata": [112], "unity": ["6000.7"] }""");
         Write(_repo, "loader/README.txt", "Fixed MelonLoader\n\n{install}\n\nSee Source/README.txt.\n");
         Write(_repo, "loader/Source/README.txt", "sources");
         Write(_repo, "loader/Source/Cpp2IL-patches/0001.patch", "patch");
@@ -128,6 +128,7 @@ public sealed class LoaderPackageTests : IDisposable
         }, names);
         Assert.Equal(2, package.Build);
         Assert.Contains("GameAssemblyHash = \"\"", Text(zip, "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg"));
+        Assert.Contains("DumperVersion = \"2022.1.0-pre-release.22\"", Text(zip, "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg"));
         Assert.Contains("1. Get the Files", Text(zip, "README.txt"));
     }
 
@@ -143,7 +144,7 @@ public sealed class LoaderPackageTests : IDisposable
     [Fact]
     public void A_build_that_does_not_list_the_install_is_refused()
     {
-        Write(_repo, "loader/loader.json", """{ "build": 2, "metadata": [113], "unity": ["6000.8"] }""");
+        Write(_repo, "loader/loader.json", """{ "build": 2, "cpp2il": "2022.1.0-pre-release.22", "metadata": [113], "unity": ["6000.8"] }""");
 
         var refusal = Assert.Throws<InvalidDataException>(() => LoaderPackage.Build(Inputs, _output));
         Assert.Contains("metadata 112", refusal.Message);

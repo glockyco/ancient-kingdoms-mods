@@ -93,8 +93,8 @@ public sealed class PackageLoaderCommand : AsyncCommand<PackageLoaderCommand.Set
             if (settings.Release != null)
             {
                 var build = LoaderBuild.Load(Path.Combine(_repoRoot, "loader", LoaderBuild.FileName));
-                var pinned = MelonLoaderInternals.Pinned;
-                var release = LoaderRelease.Of(package, $"{pinned.Major}.{pinned.Minor}.{pinned.Build}", build.Metadata, build.Unity, settings.Release);
+                var shipped = MelonLoaderInternals.Shipped;
+                var release = LoaderRelease.Of(package, $"{shipped.Major}.{shipped.Minor}.{shipped.Build}", build.Metadata, build.Unity, settings.Release);
                 string path = Path.Combine(_repoRoot, "loader", LoaderRelease.FileName);
                 release.Save(path);
                 Console.WriteLine($"  Recorded as {release.Url} in {path}");
