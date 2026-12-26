@@ -59,6 +59,7 @@
     <Compile Include="..\..\mods\PocketCompendium\Features\BestiaryPages\Model\SkillText.cs" Link="Sources\BestiaryPages\SkillText.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Features\BestiaryPages\Model\SkillCardText.cs" Link="Sources\BestiaryPages\SkillCardText.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Features\BestiaryPages\Model\SkillCardDetails.cs" Link="Sources\BestiaryPages\SkillCardDetails.cs" />
+    <Compile Include="..\..\mods\PocketCompendium\Features\Fights\Model\*.cs" Link="Sources\Fights\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\PocketCompendium\Features\Gathering\Model\*.cs" Link="Sources\Gathering\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\PocketCompendium\Features\Professions\Model\*.cs" Link="Sources\Professions\%(Filename)%(Extension)" />
     <Compile Include="..\..\mods\PocketCompendium\Features\SkillbarBuffs\Model\*.cs" Link="Sources\SkillbarBuffs\%(Filename)%(Extension)" />
