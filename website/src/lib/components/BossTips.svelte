@@ -43,69 +43,65 @@
 </script>
 
 {#if tips.length}
-  <section id="tips">
-    <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">
-      <MessageCircle class="h-5 w-5 text-brand-gold" />
-      Player Tips
-    </h2>
-    <div class="divide-y rounded-md border bg-muted/30">
-      {#each groups as { skill, entries } (skill?.id)}
-        <div
-          class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 p-4 md:grid-cols-[15rem_minmax(0,1fr)]"
-        >
-          {#if skill}
-            <div class="flex items-start gap-3">
-              <EntityIcon
-                src={skill.visual_public_path
-                  ? `/${skill.visual_public_path}`
-                  : null}
-                alt=""
-                size={36}
-              />
-              <div class="min-w-0">
-                <h3 class="leading-tight font-medium">{skill.name}</h3>
-                <p class="mt-0.5 text-sm text-pretty text-muted-foreground">
-                  {skill.effect}
-                </p>
-              </div>
+  <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">
+    <MessageCircle class="h-5 w-5 text-brand-gold" />
+    Player Tips
+  </h2>
+  <div class="divide-y rounded-md border bg-muted/30">
+    {#each groups as { skill, entries } (skill?.id)}
+      <div
+        class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 p-4 md:grid-cols-[15rem_minmax(0,1fr)]"
+      >
+        {#if skill}
+          <div class="flex items-start gap-3">
+            <EntityIcon
+              src={skill.visual_public_path
+                ? `/${skill.visual_public_path}`
+                : null}
+              alt=""
+              size={36}
+            />
+            <div class="min-w-0">
+              <h3 class="leading-tight font-medium">{skill.name}</h3>
+              <p class="mt-0.5 text-sm text-pretty text-muted-foreground">
+                {skill.effect}
+              </p>
             </div>
-          {:else}
-            <h3 class="font-medium">Before the Fight</h3>
-          {/if}
-          <ul class="space-y-3">
-            {#each entries as tip (tip.text)}
-              <li class="text-pretty">
-                {#each parts(tip.text) as part, index (index)}{#if part.href}<a
-                      href={part.href}
-                      class="reference-link"
-                    >
-                      {part.text}
-                    </a>{:else}{part.text}{/if}{/each}
-                <span
-                  class="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted-foreground"
-                >
-                  {#each tip.sources as source (source.url)}
-                    <a href={source.url} class="hover:underline">
-                      {source.place}, {month.format(
-                        new Date(source.date),
-                      )}&nbsp;↗
-                    </a>
-                  {/each}
-                </span>
-              </li>
-            {/each}
-          </ul>
-        </div>
-      {/each}
-    </div>
-    <p class="mt-2 text-sm text-pretty text-muted-foreground">
-      Advice from players, last checked for game version {TIPS_READ_FOR}. Your
-      class and gear can change what works.
-      <a href={DISCORD_URL} class="reference-link">
-        Ask or add a tip on Discord
-      </a>.
-    </p>
-  </section>
+          </div>
+        {:else}
+          <h3 class="font-medium">Before the Fight</h3>
+        {/if}
+        <ul class="space-y-3">
+          {#each entries as tip (tip.text)}
+            <li class="text-pretty">
+              {#each parts(tip.text) as part, index (index)}{#if part.href}<a
+                    href={part.href}
+                    class="reference-link"
+                  >
+                    {part.text}
+                  </a>{:else}{part.text}{/if}{/each}
+              <span
+                class="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted-foreground"
+              >
+                {#each tip.sources as source (source.url)}
+                  <a href={source.url} class="hover:underline">
+                    {source.place}, {month.format(new Date(source.date))}&nbsp;↗
+                  </a>
+                {/each}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/each}
+  </div>
+  <p class="mt-2 text-sm text-pretty text-muted-foreground">
+    Advice from players, last checked for game version {TIPS_READ_FOR}. Your
+    class and gear can change what works.
+    <a href={DISCORD_URL} class="reference-link">
+      Ask or add a tip on Discord
+    </a>.
+  </p>
 {:else}
   <p class="text-sm text-muted-foreground">
     Stuck on this boss? <a href={DISCORD_URL} class="reference-link">
