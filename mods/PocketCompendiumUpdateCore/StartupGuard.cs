@@ -30,9 +30,9 @@ internal static class StartupGuard
         _log = log;
         _statePath = Path.Combine(files.Folder, StartupState.FileName);
         var melonLoader = MelonLoaderAssembly.GetName().Version;
-        if (melonLoader != MelonLoaderInternals.Pinned)
+        if (!MelonLoaderInternals.Knows(melonLoader))
         {
-            log.Msg($"MelonLoader {melonLoader} runs, and the start-up checks only know {MelonLoaderInternals.Pinned}. They are off.");
+            log.Msg($"MelonLoader {melonLoader} runs, which the start-up checks don't know. They are off.");
             return;
         }
 
@@ -47,7 +47,11 @@ internal static class StartupGuard
         bool supported = build.Supports(metadata, unity) && (config.GameAssemblyHash == setup.Game || UnityFilesReady(config, unity));
 
         var decision = StartupDecision.Decide(new StartupInput(setup, config.GameAssemblyHash, supported, ShiftHeld(), restartNeeded), StartupState.Load(_statePath));
-        if (decision.LoadMods) KeepGeneratorOffline();
+        if (decision.LoadMods)
+        {
+            KeepGeneratorOffline();
+            NameCpp2IL(files, build);
+        }
         else if (!TurnModsOff()) return;
         Save(decision.State);
 
@@ -132,6 +136,16 @@ internal static class StartupGuard
             _log.Warning("MelonLoader's ForceOfflineGeneration is missing, so the generator may go online.");
         else
             offline.SetValue(LoaderConfig.Current.UnityEngine, true);
+    }
+
+    private static void NameCpp2IL(UpdateFiles files, LoaderBuild build)
+    {
+        if (build.Cpp2IL == null) return;
+        try { GeneratorConfig.SetCpp2ILVersion(files.GeneratorConfig, build.Cpp2IL); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log.Warning("Could not name the installed Cpp2IL in the generator's Config.cfg: " + e.Message);
+        }
     }
 
     private static bool TurnModsOff()

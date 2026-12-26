@@ -1,5 +1,6 @@
 {
   "build": 2,
+  "cpp2il": "2022.1.0-pre-release.22",
   "metadata": [112],
   "unity": ["6000.7"]
 }

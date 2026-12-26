@@ -12,7 +12,7 @@ With "Install updates for me", the update code also installs a newer fixed Melon
 
 ## Start-up checks
 
-Before MelonLoader generates the game's assemblies, `StartupGuard` decides whether the start loads mods. When it doesn't, it sets MelonLoader's private `Core._success` to false, so MelonLoader skips generation and mods and the game starts as without MelonLoader. The checks run only on MelonLoader 0.7.3, the version whose internals `mods/Shared/LoaderStartup/MelonLoaderInternals.cs` names.
+Before MelonLoader generates the game's assemblies, `StartupGuard` decides whether the start loads mods. When it doesn't, it sets MelonLoader's private `Core._success` to false, so MelonLoader skips generation and mods and the game starts as without MelonLoader. The checks run only on MelonLoader 0.7.3 and 0.7.5, the versions `mods/Shared/LoaderStartup/MelonLoaderInternals.cs` knows. Pocket Compendium can bring newer checks to an older loader build, so keep the version of the build before the current one.
 
 A start runs without mods when:
 
@@ -24,6 +24,6 @@ A start runs without mods when:
 
 Safe mode and an unsupported build show a dialog before the game window, once per game build and loader build, and a loader update shows one each time. The texts are in `mods/Shared/LoaderStartup/StartupDialogs.cs`.
 
-When mods load, the guard keeps the generator offline, so it never contacts MelonLoader's web API or GitHub. When MelonLoader needs Unity files for a Unity version it hasn't set up, the guard builds `UnityDependencies_<version>.zip` from the game's `server/server_Data/Managed` folder, which ships the same Unity version. When the server folder has another version, the start runs without mods.
+When mods load, the guard keeps the generator offline, so it never contacts MelonLoader's web API or GitHub. It also writes the `cpp2il` version of `loader.json` into the generator's `Config.cfg`, which a loader update keeps. MelonLoader would otherwise try to replace our Cpp2IL and load no mods. When MelonLoader needs Unity files for a Unity version it hasn't set up, the guard builds `UnityDependencies_<version>.zip` from the game's `server/server_Data/Managed` folder, which ships the same Unity version. When the server folder has another version, the start runs without mods.
 
 The guard keeps its state in `UserData/PocketCompendium/Updates/startup.json`: the start in progress, failures in a row, safe mode and the dialogs shown. Delete the file to forget them.

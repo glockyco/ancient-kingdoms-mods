@@ -39,11 +39,26 @@ internal sealed class GeneratorConfig
         if (cleared != text) File.WriteAllText(path, cleared);
     }
 
+    /// <summary>
+    /// Lists the installed Cpp2IL under <paramref name="version"/>. A loader update keeps this file, and
+    /// under the version of the build before, MelonLoader would look for a Cpp2IL to replace it with.
+    /// </summary>
+    public static void SetCpp2ILVersion(string path, string version)
+    {
+        if (!File.Exists(path)) return;
+        string text = File.ReadAllText(path);
+        string named = WithCpp2ILVersion(text, version);
+        if (named != text) File.WriteAllText(path, named);
+    }
+
+    public static string WithCpp2ILVersion(string text, string version) =>
+        Line("DumperVersion").Replace(text, $"DumperVersion = \"{version}\"");
+
     private static string? Value(string text, string key)
     {
         var match = Regex.Match(text, $@"^\s*{key}\s*=\s*""(?<value>[^""]*)""\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
         return match.Success && match.Groups["value"].Length > 0 ? match.Groups["value"].Value : null;
     }
 
-    private static Regex Line(string key) => new($@"^\s*{key}\s*=.*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
+    private static Regex Line(string key) => new($@"^[ \t]*{key}[ \t]*=[^\r\n]*", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 }
