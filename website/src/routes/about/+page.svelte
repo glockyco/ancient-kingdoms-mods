@@ -6,11 +6,14 @@
     compendiumIconUrl,
   } from "#lib/constants/compendiums.ts";
   import {
+    CONTACT_URL,
+    DISCORD_CHANNEL_URL,
     DISCORD_URL,
     GITHUB_URL,
     KOFI_URL,
     STEAM_GUIDE_URL,
     STEAM_STORE_URL,
+    WEBSITE_REPORT_FORM_URL,
   } from "#lib/constants/links.ts";
 </script>
 
@@ -51,6 +54,34 @@
         </p>
         <p><a href="/source-coverage">Items with unresolved sources</a></p>
         <p><a href={GITHUB_URL}>Code on GitHub</a></p>
+      </section>
+      <section id="report" aria-labelledby="report-title">
+        <h2 id="report-title">Report a Mistake</h2>
+        <p>
+          Is something wrong, missing or broken? Send the page's link and what
+          it should say, in whichever place suits you.
+        </p>
+        <ul class="report-places">
+          <li>
+            <a href={DISCORD_CHANNEL_URL}>#compendium on Discord</a>
+            <span>
+              The best place. New to the game's Discord?
+              <a href={DISCORD_URL}>Join it first</a>.
+            </span>
+          </li>
+          <li>
+            <a href={CONTACT_URL} data-sveltekit-reload>Message to wow_much</a>
+            <span>Opens my Discord profile, where you can message me.</span>
+          </li>
+          <li>
+            <a href={STEAM_GUIDE_URL}>Steam guide</a>
+            <span>Leave a comment below the guide.</span>
+          </li>
+          <li>
+            <a href={WEBSITE_REPORT_FORM_URL}>GitHub</a>
+            <span>Fill in a short form. Needs a GitHub account.</span>
+          </li>
+        </ul>
       </section>
       <section aria-labelledby="fan-project">
         <h2 id="fan-project">Unofficial Fan Project</h2>
@@ -143,6 +174,29 @@
     padding: 0;
     list-style: none;
   }
+  #report {
+    scroll-margin-top: 6rem;
+  }
+  .report-places {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .report-places li {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    padding: 0.875rem 1.25rem;
+  }
+  .report-places li + li {
+    border-top: 1px solid var(--border);
+  }
+  .report-places li > a {
+    font-weight: 600;
+  }
+  .report-places span {
+    color: var(--muted-foreground);
+  }
   /* Each other compendium as an equal card, two in a row with the logo
      above the name, and full-width rows on phones. */
   .compendiums {
@@ -191,6 +245,9 @@
     }
   }
   @media (max-width: 639px) {
+    .report-places li {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .compendiums {
       grid-template-columns: minmax(0, 1fr);
     }

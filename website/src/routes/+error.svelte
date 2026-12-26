@@ -2,7 +2,7 @@
   import { page } from "$app/state";
   import { missingEntity } from "#lib/entities/missing.ts";
   import { openSearchWithQuery } from "#lib/search/palette-state.svelte.ts";
-  import { GITHUB_URL } from "#lib/constants/links.ts";
+  import { REPORT_PATH } from "#lib/constants/links.ts";
 
   const missing = $derived(page.status === 404);
   const server = $derived(page.status >= 500);
@@ -73,8 +73,7 @@
   {#if missing}
     <a
       class="reference-link inline-flex min-h-11 items-center"
-      href={GITHUB_URL + "/issues/new"}
-      referrerpolicy="no-referrer"
+      href={REPORT_PATH}
     >
       Report a broken link
     </a>
