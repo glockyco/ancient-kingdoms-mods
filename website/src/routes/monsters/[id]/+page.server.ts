@@ -281,6 +281,15 @@ export const load: PageServerLoad = async ({
     ? JSON.parse(monsterRaw.decrease_faction as string)
     : [];
 
+  const onlyFromAvatarAltar =
+    db
+      .prepare(
+        `SELECT 1 FROM acquisition_kill_details k JOIN altars a ON a.id = k.altar_id
+          WHERE k.monster_id = ? AND a.type = 'avatar'
+            AND NOT EXISTS (SELECT 1 FROM monster_spawns s WHERE s.monster_id = k.monster_id)`,
+      )
+      .get(params.id) !== undefined;
+
   const monster: MonsterInfo = {
     id: monsterRaw.id as string,
     name: monsterRaw.name as string,
@@ -346,7 +355,10 @@ export const load: PageServerLoad = async ({
     // Movement and detection
     speed: (monsterRaw.speed as number) || 0,
     aggro_range: (monsterRaw.aggro_range as number) || 0,
-    follow_distance: (monsterRaw.follow_distance as number) || 0,
+    // Source: server-scripts/AvatarEvent.cs:SummonMonsters — the Ancient Altar and the Altar of War give each monster they call a chase limit of 90 yd.
+    follow_distance: onlyFromAvatarAltar
+      ? 90
+      : (monsterRaw.follow_distance as number) || 0,
     chase_limit_scope: chaseLimitScope,
     gold_min: monsterRaw.gold_min as number | null,
     gold_max: monsterRaw.gold_max as number | null,
