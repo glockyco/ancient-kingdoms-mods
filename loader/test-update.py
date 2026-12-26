@@ -36,7 +36,8 @@ MOD_FOLDERS = ("MelonLoader", "Mods", "Plugins", "UserData", "UserLibs", "versio
 repo = Path(__file__).resolve().parent.parent
 game = Path(re.search(r"<ANCIENT_KINGDOMS_PATH>(.*?)</", (repo / "Local.props").read_text())[1])
 bottle = Path(str(game).split("/drive_c/")[0])
-copy = bottle / "drive_c" / "ak update tést 100%"
+# No accented letter, because MelonLoader 0.7.3 itself does not start in such a folder under CrossOver.
+copy = bottle / "drive_c" / "ak update test 100%^"
 updates = copy / "UserData" / "PocketCompendium" / "Updates"
 wine_env = dict(os.environ, CX_BOTTLE=bottle.name, WINEPREFIX=str(bottle), WINEDLLOVERRIDES="version=n,b")
 wine_env.pop("DOTNET_ROOT", None)
@@ -58,25 +59,28 @@ def measure(pattern: str, *command: str) -> float:
     return float(re.search(pattern, subprocess.run(command, capture_output=True, text=True).stdout)[1])
 
 
-def check_memory() -> None:
-    """Stops the test before the game, which needs up to 11 GB, slows down everything else on the Mac."""
+def check_memory() -> float:
+    """Returns the game's memory in GB. Stops the test before the game, which needs up to 11 GB, slows down everything else on the Mac."""
     free = measure(r"percentage: (\d+)%", "memory_pressure", "-Q")
     sizes = [measure(r"phys_footprint: (\d+)", "footprint", "-f", "bytes", str(pid)) for pid in running()]
-    if free < 25 or sum(sizes) > 14e9:
+    used = sum(sizes) / 1e9
+    if free < 25 or used > 14:
         close_game()
-        raise SystemExit(f"Stopped at {sum(sizes) / 1e9:.1f} GB for the game and {free:.0f}% free memory.")
+        raise SystemExit(f"Stopped at {used:.1f} GB for the game and {free:.0f}% free memory.")
+    return used
 
 
 def close_game() -> None:
     """Closes the game's window as a player would, because a killed start counts as a crash."""
-    wine("taskkill", "/IM", EXE)
-    deadline = time.time() + 30
+    deadline = time.time() + 60
     while running():
         if time.time() > deadline:
             for pid in running():
                 subprocess.run(["kill", "-9", str(pid)])
             raise SystemExit("The game did not close and was killed.")
-        time.sleep(1)
+        # After an update, the first request closes only the message that asks for a restart.
+        wine("taskkill", "/IM", EXE)
+        time.sleep(5)
 
 
 def start(name: str, expected: str) -> str:
@@ -89,12 +93,13 @@ def start(name: str, expected: str) -> str:
     began = time.time()
     wine(EXE)
     text = ""
+    peak = 0.0
     while time.time() - began < 300:
         time.sleep(2)
-        check_memory()
+        peak = max(peak, check_memory())
         text = log.read_text(errors="replace") if log.exists() else ""
         if re.search(expected, text):
-            print(f"  passed after {time.time() - began:.0f} seconds", flush=True)
+            print(f"  passed after {time.time() - began:.0f} seconds with up to {peak:.1f} GB", flush=True)
             time.sleep(5)
             close_game()
             return text
@@ -103,9 +108,16 @@ def start(name: str, expected: str) -> str:
     raise SystemExit(f"{name} failed: the log never matched {expected!r}. See {log}")
 
 
+def fetch(path: str) -> bytes:
+    # The site refuses Python's own user agent.
+    address = path if path.startswith("https:") else SITE + path
+    request = urllib.request.Request(address, headers={"User-Agent": "ancient-kingdoms-update-test"})
+    with urllib.request.urlopen(request) as response:
+        return response.read()
+
+
 def download(path: str, sha256: str) -> bytes:
-    with urllib.request.urlopen(path if path.startswith("https:") else SITE + path) as response:
-        data = response.read()
+    data = fetch(path)
     if hashlib.sha256(data).hexdigest() != sha256:
         raise SystemExit(f"{path} does not match the live mod list")
     return data
@@ -121,12 +133,12 @@ if running():
 new = args.zip.read_bytes()
 with zipfile.ZipFile(io.BytesIO(new)) as archive:
     build = json.loads(archive.read("MelonLoader/PocketCompendium/loader.json"))["build"]
-live = {mod["id"]: mod for mod in json.loads(urllib.request.urlopen(SITE + "/mods/manifest.json").read())["mods"]}
+live = {mod["id"]: mod for mod in json.loads(fetch("/mods/manifest.json"))["mods"]}
 loader, mod = live["melonloader"], live["pocket-compendium"]
 old = args.old.read_bytes() if args.old else download(loader["downloadPath"], loader["sha256"])
 
 shutil.rmtree(copy, ignore_errors=True)
-subprocess.run(["cp", "-cR", str(game), str(copy)], check=True)
+subprocess.run(["/bin/cp", "-cR", str(game), str(copy)], check=True)
 for name in MOD_FOLDERS:
     path = copy / name
     if path.is_dir():
