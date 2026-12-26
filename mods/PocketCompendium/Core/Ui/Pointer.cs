@@ -60,10 +60,6 @@ public static class Pointer
         if (rect == null || !rect.gameObject.activeInHierarchy || !RectTransformUtility.RectangleContainsScreenPoint(rect, Position, null))
             return false;
 
-        // A hidden panel leaves the pointer to what the player sees.
-        var group = rect.GetComponentInParent<CanvasGroup>();
-        if (group != null && !group.blocksRaycasts) return false;
-
         var top = TopElement();
         if (top == null) return true;
         var canvas = rect.GetComponentInParent<Canvas>();

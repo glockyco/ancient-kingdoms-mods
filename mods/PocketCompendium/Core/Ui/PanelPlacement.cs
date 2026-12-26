@@ -15,34 +15,8 @@ public readonly struct PanelPoint
     }
 }
 
-/// <summary>An area of the screen in pixels, origin at the bottom left.</summary>
-public readonly struct ScreenArea
-{
-    public readonly float Left;
-    public readonly float Bottom;
-    public readonly float Right;
-    public readonly float Top;
-
-    public ScreenArea(float left, float bottom, float right, float top)
-    {
-        Left = left;
-        Bottom = bottom;
-        Right = right;
-        Top = top;
-    }
-}
-
 public static class PanelPlacement
 {
-    /// <summary>The share of <paramref name="panel"/> that <paramref name="window"/> covers, from 0 to 1.</summary>
-    public static float CoveredShare(ScreenArea panel, ScreenArea window)
-    {
-        float area = (panel.Right - panel.Left) * (panel.Top - panel.Bottom);
-        float width = Math.Min(panel.Right, window.Right) - Math.Max(panel.Left, window.Left);
-        float height = Math.Min(panel.Top, window.Top) - Math.Max(panel.Bottom, window.Bottom);
-        return area <= 0f || width <= 0f || height <= 0f ? 0f : width * height / area;
-    }
-
     /// <summary>
     /// Moves a panel back inside the canvas so its full width and at least
     /// <paramref name="visibleHeight"/> of its top show. A panel wider than the canvas keeps its
