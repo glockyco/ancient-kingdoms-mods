@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
 import { chromium } from "playwright";
@@ -72,3 +72,5 @@ verifyBuiltMods(root, getWorkerAssetsDir(root));
 run(process.execPath, ["scripts/smoke-test.mjs"]);
 run("cf", ["deploy", "--prebuilt"]);
 await verifyLive(root);
+// `compendium changes` compares the next build with what is live now.
+copyFileSync(join(root, "data/compendium.db"), join(root, "data/published.db"));

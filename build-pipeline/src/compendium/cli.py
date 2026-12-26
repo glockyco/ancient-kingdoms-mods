@@ -68,6 +68,19 @@ def stats(ctx: typer.Context):
     stats_cmd.run(ctx.obj)
 
 
+@app.command()
+def changes(
+    ctx: typer.Context,
+    table: str | None = typer.Argument(
+        None, help="List every change of this table instead of the overview."
+    ),
+):
+    """Compare the built database with the one the live site uses."""
+    from compendium.commands import changes as changes_cmd
+
+    raise typer.Exit(changes_cmd.run(ctx.obj, table))
+
+
 citations_app = typer.Typer(
     help="Verify Source: citations against the local decompiled snapshot."
 )

@@ -1,0 +1,54 @@
+"""The comparison of a new database with the published one."""
+
+import sqlite3
+from pathlib import Path
+
+from compendium.commands.changes import compare
+
+
+def _database(path: Path, rows: list[tuple], pictures: list[str]) -> Path:
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE items (id TEXT PRIMARY KEY, name TEXT, slot TEXT)")
+    conn.execute(
+        "CREATE TABLE visual_assets (domain TEXT, entity_id TEXT, kind TEXT, "
+        "PRIMARY KEY (domain, entity_id, kind))"
+    )
+    conn.executemany("INSERT INTO items VALUES (?, ?, ?)", rows)
+    conn.executemany(
+        "INSERT INTO visual_assets VALUES ('item', ?, 'icon')", [(p,) for p in pictures]
+    )
+    conn.commit()
+    conn.close()
+    return path
+
+
+OLD = [("a", "Axe", "Hand"), ("b", "Bow", "Range"), ("c", "Cap", "Head")]
+
+
+def test_an_unchanged_database_has_no_warnings(tmp_path: Path) -> None:
+    old = _database(tmp_path / "old.db", OLD, ["a"])
+    assert compare(old, old) == []
+
+
+def test_a_renamed_item_is_a_change_and_no_warning(tmp_path: Path, capsys) -> None:
+    old = _database(tmp_path / "old.db", OLD, ["a"])
+    new = _database(tmp_path / "new.db", [("a", "Great Axe", "Hand"), *OLD[1:]], ["a"])
+    assert compare(old, new) == []
+    compare(old, new, "items")
+    assert "name: Axe -> Great Axe" in capsys.readouterr().out
+
+
+def test_signs_of_a_broken_export_are_warnings(tmp_path: Path) -> None:
+    old = _database(tmp_path / "old.db", OLD, ["a", "b"])
+    gone = _database(tmp_path / "gone.db", OLD[:2], ["a"])
+    assert compare(old, gone) == ["items: gone Cap", "item: pictures gone for b"]
+    empty = _database(
+        tmp_path / "empty.db", [(i, n, "") for i, n, _ in OLD], ["a", "b"]
+    )
+    assert compare(old, empty) == ["items.slot: 0 rows have a value, before 3"]
+    same = _database(
+        tmp_path / "same.db", [(i, n, "Hand") for i, n, _ in OLD], ["a", "b"]
+    )
+    assert compare(old, same) == [
+        "items.slot: one value everywhere, before 3 different ones"
+    ]
