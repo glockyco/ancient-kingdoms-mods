@@ -10,8 +10,9 @@
       "allowedVersions": "<7.0.0 || >=7.1.0"
     },
     {
-      "description": "Update deck.gl and luma.gl together so the luma.gl overrides in pnpm-workspace.yaml stay compatible with deck.gl.",
+      "description": "Update deck.gl and luma.gl together so the luma.gl overrides in pnpm-workspace.yaml stay compatible with deck.gl. Each update waits for a person who opens the map in Steam's overlay browser on Windows, because deck.gl 9.4.0 left the Erenshor map white there and CI draws no map.",
       "groupName": "deck.gl",
+      "automerge": false,
       "matchManagers": ["npm"],
       "matchPackageNames": ["/^@deck\\.gl\\//", "/^@luma\\.gl\\//"]
     },
