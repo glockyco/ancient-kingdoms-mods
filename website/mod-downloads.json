@@ -17,9 +17,8 @@
           "version": "1.7.3",
           "date": "2026-12-26",
           "changes": [
-            "Hides panels while one of the game's windows covers them.",
-            "Fixes the resize grip covering the last tile of small panels.",
-            "Fixes the Skills button cutting off its label in Spanish."
+            "Fixes the Skills button cutting off its label in Spanish.",
+            "Updates MelonLoader to 0.7.5 if you allow updates. Needs one restart."
           ]
         },
         {
