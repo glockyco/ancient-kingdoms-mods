@@ -18,6 +18,7 @@
     STEAM_STORE_URL,
   } from "#lib/constants/links.ts";
   import { canonicalUrl } from "#lib/seo/site.ts";
+  import { HELP_LINKS } from "#lib/data/guides.ts";
   import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
 
   const siteLinks = [
@@ -28,10 +29,7 @@
     { label: "Classes", href: "/classes" },
     { label: "Zones", href: "/zones" },
     { label: "Professions", href: "/professions" },
-    { label: "Where to Go Next", href: "/guides/where-to-go-next" },
-    { label: "Choosing Mercenaries", href: "/guides/choosing-mercenaries" },
-    { label: "FAQ", href: "/faq" },
-    { label: "Known Bugs", href: "/known-bugs" },
+    ...HELP_LINKS,
     { label: "About", href: "/about" },
   ];
   // The form's Page field takes the address of the page the reader is on.

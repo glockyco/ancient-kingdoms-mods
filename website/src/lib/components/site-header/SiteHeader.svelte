@@ -15,6 +15,7 @@
     KOFI_URL,
     STEAM_GUIDE_URL,
   } from "#lib/constants/links.ts";
+  import { HELP_LINKS } from "#lib/data/guides.ts";
   import {
     BROWSE_GROUPS,
     PRIMARY_LINKS,
@@ -200,6 +201,21 @@
               </section>
             {/each}
           </div>
+          <section class="panel-help" aria-labelledby="nav-help">
+            <h2 id="nav-help">Guides &amp; Help</h2>
+            <ul>
+              {#each HELP_LINKS as link (link.href)}
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent(link.href) ? "page" : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </section>
           <a
             class="panel-foot"
             href={KOFI_URL}
@@ -503,6 +519,42 @@
   }
   /* The panel ends with one quiet line for Ko-fi, its icon aligned with the
      entry glyphs above it. */
+  .panel-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.75rem;
+    padding: 0.75rem calc(var(--panel-pad) + var(--entry-pad));
+    border-top: 1px solid var(--border);
+  }
+  .panel-help h2 {
+    margin: 0;
+    color: var(--brand-gold);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .panel-help ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .panel-help a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .panel-help a:hover,
+  .panel-help a[aria-current] {
+    color: var(--brand-gold);
+  }
   .panel-foot {
     display: flex;
     align-items: center;
@@ -624,6 +676,16 @@
       grid-template-columns: 1fr;
       gap: 0;
       padding: 0.25rem 0.5rem;
+    }
+    .panel-help {
+      display: block;
+      padding: 0.75rem calc(0.5rem + var(--entry-pad));
+    }
+    .panel-help ul {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      margin-top: 0.25rem;
     }
     .group {
       border-bottom: 1px solid var(--border);
