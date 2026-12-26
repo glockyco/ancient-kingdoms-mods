@@ -16,6 +16,7 @@ using PocketCompendium.Features.BestiaryCollection;
 using PocketCompendium.Features.BestiaryCountdown;
 using PocketCompendium.Features.BestiaryPages;
 using PocketCompendium.Features.Fatecharms;
+using PocketCompendium.Features.Fights;
 using PocketCompendium.Features.Gathering;
 using PocketCompendium.Features.BossList;
 using PocketCompendium.Features.MapPins;
@@ -64,6 +65,7 @@ public sealed class PocketCompendiumMod : MelonMod
         var dropsFound = new DropsFoundFeature();
         var fatecharms = new FatecharmsFeature();
         var augmentMarks = new AugmentMarksFeature();
+        var fights = new FightsFeature();
         var gathering = new GatheringFeature();
         var professions = new ProfessionsFeature();
         var sharing = _sharing = new SharingFeature();
@@ -80,6 +82,7 @@ public sealed class PocketCompendiumMod : MelonMod
         _features.Add(dropsFound);
         _features.Add(fatecharms);
         _features.Add(augmentMarks);
+        _features.Add(fights);
         _features.Add(gathering);
         _features.Add(professions);
         _features.Add(sharing);
@@ -104,7 +107,7 @@ public sealed class PocketCompendiumMod : MelonMod
             SettingsGroup.Of("Bestiary", Icons.BookOpen, bestiaryPages, bestiaryCountdown, dropsFound),
             SettingsGroup.Of("Gathering", Icons.Leaf, gathering),
             SettingsGroup.Of("Professions", Icons.Hammer, professions),
-            SettingsGroup.Of("Combat", Icons.Swords, bossSkills, skillbarBuffs, fatecharms, augmentMarks),
+            SettingsGroup.Of("Combat", Icons.Swords, bossSkills, fights, skillbarBuffs, fatecharms, augmentMarks),
             SettingsGroup.Drawn(new UpdatesPage(_updates)),
             SettingsGroup.Drawn(new AboutPage(Info.Version, build, _features.Features)),
         }, _layout);
