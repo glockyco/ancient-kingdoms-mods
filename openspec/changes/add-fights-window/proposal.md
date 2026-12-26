@@ -51,9 +51,11 @@ The process that runs the world calculates every hit, so hooks there see the ski
 
 ### Reading fights as a guest
 
-A guest's game receives each hit with amount, type and attacker but no skill, and the total damage and healing of everyone nearby. The window shows totals, per second and share from the synced totals, Taken by enemy and damage type, and deaths. It says that skills are only known in one's own world. It never guesses a skill from an animation.
+A guest's game receives each hit, also over time, with target, attacker, amount and damage type but no skill. That covers Damage and Taken by enemy and damage type, "Boss Only" and deaths. The amount includes what exceeds the target's health, so the health received last limits it.
+
+Heals come without the healer. Who healed how much comes from the totals of the game's meter, which the game sends for everyone, so a guest sees no wasted healing. The window says that skill names only show in one's own world. It never guesses a skill from an animation.
 
 ## Open questions
 
-- Whether each hook fires in the released game, since IL2CPP may inline small functions. A probe confirmed `DealDamageAt`, `RecordMeterDamage`, `RecordOverTimeMeterValue` and the client's hit message in 0.10.8.0. `ReceivedHealing`, `RecordMeterHealing` and `RpcOnReceivedDamaged` on the server remain. Task 1 settles it.
-- What recording costs in a crowded fight. Every hit in the world passes the hooks, also those between strangers. Task 1 measures it.
+- What recording costs in a crowded fight. Every hit in the world passes the hooks, also those between strangers. Task 1.3 measures it.
+- Whether a guest's sums match the server's. Task 1.2 compares them.
