@@ -8,6 +8,7 @@
   import GameVersionBanner from "#lib/components/GameVersionBanner.svelte";
   import HomeSearch from "#lib/components/HomeSearch.svelte";
   import { HOME_COUNTS } from "#lib/generated/home-counts.ts";
+  import { GUIDES } from "#lib/data/guides.ts";
   import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
   import Gem from "@lucide/svelte/icons/gem";
   import MapPin from "@lucide/svelte/icons/map-pin";
@@ -24,6 +25,7 @@
   import Puzzle from "@lucide/svelte/icons/puzzle";
   import Star from "@lucide/svelte/icons/star";
   import Cat from "@lucide/svelte/icons/cat";
+  import Compass from "@lucide/svelte/icons/compass";
   import Swords from "@lucide/svelte/icons/swords";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Trophy from "@lucide/svelte/icons/trophy";
@@ -194,7 +196,7 @@
       <HomeSearch />
     </div>
 
-    <!-- Flagships: the interactive world map and the mod -->
+    <!-- Flagships: the interactive world map, the mod and the guides -->
     <div class="grid gap-4 lg:grid-cols-2">
       {@render flagship(
         "/map",
@@ -212,6 +214,18 @@
         "Shows when bosses, elites and fabled monsters respawn, puts a timer on each spawn point, and counts down their skills while you fight them.",
         "Get the Mod",
       )}
+      {#each GUIDES as guide, index (guide.href)}
+        {@render flagship(
+          guide.href,
+          index === 0 ? Compass : Swords,
+          index === 0
+            ? "bg-violet-500/10 text-violet-500"
+            : "bg-rose-500/10 text-rose-500",
+          guide.title,
+          `${guide.summary}.`,
+          "Read the Guide",
+        )}
+      {/each}
     </div>
 
     <!-- Browse -->
