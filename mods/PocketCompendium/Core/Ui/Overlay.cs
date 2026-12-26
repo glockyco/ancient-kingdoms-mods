@@ -47,7 +47,6 @@ public static class Overlay
         Show(_panels, !mapOpen);
         Show(_markers, !mapOpen);
         FollowGameScale();
-        PanelHost.HideCovered();
     }
 
     /// <summary>

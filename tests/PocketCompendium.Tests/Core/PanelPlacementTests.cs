@@ -5,19 +5,6 @@ namespace PocketCompendium.Tests.Core;
 
 public sealed class PanelPlacementTests
 {
-    [Theory]
-    [InlineData(0f, 0f, 200f, 100f, 1f)] // The window covers all of the panel.
-    [InlineData(100f, 0f, 300f, 100f, 0.5f)] // Its right half.
-    [InlineData(150f, 50f, 300f, 300f, 0.125f)] // One corner.
-    [InlineData(200f, 0f, 300f, 100f, 0f)] // Side by side.
-    [InlineData(300f, 300f, 400f, 400f, 0f)] // Apart on both axes.
-    public void Measures_how_much_of_a_panel_a_window_covers(float left, float bottom, float right, float top, float expected)
-    {
-        var panel = new ScreenArea(0f, 0f, 200f, 100f);
-
-        Assert.Equal(expected, PanelPlacement.CoveredShare(panel, new ScreenArea(left, bottom, right, top)));
-    }
-
     // A 1920x1080 canvas spans -960..960 and -540..540. Margin 6, header 30.
     [Theory]
     [InlineData(100f, 200f, 300f, 400f, 100f, 200f)] // Inside: stays put.
