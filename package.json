@@ -27,7 +27,7 @@
     "check:knip": "knip",
     "local:status": "./scripts/local-status.sh"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
