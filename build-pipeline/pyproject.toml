@@ -48,5 +48,5 @@ paths = ["src/"]
 exclude = ["*/compendium/models.py"]
 # Typer calls these functions.
 ignore_decorators = ["@app.callback", "@*.command"]
-# Pillow reads this setting.
-ignore_names = ["MAX_IMAGE_PIXELS"]
+# Pillow reads the first setting and sqlite3 the second.
+ignore_names = ["MAX_IMAGE_PIXELS", "row_factory"]
