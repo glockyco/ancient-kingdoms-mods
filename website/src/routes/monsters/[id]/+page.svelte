@@ -1380,10 +1380,12 @@
   {/key}
 
   {#if data.monster.is_boss}
-    <BossTips
-      tips={BOSS_TIPS[data.monster.id] ?? []}
-      skills={displayedSkills}
-    />
+    <section id="tips">
+      <BossTips
+        tips={BOSS_TIPS[data.monster.id] ?? []}
+        skills={displayedSkills}
+      />
+    </section>
   {/if}
 
   <!-- Abilities Section -->
