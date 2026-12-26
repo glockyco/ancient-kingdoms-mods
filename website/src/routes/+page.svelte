@@ -9,7 +9,6 @@
     HOME_SHOWCASE,
     type ShowcaseImage,
   } from "#lib/generated/home-showcase.ts";
-  import { GUIDES } from "#lib/data/guides.ts";
   import { MECHANICS_GROUPS } from "#lib/data/mechanics.ts";
   import { entityRegistry, type EntityId } from "#lib/entities/registry.ts";
 
@@ -88,32 +87,6 @@
   <TitleScreenHero live={data.live} checkedAt={data.checkedAt} />
 
   <div class="container mx-auto flex flex-col gap-12 px-5 pt-10 pb-16 sm:px-8">
-    <section aria-labelledby="home-guides">
-      <h2 id="home-guides" class="section-title mb-4">Guides</h2>
-      <ul class="entries grid-cols-1 sm:grid-cols-2">
-        {#each GUIDES as guide (guide.href)}
-          {@const zone = HOME_SHOWCASE.zones.find((z) => z.id === guide.scene)}
-          <li>
-            <a href={guide.href} class="zone-card guide-card">
-              {#if zone}
-                <img
-                  src={zone.shot.src}
-                  width={zone.shot.width}
-                  height={zone.shot.height}
-                  alt=""
-                  decoding="async"
-                />
-              {/if}
-              <span class="zone-copy">
-                <span class="entry-name">{guide.title}</span>
-                <span class="entry-meta">{guide.summary}</span>
-              </span>
-            </a>
-          </li>
-        {/each}
-      </ul>
-    </section>
-
     <section aria-labelledby="home-items">
       {@render heading(
         "home-items",
@@ -761,13 +734,6 @@
     height: auto;
     aspect-ratio: 16 / 9;
     background: var(--title-night);
-  }
-  .guide-card .entry-meta {
-    white-space: normal;
-  }
-  .guide-card img {
-    object-fit: cover;
-    aspect-ratio: 16 / 5;
   }
   .zone-copy {
     padding: 0.625rem 0.75rem 0.7rem;

@@ -221,7 +221,7 @@
           index === 0
             ? "bg-violet-500/10 text-violet-500"
             : "bg-rose-500/10 text-rose-500",
-          guide.title,
+          guide.label,
           `${guide.summary}.`,
           "Read the Guide",
         )}

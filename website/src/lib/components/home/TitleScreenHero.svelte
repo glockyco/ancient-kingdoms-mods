@@ -10,6 +10,7 @@
   import HomeSearch from "#lib/components/HomeSearch.svelte";
   import type { GameVersionResult } from "#lib/steam-news-parser.ts";
   import { readStored, writeStored } from "#lib/utils/storage.ts";
+  import { GUIDES } from "#lib/data/guides.ts";
   import MapIcon from "@lucide/svelte/icons/map";
   import Gem from "@lucide/svelte/icons/gem";
   import Pause from "@lucide/svelte/icons/pause";
@@ -95,6 +96,13 @@
         <span class="short">Mod</span>
       </a>
     </div>
+    <!-- New players look for these, and the lists below would hide them. -->
+    <ul class="guides" aria-label="Guides and FAQ">
+      {#each GUIDES as guide (guide.href)}
+        <li><a href={guide.href}>{guide.label}</a></li>
+      {/each}
+      <li><a href="/faq">FAQ</a></li>
+    </ul>
     <GameVersionBanner {live} {checkedAt} />
     <button
       type="button"
@@ -223,6 +231,24 @@
       background-color 0.15s,
       border-color 0.15s;
   }
+  .guides {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    list-style: none;
+  }
+  .guides a {
+    color: var(--brand-gold);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  .guides a:hover {
+    text-decoration: underline;
+  }
   .action .short {
     display: none;
   }
@@ -308,6 +334,10 @@
       display: grid;
       width: 100%;
       grid-template-columns: repeat(3, 1fr);
+    }
+    .guides {
+      gap: 0.25rem 0.9rem;
+      font-size: 0.875rem;
     }
     .action {
       justify-content: center;
