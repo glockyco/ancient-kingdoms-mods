@@ -19,6 +19,8 @@
       readonly id: string;
       readonly title: string;
       readonly count: number;
+      /** A list on another page, in place of a section of this one. */
+      readonly href?: string;
     }[];
   }
 
@@ -145,7 +147,7 @@
             {#each sections as section (section.id)}
               <span class="whitespace-nowrap">
                 <a
-                  href="#{section.id}"
+                  href={section.href ?? `#${section.id}`}
                   onclick={() => openSection(section.id)}
                   class="reference-link"
                 >

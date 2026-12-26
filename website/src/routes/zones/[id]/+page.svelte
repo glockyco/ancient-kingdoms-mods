@@ -200,49 +200,69 @@
     mapColumn,
   ];
 
-  // Chest column definitions
-  const chestColumns: ColumnDef<ZoneChest>[] = [
-    { id: "name", header: "Icon", size: 80 },
+  // Chest column definitions. A column that would be empty for every chest here is left out.
+  const chestColumns = $derived<ColumnDef<ZoneChest>[]>([
+    { id: "name", header: "Icon", size: 58 },
+    ...(data.chests.some((chest) => chest.key_required_id)
+      ? [
+          {
+            id: "key",
+            header: "Key",
+            meta: { wrap: true },
+            minSize: 160,
+            accessorFn: (row: ZoneChest) => row.key_required_name || "",
+            sortFn: (rowA: Row<ZoneChest>, rowB: Row<ZoneChest>) => {
+              const a = rowA.original.key_required_name;
+              const b = rowB.original.key_required_name;
+              if (a === null && b === null) return 0;
+              if (a === null) return 1;
+              if (b === null) return -1;
+              return a.localeCompare(b);
+            },
+          },
+        ]
+      : []),
+    ...(data.chests.some((chest) => chest.item_reward_id)
+      ? [
+          {
+            id: "item",
+            header: "Item",
+            meta: { wrap: true },
+            minSize: 150,
+            accessorFn: (row: ZoneChest) => row.item_reward_name || "",
+          },
+        ]
+      : []),
     {
-      id: "key",
-      header: "Key",
-      minSize: 200,
-      accessorFn: (row) => row.key_required_name || "",
-      sortFn: (rowA, rowB) => {
-        const a = rowA.original.key_required_name;
-        const b = rowB.original.key_required_name;
-        if (a === null && b === null) return 0;
-        if (a === null) return 1;
-        if (b === null) return -1;
-        return a.localeCompare(b);
-      },
-    },
-    {
-      id: "item",
-      header: "Item",
-      minSize: 150,
-      accessorFn: (row) => row.item_reward_name || "",
+      id: "gold",
+      header: "Gold",
+      minSize: 100,
+      accessorFn: (row) => row.gold_max,
     },
     {
       id: "chance",
       header: "Reward Chance",
-      size: 170,
+      size: 140,
       accessorFn: (row) => chestRewardChance(row),
       sortFn: "basic",
     },
-    {
-      id: "drops",
-      header: "Random Drops",
-      size: 170,
-      accessorFn: (row) => row.drop_count,
-    },
+    ...(data.chests.some((chest) => chest.drop_count > 0)
+      ? [
+          {
+            id: "drops",
+            header: "Random Drops",
+            size: 130,
+            accessorFn: (row: ZoneChest) => row.drop_count,
+          },
+        ]
+      : []),
     {
       accessorKey: "respawn_time",
       header: "Respawn",
-      size: 100,
+      size: 95,
     },
-    mapColumn,
-  ];
+    { ...mapColumn, size: 88 },
+  ]);
 
   const trapColumns: ColumnDef<ZoneTrap>[] = [
     {
@@ -342,6 +362,12 @@
   const areaList = new Intl.ListFormat("en-GB");
   const sections = $derived(
     [
+      {
+        id: "items",
+        title: "Items",
+        count: data.itemCount,
+        href: `/items?items.zone_ids=${data.zone.id}`,
+      },
       { id: "quests", title: "Quest Offers", count: data.offers.length },
       { id: "creatures", title: "Creatures", count: creatures.length },
       { id: "altars", title: "Altars", count: data.altars.length },
@@ -589,6 +615,16 @@
             : "1"}
         </span>
       </div>
+    {:else}
+      <span class="text-muted-foreground">-</span>
+    {/if}
+  {:else if cell.column.id === "gold"}
+    {#if row.original.gold_max > 0}
+      <span class="text-currency">
+        {row.original.gold_min === row.original.gold_max
+          ? formatNumber(row.original.gold_min)
+          : formatRange(row.original.gold_min, row.original.gold_max)}
+      </span>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
@@ -1108,7 +1144,7 @@
         columns={chestColumns}
         renderCell={renderChestCell}
         renderHeader={renderChestHeader}
-        initialSorting={[{ id: "key", desc: false }]}
+        initialSorting={[{ id: "gold", desc: true }]}
         urlKey="zone-{data.zone.id}-chests"
         pageSize={10}
         zebraStripe={true}
@@ -1486,7 +1522,8 @@
   {/if}
 
   <!-- Sub-Zones Section -->
-  {#if data.subZones.length > 0}
+  <!-- A single area named after the zone says nothing new. -->
+  {#if data.subZones.some((area) => area.name !== data.zone.name)}
     <section>
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <Layers class="h-5 w-5 text-slate-500" />
@@ -1509,8 +1546,8 @@
     </section>
   {/if}
 
-  <!-- Zone Connections Section -->
-  {#if data.connectedZones.length > 0}
+  <!-- Zone Connections Section. Everywhere else the overview shows them. -->
+  {#if data.chambers && data.connectedZones.length > 0}
     <section id="connections" class="mb-8">
       <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
         <MapPin class="h-5 w-5 text-emerald-500" />
