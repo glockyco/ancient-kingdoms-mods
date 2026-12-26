@@ -73,6 +73,9 @@
   import Dna from "@lucide/svelte/icons/dna";
   import Package from "@lucide/svelte/icons/package";
 
+  import BossTips from "#lib/components/BossTips.svelte";
+  import { BOSS_TIPS } from "#lib/data/boss-tips.ts";
+
   let { data } = $props();
 
   const respawnTime = $derived(data.monster.respawn_time);
@@ -945,6 +948,9 @@
         ? [{ id: "mechanics", label: "Mechanics" }]
         : []),
       { id: "combat", label: "Combat stats" },
+      ...(BOSS_TIPS[data.monster.id]
+        ? [{ id: "tips", label: "Player Tips" }]
+        : []),
       ...(data.skills.length ? [{ id: "abilities", label: "Abilities" }] : []),
       ...(hasGold || data.drops.length || data.achievements.length
         ? [{ id: "monster-loot", label: "Loot" }]
@@ -1372,6 +1378,13 @@
       </details>
     </section>
   {/key}
+
+  {#if data.monster.is_boss}
+    <BossTips
+      tips={BOSS_TIPS[data.monster.id] ?? []}
+      skills={displayedSkills}
+    />
+  {/if}
 
   <!-- Abilities Section -->
   {#if data.skills.length > 0}
