@@ -13,6 +13,7 @@ namespace PocketCompendium.Features.Fights.Game;
 internal sealed class GroupWatch
 {
     private readonly List<Presence> _group = new();
+    private readonly List<Entity> _members = new();
     private readonly List<uint> _ids = new();
     private readonly List<uint> _shownIds = new();
     private readonly Dictionary<uint, Person> _people = new();
@@ -23,9 +24,13 @@ internal sealed class GroupWatch
 
     public IReadOnlyList<Presence> Group => _group;
 
+    /// <summary>The game's objects for <see cref="Group"/>, in the same order. Valid for this frame.</summary>
+    public IReadOnlyList<Entity> Members => _members;
+
     public void Refresh(Player player)
     {
         _group.Clear();
+        _members.Clear();
         _ids.Clear();
         AddPlayer(player);
         if (player.party.InParty())
@@ -47,6 +52,7 @@ internal sealed class GroupWatch
     public void Clear()
     {
         _group.Clear();
+        _members.Clear();
         _ids.Clear();
         _shownIds.Clear();
         _people.Clear();
@@ -122,6 +128,7 @@ internal sealed class GroupWatch
     {
         if (!_known.TryGetValue(id, out var person)) _known[id] = person = new Person(id, entity.nameEntity, className);
         _group.Add(new Presence(person, entity.health.current > 0));
+        _members.Add(entity);
         _ids.Add(entity.netId);
     }
 
