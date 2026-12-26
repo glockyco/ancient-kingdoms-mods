@@ -71,11 +71,11 @@
     "wrangler": "^4.115.0"
   },
   "dependencies": {
-    "@deck.gl/core": "9.4.2",
-    "@deck.gl/extensions": "9.4.2",
-    "@deck.gl/geo-layers": "9.4.2",
-    "@deck.gl/layers": "9.4.2",
-    "@deck.gl/mesh-layers": "9.4.2",
+    "@deck.gl/core": "9.4.3",
+    "@deck.gl/extensions": "9.4.3",
+    "@deck.gl/geo-layers": "9.4.3",
+    "@deck.gl/layers": "9.4.3",
+    "@deck.gl/mesh-layers": "9.4.3",
     "@tanstack/table-core": "^9.0.0",
     "bits-ui": "^2.14.4",
     "lucide": "^1.27.0",
