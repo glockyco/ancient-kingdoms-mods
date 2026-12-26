@@ -2,8 +2,12 @@ import { constants, createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+export function digest(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
 export function digestFile(path) {
-  return createHash("sha256").update(readFileSync(path)).digest("hex");
+  return digest(readFileSync(path));
 }
 
 function readRequired(path, description) {
@@ -17,24 +21,17 @@ function readRequired(path, description) {
   }
 }
 
-function verifyModSignature(manifestPath, publicKeyPath) {
-  const signaturePath = manifestPath + ".sig";
-  const signature = readRequired(signaturePath, "Mod list signature");
-  const publicKey = createPublicKey({
-    key: Buffer.from(
-      readRequired(publicKeyPath, "Release public key")
-        .toString("ascii")
-        .trim(),
-      "base64",
-    ),
+export function verifyModSignature(list, signature, publicKey) {
+  const key = createPublicKey({
+    key: Buffer.from(publicKey.toString("ascii").trim(), "base64"),
     format: "der",
     type: "spki",
   });
   if (
     !verify(
       "sha256",
-      readRequired(manifestPath, "Mod list"),
-      { key: publicKey, padding: constants.RSA_PKCS1_PADDING },
+      list,
+      { key, padding: constants.RSA_PKCS1_PADDING },
       Buffer.from(signature.toString("ascii"), "base64"),
     )
   ) {
@@ -47,8 +44,12 @@ function verifyModSignature(manifestPath, publicKeyPath) {
 export function verifyBuiltMods(root, assets) {
   const built = join(assets, "mods/manifest.json");
   verifyModSignature(
-    built,
-    join(root, "../mods/Shared/Updates/release-key.txt"),
+    readRequired(built, "Mod list"),
+    readRequired(built + ".sig", "Mod list signature"),
+    readRequired(
+      join(root, "../mods/Shared/Updates/release-key.txt"),
+      "Release public key",
+    ),
   );
   for (const suffix of ["", ".sig"]) {
     if (

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
+import { chromium } from "playwright";
+import { verifyLive } from "./verify-live.mjs";
 import { verifyBuiltMods } from "./verify-mod-signature.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -12,16 +15,52 @@ const run = (command, args, environment = env) =>
     env: environment,
     stdio: "inherit",
   });
+const read = (command, args) =>
+  execFileSync(command, args, { cwd: root, encoding: "utf8" }).trim();
 
+// Everything a deploy needs, checked before the build, which takes minutes.
 assert(UPDATE_SIGNING_KEY, "Set UPDATE_SIGNING_KEY to the signing key's file");
 assert.equal(
-  execFileSync("git", ["status", "--porcelain"], {
-    cwd: root,
-    encoding: "utf8",
-  }),
+  read("git", ["status", "--porcelain"]),
   "",
   "Commit or set aside local changes before deploying",
 );
+const commit = read("git", ["rev-parse", "HEAD"]);
+run("git", ["fetch", "--quiet", "origin", "main"]);
+// An older commit of main may go live, so that a merged dependency update doesn't block a release.
+assert.equal(
+  read("git", ["rev-list", "--count", "origin/main..HEAD"]),
+  "0",
+  "Merge this commit into main on GitHub before deploying",
+);
+assert.equal(
+  read("gh", [
+    "api",
+    `repos/{owner}/{repo}/commits/${commit}/check-runs?check_name=CI%20Success`,
+    "--jq",
+    ".check_runs[0].conclusion",
+  ]),
+  "success",
+  `"CI Success" has not passed for ${commit}`,
+);
+const loader = JSON.parse(
+  readFileSync(join(root, "../loader/release.json"), "utf8"),
+);
+const [tag, file] = loader.url.split("/").slice(-2);
+assert.equal(
+  read("gh", [
+    "release",
+    "view",
+    tag,
+    "--json",
+    "assets",
+    "--jq",
+    `.assets[] | select(.name == "${file}") | .digest`,
+  ]),
+  "sha256:" + loader.sha256,
+  `The GitHub release ${tag} does not hold the zip in loader/release.json`,
+);
+await (await chromium.launch()).close();
 
 // Builds and signs the mod downloads, so only this step gets the key.
 run("pnpm", ["run", "prebuild"], process.env);
@@ -32,3 +71,4 @@ run("pnpm", ["-w", "run", "verify:redactions"]);
 verifyBuiltMods(root, getWorkerAssetsDir(root));
 run(process.execPath, ["scripts/smoke-test.mjs"]);
 run("cf", ["deploy", "--prebuilt"]);
+await verifyLive(root);

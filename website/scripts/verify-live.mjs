@@ -1,0 +1,59 @@
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
+import { digest, verifyModSignature } from "./verify-mod-signature.mjs";
+
+const site = "https://ancient-kingdoms.compendiums.org";
+const pages = ["/", "/map", "/items/iron_ore", "/mods/install"];
+
+async function get(path) {
+  const response = await fetch(site + path, {
+    headers: { "Cache-Control": "no-cache" },
+  });
+  if (!response.ok) throw new Error(`${path} answers ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/**
+ * Checks what a player's updater and browser get from the live site: the mod list of the last
+ * build, its signature, the mod downloads and one page of each kind.
+ */
+async function check(root) {
+  const list = await get("/mods/manifest.json");
+  if (!list.equals(readFileSync(join(root, "static/mods/manifest.json"))))
+    throw new Error("The live mod list is not the one of the last build");
+  verifyModSignature(
+    list,
+    await get("/mods/manifest.json.sig"),
+    readFileSync(join(root, "../mods/Shared/Updates/release-key.txt")),
+  );
+  for (const mod of JSON.parse(list).mods) {
+    // deploy.mjs compares the loader's zip on GitHub before the build.
+    if (mod.id === "melonloader") continue;
+    if (digest(await get(mod.downloadPath)) !== mod.sha256)
+      throw new Error("The live download differs from the list for " + mod.id);
+  }
+  for (const page of pages) await get(page);
+}
+
+/** A new version can take a minute to reach every location, so a failed check repeats. */
+export async function verifyLive(root, attempts = 12) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await check(root);
+      console.log("The live site serves this build");
+      return;
+    } catch (error) {
+      if (attempt === attempts)
+        throw new Error(
+          "The live site failed its check. CONTRIBUTING.md names the command that lists earlier versions.",
+          { cause: error },
+        );
+      console.log(`${error.message}. Checking again in 10 seconds.`);
+      await setTimeout(10_000);
+    }
+  }
+}
+
+if (import.meta.filename === process.argv[1])
+  await verifyLive(resolve(import.meta.dirname, ".."), 1);
