@@ -46,8 +46,8 @@ internal static class UIBestiaryDetailPatch
             try
             {
                 Ui.BestiaryDetailRenderer.Reveal(__instance);
-                bool skills = Ui.SkillsPanelController.OnBestiaryUpdate(__instance);
-                Ui.WatchButtonController.OnBestiaryUpdate(__instance, slot: skills ? 1 : 0);
+                float next = Ui.SkillsPanelController.OnBestiaryUpdate(__instance);
+                Ui.WatchButtonController.OnBestiaryUpdate(__instance, next);
             }
             catch (Exception ex)
             {
