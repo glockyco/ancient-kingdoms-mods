@@ -86,6 +86,9 @@ public sealed class PanelHost
     /// <summary>Locks every panel. Set from Lock all panels in the General settings.</summary>
     public static Func<bool> LockAll { get; set; } = () => false;
 
+    /// <summary>The settings page the panel belongs to, which names the panel among those the player can combine.</summary>
+    public string Id => _page.Id;
+
     public string Name { get; }
     public PanelResize Resize { get; }
 
@@ -93,6 +96,20 @@ public sealed class PanelHost
     public RectTransform Rect { get; private set; }
 
     public bool Exists => _root != null;
+
+    public bool Visible => _root != null && _root.activeInHierarchy;
+
+    /// <summary>Whether the panel has tabs above it, because the player combined it with others that are open.</summary>
+    public bool Tabbed => PanelTabs.Tabbed(this);
+
+    /// <summary>The height of the tabs above the panel, or 0 without any.</summary>
+    public float TabsHeight => Tabbed ? PanelTabs.Height : 0f;
+
+    /// <summary>The width of the tabs above the panel, while it has any.</summary>
+    internal float TabsWidth { get; set; }
+
+    /// <summary>Whether the pointer is over the panel or its tabs. A header that sits outside the panel isn't part of it.</summary>
+    public bool Hovered => Pointer.Over(Rect) || Pointer.Over(PanelTabs.StripOf(this));
 
     /// <summary>Whether the player locked this panel. <see cref="LockAll"/> also locks it.</summary>
     public bool Locked
@@ -103,6 +120,7 @@ public sealed class PanelHost
             if (_locked.Value == value) return;
             _locked.Value = value;
             _page.Save();
+            PanelTabs.ShareLockOf(this);
         }
     }
 
@@ -131,6 +149,7 @@ public sealed class PanelHost
     public float MaxHeight => Mathf.Clamp(_height.Value, _minSize.y, _maxSize.y);
 
     public bool Moving => _mode != Mode.Idle;
+    internal bool Dragging => _mode == Mode.Dragging;
 
     /// <summary>Whether the grip also sets <see cref="MaxHeight"/>. Off for content that always shows in full.</summary>
     public bool ResizesHeight { get; set; } = true;
@@ -224,6 +243,17 @@ public sealed class PanelHost
     }
 
     /// <summary>
+    /// Places a header that shows only on hover: above the panel and its tabs, or below the panel
+    /// where the screen has no room above. Call every frame, as the panel can move.
+    /// </summary>
+    public void PlaceOutside(RectTransform header)
+    {
+        float lift = PanelChrome.HeaderHeight + TabsHeight;
+        bool above = Rect.anchoredPosition.y + lift <= Overlay.CanvasSize.y / 2f;
+        header.anchoredPosition = new Vector2(0f, above ? lift : -Rect.sizeDelta.y);
+    }
+
+    /// <summary>
     /// Moves or resizes the panel from the pointer. Call after handling the panel's own buttons, so
     /// a press they claimed does not start a drag.
     /// </summary>
@@ -265,6 +295,7 @@ public sealed class PanelHost
             Pointer.Claim();
             _mode = Mode.Dragging;
             _grab = Pointer.Position;
+            Rect.SetAsLastSibling();
             return;
         }
     }
@@ -296,14 +327,49 @@ public sealed class PanelHost
 
         Vector2 canvas = Overlay.CanvasSize;
         float scale = Rect.localScale.x;
-        float width = Mathf.Max(Rect.sizeDelta.x, HeaderWidth) * scale;
-        float height = Rect.sizeDelta.y * scale;
+        float tabs = TabsHeight;
+        float width = Mathf.Max(Rect.sizeDelta.x, HeaderWidth, tabs > 0f ? TabsWidth : 0f) * scale;
+        float height = (Rect.sizeDelta.y + tabs) * scale;
         // From the saved point to the top-left corner relative to the screen centre.
-        Vector2 corner = _fromBottom ? new Vector2(-width * 0.5f, height - canvas.y * 0.5f) : Vector2.zero;
+        Vector2 corner = _fromBottom ? new Vector2(-width * 0.5f, height - canvas.y * 0.5f) : new Vector2(0f, tabs * scale);
         Vector2 position = (fromSaved ? new Vector2(_x.Value, _y.Value) : Rect.anchoredPosition) + corner;
         var kept = PanelPlacement.KeepVisible(position.x, position.y, canvas.x, canvas.y, width, height, VisibleHeader * scale, EdgeMargin);
         var place = new Vector2(kept.X, kept.Y) - corner;
         if ((place - Rect.anchoredPosition).sqrMagnitude > 0.0001f) Rect.anchoredPosition = place;
+    }
+
+    /// <summary>Moves the panel to the pointer and lets the held button drag it on, for a tab pulled out of its group.</summary>
+    internal void DragFromPointer()
+    {
+        // The pointer ends up just inside the panel's top-left corner.
+        Vector2 centre = new Vector2(Screen.width, Screen.height) * 0.5f;
+        MoveTo((Pointer.Position - centre) / Overlay.PanelScale + new Vector2(-24f, 10f));
+        _grab = Pointer.Position;
+        _mode = Mode.Dragging;
+        if (Rect != null) Rect.SetAsLastSibling();
+    }
+
+    /// <summary>Ends a drag without keeping its place.</summary>
+    internal void StopDrag() => _mode = Mode.Idle;
+
+    internal void TakePlaceOf(PanelHost other)
+    {
+        MoveTo(new Vector2(other._x.Value, other._y.Value));
+        _page.Save();
+    }
+
+    internal void TakeLockOf(PanelHost other)
+    {
+        if (_locked.Value == other._locked.Value) return;
+        _locked.Value = other._locked.Value;
+        _page.Save();
+    }
+
+    private void MoveTo(Vector2 place)
+    {
+        _x.Value = place.x;
+        _y.Value = place.y;
+        if (Rect != null) Rect.anchoredPosition = place;
     }
 
     /// <summary>Removes the panel from the screen. Its saved place and size stay.</summary>
@@ -316,9 +382,10 @@ public sealed class PanelHost
         _mode = Mode.Idle;
     }
 
-    /// <summary>Returns every panel to its default place and size, and unlocks it.</summary>
+    /// <summary>Returns every panel to its default place and size, separate and unlocked.</summary>
     public static void ResetAll()
     {
+        PanelTabs.Reset();
         foreach (var host in Hosts) host.Reset();
     }
 
@@ -343,5 +410,6 @@ public sealed class PanelHost
         _x.Value = Rect.anchoredPosition.x;
         _y.Value = Rect.anchoredPosition.y;
         _page.Save();
+        PanelTabs.SharePlaceOf(this);
     }
 }

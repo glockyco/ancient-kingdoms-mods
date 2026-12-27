@@ -23,6 +23,7 @@
     <Compile Include="..\..\mods\PocketCompendium\Core\Text\ZoneNames.cs" Link="Sources\Core\ZoneNames.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Text\Wrapping.cs" Link="Sources\Core\Wrapping.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Ui\PanelPlacement.cs" Link="Sources\Core\PanelPlacement.cs" />
+    <Compile Include="..\..\mods\PocketCompendium\Core\Ui\PanelGroups.cs" Link="Sources\Core\PanelGroups.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Ui\RawImageRows.cs" Link="Sources\Core\RawImageRows.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Tracking\GameClock.cs" Link="Sources\Tracking\GameClock.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Tracking\KillNotice.cs" Link="Sources\Tracking\KillNotice.cs" />

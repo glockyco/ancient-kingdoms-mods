@@ -40,6 +40,8 @@ internal sealed class GatherListPanel
 
     private PanelChrome _chrome;
     private RectTransform _header;
+    private Image _tabLine;
+    private bool _tabbed;
     private IconButton _settingsButton;
     private IconButton _lockButton;
     private IconButton _respawningButton;
@@ -75,8 +77,7 @@ internal sealed class GatherListPanel
         settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Gathering page.";
 
         for (int index = 0; index < Tabs.Length; index++) _tabs[index] = new TabView(root, IconOf(Tabs[index]));
-        var line = HudFactory.Box("tabLine", root, Theme.Line);
-        HudFactory.Place(line, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -HeaderHeight - TabHeight - 1f), new Vector2(0f, -HeaderHeight - TabHeight));
+        _tabLine = HudFactory.Box("tabLine", root, Theme.Line);
 
         _grid = HudFactory.Rect("grid", root).GetComponent<RectTransform>();
         _empty = HudFactory.Label("empty", root, 12.5f, Theme.Dim, Align.Center);
@@ -97,6 +98,7 @@ internal sealed class GatherListPanel
     /// <summary>Lays out the chosen tab's tiles: the zone's types first, then, with All zones, the others.</summary>
     public void Rebuild(GatherCatalogue catalogue, int zone, double now)
     {
+        _tabbed = Host.Tabbed;
         var nodes = catalogue.Zone(zone);
         bool allZones = _settings.Zones.Value == ZoneScope.AllZones;
         float width = Host.Width;
@@ -157,20 +159,30 @@ internal sealed class GatherListPanel
         changed = false;
         if (!Host.Exists) return;
         Host.UpdateGrip();
-        UpdateLockLook();
-
-        if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
-        UpdateRespawningLook();
-        if (_respawningButton.Update())
+        changed = Host.Tabbed != _tabbed;
+        // Below tabs, which name the panel, the header sits above them and shows on hover.
+        if (_tabbed)
         {
-            _settings.Growing.Value = _settings.Growing.Value == GrowingNodes.Hide ? GrowingNodes.Show : GrowingNodes.Hide;
-            _settings.Save();
+            SetHeaderShown(Host.Hovered || Pointer.Over(_header) || Host.Moving);
+            Host.PlaceOutside(_header);
         }
-        if (_lockButton.Update())
+        UpdateLockLook();
+        UpdateRespawningLook();
+
+        if (_header.gameObject.activeSelf)
         {
-            // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-            if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-            else Host.Locked = !Host.Locked;
+            if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
+            if (_respawningButton.Update())
+            {
+                _settings.Growing.Value = _settings.Growing.Value == GrowingNodes.Hide ? GrowingNodes.Show : GrowingNodes.Hide;
+                _settings.Save();
+            }
+            if (_lockButton.Update())
+            {
+                // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
+                if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
+                else Host.Locked = !Host.Locked;
+            }
         }
 
         for (int index = 0; index < _tabs.Length; index++)
@@ -209,11 +221,18 @@ internal sealed class GatherListPanel
         float gridHeight = count > 0 ? 2f * Pad + lines * GatherTileView.Size + (lines - 1) * Gap : 40f;
 
         _chrome.LayoutHeader(width, width - 70f);
+        if (!_tabbed)
+        {
+            _header.anchoredPosition = Vector2.zero;
+            SetHeaderShown(true);
+        }
+        float header = _tabbed ? 0f : HeaderHeight;
         float tabWidth = (width - 2f * Pad) / Tabs.Length;
         for (int index = 0; index < _tabs.Length; index++)
-            _tabs[index].Place(Pad + index * tabWidth, HeaderHeight, tabWidth, TabHeight);
+            _tabs[index].Place(Pad + index * tabWidth, header, tabWidth, TabHeight);
+        HudFactory.TopLeft(_tabLine, 0f, header + TabHeight, width, 1f);
 
-        float top = HeaderHeight + TabHeight + 1f;
+        float top = header + TabHeight + 1f;
         HudFactory.TopLeft(_grid, 0f, top, width, gridHeight);
         _empty.SetActive(count == 0);
         if (count == 0)
@@ -223,6 +242,11 @@ internal sealed class GatherListPanel
         }
 
         Host.SetFittedSize(width, top + gridHeight);
+    }
+
+    private void SetHeaderShown(bool shown)
+    {
+        if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
     }
 
     // The game hides what a character hasn't gathered behind a silhouette in its journal. Sparks have

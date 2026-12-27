@@ -10,13 +10,14 @@ namespace PocketCompendium.Core.Ui;
 /// <summary>One panel the menu shows and hides: its name, icon and stored shown state.</summary>
 public sealed class PanelToggle
 {
-    public PanelToggle(string title, Func<Sprite> icon, Func<bool> available, MelonPreferences_Entry<bool> shown, Action save)
+    public PanelToggle(string title, Func<Sprite> icon, Func<bool> available, MelonPreferences_Entry<bool> shown, Action save, PanelHost host)
     {
         Title = title;
         Icon = icon;
         Available = available;
         Shown = shown;
         Save = save;
+        Host = host;
     }
 
     public string Title { get; }
@@ -27,6 +28,10 @@ public sealed class PanelToggle
 
     public MelonPreferences_Entry<bool> Shown { get; }
     public Action Save { get; }
+    public PanelHost Host { get; }
+
+    /// <summary>Whether the player has the panel open. Behind another's tab it's open too.</summary>
+    public bool Open => Available() && Shown.Value;
 }
 
 /// <summary>
@@ -51,7 +56,11 @@ public static class PanelMenu
     private static RectTransform _menu;
     private static bool _open;
 
-    public static void Register(PanelToggle toggle) => Toggles.Add(toggle);
+    public static void Register(PanelToggle toggle)
+    {
+        Toggles.Add(toggle);
+        PanelTabs.Register(toggle);
+    }
 
     /// <summary>Runs every frame after the settings window and before the features.</summary>
     public static void Update(bool inWorld)
@@ -207,6 +216,7 @@ public static class PanelMenu
             if (!row.Clicked()) continue;
             toggle.Shown.Value = !toggle.Shown.Value;
             toggle.Save();
+            if (toggle.Shown.Value) PanelTabs.BringForward(toggle.Host);
         }
 
         // A press anywhere else closes the menu and still reaches what it was meant for.

@@ -35,13 +35,15 @@ public sealed class LayoutSettings
             (Key.F8, "F8"),
             (Key.F9, "F9"),
             (Key.F11, "F11"));
+        Page.Note("Drag a panel by its header onto another to combine them. Drag a tab away to separate it.");
         Page.Action(
             "Panels",
             "Reset",
-            "Moves every panel back to its default place and size, and unlocks it.",
+            "Moves every panel back to its default place and size, separates combined ones and unlocks them.",
             PanelHost.ResetAll);
 
         PanelHost.LockAll = () => LockAll.Value;
+        PanelTabs.Load(Page);
     }
 
     public SettingsPage Page { get; }

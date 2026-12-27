@@ -22,7 +22,7 @@ public sealed class BossListFeature : Feature
     {
         _settings = new BossListSettings(Settings);
         Settings.Changed += () => _settingsChanged = true;
-        PanelMenu.Register(new PanelToggle("Bosses", () => Icons.Skull, () => Running, _settings.Shown, Settings.Save));
+        PanelMenu.Register(new PanelToggle("Bosses", () => Icons.Skull, () => Running && Tracker.Current is not { Failed: true }, _settings.Shown, Settings.Save, _settings.Panel));
     }
 
     public override bool UsesTracker => true;
@@ -49,8 +49,8 @@ public sealed class BossListFeature : Feature
             return;
         }
 
-        // Hidden from the panel menu. Watches, alerts and the other surfaces keep working.
-        if (!_settings.Shown.Value)
+        // Hidden from the panel menu or behind another tab. Watches, alerts and the other surfaces keep working.
+        if (!_settings.Shown.Value || !PanelTabs.InFront(_settings.Panel))
         {
             if (_panel.Exists) _panel.SetVisible(false);
             _shownVersion = -1;
