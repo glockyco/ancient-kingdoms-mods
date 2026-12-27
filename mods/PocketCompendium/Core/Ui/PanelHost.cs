@@ -135,6 +135,9 @@ public sealed class PanelHost
     /// <summary>Whether the grip also sets <see cref="MaxHeight"/>. Off for content that always shows in full.</summary>
     public bool ResizesHeight { get; set; } = true;
 
+    /// <summary>Whether the panel has a grip. Off for a view with a fixed size.</summary>
+    public bool Resizable { get; set; } = true;
+
     public void Create()
     {
         if (_root != null) return;
@@ -200,7 +203,7 @@ public sealed class PanelHost
         if (_root == null || !_root.activeInHierarchy) return;
 
         bool locked = EffectivelyLocked;
-        bool showGrip = !locked && (_mode == Mode.Resizing || Pointer.Over(Rect));
+        bool showGrip = !locked && Resizable && (_mode == Mode.Resizing || Pointer.Over(Rect));
         if (_grip.gameObject.activeSelf != showGrip)
         {
             _grip.gameObject.SetActive(showGrip);

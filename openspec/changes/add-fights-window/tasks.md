@@ -18,6 +18,7 @@
 - [x] 3.1 Build the window with the four views, the fight arrows, "All Fights" and "Boss Only", on the mod's panel parts. Screenshots show each view with one and with ten people, at the smallest and largest size, and in Spanish and Chinese.
 - [x] 3.2 Open it from a name in the game's meter, the death window, the book on the minimap and a key. Closing it works from each.
 - [x] 3.3 Add the feature and its settings to the Combat group. Switching it off removes everything it drew.
+- [x] 3.4 Add the small list for during a fight, and move "Boss Only" beside the tabs of the large window. Screenshots from a boss fight show both, and the small one at the smallest and largest interface scale.
 
 ## 4. Release
 

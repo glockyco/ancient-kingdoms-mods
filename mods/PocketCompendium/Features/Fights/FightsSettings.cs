@@ -34,6 +34,7 @@ internal sealed class FightsSettings
             "Adds a button to the game's death window that shows what killed you.");
 
         Shown = page.Stored("Shown", false);
+        Large = page.Stored("Large", false);
         Panel = new PanelHost(page, "Panel", PanelResize.Size,
             new Vector2(-684f, 235f), new Vector2(536f, 350f), new Vector2(460f, 200f), new Vector2(760f, 1000f));
     }
@@ -43,6 +44,9 @@ internal sealed class FightsSettings
 
     /// <summary>Whether the window is open.</summary>
     public MelonPreferences_Entry<bool> Shown { get; }
+
+    /// <summary>Whether the window shows everything, or the small list for during a fight.</summary>
+    public MelonPreferences_Entry<bool> Large { get; }
 
     public PanelHost Panel { get; }
 
@@ -67,6 +71,13 @@ internal sealed class FightsSettings
     {
         if (Shown.Value == shown) return;
         Shown.Value = shown;
+        Save();
+    }
+
+    public void SetLarge(bool large)
+    {
+        if (Large.Value == large) return;
+        Large.Value = large;
         Save();
     }
 

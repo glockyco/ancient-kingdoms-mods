@@ -39,7 +39,11 @@ internal sealed class FightTabs
             HudFactory.Place(_lines[index], Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 2f));
             x += width;
         }
+        Width = x;
     }
+
+    /// <summary>The width all tabs take together.</summary>
+    public float Width { get; }
 
     public RectTransform Rect { get; }
 

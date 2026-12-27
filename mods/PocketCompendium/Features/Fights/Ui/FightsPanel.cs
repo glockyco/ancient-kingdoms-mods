@@ -29,7 +29,7 @@ internal sealed class FightsPanel
     private const float ControlSize = 22f;
     private const float ControlIconSize = 15f;
     private const float StepIconSize = 9f;
-    private const float EnemiesHeight = 38f;
+    private const float EnemiesWidth = 164f;
     private const float ColumnsHeight = 22f;
     private const float EmptyHeight = 64f;
     private const float ScrollStep = 54f;
@@ -67,6 +67,9 @@ internal sealed class FightsPanel
     private HoverText _lockTooltip;
     private FightTabs _tabs;
     private SegmentedView _enemies;
+    private IconButton _sizeButton;
+    private HoverText _sizeTooltip;
+    private SmallList _small;
     private RectTransform _columns;
     private Label[] _columnNames;
     private RectTransform _viewport;
@@ -92,6 +95,8 @@ internal sealed class FightsPanel
     }
 
     private PanelHost Host => _settings.Panel;
+    private bool Large => _settings.Large.Value;
+    private Tally SmallTally => _view == FightView.Deaths ? Tally.Damage : (Tally)(int)_view;
     public bool Exists => Host.Exists;
     public FightChoice Choice { get; }
 
@@ -109,7 +114,8 @@ internal sealed class FightsPanel
         _lockButton = ControlButton(Icons.LockOpen, 1, out _lockTooltip);
         _settingsButton = ControlButton(Icons.Sliders, 2, out var settingsTooltip);
         settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Fights page.";
-        _clearButton = ControlButton(Icons.RefreshCw, 3, out var clearTooltip);
+        _sizeButton = ControlButton(Icons.ChevronsDownUp, 3, out _sizeTooltip);
+        _clearButton = ControlButton(Icons.RefreshCw, 4, out var clearTooltip);
         clearTooltip.Text = "<b>Start over</b>\nForgets every fight so far.";
 
         _back = StepButton(90f, out var backTooltip);
@@ -122,7 +128,7 @@ internal sealed class FightsPanel
         _length = HudFactory.Label("length", _header, 12.5f, Theme.Muted, Align.Left);
 
         _tabs = new FightTabs(root, ViewNames);
-        _enemies = new SegmentedView(root, 200f, new[] { "All enemies", "Boss only" });
+        _enemies = new SegmentedView(_tabs.Rect, EnemiesWidth, new[] { "All enemies", "Boss only" });
 
         _columns = HudFactory.Rect("columns", root).GetComponent<RectTransform>();
         _columnNames = FightColumns.Labels(_columns, 11.5f, numbers: false);
@@ -140,6 +146,11 @@ internal sealed class FightsPanel
         _footer = HudFactory.Label("footer", root, 11.5f, Theme.Muted, Align.Left);
         _footer.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         _footer.Value = "Skill names only show in your own world.";
+        _small = new SmallList(root);
+
+        // The small list's header lies outside the window, over whatever is there.
+        _header.SetAsLastSibling();
+        Host.LeastWidth = _tabs.Width + EnemiesWidth + 2f * FightColumns.Edge;
 
         _dragHandles.Clear();
         _dragHandles.Add(_header);
@@ -158,19 +169,19 @@ internal sealed class FightsPanel
 
     public void SetVisible(bool visible) => Host.SetVisible(visible);
 
-    /// <summary>Shows the newest fight in one view, with one person's skills open.</summary>
+    /// <summary>Shows the newest fight in one view of the large window, with one person's skills open.</summary>
     public void ShowPerson(string personId, bool healing)
     {
         Choice.Follow();
         SetView(healing ? FightView.Healing : FightView.Damage);
-        _openPeople.Clear();
-        if (personId != null) _openPeople.Add(personId);
+        OpenPerson(personId);
     }
 
-    /// <summary>Shows what led to one death.</summary>
+    /// <summary>Shows what led to one death in the large window.</summary>
     public void ShowDeath(Fight fight, Death death)
     {
         Choice.Show(fight);
+        _settings.SetLarge(true);
         SetView(FightView.Deaths);
         _openDeaths.Clear();
         _openDeaths.Add(death);
@@ -179,11 +190,31 @@ internal sealed class FightsPanel
     /// <summary>Fills the window from the recorder.</summary>
     public void Rebuild(double now)
     {
-        float width = Host.Width;
         var fight = Choice.Fight;
         var ledger = Choice.All ? Everything() : fight?.Ledger;
+        bool large = Large;
+        _small.SetActive(!large);
+        _tabs.Rect.gameObject.SetActive(large);
+        _viewport.gameObject.SetActive(large);
+        Host.Resizable = large;
+        FillHeader(fight, ledger, now, large ? Host.Width : SmallList.Width);
+        if (large)
+        {
+            FillLarge(ledger);
+        }
+        else
+        {
+            _columns.gameObject.SetActive(false);
+            _footer.SetActive(false);
+            Host.SetFittedSize(SmallList.Width, _small.Fill(ledger, SmallTally));
+        }
+        PlaceHeader();
+        UpdateLooks();
+    }
 
-        FillHeader(fight, ledger, now, width);
+    private void FillLarge(Ledger ledger)
+    {
+        float width = Host.Width;
         float top = PanelChrome.HeaderHeight;
         HudFactory.TopLeft(_tabs.Rect, 0f, top, width, FightTabs.Height);
         top += FightTabs.Height;
@@ -194,8 +225,7 @@ internal sealed class FightsPanel
         if (enemies)
         {
             _enemies.Set(_bossOnly ? 1 : 0);
-            HudFactory.TopLeft(_enemies.Rect, FightColumns.Edge, top + (EnemiesHeight - SegmentedView.Height) / 2f, 200f, SegmentedView.Height);
-            top += EnemiesHeight;
+            HudFactory.TopLeft(_enemies.Rect, width - FightColumns.Edge - EnemiesWidth, (FightTabs.Height - SegmentedView.Height) / 2f, EnemiesWidth, SegmentedView.Height);
         }
 
         int people = 0;
@@ -297,7 +327,6 @@ internal sealed class FightsPanel
         _content.anchoredPosition = new Vector2(0f, _scroll);
         if (footer) HudFactory.TopLeft(_footer.Rect, FightColumns.Edge, top + _viewportHeight, width - 2f * FightColumns.Edge, bottom);
         Host.SetFittedSize(width, top + _viewportHeight + bottom);
-        UpdateLooks();
     }
 
     /// <summary>Runs every frame: buttons, rows and scrolling, then placement. Reports a change to rebuild for.</summary>
@@ -308,11 +337,12 @@ internal sealed class FightsPanel
 
         // Most of the time the pointer is elsewhere, and asking every row about it adds up. One more
         // round after it left puts the hover looks back.
-        bool over = Pointer.Over(Host.Rect);
+        bool over = Pointer.Over(Host.Rect) || Pointer.Over(_header);
         if (!over && !_pointerOver && !Host.Moving && Time.unscaledTime < _nextIdle) return;
         _pointerOver = over;
         _nextIdle = Time.unscaledTime + IdleSeconds;
         Host.UpdateGrip();
+        PlaceHeader();
         UpdateLooks();
 
         if (_closeButton.Update()) _settings.Show(false);
@@ -322,6 +352,31 @@ internal sealed class FightsPanel
             // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
             if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
             else Host.Locked = !Host.Locked;
+        }
+        if (_sizeButton.Update())
+        {
+            _settings.SetLarge(!Large);
+            changed = true;
+        }
+        if (!Large && !changed)
+        {
+            if (_small.TopClicked())
+            {
+                SetView(SmallTally switch
+                {
+                    Tally.Damage => FightView.Healing,
+                    Tally.Healing => FightView.Taken,
+                    _ => FightView.Damage,
+                });
+                changed = true;
+            }
+            string person = _small.PersonClicked();
+            if (person != null)
+            {
+                SetView((FightView)(int)SmallTally);
+                OpenPerson(person);
+                changed = true;
+            }
         }
         if (_clearButton.Rect.gameObject.activeSelf && _clearButton.Update())
         {
@@ -392,10 +447,39 @@ internal sealed class FightsPanel
         _scroll = 0f;
     }
 
+    private void OpenPerson(string personId)
+    {
+        _settings.SetLarge(true);
+        _openPeople.Clear();
+        _openPeople.Add(personId);
+    }
+
+    // The small list keeps its header hidden until the pointer is on it, and then shows it above
+    // itself, or below at the top of the screen.
+    private void PlaceHeader()
+    {
+        bool shown = Large || _pointerOver || Host.Moving;
+        if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
+        float y = 0f;
+        if (!Large)
+        {
+            bool above = Host.Rect.anchoredPosition.y + PanelChrome.HeaderHeight <= Overlay.CanvasSize.y / 2f;
+            y = above ? PanelChrome.HeaderHeight : -Host.Rect.sizeDelta.y;
+        }
+        _header.anchoredPosition = new Vector2(0f, y);
+    }
+
     private void FillHeader(Fight fight, Ledger ledger, double now, float width)
     {
-        bool clear = Choice.All;
+        // The small list has room for the arrows, the size and closing. It shows the length itself.
+        bool large = Large;
+        bool clear = large && Choice.All;
         _clearButton.Rect.gameObject.SetActive(clear);
+        _lockButton.Rect.gameObject.SetActive(large);
+        _settingsButton.Rect.gameObject.SetActive(large);
+        _length.SetActive(large);
+        _chrome.Title.SetActive(large || ledger == null);
+        PlaceControl(_sizeButton, large ? 3 : 1);
         _name.LocalizedValue = Choice.All ? "All fights" : fight == null ? "" : NameOf(fight);
         _length.Value = ledger != null ? FightText.Clock(ledger.Length) : "";
         _nameTooltip.Text = Choice.All
@@ -405,12 +489,12 @@ internal sealed class FightsPanel
               ", started " + FightText.Ago(now - fight.StartedAt) + ".";
 
         _chrome.LayoutHeader(width, 60f);
-        float left = 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f;
-        float right = width - 8f - (clear ? 4f : 3f) * (ControlSize + 4f) - 4f;
-        float lengthWidth = Mathf.Ceil(_length.PreferredWidth) + 2f;
+        float left = large ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
+        float right = width - 8f - (large ? clear ? 5f : 4f : 2f) * (ControlSize + 4f) - (large ? 4f : 0f);
+        float lengthWidth = large ? Mathf.Ceil(_length.PreferredWidth) + 2f : 0f;
         float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;
         left = Mathf.Max(left, right - StepsWidth);
-        float room = right - left - 2f * ControlSize - 8f - lengthWidth - 8f;
+        float room = right - left - 2f * ControlSize - 8f - (large ? lengthWidth + 8f : 0f);
         float nameWidth = Mathf.Min(room, Mathf.Ceil(_name.PreferredWidth) + 2f);
         // The arrows stay where they are while the name between them changes.
         float gap = (room - nameWidth) / 2f;
@@ -440,17 +524,24 @@ internal sealed class FightsPanel
                 : "<b>Lock panel</b>\nPrevent dragging and resizing.";
         _back.Rect.gameObject.SetActive(Choice.CanGoBack);
         _on.Rect.gameObject.SetActive(Choice.CanGoOn);
+        _sizeButton.Icon = Large ? Icons.ChevronsDownUp : Icons.ChevronsUpDown;
+        _sizeTooltip.Text = Large ? "<b>Make small</b>\nNames, amounts per second and shares." : "<b>Make large</b>\nSkills, damage taken and deaths.";
     }
 
     private IconButton ControlButton(Sprite icon, int slot, out HoverText tooltip)
     {
         var button = new IconButton(_header, icon, ControlSize, ControlIconSize);
+        PlaceControl(button, slot);
+        tooltip = new HoverText(button.Rect);
+        return button;
+    }
+
+    private static void PlaceControl(IconButton button, int slot)
+    {
         var rect = button.Rect;
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
         rect.pivot = new Vector2(1f, 0.5f);
         rect.anchoredPosition = new Vector2(-8f - slot * (ControlSize + 4f), -PanelChrome.AccentHeight / 2f);
-        tooltip = new HoverText(rect);
-        return button;
     }
 
     private IconButton StepButton(float turn, out HoverText tooltip)

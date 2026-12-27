@@ -79,7 +79,7 @@ internal abstract class FightRow
 /// <summary>One person: their bar, when they died, and their sums. A click opens their skills.</summary>
 internal sealed class PersonRow : FightRow
 {
-    public const float Height = 27f;
+    public const float Height = 26f;
     private const float NameLeft = 24f;
 
     private readonly Image _bar;
@@ -136,7 +136,7 @@ internal sealed class PersonRow : FightRow
 /// <summary>One skill under an opened person.</summary>
 internal sealed class SkillRow : FightRow
 {
-    public const float Height = 26f;
+    public const float Height = 25f;
     private const float IconSize = 20f;
     private const float IconLeft = 24f;
 

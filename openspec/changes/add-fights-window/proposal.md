@@ -17,6 +17,8 @@ Pocket Compendium gets a feature called Fights in the Combat group. It records e
 | Taken | Damage each person took. Opening a name lists the enemies' skills and damage types. |
 | Deaths | Each death with the hits and heals that led to it and the health after each. |
 
+The window has two sizes. The small one stays open during a fight and lists everyone's amount per second and share, for damage, healing or damage taken. Pointing at it shows the fight's name and the arrows, and a click on a name opens the large one with the four views.
+
 The arrows in the header step through the last 25 fights and "All Fights", their sum. "Boss Only" leaves out everyone but the boss, in a fight that had one. The window opens from a name in the game's meter, from a button on the game's death window, from the book on the minimap and with a key.
 
 ## Out of scope
@@ -29,6 +31,7 @@ The arrows in the header step through the last 25 fights and "All Fights", their
 ## Decisions
 
 - Per second divides by the length of the whole fight, as Details!, Skada, WoW's built-in meter, Warcraft Logs, Elite Insights and Erenshor Combat Meter do by default. Someone who died is marked with the time, and hovering over a name adds the value while alive. A strong mercenary that died early otherwise looks weak. Two values side by side confused players of Warcraft Logs, whose author moved the second into tooltips. "While alive" needs no rule for how long a pause may be, which other meters set anywhere from 1.5 to 10 seconds.
+- The window opens small, because the large one covers too much of a fight. Both sizes are one window with one place and one key, so there is no second panel to arrange. The small one keeps its header hidden like the compact boss list.
 - A fight starts with the first damage the group does to an enemy, also over time, or with the first direct hit it takes. Poison the group takes and healing don't start one, and poison that goes on after the last enemy doesn't make it longer. It ends 3 seconds after the last hit, once no living enemy of the fight targets the group. The game counts companions as out of combat after 3 seconds (`Pet.restStateTime`), but unlike other games it has no lasting combat state, so a boss that is being kited needs the second condition.
 - The length runs from the first hit to the last one, without the wait. "All Fights" adds these lengths up, so walking doesn't count.
 - A fight shorter than 5 seconds goes into "All Fights" only, as Details! and Skada discard such fights. A fight with a boss or a death is always listed.
