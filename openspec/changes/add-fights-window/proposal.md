@@ -59,5 +59,4 @@ Heals come without the healer. Who healed how much also comes from the meter's t
 
 ## Open questions
 
-- What recording costs in a crowded fight. Every hit in the world passes the hooks, also those between strangers. Task 1.3 measures it.
-- Whether a guest's sums also match in the running game. A recording from a server does. Task 1.2 repeats it with the finished window.
+- What recording costs with many strangers fighting nearby. With four mercenaries against a boss, the hooks take 0.03 ms per frame. Every hit in the world passes them.
