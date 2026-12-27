@@ -207,11 +207,35 @@ public sealed class FightRecorderTests
     }
 
     [Fact]
-    public void Damage_over_time_and_heals_alone_start_no_fight()
+    public void Poison_taken_and_heals_alone_start_no_fight()
     {
-        _recorder.Dealt(0, You, Orc, Poison, 50, false);
+        Struck(0, You, Orc, 50, 450, cause: Poison);
         _recorder.Healed(0, You, Stabby, Mend, 50, 0, false, 500, 1000);
         Assert.Null(_recorder.Current);
+    }
+
+    [Fact]
+    public void An_enemy_that_dies_from_poison_alone_counts()
+    {
+        _recorder.Dealt(0, You, Orc, Poison, 30, false);
+        At(3);
+        Assert.Equal(30, FightTable.Rows(_recorder.All, Tally.Damage, false).Single().Amount);
+    }
+
+    [Fact]
+    public void Poison_after_the_last_enemy_died_makes_the_fight_no_longer()
+    {
+        Hit(0, You, Boss, 100);
+        At(9, pursued: true);
+        Struck(9, You, Boss, 20, 900, cause: Poison);
+        Hit(10, You, Boss, 100);
+        At(10);
+        Struck(11, You, Boss, 20, 880, cause: Poison);
+        Struck(12, You, Boss, 20, 860, cause: Poison);
+        At(13);
+        Assert.Null(_recorder.Current);
+        Assert.Equal(10, _recorder.Finished.Single().Ledger.Length);
+        Assert.Equal(60, Row(You, Tally.Taken).Amount);
     }
 
     [Fact]
@@ -278,7 +302,23 @@ public sealed class FightRecorderTests
         for (int second = 10; second <= 50; second += 10) Struck(second, You, Orc, 100, 500 - second * 10, cause: Poison);
         Group(new(You, false), new(Stabby, true), new(Tarn, true));
         At(50);
-        Assert.Equal(new[] { 20.0, 30.0, 40.0, 50.0 }, Assert.Single(_recorder.Current!.Ledger.Deaths).Moments.Select(moment => moment.At));
+        Assert.Equal(new[] { 20.0, 30.0, 40.0, 50.0 }, Assert.Single(_recorder.Finished[^1].Ledger.Deaths).Moments.Select(moment => moment.At));
+    }
+
+    [Fact]
+    public void A_death_by_poison_after_the_fight_belongs_to_that_fight()
+    {
+        Hit(0, You, Boss, 100);
+        Struck(8, You, Boss, 700, 60);
+        Struck(9, You, Boss, 30, 30, cause: Poison);
+        At(12);
+        Assert.Null(_recorder.Current);
+        Struck(12.5, You, Boss, 30, 0, cause: Poison);
+        Group(new(You, false), new(Stabby, true), new(Tarn, true));
+        At(12.6);
+        Assert.Equal("Braldur Stonefist", Assert.Single(_recorder.Finished).Ledger.Deaths.Single().Fight);
+        Assert.Single(_recorder.All.Deaths);
+        Assert.Equal(8, _recorder.Finished[0].Ledger.Length);
     }
 
     [Fact]

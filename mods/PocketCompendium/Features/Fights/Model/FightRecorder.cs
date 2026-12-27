@@ -7,8 +7,8 @@ namespace PocketCompendium.Features.Fights.Model;
 public readonly record struct Presence(Person Person, bool Alive);
 
 /// <summary>
-/// Turns hits and heals into fights. A fight starts with the first direct hit between the group
-/// and an enemy, and ends once <see cref="QuietSeconds"/> passed without a hit and no living enemy
+/// Turns hits and heals into fights. A fight starts with the first damage the group does to an
+/// enemy or the first direct hit it takes, and ends once <see cref="QuietSeconds"/> passed without a hit and no living enemy
 /// of the fight is after the group. The game keeps no lasting combat state, so without the second
 /// condition a boss that is led around would split into several fights.
 /// </summary>
@@ -27,6 +27,7 @@ public sealed class FightRecorder
     private readonly Dictionary<string, Person> _alive = new(StringComparer.Ordinal);
     private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
     private readonly List<string> _gone = new();
+    private bool _pursued;
 
     public Fight Current { get; private set; }
 
@@ -42,7 +43,8 @@ public sealed class FightRecorder
     /// <summary>A hit by the group on an enemy.</summary>
     public void Dealt(double now, Person person, Foe foe, Cause cause, int amount, bool critical)
     {
-        if (!Join(now, foe, cause.OverTime)) return;
+        // Damage over time counts from its first tick, because it can kill without any other hit.
+        Join(now, foe);
         Current.HitAt(now);
         Current.Ledger.Of(person).Add(new SumKey(Tally.Damage, cause, foe.Name, foe.Rank == FoeRank.Boss), amount, 0, critical);
         Version++;
@@ -52,9 +54,12 @@ public sealed class FightRecorder
     public void Took(double now, Person person, Foe foe, Cause cause, int amount, bool critical, int healthAfter, int healthMax)
     {
         Remember(person, new Moment(now, foe?.Name, cause, amount, false, critical, healthAfter, healthMax));
-        if (foe != null && !Join(now, foe, cause.OverTime)) return;
+        // Poison goes on after its enemy is dead. It neither starts a fight nor makes one longer
+        // than the group fought.
+        bool lingers = cause.OverTime && !_pursued;
+        if (foe != null && !cause.OverTime) Join(now, foe);
         if (Current == null) return;
-        Current.HitAt(now);
+        if (!lingers) Current.HitAt(now);
         Current.Ledger.Of(person).Add(new SumKey(Tally.Taken, cause, foe?.Name, foe?.Rank == FoeRank.Boss), amount, 0, critical);
         Version++;
     }
@@ -77,6 +82,7 @@ public sealed class FightRecorder
     /// </summary>
     public void Observe(double now, IReadOnlyList<Presence> group, bool pursued)
     {
+        _pursued = pursued;
         _seen.Clear();
         foreach (var (person, alive) in group)
         {
@@ -146,17 +152,14 @@ public sealed class FightRecorder
         Version++;
     }
 
-    // Damage over time neither starts a fight nor brings a new enemy into one by itself.
-    private bool Join(double now, Foe foe, bool overTime)
+    private void Join(double now, Foe foe)
     {
         if (Current == null)
         {
-            if (overTime) return false;
             Current = new Fight(now);
             foreach (var person in _alive.Values) Current.Ledger.Of(person).Arrive(0.0);
         }
-        if (!overTime) Current.Meet(foe);
-        return true;
+        Current.Meet(foe);
     }
 
     private void Die(double now, Person person)
@@ -169,6 +172,16 @@ public sealed class FightRecorder
         {
             // A trap or lingering poison kills without a fight. The death still needs a place.
             if (moments.Count == 0) return;
+            if (_finished.Count > 0 && moments[0].At <= _finished[^1].LastHitAt + QuietSeconds)
+            {
+                // Poison from the last fight killed after its end, so the death belongs to it.
+                var ended = _finished[^1];
+                ended.Ledger.Of(person).Die(ended.Since(now));
+                var late = new Death(person, ended.Name, ended.Since(now), moments);
+                ended.Ledger.Deaths.Add(late);
+                All.Deaths.Add(late);
+                return;
+            }
             Current = new Fight(moments[0].At);
             Current.HitAt(moments[^1].At);
             foreach (var other in _alive.Values) Current.Ledger.Of(other).Arrive(0.0);

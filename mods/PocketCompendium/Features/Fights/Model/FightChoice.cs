@@ -10,11 +10,15 @@ public sealed class FightChoice
 {
     private readonly FightRecorder _recorder;
     private Fight _picked;
+    private bool _all;
 
     public FightChoice(FightRecorder recorder) => _recorder = recorder;
 
-    /// <summary>Whether the sum of all fights is shown.</summary>
-    public bool All { get; private set; }
+    /// <summary>
+    /// Whether the sum of all fights is shown. It also shows while every fight so far was too short
+    /// to be listed, because the window would otherwise say that there were none.
+    /// </summary>
+    public bool All => _all || (Count == 0 && _recorder.All.Shares.Count > 0);
 
     /// <summary>The shown fight, or null for all of them or before the first.</summary>
     public Fight Fight
@@ -48,7 +52,7 @@ public sealed class FightChoice
     {
         if (!CanGoOn) return;
         int next = Place;
-        if (next == Count) All = true;
+        if (next == Count) _all = true;
         else if (next == Count - 1) _picked = null;
         else _picked = At(next);
     }
@@ -56,14 +60,14 @@ public sealed class FightChoice
     /// <summary>Shows the newest fight, and each new one as it starts.</summary>
     public void Follow()
     {
-        All = false;
+        _all = false;
         _picked = null;
     }
 
     /// <summary>Shows one fight and stays there.</summary>
     public void Show(Fight fight)
     {
-        All = false;
+        _all = false;
         _picked = fight == Newest ? null : fight;
     }
 

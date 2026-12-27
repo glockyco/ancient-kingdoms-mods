@@ -75,6 +75,17 @@ public sealed class FightViewTests
     }
 
     [Fact]
+    public void Fights_too_short_to_be_listed_show_as_all_fights()
+    {
+        _recorder.Dealt(1, You, new Foe(9, "Wolf", FoeRank.Ordinary, 30), new Cause("Hit", DamageKind.Physical), 30, false);
+        _recorder.Finish();
+        Assert.True(_choice.All);
+        Assert.False(_choice.CanGoBack);
+        Fight(1);
+        Assert.Equal("Foe 1", _choice.Fight.Name);
+    }
+
+    [Fact]
     public void Nothing_can_be_stepped_to_before_the_first_fight()
     {
         Assert.Null(_choice.Fight);
