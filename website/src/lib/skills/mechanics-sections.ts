@@ -25,6 +25,21 @@ export interface MechanicsContext {
   attackPowerExample: AttackPowerExample | null;
 }
 
+/** The skills whose Conviction section says how they give Conviction, and Conviction itself. */
+const CONVICTION_SKILLS: ReadonlySet<string> = new Set([
+  "conviction",
+  "sacred_oath",
+  "hallowed_edge",
+  "hammer_of_reckoning",
+  "shield_of_judgment",
+  "merciful_light",
+  "lay_on_hands",
+  "chorus_of_mercy",
+  "vigil_of_dawn",
+  "aegis_of_light",
+  "intercession",
+]);
+
 interface MechanicsSectionRule {
   id: string;
   shows: (context: MechanicsContext) => boolean;
@@ -73,6 +88,19 @@ const MECHANICS_SECTIONS = [
     id: "familiar-ranks",
     shows: ({ skill, facts }) => facts.usedByFamiliar && skill.max_level > 1,
   },
+  { id: "paladin-aura", shows: ({ skill }) => skill.paladin_aura_kind != null },
+  {
+    id: "divine-sacrifice",
+    shows: ({ skill }) => hasLinearValue(skill.paladin_sacrifice_share),
+  },
+  {
+    id: "guardian",
+    shows: ({ skill }) => hasLinearValue(skill.paladin_guardian_reduction),
+  },
+  {
+    id: "paladin-passive",
+    shows: ({ skill }) => hasLinearValue(skill.paladin_devotion_bonus),
+  },
   { id: "scroll-mastery", shows: ({ facts }) => facts.hasScrollMasteryScaling },
   {
     id: "song-capacity",
@@ -112,6 +140,10 @@ const MECHANICS_SECTIONS = [
       !skill.is_bard_final_cadence &&
       spec.damageContexts.length > 0 &&
       facts.hasActualDamage,
+  },
+  {
+    id: "beacon-strike",
+    shows: ({ skill }) => hasLinearValue(skill.paladin_beacon_healing_percent),
   },
   // Aggro-only skills deal no damage, yet still show their threat calculation.
   {
@@ -274,6 +306,13 @@ const MECHANICS_SECTIONS = [
     shows: ({ skill }) => hasLinearValue(skill.damage_shield),
   },
   { id: "blindness", shows: ({ skill }) => skill.is_blindness },
+  // Auras explain what empowering them costs in their own section.
+  {
+    id: "conviction",
+    shows: ({ skill }) =>
+      (skill.conviction_cost > 0 && !skill.paladin_aura_kind) ||
+      CONVICTION_SKILLS.has(skill.id),
+  },
 ] as const satisfies readonly MechanicsSectionRule[];
 
 export type MechanicsSectionId = (typeof MECHANICS_SECTIONS)[number]["id"];

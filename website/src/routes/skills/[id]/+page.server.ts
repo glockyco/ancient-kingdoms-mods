@@ -33,6 +33,12 @@ import {
 import { skillMechanicsSpec } from "#lib/utils/skillMechanics.ts";
 import type { AttackPowerExample } from "#lib/skills/mechanics-sections.ts";
 import { rageCost } from "#lib/skills/skill-scaling.ts";
+import {
+  AURA_LABELS,
+  MAX_CONVICTION,
+  kindledMercySeconds,
+  resonanceSeconds,
+} from "#lib/skills/paladin-rules.ts";
 import { linearAt, requireLinearValue } from "#lib/utils/linear-value.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
@@ -186,6 +192,34 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
+// Source: server-scripts/PaladinAuraSkill.cs:Format; PaladinDevotionSkill.cs:Format,FormatDevotion; PaladinSacrificeSkill.cs:Format; ScriptableSkill.cs:LocalizedToolTip; Buff.cs:ToolTip — the values of the Paladin tooltip tokens at rank 1, with the color the game uses for a Conviction line outside the skill window.
+function paladinTooltipValues(skill: SkillDetailView): Record<string, string> {
+  const values: Record<string, string> = {
+    CONVICTIONCOST: formatNumber(skill.conviction_cost),
+    CONVICTIONCOLOR: "#85D6FF",
+    MAXCONVICTION: formatNumber(MAX_CONVICTION),
+    EMPOWERDURATION: formatNumber(skill.paladin_aura_empower_duration),
+  };
+  if (skill.paladin_aura_kind && skill.paladin_aura_strength) {
+    values.AURA = `${formatNumber(skill.paladin_aura_strength.base_value)}${AURA_LABELS[skill.paladin_aura_kind].unit}`;
+  }
+  if (skill.paladin_sacrifice_share) {
+    values.SHARE = formatNumber(skill.paladin_sacrifice_share.base_value);
+  }
+  const devotion = skill.paladin_devotion_bonus;
+  const bonus =
+    devotion && skill.id === "kindled_mercy"
+      ? kindledMercySeconds(devotion)
+      : (devotion ??
+        skill.paladin_beacon_healing_percent ??
+        skill.paladin_guardian_reduction);
+  if (bonus) values.PALADINBONUS = formatNumber(bonus.base_value);
+  if (devotion) {
+    values.RESONANCE = formatNumber(resonanceSeconds(devotion).base_value);
+  }
+  return values;
+}
+
 // Source: server-scripts/ScriptableSkill.cs:447-463 — name, level, costs, range, cast time and cooldown use the selected skill level.
 // Source: server-scripts/DamageSkill.cs:77-100 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
 // Source: server-scripts/BonusSkill.cs:85-116 — bonus tokens use signed attributes and absolute stat magnitudes.
@@ -278,6 +312,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
     CADENCEDAMAGE: values.DAMAGE,
     CADENCEHEAL: values.HEALSHEALTH,
   });
+  Object.assign(values, paladinTooltipValues(skill));
   // Source: server-scripts/ChanneledTargetDamageSkill.cs:24-47 — channel damage includes the damage multiplier before player bonuses.
   if (skill.damage) {
     const multiplier = skill.damage_percent?.base_value ?? 0;

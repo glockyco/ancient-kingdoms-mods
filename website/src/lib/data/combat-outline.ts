@@ -109,6 +109,7 @@ export const COMBAT_CHAPTERS = [
       { id: "parry", title: "Parry" },
       { id: "assassination", title: "Assassination" },
       { id: "reaper-form", title: "Reaper Form" },
+      { id: "conviction", title: "Conviction" },
     ],
   },
 ] as const satisfies readonly ReferenceChapterText[];

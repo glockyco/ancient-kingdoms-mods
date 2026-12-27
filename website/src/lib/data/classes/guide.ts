@@ -243,4 +243,49 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       },
     ],
   },
+  paladin: {
+    attributes: {
+      text: "Each Constitution point adds 25 maximum Hit Points and 0.03% Block Chance. Each Strength point adds 1 Attack Power. Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus, and 2 to the Ward your skills grant. Wisdom also strengthens your auras. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      source:
+        "Source: server-scripts/Constitution.cs:GetHealthBonus,GetBlockChanceBonus; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Wisdom.cs:GetHealBonus; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/AreaBuffSkill.cs:Apply; server-scripts/PaladinAuraSkill.cs:WisdomBonus; server-scripts/Intelligence.cs:21-39 — attribute effects, Ward scaling and aura scaling",
+    },
+    equipment: {
+      text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon. Skills that need a shield do not work with a broken one.",
+      source:
+        "Source: server-scripts/PlayerEquipment.cs:114-121; server-scripts/EquipmentItem.cs:119-137,146-160; server-scripts/ScriptableSkill.cs:CheckWeapon; server-scripts/PaladinVigilSkill.cs:HasShield — shield slot, two-handed restriction and the durability check",
+    },
+    rules: [
+      {
+        text: "Some of your skills build Conviction, and others spend it for a stronger effect.",
+        source:
+          "Source: server-scripts/PlayerSkills.cs:GainConviction,ConvictionCost,SpendConviction — skills and blocks add Conviction, and listed skills and auras spend it",
+        href: "/mechanics/combat#conviction",
+        linkText: "Conviction",
+      },
+      {
+        // The export's skills.json gives every player aura a 12 yd range, a 10-second cooldown and no Mana cost.
+        text: "You can keep one aura active. It costs no Mana and helps you and your party within 12 yd until you turn it off or die. After you turn on an aura, wait 10 seconds before you switch to another.",
+        source:
+          "Source: server-scripts/PlayerSkills.cs:TogglePaladinAura,RefreshPaladinAura,StopPaladinAura; server-scripts/BardSongSkill.cs:CollectPartyInRange — one active aura index, a cooldown shared by all auras, and an aura that stops at zero health",
+      },
+      {
+        text: "Vigil of Dawn and Hold the Line end when you take off your shield or it breaks.",
+        source:
+          "Source: server-scripts/PlayerEquipment.cs:OnEquipmentChanged; server-scripts/PaladinVigilSkill.cs:HasShield — an off-hand change without a usable shield clears both buffs",
+      },
+      {
+        // Exported skills.paladin_undead_damage_bonus: hallowed_edge 0.25, hammer_of_reckoning 2.0.
+        text: "Against undead, Hallowed Edge deals 25% more damage and Hammer of Reckoning deals 200% more.",
+        source:
+          "Source: server-scripts/PaladinStrikeSkill.cs:ModifyHitDamage — damage against Undead monsters is multiplied by 1 + bonusVsUndead",
+      },
+      {
+        text: "Rekindle works on a player's remains or on a dead mercenary.",
+        source:
+          "Source: server-scripts/TargetHealSkill.cs:CorrectedTarget,Apply — resurrection target selection",
+        href: "/mechanics/death#death",
+        linkText: "Death and Remains",
+      },
+    ],
+  },
 };

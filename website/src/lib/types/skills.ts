@@ -6,6 +6,10 @@ import type { TrapType } from "#lib/constants/traps.ts";
 export type DamageType =
   "Physical" | "Magic" | "Poison" | "Fire" | "Cold" | "Disease" | "Unknown";
 
+/** The four Paladin auras, one skill each. */
+export type PaladinAuraKind =
+  "Devotion" | "Retribution" | "Sanctuary" | "Mercy";
+
 export interface LinearValue {
   base_value: number;
   bonus_per_level: number;
@@ -101,6 +105,29 @@ export interface SkillDetailView {
   is_necromancer_pet_buff: boolean;
   is_necromancer_reaper_form: boolean;
   is_toggle_stance: boolean;
+
+  // Paladin
+  /** The Conviction the skill spends for its stronger form, or 0 when it has none. */
+  conviction_cost: number;
+  paladin_aura_kind: PaladinAuraKind | null;
+  /** An aura's listed value before Wisdom, in percent for Devotion and Mercy. */
+  paladin_aura_strength: LinearValue | null;
+  /** The percent Devotion and Mercy add per point of Wisdom. */
+  paladin_aura_percent_per_wisdom: number;
+  /** Seconds a player's aura stays empowered, before Divine Resonance. */
+  paladin_aura_empower_duration: number;
+  /** Extra damage against undead monsters, as a fraction. */
+  paladin_undead_damage_bonus: number;
+  /** Percent of the dealt damage Beacon Strike heals. */
+  paladin_beacon_healing_percent: LinearValue | null;
+  /** Percent of a monster's hit a guardian buff prevents. */
+  paladin_guardian_reduction: LinearValue | null;
+  /** The guardian buff works on one hit and then ends. */
+  paladin_guardian_intercepts: boolean;
+  /** Percent of the damage to allies Divine Sacrifice moves to the Paladin. */
+  paladin_sacrifice_share: LinearValue | null;
+  /** The bonus of a Paladin passive, whose unit depends on the passive. */
+  paladin_devotion_bonus: LinearValue | null;
 
   // Damage
   damage: LinearValue | null;

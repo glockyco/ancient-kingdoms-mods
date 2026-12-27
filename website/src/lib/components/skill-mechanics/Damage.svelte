@@ -10,6 +10,7 @@
   } from "#lib/skills/damage-calculations.ts";
   import { DAMAGE, MAGIC_DAMAGE } from "#lib/calculation/inputs.ts";
   import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
+  import { formatPercent } from "#lib/utils/format.ts";
   import ResistChance from "./ResistChance.svelte";
   import { getMechanicsContext } from "./context";
 
@@ -90,6 +91,15 @@
       <Calculation calculation={block.calculation} />
     </div>
   {/each}
+  {#if skill.paladin_undead_damage_bonus > 0}
+    <!-- Source: server-scripts/PaladinStrikeSkill.cs:ModifyHitDamage; TargetDamageSkill.cs:ApplyDamage — an Undead monster takes 1 + bonusVsUndead times the starting damage, rounded, before its defenses. -->
+    <p class="text-muted-foreground">
+      Against undead monsters, the starting damage is {formatPercent(
+        skill.paladin_undead_damage_bonus,
+        { decimals: 2 },
+      )} higher, rounded.
+    </p>
+  {/if}
   <!-- Source: server-scripts/Combat.cs:769-778,982-1011 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
   {#if skill.is_manaburn_skill}
     <!-- Source: server-scripts/Combat.cs:798-801,974-1025 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->

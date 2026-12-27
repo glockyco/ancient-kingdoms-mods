@@ -18,7 +18,7 @@ export interface BossTip {
 }
 
 /** The game version for which the posts were last read. A test fails after an update until someone checks them. */
-export const TIPS_READ_FOR = "0.10.8.0";
+export const TIPS_READ_FOR = "0.10.9.3";
 
 const HELP = "1328122588005662801";
 const TAVERN = "901387548516044801";
@@ -242,7 +242,7 @@ export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
     },
     {
       skillId: null,
-      text: "Bring two Wizards, yourself included if you are one. His Armor Class removes 65% of physical damage, but his resistances at most 25% of spell damage.",
+      text: "Bring two Wizards, yourself included if you are one. His Armor Class removes about 62% of physical damage, but his resistances at most 25% of spell damage.",
       sources: [
         discord("2026-05-15", TAVERN, "1504906784920568000"),
         discord("2026-06-11", HELP, "1514421061620465794"),

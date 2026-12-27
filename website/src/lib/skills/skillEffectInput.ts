@@ -511,6 +511,11 @@ const LINEAR_FIELDS = [
   "constitution_bonus",
   "lifetap_healing_percent_bonus",
   "damage_over_time_execute_bonus",
+  "paladin_aura_strength",
+  "paladin_beacon_healing_percent",
+  "paladin_guardian_reduction",
+  "paladin_sacrifice_share",
+  "paladin_devotion_bonus",
 ] as const satisfies readonly (keyof Skill & keyof SkillDetailView)[];
 
 /**
@@ -595,6 +600,12 @@ export function skillEffectInput(
     is_necromancer_pet_buff: skill.is_necromancer_pet_buff,
     is_necromancer_reaper_form: skill.is_necromancer_reaper_form,
     is_toggle_stance: skill.is_toggle_stance,
+    conviction_cost: skill.conviction_cost,
+    paladin_aura_kind: skill.paladin_aura_kind,
+    paladin_aura_percent_per_wisdom: skill.paladin_aura_percent_per_wisdom,
+    paladin_aura_empower_duration: skill.paladin_aura_empower_duration,
+    paladin_undead_damage_bonus: skill.paladin_undead_damage_bonus,
+    paladin_guardian_intercepts: skill.paladin_guardian_intercepts,
     summoned_monster_id: skill.summoned_monster_id,
     summoned_monster_name: skill.summoned_monster_name,
     summoned_monster_level: skill.summoned_monster_level,
@@ -668,6 +679,11 @@ export function skillEffectInput(
     constitution_bonus: skill.constitution_bonus,
     lifetap_healing_percent_bonus: skill.lifetap_healing_percent_bonus,
     damage_over_time_execute_bonus: skill.damage_over_time_execute_bonus,
+    paladin_aura_strength: skill.paladin_aura_strength,
+    paladin_beacon_healing_percent: skill.paladin_beacon_healing_percent,
+    paladin_guardian_reduction: skill.paladin_guardian_reduction,
+    paladin_sacrifice_share: skill.paladin_sacrifice_share,
+    paladin_devotion_bonus: skill.paladin_devotion_bonus,
   };
 
   // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:12; Npc.cs:852-855 — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.

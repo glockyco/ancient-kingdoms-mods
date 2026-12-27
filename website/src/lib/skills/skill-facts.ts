@@ -7,7 +7,9 @@ import type {
 } from "#lib/types/skills.ts";
 import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
 import { hasLinearValue } from "./skill-format";
+import { paladinValues } from "./paladin-rules";
 import { ALL_CLASS_IDS } from "#lib/utils/classes.ts";
+import { hasMinimumRankOne } from "#lib/utils/merc-stats.ts";
 import { atRank } from "#lib/calculation/format.ts";
 import type { LinearValue } from "#lib/types/skills.ts";
 import { statName } from "#lib/stats.ts";
@@ -140,7 +142,7 @@ export interface SkillFacts {
   usedByMercenary: boolean;
   usedByMonster: boolean;
   usedByBardMercenary: boolean;
-  /** A Bard or Necromancer mercenary uses the skill, whose rank never falls below 1. */
+  /** A Bard, Necromancer or Paladin mercenary uses the skill, whose rank never falls below 1. */
   usedByRankOneMercenary: boolean;
   usedByCompanion: boolean;
   usedByFamiliar: boolean;
@@ -268,7 +270,11 @@ export function skillFacts(
   // duration_base alone is not sufficient: some skills (e.g. master_poisoner,
   // detect_traps) have a duration but no displayable stat rows — their effect is
   // hardcoded by name in server scripts and described in the effect summary instead.
+  const hasPaladinBonuses =
+    skill.skill_type !== "target_damage" && paladinValues(skill).length > 0;
+
   const hasBuffEffects =
+    hasPaladinBonuses ||
     hasStatBonuses ||
     hasRegenBonuses ||
     hasResistBonuses ||
@@ -277,10 +283,12 @@ export function skillFacts(
     skill.is_mana_shield ||
     skill.is_blindness ||
     skill.is_enrage ||
-    skill.is_permanent ||
+    // The game lists Conviction as a permanent buff only to show the points on the buff bar.
+    (skill.is_permanent && skill.id !== "conviction") ||
     skill.is_only_for_magic_classes;
 
   const hasAnyBonuses =
+    hasPaladinBonuses ||
     hasStatBonuses ||
     hasRegenBonuses ||
     hasResistBonuses ||
@@ -352,11 +360,12 @@ export function skillFacts(
   const usedByBardMercenary = usedByPets.some(
     (p) => p.is_mercenary && p.type_monster === "Bard",
   );
-  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard and Necromancer mercenaries keep every skill at rank 1 or higher.
+  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard, Necromancer and Paladin mercenaries keep every skill at rank 1 or higher.
   const usedByRankOneMercenary = usedByPets.some(
     (p) =>
       p.is_mercenary &&
-      (p.type_monster === "Bard" || p.type_monster === "Necromancer"),
+      p.type_monster !== null &&
+      hasMinimumRankOne(p.type_monster),
   );
   const usedByCompanion = usedByPets.some(
     (p) => !p.is_mercenary && !p.is_familiar,

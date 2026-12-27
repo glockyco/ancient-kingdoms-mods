@@ -15,6 +15,7 @@
   import Leaf from "@lucide/svelte/icons/leaf";
   import Music from "@lucide/svelte/icons/music";
   import Crosshair from "@lucide/svelte/icons/crosshair";
+  import ShieldPlus from "@lucide/svelte/icons/shield-plus";
   import Skull from "@lucide/svelte/icons/skull";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
@@ -43,6 +44,7 @@
     druid: Leaf,
     bard: Music,
     necromancer: Skull,
+    paladin: ShieldPlus,
   };
 
   function getClassIcon(classId: string) {
@@ -64,7 +66,7 @@
 
 <Seo
   title="Classes - Ancient Kingdoms"
-  description="The eight playable classes: Bard, Cleric, Druid, Necromancer, Ranger, Rogue, Warrior, and Wizard. Roles, resources, and full skill trees."
+  description="The nine playable classes: Bard, Cleric, Druid, Necromancer, Paladin, Ranger, Rogue, Warrior, and Wizard. Roles, resources, and full skill trees."
   path="/classes"
 />
 

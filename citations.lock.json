@@ -457,9 +457,17 @@
       "sha256": "1009a6e3a904a91407745e62cd643094244e0915a7b43495d0cfb9fce85e9ec5",
       "span": 1
     },
+    "BardSongSkill.cs:AddPlayerAndFollowers": {
+      "sha256": "4e973667b2cf2d68fd7db2612e70e911830bf743cf7449311522aa41eb919179",
+      "span": 12
+    },
     "BardSongSkill.cs:Apply": {
       "sha256": "c8f3dfdddf54ef7612e3c411383412053abc874e8597c6afe2f98ff1a7456e18",
       "span": 16
+    },
+    "BardSongSkill.cs:CollectPartyInRange": {
+      "sha256": "f425262efcb4eeaa39485b57af94e1962a476b10eedcf91519560c8f824b1b3e",
+      "span": 18
     },
     "BardSongSkill.cs:GetCombatPercentBonus": {
       "sha256": "8d355f0c3df05fb062262afc8ef28bd4fe71dddff5950e6d16a57683e84fca25",
@@ -573,9 +581,21 @@
       "sha256": "11340c458383739a4575dd5bb66ae8ea8b6996aa4014dab9a562e07f4c700aa6",
       "span": 18
     },
+    "Buff.cs:ResistanceBonus": {
+      "sha256": "977493ff552ac20bfa811b4b6e42afe0d1f2ba651efd8692059741940260f5eb",
+      "span": 21
+    },
     "Buff.cs:ScaleWithCharisma": {
       "sha256": "59bfc11ba276f2e507ec7f101dd6aea31400d32e4366ca7924e105adb951d9f3",
       "span": 8
+    },
+    "Buff.cs:ToolTip": {
+      "sha256": "646c356196ced7bd2bc958d8e5deb467a83e9b9c005960717d4d6ad98271f740",
+      "span": 61
+    },
+    "Buff.cs:criticalResistBonus": {
+      "sha256": "c14012b178da3a0c2ef9ddb6c629027d16ff976865411dbea851c7e6f7071fbc",
+      "span": 11
     },
     "Buff.cs:damageBonus": {
       "sha256": "864f024e626b7ff8174c378eee7dbdb9f37e8ac8555cbb6d2876121dacc2fd6b",
@@ -584,6 +604,10 @@
     "Buff.cs:defenseBonus": {
       "sha256": "1c94a8e714349012a90a3ac2354faa7ad74413ef639a65715a9ab95b11e788f5",
       "span": 20
+    },
+    "Buff.cs:fearResistChanceBonus": {
+      "sha256": "1f402673474ec504fe5ac56442368bf958d7543ca955ef680b14355639ab7b61",
+      "span": 11
     },
     "Buff.cs:healthMaxBonus": {
       "sha256": "1e8517567f16a08064688785bc2fe0d90f76192288914e04d13c83f2b34fdcff",
@@ -984,6 +1008,10 @@
     "Combat.cs:ApplyCriticalResistToMultiplier": {
       "sha256": "00f528b326d7aa852513800577598a644d2ff7c616be07e7740633c80027b212",
       "span": 5
+    },
+    "Combat.cs:ApplyDamageShield": {
+      "sha256": "12674a8e57e40ac9578147f5e2c1258cb9447901509fcb751750427dbe133032",
+      "span": 66
     },
     "Combat.cs:ApplyVirtueDefense": {
       "sha256": "4c8f9d96f48b6989769cbb3534f0eee71a2cbb50eff2226587be2d7aa2b0190d",
@@ -2597,6 +2625,10 @@
       "sha256": "32442bc105a7623dabc59e5967a65746cfebd9d49b0596bfcf6379a250a01a75",
       "span": 24
     },
+    "MercenaryEquipment.cs:CanUseShield": {
+      "sha256": "601c41ad0fd8318b60c2ad8247506aa754f35b98a6a058105ddbd411f8e448a7",
+      "span": 25
+    },
     "MercenaryEquipment.cs:CountActiveSetPieces": {
       "sha256": "6a167daa41e578b6937f7fc77caf50f2c20591defffac773c149f0342ab6907b",
       "span": 16
@@ -3433,37 +3465,161 @@
       "sha256": "dd9f8880a5a3bb729f54c8563f806f721088696370ecae3b3534e037c45ee0ff",
       "span": 15
     },
+    "PaladinAuraSkill.cs:EmpowerDuration": {
+      "sha256": "c97e22f5ef36c48319f0016286b71449e6609f0682c143df921b8b6ebe451061",
+      "span": 5
+    },
     "PaladinAuraSkill.cs:Empowered": {
       "sha256": "10a149da47ff9fbd21e86858c95a543217df374f83273ec0e95125ed87e7eee8",
       "span": 8
+    },
+    "PaladinAuraSkill.cs:Format": {
+      "sha256": "5f99d291c2e5fb5338f2468ab42230ac7f45e1050cdfab617d50439297508741",
+      "span": 13
     },
     "PaladinAuraSkill.cs:HealingBonus": {
       "sha256": "34ea2a7254e92763a3e8530e575f1ba2e441d6f3d83509718c4b626b7462aacf",
       "span": 16
     },
+    "PaladinAuraSkill.cs:Offer": {
+      "sha256": "eb1d2bda9c71cc7a5ca2bd95390824f35e49fdb0e9058675c31283fd9eb4d40b",
+      "span": 33
+    },
     "PaladinAuraSkill.cs:Power": {
       "sha256": "d5116afaeabaf8ad8611a003d48fb4c8f709a348825b002ce512fec22d4357b7",
       "span": 11
     },
+    "PaladinAuraSkill.cs:ReflectedDamage": {
+      "sha256": "f20105b75e07a5e539bce09c61f9697a4717a0d535667bd2efaf5bacf1cb4f70",
+      "span": 6
+    },
+    "PaladinAuraSkill.cs:WisdomBonus": {
+      "sha256": "a27203428bdd19217a912b367e0e7e5543b3216a19a1faa21b209193e8cfb094",
+      "span": 9
+    },
+    "PaladinBeaconSkill.cs:Apply": {
+      "sha256": "8a682841eafcd6bc9086465c259dc219c171b19edc9ad409f11e9f020aaf73aa",
+      "span": 16
+    },
+    "PaladinBeaconSkill.cs:IsCompanion": {
+      "sha256": "0a67d871d690e0f336921aaf7acf71809ee5c5583d251863e9a44d40d8ec2791",
+      "span": 22
+    },
     "PaladinBeaconSkill.cs:healingPercent": {
       "sha256": "ec61347c5572c9eaba2c1dd907c4351d5de4a825996c1c6e8cd143309a7e7273",
+      "span": 1
+    },
+    "PaladinDevotionSkill.cs:Format": {
+      "sha256": "0d9da52fb7b0635a17ad9602a00fa914f0a6d391c33fa5ab7f58853a0bbc0ffa",
+      "span": 4
+    },
+    "PaladinDevotionSkill.cs:FormatDevotion": {
+      "sha256": "73dc1fa7459043f72cd52509186a7c9e792dd3b54a92d9e67573298274887720",
+      "span": 7
+    },
+    "PaladinDevotionSkill.cs:Heal": {
+      "sha256": "f452e4172d99b2e6fdcb34c04ed9772a648376448d5b5ed434d63e22fa424b8e",
+      "span": 14
+    },
+    "PaladinDevotionSkill.cs:OnConvictionSpent": {
+      "sha256": "5dc61abe10ba0b7597493226e4b3836a482371dc972d9767f2186c3a140bb5f5",
+      "span": 18
+    },
+    "PaladinDevotionSkill.cs:ResonanceSecondsPerRank": {
+      "sha256": "dd23dfdf4442f8ddd4186446e47e2f5bcc7c12461d3bf87cc728f7884404aa2e",
       "span": 1
     },
     "PaladinDevotionSkill.cs:bonus": {
       "sha256": "45ff7994f2de9897d2a36516bd88e0df95c782fefaddfa15514ecbe12ee0202a",
       "span": 1
     },
+    "PaladinGuardianSkill.cs:Protect": {
+      "sha256": "6428eb45aefae9ff573f1624b0b2b7f71b3d0058c146a8c7b3154c7b0cf9f1c1",
+      "span": 32
+    },
     "PaladinGuardianSkill.cs:reduction": {
       "sha256": "d55dd81157ff0b230f065c1e21b620837bb132494a811d6846e387154d4d8e95",
       "span": 1
+    },
+    "PaladinMercenarySkills.cs:CmdSelectAura": {
+      "sha256": "d69afe45856a4b8687a22796ccad312924cc0b6b050b705faea4b2f1f0639d61",
+      "span": 8
+    },
+    "PaladinMercenarySkills.cs:LateUpdate": {
+      "sha256": "8fb6fc40dafb216780b1a675713e27b7027700248e88bc0bb406edf6d80e8995",
+      "span": 12
+    },
+    "PaladinMercenarySkills.cs:NextBuffSkill": {
+      "sha256": "104132e4159c4ae2591ee888bc4dc74170eb7efbebc447cdeba6bf8f43665081",
+      "span": 21
+    },
+    "PaladinMercenarySkills.cs:OnStartClient": {
+      "sha256": "5ed15bd5138b76616ef7175c97f96cf78f5a9159c9c4edc69b8b746b5089622e",
+      "span": 13
+    },
+    "PaladinMercenarySkills.cs:PreferenceKey": {
+      "sha256": "91b2a090e0eb14b480e483ea2f5ae0d0790f0cd3c5704620916d231f33e77ff0",
+      "span": 1
+    },
+    "PaladinMercenarySkills.cs:Pulse": {
+      "sha256": "1c84f833710bb39d8f1c0f15214afe61de0008e4f0a4e679c88091b7072a6664",
+      "span": 32
+    },
+    "PaladinMercenarySkills.cs:UserCode_CmdSelectAura__PaladinAuraKind": {
+      "sha256": "e23732c9f6f7781b72faf34968e151529704e9fe889084fd2ffb2fe46d33b9bc",
+      "span": 33
+    },
+    "PaladinMercenarySkills.cs:UserCode_RpcAuraChanged__Skill": {
+      "sha256": "b076e30d513cc44c7e39c18bb45805a68433313bea0bb618095b9f0cef5252ff",
+      "span": 8
+    },
+    "PaladinMercenarySkills.cs:selectedAura": {
+      "sha256": "32e9fd839e548a4463a6515635cd123d8fc57f3855d0946f3dbb4cc88a5e14aa",
+      "span": 2
+    },
+    "PaladinMercySkill.cs:GetHealingAmount": {
+      "sha256": "042257d81409ebb04de7646f0a2f96d3b3dd4b17f7ed3bc8e9642327e1c6940e",
+      "span": 9
+    },
+    "PaladinSacrificeSkill.cs:Apply": {
+      "sha256": "a45fef7546f3ff4db2c2bf94305d511641886a50cd96bdcbf13ecb3697fae949",
+      "span": 20
+    },
+    "PaladinSacrificeSkill.cs:CollectAllies": {
+      "sha256": "2c7e2a81c0b89ba4d270fe01a186a17774a14b55c640f1999e9efcba96f58500",
+      "span": 7
+    },
+    "PaladinSacrificeSkill.cs:Format": {
+      "sha256": "b27dd85c5f3d9282eb7d3535b103aec146b15f335ec4c24903b00f9a829198ab",
+      "span": 4
+    },
+    "PaladinSacrificeSkill.cs:Intercept": {
+      "sha256": "a9741e006d4f1b69dd81609f4f585914fbe934dc0fd73627d0c6cdf76d4a17ae",
+      "span": 29
+    },
+    "PaladinSacrificeSkill.cs:InterceptDebuff": {
+      "sha256": "cebb4b7612201812c00d6adfe8751237e534455762e137721257c803eeac4b9b",
+      "span": 23
     },
     "PaladinSacrificeSkill.cs:share": {
       "sha256": "a8f02418a7dddc20f04364cc03e3d582a78b9510c4af1f605d171dcbfb08c645",
       "span": 1
     },
+    "PaladinStrikeSkill.cs:ModifyHitDamage": {
+      "sha256": "75a33966d9a7877a7b67a71f4acfc0c7dbbaaba61db8bd1c16faf8a9f9f18bd0",
+      "span": 8
+    },
     "PaladinStrikeSkill.cs:bonusVsUndead": {
       "sha256": "aad07cfcb1db7d3fb4ac4a012308e1b7c0b7b6d331588115abeb2a2ea5f47392",
       "span": 1
+    },
+    "PaladinVigilSkill.cs:GrantProtector": {
+      "sha256": "09534e4b1eaf6064322d865c2ac779f3e1ec16cfa1081b3761ef2ec6a9b4ae85",
+      "span": 8
+    },
+    "PaladinVigilSkill.cs:HasShield": {
+      "sha256": "656019531f3185c7dd1ed652539879d8d677f3aabc37fc8cc0efe2c8e6f5d069",
+      "span": 18
     },
     "Party.cs:11": {
       "sha256": "022c89cbb619a69dd0e59622e0da555362678951cdd73369a73a79329cb34eef",
@@ -3520,10 +3676,6 @@
     "Pet.cs:1074-1083": {
       "sha256": "aa497b9256feea12eff1bb24537fc494cab794e834b2b079f2272f2790735968",
       "span": 10
-    },
-    "Pet.cs:1473-1586": {
-      "sha256": "116b5c1a8326b5396713dcb7ccd6e5987f9b80d84dbf4deb3b8d3bff7a1a167f",
-      "span": 114
     },
     "Pet.cs:1623-1626": {
       "sha256": "67fb81b080a0e26456ea648c721fe53c9e76a02de4cd7d275d85c6ac85297c48",
@@ -3653,6 +3805,10 @@
       "sha256": "f74eeb8a343263729f2dc5ad6fc43cf665efa6d5f1cf142b71444f1c3825fc30",
       "span": 20
     },
+    "Pet.cs:IsValidAreaTauntEnemy": {
+      "sha256": "ee61cd4a3e364a18ed055f61bac353e5aeb9c56b1436b940010defd3568ed57e",
+      "span": 14
+    },
     "Pet.cs:OnAggro": {
       "sha256": "0861ad7bc3aeeca9e3c511b5495ce7842a59fc7b23074a680f29e13bbca5008e",
       "span": 13
@@ -3668,6 +3824,14 @@
     "Pet.cs:TryEvaluateMercenaryRepositioningPath": {
       "sha256": "a5057d13fe6f979bce7b3dba9bdfe58560540123b27a66459da42673100855fb",
       "span": 32
+    },
+    "Pet.cs:TryFindAreaTauntTarget": {
+      "sha256": "a8b8229f169f4fea61f00e250618ff7a1ea689c14fc69bae9dc3597419e7c2c6",
+      "span": 54
+    },
+    "Pet.cs:TryPrioritizeAreaTaunt": {
+      "sha256": "8e87dba3325d6148b78dde8a93e274e3e6adb02c9b36481f6436b92cdc8eb69a",
+      "span": 44
     },
     "Pet.cs:TryQueueHealSkill": {
       "sha256": "108e7e1147239b06533a31cd5c399c02763b24fa2ee85934a85df33bf46a468f",
@@ -3729,21 +3893,21 @@
       "sha256": "a35125d663e199f518c58447b145d078a218c495af680f2cb074307ac2590f6f",
       "span": 3
     },
-    "PetSkills.cs:193-210": {
-      "sha256": "4b78585c67b8ed618cf16aae6afe80bc669105e7f3d9296b87e19c65cc957b16",
-      "span": 18
-    },
     "PetSkills.cs:193-238": {
       "sha256": "61fbaf8181f83abddf3e4d38874611dd0d3ee07d18d9666cd14df33fd0621ecf",
       "span": 46
     },
-    "PetSkills.cs:240-248": {
-      "sha256": "544b766fff0b8d95244c8f535e2ad4fff030d78e965e95caecc7ca35c4e1991e",
-      "span": 9
-    },
     "PetSkills.cs:291-298": {
       "sha256": "73de5e3c0ed955650293d9b98e43c07abb5a4d97d4b0fea672d034359610e1f1",
       "span": 8
+    },
+    "PetSkills.cs:AreaTaunt": {
+      "sha256": "76e6013eb64f940ba60f48ededd9de055c0860d0cc8db6fe7614172edb8ca6df",
+      "span": 11
+    },
+    "PetSkills.cs:NextAttackSkill": {
+      "sha256": "61fbaf8181f83abddf3e4d38874611dd0d3ee07d18d9666cd14df33fd0621ecf",
+      "span": 46
     },
     "PetSkills.cs:NextBuffSkill": {
       "sha256": "9eaa6cdd594ce43ba83b443c2c88946c9d757504ba0c5fdef9a3204b1e27cfd2",
@@ -3752,6 +3916,14 @@
     "PetSkills.cs:RefreshSkillLevels": {
       "sha256": "622e7b41cd6c08061ec296f3383e507d7be6d8c3dcbfd152f09aad57f88f8569",
       "span": 51
+    },
+    "PetSkills.cs:SingleTargetTaunt": {
+      "sha256": "b4d6178bf69c843d3b125b27499035561224e5f71317f65fb43563a3765d55af",
+      "span": 11
+    },
+    "PetSkills.cs:TryGetReadyAreaTaunt": {
+      "sha256": "544b766fff0b8d95244c8f535e2ad4fff030d78e965e95caecc7ca35c4e1991e",
+      "span": 9
     },
     "Player.cs:11100": {
       "sha256": "f241593ce399ae5e09efe163f2c05f3b16daeadc13488f8d4e8434aaa06a11cc",
@@ -5573,6 +5745,10 @@
       "sha256": "ee7583bb71214db25c63c6f17aceb769b21297831604f65331b9f4be0d1a9db0",
       "span": 34
     },
+    "PlayerSkills.cs:CanQuicken": {
+      "sha256": "550b5dfa7f2823d4ddd9cd7926bf03e37e3cc559f3d16f498f1d04878d7fc9eb",
+      "span": 8
+    },
     "PlayerSkills.cs:CanUpgradeVeteran": {
       "sha256": "040b313a4bda6ed3d31aea80c9f7a4a84fd23c9616b15169a4198c37deaf928d",
       "span": 13
@@ -5584,6 +5760,10 @@
     "PlayerSkills.cs:CastTarget": {
       "sha256": "01d3cbda62de12f7f82b59ad631536943e0269a39a403dd7acfbf5a8e3e61c80",
       "span": 11
+    },
+    "PlayerSkills.cs:CmdInvokePaladinAura": {
+      "sha256": "883734ea89588b52c6a84789b8c51469ae34b30487e22e988879d5a04574c6ac",
+      "span": 8
     },
     "PlayerSkills.cs:CmdUpgrade": {
       "sha256": "fadc43c425036712e7baa9d0bf75e8c2f00973dd950c7cf7f647b349cdd81187",
@@ -5609,6 +5789,10 @@
       "sha256": "f74feb58d677f340d85c621383fd8a6e4c1d0ab1250fc1c3677773faf9fc555c",
       "span": 41
     },
+    "PlayerSkills.cs:GainConviction": {
+      "sha256": "4dd8287510eef61d628cb85640f4babb6b4ec5f9effe07542da41ae857b74784",
+      "span": 10
+    },
     "PlayerSkills.cs:GetBardSongDurationMultiplier": {
       "sha256": "b966bc504ead272bbae8f11188c14ea3c106047903efd8d8fb3e39b1579ed76b",
       "span": 12
@@ -5625,9 +5809,29 @@
       "sha256": "59c3480f1b6a31b9ed5d601a125523d12c16748d228caed79155515e13c33f63",
       "span": 12
     },
+    "PlayerSkills.cs:MarkChallenge": {
+      "sha256": "fd9886057b3624efe03576756429139657708127a6d1c9c2cb5014446e825a8f",
+      "span": 5
+    },
+    "PlayerSkills.cs:MaxConviction": {
+      "sha256": "c1ec805aff335b98e50ea68238dc91767f9d92d730813e163bcfce0c4e736269",
+      "span": 1
+    },
+    "PlayerSkills.cs:OnMonsterAttack": {
+      "sha256": "91e91048bcc8b6cd95b84a22c77807e536074322453bc586859de8b7fb966161",
+      "span": 26
+    },
+    "PlayerSkills.cs:OnRescueHeal": {
+      "sha256": "aa68c3a55379b061f3071e2987fab121731894f7c3098fa57b9f08fd8a38035a",
+      "span": 8
+    },
     "PlayerSkills.cs:RefreshBardSongAura": {
       "sha256": "0ea81c3351f35662d3848ee69cfc93d7ea7a3fa299a6147524221c3e997d358e",
       "span": 143
+    },
+    "PlayerSkills.cs:RefreshPaladinAura": {
+      "sha256": "d1807bf3216df1f060a29c2f822b2bb388a8a8f75f9f499fb4179551d4de8df9",
+      "span": 35
     },
     "PlayerSkills.cs:RemoveActiveBardSong": {
       "sha256": "615ad13773b0aad5374bc55a5bf5d808c06eb3934f5cbc4597401820458d4462",
@@ -5636,6 +5840,10 @@
     "PlayerSkills.cs:ResetVeteranSkillPoints": {
       "sha256": "daa53d1e9bef0b36534108cfa7dde32a3663484ec4a63f540ac42ae3e3f5ea25",
       "span": 49
+    },
+    "PlayerSkills.cs:SpendConviction": {
+      "sha256": "1387d597bcc737cb30ac5c71fecd78a41d5e5e0fd809cc0c44fa2ef20cc7310e",
+      "span": 24
     },
     "PlayerSkills.cs:StartCast": {
       "sha256": "6e5ab1ab1501bf2dd1ca470a24787ad3c57b94de7bd48a0ed98d118f7d72f26f",
@@ -5649,6 +5857,18 @@
       "sha256": "c38874a75b76b55ed452f1bcdbd74fca849ca237c51ec69e34602cd2472a6f89",
       "span": 31
     },
+    "PlayerSkills.cs:StopPaladinAura": {
+      "sha256": "843595703496862f51105f18c4596aae105bf4043020165499d0232e120da60a",
+      "span": 16
+    },
+    "PlayerSkills.cs:StrikeLanded": {
+      "sha256": "e437755e71be2fc659f28b87ad971cdf3f670a2cb016ac385a25d11e1e41403c",
+      "span": 11
+    },
+    "PlayerSkills.cs:TogglePaladinAura": {
+      "sha256": "bdb74b0f9fcc8d78bb6e200a4bc1d5ed7d863eb049c5a6d70046f8e0292ca68d",
+      "span": 65
+    },
     "PlayerSkills.cs:TryUse": {
       "sha256": "8444b3f974f8bda333f84928f9efa3c4e1672c94f94cacb7040fa3e14369ceae",
       "span": 283
@@ -5656,6 +5876,10 @@
     "PlayerSkills.cs:UpdateChannel": {
       "sha256": "4d9235207d1e1bdae030deff561171745aeced9797974ebd4212bb0b19463eef",
       "span": 45
+    },
+    "PlayerSkills.cs:UpdatePaladin": {
+      "sha256": "261b976ccb9d2e336c51d81eed9f36f74cee8bf19420c22367e68d3593c97a3a",
+      "span": 37
     },
     "PlayerSkills.cs:UserCode_CmdStopBardSong__Int32": {
       "sha256": "31aabbf2bb069855c17753093bc4633510a1a8dc2673aca752dbb1d882f6d7ec",
@@ -6037,10 +6261,6 @@
       "sha256": "a1345f692dd2881c2536816a3943efcef845674c22ee9c17679c40eef8ddfc3e",
       "span": 38
     },
-    "ScriptableQuest.cs:144-177": {
-      "sha256": "d6d2a1b70dcd52590523aab6eb6d0f2a50c9e10134b7284710bdc56c4f14805e",
-      "span": 34
-    },
     "ScriptableQuest.cs:RecommendedLevelLabel": {
       "sha256": "369fe08d7f2fcea1cbecd41ae487979a6c606700a4f5204a2e03192831874617",
       "span": 11
@@ -6108,6 +6328,10 @@
     "ScriptableSkill.cs:LocalizedDisplayName": {
       "sha256": "54ef0fcf0f8303aed551837e268aab3530b9a019c45dc29beee0f15f97aa6ece",
       "span": 4
+    },
+    "ScriptableSkill.cs:LocalizedToolTip": {
+      "sha256": "8fb7901328b60788a7c1d325b8684a1b94c1d22e64a9d250bc48401fa54db477",
+      "span": 19
     },
     "ScriptableSkill.cs:TryActivateRadiantAetherForArea": {
       "sha256": "75a21c66e195f799b06d2d6e293817c5f600ebd632d9b8162a66766fc3483491",
@@ -6801,6 +7025,10 @@
       "sha256": "431ff2947878729f1cb638c8c96d7290becb59ca8c1a3fe7962ff7f6e508a152",
       "span": 39
     },
+    "TargetProjectileSkill.cs:ThrowsShield": {
+      "sha256": "7311ce47d59602bbe94e0ca7cf3ba19b2a133630ede23d7d3effc2b877d82638",
+      "span": 1
+    },
     "Trap.cs:142-146": {
       "sha256": "06944dd070636930ba8d8a50e7f83acbe03419af7a8a6f54dc925163efd1d052",
       "span": 5
@@ -6933,6 +7161,10 @@
       "sha256": "4c89e4880536e296168935265b348c0ebd795f383a803e4b033f7479c5a13831",
       "span": 23
     },
+    "UIBuffSlot.cs:ConvictionDisplay": {
+      "sha256": "4299ae9d5b87fef97a7ff1133271457d862afca7adca16b5149135fed5462963",
+      "span": 15
+    },
     "UIBuffs.cs:282-307": {
       "sha256": "29c9c8dbcbf841c385dc70beaeb0354e20cf6af900eb7607a5f9ad8d14b1ed38",
       "span": 26
@@ -7061,9 +7293,17 @@
       "sha256": "d7bf0d9d4dac9ce00b17c217adecbf37840cc7fd436b6f2dea1436114051e847",
       "span": 8
     },
+    "UIEquipmentMercenary.cs:CreateAuraButton": {
+      "sha256": "4757dca5769badb8733cee5ef69e3cc69cce12da0143f8b3b5d0b0d4a11e6b9d",
+      "span": 49
+    },
     "UIEquipmentMercenary.cs:OnConsumeFoodAndPotionsChanged": {
       "sha256": "ed648c6759bbe232343cefe754fd540787874d7b1b8fc6792254d2d085e0f75e",
       "span": 10
+    },
+    "UIEquipmentMercenary.cs:RefreshAuras": {
+      "sha256": "1b06724d9ac719cfed9b798d912dcb5e11cb93e090be178a14aa641e52766b0e",
+      "span": 44
     },
     "UIEquipmentMercenary.cs:Update": {
       "sha256": "29194711779958eca144f559a089a626c72ccbdea41f2e4de46cf1f6a491b33c",
@@ -7201,6 +7441,14 @@
       "sha256": "71d0bdb86c21820fb984f6f44b49520ee6f0cb594a7ae775705803058343e853",
       "span": 9
     },
+    "UIMap.cs:HoveredQuestTitle": {
+      "sha256": "2389255d33ff9791d95af122d2473efd304282fb7b225db5826bfdc65a2f4be0",
+      "span": 25
+    },
+    "UIMap.cs:UpdateQuestMarkers": {
+      "sha256": "cc45de34b6aca1ee3703ee72bfb396ea27babb2b63795ff3ad5381784643e941",
+      "span": 44
+    },
     "UIMap.cs:changeMap": {
       "sha256": "37de0b7471c62aa329a49437128a5380527b880b534148b0af2be98c6235ac00",
       "span": 71
@@ -7288,6 +7536,22 @@
     "UIMercenaries.cs:Update": {
       "sha256": "1e0f96a5b07bb0b3d9dcee03b3d26e0169142269bd6f5d994f44ff4caf0f4487",
       "span": 31
+    },
+    "UIMinimapZoom.cs:BindButton": {
+      "sha256": "cf51e27caa1d7650859b4068b5b6db56a806be0347746bc446d1fc28f493564c",
+      "span": 12
+    },
+    "UIMinimapZoom.cs:ChangeZoom": {
+      "sha256": "9deb646b4776b4977509f808c6e85634027b263c0b8f3c5131559bb310e3edcc",
+      "span": 9
+    },
+    "UIMinimapZoom.cs:OnScroll": {
+      "sha256": "f5e0d6828660d97bb0fba102f6f67c65cdc08a0a3e0c5d39119ab1995a7c8751",
+      "span": 22
+    },
+    "UIMinimapZoom.cs:Size": {
+      "sha256": "1ae9a321ce6494ba3e0b132b6aee75e035f7ab97e192977b7d4e4cd49e1035a3",
+      "span": 1
     },
     "UINpcTrading.cs:1037-1044": {
       "sha256": "24e56e21fddf789f66c37d4edbc80b08b48ab59613d323894dc1cf8ad944e251",

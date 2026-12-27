@@ -35,6 +35,14 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
     reviewedBodySha256:
       "af991d9a849aed095cfcf11bebcbbdbe79794baf96e53ad594b71fb25191af6a",
   },
+  "classes.paladin": {
+    // Source: server-scripts/PlayerSkills.cs:OnMonsterAttack,ConvictionCost; Utils.cs:RaceAllowsPaladin — the guide describes a removed Dawn's Grace buff and omits Felarii. Recheck on guide changes.
+    searchText:
+      "Paladin role frontline tank protector Human Elf Dwarf Felarii Strength Constitution Wisdom Mana one-handed weapon shield block Oath Strike Vigil of Dawn Conviction Merciful Light Hallowed Edge undead auras",
+    href: "/classes/paladin#class-guide",
+    reviewedBodySha256:
+      "39809350bd1d4fd96ff8630185cd67ea66de711fcff9cb21452ad2501512b0b7",
+  },
   "classes.ranger": {
     href: "/classes/ranger#class-guide",
     reviewedBodySha256:

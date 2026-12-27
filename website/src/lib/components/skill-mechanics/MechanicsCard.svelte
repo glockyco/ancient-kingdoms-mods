@@ -4,6 +4,7 @@
   import Accuracy from "./Accuracy.svelte";
   import Aggro from "./Aggro.svelte";
   import Assassination from "./Assassination.svelte";
+  import BeaconStrike from "./BeaconStrike.svelte";
   import BalanceHealth from "./BalanceHealth.svelte";
   import Blindness from "./Blindness.svelte";
   import BlockChance from "./BlockChance.svelte";
@@ -17,6 +18,7 @@
   import CompanionBuff from "./CompanionBuff.svelte";
   import CompanionMaximumHealth from "./CompanionMaximumHealth.svelte";
   import CompanionRanks from "./CompanionRanks.svelte";
+  import Conviction from "./Conviction.svelte";
   import CooldownReduction from "./CooldownReduction.svelte";
   import CriticalChance from "./CriticalChance.svelte";
   import CriticalResist from "./CriticalResist.svelte";
@@ -29,10 +31,12 @@
   import DebuffScaling from "./DebuffScaling.svelte";
   import DecreaseResists from "./DecreaseResists.svelte";
   import Dispel from "./Dispel.svelte";
+  import DivineSacrifice from "./DivineSacrifice.svelte";
   import FamiliarRanks from "./FamiliarRanks.svelte";
   import Fear from "./Fear.svelte";
   import FearResist from "./FearResist.svelte";
   import FinalCadence from "./FinalCadence.svelte";
+  import Guardian from "./Guardian.svelte";
   import HealOnHit from "./HealOnHit.svelte";
   import Healing from "./Healing.svelte";
   import Knockback from "./Knockback.svelte";
@@ -41,6 +45,8 @@
   import ManaShield from "./ManaShield.svelte";
   import MercenaryRanks from "./MercenaryRanks.svelte";
   import MercenarySong from "./MercenarySong.svelte";
+  import PaladinAura from "./PaladinAura.svelte";
+  import PaladinPassive from "./PaladinPassive.svelte";
   import Parry from "./Parry.svelte";
   import ReaperForm from "./ReaperForm.svelte";
   import Root from "./Root.svelte";
@@ -113,6 +119,12 @@
     "cooldown-reduction": CooldownReduction,
     "damage-shield": DamageShield,
     blindness: Blindness,
+    "beacon-strike": BeaconStrike,
+    conviction: Conviction,
+    "divine-sacrifice": DivineSacrifice,
+    guardian: Guardian,
+    "paladin-aura": PaladinAura,
+    "paladin-passive": PaladinPassive,
   };
 </script>
 

@@ -23,6 +23,13 @@
           mercenary does not triple it.
         </p>
       {/if}
+      {#if skill.id === "lay_on_hands"}
+        <!-- Source: server-scripts/TargetHealSkill.cs:Apply — a Paladin's Lay on Hands multiplies the heal by 1.25 and rounds when the target is below 25% Health, before the critical roll. -->
+        <p class="text-muted-foreground">
+          If the target is below 25% of its maximum Hit Points, the heal
+          restores 25% more, rounded, before critical heals.
+        </p>
+      {/if}
       {#if ctx.canCrit && skill.heals_health}
         <!-- Source: server-scripts/TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply — the caster's Critical Chance gates one double/triple heal roll before the recipients are healed. -->
         <p class="text-muted-foreground">

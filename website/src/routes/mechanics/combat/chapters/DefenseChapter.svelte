@@ -181,7 +181,8 @@
     <!-- Source: server-scripts/Skills.cs:AbsorbWithWards — AbsorbWithWards takes tick damage from the ward pool and passes the excess. -->
     <p>
       Damage that gets past avoidance and reduction is absorbed by a ward first,
-      then by Mana Shield. Only the rest reduces Hit Points.
+      then by Mana Shield. Paladin skills can then reduce or share what is left
+      of a monster's hit. Only the rest reduces Hit Points.
     </p>
     <ul>
       <li>
@@ -193,11 +194,24 @@
         remaining hit. When the hit is larger than your Mana, the shield ends and
         the rest reaches your Hit Points. Ticks pass through Mana Shield.
       </li>
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — guardian buffs cut a monster's direct hit on a player or pet after Mana Shield. -->
+      <li>
+        <a href="/skills/hold_the_line">Hold the Line</a> and
+        <a href="/skills/intercession">Intercession</a> then reduce a monster's direct
+        hit by their listed percentage. Damage-over-time ticks ignore them.
+      </li>
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Intercept,InterceptDebuff; Skills.cs:GetBuffHealthRecoveryBonus — the Paladin loses the share instead of the ally, for direct hits and most monster ticks, and keeps a tenth of its maximum Health. -->
+      <li>
+        <a href="/skills/divine_sacrifice">Divine Sacrifice</a> moves a share of the
+        rest from an ally to the Paladin, for direct hits and most damage over time
+        from monsters. It cannot take the Paladin below 10% of maximum Hit Points.
+      </li>
     </ul>
     <SeeAlso
       links={[
         { href: "#buffs", label: "Buff Strength for Ward Capacity" },
         { href: "#damage-pipeline", label: "Damage Steps" },
+        { href: "#conviction", label: "Conviction" },
       ]}
     />
   </Topic>
@@ -220,6 +234,27 @@
       <li>
         The shields' combined damage varies randomly by up to 10% either way.
         The variation limit rounds up: a 95-damage total deals 85 to 105.
+      </li>
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinAuraSkill.cs:Power,ReflectedDamage — Retribution adds the Paladin's whole Wisdom, or 75% of a mercenary's, and the attacker's Magic Resist counts 75% against a player's aura. -->
+      <li>
+        <a href="/skills/aura_of_retribution">Aura of Retribution</a> adds magic damage
+        to the shields of everyone it reaches: its listed damage plus 100% of the
+        Paladin's Wisdom. Only 75% of the attacker's Magic Resist counts against it.
+      </li>
+      <!-- Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus,ReflectedDamage. -->
+      <li>
+        A
+        <a href="/skills/mercenary_aura_of_retribution">
+          Paladin mercenary's Aura of Retribution
+        </a>
+        adds 75% of the mercenary's Wisdom, and all of the attacker's Magic Resist
+        counts.
+      </li>
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt — an avoided physical melee hit triggers only a player's Retribution, and only while the target has a usable shield. -->
+      <li>
+        Damage shields need a hit that lands. Only a player's Aura of
+        Retribution also hurts an attacker whose physical attack is blocked or
+        misses, if the target has a usable shield.
       </li>
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; Skills.cs:AbsorbWithWards — Mana Shield absorbs direct hits after Ward and ends only when remaining damage exceeds current Mana; ticks and Damage Shield bypass it. -->
       <li>Damage shield damage passes through Mana Shield.</li>

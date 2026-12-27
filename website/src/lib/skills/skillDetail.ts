@@ -1,4 +1,8 @@
-import type { SkillDetailView, SkillPet } from "#lib/types/skills.ts";
+import type {
+  PaladinAuraKind,
+  SkillDetailView,
+  SkillPet,
+} from "#lib/types/skills.ts";
 import { parseLinear } from "#lib/utils/parseLinear.ts";
 
 /**
@@ -254,6 +258,30 @@ export function skillDetailFromRow(
     is_necromancer_pet_buff: Boolean(skillRaw.is_necromancer_pet_buff),
     is_necromancer_reaper_form: Boolean(skillRaw.is_necromancer_reaper_form),
     is_toggle_stance: Boolean(skillRaw.is_toggle_stance),
+
+    // Paladin
+    conviction_cost: Number(skillRaw.conviction_cost ?? 0),
+    paladin_aura_kind:
+      (skillRaw.paladin_aura_kind as PaladinAuraKind | null) ?? null,
+    paladin_aura_strength: parseLinear(skillRaw.paladin_aura_strength),
+    paladin_aura_percent_per_wisdom: Number(
+      skillRaw.paladin_aura_percent_per_wisdom ?? 0,
+    ),
+    paladin_aura_empower_duration: Number(
+      skillRaw.paladin_aura_empower_duration ?? 0,
+    ),
+    paladin_undead_damage_bonus: Number(
+      skillRaw.paladin_undead_damage_bonus ?? 0,
+    ),
+    paladin_beacon_healing_percent: parseLinear(
+      skillRaw.paladin_beacon_healing_percent,
+    ),
+    paladin_guardian_reduction: parseLinear(
+      skillRaw.paladin_guardian_reduction,
+    ),
+    paladin_guardian_intercepts: Boolean(skillRaw.paladin_guardian_intercepts),
+    paladin_sacrifice_share: parseLinear(skillRaw.paladin_sacrifice_share),
+    paladin_devotion_bonus: parseLinear(skillRaw.paladin_devotion_bonus),
 
     // Damage
     damage: parseLinear(skillRaw.damage),

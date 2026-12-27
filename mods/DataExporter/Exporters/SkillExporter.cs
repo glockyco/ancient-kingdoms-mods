@@ -396,6 +396,7 @@ public class SkillExporter : BaseExporter
             skillData.bard_song_duration_bonus_per_level = passiveSkill.bardSongDurationBonusPerLevel;
             skillData.extra_gather_item_chance = passiveSkill.extraGatherItemChance;
             skillData.food_and_drink_buff_duration_bonus_per_level = passiveSkill.foodAndDrinkBuffDurationBonusPerLevel;
+            skillData.fear_resist_chance_bonus = new LinearStatBonusFloat { base_value = passiveSkill.fearResistChanceBonus.baseValue, bonus_per_level = passiveSkill.fearResistChanceBonus.bonusPerLevel };
             skillData.damage_over_time_execute_bonus = new LinearStatBonusFloat
             {
                 base_value = passiveSkill.damageOverTimeExecuteBonus.baseValue,

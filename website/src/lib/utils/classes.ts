@@ -26,7 +26,8 @@ export type ClassName =
   | "wizard"
   | "druid"
   | "bard"
-  | "necromancer";
+  | "necromancer"
+  | "paladin";
 
 /**
  * Configuration for each player class.
@@ -68,6 +69,13 @@ export const CLASS_CONFIG: Record<ClassName, ClassConfig> = {
     pillText: "white",
     name: "Necromancer",
   },
+  // The game's Paladin color is too close to the Cleric's gold, so the site uses a pale steel.
+  paladin: {
+    abbrev: "PAL",
+    color: "#b4c3d6",
+    pillText: "black",
+    name: "Paladin",
+  },
 };
 
 /** Default config for unknown classes */
@@ -99,6 +107,7 @@ export const ALL_CLASS_IDS = [
   "druid",
   "bard",
   "necromancer",
+  "paladin",
 ] as const;
 
 /** Marks a class requirement on a class the character creator does not offer yet. */

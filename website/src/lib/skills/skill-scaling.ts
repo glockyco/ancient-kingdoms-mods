@@ -1,4 +1,5 @@
 import { ceilToInt, addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { paladinValues } from "./paladin-rules.ts";
 import { songRanks, songRankValue } from "./song.ts";
 import type { LinearValue, SkillDetailView } from "#lib/types/skills.ts";
 import { formatNumber, formatPercent, formatRange } from "#lib/utils/format.ts";
@@ -228,6 +229,11 @@ export function scalingColumns(
       suffix: "",
       signed: true,
     });
+  }
+
+  for (const { label, value, unit } of paladinValues(skill)) {
+    if (value.bonus_per_level === 0) continue;
+    cols.push({ label, field: value, isPercent: false, suffix: unit });
   }
 
   for (const def of SCALING_FIELDS) {

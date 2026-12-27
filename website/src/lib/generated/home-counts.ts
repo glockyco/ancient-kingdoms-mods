@@ -24,15 +24,15 @@ export interface HomeCounts {
 }
 
 export const HOME_COUNTS: HomeCounts = {
-  items: 1972,
+  items: 1973,
   monsters: 386,
   npcs: 239,
-  classes: 8,
-  skills: 843,
-  mercenaries: 8,
+  classes: 9,
+  skills: 879,
+  mercenaries: 9,
   summons: 23,
   zones: 27,
-  quests: 275,
+  quests: 289,
   altars: 7,
   achievements: 38,
   professions: 13,

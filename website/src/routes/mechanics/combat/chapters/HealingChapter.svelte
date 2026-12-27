@@ -66,6 +66,11 @@
         rounded, after any critical heal. It counts for heals, healing over time,
         potions and bandages, heal on hit and lifetap.
       </li>
+      <!-- Source: server-scripts/VirtueCombat.cs:ReceivedHealing; PaladinAuraSkill.cs:HealingBonus,Power — Mercy's percentage adds to Compassion's before both multiply the heal. -->
+      <li>
+        <a href="/skills/aura_of_mercy">Aura of Mercy</a> raises the same healing.
+        If both are active, their percentages are added together first.
+      </li>
     </ul>
     <SeeAlso
       links={[
