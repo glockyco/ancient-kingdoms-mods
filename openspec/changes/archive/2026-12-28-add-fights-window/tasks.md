@@ -23,5 +23,5 @@
 ## 4. Release
 
 - [x] 4.1 Add the feature to the mod's README and the website's mod page with a picture.
-- [ ] 4.2 Run the mod's tests, `dotnet run --project build-tool build`, `pnpm check:citations` and `pnpm check:docs`.
+- [x] 4.2 Run the mod's tests, `dotnet run --project build-tool build`, `pnpm check:citations` and `pnpm check:docs`.
 - [x] 4.3 Add the changelog line when the version is raised for the release.
