@@ -28,6 +28,12 @@
       alt: "Ancient Cyclops casting Earthshatter Slam while his other skills count down.",
     },
     {
+      title: "Fights",
+      text: "Shows each fighter's damage and healing in every fight, and what led to a death. Click a name in the game's combat meter or press F7 to open it.",
+      image: "/mod-pictures/card-fights.webp",
+      alt: "The Fights window during a boss fight, with the damage of four fighters and the skills of one of them.",
+    },
+    {
       title: "Skillbar Buffs",
       text: "Shows on your skillbar how long buffs and debuffs last, and reminds you of missing buffs, food and potions.",
       image: "/mod-pictures/card-skillbar-buffs.webp",
@@ -55,13 +61,13 @@
       title: "Gathering",
       text: "Marks the herbs, ores, fish and Radiant Sparks you watch on the map and the minimap, and points to the nearest ready one.",
       image: "/mod-pictures/card-gathering.webp",
-      alt: "The Gathering list beside the minimap with Violet's tooltip, and an arrow to Chamomile 26 yd away.",
+      alt: "The Gathering list with Violet's tooltip, beside the minimap.",
     },
     {
       title: "Professions",
       text: "Shows your profession levels without opening the Skills window.",
       image: "/mod-pictures/card-professions.webp",
-      alt: "The Professions panel listing all 13 profession levels, beside the minimap's panel menu with Bosses, Gathering and Professions switched on.",
+      alt: "The Professions panel listing all 13 profession levels, beside the minimap's panel menu with Bosses, Fights, Gathering and Professions.",
     },
     {
       title: "Fatecharms",
@@ -76,6 +82,12 @@
       text: "Marks each item that has an augment with the augment's icon.",
       image: "/mod-pictures/card-augment-marks.webp",
       alt: "A Warrior's equipment in Dreadguard armor, with an augment's icon on every piece.",
+    },
+    {
+      title: "Tabs",
+      text: "Drag a panel onto another to combine them into tabs, so they take up less of your screen. Drag a tab away to separate them.",
+      image: "/mod-pictures/card-tabs.webp",
+      alt: "Bosses, Gathering, Professions and Fights as tabs of one panel, with Bosses in front.",
     },
     {
       title: "Settings",

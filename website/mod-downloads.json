@@ -14,6 +14,19 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.8.0",
+          "date": "2026-12-27",
+          "changes": [
+            "Supports game version 0.10.9.3 and the Paladin.",
+            "Shows who did how much damage and healing in each fight.",
+            "Shows which hits led to a death.",
+            "Combines panels into tabs when you drag one onto another.",
+            "Brings a panel to the front when you click it.",
+            "Fixes clicks reaching a panel that lies under another.",
+            "Fixes compact panels hiding their header at the top of the screen."
+          ]
+        },
+        {
           "version": "1.7.3",
           "date": "2026-12-26",
           "changes": [
