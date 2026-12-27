@@ -41,7 +41,10 @@ public static class FightTable
                 if (key.Tally != tally || (narrow && !key.Boss)) continue;
                 amount += sum.Amount;
                 wasted += sum.Wasted;
-                var line = (key.Cause, tally == Tally.Taken ? key.Foe : null);
+                // A skill can hit with two damage types, such as thorns. Only what a person takes
+                // keeps them apart, because resistances differ by type.
+                var cause = tally != Tally.Taken && key.Cause.Skill != null ? key.Cause with { Kind = DamageKind.Physical } : key.Cause;
+                var line = (cause, tally == Tally.Taken ? key.Foe : null);
                 if (!lines.TryGetValue(line, out var own)) lines[line] = own = new Sum();
                 own.Add(sum);
             }

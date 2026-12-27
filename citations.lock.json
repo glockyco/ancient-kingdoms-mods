@@ -6949,6 +6949,10 @@
       "sha256": "70bab06aefbc238fa65e6c6b44f91c789282ecff55c588665fe56c35ec60900e",
       "span": 15
     },
+    "UICombatMeter.cs:ClassColor": {
+      "sha256": "51d3128aa8404675037b7964bc3de952af426b2fa4cfd07fe05f940aae552765",
+      "span": 16
+    },
     "UICraftingDetail.cs:40-89": {
       "sha256": "9913e0c2ba2be64357566abc3fd6ca28bafeec24803a09dfe5886516c0282c4e",
       "span": 50
