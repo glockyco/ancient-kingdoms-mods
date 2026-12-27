@@ -32,7 +32,7 @@ The first start takes about a minute longer, and so does the first start after a
 
 ---
 
-After a game update, MelonLoader can show an error when the game starts, such as "Failed to Download UnityDependencies". Then download the MelonLoader zip again and repeat steps 2 and 3. Pocket Compendium and its settings stay.
+After a game update, MelonLoader can show an error when the game starts, such as "Failed to Download UnityDependencies", or the game may not load. Then download the MelonLoader zip again and repeat steps 2 and 3. Pocket Compendium and its settings stay.
 
 Don't run the official MelonLoader installer afterwards. It replaces the fixed files, and MelonLoader stops working.
 

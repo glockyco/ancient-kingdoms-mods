@@ -895,7 +895,8 @@
             {@const vigil = skillById("mercenary_vigil_of_dawn")}
             <!-- Source: server-scripts/ScriptableSkill.cs:CheckWeapon; MercenaryEquipment.cs:CanUseShield; the export's skills.json — both skills require a shield, and a two-handed weapon or a broken shield blocks them. -->
             <li>
-              With a 2H Weapon or a broken shield, it cannot use
+              It needs no equipped shield, but with a 2H Weapon or a broken
+              shield it cannot use
               <a href="/skills/{judgment.id}" class="reference-link">
                 {judgment.name}
               </a>

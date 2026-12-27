@@ -34,11 +34,12 @@ export const FAQ: readonly FaqTopic[] = [
     entries: [
       {
         // Source: server-scripts/Monster.cs:UpdateServer_DEAD — a rare monster rolls its chance when the timer ends, and a failed roll starts the full timer again.
+        // Source: server-scripts/Monster.cs:SetRespawnBosses — a rare boss or elite whose timer has ended waits for one more full timer when the world starts.
         id: "rare-spawn",
         image: "monster/forsaken_skeleton/portrait",
         question: "Why won't a rare monster spawn?",
         answer:
-          "When its respawn timer ends, a rare monster rolls its spawn chance once. If the roll fails, the whole timer starts again. With a 40% chance and a 20-minute timer, it gets one 40% roll every 20 minutes, and failed rolls don't raise the next chance.",
+          "When its respawn timer ends, a rare monster rolls its spawn chance once. If the roll fails, the whole timer starts again. With a 40% chance and a 20-minute timer, it gets one 40% roll every 20 minutes, and failed rolls don't raise the next chance. Rare bosses and elites also stay away for one full timer each time you start your world.",
         links: [
           {
             href: "/mechanics/monster-spawns#rare-spawns",
@@ -351,12 +352,12 @@ export const FAQ: readonly FaqTopic[] = [
         terms: "augment stone gem socket remove apply",
       },
       {
-        // Source: server-scripts/Monster.cs:OnDeath,TryGetBossFatecharm — a boss kill consumes one matching charm from the first 24 inventory slots of the player with the most threat, or else of a nearby party member.
+        // Source: server-scripts/Monster.cs:OnDeath,TryGetBossFatecharm — a boss kill consumes one matching charm from the first 24 inventory slots of the player with the most threat, or else of a nearby party member. The charm raises the guaranteed equipment from one piece to two.
         id: "fatecharms",
         image: "item/catacombs_fatecharm/icon",
         question: "How do Fatecharms work?",
         answer:
-          "A Fatecharm makes a boss drop one more item. Each one works only for the bosses of its own dungeon. Keep it in your main inventory, not in a backpack or the bank, and the next of those bosses you kill uses it up. Five fragments make one Fatecharm.",
+          "A Fatecharm makes a boss drop at least two pieces of equipment instead of one. Each one works only for the bosses of its own dungeon. Keep it in your main inventory, not in a backpack or the bank, and the next of those bosses you kill uses it up. Five fragments make one Fatecharm.",
         links: [
           { href: "/items?items.search=Fatecharm", label: "All Fatecharms" },
         ],
@@ -438,6 +439,22 @@ export const FAQ: readonly FaqTopic[] = [
           },
         ],
         terms: "multiplayer coop co-op single player transfer progress server",
+      },
+      {
+        // Source: server-scripts/UITarget.cs:Update; PlayerTrading.cs:CanStartTradeWith — the target frame shows the trade button for a player out of combat and enables it within 2 yd.
+        // Source: server-scripts/PlayerTrading.cs:OnDragAndDrop_InventorySlot_TradingSlot — only tradable items can be offered.
+        id: "trade-players",
+        image: "item/gold/icon",
+        question: "How do I trade with another player?",
+        answer:
+          "Select the other player, stand within 2 yd and click the trade button beside their target frame. The button shows only while they are out of combat. You can't trade No-Trade items.",
+        links: [
+          {
+            href: "/mechanics/inventory",
+            label: "Inventory and Storage",
+          },
+        ],
+        terms: "trade give send item gold friend player exchange",
       },
     ],
   },

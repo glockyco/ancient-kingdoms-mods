@@ -172,7 +172,7 @@
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UIFactions.cs:78,88,84,80,82,150-154,142-146,159-162,86,136-138,126-130,90,118-122,110-114,94-98,101-106 — adaptTextFaction maps standing to a tier label. -->
-      <ScrollRegion label="Reputation bands">
+      <ScrollRegion label="Reputation Bands">
         <div class="min-w-max">
           <div
             class="flex h-9 overflow-hidden rounded border border-border text-center text-sm"
@@ -191,7 +191,7 @@
           </div>
         </div>
       </ScrollRegion>
-      <ScrollRegion label="Tier thresholds">
+      <ScrollRegion label="Tier Thresholds">
         <table class="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -275,7 +275,7 @@
         Reputation gains depend on the monster's level, maximum Hit Points, and
         rank. Losses depend only on level and rank.
       </p>
-      <ScrollRegion label="Reputation by monster rank">
+      <ScrollRegion label="Reputation by Monster Rank">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -463,11 +463,12 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PetFriendly.cs:700-714 — clicking within 3 units pets the animal and grants faction at most every 30 seconds. -->
+      <!-- Source: server-scripts/PetFriendly.cs:700-714 — clicking within 3 units pets the animal and grants faction at most every 30 seconds. server-scripts/PetFriendly.cs:CanPetNearby — the default attack key also pets a nearby animal when nothing more important is in reach. -->
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — petting adds its value through the Honesty blessing like every other gain. -->
       <p>
-        Click an animal within 3 yd to pet it. The same animal can grant
-        reputation only once every 30 seconds. {@render honesty()}
+        Click an animal within 3 yd to pet it, or press Space beside it while
+        you have no target. The same animal can grant reputation only once every
+        30 seconds. {@render honesty()}
       </p>
     </Card.Content>
   </Card.Root>

@@ -57,6 +57,10 @@ When an exporter reads a changed field, update its model, exporter, pipeline sch
 
 Use [the scratch database procedure](../hotrepl-runtime-inspection/SKILL.md) before entering the world. Check the export runner before using it. If it enters the world without a verified redirect, launch with the required mods, confirm `isScratch: true`, enter with the selected scratch character, then run `pnpm exec hotrepl run compendium.export '{"screenshots":false}' --timeout-ms 300000 --json`. Set screenshots to true for map changes. Check the result for errors before closing the session with `game.quit`.
 
+Before each new export, copy the active session from `exported-data/sessions/` to a dated folder outside the repository. The exporter's retention deletes older sessions, and the raw data of an old game version can't be exported again. Keep the published `compendium.db` of that version beside it.
+
+When DataExporter is built for a private copy of the game, pass the copy's folder as `ANCIENT_KINGDOMS_PATH` and its own export folder as `DATA_EXPORT_PATH`, and build with `--no-incremental`. An incremental build can keep the previous path and write into this repository. Check the path in the DLL with `strings -el`.
+
 Compare export digests, then inspect changed getters even when asset values match. For example, `ScriptableSkill.GetEnergyCost` can change the amount a cast consumes without changing the linear cost fields. The world map image, `zone_info.json` and `zone_triggers.json` decide whether the map needs new screenshots. Deployment copies Release DLLs but does not prune stale DLLs.
 
 ## 4. Regenerate consumers
@@ -80,6 +84,8 @@ Run `pnpm --filter website test item-sources.db source-coverage.db`. Review chan
 Compare item, gathering resource and map odds under matching tool and skill assumptions. Verify conditional rewards separately from per-attempt chances, including blocked, zero and missing outcomes. Check changes to pack quantities, eligibility, carried grants, vendor offers, recipes and tooltip text against the dated Arrow observation. If a delivery path changed, verify that path independently on a redirected scratch character. Record build, inputs, price, inventory delta and remaining pack count. Preserve the last observation date and flag any untested path explicitly.
 
 Review each entry in `website/src/lib/data/game-bugs.ts` against the server-script diff and the new export. Record the review build, evidence and disposition separately. Update the observed version and Steam build only after repeating the in-game test on a redirected scratch character. Mark unresolved cases explicitly and qualify any related advice. Remove confirmed fixes together with their GameBugNote references and evidence images. Check the registry test, search, footer, links and static evidence on the built site.
+
+Read the Discord and Steam posts written since the last update, including replies in older Steam threads, and check them against the game data for new boss tips, guide corrections and recurring questions. Then set `TIPS_READ_FOR` in `website/src/lib/data/boss-tips.ts`, which records that the posts were read, not only that the old tips still hold.
 
 Review the answers in `website/src/lib/data/faq.ts` whose sources changed. Answers repeat numbers from the guides, such as caps, prices and levels, so a changed guide often needs its answer changed too.
 

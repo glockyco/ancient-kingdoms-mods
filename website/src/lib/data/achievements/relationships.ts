@@ -18,6 +18,9 @@ export const achievementNotes: Record<string, string> = {
   // Source: server-scripts/Player.cs:14209-14217; Utils.cs:worldBosses — Scaleblight is in the game's world-boss list but not among the bosses the achievement checks.
   KILL_WORLD_BOSSES:
     "Kill each of the five bosses below at least once. Scaleblight is also a world boss but does not count.",
+  // The export has no zone or portal for the Outer Planes. The developer plans them as a DLC: https://steamcommunity.com/app/2241380/discussions/1/833872326144617499/
+  PLANESWALKER:
+    "You can't earn this yet. The quest leads to the Outer Planes, which are planned as a DLC.",
 };
 
 const professionLinks: Record<string, AchievementRelationship> = {

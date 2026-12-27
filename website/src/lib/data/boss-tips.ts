@@ -22,6 +22,7 @@ export const TIPS_READ_FOR = "0.10.9.3";
 
 const HELP = "1328122588005662801";
 const TAVERN = "901387548516044801";
+const WARRIOR = "1326606973256335493";
 
 const discord = (
   date: string,
@@ -37,6 +38,12 @@ const THALASSOR_ON_STEAM: TipSource = {
   place: "Steam",
   date: "2026-08-25",
   url: "https://steamcommunity.com/app/2241380/discussions/1/583932134340959343/",
+};
+
+const HRIMSORR_ON_STEAM: TipSource = {
+  place: "Steam",
+  date: "2026-12-04",
+  url: "https://steamcommunity.com/app/2241380/discussions/1/570430417668234465/",
 };
 
 export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
@@ -87,12 +94,18 @@ export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
     },
     {
       skillId: "glacial_requiem",
-      text: "The Frost Liches he summons fear your tank. [Call of the Heroes](/skills/call_of_the_heroes) ends the fear on a mercenary. If you tank yourself, [Runeshield](/skills/runeshield) or [Vyrithar's Veil](/items/vyrithars_veil) blocks it.",
+      text: "The Frost Liches he summons fear your tank. [Call of the Heroes](/skills/call_of_the_heroes) ends the fear on a mercenary. If you tank yourself, [Runeshield](/skills/runeshield) or [Vyrithar's Veil](/items/vyrithars_veil) blocks it, and so does a Warrior's [Fearless Stance](/skills/fearless_stance).",
       sources: [
+        discord("2026-12-21", WARRIOR, "1584376968844025929"),
         discord("2026-03-16", TAVERN, "1482910417658581003"),
         discord("2026-04-20", HELP, "1495747037038248073"),
         discord("2026-05-12", HELP, "1503772162446852237"),
       ],
+    },
+    {
+      skillId: "glacial_blight",
+      text: "Bring a Druid mercenary as well as a Cleric. It cleanses this debuff, and a single healer often can't keep up with the damage.",
+      sources: [HRIMSORR_ON_STEAM],
     },
   ],
   thalassor: [
@@ -159,8 +172,9 @@ export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
     },
     {
       skillId: "smoldering_wrath",
-      text: "Bring a Druid mercenary to cleanse your tank, or use a [Purifying Emblem](/items/purifying_emblem) on it. A Wizard can't remove this debuff.",
+      text: "Bring a Druid mercenary to cleanse your tank, or use a [Purifying Emblem](/items/purifying_emblem) on it. A Cleric or Wizard can't remove this debuff.",
       sources: [
+        discord("2026-11-30", WARRIOR, "1576828042100346921"),
         discord("2026-05-28", TAVERN, "1509389506401276047"),
         discord("2026-07-04", TAVERN, "1523072049650733240"),
       ],

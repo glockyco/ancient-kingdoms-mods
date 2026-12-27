@@ -133,7 +133,7 @@
   {/snippet}
 
   <section id="overview" class="space-y-4">
-    <h2 class="text-xl font-semibold">Storage capacity</h2>
+    <h2 class="text-xl font-semibold">Storage Capacity</h2>
     <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
     <StorageOverview backpacks={data.backpacks} />
@@ -150,7 +150,7 @@
     class="js-only rounded-xl border bg-muted/20 p-4 sm:p-6 space-y-4"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">Backpack planner</h2>
+      <h2 class="text-xl font-semibold">Backpack Planner</h2>
       <button
         class="min-h-11 reference-link text-sm"
         type="button"
@@ -162,7 +162,7 @@
     <div class="grid md:grid-cols-2 gap-6">
       <div class="min-w-0 space-y-3">
         <label class="grid gap-2 text-sm">
-          Add a backpack
+          Add a Backpack
           <select
             class="w-full min-h-11 rounded-lg bg-background border px-3 text-base"
             disabled={bags.length >= bagSlots}
@@ -172,7 +172,7 @@
               el.value = "";
             }}
           >
-            <option value="">Choose a bag</option>
+            <option value="">Choose a Bag</option>
             {#each data.backpacks as bag (bag.id)}<option
                 value={bag.id}
                 disabled={bag.backpack_is_unique && bags.includes(bag.id)}
@@ -219,7 +219,7 @@
           class="reference-link inline-flex min-h-11 items-center"
           href="#backpacks"
         >
-          Find backpacks
+          Find Backpacks
         </a>
       </div>
     </div>
@@ -286,7 +286,7 @@
       </p>
 
       {#if data.backpacks.length > 0}
-        <ScrollRegion label="Bag sources">
+        <ScrollRegion label="Bag Sources">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -446,7 +446,7 @@
         <output
           class="flex flex-col justify-center gap-2 border-t p-5 sm:border-l sm:border-t-0"
         >
-          <span class="text-sm text-muted-foreground">Gold needed</span>
+          <span class="text-sm text-muted-foreground">Gold Needed</span>
           <strong
             class="text-3xl tabular-nums text-amber-800 dark:text-amber-300"
           >
@@ -458,7 +458,7 @@
           </span>
         </output>
       </div>
-      <ScrollRegion label="Bank tab prices">
+      <ScrollRegion label="Bank Tab Prices">
         <!-- Source: server-scripts/UIBank.cs:294-307 — bank tab unlock price ladder. -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetNumberBankTabsUnlocked__Int32 — server charges current unlock price before increasing unlocked bank tabs. -->
         <table class="w-full border-collapse text-sm">
@@ -591,7 +591,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">House Locations</h3>
         {#if data.houses.length > 0}
-          <ScrollRegion label="House locations and prices">
+          <ScrollRegion label="House Locations and Prices">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -659,7 +659,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Chest Sections</h3>
         {#if data.houseChests.length > 0}
-          <ScrollRegion label="House chest costs">
+          <ScrollRegion label="House Chest Costs">
             <table class="w-full border-collapse text-sm">
               <thead>
                 <tr class="border-b border-border">
@@ -802,6 +802,7 @@
         </span>
         <span class="block">
           Any trading merchant can sell a stack back for the gold you received.
+          Equipment comes back with its augment.
         </span>
         <span class="block">The entire stack must fit in inventory.</span>
         <span class="block">New sales push out the oldest entries.</span>
@@ -1066,7 +1067,7 @@
     </header>
     <div class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/PlayerEquipment.cs:383-413,1629-1640; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces — three matching equipped working pieces give attributes and resistances; five give player skill levels; mercenaries apply only the three-piece bonuses. -->
-      <ScrollRegion label="Item set bonuses">
+      <ScrollRegion label="Item Set Bonuses">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">

@@ -396,7 +396,7 @@ export const threatCalculation: Calculation = {
     {
       name: "Skill Threat",
       expression:
-        "Single-target or area damage skills without projectiles also add one third of the caster's maximum Hit Points, rounded, when they add extra threat",
+        "Shield of Judgment and single-target or area damage skills without projectiles also add one third of the caster's maximum Hit Points, rounded, when they add extra threat",
     },
     {
       name: "Stun Threat",
