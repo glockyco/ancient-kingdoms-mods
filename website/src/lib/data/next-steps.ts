@@ -1,8 +1,8 @@
 /**
  * The order in which experienced players take on dungeons and bosses from level
  * 1 to the endgame. The game's data has no such order. It comes from the posts
- * named in the add-next-steps-guide proposal, checked for game 0.10.8.0 on
- * 2026-12-25. Names, pictures, keys and resistances come from the database.
+ * named in the add-next-steps-guide proposal, checked for game 0.10.9.3 on
+ * 2026-12-27. Names, pictures, keys and resistances come from the database.
  */
 /** A page of the site, as its route and id, such as `monsters/thalassor`. */
 export type StopRef = `${"zones" | "monsters"}/${string}`;
@@ -185,7 +185,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Veteran level 50 to 100",
     scene: "winterforge",
     sceneY: 4,
-    text: "Work through both side by side. Groups of monsters are dangerous in both, so pull few at a time. King Thrym is easier than Morwyn Bloodmoon, and many players farm Winterforge until far past level 100.",
+    text: "Work through both side by side. Groups of monsters are dangerous in both, so pull few at a time. Both also have dangerous traps, which a Rogue or Bard disarms. A mercenary does it on its own. King Thrym is easier than Morwyn Bloodmoon, and many players farm Winterforge until far past level 100.",
     stops: [
       { ref: "monsters/north_gates_guardian", note: "Winterforge" },
       { ref: "monsters/king_thrym", note: "Winterforge" },
@@ -210,7 +210,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Veteran level 100 and up",
     scene: "molten_sanctuary",
     sceneY: 30,
-    text: "You need gear from Winterforge first. Craft earrings, rings and amulets with Fire Resist to get in. The armor from here also has the Magic Resist you need for the Temple of Valaark.",
+    text: "You need gear from Winterforge first. Craft earrings, rings and amulets with Fire Resist to get in. Your tank needs more than the entrance asks for, closer to 1,000 for the bosses. The armor from here also has the Magic Resist you need for the Temple of Valaark.",
     stops: [
       { ref: "zones/molten_sanctuary", note: "Gear for everyone" },
       { ref: "monsters/avatar_of_fire", note: "Save him for last" },
@@ -225,7 +225,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "After Molten Sanctuary",
     scene: "temple_of_valaark",
     sceneY: 40,
-    text: "Start with the south wing. The north wing has a key of its own, and everyone in the party needs it. Avatar of War is about as hard as the temple, and each try costs a Glowing Spine of War, so wait until you are ready.",
+    text: "Start with the south wing. The north wing has a key of its own, and everyone in the party needs it. Its quest requires the full Draconium armor and Revered with the Ancient Gods. Sunken Temple and Molten Sanctuary lower that reputation, and monsters in the temple raise it. Avatar of War is about as hard as the temple, and each try costs a Glowing Spine of War, so wait until you are ready.",
     stops: [
       { ref: "zones/temple_of_valaark", note: "South wing first" },
       { ref: "monsters/avatar_of_war", note: "In Winterforge" },

@@ -1,7 +1,7 @@
 /**
  * Which mercenaries experienced players bring. The game's data has no such
  * advice. It comes from the posts named in the add-mercenary-guide proposal,
- * checked for game 0.10.8.0 on 2026-12-25. Names and pictures come from the
+ * checked for game 0.10.9.3 on 2026-12-27. Names and pictures come from the
  * database.
  */
 export type MercenaryClass =
@@ -116,9 +116,9 @@ export const MERCENARIES: readonly {
     // Source: server-scripts/TargetProjectileSkill.cs:Apply; Strength.cs:GetStrBonusDefenseDebuff — a Ranger mercenary's bow adds 150% of Dexterity to Attack Power, and Strength strengthens Hunter's Sigil.
     merc: "ranger",
     role: "Bow damage",
-    text: "Shoots from a distance, so it survives hard bosses. It also lowers the target's AC.",
+    text: "Shoots from a distance, so it survives hard bosses. It lowers the target's AC and, from level 40, removes fire and cold effects.",
     gear: "Dexterity, then Strength",
-    skills: ["hunters_sigil", "stunshot", "final_vigil"],
+    skills: ["hunters_sigil", "stunshot", "mercenary_purifying_winds"],
   },
   {
     // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — a Rogue mercenary's poison attacks add 250% of Dexterity to Attack Power.

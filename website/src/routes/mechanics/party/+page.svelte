@@ -105,7 +105,7 @@
         <span class="block">
           The player with the most threat on the monster gets the kill credit.
           Threat from a mercenary, companion, or charmed monster counts for its
-          owner.
+          owner. If an NPC has the most threat, nobody gets loot or credit.
         </span>
         <span class="block">
           That player and every other player in the party closer than 40 yd to

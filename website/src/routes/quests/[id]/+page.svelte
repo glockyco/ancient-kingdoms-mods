@@ -63,7 +63,6 @@
       data.quest.book_requirements.length > 0 ||
       data.quest.profession_requirements.length > 0 ||
       data.potionItem !== null ||
-      data.quest.tracking_quest_location ||
       data.quest.discovered_location ||
       (data.quest.is_find_npc_quest && data.endNpc !== null),
   );
@@ -235,6 +234,16 @@
     </div>
   {/if}
 
+  {#if data.quest.id === "40_ascension"}
+    <!-- The export has no zone or portal for the Outer Planes. The developer plans them as a DLC: https://steamcommunity.com/app/2241380/discussions/1/833872326144617499/ -->
+    <div class="bg-muted/30 rounded-md border p-4">
+      <p class="text-sm">
+        You can't finish this quest yet. It leads to the Outer Planes, which are
+        planned as a DLC.
+      </p>
+    </div>
+  {/if}
+
   <!-- Daily Quest Info -->
   {#if data.quest.is_adventurer_quest}
     <div class="bg-muted/30 rounded-md border p-4">
@@ -254,7 +263,7 @@
           ? [{ id: "requirements", label: "Requirements" }]
           : []),
         ...(data.startNpc
-          ? [{ id: "contacts", label: "Start and hand-in" }]
+          ? [{ id: "contacts", label: "Start and Hand-In" }]
           : []),
         ...(hasObjectives ? [{ id: "objectives", label: "Objectives" }] : []),
         ...(hasRewards ? [{ id: "rewards", label: "Rewards" }] : []),
@@ -269,7 +278,7 @@
             <GitBranch
               class="mx-1 inline size-4 align-[-0.125em] text-muted-foreground"
             />
-            Quest chain
+            Quest Chain
             <span class="ml-1 text-sm text-muted-foreground">
               Step {data.chainGraph.currentDepth + 1} of {data.chainGraph
                 .maxDepth + 1}
@@ -333,7 +342,7 @@
   {#if data.preparation.items.length}
     <details id="supplies" class="reference-disclosure px-4">
       <summary>
-        Items to bring ({data.preparation.steps} quests)
+        Items to Bring ({data.preparation.steps} Quests)
       </summary>
       <div class="space-y-3 pb-4 text-sm">
         <p class="text-muted-foreground">
@@ -436,7 +445,7 @@
         <section id="contacts">
           <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
             <User class="h-5 w-5 text-blue-500" />
-            {sameNpc ? "Start and hand in" : "NPCs"}
+            {sameNpc ? "Start and Hand-In" : "NPCs"}
           </h2>
           <div class="bg-muted/30 rounded-md border p-4 space-y-3">
             <div class={sameNpc ? undefined : FACT_ROW}>

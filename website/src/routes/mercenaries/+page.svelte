@@ -187,7 +187,7 @@
         Every recruiter hires every class.
       </p>
     </div>
-    <ScrollRegion label="Mercenary class comparison" class="rounded-lg border">
+    <ScrollRegion label="Mercenary Class Comparison" class="rounded-lg border">
       <table class="w-full min-w-[560px] text-sm">
         <thead>
           <tr class="border-b text-left text-muted-foreground">
@@ -269,7 +269,7 @@
         that attribute.
       </p>
     </div>
-    <ScrollRegion label="Attribute growth by class" class="rounded-lg border">
+    <ScrollRegion label="Attribute Growth by Class" class="rounded-lg border">
       <table class="w-full min-w-[640px] text-sm">
         <thead>
           <tr class="border-b text-muted-foreground">
@@ -475,7 +475,7 @@
           </p>
           <!-- Source: server-scripts/Pet.cs:1623-1626,2453-2464,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
           <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,AttackDelayMercs,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean; Pet.cs:ComeHereNow,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — group toggles, tank-first attack order, and movement commands. -->
-          <ScrollRegion label="Mercenary orders">
+          <ScrollRegion label="Mercenary Orders">
             <table class="w-full min-w-[36rem] text-left text-sm leading-6">
               <thead class="border-b text-foreground">
                 <tr>
@@ -502,6 +502,7 @@
                     </span>
                   </td>
                 </tr>
+                <!-- Source: server-scripts/Player.cs:SetMercenaryStance — a group order is kept only for the session, while an order to one mercenary is saved. -->
                 <tr class="border-b">
                   <th class="py-2 pr-5 font-medium text-foreground">
                     Group Stance
@@ -509,6 +510,9 @@
                     <span class="block">
                       Switch everyone to defensive stance if anyone is
                       aggressive. Otherwise, switch everyone to aggressive.
+                    </span><span class="block">
+                      This lasts until you log out. A stance you set on one
+                      mercenary is saved.
                     </span>
                   </td>
                 </tr>
@@ -520,14 +524,19 @@
                       A Warrior or Paladin mercenary attacks first.
                     </span><span class="block">
                       Other aggressive mercenaries and your companion join 1.5
-                      seconds later.
+                      seconds later. Everyone attacks a <a
+                        href="/monsters/spectral_goblet"
+                        class={link}
+                      >
+                        Spectral Goblet
+                      </a> at once.
                     </span><span class="block">
                       A defensive mercenary or companion takes the target but
                       waits until you make it aggressive.
                     </span>
                   </td>
                 </tr>
-                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep; an aggressive mercenary finishes a heal, cleanse, buff or area taunt first. -->
+                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep; an aggressive mercenary finishes a heal, cleanse, buff or area taunt first. server-scripts/Pet.cs:TryResumeOrderedAttack — it then returns to the ordered target. -->
                 <tr class="border-b">
                   <th class="py-2 pr-5 font-medium text-foreground">
                     Individual Attack
@@ -538,6 +547,9 @@
                     </span><span class="block">
                       An aggressive mercenary finishes a heal, buff or area
                       taunt first. The order interrupts any other action.
+                    </span><span class="block">
+                      An aggressive mercenary returns to this target after it
+                      heals, buffs or dodges.
                     </span><span class="block">
                       It ends <a href="/mechanics/combat#sleep" class={link}>
                         Sleep
@@ -618,7 +630,7 @@
               {/if}
             </p>
             <!-- Source: server-scripts/TargetHealSkill.cs:275-296, Player.cs:ResurrectMercenaryNearOwner,UserCode_CmdResurrectMerc__String__Int64,ProcessMercenariesOnPlayerRespawn,13343 -->
-            <ScrollRegion label="Mercenary recovery methods">
+            <ScrollRegion label="Mercenary Recovery Methods">
               <table class="text-sm">
                 <thead>
                   <tr class="text-left">
@@ -818,7 +830,7 @@
       <span class="block">Supplies are used while you are in combat.</span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer — integer Random.Range checks food and utility potions every 5–9 seconds, Health and resource potions every 1–2 seconds, with 15-second reuse and 90% efficiency gates. -->
-    <ScrollRegion label="Automatic supply use">
+    <ScrollRegion label="Automatic Supply Use">
       <table class="w-full min-w-[32rem] text-left text-sm leading-6">
         <thead class="border-b text-foreground">
           <tr>
@@ -898,7 +910,7 @@
       </span>
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer_CASTING,HasFrontalAttackSkill,GetPreferredRangedAreaClearance — Rogues and Bards seek the back of any target; Rangers, Wizards and Necromancers add bosses and elites; ranged classes count a frontal damage skill only within its cast range plus 1, and frontal projectiles always; ranged mercenaries hold a distance outside cast-time area attacks that their range allows. -->
-    <ScrollRegion label="Movement after attacks" class="rounded-lg border">
+    <ScrollRegion label="Movement After Attacks" class="rounded-lg border">
       <table class="w-full text-left text-sm">
         <thead>
           <tr class="border-b">
@@ -945,7 +957,7 @@
       area attacks when their own attack range allows it.
     </p>
     <!-- Source: server-scripts/Pet.cs:4914-4941,5085-5122,5161-5176,5631-5669 — candidate, heal-over-time, area, and direct-heal thresholds. -->
-    <ScrollRegion label="Healing thresholds" class="rounded-lg border">
+    <ScrollRegion label="Healing Thresholds" class="rounded-lg border">
       <table class="w-full text-left text-sm leading-6">
         <thead class="border-b bg-muted/50 text-foreground">
           <tr>
@@ -1024,7 +1036,7 @@
       </span>
       <span class="block">
         A Paladin cannot use Shield of Judgment with a 2H Weapon or a broken
-        shield.
+        shield. It can use it with an empty off-hand.
       </span>
     </p>
     <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2989-2996,3101-3122 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors and Paladins are excluded; healers can cast at the escape point. -->
