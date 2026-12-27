@@ -62,7 +62,7 @@ internal sealed class FightLook
     public string NameFrom(Cause cause, string source, bool heal)
     {
         string name = Name(cause, source, heal);
-        string from = source != null ? GameText.EntityName(source) : heal ? null : cause.OverTime ? "lingering" : "trap";
+        string from = source != null ? GameText.EntityName(source) : heal ? null : cause.OverTime ? "lingering" : cause.Skill != null ? null : "trap";
         return from == null ? name : name + "  <color=" + MutedTag + ">" + from + "</color>";
     }
 

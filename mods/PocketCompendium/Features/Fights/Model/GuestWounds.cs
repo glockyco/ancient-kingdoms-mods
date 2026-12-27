@@ -3,8 +3,11 @@ using System.Collections.Generic;
 
 namespace PocketCompendium.Features.Fights.Model;
 
-/// <summary>A hit on someone in the group or a heal, as a guest's game receives it.</summary>
-public readonly record struct SentWound(double At, Foe Foe, Cause Cause, int Amount, bool Heal, bool Critical);
+/// <summary>
+/// A hit on someone in the group or a heal, as a guest's game receives it. <paramref name="Own"/>
+/// marks damage from the person's own skill.
+/// </summary>
+public readonly record struct SentWound(double At, Foe Foe, Cause Cause, int Amount, bool Heal, bool Critical, bool Own = false);
 
 /// <summary>
 /// Works out one person's health after each hit and heal. The game sends the health on its own,

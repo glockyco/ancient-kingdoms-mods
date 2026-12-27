@@ -65,6 +65,13 @@ public sealed class FightRecorder
     }
 
     /// <summary>
+    /// Health someone gave for a skill of their own. Only a death's list shows it, because no enemy
+    /// took it and it can't start a fight.
+    /// </summary>
+    public void Paid(double now, Person person, Cause cause, int amount, int healthAfter, int healthMax) =>
+        Remember(person, new Moment(now, null, cause, amount, false, false, healthAfter, healthMax));
+
+    /// <summary>
     /// A heal on someone in the group. <paramref name="healer"/> is null when nobody in the group
     /// cast it, such as a potion, which still belongs in a death's list.
     /// </summary>
