@@ -332,10 +332,12 @@
           <tbody>
             <!-- Source: server-scripts/Mana.cs:28-54 — max mana and mana recovery have distinct calculations. -->
             <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:25-33,100-103 — Intelligence adds pool but neither attribute adds recovery. -->
-            <!-- Source: server-scripts/Player.cs:1901-1913 — Cleric, Druid, Ranger, Wizard and Necromancer use Mana. -->
+            <!-- Source: server-scripts/Player.cs:1901-1913 — Cleric, Druid, Ranger, Wizard, Necromancer and Paladin use Mana. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Mana</th>
-              <td class="p-2">Cleric, Druid, Necromancer, Ranger, Wizard</td>
+              <td class="p-2">
+                Cleric, Druid, Necromancer, Paladin, Ranger, Wizard
+              </td>
               <td class="p-2">
                 <span class="block">
                   Intelligence raises maximum Mana, not Mana Regeneration.

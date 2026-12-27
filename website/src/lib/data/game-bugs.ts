@@ -23,7 +23,7 @@ export interface GameBug {
   };
 }
 
-const reviewBuild = { version: "0.10.8.0", build: 27581459 };
+const reviewBuild = { version: "0.10.9.3", build: 27707285 };
 const source = {
   ...reviewBuild,
   evidence: "source",
@@ -283,7 +283,7 @@ export const gameBugs = {
     expected: "The zone has one spelling everywhere.",
     cause:
       "UIMap takes the title from the zone list in ZoneInfo. ZoneTrigger supplies the name for the minimap and the message.",
-    observed: reviewBuild,
+    observed: { version: "0.10.8.0", build: 27581459 },
     review: source,
     images: [
       [

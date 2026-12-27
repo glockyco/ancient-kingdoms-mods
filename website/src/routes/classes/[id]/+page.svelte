@@ -1013,14 +1013,12 @@
       {data.class.description}
     </p>
 
-    {#if ["warrior", "rogue", "cleric", "druid", "ranger", "wizard", "bard", "necromancer"].includes(data.class.id)}
-      <p class="mt-3 text-muted-foreground">
-        See the
-        <a href="/mercenaries/{data.class.id}_mercenary" class="reference-link">
-          {data.class.name} Mercenary
-        </a> page.
-      </p>
-    {/if}
+    <p class="mt-3 text-muted-foreground">
+      See the
+      <a href="/mercenaries/{data.class.id}_mercenary" class="reference-link">
+        {data.class.name} Mercenary
+      </a> page.
+    </p>
   </div>
 
   <!-- Sibling Navigation Bar -->

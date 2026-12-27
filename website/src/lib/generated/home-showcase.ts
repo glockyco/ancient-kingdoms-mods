@@ -96,9 +96,9 @@ export const HOME_SHOWCASE: HomeShowcase = {
       href: "/items?items.item_type=equipment",
       count: 891,
       icon: {
-        src: "/images/items/sunward_chestplate/icon.webp",
+        src: "/images/items/valorathian_minstrel_breastplate/icon.webp",
         width: 30,
-        height: 28,
+        height: 29,
       },
     },
     {
@@ -327,6 +327,17 @@ export const HOME_SHOWCASE: HomeShowcase = {
         src: "/images/classes/necromancer/icon.webp",
         width: 56,
         height: 68,
+      },
+    },
+    {
+      id: "paladin",
+      name: "Paladin",
+      role: "Tank",
+      href: "/classes/paladin",
+      icon: {
+        src: "/images/classes/paladin/icon.webp",
+        width: 56,
+        height: 58,
       },
     },
     {

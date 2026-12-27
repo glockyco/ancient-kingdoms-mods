@@ -54,6 +54,7 @@
   import PawPrint from "@lucide/svelte/icons/paw-print";
   import Shield from "@lucide/svelte/icons/shield";
   import ShieldPlus from "@lucide/svelte/icons/shield-plus";
+  import Sun from "@lucide/svelte/icons/sun";
   import TrendingUp from "@lucide/svelte/icons/trending-up";
   import User from "@lucide/svelte/icons/user";
   import Zap from "@lucide/svelte/icons/zap";
@@ -214,6 +215,21 @@
     { id: "mercenary_grand_symphony", when: "In combat", from: 1 },
     { id: "mercenary_march_of_celerity", when: "In combat", from: 1 },
     { id: "mercenary_anthem_of_focus", when: "In combat", from: 40 },
+  ] as const;
+  // Source: server-scripts/Buff.cs:fearResistChanceBonus,criticalResistBonus,ResistanceBonus; Combat.cs:DealDamageAt; PaladinAuraSkill.cs:ReflectedDamage — what each mercenary aura does for an ally.
+  const AURA_EFFECTS = [
+    {
+      id: "mercenary_aura_of_devotion",
+      effect: `Raises ${statName("critical_resist")} and ${statName("fear_resist")}.`,
+    },
+    {
+      id: "mercenary_aura_of_sanctuary",
+      effect: "Raises Magic, Fire, Cold, Poison, and Disease Resist.",
+    },
+    {
+      id: "mercenary_aura_of_retribution",
+      effect: "Deals magic damage to monsters that hurt an ally in melee.",
+    },
   ] as const;
   function skillById(id: string): ClassSkill {
     const skill = pet.skills.find((s) => s.id === id);
@@ -494,7 +510,7 @@
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <h3 class="text-sm font-semibold">Skill Rank</h3>
-            <!-- Source: server-scripts/PetSkills.cs:RefreshSkillLevels — mercenary ranks use owner level and veteran points, cap at each skill's max, and have a minimum of 1 for Bards and Necromancers. -->
+            <!-- Source: server-scripts/PetSkills.cs:RefreshSkillLevels — mercenary ranks use owner level and veteran points, cap at each skill's max, and have a minimum of 1 for Bards, Necromancers and Paladins. -->
             <p class="mt-1 text-sm">
               Gains one rank per 5 character levels and per 10 total veteran
               points, up to each skill's maximum.
@@ -693,6 +709,69 @@
     </section>
   {/if}
 
+  {#if cls === "Paladin"}
+    <section aria-labelledby="auras-title">
+      <h2
+        id="auras-title"
+        class="mb-4 text-xl font-semibold flex items-center gap-2"
+      >
+        <Sun class="h-5 w-5 text-amber-500" />
+        Auras
+      </h2>
+      <Card.Root class="bg-muted/30">
+        <Card.Content class="space-y-4 text-sm">
+          <!-- Source: server-scripts/PaladinMercenarySkills.cs:LateUpdate,Pulse,selectedAura — the mercenary keeps its selected aura on the party without casting it, starting with Devotion. -->
+          <p>
+            The Paladin keeps one aura active and starts with Aura of Devotion.
+            You choose which one.
+          </p>
+          <table class="w-full">
+            <thead>
+              <tr class="border-b text-left text-muted-foreground">
+                <th class="py-2 pr-4 font-medium">Aura</th>
+                <th class="py-2 font-medium">Effect</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each AURA_EFFECTS as aura (aura.id)}
+                {@const skill = skillById(aura.id)}
+                <tr class="border-b border-border/50">
+                  <td class="py-2 pr-4">
+                    <a href="/skills/{skill.id}" class="reference-link">
+                      {skill.name}
+                    </a>
+                  </td>
+                  <td class="py-2">{aura.effect}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          <!-- Source: server-scripts/UIEquipmentMercenary.cs:CreateAuraButton,RefreshAuras; PaladinMercenarySkills.cs:UserCode_CmdSelectAura__PaladinAuraKind,PreferenceKey,OnStartClient,UserCode_RpcAuraChanged__Skill — aura buttons, shared cooldown and a choice saved per character and mercenary name. -->
+          <!-- Source: server-scripts/BardSongSkill.cs:CollectPartyInRange; PaladinAuraSkill.cs:Offer; the export's skills.json — each mercenary aura has a 12 yd range, a 10-second cooldown and no Mana cost; auras of one kind keep the stronger one. -->
+          <ul class="list-disc space-y-1 pl-5">
+            <li>
+              Switch auras with the buttons at the bottom left of the Paladin's
+              equipment window. After a switch, wait 10 seconds before the next
+              one.
+            </li>
+            <li>
+              The game remembers your choice for each mercenary on this
+              computer. A renamed Paladin starts with Aura of Devotion again.
+            </li>
+            <li>
+              The aura reaches you, your party, and everyone's mercenaries and
+              companions within 12 yd of the Paladin. It costs no Mana.
+            </li>
+            <li>
+              Two auras of the same kind do not add up. The stronger one stays.
+              Different auras from two Paladins work together.
+            </li>
+          </ul>
+        </Card.Content>
+      </Card.Root>
+    </section>
+  {/if}
+
   {#if deathSave && deathSaveInfo}
     <section aria-labelledby="death-save-title">
       <h2
@@ -811,6 +890,21 @@
                 : "a shield"} in the off-hand.
             </li>
           {/if}
+          {#if cls === "Paladin"}
+            {@const judgment = skillById("mercenary_shield_of_judgment")}
+            {@const vigil = skillById("mercenary_vigil_of_dawn")}
+            <!-- Source: server-scripts/ScriptableSkill.cs:CheckWeapon; MercenaryEquipment.cs:CanUseShield; the export's skills.json — both skills require a shield, and a two-handed weapon or a broken shield blocks them. -->
+            <li>
+              With a 2H Weapon or a broken shield, it cannot use
+              <a href="/skills/{judgment.id}" class="reference-link">
+                {judgment.name}
+              </a>
+              or
+              <a href="/skills/{vigil.id}" class="reference-link">
+                {vigil.name}
+              </a>.
+            </li>
+          {/if}
         </ul>
       </Card.Content>
     </Card.Root>
@@ -839,6 +933,16 @@
           >
             Purifying Winds
           </a> to cleanse nearby allies of fire and cold debuffs.
+        </p>
+      {/if}
+      {#if cls === "Paladin"}
+        {@const vigil = skillById("mercenary_vigil_of_dawn")}
+        <!-- Source: server-scripts/PaladinMercenarySkills.cs:NextBuffSkill — Vigil of Dawn needs 80% Health or less and a targeted monster that targets the Paladin. -->
+        <p class="mb-3">
+          The Paladin uses <a class="reference-link" href="/skills/{vigil.id}">
+            {vigil.name}
+          </a> at 80% Hit Points or less while the monster it fights is attacking
+          it.
         </p>
       {/if}
       <PetSkillsTable skills={pet.skills} urlKey="pet-{pet.id}-skills" />

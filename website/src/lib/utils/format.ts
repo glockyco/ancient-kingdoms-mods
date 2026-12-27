@@ -191,6 +191,8 @@ const skillTypeDisplayNames: Record<string, string> = {
   area_buff: "Area buff",
   target_debuff: "Single-target debuff",
   area_debuff: "Area debuff",
+  /** Only the Paladin auras have this type. */
+  buff: "Aura",
   passive: "Passive",
   summon: "Summon",
   summon_monsters: "Summon monsters",

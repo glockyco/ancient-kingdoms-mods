@@ -45,6 +45,14 @@
       )}
     />
   {/if}
+  {#if skill.id === "shield_of_judgment"}
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt; TargetProjectileSkill.cs:Apply — a Paladin player's thrown shield adds half of the skill threat and the Health share again while the monster targets a party ally. -->
+    <p class="text-muted-foreground">
+      While the monster targets a member of your party or one of their
+      mercenaries or companions, Skill Threat and the Hit Points Contribution
+      count 50% more. Your own mercenaries and companions count too.
+    </p>
+  {/if}
   <p class="text-muted-foreground">
     See <a href="/mechanics/combat#threat" class="reference-link"> threat </a>.
   </p>

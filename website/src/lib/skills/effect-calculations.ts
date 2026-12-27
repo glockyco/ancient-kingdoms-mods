@@ -10,7 +10,7 @@ import {
   formatNumber as number,
   formatPercent as percent,
 } from "#lib/utils/format.ts";
-import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
+import { hasNonZeroField, throwsShield } from "#lib/utils/formatSkillEffect.ts";
 import {
   WISDOM,
   CONSTITUTION,
@@ -863,7 +863,7 @@ export function effectScalingCalculation(
 const EXAMPLE_HIT_DAMAGE = 200;
 
 // Source: server-scripts/Combat.cs:DealDamageAt; TargetDamageSkill.cs:ApplyDamage — positive explicit threat adds one third of the caster's maximum Health, rounded, and counts in full, while hit damage and separately rounded control terms are capped at target current Health.
-// Source: server-scripts/AreaDamageSkill.cs:Apply — projectile delivery omits the Health contribution.
+// Source: server-scripts/AreaDamageSkill.cs:Apply — projectile delivery omits the Health contribution, except for a thrown shield (TargetProjectileSkill.cs:Apply).
 export function aggroCalculation(
   skill: SkillDetailView,
   caster: "player" | "mercenary" | "other" = skill.player_classes.length > 0
@@ -874,7 +874,8 @@ export function aggroCalculation(
     skill.skill_type === "target_damage" ||
     (skill.skill_type === "area_damage" &&
       !skill.is_bard_final_cadence &&
-      !skill.area_projectile);
+      !skill.area_projectile) ||
+    throwsShield(skill);
   const dealsDamage = !!(
     hasNonZeroField(skill.damage) ||
     hasNonZeroField(skill.damage_percent) ||

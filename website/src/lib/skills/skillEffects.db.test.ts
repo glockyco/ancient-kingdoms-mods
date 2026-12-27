@@ -88,4 +88,21 @@ describe("skill effect summaries", () => {
   test("keep a mercenary's area heal off players", () => {
     expect(summary("light_of_the_heavens")).toContain("not players");
   });
+
+  test("tell a mercenary Paladin's aura from a player's", () => {
+    // Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus,Empowered — a mercenary's Retribution adds 75% of its Wisdom and is never empowered.
+    expect(summary("aura_of_retribution")).toContain("+1 per WIS");
+    expect(summary("aura_of_retribution")).toContain("spends 3 Conviction");
+    expect(summary("mercenary_aura_of_retribution")).toContain(
+      "+75% of mercenary WIS",
+    );
+    expect(summary("mercenary_aura_of_retribution")).not.toContain(
+      "Conviction",
+    );
+  });
+
+  test("count the maximum Hit Points share in a thrown shield's threat", () => {
+    // Source: server-scripts/TargetProjectileSkill.cs:ThrowsShield,Apply.
+    expect(summary("shield_of_judgment")).toContain("1/3 of caster max hp");
+  });
 });

@@ -196,9 +196,11 @@
             </a> for their recovery rules.
           </span>
         </p>
-        <!-- Source: server-scripts/TargetHealSkill.cs:Apply; website/data/compendium.db skills.resurrection.player_classes and items.scroll_of_resurrection — Clerics learn Resurrection; the scroll requires level 30. -->
+        <!-- Source: server-scripts/TargetHealSkill.cs:Apply; website/data/compendium.db skills.resurrection.player_classes, skills.rekindle.player_classes, skills.is_resurrect_skill and items.scroll_of_resurrection — Clerics learn Resurrection and Paladins learn Rekindle, both resurrect skills; the scroll requires level 30. -->
         <p>
-          Clerics cast Resurrection. Anyone level 30 or higher can use a
+          Clerics cast Resurrection. Paladins cast
+          <a href="/skills/rekindle" class="reference-link">Rekindle</a>, which
+          follows the same rules. Anyone level 30 or higher can use a
           <a href="/items/scroll_of_resurrection" class="reference-link">
             Scroll of Resurrection
           </a>.

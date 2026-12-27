@@ -1,5 +1,20 @@
 import { songRanks } from "#lib/skills/song.ts";
-import type { DamageTerm, DamageType, LinearValue } from "#lib/types/skills.ts";
+import {
+  AURA_BLOCK_CHANCE,
+  AURA_MERCY_HEALING,
+  AURA_RESISTS,
+  MAX_CONVICTION,
+  MERCENARY_RETRIBUTION_WISDOM_SHARE,
+  SANCTUARY_WISDOM_PER_POINT,
+  kindledMercySeconds,
+  resonanceSeconds,
+} from "#lib/skills/paladin-rules.ts";
+import type {
+  DamageTerm,
+  DamageType,
+  LinearValue,
+  PaladinAuraKind,
+} from "#lib/types/skills.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
   formatDuration,
@@ -173,6 +188,19 @@ export interface Skill {
   is_toggle_stance?: boolean;
   lifetap_healing_percent_bonus?: LinearValue | null;
   damage_over_time_execute_bonus?: LinearValue | null;
+
+  // Paladin fields
+  conviction_cost?: number;
+  paladin_aura_kind?: PaladinAuraKind | null;
+  paladin_aura_strength?: LinearValue | null;
+  paladin_aura_percent_per_wisdom?: number;
+  paladin_aura_empower_duration?: number;
+  paladin_undead_damage_bonus?: number;
+  paladin_beacon_healing_percent?: LinearValue | null;
+  paladin_guardian_reduction?: LinearValue | null;
+  paladin_guardian_intercepts?: boolean;
+  paladin_sacrifice_share?: LinearValue | null;
+  paladin_devotion_bonus?: LinearValue | null;
 
   // Summon fields
   summoned_monster_id?: string | null;
@@ -682,11 +710,13 @@ function formatCrowdControl(
 
   // Source: server-scripts/Combat.cs:DealDamageAt — only monster and NPC victims record threat, so the threat of a monster's or NPC's skill never reaches a player.
   // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; AreaDamageSkill.cs:Apply — positive threat from a direct hit adds a third of the caster's maximum Health, rounded.
+  // Source: server-scripts/TargetProjectileSkill.cs:ThrowsShield,Apply — of the projectiles, only a thrown shield adds that third.
   const aggro = parseLinearValue(skill.aggro);
   if (aggro && aggro.base_value !== 0 && !castByMonsters(skill, options)) {
     const directHit =
       skill.skill_type === "target_damage" ||
-      (skill.skill_type === "area_damage" && !skill.area_projectile);
+      (skill.skill_type === "area_damage" && !skill.area_projectile) ||
+      throwsShield(skill);
     const healthThreat =
       aggro.base_value > 0 && directHit ? " plus 1/3 of caster max hp" : "";
     parts.push(
@@ -695,6 +725,16 @@ function formatCrowdControl(
   }
 
   return parts;
+}
+
+/** A targeted projectile that throws the caster's shield. */
+export function throwsShield(
+  skill: Pick<Skill, "skill_type" | "required_weapon_category">,
+): boolean {
+  return (
+    skill.skill_type === "target_projectile" &&
+    skill.required_weapon_category === "Shield"
+  );
 }
 
 /**
@@ -1164,6 +1204,11 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   blessing_of_honesty:
     "more positive faction gains & less enemy damage over time, by rank in Honesty",
   blessing_of_valor: "more damage to elites & bosses, by rank in Valor",
+  // Source: server-scripts/PlayerSkills.cs:MaxConviction,ConvictionCost; UIBuffSlot.cs:ConvictionDisplay — the buff bar shows the Paladin's points as this buff.
+  conviction: `up to ${MAX_CONVICTION} points that strengthen Paladin skills`,
+  // Source: server-scripts/PlayerSkills.cs:StrikeLanded,OnMonsterAttack — the marked monster's next attack on the Paladin gives 1 Conviction, or 2 when a shield blocks it.
+  sacred_oath:
+    "+1 Conviction when the monster you hit with Hallowed Edge next attacks you, +2 if your shield blocks it, 6s",
 };
 
 /** A passive's required weapon category, as the reader knows the weapon. */
@@ -1176,6 +1221,177 @@ function weaponCategoryLabel(category: string): string {
         `No summary label for the passive weapon requirement ${category}`,
       );
   }
+}
+
+/** A rank-scaled value in percent points, such as 5 for 5%. */
+function percentPoints(value: LinearValue): string {
+  return formatLinearValueWithUnit(value, "%");
+}
+
+// Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus,ReflectedDamage; PlayerSkills.cs:RefreshPaladinAura; PaladinMercenarySkills.cs:Pulse — the aura reaches the party in range, and its value adds the Paladin's Wisdom, 75% of it for a mercenary's Retribution.
+/** What an aura gives everyone it reaches, before it is empowered. */
+function formatAura(
+  skill: Skill,
+  kind: PaladinAuraKind,
+  strength: LinearValue,
+): string[] {
+  const wisdom = skill.is_mercenary_skill ? "mercenary WIS" : "WIS";
+  const percentNote = `+${formatNumber(skill.paladin_aura_percent_per_wisdom ?? 0)}% per ${wisdom}`;
+  const reach = `for your party within ${formatNumber(skill.cast_range ?? 0)} yd`;
+  switch (kind) {
+    case "Devotion":
+      return [
+        `${qualify(`+${percentPoints(strength)} critical resist & fear resist`, percentNote)} ${reach}`,
+      ];
+    case "Retribution":
+      return [
+        `melee attackers take ${qualify(
+          `${formatLinearValueWithUnit(strength, "")} magic dmg`,
+          skill.is_mercenary_skill
+            ? `+${formatPercent(MERCENARY_RETRIBUTION_WISDOM_SHARE)} of ${wisdom}`
+            : `+1 per ${wisdom}`,
+        )} per hit on your party within ${formatNumber(skill.cast_range ?? 0)} yd`,
+      ];
+    case "Sanctuary":
+      return [
+        `${qualify(`+${formatLinearValueWithUnit(strength, "")} all res`, `+1 per ${SANCTUARY_WISDOM_PER_POINT} ${wisdom}`)} ${reach}`,
+      ];
+    case "Mercy":
+      return [
+        `${qualify(`+${percentPoints(strength)} healing received`, percentNote)} ${reach}`,
+      ];
+  }
+}
+
+/** A Paladin passive's effect besides its attribute and resist bonuses. */
+function formatPaladinPassive(skill: Skill, bonus: LinearValue): string {
+  switch (skill.id) {
+    // Source: server-scripts/PaladinAuraSkill.cs:EmpowerDuration.
+    case "divine_resonance":
+      return `auras stay empowered ${formatLinearValueWithUnit(resonanceSeconds(bonus), "s")} longer`;
+    // Source: server-scripts/PaladinDevotionSkill.cs:OnConvictionSpent.
+    case "kindled_mercy":
+      return `each Conviction spent cuts Lay on Hands' remaining cooldown by ${formatLinearValueWithUnit(kindledMercySeconds(bonus), "s")}`;
+    // Source: server-scripts/TargetHealSkill.cs:Apply — a Merciful Light on anyone but the caster heals the caster for a share of the Health it restored.
+    case "keeper_of_the_flame":
+      return `you recover ${percentPoints(bonus)} of the hp Merciful Light restores to others`;
+    // Source: server-scripts/PlayerSkills.cs:OnMonsterAttack — without Vigil of Dawn, the bonus is the percent chance that a shield block gives 2 Conviction.
+    case "vow_of_valor":
+      return `${percentPoints(bonus)} chance for +1 extra Conviction on a shield block without Vigil of Dawn`;
+    default:
+      throw new Error(`No summary text for the Paladin passive ${skill.id}`);
+  }
+}
+
+/** The effects only Paladin skills have, except what they gain and spend. */
+function formatPaladin(skill: Skill): string[] {
+  const parts: string[] = [];
+  const strength = parseLinearValue(skill.paladin_aura_strength);
+  if (skill.paladin_aura_kind && strength) {
+    parts.push(...formatAura(skill, skill.paladin_aura_kind, strength));
+  }
+  // Source: server-scripts/PaladinStrikeSkill.cs:ModifyHitDamage — the hit deals bonusVsUndead more to an undead monster.
+  if (skill.paladin_undead_damage_bonus) {
+    parts.push(
+      `+${formatPercent(skill.paladin_undead_damage_bonus)} dmg vs undead`,
+    );
+  }
+  // Source: server-scripts/PaladinBeaconSkill.cs:Apply,IsCompanion — the monster's target, the Paladin or a party ally within 8 yd, heals for a share of the Health the monster lost, at most a twentieth of the Paladin's maximum Health.
+  const beacon = parseLinearValue(skill.paladin_beacon_healing_percent);
+  if (beacon) {
+    parts.push(
+      `heals you or the party ally the monster is attacking (within 8 yd) for ${percentPoints(beacon)} of dmg dealt, max 5% of your max hp`,
+    );
+  }
+  // Source: server-scripts/PaladinGuardianSkill.cs:Protect; Combat.cs:DealDamageAt — guardian buffs cut a monster's direct hit after Ward and Mana Shield. Intercession is used up by it, and Hold the Line needs its wearer to stand still with a shield.
+  const reduction = parseLinearValue(skill.paladin_guardian_reduction);
+  if (reduction) {
+    parts.push(
+      skill.paladin_guardian_intercepts
+        ? `next direct monster hit past Ward & Mana Shield deals ${percentPoints(reduction)} less dmg`
+        : `${percentPoints(reduction)} less direct dmg from monsters while standing still with a shield`,
+    );
+  }
+  // Source: server-scripts/PaladinSacrificeSkill.cs:Apply,Intercept,InterceptDebuff.
+  const share = parseLinearValue(skill.paladin_sacrifice_share);
+  if (share) {
+    parts.push(
+      `you take ${percentPoints(share)} of the hit & DoT dmg monsters deal to party allies within ${formatNumber(skill.cast_range ?? 0)} yd, but keep 10% of your max hp`,
+    );
+  }
+  const bonus = parseLinearValue(skill.paladin_devotion_bonus);
+  if (bonus) parts.push(formatPaladinPassive(skill, bonus));
+  // Source: server-scripts/TargetHealSkill.cs:Apply — Lay on Hands heals 25% more while its target is below 25% Health.
+  if (skill.id === "lay_on_hands") parts.push("25% more below 25% hp");
+  // Source: server-scripts/Combat.cs:DealDamageAt — a Paladin's thrown shield adds half its threat again when the monster targets a party ally.
+  if (skill.id === "shield_of_judgment") {
+    parts.push("50% more threat if the monster targets a party ally");
+  }
+  return parts;
+}
+
+// Source: server-scripts/PlayerSkills.cs:OnRescueHeal — a heal on a party ally below 30% Health in combat gives 1 Conviction, once every 10s.
+const RESCUE_CONVICTION =
+  "+1 Conviction for healing a party ally below 30% hp in combat";
+
+/** How a player's Paladin skill gives Conviction, by skill id. */
+const CONVICTION_GAINS: Record<string, string> = {
+  // Source: server-scripts/Combat.cs:DealDamageAt; PlayerSkills.cs:StrikeLanded — a PaladinStrikeSkill hit on a monster gives 1 Conviction.
+  hallowed_edge:
+    "+1 Conviction on hit & when the monster next attacks you within 6s (+2 if your shield blocks it)",
+  hammer_of_reckoning: "+1 Conviction on hit",
+  // Source: server-scripts/PlayerSkills.cs:MarkChallenge,UpdatePaladin.
+  shield_of_judgment: "+1 Conviction if it turns to you within 2s",
+  merciful_light: RESCUE_CONVICTION,
+  lay_on_hands: RESCUE_CONVICTION,
+  chorus_of_mercy: RESCUE_CONVICTION,
+  // Source: server-scripts/PlayerSkills.cs:OnMonsterAttack — Vigil of Dawn raises a shield block's Conviction from 1 to 2.
+  vigil_of_dawn: "+1 extra Conviction from shield blocks",
+  // Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinGuardianSkill.cs:Protect; PaladinVigilSkill.cs:GrantProtector.
+  aegis_of_light:
+    "+1 Conviction if a monster's hit breaks it within 16 yd of you",
+  intercession: "+1 Conviction when it triggers within 16 yd of you",
+};
+
+// Source: server-scripts/PlayerSkills.cs:ConvictionCost,SpendConviction; FrontalDamageSkill.cs:Apply; Combat.cs:blockChance,DealDamageAt; PaladinMercySkill.cs:GetHealingAmount; AreaBuffSkill.cs:Apply; PaladinSacrificeSkill.cs:Apply; PaladinAuraSkill.cs:Power.
+/** What the stronger form of a skill gives for its Conviction. */
+function convictionEffect(skill: Skill): string {
+  if (skill.paladin_aura_kind) {
+    const effects: Record<PaladinAuraKind, string> = {
+      Devotion: `+${AURA_BLOCK_CHANCE}% block for you`,
+      Retribution: "double dmg",
+      Sanctuary: `+${AURA_RESISTS} more all res`,
+      Mercy: `a ${AURA_MERCY_HEALING}% max hp heal & +${AURA_MERCY_HEALING}% more healing received`,
+    };
+    return `${effects[skill.paladin_aura_kind]}, ${formatDuration(skill.paladin_aura_empower_duration ?? 0)}`;
+  }
+  switch (skill.id) {
+    case "merciful_light":
+      return "an instant cast & 50% more healing";
+    case "dawncleave":
+      return "50% more dmg & double threat";
+    case "sunsteel_verdict":
+      return "50% more dmg & ignoring 40% of target magic res";
+    case "divine_sacrifice":
+      return "+10% share";
+    case "last_sanctuary":
+      return "double ward";
+    default:
+      throw new Error(`No summary text for the Conviction form of ${skill.id}`);
+  }
+}
+
+/** The Conviction a skill gives and spends. */
+function formatConviction(skill: Skill): string[] {
+  const parts: string[] = [];
+  const gain = skill.id ? CONVICTION_GAINS[skill.id] : undefined;
+  if (gain) parts.push(gain);
+  if (skill.conviction_cost) {
+    parts.push(
+      `spends ${skill.conviction_cost} Conviction for ${convictionEffect(skill)}`,
+    );
+  }
+  return parts;
 }
 
 /** How long a buff or debuff lasts, as the reader experiences it. */
@@ -1387,6 +1603,8 @@ export function formatSkillEffect(
     parts.push("not Warriors or Rogues");
   }
 
+  parts.push(...formatPaladin(skill));
+
   // Special mechanics
   // Source: server-scripts/PlayerSkills.cs:TryUse — the cast needs the target at or below RoundToInt(max Health / 4).
   if (skill.is_assassination_skill) {
@@ -1417,9 +1635,9 @@ export function formatSkillEffect(
       skill.skill_type === "target_debuff";
 
     if (hasBuffStats) {
-      return `${parts.join(", ")}, ${buffDuration(skill)}`;
+      parts.push(buffDuration(skill));
     }
   }
 
-  return parts.join(", ");
+  return [...parts, ...formatConviction(skill)].join(", ");
 }

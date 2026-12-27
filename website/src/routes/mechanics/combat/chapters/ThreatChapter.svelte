@@ -17,6 +17,11 @@
   </p>
   <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; AreaDamageSkill.cs:Apply; Combat.cs:DealDamageAt — eligible targeted and direct area hits add one third of maximum Health, rounded, to positive listed threat before the hit's damage and control threat. -->
   <Formula calculation={threatCalculation} />
+  <!-- Source: server-scripts/TargetProjectileSkill.cs:ThrowsShield,Apply — a thrown shield adds the third of maximum Health although it is a projectile. -->
+  <p>
+    <a href="/skills/shield_of_judgment">Shield of Judgment</a> also adds one third
+    of the caster's maximum Hit Points, although it is a projectile.
+  </p>
   <!-- Source: server-scripts/Combat.cs:DealDamageAt — negative listed threat reduces existing monster threat to at least 1. -->
   <p>
     A skill with negative listed threat lowers the attacker's threat on the

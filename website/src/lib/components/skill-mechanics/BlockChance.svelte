@@ -24,6 +24,13 @@
         ? "cannot fall below 0%"
         : "cannot exceed 80%"}. It applies only to physical hits.
     </span>
+    {#if skill.id === "mercenary_vigil_of_dawn"}
+      <!-- Source: server-scripts/PaladinMercenarySkills.cs:NextBuffSkill — cast while the mercenary's own target attacks it and it has at most 80% Health. -->
+      <span class="block">
+        The mercenary uses it when the monster it fights attacks it and it has
+        80% or less of its maximum Hit Points.
+      </span>
+    {/if}
     <span class="block">
       See <a class="reference-link" href="/mechanics/combat#avoidance">
         resistance and avoidance

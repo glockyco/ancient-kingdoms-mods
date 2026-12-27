@@ -662,10 +662,11 @@ function pageDocs(db: Database.Database): IndexedDoc[] {
 /**
  * Adds every entry of a mechanics page's contents to `docs`. A guide article
  * that opens the same section already represents it, so the heading becomes
- * one of the article's aliases rather than a second result for one
- * destination. Any other section is a result of its own: its page title is a
- * keyword, so a query naming both, such as "combat healing", finds it, and it
- * is labelled like a guide article, because both open a section of a page.
+ * one of the article's aliases and the words of its id become keywords, rather
+ * than a second result for one destination. Any other section is a result of
+ * its own: its page title is a keyword, so a query naming both, such as
+ * "combat healing", finds it, and it is labelled like a guide article, because
+ * both open a section of a page.
  */
 function withSections(docs: readonly IndexedDoc[]): IndexedDoc[] {
   const result = [...docs];
@@ -702,6 +703,7 @@ function withSections(docs: readonly IndexedDoc[]): IndexedDoc[] {
           ...article,
           aliases:
             `${article.aliases} ${section.label} ${mechanics.title}`.trim(),
+          keywords: `${article.keywords} ${section.id.replaceAll("-", " ")}`,
           detail: mechanics.title,
         };
       }

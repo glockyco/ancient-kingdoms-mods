@@ -50,8 +50,12 @@
           </a>, adjusted by
           <a class="reference-link" href="#combat-advantage">
             Combat Advantage
-          </a>. A blocked, missed or resisted hit stops here. A Rogue's active
-          Evasion avoids an area or frontal hit without a roll.
+          </a>. A blocked, missed or resisted hit stops here, although a
+          Paladin's
+          <a class="reference-link" href="#damage-shields">
+            Aura of Retribution
+          </a> can still hurt the attacker. A Rogue's active Evasion avoids an area
+          or frontal hit without a roll.
         </li>
       </ol>
 
@@ -155,6 +159,26 @@
           Subtract <a class="reference-link" href="#ward-and-mana-shield">
             Ward, then Mana Shield
           </a> absorption.
+        </li>
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — guardian buffs reduce a monster's DamageSkill hit on a player or pet, rounded, to at least 1. -->
+        <li>
+          If the attacker is a monster, reduce the hit by the target's
+          <a class="reference-link" href="/skills/hold_the_line">
+            Hold the Line
+          </a>
+          and
+          <a class="reference-link" href="/skills/intercession">
+            Intercession
+          </a>,
+          <RoundedTerm />, to no less than 1.
+        </li>
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Intercept — the Paladin loses a rounded share of a monster's hit instead of the ally. -->
+        <li>
+          If the attacker is a monster, move the share of an active
+          <a class="reference-link" href="/skills/divine_sacrifice">
+            Divine Sacrifice
+          </a>
+          to the Paladin, <RoundedTerm />.
         </li>
         <!-- Source: server-scripts/Combat.cs:DealDamageAt — lifetap uses remaining positive damage after shields. -->
         <li>

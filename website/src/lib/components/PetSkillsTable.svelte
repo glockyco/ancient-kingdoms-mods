@@ -14,7 +14,7 @@
     formatLinearValue,
   } from "#lib/utils/formatSkillEffect.ts";
   import type { ClassSkill } from "#lib/queries/classes.server.ts";
-  import { formatNumber } from "#lib/utils/format.ts";
+  import { formatNumber, formatSkillType } from "#lib/utils/format.ts";
 
   let { skills, urlKey }: { skills: ClassSkill[]; urlKey: string } = $props();
 
@@ -106,8 +106,8 @@
       size={28}
     />
   {:else if cell.column.id === "skill_type"}
-    <span class="text-muted-foreground capitalize">
-      {String(cell.getValue()).replace(/_/g, " ")}
+    <span class="text-muted-foreground">
+      {formatSkillType(String(cell.getValue()))}
     </span>
   {:else if cell.column.id === "effect"}
     <span class="text-sm">{cell.getValue()}</span>

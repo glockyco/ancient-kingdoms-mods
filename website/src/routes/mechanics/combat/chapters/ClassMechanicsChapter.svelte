@@ -5,8 +5,10 @@
   import Chapter from "#lib/components/reference/Chapter.svelte";
   import Formula from "#lib/components/reference/Formula.svelte";
   import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
+  import RefTable from "#lib/components/reference/RefTable.svelte";
   import Topic from "#lib/components/reference/Topic.svelte";
   import { dealtRageCalculation } from "#lib/calculation/combat-rules.ts";
+  import { MAX_CONVICTION } from "#lib/skills/paladin-rules.ts";
   import {
     parryDamage,
     receivedHitCalculation,
@@ -110,5 +112,185 @@
       The drain ignores Armor Class, resists and Ward, is never critical and
       gets no Deathly Focus bonus.
     </p>
+  </Topic>
+
+  <Topic id="conviction">
+    <!-- Source: server-scripts/PlayerSkills.cs:MaxConviction,GainConviction,ConvictionCost — a Paladin player holds up to 5 points. -->
+    <p>
+      Paladins build up <a href="/skills/conviction">Conviction</a>, at most {MAX_CONVICTION}
+      points, and spend it on stronger forms of their skills. Paladin mercenaries
+      do not use Conviction.
+    </p>
+    <h4>Gaining Conviction</h4>
+    <RefTable caption="Ways to Gain Conviction">
+      <thead>
+        <tr>
+          <th scope="col">Action</th>
+          <th scope="col">Conviction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <!-- Source: server-scripts/Combat.cs:DealDamageAt; PlayerSkills.cs:StrikeLanded — each PaladinStrikeSkill hit on a monster gives 1. -->
+          <td>
+            Hit a monster with
+            <a href="/skills/hallowed_edge">Hallowed Edge</a> or
+            <a href="/skills/hammer_of_reckoning">Hammer of Reckoning</a>
+          </td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <!-- Source: server-scripts/PlayerSkills.cs:OnMonsterAttack — the marked monster's next attack during Sacred Oath gives 1, or 2 when blocked with a shield. -->
+          <td>
+            Get attacked during <a href="/skills/sacred_oath">Sacred Oath</a> by the
+            monster you hit with Hallowed Edge
+          </td>
+          <td>1, or 2 if you block with a shield</td>
+        </tr>
+        <tr>
+          <!-- Source: server-scripts/PlayerSkills.cs:OnMonsterAttack; Combat.cs:DealDamageAt — an avoided targeted physical monster attack with a usable shield gives 1 every 3s, or 2 with Vigil of Dawn or a Vow of Valor roll. -->
+          <td>
+            Block a monster's single-target physical attack with a shield, once
+            every 3 seconds
+          </td>
+          <td>
+            1, or 2 during <a href="/skills/vigil_of_dawn">Vigil of Dawn</a>.
+            <a href="/skills/vow_of_valor">Vow of Valor</a> adds a chance for 2 at
+            other times
+          </td>
+        </tr>
+        <tr>
+          <!-- Source: server-scripts/PlayerSkills.cs:MarkChallenge,UpdatePaladin; Combat.cs:DealDamageAt. -->
+          <td>
+            Make a monster that attacks a party ally turn to you within 2
+            seconds of <a href="/skills/shield_of_judgment">
+              Shield of Judgment
+            </a>
+          </td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <!-- Source: server-scripts/PlayerSkills.cs:OnRescueHeal; TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply. -->
+          <td>
+            Heal a party ally below 30% of their maximum Hit Points in combat
+            with <a href="/skills/merciful_light">Merciful Light</a>,
+            <a href="/skills/lay_on_hands">Lay on Hands</a> or
+            <a href="/skills/chorus_of_mercy">Chorus of Mercy</a>, once every 10
+            seconds
+          </td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <!-- Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinGuardianSkill.cs:Protect; PaladinVigilSkill.cs:GrantProtector. -->
+          <td>
+            Have a monster's hit use up your
+            <a href="/skills/aegis_of_light">Aegis of Light</a> or
+            <a href="/skills/intercession">Intercession</a> within 16 yd of you
+          </td>
+          <td>1</td>
+        </tr>
+      </tbody>
+    </RefTable>
+    <!-- Source: server-scripts/PaladinBeaconSkill.cs:IsCompanion — the Paladin's party, its mercenaries and its companions, but no familiars. -->
+    <p>
+      Party allies are the members of your party and all of your party's
+      mercenaries and companions, including your own. Familiars do not count.
+    </p>
+    <h4>Losing Conviction</h4>
+    <!-- Source: server-scripts/PlayerSkills.cs:GainConviction,UpdatePaladin; server-scripts/Skills.cs:OnDeath — a point fades every 5s once 20s have passed since the last gain and 23s since the last combat action. -->
+    <p>
+      Conviction fades by 1 point every 5 seconds. This starts 20 seconds after
+      you last gained Conviction and 23 seconds after your last combat action,
+      whichever is later. You lose all of it when you die.
+    </p>
+    <h4>Spending Conviction</h4>
+    <!-- Source: server-scripts/PlayerSkills.cs:SpendConviction — each skill spends its cost whenever enough points are there and otherwise works in its ordinary form. -->
+    <p>
+      These skills always spend Conviction when you have enough. With less, they
+      work in their ordinary form.
+    </p>
+    <!-- Source: server-scripts/PlayerSkills.cs:ConvictionCost; PaladinMercySkill.cs:GetHealingAmount; Skills.cs:StartCast; FrontalDamageSkill.cs:Apply; Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Apply; AreaBuffSkill.cs:Apply. -->
+    <RefTable caption="Skills That Spend Conviction">
+      <thead>
+        <tr>
+          <th scope="col">Skill</th>
+          <th scope="col">Cost</th>
+          <th scope="col">Stronger Form</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">
+            <a href="/skills/merciful_light">Merciful Light</a>
+          </th>
+          <td>2</td>
+          <td>Instant cast and 50% more healing</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/skills/dawncleave">Dawncleave</a></th>
+          <td>2</td>
+          <td>50% more damage and twice the threat</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <a href="/skills/sunsteel_verdict">Sunsteel Verdict</a>
+          </th>
+          <td>3</td>
+          <td>50% more damage, ignores 40% of Magic Resist</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <a href="/skills/divine_sacrifice">Divine Sacrifice</a>
+          </th>
+          <td>3</td>
+          <td>10% larger share of the damage to allies</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <a href="/skills/last_sanctuary">Last Sanctuary</a>
+          </th>
+          <td>3</td>
+          <td>Ward absorbs twice as much</td>
+        </tr>
+      </tbody>
+    </RefTable>
+    <h4>Empowering an Aura</h4>
+    <!-- Source: server-scripts/PlayerSkills.cs:TryUse,CmdInvokePaladinAura,SpendConviction; PaladinAuraSkill.cs:EmpowerDuration — using the active aura at 3 points, or any other 3-point spend, empowers it for 15s plus Divine Resonance. -->
+    <p>
+      Using your active aura again with 3 or more Conviction spends 3 and
+      empowers the aura for 15 seconds. The skills above that cost 3 also
+      empower your active aura.
+      <a href="/skills/divine_resonance">Divine Resonance</a> makes this time longer.
+    </p>
+    <!-- Source: server-scripts/PaladinAuraSkill.cs:Power; Combat.cs:blockChance; PlayerSkills.cs:RefreshPaladinAura. -->
+    <ul>
+      <li>
+        <a href="/skills/aura_of_devotion">Aura of Devotion</a> gives you 10% Block
+        Chance.
+      </li>
+      <li>
+        <a href="/skills/aura_of_retribution">Aura of Retribution</a> deals twice
+        the damage.
+      </li>
+      <li>
+        <a href="/skills/aura_of_sanctuary">Aura of Sanctuary</a> gives 50 more of
+        each resist.
+      </li>
+      <li>
+        <a href="/skills/aura_of_mercy">Aura of Mercy</a> heals everyone it reaches
+        for 4% of their maximum Hit Points and adds 4% healing received.
+      </li>
+    </ul>
+    <!-- Source: server-scripts/PaladinDevotionSkill.cs:OnConvictionSpent. -->
+    <p>
+      With <a href="/skills/kindled_mercy">Kindled Mercy</a>, each point you
+      spend also shortens the remaining cooldown of Lay on Hands.
+    </p>
+    <SeeAlso
+      links={[
+        { href: "#ward-and-mana-shield", label: "Ward and Mana Shield" },
+        { href: "#damage-shields", label: "Damage Shields" },
+      ]}
+    />
   </Topic>
 </Chapter>

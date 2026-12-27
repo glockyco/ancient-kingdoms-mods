@@ -96,7 +96,10 @@
       <h2 class="text-2xl font-bold">What Each One Adds</h2>
       <p class="mt-2 max-w-prose text-muted-foreground">
         All of them need good gear. Start with the Warrior, because the party
-        depends on it.
+        depends on it. This guide doesn't cover the
+        <a href="/mercenaries/paladin_mercenary" class="reference-link">
+          Paladin Mercenary
+        </a> yet. Its page shows what it does.
       </p>
       <ul class="mt-4 grid gap-4 md:grid-cols-2">
         {#each data.mercenaries as entry (entry.merc.id)}

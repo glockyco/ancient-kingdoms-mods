@@ -11,7 +11,7 @@ test("the localized quest log has four class-specific routes with the same base 
   expect(quests.map((q) => contexts.get(q.id)).sort()).toEqual([
     "Cleric/Druid",
     "Ranger/Rogue/Bard",
-    "Warrior",
+    "Warrior/Paladin",
     "Wizard/Necromancer",
   ]);
 });

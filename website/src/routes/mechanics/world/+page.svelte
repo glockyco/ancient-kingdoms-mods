@@ -123,6 +123,27 @@
           places and entrances.
         </span>
       </p>
+      <!-- Source: server-scripts/UIQuestTracking.cs:LateUpdate,AddMapObjective; UIMap.cs:UpdateQuestMarkers,HoveredQuestTitle; UIQuests.cs:Update — the open local map shows one cross per tracked quest with a location in the player's zone, at the turn-in place once the quest is ready, except for ready Adventurer quests; at most three quests are tracked. -->
+      <p>
+        <span class="block">
+          On the open local map, a cross marks where to go for each quest you
+          track in your current zone. When a quest is ready to turn in, its
+          cross moves to the turn-in place. Adventurer quests lose their cross
+          instead.
+        </span>
+        <span class="block">
+          Hover over a cross to see the quest's name. You can track up to three
+          quests.
+        </span>
+      </p>
+      <!-- Source: server-scripts/UIMinimapZoom.cs:BindButton,OnScroll,ChangeZoom,Size — buttons and the mouse wheel change the minimap size, which starts at its default and is never written to disk. -->
+      <p>
+        <span class="block">
+          Zoom the minimap with its two buttons, or with the mouse wheel while
+          you point at it.
+        </span>
+        <span class="block">The game doesn't save the zoom.</span>
+      </p>
       <!-- Source: server-scripts/Monster.cs:1396-1402,2430-2433 — some monsters only spawn within their configured in-game hour window. -->
       <p>
         <span class="block">
@@ -134,7 +155,7 @@
           </MechanicsLink> for their timing rules.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMap.cs:228-246,628-636 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
+      <!-- Source: server-scripts/UIMap.cs:228-246,628-636 — Temple of Valaark replaces the standard map with a special image and hides the player marker and the minimap zoom buttons. -->
       <p>
         <span class="block">
           <a href="/zones/temple_of_valaark" class="reference-link">
@@ -142,7 +163,8 @@
           </a> shows a special map instead of the normal map panel.
         </span>
         <span class="block">
-          The Temple of Valaark map also hides your marker.
+          The Temple of Valaark map also hides your marker, and you cannot zoom
+          it.
         </span>
       </p>
     </Card.Content>
@@ -178,7 +200,7 @@
       <Card.Title>Binding and Travel</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBindPlayer; TargetBuffSkill.cs:Apply; ScrollItem.cs:UseAfterCast; website/data/compendium.db:skills.bind_affinity — confirming a binder or bind spell saves the player's current zone and position; Bind Affinity belongs to Ranger, Cleric, Wizard, Druid and Necromancer. -->
+      <!-- Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBindPlayer; TargetBuffSkill.cs:Apply; ScrollItem.cs:UseAfterCast; website/data/compendium.db:skills.bind_affinity — confirming a binder or bind spell saves the player's current zone and position; Bind Affinity belongs to Ranger, Cleric, Wizard, Druid, Necromancer and Paladin. -->
       <p>
         To set your bind point, speak to a <a
           href="/npcs?npcs.role_keys=is_soul_binder"
@@ -194,7 +216,7 @@
           Scroll of Binding
         </a>
         where you want to return, then confirm the binding. Rangers, Clerics, Wizards,
-        Druids, and Necromancers can cast Bind Affinity.
+        Druids, Necromancers, and Paladins can cast Bind Affinity.
       </p>
       <!-- Source: server-scripts/TravelItem.cs:22-41 — a Bind Point travel item reads the saved bind point and teleports without changing it. The exported gate_scroll item is a TravelItem. -->
       <p>

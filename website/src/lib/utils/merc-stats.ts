@@ -126,6 +126,12 @@ export const CLASSES: Record<string, ClassDef> = {
     pool: ["Human", "Dark Elf", "Fire Goblin"],
     div: { STR: 6, CON: 3, DEX: 5, INT: 2, WIS: 4, CHA: 6 },
   },
+  Paladin: {
+    type: "Paladin",
+    role: "mana",
+    pool: ["Human", "Elf", "Dwarf", "Felarii"],
+    div: { STR: 4, CON: 2, DEX: 5, INT: 6, WIS: 3, CHA: 6 },
+  },
 };
 
 export interface Curve {
@@ -374,6 +380,19 @@ export const MERCENARY_REAPER_OWNER_LEVEL = 50;
 
 /** Source: server-scripts/NecromancerMercenaryPet.cs:RefreshFromSummoner,GetDamageBonus,GetMagicDamageBonus — a mercenary companion adds RoundToInt of this share of its mercenary's Spell Power to both Attack Power and Spell Power. */
 export const MERCENARY_COMPANION_SPELL_POWER_SHARE = 0.1;
+
+// Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard, Necromancer and Paladin mercenaries keep a minimum rank of 1.
+const RANK_ONE_MERCENARIES: ReadonlySet<string> = new Set([
+  "Bard",
+  "Necromancer",
+  "Paladin",
+]);
+
+/** Whether every skill of this mercenary class is at rank 1 or higher. */
+export function hasMinimumRankOne(cls: string): boolean {
+  return RANK_ONE_MERCENARIES.has(cls);
+}
+
 /**
  * Rank of each mercenary skill for its owner's progression.
  * Source: server-scripts/PetSkills.cs:RefreshSkillLevels — min(max rank, floor(level ÷ 5) + floor(veteran ÷ 10)), with a minimum of 1 for Bard, Necromancer and Paladin mercenaries.
@@ -385,10 +404,7 @@ export function mercenarySkillRank(
   maximum: number,
 ): number {
   const rank = floorToInt(level / 5) + floorToInt(veteran / 10);
-  return Math.min(
-    maximum,
-    cls === "Bard" || cls === "Necromancer" ? Math.max(1, rank) : rank,
-  );
+  return Math.min(maximum, hasMinimumRankOne(cls) ? Math.max(1, rank) : rank);
 }
 
 /** Source: server-scripts/Player.cs:9233-9240 — double-precision resurrection curve and veteran fee, then a float32 Charisma product rounded upward. */

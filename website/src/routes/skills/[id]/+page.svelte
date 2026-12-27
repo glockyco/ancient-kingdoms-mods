@@ -27,6 +27,7 @@
     formatRange,
   } from "#lib/utils/format.ts";
   import { spellInterval } from "#lib/calculation/combat.ts";
+  import { paladinValues } from "#lib/skills/paladin-rules.ts";
   import { skillFacts } from "#lib/skills/skill-facts.ts";
   import { mechanicsSections } from "#lib/skills/mechanics-sections.ts";
   import MechanicsCard from "#lib/components/skill-mechanics/MechanicsCard.svelte";
@@ -703,6 +704,13 @@
               <dd class="font-medium">{formatLinear(skill.mana_cost)}</dd>
             </div>
           {/if}
+          {#if skill.conviction_cost > 0}
+            <!-- Source: server-scripts/PlayerSkills.cs:ConvictionCost,SpendConviction — without enough Conviction the skill works in its ordinary form. -->
+            <div>
+              <dt class="text-muted-foreground">Optional Conviction Cost</dt>
+              <dd class="font-medium">{skill.conviction_cost}</dd>
+            </div>
+          {/if}
           {#if !scrollOnly && skill.energy_cost}
             <div>
               <dt class="text-muted-foreground">Rage Cost</dt>
@@ -829,6 +837,22 @@
               <dd class="font-medium">{skill.damage_shield_type}</dd>
             </div>
           {/if}
+          {#if skill.paladin_undead_damage_bonus > 0}
+            <div>
+              <dt class="text-muted-foreground">Extra Damage vs. Undead</dt>
+              <dd class="font-medium">
+                {formatPercent(skill.paladin_undead_damage_bonus, {
+                  decimals: 1,
+                })}
+              </dd>
+            </div>
+          {/if}
+          {#each paladinValues(skill) as { label, value, unit } (label)}
+            <div>
+              <dt class="text-muted-foreground">{label}</dt>
+              <dd class="font-medium">{formatLinear(value, unit)}</dd>
+            </div>
+          {/each}
           {#if hasLinearValue(skill.lifetap_percent)}
             <div>
               <dt class="text-muted-foreground">Lifetap</dt>
@@ -1159,7 +1183,7 @@
         {#if hasAnyBonuses}
           <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
             <!-- 1. Duration -->
-            {#if !skill.is_necromancer_reaper_form && !skill.is_toggle_stance && (skill.duration_base > 0 || skill.duration_per_level > 0)}
+            {#if !skill.is_necromancer_reaper_form && !skill.paladin_aura_kind && !skill.is_toggle_stance && (skill.duration_base > 0 || skill.duration_per_level > 0)}
               <div>
                 <dt class="text-muted-foreground">Duration</dt>
                 <dd class="font-medium">
@@ -1170,6 +1194,12 @@
                 </dd>
               </div>
             {/if}
+            {#each paladinValues(skill) as { label, value, unit } (label)}
+              <div>
+                <dt class="text-muted-foreground">{label}</dt>
+                <dd class="font-medium">{formatLinear(value, unit)}</dd>
+              </div>
+            {/each}
             <!-- 2. Resource pools -->
             {#if skill.health_max_bonus}
               <div>
@@ -1547,7 +1577,7 @@
         {/if}
 
         <!-- Special Flags -->
-        {#if skill.is_invisibility || skill.is_mana_shield || skill.is_blindness || skill.is_enrage || skill.is_permanent}
+        {#if skill.is_invisibility || skill.is_mana_shield || skill.is_blindness || skill.is_enrage || (skill.is_permanent && !skill.paladin_aura_kind)}
           <div class="space-y-1 text-sm">
             {#if skill.is_enrage}
               <p class="text-red-600 dark:text-red-400">
@@ -1579,7 +1609,7 @@
                 Blinds the target.
               </p>
             {/if}
-            {#if skill.is_permanent && !skill.is_necromancer_reaper_form}
+            {#if skill.is_permanent && !skill.is_necromancer_reaper_form && !skill.paladin_aura_kind}
               <p class="text-muted-foreground">
                 This effect can expire even though you see no timer.
               </p>

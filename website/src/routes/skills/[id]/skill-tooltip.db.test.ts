@@ -131,7 +131,7 @@ describe("skill game tooltips", () => {
     expect(song.skillCategories).toEqual(["Mastery"]);
     for (const [id, expected] of [
       ["blazefury", ["ranger"]],
-      ["frostbite", ["cleric", "warrior"]],
+      ["frostbite", ["cleric", "paladin", "warrior"]],
     ] as const) {
       const data = await loadSkill(id);
       if (!data) throw new Error(`Missing ${id}`);
@@ -179,6 +179,21 @@ describe("skill game tooltips", () => {
         expect(data.gameTooltip).toContain("weapon-dependent");
         expect(data.gameTooltip).toContain("Generates Rage");
       }
+    },
+  );
+  it.each([
+    ["aura_of_devotion", "2%</b>"],
+    ["aura_of_retribution", "Conviction [3]:"],
+    ["beacon_strike", "5%</b> of damage dealt"],
+    ["divine_resonance", "0.25s</b> longer"],
+    ["divine_sacrifice", "10%</b> of the direct"],
+    ["hold_the_line", "12%</b> less"],
+    ["kindled_mercy", "0.3s</b>"],
+    ["conviction", "5 charges"],
+  ] as const)(
+    "fills the Paladin values of %s instead of dropping their line",
+    async (id, text) => {
+      expect((await loadSkill(id)).gameTooltip).toContain(text);
     },
   );
   it("shows the rounded rank one cost in the game tooltip", async () => {

@@ -45,6 +45,7 @@ describe("published epic quest completion requirements", () => {
       "the_fall_of_valorath",
       [
         "10_the_empires_curse",
+        "10_the_other_side_of_the_gate",
         "12_a_brothers_legacy",
         "12_an_empires_epitaph",
         "13_valoraths_empty_chairs",

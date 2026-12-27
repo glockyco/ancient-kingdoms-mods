@@ -230,6 +230,11 @@
                   <a href="{petHref(row.id, true)}#songs-title" class={link}>
                     Songs
                   </a>
+                {:else if row.type_monster === "Paladin"}
+                  <!-- Source: server-scripts/PaladinMercenarySkills.cs:LateUpdate,Pulse,NextBuffSkill — auras buff the party outside the pet buff AI, which casts only the Paladin's own Vigil of Dawn. -->
+                  <a href="{petHref(row.id, true)}#auras-title" class={link}>
+                    Auras
+                  </a>
                 {:else}
                   {@render mark(row.has_buffs)}
                 {/if}
@@ -1000,19 +1005,26 @@
         target is below 40% Hit Points.
       </span>
     </p>
-    <!-- Source: server-scripts/PetSkills.cs:193-210,240-248; Pet.cs:1473-1586 — Warrior Challenge is chosen first; Battle Shout needs two nearby valid monsters already attacking party members. -->
+    <!-- Source: server-scripts/PetSkills.cs:SingleTargetTaunt,AreaTaunt,NextAttackSkill,TryGetReadyAreaTaunt; Pet.cs:TryPrioritizeAreaTaunt,TryFindAreaTauntTarget,IsValidAreaTauntEnemy — each tank class chooses its single-target taunt first; the area taunt needs two valid monsters that attack party members within 20 yd of the owner. -->
+    <!-- Source: server-scripts/ScriptableSkill.cs:CheckWeapon; MercenaryEquipment.cs:CanUseShield — a Paladin mercenary cannot use a shield skill with a two-handed weapon or a broken shield. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
-        Warriors prioritize <a href="/skills/challenge" class={link}>
-          Challenge
-        </a>
-        over other attacks.
+        Warriors use <a href="/skills/challenge" class={link}>Challenge</a>
+        whenever it is ready, and Paladins use
+        <a href="/skills/mercenary_shield_of_judgment" class={link}>
+          Shield of Judgment
+        </a>. Both draw one monster to the mercenary.
       </span>
       <span class="block">
-        In aggressive stance, <a href="/skills/battle_shout" class={link}>
-          Battle Shout
-        </a> takes priority against groups attacking your party. At least two monsters
-        must be within 20 yd of you and close enough to hit together.
+        Against groups, a Warrior in aggressive stance uses
+        <a href="/skills/battle_shout" class={link}>Battle Shout</a> first, and
+        a Paladin uses
+        <a href="/skills/mercenary_consecration" class={link}>Consecration</a>.
+        At least two monsters within 20 yd of you must be attacking your party.
+      </span>
+      <span class="block">
+        A Paladin cannot use Shield of Judgment with a 2H Weapon or a broken
+        shield.
       </span>
     </p>
     <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2989-2996,3101-3122 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors and Paladins are excluded; healers can cast at the escape point. -->
