@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppMirror;
@@ -10,13 +11,11 @@ namespace PocketCompendium.Features.Fights.Game;
 
 /// <summary>
 /// Reads hits and heals in someone else's world. The game sends each hit with its attacker, amount
-/// and damage type, but without the skill. Heals come without the healer, so who healed how much
-/// comes from the totals of the game's meter, which it sends for everyone.
+/// and damage type, but without the skill. Heals come without the healer. How much landed, and who
+/// healed how much, comes from the totals of the game's meter, which it sends for everyone.
 /// </summary>
 internal sealed class GuestFeed
 {
-    private const float MeterSeconds = 0.2f;
-
     // The type Entity.RpcPositivePopup has for health. The others are mana, energy and both.
     private const int HealthPopup = 0;
 
@@ -25,17 +24,16 @@ internal sealed class GuestFeed
 
     private readonly FightRecorder _recorder;
     private readonly GroupWatch _group;
-    private readonly HitRouter _router;
     private readonly Action<Exception> _fail;
-    private readonly HealthWatch _health = new();
-    private readonly MeterWatch _meter = new();
-    private float _nextMeter;
+    private readonly MeterWatch _damage = new();
+    private readonly MeterWatch _healing = new();
+    private readonly Dictionary<Person, GuestHits> _hits = new();
+    private readonly Dictionary<Person, GuestWounds> _wounds = new();
 
-    public GuestFeed(FightRecorder recorder, GroupWatch group, HitRouter router, Action<Exception> fail)
+    public GuestFeed(FightRecorder recorder, GroupWatch group, Action<Exception> fail)
     {
         _recorder = recorder;
         _group = group;
-        _router = router;
         _fail = fail;
     }
 
@@ -56,20 +54,39 @@ internal sealed class GuestFeed
 
     public void Clear()
     {
-        _health.Clear();
-        _meter.Clear();
+        _damage.Clear();
+        _healing.Clear();
+        _hits.Clear();
+        _wounds.Clear();
     }
 
-    /// <summary>Reads what everyone healed since the last look. Runs every frame after the group is known.</summary>
+    /// <summary>
+    /// Counts what arrived since the last look. Runs after the group is known and before its deaths
+    /// are, so that a death's list has its last hit.
+    /// </summary>
     public void Update()
     {
-        if (NetworkServer.active || Time.unscaledTime < _nextMeter) return;
-        _nextMeter = Time.unscaledTime + MeterSeconds;
+        if (NetworkServer.active) return;
+        double now = Now;
         for (int index = 0; index < _group.Members.Count; index++)
         {
             var member = _group.Members[index];
-            int healed = _meter.Grown(member.netId, member.combatMeter.meterHealingDone);
-            if (healed > 0) _recorder.Healed(Now, _group.Group[index].Person, null, new Cause(null, DamageKind.Magic), healed, 0, false, 0, 0);
+            var person = _group.Group[index].Person;
+            uint id = member.netId;
+
+            int dealt = _damage.Grown(id, member.combatMeter.meterDamageDone);
+            HitsOf(person).Grow(now, dealt, (hit, landed) => _recorder.Dealt(hit.At, person, hit.Foe, hit.Cause, landed, hit.Critical));
+
+            int healed = _healing.Grown(id, member.combatMeter.meterHealingDone);
+            if (healed > 0) _recorder.Healed(now, person, null, new Cause(null, DamageKind.Magic), healed, 0, false, 0, 0);
+
+            if (!_wounds.TryGetValue(person, out var wounds)) continue;
+            int max = member.health.max;
+            wounds.Settle(member.health.current, max, (wound, after) =>
+            {
+                if (wound.Heal) _recorder.Healed(wound.At, null, person, wound.Cause, wound.Amount, 0, wound.Critical, after, max);
+                else _recorder.Took(wound.At, person, wound.Foe, wound.Cause, wound.Amount, wound.Critical, after, max);
+            });
         }
     }
 
@@ -77,20 +94,41 @@ internal sealed class GuestFeed
 
     private void Hit(Entity target, int amount, DamageType type, bool critical, bool overTime, uint sourceId)
     {
+        if (amount <= 0) return;
         var source = sourceId != 0 && NetworkClient.spawned.TryGetValue(sourceId, out var identity) && identity != null
             ? identity.GetComponent<Entity>()
             : null;
-        if (!_router.Concerns(source, target)) return;
-        var (landed, after) = _health.Hit(Now, target.netId, target.health.current, amount);
-        if (landed > 0) _router.Report(Now, source, target, new Cause(null, (DamageKind)(int)type, overTime), landed, critical, after);
+        var attacker = _group.PersonOf(source);
+        var victim = _group.PersonOf(target);
+        var cause = new Cause(null, (DamageKind)(int)type, overTime);
+        if (victim == null)
+        {
+            var foe = attacker != null ? _group.FoeOf(target) : null;
+            if (foe == null) return;
+            HitsOf(attacker).Add(new SentHit(Now, foe, cause, amount, critical));
+        }
+        else if (attacker == null && _group.IsMember(target))
+        {
+            WoundsOf(victim).Add(new SentWound(Now, _group.FoeOf(source), cause, amount, false, critical));
+        }
     }
 
     private void Heal(Entity target, int amount, bool critical)
     {
-        if (!_group.IsMember(target)) return;
-        int max = target.health.max;
-        var (landed, after) = _health.Heal(Now, target.netId, target.health.current, max, amount);
-        _recorder.Healed(Now, null, _group.PersonOf(target), new Cause(null, DamageKind.Magic), landed, 0, critical, after, max);
+        if (amount > 0 && _group.IsMember(target))
+            WoundsOf(_group.PersonOf(target)).Add(new SentWound(Now, null, new Cause(null, DamageKind.Magic), amount, true, critical));
+    }
+
+    private GuestHits HitsOf(Person person)
+    {
+        if (!_hits.TryGetValue(person, out var hits)) _hits[person] = hits = new GuestHits();
+        return hits;
+    }
+
+    private GuestWounds WoundsOf(Person person)
+    {
+        if (!_wounds.TryGetValue(person, out var wounds)) _wounds[person] = wounds = new GuestWounds();
+        return wounds;
     }
 
     private static void Guard(Action<GuestFeed> read)

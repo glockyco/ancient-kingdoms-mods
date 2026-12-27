@@ -37,9 +37,8 @@ public sealed class FightsFeature : Feature
     public FightsFeature()
         : base("Fights", "Fights", "Shows who did how much damage and healing in each fight, and what led to a death.")
     {
-        var router = new HitRouter(_recorder, _group);
-        _host = new HostFeed(_recorder, _group, router, _skills, Fail);
-        _guest = new GuestFeed(_recorder, _group, router, Fail);
+        _host = new HostFeed(_recorder, _group, _skills, Fail);
+        _guest = new GuestFeed(_recorder, _group, Fail);
         _settings = new FightsSettings(Settings);
         _deathButton = new DeathWindowButton(ShowMyDeath);
         PanelMenu.Register(new PanelToggle("Fights", () => Icons.ChartBars, () => Running, _settings.Shown, _settings.Save));
