@@ -121,6 +121,26 @@ public class SkillData
     /// </summary>
     public LinearStatBonusFloat health_cost_percent { get; set; }
 
+    // === Paladin skill fields ===
+    /// <summary>Conviction that the strengthened form of the skill spends; zero when it has none.</summary>
+    public int conviction_cost { get; set; }
+    /// <summary>"Devotion", "Retribution", "Sanctuary" or "Mercy" for an aura, otherwise null.</summary>
+    public string paladin_aura_kind { get; set; }
+    public LinearStatBonusFloat paladin_aura_strength { get; set; }
+    public float paladin_aura_percent_per_wisdom { get; set; }
+    public float paladin_aura_empower_duration { get; set; }
+    /// <summary>Hallowed Strike: share of additional damage against undead.</summary>
+    public float paladin_undead_damage_bonus { get; set; }
+    /// <summary>Beacon: healing in percent.</summary>
+    public LinearStatBonus paladin_beacon_healing_percent { get; set; }
+    /// <summary>Guardian buff: damage reduction in percent.</summary>
+    public LinearStatBonus paladin_guardian_reduction { get; set; }
+    public bool paladin_guardian_intercepts { get; set; }
+    /// <summary>Divine Sacrifice: share of an ally's damage that the Paladin takes, in percent.</summary>
+    public LinearStatBonus paladin_sacrifice_share { get; set; }
+    /// <summary>Passive that strengthens another Paladin skill.</summary>
+    public LinearStatBonus paladin_devotion_bonus { get; set; }
+
     // === ChanneledTargetDamageSkill fields ===
     /// <summary>Damage pulses of a channeled skill; zero for a skill that is not channeled.</summary>
     public int channel_pulses { get; set; }

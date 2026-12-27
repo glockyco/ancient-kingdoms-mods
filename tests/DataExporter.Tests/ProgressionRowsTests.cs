@@ -9,7 +9,7 @@ public sealed class ProgressionRowsTests
 {
     private static readonly string[] Classes =
     {
-        "warrior", "ranger", "cleric", "rogue", "wizard", "druid", "bard", "necromancer",
+        "warrior", "ranger", "cleric", "rogue", "wizard", "druid", "bard", "necromancer", "paladin",
     };
 
     [Fact]
@@ -113,13 +113,5 @@ public sealed class ProgressionRowsTests
             ProgressionRows.Create(50, 200, classes));
 
         Assert.Contains("unexpected: monk", error.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void AClassTheCreatorDoesNotOfferGetsNoProgression()
-    {
-        var progression = ProgressionRows.Create(50, 200, Classes.Append("paladin"));
-
-        Assert.DoesNotContain(progression.class_levels, row => row.class_id == "paladin");
     }
 }

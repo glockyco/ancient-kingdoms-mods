@@ -379,9 +379,9 @@ def load_classes(
         raise ValueError(msg)
 
     # Warn above the guard band's upper bound so new classes prompt review.
-    if len(classes) > 8:
+    if len(classes) > 9:
         console.print(
-            f"  [yellow]Warning:[/yellow] Found {len(classes)} classes (expected 6-8)"
+            f"  [yellow]Warning:[/yellow] Found {len(classes)} classes (expected 6-9)"
         )
 
     cursor = conn.cursor()

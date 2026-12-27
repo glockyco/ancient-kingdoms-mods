@@ -18,6 +18,7 @@ CLASS_NAMES = (
     "Druid",
     "Bard",
     "Necromancer",
+    "Paladin",
 )
 
 

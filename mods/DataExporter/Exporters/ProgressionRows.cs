@@ -9,11 +9,8 @@ public static class ProgressionRows
 {
     private static readonly string[] ClassIds =
     {
-        "warrior", "ranger", "cleric", "rogue", "wizard", "druid", "bard", "necromancer",
+        "warrior", "ranger", "cleric", "rogue", "wizard", "druid", "bard", "necromancer", "paladin",
     };
-
-    // Source: server-scripts/UICharacterEditor.cs:CanChooseClass — the character creator offers Paladin to no race, so no character has its progression.
-    private static readonly string[] UnofferedClassIds = { "paladin" };
 
     public static ProgressionData Create(
         int maxLevel,
@@ -28,7 +25,6 @@ public static class ProgressionRows
             throw new ArgumentNullException(nameof(runtimeClassIds));
 
         var actualClasses = runtimeClassIds.ToHashSet(StringComparer.Ordinal);
-        actualClasses.ExceptWith(UnofferedClassIds);
         var expectedClasses = ClassIds.ToHashSet(StringComparer.Ordinal);
         var missing = expectedClasses.Except(actualClasses).OrderBy(id => id).ToArray();
         var unexpected = actualClasses.Except(expectedClasses).OrderBy(id => id).ToArray();
@@ -84,6 +80,8 @@ public static class ProgressionRows
         "bard" => Attributes(level / 3, level / 5, level / 4, level / 6, level / 6, level / 2),
         // Source: server-scripts/Experience.cs:261-289
         "necromancer" => Attributes(level / 6, level / 3, level / 5, level / 2, level / 4, level / 6),
+        // Source: server-scripts/Experience.cs:116-144
+        "paladin" => Attributes(level / 3, level / 2, level / 5, level / 6, level / 4, level / 6),
         _ => throw new ArgumentOutOfRangeException(nameof(classId)),
     };
 

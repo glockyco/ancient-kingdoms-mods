@@ -175,6 +175,8 @@ public class QuestExporter : BaseExporter
             AddClassReward(questData, quest.rewardItemDruid, "Druid");
             AddClassReward(questData, quest.rewardItemBard, "Bard");
             AddClassReward(questData, quest.rewardItemNecromancer, "Necromancer");
+            // Source: server-scripts/ScriptableQuest.cs:getRewardByClass — a Paladin without an item of its own gets the Warrior's when the quest rewards all eight other classes.
+            AddClassReward(questData, quest.getRewardByClass("Paladin"), "Paladin");
 
             // Quest locations (objectives)
             if (quest.questLocation != null && quest.questLocation.Length > 0)

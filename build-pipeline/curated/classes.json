@@ -70,5 +70,14 @@
     "secondary_role": "Debuffer",
     "difficulty": 3,
     "compatible_races": ["human", "dark_elf", "fire_goblin", "drassar"]
+  },
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "description": "Paladins are holy warriors who call upon the gods to smite the undead and defend the living. Clad in plate armor and skilled with many weapons, they hold the front line and use divine magic to shield their allies and heal the wounded.",
+    "primary_role": "Tank",
+    "secondary_role": "Protector",
+    "difficulty": 2,
+    "compatible_races": ["human", "elf", "dwarf", "felarii"]
   }
 ]
