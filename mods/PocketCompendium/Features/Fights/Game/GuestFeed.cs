@@ -16,9 +16,6 @@ namespace PocketCompendium.Features.Fights.Game;
 /// </summary>
 internal sealed class GuestFeed
 {
-    // The type Entity.RpcPositivePopup has for health. The others are mana, energy and both.
-    private const int HealthPopup = 0;
-
     private static GuestFeed _current;
     private static bool _patched;
 
@@ -85,6 +82,7 @@ internal sealed class GuestFeed
             wounds.Settle(member.health.current, max, (wound, after) =>
             {
                 if (wound.Heal) _recorder.Healed(wound.At, null, person, wound.Cause, wound.Amount, 0, wound.Critical, after, max);
+                else if (wound.Own) _recorder.Paid(wound.At, person, wound.Cause, wound.Amount, after, max);
                 else _recorder.Took(wound.At, person, wound.Foe, wound.Cause, wound.Amount, wound.Critical, after, max);
             });
         }
@@ -107,9 +105,13 @@ internal sealed class GuestFeed
             if (foe == null) return;
             HitsOf(attacker).Add(new SentHit(Now, foe, cause, amount, critical));
         }
-        else if (attacker == null && _group.IsMember(target))
+        else if (_group.IsMember(target))
         {
-            WoundsOf(victim).Add(new SentWound(Now, _group.FoeOf(source), cause, amount, false, critical));
+            // Only a paladin's Sacrifice names an ally as the source, and it takes a share of the
+            // ally's hit. The message doesn't say who struck.
+            bool own = source != null && source.netId == target.netId;
+            if (attacker != null && !own) cause = new Cause(HostFeed.Sacrifice, (DamageKind)(int)type);
+            WoundsOf(victim).Add(new SentWound(Now, attacker == null ? _group.FoeOf(source) : null, cause, amount, false, critical, own));
         }
     }
 
@@ -161,7 +163,7 @@ internal sealed class GuestFeed
         [HarmonyPrefix]
         private static void Before(Entity __instance, int value, bool isCritic, int type)
         {
-            if (type == HealthPopup) Guard(feed => feed.Heal(__instance, value, isCritic));
+            if (type == HostFeed.HealthPopup) Guard(feed => feed.Heal(__instance, value, isCritic));
         }
     }
 }

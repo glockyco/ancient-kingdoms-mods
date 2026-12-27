@@ -3,7 +3,8 @@ using System.Collections.Generic;
 namespace PocketCompendium.Features.Fights.Model;
 
 /// <summary>
-/// One hit or heal a person received. <paramref name="Source"/> is null for a trap.
+/// One hit or heal a person received. <paramref name="Source"/> is null for a trap and for what
+/// the person's own skill cost.
 /// </summary>
 public readonly record struct Moment(double At, string Source, Cause Cause, int Amount, bool Heal, bool Critical, int HealthAfter, int HealthMax);
 

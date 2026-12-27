@@ -345,6 +345,61 @@ public sealed class FightRecorderTests
     }
 
     [Fact]
+    public void A_trap_whose_effect_lingers_kills_with_a_list_and_without_a_fight()
+    {
+        Struck(1, You, null, 400, 600, cause: Poison);
+        Struck(3, You, null, 400, 200, cause: Poison);
+        Struck(5, You, null, 200, 0, cause: Poison);
+        Assert.Null(_recorder.Current);
+        Group(new(You, false), new(Stabby, true), new(Tarn, true));
+        At(5);
+        At(20);
+        var death = Assert.Single(Assert.Single(_recorder.Finished).Ledger.Deaths);
+        Assert.Equal(3, death.Moments.Count);
+        Assert.Null(death.Blow!.Value.Source);
+        Assert.Equal("Venom", death.Blow!.Value.Cause.Skill);
+    }
+
+    [Fact]
+    public void A_hazard_without_a_source_counts_as_taken_during_a_fight()
+    {
+        Hit(0, You, Orc, 1);
+        Struck(2, You, null, 50, 950, cause: Poison);
+        Hit(6, You, Orc, 1);
+        At(10);
+        Assert.Equal(50, Row(You, Tally.Taken).Amount);
+    }
+
+    [Fact]
+    public void What_an_own_skill_costs_explains_a_death_but_is_not_damage_taken()
+    {
+        Hit(0, You, Orc, 1);
+        _recorder.Paid(1, You, Mend, 500, 500, 1000);
+        Struck(2, You, Orc, 500, 0);
+        Group(new(You, false), new(Stabby, true), new(Tarn, true));
+        At(2);
+        At(10);
+        Assert.Equal(500, Row(You, Tally.Taken).Amount);
+        var death = Assert.Single(_recorder.Finished[^1].Ledger.Deaths);
+        Assert.Equal(new[] { 500, 0 }, death.Moments.Select(moment => moment.HealthAfter));
+        Assert.Equal("Orc Fighter", death.Blow!.Value.Source);
+    }
+
+    [Fact]
+    public void A_potion_shows_in_a_death_but_credits_nobody()
+    {
+        Struck(1, You, Orc, 900, 100);
+        _recorder.Healed(2, null, You, new Cause(null, DamageKind.Magic), 300, 0, false, 400, 1000);
+        Struck(3, You, Orc, 400, 0);
+        Group(new(You, false), new(Stabby, true), new(Tarn, true));
+        At(3);
+        At(10);
+        var fight = _recorder.Finished[^1];
+        Assert.Contains(fight.Ledger.Deaths[0].Moments, moment => moment.Heal && moment.Amount == 300);
+        Assert.Empty(FightTable.Rows(fight.Ledger, Tally.Healing, false));
+    }
+
+    [Fact]
     public void A_death_without_any_recorded_hit_says_so()
     {
         Hit(0, You, Orc, 1);
