@@ -48,6 +48,7 @@ public static class Icons
     public static Sprite Skull => Get("skull");
     public static Sprite Sparkles => Get("sparkles");
     public static Sprite Leaf => Get("leaf");
+    public static Sprite Basket => Get("shopping-basket");
     public static Sprite Pickaxe => Get("pickaxe");
     public static Sprite Fish => Get("fish");
     public static Sprite Sliders => Get("sliders-horizontal");

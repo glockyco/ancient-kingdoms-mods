@@ -10,12 +10,22 @@ namespace PocketCompendium.Core.Ui;
 /// <summary>
 /// Lets the player combine the panels of the panel menu: a panel dropped onto another becomes a tab
 /// beside it, a tab dragged along the row changes its place, and one dragged away becomes a panel of
-/// its own again. Only the player's own clicks
-/// and drags change which panel shows.
+/// its own again. Only the player's own clicks and drags change which panel shows. The tabs sit in
+/// the panel's header in place of its title, so a combined window has one header with every button.
 /// </summary>
 public static class PanelTabs
 {
-    public const float Height = 28f;
+    private const float TabWidth = 26f;
+    private const float Left = 4f;
+
+    // A window is as wide as a whole number of tiles, which the boss list, Gathering and Professions
+    // all draw at the same size. The fewest leave room for the tabs, the chosen one's name and the
+    // buttons, and with that something to drag the window by.
+    private const int TileStep = 50;
+    private const int TilePad = 6;
+    private const int FewestTiles = 5;
+    private const int FewestForManyTabs = 6;
+    private const int MostTiles = 10;
 
     // How far off its row, in canvas units, a pressed tab leaves its group.
     private const float PullDistance = 16f;
@@ -34,6 +44,9 @@ public static class PanelTabs
     private static PanelToggle _dragged;
     private static PanelToggle _target;
     private static PanelToggle _pressed;
+
+    // The panel that showed before the press, which stays when the pressed tab is dragged away.
+    private static PanelToggle _shownBefore;
     private static DropMark _mark;
 
     /// <summary>Reads the saved groups. They live on the page with the settings for every panel.</summary>
@@ -103,25 +116,34 @@ public static class PanelTabs
     /// <summary>Gives a panel's lock to the ones it's combined with, since they move together.</summary>
     internal static void ShareLockOf(PanelHost host) => ForOthers(host, other => other.TakeLockOf(host));
 
-    /// <summary>The panel's row of tabs, or null while it has none.</summary>
-    internal static RectTransform StripOf(PanelHost host)
-    {
-        foreach (var strip in Strips)
-            if (strip.Front != null && strip.Front.Host == host)
-                return strip.Rect;
-        return null;
-    }
+    /// <summary>The width that <paramref name="count"/> tabs take from the header's left edge.</summary>
+    public static float RowWidth(int count) => Left + count * TabWidth;
 
-    /// <summary>Whether more than one of the panel's group is open, so it has tabs.</summary>
-    internal static bool Tabbed(PanelHost host)
+    /// <summary>The width of the window the panel is a tab of.</summary>
+    internal static float WidthOf(PanelHost host) => WholeTiles(Groups.Of(host.Id)?.Width ?? 0, CountOf(host));
+
+    internal static void SetWidth(PanelHost host, float width)
     {
         var group = Groups.Of(host.Id);
-        if (group == null) return false;
+        int whole = WholeTiles(width, CountOf(host));
+        if (group == null || group.Width == whole) return;
+        group.Width = whole;
+        Save();
+    }
+
+    private static int WholeTiles(float width, int tabs) =>
+        TilePad + TileStep * Mathf.Clamp(Mathf.RoundToInt((width - TilePad) / TileStep), tabs < 3 ? FewestTiles : FewestForManyTabs, MostTiles);
+
+    /// <summary>How many of the panel's group are open, or 0 when it's alone.</summary>
+    internal static int CountOf(PanelHost host)
+    {
+        var group = Groups.Of(host.Id);
+        if (group == null) return 0;
         int open = 0;
         foreach (string id in group.Members)
             if (IsOpen(id))
                 open++;
-        return open > 1;
+        return open > 1 ? open : 0;
     }
 
     public static void Destroy()
@@ -142,6 +164,7 @@ public static class PanelTabs
                 var clicked = strip.Update();
                 if (clicked == null) continue;
                 _pressed = clicked;
+                _shownBefore = strip.Front;
                 BringForward(clicked.Host);
                 break;
             }
@@ -164,10 +187,12 @@ public static class PanelTabs
             return;
         }
         var pulled = _pressed;
+        var stays = _shownBefore;
         Stop();
         // The panels it leaves are still under the pointer.
         ForOthers(pulled.Host, other => Under.Add(Of(other)));
         Groups.Separate(pulled.Host.Id);
+        if (stays != pulled) Groups.BringForward(stays.Host.Id);
         Save();
         pulled.Host.DragFromPointer();
         _dragged = pulled;
@@ -183,7 +208,7 @@ public static class PanelTabs
             if (_dragged == null) return;
             Under.Clear();
             foreach (var panel in Panels)
-                if (Accepts(panel) && panel.Host.Hovered)
+                if (Accepts(panel) && Pointer.Within(panel.Host.Rect))
                     Under.Add(panel);
         }
         else if (!_dragged.Host.Dragging)
@@ -197,7 +222,7 @@ public static class PanelTabs
         {
             if (_target != null)
             {
-                Groups.Combine(_dragged.Host.Id, _target.Host.Id);
+                Groups.Combine(_dragged.Host.Id, _target.Host.Id, WholeTiles(_target.Host.Rect.sizeDelta.x, 0));
                 Save();
                 _dragged.Host.StopDrag();
                 SharePlaceOf(_target.Host);
@@ -210,8 +235,8 @@ public static class PanelTabs
         foreach (var panel in Panels)
         {
             if (!Accepts(panel)) continue;
-            if (!panel.Host.Hovered) Under.Remove(panel);
-            else if (!Under.Contains(panel)) _target = panel;
+            if (!Pointer.Within(panel.Host.Rect)) Under.Remove(panel);
+            else if (!Under.Contains(panel) && (_target == null || panel.Host.Rect.GetSiblingIndex() > _target.Host.Rect.GetSiblingIndex())) _target = panel;
         }
         if (_target == null)
         {
@@ -230,6 +255,7 @@ public static class PanelTabs
         _dragged = null;
         _target = null;
         _pressed = null;
+        _shownBefore = null;
         Under.Clear();
         _mark?.Hide();
     }
@@ -288,40 +314,37 @@ public static class PanelTabs
     }
 
     /// <summary>
-    /// A group's row of tabs, above the panel in front. The chosen tab shows its name and the others
-    /// only their icon, so four of them fit above the narrow panels.
+    /// A group's row of tabs, at the left of the front panel's header. Each tab is an icon and keeps
+    /// its place whichever is chosen, and the header's title after them names the chosen one.
     /// </summary>
     private sealed class TabStrip
     {
         private readonly List<TabView> _tabs = new();
         private GameObject _root;
-        private float _panelWidth;
+        private RectTransform _rect;
+        private Image _end;
 
         public PanelToggle Front { get; private set; }
-        public RectTransform Rect { get; private set; }
 
         public void Show(List<PanelToggle> panels, PanelToggle front)
         {
-            // It sits inside the panel in front, moves with it and goes when the panel is destroyed.
-            if (_root == null) Create(front.Host.Rect);
-            else if (Rect.parent != front.Host.Rect) Rect.SetParent(front.Host.Rect, false);
+            // It sits in the front panel's header, moves with it and goes when the panel is destroyed.
+            if (_root == null) Create(front.Host.Header);
+            else if (_rect.parent != front.Host.Header) _rect.SetParent(front.Host.Header, false);
             if (!_root.activeSelf) _root.SetActive(true);
-            float panelWidth = front.Host.Rect.sizeDelta.x;
-            if (Front == front && _panelWidth == panelWidth && Holds(panels)) return;
+            if (Front == front && Holds(panels)) return;
             Front = front;
-            _panelWidth = panelWidth;
 
-            float x = 0f;
             for (int index = 0; index < panels.Count; index++)
             {
-                if (index == _tabs.Count) _tabs.Add(new TabView(Rect));
-                x += _tabs[index].Set(panels[index], panels[index] == front, x);
+                if (index == _tabs.Count) _tabs.Add(new TabView(_rect));
+                _tabs[index].Set(panels[index], panels[index] == front, Left + index * TabWidth);
             }
             for (int index = panels.Count; index < _tabs.Count; index++) _tabs[index].Clear();
 
-            float width = Mathf.Max(x, panelWidth);
-            front.Host.TabsWidth = width;
-            HudFactory.TopLeft(Rect, 0f, -Height, width, Height);
+            float width = RowWidth(panels.Count);
+            HudFactory.TopLeft(_rect, 0f, PanelChrome.AccentHeight, width, PanelChrome.BarHeight);
+            HudFactory.TopLeft(_end, width + 2f, 7f, 1f, PanelChrome.BarHeight - 14f);
         }
 
         public void Hide()
@@ -353,19 +376,16 @@ public static class PanelTabs
         /// <summary>Whether a screen point is on the row or at most <paramref name="reach"/> canvas units off it.</summary>
         public bool Near(Vector2 point, float reach)
         {
-            Vector2 local = Rect.InverseTransformPoint(point);
-            var row = Rect.rect;
+            Vector2 local = _rect.InverseTransformPoint(point);
+            var row = _rect.rect;
             return local.x >= row.xMin - reach && local.x <= row.xMax + reach && local.y >= row.yMin - reach && local.y <= row.yMax + reach;
         }
 
         /// <summary>The panel whose tab is at a screen point's place along the row, or null.</summary>
         public PanelToggle TabAt(Vector2 point)
         {
-            float x = Rect.InverseTransformPoint(point).x;
-            foreach (var tab in _tabs)
-                if (tab.Covers(x))
-                    return tab.Panel;
-            return null;
+            int index = Mathf.FloorToInt((_rect.InverseTransformPoint(point).x - Left) / TabWidth);
+            return index >= 0 && index < _tabs.Count ? _tabs[index].Panel : null;
         }
 
         public void Destroy()
@@ -384,29 +404,23 @@ public static class PanelTabs
             return _tabs.Count >= panels.Count;
         }
 
-        private void Create(Transform parent)
+        private void Create(Transform header)
         {
             _tabs.Clear();
             Front = null;
-            var background = HudFactory.Box("panelTabs", parent, Theme.Header);
-            background.raycastTarget = true;
-            _root = background.gameObject;
-            Rect = background.rectTransform;
-            var line = HudFactory.Box("line", Rect, Theme.Line);
-            HudFactory.Place(line, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 1f));
+            _root = HudFactory.Rect("panelTabs", header);
+            _rect = _root.GetComponent<RectTransform>();
+            _end = HudFactory.Box("end", _rect, Theme.Line);
         }
     }
 
     private sealed class TabView
     {
         private const float IconSize = 15f;
-        private const float Pad = 10f;
-        private const float Gap = 6f;
 
         private readonly Image _fill;
         private readonly Image _line;
         private readonly Image _icon;
-        private readonly Label _name;
         private readonly HoverText _tooltip;
         private bool _front;
 
@@ -415,8 +429,7 @@ public static class PanelTabs
             _fill = HudFactory.Box("tab", parent, Color.clear);
             _fill.raycastTarget = true;
             _icon = HudFactory.Tinted("icon", _fill.transform, null, Theme.Control);
-            HudFactory.TopLeft(_icon, Pad, (Height - IconSize) / 2f, IconSize, IconSize);
-            _name = HudFactory.Label("name", _fill.transform, 13f, Theme.Ready, Align.Left, bold: true);
+            HudFactory.TopLeft(_icon, (TabWidth - IconSize) / 2f, (PanelChrome.BarHeight - IconSize) / 2f, IconSize, IconSize);
             _line = HudFactory.Box("selected", _fill.transform, Theme.Ready);
             HudFactory.Place(_line, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 2f));
             _tooltip = new HoverText(_fill.rectTransform);
@@ -424,8 +437,7 @@ public static class PanelTabs
 
         public PanelToggle Panel { get; private set; }
 
-        /// <summary>Shows a panel's tab at <paramref name="x"/> and returns the tab's width.</summary>
-        public float Set(PanelToggle panel, bool front, float x)
+        public void Set(PanelToggle panel, bool front, float x)
         {
             if (!_fill.gameObject.activeSelf) _fill.gameObject.SetActive(true);
             Panel = panel;
@@ -433,27 +445,10 @@ public static class PanelTabs
             var icon = panel.Icon();
             if (_icon.sprite != icon) _icon.sprite = icon;
             _icon.enabled = icon != null;
-            _name.SetActive(front);
             _line.enabled = front;
             _tooltip.Text = "<b>" + panel.Title + "</b>\nDrag it away to separate it.";
-            float width = 2f * Pad + IconSize;
-            if (front)
-            {
-                _name.Value = panel.Title;
-                float name = Mathf.Ceil(_name.PreferredWidth) + 2f;
-                HudFactory.TopLeft(_name.Rect, Pad + IconSize + Gap, 0f, name, Height);
-                width += Gap + name;
-            }
-            HudFactory.TopLeft(_fill, x, 0f, width, Height);
+            HudFactory.TopLeft(_fill, x, 0f, TabWidth, PanelChrome.BarHeight);
             Look(false);
-            return width;
-        }
-
-        /// <summary>Whether the tab spans <paramref name="x"/>, measured along the row from its left end.</summary>
-        public bool Covers(float x)
-        {
-            var rect = _fill.rectTransform;
-            return Panel != null && x >= rect.anchoredPosition.x && x < rect.anchoredPosition.x + rect.sizeDelta.x;
         }
 
         public void Clear()
@@ -506,8 +501,8 @@ public static class PanelTabs
             _rect.anchorMin = panel.anchorMin;
             _rect.anchorMax = panel.anchorMax;
             _rect.pivot = panel.pivot;
-            _rect.anchoredPosition = panel.anchoredPosition + new Vector2(0f, host.TabsHeight);
-            _rect.sizeDelta = new Vector2(Mathf.Max(panel.sizeDelta.x, host.TabsHeight > 0f ? host.TabsWidth : 0f), panel.sizeDelta.y + host.TabsHeight);
+            _rect.anchoredPosition = panel.anchoredPosition;
+            _rect.sizeDelta = panel.sizeDelta;
             // Over the dragged panel too, which covers much of the one below it.
             _rect.SetAsLastSibling();
             if (!_rect.gameObject.activeSelf) _rect.gameObject.SetActive(true);

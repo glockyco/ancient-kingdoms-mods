@@ -53,18 +53,24 @@ public static class Pointer
 
     /// <summary>
     /// Whether the pointer is over <paramref name="rect"/> and the topmost interface element there
-    /// belongs to the same canvas, so a game window or the chat over a panel takes the pointer.
+    /// belongs to the same canvas, so a game window or the chat over a panel takes the pointer. Where
+    /// panels overlap, only the topmost one takes it.
     /// </summary>
     public static bool Over(RectTransform rect)
     {
-        if (rect == null || !rect.gameObject.activeInHierarchy || !RectTransformUtility.RectangleContainsScreenPoint(rect, Position, null))
-            return false;
+        if (!Within(rect)) return false;
+        var panel = PanelHost.AtPointer();
+        if (panel != null && rect.IsChildOf(Overlay.Panels) && rect != Overlay.Panels && !rect.IsChildOf(panel.Rect)) return false;
 
         var top = TopElement();
         if (top == null) return true;
         var canvas = rect.GetComponentInParent<Canvas>();
         return canvas == null || top.transform.IsChildOf(canvas.transform);
     }
+
+    /// <summary>Whether the pointer is inside a shown rect, whatever covers it.</summary>
+    public static bool Within(RectTransform rect) =>
+        rect != null && rect.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(rect, Position, null);
 
     /// <summary>Claims and reports a press on <paramref name="rect"/>.</summary>
     public static bool Clicked(RectTransform rect)

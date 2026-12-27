@@ -43,7 +43,7 @@ public sealed class GatheringFeature : Feature
     {
         _settings = new GatheringSettings(Settings);
         Settings.Changed += () => _settingsChanged = true;
-        PanelMenu.Register(new PanelToggle("Gathering", () => Icons.Leaf, () => Running, _settings.Shown, _settings.Save, _settings.Panel));
+        PanelMenu.Register(new PanelToggle("Gathering", () => Icons.Basket, () => Running, _settings.Shown, _settings.Save, _settings.Panel));
     }
 
     protected internal override void Enable()

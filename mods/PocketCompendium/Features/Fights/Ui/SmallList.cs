@@ -27,6 +27,7 @@ internal sealed class SmallList
     private readonly Label _what;
     private readonly Label _length;
     private readonly RectTransform _next;
+    private readonly Label _fight;
     private readonly Label _note;
     private readonly List<SmallRow> _rows = new();
 
@@ -36,17 +37,16 @@ internal sealed class SmallList
         var top = HudFactory.Box("top", _root, Color.clear);
         top.raycastTarget = true;
         _top = top.rectTransform;
-        HudFactory.TopLeft(_top, Pad, Pad - 4f, Width - 2f * Pad, TopHeight);
         _what = HudFactory.Label("what", _top, 12f, Theme.Muted, Align.Left);
         HudFactory.TopLeft(_what.Rect, SmallRow.Inset, 0f, 170f, TopHeight);
         _length = HudFactory.Label("length", _top, 12f, Theme.Muted, Align.Right);
-        HudFactory.TopLeft(_length.Rect, Width - 2f * Pad - SmallRow.Inset - 50f, 0f, 50f, TopHeight);
         var next = HudFactory.Tinted("next", _top, Shapes.Triangle, Theme.Muted);
         _next = next.rectTransform;
         _next.anchorMin = _next.anchorMax = new Vector2(0f, 0.5f);
         _next.pivot = new Vector2(0.5f, 0.5f);
         _next.sizeDelta = new Vector2(7f, 7f);
         _next.localRotation = Quaternion.Euler(0f, 0f, -90f);
+        _fight = HudFactory.Label("fight", _root, 13f, Theme.Text, Align.Left, bold: true);
         _note = HudFactory.Label("note", _root, 12f, Theme.Muted, Align.Left);
     }
 
@@ -55,9 +55,22 @@ internal sealed class SmallList
         if (_root.gameObject.activeSelf != active) _root.gameObject.SetActive(active);
     }
 
-    /// <summary>Fills the list and returns its height.</summary>
-    public float Fill(Ledger ledger, Tally tally)
+    /// <summary>
+    /// Fills the list at <paramref name="top"/> below the panel's top and returns its height.
+    /// <paramref name="fight"/> names the fight above everything else, or is null.
+    /// </summary>
+    public float Fill(Ledger ledger, Tally tally, string fight, float top, float width)
     {
+        float y = Pad - 4f;
+        _fight.SetActive(fight != null);
+        if (fight != null)
+        {
+            _fight.LocalizedValue = fight;
+            HudFactory.TopLeft(_fight.Rect, Pad + SmallRow.Inset, y, width - 2f * (Pad + SmallRow.Inset), TopHeight);
+            y += TopHeight - 2f;
+        }
+        HudFactory.TopLeft(_top, Pad, y, width - 2f * Pad, TopHeight);
+        HudFactory.TopLeft(_length.Rect, width - 2f * Pad - SmallRow.Inset - 50f, 0f, 50f, TopHeight);
         _what.Value = tally switch
         {
             Tally.Healing => "Healing per second",
@@ -72,14 +85,14 @@ internal sealed class SmallList
         // Someone whose healing was all wasted has a row in the large window only.
         lines.RemoveAll(line => line.Amount == 0);
         int shown = Mathf.Min(lines.Count, MostRows);
-        float y = Pad - 4f + TopHeight;
+        y += TopHeight;
         for (int index = 0; index < shown; index++)
         {
             if (index == _rows.Count) _rows.Add(new SmallRow(_root));
             var row = _rows[index];
             row.SetActive(true);
-            row.Set(lines[index], lines[0].Amount, Width - 2f * Pad);
-            HudFactory.TopLeft(row.Rect, Pad, y, Width - 2f * Pad, SmallRow.Height);
+            row.Set(lines[index], lines[0].Amount, width - 2f * Pad);
+            HudFactory.TopLeft(row.Rect, Pad, y, width - 2f * Pad, SmallRow.Height);
             y += SmallRow.Height + RowGap;
         }
         for (int index = shown; index < _rows.Count; index++) _rows[index].SetActive(false);
@@ -91,11 +104,11 @@ internal sealed class SmallList
         if (note != null)
         {
             _note.Value = note;
-            HudFactory.TopLeft(_note.Rect, Pad + SmallRow.Inset, y, Width - 2f * (Pad + SmallRow.Inset), NoteHeight);
+            HudFactory.TopLeft(_note.Rect, Pad + SmallRow.Inset, y, width - 2f * (Pad + SmallRow.Inset), NoteHeight);
             y += NoteHeight + RowGap;
         }
         float height = y - RowGap + Pad;
-        HudFactory.TopLeft(_root, 0f, 0f, Width, height);
+        HudFactory.TopLeft(_root, 0f, top, width, height);
         return height;
     }
 

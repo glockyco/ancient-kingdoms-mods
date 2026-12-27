@@ -99,17 +99,20 @@ public sealed class PanelHost
 
     public bool Visible => _root != null && _root.activeInHierarchy;
 
-    /// <summary>Whether the panel has tabs above it, because the player combined it with others that are open.</summary>
-    public bool Tabbed => PanelTabs.Tabbed(this);
+    /// <summary>How many tabs the panel's header has, or 0 while no other open panel is combined with it.</summary>
+    public int TabCount => PanelTabs.CountOf(this);
 
-    /// <summary>The height of the tabs above the panel, or 0 without any.</summary>
-    public float TabsHeight => Tabbed ? PanelTabs.Height : 0f;
+    /// <summary>
+    /// Whether the panel is one tab of a combined window. Its header then always shows and holds the
+    /// tabs, and it lays out to the window's width.
+    /// </summary>
+    public bool Tabbed => TabCount > 0;
 
-    /// <summary>The width of the tabs above the panel, while it has any.</summary>
-    internal float TabsWidth { get; set; }
+    /// <summary>Keeps the panel's own width as a tab too, for a view that needs more than the others.</summary>
+    public bool OwnWidth { get; set; }
 
-    /// <summary>Whether the pointer is over the panel or its tabs. A header that sits outside the panel isn't part of it.</summary>
-    public bool Hovered => Pointer.Over(Rect) || Pointer.Over(PanelTabs.StripOf(this));
+    /// <summary>The panel's header, which takes the tabs.</summary>
+    internal RectTransform Header { get; set; }
 
     /// <summary>Whether the player locked this panel. <see cref="LockAll"/> also locks it.</summary>
     public bool Locked
@@ -127,7 +130,9 @@ public sealed class PanelHost
     public bool EffectivelyLocked => _locked.Value || LockAll();
 
     /// <summary>The width a <see cref="PanelResize.Size"/> panel lays out to.</summary>
-    public float Width => Mathf.Clamp(_width.Value, LeastWidth, _maxSize.x);
+    public float Width => SharesWidth ? PanelTabs.WidthOf(this) : Mathf.Clamp(_width.Value, LeastWidth, _maxSize.x);
+
+    private bool SharesWidth => !OwnWidth && Tabbed;
 
     /// <summary>
     /// The narrowest width the grip allows, at least the panel's minimum size. The owner raises it to
@@ -156,6 +161,38 @@ public sealed class PanelHost
 
     /// <summary>Whether the panel has a grip. Off for a view with a fixed size.</summary>
     public bool Resizable { get; set; } = true;
+
+    private static int _topFrame = -1;
+    private static PanelHost _top;
+
+    /// <summary>The topmost panel at the pointer, or null. The panels overlap where the player puts them so.</summary>
+    internal static PanelHost AtPointer()
+    {
+        if (_topFrame == Time.frameCount) return _top;
+        _topFrame = Time.frameCount;
+        _top = null;
+        int order = -1;
+        foreach (var host in Hosts)
+        {
+            if (!host.Visible || !host.UnderPointer) continue;
+            int place = host.Rect.GetSiblingIndex();
+            if (place <= order) continue;
+            order = place;
+            _top = host;
+        }
+        return _top;
+    }
+
+    /// <summary>Whether the pointer is on the panel or its header, also where another panel covers it.</summary>
+    internal bool UnderPointer => Pointer.Within(Rect) || Pointer.Within(Header);
+
+    /// <summary>Brings a pressed panel to the front. Runs before the features, which then see it there.</summary>
+    public static void RaisePressed()
+    {
+        if (!Pointer.Pressed) return;
+        var pressed = AtPointer();
+        if (pressed != null && Pointer.Over(pressed.Rect.parent.GetComponent<RectTransform>())) pressed.Rect.SetAsLastSibling();
+    }
 
     public void Create()
     {
@@ -202,7 +239,7 @@ public sealed class PanelHost
     public void SetFittedSize(float width, float height)
     {
         if (Rect == null) return;
-        Rect.sizeDelta = new Vector2(Mathf.Min(width, Width), height);
+        Rect.sizeDelta = new Vector2(SharesWidth ? Width : Mathf.Min(width, Width), height);
     }
 
     /// <summary>Sets the width of a <see cref="PanelResize.Scale"/> panel, whose content decides it.</summary>
@@ -243,14 +280,13 @@ public sealed class PanelHost
     }
 
     /// <summary>
-    /// Places a header that shows only on hover: above the panel and its tabs, or below the panel
+    /// Places a header that shows only on hover: above the panel, or below it
     /// where the screen has no room above. Call every frame, as the panel can move.
     /// </summary>
     public void PlaceOutside(RectTransform header)
     {
-        float lift = PanelChrome.HeaderHeight + TabsHeight;
-        bool above = Rect.anchoredPosition.y + lift <= Overlay.CanvasSize.y / 2f;
-        header.anchoredPosition = new Vector2(0f, above ? lift : -Rect.sizeDelta.y);
+        bool above = Rect.anchoredPosition.y + PanelChrome.HeaderHeight <= Overlay.CanvasSize.y / 2f;
+        header.anchoredPosition = new Vector2(0f, above ? PanelChrome.HeaderHeight : -Rect.sizeDelta.y);
     }
 
     /// <summary>
@@ -295,7 +331,6 @@ public sealed class PanelHost
             Pointer.Claim();
             _mode = Mode.Dragging;
             _grab = Pointer.Position;
-            Rect.SetAsLastSibling();
             return;
         }
     }
@@ -306,7 +341,8 @@ public sealed class PanelHost
         {
             // The owner lays out to the new size, so the panel never shows a size its content
             // does not fill.
-            _width.Value = Mathf.Clamp(_startSize.x + delta.x, LeastWidth, _maxSize.x);
+            if (SharesWidth) PanelTabs.SetWidth(this, _startSize.x + delta.x);
+            else _width.Value = Mathf.Clamp(_startSize.x + delta.x, LeastWidth, _maxSize.x);
             if (ResizesHeight) _height.Value = Mathf.Clamp(_startSize.y - delta.y, _minSize.y, _maxSize.y);
             return;
         }
@@ -327,11 +363,10 @@ public sealed class PanelHost
 
         Vector2 canvas = Overlay.CanvasSize;
         float scale = Rect.localScale.x;
-        float tabs = TabsHeight;
-        float width = Mathf.Max(Rect.sizeDelta.x, HeaderWidth, tabs > 0f ? TabsWidth : 0f) * scale;
-        float height = (Rect.sizeDelta.y + tabs) * scale;
+        float width = Mathf.Max(Rect.sizeDelta.x, HeaderWidth) * scale;
+        float height = Rect.sizeDelta.y * scale;
         // From the saved point to the top-left corner relative to the screen centre.
-        Vector2 corner = _fromBottom ? new Vector2(-width * 0.5f, height - canvas.y * 0.5f) : new Vector2(0f, tabs * scale);
+        Vector2 corner = _fromBottom ? new Vector2(-width * 0.5f, height - canvas.y * 0.5f) : Vector2.zero;
         Vector2 position = (fromSaved ? new Vector2(_x.Value, _y.Value) : Rect.anchoredPosition) + corner;
         var kept = PanelPlacement.KeepVisible(position.x, position.y, canvas.x, canvas.y, width, height, VisibleHeader * scale, EdgeMargin);
         var place = new Vector2(kept.X, kept.Y) - corner;

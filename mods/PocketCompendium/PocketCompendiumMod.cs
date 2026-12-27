@@ -105,7 +105,7 @@ public sealed class PocketCompendiumMod : MelonMod
             SettingsGroup.Shared(general.Page.Title, Icons.Sliders, general.Page, _layout.Page),
             SettingsGroup.Of("Respawns", Icons.Timer, bossList, mapPins, dungeonEntrances, worldMarkers, edgeArrows, alerts, sharing),
             SettingsGroup.Of("Bestiary", Icons.BookOpen, bestiaryPages, bestiaryCountdown, dropsFound),
-            SettingsGroup.Of("Gathering", Icons.Leaf, gathering),
+            SettingsGroup.Of("Gathering", Icons.Basket, gathering),
             SettingsGroup.Of("Professions", Icons.Hammer, professions),
             SettingsGroup.Of("Combat", Icons.Swords, bossSkills, fights, skillbarBuffs, fatecharms, augmentMarks),
             SettingsGroup.Drawn(new UpdatesPage(_updates)),
@@ -128,6 +128,7 @@ public sealed class PocketCompendiumMod : MelonMod
         _settings.Update();
         bool inWorld = GameAccess.InWorld && GameAccess.LocalPlayer != null;
         PanelMenu.Update(inWorld);
+        PanelHost.RaisePressed();
         PanelTabs.Update(inWorld);
         // The tracker refreshes before the features that read it.
         _tracker.Update(_features.TrackerWanted);
