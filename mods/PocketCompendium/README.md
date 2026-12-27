@@ -80,9 +80,9 @@ Marks each item that has an augment with the augment's icon, wherever the game s
 
 ## Problems and ideas
 
-Report a problem or suggest an idea where it suits you: a [form on GitHub](https://github.com/glockyco/ancient-kingdoms-mods/issues/new/choose), the #📖-compendium channel on the [game's Discord](https://discord.gg/8MkSWjXwab), or a [message to wow_much](https://ancient-kingdoms.compendiums.org/contact) on Discord.
+Report a problem or suggest an idea where it suits you: the #📖-compendium channel on the [game's Discord](https://discord.gg/8MkSWjXwab), a [message to wow_much](https://ancient-kingdoms.compendiums.org/contact) on Discord, a comment on the [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3616580411), or a [form on GitHub](https://github.com/glockyco/ancient-kingdoms-mods/issues/new/choose).
 
-**Report a problem** on the About page of the settings copies your setup's details and then offers the three places. Paste the details into your report. The GitHub form already holds them. **Suggest an idea** offers the same places.
+**Report a problem** on the About page of the settings copies your setup's details and then offers the four places. Paste the details into your report. The GitHub form already holds them. **Suggest an idea** offers the same places.
 
 When a feature stops after an error, a card names it. **Report** works like **Report a problem**, and **Turn on again** restarts the feature. The feature's settings row also has **Report**, and its switch turns the feature on again.
 

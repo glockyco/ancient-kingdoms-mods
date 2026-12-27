@@ -93,7 +93,7 @@ public sealed class AboutPage : ISettingsContent
                 y = PlaceRows(parent, "Idea form", ModLinks.IdeasForm, x, y, width);
                 break;
             default:
-                y += Wrapped("places", parent, "You choose where: a form on GitHub, the #compendium channel on the game's Discord, or a message to wow_much.", x, y, width, 12f, Theme.Dim).Rect.sizeDelta.y;
+                y += Wrapped("places", parent, "You choose where: the #compendium channel on the game's Discord, a message to wow_much, the Steam guide, or a form on GitHub.", x, y, width, 12f, Theme.Dim).Rect.sizeDelta.y;
                 break;
         }
 
@@ -107,13 +107,16 @@ public sealed class AboutPage : ISettingsContent
         _places = Places.Problem;
     }
 
+    // In the order in which reports are preferred, as on the website.
     private float PlaceRows(RectTransform parent, string github, string githubUrl, float x, float y, float width)
     {
-        _links.Add(new LinkRow(parent, Icons.Code, "GitHub", github, githubUrl, x, y, width));
-        y += RowHeight + 2f;
         _links.Add(new LinkRow(parent, Icons.MessageCircle, "Discord Server", "#compendium", ModLinks.Discord, x, y, width));
         y += RowHeight + 2f;
         _links.Add(new LinkRow(parent, Icons.MessageCircle, "Discord DM", "wow_much", ModLinks.DirectMessage, x, y, width));
+        y += RowHeight + 2f;
+        _links.Add(new LinkRow(parent, Icons.BookOpen, "Steam Guide", "comment on the guide", ModLinks.SteamGuide, x, y, width));
+        y += RowHeight + 2f;
+        _links.Add(new LinkRow(parent, Icons.Code, "GitHub", github, githubUrl, x, y, width));
         return y + RowHeight + 8f;
     }
 
