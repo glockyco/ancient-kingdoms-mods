@@ -60,6 +60,9 @@ public sealed class LastMoments
         int old = 0;
         while (old < _moments.Count && moment.At - _moments[old].At > LongestSeconds) old++;
         if (old > 0) _moments.RemoveRange(0, old);
+        // Buffs end with a death, and the health they added to the maximum goes before anyone reads it.
+        if (moment.HealthAfter <= 0 && _moments.Count > 0 && moment.HealthMax < _moments[^1].HealthMax)
+            moment = moment with { HealthMax = _moments[^1].HealthMax };
         _moments.Add(moment);
     }
 

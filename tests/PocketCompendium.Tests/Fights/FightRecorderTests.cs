@@ -325,4 +325,14 @@ public sealed class FightRecorderTests
         Assert.Empty(_recorder.Finished);
         Assert.Empty(_recorder.All.Shares);
     }
+
+    [Fact]
+    public void A_killing_hit_keeps_the_maximum_health_from_before_the_buffs_ended()
+    {
+        Struck(10, You, Orc, 300, 700);
+        Struck(11, You, Orc, 700, 0, max: 800);
+        Group(new Presence(You, false), new Presence(Stabby, true), new Presence(Tarn, true));
+        At(11.1);
+        Assert.Equal(new[] { 1000, 1000 }, _recorder.Current.Ledger.Deaths.Single().Moments.Select(moment => moment.HealthMax));
+    }
 }
