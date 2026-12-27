@@ -34,7 +34,7 @@ A first build runs every step, in this order. Later builds repeat only the steps
 
 1. `dotnet run --project build-tool export` exports the game data. Add `--screenshots` on first setup and when the world map changes, and `--update` to update the game through Steam first. The command installs nothing, so the HotRepl host and the mods must already be deployed. It needs a character in the save and refuses to start while the game runs. Each run becomes a new session under `exported-data/` only when every file checks out, as `exported-data/README.md` describes.
 2. `./scripts/update-server-scripts.sh <version>` decompiles the installed server code. `<version>` is the `game_version` in the active session's `manifest.json`.
-3. Capture zone shots on first setup, when a zone is added, and when a focal point in `build-pipeline/zone_shot_focal_points.json` changes. Authored zones use world focal points. Procedural Chambers shots and illustrations require real entered scratch-run layouts, not a world warp. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md#capture-zone-shots) gives the procedure and visual-review gate.
+3. Capture zone shots on first setup, when a zone is added, and when a focal point in `build-pipeline/zone_shot_focal_points.json` changes. The Chambers of Chaos have no fixed place in the world, so their shots need a scratch character that enters a run. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md#capture-zone-shots) gives the steps and says how to review the shots.
 4. `uv run compendium tiles` in `build-pipeline/` stitches the screenshots into the world image and the map tiles.
 5. `uv run compendium build` in `build-pipeline/` builds the database and the images. It needs the stitched world image and a zone shot for every published zone. It replaces its outputs only when every step succeeds.
 
@@ -117,7 +117,7 @@ Research notes, captures, mood boards, scratch scripts and save copies live in `
 
 ## Checks
 
-The pre-commit hook runs staged formatting/lint and consistency guards. Run applicable type checks, tests and builds before committing a coherent change, rather than repeating full verification in each hook. CI has no exported database or game install, so database-backed website tests and native mod builds must run locally.
+The pre-commit hook formats and lints the staged files and runs a few quick consistency checks. Before you commit, run the type checks, tests and builds that cover your change. CI has no exported database or game install, so database-backed website tests and native mod builds must run locally.
 
 Before a release or a change across subsystems, run everything:
 
@@ -136,7 +136,7 @@ pnpm build
 pnpm verify:redactions                       # needs that build and the full export
 ```
 
-`pnpm check:docs` checks the documentation: links, anchors, repository paths, and named commands resolve, every mod has a README, and the front page stays within its budget and lists exactly the published downloads. Mechanics verification covers calculated quantities, eligibility and state transitions, with browser checks for the rendered explanation. Literal prose snapshots are not a correctness gate because wording changes do not establish changed game behavior.
+`pnpm check:docs` checks the documentation: links, anchors, repository paths, and named commands resolve, every mod has a README, and the front page stays within its budget and lists exactly the published downloads. For a mechanics page, test its numbers and conditions, and read the page in a browser. Don't write tests that compare its wording.
 
 ## Troubleshooting
 

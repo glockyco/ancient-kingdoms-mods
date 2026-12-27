@@ -25,7 +25,7 @@ Treat a reading of the decompiled source as a hypothesis. A report needs an obse
 2. Point the game at a scratch database, so no run can reach player data. Use `game.useScratchDatabase` before the world opens. See `skill://hotrepl-runtime-inspection`.
 3. Drive the game through its own commands. Prefer a `Cmd` handler over a field write, because a field write can produce a state the game cannot reach.
 4. Record the value before the action, the action, and the value after it.
-5. Repeat the sequence. A defect that appears once is an observation. A defect that repeats is evidence.
+5. Repeat the sequence, and report the defect only when it appears again.
 6. Confirm that the player save is unchanged. Compare its content hash against the hash from before the run.
 
 A timing, a cadence, or any behaviour that needs a held state also needs a sampler inside the game. Use `.agents/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. A behaviour that only a client of a remote server shows needs the pair in `.agents/skills/hotrepl-runtime-inspection/references/client-and-server.md`.
@@ -74,9 +74,7 @@ Separate the observed game behavior from the test environment.
 - Check that the game logic explains the result.
 - Do not report a defect that only appears under Wine until you have separated the platform from the game.
 
-## Do not exploit a defect
+## Defects on published pages
 
-A defect found is recorded, not relied on as an intended rule.
-
-A published page or exporter represents intended behaviour and names any defect that changes what the player sees.
-Do not present a defect-dependent figure as a stable rule: a game fix can change it.
+A page describes the intended behaviour and names any defect that changes what the player sees. Do not
+present a figure that depends on a defect as a rule, because a game fix can change it.

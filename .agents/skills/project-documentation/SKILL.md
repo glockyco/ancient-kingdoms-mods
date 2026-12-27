@@ -47,6 +47,6 @@ Run `pnpm check:docs`. It reports links, anchors, repository paths, `build-tool`
 
 ## Planning and acceptance
 
-For planned behavior, check active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep each acceptance check with its implementation owner. A transfer completes ownership only. Reconcile stale tasks against actual acceptance evidence.
+For planned behavior, check active changes and relevant archived decisions first. Extend an existing owner when scope matches. Put cross-change ordering in a planning change and keep each acceptance check with its implementation owner. Moving a task to another change doesn't complete it. Before you tick or drop an old task, look at what was actually checked.
 
-Record why a constraint exists. Prefer a reproducible check and observable outcome over instructions tied to a particular assistant, interface or file line number. Keep safeguards for scratch data, redaction, provenance and release authority. Check a changed plan with `openspec validate <change> --strict`.
+Record why a constraint exists. Describe a check that anyone can repeat and the result to expect, without naming an assistant, a tool's interface or a line number. Keep the rules on scratch data, redactions, sources and who may release. Check a changed plan with `openspec validate <change> --strict`.

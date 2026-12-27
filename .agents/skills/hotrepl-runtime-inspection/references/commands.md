@@ -46,8 +46,8 @@ upgrades their receipts atomically while retaining the original images and frami
 
 Authored zones use absolute focal positions. Position-suppressed Temple of Valaark instead uses
 one live monster's authored spawn plus a relative offset. Its receipt never records the resolved
-absolute position. Both modes require live trigger containment and preserve their existing checks.
-Neither mode authorizes publishing suppressed geometry.
+absolute position. In both modes the point must lie inside the zone's trigger.
+Never publish the positions of a zone that hides them.
 
 Procedural Chambers records use `procedural_run`. Their camera offset is in world units relative
 to the loaded room's entrance, not its private-scene origin. The configured chamber index is zero-based.
@@ -63,7 +63,7 @@ With neither selector, capture covers authored and anchored zones only.
 Later captures atomically merge into the manifest without erasing earlier records.
 Each receipt identifies its artwork kind and digest-named PNG, dimensions, timestamp and SHA-256.
 Procedural receipts also retain seed, chamber, trial and entrance-relative camera offset.
-These private coordinates are provenance, not published geography.
+These coordinates only record where a picture was taken. Do not publish them.
 
 Every picture shows 19:00 without weather, holiday decoration, the vignette or the player's own light,
 because midday light is yellow and lamps are lit in the evening. `light` replaces the zone's global light
@@ -81,7 +81,7 @@ It validates the complete set, including each illustration, before publishing an
 Review every selected frame by eye. Require three visibly different generated layouts for Chambers,
 with one zone shot and two separately identified illustrations. Reject withheld clue text, rune labels,
 answer sequences and excluded item names or icons. Revise the focal position and recapture any unsuitable
-frame rather than editing its receipt. A valid digest does not establish publication safety.
+frame rather than editing its receipt. A valid digest only shows that the file is unchanged, not that the picture may be published.
 
 ## Scratch Chambers controls
 
