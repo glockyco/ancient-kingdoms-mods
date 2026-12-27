@@ -101,7 +101,8 @@ internal sealed class BossListPanel
         _rows.Clear();
         _headers.Clear();
         _mores.Clear();
-        _grid.Clear();
+        // The host builds the panel when it is first shown.
+        _grid?.Clear();
         _dragHandles.Clear();
     }
 
