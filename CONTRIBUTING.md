@@ -55,7 +55,7 @@ UPDATE_SIGNING_KEY=<file> pnpm cf-deploy  # check, build and publish the site
 
 `pnpm cf-deploy` stops at the first failure. Before the build it checks that the commit is on GitHub's `main` with a passed "CI Success", that the GitHub release holds the MelonLoader zip of `loader/release.json`, and that Chromium starts. Then it builds and signs the mod downloads, runs the website tests, builds the site, scans it for removed content, verifies the signed downloads, runs the smoke test, uploads, and checks the mod list, its signature, the downloads and a few pages on the live site. `node website/scripts/verify-live.mjs` repeats only that last check. `cf workers deployments list --worker ancient-kingdoms-compendium-site` lists earlier versions to go back to. Afterwards, open the changed pages on the live site.
 
-On a slow connection the upload can take an hour, so run it without a time limit. After an interrupted upload, run the command again. It uploads only the files that are still missing.
+On a slow connection the upload can take an hour, so run it without a time limit. An agent starts it in its own process session, for example with `setsid`, because a job of the chat session can end when a message arrives. After an interrupted upload, run the command again. It uploads only the files that are still missing.
 
 Deploy several changes together. A change to the website's code renames a script that every page loads, so all pages upload again.
 
@@ -140,6 +140,7 @@ pnpm verify:redactions                       # needs that build and the full exp
 
 ## Troubleshooting
 
+- **The upload of `pnpm cf-deploy` ends with `fetch failed`.** The connection to Cloudflare dropped during a large request. Compare IPv4 and IPv6, because one can fail while the other works, and look for maintenance on cloudflarestatus.com. Small requests can succeed all the same.
 - **A mod build cannot find the game's or HotRepl's assemblies.** Launch the game with MelonLoader once so that it generates its assemblies, check `ANCIENT_KINGDOMS_PATH` in `Local.props`, and run `deploy-host`, which builds `HotRepl.Core` in `../HotRepl`.
 - **`export` reports `Timed out connecting to HotRepl` or `HotRepl command catalog not ready`.** The HotRepl host or the mods are missing from the game. Run `deploy-host`, `build`, and `deploy`.
 - **`compendium tiles` fails boss-position validation.** The screenshots are incomplete or blank around boss terrain. Fix the loaded mods or the game state, then export with `--screenshots` again.
