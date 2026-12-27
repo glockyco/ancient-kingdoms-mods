@@ -20,6 +20,7 @@ The mod only displays information. It doesn't change combat, loot, or spawns.
 - Shift-click it, or hold Alt and click the monster in the world, to open its Bestiary page.
 - Hover over a row, map pin, skill or drop for details.
 - Click the book on the minimap to choose which panels show.
+- Drag a panel onto another to combine them into tabs. Drag a tab away to separate them.
 - Press F8 for the settings.
 
 ## Features
@@ -40,7 +41,7 @@ Marks respawn timers on the map and on spawn points, and points to monsters off 
 
 Marks the herbs, ores, fish and Radiant Sparks you watch on the map and the minimap, and points to the nearest ready one. Show the list from the book on the minimap to choose them.
 
-![The Gathering list beside the minimap with Violet's tooltip, and an arrow to Chamomile 26 yd away.](../../assets/pocket-compendium-gathering.webp)
+![The Gathering list with Violet's tooltip, beside the minimap.](../../assets/pocket-compendium-gathering.webp)
 
 ### Professions
 
@@ -59,6 +60,12 @@ Shows every monster's page, with drop chances, skills and respawn timers. A bar 
 Shows the skill cooldowns of the monsters you're fighting.
 
 ![Ancient Cyclops's skills counting down during a fight.](../../assets/pocket-compendium-skills.webp)
+
+### Fights
+
+Shows each fighter's damage and healing in every fight, and what led to a death. Click a name in the game's combat meter or press F7 to open it. Skill names only show in your own world.
+
+![The Fights window during a boss fight, with the damage of four fighters and the skills of one of them.](../../assets/pocket-compendium-fights.webp)
 
 ### Skillbar buffs
 

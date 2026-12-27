@@ -49,8 +49,8 @@
           <img
             src="/mod-pictures/settings-window.webp"
             alt="Pocket Compendium's settings window on its Respawns page, with switches for the boss list, map pins, dungeon entrances, world markers and edge arrows."
-            width="786"
-            height="565"
+            width="732"
+            height="526"
             loading="lazy"
             class="mt-4 w-full rounded-lg ring-1 ring-border"
           />

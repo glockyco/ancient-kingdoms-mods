@@ -2,7 +2,7 @@
 
 ## 1. Settle what the game reports
 
-- [ ] 1.1 Probe direct heals, area heals, lifetap, heals over time, a trap and thorns in the running game with four mercenaries. The recorded sums match the game's meter for everyone.
+- [x] 1.1 Probe direct heals, area heals, lifetap, heals over time, a trap and thorns in the running game with four mercenaries. The recorded sums match the game's meter for everyone.
 - [x] 1.2 Join a dedicated server and compare what a guest receives with the server's own numbers.
 - [x] 1.3 Measure the cost of the hooks in a fight with four mercenaries. The mean rises by less than 0.3 ms per frame.
 
@@ -22,6 +22,6 @@
 
 ## 4. Release
 
-- [ ] 4.1 Add the feature to the mod's README and the website's mod page with a picture.
+- [x] 4.1 Add the feature to the mod's README and the website's mod page with a picture.
 - [ ] 4.2 Run the mod's tests, `dotnet run --project build-tool build`, `pnpm check:citations` and `pnpm check:docs`.
-- [ ] 4.3 Add the changelog line when the version is raised for the release.
+- [x] 4.3 Add the changelog line when the version is raised for the release.
