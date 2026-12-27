@@ -36,7 +36,7 @@
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">On Death</h3>
-        <!-- Source: server-scripts/Experience.cs:Death; server-scripts/Player.cs:4616-4648 — death removes 10% of the bar requirement, rounded and limited to current XP, and one durability from every equipped item. -->
+        <!-- Source: server-scripts/Experience.cs:Death; server-scripts/Player.cs:4691-4723 — death removes 10% of the bar requirement, rounded and limited to current XP, and one durability from every equipped item. -->
         <p>
           <span class="block">
             You lose 10% of the XP needed to fill your current experience bar,
@@ -51,7 +51,7 @@
             </MechanicsLink> for the loss calculation.
           </span>
         </p>
-        <!-- Source: server-scripts/Player.cs:4638-4645 — death removes an active pet. -->
+        <!-- Source: server-scripts/Player.cs:4713-4720 — death removes an active pet. -->
         <!-- Source: server-scripts/Player.cs:OnDeath — death dismounts the player. -->
         <!-- Source: server-scripts/Skills.cs:OnDeath; website/data/compendium.db:skills.reaper_form.remain_after_death — Bard songs stop; buffs marked to survive death stay, but Reaper Form is removed. -->
         <p>
@@ -118,7 +118,7 @@
           </a>).
         </p>
         <!-- Source: server-scripts/PlayerDead.cs:8-8,82-95,132-137 — remains expire 900 seconds after creation or after use. -->
-        <!-- Source: server-scripts/Player.cs:4611-4614 — a new death destroys the prior remains. -->
+        <!-- Source: server-scripts/Player.cs:4686-4689 — a new death destroys the prior remains. -->
         <p>
           <span class="block">
             Your remains last 15 minutes after you respawn, or until you die
@@ -143,7 +143,7 @@
             </thead>
             <tbody>
               <!-- Source: server-scripts/PlayerDead.cs:103-119 — only the character who died can collect unused remains. -->
-              <!-- Source: server-scripts/Player.cs:17110-17119 — collecting remains returns half the stored XP loss and destroys the remains. -->
+              <!-- Source: server-scripts/Player.cs:16965-16974 — collecting remains returns half the stored XP loss and destroys the remains. -->
               <tr class="border-b">
                 <th class="p-2 font-medium text-foreground">
                   Collect Your Remains
@@ -179,7 +179,7 @@
           </table>
         </div>
         <Calculation calculation={deathRecovery()} />
-        <!-- Source: server-scripts/Player.cs:15919-15920; server-scripts/EnergyResource.cs:22-36 — restored Mana uses maximum Health, capped by maximum Mana. -->
+        <!-- Source: server-scripts/Player.cs:15764-15765; server-scripts/EnergyResource.cs:22-36 — restored Mana uses maximum Health, capped by maximum Mana. -->
         <p>Rage is unchanged.</p>
         <GameBugNote id="resurrection" />
         <!-- Source: server-scripts/TargetHealSkill.cs:CorrectedTarget — Resurrection can target player remains or dead mercenaries. -->
@@ -203,11 +203,11 @@
             Scroll of Resurrection
           </a>.
         </p>
-        <!-- Source: server-scripts/Player.cs:15893-15930 — resurrection restores resources and XP without changing equipment durability. -->
+        <!-- Source: server-scripts/Player.cs:15738-15775 — resurrection restores resources and XP without changing equipment durability. -->
         <p>Resurrection does not repair your equipment.</p>
       </div>
 
-      <!-- Source: server-scripts/Player.cs:4651-4658,12319-12322 — Hardcore death deletes the character instead of saving the normal death state. -->
+      <!-- Source: server-scripts/Player.cs:4726-4733,12183-12186 — Hardcore death deletes the character instead of saving the normal death state. -->
       <p
         class="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-foreground"
       >

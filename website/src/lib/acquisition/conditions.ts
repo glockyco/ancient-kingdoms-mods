@@ -297,7 +297,7 @@ function evaluatePredicate(
       return countItem(s, p);
     case "book_read":
       return membership(s?.books, (id) => id === p.itemId);
-    // Source: server-scripts/EpicWeaponQuest.cs:TryGetReward; PlayerQuests.cs:UserCode_CmdComplete__NetworkIdentity__Int32__Int32 — completing the quest grants the one reward the player picked.
+    // Source: server-scripts/EpicWeaponQuest.cs:TryGetReward; PlayerQuests.cs:TryCompleteQuest — completing the quest grants the one reward the player picked.
     case "reward_choice":
       return {
         status: "met",

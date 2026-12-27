@@ -210,7 +210,7 @@
         </Table.Body>
       </Table.Root>
     </ScrollRegion>
-    <!-- Source: server-scripts/Skills.cs:174-185; SummonSkill.cs:84-99 — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
+    <!-- Source: server-scripts/Skills.cs:172-183; SummonSkill.cs:84-99 — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
     <p class="text-muted-foreground">
       These values exclude your passive skills and other buffs.
     </p>
@@ -374,7 +374,7 @@
               </dd>
             </div>
             {#if pet.healthPassives?.length}
-              <!-- Source: server-scripts/Skills.cs:174-185 — learned pet maximum-health passives apply to the companion and exclude the player. -->
+              <!-- Source: server-scripts/Skills.cs:172-183 — learned pet maximum-health passives apply to the companion and exclude the player. -->
               <div class="flex gap-2">
                 <dt class="text-muted-foreground w-40 shrink-0">
                   {statName("health")}

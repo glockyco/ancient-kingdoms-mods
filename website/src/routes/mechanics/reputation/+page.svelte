@@ -400,7 +400,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerQuests.cs:773-776 — quest completion raises the start NPC's faction. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:546-549 — quest completion raises the start NPC's faction. -->
       <p>
         <span class="block">
           Handing in an ordinary quest gives 20 reputation per recommended level
@@ -463,7 +463,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PetFriendly.cs:689-703 — clicking within 3 units pets the animal and grants faction at most every 30 seconds. -->
+      <!-- Source: server-scripts/PetFriendly.cs:700-714 — clicking within 3 units pets the animal and grants faction at most every 30 seconds. -->
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — petting adds its value through the Honesty blessing like every other gain. -->
       <p>
         Click an animal within 3 yd to pet it. The same animal can grant
@@ -535,7 +535,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:16083-16087, Monster.cs:3502-3514, Npc.cs:1653-1663, PlayerQuests.cs:773-776, GatherItem.cs:412-420 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:15928-15932, Monster.cs:3500-3512, Npc.cs:1653-1663, PlayerQuests.cs:546-549, GatherItem.cs:426-434 — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.

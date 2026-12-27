@@ -63,7 +63,7 @@
     levelCaps(data.summons.filter((summon) => summon.kind === "Companion")),
   );
   const undeadCaps = $derived(levelCaps(undeadSummons));
-  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels; server-scripts/Buff.cs:100,249,263; the export's skills.json — each familiar's buff per rank and its maximum rank.
+  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels; server-scripts/Buff.cs:100,179,193; the export's skills.json — each familiar's buff per rank and its maximum rank.
   const FAMILIAR_EFFECTS: Record<string, string> = {
     blue_fairy: "+2 Mana Regeneration per rank, up to rank 8",
     red_fairy: "+1% Accuracy per rank, up to rank 8",
@@ -307,7 +307,7 @@
             <dt class="text-muted-foreground">Level</dt>
             <dd class="text-right">Your level, up to {companionCaps}</dd>
           </div>
-          <!-- Source: server-scripts/Pet.cs:4321-4332 — a dead combat pet or familiar is removed. -->
+          <!-- Source: server-scripts/Pet.cs:4404-4417 — a dead combat pet or familiar is removed. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">On Death</dt>
             <dd class="text-right">Summon it again</dd>
@@ -333,7 +333,7 @@
             target.
           </li>
           {#if data.healthPassives.length}
-            <!-- Source: server-scripts/Skills.cs:174-185 — learned pet maximum-health passives apply to companions owned by the passive's class. -->
+            <!-- Source: server-scripts/Skills.cs:172-183 — learned pet maximum-health passives apply to companions owned by the passive's class. -->
             <li>
               {#each data.healthPassives as passive (passive.id)}
                 <a href="/skills/{passive.id}" class="reference-link">
@@ -403,7 +403,7 @@
           </span>
         </div>
         <dl class="divide-y">
-          <!-- Source: server-scripts/Player.cs:4721-4753 — up to three followers, keyed by whistle item, outside the summon slot. -->
+          <!-- Source: server-scripts/Player.cs:4796-4828 — up to three followers, keyed by whistle item, outside the summon slot. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">Slot</dt>
             <dd class="text-right">Own pet slots</dd>
@@ -427,9 +427,9 @@
         >
           <!-- Source: server-scripts/FriendlyPetFollowerItem.cs:34-55,84-96 — reusing the whistle dismisses its active follower. -->
           <li>Use the whistle again to dismiss the pet.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:380-387,434-455 — a follower without its inventory whistle is removed. -->
+          <!-- Source: server-scripts/PetFriendly.cs:391-398,445-466 — a follower without its inventory whistle is removed. -->
           <li>The pet leaves if its whistle is not in your inventory.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:689-703; server-scripts/Player.cs:16082-16086 — petting grants 1–4 faction standing every 30 seconds per animal. -->
+          <!-- Source: server-scripts/PetFriendly.cs:700-714; server-scripts/Player.cs:15927-15931 — petting grants 1–4 faction standing every 30 seconds per animal. -->
           <li>
             <a href="/mechanics/reputation#pets" class="reference-link">
               Petting

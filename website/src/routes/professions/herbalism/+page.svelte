@@ -93,7 +93,7 @@
     );
   }
 
-  // Source: server-scripts/GatherItem.cs:586-595 — capped skill uses the shared quadratic gain rule.
+  // Source: server-scripts/GatherItem.cs:600-609 — capped skill uses the shared quadratic gain rule.
   function getSkillGainChance(): number {
     return (
       skillGainChance(PROFESSION_MECHANICS.herbalism.skillGain, skillLevel) *
@@ -101,7 +101,7 @@
     );
   }
 
-  // Source: server-scripts/GatherItem.cs:586-595 — no gain at the cap, otherwise 1-3 divided by success and 1000.
+  // Source: server-scripts/GatherItem.cs:600-609 — no gain at the cap, otherwise 1-3 divided by success and 1000.
   function getSkillGainAmount(successChance: number): [number, number] {
     if (successChance < successFloorPercent || skillLevel >= 100) return [0, 0];
     const successFraction = successChance / 100;
@@ -165,8 +165,8 @@
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Harvesting plants</h2>
-    <!-- Source: server-scripts/GatherItem.cs:214-256,352-375 — a growing plant is not ready and a low-skill attempt is refused. -->
-    <!-- Source: server-scripts/GatherItem.cs:404-425 — an allowed harvest starts regrowth before the success roll. -->
+    <!-- Source: server-scripts/GatherItem.cs:228-270,366-389 — a growing plant is not ready and a low-skill attempt is refused. -->
+    <!-- Source: server-scripts/GatherItem.cs:418-439 — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
       <GatheringStep title="Check the plant">
         Choose a fully grown plant and leave room in your inventory. You need at
@@ -386,7 +386,7 @@
     <h2 class="text-xl font-semibold">
       Plant directory ({data.resources.length})
     </h2>
-    <!-- Source: server-scripts/GatherItem.cs:470-480 -->
+    <!-- Source: server-scripts/GatherItem.cs:484-494 -->
     <p class="max-w-2xl text-sm text-muted-foreground">
       The yield range shows how much you can gather in one successful harvest
       before bonuses.

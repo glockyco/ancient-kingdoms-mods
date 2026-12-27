@@ -68,7 +68,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:1034; Skills.cs:2039; Monster.cs:3360,3386 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
+      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:1034; Skills.cs:2059; Monster.cs:3358,3384 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
       <p>
         <span class="block">
           Each player in the world after the first, up to four more, makes
@@ -82,7 +82,7 @@
           Experience and reputation from kills stay the same.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:4651-4658,12319-12322 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
+      <!-- Source: server-scripts/Player.cs:4726-4733,12183-12186 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block">
           Hardcore death deletes that character instead of allowing a normal
@@ -123,7 +123,7 @@
           places and entrances.
         </span>
       </p>
-      <!-- Source: server-scripts/Monster.cs:1398-1404,2432-2435 — some monsters only spawn within their configured in-game hour window. -->
+      <!-- Source: server-scripts/Monster.cs:1396-1402,2430-2433 — some monsters only spawn within their configured in-game hour window. -->
       <p>
         <span class="block">
           Some monsters appear only during specific in-game hours.
@@ -134,7 +134,7 @@
           </MechanicsLink> for their timing rules.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMap.cs:207-221,491-499 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
+      <!-- Source: server-scripts/UIMap.cs:228-246,628-636 — Temple of Valaark replaces the standard map with a special image and hides the player marker. -->
       <p>
         <span class="block">
           <a href="/zones/temple_of_valaark" class="reference-link">
@@ -168,7 +168,7 @@
           Your notes appear on that zone's local map, not the world map.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMapNotesController.cs:133-145 and server-scripts/UIMap.cs:207-221 — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
+      <!-- Source: server-scripts/UIMapNotesController.cs:133-145 and server-scripts/UIMap.cs:228-246 — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
       <p>Temple of Valaark has no map notes.</p>
     </Card.Content>
   </Card.Root>
@@ -204,7 +204,7 @@
       <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
       <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget — a bind scroll is refused in a dungeon. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:1496-1500 — a bind spell is refused in a dungeon. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:1484-1488 — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block">
           <a href="/items/scroll_of_binding" class="reference-link">
@@ -229,7 +229,7 @@
           them. Travel scrolls work in every other dungeon.
         </span>
       </p>
-      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16859-16871 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
+      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16714-16726 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
       <p>
         <span class="block">
           A <a href="/npcs?npcs.role_keys=is_teleporter" class="reference-link">
@@ -309,7 +309,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Player.cs:6196-6221,4085-4087, server-scripts/Skills.cs:1527-1547, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
+      <!-- Source: server-scripts/Player.cs:6282-6307,4160-4162, server-scripts/Skills.cs:1540-1560, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
       <p>
         <span class="block">
           Passing through a portal ends invisibility, including Resurrection

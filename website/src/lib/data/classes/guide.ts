@@ -31,9 +31,9 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   cleric: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.8 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 13.5% and Magic Resist buffs 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.6 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 12% and Magic Resist buffs 13.5% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
       source:
-        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-159; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
+        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-143,225-245; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
@@ -59,9 +59,9 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   druid: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.8 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 13.5% and Magic Resist buffs 15% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.6 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 12% and Magic Resist buffs 13.5% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
       source:
-        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-159; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
+        "Source: server-scripts/Wisdom.cs:105-112; server-scripts/Buff.cs:56-69,122-143,225-245; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus; server-scripts/Intelligence.cs:21-39 — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",
@@ -72,7 +72,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "You cannot cast Spirit of Wolf in a dungeon, and entering a dungeon ends it.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:1496-1500,1747-1750; server-scripts/Player.cs:6214-6220 — dungeon casting restriction and buff removal",
+          "Source: server-scripts/PlayerSkills.cs:1484-1488,1735-1738; server-scripts/Player.cs:6300-6306 — dungeon casting restriction and buff removal",
       },
       {
         text: "Companion Spirit cannot summon its bear while you already have an active pet.",
@@ -92,7 +92,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your bow goes in the off-hand slot. Your main-hand weapon stays available for melee skills.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:123-150; server-scripts/PlayerEquipment.cs:852-895 — bow slot and main-hand weapon",
+        "Source: server-scripts/ScriptableSkill.cs:127-154; server-scripts/PlayerEquipment.cs:852-895 — bow slot and main-hand weapon",
     },
     rules: [
       {
@@ -118,18 +118,18 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds a second weapon. Weapon skills still need a weapon in your main hand.",
       source:
-        "Source: server-scripts/PlayerEquipment.cs:787-792,829-834; server-scripts/ScriptableSkill.cs:146-150 — dual wield and main-hand check",
+        "Source: server-scripts/PlayerEquipment.cs:787-792,829-834; server-scripts/ScriptableSkill.cs:150-154 — dual wield and main-hand check",
     },
     rules: [
       {
         text: "Rogue skills need a light one-handed weapon, such as a dagger or spear, in your main hand.",
         source:
-          "Source: server-scripts/ScriptableSkill.cs:105-152 — a required weapon category prevents casting with the wrong weapon",
+          "Source: server-scripts/ScriptableSkill.cs:105-157 — a required weapon category prevents casting with the wrong weapon",
       },
       {
         text: "Rage does not regenerate on its own. You gain it when your auto attacks deal damage and when a single-target physical melee hit damages you. Passive skills and buffs can add regeneration.",
         source:
-          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:463-481; server-scripts/Combat.cs:DealDamageAt — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
+          "Source: server-scripts/Energy.cs:17,41-51; server-scripts/Skills.cs:472-490; server-scripts/Combat.cs:DealDamageAt — Rage recovery from passive skills and buffs; targeted physical melee hits and auto attacks",
         href: "/mechanics/character#resources",
         linkText: "Resource Rules",
       },
@@ -162,7 +162,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Damaging a target that Enthrall put to sleep wakes it up.",
         source:
-          "Source: server-scripts/Combat.cs:874-879; server-scripts/Skills.cs:1715-1732 — damage ends movement-lock sleep effects",
+          "Source: server-scripts/Combat.cs:874-879; server-scripts/Skills.cs:1735-1752 — damage ends movement-lock sleep effects",
       },
     ],
   },
@@ -175,20 +175,20 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     equipment: {
       text: "Your off-hand holds your instrument. Songs need it, so you cannot use a two-handed weapon.",
       source:
-        "Source: server-scripts/ScriptableSkill.cs:137-145; server-scripts/EquipmentItem.cs:119-137,146-160 — instrument casting and two-handed restriction",
+        "Source: server-scripts/ScriptableSkill.cs:141-149; server-scripts/EquipmentItem.cs:119-137,146-160 — instrument casting and two-handed restriction",
     },
     rules: [
       {
         text: "You can keep two songs active at once. Polyphony removes this limit.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:2375-2390 — base two-song limit plus passive slots, removed by an unlimited passive",
+          "Source: server-scripts/PlayerSkills.cs:2371-2386 — base two-song limit plus passive slots, removed by an unlimited passive",
         href: "/mechanics/bard#songs",
         linkText: "Song Rules",
       },
       {
         text: "Without Polyphony, a new song replaces the oldest one when both slots are full.",
         source:
-          "Source: server-scripts/PlayerSkills.cs:2050-2084 — active songs refresh or displace the oldest while a limit applies",
+          "Source: server-scripts/PlayerSkills.cs:2046-2080 — active songs refresh or displace the oldest while a limit applies",
       },
       {
         text: "Virtuosity and Final Cadence need at least three active songs, so they require Polyphony.",
@@ -203,7 +203,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
     attributes: {
       text: "Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded. It also strengthens Bone Aegis's Ward, Mend Undead's Health Regeneration, Ossuary Bulwark's Armor Class, and Death Bloom's healing. Each tick of your damage-over-time spells gains 120% of your Intelligence as damage, rounded. Constitution adds 25 maximum Hit Points per point but no Health Regeneration.",
       source:
-        "Source: server-scripts/Intelligence.cs:21-39; server-scripts/Constitution.cs:13-25; server-scripts/BuffSkill.cs:553-616; server-scripts/Buff.cs:56-69,122-159; server-scripts/NecromancerDeathBloomSkill.cs:19-25,47-50 — Intelligence powers protective buffs, damage-over-time and Death Bloom; Constitution increases maximum health",
+        "Source: server-scripts/Intelligence.cs:21-39; server-scripts/Constitution.cs:13-25; server-scripts/BuffSkill.cs:558-621; server-scripts/Buff.cs:56-69,122-143,225-245; server-scripts/NecromancerDeathBloomSkill.cs:19-25,47-50 — Intelligence powers protective buffs, damage-over-time and Death Bloom; Constitution increases maximum health",
     },
     equipment: {
       text: "Your off-hand holds a shield. You cannot use a shield with a two-handed weapon.",

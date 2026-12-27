@@ -323,7 +323,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="reference-link">Primal Essence</a>.',
     details: ["Broken equipment cannot be traded."],
   },
-  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:486 — tab costs use the unlocked count, which starts at one.
+  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:529 — tab costs use the unlocked count, which starts at one.
   is_bank: {
     description: "Gives you access to your bank.",
     details: [
@@ -346,7 +346,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="reference-link">Token of Redemption</a>.`,
     ],
   },
-  // Source: server-scripts/Player.cs:5787-5802,13747-13765 — reset clears the current specialization allocation and refuses curses or debuffs.
+  // Source: server-scripts/Player.cs:5873-5888,13589-13607 — reset clears the current specialization allocation and refuses curses or debuffs.
   is_reset_attributes: {
     description: "Resets attribute points for your current specialization.",
     details: [
@@ -368,8 +368,8 @@ export const ROLE_DESCRIPTIONS: Partial<
     details: ["The change costs 100 gold."],
   },
   // Source: server-scripts/Npc.cs:InteractNpc — the mercenary recruiter opens at level 10.
-  // Source: server-scripts/UIMercenaries.cs:506-508,960-962 — active mercenary limits follow level thresholds 20, 30, and 40.
-  // Source: server-scripts/UIMercenaries.cs:46,584 — the roster holds ten mercenaries.
+  // Source: server-scripts/UIMercenaries.cs:508-510,967-969 — active mercenary limits follow level thresholds 20, 30, and 40.
+  // Source: server-scripts/UIMercenaries.cs:48,591 — the roster holds ten mercenaries.
   is_recruiter_mercenaries: {
     description: "You can hire and manage up to 10 mercenaries here.",
     details: [

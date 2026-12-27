@@ -91,7 +91,7 @@ export interface SkillDetailPageData {
   visualAsset: EntityVisualAsset | null;
 }
 
-// Source: server-scripts/Utils.cs:423-451 — tooltip durations use days, hours, minutes and tenths of seconds.
+// Source: server-scripts/Utils.cs:425-453 — tooltip durations use days, hours, minutes and tenths of seconds.
 function prettySeconds(seconds: number): string {
   const milliseconds = Math.trunc(seconds * 1000);
   const parts = [
@@ -186,7 +186,7 @@ const tooltipTokenDependencies: Readonly<Record<string, string>> = {
   CADENCEHEAL: "HEALSHEALTH",
 };
 
-// Source: server-scripts/ScriptableSkill.cs:443-459 — name, level, costs, range, cast time and cooldown use the selected skill level.
+// Source: server-scripts/ScriptableSkill.cs:447-463 — name, level, costs, range, cast time and cooldown use the selected skill level.
 // Source: server-scripts/DamageSkill.cs:77-100 — damage and aggro use base values plus player-specific bonuses, while crowd control uses the skill level.
 // Source: server-scripts/BonusSkill.cs:85-116 — bonus tokens use signed attributes and absolute stat magnitudes.
 // Source: server-scripts/BuffSkill.cs:308-338 — Charisma-scaled buff tooltips include player-specific bonuses.
@@ -296,7 +296,7 @@ export function _fillSkillTooltip(skill: SkillDetailView): string {
   let text = template
     .replaceAll("{CASTTIME} cast", castText)
     .replaceAll("{CASTTIME}", castText);
-  // Source: server-scripts/ScriptableSkill.cs:377-385 — resource-cost tooltips pad the range token.
+  // Source: server-scripts/ScriptableSkill.cs:381-389 — resource-cost tooltips pad the range token.
   if (/\{(?:MANACOSTS|ENERGYCOSTS)\}/.test(text)) {
     text = text.replace(/(\S)(\{CASTRANGE\})/g, "$1 $2");
   }
@@ -410,7 +410,7 @@ export const load: PageServerLoad = async ({
           `SELECT id, name, cooldown, cooldown_category, scroll_instant_use FROM items WHERE id IN (${scrollItemIds.map(() => "?").join(",")}) ORDER BY name`,
           scrollItemIds,
         );
-  // Source: server-scripts/PlayerInventory.cs:608-632 — only instant-use scrolls bypass the 1-second cast.
+  // Source: server-scripts/PlayerInventory.cs:645-669 — only instant-use scrolls bypass the 1-second cast.
   const scrollCastTime =
     scrollItems.length > 0 &&
     scrollItems.every((item) => item.scroll_instant_use)

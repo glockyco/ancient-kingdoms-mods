@@ -209,7 +209,7 @@ export const pipelineCalculation: Calculation = {
   },
 };
 
-// Source: server-scripts/Combat.cs:767-794,907-912 — moving avoidance adjusts after from-behind avoidance, moving damage adjusts before variance.
+// Source: server-scripts/Combat.cs:766-793,907-912 — moving avoidance adjusts after from-behind avoidance, moving damage adjusts before variance.
 export const advantageCalculation: Calculation = {
   steps: [
     {
@@ -295,7 +295,7 @@ export function damageOverTimeBonuses(
         : transformed,
   };
 }
-// Source: server-scripts/BuffSkill.cs:damageOverTimeBonusPerIntelligencePoint,GetDamageOverTimeAttributeBonus; Skills.cs:GetFinalDamageDoT: the example adds the rounded 125%-of-Intelligence bonus before matching-resist damage reduction.
+// Source: server-scripts/BuffSkill.cs:damageOverTimeBonusPerIntelligencePoint,GetDamageOverTimeAttributeBonus; Skills.cs:GetFinalDamageDoT — the example adds the rounded 125%-of-Intelligence bonus before matching-resist damage reduction.
 export const damageOverTimeCalculation: Calculation = {
   steps: [
     {
@@ -368,7 +368,7 @@ export const damageOverTimeCalculation: Calculation = {
   },
 };
 
-// Source: server-scripts/TargetDamageSkill.cs:255,297; AreaDamageSkill.cs:141,155-160; Combat.cs:694-713 — targeted and direct area hits add one third of maximum Health, rounded, to positive listed threat. That skill threat counts in full, while pre-pipeline damage and control threat are capped by current victim Health.
+// Source: server-scripts/TargetDamageSkill.cs:255,297; AreaDamageSkill.cs:141,155-160; Combat.cs:693-712 — targeted and direct area hits add one third of maximum Health, rounded, to positive listed threat. That skill threat counts in full, while pre-pipeline damage and control threat are capped by current victim Health.
 export function hitThreat(
   aggro: number,
   maximumHealth: number,

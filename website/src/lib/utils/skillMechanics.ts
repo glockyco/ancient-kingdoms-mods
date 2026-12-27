@@ -154,7 +154,7 @@ function playerDamageFormula(
     (type === "target_damage" || type === "frontal_damage")
   )
     return "ranger_melee";
-  // Source: server-scripts/TargetDamageSkill.cs:233-236; FrontalDamageSkill.cs:62-95 — only the single-target handler deducts the Rogue's off-hand.
+  // Source: server-scripts/TargetDamageSkill.cs:233-236; FrontalDamageSkill.cs:64-97 — only the single-target handler deducts the Rogue's off-hand.
   if (cls === "rogue" && type === "target_damage") return "rogue_melee";
   return "normal";
 }
@@ -185,7 +185,7 @@ function mercDamageFormula(
   // Source: server-scripts/TargetProjectileSkill.cs:281-283 — Ranger mercenary is tested after the elemental branch and before Poison.
   if (type === "target_projectile" && typeMonster === "Ranger")
     return "ranged_merc";
-  // Source: server-scripts/TargetDamageSkill.cs:193-208; FrontalDamageSkill.cs:74-82; TargetProjectileSkill.cs:283 — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
+  // Source: server-scripts/TargetDamageSkill.cs:193-208; FrontalDamageSkill.cs:76-84; TargetProjectileSkill.cs:283 — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
   if (dt === "Poison") {
     if (type === "target_damage")
       return typeMonster === "Rogue" ? "poison_rogue" : "magic_spell";
@@ -195,7 +195,7 @@ function mercDamageFormula(
   return typeMonster === "Rogue" ? "rogue_melee_merc" : "normal";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:185-220; TargetProjectileSkill.cs:276-283; AreaDamageSkill.cs:93-95; FrontalDamageSkill.cs:66-82; FrontalProjectilesSkill.cs:112-114 — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
+// Source: server-scripts/TargetDamageSkill.cs:185-220; TargetProjectileSkill.cs:276-283; AreaDamageSkill.cs:93-95; FrontalDamageSkill.cs:68-84; FrontalProjectilesSkill.cs:112-114 — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
 function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   const dt = skill.damage_type;
   const elemental =
@@ -208,7 +208,7 @@ function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   return elemental || poisonMagic ? "monster_magic" : "monster_melee";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:185-241; TargetProjectileSkill.cs:273-311; FrontalDamageSkill.cs:62-104; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
+// Source: server-scripts/TargetDamageSkill.cs:185-241; TargetProjectileSkill.cs:273-311; FrontalDamageSkill.cs:64-106; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
 /** The stats a formula adds to the skill's listed damage, before handler-specific weapon deductions. */
 export function damageFormulaStats(
   skill: DamageDispatchSkill,
@@ -482,8 +482,8 @@ export function computeMechanicsSpec(
 
   // ---------- timing ----------
   // Populated for follow-up attacks and non-spell combat-pet skill 0.
-  // Source: server-scripts/Skills.cs:1164-1182; Combat.cs:345-351 — followupDefaultAttack for a non-spell mercenary subtracts haste * cooldown (haste cap)
-  // Source: server-scripts/Player.cs:3882-3919 — GetSkillRefractoryPeriod returns 0.75 seconds for spells and computes weapon delay for other attacks
+  // Source: server-scripts/Skills.cs:1177-1195; Combat.cs:344-350 — followupDefaultAttack for a non-spell mercenary subtracts haste * cooldown (haste cap)
+  // Source: server-scripts/Player.cs:3957-3994 — GetSkillRefractoryPeriod returns 0.75 seconds for spells and computes weapon delay for other attacks
   // Source: server-scripts/Monster.cs:UpdateServer_CASTING — FinishCastMeleeAttackMonster vs FinishCast for monsters
   const timingPairs: Array<{ caster: Caster; model: TimingModel }> = [];
 
@@ -512,7 +512,7 @@ export function computeMechanicsSpec(
       timingPairs.push({ caster: { kind: "player", classId: cls }, model });
     }
     for (const pet of mercPets) {
-      // Source: server-scripts/Skills.cs:1164-1182 — mercenary non-spells with followupDefaultAttack use cooldown * (1 - haste).
+      // Source: server-scripts/Skills.cs:1177-1195 — mercenary non-spells with followupDefaultAttack use cooldown * (1 - haste).
       const model: TimingModel = isSpell ? "merc_spell" : "merc_auto";
       timingPairs.push({
         caster: { kind: "mercenary", className: pet.type_monster ?? "Unknown" },
@@ -520,11 +520,11 @@ export function computeMechanicsSpec(
       });
     }
     if (hasMonsters) {
-      // Source: server-scripts/Monster.cs:2255-2261; Npc.cs:1314-1320 — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
+      // Source: server-scripts/Monster.cs:2253-2259; Npc.cs:1314-1320 — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
       const model: TimingModel = isSpell ? "monster_spell" : "monster";
       timingPairs.push({ caster: { kind: "monster" }, model });
     }
-    // Source: server-scripts/Skills.cs:1164-1196 — only non-familiar combat-pet non-spell skillIndex 0 receives haste-reduced cooldown.
+    // Source: server-scripts/Skills.cs:1177-1209 — only non-familiar combat-pet non-spell skillIndex 0 receives haste-reduced cooldown.
     for (const pet of usedByPets.filter((p) => !p.is_mercenary)) {
       timingPairs.push({
         caster: { kind: pet.is_familiar ? "familiar" : "companion" },
@@ -579,7 +579,7 @@ export function computeMechanicsSpec(
         bonusAttrKind: playerMercKind,
       });
     }
-    // Source: server-scripts/TargetDamageSkill.cs:252-294; ProjectileSkillEffect.cs:196; TargetDebuffSkill.cs:351; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls and fixedProcPower debuffs use zero.
+    // Source: server-scripts/TargetDamageSkill.cs:252-294; ProjectileSkillEffect.cs:199; TargetDebuffSkill.cs:351; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls and fixedProcPower debuffs use zero.
     // Proc skills need no player_classes entries for that attribute scaling.
     if (isWeaponProc) {
       debuffPairs.push({

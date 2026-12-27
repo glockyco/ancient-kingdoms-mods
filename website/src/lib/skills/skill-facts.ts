@@ -97,12 +97,12 @@ export function immuneDebuffBypass(
  *
  * `stat` is the stat that reduces the damage. Source: server-scripts/Combat.cs:982-1011 — the
  * per-damage-type switch, each read multiplied by 0.0005.
- * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:770-779 —
+ * `avoidance` is which roll can prevent the hit. Source: server-scripts/Combat.cs:769-778 —
  * Normal damage goes to GetProbResistMeleeDamage, every other type to its own GetProbResist*.
  *
  * Physical is the one type whose stat does double duty. `defense` reduces the damage at 0.0005
  * per point, and it also feeds the block roll at 0.0001 per point, because blockChance is
- * derived from it. Source: server-scripts/Combat.cs:309-325. Both physical formulas refer
+ * derived from it. Source: server-scripts/Combat.cs:308-324. Both physical formulas refer
  * to Defense.
  *
  * Stat names are looked up here and never assembled from a fragment. Appending "Resist" to a
@@ -334,7 +334,7 @@ export function skillFacts(
   );
 
   // "Weapon" means any melee weapon (StartsWith match) — not a meaningful restriction.
-  // Source: server-scripts/ScriptableSkill.cs:150 — CheckWeapon matches the equipped weapon category by prefix.
+  // Source: server-scripts/ScriptableSkill.cs:154 — CheckWeapon matches the equipped weapon category by prefix.
   const meaningfulWeapon =
     !!skill.required_weapon_category &&
     skill.required_weapon_category !== "Weapon";
@@ -368,7 +368,7 @@ export function skillFacts(
       : [],
   );
 
-  // Source: server-scripts/Skills.cs:947-956 — player and mercenary spells subtract their spell-haste percentage of the cast time; monsters cast with 0 spell haste.
+  // Source: server-scripts/Skills.cs:956-965 — player and mercenary spells subtract their spell-haste percentage of the cast time; monsters cast with 0 spell haste.
   const shortensCast =
     skill.is_spell &&
     !skill.is_scroll &&
@@ -378,7 +378,7 @@ export function skillFacts(
   const timingModels = new Set(
     mechanicsSpec.timingContexts.map((ctx) => ctx.model),
   );
-  // Source: server-scripts/Skills.cs:1164-1196 — Haste shortens the cooldown of mercenary auto attacks, a companion's first non-spell skill and monster or NPC non-spell attacks.
+  // Source: server-scripts/Skills.cs:1177-1209 — Haste shortens the cooldown of mercenary auto attacks, a companion's first non-spell skill and monster or NPC non-spell attacks.
   const hasteCooldownCasters = new Intl.ListFormat("en", {
     type: "conjunction",
   }).format(
@@ -411,7 +411,7 @@ export function skillFacts(
   const isDebuffType =
     skill.skill_type === "target_debuff" || skill.skill_type === "area_debuff";
 
-  // Source: server-scripts/Combat.cs:1813-1857 — melee debuffs resist with Defense, the others with their matching resistance.
+  // Source: server-scripts/Combat.cs:1823-1867 — melee debuffs resist with Defense, the others with their matching resistance.
   const debuffResistance = skill.is_melee_debuff
     ? statName("armor_class")
     : skill.is_poison_debuff

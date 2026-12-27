@@ -130,10 +130,10 @@
         </tr>
       </tbody>
     </RefTable>
-    <!-- Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1070-1089 — positive non-song effects add the selected attribute, with per-effect rounding. -->
+    <!-- Source: server-scripts/Buff.cs:56-151,225-245; Wisdom.cs:114-125; Combat.cs:1080-1088 — positive non-song effects add the selected attribute, with per-effect rounding. -->
     <!-- Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus — Leadership adds its stored buff attribute to both listed damage bonuses. -->
     <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
-    <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 180% for maximum Health and 13.5% for Armor Class. -->
+    <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 160% for maximum Health, 12% for Armor Class and 13.5% for each resist. -->
     <RefTable caption="What the Buff Attribute Adds to Each Effect">
       <thead>
         <tr>
@@ -145,7 +145,7 @@
         <tr>
           <th scope="row">Maximum {statName("health")} Bonus</th>
           <td>
-            Listed bonus + 180% of buff attribute for your Wisdom-scaled buffs,
+            Listed bonus + 160% of buff attribute for your Wisdom-scaled buffs,
             otherwise 200%, <RoundedTerm />
           </td>
         </tr>
@@ -156,13 +156,16 @@
         <tr>
           <th scope="row">Armor Class</th>
           <td>
-            Listed bonus + 13.5% of buff attribute for your Wisdom-scaled buffs,
+            Listed bonus + 12% of buff attribute for your Wisdom-scaled buffs,
             otherwise 15%, <RoundedTerm />
           </td>
         </tr>
         <tr>
           <th scope="row">Each Resist</th>
-          <td>Listed bonus + 15% of buff attribute, <RoundedTerm /></td>
+          <td>
+            Listed bonus + 13.5% of buff attribute for your Wisdom-scaled buffs,
+            otherwise 15%, <RoundedTerm />
+          </td>
         </tr>
         <tr>
           <th scope="row">Damage Shield</th>
@@ -289,7 +292,7 @@
         still affect such a monster.
       </li>
     </ul>
-    <!-- Source: server-scripts/Monster.cs:502-514 — bosses and monsters flagged immune to debuffs ignore every slow. -->
+    <!-- Source: server-scripts/Monster.cs:500-512 — bosses and monsters flagged immune to debuffs ignore every slow. -->
     <p>Bosses and monsters with Immune to Debuffs ignore the slow.</p>
     <SeeAlso
       links={[{ href: "#root", label: "Root, for Bosses and Slowing Debuffs" }]}
@@ -340,8 +343,8 @@
       Players and mercenaries use their own attributes. Debuffs from monsters,
       NPCs, companions and familiars add nothing.
     </p>
-    <!-- Source: server-scripts/Buff.cs:78-237; BuffSkill.cs:574-616; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
-    <!-- Source: server-scripts/BuffSkill.cs:14-35,609-616 — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
+    <!-- Source: server-scripts/Buff.cs:78-151,225-245; BuffSkill.cs:579-621; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
+    <!-- Source: server-scripts/BuffSkill.cs:14-35,614-621 — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
     <RefTable caption="What the Debuff Attribute Adds to Each Effect">
       <thead>
         <tr>
@@ -446,7 +449,7 @@
       cannot be cleansed. Each debuff starts with three layers and ends when the
       last one is removed.
     </p>
-    <!-- Source: server-scripts/Skills.cs:2026-2031 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
+    <!-- Source: server-scripts/Skills.cs:2046-2051 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
     <p>
       A debuff deals 75% of its <a href="#damage-over-time">damage over time</a>
       with two layers left and 60% with one, rounded up.

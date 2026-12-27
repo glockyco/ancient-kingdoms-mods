@@ -1,4 +1,4 @@
-// Source: server-scripts/Monster.cs:3381-3386
+// Source: server-scripts/Monster.cs:3379-3384
 // Both the input and result are fractions. Only non-boss hunt rolls use this bonus.
 export function huntingBonus(skill: number) {
   return skill / 2;

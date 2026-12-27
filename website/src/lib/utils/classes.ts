@@ -116,8 +116,8 @@ export function formatClassName(classId: string): string {
 
 /**
  * Resource type mapping (database ID -> display name)
- * Source: server-scripts/EquipmentItem.cs:751-759, UICharacterInfo.cs:358-366 — energy is displayed as "Rage".
- * Source: server-scripts/Player.cs:1843-1857 — Bard uses an "Active Songs" counter.
+ * Source: server-scripts/EquipmentItem.cs:794-803, UICharacterInfo.cs:358-366 — energy is displayed as "Rage".
+ * Source: server-scripts/Player.cs:1918-1932 — Bard uses an "Active Songs" counter.
  */
 const RESOURCE_DISPLAY_NAMES: Record<string, string> = {
   energy: statName("rage"),

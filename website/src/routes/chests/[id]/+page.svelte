@@ -318,7 +318,7 @@
         Potions and Scrolls
       </h2>
       <div class="bg-muted/30 rounded-md border p-4 space-y-4">
-        <!-- Source: server-scripts/GatherItem.cs:580-583; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
+        <!-- Source: server-scripts/GatherItem.cs:594-597; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
         <p>If you get loot, you may also find a potion or a scroll.</p>
         <ul class="list-disc space-y-1 pl-5">
           <li>

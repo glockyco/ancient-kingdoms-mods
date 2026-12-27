@@ -88,7 +88,7 @@
           skillPercent,
           pickaxeBonus,
         ),
-      // Source: server-scripts/GatherItem.cs:607-615 — no tier grants skill at the cap.
+      // Source: server-scripts/GatherItem.cs:621-629 — no tier grants skill at the cap.
       isEffortlessAt: (skillPercent: number) =>
         skillPercent >= 100 || isMiningEffortless(ore.tier, skillPercent),
     })),
@@ -140,7 +140,7 @@
           Use a working <a href="#pickaxes" class="reference-link">pickaxe</a>.
           Higher quality improves your odds until you reach 100%.
         </p>
-        <!-- Source: server-scripts/Player.cs:12495-12500; server-scripts/PlayerInventory.cs:804-818 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
+        <!-- Source: server-scripts/Player.cs:12359-12364; server-scripts/PlayerInventory.cs:841-855 — invalid selection falls back to the highest-quality working inventory pickaxe. -->
         <p>
           If no usable pickaxe is selected, the game selects the best one in
           your inventory.
@@ -157,7 +157,7 @@
         </p>
       </GatheringStep>
       <GatheringStep title="Collect the ore">
-        <!-- Source: server-scripts/GatherItem.cs:408-430,469-480,572-579 — success depletes the node and can give ore and a separate random drop. -->
+        <!-- Source: server-scripts/GatherItem.cs:422-444,483-494,586-593 — success depletes the node and can give ore and a separate random drop. -->
         <p>
           You can try again if you fail. Only a successful attempt depletes the
           node.
@@ -295,7 +295,7 @@
               { decimals: 1 },
             )} success on every tier in addition to its quality bonus.{/if}
         </p>
-        <!-- Source: server-scripts/GatherItem.cs:607-616 — successful mines can increase skill below the cap; gain chance is 0.95 − 0.6 × miningLevel², and the amount is Random.Range(1, 4) divided by success chance × 1000. -->
+        <!-- Source: server-scripts/GatherItem.cs:621-630 — successful mines can increase skill below the cap; gain chance is 0.95 − 0.6 × miningLevel², and the amount is Random.Range(1, 4) divided by success chance × 1000. -->
         <p class="text-pretty text-sm text-muted-foreground">
           Dwarves start at
           {DWARF_STARTING_MINING_PERCENT}%. Every other race starts at 0%.

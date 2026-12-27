@@ -10,7 +10,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/NecromancerReaperFormSkill.cs:31-42; server-scripts/Buff.cs:375-385 — applying an active form removes it and its timer stays positive while active. -->
+<!-- Source: server-scripts/NecromancerReaperFormSkill.cs:31-42; server-scripts/Buff.cs:BuffTimeRemaining — applying an active form removes it and its timer stays positive while active. -->
 <div class="space-y-2">
   <h3 class="font-semibold">Reaper Form</h3>
   <p class="text-muted-foreground">The form has no time limit.</p>
@@ -39,28 +39,28 @@
     </p>
     <RoundingDefinition />
   {/if}
-  <!-- Source: server-scripts/NetworkManagerMMO.cs:151 — UpdateEnergies repeats every 1 second. -->
-  <!-- Source: server-scripts/Skills.cs:251-260 — recovery ticks skip BreakMezz for NecromancerReaperFormSkill. -->
-  <!-- Source: server-scripts/Skills.cs:251-279,1749-1768 — the self-drain has no low-health guard and can kill the caster. -->
+  <!-- Source: server-scripts/NetworkManagerMMO.cs:156 — UpdateEnergies repeats every 1 second. -->
+  <!-- Source: server-scripts/Skills.cs:249-258 — recovery ticks skip BreakMezz for NecromancerReaperFormSkill. -->
+  <!-- Source: server-scripts/Skills.cs:249-288,1769-1788 — the self-drain has no low-health guard and can kill the caster. -->
   <p class="text-muted-foreground">
     The drain ignores resistances, Ward and critical hits. It can kill you. It
     does not break sleep.
   </p>
   <!-- Source: server-scripts/MountItem.cs:68-71 — removes reaperForm.formSkill before mounting. -->
   <!-- Source: server-scripts/Skills.cs:OnDeath — buffs without remainAfterDeath are removed. -->
-  <!-- Source: server-scripts/UIBuffs.cs:294-319; server-scripts/Player.cs:UserCode_CmdRemoveBuff__String — Reaper Form can be removed through the buff bar. -->
+  <!-- Source: server-scripts/UIBuffs.cs:282-307; server-scripts/Player.cs:UserCode_CmdRemoveBuff__String — Reaper Form can be removed through the buff bar. -->
   <!-- Source: server-scripts/PlayerSkills.cs:TryUse — an active form can be dismissed before fear and stun checks. -->
   <p class="text-muted-foreground">
     It ends when you use the skill again (even while feared or stunned), remove
     it from your buff bar, mount{skill.remain_after_death ? "." : ", or die."}
     {#if skill.remain_after_death}The form survives death.{/if}
   </p>
-  <!-- Source: server-scripts/NetworkManagerMMO.cs:808 — restores NecromancerReaperFormSkill when saved remaining time is positive. -->
+  <!-- Source: server-scripts/NetworkManagerMMO.cs:813 — restores NecromancerReaperFormSkill when saved remaining time is positive. -->
   <p class="text-muted-foreground">
     The form persists when you log out and back in.
   </p>
   <!-- Source: server-scripts/Player.cs:HasActiveAppearanceIllusion — active NecromancerReaperFormSkill is an appearance illusion. -->
-  <!-- Source: server-scripts/Player.cs:11852-11854 — HasActiveAppearanceIllusion blocks the barber. -->
+  <!-- Source: server-scripts/Player.cs:11716-11718 — HasActiveAppearanceIllusion blocks the barber. -->
   <p class="text-muted-foreground">
     The barber cannot change your appearance while the form is active.
   </p>
