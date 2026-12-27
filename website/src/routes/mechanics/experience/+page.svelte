@@ -312,7 +312,7 @@
           class="w-full accent-emerald-500"
         />
         <label class="js-only flex flex-wrap items-center gap-3 text-sm">
-          XP earned this level
+          XP Earned This Level
           <input
             type="number"
             min="0"
@@ -336,7 +336,7 @@
           >
             <div>
               <dt class="text-sm text-muted-foreground">
-                XP left to level {pickedLevel + 1}
+                XP Left to Level {pickedLevel + 1}
               </dt>
               <dd
                 class="text-xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
@@ -373,7 +373,7 @@
         {#if examples.length}
           <div class="border-t pt-3">
             <h3 class="font-semibold">
-              Where to fight level {pickedLevel} monsters
+              Where to Fight Level {pickedLevel} Monsters
             </h3>
             <ul class="mt-1 divide-y text-sm">
               {#each examples as example (example.zoneId)}
@@ -417,7 +417,7 @@
       </p>
       <details>
         <summary class="cursor-pointer font-medium text-sm">
-          How much XP a full level takes
+          How Much XP a Full Level Takes
         </summary>
         <div class="mt-3">
           <Calculation calculation={levelExperience(XP_TO_NEXT_LEVEL)} />
@@ -508,7 +508,7 @@
         >
           Every Level, in Full
         </summary>
-        <ScrollRegion label="Experience by level" class="mt-3">
+        <ScrollRegion label="Experience by Level" class="mt-3">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -561,7 +561,7 @@
         </p>
       </div>
 
-      <ScrollRegion label="Stat gains by class">
+      <ScrollRegion label="Stat Gains by Class">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="border-b">
@@ -588,7 +588,7 @@
 
       <div class="space-y-2">
         <h3 class="font-semibold">Milestones</h3>
-        <ScrollRegion label="Level milestones">
+        <ScrollRegion label="Level Milestones">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -790,7 +790,7 @@
       </div>
 
       <div class="space-y-2">
-        <h3 class="font-semibold">Spending veteran points</h3>
+        <h3 class="font-semibold">Spending Veteran Points</h3>
         <p class="text-sm text-muted-foreground">
           Your Veteran Level is the number of unspent veteran points plus the
           number of veteran skill ranks you've learned.
@@ -987,7 +987,7 @@
           >
             Every Step, in Full
           </summary>
-          <ScrollRegion label="Level difference modifiers" class="mt-3">
+          <ScrollRegion label="Level Difference Modifiers" class="mt-3">
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="border-b">
@@ -1028,7 +1028,7 @@
         </p>
         <!-- Source: server-scripts/Experience.cs:602-606 — dungeon +10% bonus -->
         <!-- Source: server-scripts/Monster.cs:OnDeath — Double XP applies once to solo and party kills, before the Forgotten Altar multiplier of 1.4 is rounded. -->
-        <ScrollRegion label="Additional experience modifiers">
+        <ScrollRegion label="Additional Experience Modifiers">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">
@@ -1135,7 +1135,7 @@
         <!-- Source: server-scripts/Party.cs:9 — Capacity = 5 -->
         <!-- Source: server-scripts/Party.cs:11 — BonusExperiencePerMember = 1.25f -->
         <!-- Source: server-scripts/Monster.cs:OnDeath, Experience.cs:CalculateExperienceShare — the kill passes 1.25f as bonusPercentagePerMember. -->
-        <ScrollRegion label="Party experience">
+        <ScrollRegion label="Party Experience">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="border-b">

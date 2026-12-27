@@ -9,9 +9,9 @@ it.each([
   "text-red-500",
   "color: #b03040",
   "bg-{tone}-400",
-  "<button>",
+  "<button></button>",
   "<input />",
-  '<div role="button">',
+  '<div role="button"></div>',
 ])("rejects %s in a reference primitive", (source) => {
   expect(violations(link, source)).toHaveLength(1);
 });
@@ -24,7 +24,7 @@ it("allows documented roles and local color owners", () => {
   expect(violations("lib/utils/format.ts", "text-quality-${id}")).toEqual([]);
   expect(violations("routes/items/+page.svelte", "bg-${tone}")).toHaveLength(1);
   expect(
-    violations("lib/components/ui/button/button.svelte", "<button>"),
+    violations("lib/components/ui/button/button.svelte", "<button></button>"),
   ).toEqual([]);
 });
 
@@ -58,4 +58,23 @@ it("allows straight quotes in copy", () => {
   expect(violations("lib/data/game-bugs.ts", 'It\'s marked "Keep".')).toEqual(
     [],
   );
+});
+
+it.each([
+  "<h2>Combat stats</h2>",
+  '<dt class="text-muted-foreground">Success per try</dt>',
+  '<summary>{alchemy ? "Alchemy tables" : "Cooking Ovens"}</summary>',
+  '<script>const section = { label: "Combat stats" };</script>',
+])("rejects a label without title-style capitalization: %s", (source) => {
+  expect(violations("routes/items/+page.svelte", source)).toHaveLength(1);
+});
+
+it("allows title-style labels, prose and muted notes in labels", () => {
+  for (const source of [
+    "<h2>Start and Hand-In at {name}'s House</h2>",
+    "<th>Every {n}th Level, 5 yd Away</th>",
+    "<p>Combat stats of one monster.</p>",
+    '<summary>Player Tips <span class="text-muted-foreground">Contains spoilers</span></summary>',
+  ])
+    expect(violations("routes/items/+page.svelte", source)).toEqual([]);
 });

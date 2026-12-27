@@ -145,7 +145,7 @@ export const MECHANICS_SECTIONS: Record<MechanicsHref, readonly PageSection[]> =
       { id: "bank", shortLabel: "Bank", label: "Bank Tabs and Gold" },
       {
         id: "house-chests",
-        shortLabel: "House chests",
+        shortLabel: "House Chests",
         label: "House Chests and Shared Storage",
       },
       {
@@ -169,7 +169,7 @@ export const MECHANICS_SECTIONS: Record<MechanicsHref, readonly PageSection[]> =
         shortLabel: "Repairs",
         label: "Equipment Durability and Repair",
       },
-      { id: "armor-sets", shortLabel: "Armor sets", label: "Armor Sets" },
+      { id: "armor-sets", shortLabel: "Armor Sets", label: "Armor Sets" },
       {
         id: "consumables",
         shortLabel: "Consumables",

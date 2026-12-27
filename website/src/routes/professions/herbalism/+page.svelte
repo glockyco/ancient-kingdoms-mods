@@ -154,7 +154,7 @@
       { id: "how-it-works", label: "Harvesting" },
       { id: "calculator", label: "Calculator" },
       { id: "harvest-plan", label: "Quantities" },
-      { id: "plants", label: "Plant directory" },
+      { id: "plants", label: "Plant Directory" },
       { id: "uses", label: "Uses" },
     ]}
   >
@@ -164,11 +164,11 @@
     and <a class="reference-link" href="/professions/cooking">meals</a>.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Harvesting plants</h2>
+    <h2 class="text-xl font-semibold">Harvesting Plants</h2>
     <!-- Source: server-scripts/GatherItem.cs:228-270,366-389 — a growing plant is not ready and a low-skill attempt is refused. -->
     <!-- Source: server-scripts/GatherItem.cs:418-439 — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
-      <GatheringStep title="Check the plant">
+      <GatheringStep title="Check the Plant">
         Choose a fully grown plant and leave room in your inventory. You need at
         least a 10% chance to harvest it.
       </GatheringStep><GatheringStep title="Harvest">
@@ -188,9 +188,9 @@
   </section>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Herbalism calculator</h2>
+    <h2 class="text-xl font-semibold">Herbalism Calculator</h2>
     <ProfessionCalculator
-      title="Harvest setup"
+      title="Harvest Setup"
       reset={() => {
         skillLevel = 0;
         selectedTier = 0;
@@ -198,12 +198,12 @@
     >
       {#snippet controls()}
         <SkillControl
-          label="Herbalism skill"
+          label="Herbalism Skill"
           id="skill-slider"
           bind:value={skillLevel}
         />
         <fieldset class="js-only">
-          <legend class="mb-2 text-sm">Plant tier</legend>
+          <legend class="mb-2 text-sm">Plant Tier</legend>
           <div class="flex rounded-lg border bg-background p-1">
             {#each tiers as tier (tier)}<label
                 class="relative flex min-h-11 flex-1 items-center justify-center rounded-md cursor-pointer focus-within:ring-2 focus-within:ring-ring {tier ===
@@ -237,7 +237,7 @@
         <GatheringSetup profession="herbalism" bind:skill={skillLevel} />
       {/snippet}
       <CalculatorResults
-        label="Harvest success"
+        label="Harvest Success"
         value={available ? Number(success.toFixed(2)) + "%" : "—"}
         secondaryLabel="Chance to gain skill per attempt"
         secondaryValue={available
@@ -274,7 +274,7 @@
       bind:open={planning}
       class="reference-disclosure"
     >
-      <summary class="px-5"> How many harvests? </summary>
+      <summary class="px-5"> How Many Harvests? </summary>
       <div class="grid border-t md:grid-cols-[2fr_3fr] text-sm">
         <div class="p-5 space-y-4 border-b md:border-b-0 md:border-r">
           <label class="block font-medium">
@@ -384,7 +384,7 @@
   {/if}
   <section id="plants" class="space-y-4">
     <h2 class="text-xl font-semibold">
-      Plant directory ({data.resources.length})
+      Plant Directory ({data.resources.length})
     </h2>
     <!-- Source: server-scripts/GatherItem.cs:484-494 -->
     <p class="max-w-2xl text-sm text-muted-foreground">
@@ -445,7 +445,7 @@
     {/each}
   </section>
   <section id="uses" class="space-y-4">
-    <h2 class="text-xl font-semibold">Recipes, quests and vendors</h2>
+    <h2 class="text-xl font-semibold">Recipes, Quests and Vendors</h2>
     <div class="divide-y border-y">
       {#each data.resources as plant (plant.id)}
         {#each plant.products as product (product.id)}

@@ -75,7 +75,7 @@
       class="reference-link inline-flex min-h-11 items-center"
       href={REPORT_PATH}
     >
-      Report a broken link
+      Report a Broken Link
     </a>
   {/if}
 </section>

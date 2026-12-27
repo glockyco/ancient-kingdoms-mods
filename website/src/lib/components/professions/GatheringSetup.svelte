@@ -78,7 +78,7 @@
         class="min-h-11 reference-link"
         onclick={() => store(current)}
       >
-        {saved === null ? "Save on this device" : "Update saved setup"}
+        {saved === null ? "Save on This Device" : "Update Saved Setup"}
       </button>
       {#if saved !== null}<button
           type="button"

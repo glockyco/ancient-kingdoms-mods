@@ -87,7 +87,7 @@
             size="sm"
             onclick={onFocusClick}
             class="h-8 w-8 pointer-coarse:size-11 cursor-pointer p-0"
-            title="Focus on map"
+            title="Focus on Map"
           >
             <span class="sr-only">Focus on Map</span>
             <svg

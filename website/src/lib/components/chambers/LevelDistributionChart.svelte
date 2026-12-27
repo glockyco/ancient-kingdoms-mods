@@ -79,7 +79,7 @@
   <!-- The caption renders outside the table's box, so the wrapper hides both. -->
   <div class="sr-only">
     <table>
-      <caption>{title}: chance of each enemy level</caption>
+      <caption>{title}: Chance of Each Enemy Level</caption>
       <thead>
         <tr><th>Enemy Level</th><th>Levels Above Yours</th><th>Chance</th></tr>
       </thead>

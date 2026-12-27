@@ -46,7 +46,7 @@ const itemText = { version: "0.9.37.2", build: 26187479 };
 
 export const gameBugs = {
   "veteran-points": {
-    title: "Veteran point resets",
+    title: "Veteran Point Resets",
     note: "The Veteran Master refunds only 1 point per rank. You lose 1 point for every rank that cost 2.",
     risk: true,
     summary:
@@ -78,7 +78,7 @@ export const gameBugs = {
     ],
   },
   backpack: {
-    title: "Backpack storage",
+    title: "Backpack Storage",
     risk: true,
     summary:
       "If you have only one backpack equipped, dragging it into its own first storage slot hides the bag and locks you out of it.",
@@ -105,7 +105,7 @@ export const gameBugs = {
     ],
   },
   "dungeon-potions": {
-    title: "Invisibility in dungeons",
+    title: "Invisibility in Dungeons",
     risk: true,
     summary:
       "Trying to drink a potion that's forbidden in a dungeon breaks invisibility, even though you keep the potion.",
@@ -128,7 +128,7 @@ export const gameBugs = {
     ],
   },
   resurrection: {
-    title: "Mana after Resurrection",
+    title: "Mana After Resurrection",
     summary:
       "Resurrection restores Mana equal to 20% of your maximum Health, up to your Mana cap.",
     affected: "Mana users whose maximum Health differs from maximum Mana.",
@@ -226,7 +226,7 @@ export const gameBugs = {
     ],
   },
   "guide-timing": {
-    title: "Cast time and cooldown",
+    title: "Cast Time and Cooldown",
     summary:
       "Slam takes 0.5 seconds to cast and has a 45-second cooldown. The Adventurer's Guide prints both times without a space.",
     affected: "Readers of skill pages with both timers.",
@@ -247,8 +247,8 @@ export const gameBugs = {
     ],
   },
   "pickaxe-spelling": {
-    shortLabel: "Tooltip typo",
-    title: "Beryllium Pickaxe description",
+    shortLabel: "Tooltip Typo",
+    title: "Beryllium Pickaxe Description",
     summary: 'The English tooltip reads "intrincate" instead of "intricate".',
     affected: "Players inspecting a Beryllium Pickaxe.",
     steps: [
@@ -272,7 +272,7 @@ export const gameBugs = {
     ],
   },
   "lone-lands-spelling": {
-    title: "The Lone-Lands spelling",
+    title: "The Lone-Lands Spelling",
     summary:
       'The map window calls the zone "The Lone-lands". The minimap and the "You have entered" message call it "The Lone-Lands".',
     affected: "Players in The Lone-Lands with the game in English.",

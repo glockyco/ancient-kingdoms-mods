@@ -17,7 +17,7 @@
   const series = [
     {
       id: "slayer",
-      label: "Damage reduction",
+      label: "Damage Reduction",
       chanceAt: slayerReduction,
       activatesAt: threshold,
     },
@@ -46,10 +46,10 @@
 </script>
 
 <section id="mastery" class="space-y-4">
-  <h2 class="text-xl font-semibold">Slayer calculator</h2>
+  <h2 class="text-xl font-semibold">Slayer Calculator</h2>
   <!-- Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount — each target adds 0.02% per account kill up to 50 kills, and the total stops at 100%. -->
   <ProfessionCalculator
-    title="Account mastery"
+    title="Account Mastery"
     resultId="payoff"
     reset={() => {
       capped = 30;
@@ -77,14 +77,14 @@
               onchange={() => (chosen = undefined)}
               value={mode}
             />
-            {mode ? "Mastery %" : "Kill counts"}
+            {mode ? "Mastery %" : "Kill Counts"}
           </label>
         {/each}
       </fieldset>
       {#if direct}
         <label class="block space-y-3">
           <span class="flex items-baseline justify-between">
-            Slayer mastery <strong class="tabular-nums">
+            Slayer Mastery <strong class="tabular-nums">
               {invalid ? "—" : percent(level / 100)}
             </strong>
           </span>
@@ -107,7 +107,7 @@
         </noscript>
         <div class="js-only space-y-3">
           <label class="flex items-center justify-between gap-4 text-sm">
-            Targets with {KILL_LIMIT}+ kills
+            Targets with {KILL_LIMIT}+ Kills
             <input
               class="min-h-11 w-24 rounded-md border bg-background px-3 text-right text-base tabular-nums"
               type="number"
@@ -118,7 +118,7 @@
             />
           </label>
           <label class="flex items-center justify-between gap-4 text-sm">
-            Kills on other targets
+            Kills on Other Targets
             <input
               class="min-h-11 w-24 rounded-md border bg-background px-3 text-right text-base tabular-nums"
               type="number"
@@ -139,7 +139,7 @@
     <div class="grid grid-cols-2 gap-3" aria-live="polite">
       <div>
         <div class="text-sm text-muted-foreground">
-          {direct ? "Mastery" : "Estimated mastery"}
+          {direct ? "Mastery" : "Estimated Mastery"}
         </div>
         <div class="mt-1 text-2xl font-semibold tabular-nums md:text-3xl">
           {invalid ? "—" : percent(level / 100)}
@@ -183,7 +183,7 @@
     </p>
     {#snippet extra()}<details class="border-t px-5 lg:px-7">
         <summary class="cursor-pointer py-4 text-sm font-medium">
-          How mastery and damage are calculated
+          How Mastery and Damage Are Calculated
         </summary>
         <div
           class="max-w-3xl space-y-2 pb-5 text-sm leading-relaxed text-muted-foreground"

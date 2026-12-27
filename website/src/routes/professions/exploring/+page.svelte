@@ -219,7 +219,7 @@
             class="size-4 cursor-pointer"
             type="checkbox"
             bind:checked={remaining}
-          />Undiscovered only
+          />Undiscovered Only
         </label>
         <label class="flex min-h-11 cursor-pointer items-center gap-2">
           <input
@@ -234,7 +234,7 @@
             class="reference-link min-h-11"
             onclick={clearFilters}
           >
-            Clear filters
+            Clear Filters
           </button>
         {/if}
       </div>
@@ -245,10 +245,10 @@
         aria-hidden="true"
         class="hidden border-b bg-muted/30 px-4 py-2.5 font-medium text-muted-foreground md:grid md:grid-cols-[1fr_9rem_9rem_5rem_5rem] md:gap-3"
       >
-        <span>Area</span><span>Type</span><span>Monster levels</span><span
+        <span>Area</span><span>Type</span><span>Monster Levels</span><span
           class="text-right"
         >
-          First visit
+          First Visit
         </span><span class="text-right">Map</span>
       </div>
       <ul class="divide-y">
@@ -305,7 +305,7 @@
               </span>
               <span class="tabular-nums">
                 {#if area.level_min != null && area.level_max != null}
-                  <span class="sr-only">Zone monster levels </span><span
+                  <span class="sr-only">Zone Monster Levels </span><span
                     class="md:hidden"
                     aria-hidden="true"
                   >

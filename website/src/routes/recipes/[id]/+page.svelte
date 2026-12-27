@@ -195,7 +195,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
       {#if data.recipe.taught_by_recipe_id && data.recipe.taught_by_recipe_name}
         <div>
-          <div class="text-sm text-muted-foreground mb-1">Learn once</div>
+          <div class="text-sm text-muted-foreground mb-1">Learn Once</div>
           <ItemLink
             itemId={data.recipe.taught_by_recipe_id}
             itemName={data.recipe.taught_by_recipe_name}
@@ -287,7 +287,7 @@
   {#if data.providers.length && (data.recipe.type === "Alchemy" || data.recipe.type === "Cooking")}
     <details class="reference-disclosure px-5">
       <summary>
-        {data.recipe.type === "Alchemy" ? "Alchemy tables" : "Cooking ovens"} ({data
+        {data.recipe.type === "Alchemy" ? "Alchemy Tables" : "Cooking Ovens"} ({data
           .providers.length})
       </summary>
       <ul class="grid md:grid-cols-2 gap-x-6 pb-3">
@@ -316,7 +316,7 @@
     <section class="bg-muted/30 rounded-md border p-4">
       <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">
         <ListTree class="h-5 w-5 text-muted-foreground" />
-        Sources for one batch
+        Sources for One Batch
       </h2>
 
       <div class="bg-background rounded-md p-4 border overflow-x-auto">

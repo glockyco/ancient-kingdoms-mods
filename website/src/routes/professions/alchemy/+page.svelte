@@ -45,7 +45,7 @@
     and resist damage. Some brews also increase movement speed or combat XP.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Learning recipes and brewing</h2>
+    <h2 class="text-xl font-semibold">Learning Recipes and Brewing</h2>
     <GuideColumns>
       <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
       <p>
@@ -64,9 +64,9 @@
   {#if data.locations.length > 0}
     <details class="border-t" id="locations">
       <summary class="cursor-pointer py-4 text-lg font-semibold">
-        Alchemy tables ({formatNumber(data.locations.length)})
+        Alchemy Tables ({formatNumber(data.locations.length)})
       </summary><StationLocations
-        label="Alchemy tables"
+        label="Alchemy Tables"
         locations={data.locations}
         entityType="alchemy_table"
       />

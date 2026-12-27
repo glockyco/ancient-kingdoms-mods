@@ -87,14 +87,14 @@
 </script>
 
 <section id="calculator" class="space-y-4">
-  <h2 class="text-xl font-semibold">{name} calculator</h2>
+  <h2 class="text-xl font-semibold">{name} Calculator</h2>
   <ProfessionCalculator
-    title={cooking ? "Oven setup" : "Brewing setup"}
+    title={cooking ? "Oven Setup" : "Brewing Setup"}
     reset={() => (level = 0)}
   >
     {#snippet controls()}
       <SkillControl
-        label={name + " skill"}
+        label={name + " Skill"}
         id="skill-slider"
         bind:value={level}
       />
@@ -109,7 +109,7 @@
       </p>
     {/snippet}
     <CalculatorResults
-      label="Within skill range"
+      label="Within Skill Range"
       value={rows.filter((r) => r.success > 0).length + " / " + rows.length}
       secondaryLabel="Still grant skill"
       secondaryValue={String(training)}
@@ -227,7 +227,7 @@
                     class="reference-link inline-flex min-h-11 items-center"
                     href="/recipes/{recipe.route}?skill={level}#materials"
                   >
-                    Plan this recipe
+                    Plan This Recipe
                   </a>
                   {#if recipe.teacher}{@const teacher = recipe.teacher}
                     <p>
@@ -278,9 +278,9 @@
               </div>
               <details>
                 <summary class="cursor-pointer py-3 font-medium">
-                  Ingredient sources and {cooking ? "ovens" : "tables"}
+                  Ingredient Sources and {cooking ? "Ovens" : "Tables"}
                 </summary>
-                <ScrollRegion label={"Ingredient sources for " + recipe.name}>
+                <ScrollRegion label={"Ingredient Sources for " + recipe.name}>
                   <ObtainabilityTree
                     node={recipe.tree}
                     defaultExpanded

@@ -21,7 +21,7 @@
   <Topic id="damage-pipeline">
     <!-- Source: server-scripts/Combat.cs:DealDamageAt — ordered direct-hit pipeline, including avoidance, moving damage, on-hit effects, resource gains, shields, lifetap, and critical scaling. -->
     <div class="sequence">
-      <h4>Before the hit roll</h4>
+      <h4>Before the Hit Roll</h4>
       <ol>
         <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply; FrontalDamageSkill.cs:Apply — the skill calculates its damage before the target's defenses. -->
         <li>
@@ -40,7 +40,7 @@
         </li>
       </ol>
 
-      <h4>Check whether the hit lands</h4>
+      <h4>Check Whether the Hit Lands</h4>
       <ol start="3">
         <!-- Source: server-scripts/Combat.cs:766-834 — positional and moving-player adjustments precede the block, miss or resist roll, which ends an avoided hit. -->
         <!-- Source: server-scripts/Combat.cs:544-563,806 — a Rogue's active Evasion avoids an area or frontal hit before the roll. -->
@@ -59,7 +59,7 @@
         </li>
       </ol>
 
-      <h4>Adjust the damage</h4>
+      <h4>Adjust the Damage</h4>
       <ol start="4">
         <!-- Source: server-scripts/Combat.cs:907 — variance multiplies damage by a random factor from 0.9 to 1.1 and applies RoundToInt. -->
         <li>Multiply damage by a random 90% to 110%, <RoundedTerm />.</li>
@@ -96,7 +96,7 @@
         </li>
       </ol>
 
-      <h4>Apply defenses, critical hits and Valor</h4>
+      <h4>Apply Defenses, Critical Hits and Valor</h4>
       <ol start="9">
         <!-- Source: server-scripts/Combat.cs:980-1012 — the matching defense reduces hit damage. -->
         <li>
@@ -125,7 +125,7 @@
         </li>
       </ol>
 
-      <h4>Resolve on-hit effects, shields and {statName("health")}</h4>
+      <h4>Resolve On-Hit Effects, Shields and {statName("health")}</h4>
       <ol start="12">
         <!-- Source: server-scripts/Combat.cs:1038-1074 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
         <li>
@@ -346,7 +346,7 @@
       but keeps its own starting damage.
     </p>
 
-    <h4>Weapon deductions</h4>
+    <h4>Weapon Deductions</h4>
     <p>Only subtract damage from weapons with durability remaining.</p>
     <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply; FrontalDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply; EquipmentItem.cs:ToolTip — player Ranger targeted and frontal damage subtract bow Base Damage, player Rogue targeted damage subtracts half off-hand Base Damage rounded up, player bow attacks subtract the Base Damage of a main-hand weapon, each only while the weapon has durability left, and mercenaries and Ranger frontal projectiles retain weapon damage. -->
     <!-- Source: website/data/compendium.db skills.skill_type — Swift Slash is a Ranger target_damage skill and Forest Guardians Aid a Ranger frontal_projectiles skill. -->

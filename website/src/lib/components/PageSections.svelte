@@ -42,7 +42,7 @@
   {#if sections.length > 7}
     <details>
       <summary class="cursor-pointer py-3 text-sm font-medium">
-        On this page <span class="ml-1 text-muted-foreground">
+        On This Page <span class="ml-1 text-muted-foreground">
           {sections.length} sections
         </span>
       </summary>
