@@ -23,6 +23,7 @@
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
+  import { CREATURE_STATS } from "#lib/queries/monster-creatures.ts";
   import type { MonsterZoneInfo } from "#lib/types/monsters.ts";
   import {
     createRespawnColumns,
@@ -47,6 +48,10 @@
   );
 
   const PAGE_SIZE = 20;
+
+  function isCreatureStat(id: string): id is (typeof CREATURE_STATS)[number] {
+    return (CREATURE_STATS as readonly string[]).includes(id);
+  }
 
   // Build zone lookup for each monster (computed once)
   const monsterZoneMap = $derived.by(() => {
@@ -114,42 +119,11 @@
         return true;
       },
     },
-    {
-      accessorKey: "health",
-      size: 122,
-    },
-    {
-      accessorKey: "damage",
-      size: 150,
-    },
-    {
-      accessorKey: "magic_damage",
-      size: 180,
-    },
-    {
-      accessorKey: "defense",
-      size: 150,
-    },
-    {
-      accessorKey: "magic_resist",
-      size: 150,
-    },
-    {
-      accessorKey: "poison_resist",
-      size: 150,
-    },
-    {
-      accessorKey: "fire_resist",
-      size: 150,
-    },
-    {
-      accessorKey: "cold_resist",
-      size: 150,
-    },
-    {
-      accessorKey: "disease_resist",
-      size: 150,
-    },
+    ...CREATURE_STATS.map((stat): ColumnDef<MonsterRow> => ({
+      id: stat,
+      accessorFn: (row) => row[`${stat}_min`],
+      size: stat === "health" ? 122 : stat === "magic_damage" ? 180 : 150,
+    })),
     ...createRespawnColumns<MonsterRow>(),
     {
       id: "zones",
@@ -213,11 +187,18 @@
 {#snippet renderHeader({ header }: { header: Header<MonsterRow, unknown> })}
   {#if header.id === "classification" || header.id === "zone_ids"}
     <span></span>
-  {:else if header.id === "level_min" || header.id === "health" || header.id === "damage" || header.id === "magic_damage" || header.id === "defense" || header.id === "magic_resist" || header.id === "poison_resist" || header.id === "fire_resist" || header.id === "cold_resist" || header.id === "disease_resist" || header.id === "respawn_time" || header.id === "respawn_chance" || header.id === "special"}
+  {:else if header.id === "level_min" || isCreatureStat(header.id) || isRespawnColumn(header.id)}
     <span class="ml-auto">{columnLabels[header.id] ?? header.id}</span>
   {:else}
     {columnLabels[header.id] ?? header.id}
   {/if}
+{/snippet}
+
+<!-- The lowest value, with "+" if some spawns have more. -->
+{#snippet lowest(min: number, max: number)}
+  <span class="ml-auto">
+    {formatNumber(min)}<span class={min < max ? "" : "invisible"}>+</span>
+  </span>
 {/snippet}
 
 {#snippet renderCell({
@@ -251,24 +232,12 @@
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
   {:else if cell.column.id === "level_min"}
-    {@const hasVariance = row.original.level_min !== row.original.level_max}
-    <span class="ml-auto">
-      {row.original.level_min}<span class={hasVariance ? "" : "invisible"}>
-        +
-      </span>
-    </span>
-  {:else if cell.column.id === "health"}
-    {@const hasVariance = row.original.level_min !== row.original.level_max}
-    {@const minHealth =
-      row.original.health_base +
-      row.original.health_per_level * (row.original.level_min - 1)}
-    <span class="ml-auto">
-      {formatNumber(minHealth)}<span class={hasVariance ? "" : "invisible"}>
-        +
-      </span>
-    </span>
-  {:else if cell.column.id === "damage" || cell.column.id === "magic_damage" || cell.column.id === "defense" || cell.column.id === "magic_resist" || cell.column.id === "poison_resist" || cell.column.id === "fire_resist" || cell.column.id === "cold_resist" || cell.column.id === "disease_resist"}
-    <span class="ml-auto">{formatNumber(cell.getValue() as number)}</span>
+    {@render lowest(row.original.level_min, row.original.level_max)}
+  {:else if isCreatureStat(cell.column.id)}
+    {@render lowest(
+      row.original[`${cell.column.id}_min`],
+      row.original[`${cell.column.id}_max`],
+    )}
   {:else if isRespawnColumn(cell.column.id)}
     <RespawnCells columnId={cell.column.id} row={row.original} />
   {:else if cell.column.id === "zones"}

@@ -166,9 +166,8 @@ export function sacrificeOfferingPoints(
 
 export interface EscortSource {
   level: number;
-  health_base: number;
-  health_per_level: number;
-  health_multiplier: number;
+  /** The creature's maximum Hit Points. */
+  health: number;
 }
 
 function median(values: number[]): number {
@@ -184,14 +183,7 @@ export function escortStats(
   monsters: readonly EscortSource[],
 ): { level: number; health: number } | null {
   if (monsters.length === 0) return null;
-  const health = monsters.map((monster) =>
-    iround(
-      multiplyF32(
-        monster.health_per_level * (monster.level - 1) + monster.health_base,
-        monster.health_multiplier,
-      ),
-    ),
-  );
+  const health = monsters.map((monster) => monster.health);
   return {
     level: Math.max(
       1,

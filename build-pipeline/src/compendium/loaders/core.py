@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from rich.console import Console
 
@@ -26,7 +27,7 @@ from compendium.models import (
     GatherItemData,
     HouseData,
     ItemData,
-    MonsterData,
+    MonsterVariantData,
     NpcData,
     PetData,
     ProfessionData,
@@ -693,17 +694,35 @@ def load_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     conn.commit()
 
 
-def load_monster_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
-    """Populate monster_skills junction table from monsters.json skill_ids."""
+def load_monster_variant_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
+    """Load each variant's skills and check that spawns and summons use a variant of their monster."""
     console.print("Loading monster skills...")
 
-    filepath = export_dir / "monsters.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    monsters = [MonsterData(**item) for item in data]
+    with open(export_dir / "monster_variants.json", encoding="utf-8") as f:
+        variants = [MonsterVariantData(**item) for item in json.load(f)]
 
     cursor = conn.cursor()
+    mismatched = cursor.execute("""
+        WITH creatures(origin, monster_id, variant_id) AS (
+            SELECT 'spawn ' || id, monster_id, variant_id FROM monster_spawns
+            UNION ALL
+            SELECT 'skill ' || id, summoned_monster_id, summoned_variant_id
+            FROM skills WHERE summoned_monster_id IS NOT NULL
+            UNION ALL
+            SELECT 'altar ' || a.id, json_extract(member.value, '$.monster_id'),
+                   json_extract(member.value, '$.variant_id')
+            FROM altars a, json_each(a.waves) wave,
+                 json_each(wave.value, '$.monsters') member
+        )
+        SELECT c.origin, c.monster_id, c.variant_id FROM creatures c
+        LEFT JOIN monster_variants v ON v.id = c.variant_id
+        WHERE v.monster_id IS NOT c.monster_id
+    """).fetchall()
+    if mismatched:
+        raise ValueError(
+            "These use a variant of another monster (origin, monster, variant): "
+            f"{mismatched}"
+        )
 
     # Skill(ScriptableSkill) initializes level directly from learn_default.
     # MonsterSkills adds that instance without applying the monster's entity level.
@@ -714,23 +733,22 @@ def load_monster_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
         ).fetchall()
     }
 
-    count = 0
-    for monster in monsters:
-        for index, skill_id in enumerate(monster.skill_ids):
+    rows = []
+    for variant in variants:
+        for index, skill_id in enumerate(variant.skill_ids):
             if skill_id not in runtime_levels:
                 raise ValueError(
-                    f"Monster {monster.id} references skill {skill_id} missing from skills.json"
+                    f"Monster variant {variant.id} references skill {skill_id} missing from skills.json"
                 )
-            cursor.execute(
-                "INSERT INTO monster_skills "
-                "(monster_id, skill_id, skill_index, runtime_level) "
-                "VALUES (?, ?, ?, ?)",
-                (monster.id, skill_id, index, runtime_levels[skill_id]),
-            )
-            count += 1
+            rows.append((variant.id, index, skill_id, runtime_levels[skill_id]))
+    cursor.executemany(
+        "INSERT INTO monster_variant_skills "
+        "(variant_id, skill_index, skill_id, runtime_level) VALUES (?, ?, ?, ?)",
+        rows,
+    )
 
     conn.commit()
-    console.print(f"  [green]OK[/green] Loaded {count} monster-skill links")
+    console.print(f"  [green]OK[/green] Loaded {len(rows)} monster-skill links")
 
 
 def load_npc_looks(conn: sqlite3.Connection, export_dir: Path) -> None:
@@ -922,6 +940,43 @@ def _validate_exported_resource_ids(gather_items: list[GatherItemData]) -> None:
         definitions[resource_id] = definition
 
 
+def _shared_resource_values(
+    resource_id: str, rows: list[GatherItemData], differences: list[str]
+) -> dict[str, Any]:
+    """Return a resource's values and add any that differ between its spawns to `differences`.
+
+    Use the prefab only if the resource has no spawn. The harvest amount can differ
+    between spawns and is loaded with the gathering methods.
+    """
+    placed = [row for row in rows if not row.is_template] or rows
+    values = [
+        {
+            "id": resource_id,
+            "name": row.name,
+            "is_plant": row.is_plant,
+            "is_fishing_spot": row.is_fishing_spot,
+            "is_mineral": row.is_mineral,
+            "is_radiant_spark": row.is_radiant_spark,
+            "level": row.level,
+            "tool_required_id": row.tool_required_id,
+            "respawn_time": row.respawn_time,
+            "spawn_ready": row.spawn_ready,
+            "prob_despawn": row.prob_despawn,
+            "decrease_faction": row.decrease_faction,
+            "description": row.description,
+        }
+        for row in placed
+    ]
+    for row, value in zip(placed, values):
+        differences += [
+            f"{resource_id}.{field}: {values[0][field]!r} at {placed[0].id}, "
+            f"{value[field]!r} at {row.id}"
+            for field in value
+            if value[field] != values[0][field]
+        ]
+    return values[0]
+
+
 def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load gather items, splitting into gathering_resources and chests."""
     console.print("Loading gather items...")
@@ -938,11 +993,9 @@ def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     for gather_item in gather_items:
         insert_acquisition_input(cursor, "gathering", gather_item)
 
-    # Deduplicate only by the canonical resource_id assigned by the exporter.
     chests = []
-    resources = []
     resource_spawns = []  # All non-chest spawns with zone/position
-    resources_seen: dict[str, GatherItemData] = {}
+    members: dict[str, list[GatherItemData]] = {}
 
     for gather_item in gather_items:
         if gather_item.is_chest:
@@ -952,46 +1005,24 @@ def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
         if gather_item.zone_id and gather_item.position:
             resource_spawns.append(gather_item)
 
-        resource_id = gather_item.resource_id
-        if resource_id is None:
+        if gather_item.resource_id is None:
             raise ValueError(
                 f"Resource {gather_item.id!r} has no canonical resource_id"
             )
-        if resource_id not in resources_seen:
-            resources_seen[resource_id] = gather_item
-            resources.append(gather_item)
-        elif gather_item.is_template and not resources_seen[resource_id].is_template:
-            # Replace a scene representative with the authoritative template.
-            old_idx = resources.index(resources_seen[resource_id])
-            resources[old_idx] = gather_item
-            resources_seen[resource_id] = gather_item
+        members.setdefault(gather_item.resource_id, []).append(gather_item)
 
-    # Insert gathering resources
-    for resource in resources:
-        resource_id = resource.resource_id
-        if resource_id is None:
-            raise ValueError(f"Resource {resource.id!r} has no canonical resource_id")
-
-        values = {
-            "id": resource_id,
-            "name": resource.name,
-            "is_plant": resource.is_plant,
-            "is_fishing_spot": resource.is_fishing_spot,
-            "is_mineral": resource.is_mineral,
-            "is_radiant_spark": resource.is_radiant_spark,
-            "level": resource.level,
-            "tool_required_id": resource.tool_required_id,
-            "respawn_time": resource.respawn_time,
-            "spawn_ready": resource.spawn_ready,
-            "prob_despawn": resource.prob_despawn,
-            "decrease_faction": resource.decrease_faction,
-            "description": resource.description,
-        }
-
+    differences: list[str] = []
+    for resource_id, rows in members.items():
+        values = _shared_resource_values(resource_id, rows, differences)
         columns = ", ".join(values.keys())
         placeholders = ", ".join(["?"] * len(values))
         sql = f"INSERT INTO gathering_resources ({columns}) VALUES ({placeholders})"
         cursor.execute(sql, tuple(values.values()))
+    if differences:
+        raise ValueError(
+            "Objects of one resource differ in fields they should share:\n"
+            + "\n".join(differences)
+        )
 
     # Insert gathering resource spawns using the exported canonical ID directly.
     for spawn in resource_spawns:
@@ -1051,9 +1082,7 @@ def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
         cursor.execute(sql, tuple(values.values()))
 
     conn.commit()
-    console.print(
-        f"  [green]OK[/green] Loaded {len(resources)} gathering resources (deduplicated)"
-    )
+    console.print(f"  [green]OK[/green] Loaded {len(members)} gathering resources")
     console.print(
         f"  [green]OK[/green] Loaded {len(resource_spawns)} gathering resource spawns"
     )

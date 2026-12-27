@@ -20,7 +20,9 @@ import type {
   PlaceholderSpawnInfo,
   MonsterQuest,
   SummonsInfo,
-  MonsterSpawnCombatStats,
+  MonsterCreature,
+  OnDeathSpawn,
+  SharedSpawnValue,
 } from "#lib/types/monsters.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 import { monsterDescription } from "#lib/server/meta-description.ts";
@@ -29,7 +31,9 @@ import { getFactionIdsByName } from "#lib/queries/factions.server.ts";
 import { getAchievementsLinkingTo } from "#lib/queries/achievements.server.ts";
 import { MONSTER_ABILITIES_QUERY } from "#lib/skills/monsterAbilitiesQuery.ts";
 import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
-import { statAtLevel } from "#lib/utils/monster-stats.ts";
+import { CREATURE_STATS } from "#lib/queries/monster-creatures.ts";
+import { monsterKillReputation } from "#lib/utils/killReputation.ts";
+import { rangeOf } from "#lib/utils/respawn.ts";
 import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 import { evaluateOutputQuantity } from "#lib/acquisition/rules.ts";
 import { projectMonsterLoot } from "#lib/acquisition/projections.ts";
@@ -53,6 +57,12 @@ import {
 import type { LinkedAchievement } from "#lib/types/achievements.ts";
 
 export const prerender = true;
+
+function countBy(values: readonly string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
+}
 
 export const entries: EntryGenerator = () => {
   const db = getDb();
@@ -79,21 +89,13 @@ export const load: PageServerLoad = async ({
 > => {
   const db = getDb();
 
-  // Get monster basic data with placeholder name
   const monsterRaw = db
     .prepare(
-      `
-    SELECT
-      m.*,
-      pm.name as placeholder_monster_name
-    FROM monsters m
-    LEFT JOIN monsters pm ON pm.id = m.placeholder_monster_id
-    WHERE m.id = ?
-  `,
+      `SELECT m.*, r.base_exp_min, r.base_exp_max
+       FROM monsters m JOIN monster_ranges r ON r.monster_id = m.id
+       WHERE m.id = ?`,
     )
-    .get(params.id) as
-    | (Record<string, unknown> & { placeholder_monster_name: string | null })
-    | undefined;
+    .get(params.id) as Record<string, unknown> | undefined;
 
   if (!monsterRaw) {
     throw error(404, `Monster not found: ${params.id}`);
@@ -103,11 +105,12 @@ export const load: PageServerLoad = async ({
   const placements = db
     .prepare(
       `SELECT COALESCE(SUM(z.is_dungeon = 1), 0) AS dungeon,
-         COALESCE(SUM(z.is_dungeon = 0), 0) AS open
+         COALESCE(SUM(z.is_dungeon = 0), 0) AS open,
+         COUNT(*) AS total
        FROM monster_spawns ms JOIN zones z ON z.id = ms.zone_id
        WHERE ms.monster_id = ?`,
     )
-    .get(params.id) as { dungeon: number; open: number };
+    .get(params.id) as { dungeon: number; open: number; total: number };
   const chaseLimitScope: MonsterInfo["chase_limit_scope"] =
     monsterRaw.is_boss || monsterRaw.is_elite || placements.dungeon === 0
       ? "everywhere"
@@ -124,13 +127,11 @@ export const load: PageServerLoad = async ({
     const name = id ? acquisition.entities.get(domain)?.get(id)?.name : null;
     return typeof name === "string" ? name : null;
   };
-  const respawnVaries =
-    new Set(loot.contexts.map((method) => method.detail.respawn)).size > 1;
-  const experienceVaries =
-    new Set(loot.contexts.map((method) => method.detail.exp_multiplier)).size >
-    1;
+  const lootMethods = loot.contexts.filter(
+    (method) => method.ruleId !== "lootless",
+  );
   const lootContextLabels = Object.fromEntries(
-    loot.contexts.map((method) => {
+    lootMethods.map((method) => {
       const zones = [
         ...new Set(
           method.providers.flatMap((provider) => {
@@ -158,32 +159,17 @@ export const load: PageServerLoad = async ({
         );
       } else if (method.ruleId === "placeholder_loot") {
         labels.push("After the Parent Monster Dies");
-      } else if (method.ruleId === "lootless") {
-        labels.push("No Loot");
       }
-      if (respawnVaries)
-        labels.push(
-          method.detail.respawn === 1 ? "Respawning" : "Does Not Respawn",
-        );
-      if (experienceVaries)
-        labels.push(
-          `${formatNumber(Number(method.detail.exp_multiplier) * 100, { decimals: 20 })}% Experience`,
-        );
       return [method.methodId, labels.join(" · ")];
     }),
   );
   const methodsById = new Map(
-    loot.contexts.map((method) => [method.methodId, method]),
+    lootMethods.map((method) => [method.methodId, method]),
   );
-  const contextLabels = [...new Set(Object.values(lootContextLabels))];
-  const lootCommonContext =
-    contextLabels.length === 1 ? contextLabels[0] : null;
+  const methodsPerLabel = countBy(Object.values(lootContextLabels));
+  const lootCommonContext = methodsPerLabel.size === 1;
   const perContextDrops = (
-    await contextualMonsterDrops(
-      acquisitionQuery(db),
-      loot.contexts,
-      acquisition,
-    )
+    await contextualMonsterDrops(acquisitionQuery(db), lootMethods, acquisition)
   ).map((drop) => {
     const method = methodsById.get(drop.method_id)!;
     const result = method.probabilityResults.find(
@@ -215,8 +201,9 @@ export const load: PageServerLoad = async ({
       chance_event: result?.event ?? "eligible_kill",
     };
   });
-  // A drop with the same chance in every loot context is one row without a
-  // context label. A drop that differs anywhere keeps one row per context.
+  // A drop has one row per chance. The note names where that chance applies,
+  // unless it is the same for every spawn that has loot. Altar drops keep one row per reward
+  // tier for consolidateAltarTiers.
   const outcomeKey = (drop: (typeof perContextDrops)[number]) =>
     JSON.stringify([
       drop.item_id,
@@ -233,20 +220,29 @@ export const load: PageServerLoad = async ({
     contexts.add(drop.method_id);
     contextsByOutcome.set(key, contexts);
   }
+  const placesNote = (contexts: ReadonlySet<string>) =>
+    [...countBy([...contexts].map((id) => lootContextLabels[id]))]
+      .map(([label, count]) => {
+        const place = lootCommonContext ? "" : label;
+        if (count === methodsPerLabel.get(label)) return place;
+        return place ? `${place} (some spawns)` : "Some spawns";
+      })
+      .join(", ");
   const emittedOutcomes = new Set<string>();
   const contextualDrops = perContextDrops.flatMap((drop) => {
-    // One shared context label: every row keeps its own context, unlabeled.
-    if (lootCommonContext !== null) return [drop];
     const key = outcomeKey(drop);
-    if (contextsByOutcome.get(key)!.size === loot.contexts.length) {
-      if (emittedOutcomes.has(key)) return [];
-      emittedOutcomes.add(key);
-      return [drop];
+    const contexts = contextsByOutcome.get(key)!;
+    const everywhere = contexts.size === lootMethods.length;
+    if (drop.altar_id && !everywhere) {
+      if (lootCommonContext) return [drop];
+      const label = lootContextLabels[drop.method_id];
+      return [
+        { ...drop, note: [label, drop.note].filter(Boolean).join(" · ") },
+      ];
     }
-    const note = [lootContextLabels[drop.method_id], drop.note]
-      .filter(Boolean)
-      .join(" · ");
-    return [{ ...drop, note: note || null }];
+    if (emittedOutcomes.has(key)) return [];
+    emittedOutcomes.add(key);
+    return everywhere ? [drop] : [{ ...drop, note: placesNote(contexts) }];
   });
   const drops = consolidateAltarTiers(
     contextualDrops,
@@ -271,114 +267,53 @@ export const load: PageServerLoad = async ({
       };
     },
   ).map(({ value }) => value);
-  const aggroMessages: string[] = monsterRaw.aggro_messages
-    ? JSON.parse(monsterRaw.aggro_messages as string)
-    : [];
-  const improveFaction: string[] = monsterRaw.improve_faction
-    ? JSON.parse(monsterRaw.improve_faction as string)
-    : [];
-  const decreaseFaction: string[] = monsterRaw.decrease_faction
-    ? JSON.parse(monsterRaw.decrease_faction as string)
-    : [];
-
-  const onlyFromAvatarAltar =
+  const aggroMessages = (
     db
       .prepare(
-        `SELECT 1 FROM acquisition_kill_details k JOIN altars a ON a.id = k.altar_id
-          WHERE k.monster_id = ? AND a.type = 'avatar'
-            AND NOT EXISTS (SELECT 1 FROM monster_spawns s WHERE s.monster_id = k.monster_id)`,
+        `SELECT DISTINCT message.value AS text
+         FROM monster_variants v, json_each(v.aggro_messages) message
+         WHERE v.monster_id = ?`,
       )
-      .get(params.id) !== undefined;
+      .all(params.id) as { text: string }[]
+  ).map(({ text }) => text);
+  const onDeath = db
+    .prepare(
+      `SELECT DISTINCT child.id AS monster_id, child.name AS monster_name,
+         v.on_death_probability AS probability
+       FROM monster_variants v
+       JOIN monster_variants cv ON cv.id = v.on_death_variant_id
+       JOIN monsters child ON child.id = cv.monster_id
+       WHERE v.monster_id = ?
+       ORDER BY child.name, probability`,
+    )
+    .all(params.id) as OnDeathSpawn[];
 
   const monster: MonsterInfo = {
     id: monsterRaw.id as string,
     name: monsterRaw.name as string,
-    level: monsterRaw.level as number,
-    level_min: (monsterRaw.level_min as number) || (monsterRaw.level as number),
-    level_max: (monsterRaw.level_max as number) || (monsterRaw.level as number),
-    health: monsterRaw.health as number,
+    level_min: monsterRaw.level_min as number,
+    level_max: monsterRaw.level_max as number,
     type_name: monsterRaw.type_name as string | null,
     class_name: monsterRaw.class_name as string | null,
-    zone_bestiary: (monsterRaw.zone_bestiary as string | null) || null,
     is_boss: Boolean(monsterRaw.is_boss),
     is_world_boss: Boolean(monsterRaw.is_world_boss),
     is_fabled: Boolean(monsterRaw.is_fabled),
     is_elite: Boolean(monsterRaw.is_elite),
     is_hunt: Boolean(monsterRaw.is_hunt),
     season: monsterRaw.season as Season | null,
-    is_summonable: Boolean(monsterRaw.is_summonable),
-    damage: (monsterRaw.damage as number) || 0,
-    magic_damage: (monsterRaw.magic_damage as number) || 0,
-    defense: (monsterRaw.defense as number) || 0,
-    magic_resist: (monsterRaw.magic_resist as number) || 0,
-    poison_resist: (monsterRaw.poison_resist as number) || 0,
-    fire_resist: (monsterRaw.fire_resist as number) || 0,
-    cold_resist: (monsterRaw.cold_resist as number) || 0,
-    disease_resist: (monsterRaw.disease_resist as number) || 0,
-    block_chance: (monsterRaw.block_chance as number) || 0,
-    critical_chance: (monsterRaw.critical_chance as number) || 0,
-    accuracy: (monsterRaw.accuracy as number) || 0,
-    // Stat scaling fields
-    health_base: (monsterRaw.health_base as number) || 0,
-    health_per_level: (monsterRaw.health_per_level as number) || 0,
-    health_multiplier: (monsterRaw.health_multiplier as number) || 1,
-    health_regen_base: (monsterRaw.health_regen_base as number) || 0,
-    damage_base: (monsterRaw.damage_base as number) || 0,
-    damage_per_level: (monsterRaw.damage_per_level as number) || 0,
-    magic_damage_base: (monsterRaw.magic_damage_base as number) || 0,
-    magic_damage_per_level: (monsterRaw.magic_damage_per_level as number) || 0,
-    defense_base: (monsterRaw.defense_base as number) || 0,
-    defense_per_level: (monsterRaw.defense_per_level as number) || 0,
-    magic_resist_base: (monsterRaw.magic_resist_base as number) || 0,
-    magic_resist_per_level: (monsterRaw.magic_resist_per_level as number) || 0,
-    poison_resist_base: (monsterRaw.poison_resist_base as number) || 0,
-    poison_resist_per_level:
-      (monsterRaw.poison_resist_per_level as number) || 0,
-    fire_resist_base: (monsterRaw.fire_resist_base as number) || 0,
-    fire_resist_per_level: (monsterRaw.fire_resist_per_level as number) || 0,
-    cold_resist_base: (monsterRaw.cold_resist_base as number) || 0,
-    cold_resist_per_level: (monsterRaw.cold_resist_per_level as number) || 0,
-    disease_resist_base: (monsterRaw.disease_resist_base as number) || 0,
-    disease_resist_per_level:
-      (monsterRaw.disease_resist_per_level as number) || 0,
-    block_chance_base: (monsterRaw.block_chance_base as number) || 0,
-    block_chance_per_level: (monsterRaw.block_chance_per_level as number) || 0,
-    critical_chance_base: (monsterRaw.critical_chance_base as number) || 0,
-    critical_chance_per_level:
-      (monsterRaw.critical_chance_per_level as number) || 0,
-    accuracy_base: (monsterRaw.accuracy_base as number) || 0,
-    accuracy_per_level: (monsterRaw.accuracy_per_level as number) || 0,
-    // Mana scaling
-    mana: (monsterRaw.mana as number) || 0,
-    mana_base: (monsterRaw.mana_base as number) || 0,
-    mana_per_level: (monsterRaw.mana_per_level as number) || 0,
-    // Movement and detection
-    speed: (monsterRaw.speed as number) || 0,
-    aggro_range: (monsterRaw.aggro_range as number) || 0,
-    // Source: server-scripts/AvatarEvent.cs:SummonMonsters — the Ancient Altar and the Altar of War give each monster they call a chase limit of 90 yd.
-    follow_distance: onlyFromAvatarAltar
-      ? 90
-      : (monsterRaw.follow_distance as number) || 0,
     chase_limit_scope: chaseLimitScope,
-    gold_min: monsterRaw.gold_min as number | null,
-    gold_max: monsterRaw.gold_max as number | null,
-    probability_drop_gold: (monsterRaw.probability_drop_gold as number) || 0,
-    exp_multiplier: (monsterRaw.exp_multiplier as number) || 1,
-    base_exp: (monsterRaw.base_exp as number) || 0,
+    gold_min: 0,
+    gold_max: 0,
+    gold_chance: { min: 0, max: 0 },
+    base_exp_min: monsterRaw.base_exp_min as number,
+    base_exp_max: monsterRaw.base_exp_max as number,
     does_respawn: Boolean(monsterRaw.does_respawn),
-    death_time: (monsterRaw.death_time as number) || 0,
-    respawn_time: (monsterRaw.respawn_time as number) || 0,
-    respawn_probability: (monsterRaw.respawn_probability as number) ?? 1,
     spawn_time_start: (monsterRaw.spawn_time_start as number) || 0,
     spawn_time_end: (monsterRaw.spawn_time_end as number) || 0,
-    placeholder_monster_id: monsterRaw.placeholder_monster_id as string | null,
-    placeholder_monster_name: monsterRaw.placeholder_monster_name,
-    placeholder_spawn_probability:
-      (monsterRaw.placeholder_spawn_probability as number) || 0,
+    on_death: onDeath,
     see_invisibility: Boolean(monsterRaw.see_invisibility),
     is_immune_debuffs: Boolean(monsterRaw.is_immune_debuffs),
     fear_immune: Boolean(monsterRaw.fear_immune),
-    yell_friends: Boolean(monsterRaw.yell_friends),
     flee_on_low_hp: Boolean(monsterRaw.flee_on_low_hp),
     no_aggro_monster: Boolean(monsterRaw.no_aggro_monster),
     has_aura: Boolean(monsterRaw.has_aura),
@@ -389,13 +324,16 @@ export const load: PageServerLoad = async ({
       !monsterRaw.is_forgotten_altar_event &&
       !monsterRaw.no_aggro_monster,
     aggro_messages: aggroMessages,
-    aggro_message_probability:
-      (monsterRaw.aggro_message_probability as number) || 0,
     lore_boss: monsterRaw.lore_boss as string | null,
-    improve_faction: improveFaction,
-    decrease_faction: decreaseFaction,
   };
-  const goldQuantities = loot.contexts.flatMap((method) =>
+  const goldMethods = loot.contexts.filter((method) =>
+    method.outputs.some((output) => output.resource_kind === "gold"),
+  );
+  if (goldMethods.length)
+    monster.gold_chance = rangeOf(
+      goldMethods.map((method) => Number(method.detail.gold_probability)),
+    );
+  const goldQuantities = goldMethods.flatMap((method) =>
     method.outputs
       .filter((output) => output.resource_kind === "gold")
       .flatMap((output) => {
@@ -407,12 +345,19 @@ export const load: PageServerLoad = async ({
             : [];
       }),
   );
-  monster.gold_min = goldQuantities.length
-    ? Math.min(...goldQuantities.map((quantity) => quantity.min))
-    : 0;
-  monster.gold_max = goldQuantities.length
-    ? Math.max(...goldQuantities.map((quantity) => quantity.max))
-    : 0;
+  if (goldQuantities.length) {
+    monster.gold_min = Math.min(...goldQuantities.map(({ min }) => min));
+    monster.gold_max = Math.max(...goldQuantities.map(({ max }) => max));
+  }
+
+  type CreatureRow = Omit<
+    MonsterCreature,
+    "zone_names" | "spawn_count" | "yell_friends"
+  > & {
+    yell_friends: number;
+    improve_faction: string;
+    decrease_faction: string;
+  };
 
   // Get all spawn locations with source info
   const spawnsRaw = db
@@ -427,75 +372,82 @@ export const load: PageServerLoad = async ({
       JOIN monsters monster ON monster.id = guard.monster_id
       GROUP BY st.id, guard.monster_id
     )
-    SELECT z.id AS zone_id, z.name AS zone_name, ms.level,
-      ms.health, ms.damage, ms.magic_damage, ms.defense, ms.magic_resist,
-      ms.poison_resist, ms.fire_resist, ms.cold_resist, ms.disease_resist,
-      ms.sub_zone_id, zt.name AS sub_zone_name,
+    SELECT mc.*, z.id AS placement_zone_id, z.name AS zone_name, ms.sub_zone_id, zt.name AS sub_zone_name,
       CASE WHEN st.id IS NULL THEN 'regular' ELSE 'summon' END AS spawn_type,
       NULL AS source_monster_id, NULL AS source_monster_name, NULL AS source_spawn_probability,
-      NULL AS source_altar_id, NULL AS source_altar_name, NULL AS source_altar_wave,
+      NULL AS source_altar_id, NULL AS source_altar_name, NULL AS source_altar_type,
+      NULL AS source_altar_wave,
       NULL AS source_altar_activation_item_id, NULL AS source_altar_activation_item_name,
       sg.monster_id AS source_summon_kill_monster_id,
       sg.monster_name AS source_summon_kill_monster_name,
       sg.kill_count AS source_summon_kill_count
-    FROM monster_spawns ms JOIN zones z ON z.id = ms.zone_id
+    FROM monster_creatures mc
+    JOIN monster_spawns ms ON ms.id = mc.spawn_id
+    JOIN zones z ON z.id = ms.zone_id
     LEFT JOIN zone_triggers zt ON zt.id = ms.sub_zone_id
     LEFT JOIN summon_triggers st ON st.summoned_monster_spawn_id = ms.id
     LEFT JOIN summon_guards sg ON sg.id = st.id
-    WHERE ms.monster_id = ?
+    WHERE mc.monster_id = ?
     UNION ALL
-    SELECT DISTINCT z.id, z.name, json_extract(member.value, '$.base_level'),
-      0, 0, 0, 0, 0, 0, 0, 0, 0, a.sub_zone_id, zt.name, 'altar',
-      NULL, NULL, NULL, a.id, a.name, k.wave_number,
+    SELECT mc.*, z.id, z.name, a.sub_zone_id, zt.name, 'altar',
+      NULL, NULL, NULL, a.id, a.name, a.type, k.wave_number,
       a.required_activation_item_id, a.required_activation_item_name,
       NULL, NULL, NULL
-    FROM acquisition_kill_details k JOIN altars a ON a.id = k.altar_id
-    JOIN zones z ON z.id = a.zone_id LEFT JOIN zone_triggers zt ON zt.id = a.sub_zone_id
+    FROM (SELECT DISTINCT altar_id, wave_number, wave_member_index
+          FROM acquisition_kill_details WHERE monster_id = ?) k
+    JOIN altars a ON a.id = k.altar_id
     JOIN json_each(a.waves) wave ON CAST(wave.key AS INTEGER) = k.wave_number
     JOIN json_each(wave.value, '$.monsters') member ON CAST(member.key AS INTEGER) = k.wave_member_index
-    WHERE k.monster_id = ?
+    JOIN monster_creatures mc ON mc.source = 'altar'
+      AND mc.variant_id = json_extract(member.value, '$.variant_id')
+      AND mc.level = json_extract(member.value, '$.base_level')
+    JOIN zones z ON z.id = a.zone_id LEFT JOIN zone_triggers zt ON zt.id = a.sub_zone_id
     UNION ALL
-    SELECT DISTINCT z.id, z.name, target.level,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, parent.sub_zone_id, zt.name, 'placeholder',
-      origin.id, origin.name, origin.placeholder_spawn_probability,
-      NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
-    FROM acquisition_kill_details k
-    JOIN monster_spawns parent ON parent.id = k.parent_monster_spawn_id
-    JOIN monsters origin ON origin.id = parent.monster_id
-    JOIN monsters target ON target.id = k.monster_id
+    SELECT mc.*, z.id, z.name, parent.sub_zone_id, zt.name, 'placeholder',
+      origin.id, origin.name, pv.on_death_probability,
+      NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    FROM monster_creatures mc
+    JOIN monster_variants pv ON pv.on_death_variant_id = mc.variant_id AND pv.on_death_level = mc.level
+    JOIN monster_spawns parent ON parent.variant_id = pv.id
+    JOIN monsters origin ON origin.id = pv.monster_id
     JOIN zones z ON z.id = parent.zone_id LEFT JOIN zone_triggers zt ON zt.id = parent.sub_zone_id
-    WHERE k.monster_id = ? AND k.event_kind = 'placeholder'
+    WHERE mc.monster_id = ? AND mc.source = 'death'
   `,
     )
-    .all(params.id, params.id, params.id) as Array<{
-    zone_id: string;
-    zone_name: string;
-    level: number | null;
-    health: number;
-    damage: number;
-    magic_damage: number;
-    defense: number;
-    magic_resist: number;
-    poison_resist: number;
-    fire_resist: number;
-    cold_resist: number;
-    disease_resist: number;
-    sub_zone_id: string | null;
-    sub_zone_name: string | null;
-    spawn_type: string;
-    source_monster_id: string | null;
-    source_monster_name: string | null;
-    source_spawn_probability: number | null;
-    source_altar_id: string | null;
-    source_altar_name: string | null;
-    source_altar_wave: number | null;
-    source_altar_activation_item_id: string | null;
-    source_altar_activation_item_name: string | null;
-    source_summon_kill_monster_id: string | null;
-    source_summon_kill_monster_name: string | null;
-    source_summon_kill_count: number | null;
-  }>;
+    .all(params.id, params.id, params.id)
+    .map((row) => {
+      const spawn = row as CreatureRow & {
+        placement_zone_id: string;
+        zone_name: string;
+        death_time: number;
+        respawn_time: number;
+        respawn_probability: number;
+        sub_zone_id: string | null;
+        sub_zone_name: string | null;
+        spawn_type: "regular" | "summon" | "altar" | "placeholder";
+        source_monster_id: string | null;
+        source_monster_name: string | null;
+        source_spawn_probability: number | null;
+        source_altar_id: string | null;
+        source_altar_name: string | null;
+        source_altar_type: string | null;
+        source_altar_wave: number | null;
+        source_altar_activation_item_id: string | null;
+        source_altar_activation_item_name: string | null;
+        source_summon_kill_monster_id: string | null;
+        source_summon_kill_monster_name: string | null;
+        source_summon_kill_count: number | null;
+      };
+      return {
+        ...spawn,
+        zone_id: spawn.placement_zone_id,
+        // Source: server-scripts/AvatarEvent.cs:SummonMonsters — the Ancient Altar and the Altar of War give each monster they call a chase limit of 90 yd.
+        follow_distance:
+          spawn.source_altar_type === "avatar" ? 90 : spawn.follow_distance,
+      };
+    });
 
+  // Group spawns by type
   // Group spawns by type
   const spawns: MonsterSpawnData = {
     regular: [],
@@ -516,127 +468,20 @@ export const load: PageServerLoad = async ({
   // Placeholder spawns - take first one (usually only one)
   let placeholderInfo: PlaceholderSpawnInfo | null = null;
 
-  const spawnCombatStatsByKey = new Map<
-    string,
-    MonsterSpawnCombatStats & { zoneNameSet: Set<string> }
-  >();
-  function addSpawnCombatStats(
-    stats: MonsterSpawnCombatStats,
-    zoneName: string,
-  ): void {
-    const key = `${stats.level}|${stats.health}|${stats.damage}|${stats.magic_damage}|${stats.defense}|${stats.magic_resist}|${stats.poison_resist}|${stats.fire_resist}|${stats.cold_resist}|${stats.disease_resist}`;
-    const existing = spawnCombatStatsByKey.get(key);
-    if (existing) {
-      existing.spawn_count += stats.spawn_count;
-      existing.zoneNameSet.add(zoneName);
-      return;
-    }
-
-    spawnCombatStatsByKey.set(key, {
-      ...stats,
-      zone_names: [zoneName],
-      zoneNameSet: new Set([zoneName]),
-    });
-  }
-
-  function hasExportedSpawnCombatStats(
-    spawn: (typeof spawnsRaw)[number],
-  ): boolean {
-    return (
-      spawn.health > 0 ||
-      spawn.damage !== 0 ||
-      spawn.magic_damage !== 0 ||
-      spawn.defense !== 0 ||
-      spawn.magic_resist !== 0 ||
-      spawn.poison_resist !== 0 ||
-      spawn.fire_resist !== 0 ||
-      spawn.cold_resist !== 0 ||
-      spawn.disease_resist !== 0
-    );
+  function countValue(values: SharedSpawnValue[], value: number): void {
+    const shared = values.find((entry) => entry.value === value);
+    if (shared) shared.spawn_count++;
+    else values.push({ value, spawn_count: 1 });
   }
 
   for (const spawn of spawnsRaw) {
-    const spawnLevel = spawn.level || monster.level;
-    const useExportedSpawnStats = hasExportedSpawnCombatStats(spawn);
-    addSpawnCombatStats(
-      {
-        level: spawnLevel,
-        zone_names: [],
-        spawn_count: 1,
-        health:
-          useExportedSpawnStats && spawn.health > 0
-            ? spawn.health
-            : statAtLevel(
-                monster.health_base,
-                monster.health_per_level,
-                spawnLevel,
-              ),
-        damage: useExportedSpawnStats
-          ? spawn.damage
-          : statAtLevel(
-              monster.damage_base,
-              monster.damage_per_level,
-              spawnLevel,
-            ),
-        magic_damage: useExportedSpawnStats
-          ? spawn.magic_damage
-          : statAtLevel(
-              monster.magic_damage_base,
-              monster.magic_damage_per_level,
-              spawnLevel,
-            ),
-        defense: useExportedSpawnStats
-          ? spawn.defense
-          : statAtLevel(
-              monster.defense_base,
-              monster.defense_per_level,
-              spawnLevel,
-            ),
-        magic_resist: useExportedSpawnStats
-          ? spawn.magic_resist
-          : statAtLevel(
-              monster.magic_resist_base,
-              monster.magic_resist_per_level,
-              spawnLevel,
-            ),
-        poison_resist: useExportedSpawnStats
-          ? spawn.poison_resist
-          : statAtLevel(
-              monster.poison_resist_base,
-              monster.poison_resist_per_level,
-              spawnLevel,
-            ),
-        fire_resist: useExportedSpawnStats
-          ? spawn.fire_resist
-          : statAtLevel(
-              monster.fire_resist_base,
-              monster.fire_resist_per_level,
-              spawnLevel,
-            ),
-        cold_resist: useExportedSpawnStats
-          ? spawn.cold_resist
-          : statAtLevel(
-              monster.cold_resist_base,
-              monster.cold_resist_per_level,
-              spawnLevel,
-            ),
-        disease_resist: useExportedSpawnStats
-          ? spawn.disease_resist
-          : statAtLevel(
-              monster.disease_resist_base,
-              monster.disease_resist_per_level,
-              spawnLevel,
-            ),
-      },
-      spawn.zone_name,
-    );
-
     if (spawn.spawn_type === "regular") {
-      // Use level from spawn, fallback to monster's canonical level
-      const level = spawn.level || monster.level;
+      const { level } = spawn;
       const existing = regularByZone.get(spawn.zone_id);
       if (existing) {
         existing.spawn_count++;
+        countValue(existing.respawn_times, spawn.respawn_time);
+        countValue(existing.respawn_chances, spawn.respawn_probability);
         existing.level_min = Math.min(existing.level_min, level);
         existing.level_max = Math.max(existing.level_max, level);
         existing.sub_zone_ids.add(spawn.sub_zone_id);
@@ -650,6 +495,10 @@ export const load: PageServerLoad = async ({
           level_min: level,
           level_max: level,
           spawn_count: 1,
+          respawn_times: [{ value: spawn.respawn_time, spawn_count: 1 }],
+          respawn_chances: [
+            { value: spawn.respawn_probability, spawn_count: 1 },
+          ],
           spawn_type: "regular",
           sub_zone_ids: new Set([spawn.sub_zone_id]),
           sub_zone_name: spawn.sub_zone_name,
@@ -666,6 +515,9 @@ export const load: PageServerLoad = async ({
           zone_name: spawn.zone_name,
           sub_zone_id: spawn.sub_zone_id,
           sub_zone_name: spawn.sub_zone_name,
+          level: spawn.level,
+          respawn_time: spawn.respawn_time,
+          respawn_probability: spawn.respawn_probability,
           kill_monster_id: spawn.source_summon_kill_monster_id,
           kill_monster_name: spawn.source_summon_kill_monster_name || "",
           kill_count: spawn.source_summon_kill_count || 0,
@@ -746,6 +598,8 @@ export const load: PageServerLoad = async ({
       const { sub_zone_ids, ...rest } = spawn;
       return {
         ...rest,
+        respawn_times: rest.respawn_times.sort((a, b) => a.value - b.value),
+        respawn_chances: rest.respawn_chances.sort((a, b) => a.value - b.value),
         sub_zone_name: showSubZone ? spawn.sub_zone_name : null,
       };
     });
@@ -760,23 +614,15 @@ export const load: PageServerLoad = async ({
     altar.waves.sort((a, b) => a - b);
   }
   spawns.placeholder = placeholderInfo;
-  const templateHasDrops = (loot.definitionPool?.entries.length ?? 0) > 0;
   const altarPlacements = db
     .prepare(
       `
-    SELECT a.type,
-      CAST(w.key AS INTEGER) = json_array_length(a.waves) - 1 AS is_final,
-      a.reward_common_id IS NOT NULL AND a.reward_magic_id IS NOT NULL
-        AND a.reward_epic_id IS NOT NULL AND a.reward_legendary_id IS NOT NULL AS has_rewards
+    SELECT CAST(w.key AS INTEGER) = json_array_length(a.waves) - 1 AS is_final
     FROM altars a, json_each(a.waves) w, json_each(w.value, '$.monsters') wm
     WHERE json_extract(wm.value, '$.monster_id') = ?
   `,
     )
-    .all(params.id) as Array<{
-    type: string;
-    is_final: number;
-    has_rewards: number;
-  }>;
+    .all(params.id) as Array<{ is_final: number }>;
   const combatSummoners = db
     .prepare(
       `
@@ -795,49 +641,59 @@ export const load: PageServerLoad = async ({
     spawns.regular.length > 0 ||
     spawns.summon.length > 0 ||
     spawns.placeholder !== null;
-  const hasOtherSpawns = hasOtherLootSpawns || combatSummoners.length > 0;
-  const altarContext: MonsterDetailData["altarContext"] = {
-    only_altar_spawns: altarPlacements.length > 0 && !hasOtherSpawns,
-    only_nonfinal_waves:
-      altarPlacements.length > 0 &&
-      !hasOtherLootSpawns &&
-      altarPlacements.every((p) => !p.is_final),
-    // Source: server-scripts/SummonSkillMonsters.cs:Apply — combat summons also have no loot.
-    only_lootless_spawns:
-      !hasOtherLootSpawns &&
-      (altarPlacements.length > 0 || combatSummoners.length > 0) &&
-      altarPlacements.every((p) => !p.is_final),
-    only_avatar_altars:
-      altarPlacements.length > 0 &&
-      !hasOtherSpawns &&
-      altarPlacements.every((p) => p.type === "avatar"),
-    has_nonfinal_waves: altarPlacements.some((p) => !p.is_final),
-    has_avatar_altars: altarPlacements.some((p) => p.type === "avatar"),
-    has_scaled_final_gold:
-      monster.is_elite &&
-      templateHasDrops &&
-      altarPlacements.some(
-        (p) => p.type === "forgotten" && p.is_final && p.has_rewards,
-      ),
-  };
-  if (altarContext.only_lootless_spawns) {
+  // Source: server-scripts/SummonSkillMonsters.cs:Apply — combat summons also have no loot.
+  const onlyLootlessSpawns =
+    !hasOtherLootSpawns &&
+    (altarPlacements.length > 0 || combatSummoners.length > 0) &&
+    altarPlacements.every((p) => !p.is_final);
+  if (onlyLootlessSpawns) {
     drops.splice(0, drops.length);
     monster.gold_min = 0;
     monster.gold_max = 0;
-    monster.probability_drop_gold = 0;
+    monster.gold_chance = { min: 0, max: 0 };
   }
 
-  const spawnCombatStats = Array.from(spawnCombatStatsByKey.values())
-    .map(({ zoneNameSet, ...stats }) => ({
-      ...stats,
-      zone_names: Array.from(zoneNameSet).sort((a, b) => a.localeCompare(b)),
-    }))
-    .sort(
-      (a, b) =>
-        a.level - b.level ||
-        a.zone_names[0].localeCompare(b.zone_names[0]) ||
-        b.spawn_count - a.spawn_count,
-    );
+  // Only skills and bosses spawn a monster that has no rows above.
+  const creatureRows: Array<CreatureRow & { zone_name?: string }> =
+    spawnsRaw.length > 0
+      ? spawnsRaw
+      : (db
+          .prepare("SELECT * FROM monster_encounters WHERE monster_id = ?")
+          .all(params.id) as CreatureRow[]);
+  const creaturesByValues = new Map<string, MonsterCreature>();
+  for (const row of creatureRows) {
+    const values = {
+      level: row.level,
+      ...(Object.fromEntries(
+        CREATURE_STATS.map((stat) => [stat, row[stat]]),
+      ) as Record<(typeof CREATURE_STATS)[number], number>),
+      accuracy: row.accuracy,
+      critical_chance: row.critical_chance,
+      block_chance: row.block_chance,
+      health_regen_base: row.health_regen_base,
+      follow_distance: row.follow_distance,
+      yell_friends: Boolean(row.yell_friends),
+    };
+    const key = JSON.stringify(values);
+    const creature = creaturesByValues.get(key) ?? {
+      ...values,
+      zone_names: [],
+      spawn_count: 0,
+    };
+    creature.spawn_count++;
+    if (row.zone_name && !creature.zone_names.includes(row.zone_name))
+      creature.zone_names.push(row.zone_name);
+    creaturesByValues.set(key, creature);
+  }
+  const creatures = [...creaturesByValues.values()];
+  for (const { zone_names } of creatures)
+    zone_names.sort((a, b) => a.localeCompare(b));
+  creatures.sort(
+    (a, b) =>
+      a.level - b.level ||
+      (a.zone_names[0] ?? "").localeCompare(b.zone_names[0] ?? "") ||
+      b.spawn_count - a.spawn_count,
+  );
 
   const quests = db
     .prepare(
@@ -913,6 +769,13 @@ export const load: PageServerLoad = async ({
       .get(params.id) as EntityVisualAsset | undefined) ?? null;
 
   // Generate meta description
+  const regularSpawns = spawnsRaw.filter(
+    (spawn) => spawn.spawn_type === "regular",
+  );
+  // Source: server-scripts/Monster.cs:OnDeath — the respawn deadline follows corpse time plus the respawn timer.
+  const returnTimes = regularSpawns.map(
+    (spawn) => spawn.death_time + spawn.respawn_time,
+  );
   const zoneNames = spawns.regular.map((s) => s.zone_name);
   const altarSpawn =
     spawns.altar.length > 0
@@ -938,17 +801,16 @@ export const load: PageServerLoad = async ({
       is_fabled: monster.is_fabled,
       is_hunt: monster.is_hunt,
       type_name: monster.type_name,
-      health:
-        spawnCombatStats.length === 1 ? spawnCombatStats[0].health : undefined,
+      health: creatures.every(({ health }) => health === creatures[0].health)
+        ? creatures[0].health
+        : undefined,
       does_respawn:
         spawns.regular.length > 0 ? monster.does_respawn : undefined,
-      death_time: monster.death_time,
-      respawn_time:
-        spawns.regular.length > 0 &&
-        monster.does_respawn &&
-        monster.respawn_probability === 1 &&
+      return_time:
+        regularSpawns.length > 0 &&
+        regularSpawns.every((spawn) => spawn.respawn_probability === 1) &&
         monster.spawn_time_start === monster.spawn_time_end
-          ? monster.respawn_time
+          ? rangeOf(returnTimes)
           : undefined,
       drop_summary: topMetadataDrop
         ? `Drops ${topMetadataDrop.item_name}${topMetadataDrop.per_kill_chance != null ? ` (${formatPercent(topMetadataDrop.per_kill_chance, { decimals: 2 })} per kill)` : ""}${metadataItemCount > 1 ? ` and ${formatNumber(metadataItemCount - 1)} other items` : ""}.`
@@ -1009,9 +871,20 @@ export const load: PageServerLoad = async ({
       ).values(),
     ].sort((a, b) => a.name.localeCompare(b.name)),
     combatSummoners,
-    altarContext,
+    hasLootlessWaves: altarPlacements.some((p) => !p.is_final),
     spawns,
-    spawnCombatStats,
+    creatures,
+    placedCount: placements.total,
+    reputation: monsterKillReputation({
+      is_boss: monster.is_boss,
+      is_elite: monster.is_elite,
+      creatures: creatureRows.map((row) => ({
+        level: row.level,
+        health: row.health,
+        improve_faction: JSON.parse(row.improve_faction) as string[],
+        decrease_faction: JSON.parse(row.decrease_faction) as string[],
+      })),
+    }),
     quests,
     itemLinks: getItemLinkData(db, [
       ...quests.flatMap((quest) =>

@@ -270,6 +270,61 @@ class GatherItemsLoaderTests(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_a_shared_value_that_differs_between_plants_is_refused(self):
+        def plant(identity, **fields):
+            return {
+                "id": identity,
+                "name": "Lily",
+                "resource_id": "lily",
+                "zone_id": "forest",
+                "position": {"x": 1, "y": 1, "z": 0},
+                "is_plant": True,
+                "item_reward_amount": 2,
+                **fields,
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conn = create_database(root / "test.db", SCHEMA_PATH)
+            self.addCleanup(conn.close)
+            conn.execute(
+                "INSERT INTO zones (id, zone_id, name) VALUES ('forest', 1, 'F')"
+            )
+            # The amount may differ between plants. The prefab is ignored because the plant has spawns.
+            rows = [
+                plant("one"),
+                plant("two", item_reward_amount=4),
+                plant(
+                    "template",
+                    is_template=True,
+                    zone_id=None,
+                    position=None,
+                    respawn_time=9,
+                ),
+            ]
+            (root / "gather_items.json").write_text(json.dumps(rows))
+            load_gather_items(conn, root)
+            self.assertEqual(
+                conn.execute(
+                    "SELECT id, respawn_time FROM gathering_resources"
+                ).fetchall(),
+                [("lily", 0)],
+            )
+
+            for table in (
+                "_acquisition_input_gathering",
+                "gathering_resource_spawns",
+                "gathering_resources",
+            ):
+                conn.execute(f"DELETE FROM {table}")
+            rows.append(plant("three", respawn_time=60, description="Rare"))
+            (root / "gather_items.json").write_text(json.dumps(rows))
+            with self.assertRaisesRegex(
+                ValueError,
+                "lily.respawn_time: 0.0 at one, 60.0 at three\nlily.description",
+            ):
+                load_gather_items(conn, root)
+
 
 if __name__ == "__main__":
     unittest.main()

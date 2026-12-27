@@ -19,6 +19,7 @@ import {
 } from "#lib/utils/format.ts";
 
 import { detailTitle } from "#lib/seo/title.ts";
+import type { ValueRange } from "#lib/types/respawn.ts";
 import { QUALITY_NAMES } from "#lib/constants/quality.ts";
 import {
   ALL_CLASS_IDS,
@@ -857,8 +858,8 @@ interface MonsterDescriptionInput {
   level_min: number;
   level_max: number;
   health?: number;
-  respawn_time?: number;
-  death_time?: number;
+  /** Seconds from death to respawn, as a range if spawns differ. */
+  return_time?: ValueRange;
   does_respawn?: boolean;
   /** Shared, probability-correct drop summary from the loaded page. */
   drop_summary?: string | null;
@@ -924,14 +925,15 @@ export function monsterDescription(
         : ` Summoned by ${triggered.monster_name}${location}.`;
   }
 
-  // Source: server-scripts/Monster.cs:OnDeath — the respawn deadline follows corpse time plus the respawn timer.
   const respawn =
     monster.does_respawn === false
       ? " Does not respawn."
-      : monster.does_respawn === true &&
-          monster.respawn_time != null &&
-          monster.death_time != null
-        ? ` Ready to respawn ${formatDuration(monster.death_time + monster.respawn_time)} after death.`
+      : monster.does_respawn === true && monster.return_time
+        ? ` Ready to respawn ${
+            monster.return_time.min === monster.return_time.max
+              ? formatDuration(monster.return_time.min)
+              : `${formatDuration(monster.return_time.min)} to ${formatDuration(monster.return_time.max)}`
+          } after death.`
         : "";
   // Source: server-scripts/Monster.cs:UpdateServer_DEAD — Halloween monsters only spawn while Halloween runs.
   if (monster.season)
@@ -1849,6 +1851,8 @@ export interface PetDescriptionInput {
 function petRolePhrase(input: PetDescriptionInput): string {
   if (input.kind === "Mercenary" && input.type_monster === "Bard")
     return "Plays songs that buff nearby allies.";
+  if (input.kind === "Mercenary" && input.type_monster === "Paladin")
+    return "Keeps an aura active for nearby allies.";
   if (input.has_heals && input.has_buffs) return "Provides heals and buffs.";
   if (input.has_heals) return "Provides heals.";
   if (input.has_buffs) return "Provides buffs.";

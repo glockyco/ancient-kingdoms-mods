@@ -1,3 +1,4 @@
+import { rangeOf } from "#lib/utils/respawn.ts";
 import { vendorStanding } from "#lib/utils/vendor-standing.ts";
 import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import type Database from "better-sqlite3";
@@ -11,6 +12,7 @@ import {
   projectItemSources,
   projectItemSeasons,
   projectMethodSeasons,
+  spawnVariant,
 } from "#lib/acquisition/projections.ts";
 import {
   BASELINE_ASSUMPTIONS,
@@ -185,7 +187,6 @@ function monsterRow(
     item_id: itemId,
     monster_id: monster.id,
     monster_name: str(monster, "name"),
-    monster_level: num(monster, "level"),
     monster_level_min: num(monster, "level_min"),
     monster_level_max: num(monster, "level_max"),
     is_boss: Boolean(detail.is_boss),
@@ -208,10 +209,16 @@ function monsterRow(
     row.spawnIds = method.providers.flatMap(({ ref }) =>
       ref.kind === "monster_spawns" ? [String(ref.id)] : [],
     );
-    if (monster.does_respawn && num(monster, "respawn_time") > 0) {
+    const variants = row.spawnIds.map((id) => spawnVariant(model, id));
+    const seconds = rangeOf(
+      variants.map((variant) => Number(variant.respawn_time)),
+    );
+    if (monster.does_respawn && seconds.max > 0) {
       row.schedule = {
-        seconds: num(monster, "respawn_time"),
-        chance: num(monster, "respawn_probability", 1),
+        seconds,
+        chance: rangeOf(
+          variants.map((variant) => Number(variant.respawn_probability)),
+        ),
         start: num(monster, "spawn_time_start"),
         end: num(monster, "spawn_time_end"),
       };

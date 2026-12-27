@@ -156,6 +156,7 @@ export async function getSeasonalEvents(db: Database.Database) {
   const completers = await byIds<{
     quest_id: string;
     npc_id: string;
+    npc_spawn_id: string;
     role: string;
   }>("npc_quest_memberships", "quest_id", questIds);
   const turnInSpawns = await byIds<{
@@ -164,8 +165,8 @@ export async function getSeasonalEvents(db: Database.Database) {
     zone_id: string;
   }>(
     "npc_spawns",
-    "npc_id",
-    completers.map((n) => n.npc_id),
+    "id",
+    completers.map((n) => n.npc_spawn_id),
   );
   const zones = await select<{ id: string; name: string }>(
     "SELECT id, name FROM zones ORDER BY id",

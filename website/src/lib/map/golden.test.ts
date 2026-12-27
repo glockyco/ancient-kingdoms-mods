@@ -236,6 +236,7 @@ describe("map golden invariants", () => {
     position: [1, 2],
     zoneId: "zone",
     zoneName: "Zone",
+    spawnId: null,
     roleBitmask: 1,
     isNotable,
     renewalDungeonName: null,

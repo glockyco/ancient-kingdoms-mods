@@ -5,6 +5,7 @@ import type { PageServerLoad, EntryGenerator } from "./$types";
 import type {
   NpcDetailPageData,
   NpcInfo,
+  NpcMessages,
   NpcRoles,
   NpcQuestOffered,
   NpcItemSold,
@@ -32,6 +33,34 @@ export const entries: EntryGenerator = () => {
 
   return npcs.map((npc) => ({ id: npc.id }));
 };
+
+interface PlacementRow {
+  zone_name: string | null;
+  health_base: number;
+  health_per_level: number;
+  improve_faction: string;
+  decrease_faction: string;
+  welcome_messages: string;
+  shout_messages: string;
+  has_quests: number;
+}
+
+/** Group spawns with the same values and collect their zones. */
+function groupByValues<T extends object>(
+  rows: readonly PlacementRow[],
+  pick: (row: PlacementRow) => T,
+): Array<T & { zone_names: string[] }> {
+  const groups = new Map<string, T & { zone_names: string[] }>();
+  for (const row of rows) {
+    const values = pick(row);
+    const key = JSON.stringify(values);
+    const group = groups.get(key) ?? { ...values, zone_names: [] };
+    if (row.zone_name && !group.zone_names.includes(row.zone_name))
+      group.zone_names.push(row.zone_name);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
 
 const defaultRoles: NpcRoles = {
   is_merchant: false,
@@ -80,9 +109,10 @@ export const load: PageServerLoad = async ({
   const questMemberships = db
     .prepare(
       `
-    SELECT q.*, m.role, m.ordinal FROM npc_quest_memberships m
+    SELECT q.*, m.role, MIN(m.ordinal) AS ordinal FROM npc_quest_memberships m
     JOIN quests q ON q.id = m.quest_id WHERE m.npc_id = ?
-    ORDER BY m.role, m.ordinal
+    GROUP BY m.role, q.id
+    ORDER BY m.role, ordinal
   `,
     )
     .all(params.id) as Array<NpcQuestOffered & { role: string }>;
@@ -198,24 +228,8 @@ export const load: PageServerLoad = async ({
     }))
     .filter((group) => group.items.length > 0);
 
-  const welcomeMessages: string[] = npcRaw.welcome_messages
-    ? JSON.parse(npcRaw.welcome_messages as string)
-    : [];
-
-  const shoutMessages: string[] = npcRaw.shout_messages
-    ? JSON.parse(npcRaw.shout_messages as string)
-    : [];
-
   const aggroMessages: string[] = npcRaw.aggro_messages
     ? JSON.parse(npcRaw.aggro_messages as string)
-    : [];
-
-  const improveFaction: string[] = npcRaw.improve_faction
-    ? JSON.parse(npcRaw.improve_faction as string)
-    : [];
-
-  const decreaseFaction: string[] = npcRaw.decrease_faction
-    ? JSON.parse(npcRaw.decrease_faction as string)
     : [];
 
   // Get spawn locations
@@ -292,7 +306,6 @@ export const load: PageServerLoad = async ({
 
     // Base stats
     level: (npcRaw.level as number) || 1,
-    health: (npcRaw.health as number) || 0,
     mana: (npcRaw.mana as number) || 0,
 
     // Combat stats
@@ -309,8 +322,6 @@ export const load: PageServerLoad = async ({
     accuracy: (npcRaw.accuracy as number) || 0,
 
     // Stat scaling
-    health_base: (npcRaw.health_base as number) || 0,
-    health_per_level: (npcRaw.health_per_level as number) || 0,
     mana_base: (npcRaw.mana_base as number) || 0,
     mana_per_level: (npcRaw.mana_per_level as number) || 0,
     damage_base: (npcRaw.damage_base as number) || 0,
@@ -357,16 +368,71 @@ export const load: PageServerLoad = async ({
     probability_drop_gold: (npcRaw.probability_drop_gold as number) || 0,
 
     // Messages
-    welcome_messages: welcomeMessages,
-    shout_messages: shoutMessages,
     aggro_messages: aggroMessages,
     aggro_message_probability:
       (npcRaw.aggro_message_probability as number) || 0,
-
-    // Faction changes (when killed)
-    improve_faction: improveFaction,
-    decrease_faction: decreaseFaction,
   };
+
+  // An NPC without a spawn has these values in the npcs table.
+  const placed = db
+    .prepare(
+      `SELECT z.name AS zone_name, s.health_base, s.health_per_level,
+         s.improve_faction, s.decrease_faction, s.welcome_messages, s.shout_messages,
+         EXISTS (SELECT 1 FROM npc_quest_memberships q WHERE q.npc_spawn_id = s.id) AS has_quests
+       FROM npc_spawns s JOIN zones z ON z.id = s.zone_id
+       WHERE s.npc_id = ? ORDER BY z.name, s.id`,
+    )
+    .all(params.id) as PlacementRow[];
+  const placementRows = placed.length
+    ? placed
+    : [{ ...(npcRaw as unknown as PlacementRow), zone_name: null }];
+  const placements = groupByValues(
+    placementRows,
+    ({ health_base, health_per_level }) => ({ health_base, health_per_level }),
+  );
+  const reputation = (["improve_faction", "decrease_faction"] as const).flatMap(
+    (list) => {
+      const groups = groupByValues(placementRows, (row) => ({
+        factions: JSON.parse(row[list]) as string[],
+      }));
+      return groups.flatMap(({ zone_names, factions }) =>
+        npcKillReputation({
+          ...npc,
+          improve_faction: [],
+          decrease_faction: [],
+          [list]: factions,
+        }).map((effect) =>
+          groups.length > 1 ? { ...effect, zones: zone_names } : effect,
+        ),
+      );
+    },
+  );
+  const messageGroups = groupByValues(
+    placementRows,
+    ({ welcome_messages, shout_messages }) => ({
+      welcome_messages: JSON.parse(welcome_messages) as string[],
+      shout_messages: JSON.parse(shout_messages) as string[],
+    }),
+  );
+  const messages: NpcMessages[] = messageGroups
+    .map(({ zone_names, ...texts }) => ({
+      ...texts,
+      zones: messageGroups.length > 1 ? zone_names : null,
+    }))
+    .filter(
+      (group) =>
+        group.welcome_messages.length > 0 || group.shout_messages.length > 0,
+    );
+  const questZones =
+    questMemberships.length > 0 && placed.some((row) => !row.has_quests)
+      ? [
+          ...new Set(
+            placed.flatMap((row) =>
+              row.has_quests && row.zone_name ? [row.zone_name] : [],
+            ),
+          ),
+        ]
+      : null;
 
   const visualAsset =
     (db
@@ -459,10 +525,10 @@ export const load: PageServerLoad = async ({
       questCount: questsOffered.length + redactedQuests.offer,
       level: npc.level,
       sub_zone_name: spawns.length === 1 ? spawns[0].sub_zone_name : null,
-      kill_reputation_summary: npcKillReputation(npc)
+      kill_reputation_summary: reputation
         .map(
           (effect) =>
-            `Killing this NPC ${effect.direction === "improve" ? "grants" : "costs"} ${formatNumber(effect.amount_min)} reputation with ${effect.factions.join(" and ")}.`,
+            `Killing this NPC${effect.zones ? ` in ${effect.zones.join(" and ")}` : ""} ${effect.direction === "improve" ? "grants" : "costs"} ${formatNumber(effect.amount_min)} reputation with ${effect.factions.join(" and ")}.`,
         )
         .join(" "),
       roams: rolled !== null && spawns.length === 0,
@@ -472,6 +538,10 @@ export const load: PageServerLoad = async ({
 
   return {
     npc,
+    placements,
+    reputation,
+    messages,
+    questZones,
     factionIds: getFactionIdsByName(),
     description,
     questsOffered,

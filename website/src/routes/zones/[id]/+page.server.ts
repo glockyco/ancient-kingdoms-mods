@@ -91,48 +91,53 @@ export const load: PageServerLoad = async ({
     .prepare(
       `
     WITH zone_spawns AS (
-      SELECT ms.monster_id, ms.level, ms.position_x, ms.position_y,
+      SELECT mc.monster_id, mc.level, mc.health, NULL AS event_health, mc.gold_min, mc.gold_max,
+        mc.respawn_time, mc.respawn_probability, ms.position_x, ms.position_y,
         'spawn:' || ms.id AS spawn_key,
         CASE WHEN st.id IS NOT NULL THEN 'summon' END AS special_spawn_type
-      FROM monster_spawns ms
+      FROM monster_creatures mc
+      JOIN monster_spawns ms ON ms.id = mc.spawn_id
       LEFT JOIN summon_triggers st ON st.summoned_monster_spawn_id = ms.id
-      WHERE ms.zone_id = ?
+      WHERE mc.zone_id = ?
       UNION ALL
-      SELECT k.monster_id, json_extract(member.value, '$.base_level'),
-        a.position_x, a.position_y, 'altar:' || a.id, 'altar'
-      FROM acquisition_kill_details k
-      JOIN altars a ON a.id = k.altar_id
-      JOIN json_each(a.waves) wave ON CAST(wave.key AS INTEGER) = k.wave_number
+      -- Source: server-scripts/Monster.cs:OnDeath; server-scripts/DefaultEvent.cs:ResetEvent — a monster spawned by another's death has respawn turned off, and an altar removes its monsters when the event ends.
+      SELECT event.monster_id, event.level, NULL, event.health, event.gold_min, event.gold_max,
+        NULL, NULL, a.position_x, a.position_y, 'altar:' || a.id, 'altar'
+      FROM altars a
+      JOIN json_each(a.waves) wave
       JOIN json_each(wave.value, '$.monsters') member
-        ON CAST(member.key AS INTEGER) = k.wave_member_index
+      JOIN monster_creatures event ON event.source = 'altar'
+        AND event.variant_id = json_extract(member.value, '$.variant_id')
+        AND event.level = json_extract(member.value, '$.base_level')
       WHERE a.zone_id = ?
       UNION ALL
-      SELECT k.monster_id, target.level,
-        parent.position_x, parent.position_y,
+      SELECT child.monster_id, child.level, NULL, child.health, child.gold_min, child.gold_max,
+        NULL, NULL, parent.position_x, parent.position_y,
         'placeholder:' || parent.id, 'placeholder'
-      FROM acquisition_kill_details k
-      JOIN monster_spawns parent ON parent.id = k.parent_monster_spawn_id
-      JOIN monsters target ON target.id = k.monster_id
-      WHERE k.event_kind = 'placeholder' AND parent.zone_id = ?
+      FROM monster_spawns parent
+      JOIN monster_variants origin ON origin.id = parent.variant_id
+      JOIN monster_creatures child ON child.source = 'death'
+        AND child.variant_id = origin.on_death_variant_id AND child.level = origin.on_death_level
+      WHERE parent.zone_id = ?
     )
     SELECT
       m.id,
       m.name,
       m.season,
       va.public_path AS visual_public_path,
-      m.level,
-      m.health,
-      m.health_base,
-      m.health_per_level,
+      -- An altar raises the Health of its monsters with the number of players, so its base
+      -- value is used only if the zone has no other spawn of the monster.
+      COALESCE(MIN(ms.health), MIN(ms.event_health)) AS health_min,
+      COALESCE(MAX(ms.health), MAX(ms.event_health)) AS health_max,
       m.is_boss,
       m.is_elite,
       m.type_name,
-      m.gold_min,
-      m.gold_max,
-      m.does_respawn,
-      m.death_time,
-      m.respawn_time,
-      m.respawn_probability,
+      COALESCE(MIN(CASE WHEN ms.gold_max > 0 THEN ms.gold_min END), 0) AS gold_min,
+      MAX(ms.gold_max) AS gold_max,
+      CASE WHEN m.does_respawn THEN MIN(ms.respawn_time) END AS respawn_time_min,
+      CASE WHEN m.does_respawn THEN MAX(ms.respawn_time) END AS respawn_time_max,
+      CASE WHEN m.does_respawn THEN MIN(ms.respawn_probability) END AS respawn_probability_min,
+      CASE WHEN m.does_respawn THEN MAX(ms.respawn_probability) END AS respawn_probability_max,
       m.spawn_time_start,
       m.spawn_time_end,
       MIN(ms.level) as level_min,
@@ -144,8 +149,7 @@ export const load: PageServerLoad = async ({
         WHEN MAX(ms.special_spawn_type = 'altar') THEN 'altar'
         WHEN MAX(ms.special_spawn_type = 'placeholder') THEN 'placeholder'
         ELSE NULL
-      END as special_spawn_type,
-      MAX(ms.spawn_key LIKE 'spawn:%') AS is_placed
+      END as special_spawn_type
     FROM monsters m
     LEFT JOIN visual_assets va
       ON va.domain = 'monster'
@@ -153,7 +157,7 @@ export const load: PageServerLoad = async ({
      AND va.kind = 'primary'
     JOIN zone_spawns ms ON ms.monster_id = m.id
     GROUP BY m.id
-    ORDER BY m.level DESC, m.name
+    ORDER BY level_max DESC, m.name
   `,
     )
     .all(params.id, params.id, params.id)
@@ -163,42 +167,35 @@ export const load: PageServerLoad = async ({
         name: string;
         season: Season | null;
         visual_public_path: string | null;
-        level: number;
-        health: number;
-        health_base: number;
-        health_per_level: number;
+        health_min: number;
+        health_max: number;
         is_boss: boolean;
         is_elite: boolean;
         type_name: string | null;
         gold_min: number | null;
         gold_max: number | null;
-        does_respawn: boolean;
-        death_time: number;
-        respawn_time: number;
-        respawn_probability: number;
+        respawn_time_min: number | null;
+        respawn_time_max: number | null;
+        respawn_probability_min: number | null;
+        respawn_probability_max: number | null;
         spawn_time_start: number;
         spawn_time_end: number;
-        level_min: number | null;
-        level_max: number | null;
+        level_min: number;
+        level_max: number;
         spawn_count: number;
         hasMap: number;
         special_spawn_type: string | null;
-        is_placed: number;
       };
-      // Use spawn level range if available, otherwise canonical level
-      const levelMin = m.level_min ?? m.level;
-      const levelMax = m.level_max ?? m.level;
       return {
         id: m.id,
         name: m.name,
         season: m.season,
         visual_public_path: m.visual_public_path,
-        level: levelMin,
-        level_min: levelMin,
-        level_max: levelMax,
-        health: m.health,
-        health_base: m.health_base,
-        health_per_level: m.health_per_level,
+        level: m.level_min,
+        level_min: m.level_min,
+        level_max: m.level_max,
+        health_min: m.health_min,
+        health_max: m.health_max,
         is_boss: m.is_boss,
         is_elite: m.is_elite,
         type_name: m.type_name,
@@ -206,11 +203,10 @@ export const load: PageServerLoad = async ({
         gold_max: m.gold_max,
         spawn_count: m.spawn_count,
         hasMap: Boolean(m.hasMap),
-        // Source: server-scripts/Monster.cs:OnDeath; server-scripts/DefaultEvent.cs:ResetEvent — a monster spawned by another's death has respawn turned off, and an altar removes its monsters when the event ends.
-        no_respawn: !m.does_respawn || !m.is_placed,
-        death_time: m.death_time,
-        respawn_time: m.respawn_time,
-        respawn_probability: m.respawn_probability,
+        respawn_time_min: m.respawn_time_min,
+        respawn_time_max: m.respawn_time_max,
+        respawn_probability_min: m.respawn_probability_min,
+        respawn_probability_max: m.respawn_probability_max,
         spawn_time_start: m.spawn_time_start,
         spawn_time_end: m.spawn_time_end,
         special_spawn_type: m.special_spawn_type,
@@ -517,7 +513,7 @@ export const load: PageServerLoad = async ({
         `SELECT DISTINCT q.id,q.name,COALESCE(q.display_type,q.quest_type) AS quest_type,q.level_recommended,q.veteran_level_recommended,m.npc_id,q.level_required,
  EXISTS(SELECT 1 FROM quest_predecessors p WHERE p.quest_id=q.id) AS hasPrevious,
  (SELECT json_group_array(c.name ORDER BY cr.ordinal) FROM quest_class_requirements cr JOIN classes c ON c.id=cr.class_id WHERE cr.quest_id=q.id) AS classes
- FROM npc_spawns s JOIN npc_quest_memberships m ON m.npc_id=s.npc_id AND m.role='offer'
+ FROM npc_spawns s JOIN npc_quest_memberships m ON m.npc_spawn_id=s.id AND m.role='offer'
  JOIN quests q ON q.id=m.quest_id WHERE s.zone_id=?
  ORDER BY q.level_recommended,q.veteran_level_recommended,q.name,m.npc_id`,
       )

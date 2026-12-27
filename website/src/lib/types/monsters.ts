@@ -2,8 +2,18 @@ import type { AltarRewardTier } from "#lib/calculation/altar.ts";
 import type { SkillListRow } from "#lib/skills/skillListRow.ts";
 import type { Skill as SkillEffectInput } from "#lib/utils/formatSkillEffect.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
+import type { KillReputationEffect } from "#lib/utils/killReputation.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
-import type { RespawnInfo } from "./respawn";
+import type { CREATURE_STATS } from "#lib/queries/monster-creatures.ts";
+import type { RespawnInfo, ValueRange } from "./respawn";
+
+type CreatureStat = (typeof CREATURE_STATS)[number];
+
+/** The lowest and highest value of each combat stat of a monster. */
+export type CreatureStatRanges = Record<
+  `${CreatureStat}_min` | `${CreatureStat}_max`,
+  number
+>;
 
 /**
  * Item drop from a monster
@@ -26,6 +36,12 @@ export interface MonsterDrop {
   redacted?: true;
 }
 
+/** A value and the number of spawns in the zone that have it. */
+export interface SharedSpawnValue {
+  value: number;
+  spawn_count: number;
+}
+
 /**
  * Zone where a monster spawns (aggregated by zone and spawn type)
  */
@@ -35,6 +51,10 @@ export interface MonsterSpawnZone {
   level_min: number;
   level_max: number;
   spawn_count: number;
+  /** Respawn timers of the zone's spawns in seconds, shortest first. */
+  respawn_times: SharedSpawnValue[];
+  /** Spawn chances of the zone's spawns, lowest first. */
+  respawn_chances: SharedSpawnValue[];
   spawn_type: "regular" | "placeholder" | "altar" | "summon";
   // Sub-zone info (only shown when zone has multiple sub-zones but monster spawns in single one)
   sub_zone_name?: string | null;
@@ -55,10 +75,11 @@ export interface MonsterSpawnZone {
 }
 
 /**
- * Combat stats for real spawned versions of a monster, grouped by level and stat tuple.
+ * One option in the Spawn Variant list. Spawns with the same values share an option.
  */
-export interface MonsterSpawnCombatStats {
+export interface MonsterCreature {
   level: number;
+  /** Empty if only a skill or a boss spawns it. */
   zone_names: string[];
   spawn_count: number;
   health: number;
@@ -70,6 +91,13 @@ export interface MonsterSpawnCombatStats {
   fire_resist: number;
   cold_resist: number;
   disease_resist: number;
+  accuracy: number;
+  critical_chance: number;
+  block_chance: number;
+  health_regen_base: number;
+  /** Chase limit in yd. */
+  follow_distance: number;
+  yell_friends: boolean;
 }
 
 /**
@@ -90,6 +118,9 @@ export interface SummonSpawnInfo {
   zone_name: string;
   sub_zone_id: string | null;
   sub_zone_name: string | null;
+  level: number;
+  respawn_time: number;
+  respawn_probability: number;
   kill_monster_id: string;
   kill_monster_name: string;
   kill_count: number;
@@ -164,19 +195,23 @@ export interface MonsterSummonTrigger {
   placeholders: SummonPlaceholder[];
 }
 
+/** A monster that can spawn when another one dies. */
+export interface OnDeathSpawn {
+  monster_id: string;
+  monster_name: string;
+  probability: number;
+}
+
 /**
- * Monster basic info
+ * The values that are the same for all monsters with the name, and the ranges of others.
  */
 export interface MonsterInfo {
   id: string;
   name: string;
-  level: number;
   level_min: number;
   level_max: number;
-  health: number;
   type_name: string | null;
   class_name: string | null;
-  zone_bestiary: string | null;
   is_boss: boolean;
   is_world_boss: boolean;
   is_elite: boolean;
@@ -184,85 +219,28 @@ export interface MonsterInfo {
   is_hunt: boolean;
   /** The season the monster spawns in, or null when it spawns all year. */
   season: Season | null;
-  is_summonable: boolean;
 
-  // Combat stats (calculated at base level)
-  damage: number;
-  magic_damage: number;
-  defense: number;
-  magic_resist: number;
-  poison_resist: number;
-  fire_resist: number;
-  cold_resist: number;
-  disease_resist: number;
-  block_chance: number;
-  critical_chance: number;
-  accuracy: number;
-
-  // Stat scaling (LinearInt/LinearFloat: actual = base + per_level * (level - 1))
-  health_base: number;
-  health_per_level: number;
-  health_multiplier: number;
-  health_regen_base: number;
-  damage_base: number;
-  damage_per_level: number;
-  magic_damage_base: number;
-  magic_damage_per_level: number;
-  defense_base: number;
-  defense_per_level: number;
-  magic_resist_base: number;
-  magic_resist_per_level: number;
-  poison_resist_base: number;
-  poison_resist_per_level: number;
-  fire_resist_base: number;
-  fire_resist_per_level: number;
-  cold_resist_base: number;
-  cold_resist_per_level: number;
-  disease_resist_base: number;
-  disease_resist_per_level: number;
-  block_chance_base: number;
-  block_chance_per_level: number;
-  critical_chance_base: number;
-  critical_chance_per_level: number;
-  accuracy_base: number;
-  accuracy_per_level: number;
-
-  // Mana scaling
-  mana: number;
-  mana_base: number;
-  mana_per_level: number;
-
-  // Movement and detection
-  speed: number;
-  aggro_range: number;
-  /** Chase limit in yd. */
-  follow_distance: number;
   /** Where the chase limit applies: regular monsters placed in dungeons never use it. */
   chase_limit_scope: "everywhere" | "outside_dungeons" | "nowhere";
 
   // Loot
-  gold_min: number | null;
-  gold_max: number | null;
-  probability_drop_gold: number;
-  exp_multiplier: number;
-  base_exp: number;
+  gold_min: number;
+  gold_max: number;
+  /** Chance that a kill drops gold. Spawns without gold don't count. */
+  gold_chance: ValueRange;
+  base_exp_min: number;
+  base_exp_max: number;
 
   // Spawning
   does_respawn: boolean;
-  death_time: number;
-  respawn_time: number;
-  respawn_probability: number;
   spawn_time_start: number;
   spawn_time_end: number;
-  placeholder_monster_id: string | null;
-  placeholder_monster_name: string | null;
-  placeholder_spawn_probability: number;
+  on_death: OnDeathSpawn[];
 
-  // Combat flags
+  // Combat traits
   see_invisibility: boolean;
   is_immune_debuffs: boolean;
   fear_immune: boolean;
-  yell_friends: boolean;
   flee_on_low_hp: boolean;
   no_aggro_monster: boolean;
   has_aura: boolean;
@@ -271,12 +249,7 @@ export interface MonsterInfo {
 
   // Messages
   aggro_messages: string[];
-  aggro_message_probability: number;
   lore_boss: string | null;
-
-  // Factions
-  improve_faction: string[];
-  decrease_faction: string[];
 }
 
 /**
@@ -312,6 +285,8 @@ export interface SummonsInfo {
 export interface MonsterSkill extends SkillListRow {
   skill_index: number;
   runtime_level: number;
+  /** Number of spawns that have the skill, or null if all do. */
+  spawn_count: number | null;
   cooldown: string | null;
   cast_time: string | null;
   effect_input: SkillEffectInput;
@@ -328,7 +303,12 @@ export interface MonsterDetailData {
   drops: MonsterDrop[];
   fatecharms: Array<{ id: string; name: string }>;
   spawns: MonsterSpawnData;
-  spawnCombatStats: MonsterSpawnCombatStats[];
+  /** At least one, lowest level first. */
+  creatures: MonsterCreature[];
+  /** Number of spawns in the world. */
+  placedCount: number;
+  /** What a kill does to the player's standing with each faction. */
+  reputation: KillReputationEffect[];
   quests: MonsterQuest[];
   skills: MonsterSkill[];
   summons: SummonsInfo[];
@@ -340,45 +320,26 @@ export interface MonsterDetailData {
     count_per_cast: number;
     max_active: number;
   }>;
-  altarContext: {
-    only_altar_spawns: boolean;
-    only_nonfinal_waves: boolean;
-    only_lootless_spawns: boolean;
-    only_avatar_altars: boolean;
-    has_nonfinal_waves: boolean;
-    has_avatar_altars: boolean;
-    has_scaled_final_gold: boolean;
-  };
+  /** The monster also comes in altar waves before the last, which have no loot. */
+  hasLootlessWaves: boolean;
   visualAsset: EntityVisualAsset | null;
 }
 
 /**
  * Monster list view for overview page (minimal fields for table display)
  */
-export interface MonsterListView extends RespawnInfo {
+export interface MonsterListView extends RespawnInfo, CreatureStatRanges {
   id: string;
   name: string;
   visual_public_path: string | null;
   season: Season | null;
-  level: number;
   level_min: number;
   level_max: number;
-  health: number;
-  health_base: number;
-  health_per_level: number;
   is_boss: boolean;
   is_world_boss: boolean;
   is_elite: boolean;
   is_fabled: boolean;
   is_hunt: boolean;
-  damage: number;
-  magic_damage: number;
-  defense: number;
-  magic_resist: number;
-  poison_resist: number;
-  fire_resist: number;
-  cold_resist: number;
-  disease_resist: number;
 }
 
 /**

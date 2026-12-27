@@ -319,11 +319,19 @@ function addKill(
   f.insert("monsters", {
     id: `${id}-monster`,
     name: id,
+  });
+  f.insert("monster_variants", {
+    id: `${id}-variant`,
+    monster_id: `${id}-monster`,
+    death_time: 0,
+    respawn_time: 0,
+    respawn_probability: 1,
     loot_pool_id: `${id}-pool`,
   });
   f.insert("monster_spawns", {
     id: `${id}-spawn`,
     monster_id: `${id}-monster`,
+    variant_id: `${id}-variant`,
     zone_id: "zone",
     position_x: 8,
     position_y: 0,
@@ -1386,10 +1394,12 @@ describe("semantic fingerprints and host parity", () => {
         },
         entities: {
           ...rows.entities,
-          monsters: (rows.entities.monsters ?? []).map((row) => ({
-            ...row,
-            loot_pool_id: renamed,
-          })),
+          monster_variants: (rows.entities.monster_variants ?? []).map(
+            (row) => ({
+              ...row,
+              loot_pool_id: renamed,
+            }),
+          ),
         },
         facts: {
           ...rows.facts,
@@ -3159,9 +3169,17 @@ describe("exact summon provider alternatives", () => {
           id: `guard-${suffix}`,
           name: `Guard ${suffix}`,
         });
+        f.insert("monster_variants", {
+          id: `guard-${suffix}-variant`,
+          monster_id: `guard-${suffix}`,
+          death_time: 0,
+          respawn_time: 0,
+          respawn_probability: 1,
+        });
         f.insert("monster_spawns", {
           id: `guard-${suffix}-spawn`,
           monster_id: `guard-${suffix}`,
+          variant_id: `guard-${suffix}-variant`,
           zone_id: "zone",
         });
         f.insert("summon_triggers", {

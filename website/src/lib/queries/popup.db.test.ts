@@ -153,7 +153,7 @@ describe("compact map popups on canonical acquisition", () => {
   });
 
   test("repair merchants retain both seasons and item-currency prices", async () => {
-    const popup = await loadNpcPopupDetails("adventurer_argosh");
+    const popup = await loadNpcPopupDetails("adventurer_argosh", null);
     for (const season of ["halloween", "christmas"]) {
       expect(popup.itemsSold).toContainEqual(
         expect.objectContaining({
@@ -172,7 +172,7 @@ describe("compact map popups on canonical acquisition", () => {
         price: 1,
       }),
     );
-    const pyra = await loadNpcPopupDetails("pyra_vex");
+    const pyra = await loadNpcPopupDetails("pyra_vex", null);
     expect(
       pyra.itemsSold.some(
         (offer) => offer.currencyItemId === "soul_ember" && offer.price > 0,
@@ -248,7 +248,7 @@ describe("compact map popups on canonical acquisition", () => {
       expect(pack!.vendors).toContainEqual(
         expect.objectContaining({ npcId: offer.npc_id, resultAmount: null }),
       );
-      const npc = await loadNpcPopupDetails(offer.npc_id);
+      const npc = await loadNpcPopupDetails(offer.npc_id, null);
       expect(npc.itemsSold).toContainEqual(
         expect.objectContaining({ itemId: "pack_25_arrows" }),
       );
@@ -256,6 +256,24 @@ describe("compact map popups on canonical acquisition", () => {
         expect.objectContaining({ itemId: "arrow" }),
       );
     }
+  });
+
+  test("an NPC's popup lists the quests of the selected spawn", async () => {
+    const spawns = db
+      .prepare(
+        "SELECT id,zone_id FROM npc_spawns WHERE npc_id='talindra_norqirelle'",
+      )
+      .all() as { id: string; zone_id: string }[];
+    const quests = Object.fromEntries(
+      await Promise.all(
+        spawns.map(async ({ id, zone_id }) => [
+          zone_id,
+          (await loadNpcPopupDetails("talindra_norqirelle", id)).quests.length,
+        ]),
+      ),
+    );
+    expect(quests.trial_of_the_ancients).toBe(0);
+    expect(quests.twilight_forest).toBeGreaterThan(0);
   });
 
   test("the Northern Wastes mummy cannot advertise a dungeon fragment", async () => {
@@ -268,8 +286,8 @@ describe("compact map popups on canonical acquisition", () => {
     expect(spawn).toBeDefined();
     const popup = await loadMonsterPopupDetails(
       spawn.monster_id,
-      spawn.level,
       "ancient_mummy_northern_wastes_569_1261",
+      { min: spawn.level, max: spawn.level },
     );
     expect(
       popup.drops.some(
@@ -533,7 +551,12 @@ describe("compact map popups on canonical acquisition", () => {
         .get(bossId) as { id: string; level: number };
       const [sources, monster] = await Promise.all([
         getMonsterSources(db, itemId),
-        loadMonsterPopupDetails(bossId, spawn.level, spawn.id, true),
+        loadMonsterPopupDetails(
+          bossId,
+          spawn.id,
+          { min: spawn.level, max: spawn.level },
+          true,
+        ),
       ]);
       const source = sources.find((drop) => drop.monster_id === bossId)!;
       const popupDrop = monster.drops.find((drop) => drop.itemId === itemId)!;
@@ -556,7 +579,12 @@ describe("compact map popups on canonical acquisition", () => {
     const [sources, item, monster] = await Promise.all([
       getMonsterSources(db, "valaarks_worldheart"),
       loadItemPopupDetails("valaarks_worldheart"),
-      loadMonsterPopupDetails("valaark", spawn.level, spawn.id, true),
+      loadMonsterPopupDetails(
+        "valaark",
+        spawn.id,
+        { min: spawn.level, max: spawn.level },
+        true,
+      ),
     ]);
     const server = sources.find((source) => source.monster_id === "valaark")!;
     const itemDrop = item!.droppers.find(

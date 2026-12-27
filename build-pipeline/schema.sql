@@ -575,36 +575,68 @@ CREATE TABLE seasons (
 -- MONSTERS
 -- =============================================================================
 
--- One row per monster template. Its scalar stat columns hold one spawn's values at one
--- level. Each spawn's level, health, defense, and resistances are in monster_spawns.
+-- One row per monster name, with the values that are the same for all monsters of that name.
+-- For the others, see monster_variants and monster_spawns.
 -- Derived combat stats such as block chance come from
 -- website/src/lib/utils/monster-stats.ts, which follows server-scripts/Combat.cs.
 CREATE TABLE monsters (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    level INTEGER,
-    level_min INTEGER,              -- Min level from spawns (denormalized)
-    level_max INTEGER,              -- Max level from spawns (denormalized)
-    health INTEGER,
+    level_min INTEGER,              -- From monster_ranges (denormalized)
+    level_max INTEGER,              -- From monster_ranges (denormalized)
     type_name TEXT,                 -- Humanoid, Beast, Undead, Elemental, etc.
     class_name TEXT,                -- specific class within type
     zone_bestiary TEXT DEFAULT '',  -- manually set zone name for bestiary display
     boss_fatecharm_id TEXT REFERENCES items(id),
 
-    -- Combat stats (calculated at base level)
-    damage INTEGER DEFAULT 0,
-    magic_damage INTEGER DEFAULT 0,
-    defense INTEGER DEFAULT 0,
-    magic_resist INTEGER DEFAULT 0,
-    poison_resist INTEGER DEFAULT 0,
-    fire_resist INTEGER DEFAULT 0,
-    cold_resist INTEGER DEFAULT 0,
-    disease_resist INTEGER DEFAULT 0,
-    block_chance REAL DEFAULT 0.0,
-    critical_chance REAL DEFAULT 0.0,
-    accuracy REAL DEFAULT 0.0,
+    -- Classification flags
+    is_boss BOOLEAN DEFAULT 0,
+    is_world_boss BOOLEAN DEFAULT 0,
+    is_elite BOOLEAN DEFAULT 0,
+    is_fabled BOOLEAN DEFAULT 0,
+    is_hunt BOOLEAN DEFAULT 0,
+    is_dummy BOOLEAN DEFAULT 0,
+    season TEXT REFERENCES seasons(id) DEFERRABLE INITIALLY DEFERRED,
+    is_forgotten_altar_event BOOLEAN DEFAULT 0,
+
+    -- Combat traits
+    speed REAL DEFAULT 0.0,
     -- Combat.fearImmune: fear never lands. Bosses refuse fear regardless.
     fear_immune BOOLEAN NOT NULL DEFAULT 0,
+    see_invisibility BOOLEAN DEFAULT 0,
+    is_immune_debuffs BOOLEAN DEFAULT 0,
+    flee_on_low_hp BOOLEAN DEFAULT 0,
+    no_aggro_monster BOOLEAN DEFAULT 0,
+    has_aura BOOLEAN DEFAULT 0,
+
+    -- Spawning
+    is_summonable BOOLEAN DEFAULT 0,
+    does_respawn BOOLEAN DEFAULT 1,
+    spawn_time_start INTEGER DEFAULT 0,
+    spawn_time_end INTEGER DEFAULT 0,
+
+    -- Messages
+    aggro_message_probability REAL DEFAULT 0.0,
+    summon_message TEXT DEFAULT '',
+
+    -- Lore (boss-specific)
+    lore_boss TEXT DEFAULT '',
+
+    -- Search keywords (generated: boss/elite/hunt/creature based on flags)
+    keywords TEXT
+);
+
+CREATE INDEX idx_monsters_type_name ON monsters(type_name);
+CREATE INDEX idx_monsters_boss ON monsters(is_boss) WHERE is_boss = 1;
+CREATE INDEX idx_monsters_elite ON monsters(is_elite) WHERE is_elite = 1;
+CREATE INDEX idx_monsters_fabled ON monsters(is_fabled) WHERE is_fabled = 1;
+
+-- Monsters with the same name can have different values here. Each set of values is one
+-- row. For stats at a level, read monster_creatures.
+CREATE TABLE monster_variants (
+    id TEXT PRIMARY KEY,
+    monster_id TEXT NOT NULL REFERENCES monsters(id),
+    template_level INTEGER,         -- Only for the Spectral Goblet, which a boss copies from its prefab
 
     -- Stat scaling (LinearInt/LinearFloat: actual = base + per_level * (level - 1))
     health_base INTEGER DEFAULT 0,
@@ -634,44 +666,24 @@ CREATE TABLE monsters (
     accuracy_base REAL DEFAULT 0.0,
     accuracy_per_level REAL DEFAULT 0.0,
 
-    -- Mana scaling
-    mana INTEGER DEFAULT 0,
     mana_base INTEGER DEFAULT 0,
     mana_per_level INTEGER DEFAULT 0,
 
     -- Movement and detection
-    speed REAL DEFAULT 0.0,
     aggro_range REAL DEFAULT 0.0,
-
-    -- Classification flags
-    is_boss BOOLEAN DEFAULT 0,
-    is_world_boss BOOLEAN DEFAULT 0,
-    is_elite BOOLEAN DEFAULT 0,
-    is_fabled BOOLEAN DEFAULT 0,
-    is_hunt BOOLEAN DEFAULT 0,
-    is_dummy BOOLEAN DEFAULT 0,
-    is_summonable BOOLEAN DEFAULT 0,
-    season TEXT REFERENCES seasons(id) DEFERRABLE INITIALLY DEFERRED,
-    is_forgotten_altar_event BOOLEAN DEFAULT 0,
-
-    -- Combat flags
-    see_invisibility BOOLEAN DEFAULT 0,
-    is_immune_debuffs BOOLEAN DEFAULT 0,
-    yell_friends BOOLEAN DEFAULT 0,
-    flee_on_low_hp BOOLEAN DEFAULT 0,
-    no_aggro_monster BOOLEAN DEFAULT 0,
-    has_aura BOOLEAN DEFAULT 0,
     follow_distance REAL DEFAULT 0.0,
 
+    -- Combat flags
+    yell_friends BOOLEAN DEFAULT 0,
+
     -- Spawning and respawn
-    does_respawn BOOLEAN DEFAULT 1,
-    death_time REAL DEFAULT 0.0,
-    respawn_time REAL DEFAULT 0.0,
-    respawn_probability REAL DEFAULT 1.0,
-    spawn_time_start INTEGER DEFAULT 0,
-    spawn_time_end INTEGER DEFAULT 0,
-    placeholder_spawn_probability REAL DEFAULT 0.0,
-    placeholder_monster_id TEXT REFERENCES monsters(id),
+    death_time REAL NOT NULL,           -- Seconds the corpse stays before the respawn timer starts
+    respawn_time REAL NOT NULL,         -- Seconds the respawn timer runs after the corpse time
+    respawn_probability REAL NOT NULL,  -- Chance that the monster appears when the timer ends
+    -- The monster that can spawn when this one dies, and its level
+    on_death_variant_id TEXT REFERENCES monster_variants(id) DEFERRABLE INITIALLY DEFERRED,
+    on_death_level INTEGER,
+    on_death_probability REAL DEFAULT 0.0,
 
     -- Loot and rewards
     loot_pool_id TEXT REFERENCES loot_pools(id) DEFERRABLE INITIALLY DEFERRED,
@@ -679,53 +691,39 @@ CREATE TABLE monsters (
     gold_max INTEGER,
     probability_drop_gold REAL DEFAULT 1.0,
     exp_multiplier REAL DEFAULT 1.0,
-    base_exp INTEGER,               -- Pre-computed base EXP reward (before level scaling)
 
     -- Messages and interactions
     aggro_messages TEXT,            -- JSON array
-    aggro_message_probability REAL DEFAULT 0.0,
-    summon_message TEXT DEFAULT '',
 
     -- Faction changes
     improve_faction TEXT,           -- JSON array
     decrease_faction TEXT,          -- JSON array
 
-    -- Lore (boss-specific)
-    lore_boss TEXT DEFAULT '',
-
-    -- Search keywords (generated: boss/elite/hunt/creature based on flags)
-    keywords TEXT
+    CHECK ((on_death_variant_id IS NULL) = (on_death_level IS NULL))
 );
 
-CREATE INDEX idx_monsters_level ON monsters(level);
-CREATE INDEX idx_monsters_type_name ON monsters(type_name);
-CREATE INDEX idx_monsters_boss ON monsters(is_boss) WHERE is_boss = 1;
-CREATE INDEX idx_monsters_elite ON monsters(is_elite) WHERE is_elite = 1;
-CREATE INDEX idx_monsters_fabled ON monsters(is_fabled) WHERE is_fabled = 1;
+CREATE INDEX idx_monster_variants_monster ON monster_variants(monster_id);
 
 -- =============================================================================
--- MONSTER SKILLS (junction table linking monsters to their abilities)
+-- MONSTER SKILLS
 -- =============================================================================
-
-CREATE TABLE monster_skills (
-    monster_id TEXT NOT NULL REFERENCES monsters(id),
-    skill_id TEXT NOT NULL REFERENCES skills(id),
+CREATE TABLE monster_variant_skills (
+    variant_id TEXT NOT NULL REFERENCES monster_variants(id),
     skill_index INTEGER NOT NULL,   -- 0 = default attack, 1+ = special abilities
+    skill_id TEXT NOT NULL REFERENCES skills(id),
     runtime_level INTEGER NOT NULL, -- Skill(ScriptableSkill) uses 1 when learn_default, otherwise 0
-    PRIMARY KEY (monster_id, skill_id, skill_index)
+    PRIMARY KEY (variant_id, skill_index)
 );
 
-CREATE INDEX idx_monster_skills_monster ON monster_skills(monster_id);
-CREATE INDEX idx_monster_skills_skill ON monster_skills(skill_id);
-
+CREATE INDEX idx_monster_variant_skills_skill ON monster_variant_skills(skill_id);
 
 -- =============================================================================
--- MONSTER SPAWNS
+-- MONSTER SPAWNS (one row per spawn point)
 -- =============================================================================
-
 CREATE TABLE monster_spawns (
     id TEXT PRIMARY KEY,
     monster_id TEXT NOT NULL REFERENCES monsters(id),
+    variant_id TEXT NOT NULL REFERENCES monster_variants(id),
     zone_id TEXT NOT NULL REFERENCES zones(id),
     sub_zone_id TEXT REFERENCES zone_triggers(id),
     -- The game's zone number for this monster (Monster.idZone). Zone rules such as
@@ -735,26 +733,102 @@ CREATE TABLE monster_spawns (
     position_x REAL,
     position_y REAL,
     position_z REAL,
-    level INTEGER,                  -- Level of this specific spawn (may differ from canonical monster)
-    health INTEGER DEFAULT 0,           -- Runtime HP for this specific spawn (scene instances can override canonical template stats)
-    damage INTEGER DEFAULT 0,
-    magic_damage INTEGER DEFAULT 0,
-    defense INTEGER DEFAULT 0,
-    magic_resist INTEGER DEFAULT 0,
-    poison_resist INTEGER DEFAULT 0,
-    fire_resist INTEGER DEFAULT 0,
-    cold_resist INTEGER DEFAULT 0,
-    disease_resist INTEGER DEFAULT 0,
+    level INTEGER,
+    base_exp INTEGER,               -- Base EXP reward (before level scaling)
     move_probability REAL DEFAULT 0.0,
     move_distance REAL DEFAULT 0.0,
     is_patrolling BOOLEAN DEFAULT 0,
     patrol_waypoints TEXT           -- JSON array
-
 );
 
 CREATE INDEX idx_monster_spawns_monster ON monster_spawns(monster_id);
 CREATE INDEX idx_monster_spawns_zone ON monster_spawns(zone_id);
 CREATE INDEX idx_monster_spawns_sub_zone ON monster_spawns(sub_zone_id);
+
+-- Monsters that altars, skills, deaths or bosses spawn, with their levels. For an altar
+-- wave this is the base level. The game raises it with the level of the player who starts
+-- a Forgotten Altar.
+CREATE TABLE monster_summons (
+    monster_id TEXT NOT NULL REFERENCES monsters(id),
+    variant_id TEXT NOT NULL REFERENCES monster_variants(id),
+    source TEXT NOT NULL CHECK (source IN ('altar', 'skill', 'death', 'boss')),
+    level INTEGER,
+    base_exp INTEGER,               -- Base EXP reward (before level scaling)
+    PRIMARY KEY (variant_id, source, level)
+);
+
+CREATE INDEX idx_monster_summons_monster ON monster_summons(monster_id);
+
+-- Every placed or summoned monster with its variant's values and its stats at its level.
+-- Source: server-scripts/LinearInt.cs:Get — baseValue + bonusPerLevel * (level - 1).
+-- Source: server-scripts/Health.cs:MaxBeforeRealmScaling — the multiplier applies to the value at the level.
+-- Source: server-scripts/Combat.cs:accuracy,criticalChance,blockChance — the limits, and 0.0001 block chance for each point of defense.
+CREATE VIEW monster_creatures AS
+SELECT
+    c.spawn_id, c.source, c.monster_id, c.variant_id, c.zone_id, c.level, c.base_exp,
+    CAST(ROUND((v.health_base + v.health_per_level * (c.level - 1)) * v.health_multiplier) AS INTEGER) AS health,
+    v.mana_base + v.mana_per_level * (c.level - 1) AS mana,
+    v.damage_base + v.damage_per_level * (c.level - 1) AS damage,
+    v.magic_damage_base + v.magic_damage_per_level * (c.level - 1) AS magic_damage,
+    MAX(0, v.defense_base + v.defense_per_level * (c.level - 1)) AS defense,
+    MAX(0, v.magic_resist_base + v.magic_resist_per_level * (c.level - 1)) AS magic_resist,
+    MAX(0, v.poison_resist_base + v.poison_resist_per_level * (c.level - 1)) AS poison_resist,
+    MAX(0, v.fire_resist_base + v.fire_resist_per_level * (c.level - 1)) AS fire_resist,
+    MAX(0, v.cold_resist_base + v.cold_resist_per_level * (c.level - 1)) AS cold_resist,
+    MAX(0, v.disease_resist_base + v.disease_resist_per_level * (c.level - 1)) AS disease_resist,
+    MIN(1.0, MAX(-0.5, v.accuracy_base + v.accuracy_per_level * (c.level - 1))) AS accuracy,
+    MIN(0.7, MAX(0.0, v.critical_chance_base + v.critical_chance_per_level * (c.level - 1))) AS critical_chance,
+    MIN(0.8, MAX(0.0, v.block_chance_base + v.block_chance_per_level * (c.level - 1)
+        + MAX(0, v.defense_base + v.defense_per_level * (c.level - 1)) * 0.0001)) AS block_chance,
+    v.health_regen_base, v.aggro_range, v.follow_distance, v.yell_friends,
+    v.death_time, v.respawn_time, v.respawn_probability,
+    v.on_death_variant_id, v.on_death_level, v.on_death_probability,
+    v.loot_pool_id, v.gold_min, v.gold_max, v.probability_drop_gold, v.exp_multiplier,
+    v.aggro_messages, v.improve_faction, v.decrease_faction
+FROM (
+    SELECT id AS spawn_id, 'spawn' AS source, monster_id, variant_id, zone_id, level, base_exp FROM monster_spawns
+    UNION ALL
+    SELECT NULL, source, monster_id, variant_id, NULL, level, base_exp FROM monster_summons
+) c
+JOIN monster_variants v ON v.id = c.variant_id;
+
+-- The skills of each monster, with the number of spawns that have each skill.
+CREATE VIEW monster_skills AS
+SELECT v.monster_id, vs.skill_index, vs.skill_id, vs.runtime_level, COUNT(s.id) AS spawn_count
+FROM monster_variant_skills vs
+JOIN monster_variants v ON v.id = vs.variant_id
+LEFT JOIN monster_spawns s ON s.monster_id = v.monster_id AND s.variant_id = v.id
+GROUP BY v.monster_id, vs.skill_index, vs.skill_id;
+
+-- The rows that a monster's page and the lists describe: its spawns and altar waves. For a
+-- monster with neither, the rows from skills, deaths and bosses.
+CREATE VIEW monster_encounters AS
+SELECT * FROM monster_creatures c
+WHERE c.source IN ('spawn', 'altar')
+   OR (NOT EXISTS (SELECT 1 FROM monster_spawns s WHERE s.monster_id = c.monster_id)
+       AND NOT EXISTS (SELECT 1 FROM monster_summons a WHERE a.monster_id = c.monster_id AND a.source = 'altar'));
+
+-- The lowest and highest values in monster_encounters.
+CREATE VIEW monster_ranges AS
+SELECT
+    monster_id,
+    MIN(level) AS level_min, MAX(level) AS level_max,
+    MIN(base_exp) AS base_exp_min, MAX(base_exp) AS base_exp_max,
+    MIN(health) AS health_min, MAX(health) AS health_max,
+    MIN(mana) AS mana_min, MAX(mana) AS mana_max,
+    MIN(damage) AS damage_min, MAX(damage) AS damage_max,
+    MIN(magic_damage) AS magic_damage_min, MAX(magic_damage) AS magic_damage_max,
+    MIN(defense) AS defense_min, MAX(defense) AS defense_max,
+    MIN(magic_resist) AS magic_resist_min, MAX(magic_resist) AS magic_resist_max,
+    MIN(poison_resist) AS poison_resist_min, MAX(poison_resist) AS poison_resist_max,
+    MIN(fire_resist) AS fire_resist_min, MAX(fire_resist) AS fire_resist_max,
+    MIN(cold_resist) AS cold_resist_min, MAX(cold_resist) AS cold_resist_max,
+    MIN(disease_resist) AS disease_resist_min, MAX(disease_resist) AS disease_resist_max,
+    MIN(accuracy) AS accuracy_min, MAX(accuracy) AS accuracy_max,
+    MIN(critical_chance) AS critical_chance_min, MAX(critical_chance) AS critical_chance_max,
+    MIN(block_chance) AS block_chance_min, MAX(block_chance) AS block_chance_max
+FROM monster_encounters
+GROUP BY monster_id;
 
 -- =============================================================================
 -- SUMMON TRIGGERS
@@ -906,7 +980,6 @@ CREATE TABLE npcs (
 
     -- Base stats
     level INTEGER DEFAULT 1,
-    health INTEGER DEFAULT 0,
     mana INTEGER DEFAULT 0,
 
     -- Combat stats (calculated at base level)
@@ -923,8 +996,13 @@ CREATE TABLE npcs (
     accuracy REAL DEFAULT 0.0,
 
     -- Stat scaling (LinearInt: actual = base + bonus_per_level * (level - 1))
-    health_base INTEGER DEFAULT 0,
-    health_per_level INTEGER DEFAULT 0,
+    -- Set only for an NPC without a spawn. For the others, see npc_spawns.
+    health_base INTEGER,
+    health_per_level INTEGER,
+    improve_faction TEXT,           -- JSON array, when killed
+    decrease_faction TEXT,          -- JSON array, when killed
+    welcome_messages TEXT,          -- JSON array
+    shout_messages TEXT,            -- JSON array
     mana_base INTEGER DEFAULT 0,
     mana_per_level INTEGER DEFAULT 0,
     damage_base INTEGER DEFAULT 0,
@@ -972,13 +1050,7 @@ CREATE TABLE npcs (
     probability_drop_gold REAL DEFAULT 0.25,
     drops TEXT,                     -- JSON array
 
-    -- Faction changes (when killed)
-    improve_faction TEXT,           -- JSON array
-    decrease_faction TEXT,          -- JSON array
-
     -- Messages
-    welcome_messages TEXT,          -- JSON array
-    shout_messages TEXT,            -- JSON array
     aggro_messages TEXT,            -- JSON array
     aggro_message_probability REAL DEFAULT 0.0,
     summon_message TEXT DEFAULT '',
@@ -1015,6 +1087,12 @@ CREATE TABLE npc_spawns (
     npc_id TEXT NOT NULL REFERENCES npcs(id),
     zone_id TEXT NOT NULL REFERENCES zones(id),
     sub_zone_id TEXT REFERENCES zone_triggers(id),
+    health_base INTEGER NOT NULL DEFAULT 0,
+    health_per_level INTEGER NOT NULL DEFAULT 0,
+    improve_faction TEXT NOT NULL DEFAULT '[]',  -- JSON array, when killed
+    decrease_faction TEXT NOT NULL DEFAULT '[]', -- JSON array, when killed
+    welcome_messages TEXT NOT NULL DEFAULT '[]', -- JSON array
+    shout_messages TEXT NOT NULL DEFAULT '[]', -- JSON array
     position_x REAL,
     position_y REAL,
     position_z REAL,
@@ -1452,6 +1530,7 @@ CREATE TABLE skills (
 
     -- SummonSkillMonsters fields (skill_type = "summon_monsters", boss add-summoning)
     summoned_monster_id TEXT,              -- References monsters(id), no FK due to load order
+    summoned_variant_id TEXT,              -- References monster_variants(id), no FK due to load order
     summoned_monster_level INTEGER,
     summon_count_per_cast INTEGER,        -- -1 = based on aggro count
     max_active_summons INTEGER,
@@ -2399,10 +2478,12 @@ CREATE TABLE quest_provided_items (
 CREATE TABLE npc_quest_memberships (
     id TEXT PRIMARY KEY,
     npc_id TEXT NOT NULL REFERENCES npcs(id) DEFERRABLE INITIALLY DEFERRED,
+    -- NULL for an NPC without a spawn
+    npc_spawn_id TEXT REFERENCES npc_spawns(id) DEFERRABLE INITIALLY DEFERRED,
     quest_id TEXT NOT NULL REFERENCES quests(id) DEFERRABLE INITIALLY DEFERRED,
     role TEXT NOT NULL CHECK (role IN ('offer','complete')),
     ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
-    UNIQUE (npc_id,role,ordinal)
+    UNIQUE (npc_id,npc_spawn_id,role,ordinal)
 );
 CREATE TABLE npc_skills (
     id TEXT PRIMARY KEY,
@@ -2468,7 +2549,13 @@ CREATE TABLE _acquisition_input_skills (
 CREATE TABLE _acquisition_input_monsters (
     id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
 );
+CREATE TABLE _acquisition_input_monster_variants (
+    id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
+);
 CREATE TABLE _acquisition_input_monster_spawns (
+    id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
+);
+CREATE TABLE _acquisition_input_npc_spawns (
     id TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK (json_valid(payload))
 );
 CREATE TABLE _acquisition_input_npcs (
@@ -2526,7 +2613,6 @@ CREATE INDEX idx_loot_fishing_rules_fallback ON loot_fishing_rules(fallback_pool
 CREATE INDEX idx_acquisition_method_fishing_rules_rule ON acquisition_method_fishing_rules(fishing_rule_id);
 CREATE INDEX idx_item_pool_definitions_item ON item_pool_definitions(item_id);
 CREATE INDEX idx_item_pool_definitions_pool ON item_pool_definitions(pool_id);
-CREATE INDEX idx_monsters_loot_pool ON monsters(loot_pool_id);
 CREATE INDEX idx_acquisition_kill_details_monster ON acquisition_kill_details(monster_id);
 CREATE INDEX idx_acquisition_kill_details_pool ON acquisition_kill_details(loot_pool_id);
 CREATE INDEX idx_acquisition_kill_details_zone ON acquisition_kill_details(loot_zone_id);
@@ -2587,6 +2673,7 @@ CREATE INDEX idx_quest_faction_requirements_target ON quest_faction_requirements
 CREATE INDEX idx_quest_reward_slots_class ON quest_reward_slots(class_id);
 CREATE INDEX idx_quest_reward_slots_item ON quest_reward_slots(item_id);
 CREATE INDEX idx_quest_provided_items_item ON quest_provided_items(item_id);
+CREATE INDEX idx_npc_quest_memberships_spawn ON npc_quest_memberships(npc_spawn_id);
 CREATE INDEX idx_npc_quest_memberships_quest ON npc_quest_memberships(quest_id);
 CREATE INDEX idx_npc_skills_skill ON npc_skills(skill_id);
 CREATE INDEX idx_item_class_requirements_class ON item_class_requirements(class_id);

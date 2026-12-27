@@ -712,9 +712,6 @@ function createProjector(
               const loot = projectMonsterLoot(model, id);
               return {
                 identity: identity("monsters", id),
-                definitionPool: loot.definitionPool
-                  ? pool(loot.definitionPool.pool.id)
-                  : null,
                 contexts: sorted(loot.contexts.map(method)),
               };
             }),

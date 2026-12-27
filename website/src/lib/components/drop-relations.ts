@@ -78,7 +78,8 @@ export function lootRelation(
     cols.push({
       accessorKey: "note",
       header: "Note",
-      size: 230,
+      size: 280,
+      meta: { wrap: true },
     });
   }
 

@@ -97,7 +97,7 @@ export const load: PageServerLoad = async () => {
       WHERE r.quest_id=? ORDER BY r.ordinal`);
   const completionNpcs = db.prepare(`SELECT n.id AS npc_id, n.name AS npc_name
       FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id
-      WHERE m.quest_id=? AND m.role='complete' ORDER BY m.ordinal, n.id`);
+      WHERE m.quest_id=? AND m.role='complete' GROUP BY n.id ORDER BY MIN(m.ordinal), n.id`);
   const starts = db.prepare(
     "SELECT DISTINCT n.id,n.name FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id WHERE m.quest_id=? AND m.role='offer' ORDER BY n.name",
   );

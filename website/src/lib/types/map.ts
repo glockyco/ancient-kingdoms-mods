@@ -59,6 +59,8 @@ export interface MonsterMapEntity extends MapEntity {
   type: "monster" | "boss" | "fabled" | "elite" | "hunt";
   monsterId: string; // Original monster ID (id field is spawn ID for individual tracking)
   level: number;
+  /** Differs from the level only if altars spawn the monster at several levels. */
+  levelMax: number;
   season: Season | null;
   isBoss: boolean;
   isWorldBoss: boolean;
@@ -69,11 +71,11 @@ export interface MonsterMapEntity extends MapEntity {
   patrolWaypoints: [number, number][] | null;
   moveDistance: number; // Wander radius in game units
   // Popup fields
-  respawnTime: number;
-  respawnProbability: number;
+  /** Respawn timer in seconds, or null if this spawn has none. */
+  respawnTime: number | null;
+  respawnProbability: number | null;
   spawnTimeStart: number;
   spawnTimeEnd: number;
-  baseExp: number;
   dropCount: number;
   bestiaryDropCount: number;
   spawnType: MonsterSpawnType;
@@ -129,6 +131,8 @@ export const NPC_ROLE_BITS = {
  */
 export interface NpcMapEntity extends MapEntity {
   type: "npc";
+  /** The spawn ID. `id` is the NPC's ID. Null for an NPC without a spawn. */
+  spawnId: string | null;
   season: Season | null;
   roleBitmask: number;
   isNotable: boolean;

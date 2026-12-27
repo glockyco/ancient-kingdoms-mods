@@ -16,10 +16,6 @@
     type Row,
     type Header,
   } from "#lib/components/ui/data-table/index.ts";
-  import {
-    effectiveBlockChance,
-    statAtLevel,
-  } from "#lib/utils/monster-stats.ts";
   import { honorPointsAtLevel } from "#lib/calculation/virtues.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -41,6 +37,7 @@
     MonsterSkill,
     MonsterSpawnZone,
     MonsterQuest,
+    SharedSpawnValue,
   } from "#lib/types/monsters.ts";
   import type { LinearValue } from "#lib/types/skills.ts";
   import {
@@ -54,7 +51,7 @@
   } from "#lib/utils/format.ts";
   import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
   import { getMonsterSpecialMechanics } from "#lib/special-mechanics.ts";
-  import { monsterKillReputation } from "#lib/utils/killReputation.ts";
+  import { formatValueRange } from "#lib/utils/respawn.ts";
   import Sword from "@lucide/svelte/icons/sword";
   import Gem from "@lucide/svelte/icons/gem";
   import DoorOpen from "@lucide/svelte/icons/door-open";
@@ -78,16 +75,11 @@
 
   let { data } = $props();
 
-  const respawnTime = $derived(data.monster.respawn_time);
   const specialMechanics = $derived(
     getMonsterSpecialMechanics(data.monster.id),
   );
 
   // Check which spawn columns to show
-  const showRespawnColumn = $derived(
-    data.monster.does_respawn && respawnTime > 0,
-  );
-  const showChanceColumn = $derived(data.monster.respawn_probability < 1);
   const showActiveColumn = $derived(
     data.monster.season !== null ||
       data.monster.spawn_time_start !== 0 ||
@@ -99,9 +91,7 @@
       data.monster.spawn_time_end,
     ),
   );
-  const hasSpawnsOnDeath = $derived(
-    data.monster.placeholder_monster_id !== null,
-  );
+  const hasSpawnsOnDeath = $derived(data.monster.on_death.length > 0);
 
   // Check if any spawn info exists
   const hasAnySpawns = $derived(
@@ -119,13 +109,26 @@
     ...data.spawns.summon.map((s) => ({
       zone_id: s.zone_id,
       zone_name: s.zone_name,
-      level_min: data.monster.level,
-      level_max: data.monster.level,
+      level_min: s.level,
+      level_max: s.level,
       spawn_count: 1,
+      respawn_times: [{ value: s.respawn_time, spawn_count: 1 }],
+      respawn_chances: [{ value: s.respawn_probability, spawn_count: 1 }],
       spawn_type: "summon" as const,
       sub_zone_name: s.sub_zone_name,
     })),
   ]);
+  const showRespawnColumn = $derived(
+    data.monster.does_respawn &&
+      allSpawnZones.some((zone) =>
+        zone.respawn_times.some(({ value }) => value > 0),
+      ),
+  );
+  const showChanceColumn = $derived(
+    allSpawnZones.some((zone) =>
+      zone.respawn_chances.some(({ value }) => value < 1),
+    ),
+  );
 
   const monsterImageSrc = $derived(
     data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
@@ -143,28 +146,9 @@
       : null,
   );
 
-  let selectedSpawnCombatStatIndex = $state(0);
-  const selectedSpawnCombatStats = $derived(
-    data.spawnCombatStats[selectedSpawnCombatStatIndex] ??
-      data.spawnCombatStats[0] ??
-      null,
-  );
-
-  // Does this monster have level variance from world spawns?
-  const hasLevelVariance = $derived(
-    data.monster.level_min !== data.monster.level_max,
-  );
-
-  // Monster level slider (for monsters with level variance)
-  // Capture initial value only - user controls the slider after mount
-  let monsterLevelInput = $state((() => data.monster.level_min)());
-
-  // Clamp input to valid range
-  const displayLevel = $derived(
-    Math.min(
-      data.monster.level_max,
-      Math.max(data.monster.level_min, monsterLevelInput),
-    ),
+  let selectedCreatureIndex = $state(0);
+  const creature = $derived(
+    data.creatures[selectedCreatureIndex] ?? data.creatures[0],
   );
 
   function resistanceBadgeClass(value: number): string {
@@ -179,112 +163,12 @@
     return "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200";
   }
 
-  function formatZoneList(zoneNames: string[]): string {
-    return zoneNames.join(", ");
-  }
-
-  function selectSpawnCombatStats(index: number): void {
-    selectedSpawnCombatStatIndex = Math.min(
-      data.spawnCombatStats.length - 1,
+  function selectCreature(index: number): void {
+    selectedCreatureIndex = Math.min(
+      data.creatures.length - 1,
       Math.max(0, index),
     );
   }
-
-  const combatDisplayLevel = $derived(
-    selectedSpawnCombatStats?.level ?? displayLevel,
-  );
-  const displayHealth = $derived(
-    selectedSpawnCombatStats?.health ??
-      statAtLevel(
-        data.monster.health_base,
-        data.monster.health_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayDamage = $derived(
-    selectedSpawnCombatStats?.damage ??
-      statAtLevel(
-        data.monster.damage_base,
-        data.monster.damage_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayMagicDamage = $derived(
-    selectedSpawnCombatStats?.magic_damage ??
-      statAtLevel(
-        data.monster.magic_damage_base,
-        data.monster.magic_damage_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayDefense = $derived(
-    selectedSpawnCombatStats?.defense ??
-      statAtLevel(
-        data.monster.defense_base,
-        data.monster.defense_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayMagicResist = $derived(
-    selectedSpawnCombatStats?.magic_resist ??
-      statAtLevel(
-        data.monster.magic_resist_base,
-        data.monster.magic_resist_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayPoisonResist = $derived(
-    selectedSpawnCombatStats?.poison_resist ??
-      statAtLevel(
-        data.monster.poison_resist_base,
-        data.monster.poison_resist_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayFireResist = $derived(
-    selectedSpawnCombatStats?.fire_resist ??
-      statAtLevel(
-        data.monster.fire_resist_base,
-        data.monster.fire_resist_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayColdResist = $derived(
-    selectedSpawnCombatStats?.cold_resist ??
-      statAtLevel(
-        data.monster.cold_resist_base,
-        data.monster.cold_resist_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  const displayDiseaseResist = $derived(
-    selectedSpawnCombatStats?.disease_resist ??
-      statAtLevel(
-        data.monster.disease_resist_base,
-        data.monster.disease_resist_per_level,
-        combatDisplayLevel,
-      ),
-  );
-  // Defense contributes to block chance, so a spawn variant with more defense blocks more
-  // often even though its curve is unchanged. Reading the curve alone understates the
-  // level 55 dummy by more than half.
-  const displayBlockChance = $derived(
-    effectiveBlockChance({
-      base: data.monster.block_chance_base,
-      perLevel: data.monster.block_chance_per_level,
-      level: combatDisplayLevel,
-      defense: displayDefense,
-    }),
-  );
-
-  const displayCriticalChance = $derived(
-    data.monster.critical_chance_base +
-      data.monster.critical_chance_per_level * (combatDisplayLevel - 1),
-  );
-  const displayAccuracy = $derived(
-    data.monster.accuracy_base +
-      data.monster.accuracy_per_level * (combatDisplayLevel - 1),
-  );
 
   type DisplayMonsterSkill = MonsterSkill & { effect: string };
 
@@ -296,8 +180,8 @@
       ...skill,
       effect: formatSkillEffect(skill.effect_input, {
         monster: {
-          damage: displayDamage,
-          magicDamage: displayMagicDamage,
+          damage: creature.damage,
+          magicDamage: creature.magic_damage,
         },
       }),
     })),
@@ -372,7 +256,7 @@
         flag: data.monster.is_boss || data.monster.fear_immune,
         label: "Immune to Fear",
       },
-      { flag: data.monster.yell_friends, label: "Calls for Help" },
+      { flag: creature.yell_friends, label: "Calls for Help" },
       { flag: data.monster.flee_on_low_hp, label: "Flees on Low HP" },
       { flag: data.monster.has_aura, label: "Has Aura" },
       { flag: data.monster.no_aggro_monster, label: "Non-Aggressive" },
@@ -381,11 +265,11 @@
 
   // Combat resistances always render so zero values remain visible.
   const resistances = $derived([
-    { name: "Magic", value: displayMagicResist },
-    { name: "Poison", value: displayPoisonResist },
-    { name: "Fire", value: displayFireResist },
-    { name: "Cold", value: displayColdResist },
-    { name: "Disease", value: displayDiseaseResist },
+    { name: "Magic", value: creature.magic_resist },
+    { name: "Poison", value: creature.poison_resist },
+    { name: "Fire", value: creature.fire_resist },
+    { name: "Cold", value: creature.cold_resist },
+    { name: "Disease", value: creature.disease_resist },
   ]);
 
   const loot = $derived(
@@ -431,7 +315,10 @@
       cols.push({
         id: "respawn",
         header: "Respawn",
-        size: 120,
+        // Wider if the column also shows the number of spawns for each timer.
+        size: allSpawnZones.some((zone) => zone.respawn_times.length > 1)
+          ? 190
+          : 120,
       });
     }
 
@@ -439,7 +326,9 @@
       cols.push({
         id: "chance",
         header: "Chance",
-        size: 120,
+        size: allSpawnZones.some((zone) => zone.respawn_chances.length > 1)
+          ? 190
+          : 120,
       });
     }
 
@@ -522,11 +411,7 @@
 
     return cols;
   });
-  const hasGold = $derived(
-    data.monster.gold_min !== null &&
-      data.monster.gold_max !== null &&
-      data.monster.gold_max > 0,
-  );
+  const hasGold = $derived(data.monster.gold_max > 0);
   function formatPercent(
     value: number,
     options: Parameters<typeof formatFraction>[1] = {
@@ -590,6 +475,25 @@
   {/if}
 {/snippet}
 
+{#snippet sharedValues(
+  values: SharedSpawnValue[],
+  format: (value: number) => string,
+)}
+  <div class="ml-auto text-right">
+    {#each values as { value, spawn_count } (value)}
+      <div class="whitespace-nowrap">
+        {format(value)}
+        {#if values.length > 1}
+          <span class="text-muted-foreground">
+            ({formatNumber(spawn_count)}
+            {spawn_count === 1 ? "spawn" : "spawns"})
+          </span>
+        {/if}
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
 {#snippet renderSpawnCell({
   cell,
   row,
@@ -611,11 +515,11 @@
   {:else if cell.column.id === "level_max"}
     <span class="ml-auto">{row.original.level_max}</span>
   {:else if cell.column.id === "respawn"}
-    <span class="ml-auto">{formatDuration(respawnTime)}</span>
+    {@render sharedValues(row.original.respawn_times, formatDuration)}
   {:else if cell.column.id === "chance"}
-    <span class="ml-auto">
-      {formatPercent(data.monster.respawn_probability)}
-    </span>
+    {@render sharedValues(row.original.respawn_chances, (chance) =>
+      formatPercent(chance),
+    )}
   {:else if cell.column.id === "active"}
     <div class="ml-auto flex flex-col items-end gap-1 text-sm">
       {#if data.monster.season}
@@ -739,6 +643,13 @@
       {#if row.original.skill_index === 0}
         <span class="text-sm text-muted-foreground">(Default)</span>
       {/if}
+      {#if row.original.spawn_count !== null}
+        <span class="text-sm text-muted-foreground">
+          ({formatNumber(row.original.spawn_count)} of {formatNumber(
+            data.placedCount,
+          )} spawns)
+        </span>
+      {/if}
     </div>
   {:else if cell.column.id === "skill_type"}
     <span class="text-muted-foreground">
@@ -752,12 +663,12 @@
   {:else if cell.column.id === "cooldown"}
     {@const val = cell.getValue() as number}
     <span class="ml-auto">
-      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}
+      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : "-"}
     </span>
   {:else if cell.column.id === "cast_time"}
     {@const val = cell.getValue() as number}
     <span class="ml-auto">
-      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : ""}
+      {val > 0 ? `${formatNumber(val, { decimals: 20 })}s` : "-"}
     </span>
   {:else}
     {cell.getValue()}
@@ -807,7 +718,7 @@
             View {first.zone_name}
           </a>
         {:else}<a class="reference-link" href="#spawns">
-            View spawn zones
+            View Spawn Zones
           </a>{/if}
         <span class="text-sm text-muted-foreground">
           Exact location unavailable
@@ -859,17 +770,20 @@
           ? data.monster.level_min
           : formatRange(data.monster.level_min, data.monster.level_max)}
       </span>
-      {#if data.monster.base_exp > 0}
+      {#if data.monster.base_exp_max > 0}
         <span>
           Base XP: <MechanicsLink section="experience">
-            {formatNumber(data.monster.base_exp)}
+            {formatValueRange(
+              {
+                min: data.monster.base_exp_min,
+                max: data.monster.base_exp_max,
+              },
+              formatNumber,
+            )}
           </MechanicsLink>
         </span>
       {/if}
-      <OnKillFactions
-        effects={monsterKillReputation(data.monster)}
-        factionIds={data.factionIds}
-      />
+      <OnKillFactions effects={data.reputation} factionIds={data.factionIds} />
     </div>
     {#if data.monster.season}
       <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeDespawn,IsHourBetween — a seasonal monster appears only during its season and within its spawn window. -->
@@ -892,15 +806,15 @@
     imageAlt={`${data.monster.name} monster sprite`}
     imageWidth={data.visualAsset?.width}
     imageHeight={data.visualAsset?.height}
-    health={displayHealth}
-    damage={displayDamage}
-    magicDamage={displayMagicDamage}
-    defense={displayDefense}
-    magicResist={displayMagicResist}
-    poisonResist={displayPoisonResist}
-    fireResist={displayFireResist}
-    coldResist={displayColdResist}
-    diseaseResist={displayDiseaseResist}
+    health={{ min: creature.health, max: creature.health }}
+    damage={creature.damage}
+    magicDamage={creature.magic_damage}
+    defense={creature.defense}
+    magicResist={creature.magic_resist}
+    poisonResist={creature.poison_resist}
+    fireResist={creature.fire_resist}
+    coldResist={creature.cold_resist}
+    diseaseResist={creature.disease_resist}
   >
     {#snippet metadata()}
       {#if bestiaryTypeName}
@@ -947,7 +861,7 @@
       ...(specialMechanics.length
         ? [{ id: "mechanics", label: "Mechanics" }]
         : []),
-      { id: "combat", label: "Combat stats" },
+      { id: "combat", label: "Combat Stats" },
       ...(BOSS_TIPS[data.monster.id]
         ? [{ id: "tips", label: "Player Tips" }]
         : []),
@@ -1131,28 +1045,23 @@
         {/if}
 
         <!-- On Death Spawns (what spawns when this monster dies) -->
-        {#if hasSpawnsOnDeath}
+        {#each data.monster.on_death as spawn (`${spawn.monster_id}-${spawn.probability}`)}
           <div class="bg-muted/30 rounded-md border p-3">
             <span>
-              Killing this monster {data.monster.placeholder_spawn_probability >
-                0 && data.monster.placeholder_spawn_probability < 1
+              Killing this monster {spawn.probability < 1
                 ? "can spawn"
                 : "spawns"}
             </span>
-            <a
-              href="/monsters/{data.monster.placeholder_monster_id}"
-              class="reference-link"
-            >
-              {data.monster.placeholder_monster_name ||
-                data.monster.placeholder_monster_id}
+            <a href="/monsters/{spawn.monster_id}" class="reference-link">
+              {spawn.monster_name}
             </a>
-            {#if data.monster.placeholder_spawn_probability > 0 && data.monster.placeholder_spawn_probability < 1}
+            {#if spawn.probability < 1}
               <span class="text-muted-foreground">
-                ({formatPercent(data.monster.placeholder_spawn_probability)} chance)
+                ({formatPercent(spawn.probability)} chance)
               </span>
             {/if}
           </div>
-        {/if}
+        {/each}
       </div>
     </section>
   {/if}
@@ -1202,14 +1111,14 @@
       <details
         id="combat"
         class="rounded-md border bg-muted/30"
-        open={hasLevelVariance || data.spawnCombatStats.length > 1}
+        open={data.creatures.length > 1}
       >
         <summary class="cursor-pointer p-4 font-semibold">
           <Sword class="mx-1 inline size-4 align-[-0.125em] text-red-500" />
-          Combat stats and resistances
+          Combat Stats and Resistances
         </summary>
         <div class="border-t p-4">
-          {#if selectedSpawnCombatStats && data.spawnCombatStats.length > 1}
+          {#if data.creatures.length > 1}
             <div class="mb-4 space-y-3 rounded-md border bg-background/60 p-3">
               <div class="flex items-center justify-between gap-3">
                 <label
@@ -1221,48 +1130,28 @@
                 <div
                   class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
                 >
-                  {selectedSpawnCombatStatIndex + 1} of {data.spawnCombatStats
-                    .length}
+                  {selectedCreatureIndex + 1} of {data.creatures.length}
                 </div>
               </div>
 
               <SteppedSelect
                 id="spawn-combat-stats-variant"
                 label="Spawn Variant"
-                bind:value={selectedSpawnCombatStatIndex}
-                index={selectedSpawnCombatStatIndex}
-                count={data.spawnCombatStats.length}
-                onselectindex={selectSpawnCombatStats}
+                bind:value={selectedCreatureIndex}
+                index={selectedCreatureIndex}
+                count={data.creatures.length}
+                onselectindex={selectCreature}
               >
-                {#each data.spawnCombatStats as stats, index (`variant-${stats.level}-${index}`)}
+                {#each data.creatures as stats, index (`variant-${stats.level}-${index}`)}
                   <option value={index}>
-                    Variant {index + 1}: Level {stats.level}, {stats.spawn_count}
-                    {stats.spawn_count === 1 ? "spawn" : "spawns"} — {formatZoneList(
-                      stats.zone_names,
-                    )}
+                    Variant {index + 1}: Level {stats.level}{#if stats.zone_names.length > 0},
+                      {stats.spawn_count}
+                      {stats.spawn_count === 1 ? "Spawn" : "Spawns"} in {stats.zone_names.join(
+                        ", ",
+                      )}{/if}
                   </option>
                 {/each}
               </SteppedSelect>
-            </div>
-          {:else if !selectedSpawnCombatStats && hasLevelVariance}
-            <div class="mb-4 space-y-4 js-only">
-              <div class="flex flex-wrap items-center gap-4">
-                <label
-                  for="monster-level"
-                  class="text-sm text-muted-foreground"
-                >
-                  Monster Level
-                </label>
-                <input
-                  id="monster-level"
-                  type="range"
-                  min={data.monster.level_min}
-                  max={data.monster.level_max}
-                  bind:value={monsterLevelInput}
-                  class="flex-1 max-w-xs"
-                />
-                <span class="text-sm font-medium w-8">{displayLevel}</span>
-              </div>
             </div>
           {/if}
 
@@ -1270,13 +1159,13 @@
             <div>
               <div class="text-sm text-muted-foreground">Attack Power</div>
               <div class="font-medium">
-                {formatNumber(displayDamage)}
+                {formatNumber(creature.damage)}
               </div>
             </div>
             <div>
               <div class="text-sm text-muted-foreground">Spell Power</div>
               <div class="font-medium">
-                {formatNumber(displayMagicDamage)}
+                {formatNumber(creature.magic_damage)}
               </div>
             </div>
             <div>
@@ -1284,13 +1173,13 @@
                 {statName("accuracy")}
               </div>
               <div class="font-medium">
-                {formatPercent(displayAccuracy)}
+                {formatPercent(creature.accuracy)}
               </div>
             </div>
             <div>
               <div class="text-sm text-muted-foreground">Critical Strike</div>
               <div class="font-medium">
-                {formatPercent(displayCriticalChance)}
+                {formatPercent(creature.critical_chance)}
               </div>
             </div>
             <div>
@@ -1298,7 +1187,7 @@
                 {statName("health")}
               </div>
               <div class="font-medium">
-                {formatNumber(displayHealth)}
+                {formatNumber(creature.health)}
               </div>
             </div>
             <div>
@@ -1306,23 +1195,22 @@
                 {statName("health_regen")}
               </div>
               <div class="font-medium">
-                {formatNumber(data.monster.health_regen_base, { decimals: 3 })} /
-                sec
+                {formatNumber(creature.health_regen_base, { decimals: 3 })} / sec
               </div>
             </div>
             <div>
               <div class="text-sm text-muted-foreground">Armor Class</div>
               <div class="font-medium">
-                {formatNumber(displayDefense)}
+                {formatNumber(creature.defense)}
               </div>
             </div>
             <div>
               <div class="text-sm text-muted-foreground">Block Chance</div>
               <div class="font-medium">
-                {formatPercent(displayBlockChance)}
+                {formatPercent(creature.block_chance)}
               </div>
             </div>
-            {#if data.monster.follow_distance > 0}
+            {#if creature.follow_distance > 0}
               <div>
                 <div class="text-sm text-muted-foreground">
                   <a
@@ -1335,7 +1223,7 @@
                 <div class="font-medium">
                   {data.monster.chase_limit_scope === "nowhere"
                     ? "None"
-                    : `${formatNumber(data.monster.follow_distance, { decimals: 3 })} yd${data.monster.chase_limit_scope === "outside_dungeons" ? " outside dungeons" : ""}`}
+                    : `${formatNumber(creature.follow_distance, { decimals: 3 })} yd${data.monster.chase_limit_scope === "outside_dungeons" ? " outside dungeons" : ""}`}
                 </div>
               </div>
             {/if}
@@ -1349,8 +1237,8 @@
                 <div class="font-medium">
                   {formatNumber(
                     honorPointsAtLevel({
-                      level: combatDisplayLevel,
-                      health: displayHealth,
+                      level: creature.level,
+                      health: creature.health,
                       isBoss: data.monster.is_boss,
                       isElite: data.monster.is_elite,
                     }),
@@ -1380,8 +1268,9 @@
   {/key}
 
   {#if data.monster.is_boss}
-    <section id="tips">
+    <section>
       <BossTips
+        id="tips"
         tips={BOSS_TIPS[data.monster.id] ?? []}
         skills={displayedSkills}
       />
@@ -1437,6 +1326,13 @@
           {/if}
         </p>
       {/if}
+      {#if data.hasLootlessWaves}
+        <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — monsters of every wave but the last lose their drops and gold. -->
+        <p class="mb-4 text-sm text-muted-foreground">
+          In altar waves before the last one, this monster drops no items or
+          gold.
+        </p>
+      {/if}
       {#if loot.hasFatecharmChances}
         <p class="mb-4 text-sm text-muted-foreground">
           For the higher odds shown under With Fatecharm, you or a nearby party
@@ -1455,13 +1351,15 @@
         <div
           class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-md border bg-muted/30 p-4"
         >
-          {#if data.monster.gold_min !== null && data.monster.gold_max !== null && hasGold}
+          {#if hasGold}
             <div class="font-medium text-currency">
               {formatRange(data.monster.gold_min, data.monster.gold_max)}
               gold
-              {#if data.monster.probability_drop_gold < 1}
+              {#if data.monster.gold_chance.min < 1}
                 <span class="text-muted-foreground font-normal">
-                  ({formatPercent(data.monster.probability_drop_gold)} chance)
+                  ({formatValueRange(data.monster.gold_chance, (chance) =>
+                    formatPercent(chance),
+                  )} chance)
                 </span>
               {/if}
             </div>

@@ -19,7 +19,9 @@ const db = getDb();
 // UIBestiaryDetail's journal targets are bosses and elites, including fabled elites.
 const monsters = db
   .prepare(
-    "SELECT id, is_boss, is_hunt, loot_pool_id FROM monsters WHERE is_boss OR is_elite ORDER BY id",
+    `SELECT DISTINCT m.id, m.is_boss, m.is_hunt, v.loot_pool_id
+     FROM monsters m JOIN monster_variants v ON v.monster_id = m.id
+     WHERE m.is_boss OR m.is_elite ORDER BY m.id, v.id`,
   )
   .all() as Array<{
   id: string;

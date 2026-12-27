@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from acquisition_fixtures import inputs
+from acquisition_fixtures import add_variants, inputs
 from pydantic import ValidationError
 
 from compendium.db import create_database, insert_model
@@ -22,6 +22,7 @@ from compendium.models import (
     GameConfigData,
     MonsterSpawnData,
     NpcData,
+    NpcSpawnData,
     PortalData,
     QuestData,
     SkillData,
@@ -482,8 +483,9 @@ def test_summon_keeps_exact_target_among_same_template_placements_and_duplicate_
             "INSERT INTO monsters(id,name) VALUES (?,?)",
             [("boss", "Boss"), ("guard", "Guard")],
         )
+        add_variants(conn)
         conn.executemany(
-            "INSERT INTO monster_spawns(id,monster_id,zone_id) VALUES (?,?,'zone')",
+            "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id) VALUES (?1,?2,?2||':1','zone')",
             [
                 ("target_first", "boss"),
                 ("target_second", "boss"),
@@ -510,8 +512,9 @@ def test_summon_rejects_target_whose_template_disagrees(tmp_path):
     with create_database(tmp_path / "test.db", SCHEMA_PATH) as conn:
         conn.execute("INSERT INTO zones(id,zone_id,name) VALUES ('zone',1,'Zone')")
         conn.execute("INSERT INTO monsters(id,name) VALUES ('other','Other')")
+        add_variants(conn)
         conn.execute(
-            "INSERT INTO monster_spawns(id,monster_id,zone_id) VALUES ('target_second','other','zone')"
+            "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id) VALUES ('target_second','other','other:1','zone')"
         )
         with pytest.raises(ValueError, match="mismatched configured spawn target"):
             load_summon_triggers(conn, tmp_path)
@@ -537,7 +540,7 @@ def test_skill_predecessor_preserves_membership_gate_at_declared_zero_rank(tmp_p
 
 def test_npc_requires_native_quest_offer_flags():
     with pytest.raises(ValidationError, match="quest_offers"):
-        NpcData.model_validate({"id": "npc", "name": "NPC"})
+        NpcSpawnData.model_validate({"id": "npc_zone_0_0", "npc_id": "npc"})
     with pytest.raises(ValidationError, match="complete_here"):
         NpcData.model_validate(
             {
@@ -558,11 +561,18 @@ def test_npc_quest_offers_reject_reused_native_slots():
         "complete_here": False,
     }
     with pytest.raises(ValidationError, match="indices must be unique"):
-        NpcData.model_validate(
+        NpcSpawnData.model_validate(
             {
-                "id": "npc",
-                "name": "NPC",
-                "season": None,
+                "id": "npc_zone_0_0",
+                "npc_id": "npc",
+                "zone_id": "zone",
+                "position": {"x": 0, "y": 0, "z": 0},
+                "health_base": 1,
+                "health_per_level": 0,
+                "improve_faction": [],
+                "decrease_faction": [],
+                "welcome_messages": [],
+                "shout_messages": [],
                 "quest_offers": [offer, offer],
             }
         )

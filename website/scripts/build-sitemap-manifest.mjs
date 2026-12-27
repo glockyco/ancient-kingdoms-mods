@@ -107,6 +107,7 @@ const PROFESSION_DATA_TABLES = {
   slayer: [
     "achievements",
     "monsters",
+    "monster_creatures",
     "monster_spawns",
     "zones",
     "visual_assets",
@@ -431,6 +432,14 @@ function monsterPayload(db, id, context) {
       spawns.map((spawn) => spawn.zone_id),
     ),
     skills: rowsByColumn(db, "monster_skills", "monster_id", id),
+    creatures: rowsByColumn(db, "monster_creatures", "monster_id", id),
+    variantSkills: all(
+      db,
+      `SELECT s.variant_id, s.skill_index, s.skill_id, s.runtime_level FROM monster_variant_skills s
+       JOIN monster_variants v ON v.id = s.variant_id
+       WHERE v.monster_id = ? ORDER BY s.variant_id, s.skill_index`,
+      id,
+    ),
     invasions: all(
       db,
       `SELECT ri.*, z.name AS zone_name FROM regional_invasions ri
@@ -446,6 +455,11 @@ function npcPayload(db, id, context) {
   return {
     row: rowById(db, "npcs", id),
     spawns: rowsByColumn(db, "npc_spawns", "npc_id", id),
+    quests: all(
+      db,
+      "SELECT npc_spawn_id, quest_id, role, ordinal FROM npc_quest_memberships WHERE npc_id = ? ORDER BY id",
+      id,
+    ),
     skills: all(
       db,
       "SELECT skill_id, skill_index FROM npc_skills WHERE npc_id = ? ORDER BY skill_index",
@@ -477,6 +491,7 @@ function zonePayload(db, id, context) {
     ["gatheringResourceSpawns", "gathering_resource_spawns", "zone_id"],
     ["houses", "houses", "zone_id"],
     ["marketStalls", "market_stalls", "zone_id"],
+    ["monsterCreatures", "monster_creatures", "zone_id"],
     ["monsterSpawns", "monster_spawns", "zone_id"],
     ["npcSpawns", "npc_spawns", "zone_id"],
     ["portalsFrom", "portals", "from_zone_id"],
@@ -618,21 +633,21 @@ function factionPayload(db, id, context) {
     nav: all(db, "SELECT id, name FROM factions ORDER BY id"),
     monsters: tableRows(
       db,
-      "monsters",
-      "WHERE is_dummy = 0 AND EXISTS (SELECT 1 FROM json_each(improve_faction) WHERE value = ?)",
+      "monster_creatures",
+      "WHERE EXISTS (SELECT 1 FROM json_each(improve_faction) WHERE value = ?)",
       [name],
     ),
     monstersDecrease: tableRows(
       db,
-      "monsters",
-      "WHERE is_dummy = 0 AND EXISTS (SELECT 1 FROM json_each(decrease_faction) WHERE value = ?)",
+      "monster_creatures",
+      "WHERE EXISTS (SELECT 1 FROM json_each(decrease_faction) WHERE value = ?)",
       [name],
     ),
     npcs: rowsByColumn(db, "npcs", "faction", name),
     npcKills: tableRows(
       db,
       "npcs",
-      "WHERE EXISTS (SELECT 1 FROM json_each(improve_faction) WHERE value = ?) OR EXISTS (SELECT 1 FROM json_each(decrease_faction) WHERE value = ?)",
+      "WHERE id IN (SELECT npc_id FROM npc_spawns s WHERE EXISTS (SELECT 1 FROM json_each(s.improve_faction) WHERE value = ?) OR EXISTS (SELECT 1 FROM json_each(s.decrease_faction) WHERE value = ?))",
       [name, name],
     ),
     chests: rowsByColumn(db, "chests", "decrease_faction", name),
@@ -778,6 +793,7 @@ function addOverviewHashes(db, addHash, context) {
   });
   addHash("/monsters", {
     monsters: tableRows(db, "monsters"),
+    creatures: tableRows(db, "monster_creatures"),
     spawns: tableRows(db, "monster_spawns"),
     loot: context.fingerprint("monsters", { monsterIds: context.monsterIds }),
   });
@@ -1009,6 +1025,7 @@ async function addMechanicsHashes(db, addHash, context) {
       case "monster-spawns":
         rows = {
           monsters: tableRows(db, "monsters"),
+          creatures: tableRows(db, "monster_creatures"),
           spawns: tableRows(db, "monster_spawns"),
           triggers: tableRows(db, "summon_triggers"),
           placeholders: tableRows(db, "summon_trigger_placeholders"),
@@ -1076,6 +1093,7 @@ async function addMechanicsHashes(db, addHash, context) {
           ),
           progression: tableRows(db, "progression_rules"),
           monsters: tableRows(db, "monsters"),
+          creatures: tableRows(db, "monster_creatures"),
           spawns: tableRows(db, "monster_spawns"),
           zones: tableRows(db, "zones"),
           offerable: tableRows(

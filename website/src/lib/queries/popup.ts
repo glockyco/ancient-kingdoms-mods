@@ -8,6 +8,8 @@ import {
 } from "#lib/acquisition/gathering.ts";
 import { query } from "#lib/db.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
+import type { ValueRange } from "#lib/types/respawn.ts";
+import { rangeOf } from "#lib/utils/respawn.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
 import { monsterFatecharm, type FatecharmItem } from "#lib/utils/fatecharm.ts";
 import { triggerAreaRing } from "#lib/map/trigger-area.ts";
@@ -133,11 +135,17 @@ export interface MonsterPopupVisualAsset {
   sourceType: string;
 }
 
-export interface MonsterPopupDetails {
-  drops: PopupDropItem[];
+interface PopupCreature {
   health: number;
   damage: number;
-  magicDamage: number;
+  magic_damage: number;
+}
+
+export interface MonsterPopupDetails {
+  drops: PopupDropItem[];
+  health: ValueRange;
+  damage: ValueRange;
+  magicDamage: ValueRange;
   visualAsset: MonsterPopupVisualAsset | null;
 }
 
@@ -617,71 +625,64 @@ async function maxLevel(): Promise<number> {
   return row.max_level;
 }
 
+/** Details for a map marker, which is a spawn, an altar monster or a monster that spawns on death. */
 export async function loadMonsterPopupDetails(
   monsterId: string,
-  level: number,
-  spawnId: string | null = null,
+  markerId: string,
+  levels: ValueRange,
   isBossOrElite = false,
 ): Promise<MonsterPopupDetails> {
-  const [stats] = await query<{
-    health_base: number;
-    health_per_level: number;
-    damage_base: number;
-    damage_per_level: number;
-    magic_damage_base: number;
-    magic_damage_per_level: number;
-    spawn_id: string | null;
-    spawn_health: number | null;
-    spawn_damage: number | null;
-    spawn_magic_damage: number | null;
-    visual_public_path: string | null;
-    visual_width: number | null;
-    visual_height: number | null;
-    visual_source_type: string | null;
+  const placed = await query<PopupCreature>(
+    "SELECT health,damage,magic_damage FROM monster_creatures WHERE spawn_id=?",
+    [markerId],
+  );
+  const creatures = placed.length
+    ? placed
+    : await query<PopupCreature>(
+        `SELECT health,damage,magic_damage FROM monster_creatures
+         WHERE monster_id=? AND source IN ('altar','death') AND level BETWEEN ? AND ?`,
+        [monsterId, levels.min, levels.max],
+      );
+  const [visual] = await query<{
+    public_path: string;
+    width: number;
+    height: number;
+    source_type: string;
   }>(
-    `SELECT m.health_base,m.health_per_level,m.damage_base,m.damage_per_level,m.magic_damage_base,m.magic_damage_per_level,ms.id spawn_id,ms.health spawn_health,ms.damage spawn_damage,ms.magic_damage spawn_magic_damage,va.public_path visual_public_path,va.width visual_width,va.height visual_height,va.source_type visual_source_type FROM monsters m LEFT JOIN monster_spawns ms ON ms.id=? LEFT JOIN visual_assets va ON va.domain='monster' AND va.entity_id=m.id AND va.kind='primary' WHERE m.id=?`,
-    [spawnId, monsterId],
+    "SELECT public_path,width,height,source_type FROM visual_assets WHERE domain='monster' AND entity_id=? AND kind='primary'",
+    [monsterId],
   );
   const model = await loadBrowserAcquisition(
-    stats?.spawn_id
+    placed.length
       ? {
           kind: "providers",
-          providers: [{ kind: "monster_spawns", id: stats.spawn_id }],
+          providers: [{ kind: "monster_spawns", id: markerId }],
         }
       : { kind: "monsters", monsterIds: [monsterId] },
   );
   const loot = projectMonsterLoot(model, monsterId);
   // A presentation-only event marker is not an authored placement. Select its
   // canonical context through the event identity rather than template geometry.
-  const methods =
-    spawnId && model.methodViews.has(spawnId)
-      ? loot.contexts.filter((method) => method.methodId === spawnId)
-      : spawnId && model.entities.get("monster_spawns")?.has(spawnId)
-        ? loot.contexts.filter((method) =>
-            method.providers.some(
-              (p) => p.ref.kind === "monster_spawns" && p.ref.id === spawnId,
-            ),
-          )
-        : loot.contexts;
-  const offset = Math.max(0, level - 1);
+  const methods = model.methodViews.has(markerId)
+    ? loot.contexts.filter((method) => method.methodId === markerId)
+    : placed.length
+      ? loot.contexts.filter((method) =>
+          method.providers.some(
+            (p) => p.ref.kind === "monster_spawns" && p.ref.id === markerId,
+          ),
+        )
+      : loot.contexts;
   return {
     drops: popupDrops(model, methods, isBossOrElite),
-    health:
-      stats?.spawn_health ??
-      (stats?.health_base ?? 0) + (stats?.health_per_level ?? 0) * offset,
-    damage:
-      stats?.spawn_damage ??
-      (stats?.damage_base ?? 0) + (stats?.damage_per_level ?? 0) * offset,
-    magicDamage:
-      stats?.spawn_magic_damage ??
-      (stats?.magic_damage_base ?? 0) +
-        (stats?.magic_damage_per_level ?? 0) * offset,
-    visualAsset: stats?.visual_public_path
+    health: rangeOf(creatures.map(({ health }) => health)),
+    damage: rangeOf(creatures.map(({ damage }) => damage)),
+    magicDamage: rangeOf(creatures.map(({ magic_damage }) => magic_damage)),
+    visualAsset: visual
       ? {
-          publicPath: stats.visual_public_path,
-          width: stats.visual_width ?? 0,
-          height: stats.visual_height ?? 0,
-          sourceType: stats.visual_source_type ?? "",
+          publicPath: visual.public_path,
+          width: visual.width,
+          height: visual.height,
+          sourceType: visual.source_type,
         }
       : null,
   };
@@ -689,6 +690,7 @@ export async function loadMonsterPopupDetails(
 
 export async function loadNpcPopupDetails(
   npcId: string,
+  spawnId: string | null,
 ): Promise<NpcPopupDetails> {
   const { model, methods } = await providerModel({ kind: "npcs", id: npcId });
   const [visual] = await query<{
@@ -704,9 +706,9 @@ export async function loadNpcPopupDetails(
     `SELECT DISTINCT q.id,q.name,q.level_recommended levelRecommended,
        q.veteran_level_recommended veteranLevelRecommended
      FROM npc_quest_memberships m JOIN quests q ON q.id=m.quest_id
-     WHERE m.npc_id=? AND m.role='offer'
+     WHERE m.npc_id=? AND m.npc_spawn_id IS ? AND m.role='offer'
      ORDER BY q.level_recommended,q.veteran_level_recommended,q.name`,
-    [npcId],
+    [npcId, spawnId],
   );
   // A vendor row is the offered item, as the trade window shows it. The game's
   // sale list can repeat an identical offer, which the popup lists once.
@@ -742,8 +744,8 @@ export async function loadNpcPopupDetails(
     (a, b) => b.quality - a.quality || a.itemName.localeCompare(b.itemName),
   );
   const subZones = await query<{ name: string }>(
-    `SELECT DISTINCT zt.name FROM npc_spawns ns JOIN zone_triggers zt ON zt.id=ns.sub_zone_id WHERE ns.npc_id=? ORDER BY zt.name`,
-    [npcId],
+    "SELECT zt.name FROM npc_spawns ns JOIN zone_triggers zt ON zt.id=ns.sub_zone_id WHERE ns.id=?",
+    [spawnId],
   );
   return {
     quests,
@@ -1106,9 +1108,7 @@ export async function loadItemPopupDetails(
         );
         if (!positions.length) continue;
         const levels = positions.map((p) =>
-          Number(
-            entity(model, "monster_spawns", p.ref.id)?.level ?? monster.level,
-          ),
+          Number(entity(model, "monster_spawns", p.ref.id)!.level),
         );
         const seasons = projectMethodSeasons(model, method);
         const row = {
@@ -1380,7 +1380,7 @@ export async function loadQuestPopupDetailsBatch(
       role: string;
       zone_name: string | null;
     }>(
-      `SELECT DISTINCT m.quest_id,m.npc_id,n.name,m.role,z.name zone_name FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id LEFT JOIN npc_spawns ns ON ns.npc_id=n.id LEFT JOIN zones z ON z.id=ns.zone_id WHERE m.quest_id IN (${batch.map(() => "?").join(",")}) ORDER BY n.name,z.name,m.role`,
+      `SELECT DISTINCT m.quest_id,m.npc_id,n.name,m.role,z.name zone_name FROM npc_quest_memberships m JOIN npcs n ON n.id=m.npc_id LEFT JOIN npc_spawns ns ON ns.id=m.npc_spawn_id LEFT JOIN zones z ON z.id=ns.zone_id WHERE m.quest_id IN (${batch.map(() => "?").join(",")}) ORDER BY n.name,z.name,m.role`,
       batch,
     );
     for (const row of memberships) {
@@ -1572,7 +1572,7 @@ export async function loadZonePopupDetails(
   const monsters = await query<
     ZonePopupMonster & { is_boss: number; is_elite: number }
   >(
-    `SELECT m.id,m.name,COALESCE(MIN(ms.level),m.level) level,m.is_boss,m.is_elite
+    `SELECT m.id,m.name,MIN(ms.level) level,m.is_boss,m.is_elite
      FROM monster_spawns ms JOIN monsters m ON m.id=ms.monster_id
      WHERE ms.zone_id=? AND (m.is_boss=1 OR m.is_elite=1)
      GROUP BY m.id ORDER BY level,m.name`,

@@ -8,9 +8,11 @@ namespace DataExporter.Exporters;
 
 public class AltarExporter : BaseExporter
 {
-    public AltarExporter(MelonLogger.Instance logger, string exportPath) : base(logger, exportPath)
-    {
-    }
+    private readonly Dictionary<int, string> _variantIds;
+
+    public AltarExporter(MelonLogger.Instance logger, string exportPath, ConfiguredWorldSnapshot snapshot)
+        : base(logger, exportPath) =>
+        _variantIds = snapshot.Read<Dictionary<int, string>>("monster_variant_ids");
 
     public override void Export()
     {
@@ -218,8 +220,10 @@ public class AltarExporter : BaseExporter
                     var monsterData = new AltarWaveMonster
                     {
                         monster_id = SanitizeId(monsterSpawn.monster.name),
+                        variant_id = MonsterExporter.VariantId(_variantIds, monsterSpawn.monster),
                         monster_name = monsterSpawn.monster.nameEntity,
                         base_level = monsterSpawn.level,
+                        loot_zone_number = monsterSpawn.monster.idZone,
                         spawn_location = new Position(
                             monsterSpawn.spawnLocation.x,
                             monsterSpawn.spawnLocation.y,

@@ -21,6 +21,15 @@ public class NpcSpawnData
     public string? sub_zone_id { get; set; }
     public Position position { get; set; }
 
+    // Can differ between the placements of an NPC
+    public int health_base { get; set; }
+    public int health_per_level { get; set; }
+    public List<NpcQuestOfferData> quest_offers { get; set; } = new();
+    public List<string> improve_faction { get; set; } = new(); // When killed
+    public List<string> decrease_faction { get; set; } = new();
+    public List<string> welcome_messages { get; set; } = new();
+    public List<string> shout_messages { get; set; } = new();
+
     // Movement and patrol
     public Position origin_follow_position { get; set; }
     public float follow_distance { get; set; }
@@ -51,7 +60,6 @@ public sealed class NpcQuestOfferData
 public class NpcRoles
 {
     public bool is_merchant { get; set; }
-    public bool is_quest_giver { get; set; }
     public bool can_repair_equipment { get; set; }
     public bool is_bank { get; set; }
     public bool is_skill_master { get; set; }
@@ -107,12 +115,19 @@ public class NpcData
     // uniformly over the mercenary class race pool.
     public string preferred_mercenary_race { get; set; } = "";
 
-    public List<NpcQuestOfferData> quest_offers { get; set; } = new();
+    // Set only for an NPC without a placement. For the others, see NpcSpawnData.
+    public List<NpcQuestOfferData>? quest_offers { get; set; }
+    public int? health_base { get; set; }
+    public int? health_per_level { get; set; }
+    public List<string>? improve_faction { get; set; }
+    public List<string>? decrease_faction { get; set; }
+    public List<string>? welcome_messages { get; set; }
+    public List<string>? shout_messages { get; set; }
+
     public List<ItemSold> items_sold { get; set; } = new();
 
     // Base stats
     public int level { get; set; }
-    public int health { get; set; }
     public int mana { get; set; }
 
     // Combat stats (calculated at base level)
@@ -129,8 +144,6 @@ public class NpcData
     public float accuracy { get; set; }
 
     // Stat scaling (LinearInt: actual = base + bonus_per_level * (level - 1))
-    public int health_base { get; set; }
-    public int health_per_level { get; set; }
     public int mana_base { get; set; }
     public int mana_per_level { get; set; }
     public int damage_base { get; set; }
@@ -179,13 +192,7 @@ public class NpcData
     public float probability_drop_gold { get; set; }
     public List<ItemDrop> drops { get; set; } = new();
 
-    // Faction changes (when killed)
-    public List<string> improve_faction { get; set; } = new();
-    public List<string> decrease_faction { get; set; } = new();
-
     // Messages and interactions
-    public List<string> welcome_messages { get; set; } = new();
-    public List<string> shout_messages { get; set; } = new();
     public List<string> aggro_messages { get; set; } = new();
     public float aggro_message_probability { get; set; }
     public string? summon_message { get; set; }

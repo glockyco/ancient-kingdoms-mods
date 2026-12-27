@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatValueRange } from "#lib/utils/respawn.ts";
   import { innerHeight, innerWidth } from "svelte/reactivity/window";
   import NpcRoleLabels from "./NpcRoleLabels.svelte";
   import type {
@@ -82,6 +83,9 @@
     const markerId = resolveMarker(entity);
     return markerId ? markerRegistry[markerId].label : null;
   }
+
+  const levelText = (monster: MonsterMapEntity) =>
+    formatValueRange({ min: monster.level, max: monster.levelMax }, String);
 </script>
 
 <div
@@ -104,8 +108,10 @@
         -->{#if typeName}<span
             class="ml-1"
           >
-            Lv. {monster.level}
-          </span>{:else}Lv. {monster.level}{/if}<!--
+            Lv. {levelText(monster)}
+          </span>{:else}Lv. {levelText(
+            monster,
+          )}{/if}<!--
       -->{:else if entity.type === "gathering_plant" || entity.type === "gathering_mineral" || entity.type === "gathering_fish"}<!--
         -->{@const gathering =
           entity as GatheringMapEntity}<!--

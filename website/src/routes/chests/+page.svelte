@@ -277,20 +277,22 @@
   {:else if cell.column.id === "item"}
     {#if row.original.item_reward_id && row.original.item_reward_name}
       {@const reward = data.itemLinks[row.original.item_reward_id]}
-      <ItemLink
-        itemId={row.original.item_reward_id}
-        itemName={row.original.item_reward_name}
-        quality={reward.quality}
-        tooltipHtml={reward.tooltipHtml}
-        imageAvailable={reward.imagePath}
-        variant="reference"
-        fallback={Package}
-      />
-      <span class="text-muted-foreground ml-1">
-        ×{row.original.item_reward_amount > 1
-          ? formatRange(1, row.original.item_reward_amount)
-          : 1}
-      </span>
+      <div class="flex items-center gap-1">
+        <ItemLink
+          itemId={row.original.item_reward_id}
+          itemName={row.original.item_reward_name}
+          quality={reward.quality}
+          tooltipHtml={reward.tooltipHtml}
+          imageAvailable={reward.imagePath}
+          variant="reference"
+          fallback={Package}
+        />
+        <span class="text-muted-foreground">
+          ×{row.original.item_reward_amount > 1
+            ? formatRange(1, row.original.item_reward_amount)
+            : 1}
+        </span>
+      </div>
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}

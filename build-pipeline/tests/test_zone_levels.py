@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from acquisition_fixtures import add_variants
 
 from compendium.db import create_database
 from compendium.denormalizers.zones import levels
@@ -20,17 +21,18 @@ def conn(tmp_path):
         VALUES ('halloween', 0, 'halloween_event');
         INSERT INTO zones (id, zone_id, name)
         VALUES ('lands', 1, 'Lands'), ('haunt', 2, 'Haunt');
-        INSERT INTO monsters (id, name, level, type_name, season) VALUES
-            ('wolf', 'Wolf', 10, 'Beast', NULL),
-            ('pumpkin', 'Pumpkin', 50, 'Undead', 'halloween');
+        INSERT INTO monsters (id, name, type_name, season) VALUES
+            ('wolf', 'Wolf', 'Beast', NULL),
+            ('pumpkin', 'Pumpkin', 'Undead', 'halloween');
     """)
+    add_variants(connection)
     yield connection
     connection.close()
 
 
 def spawn(conn, spawn_id, monster_id, zone_id, level):
     conn.execute(
-        "INSERT INTO monster_spawns (id, monster_id, zone_id, level) VALUES (?,?,?,?)",
+        "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id, level) VALUES (?1,?2,?2||':1',?3,?4)",
         (spawn_id, monster_id, zone_id, level),
     )
 

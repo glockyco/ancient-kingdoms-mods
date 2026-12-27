@@ -35,6 +35,7 @@ import type {
 import {
   projectMethodSeasons,
   projectProviderMethods,
+  spawnVariant,
 } from "#lib/acquisition/projections.ts";
 import type { VirtueId } from "#lib/calculation/virtues.ts";
 import { blessingSummary } from "#lib/virtues/display.ts";
@@ -261,16 +262,15 @@ function appendEventMonsterMarkers(
       typeof parentId === "string" ? placements.get(parentId) : undefined;
     if (!parent)
       throw new Error(`Missing placeholder parent: ${method.methodId}`);
-    const parentDefinition = model.entities
-      .get("monsters")
-      ?.get(parent.monsterId);
+    const parentVariant = spawnVariant(model, parent.id);
     const counts = methodDropCounts(model, [method]);
     const position =
       location?.geometryVisibility === "visible" ? location.position : null;
     monsters.push({
       ...definition,
       id: method.methodId,
-      level: Number(model.entities.get("monsters")?.get(monsterId)?.level),
+      level: Number(parentVariant.on_death_level),
+      levelMax: Number(parentVariant.on_death_level),
       // The offset separates the placeholder pin from its parent, not its acquisition location.
       position: position ? [position.x + 3, -position.y] : null,
       zoneId: location?.zoneId ?? null,
@@ -283,12 +283,13 @@ function appendEventMonsterMarkers(
       isPatrolling: false,
       patrolWaypoints: null,
       moveDistance: 0,
+      // Source: server-scripts/Monster.cs:OnDeath — a monster spawned by another's death has respawn turned off.
+      respawnTime: null,
+      respawnProbability: null,
       spawnType: "placeholder",
       sourceMonsterId: parent.monsterId,
       sourceMonsterName: parent.name,
-      sourceSpawnProbability: Number(
-        parentDefinition?.placeholder_spawn_probability,
-      ),
+      sourceSpawnProbability: Number(parentVariant.on_death_probability),
       sourceSpawnIds: [parent.id],
       altarIds: null,
       dropCount: counts.dropCount,
@@ -357,6 +358,7 @@ interface MonsterSpawnRow {
   zone_id: string | null;
   zone_name: string;
   level: number;
+  level_max: number;
   is_boss: number;
   is_world_boss: number;
   is_fabled: number;
@@ -365,11 +367,10 @@ interface MonsterSpawnRow {
   is_patrolling: number;
   patrol_waypoints: string | null;
   move_distance: number;
-  respawn_time: number;
-  respawn_probability: number;
+  respawn_time: number | null;
+  respawn_probability: number | null;
   spawn_time_start: number;
   spawn_time_end: number;
-  base_exp: number;
   spawn_type: string;
   source_monster_id: string | null;
   source_monster_name: string | null;
@@ -413,7 +414,8 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       ms.position_y,
       ms.zone_id,
       z.name as zone_name,
-      COALESCE(ms.level, m.level) as level,
+      ms.level,
+      ms.level AS level_max,
       m.is_boss,
       m.is_world_boss,
       m.is_fabled,
@@ -422,11 +424,10 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       ms.is_patrolling,
       ms.patrol_waypoints,
       ms.move_distance,
-      m.respawn_time,
-      m.respawn_probability,
+      CASE WHEN m.does_respawn THEN mv.respawn_time END AS respawn_time,
+      CASE WHEN m.does_respawn THEN mv.respawn_probability END AS respawn_probability,
       m.spawn_time_start,
       m.spawn_time_end,
-      m.base_exp,
       CASE WHEN summon.spawn_id IS NOT NULL THEN 'summon' ELSE 'regular' END AS spawn_type,
       NULL AS source_monster_id,
       NULL AS source_monster_name,
@@ -441,6 +442,7 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       va.height as visual_height,
       va.source_type as visual_source_type
     FROM monster_spawns ms
+    JOIN monster_variants mv ON mv.id = ms.variant_id
     JOIN monsters m ON m.id = ms.monster_id
     LEFT JOIN summon_sources summon ON summon.spawn_id = ms.id
     LEFT JOIN visual_assets va
@@ -461,7 +463,8 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       NULL as position_y,
       NULL as zone_id,
       'Unknown' as zone_name,
-      m.level,
+      m.level_min AS level,
+      m.level_max,
       m.is_boss,
       m.is_world_boss,
       m.is_fabled,
@@ -470,11 +473,10 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       0 as is_patrolling,
       NULL as patrol_waypoints,
       0 as move_distance,
-      m.respawn_time,
-      m.respawn_probability,
+      NULL AS respawn_time,
+      NULL AS respawn_probability,
       m.spawn_time_start,
       m.spawn_time_end,
-      m.base_exp,
       'regular' as spawn_type,
       NULL as source_monster_id,
       NULL as source_monster_name,
@@ -536,6 +538,7 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       zoneId: r.zone_id,
       zoneName: r.zone_name,
       level: r.level,
+      levelMax: r.level_max,
       isBoss: Boolean(r.is_boss),
       isWorldBoss: Boolean(r.is_world_boss),
       isFabled: Boolean(r.is_fabled),
@@ -548,7 +551,6 @@ function loadMonsterSpawnsServer(db: Database.Database): MonsterMapEntity[] {
       respawnProbability: r.respawn_probability,
       spawnTimeStart: r.spawn_time_start,
       spawnTimeEnd: r.spawn_time_end,
-      baseExp: r.base_exp,
       dropCount: 0,
       bestiaryDropCount: 0,
       spawnType: r.spawn_type as "regular" | "summon" | "placeholder" | "altar",
@@ -618,7 +620,7 @@ function loadNpcSpawnsServer(db: Database.Database): NpcMapEntity[] {
       ns.patrol_waypoints,
       ns.move_distance,
       (SELECT COUNT(*) FROM npc_quest_memberships membership
-       WHERE membership.npc_id = n.id AND membership.role = 'offer') AS quest_count,
+       WHERE membership.npc_id = n.id AND membership.npc_spawn_id IS ns.id AND membership.role = 'offer') AS quest_count,
       ns.teleport_zone_id,
       tz.name as teleport_zone_name,
       ns.teleport_destination_x,
@@ -652,6 +654,7 @@ function loadNpcSpawnsServer(db: Database.Database): NpcMapEntity[] {
     return {
       id: r.npc_id,
       type: "npc" as const,
+      spawnId: r.id,
       name: r.name,
       season: r.season,
       position:

@@ -1,4 +1,4 @@
-import type { RespawnInfo } from "#lib/types/respawn.ts";
+import type { RespawnInfo, ValueRange } from "#lib/types/respawn.ts";
 import { formatDuration, formatRange } from "./format";
 
 /**
@@ -10,21 +10,45 @@ export const SPAWN_TYPE_DISPLAY: Record<string, string> = {
   placeholder: "On Death",
 };
 
+/** The range of the values. Needs at least one value. */
+export function rangeOf(values: readonly number[]): ValueRange {
+  return { min: Math.min(...values), max: Math.max(...values) };
+}
+
+/** Format a range, or a single value if both ends are equal. */
+export function formatValueRange(
+  { min, max }: ValueRange,
+  format: (value: number) => string,
+): string {
+  return min === max ? format(min) : formatRange(format(min), format(max));
+}
+
 /**
  * Format respawn time from RespawnInfo
  */
 export function formatRespawnTime(info: RespawnInfo): string {
-  if (info.no_respawn) return "-";
-  return formatDuration(info.respawn_time);
+  if (info.respawn_time_min === null || info.respawn_time_max === null)
+    return "-";
+  return formatValueRange(
+    { min: info.respawn_time_min, max: info.respawn_time_max },
+    formatDuration,
+  );
 }
 
 /**
  * Format respawn probability as percentage
  */
 export function formatRespawnChance(info: RespawnInfo): string {
-  if (info.no_respawn) return "-";
-  if (info.respawn_probability === 1) return "-";
-  return `${Math.round(info.respawn_probability * 100)}%`;
+  if (
+    info.respawn_probability_min === null ||
+    info.respawn_probability_max === null ||
+    info.respawn_probability_min === 1
+  )
+    return "-";
+  return formatValueRange(
+    { min: info.respawn_probability_min, max: info.respawn_probability_max },
+    (chance) => `${Math.round(chance * 100)}%`,
+  );
 }
 
 /**

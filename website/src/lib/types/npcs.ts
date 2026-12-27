@@ -1,3 +1,4 @@
+import type { KillReputationEffect } from "#lib/utils/killReputation.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 export interface NpcRoles {
@@ -26,6 +27,21 @@ export interface NpcRoles {
   is_villager: boolean;
 }
 
+/** What an NPC says, and the zones where it says it if that differs between zones. */
+export interface NpcMessages {
+  zones: string[] | null;
+  welcome_messages: string[];
+  shout_messages: string[];
+}
+
+/** The Health values of an NPC and the zones where it has them. */
+export interface NpcPlacement {
+  /** Empty for an NPC without a spawn. */
+  zone_names: string[];
+  health_base: number;
+  health_per_level: number;
+}
+
 export interface NpcInfo {
   id: string;
   name: string;
@@ -35,7 +51,6 @@ export interface NpcInfo {
 
   // Base stats
   level: number;
-  health: number;
   mana: number;
 
   // Combat stats (calculated at base level)
@@ -52,8 +67,6 @@ export interface NpcInfo {
   accuracy: number;
 
   // Stat scaling (LinearInt: actual = base + bonus_per_level * (level - 1))
-  health_base: number;
-  health_per_level: number;
   mana_base: number;
   mana_per_level: number;
   damage_base: number;
@@ -99,14 +112,8 @@ export interface NpcInfo {
   probability_drop_gold: number;
 
   // Messages
-  welcome_messages: string[];
-  shout_messages: string[];
   aggro_messages: string[];
   aggro_message_probability: number;
-
-  // Faction changes (when killed)
-  improve_faction: string[];
-  decrease_faction: string[];
 }
 
 export interface NpcQuestFactionRequirement {
@@ -163,6 +170,13 @@ export interface TeleportRoute {
 }
 
 export interface NpcDetailPageData {
+  /** At least one. Several if Health differs between zones. */
+  placements: NpcPlacement[];
+  /** What a kill does to the player's standing with each faction. */
+  reputation: KillReputationEffect[];
+  messages: NpcMessages[];
+  /** The zones where the NPC has quests, or null if it has them everywhere. */
+  questZones: string[] | null;
   npc: NpcInfo;
   /** Faction display name to route id, for linking out to `/factions/[id]`. */
   factionIds: Record<string, string>;

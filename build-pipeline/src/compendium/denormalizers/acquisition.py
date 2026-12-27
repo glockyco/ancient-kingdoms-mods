@@ -14,8 +14,10 @@ STAGING_FAMILIES = (
     "items",
     "skills",
     "monsters",
+    "monster_variants",
     "monster_spawns",
     "npcs",
+    "npc_spawns",
     "quests",
     "gathering",
     "crafting_recipes",
@@ -142,6 +144,10 @@ class _Normalizer:
         self.inputs = inputs
         self.items = {row["id"]: row for row in inputs["items"]}
         self.monsters = {row["id"]: row for row in inputs["monsters"]}
+        self.variants = {
+            row["id"]: {**self.monsters[row["monster_id"]], **row}
+            for row in inputs["monster_variants"]
+        }
         self.classes = {
             row["name"]: row["id"] for row in _rows(conn, "SELECT id,name FROM classes")
         }
@@ -705,8 +711,15 @@ class _Normalizer:
         }
         # Native offer flags, not quest navigation associations, govern these providers.
         memberships: dict[tuple[str, str], list[str]] = defaultdict(list)
-        for npc in self.inputs["npcs"]:
-            for offer in npc["quest_offers"]:
+        offerers = [
+            (npc["id"], None, npc["quest_offers"] or ()) for npc in self.inputs["npcs"]
+        ]
+        offerers += [
+            (spawn["npc_id"], spawn["id"], spawn["quest_offers"])
+            for spawn in self.inputs["npc_spawns"]
+        ]
+        for npc_id, spawn_id, offers in offerers:
+            for offer in offers:
                 ordinal, quest_id = offer["offer_index"], offer["quest_id"]
                 for flag, role in (
                     ("accept_here", "offer"),
@@ -717,13 +730,16 @@ class _Normalizer:
                     _insert(
                         self.conn,
                         "npc_quest_memberships",
-                        id=_key("quest_member", npc["id"], role, ordinal),
-                        npc_id=npc["id"],
+                        id=_key("quest_member", spawn_id or npc_id, role, ordinal),
+                        npc_id=npc_id,
+                        npc_spawn_id=spawn_id,
                         quest_id=quest_id,
                         role=role,
                         ordinal=ordinal,
                     )
-                    memberships[(quest_id, role)].append(npc["id"])
+                    if npc_id not in memberships[(quest_id, role)]:
+                        memberships[(quest_id, role)].append(npc_id)
+        for npc in self.inputs["npcs"]:
             for index, skill in enumerate(npc["skill_ids"]):
                 _insert(
                     self.conn,
@@ -1394,54 +1410,46 @@ class _Normalizer:
             )
 
     def monsters_and_events(self) -> None:
-        for monster in self.monsters.values():
-            pool = self.pool(
-                "monster",
-                ["template", monster["id"]],
-                monster["drops"],
-                wrappers=True,
-                boss_caps=monster["is_boss"],
-            )
+        # Variants of a monster with the same drops share a pool.
+        drop_pools: dict[str, str] = {}
+        for variant in self.variants.values():
+            drops = _key(variant["monster_id"], variant["drops"])
+            if drops not in drop_pools:
+                pool = self.pool(
+                    "monster",
+                    ["variant", variant["id"]],
+                    variant["drops"],
+                    wrappers=True,
+                    boss_caps=variant["is_boss"],
+                )
+                _insert(
+                    self.conn,
+                    "loot_monster_rules",
+                    id=_key("monster_rule", pool),
+                    pool_id=pool,
+                )
+                drop_pools[drops] = pool
             self.conn.execute(
-                "UPDATE monsters SET loot_pool_id=? WHERE id=?", (pool, monster["id"])
-            )
-            _insert(
-                self.conn,
-                "loot_monster_rules",
-                id=_key("monster_rule", pool),
-                pool_id=pool,
+                "UPDATE monster_variants SET loot_pool_id=? WHERE id=?",
+                (drop_pools[drops], variant["id"]),
             )
         for spawn in self.inputs["monster_spawns"]:
-            monster = self.monsters[spawn["monster_id"]]
-            context = {
-                "loot_zone_number": spawn["loot_zone_number"],
-                "does_respawn": spawn["loot_respawn"],
-                "exp_multiplier": spawn["loot_exp_multiplier"],
-                "is_boss": spawn["loot_is_boss"],
-                "is_elite": spawn["loot_is_elite"],
-                "is_hunt": spawn["loot_is_hunt"],
-                "is_summoned_pet": spawn["loot_is_summoned_pet"],
-                "drops": spawn["loot_drops"],
-                "gold_min": spawn["loot_gold_min"],
-                "gold_max": spawn["loot_gold_max"],
-                "probability_drop_gold": spawn["loot_gold_probability"],
-                "is_dummy": monster["is_dummy"],
-            }
+            variant = self.variants[spawn["variant_id"]]
             self.kill_context(
                 ["authored", spawn["id"]],
-                monster,
-                context,
+                self.monsters[spawn["monster_id"]],
+                {**variant, "loot_zone_number": spawn["loot_zone_number"]},
                 provider=("monster_spawns", spawn["id"]),
             )
-            if (
-                monster["placeholder_monster_id"]
-                and monster["placeholder_spawn_probability"] > 0
-            ):
-                child = self.monsters[monster["placeholder_monster_id"]]
+            if variant["on_death_variant_id"]:
+                child = self.variants[variant["on_death_variant_id"]]
                 self.kill_context(
-                    ["placeholder", spawn["id"], child["id"]],
-                    child,
-                    child,
+                    ["placeholder", spawn["id"], child["monster_id"]],
+                    self.monsters[child["monster_id"]],
+                    {
+                        **child,
+                        "loot_zone_number": variant["on_death_loot_zone_number"],
+                    },
                     provider=("monster_spawns", spawn["id"]),
                     event="placeholder",
                     parent=spawn["id"],
@@ -1460,12 +1468,16 @@ class _Normalizer:
             waves = json.loads(altar["waves"] or "[]")
             for wave_index, wave in enumerate(waves):
                 for member, entry in enumerate(wave["monsters"]):
-                    monster = self.monsters[entry["monster_id"]]
                     final = wave_index == len(waves) - 1
+                    # The published waves don't include the zone number.
+                    zone_number = entry.pop("loot_zone_number")
                     self.kill_context(
                         ["altar", altar["id"], wave["wave_number"], member],
-                        monster,
-                        monster,
+                        self.monsters[entry["monster_id"]],
+                        {
+                            **self.variants[entry["variant_id"]],
+                            "loot_zone_number": zone_number,
+                        },
                         provider=("altars", altar["id"]),
                         event="altar_final" if final else "lootless",
                         altar=altar,
@@ -1473,6 +1485,9 @@ class _Normalizer:
                         member=member,
                         setup=setup,
                     )
+            self.conn.execute(
+                "UPDATE altars SET waves=? WHERE id=?", (json.dumps(waves), altar["id"])
+            )
 
     def chambers_run(self) -> None:
         """The guardian's corpse reward, with the run's entry cost.
@@ -1904,10 +1919,11 @@ def _physical_seeds(conn: sqlite3.Connection) -> tuple[set[str], dict[str, int]]
     for row in _rows(
         conn,
         """
-        SELECT p.method_id,CASE WHEN d.event_kind='placeholder' THEN m.level ELSE s.level END AS level
+        SELECT p.method_id,CASE WHEN d.event_kind='placeholder' THEN v.on_death_level ELSE s.level END AS level
         FROM acquisition_providers_monster_spawns p
         JOIN monster_spawns s ON s.id=p.monster_spawn_id
-        JOIN acquisition_kill_details d ON d.id=p.method_id JOIN monsters m ON m.id=d.monster_id
+        JOIN acquisition_kill_details d ON d.id=p.method_id
+        JOIN monster_variants v ON v.id=s.variant_id
     """,
     ):
         add(row["method_id"], row["level"])

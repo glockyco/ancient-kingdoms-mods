@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from acquisition_fixtures import add_variants
+
 from compendium.db import create_database
 from compendium.denormalizers.acquisition import STAGING_FAMILIES
 from compendium.redactions import closure, geometry, rekey, validate_semantics
@@ -344,12 +346,14 @@ class AcquisitionRedactionTests(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO monsters(id,name) VALUES ('private_monster','Private')"
         )
+        add_variants(self.conn)
         self.conn.execute(
-            "INSERT INTO monster_spawns(id,monster_id,zone_id) VALUES ('private_spawn','private_monster','private')"
+            "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id) VALUES ('private_spawn','private_monster','private_monster:1','private')"
         )
         pool = self.pool("private_loot", "monster")
         self.conn.execute(
-            "UPDATE monsters SET loot_pool_id=? WHERE id='private_monster'", (pool,)
+            "UPDATE monster_variants SET loot_pool_id=? WHERE monster_id='private_monster'",
+            (pool,),
         )
         self.entry(pool, 0, "hidden", 0)
         self.conn.execute(

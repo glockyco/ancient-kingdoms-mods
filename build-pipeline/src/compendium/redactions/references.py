@@ -60,18 +60,20 @@ PROVIDES: frozenset[tuple[str, str]] = frozenset(
     {
         # A spawn puts a monster, an NPC or a gathering resource in the world.
         ("monster_spawns", "monster_id"),
+        ("monster_spawns", "variant_id"),
+        ("monster_variants", "monster_id"),
         ("npc_spawns", "npc_id"),
         ("gathering_resource_spawns", "resource_id"),
         # A summon puts a monster in the world without a spawn record. Two
         # monsters have no spawn record and are only summoned.
         ("summon_triggers", "summoned_entity_id"),
-        ("monsters", "placeholder_monster_id"),
+        ("monster_variants", "on_death_variant_id"),
+        ("skills", "summoned_variant_id"),
         ("skills", "summoned_monster_id"),
         ("skills", "pet_id"),
         ("skills", "archer_pet_id"),
         ("skills", "reaper_pet_id"),
         # These references grant a skill.
-        ("monster_skills", "skill_id"),
         ("pet_skills", "skill_id"),
         ("items", "potion_buff_id"),
         ("items", "food_buff_id"),
@@ -120,7 +122,6 @@ MENTIONS: frozenset[tuple[str, str]] = frozenset(
         ("items", "weapon_required_ammo_id"),
         ("item_seasons", "item_id"),
         ("item_seasons", "season_id"),
-        ("monster_skills", "monster_id"),
         ("monsters", "boss_fatecharm_id"),
         ("monsters", "season"),
         ("npcs", "faction"),
@@ -229,7 +230,7 @@ CANONICAL_DIRECTIONS: dict[tuple[str, str], Direction] = {
     ("loot_fishing_rules", "fallback_pool_id"): "provides",
     ("item_pool_definitions", "item_id"): "provided_by",
     ("item_pool_definitions", "pool_id"): "provides",
-    ("monsters", "loot_pool_id"): "provides",
+    ("monster_variants", "loot_pool_id"): "provides",
     ("quest_objectives", "quest_id"): "provided_by",
     ("quest_objective_items", "id"): "provided_by",
     ("quest_objective_items", "item_id"): "none",
@@ -259,6 +260,12 @@ CANONICAL_DIRECTIONS: dict[tuple[str, str], Direction] = {
     ("quest_provided_items", "item_id"): "provides",
     ("npc_quest_memberships", "npc_id"): "provided_by",
     ("npc_quest_memberships", "quest_id"): "provides",
+    ("npc_quest_memberships", "npc_spawn_id"): "none",
+    ("monster_variant_skills", "variant_id"): "provided_by",
+    ("monster_variant_skills", "skill_id"): "provides",
+    # Filled after redaction from the published altars, skills and variants.
+    ("monster_summons", "monster_id"): "none",
+    ("monster_summons", "variant_id"): "none",
     ("npc_skills", "npc_id"): "provided_by",
     ("npc_skills", "skill_id"): "provides",
     # A copy of an ambient NPC takes one of its looks, and a look names an NPC

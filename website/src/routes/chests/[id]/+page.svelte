@@ -238,7 +238,7 @@
           {@const reward = data.itemLinks[data.chest.item_reward_id]}
           <div>
             <div class="text-sm text-muted-foreground mb-1">Item Reward</div>
-            <div class="font-medium">
+            <div class="flex items-center gap-1 font-medium">
               <ItemLink
                 itemId={data.chest.item_reward_id}
                 itemName={data.chest.item_reward_name ??
@@ -254,7 +254,7 @@
                   ×{formatRange(1, data.chest.item_reward_amount)}
                 </span>
               {:else}
-                <span class="text-muted-foreground"> ×1 </span>
+                <span class="text-muted-foreground">×1</span>
               {/if}
             </div>
           </div>

@@ -786,7 +786,7 @@
           {#if data.fishingSpotVariants.length > 1}
             <SteppedSelect
               id="fishing-spot-variant"
-              label="Fishing spot"
+              label="Fishing Spot"
               bind:value={selectedFishingSpotVariantIndex}
               index={selectedFishingSpotVariantIndex}
               count={data.fishingSpotVariants.length}
@@ -802,7 +802,7 @@
 
           {#if data.rods.length > 0}
             <SteppedSelect
-              label="Fishing rod"
+              label="Fishing Rod"
               bind:value={selectedRodId}
               index={selectedRodIndex}
               count={data.rods.length}
@@ -855,21 +855,33 @@
       {#if resource.item_reward_id}
         {@const reward = data.itemLinks[resource.item_reward_id]}
         <div class="mb-4 bg-muted/30 rounded-md border p-4">
-          <ItemLink
-            itemId={resource.item_reward_id}
-            itemName={resource.item_reward_name ?? resource.item_reward_id}
-            quality={reward.quality}
-            tooltipHtml={reward.tooltipHtml}
-            imageAvailable={reward.imagePath}
-            variant="reference"
-            fallback={Package}
-          />
-          {#if resource.item_reward_amount > 1}
-            <span class="text-muted-foreground">
-              ×{formatRange(1, resource.item_reward_amount)}
-            </span>
-          {:else}
-            <span class="text-muted-foreground"> ×1 </span>
+          <div class="flex items-center gap-1">
+            <ItemLink
+              itemId={resource.item_reward_id}
+              itemName={resource.item_reward_name ?? resource.item_reward_id}
+              quality={reward.quality}
+              tooltipHtml={reward.tooltipHtml}
+              imageAvailable={reward.imagePath}
+              variant="reference"
+              fallback={Package}
+            />
+            {#if resource.item_reward_amount > 1}
+              <span class="text-muted-foreground">
+                ×{formatRange(1, resource.item_reward_amount)}
+              </span>
+            {:else}
+              <span class="text-muted-foreground">×1</span>
+            {/if}
+          </div>
+          {#if data.harvestAmounts.length > 0}
+            <p class="mt-1 text-sm text-muted-foreground">
+              The amount depends on the spawn:
+              {#each data.harvestAmounts as { max, spawn_count }, index (max)}{index >
+                0
+                  ? ", "
+                  : ""}{max > 1 ? formatRange(1, max) : 1} at {spawn_count}
+                {spawn_count === 1 ? "spawn" : "spawns"}{/each}.
+            </p>
           {/if}
           {#if hasHarvestRoll}
             <p class="mt-1 text-sm">

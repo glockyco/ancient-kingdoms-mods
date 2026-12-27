@@ -62,12 +62,17 @@ zone_ids = []
 # Initialize and ApplyStats, AmbientWorldPopulation.cs Spawn), so the prefab's
 # own name, level 1 and stats are values no player meets. Its row looks like
 # any other NPC published without a placement.
+#
+# lethiel_reed, maren_vale: NPC prefabs that nothing in the game code spawns and that
+# stand in no zone. They are loaded with the World scene, so the exporter finds them.
 [entities.exclude]
 ids = [
     "new_skill_placeholder",
     "compassion_escort",
     "valaarks_corrupted_seal",
     "ambient_adventurer",
+    "lethiel_reed",
+    "maren_vale",
 ]
 
 # Chambers of Chaos riddle and rune-puzzle content. Each family lists the fields

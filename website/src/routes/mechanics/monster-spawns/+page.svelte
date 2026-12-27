@@ -8,6 +8,7 @@
     formatPercent,
     formatRange,
   } from "#lib/utils/format.ts";
+  import { formatValueRange } from "#lib/utils/respawn.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -325,7 +326,7 @@
       <!-- Source: server-scripts/Monster.cs:Start,SetRespawnBosses -->
       <!-- Source: server-scripts/NetworkManagerMMO.cs:OnStartServer,UpdateServer; Database.cs:CreateServerInfo — the server clock is saved and continues from the saved value, so no time passes while it is off. -->
       <ScrollRegion
-        label="Boss timers after a restart"
+        label="Boss Timers After a Restart"
         class="text-sm text-muted-foreground"
       >
         <table class="w-full border-collapse">
@@ -410,7 +411,7 @@
       <Card.Title>Why a Boss Is Absent</Card.Title>
     </Card.Header>
     <Card.Content>
-      <ScrollRegion label="Reasons a boss is absent">
+      <ScrollRegion label="Reasons a Boss Is Absent">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -651,7 +652,7 @@
         </p>
       {/if}
       <ScrollRegion
-        label="Rare spawn locations and chances"
+        label="Rare Spawn Locations and Chances"
         class="max-h-96 overflow-y-auto rounded border border-border/50"
       >
         <table class="w-full border-collapse text-sm">
@@ -690,12 +691,14 @@
             </tr>
           </thead>
           <tbody>
-            {#each data.rareSpawns as rare (rare.id)}
+            {#each data.rareSpawns as rare (`${rare.id}:${rare.respawn_time}:${rare.respawn_probability}`)}
               <tr class="border-b border-border/50 hover:bg-muted/30">
                 <td class="py-2 pr-4 pl-2">
                   {@render monsterLink(rare.id, rare.name)}
                 </td>
-                <td class="py-2 pr-4 text-right font-mono">{rare.level}</td>
+                <td class="py-2 pr-4 text-right font-mono whitespace-nowrap">
+                  {formatValueRange(rare.level, String)}
+                </td>
                 <td class="py-2 pr-4">
                   {#each rare.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
@@ -864,7 +867,7 @@
         <p class="text-sm font-medium text-foreground">
           Chance that the rare is up after a number of rolls
         </p>
-        <ScrollRegion label="Rare spawn chance by number of rolls">
+        <ScrollRegion label="Rare Spawn Chance by Number of Rolls">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -899,7 +902,7 @@
       </div>
 
       {#if data.renewalSages.length > 0}
-        <ScrollRegion label="Renewal Sage fees">
+        <ScrollRegion label="Renewal Sage Fees">
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr class="border-b border-border">
@@ -969,7 +972,7 @@
           home.
         </span>
       </p>
-      <ScrollRegion label="Day and night spawn windows">
+      <ScrollRegion label="Day and Night Spawn Windows">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -990,7 +993,9 @@
                 <td class="py-2 pr-4">
                   {@render monsterLink(monster.id, monster.name)}
                 </td>
-                <td class="py-2 pr-4 text-right font-mono">{monster.level}</td>
+                <td class="py-2 pr-4 text-right font-mono whitespace-nowrap">
+                  {formatValueRange(monster.level, String)}
+                </td>
                 <td class="py-2 pr-4">
                   {#each monster.zones as zone, i (zone.id)}
                     {i > 0 ? ", " : ""}<a
@@ -1295,7 +1300,7 @@
           guards respawn
         </p>
       </div>
-      <ScrollRegion label="Kill-triggered summons">
+      <ScrollRegion label="Kill-Triggered Summons">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border">
@@ -1433,7 +1438,7 @@
         <li>
           <!-- Source: server-scripts/Monster.cs:OnDeath; website/data/compendium.db:monsters — Large Shade Beast has a 100% Keeper Remnant replacement; spawned replacements cannot respawn. -->
           <span class="block">
-            <span class="font-medium text-foreground">On death:</span>
+            <span class="font-medium text-foreground">On Death:</span>
             a
             <a href="/monsters/large_shade_beast" class="reference-link">
               Large Shade Beast
@@ -1447,7 +1452,7 @@
         </li>
         <li>
           <!-- Source: server-scripts/EventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; AvatarEventAltar.cs:UserCode_CmdStartEvent__NetworkIdentity; DefaultEvent.cs:SummonMonsters; AvatarEvent.cs:SummonMonsters; Monster.cs:EventRespawnTimeElapsed; website/data/compendium.db:altars,monsters — activation consumes the required item, events spawn waves, and their monsters have respawn disabled. -->
-          <span class="font-medium text-foreground">Altar events:</span>
+          <span class="font-medium text-foreground">Altar Events:</span>
           <a href="/altars" class="reference-link">
             Forgotten Altars, the Altar of War, and the Ancient Altar
           </a>
@@ -1457,7 +1462,7 @@
         </li>
         <li>
           <!-- Source: server-scripts/Monster.cs:Start,UpdateServer_DEAD,IsHourBetween; website/data/compendium.db:monsters — Halloween monsters start hidden and require the event and a 20:00–8:00 window. -->
-          <span class="font-medium text-foreground">Seasonal monsters:</span>
+          <span class="font-medium text-foreground">Seasonal Monsters:</span>
           Halloween monsters spawn only during the <MechanicsLink
             section="seasonal-events#halloween"
           >

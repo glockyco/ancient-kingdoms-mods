@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text.RegularExpressions;
 using DataExporter.Models;
@@ -16,6 +17,17 @@ public abstract class BaseExporter
     protected readonly string ExportPath;
     protected readonly VisualAssetRegistry VisualAssets;
     private readonly PlacementIds _placementIds = new();
+
+    /// <summary>
+    /// Sorts by placement ID, because Unity's order changes between game builds. Prefabs and actors
+    /// that the game spawned during play have no placement ID and come last.
+    /// </summary>
+    protected static List<T> InPlacementOrder<T>(IEnumerable<T> actors, IReadOnlyDictionary<int, string> placementIds)
+        where T : Component =>
+        actors
+            .OrderBy(actor => placementIds.ContainsKey(actor.GetInstanceID()) ? 0 : 1)
+            .ThenBy(actor => placementIds.GetValueOrDefault(actor.GetInstanceID()), StringComparer.Ordinal)
+            .ToList();
 
     protected string PlacementId(string prefix, Vector3 position) =>
         _placementIds.Register(prefix, position.x, position.y);
@@ -334,6 +346,15 @@ public abstract class BaseExporter
     /// Returns a text the game always sets, and fails when it is missing. Some records leave
     /// theirs blank on purpose, such as the race of a training dummy, so a blank text passes.
     /// </summary>
+    protected static void AddText(Il2CppSystem.Collections.Generic.List<string> source, List<string> target)
+    {
+        if (source == null)
+            return;
+        foreach (var text in source)
+            if (!string.IsNullOrEmpty(text))
+                target.Add(text);
+    }
+
     protected static string RequiredText(string value, string context) =>
         value ?? throw new System.InvalidOperationException($"{context} is missing.");
 

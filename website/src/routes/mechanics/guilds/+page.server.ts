@@ -11,7 +11,7 @@ export const load: PageServerLoad = () => {
   const bossExamples = db
     .prepare(
       `
-      SELECT id, name, level FROM monsters
+      SELECT id, name, level_min AS level FROM monsters
       WHERE id IN ('the_archon', 'captain_kragek', 'valaark') AND is_boss = 1
       ORDER BY level
     `,

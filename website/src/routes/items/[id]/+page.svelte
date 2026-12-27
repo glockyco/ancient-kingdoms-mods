@@ -28,7 +28,8 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import VendorPrice from "#lib/components/VendorPrice.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
-  import type { RecipeUsage } from "#lib/types/item-sources.ts";
+  import type { MonsterSource, RecipeUsage } from "#lib/types/item-sources.ts";
+  import type { ValueRange } from "#lib/types/respawn.ts";
   import MapLink from "#lib/components/MapLink.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
@@ -63,6 +64,7 @@
     formatNumber,
     formatRange,
   } from "#lib/utils/format.ts";
+  import { formatValueRange, rangeOf } from "#lib/utils/respawn.ts";
   import {
     MARKET_LIST_NAMES,
     MARKET_PAGE,
@@ -123,6 +125,21 @@
     }
   }
 
+  /** The respawn timers of the spawns that drop the item. */
+  function mergeSchedules(
+    rolls: readonly Pick<MonsterSource, "schedule">[],
+  ): MonsterSource["schedule"] {
+    const schedules = rolls.flatMap((roll) => roll.schedule ?? []);
+    if (schedules.length === 0) return undefined;
+    const merge = (ranges: ValueRange[]) =>
+      rangeOf(ranges.flatMap(({ min, max }) => [min, max]));
+    return {
+      ...schedules[0],
+      seconds: merge(schedules.map((schedule) => schedule.seconds)),
+      chance: merge(schedules.map((schedule) => schedule.chance)),
+    };
+  }
+
   function hasSpecificClassRestriction(
     classes: string[] | null | undefined,
   ): classes is string[] {
@@ -174,6 +191,12 @@
   );
 
   // Compute all derived values from item data and server-loaded sources/usages
+  const amounts = (values: (number | null)[]) =>
+    values.filter((value) => value !== null);
+  const lowestAmount = (values: (number | null)[]) =>
+    amounts(values).length ? Math.min(...amounts(values)) : null;
+  const highestAmount = (values: (number | null)[]) =>
+    amounts(values).length ? Math.max(...amounts(values)) : null;
   const computed = $derived.by(() => {
     // Stats include both numeric stats and metadata fields
     const allStats = parseJson<Record<string, number | boolean | string>>(
@@ -230,6 +253,7 @@
       ).map((rolls) => ({
         ...rolls[0],
         spawnCount: new Set(rolls.flatMap((roll) => roll.spawnIds ?? [])).size,
+        schedule: mergeSchedules(rolls),
         monster_level_min: Math.min(
           ...rolls.map((roll) => roll.monster_level_min),
         ),
@@ -306,6 +330,16 @@
           .map((group) => ({
             ...group[0],
             virtual_location_count: group.length,
+            // The amount can differ between plants, as for Lily.
+            amount_min: lowestAmount(group.map((g) => g.amount_min)),
+            amount_max: highestAmount(group.map((g) => g.amount_max)),
+            zones: [
+              ...new Map(
+                group
+                  .flatMap((g) => g.zones)
+                  .map((zone) => [zone.zone_id, zone]),
+              ).values(),
+            ].sort((a, b) => a.zone_name.localeCompare(b.zone_name)),
           }))
           .map((g) => ({
             gather_item_id: g.resource_id,
@@ -752,7 +786,7 @@
     if (rows.some((q) => data.questDetails[q.quest_id]?.givers.length)) {
       columns.push({
         id: "giver",
-        header: "Quest giver",
+        header: "Quest Giver",
         minSize: TEXT,
         enableSorting: false,
         meta: { wrap: true },
@@ -778,7 +812,7 @@
     columns.push({
       accessorKey: "level_recommended",
       sortFn: (a, b) => compareRecommendedLevels(a.original, b.original),
-      header: "Rec. level",
+      header: "Rec. Level",
       size: 120,
     });
     return columns;
@@ -1074,7 +1108,7 @@
             event.currentTarget.value ? [event.currentTarget.value] : undefined,
           )}
     >
-      <option value="">All zones</option>
+      <option value="">All Zones</option>
       {#each dropZones as zone (zone.zone_id)}<option value={zone.zone_id}>
           {zone.zone_name}
         </option>{/each}
@@ -1168,13 +1202,12 @@
         {#if schedule}
           {@const active = formatSpawnTimeWindow(schedule.start, schedule.end)}
           <span class="text-muted-foreground">
-            {formatDuration(schedule.seconds)} respawn
+            {formatValueRange(schedule.seconds, formatDuration)} respawn
           </span>
-          {#if schedule.chance < 1}<span>
-              {formatPercent(schedule.chance, {
-                decimals: 2,
-                preserveNonzero: true,
-              })} spawn chance
+          {#if schedule.chance.min < 1}<span>
+              {formatValueRange(schedule.chance, (chance) =>
+                formatPercent(chance, { decimals: 2, preserveNonzero: true }),
+              )} spawn chance
             </span>{/if}
           {#if active}<span>{active} in game</span>{/if}
         {/if}
@@ -1304,7 +1337,7 @@
   {:else if field === "zone"}
     {#if vendor.roams}
       <a href="/mechanics/adventurers#merchants" class={styles.link}>
-        Roams the open world
+        Roams the Open World
       </a>
     {:else}
       {@render zoneList(vendor.zones)}
@@ -1355,7 +1388,7 @@
       <summary
         class="cursor-pointer py-1 text-sm font-medium text-foreground hover:underline"
       >
-        {givers.length} quest givers<span class="sr-only">
+        {givers.length} Quest Givers<span class="sr-only">
           for {quest.quest_name}
         </span>
       </summary>
@@ -1429,7 +1462,7 @@
       ? "/professions/mining#gems"
       : "/professions/mining#calculator"}
   >
-    Compare pickaxes and Mining chances
+    Compare Pickaxes and Mining Chances
   </a>
 {/snippet}
 {#snippet renderGatherCell({
@@ -1726,7 +1759,7 @@
         data.item.id,
       )}#find-fish"
     >
-      Compare spots for {data.item.name}
+      Compare Spots for {data.item.name}
     </a>
   {/if}
 {/snippet}
@@ -1985,14 +2018,14 @@
   {#snippet sourceOptions()}
     {#if hasOffers || singleDrop}
       <section class="space-y-4">
-        <h2 class="text-xl font-semibold">Where to get it</h2>
+        <h2 class="text-xl font-semibold">Where to Get It</h2>
         <div
           class="@container divide-y rounded-xl border bg-muted/30 p-4 text-sm sm:p-5"
         >
           {#if singleDrop}
             {@const drop = computed.droppedBy[0]}
             <SourceRow
-              label="Monster drop"
+              label="Monster Drop"
               name={drop.monster_name}
               href={resolve("/monsters/[id]", { id: drop.monster_id })}
               imagePath={data.monsterImagePaths[drop.monster_id]}
@@ -2007,7 +2040,7 @@
                   <SeasonIcons seasons={drop.seasons} />
                 </div>
               {/snippet}
-              <p>Drop chance {@render dropField(drop, "chance")}</p>
+              <p>Drop Chance {@render dropField(drop, "chance")}</p>
               {#if drop.hunt?.boosted}{@render huntingOdds()}{/if}
               <p class="text-muted-foreground">
                 Level {@render dropField(drop, "level")}
@@ -2045,7 +2078,7 @@
                   class="reference-link"
                   href="/professions/herbalism?item={data.item.id}#harvest-plan"
                 >
-                  Plan a harvest
+                  Plan a Harvest
                 </a>{/if}
               {#if gather.mining}{@render miningLink()}{/if}
               {#if gather.is_fishing_spot}<p class="text-muted-foreground">
@@ -2077,7 +2110,7 @@
           {#if data.sources.market.length === 1}
             {@const lot = data.sources.market[0]}
             <SourceRow
-              label="Rotating stock"
+              label="Rotating Stock"
               name="Milldenn Market"
               href={MARKET_PAGE}
               fallback={Store}
@@ -2098,7 +2131,7 @@
                 <summary
                   class="cursor-pointer text-sm underline-offset-4 hover:underline"
                 >
-                  Stock rotation
+                  Stock Rotation
                 </summary>
                 <p class="mt-1">
                   Traders add one offer every three to five minutes even while
@@ -2190,7 +2223,7 @@
       <Card.Root class="@container flex-1 bg-muted/30">
         {#if !compactFacts}
           <Card.Header>
-            <Card.Title level={2}>Item details</Card.Title>
+            <Card.Title level={2}>Item Details</Card.Title>
           </Card.Header>
         {/if}
         <Card.Content class="space-y-4">
@@ -2198,7 +2231,7 @@
             {@const target = questMapTarget(reward)}
             <section class="space-y-2">
               <h2 class="text-sm font-medium text-muted-foreground">
-                Quest reward{reward.amount && reward.amount > 1
+                Quest Reward{reward.amount && reward.amount > 1
                   ? " ×" + formatNumber(reward.amount)
                   : ""}
               </h2>
@@ -2223,7 +2256,7 @@
                 {#if target}<MapLink
                     {...target}
                     compact
-                    label="Quest map"
+                    label="Quest Map"
                   />{/if}
               </div>
             </section>
@@ -2231,7 +2264,7 @@
           {#if compactFacts && recipeUse}
             <section class="space-y-2 first:border-0 first:pt-0 border-t pt-4">
               <h2 class="text-sm font-medium text-muted-foreground">
-                Used to make
+                Used to Make
               </h2>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 {@render itemReference(
@@ -2242,7 +2275,7 @@
                   class="reference-link text-sm"
                   href={resolve("/recipes/[id]", { id: recipeUse.recipe_id })}
                 >
-                  View recipe
+                  View Recipe
                 </a>
                 {#if recipeUse.amount > 1}<span class="text-sm">
                     Uses {formatNumber(recipeUse.amount)}

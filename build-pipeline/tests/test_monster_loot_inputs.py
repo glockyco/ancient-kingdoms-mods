@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from acquisition_fixtures import database, item, monster, normalizer
+from acquisition_fixtures import database, item, monster, normalizer, variant
 
 from compendium.denormalizers.acquisition import STAGING_FAMILIES, derive
 from compendium.denormalizers.items.special_types import run as denormalize_fatecharms
@@ -40,7 +40,7 @@ def test_original_pool_retains_duplicates_wrappers_caps_and_equipment_flags(tmp_
         build.item_definitions()
         build.monsters_and_events()
         pool = conn.execute(
-            "SELECT loot_pool_id FROM monsters WHERE id='boss'"
+            "SELECT loot_pool_id FROM monster_variants WHERE monster_id='boss'"
         ).fetchone()[0]
         assert conn.execute(
             """
@@ -84,7 +84,11 @@ def test_original_pool_retains_duplicates_wrappers_caps_and_equipment_flags(tmp_
 def test_placeholder_keeps_parent_context_and_separate_authored_child(tmp_path):
     with database(tmp_path) as conn:
         parent = monster(
-            "parent", placeholder_monster_id="child", placeholder_spawn_probability=0.4
+            "parent",
+            on_death_variant_id="child:1",
+            on_death_level=12,
+            on_death_loot_zone_number=1,
+            on_death_probability=0.4,
         )
         child = monster("child", drops=[{"item_id": "loot", "rate": 0.2}])
         build = normalizer(conn, items=[item("loot")], monsters=[parent, child])
@@ -95,24 +99,15 @@ def test_placeholder_keeps_parent_context_and_separate_authored_child(tmp_path):
             ("child_spawn", "child"),
         ):
             conn.execute(
-                "INSERT INTO monster_spawns(id,monster_id,zone_id,level) VALUES(?,?,'zone',10)",
+                "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level) VALUES(?1,?2,?2||':1','zone',10)",
                 (identity, target),
             )
             build.inputs["monster_spawns"].append(
                 {
                     "id": identity,
                     "monster_id": target,
+                    "variant_id": f"{target}:1",
                     "loot_zone_number": 1,
-                    "loot_respawn": True,
-                    "loot_exp_multiplier": 1,
-                    "loot_is_boss": False,
-                    "loot_is_elite": False,
-                    "loot_is_hunt": False,
-                    "loot_is_summoned_pet": False,
-                    "loot_drops": child["drops"] if target == "child" else [],
-                    "loot_gold_min": 0,
-                    "loot_gold_max": 0,
-                    "loot_gold_probability": 1,
                 }
             )
         build.monsters_and_events()
@@ -140,8 +135,26 @@ def test_altar_nonfinal_is_lootless_and_final_is_setup_bound(tmp_path):
             (
                 json.dumps(
                     [
-                        {"wave_number": 1, "monsters": [{"monster_id": "elite"}]},
-                        {"wave_number": 2, "monsters": [{"monster_id": "elite"}]},
+                        {
+                            "wave_number": 1,
+                            "monsters": [
+                                {
+                                    "monster_id": "elite",
+                                    "variant_id": "elite:1",
+                                    "loot_zone_number": 1,
+                                }
+                            ],
+                        },
+                        {
+                            "wave_number": 2,
+                            "monsters": [
+                                {
+                                    "monster_id": "elite",
+                                    "variant_id": "elite:1",
+                                    "loot_zone_number": 1,
+                                }
+                            ],
+                        },
                     ]
                 ),
             ),
@@ -183,7 +196,7 @@ def test_fragment_eligibility_uses_native_context_not_geographic_zone(tmp_path):
             ("once", 1, 1, False),
         ):
             conn.execute(
-                "INSERT INTO monster_spawns(id,monster_id,zone_id,level) VALUES(?,'normal','zone',10)",
+                "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level) VALUES(?,'normal','normal:1','zone',10)",
                 (identity,),
             )
             context = {
@@ -237,7 +250,7 @@ def test_boss_charm_overrides_native_dungeon_fallback_and_links_fragments(tmp_pa
         }
         for id, (monster_id, zone_number, event, _) in cases.items():
             conn.execute(
-                "INSERT INTO monster_spawns(id,monster_id,zone_id,level) VALUES(?,?,'zone',10)",
+                "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level) VALUES(?1,?2,?2||':1','zone',10)",
                 (id, monster_id),
             )
             definition = build.monsters[monster_id]
@@ -322,27 +335,22 @@ def test_quest_checks_are_context_local_and_precede_wrapper_resolution(tmp_path)
     [
         {"monster_id": "other_monster"},
         {"loot_zone_number": 2},
-        {"loot_respawn": False},
-        {"loot_exp_multiplier": 0.5},
-        {"loot_is_boss": True},
-        {"loot_is_elite": True},
-        {"loot_is_hunt": True},
-        {"loot_is_summoned_pet": True},
+        {"exp_multiplier": 0.5},
         {
-            "loot_drops": [
+            "drops": [
                 {"item_id": "loot", "rate": 0.4},
                 {"item_id": "other", "rate": 0.2},
             ]
         },
         {
-            "loot_drops": [
+            "drops": [
                 {"item_id": "other", "rate": 0.4},
                 {"item_id": "loot", "rate": 0.2},
             ]
         },
-        {"loot_gold_min": 1},
-        {"loot_gold_max": 20},
-        {"loot_gold_probability": 0.8},
+        {"gold_min": 1},
+        {"gold_max": 20},
+        {"probability_drop_gold": 0.8},
     ],
 )
 def test_equal_authored_loot_contexts_share_methods_not_distinct_contexts(
@@ -352,46 +360,50 @@ def test_equal_authored_loot_contexts_share_methods_not_distinct_contexts(
         conn.execute(
             "INSERT INTO zones(id,zone_id,name) VALUES ('other_zone',2,'Other Zone')"
         )
+        baseline = {
+            "drops": [
+                {"item_id": "loot", "rate": 0.2},
+                {"item_id": "other", "rate": 0.4},
+            ],
+            "gold_max": 10,
+        }
+        placement = {"monster_id": "target", "loot_zone_number": 1, **difference}
+        monster_id = placement.pop("monster_id")
+        zone_number = placement.pop("loot_zone_number")
+        spawns = [
+            ("first", "target:1", "zone", 1, 10),
+            # Another variant whose kill gives the same rewards.
+            ("equal_elsewhere", "target:2", "other_zone", 1, 20),
+            ("different", f"{monster_id}:3", "zone", zone_number, 10),
+        ]
         build = normalizer(
             conn,
             items=[item("loot"), item("other")],
             monsters=[monster("target"), monster("other_monster")],
-        )
-        baseline = {
-            "monster_id": "target",
-            "loot_zone_number": 1,
-            "loot_respawn": True,
-            "loot_exp_multiplier": 1.0,
-            "loot_is_boss": False,
-            "loot_is_elite": False,
-            "loot_is_hunt": False,
-            "loot_is_summoned_pet": False,
-            "loot_drops": [
-                {"item_id": "loot", "rate": 0.2},
-                {"item_id": "other", "rate": 0.4},
+            monster_variants=[
+                variant("target", **baseline),
+                variant("target", 2, **baseline, health_base=5),
+                variant(monster_id, 3, **{**baseline, **placement}),
             ],
-            "loot_gold_min": 0,
-            "loot_gold_max": 10,
-            "loot_gold_probability": 1.0,
-        }
-        for identity, zone, level, override in (
-            ("first", "zone", 10, {}),
-            (
-                "equal_elsewhere",
-                "other_zone",
-                20,
-                {"loot_exp_multiplier": 1, "loot_gold_probability": 1},
-            ),
-            ("different", "zone", 10, difference),
-        ):
-            context = {**baseline, **override, "id": identity}
-            conn.execute(
-                """INSERT INTO monster_spawns
-                (id,monster_id,zone_id,level,position_x,position_y,position_z)
-                VALUES (?,?,?,?,?,0,0)""",
-                (identity, context["monster_id"], zone, level, level),
-            )
-            build.inputs["monster_spawns"].append(context)
+            monster_spawns=[
+                {
+                    "id": identity,
+                    "monster_id": variant_id.split(":")[0],
+                    "variant_id": variant_id,
+                    "loot_zone_number": number,
+                }
+                for identity, variant_id, _, number, _ in spawns
+            ],
+        )
+        conn.executemany(
+            """INSERT INTO monster_spawns
+            (id,monster_id,variant_id,zone_id,level,position_x,position_y,position_z)
+            VALUES (?,?,?,?,?,?,0,0)""",
+            [
+                (identity, variant_id.split(":")[0], variant_id, zone, level, level)
+                for identity, variant_id, zone, _, level in spawns
+            ],
+        )
         build.item_definitions()
         build.monsters_and_events()
         derive(conn)
@@ -431,7 +443,6 @@ def test_native_zero_has_no_lookup_even_with_geographic_zone_zero(tmp_path):
             monsters=[
                 monster(
                     "target",
-                    loot_zone_number=0,
                     drops=[{"item_id": "loot", "rate": 0.3}],
                 )
             ],
@@ -441,14 +452,14 @@ def test_native_zero_has_no_lookup_even_with_geographic_zone_zero(tmp_path):
             VALUES ('unknown','Unknown','token','fragment')"""
         )
         conn.execute(
-            """INSERT INTO monster_spawns(id,monster_id,zone_id,level,position_x,position_y,position_z)
-            VALUES ('zero_spawn','target','unknown',10,0,0,0)"""
+            """INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level,position_x,position_y,position_z)
+            VALUES ('zero_spawn','target','target:1','unknown',10,0,0,0)"""
         )
         build.item_definitions()
         build.kill_context(
             "zero_spawn",
             build.monsters["target"],
-            build.monsters["target"],
+            {**build.monsters["target"], "loot_zone_number": 0},
             provider=("monster_spawns", "zero_spawn"),
         )
         derive(conn)

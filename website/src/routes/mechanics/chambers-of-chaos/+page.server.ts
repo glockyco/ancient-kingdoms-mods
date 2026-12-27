@@ -26,13 +26,13 @@ export const load: PageServerLoad = async () => {
   // Source: server-scripts/Monster.cs:OnDeath — the entry item drops through the monsters' own drop tables.
   const droppers = db
     .prepare(
-      `SELECT m.id, m.name, m.level, d.chance, va.public_path AS visual_public_path
+      `SELECT m.id, m.name, m.level_min, m.level_max, d.chance, va.public_path AS visual_public_path
          FROM chambers_entry_item_droppers d
          JOIN monsters m ON m.id = d.monster_id
          LEFT JOIN visual_assets va
            ON va.domain = 'monster' AND va.entity_id = m.id AND va.kind = 'primary'
         WHERE d.definition_id = ?
-        ORDER BY d.chance DESC, m.level DESC, m.name`,
+        ORDER BY d.chance DESC, m.level_max DESC, m.name`,
     )
     .all(overview.definition.id) as Dropper[];
   if (droppers.length === 0) error(500, "No monster drops the entry item");

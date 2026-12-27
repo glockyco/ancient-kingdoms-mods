@@ -81,9 +81,7 @@ describe("Sacrifice", () => {
 describe("stranded adventurer", () => {
   const monster = (level: number) => ({
     level,
-    health_base: 100,
-    health_per_level: 10,
-    health_multiplier: 1.5,
+    health: 150 + 15 * (level - 1),
   });
 
   it("takes the median level and the median Health ×1.5", () => {

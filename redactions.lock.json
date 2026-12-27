@@ -741,6 +741,14 @@
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"
     },
+    "npcs:lethiel_reed": {
+      "mechanism": "manual",
+      "reason": "named in the manual exclusion list"
+    },
+    "npcs:maren_vale": {
+      "mechanism": "manual",
+      "reason": "named in the manual exclusion list"
+    },
     "skills:new_skill_placeholder": {
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"

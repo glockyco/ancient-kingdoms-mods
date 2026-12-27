@@ -4,6 +4,7 @@ import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
 import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
 import type { FatecharmItem } from "#lib/utils/fatecharm.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
+import type { ValueRange } from "#lib/types/respawn.ts";
 import type {
   MarketDrawAssumptions,
   MarketLot,
@@ -73,9 +74,14 @@ export interface MonsterSource {
   item_id: string;
   monster_id: string;
   monster_name: string;
-  monster_level: number;
   spawnIds?: string[];
-  schedule?: { seconds: number; chance: number; start: number; end: number };
+  /** The respawn timers in seconds and spawn chances of the placed creatures. */
+  schedule?: {
+    seconds: ValueRange;
+    chance: ValueRange;
+    start: number;
+    end: number;
+  };
   monster_level_min: number;
   monster_level_max: number;
   hunt?: { placement: string | null; boosted: boolean };

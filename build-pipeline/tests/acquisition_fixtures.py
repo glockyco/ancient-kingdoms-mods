@@ -5,9 +5,17 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel
+
 from compendium.db import create_database
 from compendium.denormalizers.acquisition import STAGING_FAMILIES, _Normalizer
-from compendium.models import ItemData, MonsterData, NpcData, QuestData
+from compendium.models import (
+    ItemData,
+    MonsterData,
+    MonsterVariantData,
+    NpcData,
+    QuestData,
+)
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -35,26 +43,67 @@ def item(identity: str, **fields) -> dict:
     ).model_dump()
 
 
+def _defaults(model: type[BaseModel]) -> dict[str, Any]:
+    """Zero, false or empty for each field the model requires."""
+    blank: dict[Any, Any] = {str: "", int: 0, float: 0.0, bool: False}
+    return {
+        name: blank.get(field.annotation, [])
+        for name, field in model.model_fields.items()
+        if field.is_required()
+    }
+
+
+def monster_definition(identity: str, **fields) -> dict:
+    return {
+        **_defaults(MonsterData),
+        "id": identity,
+        "name": identity,
+        "type_name": "Monster",
+        "class_name": "Warrior",
+        "boss_fatecharm_id": None,
+        "season": None,
+        "does_respawn": True,
+        **fields,
+    }
+
+
+def variant(monster_id: str, number: int = 1, **fields) -> dict:
+    return {
+        **_defaults(MonsterVariantData),
+        "id": f"{monster_id}:{number}",
+        "monster_id": monster_id,
+        "health_multiplier": 1.0,
+        "exp_multiplier": 1.0,
+        "probability_drop_gold": 1.0,
+        **fields,
+    }
+
+
 def monster(identity: str, **fields) -> dict:
-    return MonsterData.model_validate(
-        {
-            "id": identity,
-            "name": identity,
-            "level": 10,
-            "health": 100,
-            "type_name": "Monster",
-            "class_name": "Warrior",
-            "loot_zone_number": 1,
-            "is_summoned_pet": False,
-            "season": None,
-            **fields,
-        }
-    ).model_dump()
+    """A monster with one variant, whose values are in the same row."""
+    shared = {k: v for k, v in fields.items() if k in MonsterData.model_fields}
+    varying = {k: v for k, v in fields.items() if k in MonsterVariantData.model_fields}
+    assert shared.keys() | varying.keys() == fields.keys()
+    return {
+        **MonsterVariantData.model_validate(variant(identity, **varying)).model_dump(),
+        **MonsterData.model_validate(
+            monster_definition(identity, **shared)
+        ).model_dump(),
+    }
+
+
+def add_variants(conn: sqlite3.Connection) -> None:
+    """Add the variant "<monster>:1" for every monster that has none."""
+    conn.execute("""
+        INSERT INTO monster_variants (id, monster_id, death_time, respawn_time, respawn_probability)
+        SELECT id || ':1', id, 0, 0, 1 FROM monsters
+        WHERE id NOT IN (SELECT monster_id FROM monster_variants)
+    """)
 
 
 def npc(identity: str, **fields) -> dict:
     return NpcData.model_validate(
-        {"id": identity, "name": identity, "quest_offers": [], "season": None, **fields}
+        {"id": identity, "name": identity, "season": None, **fields}
     ).model_dump()
 
 
@@ -103,8 +152,22 @@ def normalizer(conn: sqlite3.Connection, **families) -> _Normalizer:
         )
     for row in data["monsters"]:
         conn.execute(
-            "INSERT INTO monsters(id,name,level) VALUES(?,?,?)",
-            (row["id"], row["name"], row["level"]),
+            "INSERT INTO monsters(id,name) VALUES(?,?)", (row["id"], row["name"])
+        )
+    if not data["monster_variants"]:
+        data["monster_variants"] = [
+            {**row, "id": f"{row['id']}:1"} for row in data["monsters"]
+        ]
+    for row in data["monster_variants"]:
+        conn.execute(
+            "INSERT INTO monster_variants(id,monster_id,death_time,respawn_time,"
+            "respawn_probability,on_death_level,on_death_variant_id) VALUES(?,?,0,0,1,?,?)",
+            (
+                row["id"],
+                row["monster_id"],
+                row.get("on_death_level"),
+                row.get("on_death_variant_id"),
+            ),
         )
     for row in data["npcs"]:
         conn.execute(

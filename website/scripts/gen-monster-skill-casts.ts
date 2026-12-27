@@ -148,13 +148,17 @@ function atRank(json: string, rank: number): number {
 }
 
 const rows = query<MonsterSkillRow>(`SELECT
-  ms.monster_id, m.damage, m.magic_damage,
+  v.monster_id, c.damage, c.magic_damage,
   ms.skill_id, ms.skill_index, ms.runtime_level,
   s.cast_time, s.cooldown, s.cast_range, s.is_aura, s.area_object_delay_damage
-  FROM monster_skills ms
-  JOIN monsters m ON m.id = ms.monster_id
+  FROM monster_variant_skills ms
+  JOIN monster_variants v ON v.id = ms.variant_id
+  JOIN (
+    SELECT variant_id, damage, magic_damage, MIN(level) FROM monster_creatures GROUP BY variant_id
+  ) c ON c.variant_id = v.id
   JOIN skills s ON s.id = ms.skill_id
-  ORDER BY ms.skill_id, ms.monster_id, ms.skill_index`);
+  GROUP BY v.monster_id, ms.skill_id, ms.skill_index, c.damage, c.magic_damage
+  ORDER BY ms.skill_id, v.monster_id, ms.skill_index, c.damage, c.magic_damage`);
 const inputs = skillEffectInputs(
   rows.map((row) => ({ id: row.skill_id, runtimeLevel: row.runtime_level })),
 );

@@ -70,9 +70,6 @@ export interface AltarBoss {
   monsterId: string;
   monsterName: string;
   level: number;
-  health: number;
-  damage: number;
-  magicDamage: number;
   drops: AltarBossDrop[];
 }
 

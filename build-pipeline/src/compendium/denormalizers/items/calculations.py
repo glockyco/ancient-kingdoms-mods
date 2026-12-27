@@ -47,7 +47,8 @@ def _calculate_bestiary_drop(conn: sqlite3.Connection) -> int:
           AND EXISTS (
             SELECT 1
             FROM monsters m
-            JOIN loot_pool_entries e ON e.pool_id = m.loot_pool_id
+            JOIN monster_variants v ON v.monster_id = m.id
+            JOIN loot_pool_entries e ON e.pool_id = v.loot_pool_id
             WHERE (m.is_boss = 1 OR m.is_elite = 1)
               AND e.item_id = items.id
           )

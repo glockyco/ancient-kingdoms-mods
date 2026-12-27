@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from acquisition_fixtures import add_variants
 
 from compendium.db import create_database
 from compendium.denormalizers.acquisition import derive
@@ -140,9 +141,7 @@ def test_vendor_hints_use_the_vendor_zone_and_the_adventurer_cutoff(conn):
 def test_a_purchase_takes_the_level_of_the_token_it_costs(conn):
     for item_id in ("token", "armor"):
         item(conn, item_id)
-    conn.execute(
-        "INSERT INTO monsters (id, name, level) VALUES ('guardian', 'Guardian', 55)"
-    )
+    conn.execute("INSERT INTO monsters (id, name) VALUES ('guardian', 'Guardian')")
     conn.execute(
         "INSERT INTO loot_pools (id, kind) VALUES ('guardian_pool', 'monster')"
     )
@@ -154,8 +153,9 @@ def test_a_purchase_takes_the_level_of_the_token_it_costs(conn):
         VALUES ('guardian_kill', 'guardian', 'guardian_pool', 1, 1, 1, 0, 0, 0, 0,
                 'authored', 0, 0, 0)"""
     )
+    add_variants(conn)
     conn.execute(
-        "INSERT INTO monster_spawns (id, monster_id, zone_id, level) VALUES ('guardian_spawn', 'guardian', 'town', 55)"
+        "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id, level) VALUES ('guardian_spawn', 'guardian', 'guardian:1', 'town', 55)"
     )
     conn.execute(
         """INSERT INTO acquisition_providers_monster_spawns (id, method_id, monster_spawn_id)
@@ -331,7 +331,7 @@ def test_altar_kill_hint_uses_authored_wave_level_only_for_avatar_altars(
         {"wave_number": 2, "monsters": [{"monster_id": "boss", "base_level": 58}]},
     ]
     item(conn, "boss_loot")
-    conn.execute("INSERT INTO monsters (id, name, level) VALUES ('boss', 'Boss', 1)")
+    conn.execute("INSERT INTO monsters (id, name) VALUES ('boss', 'Boss')")
     conn.execute(
         """INSERT INTO altars (id, name, type, min_level_required, waves)
         VALUES ('altar', 'Altar', ?, ?, ?)""",
@@ -399,7 +399,7 @@ def item_seasons(conn):
 
 def kill(conn, monster_id, season, drop):
     conn.execute(
-        "INSERT INTO monsters (id, name, level, season) VALUES (?, ?, 10, ?)",
+        "INSERT INTO monsters (id, name, season) VALUES (?, ?, ?)",
         (monster_id, monster_id, season),
     )
     conn.execute(
@@ -414,8 +414,9 @@ def kill(conn, monster_id, season, drop):
         VALUES (?, ?, ?, 1, 1, 1, 0, 0, 0, 0, 'authored', 0, 0, 0)""",
         (f"{monster_id}_kill", monster_id, f"{monster_id}_pool"),
     )
+    add_variants(conn)
     conn.execute(
-        "INSERT INTO monster_spawns (id, monster_id, zone_id, level) VALUES (?, ?, 'town', 10)",
+        "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id, level) VALUES (?1, ?2, ?2 || ':1', 'town', 10)",
         (f"{monster_id}_spawn", monster_id),
     )
     conn.execute(
