@@ -51,11 +51,13 @@ The process that runs the world calculates every hit, so hooks there see the ski
 
 ### Reading fights as a guest
 
-A guest's game receives each hit, also over time, with target, attacker, amount and damage type but no skill. That covers Damage and Taken by enemy and damage type, "Boss Only" and deaths. The amount includes what exceeds the target's health, so the health received last limits it.
+A guest's game receives each hit, also over time, with target, attacker, amount and damage type but no skill. That covers Damage and Taken by enemy and damage type, "Boss Only" and deaths.
 
-Heals come without the healer. Who healed how much comes from the totals of the game's meter, which the game sends for everyone, so a guest sees no wasted healing. The window says that skill names only show in one's own world. It never guesses a skill from an animation.
+The amount includes what exceeds the target's health, and the health arrives before or after the hit. The totals of the game's meter arrive beside the hits and grow by what landed, so they decide how much of each hit counts. In a recording from a dedicated server, this gives the meter's totals exactly. What a person takes counts with the whole amount, because nothing sent says how much of a killing blow landed.
+
+Heals come without the healer. Who healed how much also comes from the meter's totals, so a guest sees no wasted healing. The window says that skill names only show in one's own world. It never guesses a skill from an animation.
 
 ## Open questions
 
 - What recording costs in a crowded fight. Every hit in the world passes the hooks, also those between strangers. Task 1.3 measures it.
-- Whether a guest's sums match the server's. Task 1.2 compares them.
+- Whether a guest's sums also match in the running game. A recording from a server does. Task 1.2 repeats it with the finished window.

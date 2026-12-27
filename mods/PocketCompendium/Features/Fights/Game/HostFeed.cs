@@ -33,7 +33,6 @@ internal sealed class HostFeed
 
     private readonly FightRecorder _recorder;
     private readonly GroupWatch _group;
-    private readonly HitRouter _router;
     private readonly SkillBook _skills;
     private readonly Action<Exception> _fail;
     private readonly Stack<Blow> _blows = new();
@@ -43,11 +42,10 @@ internal sealed class HostFeed
     private int _healedFrame = -1;
     private bool _tickCritical;
 
-    public HostFeed(FightRecorder recorder, GroupWatch group, HitRouter router, SkillBook skills, Action<Exception> fail)
+    public HostFeed(FightRecorder recorder, GroupWatch group, SkillBook skills, Action<Exception> fail)
     {
         _recorder = recorder;
         _group = group;
-        _router = router;
         _skills = skills;
         _fail = fail;
     }
@@ -85,11 +83,14 @@ internal sealed class HostFeed
 
     private static double Now => Time.unscaledTimeAsDouble;
 
+    // Whether a hit has anything to do with the group. Hits between strangers don't count.
+    private bool Concerns(Entity attacker, Entity victim) => _group.PersonOf(attacker) != null || _group.PersonOf(victim) != null;
+
     private void Open(Entity attacker, Entity victim, ScriptableSkill skill, DamageType type)
     {
         // A hit between strangers still opens, so that what it sets off isn't taken for the hit around it.
         var blow = new Blow();
-        if (_router.Concerns(attacker, victim))
+        if (Concerns(attacker, victim))
         {
             blow.Attacker = attacker;
             blow.Victim = victim;
@@ -102,7 +103,7 @@ internal sealed class HostFeed
     {
         if (_blows.Count == 0) return;
         var blow = _blows.Pop();
-        if (blow.Landed > 0) _router.Report(Now, blow.Attacker, blow.Victim, blow.Cause, blow.Landed, blow.Critical, blow.HealthAfter);
+        if (blow.Landed > 0) Report(blow.Attacker, blow.Victim, blow.Cause, blow.Landed, blow.Critical, blow.HealthAfter);
     }
 
     // The game credits the attacker's hit to the attacker, and thorns and parries to the one who was hit.
@@ -117,7 +118,7 @@ internal sealed class HostFeed
             blow.HealthAfter = blow.Victim.health.current;
             return;
         }
-        _router.Report(Now, credited, blow.Attacker, new Cause(Thorns, blow.Cause.Kind), amount, false, blow.Attacker.health.current);
+        Report(credited, blow.Attacker, new Cause(Thorns, blow.Cause.Kind), amount, false, blow.Attacker.health.current);
     }
 
     private void HitMessage(Combat victim, int amount, DamageType type, float criticalSize, bool overTime, uint source)
@@ -155,14 +156,14 @@ internal sealed class HostFeed
         Entity source = Il2CppMirror.NetworkServer.spawned.TryGetValue(sourceId, out var identity) && identity != null
             ? identity.GetComponent<Entity>()
             : null;
-        if (!_router.Concerns(source, target)) return;
+        if (!Concerns(source, target)) return;
 
         if (isDamage)
         {
             if (amount <= 0 || sourceId == target.netId) return;
             // The game subtracts the tick after this call.
             int after = Mathf.Max(0, target.health.current - amount);
-            _router.Report(Now, source, target, new Cause(_skills.KeyOf(buff), KindOf(buff.data), true), amount, critical, after);
+            Report(source, target, new Cause(_skills.KeyOf(buff), KindOf(buff.data), true), amount, critical, after);
             return;
         }
 
@@ -193,6 +194,23 @@ internal sealed class HostFeed
         int full = known ? Mathf.Max(landed, _healedFull) : landed;
         _healed = null;
         return full;
+    }
+
+    private void Report(Entity source, Entity target, Cause cause, int amount, bool critical, int healthAfter)
+    {
+        var victim = _group.PersonOf(target);
+        if (victim == null)
+        {
+            var foe = _group.FoeOf(target);
+            var person = _group.PersonOf(source);
+            if (foe != null && person != null) _recorder.Dealt(Now, person, foe, cause, amount, critical);
+            return;
+        }
+
+        // What hits a pet isn't its owner's damage taken.
+        if (!_group.IsMember(target)) return;
+        if (_group.PersonOf(source) != null) return;
+        _recorder.Took(Now, victim, _group.FoeOf(source), cause, amount, critical, healthAfter, target.health.max);
     }
 
     // Source: server-scripts/Skills.cs:GetOverTimeDamageType.
