@@ -58,7 +58,7 @@ internal sealed class BossListPanel
     private float _viewportHeight;
     private float _scroll;
     private bool _compact;
-    private bool _tabbed;
+    private int _tabs;
     private bool _exact;
 
     public BossListPanel(BossListSettings settings, Feature feature)
@@ -76,7 +76,7 @@ internal sealed class BossListPanel
         Host.Create();
         var root = Host.Rect;
 
-        _chrome = new PanelChrome(root);
+        _chrome = new PanelChrome(root, Host);
 
         _viewport = HudFactory.Rect("viewport", root).GetComponent<RectTransform>();
         _viewport.gameObject.AddComponent<RectMask2D>();
@@ -115,7 +115,7 @@ internal sealed class BossListPanel
 
         _settings.Fill(_filter);
         _compact = _settings.Style.Value == ListStyle.Compact;
-        _tabbed = Host.Tabbed;
+        _tabs = Host.TabCount;
         // The compact tiles can narrow to one, since their header shows only on hover.
         Host.LeastWidth = _compact ? TileGrid.Width(1) : ListLeast;
         _exact = tracker.Exact;
@@ -205,7 +205,11 @@ internal sealed class BossListPanel
         _grid.End();
 
         float panelWidth = width;
-        if (_compact && rowCount > 0)
+        if (_compact && _tabs > 0)
+        {
+            if (rowCount > 0) y = TileGrid.Height(rowCount, columns);
+        }
+        else if (_compact && rowCount > 0)
         {
             int used = Mathf.Min(columns, rowCount);
             y = TileGrid.Height(rowCount, columns);
@@ -240,9 +244,9 @@ internal sealed class BossListPanel
         if (!Host.Exists) return;
         Host.UpdateGrip();
 
-        changed = Host.Tabbed != _tabbed;
-        bool overPanel = Host.Hovered || Pointer.Over(_header);
-        if (_compact || _tabbed)
+        changed = Host.TabCount != _tabs;
+        bool overPanel = Pointer.Over(Host.Rect) || Pointer.Over(_header);
+        if (HeaderOutside)
         {
             SetHeaderShown(overPanel || Host.Moving);
             Host.PlaceOutside(_header);
@@ -329,14 +333,12 @@ internal sealed class BossListPanel
 
     private void Layout(float width)
     {
-        // Below tabs, which name the panel, and in the compact style the header sits outside the
-        // panel and shows on hover.
-        bool outside = _compact || _tabbed;
+        bool outside = HeaderOutside;
         // The header: title, count and level filter chip, with the controls on the right. A compact
         // panel fits its tiles exactly, so over a few tiles its header is wider than the panel.
-        float headerWidth = _compact ? Mathf.Max(width, HeaderLeast) : width;
+        float headerWidth = outside ? Mathf.Max(width, HeaderLeast) : width;
         Host.HeaderWidth = headerWidth;
-        float x = _chrome.LayoutHeader(headerWidth, 70f);
+        float x = _chrome.LayoutHeader(headerWidth, 70f, 8f + 3f * (ControlSize + 4f));
         if (!outside) _header.anchoredPosition = Vector2.zero;
         float barMiddle = PanelChrome.AccentHeight;
 
@@ -390,6 +392,9 @@ internal sealed class BossListPanel
         LevelFilter.Custom => $"Levels {_filter.From} to {_filter.To}",
         _ => null,
     };
+
+    // As a tab, the panel keeps its header in the compact style too, because the header holds the tabs.
+    private bool HeaderOutside => _compact && _tabs == 0;
 
     private void SetHeaderShown(bool shown)
     {

@@ -79,7 +79,7 @@ internal sealed class FightsPanel
 
     private FightView _view;
     private bool _bossOnly;
-    private bool _tabbed;
+    private int _tabCount;
     private float _contentHeight;
     private float _viewportHeight;
     private float _scroll;
@@ -97,6 +97,9 @@ internal sealed class FightsPanel
 
     private PanelHost Host => _settings.Panel;
     private bool Large => _settings.Large.Value;
+
+    // Alone, the small list hides its header until the pointer is on it. As a tab, the header holds the tabs.
+    private bool HeaderInside => Large || _tabCount > 0;
     private Tally SmallTally => _view == FightView.Deaths ? Tally.Damage : (Tally)(int)_view;
     public bool Exists => Host.Exists;
     public FightChoice Choice { get; }
@@ -106,7 +109,7 @@ internal sealed class FightsPanel
         if (Host.Exists) return;
         Host.Create();
         var root = Host.Rect;
-        _chrome = new PanelChrome(root);
+        _chrome = new PanelChrome(root, Host);
         _header = _chrome.Header;
         _chrome.Title.Value = "Fights";
 
@@ -194,12 +197,16 @@ internal sealed class FightsPanel
         var fight = Choice.Fight;
         var ledger = Choice.All ? Everything() : fight?.Ledger;
         bool large = Large;
-        _tabbed = Host.Tabbed;
+        _tabCount = Host.TabCount;
+        // The columns of the large view need more room than the other tabs.
+        Host.OwnWidth = large;
+        Host.ResizesHeight = large;
         _small.SetActive(!large);
         _tabs.Rect.gameObject.SetActive(large);
         _viewport.gameObject.SetActive(large);
-        Host.Resizable = large;
-        FillHeader(fight, ledger, now, large ? Host.Width : SmallList.Width);
+        Host.Resizable = HeaderInside;
+        float width = HeaderInside ? Host.Width : SmallList.Width;
+        FillHeader(fight, ledger, now, width);
         if (large)
         {
             FillLarge(ledger);
@@ -208,7 +215,10 @@ internal sealed class FightsPanel
         {
             _columns.gameObject.SetActive(false);
             _footer.SetActive(false);
-            Host.SetFittedSize(SmallList.Width, _small.Fill(ledger, SmallTally));
+            // As a tab, the header has no room for a fight's name, so an earlier one names itself in the list.
+            string name = _tabCount == 0 || Choice.Latest ? null : Choice.All ? "All fights" : NameOf(fight);
+            float top = HeaderInside ? PanelChrome.HeaderHeight : 0f;
+            Host.SetFittedSize(width, top + _small.Fill(ledger, SmallTally, name, top, width));
         }
         PlaceHeader();
         UpdateLooks();
@@ -336,11 +346,11 @@ internal sealed class FightsPanel
     {
         changed = false;
         if (!Host.Exists) return;
-        changed = Host.Tabbed != _tabbed;
+        changed = Host.TabCount != _tabCount;
 
         // Most of the time the pointer is elsewhere, and asking every row about it adds up. One more
         // round after it left puts the hover looks back.
-        bool over = Host.Hovered || Pointer.Over(_header);
+        bool over = Pointer.Over(Host.Rect) || Pointer.Over(_header);
         if (!over && !_pointerOver && !Host.Moving && Time.unscaledTime < _nextIdle) return;
         _pointerOver = over;
         _nextIdle = Time.unscaledTime + IdleSeconds;
@@ -457,13 +467,13 @@ internal sealed class FightsPanel
         _openPeople.Add(personId);
     }
 
-    // The small list keeps its header hidden until the pointer is on it, and then shows it above
+    // Alone, the small list keeps its header hidden until the pointer is on it, and then shows it above
     // itself, or below at the top of the screen.
     private void PlaceHeader()
     {
-        bool shown = Large || _pointerOver || Host.Moving;
+        bool shown = HeaderInside || _pointerOver || Host.Moving;
         if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
-        if (Large) _header.anchoredPosition = Vector2.zero;
+        if (HeaderInside) _header.anchoredPosition = Vector2.zero;
         else Host.PlaceOutside(_header);
     }
 
@@ -473,13 +483,17 @@ internal sealed class FightsPanel
         bool large = Large;
         bool clear = large && Choice.All;
         _clearButton.Rect.gameObject.SetActive(clear);
-        _lockButton.Rect.gameObject.SetActive(large);
+        _lockButton.Rect.gameObject.SetActive(HeaderInside);
+        PlaceControl(_lockButton, large ? 1 : 2);
         _settingsButton.Rect.gameObject.SetActive(large);
         _length.SetActive(large);
-        // The tab already names the window.
-        bool title = !_tabbed && (large || ledger == null);
-        _chrome.Title.SetActive(title);
         PlaceControl(_sizeButton, large ? 3 : 1);
+        if (!large && _tabCount > 0)
+        {
+            FillTabHeader(width);
+            return;
+        }
+        _name.SetActive(true);
         _name.LocalizedValue = Choice.All ? "All fights" : fight == null ? "" : NameOf(fight);
         _length.Value = ledger != null ? FightText.Clock(ledger.Length) : "";
         _nameTooltip.Text = Choice.All
@@ -488,8 +502,9 @@ internal sealed class FightsPanel
             : "<b>" + (fight == _recorder.Current ? "This fight" : "Fight") + "</b>\n" + Choice.Place + " of " + Choice.Count +
               ", started " + FightText.Ago(now - fight.StartedAt) + ".";
 
-        _chrome.LayoutHeader(width, 60f);
-        float left = large && title ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
+        float afterTabs = _chrome.LayoutHeader(width, 60f, width);
+        _chrome.Title.SetActive(_tabCount == 0 && (large || ledger == null));
+        float left = _tabCount > 0 ? afterTabs : large ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
         float right = width - 8f - (large ? clear ? 5f : 4f : 2f) * (ControlSize + 4f) - (large ? 4f : 0f);
         float lengthWidth = large ? Mathf.Ceil(_length.PreferredWidth) + 2f : 0f;
         float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;
@@ -503,6 +518,18 @@ internal sealed class FightsPanel
         float x = left + ControlSize + 4f + gap;
         HudFactory.TopLeft(_name.Rect, x, PanelChrome.AccentHeight, nameWidth, PanelChrome.BarHeight);
         HudFactory.TopLeft(_length.Rect, x + nameWidth + 8f, PanelChrome.AccentHeight, lengthWidth, PanelChrome.BarHeight);
+    }
+
+    // The small list as a tab: the arrows beside the other buttons, and the name only below them.
+    private void FillTabHeader(float width)
+    {
+        _name.SetActive(false);
+        _length.SetActive(false);
+        float controls = 8f + 5f * (ControlSize + 4f);
+        _chrome.LayoutHeader(width, 0f, controls);
+        float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;
+        PlaceStep(_back, width - controls + 4f, middle);
+        PlaceStep(_on, width - controls + ControlSize + 8f, middle);
     }
 
     // A fight without an enemy is a death by a trap or by poison that went on for long.

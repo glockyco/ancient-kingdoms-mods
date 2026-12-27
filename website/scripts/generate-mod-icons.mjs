@@ -54,6 +54,7 @@ const ICONS = [
   ["skull", "skull"],
   ["sparkles", "sparkles"],
   ["leaf", "leaf"],
+  ["shopping-basket", "shopping-basket"],
   ["pickaxe", "pickaxe"],
   ["fish", "fish"],
   ["sliders-horizontal", "sliders-horizontal"],

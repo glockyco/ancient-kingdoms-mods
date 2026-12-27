@@ -14,6 +14,9 @@ public sealed class PanelGroup
     /// <summary>The panel the player chose last.</summary>
     public string Front { get; internal set; }
 
+    /// <summary>The width every tab lays out to, in canvas units, so switching doesn't change the window's size.</summary>
+    public int Width { get; set; }
+
     /// <summary>The panel that shows: the chosen one, or the first open one while that is closed.</summary>
     public string Shown(Func<string, bool> open)
     {
@@ -30,6 +33,7 @@ public sealed class PanelGroups
 {
     private const char Separator = ',';
     private const char FrontMark = '*';
+    private const char WidthMark = '=';
 
     private readonly List<PanelGroup> _groups = new();
 
@@ -43,15 +47,16 @@ public sealed class PanelGroups
         return null;
     }
 
-    /// <summary>Adds a panel, with everything it's combined with, after the tabs of another, and puts it in front.</summary>
-    public void Combine(string moved, string onto)
+    /// <summary>Adds a panel, with everything it's combined with, after the tabs of another, and puts it
+    /// in front. <paramref name="width"/> is the width of a group that this creates.</summary>
+    public void Combine(string moved, string onto, int width)
     {
         var from = Of(moved);
         var to = Of(onto);
         if (moved == onto || (from != null && from == to)) return;
         if (to == null)
         {
-            to = new PanelGroup();
+            to = new PanelGroup { Width = width };
             to.Ids.Add(onto);
             _groups.Add(to);
         }
@@ -100,14 +105,14 @@ public sealed class PanelGroups
 
     public void Clear() => _groups.Clear();
 
-    /// <summary>One text per group: its panels in order, the front one marked with a star.</summary>
+    /// <summary>One text per group: its panels in order, the front one marked with a star, and its width.</summary>
     public string[] Save()
     {
         var saved = new string[_groups.Count];
         for (int index = 0; index < saved.Length; index++)
         {
             var group = _groups[index];
-            saved[index] = string.Join(Separator, group.Ids.ConvertAll(id => id == group.Front ? FrontMark + id : id));
+            saved[index] = string.Join(Separator, group.Ids.ConvertAll(id => id == group.Front ? FrontMark + id : id)) + WidthMark + group.Width;
         }
         return saved;
     }
@@ -119,7 +124,9 @@ public sealed class PanelGroups
         foreach (string text in saved ?? Array.Empty<string>())
         {
             var group = new PanelGroup();
-            foreach (string part in (text ?? "").Split(Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            string[] sides = (text ?? "").Split(WidthMark);
+            if (sides.Length > 1 && int.TryParse(sides[1], out int width)) group.Width = width;
+            foreach (string part in sides[0].Split(Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 string id = part.TrimStart(FrontMark);
                 if (id.Length == 0 || group.Ids.Contains(id) || Of(id) != null) continue;

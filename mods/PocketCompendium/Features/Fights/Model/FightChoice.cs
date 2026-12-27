@@ -36,6 +36,9 @@ public sealed class FightChoice
     public int Place => IndexOf(Fight) + 1;
 
     public int Count => _recorder.Finished.Count + (_recorder.Current != null ? 1 : 0);
+    /// <summary>Whether the newest fight is shown, or there is none yet.</summary>
+    public bool Latest => !All && Fight == Newest;
+
     public bool CanGoBack => All ? Count > 0 : Place > 1;
     public bool CanGoOn => !All && Count > 0;
 

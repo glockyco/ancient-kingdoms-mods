@@ -10,7 +10,7 @@ namespace PocketCompendium.Features.Professions.Ui;
 /// <summary>
 /// The Professions panel in the list or compact style. Its header holds the lock, the style
 /// button, the settings button and the pin that shows only the watched professions. In the
-/// compact style and below tabs the header shows only while the pointer is over the panel, as the boss list's does.
+/// compact style the header shows only while the pointer is over the panel, as the boss list's does.
 /// </summary>
 internal sealed class ProfessionsPanel
 {
@@ -44,7 +44,7 @@ internal sealed class ProfessionsPanel
     private HoverText _styleTooltip;
     private HoverText _pinTooltip;
     private bool _compact;
-    private bool _tabbed;
+    private int _tabs;
 
     public ProfessionsPanel(ProfessionsSettings settings, Feature feature)
     {
@@ -60,7 +60,7 @@ internal sealed class ProfessionsPanel
         if (Host.Exists) return;
         Host.Create();
         var root = Host.Rect;
-        _chrome = new PanelChrome(root);
+        _chrome = new PanelChrome(root, Host);
         _header = _chrome.Header;
         _chrome.Title.Value = "Professions";
         _body = HudFactory.Rect("body", root).GetComponent<RectTransform>();
@@ -90,8 +90,8 @@ internal sealed class ProfessionsPanel
     public void Rebuild(ProfessionSource source)
     {
         _compact = _settings.Style.Value == ProfessionStyle.Compact;
-        _tabbed = Host.Tabbed;
-        bool outside = _compact || _tabbed;
+        _tabs = Host.TabCount;
+        bool outside = HeaderOutside;
         // The compact tiles can narrow to one, since their header shows only on hover. The list's
         // header always shows, so it can narrow only as far as its buttons fit.
         Host.LeastWidth = _compact ? 2f * Pad + ProfessionTileView.Size : HeaderLeast;
@@ -105,7 +105,7 @@ internal sealed class ProfessionsPanel
             int columns = Mathf.Max(1, Mathf.FloorToInt((Host.Width - 2f * Pad + Gap) / (ProfessionTileView.Size + Gap)));
             int used = Mathf.Max(1, Mathf.Min(columns, _shown.Count));
             int lines = (_shown.Count + columns - 1) / columns;
-            width = 2f * Pad + used * ProfessionTileView.Size + (used - 1) * Gap;
+            width = Host.Tabbed ? Host.Width : 2f * Pad + used * ProfessionTileView.Size + (used - 1) * Gap;
             height = 2f * Pad + lines * ProfessionTileView.Size + (lines - 1) * Gap;
             for (int index = 0; index < _shown.Count; index++)
             {
@@ -126,8 +126,8 @@ internal sealed class ProfessionsPanel
             bool twoFit = Host.Width >= 2f * Pad + 2f * RowWidth + ColumnGap;
             int columns = twoFit && _shown.Count > OneColumnMost ? 2 : 1;
             int lines = (_shown.Count + columns - 1) / columns;
-            width = Mathf.Max(HeaderLeast, 2f * Pad + columns * RowWidth + (columns - 1) * ColumnGap);
-            float rowWidth = columns == 1 ? width - 2f * Pad : RowWidth;
+            width = Host.Tabbed ? Host.Width : Mathf.Max(HeaderLeast, 2f * Pad + columns * RowWidth + (columns - 1) * ColumnGap);
+            float rowWidth = (width - 2f * Pad - (columns - 1) * ColumnGap) / columns;
             height = 2f * Pad + lines * ProfessionRowView.Height;
             for (int index = 0; index < _shown.Count; index++)
             {
@@ -136,19 +136,20 @@ internal sealed class ProfessionsPanel
                 row.SetActive(true);
                 var profession = all[_shown[index]];
                 row.Set(profession, _settings.Watched(profession.Key), rowWidth);
-                HudFactory.TopLeft(row.Rect, Pad + index % columns * (RowWidth + ColumnGap),
+                HudFactory.TopLeft(row.Rect, Pad + index % columns * (rowWidth + ColumnGap),
                     Pad + index / columns * ProfessionRowView.Height, rowWidth, ProfessionRowView.Height);
             }
             Hide(_rows, _shown.Count);
             Hide(_tiles, 0);
         }
 
-        // Then the header sits above the panel and its tabs, so the content starts at the top.
+        // The compact header sits above the panel, so the tiles start at its top.
         float top = outside ? 0f : HeaderHeight;
         // A compact panel fits its tiles exactly, and its header keeps room for its buttons, so
         // over a few tiles the header is wider than the panel.
         float headerWidth = Mathf.Max(width, HeaderLeast);
-        _chrome.LayoutHeader(headerWidth, headerWidth - 4f * (ControlSize + 4f) - 16f);
+        float controls = 8f + 4f * (ControlSize + 4f);
+        _chrome.LayoutHeader(headerWidth, headerWidth - controls - 8f, controls);
         Host.HeaderWidth = headerWidth;
         if (!outside) _header.anchoredPosition = Vector2.zero;
         HudFactory.TopLeft(_body, 0f, top, width, height);
@@ -164,9 +165,9 @@ internal sealed class ProfessionsPanel
         if (!Host.Exists) return;
         Host.UpdateGrip();
 
-        changed = Host.Tabbed != _tabbed;
-        bool overPanel = Host.Hovered || Pointer.Over(_header);
-        if (_compact || _tabbed)
+        changed = Host.TabCount != _tabs;
+        bool overPanel = Pointer.Over(Host.Rect) || Pointer.Over(_header);
+        if (HeaderOutside)
         {
             SetHeaderShown(overPanel || Host.Moving);
             Host.PlaceOutside(_header);
@@ -241,6 +242,9 @@ internal sealed class ProfessionsPanel
             ? "<b>Show all professions</b>\nAlso show the ones you don't watch."
             : "<b>Show watched only</b>\nClick a profession to watch it.";
     }
+
+    // As a tab, the panel keeps its header in the compact style too, because the header holds the tabs.
+    private bool HeaderOutside => _compact && _tabs == 0;
 
     private void SetHeaderShown(bool shown)
     {
