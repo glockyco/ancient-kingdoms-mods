@@ -1,7 +1,7 @@
 # Server authority and what a client receives
 
-The game is one build that runs as a host or as a client. A reading is only as good as the authority
-of the process that produced it, so establish the mode before you trust a field.
+The game is one build that runs as a host or as a client. Many server fields
+read as zero on a client, so find out the mode before you read a field.
 
 ## Which process holds the server
 
@@ -23,8 +23,8 @@ A client receives synchronized state only.
 | Skill name, cast time, cooldown, icon   | yes, computed    | `server-scripts/Skill.cs:castTime` resolves from the local asset cache through the synchronized hash |
 | Plain server fields                     | no               | `server-scripts/MonsterSkills.cs:nextSpecialCastTime`, `server-scripts/Monster.cs:startCombatTime`, `server-scripts/Monster.cs:basicOnlySkillTimeEnd` all read zero on a client |
 
-A plain server field reads as its default on a client rather than failing. A reader that does not branch
-on `NetworkServer.active` therefore reports a confident wrong answer.
+A plain server field reads as its default on a client and doesn't fail, so code that does not check
+`NetworkServer.active` reports a wrong value.
 
 Measured: a public-server client and a LAN client both read the three fields above as `0.000`
 throughout a live fight. The server clock stood far from zero.
@@ -38,7 +38,7 @@ throughout a live fight. The server clock stood far from zero.
 | Call a `[Command]` method                 | Sent to the server and applied. `server-scripts/Player.cs:CmdRespawn`, `server-scripts/Player.cs:CmdSetTarget`, and `server-scripts/PlayerSkills.cs:CmdUse` all work. |
 | Move the local player                     | Accepted. Movement is client authoritative, so `server-scripts/Movement.cs:Warp` moves the player from a client. |
 
-Client-side instrumentation of server state is therefore impossible, not merely discouraged. Drive a
+A client can't change server state directly. Drive a
 client through its `Cmd` handlers, and change server state from the host.
 
 ## Characters belong to the client

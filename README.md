@@ -43,7 +43,7 @@ flowchart LR
   site -->|pnpm cf-deploy| host["Cloudflare<br/>Worker and static assets"]
 ```
 
-Exports, generated data, and deployment stay separate. The exporter writes to `exported-data/`, and the pipeline writes the database and assets used by the website. `pnpm cf-deploy` builds and publishes the site and the player-mod downloads to Cloudflare.
+The exporter writes to `exported-data/`, and the pipeline writes the database and assets used by the website. `pnpm cf-deploy` builds and publishes the site and the player-mod downloads to Cloudflare.
 
 ## Development
 

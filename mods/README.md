@@ -1,6 +1,6 @@
 # Ancient Kingdoms Mods
 
-MelonLoader mods for Ancient Kingdoms players and for building the game's compendium. This unofficial collection separates published player downloads from gameplay experiments and internal tooling.
+MelonLoader mods for Ancient Kingdoms players and for building the game's compendium. Two are published for players. The others are parts of them, gameplay mods without a download, or tools for the compendium.
 
 ## Player installation
 

@@ -47,13 +47,13 @@ A run that creates characters therefore has a budget. Give each created characte
 which run made it. Pass only one of those owned names as `replaceCharacterName`. Never let the command
 choose a player character to remove.
 
-## Refusals are the guard, not an obstacle
+## When the redirect is refused
 
 `game.useScratchDatabase` refuses once the game has opened its own database, which happens when the
 start screen appears. A slow start to a session reaches that point.
 
-Treat the refusal as the guard working. Do not continue into anything that creates or changes a
-character after it, because the target is then player data. Quit, relaunch, and redirect first.
+After a refusal, do not create or change a character, because the game has the player's save open.
+Quit, relaunch, and redirect first.
 
 ## Capture zone shots
 
@@ -159,21 +159,16 @@ A tooltip that follows gamepad focus shows without any pointer: set `GameManager
 
 ## References
 
-Each entry states what goes wrong without it, because a reader who judges relevance from a topic
-usually decides the topic does not apply.
-
 - `.agents/skills/hotrepl-runtime-inspection/references/observing-behaviour.md`. Read this before any
-  measurement. Without it a measurement runs one shell call at a time, the subject dies between calls,
-  and the window returns nothing. It also covers the two events that refuse a listener and the
-  coroutine failure that holds the only job slot. A screenshot settles an empty result that scalars
-  cannot.
+  measurement. It explains how to sample inside the game, because separate shell calls are too slow and
+  the monster can die between them. It also covers the two events that refuse a listener and the
+  coroutine failure that holds the only job slot.
 - `.agents/skills/hotrepl-runtime-inspection/references/commands.md`. Read this before driving the game
-  by hand. Without it a typed command that already does the work is reimplemented as an `eval`, and
-  its arguments and reported fields are guessed.
+  by hand. It lists the typed commands with their arguments and results, so that you don't write an
+  `eval` for something a command already does.
 - `.agents/skills/hotrepl-runtime-inspection/references/client-and-server.md`. Read this before
-  reporting any figure read from a client. Without it a plain server field reads as zero rather than
-  failing, and the zero is published as a measurement.
+  reporting any figure read from a client. A plain server field reads as zero there and doesn't fail.
 - `.agents/skills/hotrepl-runtime-inspection/references/profiling-frames.md`. Read this before measuring
-  a stutter or a per-frame cost. Without it a single window per condition blames a mod for the game's
-  own bursts of slow frames, and frames from two sessions are compared although their pacing differs.
+  a stutter or a per-frame cost. The game has bursts of slow frames of its own, and two sessions pace
+  their frames differently.
 

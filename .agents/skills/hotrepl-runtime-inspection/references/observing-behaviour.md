@@ -1,13 +1,13 @@
 # Measuring live behaviour
 
-A behaviour the source only implies needs a measurement. The obstacles are the agent's own latency
-and the difficulty of holding a subject in the state under measurement.
+How to measure a behaviour that the source only implies. Shell calls are slow, and a monster or player
+rarely stays in the state you want to measure.
 
 ## Contents
 
 Before a measurement:
 
-- Sample inside the game, not from the shell — and put the setup in the same coroutine.
+- Sample inside the game, not from the shell, and put the setup in the same coroutine.
 - Prefer an event to a sample, and check that it can be subscribed to.
 - Guard the setup of a job, because a dead coroutine answers nothing.
 - Choose the subject before the method.
@@ -130,7 +130,7 @@ exists only where the game's own code needs it. Adding a listener to `UnityEvent
 two-argument event, so that instantiation does not exist and `AddListener` throws
 `MissingMethodException`. A single-argument event the game subscribes to itself works.
 
-Try both arities in one call, so the contrast is the evidence rather than one failure:
+Try both kinds in one call. If only the two-argument one fails, this is the cause:
 
 ```csharp
 var a = Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<UnityEngine.Events.UnityAction<Il2Cpp.Entity>>(
@@ -237,14 +237,11 @@ Say which figures you measured and which you derived from source. A derivation i
 a measurement agrees with it. When a measurement and the source disagree, trust the measurement and
 find the branch that explains it.
 
-A measurement also owes the reader the reason it can be trusted. That reason differs by kind:
+Also say why the number can be trusted:
 
-- an interval says whether its subject settled before it was read
-- a target state says whether the engine's cleanup pass could have run
-- a damage figure says which tier it reached and what held it there
-
-Do not wrap these in one shared form, because each says more on its own. Every reading owes one, and a
-number with no reason cannot be argued with.
+- for an interval, whether its subject settled before you read it
+- for a target state, whether the engine's cleanup pass could have run
+- for a damage figure, which tier it reached and what held it there
 
 ## Prefer a band from source to a mean
 
@@ -252,6 +249,5 @@ A mean agreeing with a prediction is weak evidence, because a wrong model with t
 Where the engine's steps are known, derive the range one occurrence can fall in and check that every
 occurrence falls inside it. A wrong model fails that.
 
-Two independent readings of one occurrence beat more samples of one reading. The amount a caster asked
-for and the health a target lost come from different places. Their ratio checks the whole pipeline per
-hit rather than on an average.
+Read one occurrence in two ways where you can. The damage a caster asked for and the health a target
+lost come from different places, so their ratio checks each hit instead of an average.

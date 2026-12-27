@@ -5,7 +5,7 @@ description: Use when inspecting, unpacking, backing up, repairing, or runtime-v
 
 # Ancient Kingdoms Save Files
 
-Use this for any work on Ancient Kingdoms save data, especially `game.dat` in the CrossOver/Steam install. Save files are player-owned state: optimize for reversibility, evidence, and minimal mutation.
+Use this for any work on Ancient Kingdoms save data, especially `game.dat` in the CrossOver/Steam install. The files belong to the player. Change as little as possible, and make sure that you can undo every change.
 
 ## Non-negotiables
 
