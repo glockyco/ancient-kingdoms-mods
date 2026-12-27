@@ -396,7 +396,7 @@ internal sealed class FightsPanel
     {
         bool clear = Choice.All;
         _clearButton.Rect.gameObject.SetActive(clear);
-        _name.LocalizedValue = Choice.All ? "All fights" : fight == null ? "" : fight.Name != null ? GameText.EntityName(fight.Name) : "Trap";
+        _name.LocalizedValue = Choice.All ? "All fights" : fight == null ? "" : NameOf(fight);
         _length.Value = ledger != null ? FightText.Clock(ledger.Length) : "";
         _nameTooltip.Text = Choice.All
             ? "<b>All fights</b>\nEvery fight since you started the game, without the time between them."
@@ -419,6 +419,13 @@ internal sealed class FightsPanel
         float x = left + ControlSize + 4f + gap;
         HudFactory.TopLeft(_name.Rect, x, PanelChrome.AccentHeight, nameWidth, PanelChrome.BarHeight);
         HudFactory.TopLeft(_length.Rect, x + nameWidth + 8f, PanelChrome.AccentHeight, lengthWidth, PanelChrome.BarHeight);
+    }
+
+    // A fight without an enemy is a death by a trap or by poison that went on for long.
+    private static string NameOf(Fight fight)
+    {
+        string name = fight.Name ?? (fight.Ledger.Deaths.Count > 0 ? fight.Ledger.Deaths[0].Blow?.Source : null);
+        return name != null ? GameText.EntityName(name) : "Trap";
     }
 
     private void UpdateLooks()
