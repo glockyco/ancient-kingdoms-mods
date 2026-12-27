@@ -32,9 +32,9 @@ export interface ZoneMonster extends RespawnInfo {
   level: number;
   level_min: number;
   level_max: number;
-  health: number;
-  health_base: number;
-  health_per_level: number;
+  /** Lowest and highest Hit Points of the monster in the zone. */
+  health_min: number;
+  health_max: number;
   is_boss: boolean;
   is_elite: boolean;
   type_name: string | null;

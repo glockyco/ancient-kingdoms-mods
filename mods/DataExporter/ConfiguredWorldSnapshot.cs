@@ -38,6 +38,7 @@ public sealed class ConfiguredWorldSnapshot
         private readonly Dictionary<string, ScribingRecipeData> _scribing = new(StringComparer.Ordinal);
         private readonly Dictionary<int, string> _monsterIds = new();
         private readonly Dictionary<int, string> _npcIds = new();
+        private readonly SharedFields _shared = new();
 
         public CaptureExporter(MelonLogger.Instance logger) : base(logger, "") { }
 
@@ -46,6 +47,7 @@ public sealed class ConfiguredWorldSnapshot
             PrepareConfiguredZoneGeometry();
             CaptureMonsters();
             CaptureNpcs();
+            _shared.Verify();
             CaptureSummonTriggers();
             CaptureStations();
             CapturePortals();
@@ -80,56 +82,22 @@ public sealed class ConfiguredWorldSnapshot
         private void CaptureMonsters()
         {
             var spawns = new List<MonsterSpawnData>();
-            var definitions = new Dictionary<string, MonsterData>(StringComparer.Ordinal);
-            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.Monster>()))
-            {
-                var template = obj.TryCast<Il2Cpp.Monster>();
-                if (template == null || string.IsNullOrEmpty(template.name)
-                    || (template.gameObject != null && template.gameObject.scene.IsValid()))
-                    continue;
-                var id = SanitizeId(template.name);
-                if (!definitions.ContainsKey(id))
-                    definitions.Add(id, MonsterExporter.BuildDefinition(template, id));
-            }
-            foreach (var monster in WorldObjects<Il2Cpp.Monster>())
+            var placed = WorldObjects<Il2Cpp.Monster>().ToList();
+            foreach (var monster in placed)
             {
                 // At scene-load time the authored transform is authoritative, including (0,0).
-                var placed = monster.transform.position;
-                var zone = GetZoneInfoFromPosition(placed);
+                var position = monster.transform.position;
+                var zone = GetZoneInfoFromPosition(position);
                 var monsterId = SanitizeId(monster.name);
                 if (string.IsNullOrEmpty(monsterId))
                     throw new InvalidOperationException("Configured monster has no identity. Reload World.");
-                if (!definitions.ContainsKey(monsterId))
-                    definitions.Add(monsterId, MonsterExporter.BuildDefinition(monster, monsterId));
                 var spawn = new MonsterSpawnData(
-                    PlacementId($"{monsterId}_{zone.ZoneId}", placed), monsterId, zone.ZoneId, Point(placed))
+                    PlacementId($"{monsterId}_{zone.ZoneId}", position), monsterId, zone.ZoneId, Point(position))
                 {
-                    sub_zone_id = zone.SubZoneId, level = monster.level.current,
-                    health = monster.health?.max ?? 0, damage = monster.combat?.damage ?? 0,
-                    magic_damage = monster.combat?.magicDamage ?? 0, defense = monster.combat?.defense ?? 0,
-                    magic_resist = monster.combat?.magicResist ?? 0, poison_resist = monster.combat?.poisonResist ?? 0,
-                    fire_resist = monster.combat?.fireResist ?? 0, cold_resist = monster.combat?.coldResist ?? 0,
-                    disease_resist = monster.combat?.diseaseResist ?? 0,
+                    sub_zone_id = zone.SubZoneId, level = monster.level.current, loot_zone_number = monster.idZone,
                     move_probability = monster.moveProbability, move_distance = monster.moveDistance,
-                    is_patrolling = monster.isPatrolling,
-                    loot_zone_number = monster.idZone, loot_respawn = monster.respawn,
-                    loot_exp_multiplier = monster.expMultiplier, loot_is_boss = monster.isBoss,
-                    loot_is_elite = monster.isElite, loot_is_hunt = monster.isHunt,
-                    loot_is_summoned_pet = monster.isSummonedPet,
-                    loot_gold_min = monster.lootGoldMin, loot_gold_max = monster.lootGoldMax,
-                    loot_gold_probability = monster.probabilityDropGold
+                    is_patrolling = monster.isPatrolling
                 };
-                if (monster.dropChances == null)
-                    throw new InvalidOperationException($"{spawn.id}: missing configured drop array. Reload World.");
-                foreach (var drop in monster.dropChances)
-                {
-                    if (drop == null)
-                        throw new InvalidOperationException($"{spawn.id}: missing configured drop {spawn.loot_drops.Count}. Reload World.");
-                    spawn.loot_drops.Add(new ItemDrop(RequiredItem(drop.item, $"{spawn.id} drop {spawn.loot_drops.Count}"))
-                    {
-                        rate = drop.probability
-                    });
-                }
                 if (monster.waypointsPatrol != null)
                     foreach (var point in monster.waypointsPatrol)
                         spawn.patrol_waypoints.Add(new Position(point.x, point.y, 0));
@@ -138,8 +106,76 @@ public sealed class ConfiguredWorldSnapshot
             }
             if (spawns.Count == 0)
                 throw new InvalidOperationException("World capture contains no authored monsters. Reload World.");
+
+            var creatures = new Dictionary<int, MonsterCreature>();
+            void Add(Il2Cpp.Monster monster, bool keepLevel = false)
+            {
+                var instance = monster.GetInstanceID();
+                if (creatures.ContainsKey(instance))
+                    return;
+                var id = SanitizeId(monster.name);
+                var variant = MonsterExporter.BuildVariant(monster, id);
+                if (keepLevel)
+                    variant.template_level = monster.level.current;
+                var child = MonsterExporter.OnDeath(monster);
+                creatures.Add(instance, new MonsterCreature(instance, MonsterExporter.BuildIdentity(monster, id), variant,
+                    _monsterIds.GetValueOrDefault(instance), child != null ? child.GetInstanceID() : null));
+                if (child != null)
+                    Add(child);
+            }
+            foreach (var monster in placed)
+                Add(monster);
+            foreach (var monster in SummonedMonsters())
+                Add(monster);
+
+            // Use a prefab only if no monster with its name is placed or summoned.
+            // Source: server-scripts/LordVaelricVintage.cs:SpawnGoblet — the Spectral Goblet is a copy of its prefab, with the same level and Health.
+            var names = creatures.Values.Select(creature => creature.Identity.id).ToHashSet(StringComparer.Ordinal);
+            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.Monster>()))
+            {
+                var template = obj.TryCast<Il2Cpp.Monster>();
+                if (template != null && !string.IsNullOrEmpty(template.name)
+                    && (template.gameObject == null || !template.gameObject.scene.IsValid())
+                    && !names.Contains(SanitizeId(template.name)))
+                    Add(template, keepLevel: true);
+            }
+
+            var catalog = MonsterCatalog.Build(creatures.Values, _shared);
+            foreach (var (spawn, monster) in spawns.Zip(placed))
+                spawn.variant_id = catalog.VariantIds[monster.GetInstanceID()];
+            Values.Add("monsters", catalog.Monsters);
+            Values.Add("monster_variants", catalog.Variants);
+            Values.Add("monster_variant_ids", catalog.VariantIds);
             Values.Add("monster_spawns", ExportJson.SortedRows(spawns, row => row.id, "monster_spawns"));
-            Values.Add("monster_definitions", ExportJson.SortedRows(definitions.Values, row => row.id, "monster_definitions"));
+            Values.Add("monster_placement_ids", _monsterIds);
+        }
+
+        /// <summary>The monster objects that altar waves and boss skills copy.</summary>
+        private static IEnumerable<Il2Cpp.Monster> SummonedMonsters()
+        {
+            var waves = WorldObjects<Il2Cpp.EventAltar>()
+                .Where(altar => altar.defaultEvent != null).Select(altar => altar.defaultEvent.listWavesMonsters)
+                .Concat(WorldObjects<Il2Cpp.AvatarEventAltar>()
+                    .Where(altar => altar.avatarEvent != null).Select(altar => altar.avatarEvent.listWavesMonsters));
+            foreach (var wavesOfAltar in waves)
+            {
+                if (wavesOfAltar == null)
+                    continue;
+                foreach (var wave in wavesOfAltar)
+                {
+                    if (wave?.waveMonsters == null)
+                        continue;
+                    foreach (var spawn in wave.waveMonsters)
+                        if (spawn != null && spawn.monster != null)
+                            yield return spawn.monster;
+                }
+            }
+            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.SummonSkillMonsters>()))
+            {
+                var skill = obj.TryCast<Il2Cpp.SummonSkillMonsters>();
+                if (skill != null && skill.monster != null)
+                    yield return skill.monster;
+            }
         }
 
         private List<RecipeOfferData> CraftingOffers(Il2Cpp.CraftingStation station, string context)
@@ -317,6 +353,7 @@ public sealed class ConfiguredWorldSnapshot
         private void CaptureNpcs()
         {
             var spawns = new List<NpcSpawnData>();
+            var npcs = new List<(string Source, NpcData Row)>();
             foreach (var npc in WorldObjects<Il2Cpp.Npc>())
             {
                 var placed = npc.transform.position;
@@ -332,8 +369,15 @@ public sealed class ConfiguredWorldSnapshot
                 {
                     sub_zone_id = zone.SubZoneId,
                     follow_distance = npc.followDistance, move_distance = npc.moveDistance,
-                    move_probability = npc.moveProbability
+                    move_probability = npc.moveProbability,
+                    health_base = npc.health.baseHealth.baseValue,
+                    health_per_level = npc.health.baseHealth.bonusPerLevel,
+                    quest_offers = NpcExporter.QuestOffers(npc, name)
                 };
+                AddText(npc.improveFaction, spawn.improve_faction);
+                AddText(npc.decreaseFaction, spawn.decrease_faction);
+                AddText(npc.welcomeMessages, spawn.welcome_messages);
+                AddText(npc.shoutMessages, spawn.shout_messages);
                 if (npc.waypointsPatrol != null)
                     foreach (var waypoint in npc.waypointsPatrol)
                         spawn.patrol_waypoints.Add(new Position(waypoint.x, waypoint.y, 0));
@@ -349,7 +393,25 @@ public sealed class ConfiguredWorldSnapshot
                 }
                 _npcIds.Add(npc.GetInstanceID(), spawn.id);
                 spawns.Add(spawn);
+                npcs.Add((spawn.id, NpcExporter.Build(npc, name)));
             }
+
+            // Use a prefab only if no NPC with its name is placed.
+            var names = npcs.Select(npc => npc.Row.id).ToHashSet(StringComparer.Ordinal);
+            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Il2Cpp.Npc>()))
+            {
+                var template = obj.TryCast<Il2Cpp.Npc>();
+                if (template == null || string.IsNullOrEmpty(template.name)
+                    || (template.gameObject != null && template.gameObject.scene.IsValid())
+                    || names.Contains(SanitizeId(template.name)))
+                    continue;
+                npcs.Add(("template", NpcExporter.BuildUnplaced(template, SanitizeId(template.name))));
+            }
+            Values.Add("npcs", ExportJson.SortedRows(
+                npcs.GroupBy(npc => npc.Row.id, StringComparer.Ordinal)
+                    .Select(group => _shared.Take(group.Key, group.ToList())),
+                row => row.id, "npcs"));
+            Values.Add("npc_placement_ids", _npcIds);
             Values.Add("npc_spawns", ExportJson.SortedRows(spawns, row => row.id, "npc_spawns"));
         }
 

@@ -45,7 +45,7 @@ describe("Slayer page data", () => {
     expect(targets[0]).toMatchObject({
       source_altar_id: "altar_forgotten_altar_everfrost_-94_802",
       source_altar_wave: 11,
-      no_respawn: true,
+      respawn_time_min: null,
     });
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {
@@ -98,6 +98,6 @@ describe("Slayer page data", () => {
       source_monster_name: "Large Shade Beast",
       source_spawn_probability: 1,
     });
-    expect(remnant?.no_respawn).toBe(true);
+    expect(remnant?.respawn_time_min).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
 import type { RespawnInfo } from "#lib/types/respawn.ts";
+import { spawnVariant } from "#lib/acquisition/projections.ts";
 import { acquisitionQuery, loadAcquisition } from "#lib/server/acquisition.ts";
 
 export interface SlayerTarget extends RespawnInfo {
@@ -49,9 +50,6 @@ type Monster = Pick<
   | "is_elite"
   | "is_world_boss"
   | "visual_public_path"
-  | "death_time"
-  | "respawn_time"
-  | "respawn_probability"
   | "spawn_time_start"
   | "spawn_time_end"
 >;
@@ -65,8 +63,7 @@ export async function getSlayerPageData(
     .prepare(
       `
       SELECT m.id, m.name, m.level_min, m.level_max, m.is_boss, m.is_fabled,
-        m.is_elite, m.is_world_boss, m.death_time, m.respawn_time,
-        m.respawn_probability, m.spawn_time_start, m.spawn_time_end,
+        m.is_elite, m.is_world_boss, m.spawn_time_start, m.spawn_time_end,
         v.public_path AS visual_public_path
       FROM monsters m LEFT JOIN visual_assets v
         ON v.domain = 'monster' AND v.entity_id = m.id AND v.kind = 'primary'
@@ -173,6 +170,14 @@ export async function getSlayerPageData(
         typeof altar?.required_activation_item_id === "string"
           ? altar.required_activation_item_id
           : null;
+      // Only a respawning kill has a timer. It comes from the spawn's variant.
+      const variant = method.detail.respawn
+        ? spawnVariant(model, provider.ref.id)
+        : null;
+      const respawnTime = variant ? Number(variant.respawn_time) : null;
+      const respawnProbability = variant
+        ? Number(variant.respawn_probability)
+        : null;
       targets.set(key, {
         ...monster,
         is_boss: Boolean(monster.is_boss),
@@ -181,7 +186,10 @@ export async function getSlayerPageData(
         is_world_boss: Boolean(monster.is_world_boss),
         spawn_type: spawnType,
         special_spawn_type: spawnType === "regular" ? null : spawnType,
-        no_respawn: !method.detail.respawn,
+        respawn_time_min: respawnTime,
+        respawn_time_max: respawnTime,
+        respawn_probability_min: respawnProbability,
+        respawn_probability_max: respawnProbability,
         zone_id: location?.zoneId ?? null,
         zone_name: zone ? String(zone.name) : "",
         is_dungeon: Boolean(zone?.is_dungeon),
@@ -190,8 +198,8 @@ export async function getSlayerPageData(
         source_monster_id: parent?.id ?? null,
         source_monster_name: parent ? String(parent.name) : null,
         source_spawn_probability:
-          typeof parent?.placeholder_spawn_probability === "number"
-            ? parent.placeholder_spawn_probability
+          typeof parentSpawnId === "string"
+            ? Number(spawnVariant(model, parentSpawnId).on_death_probability)
             : null,
         source_altar_id: altarId,
         source_altar_name: altar ? String(altar.name) : null,

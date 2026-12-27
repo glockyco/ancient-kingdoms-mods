@@ -18,7 +18,7 @@ const loadData = async (): Promise<
     .prepare(
       `
     SELECT DISTINCT m.quest_id, n.id, n.name,z.name as zone FROM npc_quest_memberships m
-    JOIN npcs n ON n.id = m.npc_id LEFT JOIN npc_spawns s ON s.npc_id=n.id LEFT JOIN zones z ON z.id=s.zone_id WHERE m.role = 'offer' ORDER BY n.name, n.id
+    JOIN npcs n ON n.id = m.npc_id LEFT JOIN npc_spawns s ON s.id=m.npc_spawn_id LEFT JOIN zones z ON z.id=s.zone_id WHERE m.role = 'offer' ORDER BY n.name, n.id
   `,
     )
     .all() as Array<{

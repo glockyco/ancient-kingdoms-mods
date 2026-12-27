@@ -36,9 +36,9 @@
 </script>
 
 <DeferredDetails
-  id={npc.id}
+  id={npc.spawnId ?? npc.id}
   name={npc.name}
-  load={loadNpcPopupDetails}
+  load={() => loadNpcPopupDetails(npc.id, npc.spawnId)}
   itemIds={(details) => details.itemsSold.map((item) => item.itemId)}
 >
   {#snippet children(npcDetails, isLoading, itemIconPaths)}

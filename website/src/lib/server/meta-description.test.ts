@@ -129,6 +129,35 @@ test("monster metadata keeps ordinary and special origins together", () => {
   assert.equal(out.split("Twilight Forest").length - 1, 1);
 });
 
+test("monster metadata gives the range when creatures return at different times", () => {
+  const mummy = {
+    name: "Mummy",
+    type_name: "Undead",
+    is_boss: false,
+    is_elite: false,
+    is_fabled: false,
+    is_hunt: false,
+    level_min: 30,
+    level_max: 40,
+    does_respawn: true,
+  };
+  const describe = (min: number, max: number) =>
+    monsterDescription(
+      { ...mummy, return_time: { min, max } },
+      ["Everfrost"],
+      null,
+      null,
+    );
+  assert.ok(
+    describe(330, 735).endsWith(
+      "Ready to respawn 5m 30s to 12m 15s after death.",
+    ),
+  );
+  assert.ok(
+    describe(330, 330).endsWith("Ready to respawn 5m 30s after death."),
+  );
+});
+
 test("location metadata keeps both the objective and turn-in locations", () => {
   const out = questDescription(quest, [
     {

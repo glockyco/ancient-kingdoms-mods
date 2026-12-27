@@ -21,7 +21,7 @@ const SKILL_CASTER_COLUMNS = `(
         JOIN pets p ON p.id = ps.pet_id
         WHERE ps.skill_id = s.id
       ) AS caster_pets,
-      (SELECT COUNT(*) FROM monster_skills ms WHERE ms.skill_id = s.id) AS caster_monster_count,
+      (SELECT COUNT(DISTINCT ms.monster_id) FROM monster_skills ms WHERE ms.skill_id = s.id) AS caster_monster_count,
       (
         SELECT COUNT(DISTINCT ns.npc_id) FROM npc_skills ns
         WHERE ns.skill_id = s.id

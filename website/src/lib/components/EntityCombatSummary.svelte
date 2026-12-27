@@ -9,6 +9,8 @@
   import Sword from "@lucide/svelte/icons/sword";
   import { formatNumber } from "#lib/utils/format.ts";
   import { statName } from "#lib/stats.ts";
+  import { formatValueRange } from "#lib/utils/respawn.ts";
+  import type { ValueRange } from "#lib/types/respawn.ts";
 
   interface Props {
     titleId: string;
@@ -17,7 +19,8 @@
     imageAlt: string;
     imageWidth?: number | null;
     imageHeight?: number | null;
-    health: number;
+    /** A range if spawns with this name have different Health. */
+    health: ValueRange;
     damage: number;
     magicDamage: number;
     defense: number;
@@ -150,7 +153,7 @@
         >
           <Heart class="h-5 w-5 fill-current" aria-hidden="true" />
           <span class="sr-only">{statName("health")}: </span>
-          {formatCompactNumber(health)}
+          {formatValueRange(health, formatCompactNumber)}
         </div>
       </div>
 

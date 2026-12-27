@@ -11,11 +11,8 @@ export function createRespawnColumns<T extends RespawnInfo>(): ColumnDef<T>[] {
     {
       id: "respawn_time",
       header: "Respawn",
-      size: 120,
-      accessorFn: (row) => {
-        if (row.no_respawn) return null;
-        return row.respawn_time === 0 ? null : row.respawn_time;
-      },
+      size: 180,
+      accessorFn: (row) => row.respawn_time_min || null,
       sortUndefined: "last",
       enableGlobalFilter: false,
     },
@@ -24,7 +21,10 @@ export function createRespawnColumns<T extends RespawnInfo>(): ColumnDef<T>[] {
       header: "Chance",
       size: 110,
       accessorFn: (row) =>
-        row.respawn_probability === 1 ? -1 : row.respawn_probability,
+        row.respawn_probability_min === null ||
+        row.respawn_probability_min === 1
+          ? -1
+          : row.respawn_probability_min,
       enableGlobalFilter: false,
     },
     {

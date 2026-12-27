@@ -221,7 +221,7 @@ function resolveZoneSelection(
 async function queryQuestNpcs(questId: string): Promise<string[]> {
   const rows = await query<{ npc_id: string }>(
     `SELECT DISTINCT m.npc_id FROM npc_quest_memberships m
-     JOIN npc_spawns ns ON ns.npc_id=m.npc_id
+     JOIN npc_spawns ns ON ns.id=m.npc_spawn_id
      WHERE m.quest_id=? AND ns.position_x IS NOT NULL AND ns.position_y IS NOT NULL
      ORDER BY m.npc_id`,
     [questId],

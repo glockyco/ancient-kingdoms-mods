@@ -486,15 +486,22 @@ test("boss source rows retain configured rolls alongside the per-kill process re
     f.insert("monsters", {
       id: "boss",
       name: "Boss",
-      level: 50,
       level_min: 50,
       level_max: 50,
       is_boss: 1,
+    });
+    f.insert("monster_variants", {
+      id: "boss:1",
+      monster_id: "boss",
+      death_time: 0,
+      respawn_time: 0,
+      respawn_probability: 1,
       loot_pool_id: "pool",
     });
     f.insert("monster_spawns", {
       id: "spawn",
       monster_id: "boss",
+      variant_id: "boss:1",
       zone_id: "zone",
       level: 50,
       position_x: 0,
@@ -550,6 +557,107 @@ test("boss source rows retain configured rolls alongside the per-kill process re
   }
 });
 
+test("a drop gives the range of its spawns' timers", async () => {
+  const f = fixture();
+  try {
+    f.insert("zones", { id: "zone", zone_id: 1, name: "Zone" });
+    f.insert("items", { id: "wrap", name: "Wrap", item_type: "general" });
+    f.insert("loot_pools", { id: "pool", kind: "monster" });
+    f.insert("loot_pool_entries", {
+      id: "entry",
+      pool_id: "pool",
+      ordinal: 0,
+      item_id: "wrap",
+      resolution: "direct",
+      probability: 0.5,
+      duplicate_group: 0,
+      counts_equipment: 0,
+      guaranteed_equipment_candidate: 0,
+      quest_gate: "none",
+      scales_with_treasure_hunter: 0,
+      quality: 0,
+    });
+    f.insert("monsters", {
+      id: "mummy",
+      name: "Mummy",
+      level_min: 40,
+      level_max: 40,
+      does_respawn: 1,
+    });
+    f.method("kill", "kill", "monster_loot");
+    f.insert("acquisition_kill_details", {
+      id: "kill",
+      monster_id: "mummy",
+      loot_pool_id: "pool",
+      loot_zone_number: 1,
+      loot_zone_id: "zone",
+      loot_zone_withheld: 0,
+      respawn: 1,
+      exp_multiplier: 1,
+      is_boss: 0,
+      is_elite: 0,
+      is_hunt: 0,
+      is_summoned_pet: 0,
+      event_kind: "authored",
+      gold_min: 0,
+      gold_max: 0,
+      gold_probability: 0,
+    });
+    for (const [id, respawn_time] of [
+      ["slow", 675],
+      ["fast", 270],
+    ] as const) {
+      f.insert("monster_variants", {
+        id: `mummy:${id}`,
+        monster_id: "mummy",
+        death_time: 0,
+        respawn_time: respawn_time,
+        respawn_probability: 1,
+      });
+      f.insert("monster_spawns", {
+        id,
+        monster_id: "mummy",
+        variant_id: `mummy:${id}`,
+        zone_id: "zone",
+        level: 40,
+        position_x: 0,
+        position_y: 0,
+        position_z: 0,
+      });
+      f.insert("acquisition_providers_monster_spawns", {
+        id: `provider_${id}`,
+        method_id: "kill",
+        monster_spawn_id: id,
+      });
+    }
+    f.insert("acquisition_method_pools", {
+      id: "binding",
+      method_id: "kill",
+      pool_id: "pool",
+      ordinal: 0,
+      event: "corpse_generation",
+    });
+    f.insert("acquisition_outputs", {
+      id: "wrap_output",
+      method_id: "kill",
+      ordinal: 0,
+      resource_kind: "item",
+      item_id: "wrap",
+      yield_rule: "pool",
+      delivery: "corpse",
+    });
+    const [source] = (await getItemSources(f.db, "wrap")).monsters;
+    expect(source.schedule).toEqual({
+      seconds: { min: 270, max: 675 },
+      chance: { min: 1, max: 1 },
+      start: 0,
+      end: 0,
+    });
+  } finally {
+    f.db.close();
+  }
+});
+
 test("an altar boss's own loot and a distribution it rolls are drops, while tier rewards stay altar rows", async () => {
   const f = fixture();
   try {
@@ -573,7 +681,6 @@ test("an altar boss's own loot and a distribution it rolls are drops, while tier
     f.insert("monsters", {
       id: "avatar",
       name: "Avatar",
-      level: 58,
       level_min: 58,
       level_max: 58,
       is_boss: 1,

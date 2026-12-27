@@ -120,32 +120,28 @@ def run(conn: sqlite3.Connection) -> None:
     console.print("Calculating experience values...")
     cursor = conn.cursor()
 
-    # Calculate monster base_exp
-    cursor.execute("""
-        SELECT id, level, health, is_boss, is_elite, no_aggro_monster, exp_multiplier
-        FROM monsters
-    """)
-    monsters = cursor.fetchall()
-
-    monster_count = 0
-    for monster_id, level, health, is_boss, is_elite, no_aggro, exp_mult in monsters:
-        base_exp = calculate_monster_base_exp(
-            level=level or 1,
-            health=health or 100,
-            is_boss=bool(is_boss),
-            is_elite=bool(is_elite),
-            no_aggro=bool(no_aggro),
-            exp_multiplier=exp_mult if exp_mult is not None else 1.0,
+    # Monsters with the same name can give different XP, so each spawn gets its own value.
+    for table in ("monster_spawns", "monster_summons"):
+        rewards = [
+            (
+                calculate_monster_base_exp(
+                    level, health, bool(boss), bool(elite), bool(no_aggro), multiplier
+                ),
+                variant_id,
+                level,
+            )
+            for variant_id, level, health, boss, elite, no_aggro, multiplier in cursor.execute(f"""
+                SELECT DISTINCT c.variant_id, c.level, c.health,
+                       m.is_boss, m.is_elite, m.no_aggro_monster, c.exp_multiplier
+                FROM monster_creatures c JOIN monsters m ON m.id = c.monster_id
+                WHERE (c.source = 'spawn') = {int(table == "monster_spawns")}
+            """).fetchall()
+        ]
+        cursor.executemany(
+            f"UPDATE {table} SET base_exp = ? WHERE variant_id = ? AND level = ?",
+            rewards,
         )
-        cursor.execute(
-            "UPDATE monsters SET base_exp = ? WHERE id = ?",
-            (base_exp, monster_id),
-        )
-        monster_count += 1
-
-    console.print(
-        f"  [green]OK[/green] Calculated base_exp for {monster_count} monsters"
-    )
+    console.print("  [green]OK[/green] Calculated base_exp for every creature")
 
     # Parent zones and their named trigger areas use the same discovery rule.
     cursor.execute("SELECT id, name, is_dungeon FROM zones")

@@ -26,6 +26,8 @@
     type AltarPopupDetails,
   } from "#lib/queries/popup.ts";
   import { altarItemIds } from "./altar-items.ts";
+  import { formatValueRange } from "#lib/utils/respawn.ts";
+  import type { ValueRange } from "#lib/types/respawn.ts";
   import type { Snippet } from "svelte";
   let {
     monster,
@@ -50,6 +52,10 @@
     onHoverZone?: (zoneId: string | null) => void;
     compact?: boolean;
   } = $props();
+  const statRange = (
+    stat: Parameters<typeof formatStat>[0],
+    range: ValueRange,
+  ) => formatValueRange(range, (value) => formatStat(stat, value));
   let attempt = $state(0);
   let monsterDetails = $state<MonsterPopupDetails | null>(null);
   let monsterAltarDetails = $state.raw<
@@ -75,8 +81,8 @@
         const isBossOrElite = currentEntity.isBoss || currentEntity.isElite;
         const details = await loadMonsterPopupDetails(
           currentEntity.monsterId,
-          currentEntity.level,
           currentEntity.id,
+          { min: currentEntity.level, max: currentEntity.levelMax },
           isBossOrElite,
         );
         if (cancelled) return;
@@ -191,7 +197,7 @@
 {/if}
 {@render zone(zoneSource.zoneId, zoneSource.zoneName)}
 
-{#if monster.spawnType !== "placeholder" && monster.spawnType !== "altar" && !(monster.altarIds && monster.altarIds.length > 0)}
+{#if monster.respawnTime !== null}
   <div class="flex justify-between">
     <span class="text-muted-foreground">Respawn</span>
     <span>{formatDuration(monster.respawnTime)}</span>
@@ -215,7 +221,7 @@
 {/if}
 
 <!-- Rare spawn probability -->
-{#if monster.respawnProbability < 1}
+{#if monster.respawnProbability !== null && monster.respawnProbability < 1}
   <div class="rounded bg-amber-500/20 px-2 py-1 text-amber-400">
     Rare spawn ({formatPercent(monster.respawnProbability, {
       decimals: 1,
@@ -227,21 +233,23 @@
 <!-- Combat stats section -->
 <div class="flex justify-between border-t pt-2">
   <span class="text-muted-foreground">Level</span>
-  <span>{monster.level}</span>
+  <span>
+    {formatValueRange({ min: monster.level, max: monster.levelMax }, String)}
+  </span>
 </div>
 
 {#if monsterDetails}
   <div class="flex justify-between">
     <span class="text-muted-foreground">{statName("health")}</span>
-    <span>{formatStat("health", monsterDetails.health)}</span>
+    <span>{statRange("health", monsterDetails.health)}</span>
   </div>
   <div class="flex justify-between">
     <span class="text-muted-foreground">{statName("attack_power")}</span>
-    <span>{formatStat("attack_power", monsterDetails.damage)}</span>
+    <span>{statRange("attack_power", monsterDetails.damage)}</span>
   </div>
   <div class="flex justify-between">
     <span class="text-muted-foreground">{statName("spell_power")}</span>
-    <span>{formatStat("spell_power", monsterDetails.magicDamage)}</span>
+    <span>{statRange("spell_power", monsterDetails.magicDamage)}</span>
   </div>
 {/if}
 

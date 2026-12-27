@@ -211,6 +211,7 @@ describe("accessible viewport markers", () => {
       position: [0, 0],
       zoneId: "zone",
       zoneName: "zone",
+      spawnId: null,
       roleBitmask: 1,
       isNotable: false,
       renewalDungeonName: null,

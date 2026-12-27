@@ -102,12 +102,12 @@ namespace DataExporter
                 $"Configured World snapshot is unavailable ({_worldCaptureError ?? "World has not loaded"}). Reload World before exporting.");
             return new ExporterDescriptor[]
             {
-                new("monsters", new[] { "monsters.json", "monster_spawns.json" }, () => new MonsterExporter(LoggerInstance, path, visuals, snapshot).Export()),
+                new("monsters", new[] { "monsters.json", "monster_variants.json", "monster_spawns.json" }, () => new MonsterExporter(LoggerInstance, path, visuals, snapshot).Export()),
                 new("npcs", new[] { "npcs.json", "npc_spawns.json" }, () => new NpcExporter(LoggerInstance, path, visuals, snapshot).Export()),
                 new("items", new[] { "items.json" }, () => new ItemExporter(LoggerInstance, path, visuals).Export()),
                 new("fish", new[] { "fish.json" }, () => new FishExporter(LoggerInstance, path).Export()),
                 new("quests", new[] { "quests.json" }, () => new QuestExporter(LoggerInstance, path).Export()),
-                new("skills", new[] { "skills.json" }, () => new SkillExporter(LoggerInstance, path, visuals).Export()),
+                new("skills", new[] { "skills.json" }, () => new SkillExporter(LoggerInstance, path, visuals, snapshot).Export()),
                 new("stats", new[] { "stats.json" }, () => new StatExporter(LoggerInstance, path).Export()),
                 new("portals", new[] { "portals.json" }, () => new PortalExporter(LoggerInstance, path, snapshot).Export()),
                 new("zoneInfo", new[] { "zone_info.json" }, () => new ZoneInfoExporter(LoggerInstance, path).Export()),
@@ -120,7 +120,7 @@ namespace DataExporter
                 new("summonTriggers", new[] { "summon_triggers.json" }, () => new SummonTriggerExporter(LoggerInstance, path, snapshot).Export()),
                 new("luckTokens", new[] { "luck_tokens.json" }, () => new LuckTokenExporter(LoggerInstance, path).Export()),
                 new("regionalEvents", new[] { "regional_events.json" }, () => new RegionalEventExporter(LoggerInstance, path).Export()),
-                new("altars", new[] { "altars.json" }, () => new AltarExporter(LoggerInstance, path).Export()),
+                new("altars", new[] { "altars.json" }, () => new AltarExporter(LoggerInstance, path, snapshot).Export()),
                 new("treasureLocations", new[] { "treasure_locations.json" }, () => new TreasureLocationExporter(LoggerInstance, path).Export()),
                 new("pets", new[] { "pets.json" }, () => new PetExporter(LoggerInstance, path, visuals).Export()),
                 new("achievements", new[] { "achievements.json" }, () => new AchievementExporter(LoggerInstance, path).Export(), true,

@@ -266,21 +266,23 @@ def load_chambers(conn: sqlite3.Connection, export_dir: Path) -> None:
         ],
     )
     # Source: server-scripts/Monster.cs:OnDeath — the entry item drops through ordinary drop
-    # tables, so its sources are the monsters whose table names it.
-    droppers = [
-        (definition, monster_id, entry["rate"])
-        for monster_id, payload in conn.execute(
-            "SELECT id, payload FROM _acquisition_input_monsters"
+    # tables, so its sources are the monsters whose table names it. If the variants
+    # of a monster drop it at different rates, the insert fails on the primary key.
+    droppers = {
+        (definition, variant["monster_id"], entry["rate"])
+        for (payload,) in conn.execute(
+            "SELECT payload FROM _acquisition_input_monster_variants"
         )
-        for entry in json.loads(payload).get("drops") or []
-        if entry.get("item_id") == export.seal_item_id and entry.get("rate", 0) > 0
-    ]
+        for variant in (json.loads(payload),)
+        for entry in variant["drops"]
+        if entry["item_id"] == export.seal_item_id and entry["rate"] > 0
+    }
     if not droppers:
         raise _fail("no monster drops the entry item")
     cursor.executemany(
         "INSERT INTO chambers_entry_item_droppers (definition_id, monster_id, chance) "
         "VALUES (?,?,?)",
-        droppers,
+        sorted(droppers),
     )
     cursor.executemany(
         "INSERT INTO chambers_encounter_groups (id, definition_id, ordinal, name, "

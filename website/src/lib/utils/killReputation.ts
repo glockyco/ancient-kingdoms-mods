@@ -1,4 +1,5 @@
 import { formatNumber, formatRange } from "#lib/utils/format.ts";
+import { rangeOf } from "#lib/utils/respawn.ts";
 import { iround } from "#lib/calculation/unity-math.ts";
 
 export type KillReputationDirection = "improve" | "decrease";
@@ -6,7 +7,7 @@ export type KillReputationDirection = "improve" | "decrease";
 /**
  * One reputation change applied on kill: a direction, the magnitude shared by
  * every faction in the group, and the factions it affects. The amount is
- * uniform within a direction, so a kill yields at most one improve and one
+ * uniform within a direction, so one creature gives at most one improve and one
  * decrease effect.
  */
 export interface KillReputationEffect {
@@ -17,17 +18,25 @@ export interface KillReputationEffect {
   amount_min: number;
   amount_max: number;
   factions: string[];
+  /** The zones where the kill has this effect. Only set if it differs between zones. */
+  zones?: string[];
+  /** Whether other spawns of the monster don't have this effect. */
+  someSpawns?: boolean;
+}
+
+/** The values of one spawn or summon that a kill's reputation depends on. */
+export interface KilledCreature {
+  level: number;
+  /** Exported Monster.health.max value used by GetFactionGain. */
+  health: number;
+  improve_faction: string[];
+  decrease_faction: string[];
 }
 
 interface MonsterKillReputationInput {
-  level_min: number;
-  level_max: number;
-  /** Exported Monster.health.max value used by GetFactionGain. */
-  health: number;
+  creatures: readonly KilledCreature[];
   is_boss: boolean;
   is_elite: boolean;
-  improve_faction: string[];
-  decrease_faction: string[];
 }
 
 interface NpcKillReputationInput {
@@ -47,7 +56,7 @@ interface NpcKillReputationInput {
 
 /**
  * Reputation changed per kill for a monster, formatted as a range across its
- * spawn levels (level_min..level_max).
+ * creatures.
  *
  * Source: server-scripts/Monster.cs:712-738 (formula),
  * 3463-3475 and 3500-3512 (party/solo reward application).
@@ -58,20 +67,16 @@ interface NpcKillReputationInput {
  */
 function monsterReputationAmount(
   monster: MonsterKillReputationInput,
+  creatures: readonly KilledCreature[],
   direction: KillReputationDirection,
 ): Pick<KillReputationEffect, "amount" | "amount_min" | "amount_max"> {
-  let min: number;
-  let max: number;
-  if (direction === "improve") {
-    const rankMultiplier = monster.is_boss ? 20 : monster.is_elite ? 10 : 1;
-    const healthBonus = iround(monster.health / 2000);
-    min = (monster.level_min + healthBonus) * rankMultiplier;
-    max = (monster.level_max + healthBonus) * rankMultiplier;
-  } else {
-    const multiplier = monster.is_boss ? 2 : monster.is_elite ? 1 : 0.75;
-    min = monster.level_min * multiplier;
-    max = monster.level_max * multiplier;
-  }
+  const amounts = creatures.map(({ level, health }) =>
+    direction === "improve"
+      ? (level + iround(health / 2000)) *
+        (monster.is_boss ? 20 : monster.is_elite ? 10 : 1)
+      : level * (monster.is_boss ? 2 : monster.is_elite ? 1 : 0.75),
+  );
+  const { min, max } = rangeOf(amounts);
   return {
     amount:
       min === max
@@ -85,25 +90,37 @@ function monsterReputationAmount(
   };
 }
 
+/** One effect per direction and range. Factions that the same spawns affect share an effect. */
 export function monsterKillReputation(
   monster: MonsterKillReputationInput,
 ): KillReputationEffect[] {
-  const effects: KillReputationEffect[] = [];
-  if (monster.improve_faction.length > 0) {
-    effects.push({
-      direction: "improve",
-      ...monsterReputationAmount(monster, "improve"),
-      factions: monster.improve_faction,
-    });
-  }
-  if (monster.decrease_faction.length > 0) {
-    effects.push({
-      direction: "decrease",
-      ...monsterReputationAmount(monster, "decrease"),
-      factions: monster.decrease_faction,
-    });
-  }
-  return effects;
+  return (["improve", "decrease"] as const).flatMap((direction) => {
+    const byFaction = new Map<string, KilledCreature[]>();
+    for (const creature of monster.creatures)
+      for (const faction of creature[`${direction}_faction`])
+        byFaction.set(faction, [...(byFaction.get(faction) ?? []), creature]);
+    return [...Map.groupBy(byFaction, ([, creatures]) => creatures.length)]
+      .flatMap(([, factions]) => {
+        const groups: [string[], KilledCreature[]][] = [];
+        for (const [faction, creatures] of factions) {
+          const group = groups.find(([, others]) =>
+            others.every((creature, index) => creature === creatures[index]),
+          );
+          if (group) group[0].push(faction);
+          else groups.push([[faction], creatures]);
+        }
+        return groups;
+      })
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([factions, creatures]) => ({
+        direction,
+        ...monsterReputationAmount(monster, creatures, direction),
+        factions,
+        ...(creatures.length < monster.creatures.length
+          ? { someSpawns: true }
+          : {}),
+      }));
+  });
 }
 
 /**

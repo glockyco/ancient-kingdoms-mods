@@ -128,12 +128,22 @@ def _add_villager_role(conn: sqlite3.Connection) -> int:
     return villager_count
 
 
+def _add_quest_giver_role(conn: sqlite3.Connection) -> None:
+    """Add is_quest_giver to roles JSON for NPCs with a quest at any spawn."""
+    conn.execute("""
+        UPDATE npcs SET roles = json_set(roles, '$.is_quest_giver', json(
+            CASE WHEN id IN (SELECT npc_id FROM npc_quest_memberships)
+                 THEN 'true' ELSE 'false' END))
+    """)
+
+
 def run(conn: sqlite3.Connection) -> None:
     """Run all NPC relations denormalizations."""
     console.print("Denormalizing NPC relations...")
 
     teleporter_count = _add_teleporter_role(conn)
     renewal_sage_count = _add_renewal_sage_role(conn)
+    _add_quest_giver_role(conn)
     # Must run last - checks if NPC has any other roles
     villager_count = _add_villager_role(conn)
 

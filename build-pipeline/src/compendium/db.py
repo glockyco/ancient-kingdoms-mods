@@ -71,11 +71,11 @@ def insert_model(cursor: sqlite3.Cursor, table: str, model: BaseModel) -> None:
             "prerequisite2_skill_id",
             "prerequisite2_level",
         },
-        "monsters": {
-            "skill_ids",
+        "monsters": {"is_summoned_pet"},
+        "monster_variants": {
             "drops",
-            "loot_zone_number",
-            "is_summoned_pet",
+            "skill_ids",
+            "on_death_loot_zone_number",
         },
         "pets": {
             "skill_ids",
@@ -85,20 +85,8 @@ def insert_model(cursor: sqlite3.Cursor, table: str, model: BaseModel) -> None:
             "unlocked_icon_path",
             "locked_icon_path",
         },
-        "monster_spawns": {
-            "loot_respawn",
-            "loot_exp_multiplier",
-            "loot_is_boss",
-            "loot_is_elite",
-            "loot_is_hunt",
-            "loot_is_summoned_pet",
-            "loot_event_kind",
-            "loot_drops",
-            "loot_gold_min",
-            "loot_gold_max",
-            "loot_gold_probability",
-        },
         "npcs": {"quest_offers", "items_sold", "skill_ids"},
+        "npc_spawns": {"quest_offers"},
         "quests": {
             "race_requirements",
             "class_requirements",
@@ -141,8 +129,10 @@ def insert_model(cursor: sqlite3.Cursor, table: str, model: BaseModel) -> None:
         "items",
         "skills",
         "monsters",
+        "monster_variants",
         "monster_spawns",
         "npcs",
+        "npc_spawns",
         "quests",
     }
     if table in staging_families:

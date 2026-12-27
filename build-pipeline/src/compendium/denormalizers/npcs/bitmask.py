@@ -51,8 +51,7 @@ def _compute_role_bitmask(roles: dict) -> int:
 def run(conn: sqlite3.Connection) -> None:
     """Compute role bitmasks for all NPC spawns.
 
-    Reads the roles JSON from the parent NPC and computes a bitmask for each
-    spawn, enabling efficient GPU-based filtering on the map.
+    Reads the roles JSON of the NPC and the quests of the spawn into one bitmask, enabling efficient GPU-based filtering on the map.
 
     Args:
         conn: Database connection with npcs and npc_spawns loaded
@@ -61,7 +60,8 @@ def run(conn: sqlite3.Connection) -> None:
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT ns.id, n.roles
+        SELECT ns.id, n.roles,
+               EXISTS (SELECT 1 FROM npc_quest_memberships q WHERE q.npc_spawn_id = ns.id)
         FROM npc_spawns ns
         JOIN npcs n ON n.id = ns.npc_id
     """)
@@ -69,8 +69,10 @@ def run(conn: sqlite3.Connection) -> None:
 
     updated_count = 0
     nonzero_count = 0
-    for spawn_id, roles_json in spawns:
+    for spawn_id, roles_json, has_quests in spawns:
         roles = json.loads(roles_json) if roles_json else {}
+        # Talindra Norqirelle has quests in only one of her two zones.
+        roles["is_quest_giver"] = bool(has_quests)
         bitmask = _compute_role_bitmask(roles)
 
         cursor.execute(

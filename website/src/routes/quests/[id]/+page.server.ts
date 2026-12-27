@@ -286,11 +286,10 @@ export const load: PageServerLoad = async ({
   const questNpcs = db
     .prepare(
       `
-    SELECT DISTINCT n.id, n.name, n.faction, n.season,
-      (SELECT ns.zone_id FROM npc_spawns ns WHERE ns.npc_id = n.id ORDER BY ns.id LIMIT 1) AS zone_id,
-      (SELECT z.name FROM npc_spawns ns JOIN zones z ON z.id = ns.zone_id WHERE ns.npc_id = n.id ORDER BY ns.id LIMIT 1) AS zone_name,
-      m.role
+    SELECT DISTINCT n.id, n.name, n.faction, n.season, ns.zone_id, z.name AS zone_name, m.role
     FROM npc_quest_memberships m JOIN npcs n ON n.id = m.npc_id
+    LEFT JOIN npc_spawns ns ON ns.id = m.npc_spawn_id
+    LEFT JOIN zones z ON z.id = ns.zone_id
     WHERE m.quest_id = ? ORDER BY m.ordinal, n.name, n.id
   `,
     )

@@ -4,11 +4,18 @@ import { requireLinearValue, linearAt } from "./linear-value";
 import { parseLinear } from "./parseLinear";
 import { formatRespawnTime, formatRespawnChance } from "./respawn";
 
+const timer = (min: number, max = min) => ({
+  respawn_time_min: min,
+  respawn_time_max: max,
+});
+const chance = (min: number, max = min) => ({
+  respawn_probability_min: min,
+  respawn_probability_max: max,
+});
+
 const spawn: RespawnInfo = {
-  no_respawn: false,
-  death_time: 0,
-  respawn_time: 0,
-  respawn_probability: 1,
+  ...timer(0),
+  ...chance(1),
   spawn_time_start: 0,
   spawn_time_end: 0,
   special_spawn_type: null,
@@ -50,24 +57,33 @@ describe("linear progression and respawn boundaries", () => {
 
   it("formats zero, negative, timed and blocked respawns", () => {
     expect(formatRespawnTime(spawn)).toBe("-");
-    expect(formatRespawnTime({ ...spawn, respawn_time: -2 })).toBe("-");
-    expect(formatRespawnTime({ ...spawn, respawn_time: 90 })).toBe("1m 30s");
+    expect(formatRespawnTime({ ...spawn, ...timer(-2) })).toBe("-");
+    expect(formatRespawnTime({ ...spawn, ...timer(90) })).toBe("1m 30s");
     expect(
-      formatRespawnTime({ ...spawn, no_respawn: true, respawn_time: 90 }),
+      formatRespawnTime({
+        ...spawn,
+        respawn_time_min: null,
+        respawn_time_max: null,
+      }),
     ).toBe("-");
     expect(formatRespawnChance(spawn)).toBe("-");
-    expect(formatRespawnChance({ ...spawn, respawn_probability: 0 })).toBe(
-      "0%",
-    );
-    expect(formatRespawnChance({ ...spawn, respawn_probability: 0.125 })).toBe(
-      "13%",
-    );
+    expect(formatRespawnChance({ ...spawn, ...chance(0) })).toBe("0%");
+    expect(formatRespawnChance({ ...spawn, ...chance(0.125) })).toBe("13%");
     expect(
       formatRespawnChance({
         ...spawn,
-        no_respawn: true,
-        respawn_probability: 0.5,
+        respawn_probability_min: null,
+        respawn_probability_max: null,
       }),
     ).toBe("-");
+  });
+
+  it("gives a range when creatures of one name differ", () => {
+    expect(formatRespawnTime({ ...spawn, ...timer(270, 675) })).toBe(
+      "4m 30s - 11m 15s",
+    );
+    expect(formatRespawnChance({ ...spawn, ...chance(0.25, 1) })).toBe(
+      "25% - 100%",
+    );
   });
 });

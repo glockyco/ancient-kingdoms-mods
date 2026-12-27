@@ -408,17 +408,25 @@ export function projectDirectGeometry(
   return geometry;
 }
 
+/** The variant of a spawn. */
+export function spawnVariant(
+  model: AcquisitionModel,
+  spawnId: string,
+): DataRow {
+  const spawn = model.entities.get("monster_spawns")?.get(spawnId);
+  const variant = model.entities
+    .get("monster_variants")
+    ?.get(String(spawn?.variant_id));
+  if (!variant) throw new Error(`Missing variant of ${spawnId}`);
+  return variant;
+}
+
 export function projectMonsterLoot(
   model: AcquisitionModel,
   monsterId: string,
 ): MonsterLootView {
-  const monster = model.entities.get("monsters")?.get(monsterId);
-  const pool = model.rows.pools.find((p) => p.id === monster?.loot_pool_id);
   return Object.freeze({
     monsterId,
-    definitionPool: pool
-      ? Object.freeze({ pool, entries: model.entriesByPool.get(pool.id) ?? [] })
-      : null,
     contexts: Object.freeze(
       projectionIndex(model).monsters.get(monsterId) ?? [],
     ),

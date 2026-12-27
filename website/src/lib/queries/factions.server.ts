@@ -1,3 +1,4 @@
+import type { KilledCreature } from "#lib/utils/killReputation.ts";
 import { query, queryOne } from "#lib/db.server.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
 import {
@@ -12,6 +13,12 @@ const questGivers = `FROM quests q
  WHERE q.is_adventurer_quest=0 AND q.level_recommended>0
  AND EXISTS (SELECT 1 FROM acquisition_quest_details d JOIN acquisition_methods a ON a.id=d.id
  WHERE d.quest_id=q.id AND d.phase='complete' AND a.rooted=1)`;
+
+/** The faction changes for killing an NPC, per spawn. */
+const npcKillFactions = `(
+  SELECT npc_id, improve_faction, decrease_faction FROM npc_spawns
+  UNION
+  SELECT id, improve_faction, decrease_faction FROM npcs WHERE improve_faction IS NOT NULL)`;
 
 export interface FactionListView {
   id: string;
@@ -31,12 +38,10 @@ export interface FactionMonsterRow {
   visual_public_path: string | null;
   level_min: number;
   level_max: number;
-  health: number;
+  creatures: KilledCreature[];
   is_boss: boolean;
   is_elite: boolean;
   is_fabled: boolean;
-  improve_faction: string[];
-  decrease_faction: string[];
 }
 
 export interface FactionNpcKillRow {
@@ -154,12 +159,13 @@ export function getFactionsList(): FactionListView[] {
        FROM acquisition_kill_details d
        JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
        JOIN monsters m ON m.id = d.monster_id AND m.is_dummy = 0
-       JOIN json_each(m.improve_faction) benefit
+       JOIN monster_encounters e ON e.monster_id = m.id
+       JOIN json_each(e.improve_faction) benefit
        WHERE benefit.value = f.name) AS monster_source_count,
       (SELECT COUNT(*) FROM npcs n
        WHERE n.invincible = 0
-         AND EXISTS (SELECT 1 FROM json_each(n.improve_faction) je
-                     WHERE je.value = f.name)) AS npc_source_count,
+         AND EXISTS (SELECT 1 FROM ${npcKillFactions} kill, json_each(kill.improve_faction) je
+                     WHERE kill.npc_id = n.id AND je.value = f.name)) AS npc_source_count,
       (SELECT COUNT(DISTINCT p.chest_id)
        FROM acquisition_providers_chests p
        JOIN acquisition_methods am ON am.id = p.method_id AND am.rooted = 1
@@ -210,33 +216,39 @@ export function getReputationTiers(): ReputationTier[] {
   ).map((tier) => ({ ...tier, is_hostile: Boolean(tier.is_hostile) }));
 }
 
-interface RawMonsterRow extends Omit<
-  FactionMonsterRow,
-  "improve_faction" | "decrease_faction"
-> {
-  improve_faction: string;
-  decrease_faction: string;
+interface RawMonsterRow extends Omit<FactionMonsterRow, "creatures"> {
+  creatures: string;
 }
+
+/** Faction lists that contain only this faction, for a table about this faction. */
+const effectOn = (factionName: string, direction: "improve" | "decrease") => ({
+  improve_faction: direction === "improve" ? [factionName] : [],
+  decrease_faction: direction === "decrease" ? [factionName] : [],
+});
 
 function getMonsters(
   factionName: string,
   direction: "improve" | "decrease",
 ): FactionMonsterRow[] {
-  const column =
-    direction === "improve" ? "improve_faction" : "decrease_faction";
+  const column = `${direction}_faction`;
+  const effect = effectOn(factionName, direction);
   return query<RawMonsterRow>(
     `SELECT m.id, m.name, va.public_path AS visual_public_path,
-            m.level_min, m.level_max, m.health,
-            m.is_boss, m.is_elite, m.is_fabled,
-            m.improve_faction, m.decrease_faction
+            m.level_min, m.level_max,
+            kills.creatures, m.is_boss, m.is_elite, m.is_fabled
      FROM monsters m
+     JOIN (
+       SELECT monster_id, json_group_array(json_object('level', level, 'health', health)) AS creatures
+       FROM (SELECT DISTINCT monster_id, level, health FROM monster_encounters e
+             WHERE EXISTS (SELECT 1 FROM json_each(e.${column}) effect WHERE effect.value = ?))
+       GROUP BY monster_id
+     ) kills ON kills.monster_id = m.id
      LEFT JOIN visual_assets va
        ON va.domain = 'monster' AND va.entity_id = m.id AND va.kind = 'primary'
      WHERE m.is_dummy = 0 AND EXISTS (
        SELECT 1 FROM acquisition_kill_details d
        JOIN acquisition_methods am ON am.id = d.id AND am.rooted = 1
-       JOIN json_each(m.${column}) effect
-       WHERE d.monster_id = m.id AND effect.value = ?
+       WHERE d.monster_id = m.id
      )
      ORDER BY m.level_max DESC, m.name`,
     [factionName],
@@ -245,18 +257,10 @@ function getMonsters(
     is_boss: Boolean(row.is_boss),
     is_elite: Boolean(row.is_elite),
     is_fabled: Boolean(row.is_fabled),
-    improve_faction: JSON.parse(row.improve_faction) as string[],
-    decrease_faction: JSON.parse(row.decrease_faction) as string[],
+    creatures: (
+      JSON.parse(row.creatures) as Pick<KilledCreature, "level" | "health">[]
+    ).map((creature) => ({ ...creature, ...effect })),
   }));
-}
-
-interface RawNpcKillRow extends Omit<
-  FactionNpcKillRow,
-  "improve_faction" | "decrease_faction" | "is_notable" | "invincible"
-> {
-  is_notable: number;
-  improve_faction: string;
-  decrease_faction: string;
 }
 
 /** NPCs whose kill changes the faction's reputation. Invincible NPCs cannot be killed. */
@@ -264,24 +268,27 @@ function getNpcKills(
   factionName: string,
   direction: "improve" | "decrease",
 ): FactionNpcKillRow[] {
-  const column =
-    direction === "improve" ? "n.improve_faction" : "n.decrease_faction";
-  return query<RawNpcKillRow>(
+  const effect = effectOn(factionName, direction);
+  return query<
+    Pick<FactionNpcKillRow, "id" | "name" | "visual_public_path" | "level"> & {
+      is_notable: number;
+    }
+  >(
     `SELECT n.id, n.name, va.public_path AS visual_public_path,
-            n.level, n.is_notable, n.improve_faction, n.decrease_faction
+            n.level, n.is_notable
      FROM npcs n
      LEFT JOIN visual_assets va
        ON va.domain = 'npc' AND va.entity_id = n.id AND va.kind = 'primary'
-     JOIN json_each(${column}) je ON je.value = ?
-     WHERE n.invincible = 0
+     WHERE n.invincible = 0 AND EXISTS (
+       SELECT 1 FROM ${npcKillFactions} kill, json_each(kill.${direction}_faction) je
+       WHERE kill.npc_id = n.id AND je.value = ?)
      ORDER BY n.level DESC, n.name`,
     [factionName],
   ).map((row) => ({
     ...row,
     is_notable: Boolean(row.is_notable),
     invincible: false,
-    improve_faction: JSON.parse(row.improve_faction) as string[],
-    decrease_faction: JSON.parse(row.decrease_faction) as string[],
+    ...effect,
   }));
 }
 

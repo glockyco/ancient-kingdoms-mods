@@ -35,6 +35,7 @@ export const DETAIL_TABLES = {
 const ENTITY_TABLES = [
   "items",
   "monsters",
+  "monster_variants",
   "monster_spawns",
   "npcs",
   "npc_spawns",
@@ -522,6 +523,8 @@ export async function queryAcquisitionRows(
     key_item_id: "items",
     fatecharm_item_id: "items",
     monster_id: "monsters",
+    variant_id: "monster_variants",
+    on_death_variant_id: "monster_variants",
     monster_spawn_id: "monster_spawns",
     parent_monster_spawn_id: "monster_spawns",
     need_monster_dead_spawn_id: "monster_spawns",

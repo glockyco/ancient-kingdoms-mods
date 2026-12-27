@@ -167,13 +167,10 @@ export async function readAltar(
     for (const monsterId of bossIds) {
       // Get monster info including combat stats
       const [monsterInfo] = (await query(
-        "SELECT name, health, damage, magic_damage FROM monsters WHERE id = ?",
+        "SELECT name FROM monsters WHERE id = ?",
         [monsterId],
       )) as readonly {
         name: string;
-        health: number;
-        damage: number;
-        magic_damage: number;
       }[];
       const dropsRaw = await contextualMonsterDrops(
         query,
@@ -222,9 +219,6 @@ export async function readAltar(
           monsterName: monsterInfo.name,
           level: finalWave.monsters.find((m) => m.monster_id === monsterId)!
             .base_level,
-          health: monsterInfo.health,
-          damage: monsterInfo.damage,
-          magicDamage: monsterInfo.magic_damage,
           drops: bossDrops,
         });
       }

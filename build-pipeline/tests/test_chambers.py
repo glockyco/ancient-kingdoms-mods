@@ -158,10 +158,11 @@ def prepare(tmp_path, payload=None, roles=True):
         """
         INSERT INTO zones(id,zone_id,name) VALUES ('chambers_of_chaos',26,'Chambers of Chaos');
         INSERT INTO items(id,name,item_type) VALUES ('seal','Seal','general'),('token','Token','general');
-        INSERT INTO monsters(id,name,level) VALUES ('skeleton','Skeleton',40),('orc','Orc',40);
-        INSERT INTO _acquisition_input_monsters VALUES
-          ('skeleton','{"drops":[{"item_id":"seal","rate":0.05}]}'),
-          ('orc','{"drops":[]}');
+        INSERT INTO monsters(id,name) VALUES ('skeleton','Skeleton'),('orc','Orc');
+        INSERT INTO _acquisition_input_monster_variants VALUES
+          ('skeleton:1','{"monster_id":"skeleton","drops":[{"item_id":"seal","rate":0.05}]}'),
+          ('skeleton:2','{"monster_id":"skeleton","drops":[{"item_id":"seal","rate":0.05}]}'),
+          ('orc:1','{"monster_id":"orc","drops":[]}');
         INSERT INTO progression_rules VALUES (1,50,200,1,1);
         """
     )
@@ -301,23 +302,12 @@ def staged_chambers():
     }
 
 
-def spawn(identity, monster_id, level, **loot):
+def spawn(identity, monster_id):
     return {
         "id": identity,
         "monster_id": monster_id,
-        "level": level,
+        "variant_id": f"{monster_id}:1",
         "loot_zone_number": 0,
-        "loot_respawn": True,
-        "loot_exp_multiplier": 1.0,
-        "loot_is_boss": False,
-        "loot_is_elite": True,
-        "loot_is_hunt": False,
-        "loot_is_summoned_pet": False,
-        "loot_drops": [],
-        "loot_gold_min": 0,
-        "loot_gold_max": 0,
-        "loot_gold_probability": 0.0,
-        **loot,
     }
 
 
@@ -326,7 +316,7 @@ def guardian_state(tmp_path):
     build = normalizer(
         conn,
         items=[item("seal"), item("token")],
-        monsters=[monster("elite", level=40, is_elite=True)],
+        monsters=[monster("elite", is_elite=True)],
         monster_spawns=[],
         chambers=[staged_chambers()],
     )
@@ -426,34 +416,27 @@ def chain(tmp_path, vendor=True, seal_drop=True):
         conn,
         items=items,
         monsters=[
-            monster("elite", level=50, is_elite=True),
-            monster("dropper", level=10, drops=[{"item_id": "epic", "rate": 0.5}]),
+            monster(
+                "elite",
+                is_elite=True,
+                drops=[{"item_id": "seal", "rate": 0.05}] if seal_drop else [],
+            ),
+            monster("dropper", drops=[{"item_id": "epic", "rate": 0.5}]),
         ],
         monster_spawns=[
-            spawn(
-                "s",
-                "elite",
-                50,
-                loot_drops=[{"item_id": "seal", "rate": 0.05}] if seal_drop else [],
-            ),
-            spawn(
-                "d",
-                "dropper",
-                10,
-                loot_is_elite=False,
-                loot_drops=[{"item_id": "epic", "rate": 0.5}],
-            ),
+            spawn("s", "elite"),
+            spawn("d", "dropper"),
         ],
         npcs=npc_rows,
         chambers=[staged_chambers()],
     )
     conn.execute(
-        "INSERT INTO monster_spawns(id,monster_id,zone_id,level,position_x,position_y,position_z) "
-        "VALUES ('d','dropper','zone',10,0,0,0)"
+        "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level,position_x,position_y,position_z) "
+        "VALUES ('d','dropper','dropper:1','zone',10,0,0,0)"
     )
     conn.execute(
-        "INSERT INTO monster_spawns(id,monster_id,zone_id,level,position_x,position_y,position_z) "
-        "VALUES ('s','elite','zone',?,0,0,0)",
+        "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id,level,position_x,position_y,position_z) "
+        "VALUES ('s','elite','elite:1','zone',?,0,0,0)",
         (50,),
     )
     conn.execute(

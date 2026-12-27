@@ -2373,6 +2373,10 @@
       "sha256": "8a12e01b25f0574804aebaad60a5da7650a26212b79d66839810840cb67fabfe",
       "span": 64
     },
+    "LordVaelricVintage.cs:SpawnGoblet": {
+      "sha256": "92417f0464b752687d29cf6d6bc413c180c939a81f29df3af4ad141b08d3cb08",
+      "span": 12
+    },
     "MadMageTower.cs:1151-1154": {
       "sha256": "2fb5dc327de70e8cbbca03e5686dd7cc1ea5bac952d76df8666aa4a0e043a626",
       "span": 4
@@ -4653,6 +4657,10 @@
       "sha256": "40ab0357982e7cd319f9260ad8c6280c52947a31dbcbbf648504551a0702e50e",
       "span": 11
     },
+    "Player.cs:SetMercenaryStance": {
+      "sha256": "e32d1ae5fca23375e70956ad57e553996858a5689ee9e72a40e079c34e9f0b5e",
+      "span": 16
+    },
     "Player.cs:Start": {
       "sha256": "da46b22ad95a14eacd0d150661893961ae6b549a6d52f1f4af0f26bad22c1758",
       "span": 115
@@ -5888,6 +5896,14 @@
     "PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32": {
       "sha256": "9414110511d415dbd6cd52971b1c3fa4145df419237db568bb60008b8d3bb6f9",
       "span": 45
+    },
+    "PlayerTrading.cs:CanStartTradeWith": {
+      "sha256": "248af0456a7dff6f6e7e88b4ec04c603c0b2b08a16fea2d7d5b19d50866a996b",
+      "span": 8
+    },
+    "PlayerTrading.cs:OnDragAndDrop_InventorySlot_TradingSlot": {
+      "sha256": "575de67b018fc5ab4d693e27a930acb6bad357fb34191b8a13843e4b595ba341",
+      "span": 12
     },
     "PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32": {
       "sha256": "0c206a90a7b0b2feed0681e83f521f416f8c36a7a8cc7a119130682e07683e46",
@@ -7788,6 +7804,10 @@
     "UITarget.cs:RefreshTargetBuffs": {
       "sha256": "8dde6f2d1a843f5d9c510cb9baba5151bebf0fb1ee2b04b836dc9dacbc6306eb",
       "span": 44
+    },
+    "UITarget.cs:Update": {
+      "sha256": "d8775100462d1a690503789efb8fd88976c59143af0bf89a81a6046f11f04f38",
+      "span": 239
     },
     "UIUtils.cs:FormatBuffTimeRemaining": {
       "sha256": "2be062c522535e72b6b4fefb8514140fef6edcbecf7a4e2a35004ee52da7d88c",

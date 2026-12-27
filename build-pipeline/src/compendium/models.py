@@ -145,169 +145,148 @@ class MonsterDrop(BaseModel):
 
 
 class MonsterSpawnData(BaseModel):
-    """Monster spawn point from monster_spawns.json"""
+    """A monster spawn from monster_spawns.json."""
+
+    model_config = ConfigDict(extra="forbid")
 
     id: str
-    loot_zone_number: int = Field(ge=0)
-    loot_respawn: bool
-    loot_exp_multiplier: float
-    loot_is_boss: bool
-    loot_is_elite: bool
-    loot_is_hunt: bool
-    loot_is_summoned_pet: bool
-    loot_event_kind: Literal["authored"]
-    loot_drops: list[MonsterDrop]
-    loot_gold_min: int = Field(ge=0)
-    loot_gold_max: int = Field(ge=0)
-    loot_gold_probability: float = Field(ge=0, le=1)
     monster_id: str
+    variant_id: str
     zone_id: str
     sub_zone_id: str | None = None
     position: Position
-
-    # Level of this specific spawn (may differ from canonical monster)
-    level: int = 0
-    # Runtime stats for this specific spawn. Most spawns match canonical monster
-    # scaling, but Unity scene instances can override serialized Attribute/Combat
-    # values independently of the prefab/template.
-    health: int = 0
-    damage: int = 0
-    magic_damage: int = 0
-    defense: int = 0
-    magic_resist: int = 0
-    poison_resist: int = 0
-    fire_resist: int = 0
-    cold_resist: int = 0
-    disease_resist: int = 0
+    level: int = Field(ge=1)
+    loot_zone_number: int = Field(ge=0)
 
     # Movement and patrol
-    move_probability: float = 0.0
-    move_distance: float = 0.0
-    is_patrolling: bool = False
-    patrol_waypoints: list[Any] = []
+    move_probability: float
+    move_distance: float
+    is_patrolling: bool
+    patrol_waypoints: list[Any]
 
 
 class MonsterData(BaseModel):
-    """Monster data from monsters.json"""
+    """The values from monsters.json that are the same for all monsters with the name."""
 
-    # Identity
+    model_config = ConfigDict(extra="forbid")
+
     id: str
     name: str
-    loot_zone_number: int = Field(ge=0)
-    boss_fatecharm_id: str | None = None
-    is_summoned_pet: bool
-
-    # Base stats
-    level: int
-    health: int
     type_name: str
     class_name: str
-    zone_bestiary: str = ""  # Manually set zone name for bestiary display
-
-    # Combat stats (calculated at base level)
-    damage: int = 0
-    magic_damage: int = 0
-    defense: int = 0
-    magic_resist: int = 0
-    poison_resist: int = 0
-    fire_resist: int = 0
-    cold_resist: int = 0
-    disease_resist: int = 0
-    block_chance: float = 0.0
-    critical_chance: float = 0.0
-    accuracy: float = 0.0
-    # Combat.fearImmune: fear never lands. Bosses refuse fear regardless.
-    fear_immune: bool = False
-
-    # Stat scaling (LinearInt/LinearFloat: actual = base + per_level * (level - 1))
-    health_base: int = 0
-    health_per_level: int = 0
-    health_multiplier: float = 1.0
-    health_regen_base: int = 0
-    damage_base: int = 0
-    damage_per_level: int = 0
-    magic_damage_base: int = 0
-    magic_damage_per_level: int = 0
-    defense_base: int = 0
-    defense_per_level: int = 0
-    magic_resist_base: int = 0
-    magic_resist_per_level: int = 0
-    poison_resist_base: int = 0
-    poison_resist_per_level: int = 0
-    fire_resist_base: int = 0
-    fire_resist_per_level: int = 0
-    cold_resist_base: int = 0
-    cold_resist_per_level: int = 0
-    disease_resist_base: int = 0
-    disease_resist_per_level: int = 0
-    block_chance_base: float = 0.0
-    block_chance_per_level: float = 0.0
-    critical_chance_base: float = 0.0
-    critical_chance_per_level: float = 0.0
-    accuracy_base: float = 0.0
-    accuracy_per_level: float = 0.0
-
-    # Mana scaling
-    mana: int = 0
-    mana_base: int = 0
-    mana_per_level: int = 0
-
-    # Movement and detection
-    speed: float = 0.0
-    aggro_range: float = 0.0
+    zone_bestiary: str  # Manually set zone name for bestiary display
+    boss_fatecharm_id: str | None
 
     # Classification flags
-    is_boss: bool = False
-    is_world_boss: bool = False
-    is_elite: bool = False
-    is_fabled: bool = False
-    is_hunt: bool = False
-    is_dummy: bool = False
-    is_summonable: bool = False
+    is_boss: bool
+    is_world_boss: bool
+    is_elite: bool
+    is_fabled: bool
+    is_hunt: bool
+    is_dummy: bool
+    is_summoned_pet: bool
+    is_forgotten_altar_event: bool
     # The season the monster spawns in, or None when it spawns all year.
     season: str | None
-    is_forgotten_altar_event: bool = False
 
-    # Combat flags
-    see_invisibility: bool = False
-    is_immune_debuffs: bool = False
-    yell_friends: bool = False
-    flee_on_low_hp: bool = False
-    no_aggro_monster: bool = False
-    has_aura: bool = False
-    follow_distance: float = 0.0
+    # Combat traits
+    speed: float
+    # Combat.fearImmune: fear never lands. Bosses refuse fear regardless.
+    fear_immune: bool
+    see_invisibility: bool
+    is_immune_debuffs: bool
+    flee_on_low_hp: bool
+    no_aggro_monster: bool
+    has_aura: bool
 
-    # Spawning and respawn
-    does_respawn: bool = True
-    death_time: float = 0.0
-    respawn_time: float = 0.0
-    respawn_probability: float = 1.0
-    spawn_time_start: int = 0
-    spawn_time_end: int = 0
-    placeholder_spawn_probability: float = 0.0
-    placeholder_monster_id: str | None = None
+    # Spawning
+    is_summonable: bool
+    does_respawn: bool
+    spawn_time_start: int
+    spawn_time_end: int
 
-    # Loot and rewards
-    gold_min: int = 0
-    gold_max: int = 0
-    probability_drop_gold: float = 1.0
-    exp_multiplier: float = 1.0
-    drops: list[MonsterDrop] = []
-
-    # Messages and interactions
-    aggro_messages: list[str] = []
-    aggro_message_probability: float = 0.0
+    # Messages
+    aggro_message_probability: float
     summon_message: str = ""
-
-    # Faction changes
-    improve_faction: list[str] = []
-    decrease_faction: list[str] = []
 
     # Lore (boss-specific)
     lore_boss: str = ""
 
+
+class MonsterVariantData(BaseModel):
+    """One set of values from monster_variants.json. Monsters with the same name can have several."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    monster_id: str
+    # Only for the Spectral Goblet, which a boss copies from its prefab.
+    template_level: int | None = Field(default=None, ge=1)
+
+    # Stat scaling (LinearInt/LinearFloat: actual = base + per_level * (level - 1))
+    health_base: int
+    health_per_level: int
+    health_multiplier: float
+    health_regen_base: int
+    damage_base: int
+    damage_per_level: int
+    magic_damage_base: int
+    magic_damage_per_level: int
+    defense_base: int
+    defense_per_level: int
+    magic_resist_base: int
+    magic_resist_per_level: int
+    poison_resist_base: int
+    poison_resist_per_level: int
+    fire_resist_base: int
+    fire_resist_per_level: int
+    cold_resist_base: int
+    cold_resist_per_level: int
+    disease_resist_base: int
+    disease_resist_per_level: int
+    block_chance_base: float
+    block_chance_per_level: float
+    critical_chance_base: float
+    critical_chance_per_level: float
+    accuracy_base: float
+    accuracy_per_level: float
+    mana_base: int
+    mana_per_level: int
+
+    # Movement and detection
+    aggro_range: float
+    follow_distance: float
+
+    # Combat flags
+    yell_friends: bool
+
+    # Spawning and respawn
+    death_time: float = Field(ge=0)
+    respawn_time: float = Field(ge=0)
+    respawn_probability: float = Field(ge=0, le=1)
+
+    # The monster that can spawn when this one dies
+    on_death_variant_id: str | None = None
+    on_death_level: int | None = None
+    on_death_loot_zone_number: int | None = None
+    on_death_probability: float
+
+    # Loot and rewards
+    gold_min: int = Field(ge=0)
+    gold_max: int = Field(ge=0)
+    probability_drop_gold: float = Field(ge=0, le=1)
+    exp_multiplier: float
+    drops: list[MonsterDrop]
+
+    # Messages and interactions
+    aggro_messages: list[str]
+
+    # Faction changes
+    improve_faction: list[str]
+    decrease_faction: list[str]
+
     # Skills (skill_ids[0] is default attack, [1+] are special abilities)
-    skill_ids: list[str] = []
+    skill_ids: list[str]
 
 
 # =============================================================================
@@ -552,7 +531,6 @@ class NpcRoles(BaseModel):
     """NPC roles/functions."""
 
     is_merchant: bool = False
-    is_quest_giver: bool = False
     can_repair_equipment: bool = False
     is_bank: bool = False
     is_skill_master: bool = False
@@ -574,6 +552,15 @@ class NpcRoles(BaseModel):
     is_chambers_of_chaos_keeper: bool = False
 
 
+class NpcQuestOffer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    quest_id: str = Field(min_length=1)
+    offer_index: int = Field(ge=0)
+    accept_here: bool
+    complete_here: bool
+
+
 class NpcSpawnData(BaseModel):
     """NPC spawn point from npc_spawns.json"""
 
@@ -582,6 +569,15 @@ class NpcSpawnData(BaseModel):
     zone_id: str
     sub_zone_id: str | None = None
     position: Position
+
+    # Can differ between the spawns of an NPC
+    health_base: int
+    health_per_level: int
+    quest_offers: list[NpcQuestOffer]
+    improve_faction: list[str]
+    decrease_faction: list[str]
+    welcome_messages: list[str]
+    shout_messages: list[str]
 
     # Movement and patrol (location-specific)
     origin_follow_position: Position | None = None
@@ -596,14 +592,15 @@ class NpcSpawnData(BaseModel):
     teleport_price: int = 0
     teleport_message: str | None = None
 
-
-class NpcQuestOffer(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    quest_id: str = Field(min_length=1)
-    offer_index: int = Field(ge=0)
-    accept_here: bool
-    complete_here: bool
+    @field_validator("quest_offers")
+    @classmethod
+    def unique_native_quest_offer_indices(
+        cls, offers: list[NpcQuestOffer]
+    ) -> list[NpcQuestOffer]:
+        indices = [offer.offer_index for offer in offers]
+        if len(indices) != len(set(indices)):
+            raise ValueError("NPC quest offer indices must be unique")
+        return offers
 
 
 class NpcRollData(BaseModel):
@@ -639,13 +636,20 @@ class NpcData(BaseModel):
     # mercenaries or states no preference.
     preferred_mercenary_race: str = ""
 
+    # Set only for an NPC without a spawn. For the others, see NpcSpawnData.
+    quest_offers: list[NpcQuestOffer] | None = None
+    improve_faction: list[str] | None = None
+    decrease_faction: list[str] | None = None
+    welcome_messages: list[str] | None = None
+    shout_messages: list[str] | None = None
+    health_base: int | None = None
+    health_per_level: int | None = None
+
     # What they offer
-    quest_offers: list[NpcQuestOffer]
     items_sold: list[NpcItemSale] = []
 
     # Base stats
     level: int = 1
-    health: int = 0
     mana: int = 0
 
     # Combat stats (calculated at base level)
@@ -662,8 +666,6 @@ class NpcData(BaseModel):
     accuracy: float = 0.0
 
     # Stat scaling (LinearInt: actual = base + bonus_per_level * (level - 1))
-    health_base: int = 0
-    health_per_level: int = 0
     mana_base: int = 0
     mana_per_level: int = 0
     damage_base: int = 0
@@ -709,13 +711,7 @@ class NpcData(BaseModel):
     probability_drop_gold: float = 0.0
     drops: list[MonsterDrop] = []
 
-    # Faction changes (when killed)
-    improve_faction: list[str] = []
-    decrease_faction: list[str] = []
-
     # Messages
-    welcome_messages: list[str] = []
-    shout_messages: list[str] = []
     aggro_messages: list[str] = []
     aggro_message_probability: float = 0.0
     summon_message: str = ""
@@ -726,16 +722,6 @@ class NpcData(BaseModel):
     # The rules the game rolls the level, name and look by, or None when they
     # are the NPC's own.
     rolled: NpcRollData | None = None
-
-    @field_validator("quest_offers")
-    @classmethod
-    def unique_native_quest_offer_indices(
-        cls, offers: list[NpcQuestOffer]
-    ) -> list[NpcQuestOffer]:
-        indices = [offer.offer_index for offer in offers]
-        if len(indices) != len(set(indices)):
-            raise ValueError("NPC quest offer indices must be unique")
-        return offers
 
 
 # =============================================================================
@@ -1088,6 +1074,7 @@ class SkillData(BaseModel):
 
     # SummonSkillMonsters fields (skill_type = "summon_monsters", boss add-summoning)
     summoned_monster_id: str | None = None
+    summoned_variant_id: str | None = None
     summoned_monster_level: int | None = None
     summon_count_per_cast: int | None = None  # -1 = based on aggro count
     max_active_summons: int | None = None
@@ -2096,8 +2083,10 @@ class AltarWaveMonster(BaseModel):
     """Monster spawn in an altar wave."""
 
     monster_id: str
+    variant_id: str
     monster_name: str
     base_level: int
+    loot_zone_number: int = Field(ge=0)
     spawn_location: Position
 
 

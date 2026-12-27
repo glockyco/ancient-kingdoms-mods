@@ -40,6 +40,7 @@ function createPageData(isFishingSpot: boolean): PageData {
       : "Copper Ore gathering resource.",
     fishingSpotVariants: [],
     selectedFishingSpotVariantIndex: 0,
+    harvestAmounts: [],
     acquisitionMethods: [],
     toolObtainabilityTree: null,
     acquisitionRows: {

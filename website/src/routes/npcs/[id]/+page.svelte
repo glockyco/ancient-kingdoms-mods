@@ -24,12 +24,12 @@
     type Season,
   } from "#lib/data/seasonal-events.ts";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
+  import { rangeOf } from "#lib/utils/respawn.ts";
   import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
   import RoleBadges from "#lib/components/RoleBadges.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import OnKillFactions from "#lib/components/OnKillFactions.svelte";
   import FactionLink from "#lib/components/FactionLink.svelte";
-  import { npcKillReputation } from "#lib/utils/killReputation.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import VendorPrice from "#lib/components/VendorPrice.svelte";
@@ -118,9 +118,7 @@
   );
   // Check if NPC has any messages
   const hasMessages = $derived(
-    data.npc.welcome_messages.length > 0 ||
-      data.npc.shout_messages.length > 0 ||
-      aggroMessages.length > 0,
+    data.messages.length > 0 || aggroMessages.length > 0,
   );
 
   // A copy of a rolled NPC has its own level, so its stats are read at a chosen level.
@@ -130,7 +128,6 @@
     if (!data.rolled)
       return {
         level: npc.level,
-        health: npc.health,
         mana: npc.mana,
         damage: npc.damage,
         magic_damage: npc.magic_damage,
@@ -150,7 +147,6 @@
     const defense = at(npc.defense_base, npc.defense_per_level);
     return {
       level,
-      health: at(npc.health_base, npc.health_per_level),
       mana: at(npc.mana_base, npc.mana_per_level),
       damage: at(npc.damage_base, npc.damage_per_level),
       magic_damage: at(npc.magic_damage_base, npc.magic_damage_per_level),
@@ -174,6 +170,17 @@
       accuracy: at(npc.accuracy_base, npc.accuracy_per_level),
     };
   });
+  const healthByPlacement = $derived(
+    data.placements.map((placement) => ({
+      zones: placement.zone_names.join(", "),
+      health: statAtLevel(
+        placement.health_base,
+        placement.health_per_level,
+        stats.level,
+      ),
+    })),
+  );
+  const health = $derived(rangeOf(healthByPlacement.map((row) => row.health)));
   const rolledLevelText = $derived(
     data.rolled
       ? data.rolled.playerLevelOffset !== null
@@ -189,7 +196,7 @@
       data.questsOffered.length > 0 ||
       data.questsCompletedHere.length > 0,
   );
-  const hasCombatStats = $derived(data.npc.health > 0);
+  const hasCombatStats = $derived(health.max > 0);
 
   // Build resistances array for display (only non-zero values)
   const resistances = $derived.by(() => {
@@ -427,6 +434,17 @@
   }
 </script>
 
+{#snippet messageList(title: string, messages: string[])}
+  <div>
+    <div class="text-sm text-muted-foreground mb-2">{title}</div>
+    <div class="space-y-1">
+      {#each messages as message, i (i)}
+        <div class="italic text-muted-foreground">"{message.trim()}"</div>
+      {/each}
+    </div>
+  </div>
+{/snippet}
+
 {#snippet renderQuestCell({
   cell,
   row,
@@ -631,10 +649,7 @@
 
     <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
       <span>{rolledLevelText ?? `Level ${data.npc.level}`}</span>
-      <OnKillFactions
-        effects={npcKillReputation(data.npc)}
-        factionIds={data.factionIds}
-      />
+      <OnKillFactions effects={data.reputation} factionIds={data.factionIds} />
     </div>
     {#if data.npc.season}
       <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE,UpdateServer_DEAD — seasonal NPCs are hidden outside the Winter Festival. -->
@@ -662,7 +677,7 @@
           href="#shop"
           class="reference-link inline-flex items-center min-h-11"
         >
-          Items for sale ({data.itemsSold.length})
+          Items for Sale ({data.itemsSold.length})
         </a>{/if}
       {#if questsOfferedRows.length}<a
           href="#offers"
@@ -681,7 +696,7 @@
       imageAlt={`${data.npc.name} NPC sprite`}
       imageWidth={data.visualAsset?.width}
       imageHeight={data.visualAsset?.height}
-      health={stats.health}
+      {health}
       damage={stats.damage}
       magicDamage={stats.magic_damage}
       defense={stats.defense}
@@ -767,7 +782,16 @@
               <div class="text-sm text-muted-foreground">
                 {statName("health")}
               </div>
-              <div class="font-medium">{formatNumber(stats.health)}</div>
+              {#each healthByPlacement as placement (placement.zones)}
+                <div class="font-medium">
+                  {formatNumber(placement.health)}
+                  {#if healthByPlacement.length > 1}
+                    <span class="font-normal text-muted-foreground">
+                      in {placement.zones}
+                    </span>
+                  {/if}
+                </div>
+              {/each}
             </div>
             {#if stats.mana > 0}
               <div>
@@ -1103,6 +1127,11 @@
           data.questsOffered.length + data.redactedQuests.offer,
         )})
       </h2>
+      {#if data.questZones}
+        <p class="mb-3 text-sm text-muted-foreground">
+          Only available in {data.questZones.join(" and ")}.
+        </p>
+      {/if}
       <DataTable
         data={questsOfferedRows}
         columns={questColumns}
@@ -1145,7 +1174,7 @@
     {#key data.npc.id}
       <details class="rounded-md border bg-muted/30">
         <summary class="cursor-pointer px-4 py-3 font-medium">
-          Combat stats{data.npc.gold_max > 0 ? " and gold drops" : ""}
+          Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
         </summary>
         <div class="space-y-5 p-4 pt-0">{@render battle()}</div>
       </details>
@@ -1159,41 +1188,23 @@
         Dialogue
       </h2>
       <div class="bg-muted/30 rounded-md border p-4 space-y-4">
-        {#if data.npc.welcome_messages.length > 0}
-          <div>
-            <div class="text-sm text-muted-foreground mb-2">
-              Welcome Messages
-            </div>
-            <div class="space-y-1">
-              {#each data.npc.welcome_messages as message, i (i)}
-                <div class="italic text-muted-foreground">"{message}"</div>
-              {/each}
-            </div>
-          </div>
-        {/if}
-        {#if data.npc.shout_messages.length > 0}
-          <div>
-            <div class="text-sm text-muted-foreground mb-2">Shout Messages</div>
-            <div class="space-y-1">
-              {#each data.npc.shout_messages as message, i (i)}
-                <div class="italic text-muted-foreground">"{message}"</div>
-              {/each}
-            </div>
-          </div>
-        {/if}
+        {#each data.messages as group, index (index)}
+          {@const zones = group.zones ? ` in ${group.zones.join(", ")}` : ""}
+          {#if group.welcome_messages.length > 0}
+            {@render messageList(
+              `Welcome Messages${zones}`,
+              group.welcome_messages,
+            )}
+          {/if}
+          {#if group.shout_messages.length > 0}
+            {@render messageList(
+              `Shout Messages${zones}`,
+              group.shout_messages,
+            )}
+          {/if}
+        {/each}
         {#if aggroMessages.length > 0}
-          <div>
-            <div class="text-sm text-muted-foreground mb-2">
-              Messages When a Fight Starts
-            </div>
-            <div class="space-y-1">
-              {#each aggroMessages as message, i (i)}
-                <div class="italic text-muted-foreground">
-                  "{message.trim()}"
-                </div>
-              {/each}
-            </div>
-          </div>
+          {@render messageList("Messages When a Fight Starts", aggroMessages)}
         {/if}
       </div>
     </section>

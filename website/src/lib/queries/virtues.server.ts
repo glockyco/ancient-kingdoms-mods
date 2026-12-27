@@ -114,13 +114,13 @@ export function loadValorQuarries(): ValorQuarry[] {
   return query<ValorQuarry>(
     `SELECT DISTINCT m.id, m.name, m.is_boss, s.level, z.id AS zone_id,
        z.name AS zone_name, va.public_path AS portrait_path
-     FROM monster_spawns s
+     FROM monster_creatures s
      JOIN monsters m ON m.id = s.monster_id
      JOIN zones z ON z.id = s.zone_id
      LEFT JOIN visual_assets va
        ON va.domain = 'monster' AND va.entity_id = m.id AND va.kind = 'portrait'
      WHERE z.is_dungeon = 1 AND (m.is_boss = 1 OR m.is_elite = 1)
-       AND m.respawn_probability >= 1
+       AND s.respawn_probability >= 1
        AND m.is_dummy = 0 AND m.is_forgotten_altar_event = 0 AND m.season IS NULL
      ORDER BY s.level, m.name, z.name`,
   );
@@ -140,13 +140,11 @@ export function loadDungeonEscorts(zoneId?: string): DungeonEscort[] {
     zone_id: string;
     zone_name: string;
     level: number;
-    health_base: number;
-    health_per_level: number;
-    health_multiplier: number;
+    health: number;
   }>(
-    `SELECT z.id AS zone_id, z.name AS zone_name, s.level,
-       m.health_base, m.health_per_level, m.health_multiplier
+    `SELECT z.id AS zone_id, z.name AS zone_name, s.level, c.health
      FROM monster_spawns s
+     JOIN monster_creatures c ON c.spawn_id = s.id
      JOIN monsters m ON m.id = s.monster_id
      JOIN zones z ON z.zone_id = s.loot_zone_number
      WHERE z.is_dungeon = 1 AND (? IS NULL OR z.id = ?)

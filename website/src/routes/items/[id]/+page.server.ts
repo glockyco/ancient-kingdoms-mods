@@ -412,7 +412,7 @@ export const load: PageServerLoad = async ({
         .prepare(
           `SELECT q.id FROM quests q
            WHERE q.id IN (${questIds.map(() => "?").join(",")})
-             AND (EXISTS (SELECT 1 FROM npc_quest_memberships m JOIN npc_spawns s ON s.npc_id = m.npc_id
+             AND (EXISTS (SELECT 1 FROM npc_quest_memberships m JOIN npc_spawns s ON s.id = m.npc_spawn_id
                           WHERE m.quest_id = q.id AND s.position_x IS NOT NULL)
                OR EXISTS (SELECT 1 FROM quest_objectives o JOIN quest_objective_monsters t ON t.id = o.id
                           JOIN monster_spawns s ON s.monster_id = t.monster_id

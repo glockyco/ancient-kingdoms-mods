@@ -1,3 +1,4 @@
+import { primaryRewardFields } from "#lib/server/world-acquisition.ts";
 import { detailTitle } from "#lib/seo/title.ts";
 import { fishingTitle } from "#lib/server/placement-title.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -165,6 +166,31 @@ export const load: PageServerLoad = async ({ params }) => {
       true,
     );
 
+  // How many spawns can give each amount, if the amount differs between spawns.
+  const spawnsByAmount = new Map<number, number>();
+  for (const method of acquisitionMethods) {
+    if (
+      method.kind !== "gather" ||
+      method.detail.resource_id !== selectedResource.id
+    )
+      continue;
+    const { item_reward_id, item_reward_amount } = primaryRewardFields(
+      [method],
+      {},
+    );
+    if (item_reward_id)
+      spawnsByAmount.set(
+        item_reward_amount,
+        (spawnsByAmount.get(item_reward_amount) ?? 0) + method.providers.length,
+      );
+  }
+  const harvestAmounts =
+    spawnsByAmount.size > 1
+      ? [...spawnsByAmount]
+          .map(([max, spawn_count]) => ({ max, spawn_count }))
+          .sort((a, b) => a.max - b.max)
+      : [];
+
   const zoneNames = [
     ...new Set(
       (fishingSpotVariants.length > 0
@@ -246,6 +272,7 @@ export const load: PageServerLoad = async ({ params }) => {
     description,
     fishingSpotVariants,
     selectedFishingSpotVariantIndex,
+    harvestAmounts,
     acquisitionMethods,
     acquisitionRows: acquisition.rows,
   };

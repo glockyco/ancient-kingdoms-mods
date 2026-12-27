@@ -1,5 +1,6 @@
 import { getDb } from "#lib/db.server.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
+import type { ValueRange } from "#lib/types/respawn.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -16,11 +17,6 @@ export interface BossRespawn {
   spawn_time_end: number;
 }
 
-export interface TimerRange {
-  min: number;
-  max: number;
-}
-
 export interface SpawnZone {
   id: string;
   name: string;
@@ -29,7 +25,7 @@ export interface SpawnZone {
 export interface RareSpawn {
   id: string;
   name: string;
-  level: number;
+  level: ValueRange;
   respawn_time: number;
   respawn_probability: number;
   zones: SpawnZone[];
@@ -39,7 +35,7 @@ export interface RareSpawn {
 export interface SpawnWindowMonster {
   id: string;
   name: string;
-  level: number;
+  level: ValueRange;
   spawn_time_start: number;
   spawn_time_end: number;
   zones: SpawnZone[];
@@ -69,7 +65,7 @@ export interface RenewalSage {
 export interface RespawnMechanicsPageData {
   /** The corpse time and respawn timer that the most regular monsters share. */
   commonCycle: { death_time: number; respawn_time: number };
-  respawnTimers: Record<"regular" | "elite" | "boss", TimerRange>;
+  respawnTimers: Record<"regular" | "elite" | "boss", ValueRange>;
   bosses: BossRespawn[];
   rareSpawns: RareSpawn[];
   spawnWindowMonsters: SpawnWindowMonster[];
@@ -79,31 +75,32 @@ export interface RespawnMechanicsPageData {
   npcImagePaths: Record<string, string | null>;
 }
 
-// Source: website/data/compendium.db:monster_spawns — use placed spawn zones, not the bestiary's descriptive area.
-const ZONES_FOR_MONSTER = `
+// Source: website/data/compendium.db:monster_creatures — use placed spawn zones, not the bestiary's descriptive area.
+/** The zones of the monster's spawns that meet a condition on `zone_spawn`. */
+const zonesForMonster = (condition = "1") => `
   (
     SELECT json_group_array(json_object('id', id, 'name', name))
     FROM (
       SELECT DISTINCT z.id, z.name
-      FROM monster_spawns ms
-      JOIN zones z ON z.id = ms.zone_id
-      WHERE ms.monster_id = m.id
+      FROM monster_creatures zone_spawn
+      JOIN zones z ON z.id = zone_spawn.zone_id
+      WHERE zone_spawn.monster_id = m.id AND ${condition}
       ORDER BY z.name
     )
   )
 `;
 
 // Source: server-scripts/Monster.cs:UpdateServer_DEAD — only a placed monster with respawn set returns after its timer. Training dummies are left out.
+/** Each timer of each monster once. Spawns of one monster can have different timers. */
 const RESPAWNING_MONSTERS = `
-  SELECT death_time, respawn_time,
+  SELECT DISTINCT m.id, ms.death_time, ms.respawn_time,
     CASE
       WHEN is_boss = 1 OR is_world_boss = 1 THEN 'boss'
       WHEN is_elite = 1 THEN 'elite'
       ELSE 'regular'
     END AS kind
-  FROM monsters m
+  FROM monsters m JOIN monster_creatures ms ON ms.monster_id = m.id AND ms.source = 'spawn'
   WHERE does_respawn = 1 AND is_dummy = 0
-    AND EXISTS (SELECT 1 FROM monster_spawns ms WHERE ms.monster_id = m.id)
 `;
 
 export const load: PageServerLoad = (): RespawnMechanicsPageData => {
@@ -129,18 +126,18 @@ export const load: PageServerLoad = (): RespawnMechanicsPageData => {
           FROM (${RESPAWNING_MONSTERS}) GROUP BY kind
         `,
         )
-        .all() as Array<TimerRange & { kind: string }>
+        .all() as Array<ValueRange & { kind: string }>
     ).map(({ kind, min, max }) => [kind, { min, max }]),
   ) as RespawnMechanicsPageData["respawnTimers"];
 
   const bosses = db
     .prepare(
       `
-      SELECT m.id, m.name, m.level, m.death_time, m.respawn_time, m.respawn_probability,
-        m.is_summonable, m.spawn_time_start, m.spawn_time_end
-      FROM monsters m
+      SELECT DISTINCT m.id, m.name, ms.level, ms.death_time, ms.respawn_time,
+        ms.respawn_probability, m.is_summonable, m.spawn_time_start, m.spawn_time_end
+      FROM monsters m JOIN monster_creatures ms ON ms.monster_id = m.id AND ms.source = 'spawn'
       WHERE (m.is_boss = 1 OR m.is_world_boss = 1) AND m.does_respawn = 1
-      ORDER BY m.respawn_time DESC, m.level DESC, m.name
+      ORDER BY ms.respawn_time DESC, ms.level DESC, m.name
     `,
     )
     .all() as BossRespawn[];
@@ -148,35 +145,51 @@ export const load: PageServerLoad = (): RespawnMechanicsPageData => {
   const rareSpawns = db
     .prepare(
       `
-      SELECT m.id, m.name, m.level, m.respawn_time, m.respawn_probability,
-        m.is_summonable, ${ZONES_FOR_MONSTER} AS zones
-      FROM monsters m
-      WHERE m.respawn_probability < 1 AND m.does_respawn = 1
-      ORDER BY m.level, m.name
+      SELECT m.id, m.name, MIN(ms.level) AS level_min,
+        MAX(ms.level) AS level_max, ms.respawn_time, ms.respawn_probability,
+        m.is_summonable, ${zonesForMonster(
+          "zone_spawn.respawn_time = ms.respawn_time AND zone_spawn.respawn_probability = ms.respawn_probability",
+        )} AS zones
+      FROM monsters m JOIN monster_creatures ms ON ms.monster_id = m.id AND ms.source = 'spawn'
+      WHERE ms.respawn_probability < 1 AND m.does_respawn = 1
+      GROUP BY m.id, ms.respawn_time, ms.respawn_probability
+      ORDER BY level_min, m.name, ms.respawn_time
     `,
     )
     .all()
     .map((row) => {
-      const rare = row as Omit<RareSpawn, "zones"> & { zones: string };
-      return { ...rare, zones: JSON.parse(rare.zones) as SpawnZone[] };
+      const { level_min, level_max, zones, ...rare } = row as Omit<
+        RareSpawn,
+        "level" | "zones"
+      > & { level_min: number; level_max: number; zones: string };
+      return {
+        ...rare,
+        level: { min: level_min, max: level_max },
+        zones: JSON.parse(zones) as SpawnZone[],
+      };
     });
 
   const spawnWindowMonsters = db
     .prepare(
       `
-      SELECT m.id, m.name, m.level, m.spawn_time_start, m.spawn_time_end,
-        ${ZONES_FOR_MONSTER} AS zones
+      SELECT m.id, m.name, m.level_min, m.level_max, m.spawn_time_start, m.spawn_time_end,
+        ${zonesForMonster()} AS zones
       FROM monsters m
       WHERE m.spawn_time_start != 0 OR m.spawn_time_end != 0
-      ORDER BY m.level DESC, m.name
+      ORDER BY m.level_max DESC, m.name
     `,
     )
     .all()
     .map((row) => {
-      const monster = row as Omit<SpawnWindowMonster, "zones"> & {
-        zones: string;
+      const { level_min, level_max, zones, ...monster } = row as Omit<
+        SpawnWindowMonster,
+        "level" | "zones"
+      > & { level_min: number; level_max: number; zones: string };
+      return {
+        ...monster,
+        level: { min: level_min, max: level_max },
+        zones: JSON.parse(zones) as SpawnZone[],
       };
-      return { ...monster, zones: JSON.parse(monster.zones) as SpawnZone[] };
     });
 
   // The summon trigger references the placed Monster or Npc, and the export reads that object's own values.

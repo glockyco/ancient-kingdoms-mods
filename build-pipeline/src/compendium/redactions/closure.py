@@ -647,6 +647,7 @@ def _expand_dependencies(
         ("acquisition_methods", "setup_method_id"),
         ("acquisition_kill_details", "altar_id"),
         ("acquisition_kill_details", "parent_monster_spawn_id"),
+        ("npc_quest_memberships", "npc_spawn_id"),
         ("acquisition_recipe_details", "crafting_recipe_id"),
         ("acquisition_recipe_details", "alchemy_recipe_id"),
         ("acquisition_recipe_details", "scribing_recipe_id"),

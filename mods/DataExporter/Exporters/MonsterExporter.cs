@@ -25,20 +25,19 @@ public class MonsterExporter : BaseExporter
 
         Logger.Msg($"Found {monsters.Length} monster objects total");
 
-        // Group monsters by name to identify canonical entities
+        // Group monsters by name to choose one image per name
         var monstersByName = new Dictionary<string, List<Il2Cpp.Monster>>();
         var templateCount = 0;
-        var capturedDefinitions = new Dictionary<string, MonsterData>(System.StringComparer.Ordinal);
-        foreach (var definition in _snapshot.Read<List<MonsterData>>("monster_definitions"))
-            capturedDefinitions.Add(definition.id, definition);
+        var monsterList = _snapshot.Read<List<MonsterData>>("monsters");
+        var configured = monsterList.Select(monster => monster.id).ToHashSet(System.StringComparer.Ordinal);
 
         foreach (var obj in monsters)
         {
             var monster = obj.TryCast<Il2Cpp.Monster>();
             if (monster == null || string.IsNullOrEmpty(monster.name))
                 continue;
-            // Live instances can supply artwork, never definition facts or placement membership.
-            if (!capturedDefinitions.ContainsKey(SanitizeId(monster.name)))
+            // Live monsters are used only for artwork. Everything else comes from the snapshot.
+            if (!configured.Contains(SanitizeId(monster.name)))
                 continue;
 
             var sanitizedName = SanitizeId(monster.name);
@@ -54,21 +53,22 @@ public class MonsterExporter : BaseExporter
 
         Logger.Msg($"Found {monstersByName.Count} unique configured monsters ({templateCount} templates)");
 
-        var monsterList = new List<MonsterData>();
+        var variantList = _snapshot.Read<List<MonsterVariantData>>("monster_variants");
         var spawnList = _snapshot.Read<List<MonsterSpawnData>>("monster_spawns");
+        var placementIds = _snapshot.Read<Dictionary<int, string>>("monster_placement_ids");
 
         // Process each monster group
-        foreach (var (name, group) in monstersByName)
+        foreach (var (name, members) in monstersByName)
         {
+            // Monsters with the same name can look different. Sorting them keeps the choice the same in every export.
+            var group = InPlacementOrder(members, placementIds);
             var template = group.FirstOrDefault(m => m.gameObject == null || !m.gameObject.scene.IsValid());
-            var canonical = template ?? group.First();
-            var monsterData = capturedDefinitions[name];
-
+            var artworkSource = template ?? group.First();
 
             var sceneVisualSource = group.FirstOrDefault(m =>
                 m.gameObject != null && m.gameObject.scene.IsValid());
             var visualSource = SelectEntityVisualSource(
-                canonical.gameObject,
+                artworkSource.gameObject,
                 sceneVisualSource?.gameObject);
             // Source: server-scripts/SpectralGoblet.cs:66-74 — the goblet has a dedicated cup renderer alongside its spell effects.
             var goblet = visualSource != null ? visualSource.GetComponent<Il2Cpp.SpectralGoblet>() : null;
@@ -87,211 +87,148 @@ public class MonsterExporter : BaseExporter
                 name,
                 "portrait",
                 "Monster.portraitBoss",
-                canonical.portraitBoss != null ? canonical.portraitBoss.GetType().FullName : "UnityEngine.Sprite",
-                canonical.portraitBoss != null ? canonical.portraitBoss.name : null,
-                canonical.portraitBoss);
+                artworkSource.portraitBoss != null ? artworkSource.portraitBoss.GetType().FullName : "UnityEngine.Sprite",
+                artworkSource.portraitBoss != null ? artworkSource.portraitBoss.name : null,
+                artworkSource.portraitBoss);
             VisualAssets?.ExportSprite(
                 "monster",
                 name,
                 "bestiary",
                 "Monster.imageBossBestiary",
-                canonical.imageBossBestiary != null ? canonical.imageBossBestiary.GetType().FullName : "UnityEngine.Sprite",
-                canonical.imageBossBestiary != null ? canonical.imageBossBestiary.name : null,
-                canonical.imageBossBestiary);
-
-
-            monsterList.Add(monsterData);
-
+                artworkSource.imageBossBestiary != null ? artworkSource.imageBossBestiary.GetType().FullName : "UnityEngine.Sprite",
+                artworkSource.imageBossBestiary != null ? artworkSource.imageBossBestiary.name : null,
+                artworkSource.imageBossBestiary);
         }
-        foreach (var definition in capturedDefinitions.Values)
-            if (!monstersByName.ContainsKey(definition.id))
-                monsterList.Add(definition);
 
-        WriteJson(ExportJson.SortedRows(monsterList, row => row.id, "monsters"), "monsters.json");
+        WriteJson(monsterList, "monsters.json");
+        WriteJson(variantList, "monster_variants.json");
         WriteJson(spawnList, "monster_spawns.json");
-        Logger.Msg($"✓ Exported {monsterList.Count} canonical monsters and {spawnList.Count} spawn points");
+        Logger.Msg($"✓ Exported {monsterList.Count} monsters, {variantList.Count} variants and {spawnList.Count} spawn points");
     }
 
-    internal static MonsterData BuildDefinition(Il2Cpp.Monster canonical, string name)
+    internal static MonsterData BuildIdentity(Il2Cpp.Monster monster, string id) =>
+        new(id, monster.name,
+            RequiredText(monster.typeMonster, $"The type of monster '{monster.name}'"),
+            RequiredText(monster.classMonster, $"The class of monster '{monster.name}'"), monster.zoneMonster ?? "")
+        {
+            boss_fatecharm_id = monster.bossFatecharm != null ? SanitizeId(monster.bossFatecharm.name) : null,
+            is_boss = monster.isBoss,
+            is_world_boss = Il2Cpp.Utils.worldBosses.Contains(monster.name),
+            is_elite = monster.isElite,
+            is_fabled = monster.isFabled,
+            is_hunt = monster.isHunt,
+            is_dummy = monster.isDummy,
+            is_summoned_pet = monster.isSummonedPet,
+            is_forgotten_altar_event = monster.isForgotttenAltarEvent,
+            // Monster.isHalloween is the game's only monster season gate (Monster.cs:UpdateServer_DEAD).
+            season = monster.isHalloween ? "halloween" : null,
+            fear_immune = monster.combat?.fearImmune ?? false,
+            speed = monster._speed,
+            see_invisibility = monster.seeInvisibility,
+            is_immune_debuffs = monster.isImmuneDebuffs,
+            flee_on_low_hp = monster.fleeOnLowHP,
+            no_aggro_monster = monster.noAggroMonster,
+            has_aura = monster.hasAura,
+            is_summonable = monster.isSummonable,
+            does_respawn = monster.respawn,
+            spawn_time_start = monster.startSpawnTime,
+            spawn_time_end = monster.endSpawnTime,
+            aggro_message_probability = monster.aggroMessageProbability,
+            summon_message = monster.summonMessage,
+            lore_boss = monster.loreBoss
+        };
+
+    internal static MonsterVariantData BuildVariant(Il2Cpp.Monster monster, string id)
     {
-            var monsterData = new MonsterData(name, canonical.name,
-                RequiredText(canonical.typeMonster, $"The type of monster '{canonical.name}'"),
-                RequiredText(canonical.classMonster, $"The class of monster '{canonical.name}'"), canonical.zoneMonster ?? "")
-            {
-                // Identity
-                loot_zone_number = canonical.idZone,
-                boss_fatecharm_id = canonical.bossFatecharm != null ? SanitizeId(canonical.bossFatecharm.name) : null,
-                is_summoned_pet = canonical.isSummonedPet,
+        var variant = new MonsterVariantData(id)
+        {
+            // Stat scaling (LinearInt/LinearFloat: actual = base + bonus_per_level * (level - 1))
+            health_base = monster.health?.baseHealth.baseValue ?? 0,
+            health_per_level = monster.health?.baseHealth.bonusPerLevel ?? 0,
+            health_multiplier = monster.health?.multiplierHealth ?? 1f,
+            health_regen_base = monster.health?.baseRecoveryRate ?? 0,
+            damage_base = monster.combat?.baseDamage.baseValue ?? 0,
+            damage_per_level = monster.combat?.baseDamage.bonusPerLevel ?? 0,
+            magic_damage_base = monster.combat?.baseMagicDamage.baseValue ?? 0,
+            magic_damage_per_level = monster.combat?.baseMagicDamage.bonusPerLevel ?? 0,
+            defense_base = monster.combat?.baseDefense.baseValue ?? 0,
+            defense_per_level = monster.combat?.baseDefense.bonusPerLevel ?? 0,
+            magic_resist_base = monster.combat?.baseMagicResist.baseValue ?? 0,
+            magic_resist_per_level = monster.combat?.baseMagicResist.bonusPerLevel ?? 0,
+            poison_resist_base = monster.combat?.basePoisonResist.baseValue ?? 0,
+            poison_resist_per_level = monster.combat?.basePoisonResist.bonusPerLevel ?? 0,
+            fire_resist_base = monster.combat?.baseFireResist.baseValue ?? 0,
+            fire_resist_per_level = monster.combat?.baseFireResist.bonusPerLevel ?? 0,
+            cold_resist_base = monster.combat?.baseColdResist.baseValue ?? 0,
+            cold_resist_per_level = monster.combat?.baseColdResist.bonusPerLevel ?? 0,
+            disease_resist_base = monster.combat?.baseDiseaseResist.baseValue ?? 0,
+            disease_resist_per_level = monster.combat?.baseDiseaseResist.bonusPerLevel ?? 0,
+            block_chance_base = monster.combat?.baseBlockChance.baseValue ?? 0,
+            block_chance_per_level = monster.combat?.baseBlockChance.bonusPerLevel ?? 0,
+            critical_chance_base = monster.combat?.baseCriticalChance.baseValue ?? 0,
+            critical_chance_per_level = monster.combat?.baseCriticalChance.bonusPerLevel ?? 0,
+            accuracy_base = monster.combat?.baseAccuracy.baseValue ?? 0,
+            accuracy_per_level = monster.combat?.baseAccuracy.bonusPerLevel ?? 0,
+            mana_base = monster.mana?.baseMana.baseValue ?? 0,
+            mana_per_level = monster.mana?.baseMana.bonusPerLevel ?? 0,
 
-                // Base stats
-                level = canonical.level.current,
-                health = canonical.health.max,
+            // Movement and detection
+            follow_distance = monster.followDistance,
 
-                // Combat stats (calculated at base level)
-                damage = canonical.combat?.damage ?? 0,
-                magic_damage = canonical.combat?.magicDamage ?? 0,
-                defense = canonical.combat?.defense ?? 0,
-                magic_resist = canonical.combat?.magicResist ?? 0,
-                poison_resist = canonical.combat?.poisonResist ?? 0,
-                fire_resist = canonical.combat?.fireResist ?? 0,
-                cold_resist = canonical.combat?.coldResist ?? 0,
-                disease_resist = canonical.combat?.diseaseResist ?? 0,
-                block_chance = canonical.combat?.blockChance ?? 0,
-                critical_chance = canonical.combat?.criticalChance ?? 0,
-                accuracy = canonical.combat?.accuracy ?? 0,
-                fear_immune = canonical.combat?.fearImmune ?? false,
+            // Combat flags
+            yell_friends = monster.yellFriends,
 
-                // Stat scaling (LinearInt/LinearFloat: actual = base + bonus_per_level * (level - 1))
-                health_base = canonical.health?.baseHealth.baseValue ?? 0,
-                health_per_level = canonical.health?.baseHealth.bonusPerLevel ?? 0,
-                health_multiplier = canonical.health?.multiplierHealth ?? 1f,
-                health_regen_base = canonical.health?.baseRecoveryRate ?? 0,
-                damage_base = canonical.combat?.baseDamage.baseValue ?? 0,
-                damage_per_level = canonical.combat?.baseDamage.bonusPerLevel ?? 0,
-                magic_damage_base = canonical.combat?.baseMagicDamage.baseValue ?? 0,
-                magic_damage_per_level = canonical.combat?.baseMagicDamage.bonusPerLevel ?? 0,
-                defense_base = canonical.combat?.baseDefense.baseValue ?? 0,
-                defense_per_level = canonical.combat?.baseDefense.bonusPerLevel ?? 0,
-                magic_resist_base = canonical.combat?.baseMagicResist.baseValue ?? 0,
-                magic_resist_per_level = canonical.combat?.baseMagicResist.bonusPerLevel ?? 0,
-                poison_resist_base = canonical.combat?.basePoisonResist.baseValue ?? 0,
-                poison_resist_per_level = canonical.combat?.basePoisonResist.bonusPerLevel ?? 0,
-                fire_resist_base = canonical.combat?.baseFireResist.baseValue ?? 0,
-                fire_resist_per_level = canonical.combat?.baseFireResist.bonusPerLevel ?? 0,
-                cold_resist_base = canonical.combat?.baseColdResist.baseValue ?? 0,
-                cold_resist_per_level = canonical.combat?.baseColdResist.bonusPerLevel ?? 0,
-                disease_resist_base = canonical.combat?.baseDiseaseResist.baseValue ?? 0,
-                disease_resist_per_level = canonical.combat?.baseDiseaseResist.bonusPerLevel ?? 0,
-                block_chance_base = canonical.combat?.baseBlockChance.baseValue ?? 0,
-                block_chance_per_level = canonical.combat?.baseBlockChance.bonusPerLevel ?? 0,
-                critical_chance_base = canonical.combat?.baseCriticalChance.baseValue ?? 0,
-                critical_chance_per_level = canonical.combat?.baseCriticalChance.bonusPerLevel ?? 0,
-                accuracy_base = canonical.combat?.baseAccuracy.baseValue ?? 0,
-                accuracy_per_level = canonical.combat?.baseAccuracy.bonusPerLevel ?? 0,
+            // Spawning and respawn
+            death_time = monster.deathTime,
+            respawn_time = monster.respawnTime,
+            respawn_probability = monster.probabilityRespawn,
+            on_death_probability = monster.probSpawnPH,
+            on_death_level = OnDeath(monster) != null ? monster.monsterPH.level.current : null,
+            on_death_loot_zone_number = OnDeath(monster) != null ? monster.monsterPH.idZone : null,
 
-                // Mana scaling
-                mana = canonical.mana?.max ?? 0,
-                mana_base = canonical.mana?.baseMana.baseValue ?? 0,
-                mana_per_level = canonical.mana?.baseMana.bonusPerLevel ?? 0,
+            // Loot and rewards
+            gold_min = monster.lootGoldMin,
+            gold_max = monster.lootGoldMax,
+            probability_drop_gold = monster.probabilityDropGold,
+            exp_multiplier = monster.expMultiplier
+        };
 
-                // Movement and detection
-                speed = canonical._speed,
+        // Export aggro range from AggroArea child component's CircleCollider2D
+        var aggroArea = monster.GetComponentInChildren<Il2Cpp.AggroArea>();
+        var collider = aggroArea != null ? aggroArea.GetComponent<CircleCollider2D>() : null;
+        if (collider != null)
+            variant.aggro_range = collider.radius;
 
-                // Classification flags
-                is_boss = canonical.isBoss,
-                is_world_boss = Il2Cpp.Utils.worldBosses.Contains(canonical.name),
-                is_elite = canonical.isElite,
-                is_fabled = canonical.isFabled,
-                is_hunt = canonical.isHunt,
-                is_dummy = canonical.isDummy,
-                is_summonable = canonical.isSummonable,
-                // Monster.isHalloween is the game's only monster season gate (Monster.cs:UpdateServer_DEAD).
-                season = canonical.isHalloween ? "halloween" : null,
-                is_forgotten_altar_event = canonical.isForgotttenAltarEvent,
+        AddText(monster.aggroMessages, variant.aggro_messages);
+        AddText(monster.improveFaction, variant.improve_faction);
+        AddText(monster.decreaseFaction, variant.decrease_faction);
 
-                // Combat flags
-                see_invisibility = canonical.seeInvisibility,
-                is_immune_debuffs = canonical.isImmuneDebuffs,
-                yell_friends = canonical.yellFriends,
-                flee_on_low_hp = canonical.fleeOnLowHP,
-                no_aggro_monster = canonical.noAggroMonster,
-                has_aura = canonical.hasAura,
-                follow_distance = canonical.followDistance,
+        if (monster.dropChances == null)
+            throw new System.InvalidOperationException($"{id}: missing drop array. Reload World.");
+        foreach (var drop in monster.dropChances)
+        {
+            if (drop == null || drop.item == null || string.IsNullOrEmpty(drop.item.name))
+                throw new System.InvalidOperationException($"{id}: missing drop {variant.drops.Count}. Reload World.");
+            variant.drops.Add(new ItemDrop(SanitizeId(drop.item.name)) { rate = drop.probability });
+        }
 
-                // Spawning and respawn
-                does_respawn = canonical.respawn,
-                death_time = canonical.deathTime,
-                respawn_time = canonical.respawnTime,
-                respawn_probability = canonical.probabilityRespawn,
-                spawn_time_start = canonical.startSpawnTime,
-                spawn_time_end = canonical.endSpawnTime,
-                placeholder_spawn_probability = canonical.probSpawnPH,
-                placeholder_monster_id = canonical.monsterPH != null && !string.IsNullOrEmpty(canonical.monsterPH.name)
-                    ? SanitizeId(canonical.monsterPH.name)
-                    : null,
-
-                // Loot and rewards
-                gold_min = canonical.lootGoldMin,
-                gold_max = canonical.lootGoldMax,
-                probability_drop_gold = canonical.probabilityDropGold,
-                exp_multiplier = canonical.expMultiplier,
-
-                // Messages and interactions
-                aggro_message_probability = canonical.aggroMessageProbability,
-                summon_message = canonical.summonMessage,
-
-                // Lore and visuals (boss-specific)
-                lore_boss = canonical.loreBoss
-            };
-
-            // Export aggro range from AggroArea child component's CircleCollider2D
-            var aggroArea = canonical.GetComponentInChildren<Il2Cpp.AggroArea>();
-            if (aggroArea != null)
-            {
-                var collider = aggroArea.GetComponent<CircleCollider2D>();
-                if (collider != null)
-                {
-                    monsterData.aggro_range = collider.radius;
-                }
-            }
-
-            // Export aggro messages
-            if (canonical.aggroMessages != null && canonical.aggroMessages.Count > 0)
-            {
-                foreach (var msg in canonical.aggroMessages)
-                {
-                    if (!string.IsNullOrEmpty(msg))
-                    {
-                        monsterData.aggro_messages.Add(msg);
-                    }
-                }
-            }
-
-            // Export faction changes
-            if (canonical.improveFaction != null && canonical.improveFaction.Count > 0)
-            {
-                foreach (var faction in canonical.improveFaction)
-                {
-                    if (!string.IsNullOrEmpty(faction))
-                    {
-                        monsterData.improve_faction.Add(faction);
-                    }
-                }
-            }
-            if (canonical.decreaseFaction != null && canonical.decreaseFaction.Count > 0)
-            {
-                foreach (var faction in canonical.decreaseFaction)
-                {
-                    if (!string.IsNullOrEmpty(faction))
-                    {
-                        monsterData.decrease_faction.Add(faction);
-                    }
-                }
-            }
-
-            if (canonical.dropChances == null)
-                throw new System.InvalidOperationException($"{name}: missing template drop array. Reload World.");
-            foreach (var drop in canonical.dropChances)
-            {
-                if (drop == null || drop.item == null || string.IsNullOrEmpty(drop.item.name))
-                    throw new System.InvalidOperationException($"{name}: missing template drop item. Reload World.");
-                monsterData.drops.Add(new ItemDrop(SanitizeId(drop.item.name))
-                {
-                    rate = drop.probability
-                });
-            }
-
-            // Export skill IDs (skill_ids[0] is default attack, [1+] are special abilities)
-            if (canonical.skills != null && canonical.skills.skillTemplates != null)
-            {
-                foreach (var skillTemplate in canonical.skills.skillTemplates)
-                {
-                    if (skillTemplate != null && !string.IsNullOrEmpty(skillTemplate.name))
-                    {
-                        monsterData.skill_ids.Add(SanitizeId(skillTemplate.name));
-                    }
-                }
-            }
-        return monsterData;
+        // skill_ids[0] is the default attack, [1+] are special abilities
+        if (monster.skills != null && monster.skills.skillTemplates != null)
+            foreach (var skillTemplate in monster.skills.skillTemplates)
+                if (skillTemplate != null && !string.IsNullOrEmpty(skillTemplate.name))
+                    variant.skill_ids.Add(SanitizeId(skillTemplate.name));
+        return variant;
     }
+
+    // Source: server-scripts/Monster.cs:OnDeath — when a monster dies, monsterPH can spawn in its place with its own level.
+    /// <summary>The monster that can spawn when this one dies, or null.</summary>
+    internal static Il2Cpp.Monster OnDeath(Il2Cpp.Monster monster) =>
+        monster.probSpawnPH > 0f && monster.monsterPH != null ? monster.monsterPH : null;
+
+    /// <summary>The variant ID of a monster object.</summary>
+    internal static string VariantId(IReadOnlyDictionary<int, string> variantIds, Il2Cpp.Monster monster) =>
+        variantIds.TryGetValue(monster.GetInstanceID(), out var id)
+            ? id
+            : throw new System.InvalidOperationException(
+                $"'{monster.name}' is not in the World snapshot. Reload World before exporting.");
 }

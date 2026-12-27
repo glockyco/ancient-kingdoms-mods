@@ -2,6 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from acquisition_fixtures import add_variants
+
 from compendium.db import create_database
 from compendium.denormalizers.acquisition import STAGING_FAMILIES
 from compendium.redactions import closure, rekey, validate_semantics
@@ -35,6 +37,7 @@ class PolymorphicSummonTests(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO monsters (id, name) VALUES ('twin', 'Twin Monster')"
         )
+        add_variants(self.conn)
         self.conn.executemany(
             "INSERT INTO npcs (id, name) VALUES (?, ?)",
             [("twin", "Twin NPC"), ("projection", "Astral Projection")],
@@ -48,9 +51,11 @@ class PolymorphicSummonTests(unittest.TestCase):
             if kind == "Monster"
             else ("npc_spawns", "npc_id", "summoned_npc_spawn_id")
         )
+        variant = {"variant_id": f"{entity_id}:1"} if kind == "Monster" else {}
         self.conn.execute(
-            f"INSERT INTO {table}(id,{entity_column},zone_id) VALUES (?,?,?)",
-            (spawn_id, entity_id, zone_id),
+            f"INSERT INTO {table}(id,{entity_column},{', '.join(('zone_id', *variant))}) "
+            f"VALUES (?,?,{','.join('?' * (1 + len(variant)))})",
+            (spawn_id, entity_id, zone_id, *variant.values()),
         )
         self.conn.execute(
             "INSERT INTO summon_triggers "
@@ -135,8 +140,9 @@ class PolymorphicSummonTests(unittest.TestCase):
     def test_removed_guard_remains_an_unknown_ordered_operand(self):
         self._summon("public_trigger", PUBLISHED, "Monster", "twin")
         self.conn.execute("INSERT INTO monsters(id,name) VALUES ('guard','Guard')")
+        add_variants(self.conn)
         self.conn.execute(
-            "INSERT INTO monster_spawns(id,monster_id,zone_id) VALUES ('private_guard','guard',?)",
+            "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id) VALUES ('private_guard','guard','guard:1',?)",
             (REDACTED,),
         )
         self.conn.execute(
@@ -156,7 +162,7 @@ class PolymorphicSummonTests(unittest.TestCase):
     def test_exact_target_removal_never_retargets_same_template(self):
         self._summon("public_trigger", PUBLISHED, "Monster", "twin")
         self.conn.execute(
-            "INSERT INTO monster_spawns(id,monster_id,zone_id) VALUES ('another_twin','twin',?)",
+            "INSERT INTO monster_spawns(id,monster_id,variant_id,zone_id) VALUES ('another_twin','twin','twin:1',?)",
             (PUBLISHED,),
         )
         self.conn.execute(

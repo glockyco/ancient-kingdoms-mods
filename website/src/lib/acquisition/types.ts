@@ -725,10 +725,6 @@ export interface ItemUseView {
 }
 export interface MonsterLootView {
   readonly monsterId: string;
-  readonly definitionPool: {
-    readonly pool: DataRow;
-    readonly entries: readonly PoolEntry[];
-  } | null;
   readonly contexts: readonly MethodView[];
 }
 export interface AcquisitionModel {

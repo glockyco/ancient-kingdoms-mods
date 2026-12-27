@@ -87,7 +87,22 @@ def test_altar_tiers_keep_original_roll_and_conditional_native_gold(tmp_path):
                                reward_legendary_id,magic_reward_threshold,epic_reward_threshold,legendary_reward_threshold,waves)
             VALUES('altar','Altar','forgotten','zone','common','magic','epic','legendary',40,50,150,?)
         """,
-            (json.dumps([{"wave_number": 1, "monsters": [{"monster_id": "elite"}]}]),),
+            (
+                json.dumps(
+                    [
+                        {
+                            "wave_number": 1,
+                            "monsters": [
+                                {
+                                    "monster_id": "elite",
+                                    "variant_id": "elite:1",
+                                    "loot_zone_number": 1,
+                                }
+                            ],
+                        }
+                    ]
+                ),
+            ),
         )
         conn.execute("UPDATE altars SET min_level_required=25")
         build.item_definitions()
@@ -589,7 +604,22 @@ def test_altar_replaces_only_first_normal_entry_and_overrides_gold_without_one(
                                reward_legendary_id,magic_reward_threshold,epic_reward_threshold,legendary_reward_threshold,waves)
             VALUES('altar','Altar','forgotten','zone','common','magic','epic','legendary',40,50,150,?)
         """,
-            (json.dumps([{"wave_number": 1, "monsters": [{"monster_id": "elite"}]}]),),
+            (
+                json.dumps(
+                    [
+                        {
+                            "wave_number": 1,
+                            "monsters": [
+                                {
+                                    "monster_id": "elite",
+                                    "variant_id": "elite:1",
+                                    "loot_zone_number": 1,
+                                }
+                            ],
+                        }
+                    ]
+                ),
+            ),
         )
         build.item_definitions()
         build.monsters_and_events()

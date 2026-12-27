@@ -2,6 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from acquisition_fixtures import add_variants
+
 from compendium.db import create_database
 from compendium.redactions import geometry
 from compendium.redactions.config import RedactionConfig
@@ -32,9 +34,10 @@ class PositionSuppressionTests(unittest.TestCase):
             "INSERT INTO monsters (id, name) VALUES (?, ?)",
             [("guardian", "Guardian"), ("wolf", "Wolf")],
         )
+        add_variants(self.conn)
         self.conn.executemany(
-            "INSERT INTO monster_spawns (id, monster_id, zone_id, sub_zone_id, "
-            "position_x, position_y, position_z) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id, sub_zone_id, "
+            "position_x, position_y, position_z) VALUES (?1, ?2, ?2 || ':1', ?3, ?4, ?5, ?6, ?7)",
             [
                 ("s1", "guardian", SUPPRESSED, "zone_trigger_valaark", 10.0, 20.0, 0.0),
                 (

@@ -2,6 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from acquisition_fixtures import add_variants
+
 from compendium.db import create_database
 from compendium.redactions import closure
 from compendium.redactions.config import RedactionConfig
@@ -30,9 +32,10 @@ class ReachabilityTestCase(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO monsters (id, name) VALUES (?, ?)", (monster_id, monster_id)
         )
+        add_variants(self.conn)
         for zone in zones:
             self.conn.execute(
-                "INSERT INTO monster_spawns (id, monster_id, zone_id) VALUES (?, ?, ?)",
+                "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id) VALUES (?1, ?2, ?2 || ':1', ?3)",
                 (f"{monster_id}_{zone}", monster_id, zone),
             )
         self.conn.commit()
@@ -49,7 +52,8 @@ class ReachabilityTestCase(unittest.TestCase):
             "INSERT INTO loot_pools(id,kind) VALUES (?,'monster')", (pool_id,)
         )
         self.conn.execute(
-            "UPDATE monsters SET loot_pool_id=? WHERE id=?", (pool_id, monster_id)
+            "UPDATE monster_variants SET loot_pool_id=? WHERE monster_id=?",
+            (pool_id, monster_id),
         )
         self.conn.execute(
             "INSERT INTO loot_pool_entries(id,pool_id,ordinal,item_id,resolution,probability,"
@@ -327,9 +331,9 @@ class ReferenceKindTests(ReachabilityTestCase):
         self._dropped_by("blade", "seller", PUBLISHED)
         self._monster("carrier", REDACTED)
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "proc"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "proc"),
         )
         self.conn.commit()
 
@@ -343,9 +347,9 @@ class ReferenceKindTests(ReachabilityTestCase):
         self._skill("private_proc")
         self._monster("carrier", REDACTED)
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "private_proc"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "private_proc"),
         )
         self.conn.commit()
         self.conn.execute("PRAGMA foreign_keys = ON")
@@ -364,13 +368,14 @@ class ReferenceKindTests(ReachabilityTestCase):
         self._monster("carrier", REDACTED)
         self._monster("summoned")
         self.conn.execute(
-            "UPDATE skills SET summoned_monster_id = ? WHERE id = ?",
-            ("summoned", "private_summon"),
+            "UPDATE skills SET summoned_monster_id = ?, summoned_variant_id = ? "
+            "WHERE id = ?",
+            ("summoned", "summoned:1", "private_summon"),
         )
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "private_summon"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "private_summon"),
         )
         self.conn.commit()
 
@@ -378,6 +383,7 @@ class ReferenceKindTests(ReachabilityTestCase):
 
         self.assertFalse(self._present("skills", "private_summon"))
         self.assertFalse(self._present("monsters", "summoned"))
+        self.assertFalse(self._present("monster_variants", "summoned:1"))
 
     def test_summoned_pets_go_with_their_only_skill(self):
         self._skill("private_summon")
@@ -395,9 +401,9 @@ class ReferenceKindTests(ReachabilityTestCase):
             "WHERE id = 'private_summon'"
         )
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "private_summon"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "private_summon"),
         )
         self.conn.commit()
 
@@ -419,9 +425,9 @@ class ReferenceKindTests(ReachabilityTestCase):
         self._item("unreachable_blade", weapon_proc_effect_id="proc")
         self._monster("carrier", REDACTED)
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "proc"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "proc"),
         )
         self.conn.commit()
 
@@ -436,9 +442,9 @@ class ReferenceKindTests(ReachabilityTestCase):
         self._dropped_by("relic", "keeper", PUBLISHED)
         self._monster("carrier", REDACTED)
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("carrier", "blessing"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("carrier:1", "blessing"),
         )
         self.conn.commit()
 
@@ -460,9 +466,9 @@ class ReferenceKindTests(ReachabilityTestCase):
         )
         self._monster("adventurer", REDACTED)
         self.conn.execute(
-            "INSERT INTO monster_skills "
-            "(monster_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
-            ("adventurer", "fireball"),
+            "INSERT INTO monster_variant_skills "
+            "(variant_id, skill_id, skill_index, runtime_level) VALUES (?, ?, 0, 1)",
+            ("adventurer:1", "fireball"),
         )
         self.conn.commit()
 

@@ -133,7 +133,9 @@
 
   // Check if ANY monster in this zone has level variance (for consistent column alignment)
   const anyMonsterHasVariance = $derived(
-    data.monsters.some((m) => m.level_min !== m.level_max),
+    data.monsters.some(
+      (m) => m.level_min !== m.level_max || m.health_min !== m.health_max,
+    ),
   );
 
   // Monster column definitions
@@ -149,7 +151,8 @@
       size: 100,
     },
     {
-      accessorKey: "health",
+      id: "health",
+      accessorFn: (row) => row.health_min,
       header: statName("health"),
       size: 120,
     },
@@ -423,13 +426,10 @@
       </span>
     </span>
   {:else if cell.column.id === "health"}
-    {@const minHealth =
-      row.original.health_base +
-      row.original.health_per_level * (row.original.level_min - 1)}
     <span class="ml-auto">
-      {formatNumber(minHealth)}<span
+      {formatNumber(row.original.health_min)}<span
         class={anyMonsterHasVariance
-          ? hasVariance
+          ? row.original.health_min < row.original.health_max
             ? ""
             : "invisible"
           : "hidden"}
@@ -824,7 +824,7 @@
               bind:value={playerClass}
             >
               <option value="">
-                All classes
+                All Classes
               </option>{#each data.playerClasses as name (name)}<option
                   value={name}
                 >
@@ -833,7 +833,7 @@
             </select>
           </label>
           <label class="grid gap-1">
-            Your level <input
+            Your Level <input
               class="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
               type="number"
               min="1"
@@ -845,7 +845,7 @@
             class="col-span-full sm:col-span-1 flex items-center gap-2 min-h-11"
           >
             <input class="size-4" type="checkbox" bind:checked={starters} />No
-            prior quest
+            Prior Quest
           </label>
           <input
             type="search"
@@ -869,7 +869,7 @@
                 starters = false;
               }}
             >
-              Reset filters
+              Reset Filters
             </button>
           </div>
         {/if}

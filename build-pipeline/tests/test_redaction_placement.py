@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from acquisition_fixtures import add_variants
+
 from compendium.commands import redactions as redactions_cmd
 from compendium.db import create_database
 from compendium.redactions import closure, verify
@@ -39,12 +41,13 @@ class PlacementTestCase(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO monsters (id, name) VALUES ('plague_rat', 'Plague Rat')"
         )
+        add_variants(self.conn)
         self.conn.commit()
 
     def _spawn(self, entity_id, x, y, zone=REDACTED):
         self.conn.execute(
-            "INSERT INTO monster_spawns (id, monster_id, zone_id, position_x, "
-            "position_y) VALUES (?, 'plague_rat', ?, ?, ?)",
+            "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id, position_x, "
+            "position_y) VALUES (?, 'plague_rat', 'plague_rat:1', ?, ?, ?)",
             (entity_id, zone, x, y),
         )
         self.conn.commit()
@@ -107,8 +110,8 @@ class RecordedIdentityTests(PlacementTestCase):
 
     def test_a_row_with_no_position_keeps_its_identifier(self):
         self.conn.execute(
-            "INSERT INTO monster_spawns (id, monster_id, zone_id) "
-            "VALUES ('plague_rat_old_valorath_808_747', 'plague_rat', ?)",
+            "INSERT INTO monster_spawns (id, monster_id, variant_id, zone_id) "
+            "VALUES ('plague_rat_old_valorath_808_747', 'plague_rat', 'plague_rat:1', ?)",
             (REDACTED,),
         )
         self.conn.commit()

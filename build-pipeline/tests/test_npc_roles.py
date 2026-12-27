@@ -20,6 +20,8 @@ class NpcRoleTests(unittest.TestCase):
             conn.executescript("""
                 CREATE TABLE npcs (id TEXT PRIMARY KEY, roles TEXT);
                 CREATE TABLE npc_spawns (id TEXT PRIMARY KEY, npc_id TEXT, role_bitmask INTEGER);
+                CREATE TABLE npc_quest_memberships (npc_id TEXT, npc_spawn_id TEXT);
+                INSERT INTO npc_quest_memberships VALUES ('arbitrary_barber', 'barber_spawn');
             """)
             conn.executemany(
                 "INSERT INTO npcs VALUES (?, ?)",
@@ -37,19 +39,23 @@ class NpcRoleTests(unittest.TestCase):
                 [
                     ("keeper_spawn", "arbitrary_keeper"),
                     ("barber_spawn", "arbitrary_barber"),
+                    ("barber_without_quests", "arbitrary_barber"),
                     ("villager_spawn", "mordrath_without_flag"),
                 ],
             )
+            relations._add_quest_giver_role(conn)
             self.assertEqual(relations._add_villager_role(conn), 1)
             roles = dict(conn.execute("SELECT id, roles FROM npcs"))
             self.assertFalse(json.loads(roles["arbitrary_keeper"])["is_villager"])
+            self.assertTrue(json.loads(roles["arbitrary_barber"])["is_quest_giver"])
             self.assertTrue(json.loads(roles["mordrath_without_flag"])["is_villager"])
             bitmask.run(conn)
             self.assertEqual(
                 dict(conn.execute("SELECT id, role_bitmask FROM npc_spawns")),
                 {
                     "keeper_spawn": 1 << 22,
-                    "barber_spawn": 1 << 21,
+                    "barber_spawn": 1 << 21 | 1 << 1,
+                    "barber_without_quests": 1 << 21,
                     "villager_spawn": 1 << 19,
                 },
             )

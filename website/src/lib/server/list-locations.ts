@@ -15,7 +15,7 @@ const positions = {
   altar:
     "SELECT id FROM altars WHERE position_x IS NOT NULL AND position_y IS NOT NULL",
   quest: `SELECT DISTINCT m.quest_id AS id FROM npc_quest_memberships m
- JOIN npc_spawns s ON s.npc_id=m.npc_id
+ JOIN npc_spawns s ON s.id=m.npc_spawn_id
  WHERE s.position_x IS NOT NULL AND s.position_y IS NOT NULL`,
 };
 

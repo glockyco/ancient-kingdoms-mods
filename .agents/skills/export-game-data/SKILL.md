@@ -4,8 +4,8 @@ description: Apply the exporter data contract, the runtime discovery traps, the 
 ---
 # Export game data
 
-This skill holds the exporter data contract, the ways runtime discovery misleads, the one exporter
-that is deliberately unlike the others, and where each visual asset comes from.
+The rules for exported values, how to find objects in the running game, the class exporter's special
+case, and where each image comes from.
 
 ## Data contract
 
@@ -38,17 +38,34 @@ descriptive prefixes, except `altar_{name}_{zone}` and `treasure_{mapId}_{zone}`
 runtime object numbers or create aliases or redirects for old IDs. Monster and NPC IDs use
 the same `startPosition` as their exported position and zone.
 
+Monsters with the same name can have different Health, skills, timers or drops:
+
+- `monsters.json` has the fields that are the same for every monster with that name.
+- `monster_variants.json` has the fields that can differ, one row for each distinct set of values.
+- `monster_spawns.json` has the position, zone, level and movement of each placed monster, and its
+  `variant_id`.
+
+Altar waves, summon skills and spawns on death also have a variant ID. Read a prefab only if the game
+spawns monsters from it, or if no placed monster has its name. Don't export a monster's stats at its
+level. The pipeline calculates them from the base and per-level values.
+
+NPCs have no variants. Their Health, quest offers, faction changes, and welcome and shout messages are
+in `npc_spawns.json`, because Talindra Norqirelle has different ones in each of her two zones.
+
+If two monsters or NPCs with the same name differ in a field of `monsters.json` or `npcs.json`, the
+export fails and lists the fields. Move them to `monster_variants.json` or `npc_spawns.json`.
+
 ## The curated class exception
 
 `ClassExporter` reads `NetworkManagerMMO.playerClasses` prefabs and writes `classes_combat.json`. The
 pipeline merges it with the class metadata in `build-pipeline/curated/classes.json`, which is edited by
 hand. The exporter neither reads nor copies that file.
 
-Its race pairing restates a rule the character creator enforces, so `compendium classes check-races`
-compares the two. The check exists because a curated value that restates a game rule drifts silently.
+That file also lists which races can play each class. `compendium classes check-races` compares the list
+with the character creator, because a game update can change it.
 
-Do not extend `ClassExporter` to cover the pairing. It exists only as button state in the creator, so an
-exporter would have to drive the interface one race at a time.
+Do not add the races to `ClassExporter`. The game has them only as the state of the creator's buttons, so
+an exporter would have to click through the races one at a time.
 
 ## The stat catalogue
 
@@ -108,7 +125,7 @@ Create the typed model and exporter under `mods/DataExporter/`, then add a descr
 references images, give the descriptor a reader for those paths, as `achievements` and
 `visualAssets.manifest` do. A run refuses promotion when a declared output is missing or does not
 parse, a referenced image is missing, or the staging directory holds a file that no descriptor declares
-or references, so an undeclared output fails the export instead of going unnoticed. After the runtime
+or references. After the runtime
 export, read the new session's `manifest.json` for the file and its record count.
 
 `build-tool/Commands/CommandCatalog.cs` registers CLI verbs,
@@ -118,8 +135,9 @@ manifest. Visual-only exporters share `visual-assets.manifest` and need no entit
 
 ## Check
 
-A successful compile proves nothing about runtime discovery, because a query that matches no scene
-object returns empty rather than failing. Run a real export and read what it produced.
+A query that matches no scene object returns an empty list and doesn't fail, so compiling and unit tests
+don't show it. Run a real export and read what it produced.
 `mods/DataExporter/Exporters/BaseExporter.cs` is the current implementation pattern.
 
-When a field feeds a player-facing comparison, trace one exported value and a contrasting variant through the consuming page using [player-first writing](../player-first-writing/SKILL.md). Preserve the source identity, units and conditions needed to distinguish them. Keep editorial explanations in the consumer.
+When a page compares values of a field, follow two different values from the export to the page and check
+that it shows the right unit and condition for each. Write the explanation on the page, not in the export.

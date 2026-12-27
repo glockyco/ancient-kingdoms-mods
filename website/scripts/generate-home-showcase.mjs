@@ -226,12 +226,12 @@ const itemGroups = await Promise.all(
 const worldBosses = await Promise.all(
   db
     .prepare(
-      `SELECT m.id, m.name, m.level,
+      `SELECT m.id, m.name, m.level_min AS level,
               (SELECT z.name FROM monster_spawns s JOIN zones z ON z.id = s.zone_id
                WHERE s.monster_id = m.id ORDER BY z.name LIMIT 1) AS zone
        FROM monsters m
        WHERE m.is_world_boss = 1
-       ORDER BY m.level, m.name`,
+       ORDER BY level, m.name`,
     )
     .all()
     .map(async (row) => {

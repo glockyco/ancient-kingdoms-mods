@@ -66,6 +66,7 @@ DERIVED_TABLES = frozenset(
         "acquisition_home_providers",
         "acquisition_method_fishing_rules",
         "item_seasons",
+        "monster_summons",
         "loot_pools",
         "loot_pool_entries",
         "loot_monster_rules",

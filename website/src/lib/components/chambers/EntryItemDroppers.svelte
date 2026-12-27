@@ -7,12 +7,14 @@
   import EntityLink from "#lib/components/EntityLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import { formatPercent } from "#lib/utils/format.ts";
+  import { formatValueRange } from "#lib/utils/respawn.ts";
   import Skull from "@lucide/svelte/icons/skull";
 
   export interface Dropper {
     readonly id: string;
     readonly name: string;
-    readonly level: number;
+    readonly level_min: number;
+    readonly level_max: number;
     readonly chance: number;
     readonly visual_public_path: string | null;
   }
@@ -55,7 +57,12 @@
                 size={28}
               />
             </td>
-            <td class="p-2 text-right tabular-nums">{dropper.level}</td>
+            <td class="p-2 text-right tabular-nums">
+              {formatValueRange(
+                { min: dropper.level_min, max: dropper.level_max },
+                String,
+              )}
+            </td>
             <td class="p-2 text-right tabular-nums">
               {formatPercent(dropper.chance, { decimals: 1 })}
             </td>

@@ -12,31 +12,29 @@ public class ConfiguredValuesTests
     [Fact]
     public void CapturedLootKeepsOrderedRepeatsAndZeroPositionAfterSourceAndReaderMutation()
     {
-        var spawn = new MonsterSpawnData("monster_zone_0_0", "monster", "zone", new Position(0, 0, 0))
+        var spawn = new MonsterSpawnData("monster_zone_0_0", "monster", "zone", new Position(0, 0, 0));
+        var variant = new MonsterVariantData("monster")
         {
-            loot_zone_number = 0,
-            loot_respawn = false, loot_exp_multiplier = 0.25f,
-            loot_drops = new List<ItemDrop>
+            exp_multiplier = 0.25f,
+            drops = new List<ItemDrop>
             {
                 new("bag") { rate = 0.2f },
                 new("bag") { rate = 0.4f }
             }
         };
-        var source = new List<MonsterSpawnData> { spawn };
-        var values = new ConfiguredValues(new Dictionary<string, object> { ["spawns"] = source });
+        var spawns = new List<MonsterSpawnData> { spawn };
+        var values = new ConfiguredValues(new Dictionary<string, object> { ["spawns"] = spawns, ["variant"] = variant });
         spawn.position.x = 999;
-        spawn.loot_drops.Clear();
-        source.Clear();
-        var first = values.Read<List<MonsterSpawnData>>("spawns")[0];
-        Assert.Equal(0, first.position.x);
-        Assert.Equal(0, first.loot_zone_number);
-        Assert.False(first.loot_respawn);
-        Assert.Equal(0.25f, first.loot_exp_multiplier);
-        Assert.Collection(first.loot_drops,
+        variant.drops.Clear();
+        spawns.Clear();
+        Assert.Equal(0, values.Read<List<MonsterSpawnData>>("spawns")[0].position.x);
+        var first = values.Read<MonsterVariantData>("variant");
+        Assert.Equal(0.25f, first.exp_multiplier);
+        Assert.Collection(first.drops,
             drop => { Assert.Equal("bag", drop.item_id); Assert.Equal(0.2f, drop.rate); },
             drop => { Assert.Equal("bag", drop.item_id); Assert.Equal(0.4f, drop.rate); });
-        first.loot_drops.Clear();
-        Assert.Equal(2, values.Read<List<MonsterSpawnData>>("spawns")[0].loot_drops.Count);
+        first.drops.Clear();
+        Assert.Equal(2, values.Read<MonsterVariantData>("variant").drops.Count);
     }
 
     [Fact]

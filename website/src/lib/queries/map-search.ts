@@ -254,8 +254,8 @@ const GEOMETRY_QUERY: Partial<Record<SearchKind, string>> = {
       NULL keywords, NULL roles, NULL renewal_dungeon_name, NULL quality,
       NULL display_name
     FROM quests q
-    LEFT JOIN (SELECT DISTINCT npc_id, quest_id FROM npc_quest_memberships) nq ON nq.quest_id = q.id
-    LEFT JOIN npc_spawns ns ON ns.npc_id = nq.npc_id AND ns.position_x IS NOT NULL
+    LEFT JOIN (SELECT DISTINCT npc_spawn_id, quest_id FROM npc_quest_memberships) nq ON nq.quest_id = q.id
+    LEFT JOIN npc_spawns ns ON ns.id = nq.npc_spawn_id AND ns.position_x IS NOT NULL
     LEFT JOIN zones z ON z.id = ns.zone_id
     WHERE q.id IN (/*IDS*/)
     GROUP BY q.id
@@ -393,7 +393,7 @@ async function monsterRows(matches: SearchResult[]): Promise<GeometryRow[]> {
       zone_name: zoneId
         ? String(model.entities.get("zones")?.get(zoneId)?.name ?? "")
         : null,
-      level: typeof monster?.level === "number" ? monster.level : null,
+      level: typeof monster?.level_min === "number" ? monster.level_min : null,
       spawn_count: positions.length,
       subcategory: monster?.is_fabled
         ? "fabled"

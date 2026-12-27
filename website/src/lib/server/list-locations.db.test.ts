@@ -58,10 +58,10 @@ test("physical overview eligibility matches the full published marker sets", asy
 test("zero coordinates are valid and neither missing axis can enable a quest", () => {
   const db = new Database(":memory:");
   try {
-    db.exec(`CREATE TABLE npc_spawns(npc_id TEXT,position_x REAL,position_y REAL);
- CREATE TABLE npc_quest_memberships(quest_id TEXT,npc_id TEXT,role TEXT);
- INSERT INTO npc_spawns VALUES ('a',NULL,0),('a',1,NULL),('b',0,0);
- INSERT INTO npc_quest_memberships VALUES ('one','a','offer'),('two','a','offer'),('two','b','complete');`);
+    db.exec(`CREATE TABLE npc_spawns(id TEXT,position_x REAL,position_y REAL);
+ CREATE TABLE npc_quest_memberships(quest_id TEXT,npc_spawn_id TEXT,role TEXT);
+ INSERT INTO npc_spawns VALUES ('a',NULL,0),('c',1,NULL),('b',0,0);
+ INSERT INTO npc_quest_memberships VALUES ('one','a','offer'),('one','c','offer'),('two','a','offer'),('two','b','complete');`);
     expect(
       withLocations(db, "quest", [
         { id: "one" },

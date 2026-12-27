@@ -122,7 +122,8 @@ function prettySeconds(seconds: number): string {
  */
 function loadAttackPowerExample(): AttackPowerExample {
   const monster = queryOne<{ id: string; name: string; damage: number }>(
-    "SELECT id, name, damage FROM monsters WHERE id = 'valaark'",
+    `SELECT m.id, m.name, c.damage FROM monsters m
+     JOIN monster_encounters c ON c.monster_id = m.id WHERE m.id = 'valaark'`,
   );
   if (!monster) throw new Error("Valaark is missing from the database");
   // Source: server-scripts/MonsterSkills.cs:OnStartServer — monsters cast at rank 1 when learnDefault, otherwise rank 0.
@@ -523,7 +524,7 @@ export const load: PageServerLoad = async ({
 
   // Get monsters that use this skill
   const usedByMonsters = query<SkillMonster>(
-    `SELECT
+    `SELECT DISTINCT
       m.id, m.name, m.level_min, m.level_max,
       m.is_boss, m.is_elite, m.is_fabled
     FROM monster_skills ms

@@ -32,6 +32,7 @@ UNDECLARED_ZONE_REFERENCES: tuple[tuple[str, str, str], ...] = (
 UNDECLARED_ENTITY_REFERENCES: tuple[tuple[str, str, str, str], ...] = (
     # table, column, target table, target column
     ("skills", "summoned_monster_id", "monsters", "id"),
+    ("skills", "summoned_variant_id", "monster_variants", "id"),
     ("skills", "pet_id", "pets", "id"),
     ("skills", "archer_pet_id", "pets", "id"),
     ("skills", "reaper_pet_id", "pets", "id"),
@@ -58,6 +59,7 @@ POLYMORPHIC_REFERENCES: tuple[tuple[str, str, str, str, str], ...] = (
 # value is an array of bare identifiers rather than a list of objects.
 ENTITY_JSON_CARRIERS: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
     ("altars", "waves", ("monster_id",), "monsters"),
+    ("altars", "waves", ("variant_id",), "monster_variants"),
     ("items", "augment_armor_set_item_ids", ("*",), "items"),
     ("items", "augment_armor_set_members", ("item_id",), "items"),
     ("items", "augment_skill_bonuses", ("skill_id",), "skills"),

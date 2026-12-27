@@ -6,8 +6,11 @@ namespace DataExporter.Models;
 public class AltarWaveMonster
 {
     public string monster_id { get; set; }
+    public string variant_id { get; set; }
     public string monster_name { get; set; }
     public int base_level { get; set; }
+    /// <summary>Monster.idZone of the object the wave copies.</summary>
+    public int loot_zone_number { get; set; }
     public Position spawn_location { get; set; }
 }
 

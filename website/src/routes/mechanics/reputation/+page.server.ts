@@ -28,7 +28,12 @@ export const load: PageServerLoad = (): ReputationMechanicsPageData => {
     improve_faction: string;
     decrease_faction: string;
   }>(
-    "SELECT id, name, improve_faction, decrease_faction FROM npcs WHERE is_notable = 1 ORDER BY name",
+    `SELECT n.id, n.name,
+       (SELECT json_group_array(DISTINCT f.value) FROM npc_spawns s, json_each(s.improve_faction) f
+        WHERE s.npc_id = n.id) AS improve_faction,
+       (SELECT json_group_array(DISTINCT f.value) FROM npc_spawns s, json_each(s.decrease_faction) f
+        WHERE s.npc_id = n.id) AS decrease_faction
+     FROM npcs n WHERE n.is_notable = 1 ORDER BY n.name`,
   ).map((npc) => {
     const faction = (name: string) => {
       const match = factions.find((candidate) => candidate.name === name);

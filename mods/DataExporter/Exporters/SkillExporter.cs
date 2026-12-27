@@ -9,9 +9,11 @@ namespace DataExporter.Exporters;
 
 public class SkillExporter : BaseExporter
 {
-    public SkillExporter(MelonLogger.Instance logger, string exportPath, VisualAssetRegistry visualAssets) : base(logger, exportPath, visualAssets)
-    {
-    }
+    private readonly Dictionary<int, string> _variantIds;
+
+    public SkillExporter(MelonLogger.Instance logger, string exportPath, VisualAssetRegistry visualAssets,
+        ConfiguredWorldSnapshot snapshot) : base(logger, exportPath, visualAssets) =>
+        _variantIds = snapshot.Read<Dictionary<int, string>>("monster_variant_ids");
 
     public override void Export()
     {
@@ -440,6 +442,9 @@ public class SkillExporter : BaseExporter
         {
             skillData.summoned_monster_id = summonMonstersSkill.monster != null
                 ? SanitizeId(summonMonstersSkill.monster.name)
+                : null;
+            skillData.summoned_variant_id = summonMonstersSkill.monster != null
+                ? MonsterExporter.VariantId(_variantIds, summonMonstersSkill.monster)
                 : null;
             skillData.summoned_monster_level = summonMonstersSkill.levelMonster;
             skillData.summon_count_per_cast = summonMonstersSkill.numberPetsBySummon;
