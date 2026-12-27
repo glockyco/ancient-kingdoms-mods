@@ -424,13 +424,13 @@ export type TimingModel =
   // Warrior and Rogue generate Rage; all other classes use Mana.
   | "player_auto" // e.g. crush_strike
   // interval = cast_time × (1 − spellHaste) + 0.75s refractory; spell haste is bounded to −50%–50%.
-  // Source: server-scripts/Skills.cs:947-956, server-scripts/Player.cs:3348, server-scripts/Player.cs:refractoryPeriodSkill
+  // Source: server-scripts/Skills.cs:956-965, server-scripts/Player.cs:3423, server-scripts/Player.cs:refractoryPeriodSkill
   | "player_spell" // e.g. fire_blast, wind_shock, smite, mystic_spark
   | "companion" // flat cooldown: familiars, spells, and combat-pet skills other than index 0
   | "companion_auto" // non-familiar combat pet non-spell skill index 0: haste-reduced cooldown
   | "merc_auto" // interval = cast_time + cooldown×(1−haste); merc non-spell — e.g. explorer_shot
   // interval = cast_time × (1 − spellHaste) + cooldown; cast reduced by the bounded spell haste, cooldown not.
-  // Source: server-scripts/Skills.cs:947-956 (cast reduction), server-scripts/Skills.cs:1164-1196 (flat cooldown), server-scripts/Pet.cs:2389-2394 (bounded spell haste)
+  // Source: server-scripts/Skills.cs:956-965 (cast reduction), server-scripts/Skills.cs:1177-1209 (flat cooldown), server-scripts/Pet.cs:2470-2475 (bounded spell haste)
   | "merc_spell" // e.g. flame_blast, gale_burst, divine_smite
   | "monster_spell" // spell cast time + flat cooldown; StartCast(skill, 0f) ignores spell haste
   | "monster"; // non-spell: cast_time + cooldown×(1−haste)

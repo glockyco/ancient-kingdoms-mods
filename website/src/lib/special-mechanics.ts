@@ -67,7 +67,7 @@ const LAST_VINTAGE: SpecialMechanic = {
     " every 40 seconds.",
   ],
   details: [
-    ["Destroy both goblets within 10 seconds to prevent the heal."],
+    ["Destroy both goblets within 15 seconds to prevent the heal."],
     [
       "Each surviving goblet restores 5% of Vaelric's maximum Health, up to 10% if both survive.",
     ],

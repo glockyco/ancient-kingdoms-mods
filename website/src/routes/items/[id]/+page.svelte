@@ -2321,7 +2321,7 @@
             {/if}
             {#if isBackpack && data.item.backpack_is_unique}
               <div class={styles.fact}>
-                <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1140-1154 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
+                <!-- Source: server-scripts/BackpackItem.cs:7, server-scripts/PlayerInventory.cs:1177-1191 (IsUniqueBackpackAlreadyEquipped) — only one copy of a Unique backpack can be equipped -->
                 <dt class={styles.label}>Unique</dt>
                 <dd>Yes</dd>
               </div>
@@ -2740,7 +2740,7 @@
     </Card.Root>
   {/if}
   {#if data.item.id === "lockpicks"}
-    <!-- Source: server-scripts/GatherItem.cs:393-401,432-453 — Lockpicking skill -->
+    <!-- Source: server-scripts/GatherItem.cs:407-415,446-467 — Lockpicking skill -->
     <Card.Root class="bg-muted/30">
       <Card.Header>
         <Card.Title level={2}>Lockpicking</Card.Title>
@@ -2972,7 +2972,7 @@
         {/if}
         {#if isPet}
           <div class="space-y-2 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:4722-4752 — using the item summons the pet, or dismisses the one it already summoned. -->
+            <!-- Source: server-scripts/Player.cs:4797-4827 — using the item summons the pet, or dismisses the one it already summoned. -->
             <p>
               Use the whistle to summon the pet. Using it again dismisses that
               pet. Three pets can follow you at once.
@@ -2984,8 +2984,8 @@
               apostrophes, and hyphens. Without a name the pet is called
               "&lt;your character&gt;'s pet".
             </p>
-            <!-- Source: server-scripts/PetFriendly.cs:390-397 — the follower teleports to its owner past 24 units. -->
-            <!-- Source: server-scripts/PetFriendly.cs:380-387,434-455 — a follower without its inventory whistle is removed. -->
+            <!-- Source: server-scripts/PetFriendly.cs:401-408 — the follower teleports to its owner past 24 units. -->
+            <!-- Source: server-scripts/PetFriendly.cs:391-398,445-466 — a follower without its inventory whistle is removed. -->
             <p>
               The pet follows you and catches up when it falls far behind. It
               leaves if its whistle is not in your inventory. It is cosmetic and

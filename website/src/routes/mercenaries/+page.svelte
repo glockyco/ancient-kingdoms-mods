@@ -149,7 +149,7 @@
       </div>
     </div>
 
-    <!-- Source: server-scripts/Npc.cs:1929-1940, UIMercenaries.cs:506-508,584 -->
+    <!-- Source: server-scripts/Npc.cs:1929-1940, UIMercenaries.cs:508-510,591 -->
     <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <div class="rounded-lg border p-4">
         <div class="text-2xl font-semibold tabular-nums">
@@ -220,7 +220,7 @@
                   ? row.resource
                   : statName(row.resource)}
               </td>
-              <!-- Source: server-scripts/Pet.cs:2358,2541,4913,5113 — hasHeals and hasBuffs switch on the pet AI heal and buff checks. -->
+              <!-- Source: server-scripts/Pet.cs:2439,2622,5041,5241 — hasHeals and hasBuffs switch on the pet AI heal and buff checks. -->
               <td class="px-4 py-2.5 text-center">
                 {@render mark(row.has_heals)}
               </td>
@@ -327,7 +327,7 @@
             </a>.
           </div>
           <div class="mt-1 space-y-2 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/Npc.cs:1929-1940, UIMercenaries.cs:CalculatePriceMercenaryLevel, Charisma.cs:17-20, UINpcTrading.cs:1039-1046, Utils.cs:GetRandomChar -->
+            <!-- Source: server-scripts/Npc.cs:1929-1940, UIMercenaries.cs:CalculatePriceMercenaryLevel, Charisma.cs:17-20, UINpcTrading.cs:1037-1044, Utils.cs:GetRandomChar -->
             <p>
               Recruiters serve you from level {MERC_MIN_LEVEL}. Hiring costs
               more as your level and veteran points rise. Charisma lowers the
@@ -355,7 +355,7 @@
         <div>
           <div>Summon it into your party.</div>
           <div class="mt-1 space-y-2 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/UIMercenaries.cs:506-508,584, Player.cs:13106-13111,13399-13418 -->
+            <!-- Source: server-scripts/UIMercenaries.cs:508-510,591, Player.cs:12959-12964,13252-13271 -->
             <p>
               <span class="block">
                 You can keep up to {MAX_HIRED} hired mercenaries.
@@ -380,7 +380,7 @@
           </div>
         </div>
       </div>
-      <!-- Source: server-scripts/UITarget.cs:357-382; UIEquipmentMercenary.cs:CanDisband; UIMercenaries.cs:OnRecallClicked,OnRenameClicked,OnDeleteClicked; Player.cs:13594-13616 — dismissal sends a mercenary to the roster, recall rejects dead mercenaries, and deletion checks equipped gear. -->
+      <!-- Source: server-scripts/UITarget.cs:339-364; UIEquipmentMercenary.cs:CanDisband; UIMercenaries.cs:OnRecallClicked,OnRenameClicked,OnDeleteClicked; Player.cs:13436-13458 — dismissal sends a mercenary to the roster, recall rejects dead mercenaries, and deletion checks equipped gear. -->
       <div class="grid grid-cols-1 gap-3 py-4 md:grid-cols-[2rem_1fr]">
         <div class="text-sm text-muted-foreground">3</div>
         <div>
@@ -412,7 +412,7 @@
         <div>
           <div>Your mercenaries match your level.</div>
           <div class="mt-1 space-y-2 text-sm leading-6 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel,5291-5316,13456-13471; PetSkills.cs:RefreshSkillLevels; Health.cs:MaxBeforeRealmScaling; Mana.cs:28-41; Energy.cs:27-39; BardMercenarySkills.cs:71-80 — veteran points increase maximum Health and usable Mana, but not maximum Rage or the Bard song limit. -->
+            <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel,5395-5421,13298-13313; PetSkills.cs:RefreshSkillLevels; Health.cs:MaxBeforeRealmScaling; Mana.cs:28-41; Energy.cs:27-39; BardMercenarySkills.cs:71-80 — veteran points increase maximum Health and usable Mana, but not maximum Rage or the Bard song limit. -->
             <p>
               <span class="block">
                 See how their attributes and resistances change in the
@@ -429,7 +429,7 @@
               </span>
             </p>
             <GameBugNote id="mercenary-energy" />
-            <!-- Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard and Necromancer skill ranks have a minimum of 1, and every skill has its own maximum rank. -->
+            <!-- Source: server-scripts/PetSkills.cs:RefreshSkillLevels — Bard, Necromancer and Paladin skill ranks have a minimum of 1, and every skill has its own maximum rank. -->
             <div id="skill-ranks">
               <Calculation calculation={rankCalculation} />
               <p class="mt-2 text-muted-foreground">
@@ -445,7 +445,7 @@
             <Alert variant="info">
               <Info />
               <div>
-                <!-- Source: server-scripts/Player.cs:13143-13149,13459-13466 — hiring and resummoning add total veteran points to both base damage values after restoring the shared hire roll, including zero. -->
+                <!-- Source: server-scripts/Player.cs:12996-13002,13301-13308 — hiring and resummoning add total veteran points to both base damage values after restoring the shared hire roll, including zero. -->
                 <p class="font-medium">Veteran Attack Power and Spell Power</p>
                 <p>
                   Each Veteran Level gives your mercenary 1 base Attack Power
@@ -464,12 +464,12 @@
         <div class="text-sm text-muted-foreground">5</div>
         <div class="space-y-3">
           <div>Give it orders.</div>
-          <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean — group orders affect combat pets too, while Warrior-first timing requires a Warrior mercenary. -->
+          <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean — group orders affect combat pets too, while the delay for the others requires a Warrior or Paladin mercenary. -->
           <p class="text-sm leading-6 text-muted-foreground">
             These orders apply to your mercenaries and combat companion.
           </p>
-          <!-- Source: server-scripts/Pet.cs:1572-1575,2372-2383,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
-          <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,AttackDelayMercs,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean; Pet.cs:ComeHereNow,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — group toggles, Warrior-first attack order, and movement commands. -->
+          <!-- Source: server-scripts/Pet.cs:1623-1626,2453-2464,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
+          <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,AttackDelayMercs,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean; Pet.cs:ComeHereNow,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — group toggles, tank-first attack order, and movement commands. -->
           <ScrollRegion label="Mercenary orders">
             <table class="w-full min-w-[36rem] text-left text-sm leading-6">
               <thead class="border-b text-foreground">
@@ -512,7 +512,7 @@
                     Group Attack
                   </th><td class="py-2">
                     <span class="block">
-                      A Warrior mercenary attacks first.
+                      A Warrior or Paladin mercenary attacks first.
                     </span><span class="block">
                       Other aggressive mercenaries and your companion join 1.5
                       seconds later.
@@ -522,7 +522,7 @@
                     </span>
                   </td>
                 </tr>
-                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep. -->
+                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep; an aggressive mercenary finishes a heal, cleanse, buff or area taunt first. -->
                 <tr class="border-b">
                   <th class="py-2 pr-5 font-medium text-foreground">
                     Individual Attack
@@ -531,7 +531,8 @@
                       In aggressive stance, the selected mercenary or companion
                       attacks your target and stops holding position.
                     </span><span class="block">
-                      The order interrupts its current action.
+                      An aggressive mercenary finishes a heal, buff or area
+                      taunt first. The order interrupts any other action.
                     </span><span class="block">
                       It ends <a href="/mechanics/combat#sleep" class={link}>
                         Sleep
@@ -611,7 +612,7 @@
                 </span>
               {/if}
             </p>
-            <!-- Source: server-scripts/TargetHealSkill.cs:275-296, Player.cs:ResurrectMercenaryNearOwner,UserCode_CmdResurrectMerc__String__Int64,ProcessMercenariesOnPlayerRespawn,13501 -->
+            <!-- Source: server-scripts/TargetHealSkill.cs:275-296, Player.cs:ResurrectMercenaryNearOwner,UserCode_CmdResurrectMerc__String__Int64,ProcessMercenariesOnPlayerRespawn,13343 -->
             <ScrollRegion label="Mercenary recovery methods">
               <table class="text-sm">
                 <thead>
@@ -668,7 +669,7 @@
             <Calculation calculation={mercenaryPrice(true)} />
             <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
             <!-- Source: the export's items.json — scroll_of_resurrection has level_required 30. -->
-            <!-- Source: server-scripts/Pet.cs:5429-5445 — mercenary healing AI skips resurrection skills. -->
+            <!-- Source: server-scripts/Pet.cs:5557-5573 — mercenary healing AI skips resurrection skills. -->
             <p>
               <span class="block">
                 A <a href="/items/scroll_of_resurrection" class={link}>
@@ -687,7 +688,7 @@
         <div class="text-sm text-muted-foreground">7</div>
         <div>
           <div>If you die, your mercenaries leave.</div>
-          <!-- Source: server-scripts/Player.cs:DestroyLivingMercenariesOnOwnerDeath,ReloadSummonedMercenaries,15919-15923, UIRespawn.cs:Respawn, Player.cs:ProcessMercenariesOnPlayerRespawn,13249-13268 -->
+          <!-- Source: server-scripts/Player.cs:DestroyLivingMercenariesOnOwnerDeath,ReloadSummonedMercenaries,15764-15768, UIRespawn.cs:Respawn, Player.cs:ProcessMercenariesOnPlayerRespawn,13102-13121 -->
           <p class="mt-1 text-sm leading-6 text-muted-foreground">
             <span class="block">
               Living mercenaries return when you respawn or when someone
@@ -716,7 +717,7 @@
 
   <section id="equipment" class="space-y-4 rounded-lg border p-5">
     <h2 class="text-xl font-semibold">Equipping a Mercenary</h2>
-    <!-- Source: server-scripts/UITarget.cs:357-361; EquipmentItem.cs:176-238; MercenaryEquipment.cs:51-116 — the target-panel helmet icon opens equipment, with owner-level, class, slot, and two-handed checks. -->
+    <!-- Source: server-scripts/UITarget.cs:339-343; EquipmentItem.cs:176-238; MercenaryEquipment.cs:53-118 — the target-panel helmet icon opens equipment, with owner-level, class, slot, and two-handed checks. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Open the selected mercenary's equipment with the helmet icon.
@@ -778,7 +779,7 @@
       </span>
       <span class="block">Broken gear gives no active attribute bonus.</span>
     </p>
-    <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast; UIEquipmentMercenary.cs:204-212; MercenaryEquipment.cs:641-680 — repair kits select an owned mercenary target and helmet visibility changes the appearance. -->
+    <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast; UIEquipmentMercenary.cs:220-228; MercenaryEquipment.cs:669-708 — repair kits select an owned mercenary target and helmet visibility changes the appearance. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         A repair kit restores equipped gear up to the kit's quality.
@@ -797,7 +798,7 @@
 
   <section id="auto-consume" class="space-y-4 rounded-lg border p-5">
     <h2 class="text-xl font-semibold">Auto-Consume</h2>
-    <!-- Source: server-scripts/Pet.cs:300-314,2271-2336,TryUseUtilityPotion; UIEquipmentMercenary.cs:215-218,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:786-793 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
+    <!-- Source: server-scripts/Pet.cs:300-314,2352-2417,TryUseUtilityPotion; UIEquipmentMercenary.cs:231-234,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:793-800 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Each mercenary has food, utility potion, healing potion, and resource
@@ -866,7 +867,7 @@
         </tbody>
       </table>
     </ScrollRegion>
-    <!-- Source: server-scripts/Pet.cs:2297-2336 — healing and resource potions each have a 15-second reuse timer. -->
+    <!-- Source: server-scripts/Pet.cs:2378-2417 — healing and resource potions each have a 15-second reuse timer. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Healing and resource potions each have a 15-second reuse delay.
@@ -876,7 +877,7 @@
 
   <section id="ai-behavior" class="space-y-4 rounded-lg border p-5">
     <h2 class="text-xl font-semibold">Healers, Taunts, and Area Attacks</h2>
-    <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5033-5048,5503-5541,5543-5589; PetSkills.cs:163-214,268-275 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
+    <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5161-5176,5631-5669,5671-5717; PetSkills.cs:193-238,291-298 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Cleric and Druid healers consider you, your mercenaries and companion,
@@ -885,7 +886,7 @@
       </span>
       <span class="block">
         Healers prioritize allies with fewer Hit Points, allies under attack,
-        and Warriors.
+        Warriors, and Paladins.
       </span>
       <span class="block">
         Healers reserve 35% of maximum Mana rather than spend it on attacks.
@@ -925,7 +926,9 @@
             </td>
           </tr>
           <tr class="bg-muted/50">
-            <th class="px-4 py-2 font-medium">Warrior</th><td class="px-4 py-2">
+            <th class="px-4 py-2 font-medium">Warrior, Paladin</th><td
+              class="px-4 py-2"
+            >
               Does not move behind the target
             </td>
           </tr>
@@ -936,7 +939,7 @@
       Ranged mercenaries also stay outside the area of a monster's cast-time
       area attacks when their own attack range allows it.
     </p>
-    <!-- Source: server-scripts/Pet.cs:4786-4813,4957-4994,5033-5048,5503-5541 — candidate, heal-over-time, area, and direct-heal thresholds. -->
+    <!-- Source: server-scripts/Pet.cs:4914-4941,5085-5122,5161-5176,5631-5669 — candidate, heal-over-time, area, and direct-heal thresholds. -->
     <ScrollRegion label="Healing thresholds" class="rounded-lg border">
       <table class="w-full text-left text-sm leading-6">
         <thead class="border-b bg-muted/50 text-foreground">
@@ -982,7 +985,7 @@
         </tbody>
       </table>
     </ScrollRegion>
-    <!-- Source: server-scripts/Pet.cs:4816-4863,4911-4954,5267-5308 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
+    <!-- Source: server-scripts/Pet.cs:4944-4991,5039-5082,5395-5436 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
     <!-- Source: server-scripts/Pet.cs:TryQueueHealSkill; website/data/compendium.db pet_skills, skills.is_cleanse — healer cleansing takes priority, using each class's cleanse skill. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -997,7 +1000,7 @@
         target is below 40% Hit Points.
       </span>
     </p>
-    <!-- Source: server-scripts/PetSkills.cs:163-178,217-224; Pet.cs:1422-1535 — Warrior Challenge is chosen first; Battle Shout needs two nearby valid monsters already attacking party members. -->
+    <!-- Source: server-scripts/PetSkills.cs:193-210,240-248; Pet.cs:1473-1586 — Warrior Challenge is chosen first; Battle Shout needs two nearby valid monsters already attacking party members. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Warriors prioritize <a href="/skills/challenge" class={link}>
@@ -1012,7 +1015,7 @@
         must be within 20 yd of you and close enough to hit together.
       </span>
     </p>
-    <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2908-2915,3020-3041 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors are excluded; healers can cast at the escape point. -->
+    <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2989-2996,3101-3122 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors and Paladins are excluded; healers can cast at the escape point. -->
     <!-- Source: server-scripts/MonsterSkills.cs:GetBestEscapePosition; Pet.cs:TryEvaluateMercenaryRepositioningPath — a mercenary prefers an escape path clear of other monsters' aggro range, and takes the best other path when none is clear. -->
     <p class="text-sm leading-6 text-pretty text-muted-foreground">
       <span class="block">
@@ -1025,7 +1028,7 @@
         Companions only dodge area attacks with cast times of at least 1 second.
       </span>
       <span class="block">
-        Familiars and aggressive Warriors do not try this escape.
+        Familiars and aggressive Warriors and Paladins do not try this escape.
       </span>
       <span class="block">Healers can keep supporting you from safety.</span>
     </p>

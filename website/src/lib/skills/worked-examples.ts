@@ -53,7 +53,7 @@ export function healOnHit(share: LinearValue, rank: number): number {
   return iround(multiplyF32(atRank(share, rank), EXAMPLE_HIT));
 }
 
-// Source: server-scripts/PlayerSkills.cs:2043,2392-2402 — learned song-duration bonuses add, then multiply the base duration.
+// Source: server-scripts/PlayerSkills.cs:2039,2388-2398 — learned song-duration bonuses add, then multiply the base duration.
 export function songDuration(baseSeconds: number, bonus: number): number {
   return multiplyF32(baseSeconds, addF32(1, bonus));
 }

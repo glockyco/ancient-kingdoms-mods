@@ -886,7 +886,7 @@ export function assembleAcquisitionModel(
             );
           if (classes.length) parts.push(combine("any", classes));
         }
-        // Source: server-scripts/Player.cs:16132-16173; server-scripts/TableUI.cs:71-98.
+        // Source: server-scripts/Player.cs:15977-16018; server-scripts/TableUI.cs:71-98.
         // Scribing uses Alchemy success but does not require learning the recipe.
         if (method.rule_id === "alchemy")
           parts.push(

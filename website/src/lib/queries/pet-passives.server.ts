@@ -7,7 +7,7 @@ export interface PetHealthPassive {
   health_percent_max: number;
 }
 
-// Source: server-scripts/Skills.cs:174-185 — learned pet passives add maximum-health percentages to non-familiar companions.
+// Source: server-scripts/Skills.cs:172-183 — learned pet passives add maximum-health percentages to non-familiar companions.
 export function getPetHealthPassives(petId?: string): PetHealthPassive[] {
   return query<PetHealthPassive>(
     `SELECT DISTINCT passive.id, passive.name,

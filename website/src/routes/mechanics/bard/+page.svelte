@@ -36,13 +36,13 @@
   <Card.Root id="songs" class="bg-muted/30">
     <Card.Header>
       <Card.Title>Bard Songs and Moving Auras</Card.Title>
-      <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2033-2085 — a selected song recasts and renews its active duration. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2029-2081 — a selected song recasts and renews its active duration. -->
       <Card.Description>
         Your selected song recasts automatically, renewing its duration.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-5 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerSkills.cs:1817-1826,1869-1964,3057-3093 — song casts repeat during movement or ordinary casting while the Bard can continue. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:1813-1822,1865-1960,3066-3102 — song casts repeat during movement or ordinary casting while the Bard can continue. -->
       <p>
         A song keeps repeating while you move or cast other skills.<br />
         Selecting another song changes which song repeats.
@@ -53,9 +53,9 @@
         a barber, or unequip your instrument.<br />
         Click a song's icon in your buff bar to remove its effects and stop it repeating.
       </p>
-      <!-- Source: server-scripts/ScriptableSkill.cs:105-144, PlayerSkills.cs:CanContinueBardSong; PlayerSkills.cs:3057-3093 — Instrument requirements are checked before starting and during continued performance. -->
+      <!-- Source: server-scripts/ScriptableSkill.cs:105-149, PlayerSkills.cs:CanContinueBardSong; PlayerSkills.cs:3066-3102 — Instrument requirements are checked before starting and during continued performance. -->
       <p>Bard songs require an equipped instrument.</p>
-      <!-- Source: server-scripts/PlayerSkills.cs:2041-2085,2375-2390,2405-2417,2434-2446 — the default limit is two, an unlimited passive removes it, and at a limit a new song displaces the oldest refreshed entry. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2037-2081,2371-2386,2401-2413,2430-2442 — the default limit is two, an unlimited passive removes it, and at a limit a new song displaces the oldest refreshed entry. -->
       <p>
         You can keep two songs active at once by default.<br />
         A new song at the limit removes the least recently refreshed song and its
@@ -70,7 +70,7 @@
         <a href="#cadence" class="reference-link"> Final Cadence </a> need at least
         three active songs.
       </p>
-      <!-- Source: server-scripts/PlayerSkills.cs:2041-2085,2311-2322,2333-2352,2434-2446 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2037-2081,2307-2318,2329-2348,2430-2442 — changing the selected song does not remove earlier effects, but expiry or explicit removal does. -->
       <p>
         Earlier songs keep their effects when you switch songs or the repeating
         cast stops. They end when they expire, you stop them, or a new song
@@ -99,8 +99,8 @@
               </td>
             </tr>
             <!-- Source: server-scripts/BardAreaSongSkill.cs:CollectAuraCandidates — Cacophony removes Monsters with speed at most -50, other songs remove Monsters with aggroList.Count == 0. -->
-            <!-- Source: server-scripts/PlayerSkills.cs:1805-1812 — RefreshBardSongAura runs every 0.5 seconds. -->
-            <!-- Source: server-scripts/PlayerSkills.cs:2095-2100 — fresh casts call RefreshBardSongAura with freshCast true. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:1801-1808 — RefreshBardSongAura runs every 0.5 seconds. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:2091-2096 — fresh casts call RefreshBardSongAura with freshCast true. -->
             <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; AreaDebuffSkill.cs:ApplyToCandidates — a newly reached monster gets the Bard's threat and targets the Bard if it had no target. -->
             <tr class="border-b border-border/50">
               <th class="py-3 pr-5 text-left font-medium text-foreground">
@@ -275,7 +275,7 @@
         Each point of Charisma adds 0.045% to that share, up to 100%. Negative Charisma
         counts as 0.
       </p>
-      <!-- Source: server-scripts/Monster.cs:2727-2811,2833-2927 — the charmed creature follows its Bard when idle and finds reachable nearby monsters that threaten the Bard's group. -->
+      <!-- Source: server-scripts/Monster.cs:2725-2809,2831-2925 — the charmed creature follows its Bard when idle and finds reachable nearby monsters that threaten the Bard's group. -->
       <p>
         Your charmed creature follows you and attacks nearby monsters
         threatening you or your party. Selecting a monster does not order it to
@@ -287,7 +287,7 @@
         from you. To change creatures, first release yours by clicking the
         charm's song icon in your buff bar.
       </p>
-      <!-- Source: server-scripts/BardCharmSongSkill.cs:121-134, PlayerSkills.cs:2033-2085,2420-2427 — a successful charm is tracked as an active Bard song and occupies a slot. -->
+      <!-- Source: server-scripts/BardCharmSongSkill.cs:121-134, PlayerSkills.cs:2029-2081,2416-2423 — a successful charm is tracked as an active Bard song and occupies a slot. -->
       <p>
         Charm uses a song slot and follows the <a
           href="#songs"
@@ -296,12 +296,12 @@
           song limit
         </a> above.
       </p>
-      <!-- Source: server-scripts/BardCharmSongSkill.cs:33-59, PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:3057-3093 — repeated casts keep the original charm target and require range and visibility to renew it. -->
+      <!-- Source: server-scripts/BardCharmSongSkill.cs:33-59, PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:3066-3102 — repeated casts keep the original charm target and require range and visibility to renew it. -->
       <p>
         Repeating the song renews your existing charm, regardless of your
         selection. Keep the creature visible and within cast range.
       </p>
-      <!-- Source: server-scripts/Monster.cs:2689-2708,2814-2830,3156-3159, PlayerSkills.cs:2333-2352,2405-2417,2518-2523; ZoneTrigger.cs:94-101 — charm ends on removal or expiry, monster death, Bard death, zone separation, or leaving the server. -->
+      <!-- Source: server-scripts/Monster.cs:2687-2706,2812-2828,3154-3157, PlayerSkills.cs:2329-2348,2401-2413,2514-2519; ZoneTrigger.cs:94-101 — charm ends on removal or expiry, monster death, Bard death, zone separation, or leaving the server. -->
       <p>
         Charm ends if its effect expires or is removed, or if the creature dies.<br
         />

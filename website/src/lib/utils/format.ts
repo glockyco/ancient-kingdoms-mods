@@ -294,7 +294,7 @@ export function formatGatheringRespawn(
   type: string,
   respawnTime: number,
 ): string {
-  // Source: server-scripts/GatherItem.cs:292-295,404-407 — Random.Range(100f, 3600f)
+  // Source: server-scripts/GatherItem.cs:306-309,418-421 — Random.Range(100f, 3600f)
   if (type === "gathering_spark" || type === "Radiant Spark") {
     return formatRange("1m40s", "1h");
   }

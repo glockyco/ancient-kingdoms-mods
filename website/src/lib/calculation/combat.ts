@@ -408,7 +408,7 @@ export function songCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/Buff.cs:56-237; Wisdom.cs:114-125; Combat.cs:1070-1089 — positive non-song effects add the selected attribute, with per-effect rounding.
+// Source: server-scripts/Buff.cs:56-151,225-245; Wisdom.cs:114-125; Combat.cs:1080-1088 — positive non-song effects add the selected attribute, with per-effect rounding.
 export function attributeBuff(
   baseValue: number,
   attribute: number,
@@ -433,13 +433,13 @@ export const BUFF_EFFECTS = {
 };
 export type BuffEffect = keyof typeof BUFF_EFFECTS;
 
-// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — your own Wisdom-scaled buffs add 180% to maximum Health and 13.5% to Armor Class, while Intelligence and mercenary-area buffs keep 200% and 15%.
+// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — your own Wisdom-scaled buffs add 160% to maximum Health, 12% to Armor Class and 13.5% to each resist, while Intelligence and mercenary-area buffs keep 200% and 15%.
 function buffCoefficient(effect: BuffEffect, wisdomDefense: boolean): number {
   switch (effect) {
     case "leadership":
       return 1;
     case "health":
-      return wisdomDefense ? 1.8 : 2;
+      return wisdomDefense ? 1.6 : 2;
     case "ward":
       return 2;
     case "shield":
@@ -447,6 +447,8 @@ function buffCoefficient(effect: BuffEffect, wisdomDefense: boolean): number {
     case "longHeal":
       return 0.3;
     case "armorClass":
+      return wisdomDefense ? 0.12 : 0.15;
+    case "resist":
       return wisdomDefense ? 0.135 : 0.15;
     default:
       return 0.15;
@@ -475,7 +477,7 @@ export function buffCalculation(
   effect: BuffEffect = "armorClass",
 ): Calculation {
   const shortHeal = effect === "shortHeal";
-  const wisdomDependent = effect === "armorClass" || effect === "health";
+  const wisdomDependent = ["armorClass", "resist", "health"].includes(effect);
   const resultLabel =
     effect === "shortHeal" || effect === "longHeal"
       ? "healing each second"
@@ -628,7 +630,7 @@ export function buffCalculation(
   };
 }
 
-// Source: server-scripts/Player.cs:3878-3919; Combat.cs:341-365; Skills.cs:947-956 — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
+// Source: server-scripts/Player.cs:3953-3994; Combat.cs:340-364; Skills.cs:956-965 — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
 export function attackInterval(castTime: number, delay: number, haste: number) {
   const effective = clamp(f32(haste), f32(-0.8), f32(0.8));
   const rawWait = divideF32(addF32(delay, -multiplyF32(delay, effective)), 25);

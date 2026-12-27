@@ -174,7 +174,7 @@
   </div>
 {/snippet}
 <ProfessionGuide name={data.profession.name}>
-  <!-- Source: server-scripts/Player.cs:6915-6967 — the first reading adds a unique book to the character, records it in the house library and awards its attributes. -->
+  <!-- Source: server-scripts/Player.cs:7001-7053 — the first reading adds a unique book to the character, records it in the house library and awards its attributes. -->
   <ProfessionHeader
     profession={data.profession}
     icon={BookOpen}

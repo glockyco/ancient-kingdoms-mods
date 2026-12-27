@@ -420,7 +420,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:56-197,225-245; BuffSkill.cs:289-306,558-621; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -455,6 +455,8 @@ export function effectScalings(
         factor = WISDOM_MAX_HEALTH_BUFF_FACTOR;
       else if (wisdomDefense && effect.key === "defense_bonus")
         factor = WISDOM_DEFENSE_BUFF_FACTOR;
+      else if (wisdomDefense && effect.key.endsWith("_resist_bonus"))
+        factor = WISDOM_RESIST_BUFF_FACTOR;
       else if (effect.key === "healing_per_second_bonus") {
         if (field.base_value < 0) {
           mode = "dot";
@@ -485,9 +487,10 @@ export function effectScalings(
     });
 }
 
-// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs add 1.8 maximum Health and 13.5% Armor Class per point, while Intelligence, Charisma, scroll, relic and mercenary buffs keep 2 and 15%.
-export const WISDOM_MAX_HEALTH_BUFF_FACTOR = 1.8;
-export const WISDOM_DEFENSE_BUFF_FACTOR = 0.135;
+// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Intelligence, Charisma, scroll, relic and mercenary buffs keep 2 and 15%.
+export const WISDOM_MAX_HEALTH_BUFF_FACTOR = 1.6;
+export const WISDOM_DEFENSE_BUFF_FACTOR = 0.12;
+export const WISDOM_RESIST_BUFF_FACTOR = 0.135;
 
 function usesWisdomForDefensiveBonuses(
   skill: SkillDetailView,
@@ -503,7 +506,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:56-267; BuffSkill.cs:289-306,553-616; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:56-197,225-245; BuffSkill.cs:289-306,558-621; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,

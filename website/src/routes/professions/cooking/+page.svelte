@@ -36,7 +36,7 @@
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Cooking at an oven</h2>
     <GuideColumns>
-      <!-- Source: server-scripts/Player.cs:16438-16440,16464-16480,16503-16506,15364-15391 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
+      <!-- Source: server-scripts/Player.cs:16293-16295,16319-16335,16358-16361,15211-15236 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
       <p>
         Leave room in your inventory for the finished dish. If it burns, you
         lose all the ingredients. Tier I dishes never burn. Tier II dishes stop

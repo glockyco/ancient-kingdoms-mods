@@ -5,7 +5,7 @@ import {
   type ReputationTier,
 } from "#lib/utils/reputation.ts";
 
-// Source: server-scripts/PlayerQuests.cs:773-776 — ordinary hand-ins credit the starting NPC's faction.
+// Source: server-scripts/PlayerQuests.cs:546-549 — ordinary hand-ins credit the starting NPC's faction.
 const questGivers = `FROM quests q
  JOIN npc_quest_memberships o ON o.quest_id=q.id AND o.role='offer'
  JOIN npcs giver ON giver.id=o.npc_id

@@ -139,7 +139,7 @@
                 </dd>
               </div>
             </dl>
-            <!-- Source: server-scripts/Player.cs:16132-16143,16156-16176,16438-16440,16464-16480 — ingredients are spent before brewing and baking rolls. -->
+            <!-- Source: server-scripts/Player.cs:15977-15988,16001-16021,16293-16295,16319-16335 — ingredients are spent before brewing and baking rolls. -->
             <p class="text-muted-foreground">
               Each failure uses a full set of ingredients. Both plans assume
               fixed skill and round up to whole tries.

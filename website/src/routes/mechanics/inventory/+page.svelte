@@ -244,11 +244,11 @@
           </kbd>) or the skillbar button.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:1086-1092 — backpack slots reject non-backpack items. -->Backpack
+          <!-- Source: server-scripts/PlayerInventory.cs:1123-1129 — backpack slots reject non-backpack items. -->Backpack
           slots accept backpacks only.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:1140-1154 and server-scripts/BackpackItem.cs:7,11-18 — only backpacks marked Unique are blocked when the same name is already equipped. -->
+          <!-- Source: server-scripts/PlayerInventory.cs:1177-1191 and server-scripts/BackpackItem.cs:7,11-18 — only backpacks marked Unique are blocked when the same name is already equipped. -->
           <span class="block">
             You can equip only one of each Unique backpack.
           </span>
@@ -257,16 +257,16 @@
           </span>
         </li>
         <li>
-          <!-- Source: server-scripts/UIBigBackpack.cs:324-336; server-scripts/PlayerInventory.cs:2952-2972,1307-1328 — clicking an equipped backpack moves it to the first empty base slot unless removal would lock occupied storage slots or all 24 base slots are full. -->
+          <!-- Source: server-scripts/UIBigBackpack.cs:324-336; server-scripts/PlayerInventory.cs:2989-3009,1344-1365 — clicking an equipped backpack moves it to the first empty base slot unless removal would lock occupied storage slots or all 24 base slots are full. -->
           To take a backpack off, click it in the Combined Backpack window. It moves
           to your main inventory, which needs a free slot.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:1125-1141 — removal or downgrade is blocked if items would be locked away. -->You
+          <!-- Source: server-scripts/PlayerInventory.cs:1162-1178 — removal or downgrade is blocked if items would be locked away. -->You
           cannot remove or replace a bag with a smaller one if stored items
           would lose their slots.
         </li>
-        <!-- Source: server-scripts/PlayerInventory.cs:1188-1198,1237-1243,1331-1337 — the bag drag handler blocks extended slots after the first; bank and house chest drags reject equipped bags. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:1225-1235,1274-1280,1368-1374 — the bag drag handler blocks extended slots after the first; bank and house chest drags reject equipped bags. -->
         <li>
           <span class="block">
             You cannot move an equipped bag directly to the bank or a house
@@ -394,8 +394,8 @@
     </header>
     <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Player.cs:421 — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:16254-16279 and 16289-16317 — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:464 — characters start with one bank tab unlocked. -->
+        <!-- Source: server-scripts/Player.cs:16099-16124 and 16134-16162 — bank gold withdraw and deposit commands. -->
         Your first tab is free. Buy additional tabs in order. Each character has separate
         tabs, but every character on the account can deposit and withdraw gold from
         the same vault.
@@ -406,11 +406,12 @@
         Stay alive, out of combat and within 2 yd of the selected banker to keep
         the bank open.
       </p>
-      <!-- Source: server-scripts/PlayerBank.cs:400-459 — Auto Stack moves carried stackable items only when the selected tab already contains that item, filling existing stacks before empty slots. -->
+      <!-- Source: server-scripts/PlayerBank.cs:UserCode_CmdAutoStack__Int32 and server-scripts/Inventory.cs:AutoStackFromInventory — Auto Stack visits every unlocked tab, starting with the selected one; it fills matching stacks first, then empty slots in tabs that hold the item. -->
       <p class="text-sm text-muted-foreground">
-        <strong class="text-foreground">Auto Stack</strong> deposits only items already
-        present in the selected tab. It fills matching stacks first, then uses empty
-        slots in that tab.
+        <strong class="text-foreground">Auto Stack</strong> deposits only items that
+        one of your unlocked tabs already holds. It fills matching stacks in every
+        tab first, then uses empty slots in the tabs that hold the item. It starts
+        with the selected tab.
       </p>
       <div class="js-only grid rounded-xl border bg-muted/20 sm:grid-cols-2">
         <div class="space-y-3 p-5">
@@ -495,7 +496,7 @@
       <p class="text-sm text-muted-foreground">
         <!-- Source: server-scripts/Housing.cs:36-52 — entering an unowned house area opens the house purchase flow. -->
         <!-- Source: server-scripts/ChestHouse.cs:OnInteractClient and UserCode_CmdOpenChestHouse__NetworkIdentity__String — only the owning account can open house chest UI. -->
-        <!-- Source: server-scripts/UIChest.cs:42-56; server-scripts/PlayerChest.cs:266-297,316-325 — chest type selects a shared section and fixed 70-slot range. -->
+        <!-- Source: server-scripts/UIChest.cs:42-56; server-scripts/PlayerChest.cs:230-261,280-289 — chest type selects a shared section and fixed 70-slot range. -->
         <span class="block">Your account can own a house.</span>
         <span class="block">
           A house claimed by another account cannot be purchased.
@@ -517,6 +518,17 @@
           Only the owning account can access its house chests.
         </span>
         <span class="block">Bank items remain character-specific.</span>
+      </p>
+      <!-- Source: server-scripts/PlayerChest.cs:UserCode_CmdAutoStack and server-scripts/Inventory.cs:AutoStackFromInventory — Auto Stack visits the opened chest, then the other chest types placed in the same house; Hardcore characters deposit only tradable items. -->
+      <p class="text-sm text-muted-foreground">
+        <span class="block">
+          <strong class="text-foreground">Auto Stack</strong> deposits items that
+          any chest in the same house already holds. It starts with the chest you
+          opened.
+        </span>
+        <span class="block">
+          Hardcore characters deposit only tradable items.
+        </span>
       </p>
 
       <div class="space-y-2 text-sm text-muted-foreground">
@@ -540,7 +552,7 @@
         <p>
           <span class="block">
             <!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
-            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:16004-16016 — move mode hides the structure, then repositions the same one without charging gold. -->
+            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15849-15861 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
@@ -557,7 +569,7 @@
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
-          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12957-12990 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
+          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12821-12854 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
           <span class="block">
             You can destroy an individual chest and get its full price back.
           </span>
@@ -702,20 +714,20 @@
     <div>
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:744-770 — preferred slot order yields base slots first, then unlocked backpack extension slots. -->New
+          <!-- Source: server-scripts/PlayerInventory.cs:781-807 — preferred slot order yields base slots first, then unlocked backpack extension slots. -->New
           items go into base inventory slots first, then unlocked backpack
           storage slots.
         </li>
         <li>
-          <!-- Source: server-scripts/ItemSlot.cs:23-27 and PlayerInventory.cs:2736-2750 — stack increases are clamped by target max stack. -->Matching
+          <!-- Source: server-scripts/ItemSlot.cs:23-27 and PlayerInventory.cs:2773-2787 — stack increases are clamped by target max stack. -->Matching
           stacks merge up to the target stack limit.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:1157-1162 and 1206-1219 — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. PlayerInventory.cs:1717-1729 — the server validates and splits the requested amount. -->Hold
+          <!-- Source: server-scripts/PlayerInventory.cs:1194-1199 and 1243-1256 — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. PlayerInventory.cs:UserCode_CmdInventorySplit__Int32__Int32__Int32__Int32 — the server validates and splits the requested amount. -->Hold
           Shift while you drag a stack onto an empty slot, then choose how many
           items to move.
         </li>
-        <!-- Source: server-scripts/PlayerInventory.cs:1237-1293,1331-1389,2658-2720 and server-scripts/PlayerBank.cs:60-79 — splitting supports carried slots and transfers to or from bank and house chest slots. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:1274-1330,1368-1426,2695-2757 and server-scripts/PlayerBank.cs:61-80 — splitting supports carried slots and transfers to or from bank and house chest slots. -->
         <li>
           <span class="block">
             Splitting also works between inventory and bank or house chest
@@ -726,7 +738,7 @@
           </span>
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:1221-1224 — non-split, non-merge inventory drag swaps slots. -->Dragging
+          <!-- Source: server-scripts/PlayerInventory.cs:1258-1261 — non-split, non-merge inventory drag swaps slots. -->Dragging
           an item between inventory slots swaps their contents unless you split
           or merge a stack.
         </li>
@@ -771,7 +783,7 @@
       </p>
       <Calculation calculation={merchantPrice(false)} />
       <Calculation calculation={merchantPrice(true)} />
-      <!-- Source: server-scripts/UINpcTrading.cs:252-259 and server-scripts/PlayerNpcTrading.cs:565-585 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
+      <!-- Source: server-scripts/UINpcTrading.cs:252-259 and server-scripts/PlayerNpcTrading.cs:564-578 — the sale dialog warns about attached augments; removal returns an augment when there is carried space. -->
       <p>
         <span class="block">Selling augmented gear triggers a warning.</span>
         <span class="block">
@@ -783,7 +795,7 @@
           </a> needs room in your inventory for the returned augment.
         </span>
       </p>
-      <!-- Source: server-scripts/PlayerNpcTrading.cs:18,483-505,683-714 — sales enter a 20-stack player buyback list for 600 seconds; any trading NPC can sell the full stack back for the recorded payout if it fits. -->
+      <!-- Source: server-scripts/PlayerNpcTrading.cs:18,483-505,674-705 — sales enter a 20-stack player buyback list for 600 seconds; any trading NPC can sell the full stack back for the recorded payout if it fits. -->
       <p>
         <span class="block">
           You can buy back up to 20 recently sold stacks for 10 minutes.
@@ -1027,7 +1039,7 @@
           <a href="#scroll-casting" class="reference-link"> scroll casting </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5110-5113 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
+      <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5185-5188 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
@@ -1078,7 +1090,7 @@
           </tbody>
         </table>
       </ScrollRegion>
-      <!-- Source: server-scripts/PlayerEquipment.cs:1595-1610,1629-1640 and server-scripts/EquipmentItem.cs:533-554,565-580 — set membership is by set name and durability must remain above zero. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:1595-1610,1629-1640 and server-scripts/EquipmentItem.cs:544-565,576-591 — set membership is by set name and durability must remain above zero. -->
       <p>
         <span class="block">The pieces must belong to the same named set.</span>
         <span class="block">
@@ -1086,7 +1098,7 @@
           bonuses.
         </span>
       </p>
-      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,578-593; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:566-580 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
+      <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces,606-621; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:577-600 — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
       <p>
         <span class="block">
           Mercenary armor sets grant only the three-piece attribute and
@@ -1139,9 +1151,9 @@
         a charge, starts its cooldown, and ends invisibility only when it works, so
         an interrupted scroll costs nothing. Scrolls with unlimited charges never
         run out.
-        <!-- Source: server-scripts/PlayerInventory.cs:617-622 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
+        <!-- Source: server-scripts/PlayerInventory.cs:654-659 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
       </p>
-      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3603-3661 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3678-3736 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
       <p>
         Moving, losing your target, starting a skill, changing or removing the
         casting item, stun, fear, death, trading, or cancelling the action
@@ -1206,7 +1218,7 @@
           in a dungeon breaks invisibility even though the potion fails.
         </GameBugNote>
       {/if}
-      <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__String__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->
+      <!-- Source: server-scripts/ScriptableItem.cs:ToolTip; PlayerNpcTrading.cs:UserCode_CmdSellItem__ItemSlot__Int32__Int32__Int64; PlayerTrading.cs:UserCode_CmdOfferItem__Int32__Int32; PlayerInventory.cs:OnDragAndClear_InventorySlot — No-Trade, Cannot sell and No-Destroy expose separate permissions. -->
       <p>
         <span class="block">
           No-Trade, Cannot sell, and No-Destroy are separate restrictions on

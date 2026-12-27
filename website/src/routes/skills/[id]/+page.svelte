@@ -645,7 +645,7 @@
           {/if}
         </dl>
         {#if losesVeteranPoints}
-          <!-- Source: server-scripts/PlayerSkills.cs:2537-2547,2605-2649,3267-3270,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
+          <!-- Source: server-scripts/PlayerSkills.cs:2533-2543,2601-2645,3276-3279,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
           <div class="mt-3">
             <GameBugNote id="veteran-points">
               Each rank you learn lowers your Veteran Level by {formatNumber(
@@ -739,7 +739,7 @@
           {/if}
         </dl>
         {#if shortensCast || timingModels.has("player_auto") || hasteCooldownCasters}
-          <!-- Source: server-scripts/Skills.cs:947-956,1164-1196; Player.cs:3882-3919 — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
+          <!-- Source: server-scripts/Skills.cs:956-965,1177-1209; Player.cs:3957-3994 — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
           <div class="mt-3 space-y-1 text-sm text-muted-foreground">
             {#if shortensCast && skill.cast_time}
               <!-- Source: server-scripts/Pet.cs:TryStartAttackIfInRange; server-scripts/BardMercenarySkills.cs:StartSongCast; Combat.cs:spellHaste — mercenary casts use the mercenary's own spell haste, bounded to −50%–50%. -->
@@ -1436,7 +1436,7 @@
             {/if}
             {#if skill.health_percent_per_second_bonus}
               <div>
-                <!-- Source: server-scripts/Skills.cs:1749-1768 — Reaper Form drains the caster's maximum Health each second. -->
+                <!-- Source: server-scripts/Skills.cs:1769-1788 — Reaper Form drains the caster's maximum Health each second. -->
                 <dt class="text-muted-foreground">
                   {healthTickName(skill, "health_percent_per_second_bonus")}
                 </dt>
@@ -1557,7 +1557,7 @@
             {/if}
             {#if skill.is_invisibility}
               <!-- Source: server-scripts/Entity.cs:388-404 — invisibility that ignores detection hides the target from every observer; ordinary invisibility yields to a monster that sees invisibility. -->
-              <!-- Source: server-scripts/Skills.cs:1035, server-scripts/UsableItem.cs:95 — casting a skill or using an item ends invisibility. -->
+              <!-- Source: server-scripts/Skills.cs:1044, server-scripts/UsableItem.cs:95 — casting a skill or using an item ends invisibility. -->
               <p class="text-purple-600 dark:text-purple-400">
                 <span class="block">
                   Grants invisibility{#if skill.ignores_see_invisibility}, even

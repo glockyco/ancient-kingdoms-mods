@@ -515,7 +515,7 @@ class _Normalizer:
             for row in self.inputs["crafting_stations"]
             if not row["is_cooking_oven"]
         ]
-        # Source: server-scripts/Player.cs:AtArrowBench — any Craft Station that is not a cooking oven, the placed one included.
+        # Source: server-scripts/Player.cs:AtCraftingBench — any Craft Station that is not a cooking oven, the placed one included.
         oven_keys = {
             row["definition_key"]
             for row in self.inputs["crafting_recipes"]
@@ -846,7 +846,7 @@ class _Normalizer:
                         and definition["weapon_category"] == "Bow"
                         and definition["weapon_required_ammo_id"]
                     ):
-                        # Source: server-scripts/PlayerQuests.cs:UserCode_CmdComplete__NetworkIdentity__Int32__Int32
+                        # Source: server-scripts/PlayerQuests.cs:TryCompleteQuest
                         self.output(
                             method,
                             definition["weapon_required_ammo_id"],
@@ -1113,7 +1113,7 @@ class _Normalizer:
                 )
                 self.output(method, special["blessed_rune"], None, rule="all_carried")
             if npc["roles"]["is_essence_trader"]:
-                # Source: server-scripts/PlayerNpcTrading.cs:UserCode_CmdTradeEssence__String__Int32__Int32
+                # Source: server-scripts/PlayerNpcTrading.cs:UserCode_CmdTradeEssence__ItemSlot__Int32__Int32
                 for definition in self.items.values():
                     if definition["primal_essence_value"] is None:
                         continue

@@ -109,7 +109,7 @@ export function valorQuarryLevels(playerLevel: number): [number, number] {
   return [playerLevel - 10, playerLevel + 5];
 }
 
-// Source: server-scripts/Player.cs:11236 — a named boss gives 150 Valor points and a named elite 75.
+// Source: server-scripts/Player.cs:11100 — a named boss gives 150 Valor points and a named elite 75.
 export function valorPoints(isBoss: boolean): number {
   return isBoss ? 150 : 75;
 }

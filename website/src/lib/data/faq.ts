@@ -336,7 +336,7 @@ export const FAQ: readonly FaqTopic[] = [
         terms: "mold craft armor blazebound draconium combine",
       },
       {
-        // Source: server-scripts/UICraftingStation.cs:Update; PlayerNpcTrading.cs:UserCode_CmdRemoveAugment__String__Int32__Int32__Boolean — attaching happens at a station, one augment per piece, and a merchant removes it for gold.
+        // Source: server-scripts/UICraftingStation.cs:Update; PlayerNpcTrading.cs:UserCode_CmdRemoveAugment__ItemSlot__Int32__Int32__Boolean — attaching happens at a station, one augment per piece, and a merchant removes it for gold.
         id: "augments",
         image: "item/amethyst_of_warding/icon",
         question: "How do augments work?",

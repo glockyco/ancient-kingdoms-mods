@@ -802,7 +802,7 @@
           skills, you get back only 1 of those 2 points.
         </GameBugNote>
         <p class="text-sm text-muted-foreground">
-          <!-- Source: server-scripts/Player.cs:13662-13697; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2605-2636 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
+          <!-- Source: server-scripts/Player.cs:13504-13539; server-scripts/Npc.cs:1853-1871; server-scripts/PlayerSkills.cs:2601-2632 — the paid veteran reset clears ranks and refunds one point per learned rank. -->
           {#if data.veteranMaster}
             <a href="/npcs/{data.veteranMaster.id}" class="reference-link">
               {data.veteranMaster.name}
@@ -1073,7 +1073,7 @@
                 </td>
                 <td class="p-2 text-right">100% more XP</td>
               </tr>
-              <!-- Source: server-scripts/Monster.cs:3460-3463,3497-3500; server-scripts/RegionalEvents.cs:188-195,376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% monster XP in the region and its dungeons after the other multipliers, rounded down. -->
+              <!-- Source: server-scripts/Monster.cs:3458-3461,3495-3498; server-scripts/RegionalEvents.cs:188-195,376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% monster XP in the region and its dungeons after the other multipliers, rounded down. -->
               <tr class="hover:bg-muted/30">
                 <td class="p-2">
                   <a
@@ -1094,11 +1094,11 @@
         <p class="text-sm text-muted-foreground">
           Multiple Double XP buffs do not stack. Forgotten Altar monsters give
           40% more XP after Double XP, rounded to the nearest whole XP.
-          <!-- Source: server-scripts/Monster.cs:3460-3463,3497-3500; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity multiplies the award after Double XP and the Forgotten Altar bonus, then floors it. -->
+          <!-- Source: server-scripts/Monster.cs:3458-3461,3495-3498; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity multiplies the award after Double XP and the Forgotten Altar bonus, then floors it. -->
           Prosperity comes last and rounds down.
         </p>
         <!-- Source: server-scripts/MadMageTower.cs:AwardKillExperience — Chambers kills use dungeon balancing times 3 and Double XP only. -->
-        <!-- Source: server-scripts/Monster.cs:3176-3181 — Chambers enemies skip the normal reward path with its Forgotten Altar and Prosperity multipliers. -->
+        <!-- Source: server-scripts/Monster.cs:3174-3179 — Chambers enemies skip the normal reward path with its Forgotten Altar and Prosperity multipliers. -->
         <!-- Source: server-scripts/MadMageTowerRules.cs:97-104; server-scripts/MadMageTower.cs:1151-1154 — completion experience is a fixed level-based award without Double XP. -->
         <p class="text-sm text-muted-foreground">
           Kills in the
@@ -1110,13 +1110,13 @@
           XP that Double XP does not change.
         </p>
         <!-- Source: server-scripts/Monster.cs:OnDeath — double XP applies to kills -->
-        <!-- Source: server-scripts/GatherItem.cs:659,845 — double XP applies to gathering -->
-        <!-- Source: server-scripts/Player.cs:16207-16220 — double XP applies to alchemy -->
-        <!-- Source: server-scripts/Player.cs:16215-16220 — double XP applies to scribing -->
+        <!-- Source: server-scripts/GatherItem.cs:673,859 — double XP applies to gathering -->
+        <!-- Source: server-scripts/Player.cs:16052-16065 — double XP applies to alchemy -->
+        <!-- Source: server-scripts/Player.cs:16060-16065 — double XP applies to scribing -->
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — double XP applies to crafting and cooking -->
-        <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String — Double XP applies to attaching augments. -->
-        <!-- Source: server-scripts/PlayerQuests.cs:723-724 — no double XP for quests -->
-        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15763-15766 — no double XP for zone discovery -->
+        <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient — Double XP applies to attaching augments. -->
+        <!-- Source: server-scripts/PlayerQuests.cs:496-497 — no double XP for quests -->
+        <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15608-15611 — no double XP for zone discovery -->
         <p class="text-sm text-muted-foreground">
           <span class="block">
             Double XP buffs double the XP you earn from kills, gathering,
@@ -1131,7 +1131,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold">Party XP</h3>
         <!-- Source: server-scripts/Experience.cs:CalculateExperienceShare -->
-        <!-- Source: server-scripts/Monster.cs:3435-3464 — party kill XP award loop -->
+        <!-- Source: server-scripts/Monster.cs:3433-3462 — party kill XP award loop -->
         <!-- Source: server-scripts/Party.cs:9 — Capacity = 5 -->
         <!-- Source: server-scripts/Party.cs:11 — BonusExperiencePerMember = 1.25f -->
         <!-- Source: server-scripts/Monster.cs:OnDeath, Experience.cs:CalculateExperienceShare — the kill passes 1.25f as bonusPercentagePerMember. -->
@@ -1171,7 +1171,7 @@
             </tbody>
           </table>
         </ScrollRegion>
-        <!-- Source: server-scripts/Monster.cs:3435-3464 — the award loop counts and pays party players in proximity, not their mercenaries. -->
+        <!-- Source: server-scripts/Monster.cs:3433-3462 — the award loop counts and pays party players in proximity, not their mercenaries. -->
         <p class="text-sm text-muted-foreground">
           Mercenaries take none of your kill XP and do not count toward party
           sharing.
@@ -1247,15 +1247,15 @@
     <Card.Header>
       <Card.Title>Gathering XP</Card.Title>
       <Card.Description>
-        <!-- Source: server-scripts/GatherItem.cs:649-664,837-849 — qualifying resources and successful catch rolls award XP, other objects do not. -->
+        <!-- Source: server-scripts/GatherItem.cs:663-678,851-863 — qualifying resources and successful catch rolls award XP, other objects do not. -->
         You earn XP each time you gather an herb, mineral, or radiant spark, or make
         a successful catch at a fishing spot. Resources that give only quest items
         give no XP.
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/GatherItem.cs:649-658 — gathering XP by tier for non-quest plants, minerals, and sparks. -->
-      <!-- Source: server-scripts/GatherItem.cs:837-849 — levelItem selects 15 / 150 / 750 / 4000 / 10000 XP. -->
+      <!-- Source: server-scripts/GatherItem.cs:663-672 — gathering XP by tier for non-quest plants, minerals, and sparks. -->
+      <!-- Source: server-scripts/GatherItem.cs:851-863 — levelItem selects 15 / 150 / 750 / 4000 / 10000 XP. -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1286,7 +1286,7 @@
           </tr>
         </tbody>
       </table>
-      <!-- Source: server-scripts/GatherItem.cs:659-661,845-847; server-scripts/RegionalEvents.cs:376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% gathering and fishing XP outdoors in its region, after Double XP, rounded down. -->
+      <!-- Source: server-scripts/GatherItem.cs:673-675,859-861; server-scripts/RegionalEvents.cs:376-388; server-scripts/RegionalEventProgress.cs:157-164 — Prosperity adds 15% gathering and fishing XP outdoors in its region, after Double XP, rounded down. -->
       <p class="mt-3 text-sm text-muted-foreground">
         After a regional event,
         <a href="/mechanics/regional-events#prosperity" class="reference-link">
@@ -1316,7 +1316,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16207-16214 — alchemy XP by recipe tier -->
+      <!-- Source: server-scripts/Player.cs:16052-16059 — alchemy XP by recipe tier -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1376,8 +1376,8 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16455-16461 — cooking XP by item quality (same table as crafting) -->
-      <!-- Source: server-scripts/Player.cs:16471-16506 — cooking branch awards XP on success only -->
+      <!-- Source: server-scripts/Player.cs:16310-16316 — cooking XP by item quality (same table as crafting) -->
+      <!-- Source: server-scripts/Player.cs:16326-16361 — cooking branch awards XP on success only -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1415,7 +1415,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:16455-16461 — crafting XP by item quality -->
+      <!-- Source: server-scripts/Player.cs:16310-16316 — crafting XP by item quality -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1452,7 +1452,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__String__String — augment quality 0–4 gives 15/150/750/3500/6000 XP; Double XP applies. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient — augment quality 0–4 gives 15/150/750/3500/6000 XP; Double XP applies. -->
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -1497,7 +1497,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content>
-      <!-- Source: server-scripts/PlayerQuests.cs:723-724 — rewardExperience added directly, no multipliers -->
+      <!-- Source: server-scripts/PlayerQuests.cs:496-497 — rewardExperience added directly, no multipliers -->
       <p class="text-sm text-muted-foreground">
         XP varies per quest and is shown on each quest's page. No bonus or
         penalty changes it.
@@ -1512,7 +1512,7 @@
       <Card.Description>
         Experience earned the first time you discover a zone.
       </Card.Description>
-      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15763-15766 — no multipliers apply to zone discovery XP -->
+      <!-- Source: server-scripts/ZoneTrigger.cs:192-194; Player.cs:15608-15611 — no multipliers apply to zone discovery XP -->
     </Card.Header>
     <Card.Content class="space-y-4">
       <!-- Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — discovery XP amounts -->

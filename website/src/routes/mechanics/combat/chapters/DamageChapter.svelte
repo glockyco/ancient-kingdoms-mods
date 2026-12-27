@@ -32,7 +32,7 @@
             starting damage
           </a>.
         </li>
-        <!-- Source: server-scripts/Combat.cs:784-787 — moving-player damage increases before the avoidance roll. -->
+        <!-- Source: server-scripts/Combat.cs:783-786 — moving-player damage increases before the avoidance roll. -->
         <li>
           Apply the <a class="reference-link" href="#combat-advantage">
             moving-player damage bonus
@@ -42,8 +42,8 @@
 
       <h4>Check whether the hit lands</h4>
       <ol start="3">
-        <!-- Source: server-scripts/Combat.cs:767-834 — positional and moving-player adjustments precede the block, miss or resist roll, which ends an avoided hit. -->
-        <!-- Source: server-scripts/Combat.cs:545-564,806 — a Rogue's active Evasion avoids an area or frontal hit before the roll. -->
+        <!-- Source: server-scripts/Combat.cs:766-834 — positional and moving-player adjustments precede the block, miss or resist roll, which ends an avoided hit. -->
+        <!-- Source: server-scripts/Combat.cs:544-563,806 — a Rogue's active Evasion avoids an area or frontal hit before the roll. -->
         <li>
           Roll to <a class="reference-link" href="#avoidance">
             block, miss or resist
@@ -123,7 +123,7 @@
 
       <h4>Resolve on-hit effects, shields and {statName("health")}</h4>
       <ol start="12">
-        <!-- Source: server-scripts/Combat.cs:1038-1072 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
+        <!-- Source: server-scripts/Combat.cs:1038-1074 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
         <li>
           A non-spell melee hit on a target affected by
           <a class="reference-link" href="/skills/root">Root</a> heals the
@@ -401,9 +401,9 @@
       auto attacks, gain from-behind advantage when attacker and target face the
       same direction. Hits on a moving player also gain an advantage.
     </p>
-    <!-- Source: server-scripts/Combat.cs:767-788,907-912 — targeted damage and projectile skills gain advantage when both look directions match; resist chance is multiplied by 0.8, and damage gains 10% rounded up plus 1. -->
+    <!-- Source: server-scripts/Combat.cs:766-787,907-912 — targeted damage and projectile skills gain advantage when both look directions match; resist chance is multiplied by 0.8, and damage gains 10% rounded up plus 1. -->
     <Formula calculation={advantageCalculation} />
-    <!-- Source: server-scripts/Combat.cs:788-792 — against a moving player, stunChance gains Clamp(0.1 − 0.01 × level difference, 0.01, 0.1), capped at 1, and stunTime is at least 0.5 seconds. -->
+    <!-- Source: server-scripts/Combat.cs:787-791 — against a moving player, stunChance gains Clamp(0.1 − 0.01 × level difference, 0.01, 0.1), capped at 1, and stunTime is at least 0.5 seconds. -->
     <p>
       While you move, physical hits from attackers above level 5 add 10% to
       their stun chance, minus 1% for each level you are above the attacker, but

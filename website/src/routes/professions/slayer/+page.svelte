@@ -67,8 +67,8 @@
   );
 
   // Source: server-scripts/EventAltar.cs:205-217; server-scripts/DefaultEvent.cs:200-213 — altar activation starts the event that spawns each wave.
-  // Source: server-scripts/Monster.cs:854-865,2421-2441 — summonable monsters start hidden and wait for readiness.
-  // Source: server-scripts/Monster.cs:3222-3231 — a slain monster can spawn its configured placeholder.
+  // Source: server-scripts/Monster.cs:852-863,2419-2439 — summonable monsters start hidden and wait for readiness.
+  // Source: server-scripts/Monster.cs:3220-3229 — a slain monster can spawn its configured placeholder.
   function requirementText(target: SlayerTarget): string {
     if (target.spawn_type === "altar") {
       const wave =
@@ -356,7 +356,7 @@
   <section id="how-it-works" class="space-y-4">
     <h2 class="text-xl font-semibold">Kill credit</h2>
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity -->
-    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16574-16581; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
+    <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16429-16436; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
     <!-- Source: server-scripts/Monster.cs:OnDeath -->
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String -->
     <p class="max-w-3xl text-pretty leading-relaxed">

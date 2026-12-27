@@ -127,7 +127,7 @@ function additiveLead(value: number, negative = false): string {
     ? `${sign}${number(value)}`
     : `${sign}${percent(value, { decimals: 2, preserveNonzero: true })} of`;
 }
-// Source: server-scripts/BuffSkill.cs:ScaleWithCharisma,289-306,553-616; Wisdom.cs:114-126 — song power multiplies a song's values by its share of the Charisma bonus, other buffs add a share of the attribute, and short heal-over-time buffs add a share of the heal.
+// Source: server-scripts/BuffSkill.cs:ScaleWithCharisma,289-306,558-621; Wisdom.cs:114-126 — song power multiplies a song's values by its share of the Charisma bonus, other buffs add a share of the attribute, and short heal-over-time buffs add a share of the heal.
 /** How an attribute source changes one listed value, as a note lead, or null when it does not. */
 function scalingLead(
   scaling: EffectScaling,
@@ -290,7 +290,7 @@ function cadenceNote(mercenary: boolean): string {
   return `${songPower} CHA, then ${melody[0]}, ${melody[1]} or ${melody[2]} more with 4, 5 or 6+ songs`;
 }
 
-// Source: server-scripts/BuffSkill.cs:ScaleWithCharisma,ScaleHealingPerSecondBonus; Buff.cs:56-293; BardSongSkill.cs:50; BardCharmSongSkill.cs:GetCharmedDamageMultiplier — song power scales a song's values, but not speed, attributes or an additive Charisma damage over time.
+// Source: server-scripts/BuffSkill.cs:ScaleWithCharisma,ScaleHealingPerSecondBonus; Buff.cs:56-245; BardSongSkill.cs:50; BardCharmSongSkill.cs:GetCharmedDamageMultiplier — song power scales a song's values, but not speed, attributes or an additive Charisma damage over time.
 /**
  * Move a song's notes onto its "Bard song" fragment when every value it shows
  * carries the same song power note.
