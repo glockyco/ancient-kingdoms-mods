@@ -1593,6 +1593,10 @@
       "sha256": "b59eb0a67817617b3b3c3ce1228cb106757fe5057a2c600386618cda2797510e",
       "span": 268
     },
+    "Experience.cs:116-144": {
+      "sha256": "6db235576f3d2152be8c46b1f023c787ad2838caeae00a39ddeab18521720447",
+      "span": 29
+    },
     "Experience.cs:26-36": {
       "sha256": "46f4a08d530647b7645b3f328be7d6b90718fb93de8e3287321478d3e7d15491",
       "span": 11
@@ -3428,6 +3432,38 @@
     "PackItem.cs:Use": {
       "sha256": "dd9f8880a5a3bb729f54c8563f806f721088696370ecae3b3534e037c45ee0ff",
       "span": 15
+    },
+    "PaladinAuraSkill.cs:Empowered": {
+      "sha256": "10a149da47ff9fbd21e86858c95a543217df374f83273ec0e95125ed87e7eee8",
+      "span": 8
+    },
+    "PaladinAuraSkill.cs:HealingBonus": {
+      "sha256": "34ea2a7254e92763a3e8530e575f1ba2e441d6f3d83509718c4b626b7462aacf",
+      "span": 16
+    },
+    "PaladinAuraSkill.cs:Power": {
+      "sha256": "d5116afaeabaf8ad8611a003d48fb4c8f709a348825b002ce512fec22d4357b7",
+      "span": 11
+    },
+    "PaladinBeaconSkill.cs:healingPercent": {
+      "sha256": "ec61347c5572c9eaba2c1dd907c4351d5de4a825996c1c6e8cd143309a7e7273",
+      "span": 1
+    },
+    "PaladinDevotionSkill.cs:bonus": {
+      "sha256": "45ff7994f2de9897d2a36516bd88e0df95c782fefaddfa15514ecbe12ee0202a",
+      "span": 1
+    },
+    "PaladinGuardianSkill.cs:reduction": {
+      "sha256": "d55dd81157ff0b230f065c1e21b620837bb132494a811d6846e387154d4d8e95",
+      "span": 1
+    },
+    "PaladinSacrificeSkill.cs:share": {
+      "sha256": "a8f02418a7dddc20f04364cc03e3d582a78b9510c4af1f605d171dcbfb08c645",
+      "span": 1
+    },
+    "PaladinStrikeSkill.cs:bonusVsUndead": {
+      "sha256": "aad07cfcb1db7d3fb4ac4a012308e1b7c0b7b6d331588115abeb2a2ea5f47392",
+      "span": 1
     },
     "Party.cs:11": {
       "sha256": "022c89cbb619a69dd0e59622e0da555362678951cdd73369a73a79329cb34eef",
@@ -5565,6 +5601,10 @@
       "sha256": "d2542dd1b1360ac139b4b3074f48b71fa63007ebda2bd31dcc54b53e60c12549",
       "span": 59
     },
+    "PlayerSkills.cs:ConvictionCost": {
+      "sha256": "e89b88d7c406207f0fdc96f493a0de34db986f762475f953f428bd10f86f25a4",
+      "span": 24
+    },
     "PlayerSkills.cs:FinishCast": {
       "sha256": "f74feb58d677f340d85c621383fd8a6e4c1d0ab1250fc1c3677773faf9fc555c",
       "span": 41
@@ -6008,6 +6048,10 @@
     "ScriptableQuest.cs:factionsRequirements": {
       "sha256": "c65796fc7331ddabfbc3a5584afe697085b93f52fdfd1b2c5985366454fb3d68",
       "span": 1
+    },
+    "ScriptableQuest.cs:getRewardByClass": {
+      "sha256": "5d46069acf46e765e8d8ed4954e1787c9d161c15fbc0efc340b1f5ee5cfcbfc5",
+      "span": 48
     },
     "ScriptableSkill.cs:105-149": {
       "sha256": "3e3d45d21d4efa7877ad4219878552442939fbe04332a10c16aefae766264276",
@@ -7580,6 +7624,10 @@
     "Utils.cs:GetSuccessProbMining": {
       "sha256": "7c7508c14702deb5160080fc59e75f61f5711e3a36787c572167080ba97e7ba6",
       "span": 12
+    },
+    "Utils.cs:RaceAllowsPaladin": {
+      "sha256": "a7565918a02e6e7b0cc2ab3a58fe544311fba58b985ff6a656d7c912fec856e8",
+      "span": 4
     },
     "Utils.cs:defensiveEquipment": {
       "sha256": "4e9e90c231ce7a3c7a71c97766f02e3e2436a34b62e600a07ed9944803f34b15",

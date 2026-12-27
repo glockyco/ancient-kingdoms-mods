@@ -993,6 +993,21 @@ class SkillData(BaseModel):
     healing_percent: SkillBonus | None = None
     healing_percent_per_intelligence: float = Field(default=0.0, ge=0.0)
 
+    # Paladin skill classes. The aura kind is None for every other skill.
+    conviction_cost: int = Field(default=0, ge=0)
+    paladin_aura_kind: (
+        Literal["Devotion", "Retribution", "Sanctuary", "Mercy"] | None
+    ) = None
+    paladin_aura_strength: SkillBonus | None = None
+    paladin_aura_percent_per_wisdom: float = 0.0
+    paladin_aura_empower_duration: float = 0.0
+    paladin_undead_damage_bonus: float = 0.0
+    paladin_beacon_healing_percent: SkillBonus | None = None
+    paladin_guardian_reduction: SkillBonus | None = None
+    paladin_guardian_intercepts: bool = False
+    paladin_sacrifice_share: SkillBonus | None = None
+    paladin_devotion_bonus: SkillBonus | None = None
+
     # TargetBuffSkill-specific
     can_buff_self: bool = False
     can_buff_others: bool = False

@@ -7,6 +7,7 @@ creator, which enables or disables one class button per race.
 
 - Source: server-scripts/UICharacterEditor.cs:CacheCharacterCreationControls — the race and class button order
 - Source: server-scripts/UICharacterEditor.cs:CanChooseClass — a switch on the class button index
+- Source: server-scripts/Utils.cs:RaceAllowsPaladin — the race list that the Paladin case of CanChooseClass asks
 - Source: server-scripts/UICharacterEditor.cs:SelectRace — applies CanChooseClass to every class button
 
 The class and race lists come from the creator's button tables rather than from
@@ -39,6 +40,8 @@ _MEMBER = re.compile(r"^\t(?:public|private|protected|internal)\s")
 _INDEX_LABEL = re.compile(r"^case (\d+):$")
 _RACE_LABEL = re.compile(r'^case "([^"]+)":$')
 _RACE_COMPARE = re.compile(r'^return race (==|!=) "([^"]+)";$')
+# A case that asks a helper in `Utils`, which looks the race up in a list.
+_RACE_HELPER = re.compile(r"^return Utils\.(\w+)\(race\);$")
 _RACE_EQUALS = re.compile(r'race == "([^"]+)"')
 _RESULT_FROM_RACES = re.compile(
     r'^bool result = \(\((race == "[^"]+"(?: \|\| race == "[^"]+")*)\) \? true : false\);$'
@@ -52,7 +55,7 @@ Rule = Callable[[str], bool]
 # Classes the game defines but the character creator offers to no race. The site
 # hides these classes and their skills and publishes their items with a note
 # that the class is not playable yet. `classes check-races` verifies the list.
-UNOFFERED_CLASS_IDS = frozenset({"paladin"})
+UNOFFERED_CLASS_IDS: frozenset[str] = frozenset()
 
 
 class PairingUnreadableError(RuntimeError):
@@ -86,8 +89,25 @@ def _member_body(lines: list[str], start: int) -> list[str]:
     return lines[start:end]
 
 
-def _case_rule(index: str, statements: list[str]) -> Rule:
+def _helper_races(name: str, utils: str) -> set[str]:
+    """The races that the `Utils` helper `name` accepts, from its race list."""
+    body = re.search(
+        rf"static bool {name}\(string \w+\)\s*\{{\s*return (\w+)\.Contains\(\w+\);\s*\}}",
+        utils,
+    )
+    races = body and re.search(
+        rf"\b{body.group(1)} = new List<string>(?:\(\d*\))? \{{([^}}]*)\}};", utils
+    )
+    if not races:
+        raise PairingUnreadableError(f"Utils.{name} does not look a race up in a list.")
+    return set(re.findall(r'"([^"]+)"', races.group(1)))
+
+
+def _case_rule(index: str, statements: list[str], utils: str) -> Rule:
     """The race predicate one `CanChooseClass` case returns."""
+    if len(statements) == 1 and (match := _RACE_HELPER.match(statements[0])):
+        accepted = _helper_races(match.group(1), utils)
+        return lambda race: race in accepted
     if statements == ["return true;"]:
         return lambda _race: True
     if statements == ["return false;"]:
@@ -135,7 +155,7 @@ def _case_rule(index: str, statements: list[str]) -> Rule:
     return lambda race: (race in matching) != inverted
 
 
-def _class_rules(lines: list[str]) -> tuple[dict[int, Rule], Rule]:
+def _class_rules(lines: list[str], utils: str) -> tuple[dict[int, Rule], Rule]:
     """The rule of each class index in `CanChooseClass`, and its default."""
     start = next(
         (index for index, line in enumerate(lines) if _RULE_SIGNATURE in line), None
@@ -152,7 +172,7 @@ def _class_rules(lines: list[str]) -> tuple[dict[int, Rule], Rule]:
         nonlocal default
         if not labels:
             return
-        rule = _case_rule("/".join(labels), statements)
+        rule = _case_rule("/".join(labels), statements, utils)
         for label in labels:
             if label == "default":
                 default = rule
@@ -184,8 +204,10 @@ def _class_rules(lines: list[str]) -> tuple[dict[int, Rule], Rule]:
     return rules, default
 
 
-def read_pairing(source: str) -> Pairing:
+def read_pairing(source: str, utils: str = "") -> Pairing:
     """Read the class and race pairing from `UICharacterEditor` source text.
+
+    `utils` is the source of `Utils`, which holds the race lists some cases ask.
 
     `SelectRace` enables each class button whose index `CanChooseClass` accepts for
     the selected race. The button tables give the class and race names.
@@ -202,7 +224,7 @@ def read_pairing(source: str) -> Pairing:
     if not classes or not races:
         raise PairingUnreadableError("The class or race table is empty.")
 
-    rules, default = _class_rules(lines)
+    rules, default = _class_rules(lines, utils)
     unknown = sorted(index for index in rules if index >= len(classes))
     if unknown:
         raise PairingUnreadableError(
@@ -235,7 +257,11 @@ def read_pairing_from(snapshot_root: Path) -> Pairing:
     path = snapshot_root / "UICharacterEditor.cs"
     if not path.is_file():
         raise PairingUnreadableError(f"{path} does not exist.")
-    return read_pairing(path.read_text(encoding="utf-8"))
+    utils = snapshot_root / "Utils.cs"
+    return read_pairing(
+        path.read_text(encoding="utf-8"),
+        utils.read_text(encoding="utf-8") if utils.is_file() else "",
+    )
 
 
 def compare(published: dict[str, list[str]], pairing: Pairing) -> list[str]:

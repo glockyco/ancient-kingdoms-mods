@@ -19,11 +19,13 @@
       "Druid": "Rusty Staff",
       "Necromancer": "Rusty Staff",
       "Cleric": "Rusty Hammer",
-      "Rogue": "Rusty Dagger"
+      "Rogue": "Rusty Dagger",
+      "Paladin": "Rusty Sword"
     },
     "classExtras": {
       "Warrior": [{ "name": "Rusty Shield", "slot": 13, "amount": 1 }],
-      "Bard": [{ "name": "Wooden Flute", "slot": 13, "amount": 1 }]
+      "Bard": [{ "name": "Wooden Flute", "slot": 13, "amount": 1 }],
+      "Paladin": [{ "name": "Rusty Shield", "slot": 13, "amount": 1 }]
     }
   },
   "blessing": {

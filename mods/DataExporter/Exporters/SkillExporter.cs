@@ -136,6 +136,7 @@ public class SkillExporter : BaseExporter
             PopulateSummonSkillFields(skill, skillData);
             PopulateBardSkillFields(skill, skillData);
             PopulateNecromancerSkillFields(skill, skillData);
+            PopulatePaladinSkillFields(skill, skillData);
 
             VisualAssets?.ExportSprite(
                 "skill",
@@ -529,6 +530,59 @@ public class SkillExporter : BaseExporter
         skillData.is_necromancer_pet_buff = skill.TryCast<Il2Cpp.NecromancerPetBuffSkill>() != null;
         skillData.is_necromancer_reaper_form = skill.TryCast<Il2Cpp.NecromancerReaperFormSkill>() != null;
     }
+
+    // Source: server-scripts/PaladinAuraSkill.cs:Power; PaladinStrikeSkill.cs:bonusVsUndead; PaladinBeaconSkill.cs:healingPercent; PaladinGuardianSkill.cs:reduction; PaladinSacrificeSkill.cs:share; PaladinDevotionSkill.cs:bonus; PlayerSkills.cs:ConvictionCost
+    private void PopulatePaladinSkillFields(Il2Cpp.ScriptableSkill skill, SkillData skillData)
+    {
+        // Source: server-scripts/PaladinAuraSkill.cs:Empowered — only a player's aura can be strengthened, so a mercenary's skills spend no Conviction.
+        skillData.conviction_cost = skill.isMercenarySkill ? 0 : Il2Cpp.PlayerSkills.ConvictionCost(skill);
+
+        var aura = skill.TryCast<Il2Cpp.PaladinAuraSkill>();
+        if (aura != null)
+        {
+            skillData.is_aura = true;
+            skillData.paladin_aura_kind = aura.kind.ToString();
+            skillData.paladin_aura_strength = new LinearStatBonusFloat
+            {
+                base_value = aura.strength.baseValue,
+                bonus_per_level = aura.strength.bonusPerLevel,
+            };
+            skillData.paladin_aura_percent_per_wisdom = aura.percentBonusPerWisdom;
+            skillData.paladin_aura_empower_duration = aura.empowerDuration;
+            // Source: server-scripts/PaladinAuraSkill.cs:HealingBonus — the game finds the Mercy aura by this name, so one under another name heals nobody more.
+            if (aura.kind == Il2Cpp.PaladinAuraKind.Mercy && aura.nameSkill != "Aura of Mercy")
+                Logger.Warning($"Mercy aura '{skill.name}' has the name '{aura.nameSkill}', which the game's healing bonus ignores.");
+        }
+
+        var strike = skill.TryCast<Il2Cpp.PaladinStrikeSkill>();
+        if (strike != null)
+            skillData.paladin_undead_damage_bonus = strike.bonusVsUndead;
+
+        var beacon = skill.TryCast<Il2Cpp.PaladinBeaconSkill>();
+        if (beacon != null)
+            skillData.paladin_beacon_healing_percent = Linear(beacon.healingPercent);
+
+        var guardian = skill.TryCast<Il2Cpp.PaladinGuardianSkill>();
+        if (guardian != null)
+        {
+            skillData.paladin_guardian_reduction = Linear(guardian.reduction);
+            skillData.paladin_guardian_intercepts = guardian.intercept;
+        }
+
+        var sacrifice = skill.TryCast<Il2Cpp.PaladinSacrificeSkill>();
+        if (sacrifice != null)
+            skillData.paladin_sacrifice_share = Linear(sacrifice.share);
+
+        var devotion = skill.TryCast<Il2Cpp.PaladinDevotionSkill>();
+        if (devotion != null)
+            skillData.paladin_devotion_bonus = Linear(devotion.bonus);
+    }
+
+    private static LinearStatBonus Linear(Il2Cpp.LinearInt value) => new()
+    {
+        base_value = value.baseValue,
+        bonus_per_level = value.bonusPerLevel,
+    };
 
     private Dictionary<string, List<string>> BuildSkillToClassesMapping(
         out Dictionary<string, Dictionary<string, int>> skillToClassPositions)

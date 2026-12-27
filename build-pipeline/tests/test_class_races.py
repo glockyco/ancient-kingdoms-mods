@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from compendium import class_races
 from compendium.class_races import (
     PairingUnreadableError,
     compare,
@@ -14,6 +15,13 @@ from compendium.class_races import (
     read_pairing,
 )
 from compendium.commands import class_races as class_races_command
+
+
+@pytest.fixture(autouse=True)
+def hidden_paladin(monkeypatch: pytest.MonkeyPatch):
+    """The synthetic creator below hides its Paladin."""
+    monkeypatch.setattr(class_races, "UNOFFERED_CLASS_IDS", frozenset({"paladin"}))
+
 
 CLASS_NAMES = ("Warrior", "Ranger", "Cleric", "Druid", "Paladin")
 RACE_NAMES = ("Human", "Dwarf", "Dark Elf")
@@ -122,6 +130,22 @@ def test_a_conditional_result_names_the_races_it_compares():
     assert pairing.races_by_class["Druid"] == ["dwarf", "human"]
     # Indexes without a case fall through to the refusing default.
     assert pairing.races_by_class["Warrior"] == []
+
+
+def test_a_case_that_asks_a_helper_reads_its_race_list():
+    utils = (
+        "\tprivate static readonly List<string> paladinRaces = "
+        'new List<string> { "Human", "Dark Elf" };\n\n'
+        "\tpublic static bool RaceAllowsPaladin(string raceName)\n\t{\n"
+        "\t\treturn paladinRaces.Contains(raceName);\n\t}\n"
+    )
+    source = creator({4: ("\t\t\treturn Utils.RaceAllowsPaladin(race);",)})
+    assert read_pairing(source, utils).races_by_class["Paladin"] == [
+        "dark_elf",
+        "human",
+    ]
+    with pytest.raises(PairingUnreadableError, match="RaceAllowsPaladin"):
+        read_pairing(source)
 
 
 def test_the_reader_inverts_the_table_across_races():

@@ -81,6 +81,7 @@ public sealed class EquipmentSlotExporter : BaseExporter
             ("ranger", ui.rangerMercenary),
             ("bard", ui.bardMercenary),
             ("necromancer", ui.necromancerMercenary),
+            ("paladin", ui.paladinMercenary),
         };
     }
 

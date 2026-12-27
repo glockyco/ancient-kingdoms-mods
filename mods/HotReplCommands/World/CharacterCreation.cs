@@ -56,7 +56,7 @@ namespace HotReplCommands.World
         public string[] ClassesOfferedForRace { get; private set; } = Array.Empty<string>();
 
         private static readonly string[] Classes =
-            { "Warrior", "Ranger", "Cleric", "Rogue", "Wizard", "Druid", "Bard", "Necromancer" };
+            { "Warrior", "Ranger", "Cleric", "Rogue", "Wizard", "Druid", "Bard", "Necromancer", "Paladin" };
 
         /// <summary>
         /// Drives the creator to produce one character. Yields until the creator finishes or the
