@@ -145,7 +145,7 @@
       { id: "how-it-works", label: "Casting" },
       { id: "calculator", label: "Calculator" },
       { id: "craftable-scrolls", label: "Recipes" },
-      { id: "other", label: "Other scrolls" },
+      { id: "other", label: "Other Scrolls" },
       { id: "repairs", label: "Repairs" },
       { id: "scribing-tables", label: "Tables" },
     ]}
@@ -154,7 +154,7 @@
     mastery rises. Others stay at rank 1.
   </ProfessionHeader>
   <section class="space-y-4" id="how-it-works">
-    <h2 class="text-xl font-semibold text-foreground">Scribing and casting</h2>
+    <h2 class="text-xl font-semibold text-foreground">Scribing and Casting</h2>
     <GuideColumns>
       <!-- Source: server-scripts/Player.cs:16001-16021,16060-16065; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
       <p>
@@ -177,8 +177,8 @@
     </GuideColumns>
   </section>
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Scroll Mastery calculator</h2>
-    <ProfessionCalculator title="Spell rank" reset={() => (skillLevel = 0)}>
+    <h2 class="text-xl font-semibold">Scroll Mastery Calculator</h2>
+    <ProfessionCalculator title="Spell Rank" reset={() => (skillLevel = 0)}>
       {#snippet controls()}
         <SkillControl
           label="Scroll Mastery"
@@ -192,7 +192,7 @@
         </p>
       {/snippet}
       <CalculatorResults
-        label="Scaling spell rank"
+        label="Scaling Spell Rank"
         value={selectedScrollRank + " / 20"}
         secondaryLabel="Mastery gain chance"
         secondaryValue={Number(getMasteryGainChance().toFixed(2)) + "%"}
@@ -222,12 +222,12 @@
   <section id="craftable-scrolls" class="space-y-4">
     <div>
       <h2 class="flex items-center gap-2 text-xl font-semibold">
-        Craftable scrolls ({formatNumber(data.recipes.length)})
+        Craftable Scrolls ({formatNumber(data.recipes.length)})
       </h2>
     </div>
 
     <div class="overflow-hidden rounded-lg border">
-      <ProfessionTable label="Scroll recipes">
+      <ProfessionTable label="Scroll Recipes">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -332,7 +332,7 @@
                   <td class="p-4" colspan="4">
                     {@render providers(recipe)}
                     <div class="mb-2 text-muted-foreground">
-                      Ingredient sources
+                      Ingredient Sources
                     </div>
                     <div
                       class="overflow-x-auto rounded-md border bg-background p-3"
@@ -355,7 +355,7 @@
 
   <details id="other" class="border-t">
     <summary class="cursor-pointer py-4 text-lg font-semibold">
-      Scrolls without recipes ({data.other.length})
+      Scrolls Without Recipes ({data.other.length})
     </summary>
     <ul class="divide-y">
       {#each data.other as scroll (scroll.item_id)}<li
@@ -373,7 +373,7 @@
   </details>
   <details id="repairs" class="border-t">
     <summary class="cursor-pointer py-4 text-lg font-semibold">
-      Repair kits and hammers ({data.repairs.length})
+      Repair Kits and Hammers ({data.repairs.length})
     </summary>
     <p class="text-sm text-muted-foreground">
       Repairing equipment does not grant Scroll Mastery.
@@ -389,10 +389,10 @@
   {#if data.locations.length > 0}
     <section id="scribing-tables" class="space-y-4">
       <h2 class="flex items-center gap-2 text-xl font-semibold">
-        Scribing tables ({formatNumber(data.locations.length)})
+        Scribing Tables ({formatNumber(data.locations.length)})
       </h2>
       <StationLocations
-        label="Scribing tables"
+        label="Scribing Tables"
         locations={data.locations}
         entityType="scribing_table"
       />

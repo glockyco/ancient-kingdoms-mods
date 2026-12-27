@@ -31,7 +31,7 @@
     {#if group.length}
       <section class="mt-8 space-y-3">
         <h2 class="text-xl font-semibold">
-          {kind === "unknown" ? "Source unknown" : "Possible chest rewards"} ({group.length})
+          {kind === "unknown" ? "Source Unknown" : "Possible Chest Rewards"} ({group.length})
         </h2>
         {#if kind === "contents"}
           <p class="text-sm text-muted-foreground">

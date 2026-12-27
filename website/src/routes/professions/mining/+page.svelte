@@ -46,13 +46,13 @@
   const ROMAN = ["I", "II", "III", "IV", "V"];
 
   const sections = [
-    { id: "how-it-works", label: "How to mine" },
+    { id: "how-it-works", label: "How to Mine" },
     { id: "pickaxes", label: "Pickaxes" },
     { id: "calculator", label: "Calculator" },
     { id: "ores", label: "Ores" },
-    { id: "where", label: "Where to mine" },
-    { id: "gems", label: "Bonus gems" },
-    { id: "uses", label: "Ore uses" },
+    { id: "where", label: "Where to Mine" },
+    { id: "gems", label: "Bonus Gems" },
+    { id: "uses", label: "Ore Uses" },
   ];
 
   const selectedPickaxe = $derived(data.pickaxes[pickaxeIndex]);
@@ -131,11 +131,11 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How to mine</h2>
+    <h2 class="text-xl font-semibold">How to Mine</h2>
     <GuideColumns ordered>
       <!-- Source: server-scripts/Player.cs:TryGetSelectedPickaxe — the gather needs a
            Pickaxe-category weapon that is not broken. -->
-      <GatheringStep title="Carry a pickaxe">
+      <GatheringStep title="Carry a Pickaxe">
         <p>
           Use a working <a href="#pickaxes" class="reference-link">pickaxe</a>.
           Higher quality improves your odds until you reach 100%.
@@ -150,13 +150,13 @@
            refuses the attempt outright.
            Source: server-scripts/PlayerInventory.cs:DecreaseDurabilityPickaxe — one
            durability is spent before the success roll, so a failure still costs it. -->
-      <GatheringStep title="Click a node">
+      <GatheringStep title="Click a Node">
         <p>
           If your chance is less than {MINING_SUCCESS_FLOOR * 100}%, you cannot
           mine the node. Each attempt costs 1 durability, even if it fails.
         </p>
       </GatheringStep>
-      <GatheringStep title="Collect the ore">
+      <GatheringStep title="Collect the Ore">
         <!-- Source: server-scripts/GatherItem.cs:422-444,483-494,586-593 — success depletes the node and can give ore and a separate random drop. -->
         <p>
           You can try again if you fail. Only a successful attempt depletes the
@@ -196,7 +196,7 @@
         ).toFixed(0)}% at full skill.
       {/if}
     </p>
-    <ProfessionTable label="Pickaxe sources" class="rounded-lg border">
+    <ProfessionTable label="Pickaxe Sources" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-muted/50 text-left text-sm">
@@ -266,14 +266,14 @@
     </p>
 
     <ProfessionCalculator
-      title="Mining setup"
+      title="Mining Setup"
       reset={() => {
         skillLevel = 0;
         pickaxeIndex = 0;
       }}
     >
       {#snippet controls()}
-        <SkillControl id="skill" label="Mining skill" bind:value={skillLevel} />
+        <SkillControl id="skill" label="Mining Skill" bind:value={skillLevel} />
         <label class="js-only block space-y-2 text-sm">
           Pickaxe
           <select
@@ -313,7 +313,7 @@
         />
       {/snippet}
       <CalculatorResults
-        label="Mineable ores"
+        label="Mineable Ores"
         value={mineableTiers.length + " / " + data.ores.length}
         secondaryLabel="Still grant skill"
         secondaryValue={formatNumber(payingTiers.length)}
@@ -338,14 +338,14 @@
 
   <section id="ores" class="space-y-4">
     <h2 class="text-xl font-semibold">Ores</h2>
-    <ProfessionTable label="Ore properties" class="rounded-lg border">
+    <ProfessionTable label="Ore Properties" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-muted/50 text-left text-sm">
             <th class="p-3 font-medium">Tier</th>
             <th class="p-3 font-medium">Ore</th>
             <th class="p-3 text-right font-medium">Success</th>
-            <th class="p-3 text-right font-medium">Skill gain</th>
+            <th class="p-3 text-right font-medium">Skill Gain</th>
             <th class="p-3 text-right font-medium">XP</th>
             <th class="p-3 text-right font-medium">Respawn</th>
             <th class="p-3 text-right font-medium">Nodes</th>
@@ -422,7 +422,7 @@
 
   <details id="where" class="space-y-4 border-t pt-3">
     <summary class="cursor-pointer py-2 text-xl font-semibold">
-      Where to mine
+      Where to Mine
     </summary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Compare {formatNumber(data.totalNodes)} mining nodes by zone. Select a map link
@@ -467,7 +467,7 @@
   </details>
 
   <section id="gems" class="space-y-4">
-    <h2 class="text-xl font-semibold">Bonus gems</h2>
+    <h2 class="text-xl font-semibold">Bonus Gems</h2>
     <p class="text-sm text-muted-foreground">
       Only successful attempts can yield a gem. A better pickaxe helps you get
       ore more often. Once you get the ore, the gem chance stays the same.
@@ -512,8 +512,8 @@
             class="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-3 border-t pt-3 text-right tabular-nums"
           >
             <span class="text-left text-muted-foreground">Gem</span>
-            <span class="text-muted-foreground">Per try</span>
-            <span class="text-muted-foreground">On success</span>
+            <span class="text-muted-foreground">Per Try</span>
+            <span class="text-muted-foreground">On Success</span>
             {#each ore.gems as gem (gem.item_id)}
               <div class="text-left">
                 <ItemLink
@@ -551,9 +551,9 @@
     </div>
     <details>
       <summary class="cursor-pointer reference-link text-sm">
-        Minimum Mining by pickaxe
+        Minimum Mining by Pickaxe
       </summary>
-      <ScrollRegion label="Minimum Mining by pickaxe">
+      <ScrollRegion label="Minimum Mining by Pickaxe">
         <table class="mt-3 w-full text-sm tabular-nums text-right">
           <thead>
             <tr>
@@ -587,7 +587,7 @@
   </section>
   <details id="uses" class="space-y-4 border-t pt-3">
     <summary class="cursor-pointer py-2 text-xl font-semibold">
-      Ore uses
+      Ore Uses
     </summary>
     <ul class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
       {#each data.ores as ore (ore.id)}
@@ -604,8 +604,8 @@
     </ul>
 
     {#if data.quests.length > 0}
-      <h3 class="pt-2 text-sm font-medium">Quest requirements</h3>
-      <ProfessionTable label="Ore quest requirements" class="rounded-lg border">
+      <h3 class="pt-2 text-sm font-medium">Quest Requirements</h3>
+      <ProfessionTable label="Ore Quest Requirements" class="rounded-lg border">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b bg-muted/50 text-left text-sm">
@@ -649,7 +649,7 @@
     {/if}
 
     {#if data.vendors.length}
-      <h3 class="text-sm font-medium">Ore vendors</h3>
+      <h3 class="text-sm font-medium">Ore Vendors</h3>
       <ul class="divide-y text-sm">
         {#each data.vendors as vendor (vendor.npc_id + vendor.ore_id)}
           <li class="flex flex-wrap items-center justify-between gap-2 py-2">

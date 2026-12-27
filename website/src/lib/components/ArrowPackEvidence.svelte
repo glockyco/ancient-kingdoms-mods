@@ -17,7 +17,7 @@
           <span
             class="inline-flex items-center gap-1 font-medium text-foreground"
           >
-            Test details <ChevronDown
+            Test Details <ChevronDown
               class="size-3.5 group-open:rotate-180"
               aria-hidden="true"
             />

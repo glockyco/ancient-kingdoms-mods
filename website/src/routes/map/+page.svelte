@@ -1352,7 +1352,7 @@
         bind:this={markerSummary}
         class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        Markers in view
+        Markers in View
       </summary>
       <div
         class="flex max-h-[calc(100dvh-11rem)] flex-col overflow-y-auto border-t p-2"

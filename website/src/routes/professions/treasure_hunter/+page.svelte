@@ -109,7 +109,7 @@
     iconBackgroundClass="bg-muted"
     sections={[
       { id: "digging", label: "Digging" },
-      { id: "sources", label: "Map drops" },
+      { id: "sources", label: "Map Drops" },
       { id: "calculator", label: "Calculator" },
       { id: "rewards", label: "Rewards" },
       { id: "treasure-maps", label: "Clues" },
@@ -124,7 +124,7 @@
   <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
   <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
   <section class="space-y-4" id="digging">
-    <h2 class="text-xl font-semibold">Finding the dig site</h2>
+    <h2 class="text-xl font-semibold">Finding the Dig Site</h2>
     <GuideColumns>
       <p>
         Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
@@ -140,7 +140,7 @@
     </GuideColumns>
     <details id="sources" class="border-y">
       <summary class="py-3 cursor-pointer font-medium">
-        Random Map drops ({data.drops.length})
+        Random Map Drops ({data.drops.length})
       </summary>
       <div
         class="flex flex-wrap items-center justify-between gap-3 pb-3 text-sm"
@@ -168,9 +168,9 @@
     </details>
   </section>
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Treasure Hunter calculator</h2>
+    <h2 class="text-xl font-semibold">Treasure Hunter Calculator</h2>
     <ProfessionCalculator
-      title="Target relic"
+      title="Target Relic"
       reset={() => {
         skillLevel = 0;
         relicId = "";
@@ -188,7 +188,7 @@
           {/each}
         </select>
         <SkillControl
-          label="Treasure Hunter skill"
+          label="Treasure Hunter Skill"
           id="treasure-hunter-skill-slider"
           step={0.5}
           bind:value={skillLevel}
@@ -213,7 +213,7 @@
             />
           </div>
           <CalculatorResults
-            label="Chance per chest"
+            label="Chance per Chest"
             value={odds(target.open_chance)}
             secondaryLabel="Average chests needed"
             secondaryValue={target.open_chance
@@ -231,7 +231,7 @@
       {#snippet extra()}
         <details class="border-t text-sm">
           <summary class="cursor-pointer px-5 py-3 font-medium lg:px-7">
-            How chest rewards work
+            How Chest Rewards Work
           </summary>
           <!-- Source: server-scripts/ChestItem.cs:24,61. Stop at the reward limit or ten passes. -->
           <p class="px-5 pb-4 leading-relaxed text-muted-foreground lg:px-7">
@@ -247,22 +247,22 @@
     </ProfessionCalculator>
     <details class="border-y" id="rewards">
       <summary class="cursor-pointer py-3 font-medium">
-        Rewards per chest ({adjustedChestRewards.filter((r) => !r.withheld)
+        Rewards per Chest ({adjustedChestRewards.filter((r) => !r.withheld)
           .length})
       </summary>
       <label class="js-only flex gap-2 items-center min-h-11 text-sm">
         <input type="checkbox" class="size-4" bind:checked={relicsOnly} />Relics
-        only
+        Only
       </label>
-      <ProfessionTable label="Rewards per chest" class="rounded-lg border mb-4">
+      <ProfessionTable label="Rewards per Chest" class="rounded-lg border mb-4">
         <table class="w-full tabular-nums">
           <thead class="bg-muted/50">
             <tr>
               <th class="p-3 text-left font-medium">Reward</th>
               <th class="p-3 text-right font-medium">
-                At {comparisonSkill}% skill
+                At {comparisonSkill}% Skill
               </th>
-              <th class="p-3 text-right font-medium">At {skillLevel}% skill</th>
+              <th class="p-3 text-right font-medium">At {skillLevel}% Skill</th>
             </tr>
           </thead>
           <tbody>
@@ -306,7 +306,7 @@
   </section>
   <section id="treasure-maps" class="space-y-4">
     <h2 class="text-xl font-semibold">
-      Treasure maps ({formatNumber(data.treasureMaps.length)})
+      Treasure Maps ({formatNumber(data.treasureMaps.length)})
     </h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each data.treasureMaps as map (map.treasure_location_id)}

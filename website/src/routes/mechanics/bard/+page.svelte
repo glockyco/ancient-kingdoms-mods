@@ -77,7 +77,7 @@
         displaces them.
       </p>
 
-      <ScrollRegion label="Aura recipients">
+      <ScrollRegion label="Aura Recipients">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border text-foreground">
@@ -193,7 +193,7 @@
         healing before applying the Melody bonus below.
       </p>
 
-      <ScrollRegion label="Active song effects">
+      <ScrollRegion label="Active Song Effects">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-border text-foreground">

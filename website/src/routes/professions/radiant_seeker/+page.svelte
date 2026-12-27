@@ -26,10 +26,10 @@
 
   const mechanics = PROFESSION_MECHANICS.radiant_seeker;
   const sections = [
-    { id: "how-it-works", label: "Gathering sparks" },
-    { id: "chance", label: "Aether chance" },
-    { id: "locations", label: "Spark locations" },
-    { id: "combat", label: "Aether in combat" },
+    { id: "how-it-works", label: "Gathering Sparks" },
+    { id: "chance", label: "Aether Chance" },
+    { id: "locations", label: "Spark Locations" },
+    { id: "combat", label: "Aether in Combat" },
   ];
 
   let skillLevel = $state(mechanics.startingBonus.percent);
@@ -83,7 +83,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Gathering sparks</h2>
+    <h2 class="text-xl font-semibold">Gathering Sparks</h2>
     <GuideColumns ordered>
       <GatheringStep title="Find a Radiant Spark">
         <p>
@@ -94,7 +94,7 @@
         </p>
       </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
-      <GatheringStep title="Gather the spark">
+      <GatheringStep title="Gather the Spark">
         <p>
           A spark has no success check. Each gather gives {data.resource
             .gathering_exp}
@@ -103,7 +103,7 @@
       </GatheringStep>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
       <!-- Source: server-scripts/GatherItem.cs:Update -->
-      <GatheringStep title="See whether you find Radiant Aether">
+      <GatheringStep title="See Whether You Find Radiant Aether">
         <p>
           Each spark has a 5% to 25% chance to give Radiant Aether, depending on
           your Radiant Seeker skill. The spark returns after a random
@@ -123,20 +123,20 @@
   </section>
 
   <section id="chance" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether chance</h2>
+    <h2 class="text-xl font-semibold">Aether Chance</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Seeker increases the chance that a spark gives you Radiant Aether.
       You can gather sparks at any Radiant Seeker skill.
     </p>
 
     <ProfessionCalculator
-      title="Spark gathering"
+      title="Spark Gathering"
       reset={() => (skillLevel = mechanics.startingBonus.percent)}
     >
       {#snippet controls()}
         <SkillControl
           id="radiant-skill"
-          label="Radiant Seeker skill"
+          label="Radiant Seeker Skill"
           bind:value={skillLevel}
           max={mechanics.capPercent}
         />
@@ -147,7 +147,7 @@
         </p>
       {/snippet}
       <CalculatorResults
-        label="Aether chance"
+        label="Aether Chance"
         value={(aetherChance * 100).toFixed(1) + "%"}
         secondaryLabel="Skill gain chance"
         secondaryValue={formatPercent(gainChance, { decimals: 1 })}
@@ -171,7 +171,7 @@
   <section id="locations" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-semibold">Spark locations</h2>
+        <h2 class="text-xl font-semibold">Spark Locations</h2>
         <p class="mt-1 text-sm text-muted-foreground">
           {formatNumber(data.resource.node_count)} Radiant Sparks across {formatNumber(
             data.resource.zones.length,
@@ -205,7 +205,7 @@
   </section>
 
   <section id="combat" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether in combat</h2>
+    <h2 class="text-xl font-semibold">Aether in Combat</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Aether can activate automatically in three combat situations. Each
       activation consumes one Aether.

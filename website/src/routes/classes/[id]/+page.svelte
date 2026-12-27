@@ -1105,7 +1105,7 @@
     {@const purchase = progression.ranks.find((r) => r.rank === rank)}
     {@const pool = focused.is_veteran ? "veteran" : "skill"}
     <section id="progression" class="space-y-4">
-      <h2 class="text-xl font-semibold">Skill progression</h2>
+      <h2 class="text-xl font-semibold">Skill Progression</h2>
       <div
         class="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] rounded-xl border bg-card text-sm"
       >
@@ -1227,7 +1227,7 @@
                 {/each}
               </tbody>
             </table>
-          {:else if focused.max_level === 1}<p>Single rank</p>{/if}
+          {:else if focused.max_level === 1}<p>Single Rank</p>{/if}
         </div>
       </div>
     </section>

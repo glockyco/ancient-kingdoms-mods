@@ -52,7 +52,7 @@
           The reference pages and map are built from data read from the game.
           The mechanics pages also use the game's server scripts.
         </p>
-        <p><a href="/source-coverage">Items with unresolved sources</a></p>
+        <p><a href="/source-coverage">Items with Unresolved Sources</a></p>
         <p><a href={GITHUB_URL}>Code on GitHub</a></p>
       </section>
       <section id="report" aria-labelledby="report-title">
@@ -74,7 +74,7 @@
             <span>Opens my Discord profile, where you can message me.</span>
           </li>
           <li>
-            <a href={STEAM_GUIDE_URL}>Steam guide</a>
+            <a href={STEAM_GUIDE_URL}>Steam Guide</a>
             <span>Leave a comment below the guide.</span>
           </li>
           <li>

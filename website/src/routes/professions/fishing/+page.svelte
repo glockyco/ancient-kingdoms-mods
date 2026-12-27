@@ -295,9 +295,9 @@
     }
 
     return [
-      { label: "Failed spot roll", chance: 1 - selectedSpotSuccessChance },
+      { label: "Failed Spot Roll", chance: 1 - selectedSpotSuccessChance },
       { label: "Fish from This Spot", chance: primaryFish },
-      { label: "Fish from lower tiers", chance: fallbackFish },
+      { label: "Fish from Lower Tiers", chance: fallbackFish },
       { label: "Trash Catch", chance: trash },
       { label: "Fish Escapes", chance: escape },
     ];
@@ -362,12 +362,12 @@
     iconClass="text-cyan-500"
     iconBackgroundClass="bg-cyan-500/10"
     sections={[
-      { id: "how-it-works", label: "How to fish" },
+      { id: "how-it-works", label: "How to Fish" },
       { id: "calculator", label: "Calculator" },
-      { id: "find-fish", label: "Find a fish" },
+      { id: "find-fish", label: "Find a Fish" },
       { id: "fishing-rods", label: "Rods" },
       { id: "fishing-spots", label: "Spots" },
-      { id: "fish-uses", label: "Fish uses" },
+      { id: "fish-uses", label: "Fish Uses" },
     ]}
   >
     Catch fish for <a class="reference-link" href="/professions/cooking">
@@ -378,7 +378,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How to fish</h2>
+    <h2 class="text-xl font-semibold">How to Fish</h2>
     <!-- Source: server-scripts/Utils.cs:584-593 — Fishing spot success chance per tier. -->
     <!-- Source: server-scripts/GatherItem.cs:732-740 — < 0.2 spot success hard-blocks fishing. -->
     <!-- Source: server-scripts/GatherItem.cs:740-762,764-775,777-794,796-812,814-831 — successful spot rolls pick one configured fish; a failed primary roll gives tier-specific trash / lower-tier fish / escape. -->
@@ -391,7 +391,7 @@
     <!-- Source: server-scripts/GatherItem.cs:732-742 — rod quality, Fishing skill, and spot tier determine a separate success roll. -->
     <!-- Source: server-scripts/GatherItem.cs:742-831 — after a bite, the spot's fish gets the first chance. On failure, lower-tier fish, trash, or escape can follow. -->
     <GuideColumns ordered>
-      <GatheringStep title="Cast your line">
+      <GatheringStep title="Cast Your Line">
         Carry a <a href="#fishing-rods" class="reference-link">fishing rod</a>
         and click a <a href="#fishing-spots" class="reference-link">spot</a>. If
         your selected rod is unavailable, the game uses the best one in your
@@ -400,7 +400,7 @@
           0,
         )} success at that tier.
       </GatheringStep>
-      <GatheringStep title="Reel in the fish">
+      <GatheringStep title="Reel In the Fish">
         <p>
           Wait {formatRange(castDelay.min, castDelay.max)} seconds for a bite, then
           click the spot again. Click too early or too late and the fish escapes.
@@ -417,7 +417,7 @@
             </div>{/each}
         </dl>
       </GatheringStep>
-      <GatheringStep title="Check your catch">
+      <GatheringStep title="Check Your Catch">
         A successful cast earns XP even if the fish escapes. It can also raise
         Fishing until you pass the tier's skill limit. You hook a random fish
         from that spot. Every 10% Fishing adds 5 percentage points to your
@@ -441,7 +441,7 @@
 
   <section id="calculator" class="space-y-4">
     <div class="flex items-center gap-2">
-      <h2 class="text-xl font-semibold">Fishing calculator</h2>
+      <h2 class="text-xl font-semibold">Fishing Calculator</h2>
     </div>
 
     <p class="text-sm text-muted-foreground">
@@ -454,7 +454,7 @@
     </p>
     {#if selectedSpot}
       <ProfessionCalculator
-        title="Fishing setup"
+        title="Fishing Setup"
         reset={() => {
           skillLevel = 0;
           selectSpot(0);
@@ -464,14 +464,14 @@
       >
         {#snippet controls()}
           <SkillControl
-            label="Fishing skill"
+            label="Fishing Skill"
             id="fishing-skill"
             bind:value={skillLevel}
           />
           <div class="js-only space-y-4">
             <SteppedSelect
               id="fishing-spot-selection"
-              label="Fishing spot"
+              label="Fishing Spot"
               bind:value={selectedSpotId}
               index={selectedSpotIndex}
               count={data.spots.length}
@@ -491,7 +491,7 @@
             </p>
             {#if data.rods.length > 0}
               <SteppedSelect
-                label="Fishing rod"
+                label="Fishing Rod"
                 bind:value={selectedRodId}
                 index={selectedRodIndex}
                 count={data.rods.length}
@@ -568,7 +568,7 @@
           />
         {/snippet}
         <CalculatorResults
-          label="Spot success"
+          label="Spot Success"
           value={formatPercent(selectedSpotSuccessChance)}
           secondaryLabel="Skill gain chance"
           secondaryValue={formatPercent(
@@ -592,7 +592,7 @@
           >
             <div class="min-w-0">
               <div class="text-sm text-muted-foreground">
-                XP per successful cast
+                XP per Successful Cast
               </div>
               <div class="text-lg font-semibold tabular-nums">
                 {formatNumber(fishingExperienceForTier(selectedSpot.level))}
@@ -600,7 +600,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-sm text-muted-foreground">
-                Amount per skill gain
+                Amount per Skill Gain
               </div>
               <div class="text-lg font-semibold tabular-nums">
                 {#if !selectedSpotSuccessChance}<span class="text-base">
@@ -618,26 +618,26 @@
               </div>
             </div>
             <div class="min-w-0">
-              <div class="text-sm text-muted-foreground">Click window</div>
+              <div class="text-sm text-muted-foreground">Click Window</div>
               <div class="text-lg font-semibold tabular-nums">
                 {fishingClickWindowSeconds(selectedSpot.level).toFixed(2)}s
               </div>
             </div>
             <div class="min-w-0">
-              <div class="text-sm text-muted-foreground">Cast delay</div>
+              <div class="text-sm text-muted-foreground">Cast Delay</div>
               <div class="text-lg font-semibold tabular-nums">
                 {formatRange(`${castDelay.min}s`, `${castDelay.max}s`)}
               </div>
             </div>
           </div>
           <div class="overflow-hidden border-t text-sm">
-            <ScrollRegion label="Outcomes per cast">
+            <ScrollRegion label="Outcomes per Cast">
               <table class="w-full">
                 <thead class="bg-muted/50">
                   <tr>
                     <th class="p-3 text-left font-medium">Outcome</th>
                     <th class="p-3 text-right font-medium">
-                      Chance per timed cast
+                      Chance per Timed Cast
                     </th>
                   </tr>
                 </thead>
@@ -657,17 +657,17 @@
 
           <details class="border-t px-5 py-2 text-sm lg:px-7">
             <summary class="cursor-pointer py-2 font-medium">
-              Detailed fish chances
+              Detailed Fish Chances
             </summary>
             <div class="mt-3 overflow-hidden rounded-lg border">
-              <ProfessionTable label="Fish chances">
+              <ProfessionTable label="Fish Chances">
                 <table class="w-full whitespace-nowrap">
                   <thead class="bg-muted/50">
                     <tr>
                       <th class="p-3 text-left font-medium">Fish</th>
                       <th class="p-3 text-left font-medium">Source</th>
                       <th class="p-3 text-right font-medium">
-                        Chance per timed cast
+                        Chance per Timed Cast
                       </th>
                     </tr>
                   </thead>
@@ -720,7 +720,7 @@
   {#if target}
     <section id="find-fish" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold">Find a fish</h2>
+        <h2 class="text-xl font-semibold">Find a Fish</h2>
         <select
           class="js-only h-11 max-w-full rounded-md border bg-background px-3"
           aria-label="Target fish"
@@ -764,7 +764,7 @@
               Fisherman set {fishermanCostumePieces}/{data.costumePieces.length}
             </span>
             <a class="reference-link js-only" href="#calculator">
-              Change setup
+              Change Setup
             </a>
           </div>
         </header>
@@ -836,17 +836,17 @@
   {/if}
   <details id="fishing-rods" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing rods ({formatNumber(data.rods.length)})
+      Fishing Rods ({formatNumber(data.rods.length)})
     </summary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <ProfessionTable label="Fishing rods">
+      <ProfessionTable label="Fishing Rods">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
               <th class="p-3 text-left font-medium">Rod</th>
-              <th class="p-3 text-right font-medium">Min. source level</th>
-              <th class="p-3 text-left font-medium">Known sources</th>
+              <th class="p-3 text-right font-medium">Min. Source Level</th>
+              <th class="p-3 text-left font-medium">Known Sources</th>
             </tr>
           </thead>
           <tbody>
@@ -890,7 +890,7 @@
   </details>
   <details id="fishing-spots" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing spots ({formatNumber(data.spots.length)})
+      Fishing Spots ({formatNumber(data.spots.length)})
     </summary>
     <p class="mt-2 text-sm text-muted-foreground">
       These are your base chances of landing each fish after you hook it. Use
@@ -899,7 +899,7 @@
     </p>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <ProfessionTable label="Fishing spots">
+      <ProfessionTable label="Fishing Spots">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -981,7 +981,7 @@
 
   <details id="fishing-fallback-pools" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fish from lower tiers
+      Fish from Lower Tiers
     </summary>
 
     <div class="mt-4 grid gap-4 md:grid-cols-3">
@@ -1012,11 +1012,11 @@
 
   <details id="fishing-trash" class="border-t py-2">
     <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fishing trash ({formatNumber(trashFish.length)})
+      Fishing Trash ({formatNumber(trashFish.length)})
     </summary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
-      <ScrollRegion label="Trash fish">
+      <ScrollRegion label="Trash Fish">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -1047,7 +1047,7 @@
   </details>
 
   <section id="fish-uses" class="space-y-4">
-    <h2 class="text-xl font-semibold">Fish uses</h2>
+    <h2 class="text-xl font-semibold">Fish Uses</h2>
     <p>
       Use your catch in <a class="reference-link" href="/professions/cooking">
         Cooking
@@ -1061,12 +1061,12 @@
             {label} ({formatNumber(recipes.length)})
           </summary>
           <div class="mt-4 overflow-hidden rounded-lg border">
-            <ProfessionTable label={label + " ingredients"}>
+            <ProfessionTable label={label + " Ingredients"}>
               <table class="w-full whitespace-nowrap">
                 <thead class="bg-muted/50">
                   <tr>
                     <th class="p-3 text-left font-medium">{label}</th>
-                    <th class="p-3 text-left font-medium">Fish ingredients</th>
+                    <th class="p-3 text-left font-medium">Fish Ingredients</th>
                   </tr>
                 </thead>
                 <tbody>

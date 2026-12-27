@@ -51,7 +51,7 @@
       </p>
       <p>
         <a href={resolve("mechanics/chambers-of-chaos")} class="reference-link">
-          How a run works
+          How a Run Works
         </a>
       </p>
     </div>

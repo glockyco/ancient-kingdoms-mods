@@ -19,7 +19,7 @@
       <summary
         class="w-fit cursor-pointer py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        Jump to a report ({entries.length})
+        Jump to a Report ({entries.length})
       </summary>
       <nav
         aria-label="Game bug reports"
@@ -63,12 +63,12 @@
             aria-hidden="true"
           />
           <span class="font-medium text-foreground">
-            Test details<span class="sr-only"> for {bug.title}</span>
+            Test Details<span class="sr-only"> for {bug.title}</span>
           </span>
           {#if bug.images.length}
             <span>
               {bug.images.length}
-              {bug.images.length === 1 ? "screenshot" : "screenshots"}
+              {bug.images.length === 1 ? "Screenshot" : "Screenshots"}
             </span>
           {/if}
         </summary>
@@ -76,13 +76,13 @@
           class="mt-1 space-y-4 rounded-lg border bg-muted/30 p-4 leading-6 [overflow-wrap:anywhere] sm:p-5"
         >
           <dl class="grid gap-x-4 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
-            <dt class="font-medium text-muted-foreground">Affected players</dt>
+            <dt class="font-medium text-muted-foreground">Affected Players</dt>
             <dd>{bug.affected}</dd>
             <dt class="font-medium text-muted-foreground">Reproduced on</dt>
             <dd>{bug.observed.version} (Steam {bug.observed.build})</dd>
             {#if bug.reproducedAgain}
               <dt class="font-medium text-muted-foreground">
-                Reproduced again
+                Reproduced Again
               </dt>
               <dd>
                 {bug.reproducedAgain.version} (Steam {bug.reproducedAgain
@@ -101,11 +101,11 @@
                 : " inconclusive."}
             </dd>
           </dl>
-          <h3 class="border-t pt-4 font-semibold">How to reproduce</h3>
+          <h3 class="border-t pt-4 font-semibold">How to Reproduce</h3>
           <ol class="list-decimal space-y-2 pl-5">
             {#each bug.steps as step (step)}<li>{step}</li>{/each}
           </ol>
-          <p><strong>Expected result</strong> — {bug.expected}</p>
+          <p><strong>Expected Result</strong> — {bug.expected}</p>
           <p class="[overflow-wrap:anywhere]">
             <strong>Cause</strong> — {bug.cause}
           </p>
@@ -139,6 +139,6 @@
     class="reference-link inline-flex min-h-10 items-center text-sm"
     href="#reports"
   >
-    Back to reports
+    Back to Reports
   </a>
 </div>

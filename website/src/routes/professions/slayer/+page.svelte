@@ -32,10 +32,10 @@
   const PAGE_SIZE = 20;
 
   const sections = [
-    { id: "how-it-works", label: "Kill credit" },
-    { id: "mastery", label: "Mastery calculator" },
-    { id: "payoff", label: "Damage reduction" },
-    { id: "targets", label: "Slayer targets" },
+    { id: "how-it-works", label: "Kill Credit" },
+    { id: "mastery", label: "Mastery Calculator" },
+    { id: "payoff", label: "Damage Reduction" },
+    { id: "targets", label: "Slayer Targets" },
   ];
 
   function getClassification(target: SlayerTarget): string {
@@ -354,7 +354,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Kill credit</h2>
+    <h2 class="text-xl font-semibold">Kill Credit</h2>
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity -->
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16429-16436; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
     <!-- Source: server-scripts/Monster.cs:OnDeath -->
@@ -374,7 +374,7 @@
     data-target-count={data.targets.length}
     class="space-y-4"
   >
-    <h2 class="text-xl font-semibold">Slayer targets</h2>
+    <h2 class="text-xl font-semibold">Slayer Targets</h2>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Only bosses and elites grant Slayer mastery. Regular monsters and hunt
       targets do not.

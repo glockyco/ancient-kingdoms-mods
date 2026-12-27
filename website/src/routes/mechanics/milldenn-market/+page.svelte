@@ -163,7 +163,7 @@
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
       <div class="flex flex-wrap items-end gap-3">
         <label class="grid gap-1">
-          <span class="text-foreground">Find an item</span>
+          <span class="text-foreground">Find an Item</span>
           <input
             type="search"
             bind:value={query}

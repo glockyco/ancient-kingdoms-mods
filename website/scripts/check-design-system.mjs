@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, sep } from "node:path";
+import { parse } from "svelte/compiler";
 
 // Reference components consume the palette. Alert owns its four state palettes.
 // Charts, marker artwork and item quality have separate color contracts.
@@ -11,6 +12,139 @@ const literal =
   /#[\da-f]{3,4}(?:[\da-f]{2}){0,2}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/i;
 const generated =
   /\b(?:text|bg|border|ring|fill|stroke|outline|decoration)-(?:[\w]+-)*\$?\{/g;
+
+// Labels use title-style capitalization, see the player-first-writing skill.
+const labelElements = new Set(
+  "h1 h2 h3 h4 h5 h6 summary legend caption dt th label button option Button Card.Title Table.Head Tabs.Trigger".split(
+    " ",
+  ),
+);
+// Articles, conjunctions, prepositions of up to four letters and units.
+const lowercaseWords = new Set(
+  "a an the and but or nor for as at by from in into of off on onto over per than to up via vs with x yd".split(
+    " ",
+  ),
+);
+
+/**
+ * The indexes of the words in a stretch of label text that should start with a capital.
+ * Usernames and a "v" before a version number stay as they are.
+ */
+function uncapitalized(source, start, end) {
+  return [...source.slice(start, end).matchAll(/&#?\w+;|[A-Za-z][\w'-]*/g)]
+    .filter(
+      ({ 0: word, index }) =>
+        /^[a-z]/.test(word) &&
+        !lowercaseWords.has(word) &&
+        !word.includes("_") &&
+        source[start + index + word.length] !== "{" &&
+        !/[\w}']/.test(source[start + index - 1] ?? " "),
+    )
+    .map(({ index }) => start + index);
+}
+
+/** The uncapitalized words in the text that an expression in a label can show. */
+function renderedText(source, node) {
+  switch (node.type) {
+    case "Literal":
+      return typeof node.value === "string"
+        ? uncapitalized(source, node.start + 1, node.end - 1)
+        : [];
+    case "TemplateLiteral":
+      return [
+        ...node.quasis.flatMap((part) =>
+          uncapitalized(source, part.start, part.end),
+        ),
+        ...node.expressions.flatMap((part) => renderedText(source, part)),
+      ];
+    case "ConditionalExpression":
+      return [node.consequent, node.alternate].flatMap((part) =>
+        renderedText(source, part),
+      );
+    case "LogicalExpression":
+    case "BinaryExpression":
+      return node.operator === "&&"
+        ? renderedText(source, node.right)
+        : ["||", "??", "+"].includes(node.operator)
+          ? [node.left, node.right].flatMap((part) =>
+              renderedText(source, part),
+            )
+          : [];
+    default:
+      return [];
+  }
+}
+
+/**
+ * The words in labels, titles and standalone links that should start with a capital. Muted or hidden text
+ * inside a label, such as a note, is a sentence.
+ */
+export function labelViolations(path, source) {
+  const found = [
+    ...source.matchAll(
+      /\b(?:label|shortLabel|title|header|heading): "([A-Z][^"]*)"/g,
+    ),
+  ]
+    .filter(({ 1: text }) => !/[.:]$/.test(text))
+    .flatMap(({ 0: match, 1: text, index }) => {
+      const end = index + match.length - 1;
+      return uncapitalized(source, end - text.length, end);
+    });
+  function visit(node, inLabel, standalone = false) {
+    if (Array.isArray(node)) {
+      // A link with text beside it belongs to a sentence.
+      const alone = !node.some(
+        ({ type, data }) =>
+          type === "ExpressionTag" || (type === "Text" && data.trim()),
+      );
+      for (const child of node)
+        visit(
+          child,
+          inLabel,
+          alone && /^\s*[A-Z]/.test(child.fragment?.nodes[0]?.data ?? ""),
+        );
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    if (node.type === "ExpressionTag") {
+      if (inLabel) found.push(...renderedText(source, node.expression));
+      return;
+    }
+    if (node.type === "Text") {
+      if (inLabel) found.push(...uncapitalized(source, node.start, node.end));
+      return;
+    }
+    const note = node.attributes?.some(
+      (attribute) =>
+        attribute.name === "class" &&
+        /\b(?:text-muted-foreground|sr-only)\b/.test(
+          source.slice(attribute.start, attribute.end),
+        ),
+    );
+    for (const attribute of node.type === "Component" ? node.attributes : [])
+      if (/^(?:label|title|heading)$/.test(attribute.name))
+        visit(attribute.value, true);
+    const within =
+      labelElements.has(node.name) ||
+      (inLabel && !note) ||
+      (node.name === "a" && standalone);
+    for (const key of [
+      "nodes",
+      "fragment",
+      "body",
+      "consequent",
+      "alternate",
+      "fallback",
+      "pending",
+      "then",
+      "catch",
+    ])
+      visit(node[key], within);
+  }
+  if (path.endsWith(".svelte"))
+    visit(parse(source, { modern: true }).fragment, false);
+  return [...new Set(found)].sort((a, b) => a - b);
+}
 
 export function violations(path, source) {
   const issues = [];
@@ -71,6 +205,11 @@ export function violations(path, source) {
     )
       flag(raw.index, "Use the shared control primitive.");
   }
+  for (const index of labelViolations(path, source))
+    flag(
+      index,
+      `Capitalize "${/[\w'-]+/.exec(source.slice(index))[0]}" in this label.`,
+    );
   return issues;
 }
 

@@ -61,7 +61,7 @@
             <div class="hidden space-x-1 lg:flex">
               {#if selectedValues.size > 2}
                 <Badge variant="secondary" class="rounded-sm px-1 font-normal">
-                  {formatNumber(selectedValues.size)} selected
+                  {formatNumber(selectedValues.size)} Selected
                 </Badge>
               {:else}
                 {#each options.filter( (opt) => selectedValues.has(opt.value) ) as option (option.value)}

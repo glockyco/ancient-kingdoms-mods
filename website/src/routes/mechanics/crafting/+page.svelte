@@ -292,7 +292,7 @@
                     </span>
                     <span class="mt-1 block tabular-nums">+{grade * 2}%</span>
                   {:else}
-                    <span class="block leading-tight">No ore</span>
+                    <span class="block leading-tight">No Ore</span>
                   {/if}
                 </th>
               {/each}

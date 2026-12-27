@@ -43,19 +43,19 @@
           class="reference-link inline-flex min-h-10 items-center"
           href="#damage-pipeline"
         >
-          Hit sequence
+          Hit Sequence
         </a>
         <a
           class="reference-link inline-flex min-h-10 items-center"
           href="#damage-formulas"
         >
-          Starting damage
+          Starting Damage
         </a>
         <a
           class="reference-link inline-flex min-h-10 items-center"
           href="#armor-penetration"
         >
-          AC bypass
+          AC Bypass
         </a>
       </nav>
     {/snippet}

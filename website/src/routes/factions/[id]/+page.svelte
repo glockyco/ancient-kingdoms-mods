@@ -707,7 +707,7 @@
 
     <p class="mt-2 text-sm text-muted-foreground">
       <a href="/mechanics/reputation" class="reference-link">
-        Reputation tiers and formulas
+        Reputation Tiers and Formulas
       </a>
     </p>
   </div>

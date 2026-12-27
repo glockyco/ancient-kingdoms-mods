@@ -138,7 +138,7 @@
     {@render origins(book, book.monsters.length !== 1)}
     {#each book.merges as merge, i (i)}
       <h3 class="font-semibold">
-        {i ? "Or combine" : "Combine"} all {merge.component_item_ids.length} pieces
+        {i ? "Or Combine" : "Combine"} All {merge.component_item_ids.length} Pieces
       </h3>
       <div class="divide-y border-y">
         {#each merge.component_item_ids as id (id)}
@@ -152,7 +152,7 @@
             {#if part.monsters.length > 4}
               <details>
                 <summary class="cursor-pointer py-3 text-muted-foreground">
-                  {part.monsters.length} monster drops
+                  {part.monsters.length} Monster Drops
                 </summary>
                 {@render origins(part)}
               </details>
@@ -199,7 +199,7 @@
         class="js-only min-h-11 rounded-md border bg-background px-3 text-sm"
         bind:value={attribute}
       >
-        <option value="">All attributes</option>
+        <option value="">All Attributes</option>
         {#each available as [key, , name] (key)}
           <option value={key}>{name}</option>
         {/each}
@@ -248,7 +248,7 @@
           {#if isExpanded}{@render info(book)}{/if}
           <noscript>
             <details class="px-3 pb-2">
-              <summary>Sources and text</summary>{@render info(book)}
+              <summary>Sources and Text</summary>{@render info(book)}
             </details>
           </noscript>
         </li>

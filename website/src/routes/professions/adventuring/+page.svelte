@@ -324,7 +324,7 @@
   <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,551-552 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Which quest comes next?</h2>
+    <h2 class="text-xl font-semibold">Which Quest Comes Next?</h2>
     <p class="text-sm max-w-2xl leading-relaxed">
       Every taskgiver offers the same next quest. They skip quests above your
       level or Veteran Level and any you've completed in the past 24 hours.
@@ -334,7 +334,7 @@
       class="grid divide-y rounded-xl border bg-muted/20 md:grid-cols-2 md:divide-x md:divide-y-0"
     >
       <div class="space-y-2 p-5">
-        <dt class="text-sm text-muted-foreground">Daily shuffle</dt>
+        <dt class="text-sm text-muted-foreground">Daily Shuffle</dt>
         <dd class="text-2xl font-semibold tabular-nums">{queueResetTime}</dd>
         <dd class="text-sm">
           {#if mounted}Next shuffle in {timeUntilReset} ({localResetTime} local).{:else}The
@@ -342,7 +342,7 @@
         </dd>
       </div>
       <div class="space-y-2 p-5">
-        <dt class="text-sm text-muted-foreground">Per character, per quest</dt>
+        <dt class="text-sm text-muted-foreground">Per Character, per Quest</dt>
         <dd
           class="text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
         >
@@ -359,7 +359,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="flex items-center gap-2 text-xl font-semibold">
-          Adventurer quests ({formatNumber(data.quests.length)})
+          Adventurer Quests ({formatNumber(data.quests.length)})
         </h2>
       </div>
       {#if hasClassRewards}
@@ -387,7 +387,7 @@
       >
         <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm">Queue date</span>
+            <span class="text-sm">Queue Date</span>
             <button
               type="button"
               class="rounded-md border bg-background px-3 py-1.5 text-sm transition-colors hover:bg-muted"
@@ -419,10 +419,10 @@
               bind:value={selectedSort}
               class="field-text rounded-md border bg-background px-2 py-1"
             >
-              <option value="queue">Queue order</option>
+              <option value="queue">Queue Order</option>
               <option value="level">Level</option>
               <option value="name">Name</option>
-              <option value="adventuring">Adventuring gain</option>
+              <option value="adventuring">Adventuring Gain</option>
             </select>
           </label>
 
@@ -448,7 +448,7 @@
           Queue order for {selectedDate} UTC.
         </p>
       </noscript>
-      <ProfessionTable label="Quest queue">
+      <ProfessionTable label="Quest Queue">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -456,10 +456,10 @@
               <th class="p-3 text-left font-medium">Objective</th>
               <th class="p-3 text-left font-medium">Rewards</th>
               {#if hasClassRewards}
-                <th class="p-3 text-left font-medium">Class reward</th>
+                <th class="p-3 text-left font-medium">Class Reward</th>
               {/if}
               <th class="p-3 text-right font-medium">Adventuring</th>
-              <th class="p-3 text-right font-medium">Rec. level</th>
+              <th class="p-3 text-right font-medium">Rec. Level</th>
             </tr>
           </thead>
           <tbody>
@@ -586,8 +586,8 @@
           onclick={() => (fullQueue = !fullQueue)}
         >
           {fullQueue
-            ? "Show first " + previewSize + " quests"
-            : "Show all " + displayedQuests.length + " quests"}
+            ? "Show First " + previewSize + " Quests"
+            : "Show All " + displayedQuests.length + " Quests"}
         </button>{/if}
     </div>
   </section>
@@ -596,7 +596,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="flex items-center gap-2 text-xl font-semibold">
-          Vendor unlocks ({formatNumber(data.vendorUnlocks.length)})
+          Vendor Unlocks ({formatNumber(data.vendorUnlocks.length)})
         </h2>
       </div>
 
@@ -618,7 +618,7 @@
         <details open={selectedUnlockRequirement !== "All"}>
           <summary class="cursor-pointer py-4 font-medium">
             {group.requirement} Adventuring · {group.unlocks.length}
-            {group.unlocks.length === 1 ? "item" : "items"}
+            {group.unlocks.length === 1 ? "Item" : "Items"}
           </summary>
           <div class="grid gap-4 pb-5 sm:grid-cols-2 lg:grid-cols-3">
             {#each group.unlocks as unlock (unlock.item_id)}
@@ -683,7 +683,7 @@
     {#if data.questGivers.length > 0}
       <details id="adventurer-taskgivers" class="space-y-4">
         <summary class="cursor-pointer py-3 text-lg font-semibold">
-          Quest givers ({formatNumber(data.questGivers.length)})
+          Quest Givers ({formatNumber(data.questGivers.length)})
         </summary>
         <div class="grid gap-3">
           {#each data.questGivers as giver (giver.npc_id)}
@@ -726,7 +726,7 @@
     {#if data.merchants.length > 0}
       <details id="adventurer-vendors" class="space-y-4">
         <summary class="cursor-pointer py-3 text-lg font-semibold">
-          Adventurer vendors ({formatNumber(data.merchants.length)})
+          Adventurer Vendors ({formatNumber(data.merchants.length)})
         </summary>
         <div class="grid gap-3">
           {#each data.merchants as merchant (merchant.npc_id)}

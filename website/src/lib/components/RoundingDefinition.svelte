@@ -12,7 +12,7 @@
 {#if first}
   <details class="text-sm text-muted-foreground">
     <summary class="cursor-pointer py-2 font-medium">
-      How rounding works
+      How Rounding Works
     </summary>
     <p>
       Round to the nearest whole number. Halfway between two numbers, use the

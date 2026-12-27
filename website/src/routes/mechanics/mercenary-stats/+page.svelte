@@ -356,17 +356,17 @@
 
   <nav class="flex flex-wrap gap-x-5 text-sm" aria-label="Mercenary tools">
     <a class="reference-link inline-flex items-center min-h-11" href="#hiring">
-      Hiring odds and cost
+      Hiring Odds and Cost
     </a>
     <a class="reference-link inline-flex items-center min-h-11" href="#ranges">
-      Compare class stats
+      Compare Class Stats
     </a>
   </nav>
   <div id="hire-result" class="my-4 rounded-xl border p-4 bg-muted/20">
     <p class="text-sm mb-3 font-medium">{cRace} {cCls} · {recruiter}</p>
     <div class="stats3" aria-live="polite">
       <div class="stat3">
-        <span class="k">Chance per hire</span><span class="v">
+        <span class="k">Chance per Hire</span><span class="v">
           {formatPercent(pTotal, {
             decimals: 2,
             preserveNonzero: true,
@@ -374,14 +374,14 @@
         </span>
       </div>
       <div class="stat3">
-        <span class="k">Average hires</span><span class="v">
+        <span class="k">Average Hires</span><span class="v">
           {Number.isFinite(avgHires)
             ? `${formatNumber(avgHires, { decimals: 1 })}`
             : "—"}
         </span>
       </div>
       <div class="stat3">
-        <span class="k">Average gold</span><span class="v">
+        <span class="k">Average Gold</span><span class="v">
           {Number.isFinite(avgGold)
             ? `${formatNumber(Math.round(avgGold))}`
             : "—"}
@@ -532,7 +532,7 @@
           class="reference-link inline-flex items-center min-h-11 text-sm"
           href="#hire-result"
         >
-          View hiring estimate
+          View Hiring Estimate
         </a>
         {#if pRace === 0 && impossibleText}
           <p class="eq zero">{impossibleText}</p>
@@ -544,7 +544,7 @@
           </div>
           {#if chart}
             {@const { W, H, L, R, T, B, grid, ticks, x, y, points } = chart}
-            <ScrollRegion label="Hiring cost chart">
+            <ScrollRegion label="Hiring Cost Chart">
               <svg
                 class="hiring-curve"
                 viewBox="0 0 {W} {H}"
@@ -606,7 +606,7 @@
       </div>
     </div>
   </section>
-  <h2 id="ranges" class="text-xl font-bold mt-10 mb-3">Compare class stats</h2>
+  <h2 id="ranges" class="text-xl font-bold mt-10 mb-3">Compare Class Stats</h2>
   <details class="howto">
     <summary>How to Read These Ranges</summary>
     <div class="howto-body">
@@ -692,7 +692,7 @@
             </span>
           </div>
         </div>
-        <ScrollRegion class="rounded-lg border" label="{c.cls} stats by race">
+        <ScrollRegion class="rounded-lg border" label="{c.cls} Stats by Race">
           <table>
             <thead>
               <tr>

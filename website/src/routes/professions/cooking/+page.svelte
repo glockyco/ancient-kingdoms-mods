@@ -34,7 +34,7 @@
     one drink buff at a time.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Cooking at an oven</h2>
+    <h2 class="text-xl font-semibold">Cooking at an Oven</h2>
     <GuideColumns>
       <!-- Source: server-scripts/Player.cs:16293-16295,16319-16335,16358-16361,15211-15236 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
       <p>
@@ -64,9 +64,9 @@
   {#if data.locations.length > 0}
     <details class="border-t" id="locations">
       <summary class="cursor-pointer py-4 text-lg font-semibold">
-        Cooking ovens ({formatNumber(data.locations.length)})
+        Cooking Ovens ({formatNumber(data.locations.length)})
       </summary><StationLocations
-        label="Cooking ovens"
+        label="Cooking Ovens"
         locations={data.locations}
         entityType="crafting_station"
       />

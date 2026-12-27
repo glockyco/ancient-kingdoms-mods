@@ -40,7 +40,7 @@
 
 {#if entity.type === "market_stall"}
   <div class="flex justify-between border-t pt-2">
-    <span class="text-muted-foreground">Chance of being staffed</span>
+    <span class="text-muted-foreground">Chance of Being Staffed</span>
     <span>{formatPercent(entity.staffedProbability, { decimals: 0 })}</span>
   </div>
 {/if}

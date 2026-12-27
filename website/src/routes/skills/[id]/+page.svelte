@@ -413,7 +413,7 @@
             </a>{/each}. It lasts 3 hours online, or 10 hours at rank 5, and its
           strength follows your rank in {virtue.name}.
         </p>
-        <ScrollRegion label="Virtue ranks">
+        <ScrollRegion label="Virtue Ranks">
           <table class="w-full text-left">
             <thead class="text-muted-foreground">
               <tr>
@@ -1630,7 +1630,7 @@
         </Card.Title>
       </Card.Header>
       <Card.Content>
-        <ScrollRegion label="Skill scaling by rank">
+        <ScrollRegion label="Skill Scaling by Rank">
           <table
             class="w-full text-sm whitespace-nowrap [&_th]:whitespace-normal max-md:[&_th]:min-w-28"
           >
@@ -1899,7 +1899,7 @@
         <!-- Almost every NPC has the basic attack. -->
         {#if data.usedByNpcs.length > 30}
           <details>
-            <summary class="cursor-pointer">Show all NPCs</summary>
+            <summary class="cursor-pointer">Show All NPCs</summary>
             <div class="mt-3">{@render npcs()}</div>
           </details>
         {:else}

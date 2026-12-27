@@ -114,7 +114,7 @@
       >
         {#if query.trim().length < 2}
           {#if recent.length > 0}
-            <Command.Group heading="Recent searches">
+            <Command.Group heading="Recent Searches">
               {#each recent as entry (entry)}
                 <Command.Item
                   value={`recent-${entry}`}
@@ -192,7 +192,7 @@
 
 <Command.Dialog
   bind:open={searchPalette.open}
-  title="Search the compendium"
+  title="Search the Compendium"
   description="Search items, monsters, NPCs, zones, mechanics, and lists such as Rings or Merchants"
   shouldFilter={false}
 >

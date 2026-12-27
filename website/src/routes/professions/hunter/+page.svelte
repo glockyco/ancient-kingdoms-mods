@@ -54,7 +54,7 @@
   let monsterLevel = $state(untrack(() => low));
   // Source: server-scripts/Monster.cs:3383-3384
   const bonus = (level: number) => huntingBonus(level / 100);
-  const series = [{ id: "quality", label: "Meat drop bonus", chanceAt: bonus }];
+  const series = [{ id: "quality", label: "Meat Drop Bonus", chanceAt: bonus }];
   // Source: server-scripts/Monster.cs:3284-3292 — Hunting gains stop at 100%.
   function getSkillGainChance(): number {
     if (skillLevel >= 100) return 0;
@@ -95,16 +95,16 @@
     iconClass="text-amber-700 dark:text-amber-300"
     iconBackgroundClass="bg-muted"
     sections={[
-      { id: "how-it-works", label: "Hunting credit" },
+      { id: "how-it-works", label: "Hunting Credit" },
       { id: "calculator", label: "Calculator" },
-      { id: "targets", label: "Drops by location" },
+      { id: "targets", label: "Drops by Location" },
     ]}
   >
     Hunting improves your chances of getting Uncommon and Magic cuts of meat
     from animals. It has no effect on Common meat or hides.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Hunting credit</h2>
+    <h2 class="text-xl font-semibold">Hunting Credit</h2>
     <GuideColumns>
       <!-- Source: server-scripts/Monster.cs:3281-3295 — only isHunt kills record Hunting and can improve the skill. -->
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
@@ -133,9 +133,9 @@
   </section>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Hunter calculator</h2>
+    <h2 class="text-xl font-semibold">Hunter Calculator</h2>
     <ProfessionCalculator
-      title="Hunt setup"
+      title="Hunt Setup"
       reset={() => {
         skillLevel = 0;
         monsterLevel = low;
@@ -143,13 +143,13 @@
     >
       {#snippet controls()}
         <SkillControl
-          label="Hunting skill"
+          label="Hunting Skill"
           id="skill-slider"
           bind:value={skillLevel}
         />
         <label class="block text-sm space-y-2">
           <span class="flex justify-between">
-            Target level <strong class="tabular-nums text-base">
+            Target Level <strong class="tabular-nums text-base">
               {monsterLevel}
             </strong>
           </span>
@@ -169,7 +169,7 @@
         </p>
       {/snippet}
       <CalculatorResults
-        label="Meat drop bonus"
+        label="Meat Drop Bonus"
         value={"+" + Number((bonus(skillLevel) * 100).toFixed(1)) + " pp"}
         secondaryLabel="Chance to gain skill per kill"
         secondaryValue={Number(getSkillGainChance().toFixed(1)) + "%"}
@@ -190,25 +190,25 @@
           )}.{/if}
       </p>
       <a class="reference-link mt-2 inline-block text-sm" href="#targets">
-        Compare drops at {skillLevel}% Hunting
+        Compare Drops at {skillLevel}% Hunting
       </a>
     </ProfessionCalculator>
   </section>
   <section id="targets" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">Drops by location</h2>
+      <h2 class="text-xl font-semibold">Drops by Location</h2>
       <div class="js-only flex flex-wrap items-center gap-3 text-sm">
         <select
           aria-label="Hunt target"
           class="h-11 rounded-md border bg-background px-3 text-base"
           bind:value={animal}
         >
-          <option value="">All animals</option>
+          <option value="">All Animals</option>
           {#each data.monsters as m (m.id)}
             <option value={m.id}>{m.name}</option>
           {/each}
         </select>
-        <a href="#calculator" class="reference-link">Change skill</a>
+        <a href="#calculator" class="reference-link">Change Skill</a>
       </div>
     </div>
     <!-- Source: server-scripts/Monster.cs:3379-3384 -->

@@ -98,7 +98,7 @@
 
 <LoadingOverlay />
 <SearchPalette />
-<a href="#main-content" class="skip-link">Skip to content</a>
+<a href="#main-content" class="skip-link">Skip to Content</a>
 {#if !isMap}
   <SiteHeader search={!isHome} homeLayout={isHome} />
 {/if}

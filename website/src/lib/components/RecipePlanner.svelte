@@ -82,10 +82,10 @@
   id="materials"
   class="js-only reference-disclosure px-5"
 >
-  <summary> Plan ingredients for a batch </summary>
+  <summary> Plan Ingredients for a Batch </summary>
   <div class="space-y-4 border-t py-4">
     <div class="flex justify-between gap-3 items-center">
-      <h2 class="font-medium">Material planner</h2>
+      <h2 class="font-medium">Material Planner</h2>
       <button
         class="min-h-11 text-sm reference-link"
         type="button"
@@ -97,7 +97,7 @@
     <div class="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] text-sm">
       <div class="space-y-3">
         <label class="flex items-center justify-between gap-2">
-          Quantity to make<input
+          Quantity to Make<input
             class={field}
             type="number"
             min="1"
@@ -125,13 +125,13 @@
           {:else if chance < 100}
             <dl class="grid grid-cols-2 gap-3 border-t pt-3">
               <div>
-                <dt class="text-muted-foreground">Success per try</dt>
+                <dt class="text-muted-foreground">Success per Try</dt>
                 <dd class="text-xl font-semibold tabular-nums">
                   {formatNumber(chance, { decimals: 2 })}%
                 </dd>
               </div>
               <div>
-                <dt class="text-muted-foreground">Avg. failures</dt>
+                <dt class="text-muted-foreground">Avg. Failures</dt>
                 <dd class="text-xl font-semibold tabular-nums">
                   {plan.averageFailures < 0.01
                     ? "<0.01"
@@ -173,7 +173,7 @@
                 onclick={() => (reserve = safer)}
                 class="min-h-11 rounded-md font-medium aria-pressed:bg-muted hover:underline"
               >
-                {safer ? "90% or better" : "Average"}
+                {safer ? "90% or Better" : "Average"}
               </button>
             {/each}
           </div>
@@ -182,7 +182,7 @@
           {#if plan && chance < 100}
             <h3 class="font-semibold text-base">
               Ingredients for {formatNumber(plan.attempts)}
-              {plan.attempts === 1 ? "try" : "tries"}
+              {plan.attempts === 1 ? "Try" : "Tries"}
             </h3>
             <p class="text-muted-foreground">
               <strong class="text-foreground">
@@ -194,7 +194,7 @@
             </p>
           {:else}
             <h3 class="font-semibold text-base">
-              {chance ? "Ingredients" : "Ingredients per try"}
+              {chance ? "Ingredients" : "Ingredients per Try"}
             </h3>
           {/if}
         </div>

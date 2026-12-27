@@ -538,7 +538,7 @@
         {@render stepTitle(2, "Receive Its Blessing")}
         <p class="mt-2 text-sm text-pretty text-muted-foreground">
           Press <span class="font-medium text-foreground">
-            Receive blessing
+            Receive Blessing
           </span> at one of its two shrines. Sacrifice asks for an offering instead,
           until rank 5. Your mercenaries get it too.
         </p>

@@ -313,7 +313,7 @@
   {@const zoneCol = table.getColumn("zone")}
   {#if zoneCol}<DataTableFacetedFilter
       column={zoneCol}
-      title="Starting zone"
+      title="Starting Zone"
       options={zones.map((value) => ({ value, label: value }))}
     />{/if}
   {#if typeCol}
@@ -464,7 +464,7 @@
   <section id="quest-types" class="space-y-4">
     <h2 class="text-xl font-semibold">Quest Types</h2>
     <ScrollRegion
-      label="Quest objectives and turn-in rules"
+      label="Quest Objectives and Turn-In Rules"
       class=" rounded-md border bg-muted/30"
     >
       <table class="w-full text-sm">

@@ -30,7 +30,7 @@
     </p>
     <details class="text-sm text-muted-foreground">
       <summary class="cursor-pointer py-1 font-medium text-foreground">
-        Chance to remove extra layers
+        Chance to Remove Extra Layers
       </summary>
       <p>
         With {formatPercent(skill.prob_ignore_cleanse, {
