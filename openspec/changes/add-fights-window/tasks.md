@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Probe direct heals, area heals, lifetap, heals over time, a trap and thorns in the running game with four mercenaries. The recorded sums match the game's meter for everyone.
 - [ ] 1.2 Join a dedicated server and compare what a guest receives with the server's own numbers.
-- [ ] 1.3 Measure the cost of the hooks in a fight with four mercenaries. The mean rises by less than 0.3 ms per frame.
+- [x] 1.3 Measure the cost of the hooks in a fight with four mercenaries. The mean rises by less than 0.3 ms per frame.
 
 ## 2. Record fights
 
