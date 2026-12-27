@@ -31,6 +31,7 @@ const ICONS = [
   ["book-open", "book-open"],
   ["code", "code"],
   ["coffee", "coffee"],
+  ["chart-bar-big", "chart-bar-big"],
   ["dices", "dices"],
   ["chevrons-down-up", "chevrons-down-up"],
   ["chevrons-up-down", "chevrons-up-down"],

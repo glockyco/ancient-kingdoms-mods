@@ -27,6 +27,7 @@ public static class Icons
     public static Sprite ChevronsDownUp => Get("chevrons-down-up");
     public static Sprite ChevronsUpDown => Get("chevrons-up-down");
     public static Sprite Code => Get("code");
+    public static Sprite ChartBars => Get("chart-bar-big");
     public static Sprite Coffee => Get("coffee");
     public static Sprite Dices => Get("dices");
     public static Sprite Eye => Get("eye");

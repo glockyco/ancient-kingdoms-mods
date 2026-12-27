@@ -97,14 +97,17 @@ internal sealed class GroupWatch
         return foe;
     }
 
-    /// <summary>Whether a living enemy of <paramref name="fight"/> is after someone in the group.</summary>
+    /// <summary>
+    /// Whether a living enemy of <paramref name="fight"/> is after someone in the group. The game
+    /// freezes enemies the group left far behind, together with their target, so those don't count.
+    /// </summary>
     public bool Pursued(Fight fight)
     {
         foreach (uint id in fight.Foes)
         {
             if (!NetworkClient.spawned.TryGetValue(id, out var identity) || identity == null) continue;
             var foe = identity.GetComponent<Entity>();
-            if (foe == null || foe.health.current <= 0) continue;
+            if (foe == null || !foe.gameObject.activeInHierarchy || foe.health.current <= 0) continue;
             if (PersonOf(foe.Networktarget) != null) return true;
         }
         return false;
