@@ -10,7 +10,7 @@ namespace PocketCompendium.Features.Professions.Ui;
 /// <summary>
 /// The Professions panel in the list or compact style. Its header holds the lock, the style
 /// button, the settings button and the pin that shows only the watched professions. In the
-/// compact style the header shows only while the pointer is over the panel, as the boss list's does.
+/// compact style and below tabs the header shows only while the pointer is over the panel, as the boss list's does.
 /// </summary>
 internal sealed class ProfessionsPanel
 {
@@ -44,6 +44,7 @@ internal sealed class ProfessionsPanel
     private HoverText _styleTooltip;
     private HoverText _pinTooltip;
     private bool _compact;
+    private bool _tabbed;
 
     public ProfessionsPanel(ProfessionsSettings settings, Feature feature)
     {
@@ -89,6 +90,8 @@ internal sealed class ProfessionsPanel
     public void Rebuild(ProfessionSource source)
     {
         _compact = _settings.Style.Value == ProfessionStyle.Compact;
+        _tabbed = Host.Tabbed;
+        bool outside = _compact || _tabbed;
         // The compact tiles can narrow to one, since their header shows only on hover. The list's
         // header always shows, so it can narrow only as far as its buttons fit.
         Host.LeastWidth = _compact ? 2f * Pad + ProfessionTileView.Size : HeaderLeast;
@@ -140,17 +143,17 @@ internal sealed class ProfessionsPanel
             Hide(_tiles, 0);
         }
 
-        // The compact header sits above the panel, so the tiles start at its top.
-        float top = _compact ? 0f : HeaderHeight;
+        // Then the header sits above the panel and its tabs, so the content starts at the top.
+        float top = outside ? 0f : HeaderHeight;
         // A compact panel fits its tiles exactly, and its header keeps room for its buttons, so
         // over a few tiles the header is wider than the panel.
         float headerWidth = Mathf.Max(width, HeaderLeast);
         _chrome.LayoutHeader(headerWidth, headerWidth - 4f * (ControlSize + 4f) - 16f);
         Host.HeaderWidth = headerWidth;
-        _header.anchoredPosition = new Vector2(0f, _compact ? HeaderHeight : 0f);
+        if (!outside) _header.anchoredPosition = Vector2.zero;
         HudFactory.TopLeft(_body, 0f, top, width, height);
         Host.SetFittedSize(width, top + height);
-        if (!_compact) SetHeaderShown(true);
+        if (!outside) SetHeaderShown(true);
         UpdateLooks();
     }
 
@@ -161,8 +164,13 @@ internal sealed class ProfessionsPanel
         if (!Host.Exists) return;
         Host.UpdateGrip();
 
-        bool overPanel = Pointer.Over(Host.Rect) || Pointer.Over(_header);
-        if (_compact) SetHeaderShown(overPanel || Host.Moving);
+        changed = Host.Tabbed != _tabbed;
+        bool overPanel = Host.Hovered || Pointer.Over(_header);
+        if (_compact || _tabbed)
+        {
+            SetHeaderShown(overPanel || Host.Moving);
+            Host.PlaceOutside(_header);
+        }
         UpdateLooks();
 
         if (_header.gameObject.activeSelf)

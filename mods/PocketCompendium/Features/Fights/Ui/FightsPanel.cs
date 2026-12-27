@@ -79,6 +79,7 @@ internal sealed class FightsPanel
 
     private FightView _view;
     private bool _bossOnly;
+    private bool _tabbed;
     private float _contentHeight;
     private float _viewportHeight;
     private float _scroll;
@@ -193,6 +194,7 @@ internal sealed class FightsPanel
         var fight = Choice.Fight;
         var ledger = Choice.All ? Everything() : fight?.Ledger;
         bool large = Large;
+        _tabbed = Host.Tabbed;
         _small.SetActive(!large);
         _tabs.Rect.gameObject.SetActive(large);
         _viewport.gameObject.SetActive(large);
@@ -334,10 +336,11 @@ internal sealed class FightsPanel
     {
         changed = false;
         if (!Host.Exists) return;
+        changed = Host.Tabbed != _tabbed;
 
         // Most of the time the pointer is elsewhere, and asking every row about it adds up. One more
         // round after it left puts the hover looks back.
-        bool over = Pointer.Over(Host.Rect) || Pointer.Over(_header);
+        bool over = Host.Hovered || Pointer.Over(_header);
         if (!over && !_pointerOver && !Host.Moving && Time.unscaledTime < _nextIdle) return;
         _pointerOver = over;
         _nextIdle = Time.unscaledTime + IdleSeconds;
@@ -460,13 +463,8 @@ internal sealed class FightsPanel
     {
         bool shown = Large || _pointerOver || Host.Moving;
         if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
-        float y = 0f;
-        if (!Large)
-        {
-            bool above = Host.Rect.anchoredPosition.y + PanelChrome.HeaderHeight <= Overlay.CanvasSize.y / 2f;
-            y = above ? PanelChrome.HeaderHeight : -Host.Rect.sizeDelta.y;
-        }
-        _header.anchoredPosition = new Vector2(0f, y);
+        if (Large) _header.anchoredPosition = Vector2.zero;
+        else Host.PlaceOutside(_header);
     }
 
     private void FillHeader(Fight fight, Ledger ledger, double now, float width)
@@ -478,7 +476,9 @@ internal sealed class FightsPanel
         _lockButton.Rect.gameObject.SetActive(large);
         _settingsButton.Rect.gameObject.SetActive(large);
         _length.SetActive(large);
-        _chrome.Title.SetActive(large || ledger == null);
+        // The tab already names the window.
+        bool title = !_tabbed && (large || ledger == null);
+        _chrome.Title.SetActive(title);
         PlaceControl(_sizeButton, large ? 3 : 1);
         _name.LocalizedValue = Choice.All ? "All fights" : fight == null ? "" : NameOf(fight);
         _length.Value = ledger != null ? FightText.Clock(ledger.Length) : "";
@@ -489,7 +489,7 @@ internal sealed class FightsPanel
               ", started " + FightText.Ago(now - fight.StartedAt) + ".";
 
         _chrome.LayoutHeader(width, 60f);
-        float left = large ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
+        float left = large && title ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
         float right = width - 8f - (large ? clear ? 5f : 4f : 2f) * (ControlSize + 4f) - (large ? 4f : 0f);
         float lengthWidth = large ? Mathf.Ceil(_length.PreferredWidth) + 2f : 0f;
         float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;

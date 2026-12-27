@@ -128,10 +128,12 @@ public sealed class PocketCompendiumMod : MelonMod
         _settings.Update();
         bool inWorld = GameAccess.InWorld && GameAccess.LocalPlayer != null;
         PanelMenu.Update(inWorld);
+        PanelTabs.Update(inWorld);
         // The tracker refreshes before the features that read it.
         _tracker.Update(_features.TrackerWanted);
         _sharing.Listen();
         _features.Update();
+        PanelTabs.Place();
         // After the features, which set this frame's hover texts.
         Tooltip.Update();
 
@@ -163,6 +165,7 @@ public sealed class PocketCompendiumMod : MelonMod
         _tracker.EndSession();
         _settings.Destroy();
         PanelMenu.Destroy();
+        PanelTabs.Destroy();
         _startScreen.Destroy();
         Overlay.Dispose();
         Tooltip.Dispose();

@@ -41,7 +41,7 @@ public sealed class FightsFeature : Feature
         _guest = new GuestFeed(_recorder, _group, Fail);
         _settings = new FightsSettings(Settings);
         _deathButton = new DeathWindowButton(ShowMyDeath);
-        PanelMenu.Register(new PanelToggle("Fights", () => Icons.ChartBars, () => Running, _settings.Shown, _settings.Save));
+        PanelMenu.Register(new PanelToggle("Fights", () => Icons.ChartBars, () => Running, _settings.Shown, _settings.Save, _settings.Panel));
     }
 
     protected internal override void Enable()
@@ -95,7 +95,13 @@ public sealed class FightsFeature : Feature
     private void UpdateOpenings()
     {
         var key = _settings.WindowKeyControl;
-        if (key != null && key.wasPressedThisFrame && !UIUtils.AnyInputActive()) _settings.Show(!_settings.Shown.Value);
+        if (key != null && key.wasPressedThisFrame && !UIUtils.AnyInputActive())
+        {
+            // Behind another tab the window is open but out of sight, so the key shows it.
+            bool seen = _settings.Shown.Value && PanelTabs.InFront(_settings.Panel);
+            if (seen) _settings.Show(false);
+            else Open();
+        }
 
         var clicked = _meterNames.Clicked(out bool healing);
         var person = clicked != null ? _group.PersonOf(clicked) : null;
@@ -106,7 +112,7 @@ public sealed class FightsFeature : Feature
 
     private void UpdateWindow()
     {
-        if (!_settings.Shown.Value)
+        if (!_settings.Shown.Value || !PanelTabs.InFront(_settings.Panel))
         {
             if (_panel.Exists) _panel.SetVisible(false);
             return;
@@ -134,6 +140,7 @@ public sealed class FightsFeature : Feature
     private void Open()
     {
         _settings.Show(true);
+        PanelTabs.BringForward(_settings.Panel);
         _shownVersion = -1;
     }
 

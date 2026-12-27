@@ -43,7 +43,7 @@ public sealed class GatheringFeature : Feature
     {
         _settings = new GatheringSettings(Settings);
         Settings.Changed += () => _settingsChanged = true;
-        PanelMenu.Register(new PanelToggle("Gathering", () => Icons.Leaf, () => Running, _settings.Shown, _settings.Save));
+        PanelMenu.Register(new PanelToggle("Gathering", () => Icons.Leaf, () => Running, _settings.Shown, _settings.Save, _settings.Panel));
     }
 
     protected internal override void Enable()
@@ -139,7 +139,7 @@ public sealed class GatheringFeature : Feature
 
     private void UpdatePanel(bool settingsChanged)
     {
-        if (!_settings.Shown.Value)
+        if (!_settings.Shown.Value || !PanelTabs.InFront(_settings.Panel))
         {
             if (_panel.Exists) _panel.SetVisible(false);
             return;

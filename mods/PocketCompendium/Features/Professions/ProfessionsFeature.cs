@@ -27,7 +27,7 @@ public sealed class ProfessionsFeature : Feature
     {
         _settings = new ProfessionsSettings(Settings);
         Settings.Changed += () => _dirty = true;
-        PanelMenu.Register(new PanelToggle("Professions", () => Icons.Hammer, () => Running, _settings.Shown, _settings.Save));
+        PanelMenu.Register(new PanelToggle("Professions", () => Icons.Hammer, () => Running, _settings.Shown, _settings.Save, _settings.Panel));
     }
 
     protected internal override void Enable()
@@ -46,7 +46,7 @@ public sealed class ProfessionsFeature : Feature
     protected internal override void Update()
     {
         var player = GameAccess.LocalPlayer;
-        if (!GameAccess.InWorld || player == null || !_settings.Shown.Value)
+        if (!GameAccess.InWorld || player == null || !_settings.Shown.Value || !PanelTabs.InFront(_settings.Panel))
         {
             if (_panel.Exists) _panel.SetVisible(false);
             return;
