@@ -1,5 +1,3 @@
-import { query, queryOne } from "#lib/db.ts";
-
 export interface Item {
   id: string;
   name: string;
@@ -145,43 +143,3 @@ export const ITEM_DETAIL_SELECT = `SELECT i.*,
    FROM item_pool_definitions p JOIN loot_pool_entries e ON e.pool_id = p.pool_id
    WHERE p.item_id = i.id AND p.role = 'portable_chest') AS chest_rewards
 FROM items i`;
-
-/**
- * Get all items.
- */
-export async function getItems(): Promise<Item[]> {
-  return query<Item>(`${ITEM_DETAIL_SELECT} ORDER BY i.name`);
-}
-
-/**
- * Get a single item by ID.
- */
-export async function getItemById(id: string): Promise<Item | null> {
-  return queryOne<Item>(`${ITEM_DETAIL_SELECT} WHERE i.id = ?`, [id]);
-}
-
-/**
- * Get tooltip HTML for a batch of item IDs.
- * Returns a Map of item ID to tooltip HTML.
- */
-export async function getItemTooltips(
-  ids: string[],
-): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-
-  // Use json_each to safely pass array as a single JSON parameter
-  const rows = await query<{ id: string; tooltip_html: string | null }>(
-    `SELECT id, tooltip_html 
-     FROM items 
-     WHERE id IN (SELECT value FROM json_each(?))`,
-    [JSON.stringify(ids)],
-  );
-
-  const result = new Map<string, string>();
-  for (const row of rows) {
-    if (row.tooltip_html) {
-      result.set(row.id, row.tooltip_html);
-    }
-  }
-  return result;
-}
