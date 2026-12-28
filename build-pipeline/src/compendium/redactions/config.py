@@ -1,5 +1,6 @@
 """Redaction configuration loading and application."""
 
+import sqlite3
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -10,6 +11,13 @@ from compendium.redactions.challenge import parse_policy
 from compendium.utils.paths import get_repo_root
 
 console = Console()
+
+# The tables whose rows `entities.exclude` can name.
+EXCLUDABLE_TABLES = ("items", "skills", "monsters", "quests", "npcs")
+
+
+class UnmatchedRedaction(Exception):
+    """A rule names something the export does not contain."""
 
 
 @dataclass
@@ -42,6 +50,39 @@ class RedactionConfig:
     # fills it from the data, because no character can have them until the
     # character creator offers the class.
     unoffered_class_ids: dict[str, set[str]] = field(default_factory=dict)
+
+
+def require_matches(conn: sqlite3.Connection, redactions: RedactionConfig) -> None:
+    """Raise when a rule names an ID that the loaded export does not have.
+
+    After a rename in the game, the old ID would remove nothing and the content
+    would be published under its new one.
+    """
+    rules = (
+        ("items.hide_crafting", redactions.hide_crafting_item_ids, ("items",)),
+        (
+            "zones.suppress_positions",
+            redactions.suppress_position_zone_ids,
+            ("zones",),
+        ),
+        ("zones.exclude_unreleased", redactions.exclude_zone_ids, ("zones",)),
+        ("entities.exclude", redactions.exclude_entity_ids, EXCLUDABLE_TABLES),
+    )
+    unmatched = [
+        f"{rule}: {entity_id}"
+        for rule, ids, tables in rules
+        for entity_id in sorted(ids)
+        if not any(
+            conn.execute(f"SELECT 1 FROM {table} WHERE id = ?", (entity_id,)).fetchone()
+            for table in tables
+        )
+    ]
+    if unmatched:
+        raise UnmatchedRedaction(
+            "redactions.toml names IDs that the export does not contain: "
+            + ", ".join(unmatched)
+            + ". Find out whether the game renamed or removed them, then update the rule."
+        )
 
 
 def load_redactions(config_path: Path | None = None) -> RedactionConfig:

@@ -26,7 +26,11 @@ from compendium.redactions import (
     semantics,
     verify,
 )
-from compendium.redactions.config import RedactionConfig, load_redactions
+from compendium.redactions.config import (
+    RedactionConfig,
+    load_redactions,
+    require_matches,
+)
 
 console = Console()
 
@@ -99,6 +103,7 @@ def run_before_closure(
     """
     redactions = load_redactions()
     challenge.require_policy(redactions.challenge_policy)
+    require_matches(conn, redactions)
 
     # Enrich altar waves with monster boss/elite info (before altar data is read)
     altars.run_waves(conn)
