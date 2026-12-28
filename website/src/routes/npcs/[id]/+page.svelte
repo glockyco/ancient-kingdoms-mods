@@ -102,6 +102,8 @@
     return ROLE_DESCRIPTIONS[role.key]?.description ?? "";
   }
 
+  const services = $derived(activeRoles.filter(getRoleDescription));
+
   // Get details for a role
   function getRoleDetails(role: RoleConfig): string[] | undefined {
     return ROLE_DESCRIPTIONS[role.key]?.details;
@@ -996,10 +998,10 @@
   {/if}
 
   <!-- Roles Section -->
-  {#if activeRoles.length > 0}
+  {#if services.length > 0}
     <PageSection title="Services" boxed>
       <div class="space-y-4">
-        {#each activeRoles as role (role.key)}
+        {#each services as role (role.key)}
           {@const description = getRoleDescription(role)}
           {@const details = getRoleDetails(role)}
           <div>
