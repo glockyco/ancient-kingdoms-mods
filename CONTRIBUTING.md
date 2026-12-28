@@ -100,7 +100,7 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 
 ## Page design
 
-Page types may look different. Before you change one, name the problem a player has with it, and keep what already works, such as the monster page's summary that mirrors the in-game bestiary. Do not imitate the game's windows, frames or fonts, because they make pages harder to read.
+Page types may look different. Before you change one, name the problem a player has with it, and keep what already works, such as the summary at the top of every monster and NPC page, which mirrors the in-game bestiary. Do not imitate the game's windows, frames or fonts, because they make pages harder to read.
 
 - Show each thing once, in the place where a reader looks for it.
 - Order sections the way a player needs them. On a monster page, how to win the fight comes before what it drops.
