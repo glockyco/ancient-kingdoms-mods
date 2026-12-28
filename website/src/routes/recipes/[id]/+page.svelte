@@ -233,7 +233,7 @@
                   <span>{mat.item_name}</span>
                 {/if}
                 <span class="text-muted-foreground">
-                  x{formatNumber(mat.amount)}
+                  ×{formatNumber(mat.amount)}
                 </span>
               </div>
             {/each}
@@ -256,7 +256,7 @@
             />
             {#if output.amount !== null && output.amount > 1}
               <span class="text-muted-foreground">
-                x{formatNumber(output.amount)}
+                ×{formatNumber(output.amount)}
               </span>
             {/if}
           </div>

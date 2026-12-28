@@ -597,15 +597,13 @@
             row.original.prerequisite_skill_id}
         </a>
         <span class="text-muted-foreground">
-          rank {row.original.prerequisite_level}
+          rank {row.original.prerequisite_level}{row.original
+            .prerequisite2_skill_id
+            ? ","
+            : ""}
         </span>
       {/if}
       {#if row.original.prerequisite2_skill_id}
-        {#if row.original.prerequisite_skill_id}<span
-            class="text-muted-foreground"
-          >
-            ,
-          </span>{/if}
         <a
           href="/skills/{row.original.prerequisite2_skill_id}"
           class="reference-link"

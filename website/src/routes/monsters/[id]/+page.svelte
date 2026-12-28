@@ -1335,7 +1335,7 @@
   <!-- Related Quests Section -->
   {#if data.quests.length > 0}
     <PageSection
-      title="Related Quests ({formatNumber(data.quests.length)})"
+      title="Quests ({formatNumber(data.quests.length)})"
       id="quests"
     >
       <DataTable
