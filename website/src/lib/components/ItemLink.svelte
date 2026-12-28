@@ -12,11 +12,14 @@
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import { entityImageUrl } from "#lib/utils/entityImage.ts";
+  import { loadItemTooltip } from "#lib/utils/item-tooltip-client.ts";
 
   interface Props {
     itemId: string;
     itemName: string;
     tooltipHtml?: string | null;
+    /** Fetch the tooltip when the link is first hovered, for lists that ship without it. */
+    lazyTooltip?: boolean;
     class?: string;
     colorClass?: string;
     maxWidth?: string;
@@ -39,6 +42,7 @@
     itemId,
     itemName,
     tooltipHtml = null,
+    lazyTooltip = false,
     class: className,
     colorClass,
     maxWidth,
@@ -56,11 +60,15 @@
   const instanceId = crypto.randomUUID();
 
   const isSmallScreen = new MediaQuery("(max-width: 640px)");
+  let loadedHtml = $state<{ id: string; html: string | null } | null>(null);
+  const html = $derived(
+    tooltipHtml ?? (loadedHtml?.id === itemId ? loadedHtml.html : null),
+  );
   const showTooltip = $derived(
-    tooltipHtml && browser && !isSmallScreen.current,
+    (tooltipHtml || lazyTooltip) && browser && !isSmallScreen.current,
   );
   const tooltipVisualAsset = $derived.by(() => {
-    if (tooltipHtml && imageAvailable === undefined) {
+    if (html && imageAvailable === undefined) {
       throw new Error(`Missing icon availability for item ${itemId}`);
     }
     return imageAvailable
@@ -76,9 +84,18 @@
 
   const isOpen = $derived(currentOpenId === instanceId);
 
+  async function fetchTooltip(id: string) {
+    try {
+      loadedHtml = { id, html: await loadItemTooltip(id) };
+    } catch {
+      // The link still works without its tooltip, and the next hover retries.
+    }
+  }
+
   function handleOpenChange(open: boolean) {
     if (open) {
       currentOpenId = instanceId;
+      if (lazyTooltip && !html) void fetchTooltip(itemId);
     } else if (currentOpenId === instanceId) {
       currentOpenId = null;
     }
@@ -125,13 +142,13 @@
             nameClass={cn(maxWidth && "block truncate", iconOnly && "sr-only")}
           />
         {/snippet}
-      </HoverCard.Trigger><HoverCard.Content
-        class="w-80 border-0 p-0 overflow-hidden shadow-lg"
-        side="right"
-        collisionPadding={16}
-      >
-        <ItemTooltip {tooltipHtml} visualAsset={tooltipVisualAsset} />
-      </HoverCard.Content>
+      </HoverCard.Trigger>{#if html}<HoverCard.Content
+          class="w-80 border-0 p-0 overflow-hidden shadow-lg"
+          side="right"
+          collisionPadding={16}
+        >
+          <ItemTooltip tooltipHtml={html} visualAsset={tooltipVisualAsset} />
+        </HoverCard.Content>{/if}
     </HoverCard.Root>
   {:else}
     <EntityLink

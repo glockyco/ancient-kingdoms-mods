@@ -51,7 +51,6 @@
     formatLinearValue,
   } from "#lib/utils/formatSkillEffect.ts";
   import { getSkillCategoryKey } from "#lib/utils/skill-category.ts";
-  import { getItemTooltips } from "#lib/queries/items.ts";
   import type {
     ClassSkill,
     ClassItem,
@@ -94,40 +93,6 @@
     if (difficulty === 1) return "text-green-700 dark:text-green-400";
     if (difficulty === 2) return "text-yellow-700 dark:text-yellow-400";
     return "text-red-600 dark:text-red-400";
-  }
-
-  // --- Tooltip loading (async, client-side) ---
-  let tooltips = $state<Map<string, string>>(new Map());
-  let tooltipFetchController: AbortController | null = null;
-
-  async function fetchTooltipsForRows(
-    visibleRows: ClassItem[],
-    adjacentRows: ClassItem[],
-  ) {
-    tooltipFetchController?.abort();
-    tooltipFetchController = new AbortController();
-    const signal = tooltipFetchController.signal;
-
-    const allIds = [...visibleRows, ...adjacentRows].map((r) => r.id);
-    const uniqueIds = [...new Set(allIds)];
-    const missingIds = uniqueIds.filter((id) => !tooltips.has(id));
-
-    if (missingIds.length === 0) return;
-
-    try {
-      const newTooltips = await getItemTooltips(missingIds);
-      if (signal.aborted) return;
-      tooltips = new Map([...tooltips, ...newTooltips]);
-    } catch {
-      // DB not loaded yet on initial page load
-    }
-  }
-
-  function handleVisibleRowsChange(
-    visibleRows: ClassItem[],
-    adjacentRows: ClassItem[],
-  ) {
-    fetchTooltipsForRows(visibleRows, adjacentRows);
   }
 
   // --- Quality display ---
@@ -745,7 +710,7 @@
       itemId={row.original.id}
       itemName={row.original.name}
       quality={row.original.quality}
-      tooltipHtml={tooltips.get(row.original.id)}
+      lazyTooltip
       colorClass={getQualityTextColorClass(row.original.quality)}
       imageAvailable={row.original.visual_public_path}
       fallback={Package}
@@ -1259,7 +1224,6 @@
         searchPlaceholder="Search items..."
         paginateStaticHtml={true}
         class="bg-muted/30"
-        onVisibleRowsChange={handleVisibleRowsChange}
       />
     </section>
   {/if}

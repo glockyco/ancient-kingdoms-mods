@@ -16,7 +16,6 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import ExternalLink from "@lucide/svelte/icons/external-link";
   import Package from "@lucide/svelte/icons/package";
-  import { getItemTooltips } from "#lib/queries/items.ts";
 
   let { data } = $props();
 
@@ -31,51 +30,6 @@
       })),
     }),
   );
-
-  // Tooltip state - loaded lazily from client-side DB
-  let tooltips = $state<Map<string, string>>(new Map());
-  let tooltipFetchController: AbortController | null = null;
-
-  async function fetchTooltipsForRows(
-    visibleRows: RecipeRow[],
-    adjacentRows: RecipeRow[],
-  ) {
-    // Cancel any in-flight fetch
-    tooltipFetchController?.abort();
-    tooltipFetchController = new AbortController();
-    const signal = tooltipFetchController.signal;
-
-    // Combine visible and adjacent rows, filter out already-loaded tooltips
-    const allIds = [...visibleRows, ...adjacentRows].flatMap((row) => [
-      row.result_item_id,
-      ...row.ingredients
-        .map((ingredient) => ingredient.item_id)
-        .filter(Boolean),
-    ]);
-    const uniqueIds = [...new Set(allIds)];
-    const missingIds = uniqueIds.filter((id) => !tooltips.has(id));
-
-    if (missingIds.length === 0) return;
-
-    try {
-      const newTooltips = await getItemTooltips(missingIds);
-
-      // Check if aborted before updating state
-      if (signal.aborted) return;
-
-      // Merge new tooltips into existing map
-      tooltips = new Map([...tooltips, ...newTooltips]);
-    } catch {
-      // Query failed (e.g., DB not loaded yet) - items will just not have tooltips
-    }
-  }
-
-  function handleVisibleRowsChange(
-    visibleRows: RecipeRow[],
-    adjacentRows: RecipeRow[],
-  ) {
-    fetchTooltipsForRows(visibleRows, adjacentRows);
-  }
 
   const PAGE_SIZE = 20;
 
@@ -202,7 +156,7 @@
     <ItemLink
       itemId={row.original.result_item_id}
       itemName={row.original.result_item_name}
-      tooltipHtml={tooltips.get(row.original.result_item_id) ?? null}
+      lazyTooltip
       imageAvailable={row.original.result_visual_public_path}
       quality={row.original.result_quality}
       fallback={Package}
@@ -222,8 +176,7 @@
             itemName={row.original.ingredients[0].item_name}
             imageAvailable={row.original.ingredients[0].visual_public_path}
             quality={row.original.ingredients[0].quality}
-            tooltipHtml={tooltips.get(row.original.ingredients[0].item_id) ??
-              null}
+            lazyTooltip
             fallback={Package}
             variant="reference"
           />
@@ -246,8 +199,7 @@
             itemName={row.original.ingredients[1].item_name}
             imageAvailable={row.original.ingredients[1].visual_public_path}
             quality={row.original.ingredients[1].quality}
-            tooltipHtml={tooltips.get(row.original.ingredients[1].item_id) ??
-              null}
+            lazyTooltip
             fallback={Package}
             variant="reference"
           />
@@ -270,8 +222,7 @@
             itemName={row.original.ingredients[2].item_name}
             imageAvailable={row.original.ingredients[2].visual_public_path}
             quality={row.original.ingredients[2].quality}
-            tooltipHtml={tooltips.get(row.original.ingredients[2].item_id) ??
-              null}
+            lazyTooltip
             fallback={Package}
             variant="reference"
           />
@@ -346,6 +297,5 @@
     paginateStaticHtml={true}
     searchPlaceholder="Search recipes..."
     class="bg-muted/30"
-    onVisibleRowsChange={handleVisibleRowsChange}
   />
 </div>
