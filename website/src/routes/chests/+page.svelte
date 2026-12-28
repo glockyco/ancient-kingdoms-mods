@@ -91,6 +91,18 @@
   const columns: ColumnDef<ChestWithDrops>[] = [
     { id: "name", enableHiding: false, size: 80 },
     {
+      id: "zone",
+      meta: { wrap: true },
+      minSize: 150,
+      accessorFn: (row) => row.zone_name,
+      getUniqueValues: (row) => [row.zone_id],
+      filterFn: (row, columnId, filterValue: string[]) => {
+        const zoneId = row.original.zone_id;
+        if (!filterValue || filterValue.length === 0) return true;
+        return filterValue.includes(zoneId);
+      },
+    },
+    {
       id: "key",
       meta: { wrap: true },
       minSize: 180,
@@ -136,18 +148,6 @@
       accessorFn: (row) => row.drops.length,
     },
     { accessorKey: "respawn_time", size: 100 },
-    {
-      id: "zone",
-      meta: { wrap: true },
-      minSize: 150,
-      accessorFn: (row) => row.zone_name,
-      getUniqueValues: (row) => [row.zone_id],
-      filterFn: (row, columnId, filterValue: string[]) => {
-        const zoneId = row.original.zone_id;
-        if (!filterValue || filterValue.length === 0) return true;
-        return filterValue.includes(zoneId);
-      },
-    },
     {
       id: "location",
       size: 100,
@@ -324,10 +324,7 @@
 <div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-8">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chests" }]} />
 
-  <h1 class="text-3xl font-bold flex items-center gap-3">
-    <Box class="h-8 w-8 text-sky-500" />
-    Chests ({formatNumber(data.chests.length)})
-  </h1>
+  <h1 class="text-3xl font-bold">Chests</h1>
 
   <DataTable
     crawlable={data.crawlable}
