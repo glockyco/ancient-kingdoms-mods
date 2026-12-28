@@ -104,7 +104,7 @@ Page types may look different. Before you change one, name the problem a player 
 
 - Show each thing once, in the place where a reader looks for it.
 - Order sections the way a player needs them. On a monster page, how to win the fight comes before what it drops.
-- Keep pages short. Page long tables instead of showing every row.
+- Keep pages short, and page long tables instead of showing every row. A mechanics page stays one page however long it is, because readers search it with Ctrl+F. Give it a contents list instead.
 - Name every icon in visible text, because a phone has no tooltips.
 - Leave out text that reads the same on every page, and link to the mechanics page that explains it.
 - Look at the finished page on a desktop and a phone, in the dark and the light theme.
