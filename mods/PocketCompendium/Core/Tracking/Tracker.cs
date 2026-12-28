@@ -195,10 +195,10 @@ public sealed class Tracker : IStoppable
     {
         if (!_patched)
         {
-            Patching.Apply(typeof(KillNoticePatch));
-            Patching.Apply(typeof(RenewalNoticePatch));
-            Patching.Apply(typeof(MonsterStartPatch));
             _patched = true;
+            ApplyHook(typeof(KillNoticePatch), "kill notices");
+            ApplyHook(typeof(RenewalNoticePatch), "dungeon renewals");
+            ApplyHook(typeof(MonsterStartPatch), "altar and placeholder spawns");
         }
 
         _world = world;
@@ -214,6 +214,22 @@ public sealed class Tracker : IStoppable
         _monsters.AddRange(Catalogue.Build());
         foreach (var monster in _monsters) _byKey[monster.Key] = monster;
         FindRunningSpawns();
+    }
+
+    /// <summary>
+    /// Applies one hook. Each only adds to what the tracker reads from the monsters, so a game
+    /// update that breaks one leaves the rest of the tracking running.
+    /// </summary>
+    private static void ApplyHook(Type patch, string source)
+    {
+        try
+        {
+            Patching.Apply(patch);
+        }
+        catch (Exception exception)
+        {
+            Log.Error($"Respawn tracking runs without {source}", exception);
+        }
     }
 
     private void Refresh(float time)
