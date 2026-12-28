@@ -151,18 +151,6 @@
     data.creatures[selectedCreatureIndex] ?? data.creatures[0],
   );
 
-  function resistanceBadgeClass(value: number): string {
-    if (value > 0) {
-      return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
-    }
-
-    if (value < 0) {
-      return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
-    }
-
-    return "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200";
-  }
-
   function selectCreature(index: number): void {
     selectedCreatureIndex = Math.min(
       data.creatures.length - 1,
@@ -263,21 +251,9 @@
     ].filter((a) => a.flag),
   );
 
-  // Combat resistances always render so zero values remain visible.
-  const resistances = $derived([
-    { name: "Magic", value: creature.magic_resist },
-    { name: "Poison", value: creature.poison_resist },
-    { name: "Fire", value: creature.fire_resist },
-    { name: "Cold", value: creature.cold_resist },
-    { name: "Disease", value: creature.disease_resist },
-  ]);
-
+  const marksBestiary = $derived(data.monster.is_boss || data.monster.is_elite);
   const loot = $derived(
-    lootRelation(
-      data.drops,
-      data.monster.is_boss || data.monster.is_elite,
-      data.fatecharms.length > 0,
-    ),
+    lootRelation(data.drops, marksBestiary, data.fatecharms.length > 0),
   );
 
   // Check if we should show the level column (when there's level variance)
@@ -430,11 +406,7 @@
   cell: Cell<MonsterDrop, unknown>;
   row: Row<MonsterDrop>;
 })}
-  {#if cell.column.id === "is_bestiary"}
-    {#if row.original.is_bestiary}
-      <BookOpen class="h-4 w-4 text-amber-500" />
-    {/if}
-  {:else if cell.column.id === "item_name"}
+  {#if cell.column.id === "item_name"}
     {#if row.original.redacted}
       <RedactedEntry kind="item" />
     {:else}
@@ -448,6 +420,15 @@
         variant="reference"
         imageKind="icon"
       />
+    {/if}
+    {#if marksBestiary && row.original.is_bestiary}
+      <span class="shrink-0 sm:ml-2" title="Listed in the Bestiary">
+        <BookOpen
+          class="h-4 w-4 text-amber-500 max-sm:hidden"
+          aria-hidden="true"
+        />
+        <span class="sr-only">Listed in the Bestiary</span>
+      </span>
     {/if}
   {:else if cell.column.id === "note"}
     <span class="text-muted-foreground">{row.original.note ?? ""}</span>
@@ -854,6 +835,32 @@
     {/snippet}
   </EntityCombatSummary>
 
+  {#if data.creatures.length > 1}
+    <div class="space-y-2">
+      <label for="spawn-variant" class="text-sm font-medium">
+        Spawn Variant
+      </label>
+      <SteppedSelect
+        id="spawn-variant"
+        label="Spawn Variant"
+        bind:value={selectedCreatureIndex}
+        index={selectedCreatureIndex}
+        count={data.creatures.length}
+        onselectindex={selectCreature}
+      >
+        {#each data.creatures as stats, index (`variant-${stats.level}-${index}`)}
+          <option value={index}>
+            Variant {index + 1}: Level {stats.level}{#if stats.zone_names.length > 0},
+              {stats.spawn_count}
+              {stats.spawn_count === 1 ? "Spawn" : "Spawns"} in {stats.zone_names.join(
+                ", ",
+              )}{/if}
+          </option>
+        {/each}
+      </SteppedSelect>
+    </div>
+  {/if}
+
   <PageSections
     compact
     sections={[
@@ -1108,53 +1115,12 @@
           {/each}
         </div>
       {/if}
-      <details
-        id="combat"
-        class="rounded-md border bg-muted/30"
-        open={data.creatures.length > 1}
-      >
+      <details id="combat" class="rounded-md border bg-muted/30">
         <summary class="cursor-pointer p-4 font-semibold">
           <Sword class="mx-1 inline size-4 align-[-0.125em] text-red-500" />
-          Combat Stats and Resistances
+          Combat Stats
         </summary>
         <div class="border-t p-4">
-          {#if data.creatures.length > 1}
-            <div class="mb-4 space-y-3 rounded-md border bg-background/60 p-3">
-              <div class="flex items-center justify-between gap-3">
-                <label
-                  for="spawn-combat-stats-variant"
-                  class="text-sm font-medium"
-                >
-                  Spawn Variant
-                </label>
-                <div
-                  class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm text-muted-foreground"
-                >
-                  {selectedCreatureIndex + 1} of {data.creatures.length}
-                </div>
-              </div>
-
-              <SteppedSelect
-                id="spawn-combat-stats-variant"
-                label="Spawn Variant"
-                bind:value={selectedCreatureIndex}
-                index={selectedCreatureIndex}
-                count={data.creatures.length}
-                onselectindex={selectCreature}
-              >
-                {#each data.creatures as stats, index (`variant-${stats.level}-${index}`)}
-                  <option value={index}>
-                    Variant {index + 1}: Level {stats.level}{#if stats.zone_names.length > 0},
-                      {stats.spawn_count}
-                      {stats.spawn_count === 1 ? "Spawn" : "Spawns"} in {stats.zone_names.join(
-                        ", ",
-                      )}{/if}
-                  </option>
-                {/each}
-              </SteppedSelect>
-            </div>
-          {/if}
-
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div>
               <div class="text-sm text-muted-foreground">Attack Power</div>
@@ -1247,21 +1213,6 @@
               </div>
             {/if}
           </div>
-
-          <div class="mt-4 border-t pt-4">
-            <div class="text-sm text-muted-foreground mb-2">Resistances</div>
-            <div class="flex flex-wrap gap-2">
-              {#each resistances as resist (resist.name)}
-                <span
-                  class="inline-flex items-center rounded-md px-2 py-1 text-sm {resistanceBadgeClass(
-                    resist.value,
-                  )}"
-                >
-                  {resist.name}: {formatNumber(resist.value)}
-                </span>
-              {/each}
-            </div>
-          </div>
         </div>
       </details>
     </section>
@@ -1319,10 +1270,21 @@
               Compare drops at your skill level
             </a>.
           {:else}
-            Drop Chance shows your odds per kill{loot.hasFatecharmChances
-              ? " without a Fatecharm"
-              : ""}. For quest items, the odds assume you still need the item
-            for an active gathering quest. Other odds assume no active quest.
+            Odds per kill.
+            {#if data.hasQuestGatedDrops}
+              For quest items, the odds assume you still need the item for an
+              active quest.
+            {/if}
+          {/if}
+          {#if loot.hasFatecharmChances}
+            The higher odds need
+            {#each data.fatecharms as item, index (item.id)}
+              {#if index > 0}
+                or
+              {/if}<a href="/items/{item.id}" class="reference-link">
+                {item.name}
+              </a>{/each} in your or a nearby party member's main inventory. Each
+            kill uses up one.
           {/if}
         </p>
       {/if}
@@ -1331,19 +1293,6 @@
         <p class="mb-4 text-sm text-muted-foreground">
           In altar waves before the last one, this monster drops no items or
           gold.
-        </p>
-      {/if}
-      {#if loot.hasFatecharmChances}
-        <p class="mb-4 text-sm text-muted-foreground">
-          For the higher odds shown under With Fatecharm, you or a nearby party
-          member must carry
-          {#each data.fatecharms as item, index (item.id)}
-            {#if index > 0}
-              or
-            {/if}<a href="/items/{item.id}" class="reference-link">
-              {item.name}
-            </a>{/each} in your main inventory. Each kill consumes one charm for the
-          whole party.
         </p>
       {/if}
 
@@ -1379,7 +1328,7 @@
           cell={renderDropCell}
           rightAligned={["rate", "per_kill_chance_with_fatecharm"]}
           paginateStaticHtml={false}
-          initialSorting={data.monster.is_boss || data.monster.is_elite
+          initialSorting={marksBestiary
             ? [
                 { id: "is_bestiary", desc: true },
                 { id: "rate", desc: true },
@@ -1392,7 +1341,7 @@
                 { id: "item_name", desc: false },
               ]}
           urlKey="monster-{data.monster.id}-drops"
-          initialColumnVisibility={{ quality: false }}
+          initialColumnVisibility={{ quality: false, is_bestiary: false }}
         />
       {/if}
     </section>

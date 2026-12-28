@@ -60,6 +60,8 @@ export function lootRelation(
   const cols: ColumnDef<MonsterDrop>[] = [];
 
   if (showBestiary) {
+    // Hidden, because it only sorts. A visible first column would push the
+    // drop chance off the screen on phones.
     cols.push({
       accessorKey: "is_bestiary",
       header: "",
@@ -88,6 +90,7 @@ export function lootRelation(
     accessorFn: dropChance,
     header: "Drop Chance",
     size: 160,
+    meta: { phoneWidth: 128 },
   });
   if (hasFatecharmChances) {
     cols.push({
