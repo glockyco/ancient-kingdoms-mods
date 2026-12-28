@@ -836,7 +836,10 @@
           Notable
         </span>
       {/if}
-      <RoleBadges roles={data.npc.roles} linked />
+      {#if activeRoles.length > 0}<RoleBadges
+          roles={data.npc.roles}
+          linked
+        />{/if}
       {#if data.npc.season}
         <SeasonLabel season={data.npc.season} variant="badge" />
       {/if}
@@ -880,7 +883,7 @@
           href="#offers"
           class="reference-link inline-flex items-center min-h-11"
         >
-          Quest Offers ({questsOfferedRows.length})
+          Quests ({questsOfferedRows.length})
         </a>{/if}
     </nav>
   {/if}

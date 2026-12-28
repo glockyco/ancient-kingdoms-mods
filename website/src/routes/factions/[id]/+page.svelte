@@ -197,7 +197,7 @@
   const npcKillDecreaseColumns = $derived(npcKillColumns("decrease"));
 
   const chestColumns: ColumnDef<FactionChestRow>[] = [
-    { id: "name", header: "Icon", size: 80, enableSorting: false },
+    { id: "name", header: "Chest", size: 80, enableSorting: false },
     {
       id: "zone",
       header: "Zone",
@@ -694,12 +694,9 @@
       </div>
     {/snippet}
     {#snippet facts()}
-      <span>{formatNumber(data.faction.members.length)} members</span>
       <span>
-        {formatNumber(data.faction.monstersImprove.length)} monsters raise reputation
-      </span>
-      <span>
-        {formatNumber(data.faction.questGrants.length)} quests grant reputation
+        {formatNumber(data.faction.members.length)}
+        {data.faction.members.length === 1 ? "member" : "members"}
       </span>
       <a href="/mechanics/reputation" class="reference-link">
         Reputation Tiers and Formulas

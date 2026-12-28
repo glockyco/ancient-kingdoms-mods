@@ -127,7 +127,7 @@
 
     {#if displayAmount > 1}
       <span class="text-muted-foreground text-sm">
-        x{formatNumber(displayAmount)}
+        ×{formatNumber(displayAmount)}
       </span>
     {/if}
 

@@ -422,11 +422,7 @@
       <!-- NPCs -->
       {#if data.startNpc}
         {@const sameNpc = data.endNpc?.id === data.startNpc.id}
-        <PageSection
-          id="contacts"
-          title={sameNpc ? "Start and Hand-In" : "NPCs"}
-          boxed
-        >
+        <PageSection id="contacts" title="Start and Hand-In" boxed>
           <div class="space-y-3">
             <div class={sameNpc ? undefined : FACT_ROW}>
               {#if !sameNpc}<span class={FACT_LABEL}>Start:</span>{/if}
@@ -493,7 +489,7 @@
           </div>
         </PageSection>
       {:else if data.adventurerNpcs.length > 0}
-        <PageSection title="NPCs" boxed>
+        <PageSection title="Start and Hand-In" boxed>
           <div class="space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
@@ -583,7 +579,7 @@
                 </Badge>
                 {@render objectiveItem(item)}
                 <span class="text-muted-foreground">
-                  x{formatNumber(item.amount)}
+                  ×{formatNumber(item.amount)}
                 </span>
               </div>
             {/each}
@@ -614,7 +610,7 @@
                 {/if}
                 {@render objectiveItem(item)}
                 <span class="text-muted-foreground">
-                  x{formatNumber(item.amount)}
+                  ×{formatNumber(item.amount)}
                 </span>
               </div>
             {/each}
@@ -630,7 +626,7 @@
                 {@render objectiveItem(item)}
                 {#if item.amount > 1}
                   <span class="text-muted-foreground">
-                    x{formatNumber(item.amount)}
+                    ×{formatNumber(item.amount)}
                   </span>
                 {/if}
               </div>
@@ -709,7 +705,7 @@
                 </Badge>
                 {@render objectiveItem(data.potionItem)}
                 <span class="text-muted-foreground">
-                  x{formatNumber(data.potionItem.amount)}
+                  ×{formatNumber(data.potionItem.amount)}
                 </span>
               </div>
             {/if}
