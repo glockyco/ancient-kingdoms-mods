@@ -220,7 +220,7 @@
                   ? row.resource
                   : statName(row.resource)}
               </td>
-              <!-- Source: server-scripts/Pet.cs:2439,2622,5041,5241 — hasHeals and hasBuffs switch on the pet AI heal and buff checks. -->
+              <!-- Source: server-scripts/Pet.cs:2626,2813,5244,5444 — hasHeals and hasBuffs switch on the pet AI heal and buff checks. -->
               <td class="px-4 py-2.5 text-center">
                 {@render mark(row.has_heals)}
               </td>
@@ -473,7 +473,7 @@
           <p class="text-sm leading-6 text-muted-foreground">
             These orders apply to your mercenaries and combat companion.
           </p>
-          <!-- Source: server-scripts/Pet.cs:1623-1626,2453-2464,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
+          <!-- Source: server-scripts/Pet.cs:1810-1813,2640-2651,UserCode_CmdSetAggresiveStance__Boolean__NetworkConnectionToClient; PetSkills.cs:NextBuffSkill — aggression gates attacks, while defensive stance clears a hostile action but retains support. -->
           <!-- Source: server-scripts/GameManager.cs:OnMercenaryHoldPositionKeyPressed,OnMercenaryAttackKeyPressed,AttackDelayMercs,OnMercenaryStanceKeyPressed; Player.cs:UserCode_CmdSetHoldPositionPets__Boolean; Pet.cs:ComeHereNow,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — group toggles, tank-first attack order, and movement commands. -->
           <ScrollRegion label="Mercenary Orders">
             <table class="w-full min-w-[36rem] text-left text-sm leading-6">
@@ -493,12 +493,20 @@
                     </span><span class="block">They still heal and buff.</span>
                   </td>
                 </tr>
+                <!-- Source: server-scripts/Pet.cs:EventFollowOwner,CanHealFromHere,IsFollowingRetreat,TryFollowRetreatingOwner — a defensive mercenary follows beyond 7 units also in combat; a defensive healer stays while it can heal the ally that an enemy attacks, until its owner moves away from that enemy. -->
                 <tr class="border-b">
                   <th class="py-2 pr-5 font-medium text-foreground">
                     Defensive
                   </th><td class="py-2">
                     <span class="block">
                       Stop attacking but continue healing and buffing.
+                    </span><span class="block">
+                      Mercenaries follow you once you are more than 7 yd away,
+                      even during a fight.
+                    </span><span class="block">
+                      A Cleric or Druid stays in place while it can heal the
+                      ally under attack. It follows when you back away from the
+                      enemy.
                     </span>
                   </td>
                 </tr>
@@ -686,7 +694,7 @@
             <Calculation calculation={mercenaryPrice(true)} />
             <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
             <!-- Source: the export's items.json — scroll_of_resurrection has level_required 30. -->
-            <!-- Source: server-scripts/Pet.cs:5557-5573 — mercenary healing AI skips resurrection skills. -->
+            <!-- Source: server-scripts/Pet.cs:5764-5780 — mercenary healing AI skips resurrection skills. -->
             <p>
               <span class="block">
                 A <a href="/items/scroll_of_resurrection" class={link}>
@@ -815,7 +823,7 @@
 
   <section id="auto-consume" class="space-y-4 rounded-lg border p-5">
     <h2 class="text-xl font-semibold">Auto-Consume</h2>
-    <!-- Source: server-scripts/Pet.cs:300-314,2352-2417,TryUseUtilityPotion; UIEquipmentMercenary.cs:231-234,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:793-800 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
+    <!-- Source: server-scripts/Pet.cs:300-314,2539-2604,TryUseUtilityPotion; UIEquipmentMercenary.cs:231-234,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:793-800 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Each mercenary has food, utility potion, healing potion, and resource
@@ -884,7 +892,7 @@
         </tbody>
       </table>
     </ScrollRegion>
-    <!-- Source: server-scripts/Pet.cs:2378-2417 — healing and resource potions each have a 15-second reuse timer. -->
+    <!-- Source: server-scripts/Pet.cs:2565-2604 — healing and resource potions each have a 15-second reuse timer. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Healing and resource potions each have a 15-second reuse delay.
@@ -894,7 +902,7 @@
 
   <section id="ai-behavior" class="space-y-4 rounded-lg border p-5">
     <h2 class="text-xl font-semibold">Healers, Taunts, and Area Attacks</h2>
-    <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5161-5176,5631-5669,5671-5717; PetSkills.cs:193-238,291-298 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
+    <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5364-5379,5838-5876,5878-5924; PetSkills.cs:193-238,291-298 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
         Cleric and Druid healers consider you, your mercenaries and companion,
@@ -956,7 +964,7 @@
       Ranged mercenaries also stay outside the area of a monster's cast-time
       area attacks when their own attack range allows it.
     </p>
-    <!-- Source: server-scripts/Pet.cs:4914-4941,5085-5122,5161-5176,5631-5669 — candidate, heal-over-time, area, and direct-heal thresholds. -->
+    <!-- Source: server-scripts/Pet.cs:5117-5144,5288-5325,5364-5379,5838-5876 — candidate, heal-over-time, area, and direct-heal thresholds. -->
     <ScrollRegion label="Healing Thresholds" class="rounded-lg border">
       <table class="w-full text-left text-sm leading-6">
         <thead class="border-b bg-muted/50 text-foreground">
@@ -1002,7 +1010,7 @@
         </tbody>
       </table>
     </ScrollRegion>
-    <!-- Source: server-scripts/Pet.cs:4944-4991,5039-5082,5395-5436 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
+    <!-- Source: server-scripts/Pet.cs:5147-5194,5242-5285,5602-5643 — cleansing takes priority and same-owner healers avoid duplicate noncritical direct heals. -->
     <!-- Source: server-scripts/Pet.cs:TryQueueHealSkill; website/data/compendium.db pet_skills, skills.is_cleanse — healer cleansing takes priority, using each class's cleanse skill. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -1039,7 +1047,7 @@
         shield. It can use it with an empty off-hand.
       </span>
     </p>
-    <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:2989-2996,3101-3122 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors and Paladins are excluded; healers can cast at the escape point. -->
+    <!-- Source: server-scripts/MonsterSkills.cs:StartAreaSkillAvoidance,GetBestEscapePosition; Pet.cs:3184-3191,3296-3317 — telegraphed area avoidance needs a reachable safe destination; mercenaries react to any cast time and take the shortest safe path, companions need a cast time of at least 1 second; familiars and aggressive Warriors and Paladins are excluded; healers can cast at the escape point. -->
     <!-- Source: server-scripts/MonsterSkills.cs:GetBestEscapePosition; Pet.cs:TryEvaluateMercenaryRepositioningPath — a mercenary prefers an escape path clear of other monsters' aggro range, and takes the best other path when none is clear. -->
     <p class="text-sm leading-6 text-pretty text-muted-foreground">
       <span class="block">

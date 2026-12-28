@@ -1,8 +1,8 @@
 {
   "snapshot": {
-    "game_version": "0.10.9.3",
+    "game_version": "0.10.9.4",
     "ilspycmd_version": "10.1.1.8388",
-    "steam_build_id": "27707285"
+    "steam_build_id": "27719104"
   },
   "targets": {
     "AlchemyQuest.cs:13-16": {
@@ -1273,55 +1273,55 @@
       "sha256": "767b2a70dde09984308eabdcf5858134fa69b693cdb3ede0d913944fbc6d5c0a",
       "span": 1
     },
-    "Database.cs:1093-1104": {
+    "Database.cs:1094-1105": {
       "sha256": "48389840e1a88a3848db3a8ab50f58976967f5b9dd070e48a3ab9ebeb2d9183d",
       "span": 12
     },
-    "Database.cs:1117-1122": {
+    "Database.cs:1118-1123": {
       "sha256": "0ebfa5b3137c1601159613801fdee2e4e5a33a16be229657bacfda0bfd40d963",
       "span": 6
     },
-    "Database.cs:1139-1151": {
+    "Database.cs:1140-1152": {
       "sha256": "0010201e4b47fb394acadfd410af1692a946597e1b14806e0549aa85f411f77e",
       "span": 13
     },
-    "Database.cs:1177-1205": {
+    "Database.cs:1178-1206": {
       "sha256": "b9e683cf9e78de9c97d5421a0da72bc53e9dc987b41aa664d74d767d04183ab7",
       "span": 29
     },
-    "Database.cs:1263-1306": {
+    "Database.cs:1264-1307": {
       "sha256": "36f3c7b9a375bf30373e166c8206f3f7a5074023e21841d2cfd07d9698f80940",
       "span": 44
     },
-    "Database.cs:1319-1337": {
+    "Database.cs:1320-1338": {
       "sha256": "0f24ca71570e2f5d98fd06c3f74f73d46176c8b5ae6d5a0ad6fe2da950cec463",
       "span": 19
     },
-    "Database.cs:1353-1395": {
+    "Database.cs:1354-1396": {
       "sha256": "90c3aacdbd8df50dd360357e804e7860b6850588cf76819fc0ab668b58f1f416",
       "span": 43
     },
-    "Database.cs:1398-1420": {
+    "Database.cs:1399-1421": {
       "sha256": "2fe0894b4704de42f87740e0b94e1da6d0f6ee7062ada8d8e7561033c060bdb4",
       "span": 23
     },
-    "Database.cs:1398-1431": {
+    "Database.cs:1399-1432": {
       "sha256": "7dc07b2acb5a8cb6c72e9619371a52714aee2c834ca39e085aff4a6065dafb66",
       "span": 34
     },
-    "Database.cs:1738-1752": {
+    "Database.cs:1739-1753": {
       "sha256": "6ba37b3786935b208fcb53190993833d72a8c6d63dcbd5462bae88ceacf7d2e0",
       "span": 15
     },
-    "Database.cs:2077-2093": {
+    "Database.cs:2078-2094": {
       "sha256": "432b83543e18c944468f83b382f49deecbce4f5bbda51fca09aa3950b3bd8ae5",
       "span": 17
     },
-    "Database.cs:2759-2767": {
+    "Database.cs:2760-2768": {
       "sha256": "e88b9aa0fdb63e89646211368ec464f67830234cd34ebb1c7026df2924ab8c05",
       "span": 9
     },
-    "Database.cs:3518-3520": {
+    "Database.cs:3519-3521": {
       "sha256": "9e75f8070cbea5ef7a1af9644df5d95c60556c72b3a42c8439381ab0b30ae0d8",
       "span": 3
     },
@@ -1329,7 +1329,7 @@
       "sha256": "a42eaf2f3d2ce9c37f0136f699fa6908e91c902b961c7d16c38e788991e0ccef",
       "span": 6
     },
-    "Database.cs:745": {
+    "Database.cs:746": {
       "sha256": "f114dcfa4b56bf00bb488cda172277d77ba32a001fc7409349cae08f55d752a2",
       "span": 1
     },
@@ -1872,6 +1872,10 @@
     "GameManager.cs:OnMercenaryStanceKeyPressed": {
       "sha256": "b8042211fa54523e5c18ab5a51bea76f97427da51b98c574375af10ce47866cb",
       "span": 18
+    },
+    "GameManager.cs:OnMouseInteractButton": {
+      "sha256": "a86ec7be8590b7442f65b209301a4e833f84f30f116af87fbdfa453b659dc29f",
+      "span": 95
     },
     "GameManager.cs:SkillbarKeyPressed": {
       "sha256": "57ba7434d32103fb0013b579da3c295b0ac2860af44c93e098193adce4216618",
@@ -3677,107 +3681,107 @@
       "sha256": "03f7d72f3363bb3d7267b613e11115fc80bee127e7b702a9e3abddfcf29c5799",
       "span": 4
     },
-    "Pet.cs:1074-1083": {
+    "Pet.cs:1112-1121": {
       "sha256": "aa497b9256feea12eff1bb24537fc494cab794e834b2b079f2272f2790735968",
       "span": 10
     },
-    "Pet.cs:1623-1626": {
+    "Pet.cs:1810-1813": {
       "sha256": "67fb81b080a0e26456ea648c721fe53c9e76a02de4cd7d275d85c6ac85297c48",
       "span": 4
     },
-    "Pet.cs:2337-2342": {
+    "Pet.cs:2524-2529": {
       "sha256": "29e6f61f0282aeedd26e5a5d259397c2ac2db68ad0405a67d17462a71d54f24a",
       "span": 6
     },
-    "Pet.cs:2352-2417": {
+    "Pet.cs:2539-2604": {
       "sha256": "a932179d6a75b3badc5cefd12a04e7f778e1dd44f1df53f2a4d61135edf4067c",
       "span": 66
     },
-    "Pet.cs:2358-2369": {
+    "Pet.cs:2545-2556": {
       "sha256": "f38384f351fbebf1030feee2cd008c229bed548dd9e6805803206ecd919ee4d8",
       "span": 12
     },
-    "Pet.cs:2378-2417": {
+    "Pet.cs:2565-2604": {
       "sha256": "384de4c1f3e545f68acde184b1c923d36fd80bf421ad67cf9eb551a5841e23c6",
       "span": 40
     },
-    "Pet.cs:2419-2421": {
+    "Pet.cs:2606-2608": {
       "sha256": "64b21fc300d0766380ef88ac8eeb0869e5b396c2e0af85a1e1057ce85033fdef",
       "span": 3
     },
-    "Pet.cs:2439": {
+    "Pet.cs:2626": {
       "sha256": "6d14e994b11fc984ba7f787ca982088d8b0084f17ba995296906eeb1eed42789",
       "span": 1
     },
-    "Pet.cs:2453-2464": {
+    "Pet.cs:2640-2651": {
       "sha256": "d2b114d7a23792959b553262a1464e49ebe9caf11e45c133b89426908c542c1c",
       "span": 12
     },
-    "Pet.cs:2470-2475": {
+    "Pet.cs:2657-2662": {
       "sha256": "68a7d8f8b268c0f34e8515c1e341c585173a27b0489b9eb33c0f2f9651f7e596",
       "span": 6
     },
-    "Pet.cs:2622": {
+    "Pet.cs:2813": {
       "sha256": "95934581b8207f6b9b387b6f287a97a2f9bf8264f296cec36811eb87782ed7e2",
       "span": 1
-    },
-    "Pet.cs:2989-2996": {
-      "sha256": "a0be4a03b3cd9cf04a4305f7ae944aaf3f879185a5c24b2bef54c13ca390c718",
-      "span": 8
     },
     "Pet.cs:300-314": {
       "sha256": "3a162395c815337ab0877df8589820a326fe46967b9a31e935eca0e70aeecb99",
       "span": 15
     },
-    "Pet.cs:3101-3122": {
+    "Pet.cs:3184-3191": {
+      "sha256": "a0be4a03b3cd9cf04a4305f7ae944aaf3f879185a5c24b2bef54c13ca390c718",
+      "span": 8
+    },
+    "Pet.cs:3296-3317": {
       "sha256": "f5be440b9d76daed168879224e0e019370ad967433971d4390875a8662b8194e",
       "span": 22
     },
-    "Pet.cs:4404-4417": {
+    "Pet.cs:4607-4620": {
       "sha256": "635433599b67f069fceb21c88d5b52c7cbc2cfbadccf2059abc5b3e060a2cf3e",
       "span": 14
     },
-    "Pet.cs:4914-4941": {
+    "Pet.cs:5117-5144": {
       "sha256": "de90b684e27748271cc6f365ab86f8c0129ff81e3d8dccf9478f91d573294fa1",
       "span": 28
     },
-    "Pet.cs:4944-4991": {
+    "Pet.cs:5147-5194": {
       "sha256": "4e4e27df78543273568179f55bd5af1fb77deccca7e3d07001c55bc60c9c7802",
       "span": 48
     },
-    "Pet.cs:5039-5082": {
+    "Pet.cs:5242-5285": {
       "sha256": "c30fe31ad8871edb606db97d795fdcf40c1500708926ae2799c28d07fae989cc",
       "span": 44
     },
-    "Pet.cs:5041": {
+    "Pet.cs:5244": {
       "sha256": "4a9dc8a9e7884482806324789421375dffd28d925f98a1824425b560c4dce295",
       "span": 1
     },
-    "Pet.cs:5085-5122": {
+    "Pet.cs:5288-5325": {
       "sha256": "9c9ba34a7b80e38d628b480e8d285acafa777df42efbf35fd882cb2917e72dfe",
       "span": 38
     },
-    "Pet.cs:5161-5176": {
+    "Pet.cs:5364-5379": {
       "sha256": "0b42c6e8dbb1b4e2635dc10d0b5ad3ff9d677ff09a40e96418df47baec54d101",
       "span": 16
     },
-    "Pet.cs:5241": {
+    "Pet.cs:5444": {
       "sha256": "73763aa9e80cf421dde0c8e3cf86271e5e3c2295df49292add3caad357cccda1",
       "span": 1
     },
-    "Pet.cs:5395-5436": {
+    "Pet.cs:5602-5643": {
       "sha256": "35abb4ef55e2046bc0acfd945d3014f2003642f3873bd2c68c69f90d861b6216",
       "span": 42
     },
-    "Pet.cs:5557-5573": {
+    "Pet.cs:5764-5780": {
       "sha256": "05064ef5f2a5dbf81fa61514cdec8a38992b3c12489ca14218037c24c24ac6b0",
       "span": 17
     },
-    "Pet.cs:5631-5669": {
+    "Pet.cs:5838-5876": {
       "sha256": "b2384340acfc10a5a24cecc5155fe89d9cf76f2ab94452618e265f546e10f52b",
       "span": 39
     },
-    "Pet.cs:5671-5717": {
+    "Pet.cs:5878-5924": {
       "sha256": "6f94aee1be986352ee26cfb03f76b83b88205bd54beca4fcfd6ffbcc24fe6901",
       "span": 47
     },
@@ -3789,9 +3793,17 @@
       "sha256": "95c62669a7390ab5e2d2cfb95666b5ea44bcb1b9b3e19dce82b66128b368b53d",
       "span": 12
     },
+    "Pet.cs:CanHealFromHere": {
+      "sha256": "7650c84291aba917704e0d9a61b2185ddbe54765c26f4a6b1a91dad00e09b660",
+      "span": 12
+    },
     "Pet.cs:ComeHereNow": {
       "sha256": "83bd7a99366ec76e6fb7fcb3d83987ae30d45f2774ab90c58be3544c5f7f61e9",
       "span": 47
+    },
+    "Pet.cs:EventFollowOwner": {
+      "sha256": "13b715b934e51bb8202af51617b18d9518895094167a1d1b4f9b122bb176d907",
+      "span": 27
     },
     "Pet.cs:GetPreferredRangedAreaClearance": {
       "sha256": "7842ff41b277476a743e0cc068917af869b6b3688281da6e8b40ebd1c571f479",
@@ -3808,6 +3820,10 @@
     "Pet.cs:HasFrontalAttackSkill": {
       "sha256": "f74eeb8a343263729f2dc5ad6fc43cf665efa6d5f1cf142b71444f1c3825fc30",
       "span": 20
+    },
+    "Pet.cs:IsFollowingRetreat": {
+      "sha256": "c0400fcc83771a1f20e357cc3425f57faca4a9bfc43e5e55a1274fd8652e5e53",
+      "span": 11
     },
     "Pet.cs:IsValidAreaTauntEnemy": {
       "sha256": "ee61cd4a3e364a18ed055f61bac353e5aeb9c56b1436b940010defd3568ed57e",
@@ -3833,6 +3849,10 @@
       "sha256": "a8b8229f169f4fea61f00e250618ff7a1ea689c14fc69bae9dc3597419e7c2c6",
       "span": 54
     },
+    "Pet.cs:TryFollowRetreatingOwner": {
+      "sha256": "a26bf9d31a61f0b67ea58157b22be0fd0e95f11ebabbdacbbb3c29b86f570524",
+      "span": 16
+    },
     "Pet.cs:TryPrioritizeAreaTaunt": {
       "sha256": "8e87dba3325d6148b78dde8a93e274e3e6adb02c9b36481f6436b92cdc8eb69a",
       "span": 44
@@ -3850,8 +3870,8 @@
       "span": 46
     },
     "Pet.cs:UpdateServer": {
-      "sha256": "a58b5b9bf60ff3ffd7e66bd02ebc949ac5cedd4894a7ef654670df30f8ea28b4",
-      "span": 40
+      "sha256": "9501a23c6b7ad89ff0796a3980cafbfcc706110901f2507a703a60369f91a1df",
+      "span": 48
     },
     "Pet.cs:UpdateServer_CASTING": {
       "sha256": "53f81df70d9dd3dd3b8c85f5036ce836472a806652eead2a2f5fa5ed8fe3f2e1",
@@ -3862,8 +3882,8 @@
       "span": 25
     },
     "Pet.cs:UpdateServer_IDLE": {
-      "sha256": "0ffd0075550582a42b13d0e36387ad7dc0ec06a84244bd2bfeaa7726273bd968",
-      "span": 370
+      "sha256": "8f6bc3d3233c794134b37c56786493deaddd692cc7d899dbcca4d18cc738614e",
+      "span": 374
     },
     "Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient": {
       "sha256": "4040001f7edd3ee30d79a40514cbdaf2f02dfa7e4157895983d6c5639bcd5342",
