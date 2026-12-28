@@ -152,6 +152,7 @@ pnpm verify:redactions                       # needs that build and the full exp
 ## Troubleshooting
 
 - **The upload of `pnpm cf-deploy` ends with `fetch failed`.** The connection to Cloudflare dropped during a large request. Compare IPv4 and IPv6, because one can fail while the other works, and look for maintenance on cloudflarestatus.com. Small requests can succeed all the same.
+- **`pnpm cf-deploy` uploads every file and then ends with `Authentication error [code: 10000]`.** The Cloudflare login lasts an hour and expired during the upload. The old version stays live. From the repository root, renew the login with `pnpm -C website exec cf auth whoami`, publish the uploaded files with `pnpm -C website exec cf deploy --prebuilt`, run `node website/scripts/verify-live.mjs` and copy `website/data/compendium.db` to `website/data/published.db`.
 - **A mod build cannot find the game's or HotRepl's assemblies.** Launch the game with MelonLoader once so that it generates its assemblies, check `ANCIENT_KINGDOMS_PATH` in `Local.props`, and run `deploy-host`, which builds `HotRepl.Core` in `../HotRepl`.
 - **`export` reports `Timed out connecting to HotRepl` or `HotRepl command catalog not ready`.** The HotRepl host or the mods are missing from the game. Run `deploy-host`, `build`, and `deploy`.
 - **`compendium tiles` fails boss-position validation.** The screenshots are incomplete or blank around boss terrain. Fix the loaded mods or the game state, then export with `--screenshots` again.
