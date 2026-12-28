@@ -116,7 +116,6 @@ export interface ItemDetailPageData {
     }>;
   } | null;
   veteranMasters: Array<{ id: string; name: string }>;
-  augmenters: Array<{ id: string; name: string }>;
   priestesses: Array<{ id: string; name: string }>;
   /** Icon artwork for this item. */
   visualAsset: EntityVisualAsset | null;

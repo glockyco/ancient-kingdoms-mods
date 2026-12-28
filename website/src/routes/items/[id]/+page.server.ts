@@ -249,16 +249,6 @@ export const load: PageServerLoad = async ({
       .all() as Array<{ id: string; name: string }>;
   }
 
-  // For non-set augments (gems that add stats to equipment), get augmenter NPCs
-  let augmenters: Array<{ id: string; name: string }> = [];
-  if (item.item_type === "augment" && !item.augment_armor_set_name) {
-    augmenters = db
-      .prepare(
-        `SELECT id, name FROM npcs WHERE json_extract(roles, '$.is_augmenter') = 1`,
-      )
-      .all() as Array<{ id: string; name: string }>;
-  }
-
   const priestesses =
     params.id === "cursed_rune" || params.id === "blessed_rune"
       ? serviceNpcs("blessing")
@@ -740,12 +730,9 @@ export const load: PageServerLoad = async ({
         givers.map((npc) => npc.id),
       ),
       ...sources.vendors.map((source) => source.npc_id),
-      ...[
-        ...augmenters,
-        ...essenceTraders,
-        ...priestesses,
-        ...veteranMasters,
-      ].map((npc) => npc.id),
+      ...[...essenceTraders, ...priestesses, ...veteranMasters].map(
+        (npc) => npc.id,
+      ),
     ]),
     item,
     fatecharmZone,
@@ -779,7 +766,6 @@ export const load: PageServerLoad = async ({
     essenceTraders,
     workstation,
     veteranMasters,
-    augmenters,
     priestesses,
     visualAsset,
     itemIconPaths,
