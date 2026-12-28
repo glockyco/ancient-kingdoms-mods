@@ -297,18 +297,9 @@ export const ROLE_DESCRIPTIONS: Partial<
   is_chambers_of_chaos_keeper: {
     description: "Offers entry to the Chambers of Chaos.",
   },
-  is_quest_giver: {
-    description: "Offers quests.",
-  },
   is_taskgiver_adventurer: {
     description: "Offers adventurer quests with a daily cooldown.",
     details: ["You must reach level 40."],
-  },
-  is_merchant: {
-    description: "Sells items.",
-  },
-  is_merchant_adventurer: {
-    description: "Sells adventurer items and rewards.",
   },
   // Source: server-scripts/Npc.cs:InteractNpc; UIFactions.cs:adaptTextFaction — the 15,000 raw requirement appears as Friendly 14,000 / 20,000.
   is_faction_vendor: {
@@ -330,9 +321,6 @@ export const ROLE_DESCRIPTIONS: Partial<
       "Each tab has 30 slots. You start with 1 tab and can unlock 9 more.",
       `Tabs cost 200, ${formatNumber(1000)}, ${formatNumber(2000)}, ${formatNumber(5000)}, ${formatNumber(10000)}, ${formatNumber(15000)}, ${formatNumber(20000)}, ${formatNumber(50000)}, then ${formatNumber(100000)} gold.`,
     ],
-  },
-  can_repair_equipment: {
-    description: "Repairs damaged equipment for gold.",
   },
   is_skill_master: {
     description: "Resets your class skill points.",
@@ -404,7 +392,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   },
   // is_renewal_sage: handled dynamically in NPC detail page
   // is_teleporter: handled dynamically in NPC detail page (destination varies)
-  // is_villager: no description needed (not shown in Services section)
+  // A role whose name says it all, such as a merchant, has no entry. Its badge links to the rules.
 };
 
 export interface RoleRules {
