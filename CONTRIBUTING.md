@@ -98,6 +98,20 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 - Put each new fact in the document that owns it. The [project-documentation skill](.agents/skills/project-documentation/SKILL.md) says which one.
 - Keep the invariants in [ARCHITECTURE.md](ARCHITECTURE.md#invariants).
 
+## Page design
+
+The zone pages (`website/src/routes/zones/`) set the style for detail pages. Follow these rules when you build or redesign one:
+
+- Give each page one subject. Move the next subject to its own page behind the row of links under the banner, instead of adding a section.
+- Show each thing once, in the place where a reader looks for it.
+- Make an entry a picture, a name and one short note. Everything else about it belongs on its own page, one click away.
+- Put what stops a player first, such as a resist they need or a key.
+- Use a table only to compare numbers. Use no colored badges inside lists, because the eye has nothing left to rest on.
+- Leave out text that reads the same on every page, and link to the mechanics page that explains it.
+- Give an entry its map pin and its item tooltip. `ZoneTile` has both.
+- Compare one screen of the page with the guide "Where to Go Next". It shows about 40 pieces of text. A page with 100 is too busy.
+- Look at the finished page on a desktop and a phone, in the dark and the light theme.
+
 ## Working files
 
 Research notes, captures, mood boards, scratch scripts and save copies live in `.local/`, which Git ignores. This applies to agents too: their reports go here, not into `docs/` or an agent's session folder.
