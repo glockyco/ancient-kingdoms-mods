@@ -69,6 +69,21 @@
       data.faction.redactedQuestRequirements > 0,
   );
 
+  // Opening a chest helps The Forsaken and hurts every other faction.
+  const chestsImprove = $derived(data.faction.id === "the_forsaken");
+  const canGain = $derived(
+    data.faction.monstersImprove.length > 0 ||
+      data.faction.questGrants.length > 0 ||
+      data.faction.invasionGrants.length > 0 ||
+      data.faction.npcKillsImprove.length > 0 ||
+      (chestsImprove && data.faction.chests.length > 0),
+  );
+  const canLose = $derived(
+    data.faction.monstersDecrease.length > 0 ||
+      data.faction.npcKillsDecrease.length > 0 ||
+      (!chestsImprove && data.faction.chests.length > 0),
+  );
+
   // One row stands for the redacted quests that need standing, without naming
   // any or saying how much they need.
   const questRequirementRows = $derived<FactionQuestRequirementRow[]>([
@@ -457,7 +472,7 @@
       <span class="text-muted-foreground">-</span>
     {/if}
   {:else if cell.column.id === "amount"}
-    {@render reputationValue(200, data.faction.id === "the_forsaken")}
+    {@render reputationValue(200, chestsImprove)}
   {:else if cell.column.id === "map"}
     <MapLink
       entityId={row.original.id}
@@ -674,6 +689,30 @@
   {/if}
 {/snippet}
 
+{#snippet openingChests()}
+  <PageSection
+    level={3}
+    title="Opening Chests ({formatNumber(data.faction.chests.length)})"
+  >
+    {#snippet description()}
+      <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — faction changes happen on opening, even if the reward roll fails. -->
+      Each opening {chestsImprove ? "gives" : "costs"} 200 reputation with this faction,
+      even when the chest gives no reward.
+    {/snippet}
+    <DataTable
+      reflow
+      data={data.faction.chests}
+      columns={chestColumns}
+      renderCell={renderChestCell}
+      initialSorting={[{ id: "zone", desc: false }]}
+      urlKey="faction-{data.faction.id}-chests"
+      pageSize={10}
+      zebraStripe={true}
+      class="bg-muted/30"
+    />
+  </PageSection>
+{/snippet}
+
 <Seo
   title="{data.faction.name} - Factions - Ancient Kingdoms"
   description={data.description}
@@ -813,6 +852,163 @@
     </PageSection>
   {/if}
 
+  {#if canGain}
+    <PageSection title="Gain Reputation">
+      {#if data.faction.monstersImprove.length > 0}
+        <PageSection
+          level={3}
+          title="Killing Monsters ({formatNumber(
+            data.faction.monstersImprove.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.monstersImprove}
+            columns={monsterImproveColumns}
+            renderCell={renderMonsterImproveCell}
+            initialSorting={[
+              { id: "amount", desc: true },
+              { id: "name", desc: false },
+            ]}
+            urlKey="faction-{data.faction.id}-monsters-improve"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if data.faction.questGrants.length > 0}
+        <PageSection
+          level={3}
+          title="Completing Quests ({formatNumber(
+            data.faction.questGrants.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.questGrants}
+            columns={questGrantColumns}
+            renderCell={renderQuestGrantCell}
+            initialSorting={[
+              { id: "level_recommended", desc: false },
+              { id: "name", desc: false },
+            ]}
+            urlKey="faction-{data.faction.id}-quest-grants"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if data.faction.invasionGrants.length > 0}
+        <PageSection
+          level={3}
+          title="Defending Cities ({formatNumber(
+            data.faction.invasionGrants.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.invasionGrants}
+            columns={invasionGrantColumns}
+            renderCell={renderInvasionGrantCell}
+            initialSorting={[{ id: "city_name", desc: false }]}
+            urlKey="faction-{data.faction.id}-invasions"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if data.faction.npcKillsImprove.length > 0}
+        <PageSection
+          level={3}
+          title="Killing NPCs ({formatNumber(
+            data.faction.npcKillsImprove.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.npcKillsImprove}
+            columns={npcKillImproveColumns}
+            renderCell={renderNpcKillImproveCell}
+            initialSorting={[
+              { id: "amount", desc: true },
+              { id: "name", desc: false },
+            ]}
+            urlKey="faction-{data.faction.id}-npc-kills-improve"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if chestsImprove && data.faction.chests.length > 0}
+        {@render openingChests()}
+      {/if}
+    </PageSection>
+  {/if}
+
+  {#if canLose}
+    <PageSection title="Lose Reputation">
+      {#if data.faction.monstersDecrease.length > 0}
+        <PageSection
+          level={3}
+          title="Killing Monsters ({formatNumber(
+            data.faction.monstersDecrease.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.monstersDecrease}
+            columns={monsterDecreaseColumns}
+            renderCell={renderMonsterDecreaseCell}
+            initialSorting={[
+              { id: "amount", desc: true },
+              { id: "name", desc: false },
+            ]}
+            urlKey="faction-{data.faction.id}-monsters-decrease"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if data.faction.npcKillsDecrease.length > 0}
+        <PageSection
+          level={3}
+          title="Killing NPCs ({formatNumber(
+            data.faction.npcKillsDecrease.length,
+          )})"
+        >
+          <DataTable
+            reflow
+            data={data.faction.npcKillsDecrease}
+            columns={npcKillDecreaseColumns}
+            renderCell={renderNpcKillDecreaseCell}
+            initialSorting={[
+              { id: "amount", desc: true },
+              { id: "name", desc: false },
+            ]}
+            urlKey="faction-{data.faction.id}-npc-kills-decrease"
+            pageSize={10}
+            zebraStripe={true}
+            class="bg-muted/30"
+          />
+        </PageSection>
+      {/if}
+
+      {#if !chestsImprove && data.faction.chests.length > 0}
+        {@render openingChests()}
+      {/if}
+    </PageSection>
+  {/if}
+
   {#if data.faction.members.length > 0}
     <PageSection title="Members ({formatNumber(data.faction.members.length)})">
       <DataTable
@@ -822,160 +1018,6 @@
         renderCell={renderMemberCell}
         initialSorting={[{ id: "name", desc: false }]}
         urlKey="faction-{data.faction.id}-members"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.monstersImprove.length > 0}
-    <PageSection
-      title="Reputation Gained by Killing Monsters ({data.faction
-        .monstersImprove.length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.monstersImprove}
-        columns={monsterImproveColumns}
-        renderCell={renderMonsterImproveCell}
-        initialSorting={[
-          { id: "amount", desc: true },
-          { id: "name", desc: false },
-        ]}
-        urlKey="faction-{data.faction.id}-monsters-improve"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.questGrants.length > 0}
-    <PageSection
-      title="Reputation Gained by Completing Quests ({data.faction.questGrants
-        .length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.questGrants}
-        columns={questGrantColumns}
-        renderCell={renderQuestGrantCell}
-        initialSorting={[
-          { id: "level_recommended", desc: false },
-          { id: "name", desc: false },
-        ]}
-        urlKey="faction-{data.faction.id}-quest-grants"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.invasionGrants.length > 0}
-    <PageSection
-      title="Reputation Gained by Defending Cities ({data.faction.invasionGrants
-        .length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.invasionGrants}
-        columns={invasionGrantColumns}
-        renderCell={renderInvasionGrantCell}
-        initialSorting={[{ id: "city_name", desc: false }]}
-        urlKey="faction-{data.faction.id}-invasions"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.npcKillsImprove.length > 0}
-    <PageSection
-      title="Reputation Gained by Killing NPCs ({data.faction.npcKillsImprove
-        .length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.npcKillsImprove}
-        columns={npcKillImproveColumns}
-        renderCell={renderNpcKillImproveCell}
-        initialSorting={[
-          { id: "amount", desc: true },
-          { id: "name", desc: false },
-        ]}
-        urlKey="faction-{data.faction.id}-npc-kills-improve"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.monstersDecrease.length > 0}
-    <PageSection
-      title="Reputation Lost by Killing Monsters ({data.faction.monstersDecrease
-        .length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.monstersDecrease}
-        columns={monsterDecreaseColumns}
-        renderCell={renderMonsterDecreaseCell}
-        initialSorting={[
-          { id: "amount", desc: true },
-          { id: "name", desc: false },
-        ]}
-        urlKey="faction-{data.faction.id}-monsters-decrease"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.npcKillsDecrease.length > 0}
-    <PageSection
-      title="Reputation Lost by Killing NPCs ({data.faction.npcKillsDecrease
-        .length})"
-    >
-      <DataTable
-        reflow
-        data={data.faction.npcKillsDecrease}
-        columns={npcKillDecreaseColumns}
-        renderCell={renderNpcKillDecreaseCell}
-        initialSorting={[
-          { id: "amount", desc: true },
-          { id: "name", desc: false },
-        ]}
-        urlKey="faction-{data.faction.id}-npc-kills-decrease"
-        pageSize={10}
-        zebraStripe={true}
-        class="bg-muted/30"
-      />
-    </PageSection>
-  {/if}
-
-  {#if data.faction.chests.length > 0}
-    <PageSection
-      title="Reputation {data.faction.id === 'the_forsaken'
-        ? 'Gained'
-        : 'Lost'} by Opening Chests ({data.faction.chests.length})"
-    >
-      {#snippet description()}
-        <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — faction changes happen on opening, even if the reward roll fails. -->
-        Each opening {data.faction.id === "the_forsaken" ? "gives" : "costs"} 200
-        reputation with this faction, even when the chest gives no reward.
-      {/snippet}
-      <DataTable
-        reflow
-        data={data.faction.chests}
-        columns={chestColumns}
-        renderCell={renderChestCell}
-        initialSorting={[{ id: "zone", desc: false }]}
-        urlKey="faction-{data.faction.id}-chests"
         pageSize={10}
         zebraStripe={true}
         class="bg-muted/30"
