@@ -63,7 +63,7 @@ export const RACES: Record<string, RaceBands> = {
 /** Display order of every race a mercenary can be. */
 export const RACE_ORDER = Object.keys(RACES);
 
-/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13291-13320; Pet.cs:1074-1083 — Bard uses the Mana multiplier branch but displays songs. */
+/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13291-13320; Pet.cs:1112-1121 — Bard uses the Mana multiplier branch but displays songs. */
 export type Role = "mana" | "energy";
 
 export interface ClassDef {
@@ -351,7 +351,7 @@ export function hirePrice(
 /**
  * The resource a mercenary class shows. Warriors and Rogues use Rage. A Bard
  * shows its active songs. The other classes use Mana.
- * Source: server-scripts/Pet.cs:1074-1083, Player.cs:13292-13300
+ * Source: server-scripts/Pet.cs:1112-1121, Player.cs:13292-13300
  */
 export function mercenaryResource(cls: string): MercenaryResource {
   if (cls === "Bard") return "Songs";

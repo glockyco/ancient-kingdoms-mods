@@ -54,9 +54,9 @@
           hyphens, or underscores.
         </span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:MaxGuildMembers; Database.cs:GetGuildMemberCount,1117-1122 — at most 10 member characters, counted from guild_members rows. -->
+      <!-- Source: server-scripts/GuildSystem.cs:MaxGuildMembers; Database.cs:GetGuildMemberCount,1118-1123 — at most 10 member characters, counted from guild_members rows. -->
       <p>A guild holds up to 10 member characters, not 10 accounts.</p>
-      <!-- Source: server-scripts/Database.cs:1093-1104,1139-1151,1353-1395 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
+      <!-- Source: server-scripts/Database.cs:1094-1105,1140-1152,1354-1396 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
       <p>
         <span class="block">
           Every guild member on the leader's account has leader permissions.
@@ -65,7 +65,7 @@
           Another character on that account can join the guild if it has room.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14347-14382 and server-scripts/Database.cs:1263-1306 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
+      <!-- Source: server-scripts/Player.cs:14347-14382 and server-scripts/Database.cs:1264-1307 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
         <span class="block">
           The leader can invite an online guildless character by name at the
@@ -81,7 +81,7 @@
           for 3 hours, or until the server restarts.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14398-14413 and server-scripts/Database.cs:1398-1431,1738-1752 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
+      <!-- Source: server-scripts/Player.cs:14398-14413 and server-scripts/Database.cs:1399-1432,1739-1753 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
         <span class="block">
           Leaving at the registrar removes only that character and clears its
@@ -156,7 +156,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1177-1205,1319-1337,1398-1420 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
+      <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1178-1206,1320-1338,1399-1421 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
       <p>
         <span class="block">
           Points belong to the credited character, not guildmates or your other

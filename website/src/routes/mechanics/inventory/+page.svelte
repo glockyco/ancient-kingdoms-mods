@@ -913,7 +913,7 @@
           Switching applies saved choices to all 16 equipment slots.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,534-556 and server-scripts/Database.cs:3518-3520 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
+          <!-- Source: server-scripts/PlayerEquipment.cs:41-44,534-556 and server-scripts/Database.cs:3519-3521 — characters start with template 1 unlocked, and the gear worn when templates load is captured into the active template. -->
           Template 1 starts out holding the gear your character was created with.
         </li>
         <!-- Source: server-scripts/PlayerEquipment.cs:282-289,559-569,615-622,1655-1669 — active template tracks equipment changes and unlocking copies current gear then activates the new template. -->
@@ -951,7 +951,7 @@
           cannot use, or that pairs a two-handed weapon with an off-hand item.
         </li>
         <li>
-          <!-- Source: server-scripts/Database.cs:455-460,745,2759-2767 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
+          <!-- Source: server-scripts/Database.cs:455-460,746,2760-2768 — character_equipment_templates stores per-character template slots with a unique character, template, and slot index. -->
           Templates belong to one character and do not carry across your other characters.
         </li>
       </ul>
