@@ -104,5 +104,8 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   test: {
     include: ["*.test.ts", "src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    // Database tests take up to two seconds on an idle machine and several times
+    // that on a busy one. The limit only has to stop a test that hangs.
+    testTimeout: 30_000,
   },
 }));
