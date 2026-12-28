@@ -28,7 +28,7 @@ from typing import Any
 from rich.console import Console
 
 from compendium.redactions import challenge, traces
-from compendium.redactions.config import RedactionConfig
+from compendium.redactions.config import EXCLUDABLE_TABLES, RedactionConfig
 from compendium.redactions.discovery import (
     ZONE_TABLE,
     decode,
@@ -349,7 +349,7 @@ def _seeds(conn: sqlite3.Connection, redactions: RedactionConfig) -> list[Remova
             )
 
     for entity_id in sorted(redactions.exclude_entity_ids):
-        for table in ("items", "skills", "monsters", "quests", "npcs"):
+        for table in EXCLUDABLE_TABLES:
             if conn.execute(
                 f"SELECT 1 FROM {table} WHERE id = ?", (entity_id,)
             ).fetchone():
