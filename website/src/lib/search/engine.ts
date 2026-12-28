@@ -107,6 +107,13 @@ function editsFor(term: string): number | false {
   return false;
 }
 
+/** Hyphenated words of a name in one piece, so "lonelands" finds The Lone-lands. */
+function joinedWords(name: string): string {
+  return (name.match(/[^\s-]+(?:-[^\s-]+)+/g) ?? [])
+    .map((word) => word.replaceAll("-", ""))
+    .join(" ");
+}
+
 export function createSearchPayload(
   docs: readonly IndexedDoc[],
 ): SearchPayload {
@@ -114,7 +121,7 @@ export function createSearchPayload(
   index.addAll(
     docs.map((doc, position) => ({
       id: position,
-      name: doc.name,
+      name: `${doc.name} ${joinedWords(doc.name)}`.trim(),
       aliases: doc.aliases,
       keywords: doc.keywords,
       content: doc.content,
