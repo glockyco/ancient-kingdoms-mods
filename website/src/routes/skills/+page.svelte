@@ -224,10 +224,7 @@
 <div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-6">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Skills" }]} />
 
-  <h1 class="text-3xl font-bold flex items-center gap-3">
-    <Sparkles class="h-8 w-8 text-blue-500" />
-    Skills ({formatNumber(data.skills.length)})
-  </h1>
+  <h1 class="text-3xl font-bold">Skills</h1>
 
   <!-- A size container lets the Effect cell wrap at the column's width: the table sizes its columns to their content. -->
   <div class="@container">

@@ -23,7 +23,6 @@
   import type { TrapListRow as TrapRow } from "#lib/queries/traps.server.ts";
   import Castle from "@lucide/svelte/icons/castle";
   import Trees from "@lucide/svelte/icons/trees";
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 
   let { data } = $props();
 
@@ -207,10 +206,7 @@
 <div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-8">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Traps" }]} />
 
-  <h1 class="text-3xl font-bold flex items-center gap-3">
-    <TriangleAlert class="h-8 w-8 text-rose-600" />
-    Traps
-  </h1>
+  <h1 class="text-3xl font-bold">Traps</h1>
   <p class="text-muted-foreground">
     Disarmable traps trigger when you step on them. A Rogue with
     <a href="/skills/detect_traps" class="reference-link"> Detect Traps </a>
