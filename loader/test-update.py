@@ -29,6 +29,8 @@ from pathlib import Path
 SITE = "https://ancient-kingdoms.compendiums.org"
 WINE = "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine"
 EXE = "ancientkingdoms.exe"
+# MelonLoader needs its own version.dll, and without the audio driver the test is silent.
+OVERRIDES = "version=n,b;winecoreaudio.drv=d"
 LOADED = r"\[Pocket_Compendium\] Pocket Compendium .* Switched on"
 GENERATED = "Assembly Generation Successful"
 MOD_FOLDERS = ("MelonLoader", "Mods", "Plugins", "UserData", "UserLibs", "version.dll")
@@ -39,7 +41,7 @@ bottle = Path(str(game).split("/drive_c/")[0])
 # No accented letter, because MelonLoader 0.7.3 itself does not start in such a folder under CrossOver.
 copy = bottle / "drive_c" / "ak update test 100%^"
 updates = copy / "UserData" / "PocketCompendium" / "Updates"
-wine_env = dict(os.environ, CX_BOTTLE=bottle.name, WINEPREFIX=str(bottle), WINEDLLOVERRIDES="version=n,b")
+wine_env = dict(os.environ, CX_BOTTLE=bottle.name, WINEPREFIX=str(bottle))
 wine_env.pop("DOTNET_ROOT", None)
 
 
@@ -50,7 +52,7 @@ def running() -> list[int]:
 
 def wine(*command: str) -> subprocess.Popen[bytes]:
     return subprocess.Popen(
-        [WINE, *command], cwd=copy, env=wine_env,
+        [WINE, "--dll", OVERRIDES, *command], cwd=copy, env=wine_env,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
     )  # fmt: skip
 

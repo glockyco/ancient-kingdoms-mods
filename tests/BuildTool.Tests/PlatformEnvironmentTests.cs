@@ -18,12 +18,21 @@ public class PlatformEnvironmentTests
         var request = WineEnvironment.BuildLaunchRequest(MacConfig(), gameArgs: new string[0]);
 
         Assert.Equal("/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine", request.Program);
-        Assert.Equal(new[] { "ancientkingdoms.exe" }, request.Arguments);
+        Assert.Equal(
+            new[] { "--dll", "version=n,b;winecoreaudio.drv=d", "ancientkingdoms.exe" },
+            request.Arguments);
         Assert.Equal(MacConfig().GamePath, request.WorkingDirectory);
         Assert.Equal("Steam", request.Environment!["CX_BOTTLE"]);
         Assert.Equal(MacConfig().WinePrefix, request.Environment!["WINEPREFIX"]);
         Assert.Equal(@"C:\Program Files\dotnet", request.Environment!["DOTNET_ROOT"]);
-        Assert.Equal("version=n,b", request.Environment!["WINEDLLOVERRIDES"]);
+    }
+
+    [Fact]
+    public void Wine_KeepsTheAudioDriverForSound()
+    {
+        var request = WineEnvironment.BuildLaunchRequest(MacConfig(), gameArgs: new string[0], sound: true);
+
+        Assert.Equal(new[] { "--dll", "version=n,b", "ancientkingdoms.exe" }, request.Arguments);
     }
 
     [Fact]
@@ -34,7 +43,11 @@ public class PlatformEnvironmentTests
             gameArgs: new[] { "--export-data", "--export-screenshots" });
 
         Assert.Equal(
-            new[] { "ancientkingdoms.exe", "--export-data", "--export-screenshots" },
+            new[]
+            {
+                "--dll", "version=n,b;winecoreaudio.drv=d",
+                "ancientkingdoms.exe", "--export-data", "--export-screenshots",
+            },
             request.Arguments);
     }
 

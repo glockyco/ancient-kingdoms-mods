@@ -43,6 +43,10 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         [CommandOption("--wait")]
         [Description("Block until the MelonLoader bootstrap banner appears.")]
         public bool Wait { get; set; }
+
+        [CommandOption("--sound")]
+        [Description("Play the game's sound. Without it the game runs silently.")]
+        public bool Sound { get; set; }
     }
 
 
@@ -51,6 +55,7 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         var settings = new Settings
         {
             Wait = HasFlag(args, "--wait"),
+            Sound = HasFlag(args, "--sound"),
         };
 
         return new LaunchCommand(config, runner).ExecuteAsync(
@@ -75,7 +80,7 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         ProcessRequest request;
         try
         {
-            request = GameLauncher.BuildLaunchRequest(_config, Array.Empty<string>());
+            request = GameLauncher.BuildLaunchRequest(_config, Array.Empty<string>(), settings.Sound);
         }
         catch (InvalidOperationException ex)
         {
