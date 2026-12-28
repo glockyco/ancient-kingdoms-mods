@@ -8,9 +8,10 @@
     type Row,
     type Header,
   } from "#lib/components/ui/data-table/index.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import MapLink from "#lib/components/MapLink.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
@@ -43,15 +44,9 @@
   } from "#lib/data/professions/mechanics.ts";
   import { rawMiningSuccessChance } from "#lib/utils/mining.ts";
   import { QUALITY_NAMES } from "#lib/constants/quality.ts";
-  import Key from "@lucide/svelte/icons/key";
   import Package from "@lucide/svelte/icons/package";
-  import ListTree from "@lucide/svelte/icons/list-tree";
-  import Gem from "@lucide/svelte/icons/gem";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import Calculator from "@lucide/svelte/icons/calculator";
   import { resourceProfessions } from "#lib/data/professions/resource-links.ts";
   import FishIcon from "@lucide/svelte/icons/fish";
-  import BookOpen from "@lucide/svelte/icons/book-open";
   import { untrack } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
@@ -117,18 +112,13 @@
     );
   }
 
-  const typeBadgeBase =
-    "inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-medium";
+  const typeBadgeBase = "rounded-full px-2.5 py-0.5 text-sm font-medium";
   const typeColors: Record<string, string> = {
-    "Fishing Spot":
-      "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-    Plant:
-      "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300",
-    Mineral:
-      "border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-300",
-    "Radiant Spark":
-      "border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300",
-    Other: "border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-300",
+    "Fishing Spot": "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+    Plant: "bg-green-500/10 text-green-700 dark:text-green-300",
+    Mineral: "bg-gray-500/10 text-gray-700 dark:text-gray-300",
+    "Radiant Spark": "bg-purple-500/10 text-purple-700 dark:text-purple-300",
+    Other: "bg-gray-500/10 text-gray-700 dark:text-gray-300",
   };
 
   // Get type string from resource flags
@@ -502,45 +492,46 @@
   {/if}
 {/snippet}
 
+{#snippet harvestRollNote()}
+  <p>
+    "Per attempt" is your chance to get the item each time you try with your
+    chosen skill{resource.is_mineral ? " and pickaxe" : ""}. "On success" is
+    your chance to get it if the harvest succeeds.
+  </p>
+{/snippet}
+
 <Seo
   title={data.title}
   description={data.description}
   path={`/gather-items/${resource.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
-  <!-- Breadcrumb -->
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Gathering Resources", href: "/gather-items" },
-      { label: resource.name },
-    ]}
-  />
-
-  <!-- Header -->
-  <div>
-    <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{resource.name}</h1>
-      <MapLink entityId={resource.id} entityType="resource" />
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Gathering Resources", href: "/gather-items" },
+    { label: resource.name },
+  ]}
+>
+  <PageHeader title={resource.name} map={{ type: "resource", id: resource.id }}>
+    {#snippet badges()}
       <span
         class="{typeBadgeBase} {typeColors[resourceType] ??
-          'border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-300'}"
+          'bg-gray-500/10 text-gray-700 dark:text-gray-300'}"
       >
         {resourceType}
       </span>
       {#each resourceProfessions(resource) as profession (profession.id)}
         <a
           href="/professions/{profession.id}"
-          class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 text-sm font-medium text-reference-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          class="reference-link inline-flex items-center gap-1.5 text-sm"
         >
           {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
           {profession.name}
         </a>
       {/each}
-    </div>
-
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
+    {/snippet}
+    {#snippet facts()}
       {#if resource.level >= 0 && resource.level < romanNumerals.length}
         <span>Tier {romanNumerals[resource.level]}</span>
       {:else if resource.level > 0}
@@ -565,16 +556,12 @@
           </MechanicsLink>
         </span>
       {/if}
-    </div>
-  </div>
+    {/snippet}
+  </PageHeader>
 
   <!-- Spawn Locations -->
   {#if displaySpawns.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <MapPin class="h-5 w-5 text-emerald-500" />
-        Spawns
-      </h2>
+    <PageSection title="Spawns">
       <DataTable
         data={displaySpawns}
         columns={spawnColumns}
@@ -586,7 +573,7 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Gather Chance Calculator (for plants, minerals, fishing spots, and radiant sparks) -->
@@ -598,12 +585,8 @@
         : resource.is_fishing_spot
           ? "Fishing"
           : "Radiant Seeker"}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Calculator class="h-5 w-5 text-cyan-500" />
-        Gather Chance
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4 space-y-4">
+    <PageSection title="Gather Chance" boxed>
+      <div class="space-y-4">
         <div class="space-y-3">
           <!-- On phones the label takes its own line, so the slider and its value fit. -->
           <div
@@ -728,61 +711,47 @@
           </div>
         </div>
       </div>
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Requirements -->
   {#if resource.tool_required_id}
     {@const tool = data.itemLinks[resource.tool_required_id]}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Key class="h-5 w-5 text-yellow-500" />
-        Key
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4">
-        <ItemLink
-          itemId={resource.tool_required_id}
-          itemName={resource.tool_required_name ?? resource.tool_required_id}
-          quality={tool.quality}
-          tooltipHtml={tool.tooltipHtml}
-          imageAvailable={tool.imagePath}
-          variant="reference"
-          fallback={Package}
-        />
-      </div>
-    </section>
+    <PageSection title="Key" boxed>
+      <ItemLink
+        itemId={resource.tool_required_id}
+        itemName={resource.tool_required_name ?? resource.tool_required_id}
+        quality={tool.quality}
+        tooltipHtml={tool.tooltipHtml}
+        imageAvailable={tool.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
+    </PageSection>
 
     <!-- How to Obtain Requirement -->
     {#if data.toolObtainabilityTree}
-      <section>
-        <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-          <ListTree class="h-5 w-5 text-muted-foreground" />
-          How to Obtain Key
-        </h2>
-        <div class="bg-muted/30 rounded-md border p-4">
-          <div class="bg-background rounded-md p-4 border overflow-x-auto">
-            <div class="w-fit pr-2">
-              <ObtainabilityTree
-                node={data.toolObtainabilityTree}
-                hideRootLink={true}
-              />
-            </div>
+      <PageSection title="How to Obtain Key" boxed>
+        <div class="bg-background rounded-md p-4 border overflow-x-auto">
+          <div class="w-fit pr-2">
+            <ObtainabilityTree
+              node={data.toolObtainabilityTree}
+              hideRootLink={true}
+            />
           </div>
         </div>
-      </section>
+      </PageSection>
     {/if}
   {/if}
 
   <!-- Rewards -->
   {#if resource.item_reward_id || drops.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Gem class="h-5 w-5 text-amber-500" />
-        Rewards
-      </h2>
-
+    <PageSection
+      title="Rewards"
+      description={hasHarvestRoll ? harvestRollNote : undefined}
+    >
       {#if resource.is_fishing_spot}
-        <div class="mb-4 space-y-3 rounded-md border bg-muted/30 p-4">
+        <div class="space-y-3 rounded-lg border bg-muted/30 p-4">
           {#if data.fishingSpotVariants.length > 1}
             <SteppedSelect
               id="fishing-spot-variant"
@@ -845,16 +814,9 @@
           </div>
         </div>
       {/if}
-      {#if hasHarvestRoll}
-        <p class="mb-3 text-sm text-muted-foreground">
-          "Per attempt" is your chance to get the item each time you try with
-          your chosen skill{resource.is_mineral ? " and pickaxe" : ""}. "On
-          success" is your chance to get it if the harvest succeeds.
-        </p>
-      {/if}
       {#if resource.item_reward_id}
         {@const reward = data.itemLinks[resource.item_reward_id]}
-        <div class="mb-4 bg-muted/30 rounded-md border p-4">
+        <div class="rounded-lg border bg-muted/30 p-4">
           <div class="flex items-center gap-1">
             <ItemLink
               itemId={resource.item_reward_id}
@@ -915,21 +877,15 @@
           class="bg-muted/30"
         />
       {/if}
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Lore -->
   {#if resource.description}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <BookOpen class="h-5 w-5 text-indigo-500" />
-        Lore
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4">
-        <p class="whitespace-pre-wrap italic text-muted-foreground">
-          {resource.description}
-        </p>
-      </div>
-    </section>
+    <PageSection title="Lore" boxed>
+      <p class="whitespace-pre-wrap italic text-muted-foreground">
+        {resource.description}
+      </p>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

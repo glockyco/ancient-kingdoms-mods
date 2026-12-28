@@ -21,7 +21,7 @@
   />
 
   <header class="mt-6 space-y-3">
-    <h1 class="text-3xl font-bold sm:text-4xl">Changelog</h1>
+    <h1 class="text-3xl font-bold">Changelog</h1>
     <p class="text-lg text-pretty text-muted-foreground">
       What changed in each version of Pocket Compendium.
     </p>

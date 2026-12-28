@@ -111,7 +111,7 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold">Inventory</h1>
+  <h1 class="text-3xl font-bold">Inventory</h1>
 
   <div id="contents" tabindex="-1" class="scroll-mt-4">
     <PageSections

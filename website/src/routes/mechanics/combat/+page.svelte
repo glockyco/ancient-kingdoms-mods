@@ -34,7 +34,7 @@
           { label: "Combat" },
         ]}
       />
-      <h1 class="mt-4 text-4xl font-bold tracking-tight">Combat</h1>
+      <h1 class="text-3xl font-bold">Combat</h1>
       <nav
         aria-label="Damage reference"
         class="mt-1 flex flex-wrap gap-x-2.5 sm:gap-x-5 text-sm font-medium"

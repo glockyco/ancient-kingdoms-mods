@@ -111,9 +111,7 @@
   <header class="mt-6 grid items-center gap-x-6 gap-y-8 lg:grid-cols-3">
     <div class="space-y-6">
       <div class="space-y-3">
-        <h1 class="text-3xl font-bold sm:text-4xl lg:text-3xl">
-          Pocket Compendium
-        </h1>
+        <h1 class="text-3xl font-bold">Pocket Compendium</h1>
         <p class="text-lg text-muted-foreground">
           Version {data.version}<span class="mx-2" aria-hidden="true">·</span><a
             href="/mods/changelog"

@@ -85,7 +85,7 @@
   <summary> Plan Ingredients for a Batch </summary>
   <div class="space-y-4 border-t py-4">
     <div class="flex justify-between gap-3 items-center">
-      <h2 class="font-medium">Material Planner</h2>
+      <h2 class="font-semibold">Material Planner</h2>
       <button
         class="min-h-11 text-sm reference-link"
         type="button"

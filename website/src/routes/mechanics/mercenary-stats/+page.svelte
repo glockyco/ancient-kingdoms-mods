@@ -765,9 +765,8 @@
     margin-bottom: 0;
   }
   h1 {
-    font-size: 2rem;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: 1.875rem;
+    line-height: 1.2;
     margin: 0 0 0.5rem;
     font-weight: 700;
     text-wrap: balance;

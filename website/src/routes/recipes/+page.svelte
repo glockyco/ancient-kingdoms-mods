@@ -268,7 +268,7 @@
   <JsonLd node={collectionNode} />
 {/if}
 
-<div class="container mx-auto p-8 space-y-6">
+<div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-6">
   <Breadcrumb
     items={[{ label: "Home", href: "/" }, { label: "Crafting Recipes" }]}
   />

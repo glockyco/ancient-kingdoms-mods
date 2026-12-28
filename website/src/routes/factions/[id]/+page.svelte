@@ -11,7 +11,9 @@
     type ColumnDef,
     type Row,
   } from "#lib/components/ui/data-table/index.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -42,12 +44,8 @@
   } from "#lib/utils/killReputation.ts";
   import { reputationTierName } from "#lib/utils/reputation.ts";
   import Box from "@lucide/svelte/icons/box";
-  import KeyRound from "@lucide/svelte/icons/key-round";
-  import Scroll from "@lucide/svelte/icons/scroll";
-  import Shield from "@lucide/svelte/icons/shield";
   import Skull from "@lucide/svelte/icons/skull";
   import User from "@lucide/svelte/icons/user";
-  import Users from "@lucide/svelte/icons/users";
   import Package from "@lucide/svelte/icons/package";
 
   let { data } = $props();
@@ -682,35 +680,32 @@
   path="/factions/{data.faction.id}"
 />
 
-<div class="container mx-auto p-8 space-y-8 max-w-5xl">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Factions", href: "/factions" },
-      { label: data.faction.name },
-    ]}
-  />
-
-  <div>
-    <div class="flex items-center gap-3">
-      <div class="p-3 rounded-xl {accent.bg}">
-        <FactionIcon class="h-8 w-8 {accent.color}" />
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Factions", href: "/factions" },
+    { label: data.faction.name },
+  ]}
+>
+  <PageHeader title={data.faction.name}>
+    {#snippet picture()}
+      <div class="shrink-0 rounded-lg p-2 {accent.bg}">
+        <FactionIcon class="size-8 {accent.color}" />
       </div>
-      <h1 class="text-4xl font-bold">{data.faction.name}</h1>
-    </div>
-
-    <p class="mt-3 text-sm text-muted-foreground">
-      {formatNumber(data.faction.members.length)} members ·
-      {formatNumber(data.faction.monstersImprove.length)} monsters raise reputation
-      · {formatNumber(data.faction.questGrants.length)} quests grant reputation
-    </p>
-
-    <p class="mt-2 text-sm text-muted-foreground">
+    {/snippet}
+    {#snippet facts()}
+      <span>{formatNumber(data.faction.members.length)} members</span>
+      <span>
+        {formatNumber(data.faction.monstersImprove.length)} monsters raise reputation
+      </span>
+      <span>
+        {formatNumber(data.faction.questGrants.length)} quests grant reputation
+      </span>
       <a href="/mechanics/reputation" class="reference-link">
         Reputation Tiers and Formulas
       </a>
-    </p>
-  </div>
+    {/snippet}
+  </PageHeader>
 
   <nav class="flex flex-wrap gap-2" aria-label="Faction navigation">
     {#each data.factions as faction (faction.id)}
@@ -733,17 +728,12 @@
   </nav>
 
   {#if hasUnlocks}
-    <section class="space-y-6">
-      <h2 class="text-xl font-semibold flex items-center gap-2">
-        <KeyRound class="h-5 w-5 text-amber-500" />
-        Unlocks
-      </h2>
-
+    <PageSection title="Unlocks">
       {#if data.faction.vendors.length > 0}
-        <div>
-          <h3 class="mb-3 text-lg font-medium">
-            Faction Vendors ({formatNumber(data.faction.vendors.length)})
-          </h3>
+        <PageSection
+          level={3}
+          title="Faction Vendors ({formatNumber(data.faction.vendors.length)})"
+        >
           <DataTable
             reflow
             data={data.faction.vendors}
@@ -755,14 +745,14 @@
             zebraStripe={true}
             class="bg-muted/30"
           />
-        </div>
+        </PageSection>
       {/if}
 
       {#if data.faction.gatedItems.length > 0}
-        <div>
-          <h3 class="mb-3 text-lg font-medium">
-            Items ({formatNumber(data.faction.gatedItems.length)})
-          </h3>
+        <PageSection
+          level={3}
+          title="Items ({formatNumber(data.faction.gatedItems.length)})"
+        >
           <DataTable
             reflow
             data={data.faction.gatedItems}
@@ -777,14 +767,14 @@
             zebraStripe={true}
             class="bg-muted/30"
           />
-        </div>
+        </PageSection>
       {/if}
 
       {#if data.faction.houses.length > 0}
-        <div>
-          <h3 class="mb-3 text-lg font-medium">
-            Houses ({formatNumber(data.faction.houses.length)})
-          </h3>
+        <PageSection
+          level={3}
+          title="Houses ({formatNumber(data.faction.houses.length)})"
+        >
           <DataTable
             reflow
             data={data.faction.houses}
@@ -796,17 +786,17 @@
             zebraStripe={true}
             class="bg-muted/30"
           />
-        </div>
+        </PageSection>
       {/if}
 
       {#if questRequirementRows.length > 0}
-        <div>
-          <h3 class="mb-3 text-lg font-medium">
-            Quests ({formatNumber(
-              data.faction.questRequirements.length +
-                data.faction.redactedQuestRequirements,
-            )})
-          </h3>
+        <PageSection
+          level={3}
+          title="Quests ({formatNumber(
+            data.faction.questRequirements.length +
+              data.faction.redactedQuestRequirements,
+          )})"
+        >
           <DataTable
             reflow
             data={questRequirementRows}
@@ -821,17 +811,13 @@
             zebraStripe={true}
             class="bg-muted/30"
           />
-        </div>
+        </PageSection>
       {/if}
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.members.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Users class="h-5 w-5 text-blue-500" />
-        Members ({formatNumber(data.faction.members.length)})
-      </h2>
+    <PageSection title="Members ({formatNumber(data.faction.members.length)})">
       <DataTable
         reflow
         data={data.faction.members}
@@ -843,16 +829,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.monstersImprove.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Skull class="h-5 w-5 text-red-500" />
-        Reputation Gained by Killing Monsters ({data.faction.monstersImprove
-          .length})
-      </h2>
+    <PageSection
+      title="Reputation Gained by Killing Monsters ({data.faction
+        .monstersImprove.length})"
+    >
       <DataTable
         reflow
         data={data.faction.monstersImprove}
@@ -867,16 +851,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.questGrants.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Scroll class="h-5 w-5 text-orange-500" />
-        Reputation Gained by Completing Quests ({data.faction.questGrants
-          .length})
-      </h2>
+    <PageSection
+      title="Reputation Gained by Completing Quests ({data.faction.questGrants
+        .length})"
+    >
       <DataTable
         reflow
         data={data.faction.questGrants}
@@ -891,16 +873,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.invasionGrants.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Shield class="h-5 w-5 text-sky-500" />
-        Reputation Gained by Defending Cities ({data.faction.invasionGrants
-          .length})
-      </h2>
+    <PageSection
+      title="Reputation Gained by Defending Cities ({data.faction.invasionGrants
+        .length})"
+    >
       <DataTable
         reflow
         data={data.faction.invasionGrants}
@@ -912,16 +892,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.npcKillsImprove.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Users class="h-5 w-5 text-blue-500" />
-        Reputation Gained by Killing NPCs ({data.faction.npcKillsImprove
-          .length})
-      </h2>
+    <PageSection
+      title="Reputation Gained by Killing NPCs ({data.faction.npcKillsImprove
+        .length})"
+    >
       <DataTable
         reflow
         data={data.faction.npcKillsImprove}
@@ -936,16 +914,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.monstersDecrease.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Skull class="h-5 w-5 text-red-500" />
-        Reputation Lost by Killing Monsters ({data.faction.monstersDecrease
-          .length})
-      </h2>
+    <PageSection
+      title="Reputation Lost by Killing Monsters ({data.faction.monstersDecrease
+        .length})"
+    >
       <DataTable
         reflow
         data={data.faction.monstersDecrease}
@@ -960,15 +936,14 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.npcKillsDecrease.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Users class="h-5 w-5 text-blue-500" />
-        Reputation Lost by Killing NPCs ({data.faction.npcKillsDecrease.length})
-      </h2>
+    <PageSection
+      title="Reputation Lost by Killing NPCs ({data.faction.npcKillsDecrease
+        .length})"
+    >
       <DataTable
         reflow
         data={data.faction.npcKillsDecrease}
@@ -983,21 +958,20 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.faction.chests.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Box class="h-5 w-5 text-sky-500" />
-        Reputation {data.faction.id === "the_forsaken" ? "Gained" : "Lost"} by Opening
-        Chests ({data.faction.chests.length})
-      </h2>
-      <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — faction changes happen on opening, even if the reward roll fails. -->
-      <p class="mb-4 text-sm text-muted-foreground">
+    <PageSection
+      title="Reputation {data.faction.id === 'the_forsaken'
+        ? 'Gained'
+        : 'Lost'} by Opening Chests ({data.faction.chests.length})"
+    >
+      {#snippet description()}
+        <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — faction changes happen on opening, even if the reward roll fails. -->
         Each opening {data.faction.id === "the_forsaken" ? "gives" : "costs"} 200
         reputation with this faction, even when the chest gives no reward.
-      </p>
+      {/snippet}
       <DataTable
         reflow
         data={data.faction.chests}
@@ -1009,6 +983,6 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

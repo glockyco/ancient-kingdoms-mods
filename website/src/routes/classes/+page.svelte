@@ -72,7 +72,7 @@
 
 <JsonLd node={collectionNode} />
 
-<div class="container mx-auto px-4 py-6">
+<div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -80,7 +80,7 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold mb-6 mt-4">Classes</h1>
+  <h1 class="mb-6 text-3xl font-bold">Classes</h1>
 
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {#each data.classes as classData (classData.id)}
