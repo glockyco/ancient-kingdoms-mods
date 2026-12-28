@@ -14,15 +14,20 @@
 </script>
 
 <div class="flex items-center justify-between gap-2">
-  <MapItemLink
-    itemId={drop.itemId}
-    itemName={drop.itemName}
-    tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
-    imageAvailable={itemIconPaths?.[drop.itemId]}
-    quality={drop.quality}
-    standalone
-    onSelect={onSelectItem}
-  />
+  <div class="min-w-0">
+    <MapItemLink
+      itemId={drop.itemId}
+      itemName={drop.itemName}
+      tooltipHtml={itemIconPaths ? drop.tooltipHtml : null}
+      imageAvailable={itemIconPaths?.[drop.itemId]}
+      quality={drop.quality}
+      standalone
+      onSelect={onSelectItem}
+    />
+    {#if drop.requiresQuest}
+      <p class="text-sm text-muted-foreground">Only during its quest</p>
+    {/if}
+  </div>
   <span class="shrink-0 text-muted-foreground">
     <DropChance
       chance={drop.dropRate}

@@ -3,7 +3,7 @@ import { sourceNote, type SourceNote } from "#lib/acquisition/coverage.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
-import { formatNumber } from "#lib/utils/format.ts";
+import { acquisitionNotes } from "#lib/acquisition/notes.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type { ItemDetailPageData } from "#lib/types/items.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
@@ -16,7 +16,6 @@ import {
 } from "#lib/server/item-sources.ts";
 import {
   projectDefinitionInspection,
-  projectItemSources,
   projectItemSeasons,
 } from "#lib/acquisition/projections.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
@@ -303,33 +302,12 @@ export const load: PageServerLoad = async ({
   // Preserve the item tables using the canonical acquisition model.
   const sources = await getItemSourcesFromModel(db, model, params.id);
   const usages = itemUsagesFromModel(model, params.id);
-  const acquisitionNotes: string[] = [];
-  const starters = new Set(
-    projectItemSources(model, params.id)
-      .methods.filter((method) => method.kind === "creation")
-      .map((method) => String(method.detail.class_id)),
-  );
   const classCount = db
     .prepare("SELECT COUNT(*) AS count FROM classes")
     .get() as { count: number };
-  if (starters.size === classCount.count && starters.size > 0) {
-    acquisitionNotes.push("Every new character starts with this item.");
-  } else if (starters.size > 0) {
-    const names = [...starters]
-      .map((id) => String(model.entities.get("classes")?.get(id)?.name ?? id))
-      .sort();
-    acquisitionNotes.push(
-      `New ${names.join(", ")} characters start with this item.`,
-    );
-  }
   const furniture = db
     .prepare("SELECT role FROM house_furniture WHERE item_id = ?")
     .get(params.id) as { role: string | null } | undefined;
-  if (furniture) {
-    acquisitionNotes.push(
-      `Buy and place this furniture through the house panel for ${formatNumber(item.structure_price)} gold while at a house owned by your account.`,
-    );
-  }
   const redactedRecipes = { result: 0, material: 0 };
   for (const row of db
     .prepare(
@@ -784,7 +762,7 @@ export const load: PageServerLoad = async ({
     coverage,
     redactedRecipes,
     redactedQuests,
-    acquisitionNotes,
+    acquisitionNotes: acquisitionNotes(model, params.id, classCount.count),
     furnitureRole: furniture?.role,
     foodBuffUsesTavernSpirit,
     blockedDuringSeasons,

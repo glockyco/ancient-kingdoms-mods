@@ -22,6 +22,7 @@
     loadItemPopupDetails,
     loadMapItemIconPaths,
     type ItemPopupDetails,
+    type ItemPopupQuestReward,
     type ItemPopupVendor,
   } from "#lib/queries/popup.ts";
   import {
@@ -187,6 +188,37 @@
   {/if}
 {/snippet}
 
+{#snippet questList(title: string, quests: readonly ItemPopupQuestReward[])}
+  {#if quests.length > 0}
+    <div class="source-section">
+      <div class="mb-1 text-sm font-medium text-muted-foreground">{title}</div>
+      <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
+        {#each quests as quest (quest.questId)}
+          <div
+            class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm"
+          >
+            <div class="min-w-0">
+              <MapEntityLink
+                href={buildEntityUrl(quest.questId, "quest")}
+                onSelect={() => onSelectQuest(quest.questId)}
+              >
+                {quest.questName}
+              </MapEntityLink>
+              {@render rowSeasons(quest.seasons)}
+            </div>
+            <span class="shrink-0 text-sm text-muted-foreground">
+              Lv {formatRecommendedLevel(
+                quest.levelRecommended,
+                quest.veteranLevelRecommended,
+              )}
+            </span>
+          </div>
+        {/each}
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
 {#if isLoading}
   <PopupCard title="Loading..." {onClose} {mode}>
     <div role="status" class="flex items-center justify-center py-4">
@@ -231,7 +263,7 @@
     {/if}
     <!-- Dropped by -->
     {#if details.droppers.length > 0}
-      <div>
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Dropped By
         </div>
@@ -262,6 +294,11 @@
                     {dropper.monsterName}
                   </MapEntityLink>
                 </div>
+                {#if dropper.requiresQuest}
+                  <p class="pl-[1.125rem] text-muted-foreground">
+                    Only during its quest
+                  </p>
+                {/if}
                 {@render rowSeasons(dropper.seasons, "pl-[1.125rem]")}
               </div>
               <div
@@ -289,7 +326,7 @@
 
     <!-- Sold by -->
     {#if details.vendors.some((vendor) => vendor.seasons.length === 0)}
-      <div class={details.droppers.length > 0 ? "border-t pt-2" : ""}>
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Sold By
         </div>
@@ -325,11 +362,7 @@
     {/if}
 
     {#if details.availableAtMarket}
-      <div
-        class={details.droppers.length > 0 || details.vendors.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <a href="/mechanics/milldenn-market" class="text-sm hover:underline">
           Milldenn Market
         </a>
@@ -337,7 +370,7 @@
     {/if}
 
     {#if shopGroups.length > 0}
-      <div class="border-t pt-2 text-sm">
+      <div class="source-section text-sm">
         <div class="mb-1 font-medium text-muted-foreground">Seasonal Shop</div>
         {#each shopGroups as group, i (i)}
           <div class="mt-2 space-y-1">
@@ -381,7 +414,7 @@
     {/if}
 
     {#if details.packSources.length > 0}
-      <div class="border-t pt-2 text-sm">
+      <div class="source-section text-sm">
         <div class="mb-1 font-medium text-muted-foreground">Pack Contents</div>
         <div class="max-h-32 space-y-1 overflow-y-auto pr-2">
           {#each details.packSources as pack (pack.itemId)}
@@ -402,13 +435,7 @@
 
     <!-- Gathered from -->
     {#if details.gatheringSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Gathered From
         </div>
@@ -453,14 +480,7 @@
 
     <!-- Altar Rewards -->
     {#if details.altarSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Altar Rewards
         </div>
@@ -504,15 +524,7 @@
 
     <!-- Found in Chests -->
     {#if details.chestSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Found in Chests
         </div>
@@ -539,40 +551,24 @@
       </div>
     {/if}
 
-    <!-- Quest Rewards -->
-    {#if details.questRewards.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0 ||
-        details.chestSources.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+    {#if details.containerSources.length > 0}
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
-          Quest Rewards
+          Found in Random Loot
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
-          {#each details.questRewards as quest (quest.questId)}
-            <div
-              class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm"
-            >
-              <div class="min-w-0">
-                <MapEntityLink
-                  href={buildEntityUrl(quest.questId, "quest")}
-                  onSelect={() => onSelectQuest(quest.questId)}
-                >
-                  {quest.questName}
-                </MapEntityLink>
-                {@render rowSeasons(quest.seasons)}
-              </div>
+          {#each details.containerSources as source (source.itemId)}
+            <div class="flex items-center justify-between gap-2">
+              <MapItemLink
+                itemId={source.itemId}
+                itemName={source.itemName}
+                onSelect={onSelectItem}
+              />
               <span class="shrink-0 text-sm text-muted-foreground">
-                Lv {formatRecommendedLevel(
-                  quest.levelRecommended,
-                  quest.veteranLevelRecommended,
-                )}
+                {formatPercent(source.rate, {
+                  decimals: 1,
+                  trailingZeros: true,
+                })}
               </span>
             </div>
           {/each}
@@ -580,19 +576,12 @@
       </div>
     {/if}
 
+    {@render questList("Quest Rewards", details.questRewards)}
+    {@render questList("Provided by Quests", details.questProvisions)}
+
     <!-- Crafted from -->
     {#if details.craftingSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0 ||
-        details.chestSources.length > 0 ||
-        details.questRewards.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Crafted From
         </div>
@@ -617,18 +606,7 @@
 
     <!-- Merged from -->
     {#if details.mergeSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0 ||
-        details.chestSources.length > 0 ||
-        details.questRewards.length > 0 ||
-        details.craftingSources.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Merged From
         </div>
@@ -647,7 +625,7 @@
     {/if}
 
     {#if details.augmentUpgradeSources.length > 0}
-      <div class="border-t pt-2">
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Augment Upgrade Inputs
         </div>
@@ -673,19 +651,7 @@
 
     <!-- From Treasure (for items that are rewards from treasure maps) -->
     {#if details.treasureMapSources.length > 0}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0 ||
-        details.chestSources.length > 0 ||
-        details.questRewards.length > 0 ||
-        details.craftingSources.length > 0 ||
-        details.mergeSources.length > 0
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           From Treasure
         </div>
@@ -711,48 +677,44 @@
     <!-- Treasure Destination (for items that ARE treasure maps) -->
     {#if details.treasureDestination}
       {@const dest = details.treasureDestination}
-      <div class="flex justify-between">
-        <span class="text-muted-foreground">Zone</span>
-        <MapEntityLink
-          href={buildEntityUrl(dest.zoneId, "zone")}
-          onSelect={() => onSelectZone(dest.zoneId)}
-          onHoverStart={() => onHoverZone?.(dest.zoneId)}
-          onHoverEnd={() => onHoverZone?.(null)}
-        >
-          {dest.zoneName}
-        </MapEntityLink>
-      </div>
-      {#if dest.rewardItemId && dest.rewardItemName}
+      <div class="source-section space-y-1">
         <div class="flex justify-between">
-          <span class="text-muted-foreground">Reward</span>
-          <MapItemLink
-            itemId={dest.rewardItemId}
-            itemName={dest.rewardItemName}
-            tooltipHtml={dest.rewardItemTooltipHtml}
-            imageAvailable={itemIconPaths?.[dest.rewardItemId]}
-            onSelect={onSelectItem}
-          />
+          <span class="text-muted-foreground">Zone</span>
+          <MapEntityLink
+            href={buildEntityUrl(dest.zoneId, "zone")}
+            onSelect={() => onSelectZone(dest.zoneId)}
+            onHoverStart={() => onHoverZone?.(dest.zoneId)}
+            onHoverEnd={() => onHoverZone?.(null)}
+          >
+            {dest.zoneName}
+          </MapEntityLink>
         </div>
-      {/if}
+        {#if dest.rewardItemId && dest.rewardItemName}
+          <div class="flex justify-between">
+            <span class="text-muted-foreground">Reward</span>
+            <MapItemLink
+              itemId={dest.rewardItemId}
+              itemName={dest.rewardItemName}
+              tooltipHtml={dest.rewardItemTooltipHtml}
+              imageAvailable={itemIconPaths?.[dest.rewardItemId]}
+              onSelect={onSelectItem}
+            />
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    {#if details.notes.length > 0}
+      <div class="source-section space-y-1 text-sm">
+        {#each details.notes as note (note)}
+          <p>{note}</p>
+        {/each}
+      </div>
     {/if}
 
     <!-- Tooltip -->
     {#if details.tooltipHtml}
-      <div
-        class={details.droppers.length > 0 ||
-        details.vendors.length > 0 ||
-        details.availableAtMarket ||
-        details.gatheringSources.length > 0 ||
-        details.altarSources.length > 0 ||
-        details.chestSources.length > 0 ||
-        details.questRewards.length > 0 ||
-        details.craftingSources.length > 0 ||
-        details.mergeSources.length > 0 ||
-        details.treasureMapSources.length > 0 ||
-        details.treasureDestination !== null
-          ? "border-t pt-2"
-          : ""}
-      >
+      <div class="source-section">
         <ItemTooltip
           tooltipHtml={details.tooltipHtml}
           visualAsset={details.visualAsset}
@@ -761,3 +723,11 @@
     {/if}
   </PopupCard>
 {/if}
+
+<style>
+  /* A divider separates each section from the one before it, whichever sections an item has. */
+  .source-section ~ .source-section {
+    border-top: 1px solid var(--border);
+    padding-top: 0.5rem;
+  }
+</style>

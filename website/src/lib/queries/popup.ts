@@ -1,4 +1,5 @@
 import { vendorAccess } from "#lib/utils/vendor-standing.ts";
+import { acquisitionNotes } from "#lib/acquisition/notes.ts";
 import {
   gatheringReference,
   castScenarios,
@@ -7,6 +8,7 @@ import {
   type GatheringOdds,
 } from "#lib/acquisition/gathering.ts";
 import { query } from "#lib/db.ts";
+import { formatNumber } from "#lib/utils/format.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { ValueRange } from "#lib/types/respawn.ts";
 import { rangeOf } from "#lib/utils/respawn.ts";
@@ -262,6 +264,13 @@ export interface ItemPopupChestSource {
   rate: number;
 }
 
+/** An item that is opened for a random reward, such as a Buried Treasure Chest. */
+export interface ItemPopupContainerSource {
+  itemId: string;
+  itemName: string;
+  rate: number;
+}
+
 export interface ItemPopupCraftSource {
   recipeId: string;
   resultAmount: number;
@@ -318,6 +327,11 @@ export interface ItemPopupDetails {
   questRewards: ItemPopupQuestReward[];
   gatheringSources: ItemPopupGatherSource[];
   chestSources: ItemPopupChestSource[];
+  containerSources: ItemPopupContainerSource[];
+  /** Quests that hand the item over when they are accepted. */
+  questProvisions: ItemPopupQuestReward[];
+  /** Sources without a place or a page of their own, as sentences. */
+  notes: string[];
   craftingSources: ItemPopupCraftSource[];
   mergeSources: ItemPopupMergeSource[];
   augmentUpgradeSources: ItemPopupAugmentUpgradeSource[];
@@ -494,7 +508,8 @@ function chance(model: AcquisitionModel, method: MethodView, itemId: string) {
   const neededItemId = requiresQuest ? itemId : undefined;
   const assumptions: Partial<ProbabilityAssumptions> = {
     chestAccess: "key",
-    professionFraction: 1,
+    // Opened chests roll with Treasure Hunter, which the item page states at 0%.
+    professionFraction: method.kind === "portable_chest" ? 0 : 1,
     toolQuality: 4,
   };
   const dropRate =
@@ -566,7 +581,7 @@ function popupDrops(
     ]);
     for (const itemId of ids) {
       const rates = chance(model, method, itemId);
-      if (rates.dropRate <= 0 || rates.requiresQuest) continue;
+      if (rates.dropRate <= 0) continue;
       const item = entity(model, "items", itemId)!;
       const output = method.outputs.find(
         (o) => o.item_id === itemId && o.delivery !== "quest_progress",
@@ -996,6 +1011,35 @@ export async function loadAltarBasicInfo(
   return altar ?? null;
 }
 
+/** Services that hand an item over, which its page describes in a table. */
+function serviceNotes(
+  model: AcquisitionModel,
+  methods: readonly MethodView[],
+): string[] {
+  const notes: string[] = [];
+  for (const method of methods) {
+    if (method.kind === "essence") {
+      notes.push(
+        "Essence traders give it for equipment of Magic quality or higher.",
+      );
+    } else if (method.kind === "blessing") {
+      const inputs = method.costGroups.flatMap((group) => group.inputs);
+      const gold = inputs.find((input) => input.resource_kind === "gold");
+      const base = entity(
+        model,
+        "items",
+        inputs.find((input) => input.resource_kind === "item")?.item_id,
+      );
+      if (!gold || !base)
+        throw new Error(`Missing blessing cost ${method.methodId}`);
+      notes.push(
+        `A Priestess blesses a ${String(base.name)} for ${formatNumber(gold.amount)} gold.`,
+      );
+    }
+  }
+  return [...new Set(notes)];
+}
+
 export async function loadItemPopupDetails(
   itemId: string,
   selectionModel?: AcquisitionModel,
@@ -1019,6 +1063,8 @@ export async function loadItemPopupDetails(
   const questRewards: ItemPopupQuestReward[] = [];
   const gatheringSources: ItemPopupGatherSource[] = [];
   const chestSources: ItemPopupChestSource[] = [];
+  const containerSources: ItemPopupContainerSource[] = [];
+  const questProvisions: ItemPopupQuestReward[] = [];
   const craftingSources: ItemPopupCraftSource[] = [];
   const mergeSources: ItemPopupMergeSource[] = [];
   const augmentUpgradeSources: ItemPopupAugmentUpgradeSource[] = [];
@@ -1073,7 +1119,6 @@ export async function loadItemPopupDetails(
     const rates = wrapperAwards.includes(method)
       ? wrapperChance(model, method, itemId)
       : chance(model, method, itemId);
-    if (rates.requiresQuest) continue;
     if (method.kind === "kill") {
       const monster = entity(model, "monsters", method.detail.monster_id);
       if (!monster || rates.dropRate <= 0) continue;
@@ -1180,10 +1225,15 @@ export async function loadItemPopupDetails(
           seasons,
         });
       }
-    } else if (method.kind === "quest_complete") {
+    } else if (
+      method.kind === "quest_complete" ||
+      method.kind === "quest_accept"
+    ) {
       const quest = entity(model, "quests", method.detail.quest_id);
-      if (quest && !questRewards.some((reward) => reward.questId === quest.id))
-        questRewards.push({
+      const quests =
+        method.kind === "quest_accept" ? questProvisions : questRewards;
+      if (quest && !quests.some((row) => row.questId === quest.id))
+        quests.push({
           questId: quest.id,
           questName: String(quest.name),
           levelRecommended: Number(quest.level_recommended),
@@ -1198,6 +1248,18 @@ export async function loadItemPopupDetails(
       chestSources.push({
         chestId: chest.id,
         chestName: zone ? `Chest (${zone.name})` : "Chest",
+        rate: rates.dropRate,
+      });
+    } else if (method.kind === "portable_chest") {
+      const container = entity(model, "items", method.detail.item_id);
+      if (
+        !container ||
+        containerSources.some((source) => source.itemId === container.id)
+      )
+        continue;
+      containerSources.push({
+        itemId: container.id,
+        itemName: String(container.name),
         rate: rates.dropRate,
       });
     } else if (method.kind === "recipe") {
@@ -1308,6 +1370,9 @@ export async function loadItemPopupDetails(
   )?.item_id;
   const reward = entity(model, "items", rewardId);
   const zone = entity(model, "zones", destination?.zone_id);
+  const [classes] = await query<{ count: number }>(
+    "SELECT COUNT(*) AS count FROM classes",
+  );
   const [visualAsset] = await query<
     NonNullable<ItemPopupDetails["visualAsset"]>
   >(
@@ -1332,6 +1397,12 @@ export async function loadItemPopupDetails(
     questRewards,
     gatheringSources,
     chestSources,
+    containerSources,
+    questProvisions,
+    notes: [
+      ...acquisitionNotes(model, itemId, classes.count),
+      ...serviceNotes(model, methods),
+    ],
     craftingSources,
     mergeSources,
     augmentUpgradeSources,
