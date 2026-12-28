@@ -100,16 +100,13 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 
 ## Page design
 
-The zone pages (`website/src/routes/zones/`) set the style for detail pages. Follow these rules when you build or redesign one:
+Page types may look different. Before you change one, name the problem a player has with it, and keep what already works, such as the monster page's summary that mirrors the in-game bestiary. Do not imitate the game's windows, frames or fonts, because they make pages harder to read.
 
-- Give each page one subject. Move the next subject to its own page behind the row of links under the banner, instead of adding a section.
 - Show each thing once, in the place where a reader looks for it.
-- Make an entry a picture, a name and one short note. Everything else about it belongs on its own page, one click away.
-- Put what stops a player first, such as a resist they need or a key.
-- Use a table only to compare numbers. Use no colored badges inside lists, because the eye has nothing left to rest on.
+- Order sections the way a player needs them. On a monster page, how to win the fight comes before what it drops.
+- Keep pages short. Page long tables instead of showing every row.
+- Name every icon in visible text, because a phone has no tooltips.
 - Leave out text that reads the same on every page, and link to the mechanics page that explains it.
-- Give an entry its map pin and its item tooltip. `ZoneTile` has both.
-- Compare one screen of the page with the guide "Where to Go Next". It shows about 40 pieces of text. A page with 100 is too busy.
 - Look at the finished page on a desktop and a phone, in the dark and the light theme.
 
 ## Working files
