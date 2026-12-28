@@ -4,6 +4,9 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
+  import ItemHover from "#lib/components/ItemHover.svelte";
+  import { getQualityBorderClass } from "#lib/utils/format.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import type { MapLinkType } from "#lib/map/entity-link.ts";
   import MapPin from "./MapPin.svelte";
 
@@ -11,6 +14,8 @@
     name: string;
     note?: string | null;
     href?: string | null;
+    /** The item the entry is about. It sets the link, the tooltip and the frame of the picture. */
+    item?: { id: string; quality: number } | null;
     /** Path of the picture below the site root. */
     image?: string | null;
     /** Shown in place of a picture. */
@@ -18,7 +23,9 @@
     map?: { type: MapLinkType; id: string; name?: string } | null;
   }
 
-  let { name, note, href, image, icon: Icon, map }: Props = $props();
+  let { name, note, href, item, image, icon: Icon, map }: Props = $props();
+
+  const target = $derived(item ? `/items/${item.id}` : href);
 </script>
 
 {#snippet body()}
@@ -30,10 +37,17 @@
       <Icon class="size-5" />
     </span>
   {:else}
-    <EntityIcon src={image ? `/${image}` : null} alt="" size={40} />
+    <EntityIcon
+      src={image ? generatedImageAsset(image) : null}
+      alt=""
+      size={40}
+      borderClass={item ? getQualityBorderClass(item.quality) : undefined}
+    />
   {/if}
   <span class="min-w-0">
-    <span class={["block font-medium", href && "reference-link"]}>{name}</span>
+    <span class={["block font-medium", target && "reference-link"]}>
+      {name}
+    </span>
     {#if note}
       <span class="block text-sm text-muted-foreground">{note}</span>
     {/if}
@@ -41,7 +55,19 @@
 {/snippet}
 
 <li class="flex min-w-0 items-center gap-1">
-  {#if href}
+  {#if item}
+    <ItemHover itemId={item.id} lazyTooltip imageAvailable={image ?? null}>
+      {#snippet children(props)}
+        <a
+          {...props}
+          href={target}
+          class="flex min-h-12 min-w-0 items-center gap-3 py-1"
+        >
+          {@render body()}
+        </a>
+      {/snippet}
+    </ItemHover>
+  {:else if href}
     <a {href} class="flex min-h-12 min-w-0 items-center gap-3 py-1">
       {@render body()}
     </a>

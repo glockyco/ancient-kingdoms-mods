@@ -48,11 +48,12 @@
 
 {#snippet gateTile(gate: ZoneGate, note: string)}
   <ZoneTile
-    href={gate.key_id
-      ? `/items/${gate.key_id}`
-      : gate.guard_id
-        ? `/monsters/${gate.guard_id}`
-        : `/zones/${gate.from_id}`}
+    item={gate.key_id && gate.key_quality !== null
+      ? { id: gate.key_id, quality: gate.key_quality }
+      : null}
+    href={gate.guard_id
+      ? `/monsters/${gate.guard_id}`
+      : `/zones/${gate.from_id}`}
     name={gate.key_name ??
       (gate.guard_name ? `Kill ${gate.guard_name}` : gate.from_name)}
     image={gate.key_image ?? gate.guard_image ?? gate.from_image}

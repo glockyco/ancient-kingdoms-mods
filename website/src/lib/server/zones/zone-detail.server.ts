@@ -527,8 +527,8 @@ function loadFatecharm(
   return (
     (db
       .prepare(
-        `SELECT i.id, i.name, icon.public_path AS image, f.id AS fragment_id,
-           f.name AS fragment_name, fragment_icon.public_path AS fragment_image,
+        `SELECT i.id, i.name, i.quality, icon.public_path AS image, f.id AS fragment_id,
+           f.name AS fragment_name, fragment_icon.public_path AS fragment_image, f.quality AS fragment_quality,
            l.fragment_amount_needed AS fragments
          FROM luck_tokens l
          JOIN items i ON i.id = l.boss_luck_token_id
