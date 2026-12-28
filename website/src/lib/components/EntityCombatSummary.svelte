@@ -68,11 +68,15 @@
   }
 </script>
 
+{#snippet shortName(name: string)}
+  <span class="text-muted-foreground" aria-hidden="true">{name}</span>
+{/snippet}
+
 <section aria-labelledby={titleId}>
   <h2 id={titleId} class="sr-only">{title}</h2>
   <div class="bg-muted/30 rounded-md border p-4">
     <div
-      class="grid grid-cols-2 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(20rem,1.5fr)_minmax(0,1fr)] md:gap-6"
+      class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(20rem,1.5fr)_minmax(0,1fr)] md:gap-6"
     >
       <div class="order-2 space-y-2 text-sm md:order-none">
         <div class="flex items-center gap-3" title={statName("magic_resist")}>
@@ -83,7 +87,14 @@
             <Sparkles class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("magic_resist")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(magicResist)}</span>
+          <span
+            class="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">
+              {formatNumber(magicResist)}
+            </span>
+            {@render shortName("Magic")}
+          </span>
         </div>
         <div class="flex items-center gap-3" title={statName("poison_resist")}>
           <span
@@ -93,8 +104,13 @@
             <Skull class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("poison_resist")}: </span>
-          <span class="text-lg font-semibold">
-            {formatNumber(poisonResist)}
+          <span
+            class="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">
+              {formatNumber(poisonResist)}
+            </span>
+            {@render shortName("Poison")}
           </span>
         </div>
         <div class="flex items-center gap-3" title={statName("fire_resist")}>
@@ -105,7 +121,14 @@
             <Flame class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("fire_resist")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(fireResist)}</span>
+          <span
+            class="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">
+              {formatNumber(fireResist)}
+            </span>
+            {@render shortName("Fire")}
+          </span>
         </div>
         <div class="flex items-center gap-3" title={statName("cold_resist")}>
           <span
@@ -115,7 +138,14 @@
             <Snowflake class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("cold_resist")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(coldResist)}</span>
+          <span
+            class="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">
+              {formatNumber(coldResist)}
+            </span>
+            {@render shortName("Cold")}
+          </span>
         </div>
         <div class="flex items-center gap-3" title={statName("disease_resist")}>
           <span
@@ -125,8 +155,13 @@
             <Skull class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("disease_resist")}: </span>
-          <span class="text-lg font-semibold">
-            {formatNumber(diseaseResist)}
+          <span
+            class="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">
+              {formatNumber(diseaseResist)}
+            </span>
+            {@render shortName("Disease")}
           </span>
         </div>
       </div>
@@ -169,7 +204,12 @@
             <Sword class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("attack_power")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(damage)}</span>
+          <span
+            class="flex min-w-0 flex-col items-end md:flex-row-reverse md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">{formatNumber(damage)}</span>
+            {@render shortName("Attack")}
+          </span>
         </div>
         <div
           class="flex min-w-0 flex-row-reverse items-center gap-3 text-right"
@@ -182,8 +222,13 @@
             <Sparkles class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("spell_power")}: </span>
-          <span class="min-w-0 text-lg font-semibold break-words">
-            {formatNumber(magicDamage)}
+          <span
+            class="flex min-w-0 flex-col items-end md:flex-row-reverse md:items-baseline md:gap-3"
+          >
+            <span class="min-w-0 text-lg font-semibold break-words">
+              {formatNumber(magicDamage)}
+            </span>
+            {@render shortName("Spell")}
           </span>
         </div>
         <div
@@ -197,7 +242,12 @@
             <Shield class="h-5 w-5" />
           </span>
           <span class="sr-only">{statName("armor_class")}: </span>
-          <span class="text-lg font-semibold">{formatNumber(defense)}</span>
+          <span
+            class="flex min-w-0 flex-col items-end md:flex-row-reverse md:items-baseline md:gap-3"
+          >
+            <span class="text-lg font-semibold">{formatNumber(defense)}</span>
+            {@render shortName("Armor")}
+          </span>
         </div>
         {@render metadata?.()}
       </div>

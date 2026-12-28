@@ -720,6 +720,14 @@ export const load: PageServerLoad = async ({
       JSON.stringify([...new Set(drops.map((drop) => drop.item_id))]),
     ) as MonsterQuest[];
 
+  const questGatedDrop = db
+    .prepare(
+      `SELECT 1 FROM loot_pool_entries
+       WHERE quest_gate = 'public_need'
+         AND item_id IN (SELECT value FROM json_each(?)) LIMIT 1`,
+    )
+    .get(JSON.stringify(drops.map((drop) => drop.item_id)));
+
   // Get what killing this monster can summon (reverse lookup)
   const summons = db
     .prepare(
@@ -872,6 +880,7 @@ export const load: PageServerLoad = async ({
     ].sort((a, b) => a.name.localeCompare(b.name)),
     combatSummoners,
     hasLootlessWaves: altarPlacements.some((p) => !p.is_final),
+    hasQuestGatedDrops: questGatedDrop !== undefined,
     spawns,
     creatures,
     placedCount: placements.total,

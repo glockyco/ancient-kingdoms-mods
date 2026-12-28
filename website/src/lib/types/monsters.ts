@@ -322,6 +322,8 @@ export interface MonsterDetailData {
   }>;
   /** The monster also comes in altar waves before the last, which have no loot. */
   hasLootlessWaves: boolean;
+  /** Some drops only appear while the player needs them for a quest. */
+  hasQuestGatedDrops: boolean;
   visualAsset: EntityVisualAsset | null;
 }
 
