@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getDb } from "#lib/db.server.ts";
 import { loadChambersOverview, loadMonsterChambers } from "./chambers.server";
-import { getProsperityRegion } from "./regional-events.server";
 
 const db = getDb();
 
@@ -21,9 +20,5 @@ describe("Chambers zone and monster queries", () => {
         "chambers_of_chaos",
       );
     expect(loadMonsterChambers(db, "wolf")).toBeNull();
-  });
-
-  test("Chambers kills are not a region's Prosperity", () => {
-    expect(getProsperityRegion("chambers_of_chaos")).toBeNull();
   });
 });

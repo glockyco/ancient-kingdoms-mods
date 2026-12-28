@@ -198,14 +198,3 @@ export function getZoneEventRegion(zoneId: string): ZoneEventRegion | null {
     ),
   };
 }
-
-export function getProsperityRegion(
-  dungeonZoneId: string,
-): { id: string; name: string } | null {
-  return queryOne<{ id: string; name: string }>(
-    `SELECT z.id, z.name FROM regional_event_dungeons d
-     JOIN zones z ON z.id = d.region_zone_id
-     WHERE d.dungeon_zone_id = ?`,
-    [dungeonZoneId],
-  );
-}
