@@ -191,6 +191,63 @@ describe("compact map popups on canonical acquisition", () => {
     ]);
   });
 
+  test("random loot names the item it is opened from, at its page's chance", async () => {
+    const details = await loadItemPopupDetails("amulet_of_immortality");
+    const page = await getItemSources(db, "amulet_of_immortality");
+    expect(page.chestItems.length).toBeGreaterThan(0);
+    expect(
+      details?.containerSources.map(({ itemId, rate }) => [itemId, rate]),
+    ).toEqual(
+      page.chestItems.map((chest) => [
+        chest.chest_item_id,
+        expect.closeTo(chest.open_chance, 6),
+      ]),
+    );
+  });
+
+  test("a quest that hands an item over is no quest reward", async () => {
+    const details = await loadItemPopupDetails("red_scabbard_map");
+    expect(details?.questProvisions.map(({ questId }) => questId)).toEqual([
+      "8_the_red_scabbard",
+    ]);
+    expect(details?.questRewards).toEqual([]);
+  });
+
+  test("a quest item keeps its droppers, marked as quest drops", async () => {
+    const details = await loadItemPopupDetails("healing_herbs");
+    expect(details?.droppers.length).toBeGreaterThan(0);
+    expect(
+      details?.droppers.every(
+        ({ dropRate, requiresQuest }) => dropRate > 0 && requiresQuest,
+      ),
+    ).toBe(true);
+    const [{ monsterId }] = details!.droppers;
+    const spawn = db
+      .prepare("SELECT id, level FROM monster_spawns WHERE monster_id = ?")
+      .get(monsterId) as { id: string; level: number };
+    const monster = await loadMonsterPopupDetails(monsterId, spawn.id, {
+      min: spawn.level,
+      max: spawn.level,
+    });
+    expect(
+      monster.drops.find(({ itemId }) => itemId === "healing_herbs"),
+    ).toMatchObject({
+      dropRate: details!.droppers[0].dropRate,
+      requiresQuest: true,
+    });
+  });
+
+  test.each([
+    ["bookshelf", /house panel for .+ gold/],
+    ["worn_backpack", /^Every new character/],
+    ["blessed_rune", /Priestess blesses a Cursed Rune/],
+    ["primal_essence", /^Essence traders/],
+  ])("%s states its source without a place", async (id, note) => {
+    expect((await loadItemPopupDetails(id))?.notes).toEqual([
+      expect.stringMatching(note),
+    ]);
+  });
+
   test("a dropper's level range covers its spawns in every loot zone", async () => {
     const rows = db
       .prepare(
