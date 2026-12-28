@@ -8,6 +8,7 @@ public static class GameLauncher
 {
     public static ProcessRequest BuildLaunchRequest(
         LocalConfig config,
-        IReadOnlyList<string> gameArgs) =>
-        WineEnvironment.BuildLaunchRequest(config, gameArgs);
+        IReadOnlyList<string> gameArgs,
+        bool sound = false) =>
+        WineEnvironment.BuildLaunchRequest(config, gameArgs, sound);
 }

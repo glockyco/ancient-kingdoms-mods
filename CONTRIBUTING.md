@@ -79,7 +79,7 @@ pnpm exec hotrepl info --json
 pnpm exec hotrepl run world.summary '{}' --json
 ```
 
-`launch --wait` returns once MelonLoader has loaded. HotReplCommands registers its commands a little later, so an early `run` can fail with `commandNotFound`. Never attach while an export holds the connection. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md) covers the typed commands and how to measure live behaviour.
+`launch --wait` returns once MelonLoader has loaded. The game runs without sound unless you add `--sound`. HotReplCommands registers its commands a little later, so an early `run` can fail with `commandNotFound`. Never attach while an export holds the connection. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md) covers the typed commands and how to measure live behaviour.
 
 If another session holds the game, ask for a turn in that session's Tern tab and return control afterwards. Do not take over its HotRepl connection.
 

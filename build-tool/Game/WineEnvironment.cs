@@ -10,10 +10,13 @@ public static class WineEnvironment
 {
     private const string ReplPortVariable = LocalConfigLoader.HotReplPortVariable;
 
-    public static ProcessRequest BuildLaunchRequest(LocalConfig config, IReadOnlyList<string> gameArgs)
+    public static ProcessRequest BuildLaunchRequest(LocalConfig config, IReadOnlyList<string> gameArgs, bool sound = false)
     {
         var bottleName = Path.GetFileName(config.WinePrefix);
-        var args = new List<string> { "ancientkingdoms.exe" };
+        // MelonLoader needs its own version.dll. Without the audio driver only this process is silent.
+        // CrossOver's wine script discards WINEDLLOVERRIDES and takes overrides only from --dll.
+        var overrides = sound ? "version=n,b" : "version=n,b;winecoreaudio.drv=d";
+        var args = new List<string> { "--dll", overrides, "ancientkingdoms.exe" };
         args.AddRange(gameArgs);
 
         var env = new Dictionary<string, string?>
@@ -21,7 +24,6 @@ public static class WineEnvironment
             ["CX_BOTTLE"] = bottleName,
             ["WINEPREFIX"] = config.WinePrefix,
             ["DOTNET_ROOT"] = @"C:\Program Files\dotnet",
-            ["WINEDLLOVERRIDES"] = "version=n,b",
         };
 
         // The runtime host reads its listen port from the environment, and build-tool's client
