@@ -1,6 +1,7 @@
 <script lang="ts">
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import MapLink from "#lib/components/MapLink.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -10,15 +11,12 @@
     formatPercent as formatFraction,
     formatRange,
   } from "#lib/utils/format.ts";
-  import Key from "@lucide/svelte/icons/key";
-  import ListTree from "@lucide/svelte/icons/list-tree";
-  import Gem from "@lucide/svelte/icons/gem";
-  import Dices from "@lucide/svelte/icons/dices";
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import Package from "@lucide/svelte/icons/package";
   import { chestRewardChance } from "#lib/utils/chest-reward.ts";
   import type { PageData } from "./$types";
   import { supplyChances } from "#lib/utils/chest-supplies.ts";
+
+  type Supplies = NonNullable<PageData["supplies"]>;
 
   let { data }: { data: PageData } = $props();
   const rewardChance = $derived(chestRewardChance(data.chest));
@@ -117,31 +115,111 @@
   path={`/chests/${data.chest.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
-  <!-- Breadcrumb -->
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Chests", href: "/chests" },
-      { label: data.chest.zone_name },
-    ]}
+{#snippet supplyItem(supplies: Supplies, id: string)}
+  {@const entry = itemById.get(id)!}
+  <ItemLink
+    itemId={entry.item_id}
+    itemName={entry.item_name}
+    quality={entry.quality}
+    tooltipHtml={entry.tooltip_html}
+    imageAvailable={supplies.icon_paths[entry.item_id]}
+    variant="reference"
+    fallback={Package}
   />
+{/snippet}
 
-  <!-- Header -->
-  <div>
-    <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">Chest</h1>
-      {#if data.chest.position_x != null && data.chest.position_y != null}
-        <MapLink entityId={data.chest.id} entityType="chest" />
-      {/if}
-      <span
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-      >
-        Chest
-      </span>
+{#snippet picker(supplies: Supplies)}
+  <div class="rounded-md border bg-background p-4 space-y-3 text-sm">
+    <div class="flex flex-wrap items-end gap-4">
+      <label class="flex flex-col gap-1">
+        <span class="text-sm text-muted-foreground">Your Level</span>
+        <input
+          type="number"
+          min="1"
+          max="50"
+          bind:value={level}
+          class="w-20 rounded border bg-background px-2 py-1 tabular-nums"
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-sm text-muted-foreground">Your Class</span>
+        <select
+          bind:value={classId}
+          class="rounded border bg-background px-2 py-1"
+        >
+          {#each supplies.classes as cls (cls.id)}
+            <option value={cls.id}>{cls.name}</option>
+          {/each}
+        </select>
+      </label>
     </div>
+    <div class="divide-y">
+      {#each chanceGroups as group (group.pool)}
+        <div class="py-3 first:pt-1">
+          <div class="mb-2 flex items-baseline justify-between gap-3">
+            <span class="font-medium">{POOL_LABELS[group.pool]}</span>
+            <span class="font-mono tabular-nums text-muted-foreground">
+              {formatPercent(group.chance, {
+                decimals: 2,
+                trailingZeros: false,
+              })}{group.items.length > 1 ? " each" : ""}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            {#each group.items as id (id)}
+              {@render supplyItem(supplies, id)}
+            {/each}
+          </div>
+        </div>
+      {/each}
+      <div
+        class="flex items-baseline justify-between gap-3 pt-3 text-muted-foreground"
+      >
+        <span>Nothing extra</span>
+        <span class="font-mono tabular-nums">
+          {formatPercent(nothingChance, {
+            decimals: 2,
+            trailingZeros: false,
+          })}
+        </span>
+      </div>
+    </div>
+  </div>
+{/snippet}
 
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
+{#snippet tiers(supplies: Supplies)}
+  <div class="space-y-3">
+    {#each supplyRows as row (row.level)}
+      <div class="rounded-md border bg-background p-3">
+        <div class="mb-2 text-sm font-medium">
+          Req. Level {row.level}
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1.5">
+          {#each row.pools.flat() as entry (entry.item_id)}
+            <span class="inline-flex items-center gap-1 text-sm">
+              {@render supplyItem(supplies, entry.item_id)}
+            </span>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Chests", href: "/chests" },
+    { label: data.chest.zone_name },
+  ]}
+>
+  <PageHeader
+    title="Chest in {data.chest.zone_name}"
+    map={data.chest.position_x != null && data.chest.position_y != null
+      ? { type: "chest", id: data.chest.id }
+      : null}
+  >
+    {#snippet facts()}
       <span>
         Zone: <a href="/zones/{data.chest.zone_id}" class="reference-link">
           {data.chest.zone_name}
@@ -150,69 +228,53 @@
       {#if data.chest.respawn_time > 0}
         <span>Respawn: {formatDuration(data.chest.respawn_time)}</span>
       {/if}
-    </div>
-  </div>
+    {/snippet}
+  </PageHeader>
 
   <!-- Requirements -->
   {#if data.chest.key_required_id}
     {@const key = data.itemLinks[data.chest.key_required_id]}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Key class="h-5 w-5 text-yellow-500" />
-        Key
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4">
-        <ItemLink
-          itemId={data.chest.key_required_id}
-          itemName={data.chest.key_required_name ?? data.chest.key_required_id}
-          quality={key.quality}
-          tooltipHtml={key.tooltipHtml}
-          imageAvailable={key.imagePath}
-          variant="reference"
-          fallback={Package}
-        />
-        <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
-        <p class="mt-3">
-          If you have the key, you use it automatically. Without a key, you can
-          use
-          <a href="/items/lockpicks" class="reference-link">Lockpicks</a>
-          if you've learned
-          <a href="/skills/lockpicking" class="reference-link">Lockpicking</a>.
-          Each try costs one lockpick and has a 20% chance to open the lock. If
-          you fail, you have to wait for the chest to respawn.
-        </p>
-      </div>
-    </section>
+    <PageSection title="Key" boxed>
+      <ItemLink
+        itemId={data.chest.key_required_id}
+        itemName={data.chest.key_required_name ?? data.chest.key_required_id}
+        quality={key.quality}
+        tooltipHtml={key.tooltipHtml}
+        imageAvailable={key.imagePath}
+        variant="reference"
+        fallback={Package}
+      />
+      <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
+      <p class="mt-3">
+        If you have the key, you use it automatically. Without a key, you can
+        use
+        <a href="/items/lockpicks" class="reference-link">Lockpicks</a>
+        if you've learned
+        <a href="/skills/lockpicking" class="reference-link">Lockpicking</a>.
+        Each try costs one lockpick and has a 20% chance to open the lock. If
+        you fail, you have to wait for the chest to respawn.
+      </p>
+    </PageSection>
 
     <!-- How to Obtain Key -->
     {#if data.keyObtainabilityTree}
-      <section>
-        <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-          <ListTree class="h-5 w-5 text-muted-foreground" />
-          How to Obtain Key
-        </h2>
-        <div class="bg-muted/30 rounded-md border p-4">
-          <div class="bg-background rounded-md p-4 border overflow-x-auto">
-            <div class="w-fit pr-2">
-              <ObtainabilityTree
-                node={data.keyObtainabilityTree}
-                hideRootLink={true}
-              />
-            </div>
+      <PageSection title="How to Obtain Key" boxed>
+        <div class="bg-background rounded-md p-4 border overflow-x-auto">
+          <div class="w-fit pr-2">
+            <ObtainabilityTree
+              node={data.keyObtainabilityTree}
+              hideRootLink={true}
+            />
           </div>
         </div>
-      </section>
+      </PageSection>
     {/if}
   {/if}
 
   <!-- Rewards -->
   {#if data.chest.gold_min > 0 || data.chest.gold_max > 0 || data.chest.item_reward_id}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Gem class="h-5 w-5 text-amber-500" />
-        Rewards
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4 space-y-4">
+    <PageSection title="Rewards" boxed>
+      <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — a failed reward roll shows an empty chest, and the respawn timer starts before the roll. -->
         {#if rewardChance < 1}
           <p>
@@ -260,16 +322,12 @@
           </div>
         {/if}
       </div>
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Random Drops -->
   {#if data.drops.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Dices class="h-5 w-5 text-purple-500" />
-        Random Drops
-      </h2>
+    <PageSection title="Random Drops">
       <div class="bg-muted/30 rounded-md border overflow-hidden">
         <table class="w-full">
           <thead>
@@ -307,17 +365,13 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.supplies}
     {@const supplies = data.supplies}
-    <section id="supplies">
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <FlaskConical class="h-5 w-5 text-green-500" />
-        Potions and Scrolls
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4 space-y-4">
+    <PageSection title="Potions and Scrolls" id="supplies" boxed>
+      <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:594-597; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
         <p>If you get loot, you may also find a potion or a scroll.</p>
         <ul class="list-disc space-y-1 pl-5">
@@ -343,102 +397,14 @@
             {/if}
           </li>
         </ul>
-        {#snippet item(id: string)}
-          {@const entry = itemById.get(id)!}
-          <ItemLink
-            itemId={entry.item_id}
-            itemName={entry.item_name}
-            quality={entry.quality}
-            tooltipHtml={entry.tooltip_html}
-            imageAvailable={supplies.icon_paths[entry.item_id]}
-            variant="reference"
-            fallback={Package}
-          />
-        {/snippet}
-        {#snippet picker()}
-          <div class="rounded-md border bg-background p-4 space-y-3 text-sm">
-            <div class="flex flex-wrap items-end gap-4">
-              <label class="flex flex-col gap-1">
-                <span class="text-sm text-muted-foreground">Your Level</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="50"
-                  bind:value={level}
-                  class="w-20 rounded border bg-background px-2 py-1 tabular-nums"
-                />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-sm text-muted-foreground">Your Class</span>
-                <select
-                  bind:value={classId}
-                  class="rounded border bg-background px-2 py-1"
-                >
-                  {#each supplies.classes as cls (cls.id)}
-                    <option value={cls.id}>{cls.name}</option>
-                  {/each}
-                </select>
-              </label>
-            </div>
-            <div class="divide-y">
-              {#each chanceGroups as group (group.pool)}
-                <div class="py-3 first:pt-1">
-                  <div class="mb-2 flex items-baseline justify-between gap-3">
-                    <span class="font-medium">{POOL_LABELS[group.pool]}</span>
-                    <span class="font-mono tabular-nums text-muted-foreground">
-                      {formatPercent(group.chance, {
-                        decimals: 2,
-                        trailingZeros: false,
-                      })}{group.items.length > 1 ? " each" : ""}
-                    </span>
-                  </div>
-                  <div class="flex flex-wrap gap-x-5 gap-y-2">
-                    {#each group.items as id (id)}
-                      {@render item(id)}
-                    {/each}
-                  </div>
-                </div>
-              {/each}
-              <div
-                class="flex items-baseline justify-between gap-3 pt-3 text-muted-foreground"
-              >
-                <span>Nothing extra</span>
-                <span class="font-mono tabular-nums">
-                  {formatPercent(nothingChance, {
-                    decimals: 2,
-                    trailingZeros: false,
-                  })}
-                </span>
-              </div>
-            </div>
-          </div>
-        {/snippet}
-        {#snippet tiers()}
-          <div class="space-y-3">
-            {#each supplyRows as row (row.level)}
-              <div class="rounded-md border bg-background p-3">
-                <div class="mb-2 text-sm font-medium">
-                  Req. Level {row.level}
-                </div>
-                <div class="flex flex-wrap gap-x-5 gap-y-1.5">
-                  {#each row.pools.flat() as entry (entry.item_id)}
-                    <span class="inline-flex items-center gap-1 text-sm">
-                      {@render item(entry.item_id)}
-                    </span>
-                  {/each}
-                </div>
-              </div>
-            {/each}
-          </div>
-        {/snippet}
-        {@render picker()}
+        {@render picker(supplies)}
         <details>
           <summary class="cursor-pointer text-sm font-medium">
             All Potions and Scrolls by Level
           </summary>
-          <div class="mt-3">{@render tiers()}</div>
+          <div class="mt-3">{@render tiers(supplies)}</div>
         </details>
       </div>
-    </section>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

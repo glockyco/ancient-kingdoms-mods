@@ -23,7 +23,7 @@
   path="/about"
 />
 
-<div class="container mx-auto max-w-5xl p-8">
+<div class="container mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "About" }]} />
 
   <header class="page-heading">

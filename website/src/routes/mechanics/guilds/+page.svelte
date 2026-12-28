@@ -17,7 +17,7 @@
   path="/mechanics/guilds"
 />
 
-<div class="container mx-auto max-w-5xl space-y-8 p-8">
+<div class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -26,7 +26,7 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold">Guilds</h1>
+  <h1 class="text-3xl font-bold">Guilds</h1>
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/guilds"]} />
 
   <Card.Root id="membership" class="bg-muted/30">

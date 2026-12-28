@@ -129,8 +129,7 @@
 </script>
 
 <script lang="ts">
-  import * as Card from "#lib/components/ui/card/index.ts";
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import type { MechanicsContext } from "#lib/skills/mechanics-sections.ts";
   import { setMechanicsContext } from "./context";
 
@@ -161,17 +160,11 @@
   });
 </script>
 
-<Card.Root {id} class="bg-muted/30">
-  <Card.Header>
-    <Card.Title level={2} class="flex items-center gap-2">
-      <FlaskConical class="h-5 w-5 text-cyan-500" />
-      Mechanics
-    </Card.Title>
-  </Card.Header>
-  <Card.Content class="space-y-6 text-sm">
+<PageSection title="Mechanics" {id} boxed>
+  <div class="space-y-6 text-sm">
     {#each sections as section (section)}
       {@const Section = SECTION_COMPONENTS[section]}
       <Section />
     {/each}
-  </Card.Content>
-</Card.Root>
+  </div>
+</PageSection>

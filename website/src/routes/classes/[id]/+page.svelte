@@ -23,7 +23,9 @@
     type TanstackTable,
   } from "#lib/components/ui/data-table/index.ts";
   import { createStatPanelState } from "#lib/utils/stat-panel-state.svelte.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
@@ -58,8 +60,6 @@
   } from "#lib/queries/classes.server.ts";
   import Zap from "@lucide/svelte/icons/zap";
   import Package from "@lucide/svelte/icons/package";
-  import Gem from "@lucide/svelte/icons/gem";
-  import Scroll from "@lucide/svelte/icons/scroll";
   import EntityLink from "#lib/components/EntityLink.svelte";
 
   let { data } = $props();
@@ -935,50 +935,58 @@
   path={`/classes/${data.class.id}`}
 />
 
-<div class="container mx-auto p-4 md:p-8 space-y-6 max-w-6xl">
-  <!-- Breadcrumb -->
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Classes", href: "/classes" },
-      { label: data.class.name },
-    ]}
-  />
-
-  <!-- Identity Header -->
-  <div>
-    <h1 class="text-3xl font-bold">{data.class.name}</h1>
-
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-      <span>
-        Roles:
-        <span class="text-foreground">
-          {data.class.primary_role}{#if data.class.secondary_role}, {data.class
-              .secondary_role}{/if}
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Classes", href: "/classes" },
+    { label: data.class.name },
+  ]}
+>
+  <div class="space-y-4">
+    <PageHeader title={data.class.name}>
+      {#snippet picture()}
+        {#if data.classIcon}
+          <EntityIcon
+            src={generatedImageAsset(data.classIcon.public_path)}
+            alt=""
+            size={48}
+            bordered={false}
+          />
+        {/if}
+      {/snippet}
+      {#snippet facts()}
+        <span>
+          Roles:
+          <span class="text-foreground">
+            {data.class.primary_role}{#if data.class.secondary_role}, {data
+                .class.secondary_role}{/if}
+          </span>
         </span>
-      </span>
-      <span>
-        Difficulty:
-        <span class="font-medium {getDifficultyColor(data.class.difficulty)}">
-          {getDifficultyLabel(data.class.difficulty)}
+        <span>
+          Difficulty:
+          <span class="font-medium {getDifficultyColor(data.class.difficulty)}">
+            {getDifficultyLabel(data.class.difficulty)}
+          </span>
         </span>
-      </span>
-      <span>
-        Resource:
-        <span class="font-medium text-foreground">
-          {getResourceDisplayName(data.class.resource_type)}
+        <span>
+          Resource:
+          <span class="font-medium text-foreground">
+            {getResourceDisplayName(data.class.resource_type)}
+          </span>
         </span>
-      </span>
-      <span>
-        Starting Races: <span class="text-foreground">{races.join(", ")}</span>
-      </span>
-    </div>
+        <span>
+          Starting Races: <span class="text-foreground">
+            {races.join(", ")}
+          </span>
+        </span>
+      {/snippet}
+    </PageHeader>
 
-    <p class="mt-4 text-muted-foreground leading-relaxed">
+    <p class="text-muted-foreground leading-relaxed">
       {data.class.description}
     </p>
 
-    <p class="mt-3 text-muted-foreground">
+    <p class="text-muted-foreground">
       See the
       <a href="/mercenaries/{data.class.id}_mercenary" class="reference-link">
         {data.class.name} Mercenary
@@ -1009,43 +1017,30 @@
     {/each}
   </nav>
 
-  <section id="class-guide" class="scroll-mt-24">
-    <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-      <EntityIcon
-        src={data.classIcon
-          ? generatedImageAsset(data.classIcon.public_path)
-          : null}
-        alt=""
-        size={24}
-        bordered={false}
-      />
-      {data.class.name} Guide
-    </h2>
-
-    <div class="grid gap-4 md:grid-cols-2">
-      <div class="rounded-lg border bg-muted/30 p-4">
-        <h3 class="font-semibold">Attributes</h3>
-        <p class="mt-2 text-muted-foreground">{data.guide.attributes.text}</p>
+  <PageSection title="{data.class.name} Guide" id="class-guide">
+    <div class="grid gap-6 md:grid-cols-2">
+      <PageSection level={3} title="Attributes" boxed>
+        {#snippet aside()}
+          <a
+            href="/mechanics/character#attributes"
+            class="reference-link text-sm"
+          >
+            Attribute Rules
+          </a>
+        {/snippet}
+        <p class="text-muted-foreground">{data.guide.attributes.text}</p>
         {#if /\brounded\b/.test(data.guide.attributes.text)}
           <div class="mt-2"><RoundingDefinition /></div>
         {/if}
-        <a
-          href="/mechanics/character#attributes"
-          class="mt-3 inline-block reference-link"
-        >
-          Attribute Rules
-        </a>
-      </div>
-      <div class="rounded-lg border bg-muted/30 p-4">
-        <h3 class="font-semibold">Off-Hand</h3>
-        <p class="mt-2 text-muted-foreground">{data.guide.equipment.text}</p>
-      </div>
+      </PageSection>
+      <PageSection level={3} title="Off-Hand" boxed>
+        <p class="text-muted-foreground">{data.guide.equipment.text}</p>
+      </PageSection>
     </div>
 
     {#if data.guide.rules.length > 0}
-      <div class="mt-4 rounded-lg border bg-muted/30 p-4">
-        <h3 class="font-semibold">Playing a {data.class.name}</h3>
-        <ul class="mt-2 list-disc space-y-3 pl-5 text-muted-foreground">
+      <PageSection level={3} title="Playing a {data.class.name}" boxed>
+        <ul class="list-disc space-y-3 pl-5 text-muted-foreground">
           {#each data.guide.rules as rule, index (rule.text)}
             <li>
               {#if data.class.id === "rogue" && index === 0}
@@ -1062,15 +1057,14 @@
             </li>
           {/each}
         </ul>
-      </div>
+      </PageSection>
     {/if}
-  </section>
+  </PageSection>
 
   {#if focused && progression}
     {@const purchase = progression.ranks.find((r) => r.rank === rank)}
     {@const pool = focused.is_veteran ? "veteran" : "skill"}
-    <section id="progression" class="space-y-4">
-      <h2 class="text-xl font-semibold">Skill Progression</h2>
+    <PageSection title="Skill Progression" id="progression">
       <div
         class="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] rounded-xl border bg-card text-sm"
       >
@@ -1195,16 +1189,14 @@
           {:else if focused.max_level === 1}<p>Single Rank</p>{/if}
         </div>
       </div>
-    </section>
+    </PageSection>
   {/if}
   <!-- Equipment & Weapons Section -->
   {#if data.items.length > 0}
-    <section id="equipment" class="scroll-mt-4">
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Gem class="h-5 w-5 text-amber-500" />
-        Armor & Weapons ({formatNumber(data.items.length)})
-      </h2>
-
+    <PageSection
+      title="Armor & Weapons ({formatNumber(data.items.length)})"
+      id="equipment"
+    >
       <DataTable
         data={data.items}
         columns={itemColumns}
@@ -1225,16 +1217,12 @@
         paginateStaticHtml={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Skills Section -->
   {#if data.skills.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Zap class="h-5 w-5 text-purple-500" />
-        Skills ({formatNumber(data.skills.length)})
-      </h2>
+    <PageSection title="Skills ({formatNumber(data.skills.length)})">
       <DataTable
         data={data.skills}
         columns={skillColumns}
@@ -1265,17 +1253,12 @@
         persistentScrollbar={true}
         class="bg-muted/30 [&_th]:px-2 [&_td]:px-2"
       />
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Quests Section -->
   {#if data.quests.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Scroll class="h-5 w-5 text-orange-500" />
-        Quests ({data.quests.length})
-      </h2>
-
+    <PageSection title="Quests ({data.quests.length})">
       <DataTable
         data={data.quests}
         columns={questColumns}
@@ -1294,6 +1277,6 @@
         paginateStaticHtml={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

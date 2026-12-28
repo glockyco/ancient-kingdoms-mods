@@ -6,7 +6,9 @@
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   import { formatNumber } from "#lib/utils/format.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
@@ -14,7 +16,6 @@
     QuestItemTarget,
     RedactedQuestTarget,
   } from "#lib/types/quests.ts";
-  import MapLink from "#lib/components/MapLink.svelte";
   import AchievementReward from "#lib/components/AchievementReward.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -28,13 +29,8 @@
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { seasonInSentence } from "#lib/data/seasonal-events.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
-  import Scroll from "@lucide/svelte/icons/scroll";
-  import Target from "@lucide/svelte/icons/target";
-  import Gift from "@lucide/svelte/icons/gift";
   import User from "@lucide/svelte/icons/user";
   import GitBranch from "@lucide/svelte/icons/git-branch";
-  import FileText from "@lucide/svelte/icons/file-text";
-  import ListTree from "@lucide/svelte/icons/list-tree";
   import Package from "@lucide/svelte/icons/package";
   import Skull from "@lucide/svelte/icons/skull";
 
@@ -168,59 +164,51 @@
   path={`/quests/${data.quest.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
-  <!-- Breadcrumb -->
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Quests", href: "/quests" },
-      { label: data.quest.name },
-    ]}
-  />
-
-  <!-- Header -->
-  <div>
-    <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">
-        {data.quest.name}{#if data.nameContext}
-          <span class="text-xl font-medium text-muted-foreground">
-            {` (${data.nameContext})`}
-          </span>{/if}
-      </h1>
-      <MapLink entityId={data.quest.id} entityType="quest" />
-      <QuestTypeBadge type={data.quest.display_type} />
-      <QuestFlagBadges quest={data.quest} />
-      {#each data.seasons as season (season)}
-        <SeasonLabel {season} variant="badge" />
-      {/each}
-    </div>
-
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Utils.cs:609-621 — Adventurer offers require the recommended level and total veteran points. -->
-      {#if data.quest.is_adventurer_quest}
-        <span>
-          Offered from level {data.quest.level_recommended}{data.quest
-            .veteran_level_recommended > 0
-            ? ` with ${data.quest.veteran_level_recommended} veteran points`
-            : ""}
-        </span>
-      {:else}
-        {#if data.quest.level_required > 0}
-          <span>Required Level: {data.quest.level_required}</span>
-        {/if}
-        {#if data.quest.level_recommended > 0}
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Quests", href: "/quests" },
+    { label: data.quest.name },
+  ]}
+>
+  <div class="space-y-3">
+    <PageHeader
+      title={data.quest.name}
+      context={data.nameContext}
+      map={{ type: "quest", id: data.quest.id }}
+    >
+      {#snippet badges()}
+        <QuestTypeBadge type={data.quest.display_type} />
+        <QuestFlagBadges quest={data.quest} />
+        {#each data.seasons as season (season)}
+          <SeasonLabel {season} variant="badge" />
+        {/each}
+      {/snippet}
+      {#snippet facts()}
+        <!-- Source: server-scripts/Utils.cs:609-621 — Adventurer offers require the recommended level and total veteran points. -->
+        {#if data.quest.is_adventurer_quest}
           <span>
-            Recommended Level: {formatRecommendedLevel(
-              data.quest.level_recommended,
-              data.quest.veteran_level_recommended,
-            )}
+            Offered from level {data.quest.level_recommended}{data.quest
+              .veteran_level_recommended > 0
+              ? ` with ${data.quest.veteran_level_recommended} veteran points`
+              : ""}
           </span>
+        {:else}
+          {#if data.quest.level_required > 0}
+            <span>Required Level: {data.quest.level_required}</span>
+          {/if}
+          {#if data.quest.level_recommended > 0}
+            <span>
+              Recommended Level: {formatRecommendedLevel(
+                data.quest.level_recommended,
+                data.quest.veteran_level_recommended,
+              )}
+            </span>
+          {/if}
         {/if}
-      {/if}
-    </div>
-  </div>
-  {#if data.seasons.length > 0}
-    <div class="bg-muted/30 rounded-md border p-4">
+      {/snippet}
+    </PageHeader>
+    {#if data.seasons.length > 0}
       <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE,UpdateServer_DEAD — Santa Claus is present only during the Winter Festival, so his quests can only be accepted then. -->
       <p class="text-sm">
         Accept this quest only during {data.seasons
@@ -231,28 +219,24 @@
           You can accept it again 8 hours after completion.
         {/if}
       </p>
-    </div>
-  {/if}
+    {/if}
 
-  {#if data.quest.id === "40_ascension"}
-    <!-- The export has no zone or portal for the Outer Planes. The developer plans them as a DLC: https://steamcommunity.com/app/2241380/discussions/1/833872326144617499/ -->
-    <div class="bg-muted/30 rounded-md border p-4">
+    {#if data.quest.id === "40_ascension"}
+      <!-- The export has no zone or portal for the Outer Planes. The developer plans them as a DLC: https://steamcommunity.com/app/2241380/discussions/1/833872326144617499/ -->
       <p class="text-sm">
         You can't finish this quest yet. It leads to the Outer Planes, which are
         planned as a DLC.
       </p>
-    </div>
-  {/if}
+    {/if}
 
-  <!-- Daily Quest Info -->
-  {#if data.quest.is_adventurer_quest}
-    <div class="bg-muted/30 rounded-md border p-4">
+    <!-- Daily Quest Info -->
+    {#if data.quest.is_adventurer_quest}
       <p class="text-sm">
         You can repeat this quest once every 24 hours. Daily quests appear in a
         random order, one at a time.
       </p>
-    </div>
-  {/if}
+    {/if}
+  </div>
 
   {#if hasQuestChain}
     <PageSections
@@ -379,15 +363,11 @@
     </Tabs.List>
 
     <!-- Details Tab -->
-    <Tabs.Content value="details" class="space-y-6">
+    <Tabs.Content value="details" class="space-y-8">
       <!-- Requirements (start conditions) -->
       {#if hasRequirements}
-        <section id="requirements">
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <Scroll class="h-5 w-5 text-amber-500" />
-            Requirements
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 space-y-3">
+        <PageSection id="requirements" title="Requirements" boxed>
+          <div class="space-y-3">
             {#if data.quest.race_requirements.length > 0}
               <div class={FACT_ROW}>
                 <span class={FACT_LABEL}>Race:</span>
@@ -436,18 +416,18 @@
               {/each}
             {/if}
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       <!-- NPCs -->
       {#if data.startNpc}
         {@const sameNpc = data.endNpc?.id === data.startNpc.id}
-        <section id="contacts">
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <User class="h-5 w-5 text-blue-500" />
-            {sameNpc ? "Start and Hand-In" : "NPCs"}
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 space-y-3">
+        <PageSection
+          id="contacts"
+          title={sameNpc ? "Start and Hand-In" : "NPCs"}
+          boxed
+        >
+          <div class="space-y-3">
             <div class={sameNpc ? undefined : FACT_ROW}>
               {#if !sameNpc}<span class={FACT_LABEL}>Start:</span>{/if}
               <span class={FACT_VALUE}>
@@ -511,14 +491,10 @@
               </div>
             {/if}
           </div>
-        </section>
+        </PageSection>
       {:else if data.adventurerNpcs.length > 0}
-        <section>
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <User class="h-5 w-5 text-blue-500" />
-            NPCs
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 space-y-2">
+        <PageSection title="NPCs" boxed>
+          <div class="space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
                 <EntityLink
@@ -543,30 +519,20 @@
               </div>
             {/each}
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       <!-- Given Item on Start -->
       {#if data.givenItemOnStart}
-        <section>
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <Gift class="h-5 w-5 text-green-500" />
-            Given on Start
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4">
-            {@render objectiveItem(data.givenItemOnStart)}
-          </div>
-        </section>
+        <PageSection title="Given on Start" boxed>
+          {@render objectiveItem(data.givenItemOnStart)}
+        </PageSection>
       {/if}
 
       <!-- Objectives -->
       {#if hasObjectives}
-        <section id="objectives">
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <Target class="h-5 w-5 text-red-500" />
-            Objectives
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 space-y-2">
+        <PageSection id="objectives" title="Objectives" boxed>
+          <div class="space-y-2">
             <!-- Kill targets -->
             {#each data.killTargets as target, i (i)}
               <div class="flex flex-wrap items-center gap-2">
@@ -801,36 +767,24 @@
               </div>
             {/if}
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       <!-- How to Obtain Items -->
       {#if data.itemObtainabilityTrees.length > 0}
-        <section>
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <ListTree class="h-5 w-5 text-muted-foreground" />
-            How to Obtain Items
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 mt-4">
-            <div class="bg-background rounded-md p-4 border overflow-x-auto">
-              <div class="w-fit pr-2 space-y-4">
-                {#each data.itemObtainabilityTrees as tree (tree.item_id)}
-                  <ObtainabilityTree node={tree} />
-                {/each}
-              </div>
-            </div>
+        <PageSection title="How to Obtain Items" boxed>
+          <div class="space-y-4 overflow-x-auto">
+            {#each data.itemObtainabilityTrees as tree (tree.item_id)}
+              <ObtainabilityTree node={tree} />
+            {/each}
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       <!-- Rewards -->
       {#if hasRewards}
-        <section id="rewards">
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <Gift class="h-5 w-5 text-amber-500" />
-            Rewards
-          </h2>
-          <div class="bg-muted/30 rounded-md border p-4 space-y-3">
+        <PageSection id="rewards" title="Rewards" boxed>
+          <div class="space-y-3">
             <div class="flex flex-wrap gap-6">
               {#if data.quest.rewards.exp > 0}
                 <div>
@@ -926,12 +880,12 @@
               {/if}
             {/each}
           </div>
-        </section>
+        </PageSection>
       {/if}
     </Tabs.Content>
 
     <!-- Game Tooltip Tab -->
-    <Tabs.Content value="tooltip" class="space-y-6">
+    <Tabs.Content value="tooltip" class="space-y-8">
       <!-- Class selector for class-specific rewards -->
       {#if hasClassSpecificTooltips}
         <div class="flex flex-wrap gap-2">
@@ -950,11 +904,7 @@
       {/if}
 
       {#if currentTooltipHtml()}
-        <section>
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <FileText class="h-5 w-5 text-gray-500" />
-            Quest Start
-          </h2>
+        <PageSection title="Quest Start">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"
@@ -963,15 +913,11 @@
               {@html currentTooltipHtml()}
             </div>
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       {#if currentTooltipCompleteHtml() && currentTooltipCompleteHtml() !== currentTooltipHtml()}
-        <section>
-          <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-            <FileText class="h-5 w-5 text-green-500" />
-            Quest Complete
-          </h2>
+        <PageSection title="Quest Complete">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"
@@ -980,7 +926,7 @@
               {@html currentTooltipCompleteHtml()}
             </div>
           </div>
-        </section>
+        </PageSection>
       {/if}
 
       {#if !currentTooltipHtml() && !currentTooltipCompleteHtml()}
@@ -990,4 +936,4 @@
       {/if}
     </Tabs.Content>
   </Tabs.Root>
-</div>
+</PageFrame>

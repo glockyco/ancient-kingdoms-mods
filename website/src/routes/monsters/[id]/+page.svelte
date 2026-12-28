@@ -18,13 +18,14 @@
   } from "#lib/components/ui/data-table/index.ts";
   import { honorPointsAtLevel } from "#lib/calculation/virtues.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
   import { distinctSubzoneName } from "#lib/utils/format.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import MapLink from "#lib/components/MapLink.svelte";
   import AchievementReward from "#lib/components/AchievementReward.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -53,20 +54,13 @@
   import { getMonsterSpecialMechanics } from "#lib/special-mechanics.ts";
   import { formatValueRange } from "#lib/utils/respawn.ts";
   import Sword from "@lucide/svelte/icons/sword";
-  import Gem from "@lucide/svelte/icons/gem";
-  import DoorOpen from "@lucide/svelte/icons/door-open";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import Megaphone from "@lucide/svelte/icons/megaphone";
   import { huntPlayers } from "#lib/data/regional-events.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { seasonInSentence } from "#lib/data/seasonal-events.ts";
-  import Scroll from "@lucide/svelte/icons/scroll";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import Star from "@lucide/svelte/icons/star";
-  import Zap from "@lucide/svelte/icons/zap";
   import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Cog from "@lucide/svelte/icons/cog";
   import Dna from "@lucide/svelte/icons/dna";
   import Package from "@lucide/svelte/icons/package";
 
@@ -74,6 +68,10 @@
   import { BOSS_TIPS } from "#lib/data/boss-tips.ts";
 
   let { data } = $props();
+
+  const showLootOdds = $derived(
+    data.drops.some((drop) => drop.per_kill_chance !== undefined),
+  );
 
   const specialMechanics = $derived(
     getMonsterSpecialMechanics(data.monster.id),
@@ -668,31 +666,64 @@
   {/if}
 {/snippet}
 
+{#snippet lootNotes()}
+  <div class="space-y-3">
+    {#if showLootOdds}
+      <p>
+        {#if data.monster.is_hunt && !data.monster.is_boss}
+          Odds per kill at 0% Hunting. <a
+            class="reference-link"
+            href="/professions/hunter#targets"
+          >
+            Compare drops at your skill level
+          </a>.
+        {:else}
+          Odds per kill.
+          {#if data.hasQuestGatedDrops}
+            For quest items, the odds assume you still need the item for an
+            active quest.
+          {/if}
+        {/if}
+        {#if loot.hasFatecharmChances}
+          The higher odds need
+          {#each data.fatecharms as item, index (item.id)}
+            {#if index > 0}
+              or
+            {/if}<a href="/items/{item.id}" class="reference-link">
+              {item.name}
+            </a>{/each} in your or a nearby party member's main inventory. Each kill
+          uses up one.
+        {/if}
+      </p>
+    {/if}
+    {#if data.hasLootlessWaves}
+      <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — monsters of every wave but the last lose their drops and gold. -->
+      <p>
+        In altar waves before the last one, this monster drops no items or gold.
+      </p>
+    {/if}
+  </div>
+{/snippet}
+
 <Seo
   title={data.title}
   description={data.description}
   path={`/monsters/${data.monster.id}`}
 />
 
-<div class="container mx-auto p-8 space-y-6 max-w-5xl">
-  <!-- Breadcrumb -->
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Monsters", href: "/monsters" },
-      { label: data.monster.name },
-    ]}
-  />
-
-  <!-- Header -->
-  <div>
-    <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="text-3xl font-bold">{data.monster.name}</h1>
-      {#if data.hasMap}<MapLink
-          entityId={data.monster.id}
-          entityType="monster"
-        />
-      {:else if allSpawnZones.length}
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Monsters", href: "/monsters" },
+    { label: data.monster.name },
+  ]}
+>
+  <PageHeader
+    title={data.monster.name}
+    map={data.hasMap ? { type: "monster", id: data.monster.id } : null}
+  >
+    {#snippet badges()}
+      {#if !data.hasMap && allSpawnZones.length}
         {@const first = allSpawnZones[0]}
         {#if allSpawnZones.every((z) => z.zone_id === first.zone_id)}
           <a class="reference-link" href="/zones/{first.zone_id}">
@@ -743,9 +774,8 @@
       {#if data.monster.season}
         <SeasonLabel season={data.monster.season} variant="badge" />
       {/if}
-    </div>
-
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
+    {/snippet}
+    {#snippet facts()}
       <span>
         Level {data.monster.level_min === data.monster.level_max
           ? data.monster.level_min
@@ -765,19 +795,20 @@
         </span>
       {/if}
       <OnKillFactions effects={data.reputation} factionIds={data.factionIds} />
-    </div>
-    {#if data.monster.season}
-      <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeDespawn,IsHourBetween — a seasonal monster appears only during its season and within its spawn window. -->
-      <p class="mt-2 text-sm text-muted-foreground">
-        Appears only during {seasonInSentence(
-          data.monster.season,
-        )}{#if spawnWindow}, from {spawnWindow} game time, for {spawnWindowRealMinutes(
-            data.monster.spawn_time_start,
-            data.monster.spawn_time_end,
-          )} real minutes in every hour{/if}.
-      </p>
-    {/if}
-  </div>
+    {/snippet}
+  </PageHeader>
+
+  {#if data.monster.season}
+    <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeDespawn,IsHourBetween — a seasonal monster appears only during its season and within its spawn window. -->
+    <p class="text-sm text-muted-foreground">
+      Appears only during {seasonInSentence(
+        data.monster.season,
+      )}{#if spawnWindow}, from {spawnWindow} game time, for {spawnWindowRealMinutes(
+          data.monster.spawn_time_start,
+          data.monster.spawn_time_end,
+        )} real minutes in every hour{/if}.
+    </p>
+  {/if}
 
   <!-- Header Summary Card -->
   <EntityCombatSummary
@@ -881,20 +912,16 @@
   />
   <!-- Spawns Section -->
   {#if hasAnySpawns}
-    <section id="spawns">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <MapPin class="h-5 w-5 text-emerald-500" />
-          Spawns
-        </h2>
+    <PageSection title="Spawns" id="spawns">
+      {#snippet aside()}
         <a
           href="/mechanics/monster-spawns"
-          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+          class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
         >
           <CircleHelp class="h-4 w-4" />
           How Spawning Works
         </a>
-      </div>
+      {/snippet}
 
       <div class="space-y-4">
         <!-- World Spawns (regular + summon zones combined) -->
@@ -1070,16 +1097,12 @@
           </div>
         {/each}
       </div>
-    </section>
+    </PageSection>
   {/if}
 
   {#if specialMechanics.length > 0}
-    <section id="mechanics">
-      <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">
-        <Cog class="h-5 w-5 text-slate-500" />
-        Mechanics
-      </h2>
-      <div class="space-y-4 rounded-md border bg-muted/30 p-4">
+    <PageSection title="Mechanics" id="mechanics" boxed>
+      <div class="space-y-4">
         {#each specialMechanics as mechanic (mechanic.title)}
           <div class="space-y-2">
             <h3 class="font-semibold">{mechanic.title}</h3>
@@ -1094,7 +1117,7 @@
           </div>
         {/each}
       </div>
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Combat Stats Section -->
@@ -1230,11 +1253,10 @@
 
   <!-- Abilities Section -->
   {#if data.skills.length > 0}
-    <section id="abilities">
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Zap class="h-5 w-5 text-purple-500" />
-        Abilities ({formatNumber(data.skills.length)})
-      </h2>
+    <PageSection
+      title="Abilities ({formatNumber(data.skills.length)})"
+      id="abilities"
+    >
       <DataTable
         data={displayedSkills}
         reflow
@@ -1247,58 +1269,21 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Loot Section -->
   {#if hasGold || data.drops.length > 0 || data.achievements.length > 0}
-    <section>
-      <h2
-        id="monster-loot"
-        class="mb-4 text-xl font-semibold flex items-center gap-2"
-      >
-        <Gem class="h-5 w-5 text-amber-500" />
-        Loot
-      </h2>
-      {#if data.drops.some((drop) => drop.per_kill_chance !== undefined)}
-        <p class="mb-4 text-sm text-muted-foreground">
-          {#if data.monster.is_hunt && !data.monster.is_boss}
-            Odds per kill at 0% Hunting. <a
-              class="reference-link"
-              href="/professions/hunter#targets"
-            >
-              Compare drops at your skill level
-            </a>.
-          {:else}
-            Odds per kill.
-            {#if data.hasQuestGatedDrops}
-              For quest items, the odds assume you still need the item for an
-              active quest.
-            {/if}
-          {/if}
-          {#if loot.hasFatecharmChances}
-            The higher odds need
-            {#each data.fatecharms as item, index (item.id)}
-              {#if index > 0}
-                or
-              {/if}<a href="/items/{item.id}" class="reference-link">
-                {item.name}
-              </a>{/each} in your or a nearby party member's main inventory. Each
-            kill uses up one.
-          {/if}
-        </p>
-      {/if}
-      {#if data.hasLootlessWaves}
-        <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — monsters of every wave but the last lose their drops and gold. -->
-        <p class="mb-4 text-sm text-muted-foreground">
-          In altar waves before the last one, this monster drops no items or
-          gold.
-        </p>
-      {/if}
-
+    <PageSection
+      title="Loot"
+      id="monster-loot"
+      description={showLootOdds || data.hasLootlessWaves
+        ? lootNotes
+        : undefined}
+    >
       {#if hasGold || data.achievements.length > 0}
         <div
-          class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-md border bg-muted/30 p-4"
+          class="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-md border bg-muted/30 p-4"
         >
           {#if hasGold}
             <div class="font-medium text-currency">
@@ -1344,16 +1329,15 @@
           initialColumnVisibility={{ quality: false, is_bestiary: false }}
         />
       {/if}
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Related Quests Section -->
   {#if data.quests.length > 0}
-    <section id="quests">
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <Scroll class="h-5 w-5 text-orange-500" />
-        Related Quests ({formatNumber(data.quests.length)})
-      </h2>
+    <PageSection
+      title="Related Quests ({formatNumber(data.quests.length)})"
+      id="quests"
+    >
       <DataTable
         data={data.quests}
         columns={questColumns}
@@ -1368,27 +1352,23 @@
         zebraStripe={true}
         class="bg-muted/30"
       />
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.regionalInvasions.length > 0 || data.regionalHunts.length > 0}
-    <section>
-      <div class="mb-4 flex items-center gap-2">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <Megaphone class="h-5 w-5 text-amber-500" />
-          Regional Events
-        </h2>
+    <PageSection title="Regional Events" boxed>
+      {#snippet aside()}
         <a
           href="/mechanics/regional-events"
-          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+          class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
         >
           <CircleHelp class="h-4 w-4" />
           How Regional Events Work
         </a>
-      </div>
+      {/snippet}
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invasion copies use the invasion's level range and health multiplier rather than the ordinary spawn settings. -->
       <!-- Source: server-scripts/RegionalEventActivities.cs:60-82 — a hunt can ask for this animal while its spawns can supply the goal. -->
-      <ul class="space-y-2 rounded-md border bg-muted/30 p-4">
+      <ul class="space-y-2">
         {#each data.regionalInvasions as invasion (invasion.id)}
           <li>
             Invades
@@ -1418,26 +1398,22 @@
           </li>
         {/each}
       </ul>
-    </section>
+    </PageSection>
   {/if}
 
   {#if data.chambers}
-    <section>
-      <div class="mb-4 flex items-center gap-2">
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
-          <DoorOpen class="h-5 w-5 text-amber-500" />
-          Chambers of Chaos
-        </h2>
+    <PageSection title="Chambers of Chaos" boxed>
+      {#snippet aside()}
         <a
           href="/mechanics/chambers-of-chaos"
-          class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+          class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
         >
           <CircleHelp class="h-4 w-4" />
           How the Chambers Work
         </a>
-      </div>
+      {/snippet}
       <!-- Source: server-scripts/MadMageTower.cs:Spawn,NormalizeCombat — the Chambers clone this monster with a rewritten level, Health, Power, Defense and resistances, and no gold or drops. -->
-      <p class="rounded-md border bg-muted/30 p-4">
+      <p>
         {data.monster.name} also appears as a guardian in
         <a href="/zones/{data.chambers.zoneId}" class="reference-link">
           {data.chambers.zoneName}
@@ -1446,17 +1422,13 @@
           the entry's level and veteran points
         </a>, not the values on this page, and it has no gold or normal drops.
       </p>
-    </section>
+    </PageSection>
   {/if}
 
   <!-- Lore Section -->
   {#if data.monster.lore_boss || data.monster.aggro_messages.length > 0}
-    <section>
-      <h2 class="mb-4 text-xl font-semibold flex items-center gap-2">
-        <BookOpen class="h-5 w-5 text-cyan-500" />
-        Lore
-      </h2>
-      <div class="bg-muted/30 rounded-md border p-4 space-y-4">
+    <PageSection title="Lore" boxed>
+      <div class="space-y-4">
         {#if data.monster.lore_boss}
           <p class="whitespace-pre-wrap">{data.monster.lore_boss}</p>
         {/if}
@@ -1468,6 +1440,6 @@
           </div>
         {/if}
       </div>
-    </section>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

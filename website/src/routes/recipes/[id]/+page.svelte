@@ -3,7 +3,9 @@
   import RecipePlanner from "#lib/components/RecipePlanner.svelte";
   import ArrowPackEvidence from "#lib/components/ArrowPackEvidence.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageFrame from "#lib/components/page/PageFrame.svelte";
+  import PageHeader from "#lib/components/page/PageHeader.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -13,7 +15,6 @@
   import ChefHat from "@lucide/svelte/icons/chef-hat";
   import Package from "@lucide/svelte/icons/package";
   import Scroll from "@lucide/svelte/icons/scroll";
-  import ListTree from "@lucide/svelte/icons/list-tree";
   let { data } = $props();
 
   let goal = $state<number | undefined>(1);
@@ -123,58 +124,55 @@
   path={`/recipes/${data.recipe.id}`}
 />
 
-<div class="container mx-auto p-4 md:p-8 space-y-6 max-w-5xl">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Crafting Recipes", href: "/recipes" },
-      { label: data.recipe.result_item_name },
-    ]}
-  />
-
-  <div>
-    <div class="flex items-center gap-3 flex-wrap">
-      <div class="flex items-center gap-3 min-w-0">
+<PageFrame
+  breadcrumb={[
+    { label: "Home", href: "/" },
+    { label: "Crafting Recipes", href: "/recipes" },
+    { label: data.recipe.result_item_name },
+  ]}
+>
+  <div class="space-y-3">
+    <PageHeader title={data.recipe.result_item_name}>
+      {#snippet picture()}
         <RecipeIcon class="size-8 shrink-0 text-muted-foreground" />
-        <h1 class="text-3xl font-bold text-balance">
-          {data.recipe.result_item_name}
-        </h1>
-      </div>
-      <span
-        class="px-2 py-1 rounded text-sm font-medium {getTypeColor(
-          data.recipe.type,
-        )}"
-      >
-        {data.recipe.type}
-      </span>
-      {#if showTier}
-        <span class="px-2 py-1 rounded text-sm font-medium bg-muted">
-          {formatTier(data.recipe.type, data.recipe.tier)}
+      {/snippet}
+      {#snippet badges()}
+        <span
+          class="rounded-full px-2.5 py-0.5 text-sm font-medium {getTypeColor(
+            data.recipe.type,
+          )}"
+        >
+          {data.recipe.type}
         </span>
-      {/if}
-    </div>
-    <div class="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-      <span>
-        Crafted at: {data.providers.length
-          ? [...new Set(data.providers.map((provider) => provider.name))].join(
-              ", ",
-            )
-          : formatStationType(data.recipe.station_type)}
-      </span>
-      {#if data.recipe.xp > 0}
+        {#if showTier}
+          <span class="rounded-full px-2.5 py-0.5 text-sm font-medium bg-muted">
+            {formatTier(data.recipe.type, data.recipe.tier)}
+          </span>
+        {/if}
+      {/snippet}
+      {#snippet facts()}
         <span>
-          XP: <MechanicsLink section="experience">
-            {formatNumber(data.recipe.xp)}
-          </MechanicsLink>
+          Crafted at: {data.providers.length
+            ? [
+                ...new Set(data.providers.map((provider) => provider.name)),
+              ].join(", ")
+            : formatStationType(data.recipe.station_type)}
         </span>
-      {/if}
-    </div>
+        {#if data.recipe.xp > 0}
+          <span>
+            XP: <MechanicsLink section="experience">
+              {formatNumber(data.recipe.xp)}
+            </MechanicsLink>
+          </span>
+        {/if}
+      {/snippet}
+    </PageHeader>
     {#if data.recipe.id === "pack_100_arrows"}
       <ArrowPackEvidence />
     {/if}
     {#if data.recipe.arrow_batch}
       <!-- Source: server-scripts/ArrowBatch.cs:Cost,Maximum; UICraftingStation.cs:Craft — the station asks for a quantity up to 999, one ore and one reagent per 100 arrows rounded up, and no Craft All. -->
-      <p class="mt-2 text-sm text-muted-foreground">
+      <p class="text-sm text-muted-foreground">
         Upgrade up to 999 arrows at once. One of each listed ore or reagent
         covers up to 100 arrows. For 101 arrows, you need 2 of each. See <a
           href="/mechanics/crafting#arrows"
@@ -186,12 +184,7 @@
     {/if}
   </div>
 
-  <section class="bg-muted/30 rounded-md border p-4 space-y-4">
-    <h2 class="text-lg font-semibold flex items-center gap-2">
-      <Package class="h-5 w-5 text-muted-foreground" />
-      Recipe
-    </h2>
-
+  <PageSection title="Recipe" boxed>
     <div class="grid gap-4 lg:grid-cols-3">
       {#if data.recipe.taught_by_recipe_id && data.recipe.taught_by_recipe_name}
         <div>
@@ -270,7 +263,7 @@
         </div>
       {/if}
     </div>
-  </section>
+  </PageSection>
 
   {#if hasIngredients && data.canPlan && output?.amount && data.recipe.outputs.length === 1}
     {#key data.recipe.id}<RecipePlanner
@@ -313,17 +306,10 @@
     </details>
   {/if}
   {#if hasIngredients}
-    <section class="bg-muted/30 rounded-md border p-4">
-      <h2 class="text-lg font-semibold flex items-center gap-2 mb-4">
-        <ListTree class="h-5 w-5 text-muted-foreground" />
-        Sources for One Batch
-      </h2>
-
-      <div class="bg-background rounded-md p-4 border overflow-x-auto">
-        <div class="w-fit pr-2">
-          <ObtainabilityTree node={data.obtainabilityTree} />
-        </div>
+    <PageSection title="Sources for One Batch" boxed>
+      <div class="overflow-x-auto">
+        <ObtainabilityTree node={data.obtainabilityTree} />
       </div>
-    </section>
+    </PageSection>
   {/if}
-</div>
+</PageFrame>

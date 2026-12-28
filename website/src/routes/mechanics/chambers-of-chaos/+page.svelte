@@ -70,7 +70,7 @@
 
 <!-- Balanced wrapping evens out the lines of short paragraphs, so none ends on a stray word or two. -->
 <div
-  class="container mx-auto max-w-5xl space-y-8 p-8 [&_figcaption]:text-balance [&_p]:text-balance"
+  class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8 [&_figcaption]:text-balance [&_p]:text-balance"
 >
   <Breadcrumb
     items={[
@@ -80,7 +80,7 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold">Chambers of Chaos</h1>
+  <h1 class="text-3xl font-bold">Chambers of Chaos</h1>
 
   <section class="grid gap-6 lg:grid-cols-2" aria-label="Overview">
     <!-- The bottom padding matches the image caption's line, so the keeper card ends level with the image. -->

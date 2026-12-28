@@ -14,7 +14,7 @@
   path="/mechanics/death"
 />
 
-<div class="container mx-auto max-w-4xl space-y-8 p-8">
+<div class="container mx-auto max-w-4xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -22,7 +22,7 @@
       { label: "Death and Remains" },
     ]}
   />
-  <h1 class="text-4xl font-bold">Death and Remains</h1>
+  <h1 class="text-3xl font-bold">Death and Remains</h1>
 
   <Card.Root id="death" class="bg-muted/30">
     <Card.Header>

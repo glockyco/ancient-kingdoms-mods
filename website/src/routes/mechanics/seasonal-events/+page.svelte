@@ -316,7 +316,7 @@
   path="/mechanics/seasonal-events"
 />
 
-<div class="container mx-auto max-w-5xl space-y-8 px-4 py-8 sm:p-8">
+<div class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -324,7 +324,7 @@
       { label: "Seasonal Events" },
     ]}
   />
-  <h1 class="text-4xl font-bold">Seasonal Event Mechanics</h1>
+  <h1 class="text-3xl font-bold">Seasonal Event Mechanics</h1>
 
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/seasonal-events"]} />
 

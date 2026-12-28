@@ -122,7 +122,7 @@
 
 <JsonLd node={collectionNode} />
 
-<div class="container mx-auto max-w-6xl space-y-10 p-8">
+<div class="container mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-8 sm:py-8">
   <div class="space-y-4">
     <Breadcrumb
       items={[{ label: "Home", href: "/" }, { label: "Mercenaries" }]}
@@ -136,9 +136,7 @@
         <Swords class="h-7 w-7 text-teal-500 dark:text-teal-400" />
       </div>
       <div class="min-w-0 flex-1">
-        <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-          Mercenaries
-        </h1>
+        <h1 class="text-3xl font-bold">Mercenaries</h1>
         <p class="mt-2 max-w-3xl text-muted-foreground">
           You can hire mercenaries to fight in your party, and they level up
           with you. Not sure which to hire? See

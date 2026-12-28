@@ -321,7 +321,7 @@
   <JsonLd node={collectionNode} />
 {/if}
 
-<div class="container mx-auto p-8 space-y-8">
+<div class="container mx-auto px-4 py-6 sm:px-8 sm:py-8 space-y-8">
   <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chests" }]} />
 
   <h1 class="text-3xl font-bold flex items-center gap-3">

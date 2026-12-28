@@ -502,7 +502,7 @@
   path="/mechanics/virtues"
 />
 
-<div class="container mx-auto max-w-6xl space-y-8 p-6 sm:p-8">
+<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
   <Breadcrumb
     items={[
       { label: "Home", href: "/" },
@@ -512,7 +512,7 @@
   />
 
   <header class="space-y-3">
-    <h1 class="text-4xl font-bold">Virtues</h1>
+    <h1 class="text-3xl font-bold">Virtues</h1>
     <p class="text-lg text-pretty text-muted-foreground">
       You earn a virtue's points while its blessing is active. Each rank brings
       a title and a stronger blessing.

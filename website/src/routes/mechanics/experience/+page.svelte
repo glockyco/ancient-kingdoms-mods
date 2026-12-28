@@ -280,7 +280,7 @@
     ]}
   />
 
-  <h1 class="text-4xl font-bold">Experience Mechanics</h1>
+  <h1 class="text-3xl font-bold">Experience Mechanics</h1>
 
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/experience"]} />
 
