@@ -631,6 +631,23 @@ function pageDocs(db: Database.Database): IndexedDoc[] {
       "/known-bugs",
       "bug game defects workarounds screenshots",
     ),
+    // The navigation calls the page Mods, and its title names the mod.
+    page("Mods", "/mods", "mod download addon plugin"),
+    page(
+      "Pocket Compendium",
+      "/mods",
+      "mod mods download addon plugin quality of life",
+    ),
+    page(
+      "Install Pocket Compendium",
+      "/mods/install",
+      "mod mods installation setup melonloader uninstall update",
+    ),
+    page(
+      "Pocket Compendium Changelog",
+      "/mods/changelog",
+      "mod mods versions releases history",
+    ),
     page(
       "FAQ",
       "/faq",

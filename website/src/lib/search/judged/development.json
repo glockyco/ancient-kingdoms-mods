@@ -1274,5 +1274,41 @@
     "intent": "seasonal",
     "expect": ["/items?items.season=halloween"],
     "k": 1
+  },
+  {
+    "q": "pocket compendium",
+    "intent": "page",
+    "expect": ["/mods"],
+    "k": 1
+  },
+  {
+    "q": "mods",
+    "intent": "page",
+    "expect": ["/mods"],
+    "k": 3
+  },
+  {
+    "q": "install mod",
+    "intent": "page",
+    "expect": ["/mods/install"],
+    "k": 1
+  },
+  {
+    "q": "lonelands",
+    "intent": "subzone",
+    "expect": ["/zones/the_lone-lands"],
+    "k": 1
+  },
+  {
+    "q": "milden",
+    "intent": "synonym",
+    "expect": ["/zones/crescent_coast"],
+    "k": 5
+  },
+  {
+    "q": "dps",
+    "intent": "synonym",
+    "expect": ["/mechanics/combat"],
+    "k": 5
   }
 ]
