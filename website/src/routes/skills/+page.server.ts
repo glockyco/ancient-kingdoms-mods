@@ -74,9 +74,6 @@ const loadData = (): SkillsPageData => {
       pet_name: row.pet_name,
       summoned_monster_id: row.summoned_monster_id,
       summoned_monster_name: row.summoned_monster_name,
-      summoned_monster_level: row.summoned_monster_level,
-      summon_count_per_cast: row.summon_count_per_cast,
-      max_active_summons: row.max_active_summons,
     };
   });
 
