@@ -45,6 +45,7 @@ export function loadZoneGates(
          p.requires_everyone_key AS everyone_needs_key,
          p.position_x IS NOT NULL AS has_map,
          item.id AS key_id, item.name AS key_name, item_icon.public_path AS key_image,
+         item.quality AS key_quality,
          guard.id AS guard_id, guard.name AS guard_name, guard_image.public_path AS guard_image
        FROM portals p
        JOIN zones origin ON origin.id = p.from_zone_id

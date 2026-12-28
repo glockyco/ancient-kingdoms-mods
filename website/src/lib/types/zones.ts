@@ -87,6 +87,7 @@ export interface ZoneGate {
   key_id: string | null;
   key_name: string | null;
   key_image: string | null;
+  key_quality: number | null;
   /** Otherwise one key is enough for the whole party. */
   everyone_needs_key: boolean;
   /** The monster that must be dead. */
@@ -244,10 +245,12 @@ export interface ZoneDetailData {
   fatecharm: {
     id: string;
     name: string;
+    quality: number;
     image: string | null;
     fragment_id: string;
     fragment_name: string;
     fragment_image: string | null;
+    fragment_quality: number;
     fragments: number;
   } | null;
   stations: {

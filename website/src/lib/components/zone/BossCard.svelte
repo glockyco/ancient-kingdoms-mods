@@ -3,6 +3,7 @@
 -->
 <script lang="ts">
   import type { ZoneMonster } from "#lib/types/zones.ts";
+  import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import { describeReturn } from "#lib/zones/describe.ts";
   import MapPin from "./MapPin.svelte";
 
@@ -17,7 +18,7 @@
     <span class="stage">
       {#if boss.visual_public_path}
         <img
-          src="/{boss.visual_public_path}"
+          src={generatedImageAsset(boss.visual_public_path)}
           alt=""
           loading="lazy"
           decoding="async"
