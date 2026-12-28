@@ -96,6 +96,8 @@ public class NpcExporter : BaseExporter
     /// <summary>The values that are the same at every placement of an NPC.</summary>
     internal static NpcData Build(Il2Cpp.Npc npc, string id)
     {
+        var level = RequiredComponent(npc.level, npc);
+        var combat = RequiredComponent(npc.combat, npc);
         var npcData = new NpcData(id, npc.name, RequiredText(npc.race, $"The race of NPC '{npc.name}'"))
         {
             // Identity
@@ -128,50 +130,50 @@ public class NpcExporter : BaseExporter
             preferred_mercenary_race = npc.preferredMercenaryRace ?? "",
 
             // Base stats
-            level = npc.level?.current ?? 1,
+            level = level.current,
             mana = npc.mana?.max ?? 0,
 
             // Combat stats (calculated at base level)
-            damage = npc.combat?.damage ?? 0,
-            magic_damage = npc.combat?.magicDamage ?? 0,
-            defense = npc.combat?.defense ?? 0,
-            magic_resist = npc.combat?.magicResist ?? 0,
-            poison_resist = npc.combat?.poisonResist ?? 0,
-            fire_resist = npc.combat?.fireResist ?? 0,
-            cold_resist = npc.combat?.coldResist ?? 0,
-            disease_resist = npc.combat?.diseaseResist ?? 0,
-            block_chance = npc.combat?.blockChance ?? 0,
-            critical_chance = npc.combat?.criticalChance ?? 0,
-            accuracy = npc.combat?.accuracy ?? 0,
+            damage = combat.damage,
+            magic_damage = combat.magicDamage,
+            defense = combat.defense,
+            magic_resist = combat.magicResist,
+            poison_resist = combat.poisonResist,
+            fire_resist = combat.fireResist,
+            cold_resist = combat.coldResist,
+            disease_resist = combat.diseaseResist,
+            block_chance = combat.blockChance,
+            critical_chance = combat.criticalChance,
+            accuracy = combat.accuracy,
 
             // Stat scaling (LinearInt: actual = base + bonus_per_level * (level - 1))
             mana_base = npc.mana?.baseMana.baseValue ?? 0,
             mana_per_level = npc.mana?.baseMana.bonusPerLevel ?? 0,
-            damage_base = npc.combat?.baseDamage.baseValue ?? 0,
-            damage_per_level = npc.combat?.baseDamage.bonusPerLevel ?? 0,
-            magic_damage_base = npc.combat?.baseMagicDamage.baseValue ?? 0,
-            magic_damage_per_level = npc.combat?.baseMagicDamage.bonusPerLevel ?? 0,
-            defense_base = npc.combat?.baseDefense.baseValue ?? 0,
-            defense_per_level = npc.combat?.baseDefense.bonusPerLevel ?? 0,
-            magic_resist_base = npc.combat?.baseMagicResist.baseValue ?? 0,
-            magic_resist_per_level = npc.combat?.baseMagicResist.bonusPerLevel ?? 0,
-            poison_resist_base = npc.combat?.basePoisonResist.baseValue ?? 0,
-            poison_resist_per_level = npc.combat?.basePoisonResist.bonusPerLevel ?? 0,
-            fire_resist_base = npc.combat?.baseFireResist.baseValue ?? 0,
-            fire_resist_per_level = npc.combat?.baseFireResist.bonusPerLevel ?? 0,
-            cold_resist_base = npc.combat?.baseColdResist.baseValue ?? 0,
-            cold_resist_per_level = npc.combat?.baseColdResist.bonusPerLevel ?? 0,
-            disease_resist_base = npc.combat?.baseDiseaseResist.baseValue ?? 0,
-            disease_resist_per_level = npc.combat?.baseDiseaseResist.bonusPerLevel ?? 0,
-            block_chance_base = npc.combat?.baseBlockChance.baseValue ?? 0,
-            block_chance_per_level = npc.combat?.baseBlockChance.bonusPerLevel ?? 0,
-            critical_chance_base = npc.combat?.baseCriticalChance.baseValue ?? 0,
-            critical_chance_per_level = npc.combat?.baseCriticalChance.bonusPerLevel ?? 0,
-            accuracy_base = npc.combat?.baseAccuracy.baseValue ?? 0,
-            accuracy_per_level = npc.combat?.baseAccuracy.bonusPerLevel ?? 0,
+            damage_base = combat.baseDamage.baseValue,
+            damage_per_level = combat.baseDamage.bonusPerLevel,
+            magic_damage_base = combat.baseMagicDamage.baseValue,
+            magic_damage_per_level = combat.baseMagicDamage.bonusPerLevel,
+            defense_base = combat.baseDefense.baseValue,
+            defense_per_level = combat.baseDefense.bonusPerLevel,
+            magic_resist_base = combat.baseMagicResist.baseValue,
+            magic_resist_per_level = combat.baseMagicResist.bonusPerLevel,
+            poison_resist_base = combat.basePoisonResist.baseValue,
+            poison_resist_per_level = combat.basePoisonResist.bonusPerLevel,
+            fire_resist_base = combat.baseFireResist.baseValue,
+            fire_resist_per_level = combat.baseFireResist.bonusPerLevel,
+            cold_resist_base = combat.baseColdResist.baseValue,
+            cold_resist_per_level = combat.baseColdResist.bonusPerLevel,
+            disease_resist_base = combat.baseDiseaseResist.baseValue,
+            disease_resist_per_level = combat.baseDiseaseResist.bonusPerLevel,
+            block_chance_base = combat.baseBlockChance.baseValue,
+            block_chance_per_level = combat.baseBlockChance.bonusPerLevel,
+            critical_chance_base = combat.baseCriticalChance.baseValue,
+            critical_chance_per_level = combat.baseCriticalChance.bonusPerLevel,
+            accuracy_base = combat.baseAccuracy.baseValue,
+            accuracy_per_level = combat.baseAccuracy.bonusPerLevel,
 
             // Combat flags
-            invincible = npc.combat?.invincible ?? false,
+            invincible = combat.invincible,
             is_notable = npc.isNotableNPC,
 
             // Spawning and respawn

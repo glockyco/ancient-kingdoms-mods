@@ -355,6 +355,10 @@ public abstract class BaseExporter
                 target.Add(text);
     }
 
+    /// <summary>Unity's own null check also covers a destroyed component, which is no null reference.</summary>
+    protected static T RequiredComponent<T>(T component, Component owner) where T : Component =>
+        RequiredStats.Of(component != null ? component : null, owner.name);
+
     protected static string RequiredText(string value, string context) =>
         value ?? throw new System.InvalidOperationException($"{context} is missing.");
 

@@ -29,6 +29,7 @@
     <Compile Include="..\..\mods\DataExporter\ConfiguredValues.cs" Link="ConfiguredValues.cs" />
     <Compile Include="..\..\mods\DataExporter\ExportJson.cs" Link="ExportJson.cs" />
     <Compile Include="..\..\mods\DataExporter\MonsterCatalog.cs" Link="MonsterCatalog.cs" />
+    <Compile Include="..\..\mods\DataExporter\RequiredStats.cs" Link="RequiredStats.cs" />
     <Compile Include="..\..\mods\DataExporter\SharedFields.cs" Link="SharedFields.cs" />
     <Compile Include="..\..\mods\DataExporter\ZoneBoundary.cs" Link="ZoneBoundary.cs" />
     <Compile Include="..\..\mods\DataExporter\Models\RecipeOfferData.cs" Link="Models\RecipeOfferData.cs" />
