@@ -36,11 +36,19 @@ const loadData = async (): Promise<
     )
     .all() as Array<{ quest_id: string; name: string }>;
   const rows = db
-    .prepare("SELECT * FROM quests ORDER BY name, id")
+    .prepare(
+      `
+    SELECT id, name, COALESCE(display_type, quest_type) AS display_type,
+      level_required, level_recommended, veteran_level_recommended,
+      is_main_quest, is_epic_quest, is_adventurer_quest, is_repeatable
+    FROM quests ORDER BY name, id
+  `,
+    )
     .all() as Array<
     Omit<
       QuestListView,
       | "class_requirements"
+      | "seasons"
       | "offerZones"
       | "quest_giver_id"
       | "quest_giver_name"
@@ -58,7 +66,6 @@ const loadData = async (): Promise<
       ? q.name + " (" + contexts.get(q.id) + ")"
       : q.name,
     seasons: projectQuestSeasons(model, q.id),
-    display_type: q.display_type ?? q.quest_type,
     is_main_quest: Boolean(q.is_main_quest),
     is_epic_quest: Boolean(q.is_epic_quest),
     is_adventurer_quest: Boolean(q.is_adventurer_quest),
