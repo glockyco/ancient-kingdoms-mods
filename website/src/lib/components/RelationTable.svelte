@@ -12,6 +12,7 @@
     type VisibilityState,
   } from "#lib/components/ui/data-table/index.ts";
   import MapLink, { type MapTarget } from "#lib/components/MapLink.svelte";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
 
   /**
@@ -37,6 +38,7 @@
     mapTarget,
     count,
     counted = true,
+    level = 3,
   }: {
     /** Keep source fields together on narrow screens while retaining sortable headers. */
     reflow?: boolean;
@@ -61,6 +63,8 @@
     count?: number;
     /** False for a relation that holds one entry by nature, where a count tells the reader nothing. */
     counted?: boolean;
+    /** The heading's level. Most relations are a part of a section. */
+    level?: 2 | 3;
   } & (
     | { title: string; labelledBy?: never }
     | { labelledBy: string; title?: never }
@@ -127,15 +131,15 @@
 {#if labelledBy !== undefined}
   {@render table(labelledBy)}
 {:else}
-  <section class="space-y-3">
-    <h2 id="{urlKey}-title" class="font-semibold leading-none">
-      {title}{counted && (count ?? rows.length) > 1
+  <PageSection
+    {level}
+    {description}
+    id="{urlKey}-title"
+    title={title +
+      (counted && (count ?? rows.length) > 1
         ? ` (${formatNumber(count ?? rows.length)})`
-        : ""}
-    </h2>
-    {#if description}
-      <div class="text-sm text-muted-foreground">{@render description()}</div>
-    {/if}
+        : "")}
+  >
     {@render table(urlKey + "-title")}
-  </section>
+  </PageSection>
 {/if}
