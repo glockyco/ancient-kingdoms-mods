@@ -61,6 +61,8 @@ assert.equal(
   `The GitHub release ${tag} does not hold the zip in loader/release.json`,
 );
 await (await chromium.launch()).close();
+// The database is built separately and Git ignores it, so nothing else ties it to this commit.
+run("pnpm", ["-w", "run", "check:database"]);
 
 // Builds and signs the mod downloads, so only this step gets the key.
 run("pnpm", ["run", "prebuild"], process.env);

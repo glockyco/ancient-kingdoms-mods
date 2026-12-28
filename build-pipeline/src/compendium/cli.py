@@ -45,11 +45,26 @@ def main(
 
 
 @app.command()
-def build(ctx: typer.Context):
+def build(
+    ctx: typer.Context,
+    check: bool = typer.Option(
+        False,
+        "--check",
+        help="Only check that the built database matches the active export and the pipeline.",
+    ),
+):
     """Build SQLite database from JSON exports."""
     from compendium.commands import build as build_cmd
+    from compendium.provenance import StaleDatabase
 
-    build_cmd.run(ctx.obj)
+    if not check:
+        build_cmd.run(ctx.obj)
+        return
+    try:
+        build_cmd.check(ctx.obj)
+    except StaleDatabase as error:
+        console.print(f"[red]Error:[/red] {error}")
+        raise typer.Exit(1) from error
 
 
 @app.command()

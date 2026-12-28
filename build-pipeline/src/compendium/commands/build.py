@@ -18,6 +18,7 @@ from compendium.config import get_curated_dir, get_repo_root
 from compendium.db import create_database
 from compendium.denormalizers import run_all as denormalize_all
 from compendium.loaders import load_all
+from compendium.provenance import inputs_digest, record, require_current
 from compendium.redactions import challenge, verify
 from compendium.redactions.config import load_redactions
 from compendium.redactions.references import resolve
@@ -63,6 +64,24 @@ def _publish_staged_outputs(
         raise
 
 
+def check(config: dict) -> None:
+    """Raise unless the built database matches the active export and the pipeline."""
+    repo_root = get_repo_root()
+    session_dir = resolve_export_session(repo_root / config["paths"]["export_dir"])
+    db_path = (
+        repo_root
+        / config["paths"]["website_dir"]
+        / "data"
+        / config["build_pipeline"]["db_name"]
+    )
+    require_current(
+        db_path,
+        session_dir.name,
+        inputs_digest(repo_root, get_curated_dir(repo_root)),
+    )
+    console.print(f"[green]OK[/green] {db_path.name} matches export {session_dir.name}")
+
+
 def run(config: dict) -> None:
     """Build SQLite database from JSON exports.
 
@@ -73,6 +92,7 @@ def run(config: dict) -> None:
     export_root = repo_root / config["paths"]["export_dir"]
     session_dir = resolve_export_session(export_root)
     curated_dir = get_curated_dir(repo_root)
+    inputs = inputs_digest(repo_root, curated_dir)
     website_dir = repo_root / config["paths"]["website_dir"]
     static_dir = website_dir / "static"
     # The database is a build input, not a published file. Keeping it out of
@@ -117,6 +137,7 @@ def run(config: dict) -> None:
             challenge.check_database(
                 conn, load_redactions().challenge_policy, session_dir
             )
+            record(conn, session_dir.name, inputs)
             conn.commit()
         except Exception as e:
             console.print(f"\n[bold red]Error building database:[/bold red] {e}")

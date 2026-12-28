@@ -10,6 +10,7 @@ from rich.markup import escape
 from rich.table import Table
 
 from compendium.config import get_repo_root
+from compendium.provenance import TABLE as BUILD_INFO
 
 # The website's deploy copies the database here once the site is live.
 PUBLISHED_DB = "published.db"
@@ -31,6 +32,8 @@ def _tables(conn: sqlite3.Connection, schema: str) -> set[str]:
             f"SELECT name FROM {schema}.sqlite_master "
             "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
         )
+        # Differs with every build and says nothing about the content.
+        if row[0] != BUILD_INFO
     }
 
 
