@@ -199,6 +199,11 @@ public sealed class PanelHost
         if (_root != null) return;
 
         _root = HudFactory.Rect("PC_" + _page.Id + Name, Overlay.Panels);
+        // Takes the pointer over the whole panel. Source: server-scripts/GameManager.cs:OnMouseInteractButton —
+        // a click that reaches empty ground clears the player's target.
+        var catcher = _root.AddComponent<Image>();
+        catcher.color = Color.clear;
+        catcher.canvasRenderer.cullTransparentMesh = true;
         Rect = _root.GetComponent<RectTransform>();
         Rect.anchorMin = Rect.anchorMax = _fromBottom ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
         Rect.pivot = _fromBottom ? new Vector2(0.5f, 0f) : new Vector2(0f, 1f);
