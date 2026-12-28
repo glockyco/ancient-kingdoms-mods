@@ -1,3 +1,4 @@
+import type { ZoneHazard } from "#lib/server/zone-hazards.ts";
 import type { ChambersOverview } from "#lib/components/chambers/model.ts";
 import type { RespawnInfo } from "./respawn";
 import type { NpcRoles } from "./npcs";
@@ -65,6 +66,7 @@ export interface ZoneNpc {
 export interface ZoneGatherResource {
   id: string;
   name: string;
+  visual_public_path: string | null;
   spawn_count: number;
   is_plant: boolean;
   is_mineral: boolean;
@@ -72,15 +74,61 @@ export interface ZoneGatherResource {
   is_fishing_spot: boolean;
 }
 
-/**
- * Connected zone info for zone detail page
- */
-export interface ZoneConnection {
+/** A way into a zone, or a locked door inside it. Null conditions don't apply. */
+export interface ZoneGate {
+  id: string;
+  from_id: string;
+  from_name: string;
+  from_image: string | null;
+  from_area: string | null;
+  to_area: string | null;
+  level: number | null;
+  item_level: number | null;
+  key_id: string | null;
+  key_name: string | null;
+  key_image: string | null;
+  /** Otherwise one key is enough for the whole party. */
+  everyone_needs_key: boolean;
+  /** The monster that must be dead. */
+  guard_id: string | null;
+  guard_name: string | null;
+  guard_image: string | null;
+  has_map: boolean;
+}
+
+/** A neighbouring zone that you can walk to. */
+export interface ZoneExit {
   id: string;
   name: string;
-  is_dungeon: boolean;
   level_min: number | null;
   level_max: number | null;
+  image: string | null;
+  /** The keys that open the way, if every way there needs one. */
+  keys: string[];
+}
+
+export interface ZoneGates {
+  entrances: ZoneGate[];
+  doors: ZoneGate[];
+  exits: ZoneExit[];
+}
+
+/** The drops of a boss or elite. */
+export interface ZoneBossLoot {
+  id: string;
+  name: string;
+  image: string | null;
+  drops: {
+    id: string;
+    name: string;
+    image: string | null;
+    quality: number;
+    chance: number;
+    slot: string | null;
+    item_level: number;
+    /** Empty if every class can use it. */
+    classes: string[];
+  }[];
 }
 
 /** The zone's picture from the game. */
@@ -88,17 +136,6 @@ export interface ZonePicture {
   public_path: string;
   width: number;
   height: number;
-}
-
-/**
- * Sub-zone (zone trigger) info for zone detail page
- */
-export interface ZoneSubZone {
-  id: string;
-  name: string;
-  is_outdoor: boolean;
-  position_x: number | null;
-  position_y: number | null;
 }
 
 /**
@@ -202,20 +239,32 @@ export interface ZoneDetailData {
   chests: ZoneChest[];
   traps: ZoneTrap[];
   altars: ZoneAltar[];
-  connectedZones: ZoneConnection[];
-  /** How many items the item list shows for the zone. */
-  itemCount: number;
+  gates: ZoneGates;
+  /** The dungeon's Fatecharm and the fragments that make one. */
+  fatecharm: {
+    id: string;
+    name: string;
+    image: string | null;
+    fragment_id: string;
+    fragment_name: string;
+    fragment_image: string | null;
+    fragments: number;
+  } | null;
+  stations: {
+    id: string;
+    type: "crafting_station" | "alchemy_table" | "scribing_table";
+    name: string;
+    area: string | null;
+    position_x: number | null;
+    position_y: number | null;
+  }[];
+  hazards: ZoneHazard[];
   picture: ZonePicture | null;
-  subZones: ZoneSubZone[];
   renewalSage: ZoneRenewalSage | null;
   /** The events the zone hosts, when it is a regional event region. */
   eventRegion: ZoneEventRegion | null;
-  /** The region whose Prosperity applies to kills here, for a dungeon. */
-  prosperityRegion: { id: string; name: string } | null;
   /** Set for a procedurally generated zone, which has no world map, spawn rows or enemy counts. */
   chambers: ChambersOverview | null;
-  /** The stranded adventurer of a dungeon, from its ordinary monsters. */
-  escort: { level: number; health: number } | null;
   /** A market in the zone: a stall to open on the map and its price range as multiples of the normal price. */
   market: {
     stallId: string;

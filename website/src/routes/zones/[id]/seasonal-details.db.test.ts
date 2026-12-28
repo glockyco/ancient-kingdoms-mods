@@ -8,11 +8,10 @@ import {
   load as skillLoader,
   type SkillDetailPageData,
 } from "../../skills/[id]/+page.server";
-import { load as zoneLoader } from "./+page.server";
+import { loadZoneDetail } from "#lib/server/zones/zone-detail.server.ts";
 import type { MonsterDetailData } from "#lib/types/monsters.ts";
 import type { NpcDetailPageData } from "#lib/types/npcs.ts";
 import type { QuestDetailPageData } from "#lib/types/quests.ts";
-import type { ZoneDetailData } from "#lib/types/zones.ts";
 
 const loadMonster = monsterLoader as (
   event: Parameters<typeof monsterLoader>[0],
@@ -26,9 +25,6 @@ const loadQuest = questLoader as (
 const loadSkill = skillLoader as (
   event: Parameters<typeof skillLoader>[0],
 ) => Promise<SkillDetailPageData>;
-const loadZone = zoneLoader as (
-  event: Parameters<typeof zoneLoader>[0],
-) => Promise<ZoneDetailData>;
 
 const event = (id: string) => ({ params: { id } });
 
@@ -148,7 +144,7 @@ describe("seasonal detail pages", () => {
   it.each(["the_lone-lands", "everfrost"])(
     "retains seasonal actors in %s",
     async (id) => {
-      const data = await loadZone(event(id) as Parameters<typeof loadZone>[0]);
+      const data = await loadZoneDetail(id);
       expect(
         data.monsters
           .filter((monster) => monster.season)

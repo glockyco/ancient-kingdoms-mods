@@ -1,4 +1,5 @@
 import { levelingExamples } from "../src/lib/queries/leveling.server.ts";
+import { viewsOf } from "#lib/zones/views.server.ts";
 import { FAQ } from "../src/lib/data/faq.ts";
 import { NEXT_STEPS } from "../src/lib/data/next-steps.ts";
 import { gameBugs } from "../src/lib/data/game-bugs.ts";
@@ -712,6 +713,12 @@ export async function computeHashes() {
         throw new Error(`No payload function for table ${table}`);
       for (const { id } of all(db, `SELECT id FROM ${table} ORDER BY id`))
         addHash(`/${route}/${id}`, payloadFor(db, id, context));
+    }
+    // Each view of a zone is a page of its own and shows a part of the same data.
+    for (const { id } of all(db, "SELECT id FROM zones ORDER BY id")) {
+      const payload = zonePayload(db, id, context);
+      for (const view of await viewsOf(id))
+        if (view.id) addHash(`/zones/${id}/${view.id}`, payload);
     }
     for (const { id, is_mercenary } of all(
       db,
