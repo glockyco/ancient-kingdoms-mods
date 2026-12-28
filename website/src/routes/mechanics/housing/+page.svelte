@@ -79,7 +79,7 @@
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/housing"]} />
   <Card.Root id="return-home" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Return Home</Card.Title>
+      <Card.Title level={2}>Return Home</Card.Title>
       <Card.Description>
         The house button in your inventory takes you to your house.
       </Card.Description>
@@ -105,7 +105,7 @@
 
   <Card.Root id="furniture" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Furniture and Home Workstations</Card.Title>
+      <Card.Title level={2}>Furniture and Home Workstations</Card.Title>
       <Card.Description>
         Buy furniture for your account's house. Moving it costs no gold.
       </Card.Description>
@@ -216,7 +216,7 @@
 
   <Card.Root id="appearance" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Barbers and Appearance</Card.Title>
+      <Card.Title level={2}>Barbers and Appearance</Card.Title>
       <Card.Description>
         Change your appearance at a barber or select saved outfits from your
         wardrobe.

@@ -29,7 +29,7 @@
 
   <Card.Root id="party" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Party</Card.Title>
+      <Card.Title level={2}>Party</Card.Title>
       <!-- Source: server-scripts/Party.cs:9,48-75 and server-scripts/PlayerParty.cs:93-142 — five shared player and active-mercenary places. -->
       <Card.Description>
         Each player or active mercenary occupies one of five party places.
@@ -91,7 +91,7 @@
 
   <Card.Root id="shared-rewards" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Shared Rewards</Card.Title>
+      <Card.Title level={2}>Shared Rewards</Card.Title>
       <!-- Source: server-scripts/Monster.cs:3260-3272,3433-3461 — nearby party members receive loot access and experience on a credited kill. -->
       <Card.Description>
         Nearby party players can share loot and XP from a monster kill.
@@ -150,7 +150,7 @@
 
   <Card.Root id="loot-rolls" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Need, Greed, and Pass</Card.Title>
+      <Card.Title level={2}>Need, Greed, and Pass</Card.Title>
       <Card.Description>
         Choose Need, Greed, or Pass when a shared item goes to a party roll.
       </Card.Description>
@@ -228,7 +228,7 @@
 
   <Card.Root id="chat-and-follow" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Chat and Follow</Card.Title>
+      <Card.Title level={2}>Chat and Follow</Card.Title>
       <Card.Description>
         Choose a message audience or follow another player.
       </Card.Description>

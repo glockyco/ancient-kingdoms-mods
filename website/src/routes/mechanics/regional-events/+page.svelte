@@ -178,7 +178,7 @@
 
   <Card.Root id="availability" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>When Events Happen</Card.Title>
+      <Card.Title level={2}>When Events Happen</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEvents.cs:120-125,390-445 — checks start 300 seconds after server start and repeat every 1800 seconds, with a 30% roll if connected players exist and no event is active or waiting. -->
@@ -275,7 +275,7 @@
 
   <Card.Root id="activities" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>What to Do</Card.Title>
+      <Card.Title level={2}>What to Do</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventText.cs:30-40 — the six activity titles. -->
@@ -316,7 +316,9 @@
   </Card.Root>
 
   <Card.Root id="regions" class="bg-muted/30">
-    <Card.Header><Card.Title>Events by Region</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2}>Events by Region</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEvents.cs:243-257,270-306,549-564 — gathering uses 5 yd, hunting uses 40 yd, fishing and cooking use 2.5 yd from the activity collider. Herbs exclude Northern Wastes. Ore uses zones 2, 3 and 5. -->
       <!-- Source: server-scripts/RegionalEventActivities.cs:Discover — fishing needs valid spots and fish, and cooking needs city ovens and dishes made from the city's animal meat. -->
@@ -396,7 +398,9 @@
   </Card.Root>
 
   <Card.Root id="rewards" class="bg-muted/30">
-    <Card.Header><Card.Title>Goals and Rewards</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2}>Goals and Rewards</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:38-48; server-scripts/RegionalEvents.cs:220-227,540-572 — goals count living, connected players in the chosen region at event creation, with at most four extra participants. -->
       <p>
@@ -430,7 +434,7 @@
   </Card.Root>
 
   <Card.Root id="prosperity" class="bg-muted/30">
-    <Card.Header><Card.Title>Prosperity</Card.Title></Card.Header>
+    <Card.Header><Card.Title level={2}>Prosperity</Card.Title></Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:109-113,157-164; server-scripts/RegionalEvents.cs:188-195,376-388 — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
       <!-- Source: server-scripts/PlayerQuests.cs:480-498; server-scripts/Player.cs:15608-15611,16052-16065,16354-16356,16377-16381; server-scripts/Npc.cs:1615-1623,1648-1656 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
@@ -449,7 +453,7 @@
   </Card.Root>
 
   <Card.Root id="invasions" class="bg-muted/30">
-    <Card.Header><Card.Title>City Invasions</Card.Title></Card.Header>
+    <Card.Header><Card.Title level={2}>City Invasions</Card.Title></Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invaders cycle through the configured attacker list, use the configured level range and health multiplier, and keep only their first skill. -->
       <div class="overflow-x-auto">

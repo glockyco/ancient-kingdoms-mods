@@ -9,13 +9,13 @@
     children,
     ...restProps
   }: WithElementRef<HTMLAttributes<HTMLElement>> & {
-    /** Renders the title as a heading of this level, so it joins the page outline. */
-    level?: 2 | 3 | 4 | 5 | 6;
+    /** The heading level, one below the heading the card sits under. */
+    level: 2 | 3 | 4 | 5 | 6;
   } = $props();
 </script>
 
 <svelte:element
-  this={level ? `h${level}` : "div"}
+  this={`h${level}`}
   bind:this={ref}
   data-slot="card-title"
   class={cn("font-semibold leading-none", className)}

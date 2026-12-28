@@ -47,7 +47,9 @@
     <div class="flex items-start justify-between gap-2">
       {#if mode === "card"}
         <div>
-          <Card.Title class="text-base {titleClass}">{title}</Card.Title>
+          <Card.Title level={2} class="text-base {titleClass}">
+            {title}
+          </Card.Title>
           {#if subtitle}
             <p class="text-sm text-muted-foreground">{subtitle}</p>
           {/if}

@@ -246,7 +246,7 @@
                       />
                     </div>
                     <div>
-                      <Card.Title class="group-hover:underline">
+                      <Card.Title level={3} class="group-hover:underline">
                         {profession.name}
                       </Card.Title>
                       <Card.Description>

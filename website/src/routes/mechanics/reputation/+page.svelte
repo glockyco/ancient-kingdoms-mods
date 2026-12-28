@@ -115,7 +115,7 @@
 
   <Card.Root id="factions" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>The Six Factions</Card.Title>
+      <Card.Title level={2}>The Six Factions</Card.Title>
       <Card.Description>
         Your character has a separate reputation value for each of the six
         factions.
@@ -164,7 +164,7 @@
 
   <Card.Root id="ladder" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>The Nine Tiers</Card.Title>
+      <Card.Title level={2}>The Nine Tiers</Card.Title>
       <Card.Description>
         Each faction has nine standing tiers. Quests and vendors check your
         reputation points.
@@ -263,7 +263,7 @@
 
   <Card.Root id="monsters" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Killing Monsters</Card.Title>
+      <Card.Title level={2}>Killing Monsters</Card.Title>
       <Card.Description>
         A monster kill can raise standing with some factions and lower it with
         others.
@@ -331,7 +331,7 @@
 
   <Card.Root id="npcs" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Killing NPCs</Card.Title>
+      <Card.Title level={2}>Killing NPCs</Card.Title>
       <Card.Description>
         Killing an NPC changes your standing with the factions listed for that
         NPC.
@@ -394,7 +394,7 @@
 
   <Card.Root id="quests" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Completing Quests</Card.Title>
+      <Card.Title level={2}>Completing Quests</Card.Title>
       <Card.Description>
         Quest reputation goes to the faction of the NPC who gave you the quest.
       </Card.Description>
@@ -418,7 +418,7 @@
 
   <Card.Root id="invasions" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Defending Cities</Card.Title>
+      <Card.Title level={2}>Defending Cities</Card.Title>
       <Card.Description>
         Defending a city from an invasion gives {formatNumber(
           data.invasionStanding,
@@ -439,7 +439,7 @@
 
   <Card.Root id="chests" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Looting Faction Chests</Card.Title>
+      <Card.Title level={2}>Looting Faction Chests</Card.Title>
       <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — faction changes happen before the chest's reward roll. -->
       <Card.Description>
         Opening a faction chest costs 200 reputation with its faction and gives
@@ -457,7 +457,7 @@
 
   <Card.Root id="pets" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Petting Animals</Card.Title>
+      <Card.Title level={2}>Petting Animals</Card.Title>
       <Card.Description>
         Petting a friendly animal grants 1 - 4 reputation with its faction.
       </Card.Description>
@@ -475,7 +475,7 @@
 
   <Card.Root id="unlocks" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>What Reputation Unlocks</Card.Title>
+      <Card.Title level={2}>What Reputation Unlocks</Card.Title>
       <Card.Description>
         Vendors, houses, quests, and other services check your points with the
         relevant faction.
@@ -530,7 +530,7 @@
 
   <Card.Root id="decay" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Decay and Limits</Card.Title>
+      <Card.Title level={2}>Decay and Limits</Card.Title>
       <Card.Description>
         Reputation does not decay over time or stop at a maximum or minimum.
       </Card.Description>

@@ -328,7 +328,11 @@
   <section aria-labelledby="owner-title">
     <Card.Root class="bg-muted/30">
       <Card.Header>
-        <Card.Title id="owner-title" class="flex items-center gap-2 text-base">
+        <Card.Title
+          level={2}
+          id="owner-title"
+          class="flex items-center gap-2 text-base"
+        >
           <User class="h-4 w-4 text-muted-foreground" />
           Your Character
         </Card.Title>

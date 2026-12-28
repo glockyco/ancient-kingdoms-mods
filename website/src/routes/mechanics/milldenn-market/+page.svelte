@@ -95,7 +95,7 @@
 
   <Card.Root id="how" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>How It Works</Card.Title>
+      <Card.Title level={2}>How It Works</Card.Title>
       <Card.Description>
         Traders around the fountain in Milldenn sell random goods.
       </Card.Description>
@@ -153,7 +153,7 @@
 
   <Card.Root id="goods" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>What They Sell</Card.Title>
+      <Card.Title level={2}>What They Sell</Card.Title>
       <Card.Description>
         Each row shows the price for the whole lot, how many items you get and
         the chance of seeing it in the first stall's opening stock. Later
@@ -182,7 +182,7 @@
       <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,PickExclusive; AmbientAdventurer.cs:RefreshMarketStock,TickMarketStall -->
       {#if visibleFinds.length}
         <section id="rare-finds" class="space-y-4">
-          <h2 class="text-base font-semibold text-foreground">Rare Finds</h2>
+          <h3 class="text-base font-semibold text-foreground">Rare Finds</h3>
           <p>
             Traders announce exclusive offers. An exclusive cannot appear while
             another stall has it or while it is among the most recent half of
@@ -190,7 +190,7 @@
           </p>
           {#each visibleFinds as list (list.id)}
             <div id={marketListId(list.id)} class="space-y-2">
-              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <h4 class="font-medium text-foreground">{list.name}</h4>
               <p>
                 Opening chance for this group: {formatStockChance(
                   list.stockChance,
@@ -205,7 +205,7 @@
 
       {#if visibleShelves.length}
         <section id="shelves" class="space-y-4">
-          <h2 class="text-base font-semibold text-foreground">Shelves</h2>
+          <h3 class="text-base font-semibold text-foreground">Shelves</h3>
           <p>
             At opening, each stall draws from different groups. Later it can
             repeat a group, but it can only hold one ore offer at a time.
@@ -250,7 +250,7 @@
           </div>
           {#each visibleShelves as list (list.id)}
             <div id={marketListId(list.id)} class="space-y-2">
-              <h3 class="font-medium text-foreground">{list.name}</h3>
+              <h4 class="font-medium text-foreground">{list.name}</h4>
               <p>
                 Opening chance for this group: {formatStockChance(
                   list.stockChance,
