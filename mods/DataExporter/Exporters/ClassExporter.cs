@@ -58,6 +58,8 @@ public class ClassExporter : BaseExporter
                 resourceType = "energy";
             }
 
+            var health = RequiredComponent(player.health, player);
+            var combat = RequiredComponent(player.combat, player);
             var data = new ClassCombatData
             {
                 id = classId,
@@ -65,8 +67,8 @@ public class ClassExporter : BaseExporter
                 resource_type = resourceType,
 
                 // Health scaling (from Health component)
-                base_health_value = player.health?.baseHealth.baseValue ?? 0,
-                base_health_per_level = player.health?.baseHealth.bonusPerLevel ?? 0,
+                base_health_value = health.baseHealth.baseValue,
+                base_health_per_level = health.baseHealth.bonusPerLevel,
 
                 // Mana scaling (from Mana component)
                 base_mana_value = player.mana?.baseMana.baseValue ?? 0,
@@ -79,28 +81,28 @@ public class ClassExporter : BaseExporter
                 base_energy_recovery_rate = player.energy?.baseRecoveryRate ?? 0,
 
                 // Combat stat scaling (from Combat component)
-                base_damage_value = player.combat?.baseDamage.baseValue ?? 0,
-                base_damage_per_level = player.combat?.baseDamage.bonusPerLevel ?? 0,
-                base_magic_damage_value = player.combat?.baseMagicDamage.baseValue ?? 0,
-                base_magic_damage_per_level = player.combat?.baseMagicDamage.bonusPerLevel ?? 0,
-                base_defense_value = player.combat?.baseDefense.baseValue ?? 0,
-                base_defense_per_level = player.combat?.baseDefense.bonusPerLevel ?? 0,
-                base_magic_resist_value = player.combat?.baseMagicResist.baseValue ?? 0,
-                base_magic_resist_per_level = player.combat?.baseMagicResist.bonusPerLevel ?? 0,
-                base_poison_resist_value = player.combat?.basePoisonResist.baseValue ?? 0,
-                base_poison_resist_per_level = player.combat?.basePoisonResist.bonusPerLevel ?? 0,
-                base_fire_resist_value = player.combat?.baseFireResist.baseValue ?? 0,
-                base_fire_resist_per_level = player.combat?.baseFireResist.bonusPerLevel ?? 0,
-                base_cold_resist_value = player.combat?.baseColdResist.baseValue ?? 0,
-                base_cold_resist_per_level = player.combat?.baseColdResist.bonusPerLevel ?? 0,
-                base_disease_resist_value = player.combat?.baseDiseaseResist.baseValue ?? 0,
-                base_disease_resist_per_level = player.combat?.baseDiseaseResist.bonusPerLevel ?? 0,
-                base_block_chance_value = player.combat?.baseBlockChance.baseValue ?? 0,
-                base_block_chance_per_level = player.combat?.baseBlockChance.bonusPerLevel ?? 0,
-                base_accuracy_value = player.combat?.baseAccuracy.baseValue ?? 0,
-                base_accuracy_per_level = player.combat?.baseAccuracy.bonusPerLevel ?? 0,
-                base_critical_chance_value = player.combat?.baseCriticalChance.baseValue ?? 0,
-                base_critical_chance_per_level = player.combat?.baseCriticalChance.bonusPerLevel ?? 0,
+                base_damage_value = combat.baseDamage.baseValue,
+                base_damage_per_level = combat.baseDamage.bonusPerLevel,
+                base_magic_damage_value = combat.baseMagicDamage.baseValue,
+                base_magic_damage_per_level = combat.baseMagicDamage.bonusPerLevel,
+                base_defense_value = combat.baseDefense.baseValue,
+                base_defense_per_level = combat.baseDefense.bonusPerLevel,
+                base_magic_resist_value = combat.baseMagicResist.baseValue,
+                base_magic_resist_per_level = combat.baseMagicResist.bonusPerLevel,
+                base_poison_resist_value = combat.basePoisonResist.baseValue,
+                base_poison_resist_per_level = combat.basePoisonResist.bonusPerLevel,
+                base_fire_resist_value = combat.baseFireResist.baseValue,
+                base_fire_resist_per_level = combat.baseFireResist.bonusPerLevel,
+                base_cold_resist_value = combat.baseColdResist.baseValue,
+                base_cold_resist_per_level = combat.baseColdResist.bonusPerLevel,
+                base_disease_resist_value = combat.baseDiseaseResist.baseValue,
+                base_disease_resist_per_level = combat.baseDiseaseResist.bonusPerLevel,
+                base_block_chance_value = combat.baseBlockChance.baseValue,
+                base_block_chance_per_level = combat.baseBlockChance.bonusPerLevel,
+                base_accuracy_value = combat.baseAccuracy.baseValue,
+                base_accuracy_per_level = combat.baseAccuracy.bonusPerLevel,
+                base_critical_chance_value = combat.baseCriticalChance.baseValue,
+                base_critical_chance_per_level = combat.baseCriticalChance.bonusPerLevel,
             };
 
             Logger.Msg($"  {displayName}: damage={data.base_damage_value}+{data.base_damage_per_level}/lvl, " +
