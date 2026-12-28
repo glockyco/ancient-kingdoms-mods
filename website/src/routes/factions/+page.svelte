@@ -67,7 +67,10 @@
               </div>
             </div>
 
-            <Card.Title class="text-2xl text-center group-hover:underline">
+            <Card.Title
+              level={2}
+              class="text-2xl text-center group-hover:underline"
+            >
               {faction.name}
             </Card.Title>
           </Card.Header>

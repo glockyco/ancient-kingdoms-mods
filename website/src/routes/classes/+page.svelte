@@ -113,7 +113,7 @@
             </div>
 
             <div class="text-center space-y-2">
-              <Card.Title class="text-2xl group-hover:underline">
+              <Card.Title level={2} class="text-2xl group-hover:underline">
                 {classData.name}
               </Card.Title>
               <Card.Description

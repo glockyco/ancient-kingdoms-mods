@@ -282,7 +282,7 @@
 
 {#snippet treats(season: Season)}
   <Card.Root id="{SEASONS[season].anchor}-treats" class="bg-muted/30">
-    <Card.Header><Card.Title>Treats</Card.Title></Card.Header>
+    <Card.Header><Card.Title level={3}>Treats</Card.Title></Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor — repair merchants add only the running season's items. -->
       <p>
@@ -329,7 +329,7 @@
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/seasonal-events"]} />
 
   <Card.Root id="dates" class="bg-muted/30">
-    <Card.Header><Card.Title>Dates</Card.Title></Card.Header>
+    <Card.Header><Card.Title level={2}>Dates</Card.Title></Card.Header>
     <Card.Content class="text-muted-foreground">
       <div class="grid gap-4 sm:grid-cols-2">
         <!-- Source: server-scripts/EnviromentSystem.cs:OnStartServer,CheckSpecialEvents — seasons run on inclusive UTC dates. -->
@@ -373,7 +373,7 @@
     <h2 class="text-2xl font-semibold">Both Events</h2>
 
     <Card.Root id="double-xp" class="bg-muted/30">
-      <Card.Header><Card.Title>Double XP</Card.Title></Card.Header>
+      <Card.Header><Card.Title level={3}>Double XP</Card.Title></Card.Header>
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/EnviromentSystem.cs:CheckSpecialEvents; server-scripts/Player.cs:Start — every online player gets the season's Double XP buff, including on login. -->
         <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/Npc.cs:OnDeath; server-scripts/GatherItem.cs:OnInteractServer,OnInteractFishServer; server-scripts/Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient,UserCode_CmdCraftItem__NetworkIdentity__Int32 — hasDoubleExp doubles character XP from kills, gathering, fishing, alchemy, scribing, augments and crafting, including cooking. -->
@@ -403,7 +403,7 @@
     </Card.Root>
 
     <Card.Root id="currencies" class="bg-muted/30">
-      <Card.Header><Card.Title>Currencies</Card.Title></Card.Header>
+      <Card.Header><Card.Title level={3}>Currencies</Card.Title></Card.Header>
       <Card.Content class="text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/NpcTrading.cs:VisibleSaleItemsFor — tokens come from configured drops or quest rewards and buy the season's merchant items. -->
         <table class={TABLE}>
@@ -436,7 +436,9 @@
     </Card.Root>
 
     <Card.Root id="seasonal-shop" class="bg-muted/30">
-      <Card.Header><Card.Title>Seasonal Shop</Card.Title></Card.Header>
+      <Card.Header>
+        <Card.Title level={3}>Seasonal Shop</Card.Title>
+      </Card.Header>
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor; server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — repair merchants add the running season's items, and pack offers deliver their contents directly. -->
         <p>
@@ -475,7 +477,7 @@
   <section id="halloween" class="space-y-4">
     {@render seasonHeading("halloween")}
     <Card.Root class="bg-muted/30">
-      <Card.Header><Card.Title>Spawns</Card.Title></Card.Header>
+      <Card.Header><Card.Title level={3}>Spawns</Card.Title></Card.Header>
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeSpawn,EventTimeDespawn,IsHourBetween — Halloween spawns are night-only, a game day is 3600 real seconds, and monsters despawn outside their hours when out of combat. -->
         <p>
@@ -532,7 +534,7 @@
     </Card.Root>
 
     <Card.Root class="bg-muted/30">
-      <Card.Header><Card.Title>Drops</Card.Title></Card.Header>
+      <Card.Header><Card.Title level={3}>Drops</Card.Title></Card.Header>
       <Card.Content class="space-y-4 text-muted-foreground">
         <!-- Source: server-scripts/Monster.cs:OnDeath — seasonal monsters roll their configured item drops once per kill. -->
         <table class={TABLE}>
@@ -561,9 +563,9 @@
             {/each}
           </tbody>
         </table>
-        <h3 class="pt-2 text-sm font-semibold text-foreground">
+        <h4 class="pt-2 text-sm font-semibold text-foreground">
           Costume Pieces
-        </h3>
+        </h4>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each costumeSets as set (set.monster.id)}
             <div class="space-y-3 rounded-lg border p-3">
@@ -597,7 +599,9 @@
     {@render seasonHeading("christmas")}
     {#each data.npcs as npc (npc.id)}
       <Card.Root class="bg-muted/30">
-        <Card.Header><Card.Title>{npc.name}'s Quests</Card.Title></Card.Header>
+        <Card.Header>
+          <Card.Title level={3}>{npc.name}'s Quests</Card.Title>
+        </Card.Header>
         <Card.Content class="space-y-4 text-muted-foreground">
           <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE,UpdateServer_DEAD — Santa is available only during the Winter Festival. -->
           <!-- Source: server-scripts/PlayerQuests.cs:CanAcceptInternal — repeatable quests can be accepted again eight hours after completion. -->
@@ -616,9 +620,9 @@
               >
                 <div class="min-w-0 space-y-3">
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 class="font-semibold">
+                    <h4 class="font-semibold">
                       <EntityLink href="/quests/{quest.id}" name={quest.name} />
-                    </h3>
+                    </h4>
                     <MapLink
                       entityId={quest.id}
                       entityType="quest"

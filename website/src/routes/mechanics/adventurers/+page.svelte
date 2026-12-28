@@ -36,7 +36,7 @@
 
   <Card.Root id="where" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Where They Appear</Card.Title>
+      <Card.Title level={2}>Where They Appear</Card.Title>
       <Card.Description>
         Other adventurers roam the open world while players are there.
       </Card.Description>
@@ -63,7 +63,7 @@
   </Card.Root>
 
   <Card.Root id="activities" class="bg-muted/30">
-    <Card.Header><Card.Title>What They Do</Card.Title></Card.Header>
+    <Card.Header><Card.Title level={2}>What They Do</Card.Title></Card.Header>
     <Card.Content class="text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientAdventurer.cs:FinishGatheringActivity; server-scripts/AmbientWorldPopulation.cs:ChooseActivity,VisitTavern — gathering leaves the node as it was. -->
       <p>
@@ -74,7 +74,9 @@
   </Card.Root>
 
   <Card.Root id="fighting" class="bg-muted/30">
-    <Card.Header><Card.Title>Fighting Beside Them</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2}>Fighting Beside Them</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientWorldCombat.cs:IsEligible,AdjustDamage; server-scripts/AmbientWorldPlacement.cs:AvailableHuntTarget — ordinary monsters from 8 levels below to 2 above the leader, never bosses, elites or invaders, and a small share of the monster's Health per hit. -->
       <p>
@@ -91,7 +93,9 @@
   </Card.Root>
 
   <Card.Root id="talking" class="bg-muted/30">
-    <Card.Header><Card.Title>Talking to Them</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2}>Talking to Them</Card.Title>
+    </Card.Header>
     <Card.Content class="text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientAdventurer.cs:OnInteract,UserCode_CmdGreetTraveler__NetworkConnectionToClient — a greeting stops the adventurer and it answers. -->
       <p>
@@ -101,7 +105,9 @@
   </Card.Root>
 
   <Card.Root id="merchants" class="bg-muted/30">
-    <Card.Header><Card.Title>Wandering Merchants</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2}>Wandering Merchants</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/AmbientWorldPopulation.cs:Spawn; server-scripts/AmbientAdventurer.cs:HasCustomer — a merchant's level is within 2 of the player it appears for, and it stops while a nearby player targets it. -->
       <p>

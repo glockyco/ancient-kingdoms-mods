@@ -77,7 +77,7 @@
                     <Icon class="h-6 w-6 text-muted-foreground" />
                   </div>
                   <div class="space-y-1">
-                    <Card.Title class="group-hover:underline">
+                    <Card.Title level={3} class="group-hover:underline">
                       {mechanic.title}
                     </Card.Title>
                     <Card.Description>{mechanic.description}</Card.Description>

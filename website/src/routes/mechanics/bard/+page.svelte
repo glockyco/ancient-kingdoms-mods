@@ -35,7 +35,7 @@
 
   <Card.Root id="songs" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Bard Songs and Moving Auras</Card.Title>
+      <Card.Title level={2}>Bard Songs and Moving Auras</Card.Title>
       <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2029-2081 — a selected song recasts and renews its active duration. -->
       <Card.Description>
         Your selected song recasts automatically, renewing its duration.
@@ -179,7 +179,7 @@
 
   <Card.Root id="cadence" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>
+      <Card.Title level={2}>
         <a href="/skills/final_cadence" class="reference-link">
           Final Cadence
         </a>
@@ -242,7 +242,7 @@
 
   <Card.Root id="charm" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>
+      <Card.Title level={2}>
         Bard Charm: <a
           href="/skills/verse_of_beguilement"
           class="reference-link"

@@ -287,7 +287,7 @@
   <!-- Levels -->
   <Card.Root id="levels" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Levels</Card.Title>
+      <Card.Title level={2}>Levels</Card.Title>
       <Card.Description>
         Experience needed for each level through {LEVEL_CAP}.
       </Card.Description>
@@ -541,7 +541,7 @@
   <!-- Level Rewards -->
   <Card.Root id="level-rewards" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Level Rewards</Card.Title>
+      <Card.Title level={2}>Level Rewards</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-6">
       <div class="space-y-2">
@@ -624,7 +624,7 @@
   <!-- Veteran Points -->
   <Card.Root id="veteran-points" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Veteran Points</Card.Title>
+      <Card.Title level={2}>Veteran Points</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-6">
       <div class="space-y-2">
@@ -859,7 +859,7 @@
   <!-- Kill XP -->
   <Card.Root id="kill-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Kill XP</Card.Title>
+      <Card.Title level={2}>Kill XP</Card.Title>
       <Card.Description>
         Experience earned by killing monsters or hostile NPCs.
       </Card.Description>
@@ -1183,7 +1183,7 @@
   <!-- Death XP -->
   <Card.Root id="death-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Death XP</Card.Title>
+      <Card.Title level={2}>Death XP</Card.Title>
       <Card.Description>
         Experience lost on death, and how to recover it.
       </Card.Description>
@@ -1204,7 +1204,7 @@
   <!-- Scroll XP -->
   <Card.Root id="scroll-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Scroll XP</Card.Title>
+      <Card.Title level={2}>Scroll XP</Card.Title>
       <Card.Description>
         Experience earned by using XP scrolls. No bonus or penalty changes it.
       </Card.Description>
@@ -1245,7 +1245,7 @@
   <!-- Gathering XP -->
   <Card.Root id="gathering-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Gathering XP</Card.Title>
+      <Card.Title level={2}>Gathering XP</Card.Title>
       <Card.Description>
         <!-- Source: server-scripts/GatherItem.cs:663-678,851-863 — qualifying resources and successful catch rolls award XP, other objects do not. -->
         You earn XP each time you gather an herb, mineral, or radiant spark, or make
@@ -1309,7 +1309,7 @@
   <!-- Alchemy XP -->
   <Card.Root id="alchemy-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Alchemy XP</Card.Title>
+      <Card.Title level={2}>Alchemy XP</Card.Title>
       <Card.Description>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — successful brews award XP by recipe level. -->
         Experience for each successful brew at an Alchemy Table.
@@ -1343,7 +1343,7 @@
   <!-- Scribing XP -->
   <Card.Root id="scribing-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Scribing XP</Card.Title>
+      <Card.Title level={2}>Scribing XP</Card.Title>
       <Card.Description>
         Experience earned by crafting scrolls at a Scribing Table.
       </Card.Description>
@@ -1369,7 +1369,7 @@
   <!-- Cooking XP -->
   <Card.Root id="cooking-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Cooking XP</Card.Title>
+      <Card.Title level={2}>Cooking XP</Card.Title>
       <Card.Description>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — food awards XP only after a successful cook. -->
         Experience for each successful cook at a Cooking Oven.
@@ -1404,7 +1404,7 @@
   <!-- Crafting XP -->
   <Card.Root id="crafting-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Crafting XP</Card.Title>
+      <Card.Title level={2}>Crafting XP</Card.Title>
       <Card.Description>
         Experience earned by crafting items at a <a
           href="/mechanics/crafting#crafting"
@@ -1441,7 +1441,7 @@
 
   <Card.Root id="augment-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Augment XP</Card.Title>
+      <Card.Title level={2}>Augment XP</Card.Title>
       <Card.Description>
         Experience earned by <a
           href="/mechanics/crafting#augments"
@@ -1486,7 +1486,7 @@
   <!-- Quest XP -->
   <Card.Root id="quest-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Quest XP</Card.Title>
+      <Card.Title level={2}>Quest XP</Card.Title>
       <Card.Description>
         Experience earned by completing <a
           href="/quests"
@@ -1508,7 +1508,7 @@
   <!-- Zone Discovery XP -->
   <Card.Root id="zone-discovery-xp" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Zone Discovery XP</Card.Title>
+      <Card.Title level={2}>Zone Discovery XP</Card.Title>
       <Card.Description>
         Experience earned the first time you discover a zone.
       </Card.Description>

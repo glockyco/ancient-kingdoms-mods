@@ -31,7 +31,7 @@
 
   <Card.Root id="membership" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Guild Membership</Card.Title>
+      <Card.Title level={2}>Guild Membership</Card.Title>
       <Card.Description>
         Create a guild at a Guild Registrar. It holds up to 10 members,
         including its leader.
@@ -98,7 +98,7 @@
 
   <Card.Root id="guild-points" class="bg-muted/30">
     <Card.Header>
-      <Card.Title>Guild Points</Card.Title>
+      <Card.Title level={2}>Guild Points</Card.Title>
       <Card.Description>
         The character credited with a boss kill earns guild points if they
         belong to a guild.
