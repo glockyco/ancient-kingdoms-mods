@@ -882,15 +882,6 @@
           data.coverage?.kind ?? "",
         )),
   );
-  // Beside the tooltip there is room for a few sources. Long or wide tables take the page's width.
-  const sourcesBelow = $derived(
-    computed.droppedBy.length > 1 ||
-      computed.soldBy.length > 1 ||
-      computed.gatheredFrom.length > 1 ||
-      data.sources.market.length > 1 ||
-      computed.rewardedByAltars.length > 0 ||
-      sourceTables > 1,
-  );
   const hasUses = $derived(
     computed.usedInRecipes.length > 0 ||
       computed.neededForQuests.length > 0 ||
@@ -906,11 +897,6 @@
       (data.item.id === "token_of_redemption" &&
         data.veteranMasters.length > 0) ||
       (data.item.id === "cursed_rune" && data.priestesses.length > 0),
-  );
-  // A fact the tooltip states is not repeated beside it. Weapons and ammunition, for
-  // example, do not name their slot, so each item's own tooltip decides.
-  const tooltipText = $derived(
-    (data.item.tooltip_html ?? "").replace(/<[^>]+>/g, ""),
   );
   // A fishing chance is per cast. The header says so when every row is a fishing spot.
   const fishingOnly = $derived(
@@ -1903,7 +1889,7 @@
 
         <!-- Attribute Bonuses (3-piece) -->
         <!-- Source: server-scripts/PlayerEquipment.cs:OnEquipmentChanged — set bonuses apply at 3 pieces (attributes) and 5 pieces (skills) -->
-        {#if isArmorSetMetadata && computed.armorSetAttributeBonuses && computed.armorSetAttributeBonuses.length > 0}
+        {#if computed.armorSetAttributeBonuses && computed.armorSetAttributeBonuses.length > 0}
           <div>
             <h3 class="text-sm font-semibold mb-2">Set Bonuses (3 Pieces)</h3>
             <div class="space-y-2">
@@ -1924,20 +1910,7 @@
         {/if}
 
         <!-- Skill Bonuses (5-piece) -->
-        {#if !isArmorSetMetadata && computed.armorSetSkillBonuses?.length}
-          <!-- The tooltip lists every bonus, so only the skills need their links here. -->
-          <p class="text-sm">
-            With 5 pieces:
-            {#each computed.armorSetSkillBonuses as bonus, index (bonus.skill_id)}{index ===
-              0
-                ? ""
-                : ", "}<a href="/skills/{bonus.skill_id}" class={styles.link}>
-                {bonus.skill_name}
-              </a>
-              +{bonus.level_bonus}
-              {bonus.level_bonus === 1 ? "level" : "levels"}{/each}
-          </p>
-        {:else if computed.armorSetSkillBonuses && computed.armorSetSkillBonuses.length > 0}
+        {#if computed.armorSetSkillBonuses && computed.armorSetSkillBonuses.length > 0}
           <div>
             <h3 class="text-sm font-semibold mb-2">Set Bonuses (5 Pieces)</h3>
             <div class="space-y-2">
@@ -2158,20 +2131,19 @@
   {/if}
 {/snippet}
 {#snippet itemFacts()}
-  <!-- What the tooltip beside it does not say. -->
   <PageSection title="Item Details" boxed>
     <dl class={styles.factList}>
       <div class={styles.fact}>
         <dt class={styles.label}>Type</dt>
         <dd>{itemTypeLabel}</dd>
       </div>
-      {#if data.item.level_required > 1 && !tooltipText.includes(`Requires Level ${data.item.level_required}`)}
+      {#if data.item.level_required > 1}
         <div class={styles.fact}>
           <dt class={styles.label}>Req. Level</dt>
           <dd>{data.item.level_required}</dd>
         </div>
       {/if}
-      {#if hasSpecificClassRestriction(computed.classRequired) && !tooltipText.includes("Class:")}
+      {#if hasSpecificClassRestriction(computed.classRequired)}
         <div class={styles.fact}>
           <dt class={styles.label}>Class Required</dt>
           <dd>
@@ -2179,7 +2151,7 @@
           </dd>
         </div>
       {/if}
-      {#if data.item.slot && !tooltipText.includes("Slot:")}
+      {#if data.item.slot}
         <div class={styles.fact}>
           <dt class={styles.label}>Equipment Slot</dt>
           <dd>{formatEquipmentCategory(data.item.slot)}</dd>
@@ -2257,6 +2229,14 @@
           </dd>
         </div>
       {/if}
+      {#if computed.soldBy.length > 0}
+        <div class={styles.fact}>
+          <dt class={styles.label}>Buy Price</dt>
+          <dd class="min-w-0 [&>span]:whitespace-normal">
+            {@render vendorField(computed.soldBy[0], "price")}
+          </dd>
+        </div>
+      {/if}
       {#if data.item.sell_price > 0 && data.item.sellable}
         <div class={styles.fact}>
           <dt class={styles.label}>Sell Price</dt>
@@ -2289,7 +2269,7 @@
           </dd>
         </div>
       {/if}
-      {#if !isAugment && (data.item.tradable || !tooltipText.includes("No-Trade"))}
+      {#if !isAugment}
         <div class={styles.fact}>
           <dt class={styles.label}>Tradable</dt>
           <dd>{data.item.tradable ? "Yes" : "No"}</dd>
@@ -3355,11 +3335,10 @@
   >
     {@render gameTooltip()}
     <div class="min-w-0 space-y-8">
-      {#if hasSources && !sourcesBelow}{@render sources()}{/if}
       {@render itemFacts()}
     </div>
   </div>
-  {#if hasSources && sourcesBelow}{@render sources()}{/if}
+  {#if hasSources}{@render sources()}{/if}
   {@render effects()}
   {#if hasUses}
     <PageSection title="What It's For">{@render uses()}</PageSection>

@@ -348,11 +348,11 @@
     />
   </div>
 
-  <div class="mt-4 mb-8">
+  <h1>Mercenary Stats</h1>
+
+  <div class="my-4">
     <MercenaryNav mercenaries={data.links} current="stat-ranges" />
   </div>
-
-  <h1>Mercenary Stats</h1>
 
   <nav class="flex flex-wrap gap-x-5 text-sm" aria-label="Mercenary tools">
     <a class="reference-link inline-flex items-center min-h-11" href="#hiring">

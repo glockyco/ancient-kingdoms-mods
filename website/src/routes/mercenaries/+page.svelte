@@ -127,7 +127,6 @@
     <Breadcrumb
       items={[{ label: "Home", href: "/" }, { label: "Mercenaries" }]}
     />
-    <MercenaryNav mercenaries={data.links} current="overview" />
   </div>
 
   <section class="rounded-lg border p-6 md:p-8">
@@ -177,6 +176,8 @@
       </div>
     </div>
   </section>
+
+  <MercenaryNav mercenaries={data.links} current="overview" />
 
   <section id="classes" class="space-y-4">
     <div>
