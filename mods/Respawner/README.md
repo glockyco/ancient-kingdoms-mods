@@ -6,7 +6,7 @@ Not published as a download. `build-tool deploy` installs it with the other mods
 
 ## Use
 
-In the world, hold Alt. Markers appear over the waiting monsters and spots on and just around the screen. Left-click a marker to respawn its monster at the game's next respawn check, or to make its spot ready. A click on one of the game's windows, such as the map, respawns nothing.
+In the world, hold Alt. Markers appear over the waiting monsters and spots on and just around the screen. Left-click a marker to make the game check its monster for a respawn at once, or to make its spot ready. A monster with a respawn chance below 100% can fail that check, and its full timer then starts again. A click on one of the game's windows, such as the map, respawns nothing.
 
 ## Settings
 

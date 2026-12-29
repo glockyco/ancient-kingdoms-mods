@@ -66,9 +66,11 @@ uv run ruff check .
 echo "Type-check..."
 uv run mypy .
 echo "Dead-code scan..."
-uv run vulture src/ --min-confidence 80
+uv run vulture
 echo "Tests..."
 uv run pytest
+echo "Documentation..."
+uv run compendium docs check
 
 echo ""
 echo "Clean-checkout gates passed."
