@@ -44,6 +44,7 @@ public class SkillCardDetailsTests
             Assert.DoesNotContain(";", text);
             Assert.DoesNotContain("  ", text);
             Assert.DoesNotContain("dmg", text);
+            Assert.DoesNotContain("maximum health", text);
             Assert.DoesNotContain("lvl", text);
             Assert.DoesNotContain('\u2013', text);
             Assert.DoesNotContain('\u2014', text);
@@ -92,7 +93,7 @@ public class SkillCardDetailsTests
     public void HealingAndEnrageKeepTheirDifferentHealthGates()
     {
         var text = SkillCardDetails.Hover(Skill("arcane_sentinel", "arcane_regeneration"), "Arcane Regeneration", "Arcane Sentinel");
-        Assert.Contains("100 health per second", text);
+        Assert.Contains("100 Hit Points per second", text);
         Assert.Contains("only below 75% health", text);
         text = SkillCardDetails.Hover(Skill("ancient_cyclops", "rampage"), "Rampage", "Ancient Cyclops");
         Assert.Contains("Below 10% health", text);
@@ -122,7 +123,19 @@ public class SkillCardDetailsTests
         Assert.Contains("Projectiles home in on their targets", projectile);
         var lifetap = SkillCardDetails.Hover(Skill("scaleblight", "dragon_disease_breath"), "Dragon Disease Breath", "Scaleblight");
         Assert.Contains("after the target's defenses, Ward and Mana Shield, rounded down", lifetap);
-        Assert.Contains("Damage beyond the target's remaining health still counts", lifetap);
+        Assert.Contains("Damage beyond the target's remaining Hit Points still counts", lifetap);
+    }
+
+    [Fact]
+    public void ADispelNamesTheBuffsItLeavesInPlace()
+    {
+        var dispels = MonsterSkillCasts.Load().Where(c => c.input.is_dispel).ToArray();
+        Assert.NotEmpty(dispels);
+        foreach (var c in dispels)
+        {
+            var text = SkillCardDetails.Hover(new MonsterSkillFacts(c.input, c.delivery), c.skill_id, c.monster_id);
+            Assert.Contains("Rest, Bard songs, Paladin auras and virtue blessings stay. Pets also lose Rest.", text);
+        }
     }
 
     [Fact]

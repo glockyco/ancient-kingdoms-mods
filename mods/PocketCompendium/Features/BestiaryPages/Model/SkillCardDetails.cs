@@ -29,7 +29,7 @@ internal static class SkillCardDetails
         {
             // Source: server-scripts/Combat.cs:DealDamageAt. Lifetap heals a share of what is left of the
             // hit after Ward and Mana Shield, times the caster's lifetap bonuses, rounded down.
-            paragraphs.Add($"Lifetap: Heals {monsterName} for {SkillText.Percent(Value(effect.lifetap_percent))} of each hit's damage after the target's defenses, Ward and Mana Shield, rounded down. Damage beyond the target's remaining health still counts. Lifetap healing bonuses multiply the healing.");
+            paragraphs.Add($"Lifetap: Heals {monsterName} for {SkillText.Percent(Value(effect.lifetap_percent))} of each hit's damage after the target's defenses, Ward and Mana Shield, rounded down. Damage beyond the target's remaining Hit Points still counts. Lifetap healing bonuses multiply the healing.");
         }
         if (effect.skill_type is "target_debuff" or "area_debuff")
         {
@@ -37,8 +37,9 @@ internal static class SkillCardDetails
             if (effect.is_dispel)
             {
                 // Source: server-scripts/AreaDebuffSkill.cs:Apply; TargetDebuffSkill.cs:Apply. A dispel
-                // removes target and area buffs for certain, but not a player's Rest.
-                paragraphs.Add("Dispel: Removes beneficial buffs from you and your pets. If it lands, you lose skill, food, potion and relic buffs. Rest and Bard songs stay. Pets also lose Rest.");
+                // removes TargetBuffSkill and AreaBuffSkill buffs for certain, other than a player's Rest and
+                // VirtueBlessingSkill. BardSongSkill and PaladinAuraSkill are neither.
+                paragraphs.Add("Dispel: Removes beneficial buffs from you and your pets. If it lands, you lose skill, food, potion and relic buffs. Rest, Bard songs, Paladin auras and virtue blessings stay. Pets also lose Rest.");
             }
             else
                 paragraphs.Add(CleanseResistance(effect));
@@ -154,7 +155,7 @@ internal static class SkillCardDetails
             // Source: server-scripts/Monster.cs:UpdateServer_IDLE,UpdateServer_CASTING; Npc.cs:UpdateServer_IDLE;
             // Pet.cs:UpdateServer_IDLE,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient;
             // Skills.cs:BreakMezz,GetBuffHealthRecoveryBonus; TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply.
-            paragraphs.Add($"Sleep: Stops movement and action, cancels a monster's cast and makes it drop its target. Direct damage, ordinary damage-over-time ticks and applying a damage-over-time debuff wake the target. Ordering your pet to attack a sleeping monster or NPC also wakes it. Reaper Form health drain does not. Bosses and elite monsters always resist sleep. Every {SkillText.Seconds(6)}, a sleeping monster, NPC or pet rolls to wake. Each point of its Magic Resist adds {SkillText.Percent(0.001)} to that chance, which stays between {SkillText.Percent(0.05)} and {SkillText.Percent(0.95)}." + duration);
+            paragraphs.Add($"Sleep: Stops movement and action, cancels a monster's cast and makes it drop its target. Direct damage, ordinary damage-over-time ticks and applying a damage-over-time debuff wake the target. Ordering your pet to attack a sleeping monster or NPC also wakes it. Reaper Form Hit Points drain does not. Bosses and elite monsters always resist sleep. Every {SkillText.Seconds(6)}, a sleeping monster, NPC or pet rolls to wake. Each point of its Magic Resist adds {SkillText.Percent(0.001)} to that chance, which stays between {SkillText.Percent(0.05)} and {SkillText.Percent(0.95)}." + duration);
         }
         else if (speed <= -10)
         {
@@ -181,14 +182,14 @@ internal static class SkillCardDetails
         }
         // Source: server-scripts/Skills.cs:GetFinalDamageDoT; Skills.cs:GetBuffHealthRecoveryBonus.
         if (Value(e.health_percent_per_second_bonus) < 0)
-            paragraphs.Add($"Health Drain: Removes {SkillText.Percent(-Value(e.health_percent_per_second_bonus))} of the target's maximum health per second." + duration);
+            paragraphs.Add($"Hit Points Drain: Removes {SkillText.Percent(-Value(e.health_percent_per_second_bonus))} of the target's maximum Hit Points per second." + duration);
         ResourceChange(paragraphs, e.mana_per_second_bonus, "mana", false, duration);
         ResourceChange(paragraphs, e.mana_percent_per_second_bonus, "maximum mana", true, duration);
         ResourceChange(paragraphs, e.energy_per_second_bonus, "rage", false, duration);
         ResourceChange(paragraphs, e.energy_percent_per_second_bonus, "maximum rage", true, duration);
         var changes = new List<string>();
-        AddChange(changes, e.health_max_bonus, "maximum health");
-        AddChange(changes, e.health_max_percent_bonus, "maximum health", true);
+        AddChange(changes, e.health_max_bonus, "maximum Hit Points");
+        AddChange(changes, e.health_max_percent_bonus, "maximum Hit Points", true);
         AddChange(changes, e.mana_max_bonus, "maximum mana");
         AddChange(changes, e.mana_max_percent_bonus, "maximum mana", true);
         AddChange(changes, e.energy_max_bonus, "maximum rage");
@@ -244,9 +245,9 @@ internal static class SkillCardDetails
         var amounts = new List<string>();
         // Source: server-scripts/TargetHealSkill.cs:GetHealingAmount; AreaHealSkill.cs:Apply. A monster's
         // Wisdom adds nothing to its heals.
-        if (Value(e.heals_health) > 0) amounts.Add(SkillText.Number(Value(e.heals_health)) + " health");
-        if (Value(e.healing_per_second_bonus) > 0) amounts.Add(SkillText.Number(Value(e.healing_per_second_bonus)) + " health per second");
-        if (Value(e.health_percent_per_second_bonus) > 0) amounts.Add(SkillText.Percent(Value(e.health_percent_per_second_bonus)) + " of maximum health per second");
+        if (Value(e.heals_health) > 0) amounts.Add(SkillText.Number(Value(e.heals_health)) + " Hit Points");
+        if (Value(e.healing_per_second_bonus) > 0) amounts.Add(SkillText.Number(Value(e.healing_per_second_bonus)) + " Hit Points per second");
+        if (Value(e.health_percent_per_second_bonus) > 0) amounts.Add(SkillText.Percent(Value(e.health_percent_per_second_bonus)) + " of maximum Hit Points per second");
         var text = "Healing: Restores " + SkillText.JoinAnd(amounts) + ".";
         if (!e.is_permanent && e.duration_base > 0) text += $" Lasts {SkillText.Seconds(e.duration_base)}.";
         // Source: server-scripts/MonsterSkills.cs:NextSkill, preserved in MonsterSkillFacts.HealBelowHealth.
@@ -254,7 +255,7 @@ internal static class SkillCardDetails
         if (e.skill_type is "target_heal" or "area_heal")
         {
             // Source: server-scripts/TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply.
-            text += $" Critical heals restore double health, or triple in {SkillText.Percent(0.1)} of critical heals. The chance is the caster's Critical Strike.";
+            text += $" Critical heals restore double Hit Points, or triple in {SkillText.Percent(0.1)} of critical heals. The chance is the caster's Critical Strike.";
             if (e.skill_type == "area_heal") text += " An area heal is critical for all recipients or none.";
         }
         paragraphs.Add(text);
