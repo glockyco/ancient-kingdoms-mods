@@ -134,7 +134,7 @@
 {#snippet hosts(available: boolean)}
   <td class="p-3 text-center">
     {#if available}
-      <Check class="inline size-4 text-emerald-500" aria-label="Yes" />
+      <Check class="inline size-4 text-positive" aria-label="Yes" />
     {:else}
       <span aria-label="No">—</span>
     {/if}

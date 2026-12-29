@@ -858,7 +858,7 @@
                   <span class="text-sm text-muted-foreground">
                     Alchemy Skill:
                   </span>
-                  <span class="font-medium text-cyan-600 dark:text-cyan-400">
+                  <span class="font-medium text-positive">
                     +{(data.quest.increase_alchemy_skill * 100).toFixed(1)}%
                   </span>
                 </div>
