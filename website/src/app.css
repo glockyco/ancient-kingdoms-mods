@@ -21,6 +21,8 @@
   --reference-link: var(--color-blue-700);
   --currency: var(--color-yellow-700);
   --achievement: var(--color-amber-800);
+  /* A result, requirement or state that the reader should notice. */
+  --highlight: var(--color-amber-800);
   --positive: var(--color-green-700);
   --negative: var(--color-red-800);
   --focus-visible: var(--color-blue-700);
@@ -103,6 +105,7 @@
     --reference-link: var(--color-blue-300);
     --currency: var(--color-yellow-400);
     --achievement: var(--color-amber-300);
+    --highlight: var(--color-amber-300);
     --positive: var(--color-green-400);
     --negative: var(--color-red-300);
     --focus-visible: var(--color-blue-300);
@@ -163,6 +166,7 @@
   --color-reference-link: var(--reference-link);
   --color-currency: var(--currency);
   --color-achievement: var(--achievement);
+  --color-highlight: var(--highlight);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-focus-visible: var(--focus-visible);

@@ -8,6 +8,24 @@ const reference =
   /^lib\/components\/(?:ui\/|(?:EntityLink|ItemLink|RoleBadges|VendorPrice|map\/MapItemLink)\.svelte$)/;
 const palette =
   /\b(?:text|bg|border|ring|fill|stroke|outline|decoration)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
+// The state colors of app.css as the pair of palette classes that a role stands for.
+const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+const roleColors = ["positive", "negative", "highlight"].map((role) => {
+  const colors = [
+    ...css.matchAll(
+      new RegExp(`--${role}: var\\(--color-([a-z]+-\\d+)\\);`, "g"),
+    ),
+  ].map((match) => match[1]);
+  if (colors.length !== 2)
+    throw new Error(`app.css needs a light and a dark color for --${role}.`);
+  const [light, dark] = colors;
+  return { role, light: `text-${light}`, dark: `dark:text-${dark}` };
+});
+// These sets of colors tell kinds of things apart, so their members are not states.
+const colorSets = new Set([
+  "lib/virtues/display.ts",
+  "routes/zones/+page.svelte",
+]);
 const literal =
   /#[\da-f]{3,4}(?:[\da-f]{2}){0,2}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/i;
 const generated =
@@ -232,6 +250,15 @@ export function violations(path, source) {
     )
       flag(raw.index, "Use the shared control primitive.");
   }
+  if (!colorSets.has(path))
+    for (const match of source.matchAll(/(["'`])([^"'`]*)\1/g)) {
+      const classes = match[2].split(/\s+/);
+      // Text on a tint of its own is a badge, whose colors belong together.
+      if (classes.some((name) => name.startsWith("bg-"))) continue;
+      for (const { role, light, dark } of roleColors)
+        if (classes.includes(light) && classes.includes(dark))
+          flag(match.index, `Use text-${role} for this color.`);
+    }
   for (const index of labelViolations(path, source))
     flag(
       index,

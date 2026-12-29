@@ -183,7 +183,7 @@
         {/if}
 
         <div
-          class="inline-flex items-center gap-2 text-lg font-semibold text-green-700 dark:text-green-400"
+          class="inline-flex items-center gap-2 text-lg font-semibold text-positive"
           title={statName("health")}
         >
           <Heart class="h-5 w-5 fill-current" aria-hidden="true" />

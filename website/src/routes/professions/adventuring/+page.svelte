@@ -338,9 +338,7 @@
       </div>
       <div class="space-y-2 p-5">
         <dt class="text-sm text-muted-foreground">Per Character, per Quest</dt>
-        <dd
-          class="text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
-        >
+        <dd class="text-2xl font-semibold tabular-nums text-highlight">
           24 hours
         </dd>
         <dd class="text-sm">
@@ -511,7 +509,7 @@
                 </td>
                 <td data-label="Rewards" class="p-3">
                   <div class="mb-1 text-sm tabular-nums">
-                    <span class="text-amber-800 dark:text-amber-300">
+                    <span class="text-highlight">
                       {formatNumber(quest.reward_gold)} gold
                     </span>
                     · {formatNumber(quest.reward_experience)} XP

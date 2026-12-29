@@ -430,9 +430,7 @@
           class="flex flex-col justify-center gap-2 border-t p-5 sm:border-l sm:border-t-0"
         >
           <span class="text-sm text-muted-foreground">Gold Needed</span>
-          <strong
-            class="text-3xl tabular-nums text-amber-800 dark:text-amber-300"
-          >
+          <strong class="text-3xl tabular-nums text-highlight">
             {formatNumber(goldNeeded)}
           </strong>
           <span class="text-sm">
