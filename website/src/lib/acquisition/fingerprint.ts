@@ -558,7 +558,14 @@ function createProjector(
   function identity(table: string, id: string): unknown {
     const key = `${table}:${id}`;
     if (identities.has(key)) return identities.get(key);
-    const row = model.entities.get(table)?.get(id);
+    const row = (
+      model.entities as unknown as ReadonlyMap<
+        string,
+        ReadonlyMap<string, DataRow>
+      >
+    )
+      .get(table)
+      ?.get(id);
     if (!row) {
       const missing = freeze({ id, missing: true });
       identities.set(key, missing);
@@ -791,7 +798,14 @@ function createProjector(
                 resource: "gathering_resources",
                 summon_trigger: "summon_triggers",
               }[entity.kind];
-              const row = model.entities.get(table)?.get(entity.id);
+              const row = (
+                model.entities as unknown as ReadonlyMap<
+                  string,
+                  ReadonlyMap<string, DataRow>
+                >
+              )
+                .get(table)
+                ?.get(entity.id);
               const curve = (value: unknown): unknown => {
                 if (typeof value !== "string") return value ?? null;
                 try {

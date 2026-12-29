@@ -1,5 +1,8 @@
 import type Database from "better-sqlite3";
-import type { AcquisitionModel } from "#lib/acquisition/types.ts";
+import type {
+  AcquisitionModel,
+  NamedEntityTable,
+} from "#lib/acquisition/types.ts";
 import {
   projectItemUsages,
   projectMethodSeasons,
@@ -26,10 +29,8 @@ export function itemUsagesFromModel(
     merges: [],
     augmentUpgrades: [],
   };
-  const name = (kind: string, id: unknown): string =>
-    String(sourceEntity(model, kind, id)?.name ?? id ?? "");
-  const number = (kind: string, id: unknown, key: string): number =>
-    Number(sourceEntity(model, kind, id)?.[key] ?? 0);
+  const name = (table: NamedEntityTable, id: unknown): string =>
+    String(sourceEntity(model, table, id)?.name ?? id ?? "");
   for (const use of projectItemUsages(model, itemId)) {
     const method = use.method;
     const detail = method?.detail;
@@ -82,13 +83,9 @@ export function itemUsagesFromModel(
         item_id: itemId,
         quest_id: id,
         quest_name: name("quests", id),
-        quest_level_required: number("quests", id, "level_required"),
-        quest_level_recommended: number("quests", id, "level_recommended"),
-        quest_veteran_level_recommended: number(
-          "quests",
-          id,
-          "veteran_level_recommended",
-        ),
+        quest_level_required: quest?.level_required ?? 0,
+        quest_level_recommended: quest?.level_recommended ?? 0,
+        quest_veteran_level_recommended: quest?.veteran_level_recommended ?? 0,
         purpose,
         amount,
         is_repeatable: Boolean(
@@ -102,7 +99,7 @@ export function itemUsagesFromModel(
         currency_item_id: itemId,
         purchasable_item_id: id,
         purchasable_item_name: name("items", id),
-        purchasable_quality: number("items", id, "quality"),
+        purchasable_quality: sourceEntity(model, "items", id)?.quality ?? 0,
         npc_id: String(detail.npc_id),
         npc_name: name("npcs", detail.npc_id),
         price: amount,
@@ -173,7 +170,8 @@ export function itemUsagesFromModel(
             item_id: itemId,
             result_item_id: output.item_id,
             result_item_name: name("items", output.item_id),
-            result_quality: number("items", output.item_id, "quality"),
+            result_quality:
+              sourceEntity(model, "items", output.item_id)?.quality ?? 0,
             all_components: method.costGroups
               .flatMap((group) => group.inputs)
               .filter((input) => input.resource_kind === "item")

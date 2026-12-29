@@ -189,7 +189,7 @@ export interface RecipeSource {
   recipe_type: "crafting" | "alchemy" | "scribing";
   result_amount: number;
   tier: number;
-  station_type: string | null;
+  station_type: "cooking" | null;
   variant_id?: string;
   materials?: Array<{ item_id: string; item_name: string; amount: number }>;
   required_quest?: {

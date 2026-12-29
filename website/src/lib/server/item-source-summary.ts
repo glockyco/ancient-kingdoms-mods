@@ -1,7 +1,11 @@
 import { getEntityImagePaths } from "./entity-image-paths.ts";
 import type Database from "better-sqlite3";
 import type { ItemSourceType } from "#lib/constants/source-types.ts";
-import type { AcquisitionModel, MethodView } from "#lib/acquisition/types.ts";
+import type {
+  AcquisitionModel,
+  MethodView,
+  NamedEntityTable,
+} from "#lib/acquisition/types.ts";
 import {
   projectItemSources,
   projectItemSeasons,
@@ -54,8 +58,8 @@ export function itemSourceSummariesFromModel(
           ? method.sourceLevelHint
           : null,
       });
-    const name = (kind: string, id: unknown) =>
-      String(sourceEntity(model, kind, id)?.name ?? id ?? "");
+    const name = (table: NamedEntityTable, id: unknown) =>
+      String(sourceEntity(model, table, id)?.name ?? id ?? "");
     for (const method of methods.values()) {
       const d = method.detail;
       switch (method.kind) {

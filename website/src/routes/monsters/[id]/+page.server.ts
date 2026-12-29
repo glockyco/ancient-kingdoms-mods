@@ -124,10 +124,10 @@ export const load: PageServerLoad = async ({
     monsterIds: [params.id],
   });
   const loot = projectMonsterLoot(acquisition, params.id);
-  const locationName = (domain: string, id: string | null | undefined) => {
-    const name = id ? acquisition.entities.get(domain)?.get(id)?.name : null;
-    return typeof name === "string" ? name : null;
-  };
+  const locationName = (
+    table: "zones" | "altars",
+    id: string | null | undefined,
+  ) => (id ? (acquisition.entities.get(table)?.get(id)?.name ?? null) : null);
   const lootMethods = loot.contexts.filter(
     (method) => method.ruleId !== "lootless",
   );

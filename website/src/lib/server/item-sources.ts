@@ -4,7 +4,8 @@ import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import type Database from "better-sqlite3";
 import type {
   AcquisitionModel,
-  DataRow,
+  EntityRow,
+  EntityTable,
   MethodView,
   ProbabilityResult,
 } from "#lib/acquisition/types.ts";
@@ -40,17 +41,29 @@ export async function loadItemSourceModel(
   return loadAcquisition(db, { kind: "items", itemIds });
 }
 
-export function sourceEntity(
+export function sourceEntity<Table extends EntityTable>(
   model: AcquisitionModel,
-  kind: string,
+  table: Table,
   id: unknown,
-): DataRow | undefined {
-  return model.entities.get(kind)?.get(String(id));
+): EntityRow<Table> | undefined {
+  return model.entities.get(table)?.get(String(id));
 }
-const num = (row: DataRow | undefined, key: string, fallback = 0): number =>
-  typeof row?.[key] === "number" ? (row[key] as number) : fallback;
-const str = (row: DataRow | undefined, key: string, fallback = ""): string =>
-  typeof row?.[key] === "string" ? (row[key] as string) : fallback;
+const num = <Row>(
+  row: Row | undefined,
+  key: keyof Row,
+  fallback = 0,
+): number => {
+  const value = row?.[key];
+  return typeof value === "number" ? value : fallback;
+};
+const str = <Row>(
+  row: Row | undefined,
+  key: keyof Row,
+  fallback = "",
+): string => {
+  const value = row?.[key];
+  return typeof value === "string" ? value : fallback;
+};
 const unique = <T>(rows: T[]): T[] => [
   ...new Map(rows.map((row) => [JSON.stringify(row), row])).values(),
 ];
@@ -500,9 +513,6 @@ export function itemSourcesFromModel(
         : detail.scribing_recipe_id
           ? "scribing"
           : "crafting";
-      const stations = method.providers.map((provider) =>
-        sourceEntity(model, provider.ref.kind, provider.ref.id),
-      );
       result.recipes.push({
         item_id: itemId,
         recipe_id: String(
@@ -536,12 +546,7 @@ export function itemSourcesFromModel(
               : str(sourceEntity(model, "items", input.item_id), "name"),
           amount: input.amount,
         })),
-        station_type:
-          detail.display_kind === "cooking"
-            ? "cooking"
-            : (stations
-                .map((station) => str(station, "station_type"))
-                .find(Boolean) ?? null),
+        station_type: detail.display_kind === "cooking" ? "cooking" : null,
       });
     } else if (method.kind === "gather") {
       const resource = sourceEntity(
