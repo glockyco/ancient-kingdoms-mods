@@ -1,6 +1,7 @@
 <script lang="ts">
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
+  import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import type { Topic } from "#lib/icons/topics.ts";
   import Check from "@lucide/svelte/icons/check";
@@ -290,7 +291,7 @@
       players in the region raise the goal, so some animals are only picked when
       fewer players are there.
     </p>
-    <div class="overflow-x-auto">
+    <ScrollRegion label="Events by Region">
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -354,7 +355,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   </MechanicsSection>
 
   <MechanicsSection id="rewards" class="space-y-4 text-muted-foreground">
@@ -405,7 +406,7 @@
 
   <MechanicsSection id="invasions" class="space-y-4 text-muted-foreground">
     <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invaders cycle through the configured attacker list, use the configured level range and health multiplier, and keep only their first skill. -->
-    <div class="overflow-x-auto">
+    <ScrollRegion label="City Invasions">
       <table class="w-full text-sm border-collapse">
         <thead>
           <tr class="border-b">
@@ -502,7 +503,7 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
     <!-- Source: server-scripts/RegionalInvasions.cs:Tick — waves contain up to eight attackers every 20 seconds, at most 24 live attackers, and no gold, item drops or faction changes. -->
     <!-- Source: server-scripts/RegionalInvasions.cs:AdjustCombatDamage,NotifyAttack,AllowsCombat — invaders deal ten times damage to city citizens, take a tenth from them with a minimum of one damage, and only attack participating players inside the city. -->
     <p>
