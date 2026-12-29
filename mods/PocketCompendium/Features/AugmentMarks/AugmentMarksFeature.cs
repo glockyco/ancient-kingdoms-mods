@@ -15,6 +15,12 @@ namespace PocketCompendium.Features.AugmentMarks;
 /// </summary>
 public sealed partial class AugmentMarksFeature : Feature
 {
+    // The skillbar is always on screen, unlike the windows, and its items rarely change.
+    private const float SkillbarSeconds = 0.2f;
+
+    private float _nextSkillbar;
+    private int _skillbarPage = -1;
+
     // Marks by the slot's icon, so each slot keeps one mark however often its window redraws.
     private readonly Dictionary<int, SlotMark> _marks = new();
 
@@ -113,6 +119,7 @@ public sealed partial class AugmentMarksFeature : Feature
 
     private void Clear()
     {
+        _nextSkillbar = 0f;
         foreach (var mark in _marks.Values) mark.Destroy();
         _marks.Clear();
     }
