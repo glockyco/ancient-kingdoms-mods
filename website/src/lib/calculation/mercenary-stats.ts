@@ -1,7 +1,7 @@
 import { statName } from "#lib/stats.ts";
 import type { Calculation } from "#lib/types/calculation.ts";
-import { f32, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
-import { CLASSES, RACES } from "#lib/utils/merc-stats.ts";
+import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { CLASSES, RACES, veteranMultiplier } from "#lib/utils/merc-stats.ts";
 import type { ClassResult, Curves } from "#lib/utils/merc-stats.ts";
 import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 
@@ -16,10 +16,9 @@ export function mercenaryStats(
   const cls = result.cls;
   const row = result.rows.find((entry) => entry.race === race)!;
   const bands = RACES[race];
-  const veteranBonus = multiplyF32(veteran, 0.0025);
-  const healthMultiplier = f32(bands.hp[0]) + veteranBonus;
+  const healthMultiplier = veteranMultiplier(bands.hp[0], veteran);
   const scaledHealth = iround(multiplyF32(result.hpCurve, healthMultiplier));
-  const manaMultiplier = f32(bands.mana[0]) + veteranBonus;
+  const manaMultiplier = veteranMultiplier(bands.mana[0], veteran);
   const scaledMana = iround(multiplyF32(result.manaCurve, manaMultiplier));
   const spellBonus = iround(multiplyF32(result.attrs.INT, 1.5));
   const combatCeiling = iround(multiplyF32(level, bands.bc));

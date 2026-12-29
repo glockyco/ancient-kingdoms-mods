@@ -35,6 +35,33 @@ describe("mercenary stat worked examples", () => {
       "215",
     ]);
   });
+  it("adds up at every level and number of veteran points", () => {
+    const value = (text: string) => Number(text.replace(/\u202F/g, ""));
+    const wrong: string[] = [];
+    for (let level = 10; level <= 50; level++)
+      for (let veteran = 0; veteran <= (level < 50 ? 60 : 200); veteran++)
+        for (const result of computeAll(level, veteran, curves))
+          for (const { race, eligible } of result.rows) {
+            if (!eligible) continue;
+            const { working } = mercenaryStats(
+              result,
+              level,
+              veteran,
+              curves,
+              race,
+            ).example!({});
+            for (const line of working) {
+              const sum = line.match(
+                /: ([\d\u202F]+) \+ (\d+) × (\d+) = ([\d\u202F]+)$/,
+              );
+              if (!sum) continue;
+              const [, base, factor, points, total] = sum.map(value);
+              if (base + factor * points !== total)
+                wrong.push(`${level}/${veteran} ${race}: ${line}`);
+            }
+          }
+    expect(wrong).toEqual([]);
+  });
   it("rounds Intelligence halves to even before adding veteran points", () => {
     const low = mercenaryStats(classAt("Wizard", 10, 0), 10, 0, curves, "Human")
       .example!({});
