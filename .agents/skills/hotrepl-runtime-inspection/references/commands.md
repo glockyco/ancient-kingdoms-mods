@@ -15,6 +15,7 @@ Read command implementations and XML documentation in `mods/HotReplCommands/Comm
 | `capture.zoneShots` | job | See `ZoneShotsArgs` in `mods/HotReplCommands/Dtos/ZoneShots.cs` |
 | `character.create` | job | `{"characterName": string, "class": string, "race": string, "replaceCharacterName": string?}` |
 | `ui.pointer` | job | `{"path": string?, "x": number?, "y": number?, "action": "hover" \| "click", "holdSeconds": number}` |
+| `pocketCompendium.status` | sync | `{}` |
 | `character.raiseLevel` | sync | `{"level":40}` |
 | `inventory.grant` | sync | `{"itemName":"Seal of Chaos","amount":1}` |
 | `chambers.enter` | job | `{}` |
@@ -31,6 +32,7 @@ Read command implementations and XML documentation in `mods/HotReplCommands/Comm
 
 - `world.enter` selects the lowest name in ordinal order when `character` is absent.
 - `ui.pointer` returns once a hover has had time to show and keeps the pointer there until `holdSeconds`, so take the screenshot right after it. A later call replaces the hold. Its `topElement` names what takes the pointer at the point.
+- `pocketCompendium.status` fails with `pocketCompendiumMissing` when Pocket Compendium is not loaded. Read it in a world with every feature switched on, because a hook is applied when its feature first starts and an anchor's `found` is null while its window isn't there.
 - `compendium.export` enters the world when needed before it exports.
 - `character.create` opens character selection when needed. On a full roster, it removes only the
   named `replaceCharacterName` from an earlier run, then returns `rosterSlotFreed`. Relaunch before

@@ -113,8 +113,7 @@ internal sealed class MinimapIcons
     private bool EnsureLayer()
     {
         if (_layer != null) return true;
-        var map = UIMap.singleton;
-        var image = map != null && map.panelMinimap != null ? map.panelMinimap.transform.Find("Minimap Circle/Minimap Image") : null;
+        var image = GameAnchors.MinimapImage.Find();
         if (image == null) return false;
 
         _image = image.GetComponent<RectTransform>();

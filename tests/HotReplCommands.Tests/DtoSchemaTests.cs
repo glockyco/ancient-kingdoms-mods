@@ -47,6 +47,7 @@ namespace HotReplCommands.Tests
             reg.Register(new SyncStub<EmptyArgs, GameQuitResult>("game.quit"));
             reg.Register(new JobStub<ZoneShotsArgs, ZoneShotsResult>("capture.zoneShots"));
             reg.Register(new JobStub<CreateCharacterArgs, CreateCharacterResult>("character.create"));
+            reg.Register(new SyncStub<EmptyArgs, PocketCompendiumStatusResult>("pocketCompendium.status"));
             return reg;
         }
 
@@ -54,7 +55,7 @@ namespace HotReplCommands.Tests
 
         [Fact]
         public void AllCommandsDescribed()
-            => Assert.Equal(7, BuildRegistry().Describe().Count);
+            => Assert.Equal(8, BuildRegistry().Describe().Count);
 
         [Fact]
         public void CreateCharacterArgs_RemovesNoCharacterUnlessNamed()
@@ -194,6 +195,25 @@ namespace HotReplCommands.Tests
         public void ZoneShotPosition_RejectsExplicitNull(string key)
             => Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<ZoneShotFocalPoint>(
                 "{\"zone_id\":\"temple_of_valaark\",\"" + key + "\":null}"));
+
+        [Fact]
+        public void PocketCompendiumStatus_KeepsAnUnknownAnchorApartFromAMissingOne()
+        {
+            // A smoke test must not read "the window isn't open" as "the game renamed the object".
+            var json = JObject.Parse(JsonConvert.SerializeObject(new PocketCompendiumStatusResult
+            {
+                Version = "1.8.3",
+                Tracker = new PocketCompendiumStatusResult.TrackerEntry(),
+                Anchors =
+                {
+                    new PocketCompendiumStatusResult.AnchorEntry { Name = "Minimap: Help", Found = false },
+                    new PocketCompendiumStatusResult.AnchorEntry { Name = "Quest Log: Title", Found = null },
+                },
+            }));
+
+            Assert.False(json["anchors"]![0]!["found"]!.Value<bool>());
+            Assert.Equal(JTokenType.Null, json["anchors"]![1]!["found"]!.Type);
+        }
 
         [Fact]
         public void GameQuitResult_QuittingIsRequired()

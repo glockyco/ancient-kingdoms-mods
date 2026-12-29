@@ -70,7 +70,7 @@ public static class Overlay
         InterfaceFactor = ReadInterfaceFactor();
         if (_gameScaler == null)
         {
-            var canvas = GameObject.Find("Canvas");
+            var canvas = GameAnchors.Canvas.Find();
             _gameScaler = canvas != null ? canvas.GetComponent<CanvasScaler>() : null;
         }
 

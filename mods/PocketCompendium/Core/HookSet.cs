@@ -25,6 +25,7 @@ internal sealed class HookSet
 
     public IReadOnlyCollection<Type> Applied => _applied;
 
+    /// <summary>The hooks that failed when they were last tried, required ones too.</summary>
     public IReadOnlyCollection<Type> Lost => _lost;
 
     /// <summary>Applies a hook its owner cannot work without, and throws when the game refuses it.</summary>

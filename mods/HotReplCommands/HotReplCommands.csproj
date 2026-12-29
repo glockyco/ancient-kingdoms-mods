@@ -29,6 +29,9 @@
     <!-- Sibling mods -->
     <ProjectReference Include="..\DataExporter\DataExporter.csproj" Private="false" />
     <ProjectReference Include="..\MapScreenshotter\MapScreenshotter.csproj" Private="false" />
+    <!-- Optional in the game, so only PocketCompendiumStatusCommand names its types. The alias keeps
+         them out of every other file, where they would also clash with DataExporter's. -->
+    <ProjectReference Include="..\PocketCompendium\PocketCompendium.csproj" Private="false" Aliases="PocketCompendiumMod" />
   </ItemGroup>
 
 </Project>

@@ -23,3 +23,4 @@ None.
 MelonLoader and [FieldDefaultValueHookFix](../FieldDefaultValueHookFix/README.md).
 The HotRepl host, installed by `build-tool deploy-host`.
 [DataExporter](../DataExporter/README.md) and [MapScreenshotter](../MapScreenshotter/README.md) in the game.
+[Pocket Compendium](../PocketCompendium/README.md) only for `pocketCompendium.status`.

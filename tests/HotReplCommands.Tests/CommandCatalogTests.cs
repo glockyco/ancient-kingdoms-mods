@@ -26,6 +26,7 @@ namespace HotReplCommands.Tests
                     "game.quit",
                     "game.useScratchDatabase",
                     "inventory.grant",
+                    "pocketCompendium.status",
                     "ui.pointer",
                     "world.enter",
                     "world.summary",
@@ -42,6 +43,7 @@ namespace HotReplCommands.Tests
         [InlineData("capture.zoneShots", 2, ControlCommandKind.Job, true)]
         [InlineData("character.create", 1, ControlCommandKind.Job, true)]
         [InlineData("ui.pointer", 1, ControlCommandKind.Job, true)]
+        [InlineData("pocketCompendium.status", 1, ControlCommandKind.Sync, false)]
         [InlineData("character.raiseLevel", 1, ControlCommandKind.Sync, true)]
         [InlineData("inventory.grant", 1, ControlCommandKind.Sync, true)]
         [InlineData("chambers.enter", 1, ControlCommandKind.Job, true)]

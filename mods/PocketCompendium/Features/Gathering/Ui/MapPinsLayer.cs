@@ -112,8 +112,7 @@ internal sealed class MapPinsLayer
 
     private void UpdatePlayer(UIMap map, Camera camera)
     {
-        var player = Player.localPlayer;
-        var mark = player != null ? player.transform.Find("MiniMapMark") : null;
+        var mark = GameAnchors.PlayerMark.Find();
         var renderer = mark != null ? mark.GetComponent<SpriteRenderer>() : null;
         if (renderer == null || renderer.sprite == null)
         {

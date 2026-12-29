@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AncientKingdomsMods.Shared;
 using MelonLoader;
 using PocketCompendium.Core;
@@ -35,6 +36,7 @@ namespace PocketCompendium;
 public sealed class PocketCompendiumMod : MelonMod
 {
     private readonly StopMessages _stopMessages = new();
+    private readonly List<FramePart> _parts = new();
     private NoticeCard _noticeCard;
     private FeatureRegistry _features;
     private SettingsWindow _settings;
@@ -146,8 +148,28 @@ public sealed class PocketCompendiumMod : MelonMod
     {
         var part = new FramePart(title, update, cleanUp, Log.Error);
         part.StoppedAfterError += NoteStop;
+        _parts.Add(part);
         return part;
     }
+
+    /// <summary>What works right now, for a check against a new game version. Call it on the game's thread.</summary>
+    public ModStatus Status() => new()
+    {
+        Version = Info.Version,
+        Features = _features.Features
+            .Select(feature => new FeatureStatus(feature.Id, feature.Title, feature.Switch.Value, feature.Running, feature.Failed)).ToList(),
+        FrameParts = _parts.Select(part => new PartStatus(part.Title, part.Failed)).ToList(),
+        HooksApplied = HookNames(Patching.Hooks.Applied),
+        HooksLost = HookNames(Patching.Hooks.Lost),
+        Tracker = new TrackerStatus(_tracker.Ready, _tracker.Failed, _tracker.Exact, _tracker.Version, _tracker.Session, _tracker.Monsters.Count),
+        ErrorCount = SessionRecord.ErrorCount,
+        Anchors = GameAnchors.All.Select(anchor => new AnchorStatus(anchor.Name, anchor.Found)).ToList(),
+    };
+
+    // Several hooks in Fights are nested, so a name keeps its owner, as in HostFeed.PopupPatch.
+    private static List<string> HookNames(IEnumerable<System.Type> hooks) => hooks
+        .Select(hook => hook.DeclaringType != null ? hook.DeclaringType.Name + "." + hook.Name : hook.Name)
+        .OrderBy(name => name, System.StringComparer.Ordinal).ToList();
 
     public override void OnUpdate()
     {
