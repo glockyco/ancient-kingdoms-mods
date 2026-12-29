@@ -67,9 +67,9 @@ internal sealed class SkillsWindow
         copy.name = WindowName;
         copy.SetActive(false);
 
-        foreach (var name in new[] { "Quests", "ActiveQuests", "CompletedQuests" })
+        foreach (var list in new[] { GameAnchors.QuestLogQuests, GameAnchors.QuestLogActive, GameAnchors.QuestLogCompleted })
         {
-            var child = copy.transform.Find(name);
+            var child = list.In(copy.transform);
             if (child == null) continue;
             child.gameObject.SetActive(false);
             Object.Destroy(child.gameObject);
@@ -85,13 +85,13 @@ internal sealed class SkillsWindow
         // inside the Journal, which carries it too. At its own scale of 1 it draws as the Journal does.
         _rect.localScale = Vector3.one;
 
-        _title = copy.transform.Find("Title/TitleText").GetComponent<TextMeshProUGUI>();
-        Pin(copy.transform.Find("Title"), new Vector2(0.5f, 1f), new Vector2(0f, -6f));
-        _subtitle = copy.transform.Find("NumberQuestsText").GetComponent<TextMeshProUGUI>();
+        _title = GameAnchors.QuestLogTitleText.In(copy.transform).GetComponent<TextMeshProUGUI>();
+        Pin(GameAnchors.QuestLogTitle.In(copy.transform), new Vector2(0.5f, 1f), new Vector2(0f, -6f));
+        _subtitle = GameAnchors.QuestLogCount.In(copy.transform).GetComponent<TextMeshProUGUI>();
         Pin(_subtitle.transform, new Vector2(0.5f, 1f), new Vector2(0f, -50f));
 
         // The Quest Log's close button calls the Quest Log, so it gets a click of its own.
-        var close = copy.transform.Find("ButtonClose");
+        var close = GameAnchors.QuestLogClose.In(copy.transform);
         Pin(close, new Vector2(1f, 1f), new Vector2(-30f, -30f));
         var button = close.GetComponent<Button>();
         button.onClick = new Button.ButtonClickedEvent();

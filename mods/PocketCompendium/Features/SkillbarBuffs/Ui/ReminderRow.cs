@@ -124,12 +124,12 @@ internal sealed class ReminderRow
         var holder = HudFactory.Rect("reminder", _host.Rect);
         var rect = HudFactory.TopLeft(holder.transform, Padding + _tiles.Count * Step, Padding, SlotSize, SlotSize);
         // Takes the pointer, so the world behind it doesn't.
-        Part(slot, "Background", rect).raycastTarget = true;
+        Part(slot, GameAnchors.SkillbarBackground, rect).raycastTarget = true;
         var icon = HudFactory.Icon("icon", rect, null);
         icon.enabled = true;
         const float inset = (SlotSize - IconSize) / 2f;
         HudFactory.Stretch(icon, new Vector2(inset, inset), new Vector2(-inset, -inset));
-        Part(slot, "Frame", rect);
+        Part(slot, GameAnchors.SkillbarFrame, rect);
         return new Tile
         {
             Rect = rect,
@@ -140,13 +140,13 @@ internal sealed class ReminderRow
     }
 
     // One of the images a skillbar button is made of. Without it the row falls back to a dark square.
-    private static Image Part(UISkillbarSlot slot, string name, Transform parent)
+    private static Image Part(UISkillbarSlot slot, GameAnchor anchor, Transform parent)
     {
-        var child = slot != null ? slot.transform.Find(name) : null;
+        var child = slot != null ? anchor.In(slot.transform) : null;
         var source = child != null ? child.GetComponent<Image>() : null;
         var part = source != null
-            ? HudFactory.Tinted(name, parent, source.sprite, source.color)
-            : HudFactory.Box(name, parent, name == "Frame" ? Color.clear : Theme.IconBg);
+            ? HudFactory.Tinted(anchor.Path, parent, source.sprite, source.color)
+            : HudFactory.Box(anchor.Path, parent, anchor == GameAnchors.SkillbarFrame ? Color.clear : Theme.IconBg);
         HudFactory.Stretch(part, Vector2.zero, Vector2.zero);
         return part;
     }

@@ -50,6 +50,8 @@
              Link="Dtos\CompendiumExportResult.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\GameQuitResult.cs"
              Link="Dtos\GameQuitResult.cs" />
+    <Compile Include="..\..\mods\HotReplCommands\Dtos\PocketCompendiumStatusResult.cs"
+             Link="Dtos\PocketCompendiumStatusResult.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\ZoneShots.cs"
              Link="Dtos\ZoneShots.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\CreateCharacterArgs.cs"

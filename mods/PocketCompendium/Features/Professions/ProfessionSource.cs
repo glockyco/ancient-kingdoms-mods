@@ -1,6 +1,7 @@
 using System;
 using Il2Cpp;
 using Il2CppTMPro;
+using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.Professions.Model;
 using UnityEngine;
 using UnityEngine.UI;
@@ -86,10 +87,10 @@ internal sealed class ProfessionSource
         {
             var slot = _slot(ui);
             if (slot == null) return false;
-            var name = slot.transform.Find("NameProfession");
+            var name = GameAnchors.ProfessionName.In(slot.transform);
             var text = name != null ? name.GetComponent<TextMeshProUGUI>() : null;
             if (text != null && !string.IsNullOrEmpty(text.text)) Name = text.text;
-            var icon = slot.transform.Find("0/icon");
+            var icon = GameAnchors.ProfessionIcon.In(slot.transform);
             var image = icon != null ? icon.GetComponent<Image>() : null;
             Icon = image != null ? image.sprite : null;
             return Icon != null;

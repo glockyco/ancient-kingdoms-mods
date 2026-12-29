@@ -34,6 +34,7 @@ namespace HotReplCommands
             new Entry("capture.zoneShots",    2, ControlCommandKind.Job, true),
             new Entry("character.create",     1, ControlCommandKind.Job, true),
             new Entry("ui.pointer",           1, ControlCommandKind.Job, true),
+            new Entry("pocketCompendium.status", 1, ControlCommandKind.Sync, false),
             new Entry("character.raiseLevel", 1, ControlCommandKind.Sync, true),
             new Entry("inventory.grant",      1, ControlCommandKind.Sync, true),
             new Entry("chambers.enter",       1, ControlCommandKind.Job, true),

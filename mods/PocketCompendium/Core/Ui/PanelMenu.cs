@@ -133,12 +133,9 @@ public static class PanelMenu
     private static bool EnsureButton()
     {
         if (_button != null) return true;
-        var map = UIMap.singleton;
-        if (map == null || map.panelMinimap == null) return false;
-        var minimap = map.panelMinimap.transform;
-        var help = minimap.Find("Help");
-        var players = minimap.Find("IconPlayersOnline");
-        var circle = minimap.Find("Minimap Circle");
+        var help = GameAnchors.Help.Find();
+        var players = GameAnchors.PlayersOnline.Find();
+        var circle = GameAnchors.MinimapCircle.Find();
         if (help == null || players == null || circle == null) return false;
 
         _button = UnityEngine.Object.Instantiate(help.gameObject, help.parent);
@@ -154,7 +151,7 @@ public static class PanelMenu
         var position = players.position;
         _buttonRect.position = new Vector3(2f * circle.position.x - position.x, position.y, position.z);
 
-        var iconTransform = _button.transform.Find("HelpIcon");
+        var iconTransform = GameAnchors.HelpIcon.In(_button.transform);
         _icon = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
         if (_icon == null)
         {
