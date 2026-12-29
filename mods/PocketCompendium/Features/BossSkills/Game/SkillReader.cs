@@ -77,24 +77,52 @@ public static class SkillReader
             : GateReading.FromObservation(specialCastEnd, cycle, longerReach);
     }
 
-    // Source: server-scripts/Monster.cs:UpdateServer_MOVING. With the target beyond the reach of the
-    // skill the monster would use, a ready skill with a longer reach may start at once.
+    // Source: server-scripts/Monster.cs:UpdateServer_MOVING. With the target visible but beyond the
+    // reach of the skill the monster would use, a ready skill with a longer reach may start at once.
     private static bool LongerReachReady(Monster monster, MonsterSkills skills)
     {
         var target = monster.Networktarget;
         if (target == null || skills.skills.Count <= 1) return false;
         int current = skills.currentSkill >= 0 && skills.currentSkill < skills.skills.Count ? skills.currentSkill : 0;
         Skill check = skills.skills[current];
-        if (skills.CastCheckDistance(check) && monster.isTargetVisible(target)) return false;
+        if (Reaches(monster, target, check) || !monster.isTargetVisible(target)) return false;
 
         for (int index = 1; index < skills.skills.Count; index++)
         {
             Skill skill = skills.skills[index];
-            if (skill.castRange > check.castRange && skills.CastCheckSelf(skill) && skills.CastCheckTarget(skill) && skills.CastCheckDistance(skill))
+            if (skill.castRange > check.castRange && skills.CastCheckSelf(skill) && Reaches(monster, target, skill))
                 return true;
         }
 
         return false;
+    }
+
+    // Source: server-scripts/TargetDamageSkill.cs:CheckDistance. The answer of the game's CheckTarget
+    // and CheckDistance for a monster. Those also correct the caster's target, which on a host would
+    // let this panel change whom a monster fights, so they are never called here.
+    private static bool Reaches(Monster monster, Entity target, Skill skill)
+    {
+        var data = skill.data;
+        float range = skill.castRange;
+        if (data.TryCast<TargetDamageSkill>() != null)
+        {
+            if (monster.speed <= -5f) range *= 1.2f;
+        }
+        else if (data.TryCast<TargetBuffSkill>() is { } buff)
+        {
+            if (!buff.canBuffEnemies) return buff.canBuffSelf;
+        }
+        else if (data.TryCast<TargetHealSkill>() is { } heal)
+        {
+            return heal.canHealSelf;
+        }
+        else if (data.TryCast<TargetDebuffSkill>() == null && data.TryCast<TargetProjectileSkill>() == null)
+        {
+            // Skills around or in front of the monster start at any distance.
+            return true;
+        }
+
+        return monster.CanAttack(target) && Il2Cpp.Utils.ClosestDistance(monster.collider, target.collider) <= range;
     }
 
     private static bool IsNonCastable(ScriptableSkill data)

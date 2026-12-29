@@ -6981,6 +6981,10 @@
       "sha256": "82192ea28acdc57fd684829586a253335082bfa580dc5799b6ed560eee7523df",
       "span": 206
     },
+    "TargetDamageSkill.cs:CheckDistance": {
+      "sha256": "86e278589bc1cda76c46fbc1c69d6db841ea85f22f3310ee960c1442857fcc75",
+      "span": 39
+    },
     "TargetDebuffSkill.cs:114-164": {
       "sha256": "6aadf26f047ea235fbea091bb759d8f3daac2c38b6e7e70f16af278c33846a03",
       "span": 51
