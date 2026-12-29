@@ -281,7 +281,6 @@
     "EnviromentSystem.cs:OnStartServer": "34e941fccd66a5057edec9eb87f1210bd6a9d7e81826c0f995c6e4dd2b9cdce2",
     "EpicGatherQuest.cs:MeetsAdditionalRequirements": "4016654f42abe28d56a1f1259453cb7f61d564db6eb258d3987288d93902a0ff",
     "EpicProfessionRequirement.cs:GetLevel": "6218fdafa6de87b97d5b420f0aaddd104351018a6db437726079b10ed34c551d",
-    "EpicWeaponQuest.cs:TryGetReward": "d7cf7291ecb222d6b42b15d87d7a7ebfef53cd427a6a3b06a13a5d1b232f5502",
     "EquipItemQuest.cs:IsFulfilled": "5224ff8fd741a36f4062b067d2a02f429e40350c86083ac17ca10a20feea5cbe",
     "Equipment.cs:GetArmorSetResistanceBonus": "d3983688dc40661aeb703047c93c23c037c50234edb4a73df7b6d05b38364d65",
     "Equipment.cs:GetConstitutionBonus": "63cfdd9e073f7edbaccf9dd579d6505306fcec2802fa2f9273073fa4d09270da",
