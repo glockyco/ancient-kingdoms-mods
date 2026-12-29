@@ -151,10 +151,19 @@ public sealed class UpdateCommand : AsyncCommand<UpdateCommand.Settings>
 
             try
             {
-                // The exit status only reports that the client accepted the URL. The manifest,
-                // read below, is what says whether the installation changed.
-                await _runner.RunAsync(
+                // The exit status only reports whether the launcher handed over the URL, such as 1
+                // for a bottle it cannot find. The manifest, read below, is what says whether the
+                // installation changed.
+                var request = await _runner.RunAsync(
                     SteamBottle.ValidateRequest(launcherPath, bottleName, appId), cancellationToken);
+                if (request.ExitCode != 0)
+                {
+                    var reason = request.StandardError.Trim();
+                    Console.Error.WriteLine(
+                        $"Error: the launcher could not hand the request to Steam, exit code {request.ExitCode}. {reason}".TrimEnd());
+                    _resultStore.SetErrorDetails(new { program = launcherPath, exitCode = request.ExitCode, message = reason });
+                    return ExitCodes.CommandFailed;
+                }
             }
             catch (Exception ex)
             {

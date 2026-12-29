@@ -65,6 +65,22 @@ public class UpdateCommandTests
     }
 
     [Fact]
+    public async Task FailsAtOnceWhenTheLauncherCannotHandOverTheRequest()
+    {
+        using var bottle = new FakeBottle(buildId: "24878482");
+        var runner = bottle.Runner();
+        runner.ValidateExitCode = 1;
+
+        // Without the check, the command waits for Steam for the whole completion time.
+        var result = await bottle
+            .Command(runner, completionTimeout: TimeSpan.FromMinutes(10))
+            .RunAsync(new UpdateCommand.Settings(), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ExitCodes.CommandFailed, result);
+    }
+
+    [Fact]
     public async Task ReportsTheNewBuildWhenSteamUpdatedTheInstallation()
     {
         using var bottle = new FakeBottle(buildId: "24771490");
@@ -324,6 +340,7 @@ public class UpdateCommandTests
         public FakeBottle? Bottle { get; set; }
         public Action? OnClientStart { get; set; }
         public Action? OnValidate { get; set; }
+        public int ValidateExitCode { get; set; }
         public List<ProcessRequest> Calls { get; } = new();
 
         public async Task<ProcessResult> RunAsync(ProcessRequest request, CancellationToken cancellationToken)
@@ -333,7 +350,7 @@ public class UpdateCommandTests
             if (request.Arguments.Any(a => a.StartsWith("steam://", StringComparison.Ordinal)))
             {
                 OnValidate?.Invoke();
-                return new ProcessResult(0, "", "", TimeSpan.Zero);
+                return new ProcessResult(ValidateExitCode, "", "", TimeSpan.Zero);
             }
 
             Bottle?.AppendLogon();
