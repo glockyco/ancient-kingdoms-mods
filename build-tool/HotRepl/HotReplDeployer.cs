@@ -19,20 +19,10 @@ internal static class HotReplDeployer
         ".json",
     };
 
+    // What HotRepl brings along besides its own HotRepl.* files.
     private static readonly HashSet<string> ManagedDependencyFiles = new(StringComparer.OrdinalIgnoreCase)
     {
         "Fleck.dll",
-        "HotRepl.Core.dll",
-        "HotRepl.Core.pdb",
-        "HotRepl.Evaluator.Roslyn.dll",
-        "HotRepl.Evaluator.Roslyn.pdb",
-        "HotRepl.Helpers.Il2Cpp.dll",
-        "HotRepl.Helpers.Il2Cpp.pdb",
-        "HotRepl.Helpers.Unity.dll",
-        "HotRepl.Helpers.Unity.pdb",
-        "HotRepl.Host.MelonLoader.deps.json",
-        "HotRepl.Host.MelonLoader.dll",
-        "HotRepl.Host.MelonLoader.pdb",
         "Microsoft.CodeAnalysis.CSharp.dll",
         "Microsoft.CodeAnalysis.CSharp.Scripting.dll",
         "Microsoft.CodeAnalysis.dll",
@@ -164,13 +154,12 @@ internal static class HotReplDeployer
     private static IReadOnlyList<string> DeleteStaleManagedFiles(string modsPath, HashSet<string> currentOutputFiles)
     {
         var deletedFiles = new List<string>();
-        foreach (var fileName in ManagedDependencyFiles)
+        foreach (var targetFile in Directory.GetFiles(modsPath))
         {
-            if (currentOutputFiles.Contains(fileName))
-                continue;
-
-            var targetFile = Path.Combine(modsPath, fileName);
-            if (!File.Exists(targetFile))
+            var fileName = Path.GetFileName(targetFile);
+            bool managed = fileName.StartsWith("HotRepl.", StringComparison.OrdinalIgnoreCase)
+                || ManagedDependencyFiles.Contains(fileName);
+            if (!managed || currentOutputFiles.Contains(fileName))
                 continue;
 
             File.Delete(targetFile);

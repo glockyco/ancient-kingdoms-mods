@@ -49,12 +49,16 @@ public class HotReplDeployerTests
         File.WriteAllText(Path.Combine(output, "Microsoft.CodeAnalysis.dll"), "roslyn");
         File.WriteAllText(Path.Combine(mods, "System.Collections.Immutable.dll"), "stale");
         File.WriteAllText(Path.Combine(mods, "System.Reflection.Metadata.dll"), "stale");
+        File.WriteAllText(Path.Combine(mods, "HotRepl.Protocol.dll"), "stale");
+        File.WriteAllText(Path.Combine(mods, "HotReplCommands.dll"), "unrelated");
         File.WriteAllText(Path.Combine(mods, "MapEnhancer.dll"), "unrelated");
 
         HotReplDeployer.Deploy(output, mods);
 
         Assert.False(File.Exists(Path.Combine(mods, "System.Collections.Immutable.dll")));
         Assert.False(File.Exists(Path.Combine(mods, "System.Reflection.Metadata.dll")));
+        Assert.False(File.Exists(Path.Combine(mods, "HotRepl.Protocol.dll")));
+        Assert.True(File.Exists(Path.Combine(mods, "HotReplCommands.dll")));
         Assert.True(File.Exists(Path.Combine(mods, "MapEnhancer.dll")));
     }
 
