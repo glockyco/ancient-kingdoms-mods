@@ -151,7 +151,7 @@
         ? "text-stat-atk"
         : "text-stat-mana",
   );
-  // Source: server-scripts/Player.cs:UpdateMercStatsByLevel,13542-13558 — the veteran percentage multiplies the class's current base-resource curve before the pool is rounded.
+  // Source: server-scripts/Player.cs:UpdateMercStatsByLevel,UserCode_CmdReloadMercenary__Int32__String__Boolean__String__String__String__String__String__Single__Single__Int32__MercenaryLoadouts__String__Int32__String__Int32__String__Int32__String__Int32__Boolean__Boolean__Boolean__Boolean__Boolean__Boolean — the veteran percentage multiplies the class's current base-resource curve before the pool is rounded.
   const veteranPools = $derived.by(() => {
     const curve = pet.profile.curves[classDef.type];
     const bonus = multiplyF32(veteran, VET_MULT_PER_POINT);
@@ -358,7 +358,7 @@
     boxed
   >
     <div class="space-y-4">
-      <!-- Source: server-scripts/Player.cs:13528-13558, Constitution.cs:13-15 — Health and Mana come from the class curve, the hire roll, veteran points, and attributes. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdReloadMercenary__Int32__String__Boolean__String__String__String__String__String__Single__Single__Int32__MercenaryLoadouts__String__Int32__String__Int32__String__Int32__String__Int32__Boolean__Boolean__Boolean__Boolean__Boolean__Boolean, Constitution.cs:GetHealthBonus — Health and Mana come from the class curve, the hire roll, veteran points, and attributes. -->
       <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
         {#if stats.health}{@render stat(
             "Maximum Hit Points",
@@ -493,7 +493,7 @@
           </p>
         </PageSection>
         <PageSection level={3} title="Veteran Resource Bonuses">
-          <!-- Source: server-scripts/Player.cs:13236-13252,13542-13558; Health.cs:max; Mana.cs:max; Energy.cs:max; BardMercenarySkills.cs:MaximumCombatSongs — veteran points raise maximum Health and usable Mana but not maximum Rage or the Bard song limit. -->
+          <!-- Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean,UserCode_CmdReloadMercenary__Int32__String__Boolean__String__String__String__String__String__Single__Single__Int32__MercenaryLoadouts__String__Int32__String__Int32__String__Int32__String__Int32__Boolean__Boolean__Boolean__Boolean__Boolean__Boolean; Health.cs:max; Mana.cs:max; Energy.cs:max; BardMercenarySkills.cs:MaximumCombatSongs — veteran points raise maximum Health and usable Mana but not maximum Rage or the Bard song limit. -->
           <div class="space-y-1 text-sm">
             <p>
               Your {veteran} total veteran points add about
@@ -883,7 +883,7 @@
         </a>
       {/snippet}
       {#snippet description()}
-        <!-- Source: server-scripts/Npc.cs:1935-1946 — recruiters serve players from level 10. -->
+        <!-- Source: server-scripts/Npc.cs:InteractNpc — recruiters serve players from level 10. -->
         Hire this class at any recruiter from level 10.
       {/snippet}
       <RecruiterTable

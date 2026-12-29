@@ -70,7 +70,7 @@ public class MonsterExporter : BaseExporter
             var visualSource = SelectEntityVisualSource(
                 artworkSource.gameObject,
                 sceneVisualSource?.gameObject);
-            // Source: server-scripts/SpectralGoblet.cs:66-74 — the goblet has a dedicated cup renderer alongside its spell effects.
+            // Source: server-scripts/SpectralGoblet.cs:OnStartClient — the goblet has a dedicated cup renderer alongside its spell effects.
             var goblet = visualSource != null ? visualSource.GetComponent<Il2Cpp.SpectralGoblet>() : null;
             if (goblet != null)
             {

@@ -119,7 +119,7 @@ namespace HotReplCommands.Commands
             player.NetworkidZone = keeper.idZone;
             yield return null;
             token.ThrowIfCancellationRequested();
-            // Source: server-scripts/Npc.cs:1761-1773 — the keeper's confirmation invokes this entry command.
+            // Source: server-scripts/Npc.cs:InteractNpc — the keeper's confirmation invokes this entry command.
             player.CmdEnterMadMageTower(keeper);
             var deadline = Time.realtimeSinceStartup + 40;
             while (Time.realtimeSinceStartup < deadline)

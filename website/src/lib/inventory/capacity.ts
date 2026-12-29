@@ -1,4 +1,4 @@
-// Source: server-scripts/UIBank.cs:47,294-307; PlayerBank.cs:13 — ten tabs of 30 slots, with prices based on the number already open.
+// Source: server-scripts/UIBank.cs:SlotsPerTab,GetPriceNewTab; PlayerBank.cs:size — ten tabs of 30 slots, with prices based on the number already open.
 export const bankTabSize = 30;
 const costs = [0, 200, 1000, 2000, 5000, 10000, 15000, 20000, 50000, 100000];
 export const bankTabs = costs.map((cost, index) => ({
@@ -8,7 +8,7 @@ export const bankTabs = costs.map((cost, index) => ({
   totalCost: costs.slice(0, index + 1).reduce((a, b) => a + b, 0),
 }));
 
-// Source: server-scripts/PlayerInventory.cs:72,746-772,1177-1191 — slots 124–132 hold bags, unique names cannot repeat and extra capacity is clamped to 121.
+// Source: server-scripts/PlayerInventory.cs:size,GetTotalBackpackCapacityUnlocked,IsHeaderIndex,IsUniqueBackpackAlreadyEquipped — slots 124–132 hold bags, unique names cannot repeat and extra capacity is clamped to 121.
 export const baseSlots = 24;
 export const bagSlots = 9;
 type Bag = {

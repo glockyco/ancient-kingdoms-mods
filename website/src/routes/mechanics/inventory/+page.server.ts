@@ -77,7 +77,7 @@ export interface InventoryMechanicsPageData {
 function getBackpackRows(db: Database.Database): BackpackRow[] {
   // Source: mods/DataExporter/Exporters/ItemExporter.cs:DetermineItemType — BackpackItem assets export as item_type='backpack'
   // Source: mods/DataExporter/Exporters/ItemExporter.cs:PopulateBackpackFields — backpack_slots and backpack_is_unique export from BackpackItem fields
-  // Source: server-scripts/BackpackItem.cs:7-9 — BackpackItem.isUnique and numSlots define backpack uniqueness and storage grant
+  // Source: server-scripts/BackpackItem.cs:isUnique,numSlots — BackpackItem.isUnique and numSlots define backpack uniqueness and storage grant
   return db
     .prepare(
       `

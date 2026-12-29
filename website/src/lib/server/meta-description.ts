@@ -414,12 +414,12 @@ function buffPhrase(
 }
 
 function potionDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/PotionItem.cs:24-39,166-168 — non-bandage buff
+  // Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance,Use — non-bandage buff
   // levels can use Elixir Endurance; bandages return their base buff level.
   // Source: server-scripts/Pet.cs:TryUseUtilityPotion — mercenary utility potions
   // resolve that level from the owner's veteran rank.
   const isBandage = item.cooldown_category === "Bandages";
-  // Source: server-scripts/PotionItem.cs:8-17,62-147 — health, mana, energy,
+  // Source: server-scripts/PotionItem.cs:usageHealth,usageMana,usageEnergy,usageExperience,usagePetHealth,Use — health, mana, energy,
   // pet-health, and experience usage values are applied on use.
   const restored: string[] = [];
   if (item.usage_health > 0)
@@ -452,7 +452,7 @@ function potionDescription(item: Item, ctx: ItemMetaContext): string {
     : item.usage_experience > 0
       ? "Scroll"
       : "Potion";
-  // Source: server-scripts/PotionItem.cs:161-165 — dungeon-disabled buffs
+  // Source: server-scripts/PotionItem.cs:Use — dungeon-disabled buffs
   // reject use before the buff is applied.
   const dungeon =
     !item.potion_buff_allow_dungeon && item.potion_buff_name
@@ -464,7 +464,7 @@ function potionDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function foodDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/FoodItem.cs:36 — applies buffEffect at fixed buffLevel
+  // Source: server-scripts/FoodItem.cs:Use — applies buffEffect at fixed buffLevel
   const kind = item.food_type === "Drink" ? "Drink" : "Food";
   const buff = item.food_buff_name
     ? ctx.buffEffect
@@ -479,7 +479,7 @@ function foodDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function scrollDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/ScrollItem.cs:11,77-79 — isRepairKit branches the scroll behaviour
+  // Source: server-scripts/ScrollItem.cs:isRepairKit,UseAfterCast — isRepairKit branches the scroll behaviour
   if (item.is_repair_kit) {
     const tier = quality(item);
     return `Repairs all equipped ${tier} or lower gear.`;
@@ -492,14 +492,14 @@ function scrollDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function relicDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/RelicItem.cs:12-13,39-46 — ornamentation tokens
+  // Source: server-scripts/RelicItem.cs:isOrnamentationToken,Use — ornamentation tokens
   // save armor appearance instead of activating a buff.
   const isOrnament = item.is_ornamentation_token;
   if (isOrnament) {
     return `Saves an armor piece's appearance to your wardrobe collection.`;
   }
   const buffName = item.relic_buff_name ?? "a buff";
-  // Source: server-scripts/RelicItem.cs:54-58 — relic buffs apply at
+  // Source: server-scripts/RelicItem.cs:Use — relic buffs apply at
   // buffEffect.maxLevel, not at the relic's own buff_level. We surface base
   // duration only; ctx.buffDurationSeconds is null when no timer is known.
   const dur =
@@ -507,7 +507,7 @@ function relicDescription(item: Item, ctx: ItemMetaContext): string {
       ? ` for ${formatDuration(ctx.buffDurationSeconds)}`
       : "";
   const buff = ` Triggers ${buffName}${dur}.`;
-  // Source: server-scripts/RelicItem.cs:20-37 — finite-charge cleanse relics
+  // Source: server-scripts/RelicItem.cs:CanUse — finite-charge cleanse relics
   // require an active matching cleanseable debuff; CanUse rejects the use
   // before Use can decrement a charge. Infinite-charge relics skip this gate.
   const cleanseGate = ctx.relicIsCleanse
@@ -522,7 +522,7 @@ function relicDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function bookDescription(item: Item): string {
-  // Source: server-scripts/BookItem.cs:32-36; Player.cs:6150-6185 — one-time read,
+  // Source: server-scripts/BookItem.cs:Use; Player.cs:GetAttributesWithoutAssignedPoints — one-time read,
   // permanent attribute increase, then consumed.
   const gains: string[] = [];
   if (item.book_strength_gain > 0)
@@ -553,12 +553,12 @@ function bookDescription(item: Item): string {
 }
 
 function mountDescription(item: Item): string {
-  // Source: server-scripts/MountItem.cs:8 and Player.cs:173-181,725-729.
+  // Source: server-scripts/MountItem.cs:speedMount and Player.cs:isActiveMount,nameMount,mountSpeed,speed.
   return `Mount with a speed of ${formatNumber(item.mount_speed, { decimals: 2 })}.${levelGate(item.level_required)} Cannot be mounted in dungeons or in combat.`;
 }
 
 function backpackDescription(item: Item): string {
-  // Source: server-scripts/BackpackItem.cs:7,9, server-scripts/PlayerInventory.cs:746-757,1177-1191 (IsUniqueBackpackAlreadyEquipped)
+  // Source: server-scripts/BackpackItem.cs:isUnique,numSlots, server-scripts/PlayerInventory.cs:GetTotalBackpackCapacityUnlocked,IsUniqueBackpackAlreadyEquipped
   // — numSlots adds inventory capacity, and isUnique restricts duplicate equipped backpacks by nameItem.
   const slots = item.backpack_slots > 0 ? item.backpack_slots : 0;
   const slotPhrase =
@@ -572,7 +572,7 @@ function backpackDescription(item: Item): string {
 }
 
 function packDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/PackItem.cs:6-8,15 — redeems for finalAmountReceived × finalItemReceived
+  // Source: server-scripts/PackItem.cs:finalItemReceived,finalAmountReceived,Use — redeems for finalAmountReceived × finalItemReceived
   const contents = ctx.packContents ?? [];
   if (contents.length > 0) {
     const c = contents[0];
@@ -584,7 +584,7 @@ function packDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function travelDescription(item: Item): string {
-  // Source: server-scripts/TravelItem.cs:25-29 — nameDestination=="Bind Point" routes to player bind
+  // Source: server-scripts/TravelItem.cs:Use — nameDestination=="Bind Point" routes to player bind
   if (item.travel_destination_name === "Bind Point") {
     return `Teleports you to your bind point. Cannot be used inside the Temple of Valaark.`;
   }
@@ -593,7 +593,7 @@ function travelDescription(item: Item): string {
 }
 
 function treasureMapDescription(ctx: ItemMetaContext): string {
-  // Source: server-scripts/TreasureLocation.cs:119-131,160-163 grants rewardItem.
+  // Source: server-scripts/TreasureLocation.cs:DigTreasure grants rewardItem.
   const location = ctx.treasureLocation;
   const where = location ? ` in ${location.zone_name}` : "";
   const reward = location?.reward_name;
@@ -601,7 +601,7 @@ function treasureMapDescription(ctx: ItemMetaContext): string {
 }
 
 function chestContainerDescription(item: Item): string {
-  // Source: server-scripts/ChestItem.cs:24-32,61-66. Duplicate groups can be awarded only once per opening.
+  // Source: server-scripts/ChestItem.cs:Use. Duplicate groups can be awarded only once per opening.
   const rewards = JSON.parse(item.chest_rewards || "[]") as Array<{
     probability: number;
     duplicate_group?: number;
@@ -627,7 +627,7 @@ function chestContainerDescription(item: Item): string {
 }
 
 function randomDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/RandomItem.cs:6 — yields one of items[] at random
+  // Source: server-scripts/RandomItem.cs:items — yields one of items[] at random
   const n = ctx.randomOutcomes?.length ?? 0;
   if (n > 0) {
     return `Yields one of ${formatNumber(n)} possible items at random.`;
@@ -636,7 +636,7 @@ function randomDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function augmentDescription(item: Item): string {
-  // Source: server-scripts/AugmentItem.cs:nameArmorSet; Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient; UINpcTrading.cs:393-399 — set augments grant set bonuses,
+  // Source: server-scripts/AugmentItem.cs:nameArmorSet; Player.cs:UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient; UINpcTrading.cs:Update — set augments grant set bonuses,
   // socketable augments are consumed at a crafting station, and Augmenter NPCs remove them for 5,000g, 10,000g, 15,000g or 20,000g by quality.
   const q = quality(item);
   if (item.augment_armor_set_name) {
@@ -655,7 +655,7 @@ function augmentDescription(item: Item): string {
       : "";
     return `Bonuses for ${item.augment_armor_set_name}${classRestrictionPhrase(item.class_required)}.${attributePhrase}${skillPhrase}`;
   }
-  // Source: server-scripts/UICraftingStation.cs:349; server-scripts/Utils.cs:defensiveEquipment — defensive augments fit armor and shields, offensive ones every other equipment category.
+  // Source: server-scripts/UICraftingStation.cs:CraftItemRun; server-scripts/Utils.cs:defensiveEquipment — defensive augments fit armor and shields, offensive ones every other equipment category.
   const fits = item.augment_is_defensive
     ? "armor or a shield"
     : "a weapon or other non-armor equipment";
@@ -678,7 +678,7 @@ function fragmentDescription(item: Item): string {
 }
 
 function recipeItemDescription(item: Item): string {
-  // Source: server-scripts/RecipeItem.cs:11-22 — teaches potionLearned (any craftable),
+  // Source: server-scripts/RecipeItem.cs:CanUse,Use — teaches potionLearned (any craftable),
   // refused if already known.
   const taught = item.recipe_potion_learned_name;
   if (taught) {
@@ -688,7 +688,7 @@ function recipeItemDescription(item: Item): string {
 }
 
 function mergeDescription(item: Item, ctx: ItemMetaContext): string {
-  // Source: server-scripts/uMMORPG.Scripts.ScriptableItems/MergeItem.cs:15-48 —
+  // Source: server-scripts/uMMORPG.Scripts.ScriptableItems/MergeItem.cs:Use —
   // checks inventory for itemsNeeded, consumes them and the merge token, grants resultItem.
   const result = ctx.mergeResultName ?? null;
   if (result) {
@@ -698,7 +698,7 @@ function mergeDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function structureDescription(item: Item): string {
-  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15623-15627,14550-14565
+  // Source: server-scripts/HousingManager.cs:sellPricesHouses, server-scripts/Player.cs:UserCode_CmdBuyHouse__String__Int64,UserCode_CmdDeclineGuildInvite__String
   // — players buy a named house, then place CustomStructureItems inside it.
   const price =
     item.structure_price > 0
@@ -731,12 +731,12 @@ function chestKeyDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function keyDescription(ctx: ItemMetaContext): string {
-  // Source: server-scripts/Portal.cs:70 and InteractablePortal.cs:101 —
+  // Source: server-scripts/Portal.cs:OnTriggerEnter2D and InteractablePortal.cs:OnClick —
   // portals gated by a key check `player.keys` (or any party member's
-  // keyring) for the matching name. Source: server-scripts/ScriptableItem.cs:47
+  // keyring) for the matching name. Source: server-scripts/ScriptableItem.cs:isKey
   // — items flagged `isKey` belong in the keyring.
-  // Source: server-scripts/PlayerLooting.cs:187-192; ChestItem.cs:51-54; GatherItem.cs:583-586 — these loot paths route keys to the keyring instead of taking an inventory slot.
-  // Source: server-scripts/GatherInventoryQuest.cs:21,47 — the keyring also
+  // Source: server-scripts/PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean; ChestItem.cs:Use; GatherItem.cs:OnInteractServer — these loot paths route keys to the keyring instead of taking an inventory slot.
+  // Source: server-scripts/GatherInventoryQuest.cs:IsFulfilled — the keyring also
   // counts as inventory for gather-inventory quest gates that name a key.
   const portals = ctx.usages?.portals ?? [];
   if (portals.length === 0) {
@@ -1435,7 +1435,7 @@ export function chestDescription(chest: ChestDescriptionInput): string {
     ? ` Opened with ${chest.key_required_name} or Lockpicking.`
     : "";
 
-  // Source: server-scripts/GatherItem.cs:485 uses integer Random.Range.
+  // Source: server-scripts/GatherItem.cs:OnInteractServer uses integer Random.Range.
   const goldMax =
     chest.gold_max > chest.gold_min ? chest.gold_max - 1 : chest.gold_min;
   const rewards: string[] = [];
@@ -1743,8 +1743,8 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   // Source: server-scripts/NecromancerDeathBloomSkill.cs:CorrectedTarget — another living Player or non-familiar Pet only.
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet — owned living combat pet, not a familiar or mercenary.
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — toggles the form buff.
-  // Source: server-scripts/PlayerSkills.cs:1776-1786 — using a toggle stance again ends it.
-  // Source: server-scripts/SummonSkill.cs:56 — Necromancer non-familiar summons can replace an active pet when MatchesPet is false.
+  // Source: server-scripts/PlayerSkills.cs:TryUse — using a toggle stance again ends it.
+  // Source: server-scripts/SummonSkill.cs:Apply — Necromancer non-familiar summons can replace an active pet when MatchesPet is false.
   const typeLabel = skill.is_necromancer_death_bloom
     ? "Hit Points-sacrificing heal for another player or non-familiar pet"
     : skill.is_necromancer_reaper_form
@@ -1773,7 +1773,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   //   regular character level, available veteran points, and spent points.
   // Source: server-scripts/PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32 — subtracts upgradeRequiredSkillPoints
   //   available veteran points before increasing the skill level.
-  // Source: server-scripts/Player.cs:GetNumberSpentVeteranSkillPoints and ScriptableSkill.cs:471-473
+  // Source: server-scripts/Player.cs:GetNumberSpentVeteranSkillPoints and ScriptableSkill.cs:ToolTip
   //   — requiredSpentPoints means already-spent veteran points, not veteran
   //   level.
   // Veteran-tree skills with no player classes are mercenary-side veteran
@@ -1826,7 +1826,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
 // Pets
 // =============================================================================
 //
-// Source: server-scripts/SummonSkill.cs:100; Player.cs:13222-13236,UpdateMercStatsByLevel — familiar level follows
+// Source: server-scripts/SummonSkill.cs:Apply; Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean,UpdateMercStatsByLevel — familiar level follows
 // summoning skill rank, companions match the summoner up to Level.max, and
 // mercenaries hire at player level and gain attributes per level.
 
@@ -1865,13 +1865,13 @@ function petOriginPhrase(input: PetDescriptionInput): string {
     : null;
   switch (input.kind) {
     case "Familiar":
-      // Source: server-scripts/SummonSkill.cs:100 — level = skillLevel
+      // Source: server-scripts/SummonSkill.cs:Apply — level = skillLevel
       if (input.summoning_skill_name && className) {
         return ` Summoned by the ${input.summoning_skill_name} skill (${className}). Level follows the skill rank, up to rank ${input.effective_max_level}.`;
       }
       return ` Summoned by a class skill. Level follows the skill rank, up to rank ${input.effective_max_level}.`;
     case "Companion":
-      // Source: server-scripts/SummonSkill.cs:100 — level = min(petMaxLevel, playerLevel)
+      // Source: server-scripts/SummonSkill.cs:Apply — level = min(petMaxLevel, playerLevel)
       // Source: server-scripts/NecromancerMercenaryPet.cs:RefreshFromSummoner — a mercenary companion takes its owner's level, up to Level.max.
       if (input.summoning_mercenary_name) {
         return ` Companion of the ${input.summoning_mercenary_name}, summoned by ${input.summoning_skill_name ?? "its summon skill"}. Level matches its owner, up to level ${input.level_max}.`;
@@ -1884,7 +1884,7 @@ function petOriginPhrase(input: PetDescriptionInput): string {
       }
       return ` Summoned by a class skill. Its level matches yours, up to level ${input.level_max}.`;
     case "Mercenary":
-      // Source: server-scripts/Player.cs:13222-13236; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
+      // Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
       return " Hire one from any Mercenary Recruiter. Its level matches yours.";
   }
 }
@@ -1950,7 +1950,7 @@ export function altarDescription(altar: AltarDescriptionInput): string {
       altar.reward_chance != null
         ? `${formatPercent(altar.reward_chance, { decimals: 2 })} chance per eligible final-wave kill to receive`
         : "Reward:";
-    // Source: server-scripts/DefaultEvent.cs:209-237 adds the activating player's level and total veteran points.
+    // Source: server-scripts/DefaultEvent.cs:SummonMonsters adds the activating player's level and total veteran points.
     rewardPhrase = altar.uses_veteran_scaling
       ? ` ${chance} ${altar.reward_common_name} through ${legendaryReward}, based on your level plus total veteran points at activation.`
       : ` ${chance} ${altar.reward_common_name} through ${altar.reward_legendary_name}.`;
@@ -1964,7 +1964,7 @@ export function altarDescription(altar: AltarDescriptionInput): string {
 // =============================================================================
 //
 // Role labels come from curated class metadata.
-// Source: server-scripts/Player.cs:1914-1941 — classes display Mana, Rage or Active Songs.
+// Source: server-scripts/Player.cs:OnStartLocalPlayer — classes display Mana, Rage or Active Songs.
 
 interface ClassDescriptionInput {
   name: string;

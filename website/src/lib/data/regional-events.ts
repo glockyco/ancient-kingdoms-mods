@@ -7,7 +7,7 @@ import { formatRange } from "#lib/utils/format.ts";
 const NORTHERN_WASTES = 22;
 // Source: server-scripts/RegionalEvents.cs:TryStart — ore requests use zones 2, 3 and 5.
 const ORE_ZONES = new Set([2, 3, 5]);
-// Source: server-scripts/RegionalEventProgress.cs:38-48 — goals count at most five players.
+// Source: server-scripts/RegionalEventProgress.cs:RegionalEventProgress — goals count at most five players.
 export const MAX_COUNTED_PLAYERS = 5;
 
 export const hostsHerbRequests = (zoneNumber: number) =>

@@ -28,9 +28,9 @@
   let skillLevel = $state(0);
 
   const skillFraction = $derived(skillLevel / 100);
-  // Source: server-scripts/ChestItem.cs:30 — relic per-roll bonus is `treasureHunterLevel * 0.1f`, so a fully capped skill adds +10 pp to every relic roll.
+  // Source: server-scripts/ChestItem.cs:Use — relic per-roll bonus is `treasureHunterLevel * 0.1f`, so a fully capped skill adds +10 pp to every relic roll.
   const relicRollBonus = $derived(skillFraction * 0.1);
-  // Source: server-scripts/TreasureLocation.cs:87-90 — each successful dig below the 100% cap grants +0.5% Treasure Hunter, so capping takes (100 - current) / 0.5 successful digs.
+  // Source: server-scripts/TreasureLocation.cs:OnInteractServer — each successful dig below the 100% cap grants +0.5% Treasure Hunter, so capping takes (100 - current) / 0.5 successful digs.
   const successfulDigsToCap = $derived(Math.ceil((100 - skillLevel) / 0.5));
   const comparisonSkill = $derived(skillLevel === 0 ? 100 : 0);
   const comparisonRewards = $derived(
@@ -114,11 +114,11 @@
     Follow treasure maps to dig up chests. Higher Treasure Hunter skill improves
     your chance of finding relics when you open them.
   </ProfessionHeader>
-  <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:12-15; server-scripts/Player.cs:12459-12476 — using a treasure map opens its dig-site clue image. -->
-  <!-- Source: server-scripts/TreasureLocation.cs:13-18,31-37 — treasure locations require the matching map in inventory. -->
-  <!-- Source: server-scripts/TreasureLocation.cs:61-63,78-90,119-131,160-163 — digging requires a matching map, a shovel, and room for the reward; success consumes the map and grants 0.5% skill until the 100% cap. -->
-  <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
-  <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
+  <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/TreasureMapItem.cs:Use; server-scripts/Player.cs:UserCode_TargetRpcUseTreasureMap__Int32 — using a treasure map opens its dig-site clue image. -->
+  <!-- Source: server-scripts/TreasureLocation.cs:OnHoverStay,OnClick — treasure locations require the matching map in inventory. -->
+  <!-- Source: server-scripts/TreasureLocation.cs:OnInteractServer,DigTreasure — digging requires a matching map, a shovel, and room for the reward; success consumes the map and grants 0.5% skill until the 100% cap. -->
+  <!-- Source: server-scripts/ChestItem.cs:Use — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
+  <!-- Source: server-scripts/ChestItem.cs:Use — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
   <section class="space-y-4" id="digging">
     <SectionHeading topic="find">Finding the Dig Site</SectionHeading>
     <GuideColumns>
@@ -229,7 +229,7 @@
           <summary class="cursor-pointer px-5 py-3 font-medium lg:px-7">
             How Chest Rewards Work
           </summary>
-          <!-- Source: server-scripts/ChestItem.cs:24,61. Stop at the reward limit or ten passes. -->
+          <!-- Source: server-scripts/ChestItem.cs:Use. Stop at the reward limit or ten passes. -->
           <p class="px-5 pb-4 leading-relaxed text-muted-foreground lg:px-7">
             The chest checks the reward list up to 10 times, stopping once it
             awards {data.buriedChestRewardLimit} different items. At {skillLevel}%

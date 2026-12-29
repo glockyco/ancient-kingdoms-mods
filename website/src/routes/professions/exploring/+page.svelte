@@ -128,7 +128,7 @@
 />
 
 <ProfessionGuide name={data.profession.name}>
-  <!-- Source: server-scripts/ZoneTrigger.cs:151-195 — first discoveries award XP by area type and count equally toward Exploring. -->
+  <!-- Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — first discoveries award XP by area type and count equally toward Exploring. -->
   <ProfessionHeader profession={data.profession} sections={[]}>
     Earn <MechanicsLink section="experience">XP</MechanicsLink> the first time you
     enter each area. All {total} discoveries count equally toward Exploring.

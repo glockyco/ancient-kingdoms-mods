@@ -53,9 +53,9 @@
           hyphens, or underscores.
         </span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:MaxGuildMembers; Database.cs:GetGuildMemberCount,1118-1123 — at most 10 member characters, counted from guild_members rows. -->
+      <!-- Source: server-scripts/GuildSystem.cs:MaxGuildMembers; Database.cs:GetGuildMemberCount,IsGuildFull — at most 10 member characters, counted from guild_members rows. -->
       <p>A guild holds up to 10 member characters, not 10 accounts.</p>
-      <!-- Source: server-scripts/Database.cs:1094-1105,1140-1152,1354-1396 and server-scripts/UIGuildManagement.cs:168-185,246-267 — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
+      <!-- Source: server-scripts/Database.cs:GetJoinableOwnedGuildNameForPlayer,IsGuildLeader,JoinOwnedGuild and server-scripts/UIGuildManagement.cs:AcceptInvite,Refresh — membership is per character, leader permissions apply to guild members on the leader's account, and a guildless character on that account can join through Join if there is space. -->
       <p>
         <span class="block">
           Every guild member on the leader's account has leader permissions.
@@ -64,7 +64,7 @@
           Another character on that account can join the guild if it has room.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14584-14619 and server-scripts/Database.cs:1264-1307 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdInviteToGuild__String and server-scripts/Database.cs:InviteToGuild — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
         <span class="block">
           The leader can invite an online guildless character by name at the
@@ -72,7 +72,7 @@
         </span>
         <span class="block">A full guild cannot invite another member.</span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14551-14569,14607-14618 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
+      <!-- Source: server-scripts/GuildSystem.cs:CreateGuildGoldCost,MaxGuildMembers,DeclinedInviteSessionCooldown,PendingGuildInviteDuration,declinedInviteCooldowns,pendingGuildInvites,RecordDeclinedGuildInvite,CanInviteAfterDeclineCooldown,RecordPendingGuildInvite,GetPendingGuildInviteName,TryConsumePendingGuildInvite and server-scripts/Player.cs:UserCode_CmdDeclineGuildInvite__String,UserCode_CmdInviteToGuild__String — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
       <p>
         <span class="block">An invitation expires after 5 minutes.</span>
         <span class="block">
@@ -80,7 +80,7 @@
           for 3 hours, or until the server restarts.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14635-14650 and server-scripts/Database.cs:1399-1432,1739-1753 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdLeaveGuild and server-scripts/Database.cs:LeaveGuild,CleanupGuildAfterMemberRemoved — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
         <span class="block">
           Leaving at the registrar removes only that character and clears its
@@ -106,7 +106,7 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/GuildSystem.cs:AwardBossKillGuildPoints; server-scripts/UIGuildManagement.cs:Refresh; server-scripts/Database.cs:GetGuildManagementText — boss kills grant character-specific points, displayed for the player and as GP beside each member. -->
       <p>The guild window lists each member's contribution as GP.</p>
-      <!-- Source: server-scripts/Monster.cs:3238-3254,3267-3279 and server-scripts/GuildSystem.cs:266-279 — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
+      <!-- Source: server-scripts/Monster.cs:OnDeath and server-scripts/GuildSystem.cs:AwardBossKillGuildPoints — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
       <p>
         Only the character with <a
           href="/mechanics/party#shared-rewards"
@@ -117,7 +117,7 @@
         credit, not necessarily the last hitter. Your mercenary, companion or charmed
         monster credits you.
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:27-29,266-279 — reward is ceil(max(1, boss level) / 5), at least one; non-boss elites are excluded. -->
+      <!-- Source: server-scripts/GuildSystem.cs:GetBossGuildPointReward,AwardBossKillGuildPoints — reward is ceil(max(1, boss level) / 5), at least one; non-boss elites are excluded. -->
       <p>
         <span class="block">
           A boss grants 1 guild point per 5 boss levels, rounded up.
@@ -155,7 +155,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/GuildSystem.cs:267-278,400-430 and server-scripts/Database.cs:1178-1206,1320-1338,1399-1421 — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
+      <!-- Source: server-scripts/GuildSystem.cs:AwardBossKillGuildPoints,RefreshAndPushGuildData and server-scripts/Database.cs:GetGuildManagementText,JoinGuildFromAcceptedInvite,LeaveGuild — points are credited to character save, displayed by member, start at zero on join, clear on leave and synchronize for online guildmates. -->
       <p>
         <span class="block">
           Points belong to the credited character, not guildmates or your other

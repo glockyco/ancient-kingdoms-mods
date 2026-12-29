@@ -183,7 +183,7 @@
       <div class="text-sm text-red-800 dark:text-red-300">Closed</div>
     {:else}
       {#if portal.requiredItemName || portal.requiredItemRedacted}
-        <!-- Source: server-scripts/Portal.cs:68 — requiresEveryoneKey checks the interacting player's own key; otherwise any online party member can supply the key. -->
+        <!-- Source: server-scripts/Portal.cs:OnTriggerEnter2D — requiresEveryoneKey checks the interacting player's own key; otherwise any online party member can supply the key. -->
         <div class="text-sm text-amber-800 dark:text-amber-300">
           Key: {portal.requiredItemRedacted
             ? redactedLabel("item")

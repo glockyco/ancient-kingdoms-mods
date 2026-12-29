@@ -107,7 +107,7 @@ export interface ValorQuarry {
   portrait_path: string | null;
 }
 
-// Source: server-scripts/VirtueRules.cs:203 — an elite or boss that always respawns, in a dungeon zone.
+// Source: server-scripts/VirtueRules.cs:IsEligibleValorTarget — an elite or boss that always respawns, in a dungeon zone.
 // Source: server-scripts/VirtueRules.cs:IsOrdinaryVirtueMonster — no dummies or Forgotten Altar event monsters.
 /** Each dungeon elite and boss once per level and dungeon it spawns at. */
 export function loadValorQuarries(): ValorQuarry[] {

@@ -112,7 +112,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/CustomStrucUI.cs:85-96,213-257 and server-scripts/StrucItemUi.cs:27-45 — the house catalog lists furniture and prices and opens only in a zone belonging to the player's account. -->
+      <!-- Source: server-scripts/CustomStrucUI.cs:Start,Update and server-scripts/StrucItemUi.cs:SetPreviewId — the house catalog lists furniture and prices and opens only in a zone belonging to the player's account. -->
       <p>
         The house panel lists furniture and its gold price while you are at a
         house owned by your account.
@@ -123,8 +123,8 @@
           house chests and shared storage
         </a> for buying a house.
       </p>
-      <!-- Source: server-scripts/CustomStrucUI.cs:267-361 and server-scripts/Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — placement requires a footprint inside the owned buildable zone without a structure overlap; gold is deducted when the structure is created. -->
-      <!-- Source: server-scripts/CustomStrucUI.cs:158-171,323-329,364-418 and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
+      <!-- Source: server-scripts/CustomStrucUI.cs:Update and server-scripts/Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — placement requires a footprint inside the owned buildable zone without a structure overlap; gold is deducted when the structure is created. -->
+      <!-- Source: server-scripts/CustomStrucUI.cs:RemoveButton,MoveStructureButton,Update and server-scripts/Player.cs:UserCode_CmdMoveStruc__UInt32__String__Vector3__Quaternion,UserCode_CmdRemoveStruc__UInt32 — movement repositions an owned structure without charging gold; confirmed removal deletes it and refunds its catalog price. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           A new piece must fit inside your house's buildable area without
@@ -142,7 +142,7 @@
 
       <div id="furniture-workstations" class="space-y-2">
         <h3 class="font-medium text-foreground">Workstations</h3>
-        <!-- Source: server-scripts/HousingManager.cs:18-19 and server-scripts/CustomStrucUI.cs:85-96 and server-scripts/CraftingStation.cs:8,18,51-64 and server-scripts/Player.cs:16204-16221,16520-16566 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
+        <!-- Source: server-scripts/HousingManager.cs:strucItems and server-scripts/CustomStrucUI.cs:Start and server-scripts/CraftingStation.cs:itemsCrafting,isCookingOven,OnInteractClient and server-scripts/Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32 — placed workstation structures retain their station ingredients and learned-recipe checks. -->
         <p>
           Home workstations use the same ingredients and recipes as stations
           elsewhere. Each workstation's page lists its recipes.
@@ -246,7 +246,7 @@
           yd from the barber cancels the session.
         </li>
       </ul>
-      <!-- Source: server-scripts/BarberAppearanceOptions.cs:8-75 and server-scripts/Player.cs:12018-12041 — race and gender determine available hair, secondary styles, and colors; only hair, beard, and eye appearance fields change. -->
+      <!-- Source: server-scripts/BarberAppearanceOptions.cs:GetHairStyles,GetSecondaryStyles,GetHairLabel,GetSecondaryLabel,SupportsColors and server-scripts/Player.cs:UserCode_CmdApplyBarberAppearance__String__String__String__String__String — race and gender determine available hair, secondary styles, and colors; only hair, beard, and eye appearance fields change. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Style choices depend on your current race and gender.</li>
         <li>
@@ -257,17 +257,17 @@
           Every race except Felarii and Drassar can change hair and eye colors.
         </li>
       </ul>
-      <!-- Source: server-scripts/UIBarber.cs:503-519,530-562 and server-scripts/Player.cs:7795-7837 — the preview changes the local appearance, hair color updates beard color, and Cancel restores the prior appearance without payment. -->
+      <!-- Source: server-scripts/UIBarber.cs:OnColorChanged,PreviewCurrentAppearance,Apply,Cancel and server-scripts/Player.cs:PreviewBarberAppearance,RestoreBarberAppearancePreview — the preview changes the local appearance, hair color updates beard color, and Cancel restores the prior appearance without payment. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Hair color changes beard color at the same time.</li>
         <li>Preview is free. Cancel keeps your previous appearance.</li>
       </ul>
-      <!-- Source: server-scripts/EquipmentItem.cs:330-342, server-scripts/Player.cs:17335-17346 and server-scripts/Database.cs:2078-2094 — using costume equipment consumes the item and stores its appearance for that character. -->
+      <!-- Source: server-scripts/EquipmentItem.cs:Use, server-scripts/Player.cs:UserCode_TargetRpcSaveCostume__String and server-scripts/Database.cs:SaveNewCostume,GetCostumes — using costume equipment consumes the item and stores its appearance for that character. -->
       <p>
         Using a costume item consumes it and saves its appearance to your
         character's wardrobe.
       </p>
-      <!-- Source: server-scripts/Structure.cs:154-161 and server-scripts/UIWardrobe.cs:38-57,97-118,146-180 and server-scripts/Player.cs:17415-17433 — wardrobe furniture opens the saved appearances, with independent head, chest, and leg skin slots that can be cleared. -->
+      <!-- Source: server-scripts/Structure.cs:OnClick and server-scripts/UIWardrobe.cs:Start,Update,ShowWardrobe and server-scripts/Player.cs:UserCode_CmdEquipCostume__String__String — wardrobe furniture opens the saved appearances, with independent head, chest, and leg skin slots that can be cleared. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           <a href="/items/wardrobe" class="reference-link"> Wardrobe </a> furniture

@@ -186,7 +186,7 @@
     return 0;
   });
 
-  // Source: server-scripts/GatherItem.cs:397-419,747-754 — the game refuses attempts below these success floors.
+  // Source: server-scripts/GatherItem.cs:OnInteractServer,OnInteractFishServer — the game refuses attempts below these success floors.
   const attemptFloor = $derived(
     resource.is_plant
       ? PROFESSION_MECHANICS.herbalism.success.floor

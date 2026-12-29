@@ -1,7 +1,7 @@
 import { formatNumber } from "./format";
 import { FACTION_VENDOR_REPUTATION } from "./reputation";
 type Row = Record<string, unknown>;
-// Source: server-scripts/Npc.cs:1998-2008 — opening a faction shop has its own gate.
+// Source: server-scripts/Npc.cs:InteractNpc — opening a faction shop has its own gate.
 export function vendorStanding(npc: Row | undefined, item?: Row) {
   const roles =
     typeof npc?.roles === "string" ? JSON.parse(npc.roles) : npc?.roles;

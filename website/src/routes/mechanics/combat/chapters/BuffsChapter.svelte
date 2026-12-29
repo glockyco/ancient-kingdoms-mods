@@ -130,7 +130,7 @@
         </tr>
       </tbody>
     </RefTable>
-    <!-- Source: server-scripts/Buff.cs:56-151,225-245; Wisdom.cs:114-125; Combat.cs:1080-1088 — positive non-song effects add the selected attribute, with per-effect rounding. -->
+    <!-- Source: server-scripts/Buff.cs:Buff,ResistanceBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt — positive non-song effects, including damageShield in DealDamageAt, add the selected attribute, with per-effect rounding. -->
     <!-- Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus — Leadership adds its stored buff attribute to both listed damage bonuses. -->
     <!-- Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity. -->
     <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs use 160% for maximum Health, 12% for Armor Class and 13.5% for each resist. -->
@@ -277,7 +277,7 @@
       effects {@render skillList(resistDebuffs.filter((s) => s.weapon_effect))}.
       Other debuffs that lower resists get no such bonus.
     </p>
-    <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:210-237 — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
+    <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates; BuffSkill.cs:IgnoreImmuneDebuff,IsDamageOnlyOverTime — immunity accepts pure damage over time with an optional slow, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
     <p>
       Monsters whose pages list Immune to Debuffs ignore debuffs, with these
       exceptions:
@@ -292,7 +292,7 @@
         still affect such a monster.
       </li>
     </ul>
-    <!-- Source: server-scripts/Monster.cs:500-512 — bosses and monsters flagged immune to debuffs ignore every slow. -->
+    <!-- Source: server-scripts/Monster.cs:speed — bosses and monsters flagged immune to debuffs ignore every slow. -->
     <p>Bosses and monsters with Immune to Debuffs ignore the slow.</p>
     <SeeAlso
       links={[{ href: "#root", label: "Root, for Bosses and Slowing Debuffs" }]}
@@ -343,8 +343,8 @@
       Players and mercenaries use their own attributes. Debuffs from monsters,
       NPCs, companions and familiars add nothing.
     </p>
-    <!-- Source: server-scripts/Buff.cs:78-151,225-245; BuffSkill.cs:579-621; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
-    <!-- Source: server-scripts/BuffSkill.cs:14-35,614-621 — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
+    <!-- Source: server-scripts/Buff.cs:Buff,ResistanceBonus; BuffSkill.cs:GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Skills.cs:GetFinalDamageDoT — reductions use the selected debuff attribute, and physical ticks round their Strength addition. -->
+    <!-- Source: server-scripts/BuffSkill.cs:lifetapHealingPercentBonus,scalesWithCharisma,charismaPowerBonusMultiplier,scalesWithIntelligence,poisonDiseaseScalesWithIntelligence,damageOverTimeBonusPerIntelligencePoint,damageOverTimeBonusPerCharismaPoint,GetDamageOverTimeAttributeBonus — damageOverTimeBonusPerIntelligencePoint defaults to 1.25 and each skill can override it, while scalesWithCharisma effects skip the separate addition. -->
     <RefTable caption="What the Debuff Attribute Adds to Each Effect">
       <thead>
         <tr>
@@ -449,7 +449,7 @@
       cannot be cleansed. Each debuff starts with three layers and ends when the
       last one is removed.
     </p>
-    <!-- Source: server-scripts/Skills.cs:2046-2051 — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
+    <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT — ticks with two or one remaining layers deal 75% or 60%, rounded up. -->
     <p>
       A debuff deals 75% of its <a href="#damage-over-time">damage over time</a>
       with two layers left and 60% with one, rounded up.

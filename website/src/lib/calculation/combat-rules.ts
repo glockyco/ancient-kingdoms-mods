@@ -209,7 +209,7 @@ export const pipelineCalculation: Calculation = {
   },
 };
 
-// Source: server-scripts/Combat.cs:766-793,907-912 — moving avoidance adjusts after from-behind avoidance, moving damage adjusts before variance.
+// Source: server-scripts/Combat.cs:DealDamageAt — moving avoidance adjusts after from-behind avoidance, moving damage adjusts before variance.
 export const advantageCalculation: Calculation = {
   steps: [
     {
@@ -368,7 +368,7 @@ export const damageOverTimeCalculation: Calculation = {
   },
 };
 
-// Source: server-scripts/TargetDamageSkill.cs:255,297; AreaDamageSkill.cs:141,155-160; Combat.cs:693-712 — targeted and direct area hits add one third of maximum Health, rounded, to positive listed threat. That skill threat counts in full, while pre-pipeline damage and control threat are capped by current victim Health.
+// Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; AreaDamageSkill.cs:Apply; Combat.cs:DealDamageAt — targeted and direct area hits add one third of maximum Health, rounded, to positive listed threat. That skill threat counts in full, while pre-pipeline damage and control threat are capped by current victim Health.
 export function hitThreat(
   aggro: number,
   maximumHealth: number,
@@ -448,7 +448,7 @@ export const threatCalculation: Calculation = {
   },
 };
 
-// Source: server-scripts/BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:341-355 — a debuff whose probIgnoreCleanse is 1 (100% Cleanse Resist) is skipped, so no layers are removed.
+// Source: server-scripts/BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:Apply — a debuff whose probIgnoreCleanse is 1 (100% Cleanse Resist) is skipped, so no layers are removed.
 export function extraCleanseChance(resist: number, accuracy: number) {
   return clamp(
     multiplyF32(addF32(1, -resist), addF32(1, multiplyF32(accuracy, 0.35))),

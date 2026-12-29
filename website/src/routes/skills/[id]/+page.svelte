@@ -729,7 +729,7 @@
       {/if}
 
       {#if showCostTiming && (shortensCast || timingModels.has("player_auto") || hasteCooldownCasters)}
-        <!-- Source: server-scripts/Skills.cs:956-965,1177-1209; Player.cs:3989-4026 — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
+        <!-- Source: server-scripts/Skills.cs:StartCast,ApplyFinishedCast; Player.cs:GetSkillRefractoryPeriod — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
         <div class="space-y-1 text-sm text-muted-foreground">
           {#if shortensCast && skill.cast_time}
             <!-- Source: server-scripts/Pet.cs:TryStartAttackIfInRange; server-scripts/BardMercenarySkills.cs:StartSongCast; Combat.cs:spellHaste — mercenary casts use the mercenary's own spell haste, bounded to −50%–50%. -->
@@ -771,7 +771,7 @@
       {/if}
 
       {#if showRequirements && losesVeteranPoints}
-        <!-- Source: server-scripts/PlayerSkills.cs:2935-2945,3003-3047,3800-3803,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:GetTotalVeteranPoints,ResetVeteranSkillPoints,UserCode_CmdUpgradeVeteran__Int32,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
         <div>
           <GameBugNote id="veteran-points">
             Each rank you learn lowers your Veteran Level by {formatNumber(
@@ -808,7 +808,7 @@
                   </p>
                 {/if}
                 {#if skill.is_manaburn_skill}
-                  <!-- Source: server-scripts/TargetDamageSkill.cs:137-165, TargetProjectileSkill.cs:303-312 — Rageblow spends all rage for double damage; Mana Burn spends all mana for triple damage. -->
+                  <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage, TargetProjectileSkill.cs:Apply — Rageblow spends all rage for double damage; Mana Burn spends all mana for triple damage. -->
                   <p class="text-purple-600 dark:text-purple-400">
                     {skill.skill_type === "target_projectile"
                       ? "Mana Burn spends all your mana to deal three times that amount as damage."
@@ -1018,8 +1018,8 @@
                     </p>
                   {/if}
                   {#if skill.is_invisibility}
-                    <!-- Source: server-scripts/Entity.cs:388-404 — invisibility that ignores detection hides the target from every observer; ordinary invisibility yields to a monster that sees invisibility. -->
-                    <!-- Source: server-scripts/Skills.cs:1044, server-scripts/UsableItem.cs:95 — casting a skill or using an item ends invisibility. -->
+                    <!-- Source: server-scripts/Entity.cs:IsHiddenByInvisibility — invisibility that ignores detection hides the target from every observer; ordinary invisibility yields to a monster that sees invisibility. -->
+                    <!-- Source: server-scripts/Skills.cs:PrepareCastSideEffects, server-scripts/UsableItem.cs:Use — casting a skill or using an item ends invisibility. -->
                     <p class="text-purple-600 dark:text-purple-400">
                       <span class="block">
                         Grants invisibility{#if skill.ignores_see_invisibility},

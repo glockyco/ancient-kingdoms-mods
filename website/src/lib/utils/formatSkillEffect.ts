@@ -321,7 +321,7 @@ export function formatLinearValueWithUnit(
     : formatSkillLevelFormula(value, formatValue);
 }
 
-// Source: server-scripts/LinearFloat.cs:10-13 — a rank's value is baseValue + bonusPerLevel × (rank − 1).
+// Source: server-scripts/LinearFloat.cs:Get — a rank's value is baseValue + bonusPerLevel × (rank − 1).
 /**
  * A value that changes with rank, written so its first number is the value at
  * rank 1, as in "1 + 4 × (rank − 1)". A value whose rank-1 value equals its
@@ -833,14 +833,14 @@ function formatBuffDebuffStats(
   };
 
   // 1. Special flags (binary game-changers that define the skill's identity)
-  // Source: server-scripts/Skills.cs:hasDoubleExp; Monster.cs:OnDeath; GatherItem.cs:688,874; Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32,UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient — double XP covers kills, gathering, fishing, crafting, cooking, alchemy, scribing and augmentation, but not quest rewards.
+  // Source: server-scripts/Skills.cs:hasDoubleExp; Monster.cs:OnDeath; GatherItem.cs:OnInteractServer,OnInteractFishServer; Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32,UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient — double XP covers kills, gathering, fishing, crafting, cooking, alchemy, scribing and augmentation, but not quest rewards.
   if (skill.is_double_exp_spell) {
     parts.push(
       "2× XP from kills, gathering, fishing, crafting, cooking, alchemy, scribing & augmentation",
     );
   }
   if (skill.is_dispel) parts.push("dispels buffs");
-  // Source: server-scripts/TargetBuffSkill.cs:156-181 (HasMatchingCleanseDebuff) — cleanse matches on the skill's own debuff type flags
+  // Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff — cleanse matches on the skill's own debuff type flags
   if (skill.is_cleanse) {
     // A target cleanse matches debuff types, so physical and untyped debuffs never match. No area cleanse carries every type flag, which would remove every debuff.
     parts.push(`cleanses ${joinAnd(cleanseTypes(skill))} debuffs`);
@@ -857,11 +857,11 @@ function formatBuffDebuffStats(
     );
   }
   // A buff carrying illusionRace redraws the wearer as that race until it ends.
-  // Source: server-scripts/BuffSkill.cs:illusionRace,90-100 (illusionRace, HasAppearanceIllusion),
-  // server-scripts/Player.cs:7994-8004 (ReSkinPlayer picks the illusion race)
+  // Source: server-scripts/BuffSkill.cs:illusionRace,HasAppearanceIllusion,
+  // server-scripts/Player.cs:ReSkinPlayer (ReSkinPlayer picks the illusion race)
   if (skill.illusion_race) parts.push(`${skill.illusion_race} illusion`);
   if (skill.is_mana_shield) parts.push("mana shield");
-  // Source: server-scripts/BuffSkill.cs:HasAppearanceIllusion; Player.cs:2250-2253,2266 — undeadIlussion redraws a player as undead.
+  // Source: server-scripts/BuffSkill.cs:HasAppearanceIllusion; Player.cs:Start — undeadIlussion redraws a player as undead.
   if (skill.is_undead_illusion) parts.push("undead illusion");
 
   // 2. Movement (matches game tooltip order)
@@ -869,7 +869,7 @@ function formatBuffDebuffStats(
   // Sleep (speedBonus <= -50f): breaks on any damage hit or DoT tick (BreakMezz, Skills.cs).
   // Root (-50f < speedBonus <= -10f): does NOT break on damage; RemoveRoot self-break timer.
   // Slow (speedBonus > -10f and < 0): pure speed reduction, no CC mechanic.
-  // Source: server-scripts/Monster.cs:1742-1759; Npc.cs:836-853; Pet.cs:2546-2551,2628-2630 (FSM branches); Skills.cs:BreakMezz
+  // Source: server-scripts/Monster.cs:UpdateServer_IDLE; Npc.cs:UpdateServer_IDLE; Pet.cs:UpdateServer_IDLE (FSM branches); Skills.cs:BreakMezz
   const speedBonus = parseLinearValue(skill.speed_bonus);
   if (speedBonus) {
     if (speedBonus.base_value <= -50) {
@@ -1011,7 +1011,7 @@ function formatBuffDebuffStats(
   }
 
   // 10. Regen / DoT
-  // Source: server-scripts/Skills.cs:1793 — a negative regeneration value ticks as damage on whoever wears the buff.
+  // Source: server-scripts/Skills.cs:GetFinalDamageDoT — a negative regeneration value ticks as damage on whoever wears the buff.
   const hps = parseLinearValue(skill.healing_per_second_bonus);
   if (hps && hps.base_value !== 0) {
     if (hps.base_value > 0) {
@@ -1033,7 +1033,7 @@ function formatBuffDebuffStats(
     }
   }
 
-  // Source: server-scripts/Skills.cs:1769-1788,2046-2059 — a negative healthPercentPerSecondBonus removes that share of maximum Health each second, after resists and DoT bonuses.
+  // Source: server-scripts/Skills.cs:GetFinalDamageDoT — a negative healthPercentPerSecondBonus removes that share of maximum Health each second, after resists and DoT bonuses.
   const hpPct = parseLinearValue(skill.health_percent_per_second_bonus);
   if (hpPct && hpPct.base_value !== 0) {
     if (hpPct.base_value > 0) {
@@ -1122,14 +1122,14 @@ function formatBuffDebuffStats(
 const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/Combat.cs:DealDamageAt — learned Improved Backstab raises the from-behind bonus from 10% to 25% of the damage.
   improved_backstab: "from-behind bonus dmg 25% instead of 10%",
-  // Source: server-scripts/TargetBuffSkill.cs:Apply; Player.cs:UserCode_CmdBindPlayer,4154-4159; TravelItem.cs:25-30 — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
+  // Source: server-scripts/TargetBuffSkill.cs:Apply; Player.cs:UserCode_CmdBindPlayer,UpdateServer_DEAD; TravelItem.cs:Use — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
   bind_affinity:
     "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   binding:
     "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   // Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — every potion but Bandages applies its buff at 1 + rank, and each buff level adds 60s.
   elixir_endurance: "potion buff duration +60s × rank (not bandages)",
-  // Source: server-scripts/Monster.cs:1058-1078 — minimap marks never show in Temple of Valaark or the Chambers of Chaos.
+  // Source: server-scripts/Monster.cs:LateUpdate — minimap marks never show in Temple of Valaark or the Chambers of Chaos.
   veteran_awareness:
     "reveals nearby monsters on minimap (not in Temple of Valaark or Chambers of Chaos)",
   // Source: server-scripts/Combat.cs:DealDamageAt,isParry — during the cast, your target's single-target physical hits are blocked and 50% of the damage, rounded and clamped to 1-5,000, is dealt back.
@@ -1144,7 +1144,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   alchemy: "craft potions and elixirs",
   baking: "craft food and consumables",
   crafting: "craft equipment and items",
-  // Source: server-scripts/TableUI.cs:96-97; Player.cs:3836-3839 — the scribing table cast.
+  // Source: server-scripts/TableUI.cs:MakePotion; Player.cs:UpdateServer_CASTING — the scribing table cast.
   crafting_scroll: "scribe scrolls",
   digging: "dig for buried treasure",
   // Source: server-scripts/Player.cs:CmdFishing — the fishing cast.
@@ -1154,7 +1154,7 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   mining: "mine ore and minerals",
   // Source: server-scripts/GatherItem.cs:TryGatherItem; Player.cs:CmdOpenChest — every chest opens with this cast.
   opening: "open chests",
-  // Source: server-scripts/GatherItem.cs:422-430,461-482 — Lockpicking allows opening locked chests
+  // Source: server-scripts/GatherItem.cs:OnInteractServer — Lockpicking allows opening locked chests
   // using lockpicks instead of the specific key. 80% failure chance, consumes one lockpick per attempt.
   lockpicking:
     "open locked chests with lockpicks, 1 per try (20% success chance)",
@@ -1162,36 +1162,36 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   emerald_pop: "cosmetic visual effect",
   golden_whirl: "cosmetic visual effect",
   skyflare: "cosmetic visual effect",
-  // Source: server-scripts/Player.cs:HasDetectTraps; server-scripts/Trap.cs:142-146,182-199,204-217;
+  // Source: server-scripts/Player.cs:HasDetectTraps; server-scripts/Trap.cs:OnHoverStay,OnInteractServer,DisarmTrap;
   // server-scripts/TrapDetection.cs:Update — Detect Traps lets Rogue players disarm traps. Active Rogue and Bard mercenaries detect and disarm them.
   detect_traps: "reveal and disarm traps",
-  // Source: server-scripts/Player.cs:9837-9854 — Sharp Senses uses the same trap-detection gate.
+  // Source: server-scripts/Player.cs:HasDetectTraps — Sharp Senses uses the same trap-detection gate.
   sharp_senses: "reveal and disarm traps",
   // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — while active, a Rogue's
   // followupDefaultAttack skill, Stab, switches to Poison damage and adds the rounded 250% Dexterity
   // bonus to Attack Power. Duration stored in duration_base (10s).
   master_poisoner:
     "Stab deals poison dmg & adds 250% of DEX, resisted by poison res, 10s",
-  // Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
+  // Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
   wild_strike: "next auto attack deals +20% × rank dmg as magic dmg, 5s",
-  // Source: server-scripts/Combat.cs:544-563,806 — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
+  // Source: server-scripts/Combat.cs:TryConsumeAreaEvasion,DealDamageAt — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
   evasion: "avoid the next area or frontal attack, 5s",
-  // Source: server-scripts/TargetBuffSkill.cs:261-300 — isCallHeroes teleports all
+  // Source: server-scripts/TargetBuffSkill.cs:Apply — isCallHeroes teleports all
   // active mercenaries to player position and clears their fear; returns before
   // applying any buff. mana_percent_per_second_bonus in game data is unused.
   call_of_the_heroes:
     "teleport all active mercenaries to you, remove their fear",
-  // Source: server-scripts/TargetBuffSkill.cs:505-513 — Charge navigates caster toward target
+  // Source: server-scripts/TargetBuffSkill.cs:Apply — Charge navigates caster toward target
   // monster and queues an automatic follow-up attack (pendingSkill=1). Speed/rage-gen
   // stats are in the DB but the gap-closer behavior is hardcoded.
   charge:
     "charge toward target, removes roots, +3.5 speed, +100% accuracy, +5% rage/s, 2s",
-  // Source: server-scripts/PlayerInventory.cs:2883-2897; Player.cs:3849-3856 — the cast before a travel item takes effect, refused in combat.
+  // Source: server-scripts/PlayerInventory.cs:UserCode_CmdUseItem__Int32; Player.cs:UpdateServer_CASTING — the cast before a travel item takes effect, refused in combat.
   teleport: "use travel items (out of combat)",
-  // Source: server-scripts/Combat.cs:137 — isResourceDepending passive: damage_percent_bonus × (energy.current / energy.max)
+  // Source: server-scripts/Combat.cs:damage — isResourceDepending passive: damage_percent_bonus × (energy.current / energy.max)
   razor_of_wrath:
     "+1% × rank attack power, scaled by current rage (full rage = full bonus)",
-  // Source: server-scripts/Combat.cs:169 — isResourceDepending passive: magic_damage_percent_bonus × (mana.current / mana.max)
+  // Source: server-scripts/Combat.cs:magicDamage — isResourceDepending passive: magic_damage_percent_bonus × (mana.current / mana.max)
   arcane_edge:
     "+1% × rank spell power, scaled by current mana (full mana = full bonus)",
   // Divine Intervention: +10000 all resists for 3s in area is effectively invulnerability; generic formatter would show confusing +10000 values
@@ -1486,7 +1486,7 @@ export function formatSkillEffect(
     if (!skill.is_manaburn_skill) {
       parts.push(...formatDamage(skill, options, notes));
     }
-    // Source: server-scripts/TargetDamageSkill.cs:251-254 — pulseCount partitions finalDamage across pulses.
+    // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — pulseCount partitions finalDamage across pulses.
     if (skill.channel_pulses && skill.channel_pulses > 0) {
       parts.push(`channeled over ${skill.channel_pulses} pulses`);
     }
@@ -1508,7 +1508,7 @@ export function formatSkillEffect(
   // Only monsters enrage from a passive: DealDamageAt scans monster and NPC skill
   // lists alone, and no NPC carries a skill, so a player passive with the flag
   // changes no damage.
-  // Source: server-scripts/Combat.cs:929-972 (enrage scan and damage bonus, non-spell hits only)
+  // Source: server-scripts/Combat.cs:DealDamageAt (enrage scan and damage bonus, non-spell hits only)
   if (skill.skill_type === "passive" && skill.is_enrage) {
     parts.push(`+${formatRange("50%", "75%")} non-spell dmg below 10% hp`);
   }
@@ -1541,7 +1541,7 @@ export function formatSkillEffect(
       `${formatPercent(skill.extra_gather_item_chance)} chance for an extra gathered item`,
     );
   }
-  // Source: server-scripts/FoodItem.cs:Use; Pet.cs:2567-2578 — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
+  // Source: server-scripts/FoodItem.cs:Use; Pet.cs:UpdateServer_IDLE — the bonus lengthens a player's Food and Drink buffs and a mercenary's Food buffs. Festive Event Food keeps its duration.
   if (skill.food_and_drink_buff_duration_bonus_per_level) {
     parts.push(
       `+${formatPercent(skill.food_and_drink_buff_duration_bonus_per_level)} duration per rank for your food & drink buffs and your mercenaries' food buffs, not festive food`,
@@ -1550,7 +1550,7 @@ export function formatSkillEffect(
 
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — RemoveBuff when GetBuffIndexByName(nameSkill) >= 0; otherwise applies the buff.
   if (skill.is_necromancer_reaper_form) parts.push("toggle form");
-  // Source: server-scripts/PlayerSkills.cs:1776-1786; Buff.cs:BuffTimeRemaining — using a toggle stance again ends it, and it has no time limit.
+  // Source: server-scripts/PlayerSkills.cs:TryUse; Buff.cs:BuffTimeRemaining — using a toggle stance again ends it, and it has no time limit.
   if (skill.is_toggle_stance) parts.push("toggle stance");
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet,CheckDistance — only the Necromancer's own living companion within cast range, never a familiar or mercenary.
   if (skill.is_necromancer_pet_buff) {
@@ -1574,7 +1574,7 @@ export function formatSkillEffect(
   ) {
     parts.push("buffs your mercenaries at any distance");
   }
-  // Source: server-scripts/TargetBuffSkill.cs:499-504 — alsoBuffActivePet when entity == caster, living owned non-familiar/non-mercenary activePet within castRange.Get(skillLevel).
+  // Source: server-scripts/TargetBuffSkill.cs:Apply — alsoBuffActivePet when entity == caster, living owned non-familiar/non-mercenary activePet within castRange.Get(skillLevel).
   if (skill.also_buff_active_pet) {
     parts.push(
       `${skill.can_buff_others ? "when self-cast, " : ""}also buffs your companion within ${formatNumber(skill.cast_range ?? 0)} yd`,

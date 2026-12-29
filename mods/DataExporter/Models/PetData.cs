@@ -35,13 +35,13 @@ public class PetData
 
     /// <summary>
     /// Level.max: a summoned non-familiar pet takes its owner's level up to this cap.
-    /// Source: server-scripts/SummonSkill.cs:100
+    /// Source: server-scripts/SummonSkill.cs:Apply
     /// </summary>
     public int level_max { get; set; }
 
     /// <summary>
     /// Health.multiplierHealth: maximum Health is round(baseHealth at the pet's level × this).
-    /// Source: server-scripts/Health.cs:47
+    /// Source: server-scripts/Health.cs:MaxBeforeRealmScaling
     /// </summary>
     public float health_multiplier { get; set; }
 

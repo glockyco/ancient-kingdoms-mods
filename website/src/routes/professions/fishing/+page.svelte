@@ -376,17 +376,17 @@
 
   <section id="how-it-works" class="space-y-4">
     <SectionHeading topic="fishing">How to Fish</SectionHeading>
-    <!-- Source: server-scripts/Utils.cs:584-593 — Fishing spot success chance per tier. -->
-    <!-- Source: server-scripts/GatherItem.cs:747-755 — < 0.2 spot success hard-blocks fishing. -->
-    <!-- Source: server-scripts/GatherItem.cs:755-777,779-790,792-809,811-827,829-846 — successful spot rolls pick one configured fish; a failed primary roll gives tier-specific trash / lower-tier fish / escape. -->
-    <!-- Source: server-scripts/GatherItem.cs:759-774 — selected fish chance = drop rate + Fishing/2 + 2pp per Fisherman costume piece. -->
-    <!-- Source: server-scripts/GatherItem.cs:848-879 — Fishing mastery gain and XP table. -->
-    <!-- Source: server-scripts/GatherItem.cs:1177-1191 — click-window length per tier and valid response. -->
-    <!-- Source: server-scripts/Player.cs:12620-12634; server-scripts/PlayerInventory.cs:857-871 — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
+    <!-- Source: server-scripts/Utils.cs:GetSuccessProbFishing — Fishing spot success chance per tier. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — < 0.2 spot success hard-blocks fishing. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — successful spot rolls pick one configured fish; a failed primary roll gives tier-specific trash / lower-tier fish / escape. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — selected fish chance = drop rate + Fishing/2 + 2pp per Fisherman costume piece. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — Fishing mastery gain and XP table. -->
+    <!-- Source: server-scripts/GatherItem.cs:TryGatherItem — click-window length per tier and valid response. -->
+    <!-- Source: server-scripts/Player.cs:UserCode_CmdFishing__NetworkIdentity; server-scripts/PlayerInventory.cs:GetSlotBestFishingRod — a missing or invalid rod selection falls back to the best inventory rod; a cast starts after Random.Range(3, 8) seconds. -->
 
-    <!-- Source: server-scripts/GatherItem.cs:1173-1191 — the second interaction must fall inside the tier's bite window. -->
-    <!-- Source: server-scripts/GatherItem.cs:747-757 — rod quality, Fishing skill, and spot tier determine a separate success roll. -->
-    <!-- Source: server-scripts/GatherItem.cs:757-846 — after a bite, the spot's fish gets the first chance. On failure, lower-tier fish, trash, or escape can follow. -->
+    <!-- Source: server-scripts/GatherItem.cs:TryGatherItem — the second interaction must fall inside the tier's bite window. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — rod quality, Fishing skill, and spot tier determine a separate success roll. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractFishServer — after a bite, the spot's fish gets the first chance. On failure, lower-tier fish, trash, or escape can follow. -->
     <GuideColumns ordered>
       <GatheringStep title="Cast Your Line">
         Carry a <a href="#fishing-rods" class="reference-link">fishing rod</a>

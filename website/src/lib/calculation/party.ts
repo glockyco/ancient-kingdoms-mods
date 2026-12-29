@@ -3,7 +3,7 @@ import { ceilToInt, divideF32 } from "#lib/calculation/unity-math.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 import { situational } from "./inputs";
 
-// Source: server-scripts/PlayerLooting.cs:166-186 — each nearby player receives the float-divided share rounded upward.
+// Source: server-scripts/PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean — each nearby player receives the float-divided share rounded upward.
 export function partyGold(): Calculation {
   return {
     steps: [

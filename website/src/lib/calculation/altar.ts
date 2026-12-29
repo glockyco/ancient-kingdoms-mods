@@ -23,12 +23,12 @@ function thresholds(altar: AltarThresholds): number[] {
   });
 }
 
-// Source: server-scripts/DefaultEvent.cs:209-217 — wave scaling adds the veteran point bonus with midpoint-to-even rounding.
+// Source: server-scripts/DefaultEvent.cs:SummonMonsters — wave scaling adds the veteran point bonus with midpoint-to-even rounding.
 export function altarVeteranLevelBonus(totalVeteranPoints: number): number {
   return iround(totalVeteranPoints / 40);
 }
 
-// Source: server-scripts/DefaultEvent.cs:231-237 — reward tiers compare level plus total veteran points with the altar thresholds.
+// Source: server-scripts/DefaultEvent.cs:SummonMonsters — reward tiers compare level plus total veteran points with the altar thresholds.
 export function formatAltarRequirement(
   tier: AltarRewardTier,
   altar: AltarThresholds,
@@ -52,7 +52,7 @@ export function formatAltarRequirement(
     upper === Infinity
       ? `${minimumVeteran} or more veteran points`
       : `${formatRange(minimumVeteran, upper - levelCap)} veteran points`;
-  // Source: server-scripts/Experience.cs:49-51 — veteran points are earned only at the level cap.
+  // Source: server-scripts/Experience.cs:max — veteran points are earned only at the level cap.
   if (tier === "common")
     return `Below level ${levelCap}, or level ${levelCap} with ${veteranRange}`;
   if (lower >= levelCap) return `Level ${levelCap}, ${veteranRange}`;

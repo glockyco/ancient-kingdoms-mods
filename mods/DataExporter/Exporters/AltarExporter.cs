@@ -125,7 +125,7 @@ public class AltarExporter : BaseExporter
         if (defaultEvent.normalReward != null && defaultEvent.magicReward != null
             && defaultEvent.epicReward != null && defaultEvent.legendaryReward != null)
         {
-            // Source: server-scripts/DefaultEvent.cs:231-237 — Reward thresholds use level plus veteran points.
+            // Source: server-scripts/DefaultEvent.cs:SummonMonsters — Reward thresholds use level plus veteran points.
             (altarData.magic_reward_threshold, altarData.epic_reward_threshold, altarData.legendary_reward_threshold)
                 = (40, 50, 150);
         }

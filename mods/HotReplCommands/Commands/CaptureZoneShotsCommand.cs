@@ -294,7 +294,7 @@ namespace HotReplCommands.Commands
                     }
                     environment.NetworkisChristmas = false;
                     // A game day lasts 3600 seconds, 150 for each hour.
-                    // Source: server-scripts/Player.cs:2581
+                    // Source: server-scripts/Player.cs:LateUpdate — time_minutes is getServerTimeCorrected() modulo 3600, divided by 2.5.
                     network.offsetNetworkTime += Hour * 150 - network.getServerTimeCorrected() % 3600;
                     foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Vignette>()))
                     {

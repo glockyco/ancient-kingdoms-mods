@@ -211,7 +211,7 @@ public class TrapExporter : BaseExporter
     /// <summary>
     /// World-space rings of a trap's trigger collider. Trap and DangerousGround both require a
     /// PolygonCollider2D, whose paths are the authoritative trigger shape.
-    /// Source: server-scripts/Trap.cs:7; server-scripts/DangerousGround.cs:5
+    /// Source: server-scripts/Trap.cs:Trap; server-scripts/DangerousGround.cs:DangerousGround
     /// </summary>
     private static List<List<Point2>> GetColliderAreaPaths(GameObject gameObject)
     {
@@ -247,7 +247,7 @@ public class TrapExporter : BaseExporter
     /// World-space ring of the box a wall trap sweeps when it fires. WallTrap.Fire overlaps an
     /// axis-aligned box of trapSize centred half its height below the trap, so the box spans the
     /// trap's full height downwards.
-    /// Source: server-scripts/WallTrap.cs:37
+    /// Source: server-scripts/WallTrap.cs:TryActivateTrap
     /// </summary>
     private static List<List<Point2>> GetFireBoxAreaPaths(Il2Cpp.WallTrap wallTrap)
     {

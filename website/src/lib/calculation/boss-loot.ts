@@ -29,7 +29,7 @@ interface Outcome {
   register: boolean;
 }
 
-// Source: server-scripts/Monster.cs:3318-3383,3747-3765,4563-4672,4730-4760 -
+// Source: server-scripts/Monster.cs:OnDeath,BuildAllowedBossItemCounts,TryAddBossDrop,CountsAsGuaranteedBossEquipment,PickWeightedBossEquipmentDrop,AnyoneNeedsQuestItem,CanAddBossItem,RegisterBossItem -
 // independent template rolls precede up to 100 weighted equipment top-up attempts.
 // Returns the chance of at least one copy, not an expected item count. Supply
 // monsters.loot_inputs, never the altar-expanded display drops. The baseline

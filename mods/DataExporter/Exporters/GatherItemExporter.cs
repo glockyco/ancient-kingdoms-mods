@@ -141,7 +141,7 @@ public class GatherItemExporter : BaseExporter
                 }
             }
 
-            // Source: server-scripts/GatherItem.cs:609-612 — only chests roll their supplies.
+            // Source: server-scripts/GatherItem.cs:OnInteractServer — only chests roll their supplies.
             if (gatherItem.isChest && gatherItem.bonusChestSupplies != null)
                 gatherItemData.chest_supplies = ExportChestSupplies(gatherItem.bonusChestSupplies);
 

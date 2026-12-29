@@ -31,7 +31,7 @@
       <Card.Title level={2} topic="details">Game Modes and Hardcore</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UICharacterSelection.cs:144-195,275-322 — modes 0, 1, and 2 select a local world, an online server list, or LAN hosting and IP joining. -->
+      <!-- Source: server-scripts/UICharacterSelection.cs:Start,Update — modes 0, 1, and 2 select a local world, an online server list, or LAN hosting and IP joining. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -68,7 +68,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:1034; Skills.cs:2059; Monster.cs:3365,3391 — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
+      <!-- Source: server-scripts/RealmStrength.cs:TierFor,ScaleHealth,ScaleDamage,DropChance; Health.cs:max,OnStartServer,UpdateRealmTier; Combat.cs:DealDamageAt; Skills.cs:GetFinalDamageDoT; Monster.cs:OnDeath — each player after the first, up to four, adds 5% monster maximum Health, 2.5% monster damage and 2 percentage points to boss and elite equipment drop chances. Experience and reputation use the unscaled Health. -->
       <p>
         <span class="block">
           Each player in the world after the first, up to four more, makes
@@ -82,7 +82,7 @@
           Experience and reputation from kills stay the same.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:4848-4855,12416-12419 — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
+      <!-- Source: server-scripts/Player.cs:OnDeath,UserCode_TargetRpcPlayerHardcoreDeath — Hardcore death deletes the character instead of saving it for ordinary respawn. -->
       <p>
         <span class="block">
           Hardcore death deletes that character instead of allowing a normal
@@ -102,7 +102,7 @@
       <Card.Title level={2} topic="explore">Exploration and Maps</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/ZoneTrigger.cs:122-125,141-195 — a named area is recorded on first entry; discovery awards 10 city, 25 other, or 150 dungeon XP and increases Exploring. -->
+      <!-- Source: server-scripts/ZoneTrigger.cs:OnTriggerEnter2D,NewZoneDiscovered — a named area is recorded on first entry; discovery awards 10 city, 25 other, or 150 dungeon XP and increases Exploring. -->
       <p>
         <span class="block">
           Discovering a named area for the first time gives XP and advances
@@ -144,7 +144,7 @@
         </span>
         <span class="block">The game doesn't save the zoom.</span>
       </p>
-      <!-- Source: server-scripts/Monster.cs:1398-1404,2433-2436 — some monsters only spawn within their configured in-game hour window. -->
+      <!-- Source: server-scripts/Monster.cs:EventTimeSpawn,UpdateServer_DEAD — some monsters only spawn within their configured in-game hour window. -->
       <p>
         <span class="block">
           Some monsters appear only during specific in-game hours.
@@ -155,7 +155,7 @@
           </MechanicsLink> for their timing rules.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMap.cs:242-260,734-742 — Temple of Valaark replaces the standard map with a special image and hides the player marker and the minimap zoom buttons. -->
+      <!-- Source: server-scripts/UIMap.cs:Update,mapButton — Temple of Valaark replaces the standard map with a special image and hides the player marker and the minimap zoom buttons. -->
       <p>
         <span class="block">
           <a href="/zones/temple_of_valaark" class="reference-link">
@@ -175,12 +175,12 @@
       <Card.Title level={2} topic="map">Personal Map Notes</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UIMapNotesController.cs:47-51,437-447,474-479,533-563 — note text is limited to 80 characters, empty notes cannot be saved, and a zone accepts at most 50 notes. -->
+      <!-- Source: server-scripts/UIMapNotesController.cs:PlayerPrefsKey,MaxNoteLength,MaxNotesPerZone,CreateInputField,OpenEditor,SaveEditor — note text is limited to 80 characters, empty notes cannot be saved, and a zone accepts at most 50 notes. -->
       <p>
         <span class="block">Each map note holds up to 80 characters.</span>
         <span class="block">Each zone holds up to 50 notes.</span>
       </p>
-      <!-- Source: server-scripts/UIMapNotesController.cs:210-260,263-278 — notes persist in a single local PlayerPrefs key and render on the local map for their zone. -->
+      <!-- Source: server-scripts/UIMapNotesController.cs:LoadNotes,SaveNotes,CreateNotesContainer,RebuildViews — notes persist in a single local PlayerPrefs key and render on the local map for their zone. -->
       <p>
         <span class="block">
           Map notes are saved on your computer, and every character you play on
@@ -190,7 +190,7 @@
           Your notes appear on that zone's local map, not the world map.
         </span>
       </p>
-      <!-- Source: server-scripts/UIMapNotesController.cs:133-145 and server-scripts/UIMap.cs:242-260 — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
+      <!-- Source: server-scripts/UIMapNotesController.cs:Tick and server-scripts/UIMap.cs:Update — notes are disabled in Temple of Valaark, which replaces the normal map panel. -->
       <p>Temple of Valaark has no map notes.</p>
     </Card.Content>
   </Card.Root>
@@ -218,15 +218,15 @@
         where you want to return, then confirm the binding. Rangers, Clerics, Wizards,
         Druids, Necromancers, and Paladins can cast Bind Affinity.
       </p>
-      <!-- Source: server-scripts/TravelItem.cs:22-41 — a Bind Point travel item reads the saved bind point and teleports without changing it. The exported gate_scroll item is a TravelItem. -->
+      <!-- Source: server-scripts/TravelItem.cs:Use — a Bind Point travel item reads the saved bind point and teleports without changing it. The exported gate_scroll item is a TravelItem. -->
       <p>
         <a href="/items/gate_scroll" class="reference-link"> Gate Scroll </a> returns
         you to your bind point.
       </p>
-      <!-- Source: server-scripts/UsableItem.cs:72-81 — CanUse refuses an item below its minLevel. -->
+      <!-- Source: server-scripts/UsableItem.cs:CanUse — CanUse refuses an item below its minLevel. -->
       <!-- Source: the export's items.json — scroll_of_binding has level_required 30. -->
       <!-- Source: server-scripts/ScrollItem.cs:CheckCastTarget — a bind scroll is refused in a dungeon. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:1874-1878 — a bind spell is refused in a dungeon. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:TryUse — a bind spell is refused in a dungeon. -->
       <p>
         <span class="block">
           <a href="/items/scroll_of_binding" class="reference-link">
@@ -238,7 +238,7 @@
           used in dungeons.
         </span>
       </p>
-      <!-- Source: server-scripts/TravelItem.cs:15-42 — blocked use in zone 23 returns before consuming a charge; successful use decrements one charge unless the item has infinite charges. -->
+      <!-- Source: server-scripts/TravelItem.cs:Use — blocked use in zone 23 returns before consuming a charge; successful use decrements one charge unless the item has infinite charges. -->
       <p>
         <span class="block">
           Scrolls named after a place teleport you there. Each successful use
@@ -251,7 +251,7 @@
           them. Travel scrolls work in every other dungeon.
         </span>
       </p>
-      <!-- Source: server-scripts/NpcTeleport.cs:30-49 and server-scripts/Player.cs:16971-16983 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
+      <!-- Source: server-scripts/NpcTeleport.cs:OnSelect and server-scripts/Player.cs:UserCode_CmdBuyTravel__Int64__Int32__Vector2__Vector2 — a travel NPC confirms an offer with any gold price; paid travel checks available gold before charging. -->
       <p>
         <span class="block">
           A <a href="/npcs?npcs.role_keys=is_teleporter" class="reference-link">
@@ -269,7 +269,7 @@
       </Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Portal.cs:46-53 and server-scripts/InteractablePortal.cs:80-91 — ordinary portals respond to entering their trigger; interactable portals respond to interaction. -->
+      <!-- Source: server-scripts/Portal.cs:OnTriggerEnter2D and server-scripts/InteractablePortal.cs:OnClick — ordinary portals respond to entering their trigger; interactable portals respond to interaction. -->
       <p>
         <span class="block">
           Some portals activate when you walk into them.
@@ -286,7 +286,7 @@
           </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/Portal.cs:54-104 and server-scripts/InteractablePortal.cs:92-126 — closed, living-monster, key, personal level, and personal total item level checks can block passage. -->
+      <!-- Source: server-scripts/Portal.cs:OnTriggerEnter2D and server-scripts/InteractablePortal.cs:OnClick — closed, living-monster, key, personal level, and personal total item level checks can block passage. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -333,7 +333,7 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/Player.cs:6404-6429,4192-4194, server-scripts/Skills.cs:1540-1560, and server-scripts/MountItem.cs:29-41 — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
+      <!-- Source: server-scripts/Player.cs:PortalDestination,UpdateServer_DEAD, server-scripts/Skills.cs:RemoveInvisibility, and server-scripts/MountItem.cs:UseMount — portal travel strips invisibility buffs (including the exported invisible Resurrection Effects), dismounts players entering dungeons, and dungeons reject mounting. -->
       <p>
         <span class="block">
           Passing through a portal ends invisibility, including Resurrection

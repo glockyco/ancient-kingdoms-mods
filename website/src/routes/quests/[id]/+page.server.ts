@@ -897,7 +897,7 @@ function chainSupplies(
       path.push(target);
     }
   }
-  // Source: server-scripts/GatherInventoryQuest.cs:15-96 — keys and equipped requirements have separate checks.
+  // Source: server-scripts/GatherInventoryQuest.cs:IsFulfilled,OnCompleted — keys and equipped requirements have separate checks.
   const items =
     path.length < 2
       ? []

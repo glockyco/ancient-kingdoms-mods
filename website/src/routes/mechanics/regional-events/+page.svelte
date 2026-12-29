@@ -38,7 +38,7 @@
     return [...amounts][0];
   });
 
-  // Source: server-scripts/RegionalEventText.cs:30-40 — the six activity titles.
+  // Source: server-scripts/RegionalEventText.cs:Title — the six activity titles.
   const EVENTS = [
     { name: "The Apothecaries' Call", counts: "Each plant you gather." },
     { name: "Fires of the Forge", counts: "Each ore you mine." },
@@ -59,7 +59,7 @@
     },
   ];
 
-  // Source: server-scripts/RegionalEventProgress.cs:38-60; RegionalEvents.cs:572 — an invasion waits 1200 seconds for a player, then its attack runs 600 seconds. Neither is a server setting.
+  // Source: server-scripts/RegionalEventProgress.cs:RegionalEventProgress,StartInvasion; RegionalEvents.cs:TryStart — an invasion waits 1200 seconds for a player, then its attack runs 600 seconds. Neither is a server setting.
   const INVASION_WARNING_MINUTES = 20;
   const INVASION_ATTACK_MINUTES = 10;
 
@@ -175,13 +175,13 @@
       <Card.Title level={2} topic="time">When Events Happen</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
-      <!-- Source: server-scripts/RegionalEvents.cs:120-125,390-445 — checks start 300 seconds after server start and repeat every 1800 seconds, with a 30% roll if connected players exist and no event is active or waiting. -->
+      <!-- Source: server-scripts/RegionalEvents.cs:StartServer,TickServer — checks start 300 seconds after server start and repeat every 1800 seconds, with a 30% roll if connected players exist and no event is active or waiting. -->
       <p>
         Every 30 minutes there is a 30% chance that an event starts, as long as
         someone is online and no other event is running. The first chance comes
         5 minutes after the world starts.
       </p>
-      <!-- Source: server-scripts/RegionalEvents.cs:510-555 — zones 1 through 5 are candidates unless occupied by the current event or Prosperity. Northern Wastes requires an online level 35 player and an invasion definition. -->
+      <!-- Source: server-scripts/RegionalEvents.cs:TryStart — zones 1 through 5 are candidates unless occupied by the current event or Prosperity. Northern Wastes requires an online level 35 player and an invasion definition. -->
       <p>
         Events take place in
         {#each standardRegions as region, i (region.zone_id)}{#if i > 0}{i ===
@@ -200,10 +200,10 @@
         The same region never gets two events in a row, and a region gets no event
         while it prospers.
       </p>
-      <!-- Source: server-scripts/RegionalEvents.cs:446-453,549-572; server-scripts/RegionalEventProgress.cs:38-60 — ordinary requests use the configured activity duration. Invasions wait 1200 seconds for a living level 35 participant in the region, then run for 600 seconds. -->
-      <!-- Source: server-scripts/RegionalEventSettings.cs:6-10 — enabled state and activity and Prosperity durations are configured settings. -->
-      <!-- Source: server-scripts/RegionalInvasions.cs:Tick; RegionalEvents.cs:446-455; RegionalEventProgress.cs:38-60,116-136 — no invaders spawn before the invasion starts. A living level 35 participant in the zone starts it, and an unstarted invasion expires after 1200 seconds. -->
-      <!-- Source: server-scripts/RegionalEventProgress.cs:84-113,117-154; server-scripts/RegionalEventText.cs:Notice — reaching the goal starts Prosperity at once. An expired event pays nothing and has no penalty. -->
+      <!-- Source: server-scripts/RegionalEvents.cs:TickServer,TryStart; server-scripts/RegionalEventProgress.cs:RegionalEventProgress,StartInvasion — ordinary requests use the configured activity duration. Invasions wait 1200 seconds for a living level 35 participant in the region, then run for 600 seconds. -->
+      <!-- Source: server-scripts/RegionalEventSettings.cs:enabled,activityDurationMinutes,prosperityDurationMinutes — enabled state and activity and Prosperity durations are configured settings. -->
+      <!-- Source: server-scripts/RegionalInvasions.cs:Tick; RegionalEvents.cs:TickServer; RegionalEventProgress.cs:RegionalEventProgress,StartInvasion,Advance — no invaders spawn before the invasion starts. A living level 35 participant in the zone starts it, and an unstarted invasion expires after 1200 seconds. -->
+      <!-- Source: server-scripts/RegionalEventProgress.cs:Contribute,Advance,TakeRewards; server-scripts/RegionalEventText.cs:Notice — reaching the goal starts Prosperity at once. An expired event pays nothing and has no penalty. -->
       <div class="space-y-6 pt-2">
         <h3 class="font-semibold text-foreground">How an Event Runs</h3>
         <div class="space-y-8">
@@ -272,7 +272,7 @@
       <Card.Title level={2} topic="objective">What to Do</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
-      <!-- Source: server-scripts/RegionalEventText.cs:30-40 — the six activity titles. -->
+      <!-- Source: server-scripts/RegionalEventText.cs:Title — the six activity titles. -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
@@ -298,9 +298,9 @@
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/RegionalEventProgress.cs:84-114; server-scripts/RegionalEvents.cs:RecordInvasionKill — each distinct action advances the goal once and can credit multiple hunters. Invader deaths advance the goal even without a credited player. -->
-      <!-- Source: server-scripts/RegionalEvents.cs:251-258; RegionalEventActivities.cs:54,150,258 — quest items do not count for gathering, fishing or cooking. -->
-      <!-- Source: server-scripts/RegionalEventText.cs:81-90 — players keep gathered resources, fish and cooked dishes. -->
+      <!-- Source: server-scripts/RegionalEventProgress.cs:Contribute; server-scripts/RegionalEvents.cs:RecordInvasionKill — each distinct action advances the goal once and can credit multiple hunters. Invader deaths advance the goal even without a credited player. -->
+      <!-- Source: server-scripts/RegionalEvents.cs:RecordGather; RegionalEventActivities.cs:Discover,FindCityDishes,IsFishingCatch — quest items do not count for gathering, fishing or cooking. -->
+      <!-- Source: server-scripts/RegionalEventText.cs:Objective — players keep gathered resources, fish and cooked dishes. -->
       <p>
         All players in the region work toward the same goal. A kill counts for
         everyone who helped. Invaders killed by townsfolk also count. Quest
@@ -314,9 +314,9 @@
       <Card.Title level={2} topic="place">Events by Region</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
-      <!-- Source: server-scripts/RegionalEvents.cs:243-257,270-306,549-564 — gathering uses 5 yd, hunting uses 40 yd, fishing and cooking use 2.5 yd from the activity collider. Herbs exclude Northern Wastes. Ore uses zones 2, 3 and 5. -->
+      <!-- Source: server-scripts/RegionalEvents.cs:AddHunter,RecordGather,RecordHuntKill,RecordFish,RecordCooking,NearActivity,TryStart — gathering uses 5 yd, hunting uses 40 yd, fishing and cooking use 2.5 yd from the activity collider. Herbs exclude Northern Wastes. Ore uses zones 2, 3 and 5. -->
       <!-- Source: server-scripts/RegionalEventActivities.cs:Discover — fishing needs valid spots and fish, and cooking needs city ovens and dishes made from the city's animal meat. -->
-      <!-- Source: server-scripts/RegionalEventActivities.cs:60-82 — a hunt animal needs at least three always-respawning spawns, each supplying 1 + floor(half the event duration / (respawn + corpse time)) kills, summing to at least the goal. -->
+      <!-- Source: server-scripts/RegionalEventActivities.cs:Discover — a hunt animal needs at least three always-respawning spawns, each supplying 1 + floor(half the event duration / (respawn + corpse time)) kills, summing to at least the goal. -->
       <p>
         A hunt asks for one of the region's animals. The game only picks an
         animal whose spawns can supply the whole goal in half the event's time.
@@ -396,7 +396,7 @@
       <Card.Title level={2} topic="item">Goals and Rewards</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
-      <!-- Source: server-scripts/RegionalEventProgress.cs:38-48; server-scripts/RegionalEvents.cs:220-227,540-572 — goals count living, connected players in the chosen region at event creation, with at most four extra participants. -->
+      <!-- Source: server-scripts/RegionalEventProgress.cs:RegionalEventProgress; server-scripts/RegionalEvents.cs:IsParticipant,TryStart — goals count living, connected players in the chosen region at event creation, with at most four extra participants. -->
       <p>
         The goal depends on how many players are in the region when the event
         starts, up to 5. Players who arrive later do not change it.
@@ -413,7 +413,7 @@
           <p>60 invaders, plus 10 for each extra player (60 - 100)</p>
         </div>
       </div>
-      <!-- Source: server-scripts/RegionalEventProgress.cs:84-113,139-154; server-scripts/RegionalEvents.cs:316-347 — three contributions qualify for rewards, computed from the first contribution's level and XP requirement, and only connected players in the region at completion receive them. -->
+      <!-- Source: server-scripts/RegionalEventProgress.cs:Contribute,TakeRewards; server-scripts/RegionalEvents.cs:Record — three contributions qualify for rewards, computed from the first contribution's level and XP requirement, and only connected players in the region at completion receive them. -->
       <!-- Source: server-scripts/RegionalEvents.cs:TickServer; server-scripts/Experience.cs:current — the quarter-level reward is added to the experience pool, which becomes Veteran XP at level 50. -->
       <!-- Source: server-scripts/RegionalEvents.cs:Record,GrantInvasionReputation — each player who earns the reward of a city invasion gains the invasion's faction standing. -->
       <p>
@@ -432,8 +432,8 @@
       <Card.Title level={2} topic="gain">Prosperity</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
-      <!-- Source: server-scripts/RegionalEventProgress.cs:109-113,157-164; server-scripts/RegionalEvents.cs:188-195,376-388 — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
-      <!-- Source: server-scripts/PlayerQuests.cs:480-498; server-scripts/Player.cs:15845-15848,16293-16306,16595-16597,16618-16622; server-scripts/Npc.cs:1621-1629,1654-1662 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
+      <!-- Source: server-scripts/RegionalEventProgress.cs:Contribute,ExperienceReward; server-scripts/RegionalEvents.cs:CombatRegion,ExperienceReward — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/Player.cs:UserCode_CmdGetExperienceNewZone__Int64,UserCode_CmdMakePotion__Int32,UserCode_CmdCraftItem__NetworkIdentity__Int32; server-scripts/Npc.cs:OnDeath — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
       <p>
         When the goal is reached, the region prospers for
         {formatNumber(data.settings.prosperity_duration_minutes)} minutes. Everyone
@@ -553,14 +553,14 @@
         </table>
       </div>
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — waves contain up to eight attackers every 20 seconds, at most 24 live attackers, and no gold, item drops or faction changes. -->
-      <!-- Source: server-scripts/RegionalInvasions.cs:183-196,217-246 — invaders deal ten times damage to city citizens, take a tenth from them with a minimum of one damage, and only attack participating players inside the city. -->
+      <!-- Source: server-scripts/RegionalInvasions.cs:AdjustCombatDamage,NotifyAttack,AllowsCombat — invaders deal ten times damage to city citizens, take a tenth from them with a minimum of one damage, and only attack participating players inside the city. -->
       <p>
         Invaders arrive in waves of up to 8 every 20 seconds, with at most 24 at
         once. They attack the townsfolk and leave you alone until you hit them.
         They only use their basic attack. They drop no loot or gold, and killing
         them does not change your reputation.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1520-1523 — a citizen killed by a regional invader respawns 900 seconds after death. -->
+      <!-- Source: server-scripts/Npc.cs:OnDeath — a citizen killed by a regional invader respawns 900 seconds after death. -->
       <p>
         Invaders deal 10 times their normal damage to townsfolk. Townsfolk deal
         only a tenth of their normal damage to invaders. A townsperson killed by

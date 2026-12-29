@@ -76,16 +76,16 @@ public static class ProgressionRows
         "rogue" => Attributes(level / 3, level / 4, level / 2, level / 5, level / 6, level / 6),
         "wizard" => Attributes(level / 6, level / 5, level / 3, level / 2, level / 4, level / 6),
         "druid" => Attributes(level / 6, level / 5, level / 4, level / 3, level / 2, level / 6),
-        // Source: server-scripts/Experience.cs:348-378
+        // Source: server-scripts/Experience.cs:current — case "Bard".
         "bard" => Attributes(level / 3, level / 5, level / 4, level / 6, level / 6, level / 2),
-        // Source: server-scripts/Experience.cs:261-289
+        // Source: server-scripts/Experience.cs:current — case "Necromancer".
         "necromancer" => Attributes(level / 6, level / 3, level / 5, level / 2, level / 4, level / 6),
-        // Source: server-scripts/Experience.cs:116-144
+        // Source: server-scripts/Experience.cs:current — case "Paladin".
         "paladin" => Attributes(level / 3, level / 2, level / 5, level / 6, level / 4, level / 6),
         _ => throw new ArgumentOutOfRangeException(nameof(classId)),
     };
 
-    // Source: server-scripts/Player.cs:6071-6104 — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
+    // Source: server-scripts/Player.cs:GetAttributesWithoutAssignedPoints — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
     private static IReadOnlyList<RaceProgressionData> RaceStartingAttributes() =>
         new RaceProgressionData[]
         {

@@ -100,9 +100,9 @@
       )} higher, rounded.
     </p>
   {/if}
-  <!-- Source: server-scripts/Combat.cs:769-778,982-1011 — physical hits use block/miss and Defense, elemental hits use the matching resist. -->
+  <!-- Source: server-scripts/Combat.cs:DealDamageAt — GetProbResistMeleeDamage and Defense apply to physical hits, the matching GetProbResist* and resistance to elemental hits. -->
   {#if skill.is_manaburn_skill}
-    <!-- Source: server-scripts/Combat.cs:798-801,974-1025 — Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt — isManaburnSkill makes Mana Burn and Rageblow skip avoidance and mitigation, not variance, combat advantage, level adjustment or critical scaling. -->
     <p class="text-muted-foreground">
       This skill bypasses avoidance, Armor Class and resistance. It still gets
       random variance, Combat Advantage, the level adjustment and critical hits.
@@ -114,7 +114,7 @@
       </a>.
     </p>
   {:else if damageMechanics}
-    <!-- Source: server-scripts/Combat.cs:308-324,982-1011,1828-1869 — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
+    <!-- Source: server-scripts/Combat.cs:blockChance,DealDamageAt,GetProbResistMeleeDamage,GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison,GetProbResistFire,GetProbResistCold,GetProbResistDisease — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
     <p class="text-muted-foreground">
       {#if damageMechanics.avoidance === "block"}
         The target's Armor Class reduces this damage by {DEFENSE_RATES.reductionPerPoint}
@@ -144,7 +144,7 @@
     </p>
   {/if}
   {#if skill.followup_default_attack && skill.skill_type === "target_damage" && skill.player_classes.includes("rogue")}
-    <!-- Source: server-scripts/TargetDamageSkill.cs:172-200 — Master Poisoner changes the Rogue auto attack's damage type before damage is computed. -->
+    <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — Master Poisoner changes the Rogue auto attack's damage type before damage is computed. -->
     <p class="text-muted-foreground">
       With <a href="/skills/master_poisoner" class="reference-link">
         Master Poisoner
@@ -155,7 +155,7 @@
     <RoundingDefinition />
   {/if}
   {#if skill.followup_default_attack && skill.player_classes.includes("ranger")}
-    <!-- Source: server-scripts/DamageSkill.cs:52-55,TryConsumeWildStrike; Combat.cs:DealDamageAt,GetProbResistMagic — a Ranger player's next auto attack gains 20% damage per buff rank and uses Magic Resist. -->
+    <!-- Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus,TryConsumeWildStrike; Combat.cs:DealDamageAt,GetProbResistMagic — a Ranger player's next auto attack gains 20% damage per buff rank and uses Magic Resist. -->
     <p class="text-muted-foreground">
       With <a href="/skills/wild_strike" class="reference-link">
         Wild Strike
