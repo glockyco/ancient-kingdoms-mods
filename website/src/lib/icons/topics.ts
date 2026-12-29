@@ -1,24 +1,27 @@
 import {
+  Anvil,
   Archive,
   Award,
   Backpack,
-  BookOpen,
+  BellRing,
   Bookmark,
+  BookOpen,
   BrickWall,
-  BriefcaseBusiness,
-  Building2,
   CalendarDays,
   Castle,
   ChefHat,
+  ChessRook,
   ChevronsUp,
   CircleDot,
   Cog,
+  Coins,
   Combine,
   Compass,
   Crosshair,
   Crown,
   Dices,
   DoorOpen,
+  FaceAngry,
   Feather,
   Fish,
   Flag,
@@ -30,11 +33,12 @@ import {
   Globe,
   GraduationCap,
   Hammer,
+  HandHelping,
   Handshake,
   HeartCrack,
-  HeartPulse,
+  HeartPlus,
+  Hourglass,
   House,
-  IdCard,
   Info,
   KeyRound,
   Landmark,
@@ -44,11 +48,11 @@ import {
   Map as MapGlyph,
   MapPin,
   Medal,
-  Megaphone,
   MessageCircle,
   Music,
   Package,
   PawPrint,
+  PersonStanding,
   Pickaxe,
   Puzzle,
   RefreshCw,
@@ -66,24 +70,22 @@ import {
   Store,
   Swords,
   Target,
-  Timer,
   Trees,
   TrendingDown,
   TrendingUp,
   TriangleAlert,
   Trophy,
-  Truck,
+  type IconNode,
   User,
   Users,
-  Vault,
   Wrench,
   Zap,
-  type IconNode,
 } from "lucide";
 
 /**
  * The site's symbols. Each topic has one symbol and one color, and no symbol stands for two
  * topics, so a reader who knows the crown from the map finds the boss of an altar by it.
+ * They suit the game's medieval setting, so no trucks, office buildings or stopwatches.
  * Pages name a topic and never import one of these symbols themselves, which
  * `scripts/check-design-system.mjs` enforces. Icon nodes work on the server, in workers and
  * on the map, where Svelte components do not.
@@ -187,7 +189,7 @@ export const TOPICS = {
   },
   /** Professions */
   profession: {
-    icon: BriefcaseBusiness,
+    icon: Anvil,
     tone: "text-yellow-700 dark:text-yellow-500",
     badge: "bg-yellow-500/10",
   },
@@ -365,7 +367,13 @@ export const TOPICS = {
     tone: "text-red-600 dark:text-red-500",
     badge: "bg-red-500/10",
   },
-  /** Events and seasonal shops */
+  /** Regional events and invasions */
+  regionalEvent: {
+    icon: BellRing,
+    tone: "text-orange-600 dark:text-orange-500",
+    badge: "bg-orange-500/10",
+  },
+  /** Seasonal events and shops */
   event: {
     icon: CalendarDays,
     tone: "text-amber-700 dark:text-amber-500",
@@ -463,7 +471,7 @@ export const TOPICS = {
   },
   /** Quests to deliver something */
   deliver: {
-    icon: Truck,
+    icon: HandHelping,
     tone: "text-amber-700 dark:text-amber-500",
     badge: "bg-amber-500/10",
   },
@@ -475,7 +483,7 @@ export const TOPICS = {
   },
   /** Bank */
   bank: {
-    icon: Vault,
+    icon: Coins,
     tone: "text-blue-600 dark:text-blue-400",
     badge: "bg-blue-500/10",
   },
@@ -487,7 +495,7 @@ export const TOPICS = {
   },
   /** Your character */
   character: {
-    icon: IdCard,
+    icon: PersonStanding,
     tone: "text-blue-600 dark:text-blue-400",
     badge: "bg-blue-500/10",
   },
@@ -499,7 +507,7 @@ export const TOPICS = {
   },
   /** Guilds */
   guild: {
-    icon: Building2,
+    icon: ChessRook,
     tone: "text-indigo-600 dark:text-indigo-400",
     badge: "bg-indigo-500/10",
   },
@@ -529,7 +537,7 @@ export const TOPICS = {
   },
   /** Healing */
   healing: {
-    icon: HeartPulse,
+    icon: HeartPlus,
     tone: "text-emerald-600 dark:text-emerald-500",
     badge: "bg-emerald-500/10",
   },
@@ -553,13 +561,13 @@ export const TOPICS = {
   },
   /** Time and speed */
   time: {
-    icon: Timer,
+    icon: Hourglass,
     tone: "text-sky-600 dark:text-sky-500",
     badge: "bg-sky-500/10",
   },
   /** Threat */
   threat: {
-    icon: Megaphone,
+    icon: FaceAngry,
     tone: "text-orange-600 dark:text-orange-500",
     badge: "bg-orange-500/10",
   },
