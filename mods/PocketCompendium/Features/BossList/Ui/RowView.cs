@@ -64,6 +64,7 @@ internal sealed class RowView
     private readonly RectTransform _arrowCircle;
     private readonly RectTransform _arrow;
     private readonly HoverText _tooltip;
+    private bool _hoverShown;
     private int _shownLevel = -1;
     private SpawnRules _shownRules;
 
@@ -76,6 +77,7 @@ internal sealed class RowView
 
         _line = HudFactory.Box("line", Rect, Theme.RowLine);
         _hoverBar = HudFactory.Box("hover", Rect, Theme.Gold);
+        _hoverBar.enabled = false;
 
         _portrait = new PortraitView(Rect, PortraitSize, 2f);
         HudFactory.TopLeft(_portrait.Rect, Pad, (Height - PortraitSize) / 2f, PortraitSize, PortraitSize);
@@ -102,7 +104,9 @@ internal sealed class RowView
     public void SetActive(bool active)
     {
         if (Rect.gameObject.activeSelf != active) Rect.gameObject.SetActive(active);
-        if (!active) Monster = null;
+        if (active) return;
+        Monster = null;
+        ShowHover(false);
     }
 
     public void Set(in RowData data, float width, bool first, bool watched)
@@ -195,11 +199,18 @@ internal sealed class RowView
     }
 
     /// <summary>Updates the hover look and reports whether the pointer is over the row.</summary>
-    public bool UpdateHover()
+    public bool UpdateHover(bool overPanel)
     {
-        bool hovered = Pointer.Over(Rect);
-        _background.color = hovered ? Theme.Hover : Color.clear;
-        _hoverBar.enabled = hovered;
+        bool hovered = overPanel && Pointer.Over(Rect);
+        ShowHover(hovered);
         return hovered;
+    }
+
+    private void ShowHover(bool shown)
+    {
+        if (_hoverShown == shown) return;
+        _hoverShown = shown;
+        _background.color = shown ? Theme.Hover : Color.clear;
+        _hoverBar.enabled = shown;
     }
 }

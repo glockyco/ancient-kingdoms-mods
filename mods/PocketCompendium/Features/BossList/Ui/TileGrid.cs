@@ -61,14 +61,15 @@ internal sealed class TileGrid
     }
 
     /// <summary>
-    /// Updates the hover looks and returns the monster clicked this frame, if any. A click counts
-    /// only while <paramref name="clickable"/>, such as while the pointer is inside a scrolled view.
+    /// Updates the hover looks and returns the monster clicked this frame, if any. A tile is asked
+    /// about the pointer only while <paramref name="overPanel"/>, and a click counts only while
+    /// <paramref name="clickable"/>, such as while the pointer is inside a scrolled view.
     /// </summary>
-    public TrackedMonster UpdateInput(bool clickable)
+    public TrackedMonster UpdateInput(bool overPanel, bool clickable)
     {
         TrackedMonster clicked = null;
         foreach (var tile in _tiles)
-            if (tile.Monster != null && tile.UpdateHover() && clickable && Pointer.Clicked(tile.Rect))
+            if (tile.Monster != null && tile.UpdateHover(overPanel) && clickable && Pointer.Clicked(tile.Rect))
                 clicked = tile.Monster;
         return clicked;
     }
