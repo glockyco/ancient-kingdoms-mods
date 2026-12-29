@@ -28,6 +28,7 @@ from rich.console import Console
 from rich.progress import Progress
 
 from compendium.config import get_repo_root
+from compendium.map_world import record_world
 from compendium.redactions.challenge import load_export
 from compendium.redactions.config import load_redactions
 from compendium.session import resolve_export_session
@@ -556,7 +557,7 @@ def generate_tiles(
     return total_tiles
 
 
-def run(config: dict) -> None:
+def run(config: dict, *, accept_world: bool = False) -> None:
     """Generate map tile pyramid from screenshots."""
     console.print("[bold]Generating map tiles...[/bold]")
 
@@ -586,6 +587,11 @@ def run(config: dict) -> None:
             "Run `build-tool export --screenshots` to capture the screenshots"
         )
         raise typer.Exit(1)
+
+    record_world(session_dir, screenshots_dir, accept=accept_world)
+    if accept_world:
+        console.print("[green]OK[/green] The screenshots show the world of the export")
+        return
 
     # Load metadata
     with open(metadata_path) as f:

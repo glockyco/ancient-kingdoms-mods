@@ -21,6 +21,7 @@
     "check:py": "cd build-pipeline && uv run mypy . && uv run vulture",
     "check:citations": "cd build-pipeline && uv run compendium citations check",
     "check:database": "cd build-pipeline && uv run compendium build --check",
+    "check:changes": "cd build-pipeline && uv run compendium changes --check",
     "check:redactions": "cd build-pipeline && uv run compendium redactions check",
     "verify:redactions": "cd build-pipeline && uv run compendium redactions verify",
     "check:clean": "./scripts/check-clean-checkout.sh",

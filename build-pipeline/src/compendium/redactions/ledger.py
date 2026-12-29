@@ -61,9 +61,8 @@ class Entry:
 
 @dataclass
 class Ledger:
-    """Every redaction decision for one export."""
+    """Every redaction decision for the active export."""
 
-    game_version: str | None = None
     removed: dict[str, Entry] = field(default_factory=dict)
     suppressed_zones: dict[str, int] = field(default_factory=dict)
     hidden_crafting: dict[str, int] = field(default_factory=dict)
@@ -72,7 +71,7 @@ class Ledger:
 
     def to_dict(self) -> dict:
         record: dict[str, object] = {
-            "snapshot": {"game_version": self.game_version, "keys": KEY_SPACE},
+            "keys": KEY_SPACE,
             "removed": {
                 key: self.removed[key].to_dict() for key in sorted(self.removed)
             },
@@ -99,7 +98,7 @@ class Ledger:
     @staticmethod
     def from_dict(data: dict) -> "Ledger":
         removed = data.get("removed", {})
-        keys = data.get("snapshot", {}).get("keys")
+        keys = data.get("keys")
         if removed and keys != KEY_SPACE:
             raise UnknownKeySpace(
                 f"{LEDGER_NAME} keys its entries by "
@@ -108,7 +107,6 @@ class Ledger:
                 "to record the current removals."
             )
         return Ledger(
-            game_version=data.get("snapshot", {}).get("game_version"),
             removed={
                 key: Entry.from_dict(key, record) for key, record in removed.items()
             },

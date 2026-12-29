@@ -1,5 +1,6 @@
 {
   "hidden_crafting": {},
+  "keys": "placement",
   "removed": {
     "acquisition_cost_groups:[\"cost\",\"[\\\"method\\\",\\\"recipe\\\",\\\"29547cc1ce85e48af1d6a15ed9ef72811f3212786b76e7c8e089f117cc03f34d\\\"]\",\"attempt\",\"always\"]": {
       "mechanism": "cascade",
@@ -753,10 +754,6 @@
       "mechanism": "manual",
       "reason": "named in the manual exclusion list"
     }
-  },
-  "snapshot": {
-    "game_version": "0.10.9.4",
-    "keys": "placement"
   },
   "suppressed_positions": {
     "temple_of_valaark": 885

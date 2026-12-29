@@ -182,7 +182,6 @@ class KeySpaceTests(unittest.TestCase):
         with self.assertRaises(UnknownKeySpace):
             Ledger.from_dict(
                 {
-                    "snapshot": {"game_version": "0.9.31.0"},
                     "removed": {
                         "monster_spawns:plague_rat_old_valorath_1838820": {
                             "mechanism": "cascade",
@@ -197,7 +196,6 @@ class KeySpaceTests(unittest.TestCase):
 
     def test_a_written_ledger_reads_back(self):
         ledger = Ledger(
-            game_version="0.9.31.0",
             removed={
                 "monster_spawns:plague_rat_old_valorath@808,747": Entry(
                     key="monster_spawns:plague_rat_old_valorath@808,747",
