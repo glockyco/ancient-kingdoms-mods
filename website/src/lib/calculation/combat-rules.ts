@@ -16,6 +16,11 @@ import {
 } from "#lib/utils/format.ts";
 import { formatSeconds as seconds } from "#lib/calculation/format.ts";
 import { mitigate } from "#lib/calculation/combat.ts";
+import {
+  ATTRIBUTE_RATES,
+  DAMAGE_OVER_TIME_SHARES,
+  attributeShare,
+} from "#lib/calculation/attribute-rules.ts";
 
 // Source: server-scripts/Combat.cs:damage,magicDamage; Strength.cs:GetDamageBonus; Intelligence.cs:GetMagicDamageBonus — percentage damage applies to the full flat stat; only the Intelligence addition and percentage addition round, not the flat-stat sum.
 // Source: website/data/compendium.db classes.base_damage_value,base_damage_per_level,base_magic_damage_value,base_magic_damage_per_level: all player classes have zero base Attack Power and Spell Power.
@@ -32,8 +37,7 @@ export const characterDamageCalculation: Calculation = {
     },
     {
       name: `Flat ${statName("spell_power")}`,
-      expression:
-        "150% of Intelligence above 0, rounded, + flat Spell Power from working equipment, learned skills and buffs",
+      expression: `${ATTRIBUTE_RATES.spellPowerPerIntelligence} of Intelligence above 0, rounded, + flat Spell Power from working equipment, learned skills and buffs`,
     },
     {
       name: "Percentage Bonus",
@@ -340,14 +344,15 @@ export const damageOverTimeCalculation: Calculation = {
   ],
   note: "The example uses an Intelligence-scaled magic debuff applied by an online player.",
   example: () => {
-    const attributeAddition = iround(multiplyF32(100, 1.25));
+    const share = DAMAGE_OVER_TIME_SHARES.intelligence;
+    const attributeAddition = attributeShare(100, share);
     const flatTick = 100 + attributeAddition;
     const reduction = mitigate(flatTick, 100);
     const result = damageOverTimeBonuses(reduction.taken, 2, 0.5, 0.1);
     return {
       given: [
         "100 listed magic damage each second",
-        "100 caster Intelligence, with 125% of Intelligence added to the listed tick",
+        `100 caster Intelligence, with ${percent(share, { decimals: 2 })} of Intelligence added to the listed tick`,
         "100 target Magic Resist",
         "2 remaining layers",
         "50% active Reaper Form bonus",
@@ -358,7 +363,7 @@ export const damageOverTimeCalculation: Calculation = {
       ],
       result: `${number(result.total)} damage each second`,
       working: [
-        `Flat Tick: 100 + 100 × 125% = ${number(flatTick)}, rounded`,
+        `Flat Tick: 100 + 100 × ${percent(share, { decimals: 2 })} = ${number(flatTick)}, rounded`,
         `Reduced Tick: ${number(flatTick)} − ${number(reduction.prevented)} = ${number(reduction.taken)}`,
         `Tick After Cleanse: ${number(reduction.taken)} × 75% = ${number(result.layered)}, rounded up`,
         `Reaper Form Tick: ${number(result.layered)} × 150% = ${number(result.transformed)}, rounded`,

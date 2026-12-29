@@ -23,7 +23,18 @@
     damageOverTimeCalculation,
     dispelCalculation,
   } from "#lib/calculation/combat-rules.ts";
-  import { formatSeconds as seconds } from "#lib/calculation/format.ts";
+  import {
+    ATTRIBUTE_RATES,
+    BUFF_SHARES,
+    DAMAGE_OVER_TIME_SHARES,
+    DEBUFF_SHARES,
+    RELIC_ATTRIBUTE_PER_LEVEL,
+    WISDOM_BUFF_SHARES,
+  } from "#lib/calculation/attribute-rules.ts";
+  import {
+    formatPercent as percent,
+    formatSeconds as seconds,
+  } from "#lib/calculation/format.ts";
 
   type SkillRef = { id: string; name: string };
   let {
@@ -122,7 +133,7 @@
             Relic Area Buffs, Such as
             <a href="/skills/staff_of_flowers">Staff of Flowers</a>
           </th>
-          <td>10 × your level</td>
+          <td>{RELIC_ATTRIBUTE_PER_LEVEL} × your level</td>
         </tr>
         <tr>
           <th scope="row">Monsters, NPCs, Companions and Familiars</th>
@@ -145,46 +156,60 @@
         <tr>
           <th scope="row">Maximum {statName("health")} Bonus</th>
           <td>
-            Listed bonus + 160% of buff attribute for your Wisdom-scaled buffs,
-            otherwise 200%, <RoundedTerm />
+            Listed bonus + {percent(WISDOM_BUFF_SHARES.health)} of buff attribute
+            for your Wisdom-scaled buffs, otherwise {percent(
+              BUFF_SHARES.health,
+            )}, <RoundedTerm />
           </td>
         </tr>
         <tr>
           <th scope="row">Ward Capacity</th>
-          <td>Listed capacity + 200% of buff attribute</td>
+          <td>
+            Listed capacity + {percent(BUFF_SHARES.ward)} of buff attribute
+          </td>
         </tr>
         <tr>
           <th scope="row">Armor Class</th>
           <td>
-            Listed bonus + 12% of buff attribute for your Wisdom-scaled buffs,
-            otherwise 15%, <RoundedTerm />
+            Listed bonus + {percent(WISDOM_BUFF_SHARES.armorClass)} of buff attribute
+            for your Wisdom-scaled buffs, otherwise {percent(
+              BUFF_SHARES.armorClass,
+            )}, <RoundedTerm />
           </td>
         </tr>
         <tr>
           <th scope="row">Each Resist</th>
           <td>
-            Listed bonus + 13.5% of buff attribute for your Wisdom-scaled buffs,
-            otherwise 15%, <RoundedTerm />
+            Listed bonus + {percent(WISDOM_BUFF_SHARES.resist)} of buff attribute
+            for your Wisdom-scaled buffs, otherwise {percent(
+              BUFF_SHARES.resist,
+            )}, <RoundedTerm />
           </td>
         </tr>
         <tr>
           <th scope="row">Damage Shield</th>
-          <td>Listed damage + 75% of buff attribute, <RoundedTerm /></td>
+          <td>
+            Listed damage + {percent(BUFF_SHARES.shield)} of buff attribute, <RoundedTerm
+            />
+          </td>
         </tr>
         <tr>
           <th scope="row">
             Attack Power and Spell Power from
             <a href="/skills/leadership">Leadership</a>
           </th>
-          <td>Listed bonus + 100% of buff attribute</td>
+          <td>
+            Listed bonus + {percent(BUFF_SHARES.leadership)} of buff attribute
+          </td>
         </tr>
         <tr>
           <th scope="row">
             Healing Each Second, Base Duration Below {seconds(60)}
           </th>
           <td>
-            Listed healing + listed healing × 0.4% per buff attribute point
-            above 0, at most +500%, with the extra healing <RoundedTerm />
+            Listed healing + listed healing × {ATTRIBUTE_RATES.healOverTimePerPoint}
+            per buff attribute point above 0, at most +{ATTRIBUTE_RATES.maxHealBonus},
+            with the extra healing <RoundedTerm />
           </td>
         </tr>
         <tr>
@@ -192,7 +217,8 @@
             Healing Each Second, Base Duration at Least {seconds(60)}
           </th>
           <td>
-            Listed healing + 30% of buff attribute above 0, <RoundedTerm />
+            Listed healing + {percent(BUFF_SHARES.longHeal)} of buff attribute above
+            0, <RoundedTerm />
           </td>
         </tr>
       </tbody>
@@ -357,33 +383,47 @@
         <tr>
           <th scope="row">Armor Class</th>
           <td>
-            Listed reduction + 50% of debuff attribute for physical debuffs, or
-            40% for others, <RoundedTerm />
+            Listed reduction + {percent(DEBUFF_SHARES.physicalArmorClass)} of debuff
+            attribute for physical debuffs, or
+            {percent(DEBUFF_SHARES.armorClass)} for others, <RoundedTerm />
           </td>
         </tr>
         <tr>
           <th scope="row">Each Resist</th>
-          <td>Listed reduction + 40% of debuff attribute, <RoundedTerm /></td>
+          <td>
+            Listed reduction + {percent(DEBUFF_SHARES.resist)} of debuff attribute,
+            <RoundedTerm />
+          </td>
         </tr>
         <tr>
           <th scope="row">Attack Power and Spell Power</th>
-          <td>Listed reduction + 50% of debuff attribute, <RoundedTerm /></td>
+          <td>
+            Listed reduction + {percent(DEBUFF_SHARES.power)} of debuff attribute,
+            <RoundedTerm />
+          </td>
         </tr>
       </tbody>
       <tbody>
         <tr><th colspan="2" scope="rowgroup">Damage Each Second</th></tr>
         <tr>
           <th scope="row">Physical</th>
-          <td>Listed damage + 50% of Strength, <RoundedTerm /></td>
+          <td>
+            Listed damage + {percent(DAMAGE_OVER_TIME_SHARES.strength)} of Strength,
+            <RoundedTerm />
+          </td>
         </tr>
         <tr>
           <th scope="row">Poison and Disease That Scale with Dexterity</th>
-          <td>Listed damage + 150% of Dexterity, <RoundedTerm /></td>
+          <td>
+            Listed damage + {percent(DAMAGE_OVER_TIME_SHARES.dexterity)} of Dexterity,
+            <RoundedTerm />
+          </td>
         </tr>
         <tr>
           <th scope="row">Every Other Type</th>
           <td>
-            Listed damage + 125% of Intelligence, <RoundedTerm />.
+            Listed damage + {percent(DAMAGE_OVER_TIME_SHARES.intelligence)} of Intelligence,
+            <RoundedTerm />.
             <a href="/skills/clinging_darkness">Clinging Darkness</a>,
             <a href="/skills/funeral_pyre">Funeral Pyre</a>,
             <a href="/skills/venom_of_the_grave">Venom of the Grave</a> and

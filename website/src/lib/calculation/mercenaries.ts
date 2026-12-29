@@ -1,4 +1,8 @@
 import type { Calculation } from "#lib/types/calculation.ts";
+import {
+  ATTRIBUTE_RATES,
+  PRICE_CHANGE_PER_CHARISMA,
+} from "#lib/calculation/attribute-rules.ts";
 import { ceilToInt, iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
   charismaDiscount,
@@ -35,8 +39,8 @@ export function mercenaryPrice(resurrection = false): Calculation {
       },
       {
         name: "Purchase Discount",
-        expression: "0.2% per point of Charisma above 0",
-        limit: "at most 25%",
+        expression: `${ATTRIBUTE_RATES.priceChangePerCharisma} per point of Charisma above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxTradeChange}`,
       },
       {
         name: "Gold Saved",
@@ -65,7 +69,10 @@ export function mercenaryPrice(resurrection = false): Calculation {
         ? iround(5 + 295 * progress ** 2.8 + 10 * veteran)
         : iround(20 + 400 * progress * progress + 15 * veteran);
       const discount = charismaDiscount(charisma);
-      const uncappedDiscount = multiplyF32(Math.max(0, charisma), 0.002);
+      const uncappedDiscount = multiplyF32(
+        Math.max(0, charisma),
+        PRICE_CHANGE_PER_CHARISMA,
+      );
       const saved = ceilToInt(multiplyF32(base, discount));
       const total = resurrection
         ? resurrectionPrice(level, veteran, discount)
@@ -82,7 +89,7 @@ export function mercenaryPrice(resurrection = false): Calculation {
           resurrection
             ? `Base Fee: 5 + 295 × ${formatPercent(progress, { decimals: 2, preserveNonzero: true })} raised to 2.8 + 10 × ${veteran} = ${formatNumber(base)} gold, rounded`
             : `Base Price: 20 + 400 × ${formatPercent(progress, { decimals: 2, preserveNonzero: true })} × ${formatPercent(progress, { decimals: 2, preserveNonzero: true })} + 15 × ${veteran} = ${formatNumber(base)} gold, rounded`,
-          `Purchase Discount: 0.2% × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(uncappedDiscount, { decimals: 2, preserveNonzero: true })}${discount < uncappedDiscount ? `, limited to ${formatPercent(discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
+          `Purchase Discount: ${ATTRIBUTE_RATES.priceChangePerCharisma} × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(uncappedDiscount, { decimals: 2, preserveNonzero: true })}${discount < uncappedDiscount ? `, limited to ${formatPercent(discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Gold Saved: ${formatNumber(base)} × ${formatPercent(discount, { decimals: 2, preserveNonzero: true })} = ${formatNumber(saved)} gold, rounded up`,
           `${resurrection ? "Resurrection Fee" : "Hire Price"}: ${formatNumber(base)} − ${formatNumber(saved)} = ${formatNumber(total)} gold`,
         ],

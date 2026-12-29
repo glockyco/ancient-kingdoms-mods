@@ -36,6 +36,14 @@ import type {
 } from "#lib/types/skills.ts";
 import { ACTIVE_SONGS, melodyBonus } from "#lib/calculation/bard.ts";
 import {
+  ATTRIBUTE_RATES,
+  BOW_DEXTERITY_SHARE,
+  POISON_DEXTERITY_SHARE,
+  SONG_POWER_BONUS_CAP,
+  SONG_POWER_PER_CHARISMA,
+  attributeShare,
+} from "#lib/calculation/attribute-rules.ts";
+import {
   bardBonus,
   buffSongPower,
   songValue,
@@ -190,8 +198,8 @@ export function cadenceCalculation(
       })),
       {
         name: "Song Power",
-        expression: "100% + 0.1% per point of Charisma above 0",
-        limit: "at most 300%",
+        expression: `100% + ${ATTRIBUTE_RATES.songPowerPerCharisma} per point of Charisma above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxSongPower}`,
       },
       ...amounts.map((amount) => ({
         name: amount.scaledName,
@@ -202,8 +210,7 @@ export function cadenceCalculation(
         ? [
             {
               name: "Melody Bonus",
-              expression:
-                "3 active songs give 0%, 4 give 15%, 5 give 25%, and 6 or more give 30%",
+              expression: `3 active songs give 0%, 4 give ${percent(melodyBonus(4), { decimals: 2 })}, 5 give ${percent(melodyBonus(5), { decimals: 2 })}, and 6 or more give ${percent(melodyBonus(6), { decimals: 2 })}`,
             },
             ...amounts.map((amount) => ({
               name: amount.finalName,
@@ -228,7 +235,7 @@ export function cadenceCalculation(
         rankWorkingLines(amount.baseName, amount.field, rank, number),
       );
       working.push(
-        `Song Power: 100% + ${number(Math.max(0, values.charisma))} × 0.1% = ${percent(addF32(1, bonus.raw), { decimals: 2, preserveNonzero: true })}${bonus.raw !== bonus.limited ? `, limited to ${percent(power, { decimals: 2, preserveNonzero: true })}` : ""}`,
+        `Song Power: 100% + ${number(Math.max(0, values.charisma))} × ${ATTRIBUTE_RATES.songPowerPerCharisma} = ${percent(addF32(1, bonus.raw), { decimals: 2, preserveNonzero: true })}${bonus.raw !== bonus.limited ? `, limited to ${percent(power, { decimals: 2, preserveNonzero: true })}` : ""}`,
       );
       for (const amount of evaluated)
         working.push(
@@ -320,7 +327,8 @@ export function damageCalculation(
     "ranged_player_frontal",
     "ranged_merc",
   ].includes(kind);
-  const dexterityFactor = kind === "poison_rogue" ? 2.5 : 1.5;
+  const dexterityFactor =
+    kind === "poison_rogue" ? POISON_DEXTERITY_SHARE : BOW_DEXTERITY_SHARE;
   const baseDamageDeductions = damageDeductions(skill, casters, kind);
   const subtractBow = baseDamageDeductions.includes("bow");
   const subtractOffhand = baseDamageDeductions.includes("off_hand_half");
@@ -507,7 +515,7 @@ export function damageCalculation(
         usesCharacter && weaponMagic ? (other ? 200 : values.damage) : 0;
       const dex =
         usesCharacter && dexterity
-          ? iround(multiplyF32(Math.max(0, values.dexterity), dexterityFactor))
+          ? attributeShare(Math.max(0, values.dexterity), dexterityFactor)
           : 0;
       const offhand =
         usesCharacter && subtractOffhand
@@ -608,8 +616,8 @@ export function charmDamageCalculation(skill: SkillDetailView): Calculation {
       },
       {
         name: "Song Power",
-        expression: `100% + ${percent(0.001 * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2, preserveNonzero: true })} per point of Charisma above 0`,
-        limit: `at most ${percent(1 + 2 * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2 })}`,
+        expression: `100% + ${percent(SONG_POWER_PER_CHARISMA * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2, preserveNonzero: true })} per point of Charisma above 0`,
+        limit: `at most ${percent(1 + SONG_POWER_BONUS_CAP * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2 })}`,
       },
       {
         name: "Charmed Monster's Damage",
@@ -643,7 +651,7 @@ export function charmDamageCalculation(skill: SkillDetailView): Calculation {
             rank,
             (value) => percent(value, { decimals: 2, preserveNonzero: true }),
           ),
-          `Song Power: 100% + ${number(Math.max(0, values.charisma))} × ${percent(0.001 * share, { decimals: 2, preserveNonzero: true })} = ${percent(rawPower, { decimals: 2, preserveNonzero: true })}${bonus.raw > bonus.limited ? `, limited to ${percent(power, { decimals: 2, preserveNonzero: true })}` : ""}`,
+          `Song Power: 100% + ${number(Math.max(0, values.charisma))} × ${percent(SONG_POWER_PER_CHARISMA * share, { decimals: 2, preserveNonzero: true })} = ${percent(rawPower, { decimals: 2, preserveNonzero: true })}${bonus.raw > bonus.limited ? `, limited to ${percent(power, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Charmed Monster's Damage: ${percent(base, { decimals: 2, preserveNonzero: true })} × ${percent(power, { decimals: 2, preserveNonzero: true })} = ${percent(raw, { decimals: 2, preserveNonzero: true })}${raw !== result ? `, limited to ${percent(result, { decimals: 2, preserveNonzero: true })}` : ""}`,
         ],
       };

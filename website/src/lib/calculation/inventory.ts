@@ -7,6 +7,12 @@ import {
   multiplyF32,
 } from "#lib/calculation/unity-math.ts";
 import { formatNumber, formatPercent } from "#lib/utils/format.ts";
+import {
+  ATTRIBUTE_RATES,
+  MAX_REPAIR_DISCOUNT,
+  MAX_TRADE_CHANGE,
+  PRICE_CHANGE_PER_CHARISMA,
+} from "#lib/calculation/attribute-rules.ts";
 import { CHARISMA, situational } from "./inputs";
 
 // Source: server-scripts/PlayerNpcTrading.cs:CalculateRepairItemPrice; ItemSlot.cs:ToolTip — repair uses the missing fraction; the tooltip exposes a rounded durability percentage.
@@ -17,8 +23,11 @@ export function evaluateRepair(
 ) {
   const missing = addF32(1, -f32(durability));
   const base = iround(multiplyF32(multiplyF32(value, missing), 0.5));
-  const uncappedDiscount = multiplyF32(Math.max(0, charisma), 0.002);
-  const discount = Math.min(f32(0.5), uncappedDiscount);
+  const uncappedDiscount = multiplyF32(
+    Math.max(0, charisma),
+    PRICE_CHANGE_PER_CHARISMA,
+  );
+  const discount = Math.min(f32(MAX_REPAIR_DISCOUNT), uncappedDiscount);
   const saving = ceilToInt(multiplyF32(base, discount));
   const unboundedPrice = base - saving;
   return {
@@ -64,8 +73,8 @@ export function repairCost(
       },
       {
         name: "Repair Discount",
-        expression: "0.2% per point of Charisma above 0",
-        limit: "at most 50%",
+        expression: `${ATTRIBUTE_RATES.priceChangePerCharisma} per point of Charisma above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxRepairDiscount}`,
       },
       {
         name: "Gold Saved",
@@ -107,7 +116,7 @@ export function repairCost(
             : [
                 `Missing Durability: 100% − ${formatPercent(durability, { decimals: 2, preserveNonzero: true })} = ${formatPercent(result.missing, { decimals: 2, preserveNonzero: true })}`,
                 `Base Repair Cost: ${formatNumber(itemValue)} × ${formatPercent(result.missing, { decimals: 2, preserveNonzero: true })} × 50% = ${formatNumber(result.base)} gold, rounded`,
-                `Repair Discount: 0.2% × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(result.uncappedDiscount, { decimals: 2, preserveNonzero: true })}${result.discount < result.uncappedDiscount ? `, limited to ${formatPercent(result.discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
+                `Repair Discount: ${ATTRIBUTE_RATES.priceChangePerCharisma} × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(result.uncappedDiscount, { decimals: 2, preserveNonzero: true })}${result.discount < result.uncappedDiscount ? `, limited to ${formatPercent(result.discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
                 `Gold Saved: ${formatNumber(result.base)} × ${formatPercent(result.discount, { decimals: 2, preserveNonzero: true })} = ${formatNumber(result.saving)} gold, rounded up`,
                 `Repair Price: ${formatNumber(result.base)} − ${formatNumber(result.saving)} = ${formatNumber(result.unboundedPrice)} gold${result.total !== result.unboundedPrice ? `, limited to ${formatNumber(result.total)} gold` : ""}`,
               ],
@@ -134,8 +143,8 @@ export function merchantPrice(selling: boolean): Calculation {
         : []),
       {
         name: selling ? "Sale Bonus" : "Purchase Discount",
-        expression: "0.2% per point of Charisma above 0",
-        limit: "at most 25%",
+        expression: `${ATTRIBUTE_RATES.priceChangePerCharisma} per point of Charisma above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxTradeChange}`,
       },
       {
         name: selling ? "Extra Gold" : "Gold Saved",
@@ -167,8 +176,11 @@ export function merchantPrice(selling: boolean): Calculation {
       const adjusted = selling
         ? iround(multiplyF32(itemValue, durability))
         : itemValue;
-      const uncappedDiscount = multiplyF32(Math.max(0, charisma), 0.002);
-      const discount = Math.min(f32(0.25), uncappedDiscount);
+      const uncappedDiscount = multiplyF32(
+        Math.max(0, charisma),
+        PRICE_CHANGE_PER_CHARISMA,
+      );
+      const discount = Math.min(f32(MAX_TRADE_CHANGE), uncappedDiscount);
       const change = ceilToInt(multiplyF32(adjusted, discount));
       const unboundedPrice = adjusted + (selling ? change : -change);
       const total = itemValue === 1 ? 1 : Math.max(1, unboundedPrice);
@@ -189,7 +201,7 @@ export function merchantPrice(selling: boolean): Calculation {
                 `Durability-Adjusted Value: ${formatNumber(itemValue)} × ${formatPercent(durability, { decimals: 2, preserveNonzero: true })} = ${formatNumber(adjusted)} gold, rounded`,
               ]
             : []),
-          `${selling ? "Sale Bonus" : "Purchase Discount"}: 0.2% × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(uncappedDiscount, { decimals: 2, preserveNonzero: true })}${discount < uncappedDiscount ? `, limited to ${formatPercent(discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
+          `${selling ? "Sale Bonus" : "Purchase Discount"}: ${ATTRIBUTE_RATES.priceChangePerCharisma} × ${formatNumber(Math.max(0, charisma))} = ${formatPercent(uncappedDiscount, { decimals: 2, preserveNonzero: true })}${discount < uncappedDiscount ? `, limited to ${formatPercent(discount, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `${selling ? "Extra Gold" : "Gold Saved"}: ${formatNumber(adjusted)} × ${formatPercent(discount, { decimals: 2, preserveNonzero: true })} = ${formatNumber(change)} gold, rounded up`,
           `${selling ? "Sale Price" : "Purchase Price"}: ${formatNumber(adjusted)} ${selling ? "+" : "−"} ${formatNumber(change)} = ${formatNumber(unboundedPrice)} gold${total !== unboundedPrice ? `, limited to ${formatNumber(total)} gold` : ""}`,
         ],

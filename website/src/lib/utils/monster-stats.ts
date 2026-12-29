@@ -1,12 +1,11 @@
 import { addF32, clamp, multiplyF32 } from "#lib/calculation/unity-math.ts";
+import { perPoint } from "#lib/calculation/attribute-rules.ts";
 import { STATS } from "#lib/generated/stat-vocabulary.ts";
 
 // monster-stats.ts — Pure stat math for a monster or NPC spawn.
 // Source citations refer to Ancient Kingdoms server-scripts/*.cs.
 
-const blockPerArmorClass = STATS.block_chance.perPointOf.find(
-  (term) => term.stat === "armor_class",
-)!.amount;
+const blockPerArmorClass = perPoint("block_chance", "armor_class");
 
 /**
  * A linear curve read at a level, which is how the engine stores a per-level stat.

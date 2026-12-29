@@ -25,9 +25,10 @@ import {
 import { melodyBonus } from "#lib/calculation/bard.ts";
 import {
   RANGER_ATTRIBUTE_MULTIPLIER,
+  RELIC_ATTRIBUTE_PER_LEVEL,
   SONG_POWER_PER_CHARISMA,
   WISDOM_HEAL_OVER_TIME_SHARE,
-} from "#lib/calculation/combat.ts";
+} from "#lib/calculation/attribute-rules.ts";
 import {
   damageFormulaStats,
   monsterDamageStats,
@@ -105,7 +106,11 @@ function attributeSource(
         song: false,
       };
     case "player_level":
-      return { attribute: "level", multiplier: 10, song: false };
+      return {
+        attribute: "level",
+        multiplier: RELIC_ATTRIBUTE_PER_LEVEL,
+        song: false,
+      };
     case "str":
       return { attribute: "STR", multiplier: 1, song: false };
     case "dex":

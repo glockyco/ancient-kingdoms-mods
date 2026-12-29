@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
 </script>
 
@@ -10,8 +11,9 @@
   <h3 class="font-semibold">Wild Strike</h3>
   <p class="text-muted-foreground">
     Your next melee auto attack (Swift Slash) or bow auto attack (Archer Shot)
-    consumes the buff, deals 20% more damage per Wild Strike rank and becomes
-    Magic damage. The target's Magic Resist reduces the converted damage by
+    consumes the buff, deals {ATTRIBUTE_RATES.wildStrikePerRank} more damage per Wild
+    Strike rank and becomes Magic damage. The target's Magic Resist reduces the converted
+    damage by
     {DEFENSE_RATES.reductionPerPoint} per point, up to {DEFENSE_RATES.maxReduction}.
     See
     <a class="reference-link" href="/mechanics/combat#wild-strike">

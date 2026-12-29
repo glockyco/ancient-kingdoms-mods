@@ -3,6 +3,19 @@ import {
   compassionHealingBonus,
 } from "#lib/calculation/virtues.ts";
 import type { Calculation, CalculationInput } from "#lib/types/calculation.ts";
+import {
+  ATTRIBUTE_RATES,
+  BUFF_SHARES,
+  RANGER_ATTRIBUTE_MULTIPLIER,
+  SONG_POWER_BONUS_CAP,
+  SONG_POWER_PER_CHARISMA,
+  WISDOM_BUFF_SHARES,
+  WISDOM_DIRECT_HEAL_SHARE,
+  WISDOM_HEAL_CAP,
+  WISDOM_HEAL_OVER_TIME_SHARE,
+  attributeShare,
+  perPoint,
+} from "#lib/calculation/attribute-rules.ts";
 import { STATS } from "#lib/generated/stat-vocabulary.ts";
 import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 import { statName, formatStat } from "#lib/stats.ts";
@@ -34,9 +47,7 @@ import {
   formatSeconds as seconds,
 } from "#lib/calculation/format.ts";
 
-const blockPerArmorClass = STATS.block_chance.perPointOf.find(
-  (term) => term.stat === "armor_class",
-)!.amount;
+const blockPerArmorClass = perPoint("block_chance", "armor_class");
 const listedValue = (label: string) => situational("baseValue", label, 100);
 const percentage = (
   key: string,
@@ -233,15 +244,6 @@ export function avoidanceCalculation(physical = false): Calculation {
   };
 }
 
-/** The share of a direct heal each point of the healer's Wisdom adds. */
-export const WISDOM_DIRECT_HEAL_SHARE = 0.003;
-/** The share of a short heal-over-time buff each attribute point adds. */
-export const WISDOM_HEAL_OVER_TIME_SHARE = 0.004;
-/** The highest share the Wisdom bonus adds to a heal. */
-export const WISDOM_HEAL_CAP = 5;
-/** A player Ranger's Wisdom and Intelligence count three times for heals and targeted buffs. */
-export const RANGER_ATTRIBUTE_MULTIPLIER = 3;
-
 // Source: server-scripts/Wisdom.cs:GetHealBonus,GetHealingPerSecondBuffBonus; TargetHealSkill.cs:GetHealingAmount; AreaHealSkill.cs:Apply; HealSkill.cs:ToolTip — direct heals use 0.3% per Wisdom point, short heal-over-time buffs use 0.4%, and player Rangers triple Wisdom for direct heals. The tooltip shows listed healing before a separate attribute bonus.
 export function wisdomHeal(
   baseHeal: number,
@@ -282,8 +284,8 @@ export function healingCalculation(ranger = false): Calculation {
     steps: [
       {
         name: `${statName("wisdom")} Bonus`,
-        expression: `0.3% per point of ${ranger ? `tripled ${statName("wisdom")}` : statName("wisdom")} above 0`,
-        limit: "at most 500%",
+        expression: `${ATTRIBUTE_RATES.directHealPerWisdom} per point of ${ranger ? `tripled ${statName("wisdom")}` : statName("wisdom")} above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxHealBonus}`,
       },
       {
         name: "Extra Healing",
@@ -314,7 +316,7 @@ export function healingCalculation(ranger = false): Calculation {
         ],
         result: `Heals ${number(received)} Hit Points before a critical heal`,
         working: [
-          `${statName("wisdom")} Bonus: ${formatStat("wisdom", wisdom)}${ranger ? " × 3" : ""} × 0.3% = ${percent(result.rawShare, { decimals: 2, preserveNonzero: true })}${result.rawShare !== result.share ? `, limited to ${percent(result.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
+          `${statName("wisdom")} Bonus: ${formatStat("wisdom", wisdom)}${ranger ? ` × ${RANGER_ATTRIBUTE_MULTIPLIER}` : ""} × ${ATTRIBUTE_RATES.directHealPerWisdom} = ${percent(result.rawShare, { decimals: 2, preserveNonzero: true })}${result.rawShare !== result.share ? `, limited to ${percent(result.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Extra Healing: ${number(baseValue)} × ${percent(result.share, { decimals: 2, preserveNonzero: true })} = ${number(result.bonus)}, rounded`,
           `Healing: ${number(baseValue)} + ${number(result.bonus)} = ${number(result.total)}`,
           ...(rank === null
@@ -327,11 +329,6 @@ export function healingCalculation(ranger = false): Calculation {
     },
   };
 }
-
-/** The song power each point of the Bard's Charisma adds. */
-export const SONG_POWER_PER_CHARISMA = 0.001;
-/** The highest bonus song power adds on top of 100%. */
-export const SONG_POWER_BONUS_CAP = 2;
 
 // Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier,ScaleBardValue; BardFinalCadenceSkill.cs:Apply — whole-number song effects round before Melody.
 export function bardBonus(charisma: number): { raw: number; limited: number } {
@@ -362,8 +359,8 @@ export function songCalculation(): Calculation {
     steps: [
       {
         name: "Song Power",
-        expression: "100% + 0.1% per point of Charisma above 0",
-        limit: "at most 300%",
+        expression: `100% + ${ATTRIBUTE_RATES.songPowerPerCharisma} per point of Charisma above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxSongPower}`,
       },
       {
         name: "Whole-Number Effect",
@@ -396,7 +393,7 @@ export function songCalculation(): Calculation {
         ],
         result: `${number(result.scaled)} whole-number effect or ${percent(percentageEffect, { decimals: 2, preserveNonzero: true })} percentage effect`,
         working: [
-          `Song Power: 100% + ${formatStat("charisma", charisma)} × 0.1% = ${percent(rawPower, { decimals: 2, preserveNonzero: true })}${rawPower !== result.power ? `, limited to ${percent(result.power, { decimals: 2, preserveNonzero: true })}` : ""}`,
+          `Song Power: 100% + ${formatStat("charisma", charisma)} × ${ATTRIBUTE_RATES.songPowerPerCharisma} = ${percent(rawPower, { decimals: 2, preserveNonzero: true })}${rawPower !== result.power ? `, limited to ${percent(result.power, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Whole-Number Effect: ${number(baseValue)} × ${percent(result.power, { decimals: 2, preserveNonzero: true })} = ${number(result.scaled)}, rounded`,
           `Percentage Effect: ${percent(basePercentage, { decimals: 2, preserveNonzero: true })} × ${percent(result.power, { decimals: 2, preserveNonzero: true })} = ${percent(percentageEffect, { decimals: 2, preserveNonzero: true })}`,
         ],
@@ -414,7 +411,7 @@ export function attributeBuff(
 ) {
   const bonus = healing
     ? wisdomHeal(baseValue, attribute, false, WISDOM_HEAL_OVER_TIME_SHARE).bonus
-    : iround(multiplyF32(attribute, factor));
+    : attributeShare(attribute, factor);
   return { bonus, total: baseValue + bonus };
 }
 // Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity.
@@ -432,24 +429,10 @@ export type BuffEffect = keyof typeof BUFF_EFFECTS;
 
 // Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — your own Wisdom-scaled buffs add 160% to maximum Health, 12% to Armor Class and 13.5% to each resist, while Intelligence and mercenary-area buffs keep 200% and 15%.
 function buffCoefficient(effect: BuffEffect, wisdomDefense: boolean): number {
-  switch (effect) {
-    case "leadership":
-      return 1;
-    case "health":
-      return wisdomDefense ? 1.6 : 2;
-    case "ward":
-      return 2;
-    case "shield":
-      return 0.75;
-    case "longHeal":
-      return 0.3;
-    case "armorClass":
-      return wisdomDefense ? 0.12 : 0.15;
-    case "resist":
-      return wisdomDefense ? 0.135 : 0.15;
-    default:
-      return 0.15;
-  }
+  const shares: Record<BuffEffect, number> = wisdomDefense
+    ? { ...BUFF_SHARES, ...WISDOM_BUFF_SHARES }
+    : BUFF_SHARES;
+  return shares[effect];
 }
 
 // Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply,GetLeadershipAttributeBonus — Ranger targeted buffs triple the chosen attribute. Player mercenary-area buffs halve the sum of Wisdom and Constitution, adding Charisma before halving for Leadership.
@@ -466,7 +449,10 @@ export function buffAttribute(
       divideF32(wisdom + constitution + (caster === 3 ? charisma : 0), 2),
     );
   }
-  return (usesIntelligence ? intelligence : wisdom) * (caster === 1 ? 3 : 1);
+  return (
+    (usesIntelligence ? intelligence : wisdom) *
+    (caster === 1 ? RANGER_ATTRIBUTE_MULTIPLIER : 1)
+  );
 }
 
 // Source: server-scripts/Buff.cs:damageBonus,magicDamageBonus; Skill.cs:ToolTip — Leadership adds its full attribute to positive damage bonuses. Its in-game tooltip includes that addition rather than showing a separate base value.
@@ -512,8 +498,8 @@ export function buffCalculation(
         ? [
             {
               name: "Healing Bonus",
-              expression: "0.4% per point of Buff Attribute above 0",
-              limit: "at most 500%",
+              expression: `${ATTRIBUTE_RATES.healOverTimePerPoint} per point of Buff Attribute above 0`,
+              limit: `at most ${ATTRIBUTE_RATES.maxHealBonus}`,
             },
           ]
         : []),
@@ -613,10 +599,10 @@ export function buffCalculation(
         ],
         result: `You receive ${effectStat ? formatStat(effectStat, result.total, { signed: true }) : number(result.total)} ${resultLabel}`,
         working: [
-          `Buff Attribute: ${caster === 2 || caster === 3 ? `(${formatStat("wisdom", wisdom)} + ${formatStat("constitution", constitution)}${caster === 3 ? ` + ${formatStat("charisma", charisma)}` : ""}) ÷ 2 = ${number(attribute)}, rounded` : caster === 1 ? `${formatStat(usesIntelligence === 1 ? "intelligence" : "wisdom", usesIntelligence === 1 ? intelligence : wisdom)} × 3 = ${number(attribute)}` : number(attribute)}`,
+          `Buff Attribute: ${caster === 2 || caster === 3 ? `(${formatStat("wisdom", wisdom)} + ${formatStat("constitution", constitution)}${caster === 3 ? ` + ${formatStat("charisma", charisma)}` : ""}) ÷ 2 = ${number(attribute)}, rounded` : caster === 1 ? `${formatStat(usesIntelligence === 1 ? "intelligence" : "wisdom", usesIntelligence === 1 ? intelligence : wisdom)} × ${RANGER_ATTRIBUTE_MULTIPLIER} = ${number(attribute)}` : number(attribute)}`,
           ...(shortHeal
             ? [
-                `Healing Bonus: ${number(attribute)} × 0.4% = ${percent(healing.rawShare, { decimals: 2, preserveNonzero: true })}${healing.rawShare !== healing.share ? `, limited to ${percent(healing.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
+                `Healing Bonus: ${number(attribute)} × ${ATTRIBUTE_RATES.healOverTimePerPoint} = ${percent(healing.rawShare, { decimals: 2, preserveNonzero: true })}${healing.rawShare !== healing.share ? `, limited to ${percent(healing.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
               ]
             : []),
           `Attribute Addition: ${shortHeal ? `${number(baseValue)} × ${percent(healing.share, { decimals: 2, preserveNonzero: true })}` : `${number(attribute)} × ${percent(coefficient, { decimals: 2, preserveNonzero: true })}`} = ${number(result.bonus)}${rounded ? ", rounded" : ""}`,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import {
     formatDuration,
@@ -932,7 +933,8 @@
         </ScrollRegion>
         <!-- Source: server-scripts/Npc.cs:InteractNpc; UINpcTrading.cs:CalculatePurchaseItemPrice -->
         <p class="text-sm text-muted-foreground">
-          Base fees are before your Charisma discount of up to 25%. See
+          Base fees are before your Charisma discount of up to {ATTRIBUTE_RATES.maxTradeChange}.
+          See
           <MechanicsLink section="inventory#merchants">
             Merchants
           </MechanicsLink>.

@@ -1,11 +1,25 @@
 import type { ClassName } from "#lib/utils/classes.ts";
 import type { ClassGuide } from "#lib/types/classes.ts";
+import {
+  ATTRIBUTE_RATES as RATES,
+  BUFF_SHARES,
+  WISDOM_BUFF_SHARES,
+} from "#lib/calculation/attribute-rules.ts";
+import { formatPercent } from "#lib/calculation/format.ts";
+
+const STRENGTH = `Each Strength point adds ${RATES.attackPowerPerStrength} Attack Power.`;
+const STRENGTH_WITH_RAGE = `Each Strength point adds ${RATES.attackPowerPerStrength} Attack Power and ${RATES.ragePerStrength} maximum Rage.`;
+const CONSTITUTION = `Each Constitution point adds ${RATES.healthPerConstitution} maximum Hit Points and ${RATES.blockChancePerConstitution} Block Chance.`;
+const DEXTERITY = `Each Dexterity point adds ${RATES.accuracyPerDexterity} Accuracy and ${RATES.criticalChancePerDexterity} Critical Strike.`;
+const INTELLIGENCE = `Intelligence adds ${RATES.manaPerIntelligence} maximum Mana per point and ${RATES.spellPowerPerIntelligence} of your Intelligence as Spell Power, rounded.`;
+/** Clerics and Druids share their attributes. */
+const HEALER_ATTRIBUTES = `Each Wisdom point adds ${RATES.directHealPerWisdom} to direct heals, up to a ${RATES.maxHealBonus} bonus. Buffs that raise maximum Hit Points gain ${WISDOM_BUFF_SHARES.health} maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain ${formatPercent(WISDOM_BUFF_SHARES.armorClass)} and Magic Resist buffs ${formatPercent(WISDOM_BUFF_SHARES.resist)} of your Wisdom, rounded. ${INTELLIGENCE}`;
 
 // Each fact carries its own Source citation, which the citation check reads from this file.
 export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   warrior: {
     attributes: {
-      text: "Each Strength point adds 1 Attack Power and 10 maximum Rage. Each Constitution point adds 25 maximum Hit Points and 0.03% Block Chance. Constitution adds no Health Regeneration.",
+      text: `${STRENGTH_WITH_RAGE} ${CONSTITUTION} Constitution adds no Health Regeneration.`,
       source:
         "Source: server-scripts/Strength.cs:GetDamageBonus,GetEnergyBonus; server-scripts/Constitution.cs:GetHealthBonus,GetHealthPercentBonus,GetHealthRecoveryBonus,GetBlockChanceBonus; server-scripts/Health.cs:MaxBeforeRealmScaling — Constitution adds maximum health, not recovery",
     },
@@ -31,7 +45,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   cleric: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.6 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 12% and Magic Resist buffs 13.5% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: HEALER_ATTRIBUTES,
       source:
         "Source: server-scripts/Wisdom.cs:GetHealBonus; server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus,ResistanceBonus; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus; server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
@@ -59,7 +73,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   druid: {
     attributes: {
-      text: "Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus. Buffs that raise maximum Hit Points gain 1.6 maximum Hit Points per Wisdom point, rounded. Armor Class buffs gain 12% and Magic Resist buffs 13.5% of your Wisdom, rounded. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: HEALER_ATTRIBUTES,
       source:
         "Source: server-scripts/Wisdom.cs:GetHealBonus; server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus,ResistanceBonus; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus; server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus — Wisdom scales heals and protective buffs; Intelligence increases maximum mana and magic damage",
     },
@@ -85,7 +99,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   ranger: {
     attributes: {
-      text: "Each Dexterity point adds 0.05% Accuracy and 0.03% Critical Strike. Bow damage gains 150% of your Dexterity, rounded. Each Strength point adds 1 Attack Power. Direct heals gain 0.9% per Wisdom point, up to a 500% bonus.",
+      text: `${DEXTERITY} Bow damage gains ${RATES.bowDamagePerDexterity} of your Dexterity, rounded. ${STRENGTH} Direct heals gain ${RATES.rangerDirectHealPerWisdom} per Wisdom point, up to a ${RATES.maxHealBonus} bonus.`,
       source:
         "Source: server-scripts/Dexterity.cs:GetCriticalChanceBonus,GetBlockChanceBonus,GetAccuracyBonus,GetRangedAttackBonusPerPoint; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Wisdom.cs:GetHealBonus — attribute effects and Ranger multiplier",
     },
@@ -111,7 +125,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   rogue: {
     attributes: {
-      text: "Each Dexterity point adds 0.05% Accuracy and 0.03% Critical Strike. Poison damage from your attacks gains 250% of your Dexterity, rounded. Each Strength point adds 1 Attack Power and 10 maximum Rage.",
+      text: `${DEXTERITY} Poison damage from your attacks gains ${RATES.poisonDamagePerDexterity} of your Dexterity, rounded. ${STRENGTH_WITH_RAGE}`,
       source:
         "Source: server-scripts/Dexterity.cs:GetCriticalChanceBonus,GetBlockChanceBonus,GetAccuracyBonus,GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint; server-scripts/Strength.cs:GetDamageBonus,GetEnergyBonus — attribute effects",
     },
@@ -137,7 +151,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   wizard: {
     attributes: {
-      text: "Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded. Each Dexterity point adds 0.05% Accuracy and 0.03% Critical Strike.",
+      text: `${INTELLIGENCE} ${DEXTERITY}`,
       source:
         "Source: server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus; server-scripts/Dexterity.cs:GetCriticalChanceBonus,GetBlockChanceBonus,GetAccuracyBonus — Intelligence increases maximum mana and magic damage",
     },
@@ -168,7 +182,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   bard: {
     attributes: {
-      text: "Each of your first 2\u202F000 Charisma points adds 0.1% to Final Cadence. Song effects can gain up to 0.1% per point, depending on the effect. Each point also subtracts 0.02% from the chance that a target resists your charm. Wisdom and Intelligence do not change your songs or Final Cadence.",
+      text: `Each of your first ${RATES.charismaForMaxSongPower} Charisma points adds ${RATES.songPowerPerCharisma} to Final Cadence. Song effects can gain up to ${RATES.songPowerPerCharisma} per point, depending on the effect. Each point also subtracts ${RATES.charmResistPerCharisma} from the chance that a target resists your charm. Wisdom and Intelligence do not change your songs or Final Cadence.`,
       source:
         "Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier,ScaleBardValue; server-scripts/BardCharmSongSkill.cs:GetCharmResistChance; server-scripts/BuffSkill.cs:ScaleWithCharisma; server-scripts/BardFinalCadenceSkill.cs:Apply — Charisma scales songs by their bonus multiplier, scales Final Cadence normally and reduces charm resistance",
     },
@@ -201,7 +215,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   necromancer: {
     attributes: {
-      text: "Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded. It also strengthens Bone Aegis's Ward, Mend Undead's Health Regeneration, Ossuary Bulwark's Armor Class, and Death Bloom's healing. Each tick of your damage-over-time spells gains 120% of your Intelligence as damage, rounded. Constitution adds 25 maximum Hit Points per point but no Health Regeneration.",
+      text: `${INTELLIGENCE} It also strengthens Bone Aegis's Ward, Mend Undead's Health Regeneration, Ossuary Bulwark's Armor Class, and Death Bloom's healing. Each tick of your damage-over-time spells gains 120% of your Intelligence as damage, rounded. Constitution adds ${RATES.healthPerConstitution} maximum Hit Points per point but no Health Regeneration.`,
       source:
         "Source: server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus; server-scripts/Constitution.cs:GetHealthBonus,GetHealthPercentBonus,GetHealthRecoveryBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus,ResistanceBonus; server-scripts/NecromancerDeathBloomSkill.cs:GetIntelligenceBonus,GetHealingAmount — Intelligence powers protective buffs, damage-over-time and Death Bloom; Constitution increases maximum health",
     },
@@ -245,7 +259,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
   },
   paladin: {
     attributes: {
-      text: "Each Constitution point adds 25 maximum Hit Points and 0.03% Block Chance. Each Strength point adds 1 Attack Power. Each Wisdom point adds 0.3% to direct heals, up to a 500% bonus, and 2 to the Ward your skills grant. Wisdom also strengthens your auras. Intelligence adds 20 maximum Mana per point and 150% of your Intelligence as Spell Power, rounded.",
+      text: `${CONSTITUTION} ${STRENGTH} Each Wisdom point adds ${RATES.directHealPerWisdom} to direct heals, up to a ${RATES.maxHealBonus} bonus, and ${BUFF_SHARES.ward} to the Ward your skills grant. Wisdom also strengthens your auras. ${INTELLIGENCE}`,
       source:
         "Source: server-scripts/Constitution.cs:GetHealthBonus,GetBlockChanceBonus; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Wisdom.cs:GetHealBonus; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/AreaBuffSkill.cs:Apply; server-scripts/PaladinAuraSkill.cs:WisdomBonus; server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetDamageBonus,GetMagicDamageBonus — attribute effects, Ward scaling and aura scaling",
     },
