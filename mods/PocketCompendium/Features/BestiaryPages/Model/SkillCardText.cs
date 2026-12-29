@@ -76,11 +76,11 @@ internal static class SkillCardText
         if (e.skill_type is "target_heal" or "area_heal")
         {
             var who = e.skill_type == "area_heal" ? monsterName + " and every monster within " + SkillText.Yards(skill.Reach) : monsterName;
-            if (e.is_balance_health) sentences.Add("Balances the health percentages of " + who + ".");
+            if (e.is_balance_health) sentences.Add("Balances the Hit Points percentages of " + who + ".");
             else
             {
                 var heals = new List<string>();
-                if (Value(e.heals_health) != 0) heals.Add(SkillText.Number(Value(e.heals_health)) + " health");
+                if (Value(e.heals_health) != 0) heals.Add(SkillText.Number(Value(e.heals_health)) + " Hit Points");
                 if (Value(e.heals_mana) != 0) heals.Add(SkillText.Number(Value(e.heals_mana)) + " mana");
                 if (heals.Count > 0) sentences.Add("Restores " + SkillText.JoinAnd(heals) + " to " + who + ".");
                 AddHealthGate(skill, sentences);
@@ -166,8 +166,8 @@ internal static class SkillCardText
         var dot = Value(e.healing_per_second_bonus);
         if (dot < 0) changes.Add(Change.To("deals", SkillText.Number(-dot) + Type(e.damage_over_time_type) + " damage per second"));
         if (speed > -10 && speed != 0) changes.Add(Change.Stat(speed, "speed", SkillText.Number(Math.Abs(speed))));
-        AddChange(changes, e.health_max_bonus, "maximum health");
-        AddChange(changes, e.health_max_percent_bonus, "maximum health", true);
+        AddChange(changes, e.health_max_bonus, "maximum Hit Points");
+        AddChange(changes, e.health_max_percent_bonus, "maximum Hit Points", true);
         AddChange(changes, e.mana_max_bonus, "maximum mana");
         AddChange(changes, e.mana_max_percent_bonus, "maximum mana", true);
         AddChange(changes, e.energy_max_bonus, "maximum rage");
@@ -205,8 +205,8 @@ internal static class SkillCardText
         AddChange(changes, e.constitution_bonus, "constitution");
         AddChange(changes, e.wisdom_bonus, "wisdom");
         AddChange(changes, e.charisma_bonus, "charisma");
-        if (dot > 0) changes.Add(Change.To("restores", SkillText.Number(dot) + " health per second"));
-        AddTick(changes, e.health_percent_per_second_bonus, "maximum health", true);
+        if (dot > 0) changes.Add(Change.To("restores", SkillText.Number(dot) + " Hit Points per second"));
+        AddTick(changes, e.health_percent_per_second_bonus, "maximum Hit Points", true);
         AddTick(changes, e.mana_per_second_bonus, "mana", false);
         AddTick(changes, e.mana_percent_per_second_bonus, "maximum mana", true);
         AddTick(changes, e.energy_per_second_bonus, "rage", false);
