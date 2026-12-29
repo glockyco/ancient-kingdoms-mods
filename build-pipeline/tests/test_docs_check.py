@@ -218,7 +218,7 @@ def test_path_after_cd_still_fails_when_missing_everywhere(repo: Path) -> None:
         "pnpm run",
         "compendium build",
         "uv run compendium docs check",
-        "compendium citations sync --game-version <version>",
+        "compendium citations review --old-build <build>",
         "compendium classes check-races",
         "compendium redactions check",
         "compendium --help",
