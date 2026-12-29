@@ -232,6 +232,10 @@ public sealed partial class AugmentMarksFeature
     {
         var skillbar = UISkillbar.singleton;
         if (skillbar == null) return;
+        // Turning the page shows other items, which would otherwise wait for the next refresh.
+        if (Time.unscaledTime < _nextSkillbar && skillbar.currentSkillbar == _skillbarPage) return;
+        _nextSkillbar = Time.unscaledTime + SkillbarSeconds;
+        _skillbarPage = skillbar.currentSkillbar;
         MarkSkillbarSlots(skillbar.slots, player);
         MarkSkillbarSlots(skillbar.extraSlots, player);
     }
