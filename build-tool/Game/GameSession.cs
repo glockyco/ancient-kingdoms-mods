@@ -151,7 +151,7 @@ internal sealed class GameSession
             try
             {
                 launch = AddSessionToken(
-                    GameLauncher.BuildLaunchRequest(_config, Array.Empty<string>()), sessionToken);
+                    WineEnvironment.BuildLaunchRequest(_config, Array.Empty<string>()), sessionToken);
             }
             catch (InvalidOperationException exception)
             {

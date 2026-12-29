@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using BuildTool.Configuration;
 using BuildTool.Game;
-using BuildTool.HotRepl;
 using BuildTool.Output;
 using Spectre.Console.Cli;
 
@@ -16,8 +15,6 @@ namespace BuildTool.Commands;
 
 public sealed class SetupCommand : AsyncCommand<SetupCommand.Settings>
 {
-    private const string DefaultProfileName = "ancient-kingdoms";
-    private const string DefaultProfileUrl = "ws://127.0.0.1:18590";
     private readonly string _rootDir;
     private readonly CommandResultStore _resultStore;
 
@@ -37,15 +34,6 @@ public sealed class SetupCommand : AsyncCommand<SetupCommand.Settings>
         [CommandOption("--non-interactive")]
         [Description("Use defaults without prompting; suitable for CI.")]
         public bool NonInteractive { get; set; }
-    }
-
-    public static Task<int> Invoke(string rootDir, string[] args)
-    {
-        var settings = new Settings
-        {
-            NonInteractive = args.Any(arg => string.Equals(arg, "--non-interactive", StringComparison.Ordinal)),
-        };
-        return new SetupCommand(rootDir).ExecuteAsync(null!, settings, CancellationToken.None);
     }
 
     internal Task<int> RunAsync(Settings settings, CancellationToken cancellationToken = default) =>
@@ -153,13 +141,11 @@ public sealed class SetupCommand : AsyncCommand<SetupCommand.Settings>
         Console.WriteLine("Saved to Local.props.");
         Console.WriteLine();
 
-        OfferProfileUpsert();
         _resultStore.SetData(new
         {
             propsPath,
             gamePath,
             exportPath,
-            profileName = DefaultProfileName,
         });
 
         Console.WriteLine("Next steps:");
@@ -252,40 +238,4 @@ public sealed class SetupCommand : AsyncCommand<SetupCommand.Settings>
         var prefix = gamePath[..(idx - 1)];
         return Directory.Exists(prefix) ? prefix : null;
     }
-
-    private static void OfferProfileUpsert()
-    {
-        Console.Write("Add an 'ancient-kingdoms' profile to your HotRepl profile file? (y/N): ");
-        var answer = Console.ReadLine()?.Trim();
-        Console.WriteLine();
-        if (!string.Equals(answer, "y", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(answer, "yes", StringComparison.OrdinalIgnoreCase))
-            return;
-
-        var profilePath = DefaultProfilePath();
-        Console.WriteLine($"HotRepl profile file: {profilePath}");
-        var authSource = Prompt("Token source (env/token-file/inline)", "env");
-        var authName = authSource switch
-        {
-            "env" => Prompt("Token environment variable", "HOTREPL_TOKEN"),
-            "token-file" => Prompt("Token file path", null),
-            "inline" => Prompt("Inline token", null),
-            _ => string.Empty,
-        };
-
-        if (string.IsNullOrWhiteSpace(authName))
-        {
-            Console.Error.WriteLine("Error: HotRepl auth handle is required.");
-            return;
-        }
-
-        ProfileWriter.Upsert(profilePath, DefaultProfileName, DefaultProfileUrl, authSource, authName);
-        Console.WriteLine($"Saved HotRepl profile '{DefaultProfileName}'.");
-        Console.WriteLine();
-    }
-
-    private static string DefaultProfilePath() =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "Library", "Application Support", "HotRepl", "profiles.json");
 }

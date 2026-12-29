@@ -14,7 +14,6 @@ namespace BuildTool.Commands;
 
 public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
 {
-    private readonly string _repoRoot;
     private readonly LocalConfig _config;
     private readonly IProcessRunner _runner;
     private readonly CommandResultStore _resultStore;
@@ -46,7 +45,6 @@ public sealed class ExportCommand : AsyncCommand<ExportCommand.Settings>
         Func<Uri, CancellationToken, Task<bool>>? endpointAnswers = null,
         Func<string, bool>? relevantProcessExists = null)
     {
-        _repoRoot                = repoRoot;
         _config                  = config;
         _runner                  = runner;
         _resultStore             = resultStore ?? new CommandResultStore();
