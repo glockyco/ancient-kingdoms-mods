@@ -3,7 +3,7 @@
 These models match the JSON structure exported by the C# DataExporter mod.
 """
 
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -16,7 +16,28 @@ DamageType = Literal[
 # =============================================================================
 
 
-class Position(BaseModel):
+class ExportModel(BaseModel):
+    """A record of the export. A field the model doesn't declare stops the build.
+
+    A new field of the exporter would otherwise go missing without a message. List a field
+    that the compendium leaves out on purpose in `unused_fields`.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    unused_fields: ClassVar[frozenset[str]] = frozenset()
+
+    @model_validator(mode="before")
+    @classmethod
+    def drop_unused_fields(cls, data: Any) -> Any:
+        if not cls.unused_fields or not isinstance(data, dict):
+            return data
+        return {
+            key: value for key, value in data.items() if key not in cls.unused_fields
+        }
+
+
+class Position(ExportModel):
     """3D position in world space."""
 
     x: float
@@ -24,14 +45,14 @@ class Position(BaseModel):
     z: float
 
 
-class Point2(BaseModel):
+class Point2(ExportModel):
     """2D point in world space."""
 
     x: float
     y: float
 
 
-class TriggerArea(BaseModel):
+class TriggerArea(ExportModel):
     """World-space shape of a trigger collider: a circle or a polygon."""
 
     shape: Literal["circle", "polygon"]
@@ -53,7 +74,7 @@ class TriggerArea(BaseModel):
         return self
 
 
-class VisualAssetData(BaseModel):
+class VisualAssetData(ExportModel):
     """Runtime-exported visual asset manifest row."""
 
     domain: str
@@ -73,10 +94,8 @@ StatSource = Literal["item", "skill", "class", "pet"]
 StatModifier = Literal["flat", "percent", "per_second", "percent_of_max_per_second"]
 
 
-class StatFieldData(BaseModel):
+class StatFieldData(ExportModel):
     """One numeric export field that contributes to a catalogue stat."""
-
-    model_config = ConfigDict(extra="forbid")
 
     source: StatSource
     field: str = Field(min_length=1)
@@ -84,19 +103,15 @@ class StatFieldData(BaseModel):
     curve: Literal["base", "per_level"] | None
 
 
-class StatPerPointData(BaseModel):
+class StatPerPointData(ExportModel):
     """The amount a stat's getter adds per point of another stat."""
-
-    model_config = ConfigDict(extra="forbid")
 
     stat_id: str = Field(min_length=1)
     amount: float
 
 
-class StatData(BaseModel):
+class StatData(ExportModel):
     """Names, formatting and numeric field mappings exported for one stat."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
     name: str = Field(min_length=1)
@@ -113,20 +128,16 @@ class StatData(BaseModel):
     fields: list[StatFieldData]
 
 
-class NonStatFieldData(BaseModel):
+class NonStatFieldData(ExportModel):
     """A numeric export field excluded from character stats, with its reason."""
-
-    model_config = ConfigDict(extra="forbid")
 
     source: StatSource
     field: str = Field(min_length=1)
     reason: str = Field(min_length=1)
 
 
-class StatCatalogData(BaseModel):
+class StatCatalogData(ExportModel):
     """The complete exported stat vocabulary and numeric field inventory."""
-
-    model_config = ConfigDict(extra="forbid")
 
     stats: list[StatData] = Field(min_length=1)
     non_stat_fields: list[NonStatFieldData]
@@ -137,17 +148,15 @@ class StatCatalogData(BaseModel):
 # =============================================================================
 
 
-class MonsterDrop(BaseModel):
+class MonsterDrop(ExportModel):
     """Item drop from a monster."""
 
     item_id: str
     rate: float = Field(ge=0.0, le=1.0)
 
 
-class MonsterSpawnData(BaseModel):
+class MonsterSpawnData(ExportModel):
     """A monster spawn from monster_spawns.json."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     monster_id: str
@@ -165,10 +174,8 @@ class MonsterSpawnData(BaseModel):
     patrol_waypoints: list[Any]
 
 
-class MonsterData(BaseModel):
+class MonsterData(ExportModel):
     """The values from monsters.json that are the same for all monsters with the name."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     name: str
@@ -213,10 +220,8 @@ class MonsterData(BaseModel):
     lore_boss: str = ""
 
 
-class MonsterVariantData(BaseModel):
+class MonsterVariantData(ExportModel):
     """One set of values from monster_variants.json. Monsters with the same name can have several."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     monster_id: str
@@ -294,10 +299,8 @@ class MonsterVariantData(BaseModel):
 # =============================================================================
 
 
-class PetData(BaseModel):
+class PetData(ExportModel):
     """Pet data from pets.json (familiars, animal pets, and mercenaries)."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     name: str
@@ -373,7 +376,7 @@ class PetData(BaseModel):
 # =============================================================================
 
 
-class ChestReward(BaseModel):
+class ChestReward(ExportModel):
     """Reward from opening a chest."""
 
     item_id: str
@@ -381,8 +384,11 @@ class ChestReward(BaseModel):
     scales_with_treasure_hunter: bool
 
 
-class ItemData(BaseModel):
+class ItemData(ExportModel):
     """Item data from items.json"""
+
+    # Developer comments stay in the private export. They can name withheld items.
+    unused_fields = frozenset({"comments"})
 
     id: str
     name: str
@@ -411,7 +417,6 @@ class ItemData(BaseModel):
     cooldown_category: str | None = None
     icon_path: str = ""
     tooltip: str = ""
-    # Developer comments stay in the private export. They can name withheld items.
 
     # Consumable properties
     usage_health: int = 0
@@ -519,7 +524,7 @@ class ItemData(BaseModel):
 # =============================================================================
 
 
-class NpcItemSale(BaseModel):
+class NpcItemSale(ExportModel):
     """Item sold by NPC."""
 
     item_id: str
@@ -527,7 +532,7 @@ class NpcItemSale(BaseModel):
     currency_item_id: str | None = None
 
 
-class NpcRoles(BaseModel):
+class NpcRoles(ExportModel):
     """NPC roles/functions."""
 
     is_merchant: bool = False
@@ -552,16 +557,14 @@ class NpcRoles(BaseModel):
     is_chambers_of_chaos_keeper: bool = False
 
 
-class NpcQuestOffer(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class NpcQuestOffer(ExportModel):
     quest_id: str = Field(min_length=1)
     offer_index: int = Field(ge=0)
     accept_here: bool
     complete_here: bool
 
 
-class NpcSpawnData(BaseModel):
+class NpcSpawnData(ExportModel):
     """NPC spawn point from npc_spawns.json"""
 
     id: str
@@ -603,7 +606,7 @@ class NpcSpawnData(BaseModel):
         return offers
 
 
-class NpcRollData(BaseModel):
+class NpcRollData(ExportModel):
     """The values the game rolls for an NPC it copies into the world around players."""
 
     level_min: int = Field(ge=1)
@@ -621,7 +624,7 @@ class NpcRollData(BaseModel):
         return self
 
 
-class NpcData(BaseModel):
+class NpcData(ExportModel):
     """NPC data from npcs.json"""
 
     id: str
@@ -729,7 +732,7 @@ class NpcData(BaseModel):
 # =============================================================================
 
 
-class QuestObjective(BaseModel):
+class QuestObjective(ExportModel):
     """Quest objective."""
 
     type: str
@@ -739,7 +742,7 @@ class QuestObjective(BaseModel):
     position: Position | None = None
 
 
-class QuestRewardItem(BaseModel):
+class QuestRewardItem(ExportModel):
     """Item reward from quest."""
 
     item_id: str
@@ -750,7 +753,7 @@ class QuestRewardItem(BaseModel):
     choice_weapon_id: str | None = None
 
 
-class QuestRewards(BaseModel):
+class QuestRewards(ExportModel):
     """Quest rewards."""
 
     gold: int = 0
@@ -758,21 +761,17 @@ class QuestRewards(BaseModel):
     items: list[QuestRewardItem] = []
 
 
-class QuestProfessionRequirement(BaseModel):
+class QuestProfessionRequirement(ExportModel):
     """A profession level an epic gather quest needs before it completes."""
-
-    model_config = ConfigDict(extra="forbid")
 
     profession_id: str = Field(min_length=1)
     minimum_percent: int = Field(ge=0, le=100)
 
 
-class QuestData(BaseModel):
+class QuestData(ExportModel):
     """Quest data from quests.json"""
 
     # The loader keeps declared fields only, so an undeclared export field would vanish.
-    model_config = ConfigDict(extra="forbid")
-
     id: str
     name: str
     quest_type: str
@@ -843,19 +842,17 @@ class QuestData(BaseModel):
 # =============================================================================
 
 
-class SkillBonus(BaseModel):
+class SkillBonus(ExportModel):
     """Skill bonus value that scales with level."""
 
     base_value: int | float = 0
     bonus_per_level: int | float = 0
 
 
-class SkillData(BaseModel):
+class SkillData(ExportModel):
     """Skill data from skills.json"""
 
     # The loader keeps declared fields only, so an undeclared export field would vanish.
-    model_config = ConfigDict(extra="forbid")
-
     id: str
     name: str
     skill_type: str
@@ -1085,8 +1082,11 @@ class SkillData(BaseModel):
 # =============================================================================
 
 
-class ClassData(BaseModel):
+class ClassData(ExportModel):
     """Class data merged from classes.json (manual) + classes_combat.json (exported)."""
+
+    # The compendium doesn't show how fast a class recovers Mana or Rage.
+    unused_fields = frozenset({"base_mana_recovery_rate", "base_energy_recovery_rate"})
 
     id: str
     name: str
@@ -1148,7 +1148,7 @@ EquipmentCategory = Literal[
 ]
 
 
-class EquipmentSlotData(BaseModel):
+class EquipmentSlotData(ExportModel):
     """Accepted item category for one player or mercenary equipment slot."""
 
     owner_type: Literal["player", "mercenary"]
@@ -1157,7 +1157,7 @@ class EquipmentSlotData(BaseModel):
     accepted_category: EquipmentCategory
 
 
-class GameGuideArticleData(BaseModel):
+class GameGuideArticleData(ExportModel):
     """One article of the in-game Adventurer's Guide, in English."""
 
     id: str = Field(min_length=1)
@@ -1166,7 +1166,7 @@ class GameGuideArticleData(BaseModel):
     body: str = Field(min_length=1)
 
 
-class AttributeValuesData(BaseModel):
+class AttributeValuesData(ExportModel):
     """Six base attributes at one progression point."""
 
     strength: int = Field(ge=0)
@@ -1177,7 +1177,7 @@ class AttributeValuesData(BaseModel):
     charisma: int = Field(ge=0)
 
 
-class RaceProgressionData(BaseModel):
+class RaceProgressionData(ExportModel):
     """Starting attributes for one playable race."""
 
     id: str = Field(min_length=1)
@@ -1185,7 +1185,7 @@ class RaceProgressionData(BaseModel):
     starting_attributes: AttributeValuesData
 
 
-class ClassLevelProgressionData(BaseModel):
+class ClassLevelProgressionData(ExportModel):
     """Cumulative automatic class attributes at one level."""
 
     class_id: str = Field(min_length=1)
@@ -1193,7 +1193,7 @@ class ClassLevelProgressionData(BaseModel):
     automatic_attributes: AttributeValuesData
 
 
-class LevelBudgetData(BaseModel):
+class LevelBudgetData(ExportModel):
     """Normal skill and attribute points earned by one level."""
 
     level: int = Field(ge=1)
@@ -1201,7 +1201,7 @@ class LevelBudgetData(BaseModel):
     attribute_points: int = Field(ge=0)
 
 
-class ProgressionExportData(BaseModel):
+class ProgressionExportData(ExportModel):
     """Character progression rules from progression.json."""
 
     max_level: int = Field(ge=1)
@@ -1218,7 +1218,7 @@ class ProgressionExportData(BaseModel):
 # =============================================================================
 
 
-class ChambersEncounterGroupData(BaseModel):
+class ChambersEncounterGroupData(ExportModel):
     """One configured encounter group, whose support monster is optional."""
 
     id: str = Field(min_length=1)
@@ -1227,21 +1227,21 @@ class ChambersEncounterGroupData(BaseModel):
     support_monster_id: str | None = None
 
 
-class ChambersCompletionExperienceData(BaseModel):
+class ChambersCompletionExperienceData(ExportModel):
     """Experience for finishing a run, by the player's level at the guardian's death."""
 
     level: int = Field(ge=1)
     experience: int = Field(ge=0)
 
 
-class ChambersLevelBonusData(BaseModel):
+class ChambersLevelBonusData(ExportModel):
     """Highest enemy level above the player's, by total veteran points."""
 
     veteran_points: int = Field(ge=0)
     bonus: int = Field(ge=0)
 
 
-class ChambersScalingData(BaseModel):
+class ChambersScalingData(ExportModel):
     """The game's Health and Power for one enemy level, veteran total and room."""
 
     enemy_level: int = Field(ge=1)
@@ -1252,7 +1252,7 @@ class ChambersScalingData(BaseModel):
     power: int = Field(ge=0)
 
 
-class ChambersRewardBandData(BaseModel):
+class ChambersRewardBandData(ExportModel):
     """A uniform guardian reward quantity for a range of entry facts."""
 
     minimum_level: int = Field(ge=1)
@@ -1277,7 +1277,7 @@ class ChambersRewardBandData(BaseModel):
         return self
 
 
-class ChambersEnemyLevelOffsetData(BaseModel):
+class ChambersEnemyLevelOffsetData(ExportModel):
     """One weighted enemy level offset from the player's level."""
 
     offset: int
@@ -1286,7 +1286,7 @@ class ChambersEnemyLevelOffsetData(BaseModel):
     guardian: bool
 
 
-class ChambersRandomProbeData(BaseModel):
+class ChambersRandomProbeData(ExportModel):
     """One seeded game call, kept to check the tables rather than to publish."""
 
     seed: int
@@ -1297,12 +1297,12 @@ class ChambersRandomProbeData(BaseModel):
     enemy_level: int
 
 
-class ChambersTrialProbeData(BaseModel):
+class ChambersTrialProbeData(ExportModel):
     seed: int
     trials: list[str] = Field(min_length=1)
 
 
-class ChambersRulesData(BaseModel):
+class ChambersRulesData(ExportModel):
     """The Chambers rule constants and the tables the game's own calls produced."""
 
     room_count: int = Field(ge=1)
@@ -1328,10 +1328,8 @@ class ChambersRulesData(BaseModel):
     trial_probes: list[ChambersTrialProbeData] = Field(min_length=1)
 
 
-class ChambersRiddleData(BaseModel):
+class ChambersRiddleData(ExportModel):
     """A private riddle record. Every field is gated by the publication policy."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
     source_index: int = Field(ge=0)
@@ -1346,10 +1344,8 @@ class ChambersRiddleData(BaseModel):
         return self
 
 
-class ChambersRunePuzzleData(BaseModel):
+class ChambersRunePuzzleData(ExportModel):
     """A private rune puzzle record. Every field is gated by the publication policy."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
     source_id: int = Field(ge=0)
@@ -1367,7 +1363,7 @@ class ChambersRunePuzzleData(BaseModel):
         return self
 
 
-class ChambersExportData(BaseModel):
+class ChambersExportData(ExportModel):
     """The whole of chambers_of_chaos.json."""
 
     id: str = Field(min_length=1)
@@ -1405,9 +1401,7 @@ _MARKET_SHELF_IDS = (
 )
 
 
-class MarketListData(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class MarketListData(ExportModel):
     id: str
     kind: Literal["shelf", "finds", "dungeon_finds", "market_finds"]
     shelf_index: int | None
@@ -1435,8 +1429,7 @@ class MarketListData(BaseModel):
         return self
 
 
-class MarketMaterial(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class MarketMaterial(ExportModel):
     weight: int = Field(gt=0)
     min_amount: int = Field(gt=0)
     max_amount: int = Field(gt=0)
@@ -1450,7 +1443,7 @@ class MarketMaterial(BaseModel):
         return self
 
 
-class MilldennMarketData(BaseModel):
+class MilldennMarketData(ExportModel):
     """The whole of milldenn_market.json."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -1543,8 +1536,11 @@ class MilldennMarketData(BaseModel):
 # =============================================================================
 
 
-class PortalData(BaseModel):
+class PortalData(ExportModel):
     """Portal data from portals.json"""
+
+    # `need_monster_dead_spawn_id` names the exact creature that has to be dead.
+    unused_fields = frozenset({"is_interactable", "need_monster_dead_id"})
 
     id: str
     is_template: bool = False
@@ -1567,7 +1563,7 @@ class PortalData(BaseModel):
     requires_lore_trial: bool = False
 
 
-class TreasureLocationData(BaseModel):
+class TreasureLocationData(ExportModel):
     """Treasure dig location from treasure_locations.json"""
 
     id: str
@@ -1578,7 +1574,7 @@ class TreasureLocationData(BaseModel):
     reward_id: str | None = None
 
 
-class TrapData(BaseModel):
+class TrapData(ExportModel):
     """Trap data from traps.json"""
 
     id: str
@@ -1603,7 +1599,7 @@ class TrapData(BaseModel):
 # =============================================================================
 
 
-class ZoneData(BaseModel):
+class ZoneData(ExportModel):
     """Zone data from zone_info.json"""
 
     zone_id: int
@@ -1619,7 +1615,7 @@ class ZoneData(BaseModel):
     level_max: int = 0
 
 
-class ZoneTriggerData(BaseModel):
+class ZoneTriggerData(ExportModel):
     """Zone trigger data from zone_triggers.json"""
 
     id: str
@@ -1643,17 +1639,15 @@ class ZoneTriggerData(BaseModel):
 # =============================================================================
 
 
-class GatherRandomDrop(BaseModel):
+class GatherRandomDrop(ExportModel):
     """Random bonus drop from gathering."""
 
     item_id: str
     rate: float = Field(ge=0.0, le=1.0)
 
 
-class ChestSupplies(BaseModel):
+class ChestSupplies(ExportModel):
     """A WorldChestSupplies asset: the potion and scroll a looted chest can add."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     potion_chance: float = Field(ge=0.0, le=1.0)
@@ -1663,7 +1657,7 @@ class ChestSupplies(BaseModel):
     scroll_ids: list[str]
 
 
-class GatherItemData(BaseModel):
+class GatherItemData(ExportModel):
     """Gather item data from gather_items.json"""
 
     id: str
@@ -1722,50 +1716,44 @@ class GatherItemData(BaseModel):
 # =============================================================================
 
 
-class CraftingMaterial(BaseModel):
+class CraftingMaterial(ExportModel):
     """Material needed for crafting."""
 
     item_id: str
     amount: int = Field(gt=0)
 
 
-class RecipeOffer(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class RecipeOffer(ExportModel):
     definition_key: str = Field(min_length=1)
     offer_index: int = Field(ge=0)
 
 
-class HousingWorkstation(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class HousingWorkstation(ExportModel):
     component_path: str = Field(min_length=1)
     kind: Literal["crafting", "alchemy", "scribing"]
     recipe_offers: list[RecipeOffer]
 
 
-class HousingCatalogEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class HousingCatalogEntry(ExportModel):
     item_id: str
     workstations: list[HousingWorkstation]
     role: Literal["workstation", "bed", "wardrobe", "bookcase", "house_chest"] | None
 
 
-class SeasonConfig(BaseModel):
+class SeasonConfig(ExportModel):
     """A seasonal event as the game configures it in GameManager."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     buff_skill_id: str
     shop_item_ids: list[str] = Field(min_length=1)
 
 
-class GameConfigData(BaseModel):
+class GameConfigData(ExportModel):
     """Configured catalog inputs retained privately until normalization."""
 
-    model_config = ConfigDict(extra="allow")
+    unused_fields = frozenset(
+        {"bestiary_monsters", "export_locale", "game_version", "mounts"}
+    )
 
     lockpicks_item_id: str
     housing_catalog: list[HousingCatalogEntry]
@@ -1776,10 +1764,8 @@ class GameConfigData(BaseModel):
     seasons: list[SeasonConfig] = Field(min_length=1)
 
 
-class CraftingRecipeData(BaseModel):
+class CraftingRecipeData(ExportModel):
     """Crafting recipe data from crafting_recipes.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     definition_key: str = Field(min_length=1)
@@ -1800,17 +1786,15 @@ class CraftingRecipeData(BaseModel):
 # =============================================================================
 
 
-class AlchemyMaterial(BaseModel):
+class AlchemyMaterial(ExportModel):
     """Material needed for alchemy."""
 
     item_id: str
     amount: int = Field(gt=0)
 
 
-class AlchemyRecipeData(BaseModel):
+class AlchemyRecipeData(ExportModel):
     """Alchemy recipe data from alchemy_recipes.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     definition_key: str = Field(min_length=1)
@@ -1829,10 +1813,8 @@ class AlchemyRecipeData(BaseModel):
 # =============================================================================
 
 
-class AlchemyTableData(BaseModel):
+class AlchemyTableData(ExportModel):
     """Alchemy table world location from alchemy_tables.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     name: str
@@ -1842,7 +1824,7 @@ class AlchemyTableData(BaseModel):
     recipe_offers: list[RecipeOffer]
 
 
-class HouseData(BaseModel):
+class HouseData(ExportModel):
     """House purchase location from houses.json"""
 
     id: str
@@ -1861,7 +1843,7 @@ class HouseData(BaseModel):
 # =============================================================================
 
 
-class VirtueRankData(BaseModel):
+class VirtueRankData(ExportModel):
     """One rank of a virtue from virtues.json. Rank 0 has no title."""
 
     rank: int = Field(ge=0)
@@ -1870,7 +1852,7 @@ class VirtueRankData(BaseModel):
     effect: str = Field(min_length=1)
 
 
-class VirtueData(BaseModel):
+class VirtueData(ExportModel):
     """One virtue from virtues.json, in the game's order."""
 
     id: str
@@ -1880,7 +1862,7 @@ class VirtueData(BaseModel):
     ranks: list[VirtueRankData] = Field(min_length=1)
 
 
-class VirtuesExportData(BaseModel):
+class VirtuesExportData(ExportModel):
     """The virtues and the rules they share, from virtues.json."""
 
     rank_thresholds: list[int] = Field(min_length=1)
@@ -1891,7 +1873,7 @@ class VirtuesExportData(BaseModel):
     virtues: list[VirtueData] = Field(min_length=1)
 
 
-class VirtueShrineData(BaseModel):
+class VirtueShrineData(ExportModel):
     """A shrine placement from virtue_shrines.json."""
 
     id: str
@@ -1907,17 +1889,15 @@ class VirtueShrineData(BaseModel):
 # =============================================================================
 
 
-class ScribingMaterial(BaseModel):
+class ScribingMaterial(ExportModel):
     """Material needed for scribing."""
 
     item_id: str
     amount: int = Field(gt=0)
 
 
-class ScribingRecipeData(BaseModel):
+class ScribingRecipeData(ExportModel):
     """Scribing recipe data from scribing_recipes.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     definition_key: str = Field(min_length=1)
@@ -1931,10 +1911,8 @@ class ScribingRecipeData(BaseModel):
     materials: list[ScribingMaterial]
 
 
-class ScribingTableData(BaseModel):
+class ScribingTableData(ExportModel):
     """Scribing table world location from scribing_tables.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     name: str
@@ -1949,10 +1927,8 @@ class ScribingTableData(BaseModel):
 # =============================================================================
 
 
-class CraftingStationData(BaseModel):
+class CraftingStationData(ExportModel):
     """Crafting station world location from crafting_stations.json"""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str
     name: str
@@ -1968,7 +1944,7 @@ class CraftingStationData(BaseModel):
 # =============================================================================
 
 
-class SummonTriggerData(BaseModel):
+class SummonTriggerData(ExportModel):
     """Summon trigger data from summon_triggers.json"""
 
     id: str
@@ -2007,7 +1983,7 @@ class SummonTriggerData(BaseModel):
         return self
 
 
-class LuckTokenData(BaseModel):
+class LuckTokenData(ExportModel):
     """Luck token data from luck_tokens.json"""
 
     zone_id: str
@@ -2017,7 +1993,7 @@ class LuckTokenData(BaseModel):
     fragment_amount_needed: int = 0
 
 
-class RegionalInvasionData(BaseModel):
+class RegionalInvasionData(ExportModel):
     """A city invasion definition from regional_events.json."""
 
     id: str
@@ -2043,14 +2019,14 @@ class RegionalInvasionData(BaseModel):
         return self
 
 
-class RegionalHuntTargetData(BaseModel):
+class RegionalHuntTargetData(ExportModel):
     """An animal a region's hunting request can ask for."""
 
     monster_id: str
     max_players: int = Field(ge=1, le=5)
 
 
-class RegionalEventRegionData(BaseModel):
+class RegionalEventRegionData(ExportModel):
     """The fishing, cooking and hunting requests an event region can host."""
 
     zone_id: str
@@ -2064,7 +2040,7 @@ class RegionalEventRegionData(BaseModel):
     dungeon_zone_ids: list[str]
 
 
-class RegionalEventData(BaseModel):
+class RegionalEventData(ExportModel):
     """The Dynamic Events settings, invasions and regions from regional_events.json."""
 
     enabled: bool
@@ -2079,7 +2055,7 @@ class RegionalEventData(BaseModel):
 # =============================================================================
 
 
-class AltarWaveMonster(BaseModel):
+class AltarWaveMonster(ExportModel):
     """Monster spawn in an altar wave."""
 
     monster_id: str
@@ -2090,7 +2066,7 @@ class AltarWaveMonster(BaseModel):
     spawn_location: Position
 
 
-class AltarWave(BaseModel):
+class AltarWave(ExportModel):
     """Wave configuration for altar events."""
 
     wave_number: int
@@ -2102,7 +2078,7 @@ class AltarWave(BaseModel):
     monsters: list[AltarWaveMonster] = []
 
 
-class AltarData(BaseModel):
+class AltarData(ExportModel):
     """Altar data from altars.json"""
 
     id: str
@@ -2139,7 +2115,7 @@ class AltarData(BaseModel):
 # =============================================================================
 
 
-class AchievementData(BaseModel):
+class AchievementData(ExportModel):
     """Steam achievement data from achievements.json."""
 
     id: str
@@ -2156,7 +2132,7 @@ class AchievementData(BaseModel):
 # =============================================================================
 
 
-class ProfessionData(BaseModel):
+class ProfessionData(ExportModel):
     """Profession data from professions.json"""
 
     id: str
@@ -2170,7 +2146,7 @@ class ProfessionData(BaseModel):
     tracking_denominator: int | None = None
 
 
-class FishData(BaseModel):
+class FishData(ExportModel):
     """Fish journal/trash fish data from fish.json"""
 
     item_id: str
