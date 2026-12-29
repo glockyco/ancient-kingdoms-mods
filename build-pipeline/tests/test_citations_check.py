@@ -93,6 +93,27 @@ class CompareTests(unittest.TestCase):
             self.assertEqual(target.status, "moved")
             self.assertEqual(target.moved_to, "3")
 
+    def test_a_stale_line_is_moved_even_if_it_looks_blank_or_unsupported(self):
+        for status in ("suspect", "unsupported"):
+            with (
+                self.subTest(status=status),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                snapshot = self.build(directory, "inserted\n}\nbeta\ngamma\n")
+                target = make_target("Player.cs", "2")
+                target.status = status
+                target.sha256 = snapshot.digest(["}"])
+                target.span = 1
+                entry = LockEntry(digest(["beta"]), 1, None)
+                _compare(snapshot, target, entry)
+                self.assertEqual(target.status, "moved")
+                self.assertEqual(target.moved_to, "3")
+                target.status = status
+                unsafe = _unsafe_to_anchor(
+                    snapshot, [target], Lockfile(targets={target.key: entry})
+                )
+                self.assertEqual([found.status for found in unsafe], ["moved"])
+
     def test_rewritten_region_is_changed(self):
         with tempfile.TemporaryDirectory() as directory:
             snapshot = self.build(directory, "alpha\nrewritten\ngamma\n")
