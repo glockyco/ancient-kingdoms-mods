@@ -358,7 +358,7 @@ export const damageOverTimeCalculation: Calculation = {
       ],
       result: `${number(result.total)} damage each second`,
       working: [
-        `Flat Tick: 100 + round(100 × 125%) = ${number(flatTick)}`,
+        `Flat Tick: 100 + 100 × 125% = ${number(flatTick)}, rounded`,
         `Reduced Tick: ${number(flatTick)} − ${number(reduction.prevented)} = ${number(reduction.taken)}`,
         `Tick After Cleanse: ${number(reduction.taken)} × 75% = ${number(result.layered)}, rounded up`,
         `Reaper Form Tick: ${number(result.layered)} × 150% = ${number(result.transformed)}, rounded`,
@@ -437,7 +437,7 @@ export const threatCalculation: Calculation = {
       ],
       result: `${number(result.total)} threat added`,
       working: [
-        `Skill Threat: 10 + ${number(2000)} ÷ 3 = 10 + ${number(result.health)} = ${number(skillThreat)}, with the Hit Points share rounded`,
+        `Skill Threat: 10 + ${number(2000)} ÷ 3 = ${number(skillThreat)}, rounded`,
         `Stun Threat: 50% × ${seconds(3)} × 10 = ${number(result.stun)}, rounded`,
         `Fear Threat: 10% × ${seconds(5)} × 10 = ${number(result.fear)}, rounded`,
         `Control Threat: ${number(result.stun)} + ${number(result.fear)} = ${number(control)}`,
@@ -555,17 +555,19 @@ export const dealtRageCalculation: Calculation = {
       rounding: "down",
     },
   ],
+  note: "In the example, 70% of the 1\u202F000 damage counts as mitigated. The game stores 70% slightly high and rounds 700.00006 up to 701 prevented damage, which leaves 299.",
   example: () => {
     const damage = Math.min(299, 150);
     const rage = dealtRage(1000, 0.8, 200, 200, 150);
     return {
       given: [
-        "1,000 raw auto attack damage, 80% mitigation, no critical hit",
+        `${number(1000)} raw auto attack damage, 80% mitigation, no critical hit`,
+        "299 damage after mitigation",
         "150 target current Hit Points",
       ],
       result: `${number(rage)} Rage gained`,
       working: [
-        `Damage Counted: The game stores 70% slightly high, so it rounds 700.00006 up to 701 damage prevented. Smaller of 299 and 150 = ${number(damage)}`,
+        `Damage Counted: smaller of 299 and 150 = ${number(damage)}`,
         `Rage Gained: ${number(damage)} × 25% = ${number(rage)}, rounded down`,
       ],
     };

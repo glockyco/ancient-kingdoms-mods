@@ -175,6 +175,9 @@ export function killExperience(): Calculation {
         members,
         dungeon === 1,
       );
+      const levelShare = dungeon
+        ? addF32(result.multiplier, -0.1)
+        : result.multiplier;
       return {
         given: [
           `${formatNumber(baseXp)} base XP`,
@@ -187,7 +190,7 @@ export function killExperience(): Calculation {
           `Base Share: ${formatNumber(baseXp)} ÷ ${members} = ${formatNumber(result.share)} XP, rounded up`,
           level - monsterLevel > 20
             ? "Level Adjustment: monster more than 20 levels lower = 0%, no XP"
-            : `Level Adjustment: percentage for level ${level} against monster level ${monsterLevel}${dungeon ? " + 10% for a dungeon" : ""} = ${formatPercent(result.multiplier, { decimals: 2, preserveNonzero: true })}`,
+            : `Level Adjustment: ${dungeon ? `${formatPercent(levelShare, { decimals: 2 })} for the level difference + 10% for a dungeon` : `percentage for level ${level} against monster level ${monsterLevel}`} = ${formatPercent(result.multiplier, { decimals: 2, preserveNonzero: true })}`,
           `Adjusted Share: ${formatNumber(result.share)} × ${formatPercent(result.multiplier, { decimals: 2, preserveNonzero: true })} = ${formatNumber(result.roundedShare)} XP, rounded${result.balanced !== result.roundedShare ? (level - monsterLevel > 20 ? ", limited to 0 XP by the 20-level cutoff" : ", limited to 1 XP") : ""}`,
           `Party Bonus: ${formatNumber(result.balanced)} × 125% × ${members - 1} = ${formatNumber(result.bonus)} XP, rounded`,
           `XP per Living Player: ${formatNumber(result.balanced)} + ${formatNumber(result.bonus)} = ${formatNumber(result.total)} XP`,

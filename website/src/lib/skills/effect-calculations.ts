@@ -791,7 +791,7 @@ export function effectScalingCalculation(
               : power;
             if (effectPower !== power)
               working.push(
-                `Spell Haste Song Power = 100% + ${percent(bardBonus(attribute).limited, { decimals: 2 })} × ${number(multiplier)} = ${percent(effectPower, { decimals: 2 })}`,
+                `Spell Haste Song Power: 100% + ${percent(bardBonus(attribute).limited, { decimals: 2 })} × ${number(multiplier)} = ${percent(effectPower, { decimals: 2 })}`,
               );
             const raw = effectIsFraction(effect)
               ? multiplyF32(base, effectPower)

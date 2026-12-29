@@ -86,13 +86,10 @@ export function levelTerm(levelDifference: number) {
 
 // Source: server-scripts/Combat.cs:DealDamageAt — stat reduction is clamped to 0–90% before prevented damage rounds up.
 export function mitigate(damage: number, stat: number) {
-  const share = clamp(
-    multiplyF32(stat, REDUCTION_PER_POINT),
-    0,
-    f32(MAX_REDUCTION),
-  );
+  const rawShare = multiplyF32(stat, REDUCTION_PER_POINT);
+  const share = clamp(rawShare, 0, f32(MAX_REDUCTION));
   const prevented = ceilToInt(multiplyF32(damage, share));
-  return { share, prevented, taken: damage - prevented };
+  return { rawShare, share, prevented, taken: damage - prevented };
 }
 export function mitigationCalculation(
   stat: CalculationInput,
@@ -130,7 +127,7 @@ export function mitigationCalculation(
         ],
         result: `You take ${number(result.taken)} of ${number(incomingDamage)} damage`,
         working: [
-          `Reduction: ${formatStat(id, statValue)} × ${DEFENSE_RATES.reductionPerPoint} = ${percent(result.share, { decimals: 2, preserveNonzero: true })}`,
+          `Reduction: ${formatStat(id, statValue)} × ${DEFENSE_RATES.reductionPerPoint} = ${percent(result.rawShare, { decimals: 2, preserveNonzero: true })}${result.rawShare !== result.share ? `, limited to ${percent(result.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Damage Prevented: ${number(incomingDamage)} × ${percent(result.share, { decimals: 2, preserveNonzero: true })} = ${number(result.prevented)}, rounded up`,
           `Damage Taken: ${number(incomingDamage)} − ${number(result.prevented)} = ${number(result.taken)}`,
         ],
@@ -704,7 +701,7 @@ export function timingCalculation(spell = false): Calculation {
         ],
         result: `${seconds(result.total)} attack interval`,
         working: [
-          `Weapon Wait: (${number(values.weaponDelay)} − ${number(values.weaponDelay)} × ${formatStat("haste", result.effective)}) ÷ 25 = ${seconds(result.rawWait)}${result.rawWait !== result.wait ? `, limited to ${seconds(result.wait)}` : ""}`,
+          `Weapon Wait: (${number(values.weaponDelay)} − ${number(values.weaponDelay)} × ${formatStat("haste", result.effective)}) ÷ 25 = ${seconds(result.rawWait)}${seconds(result.rawWait) !== seconds(result.wait) ? `, limited to ${seconds(result.wait)}` : ""}`,
           `Attack Interval: ${seconds(values.castTime)} + ${seconds(result.wait)} = ${seconds(result.total)}`,
         ],
       };
@@ -832,7 +829,7 @@ export function receivedHitCalculation(): Calculation {
         result: `${formatStat("rage", result)} ${statName("rage")} gained`,
         working: [
           `Damage Counted: ${number(receivedDamage)}`,
-          `Rage Gained: floor(${scaled > 25 ? `25 + (√${number(receivedDamage)} × 35% − 25) × 2.5` : `√${number(receivedDamage)} × 35%`}) = ${number(rounded)}${rounded !== result ? `, limited to ${number(result)}` : ""}`,
+          `Rage Gained: ${scaled > 25 ? `25 + (√${number(receivedDamage)} × 35% − 25) × 2.5` : `√${number(receivedDamage)} × 35%`} = ${number(rounded)}, rounded down${rounded !== result ? `, limited to ${number(result)}` : ""}`,
         ],
       };
     },
