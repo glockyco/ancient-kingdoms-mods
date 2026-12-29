@@ -6,8 +6,6 @@
 export interface MechanicsPage {
   /** The page's name in menus, breadcrumbs and site search, and its heading. Page names use "and". Group and card names may use "&". */
   readonly title: string;
-  /** The heading on the page and in search engines, when it is longer than the name. */
-  readonly heading?: string;
   readonly href: string;
   readonly description: string;
   /** One short line for the site menu and the home page, where space is tight. */
@@ -40,7 +38,6 @@ export const MECHANICS_GROUPS = [
       },
       {
         title: "Experience",
-        heading: "Experience Mechanics",
         href: "/mechanics/experience",
         description:
           "XP needed to level up, level rewards, total veteran points, and XP sources",
@@ -142,7 +139,6 @@ export const MECHANICS_GROUPS = [
       },
       {
         title: "Reputation",
-        heading: "Reputation Mechanics",
         href: "/mechanics/reputation",
         description: "Faction standing, reputation tiers, sources, and unlocks",
         summary: "Faction standing",
@@ -151,7 +147,6 @@ export const MECHANICS_GROUPS = [
       },
       {
         title: "Regional Events",
-        heading: "Regional Event Mechanics",
         href: "/mechanics/regional-events",
         description:
           "Regional objectives, city invasions, rewards, and Prosperity",
@@ -166,7 +161,6 @@ export const MECHANICS_GROUPS = [
       },
       {
         title: "Seasonal Events",
-        heading: "Seasonal Event Mechanics",
         href: "/mechanics/seasonal-events",
         description:
           "Halloween and the Winter Festival: dates, Double XP, and seasonal shops",

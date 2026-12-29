@@ -263,6 +263,7 @@
 
 <MechanicsPage
   href="/mechanics/experience"
+  searchTitle="Experience Mechanics"
   description={`XP needed for each level up to ${LEVEL_CAP}, what each level grants, veteran points past the cap, XP lost on death, and every XP source: kills, scrolls, professions, quests, and zone discovery.`}
   width="narrow"
 >
