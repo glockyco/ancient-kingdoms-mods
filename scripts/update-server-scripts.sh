@@ -41,15 +41,14 @@
 # ## Updating ILSpy
 #
 # 1. Bump ILSPYCMD_VERSION to a *stable* release only - never a -preview.
-# 2. Never bump the tool and the game version in the same change. Both shift
-#    line numbers identically, and `compendium citations check` cannot
-#    attribute the drift if they move together.
+# 2. Never bump the tool and the game version in the same change. Both
+#    change decompiled members, and `compendium citations check` cannot tell
+#    which of them did if they move together.
 # 3. Before committing a bump, decompile the *same* DLL with the old and the new
 #    version into two temp directories and `diff -rq` them, ignoring
 #    Assembly-CSharp.csproj (its HintPath values always differ by output
 #    location). An empty diff means the bump is free; a non-empty diff is a
-#    review item and requires `citations check` -> `citations fix` ->
-#    `citations sync` afterwards.
+#    review item and requires `citations review` and then `citations sync`.
 # 4. Bump when a new game build fails to decompile, when ILSpy fixes a construct
 #    that appears in this assembly, or opportunistically when no mechanics work
 #    is in flight - not on a schedule.
@@ -68,8 +67,8 @@ LOCAL_PROPS="$REPO_DIR/Local.props"
 # entry for its diff step, which is the floor and the value.
 RETENTION=1
 
-# Pinned so that line numbers in `Source:` citations stay attributable to game
-# patches rather than to decompiler changes. See "Updating ILSpy" above.
+# Pinned so that a changed member comes from a game patch rather than from the
+# decompiler. See "Updating ILSpy" above.
 ILSPYCMD_VERSION="10.1.1.8388"
 TOOL_DIR="$REPO_DIR/.ilspycmd/$ILSPYCMD_VERSION"
 # `dotnet tool install --tool-path` stores the managed entrypoint under `.store`.
