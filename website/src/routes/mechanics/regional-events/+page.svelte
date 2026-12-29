@@ -113,7 +113,7 @@
       stages: [
         {
           name: "Warning",
-          topic: "event",
+          topic: "regionalEvent",
           tone: "warning",
           minutes: INVASION_WARNING_MINUTES,
           upTo: true,

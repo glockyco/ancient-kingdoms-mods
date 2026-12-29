@@ -183,7 +183,7 @@
       <ZoneTile
         href="/mechanics/regional-events"
         name="Regional Events"
-        topic="event"
+        topic="regionalEvent"
         note="Requests, hunts and invasions"
       />
     {/if}

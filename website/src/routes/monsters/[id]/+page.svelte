@@ -1330,7 +1330,7 @@
   {/if}
 
   {#if data.regionalInvasions.length > 0 || data.regionalHunts.length > 0}
-    <PageSection topic="event" title="Regional Events" boxed>
+    <PageSection topic="regionalEvent" title="Regional Events" boxed>
       {#snippet aside()}
         <a
           href="/mechanics/regional-events"
