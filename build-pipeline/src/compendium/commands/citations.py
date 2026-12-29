@@ -5,11 +5,13 @@ from __future__ import annotations
 from collections import Counter
 from copy import copy
 from dataclasses import dataclass
+from difflib import unified_diff
 from pathlib import Path
 
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
+from rich.text import Text
 
 from compendium.citations import (
     AmbiguousCitationError,
@@ -19,6 +21,7 @@ from compendium.citations import (
     Snapshot,
     UnresolvedCitationError,
     claim_supported,
+    digest,
     is_substantive,
     iter_citation_files,
     parse_file,
@@ -363,13 +366,22 @@ def _unsafe_to_anchor(
     return unsafe
 
 
+def _snapshot_missing(snapshot_root: Path) -> int:
+    console.print(f"[red]Error:[/red] Snapshot not found: {snapshot_root}")
+    console.print("Run [cyan]scripts/update-server-scripts.sh <version>[/cyan] first")
+    return 1
+
+
+def _lockfile_missing() -> int:
+    console.print(f"[red]Error:[/red] {LOCKFILE_NAME} not found")
+    console.print("Run [cyan]compendium citations sync --game-version <v>[/cyan]")
+    return 1
+
+
 def _load(repo_root: Path) -> tuple[Snapshot, list[Target]] | None:
     snapshot_root = repo_root / SNAPSHOT_DIR
     if not snapshot_root.is_dir():
-        console.print(f"[red]Error:[/red] Snapshot not found: {snapshot_root}")
-        console.print(
-            "Run [cyan]scripts/update-server-scripts.sh <version>[/cyan] first"
-        )
+        _snapshot_missing(snapshot_root)
         return None
     snapshot = Snapshot(snapshot_root)
     targets = _build_targets(snapshot, _collect_references(repo_root))
@@ -387,9 +399,7 @@ def _check(repo_root: Path) -> int:
 
     lock_path = repo_root / LOCKFILE_NAME
     if not lock_path.exists():
-        console.print(f"[red]Error:[/red] {LOCKFILE_NAME} not found")
-        console.print("Run [cyan]compendium citations sync --game-version <v>[/cyan]")
-        return 1
+        return _lockfile_missing()
     lock = Lockfile.load(lock_path)
 
     mismatch = _tool_mismatch(snapshot, lock)
@@ -407,6 +417,11 @@ def _check(repo_root: Path) -> int:
     console.print()
     if failing:
         console.print(f"[red]{len(failing)} citation(s) need attention.[/red]")
+        if any(
+            target.status == "changed" and target.key in lock.targets
+            for target in failing
+        ):
+            console.print("Run [cyan]compendium citations review[/cyan] for the diffs.")
         return 1
     console.print("[green]All citations verified.[/green]")
     return 0
@@ -643,7 +658,102 @@ def _suggest(repo_root: Path) -> int:
     return 0
 
 
-def run(config: dict, action: str, *, game_version: str | None = None) -> int:
+def _stored_snapshots(repo_root: Path) -> dict[str, Snapshot]:
+    """Return the stored decompiles by the Steam build they record."""
+    store = repo_root / STORE_DIR
+    entries = sorted(store.iterdir()) if store.is_dir() else []
+    snapshots = (Snapshot(entry) for entry in entries if entry.is_dir())
+    return {
+        build: snapshot
+        for snapshot in snapshots
+        if (build := snapshot.identity.steam_build_id) is not None
+    }
+
+
+def _member_code(snapshot: Snapshot, rel: str, name: str) -> list[str]:
+    """Return a member's code, or nothing if the snapshot does not declare it."""
+    try:
+        return snapshot.member(snapshot.resolve(rel), name)
+    except LookupError:
+        return []
+
+
+def _print_diff(old: list[str], new: list[str], old_name: str, new_name: str) -> None:
+    styles = {"+": "green", "-": "red", "@": "cyan"}
+    for line in unified_diff(old, new, old_name, new_name, lineterm=""):
+        console.print(Text(line, style=styles.get(line[0], "")), soft_wrap=True)
+
+
+def _review(repo_root: Path, old_build: str | None) -> int:
+    """Print the diff of each cited member that changed, then the claims on it."""
+    snapshot_root = repo_root / SNAPSHOT_DIR
+    if not snapshot_root.is_dir():
+        return _snapshot_missing(snapshot_root)
+    snapshot = Snapshot(snapshot_root)
+    if old_build is None:
+        lock_path = repo_root / LOCKFILE_NAME
+        if not lock_path.exists():
+            return _lockfile_missing()
+        old_build = Lockfile.load(lock_path).steam_build_id
+
+    current = snapshot.identity
+    if old_build == current.steam_build_id:
+        console.print(
+            f"{LOCKFILE_NAME} already describes Steam build {old_build}, which is "
+            f"in {SNAPSHOT_DIR}/. Pass --old-build to compare with an older one."
+        )
+        return 0
+    stored = _stored_snapshots(repo_root)
+    old_snapshot = stored.get(old_build or "")
+    if old_snapshot is None:
+        console.print(
+            f"[red]Error:[/red] {STORE_DIR}/ holds no decompile of Steam build "
+            f"{old_build}. It holds: {', '.join(stored) or 'none'}."
+        )
+        return 1
+
+    old_version = old_snapshot.identity.game_version
+    changed = 0
+    places = 0
+    for target in _build_targets(snapshot, _collect_references(repo_root)):
+        if target.locator is None or target.locator[0].isdigit():
+            continue
+        old = _member_code(old_snapshot, target.rel, target.locator)
+        new = _member_code(snapshot, target.rel, target.locator)
+        if digest(old) == digest(new):
+            continue
+        console.print()
+        console.rule(escape(target.key), align="left")
+        _print_diff(
+            old,
+            new,
+            f"{target.key} ({old_version})",
+            f"{target.key} ({current.game_version})",
+        )
+        console.print()
+        claims = {
+            f"{reference.source_path}:{reference.line}": reference.claim
+            for reference in target.references
+        }
+        for place, claim in claims.items():
+            console.print(Text(place, style="bold"), Text(claim), soft_wrap=True)
+        changed += 1
+        places += len(claims)
+    console.print()
+    console.print(
+        f"{changed} cited member(s) changed from {old_version} to "
+        f"{current.game_version}, cited in {places} place(s)."
+    )
+    return 0
+
+
+def run(
+    config: dict,
+    action: str,
+    *,
+    game_version: str | None = None,
+    old_build: str | None = None,
+) -> int:
     """Run a citations action. Returns a process exit code."""
     del config
     repo_root = get_repo_root()
@@ -651,6 +761,8 @@ def run(config: dict, action: str, *, game_version: str | None = None) -> int:
         return _check(repo_root)
     if action == "sync":
         return _sync(repo_root, game_version)
+    if action == "review":
+        return _review(repo_root, old_build)
     if action == "fix":
         return _fix(repo_root)
     if action == "suggest":

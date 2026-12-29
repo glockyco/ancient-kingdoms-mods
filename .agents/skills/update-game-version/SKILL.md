@@ -24,7 +24,9 @@ Decompiled scripts are evidence, not export input.
 
 ## 2. Reconcile citations first
 
-See `build-pipeline/src/compendium/commands/citations.py` for citation-check statuses and reconciliation commands.
+Run `uv run compendium citations review` in `build-pipeline/` before `citations sync`. For each cited member that changed since the locked snapshot, it prints the code diff once and then every claim that cites it. Check each claim against the diff. After a sync the lock names the new build, so pass `--old-build <steam build id>` to see the same diffs again.
+
+See `build-pipeline/src/compendium/commands/citations.py` for citation-check statuses and the other commands.
 
 The check cannot detect when a patch falsifies a claim but reports only `changed`. Record that claim in this phase's commit body, and fix it with its code in phase 4.
 
