@@ -6,7 +6,6 @@ from compendium.citations.snapshot import (
     AmbiguousCitationError,
     Snapshot,
     digest,
-    is_substantive,
 )
 
 
@@ -57,22 +56,16 @@ class SnapshotTests(unittest.TestCase):
                 Snapshot(root).resolve("nested/Player.cs"), "nested/Player.cs"
             )
 
-    def test_regions_and_digest_relocate_content(self):
-        with tempfile.TemporaryDirectory() as directory:
-            snapshot = Snapshot(self.make_snapshot(directory))
-            lines = snapshot.region("Player.cs", "3-5")
-            self.assertEqual(lines, ["public void Method()", "{", "    return;"])
-            sha = snapshot.digest(["alpha  ", "beta"])
-            self.assertEqual(sha, digest(["alpha  ", "beta"]))
-            self.assertEqual(snapshot.locate("Player.cs", digest(lines), 3), [3])
+    def test_digest_ignores_only_trailing_whitespace(self):
+        self.assertEqual(digest(["alpha  ", "beta"]), digest(["alpha", "beta"]))
+        self.assertNotEqual(digest(["\talpha"]), digest(["alpha"]))
 
-    def test_out_of_range_and_unknown_identity(self):
+    def test_a_snapshot_without_metadata_has_no_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.make_snapshot(directory)
             (root / "SNAPSHOT.toml").unlink()
             snapshot = Snapshot(root)
             self.assertIsNone(snapshot.identity.game_version)
-            self.assertEqual(snapshot.region("Player.cs", "100-110"), [])
 
     def make_declarations(self, directory: str) -> Snapshot:
         root = Path(directory) / "server-scripts"
@@ -145,10 +138,6 @@ class SnapshotTests(unittest.TestCase):
                 snapshot.member("Combat.cs", "loot"),
                 ['\t\t"loot",', '\t\t"Search the chamber"'],
             )
-
-    def test_substantive_detection(self):
-        self.assertFalse(is_substantive(["", "  }", "{"]))
-        self.assertTrue(is_substantive(["  // comment"]))
 
 
 if __name__ == "__main__":

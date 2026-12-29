@@ -155,22 +155,6 @@ def citations_review(
     raise typer.Exit(citations_cmd.run(ctx.obj, "review", old_build=old_build))
 
 
-@citations_app.command("fix")
-def citations_fix(ctx: typer.Context):
-    """Rewrite locators for citations whose code merely moved."""
-    from compendium.commands import citations as citations_cmd
-
-    raise typer.Exit(citations_cmd.run(ctx.obj, "fix"))
-
-
-@citations_app.command("suggest")
-def citations_suggest(ctx: typer.Context):
-    """Propose fixes for suspect citations using archived snapshots."""
-    from compendium.commands import citations as citations_cmd
-
-    raise typer.Exit(citations_cmd.run(ctx.obj, "suggest"))
-
-
 game_build_app = typer.Typer(help="Check whether Steam has released a new game build.")
 app.add_typer(game_build_app, name="game-build")
 

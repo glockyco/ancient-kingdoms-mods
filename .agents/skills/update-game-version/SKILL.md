@@ -18,7 +18,7 @@ Check the public Steam build for app 2241380 using the build canary or the [Stea
 
 If the installed build stays behind, inspect Steam’s download queue and content log first. Allow an active download to finish. A stale client can report the old build as current. Try a normal Steam restart when safe. Ask before stopping unrelated bottle processes or changing Steam caches.
 
-Read focused diffs for every game field used by DataExporter and every mechanic named by the changelog. When a diff touches a cited region, confirm that the anchor still names the code its claim describes. Verification compares content, so a passing check proves that the region did not change, not that the claim describes it.
+Read focused diffs for every game field used by DataExporter and every mechanic named by the changelog. When a diff touches a cited member, confirm that the member still holds the code its claim describes. Verification compares content, so a passing check proves that the member did not change, not that the claim describes it.
 
 Decompiled scripts are evidence, not export input.
 
@@ -30,12 +30,12 @@ See `build-pipeline/src/compendium/commands/citations.py` for citation-check sta
 
 The check cannot detect when a patch falsifies a claim but reports only `changed`. Record that claim in this phase's commit body, and fix it with its code in phase 4.
 
-Prefer a symbol citation for one named member.
+Cite the member that holds the rule. When the member is long, name the expression in the claim, so that its next diff can be read against it.
 
 The order and veteran levels in `website/src/lib/data/next-steps.ts` come from players. Review them when a patch adds a dungeon or changes how hard one is. The parties in `website/src/lib/data/choosing-mercenaries.ts` come from players too. Review them when a patch changes mercenaries.
 
-A curated value that restates a game rule needs the same reconciliation, and the ledger cannot detect a
-rule that changed without moving:
+A curated value that restates a game rule needs the same reconciliation, and the ledger does not
+cover it:
 
 ```bash
 uv run compendium classes check-races
@@ -49,7 +49,7 @@ the correction needs no new export.
 Compare the factions and reputation tiers in `build-pipeline/curated/static_data.json` with
 `UIFactions.cs` by hand, because no command checks them.
 
-Commit this phase before you change an exporter. A mechanic whose claim the tool refuses to anchor belongs in this commit, because the reconciliation cannot finish without it.
+Commit this phase before you change an exporter. A mechanic whose cited member the patch removed belongs in this commit, because `citations sync` refuses a citation that names no member.
 
 ## 3. Update exporter compatibility
 

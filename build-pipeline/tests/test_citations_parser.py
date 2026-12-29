@@ -1,4 +1,3 @@
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -6,97 +5,105 @@ from compendium.citations.parser import parse_block, parse_file
 
 
 class ParserTests(unittest.TestCase):
-    def test_canonical_file_and_range_forms(self):
+    def test_canonical_file_and_member_forms(self):
         cases = [
             (
-                "Source: server-scripts/Skills.cs:711-713 (cast reduction), Skills.cs:772 (flat cooldown), Combat.cs:332 (cap)",
-                [("Skills.cs", "711-713"), ("Skills.cs", "772"), ("Combat.cs", "332")],
-            ),
-            (
-                "Source: server-scripts/Combat.cs:1106-1119, 1328-1338; Player.cs:10564-10568",
+                "Source: server-scripts/Skills.cs:StartCast (cast reduction), Skills.cs:FinishCast (flat cooldown), Combat.cs:haste (cap)",
                 [
-                    ("Combat.cs", "1106-1119"),
-                    ("Combat.cs", "1328-1338"),
-                    ("Player.cs", "10564-10568"),
+                    ("Skills.cs", "StartCast"),
+                    ("Skills.cs", "FinishCast"),
+                    ("Combat.cs", "haste"),
                 ],
             ),
             (
-                "Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:13-15 — discount",
-                [("uMMORPG.Scripts.PlayerAttributes/Charisma.cs", "13-15")],
+                "Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBonus — discount",
+                [("uMMORPG.Scripts.PlayerAttributes/Charisma.cs", "GetBonus")],
             ),
             (
-                "Source: server-scripts/Player.cs:HasDetectTraps and Trap.cs:143-209,",
-                [("Player.cs", "HasDetectTraps"), ("Trap.cs", "143-209")],
+                "Source: server-scripts/Player.cs:HasDetectTraps and Trap.cs:OnClick,",
+                [("Player.cs", "HasDetectTraps"), ("Trap.cs", "OnClick")],
             ),
             (
-                "Source: server-scripts/Utils.cs:178 (priceResetVeteranSkills = 10000), Npc.cs:1769",
-                [("Utils.cs", "178"), ("Npc.cs", "1769")],
+                "Source: server-scripts/BackpackItem.cs:isUnique,numSlots",
+                [("BackpackItem.cs", "isUnique"), ("BackpackItem.cs", "numSlots")],
+            ),
+            (
+                "Source: server-scripts/AugmentItem.cs isDefensiveAugment",
+                [("AugmentItem.cs", None)],
             ),
         ]
         for source, expected in cases:
             with self.subTest(source=source):
                 self.assertEqual(parse_block(source), expected)
 
-    def test_parentheses_hide_numeric_prose(self):
-        result = parse_block(
-            "Source: server-scripts/Utils.cs:178 (priceResetVeteranSkills = 10000), Npc.cs:1769"
-        )
-        self.assertNotIn(("Utils.cs", "10000"), result)
-
-    def test_file_only_and_symbol_references(self):
-        self.assertEqual(
-            parse_block("Source: server-scripts/AugmentItem.cs isDefensiveAugment"),
-            [("AugmentItem.cs", None)],
-        )
-        self.assertEqual(
-            parse_block("Source: server-scripts/Player.cs:HasDetectTraps"),
-            [("Player.cs", "HasDetectTraps")],
-        )
-
-    def test_comma_locator_expands(self):
-        self.assertEqual(
-            parse_block("Source: server-scripts/BackpackItem.cs:7,9"),
-            [("BackpackItem.cs", "7"), ("BackpackItem.cs", "9")],
-        )
-
-    def test_comma_locator_mixes_lines_and_members(self):
+    def test_parentheses_hide_numbers_and_scripts(self):
         self.assertEqual(
             parse_block(
-                "Source: server-scripts/Pet.cs:OnAggro,292-306,NextBuffSkill,2190"
+                "Source: server-scripts/Utils.cs:price (price = 10000, as Npc.cs:Pay says)"
             ),
-            [
-                ("Pet.cs", "OnAggro"),
-                ("Pet.cs", "292-306"),
-                ("Pet.cs", "NextBuffSkill"),
-                ("Pet.cs", "2190"),
-            ],
+            [("Utils.cs", "price")],
         )
 
-    def test_multiline_continuations_and_prose_stop(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "example.ts"
-            text = """// Source: server-scripts/Monster.cs:494-520 (formula),
-// 2677-2689 and 2713-2725 (party/solo reward application).
-// This prose contains 2000 but is not a citation.
-"""
-            references = parse_file(path, text)
+    def test_line_numbers_are_reported_as_such(self):
+        references = parse_file(
+            Path("example.ts"),
+            "// Source: server-scripts/Pet.cs:OnAggro,292-306, 410 and 512-520 — claim\n",
+        )
         self.assertEqual(
-            [(reference.file, reference.locator) for reference in references],
+            [(reference.locator, reference.is_line_number) for reference in references],
+            [("OnAggro", False), ("292-306", True), ("410", True), ("512-520", True)],
+        )
+
+    def test_a_block_runs_over_every_line_that_names_a_script(self):
+        references = parse_file(
+            Path("example.ts"),
+            """const before = 1;
+// Sources: server-scripts/GameManager.cs:TryUse,
+// server-scripts/Player.cs:Remove,
+// server-scripts/Monster.cs:Apply;
+// server-scripts/AreaDamageSkill.cs:Hit.
+// This prose contains 2000 but is not a citation.
+""",
+        )
+        self.assertEqual(
             [
-                ("Monster.cs", "494-520"),
-                ("Monster.cs", "2677-2689"),
-                ("Monster.cs", "2713-2725"),
+                (reference.file, reference.locator, reference.line)
+                for reference in references
+            ],
+            [
+                ("GameManager.cs", "TryUse", 2),
+                ("Player.cs", "Remove", 3),
+                ("Monster.cs", "Apply", 4),
+                ("AreaDamageSkill.cs", "Hit", 5),
             ],
         )
 
-    def test_path_metadata_and_locator_column(self):
-        reference = parse_file(
-            Path("website/src/example.ts"),
-            "// Source: server-scripts/Player.cs:298 — refractory\n",
-        )[0]
-        self.assertEqual(reference.source_path, "website/src/example.ts")
-        self.assertEqual(reference.line, 1)
-        self.assertGreaterEqual(reference.col, 0)
+    def test_every_citation_on_a_line_is_read(self):
+        references = parse_file(
+            Path("page.svelte"),
+            "<!-- Source: server-scripts/A.cs:One — first --><!-- Source: server-scripts/B.cs:Two — second -->\n",
+        )
+        self.assertEqual(
+            [
+                (reference.file, reference.locator, reference.claim)
+                for reference in references
+            ],
+            [("A.cs", "One", "first"), ("B.cs", "Two", "second")],
+        )
+
+    def test_a_claim_runs_to_the_end_of_its_comment(self):
+        cases = {
+            "// Source: server-scripts/A.cs:One — starts here\n// and ends here.\nconst x = 1;\n": "starts here and ends here.",
+            "/**\n * Source: server-scripts/A.cs:One — starts here\n * and ends here.\n *\n * Other text.\n */\n": "starts here and ends here.",
+            "<!-- Source: server-scripts/A.cs:One — starts here\n     and ends here. -->\n<p>Text</p>\n": "starts here and ends here.",
+            "// Source: server-scripts/A.cs:One — ends here\n// Source: server-scripts/B.cs:Two — other\n": "ends here",
+        }
+        for text, claim in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(
+                    parse_file(Path("example"), text)[0].claim,
+                    claim,
+                )
 
 
 if __name__ == "__main__":

@@ -11,10 +11,6 @@ from pathlib import Path
 
 SNAPSHOT_METADATA = "SNAPSHOT.toml"
 
-_DECLARATION_RE = re.compile(
-    r"\b(?:class|struct|interface|enum|get|set)\b|\w+\s*\([^;]*\)\s*$|=>"
-)
-
 _TYPE_RE = re.compile(r"\b(?:class|struct|interface|enum|record)\s+\w")
 
 
@@ -52,11 +48,6 @@ def digest(lines: Sequence[str]) -> str:
     """Hash lines after removing trailing whitespace only."""
     normalized = "\n".join(line.rstrip() for line in lines)
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
-
-
-def is_substantive(lines: Sequence[str]) -> bool:
-    """Whether a region contains code rather than blank or brace-only lines."""
-    return any(any(char.isalnum() or char == "_" for char in line) for line in lines)
 
 
 @dataclass(frozen=True)
@@ -187,66 +178,6 @@ class Snapshot:
             raise AmbiguousCitationError(cited, sorted(candidates))
         return candidates[0]
 
-    def region(self, rel: str, locator: str) -> list[str]:
-        """Return a 1-based line or line-range region."""
-        path = self.root / rel
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if not locator or not locator[0].isdigit():
-            return []
-        if "-" in locator:
-            first_text, last_text = locator.split("-", 1)
-        else:
-            first_text = last_text = locator
-        first, last = int(first_text), int(last_text)
-        if first < 1 or last < first or first > len(lines):
-            return []
-        return lines[first - 1 : min(last, len(lines))]
-
-    def enclosing_declaration(self, rel: str, locator: str) -> list[str]:
-        """Return the declaration headers a cited region sits inside.
-
-        A citation often names the method it points into rather than a token on
-        the cited lines themselves, so the signature above the region is part of
-        what the prose is talking about. Scanning upward for lines that declare
-        something and sit at shallower indentation gives that context without
-        pulling in sibling statements.
-        """
-        path = self.root / rel
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if not locator or not locator[0].isdigit():
-            return []
-        first = int(locator.split("-", 1)[0])
-        if first < 1 or first > len(lines):
-            return []
-
-        indent = _indent_width(lines[first - 1])
-        headers: list[str] = []
-        for index in range(first - 2, -1, -1):
-            line = lines[index]
-            if not line.strip():
-                continue
-            width = _indent_width(line)
-            if width >= indent:
-                continue
-            indent = width
-            header = line
-            if header.strip() == "{":
-                # ILSpy opens every block on its own line, so the declaration a
-                # region belongs to sits immediately above that brace.
-                for above in range(index - 1, -1, -1):
-                    if lines[above].strip():
-                        header = lines[above]
-                        break
-            if _DECLARATION_RE.search(header):
-                headers.append(header)
-            if width == 0:
-                break
-        return headers
-
-    def digest(self, lines: Sequence[str]) -> str:
-        """Hash a region using the snapshot's normalization rule."""
-        return digest(lines)
-
     def member(self, rel: str, symbol: str) -> list[str]:
         """Return the code of every declaration of a type or member.
 
@@ -275,14 +206,3 @@ class Snapshot:
                 end += 1
             region.extend(lines[index:end])
         return region
-
-    def locate(self, rel: str, sha: str, span: int) -> list[int]:
-        """Find all 1-based window starts matching a region digest."""
-        if span <= 0:
-            return []
-        lines = (self.root / rel).read_text(encoding="utf-8").splitlines()
-        return [
-            start + 1
-            for start in range(len(lines) - span + 1)
-            if digest(lines[start : start + span]) == sha
-        ]
