@@ -96,6 +96,7 @@
 
 <MechanicsPage
   href="/mechanics/reputation"
+  searchTitle="Reputation Mechanics"
   description="How faction reputation works in Ancient Kingdoms: the nine tiers from Hated to Exalted, every formula that moves it, and what each tier unlocks."
 >
   <MechanicsSection id="factions">

@@ -143,6 +143,7 @@
 
 <MechanicsPage
   href="/mechanics/regional-events"
+  searchTitle="Regional Event Mechanics"
   description="Regional events (Dynamic Events) in Ancient Kingdoms: objectives, contribution rewards, city invasions, and the Prosperity experience bonus."
 >
   {#snippet intro()}

@@ -21,15 +21,14 @@
   let { href, description, searchTitle, children }: Props = $props();
 
   const page = $derived(mechanicsPage(href));
-  const heading = $derived(page.heading ?? page.title);
 </script>
 
 {#snippet title()}
-  <h1 class="text-3xl font-bold">{heading}</h1>
+  <h1 class="text-3xl font-bold">{page.title}</h1>
 {/snippet}
 
 <Seo
-  title="{searchTitle ?? heading} - Ancient Kingdoms"
+  title="{searchTitle ?? page.title} - Ancient Kingdoms"
   {description}
   path={href}
 />

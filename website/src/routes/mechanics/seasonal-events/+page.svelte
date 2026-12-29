@@ -308,6 +308,7 @@
 
 <MechanicsPage
   href="/mechanics/seasonal-events"
+  searchTitle="Seasonal Event Mechanics"
   description="Halloween and the Winter Festival in Ancient Kingdoms: dates, Double XP, seasonal monsters and costumes, Santa Claus's quests, and what repair merchants sell."
 >
   <MechanicsSection id="dates" class="text-muted-foreground">
