@@ -49,7 +49,12 @@ internal sealed class NoticeCard
         _stops.Add(part);
     }
 
+    /// <summary>The stops the player hasn't closed yet, oldest first.</summary>
+    public IReadOnlyList<IStoppable> Waiting => _stops;
+
     public void ShowExample() => _example = true;
+
+    public void Destroy() => _host.Destroy();
 
     public void Update(bool inWorld)
     {

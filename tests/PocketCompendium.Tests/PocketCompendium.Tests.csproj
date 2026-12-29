@@ -17,6 +17,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Sources without game references, compiled directly. -->
+    <Compile Include="..\..\mods\PocketCompendium\Core\Features\IStoppable.cs" Link="Sources\Core\IStoppable.cs" />
+    <Compile Include="..\..\mods\PocketCompendium\Core\Features\FramePart.cs" Link="Sources\Core\FramePart.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Game\Tier.cs" Link="Sources\Core\Tier.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Text\ZoneNames.cs" Link="Sources\Core\ZoneNames.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Text\Wrapping.cs" Link="Sources\Core\Wrapping.cs" />

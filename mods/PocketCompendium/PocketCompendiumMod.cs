@@ -34,14 +34,27 @@ namespace PocketCompendium;
 
 public sealed class PocketCompendiumMod : MelonMod
 {
+    private readonly StopMessages _stopMessages = new();
     private NoticeCard _noticeCard;
     private FeatureRegistry _features;
     private SettingsWindow _settings;
     private LayoutSettings _layout;
     private Tracker _tracker;
-    private UpdateService _updates;
     private StartScreen _startScreen;
-    private SharingFeature _sharing;
+    private FramePart _worldPart;
+    private FramePart _overlayPart;
+    private FramePart _updatesPart;
+    private FramePart _startScreenPart;
+    private FramePart _settingsPart;
+    private FramePart _panelMenuPart;
+    private FramePart _panelOrderPart;
+    private FramePart _panelCombiningPart;
+    private FramePart _sharingPart;
+    private FramePart _panelTabsPart;
+    private FramePart _tooltipPart;
+    private FramePart _noticePart;
+    private FramePart _stopMessagesPart;
+    private bool _inWorld;
     private bool _worldLogged;
 
     public override void OnInitializeMelon()
@@ -68,7 +81,7 @@ public sealed class PocketCompendiumMod : MelonMod
         var fights = new FightsFeature();
         var gathering = new GatheringFeature();
         var professions = new ProfessionsFeature();
-        var sharing = _sharing = new SharingFeature();
+        var sharing = new SharingFeature();
         _features.Add(bossList);
         _features.Add(worldMarkers);
         _features.Add(edgeArrows);
@@ -96,10 +109,10 @@ public sealed class PocketCompendiumMod : MelonMod
             "Show example",
             "Shows an example card so you can move it where you want it.",
             _noticeCard.ShowExample);
-        _features.StoppedAfterError += _noticeCard.Add;
-        _tracker.StoppedAfterError += _noticeCard.Add;
-        _updates = new UpdateService(Info.Version);
-        _startScreen = new StartScreen(_updates, _layout);
+        _features.StoppedAfterError += NoteStop;
+        _tracker.StoppedAfterError += NoteStop;
+        var updates = new UpdateService(Info.Version);
+        _startScreen = new StartScreen(updates, _layout);
         _settings = new SettingsWindow(new[]
         {
             SettingsGroup.Shared(general.Page.Title, Icons.Sliders, general.Page, _layout.Page),
@@ -108,39 +121,84 @@ public sealed class PocketCompendiumMod : MelonMod
             SettingsGroup.Of("Gathering", Icons.Basket, gathering),
             SettingsGroup.Of("Professions", Icons.Hammer, professions),
             SettingsGroup.Of("Combat", Icons.Swords, bossSkills, fights, skillbarBuffs, fatecharms, augmentMarks),
-            SettingsGroup.Drawn(new UpdatesPage(_updates)),
+            SettingsGroup.Drawn(new UpdatesPage(updates)),
             SettingsGroup.Drawn(new AboutPage(Info.Version, build, _features.Features)),
         }, _layout);
 
+        _worldPart = Part("World detection", UpdateWorld, () => _inWorld = false);
+        _overlayPart = Part("Panel scaling", Overlay.Update, Overlay.ShowLayers);
+        _updatesPart = Part("Updates", updates.Update);
+        _startScreenPart = Part("Start menu cards", _startScreen.Update, _startScreen.Destroy);
+        _settingsPart = Part("Settings window", _settings.Update, _settings.Retire);
+        _panelMenuPart = Part("Panel menu", () => PanelMenu.Update(_inWorld), PanelMenu.Destroy);
+        _panelOrderPart = Part("Raising panels", PanelHost.RaisePressed);
+        _panelCombiningPart = Part("Combining panels", () => PanelTabs.Update(_inWorld), PanelTabs.Stop);
+        _sharingPart = Part("Receiving shared respawns", sharing.Listen);
+        _panelTabsPart = Part("Panel tabs", PanelTabs.Place, PanelTabs.Destroy);
+        _tooltipPart = Part("Tooltips", Tooltip.Update, Tooltip.Dispose);
+        _noticePart = Part("Notices", () => _noticeCard.Update(_inWorld), RetireNoticeCard);
+        _stopMessagesPart = Part("Stop messages", ShowStopMessages);
+
         LoggerInstance.Msg($"Pocket Compendium {Info.Version}, build {build}. Switched on: {_features.SwitchedOn()}. {_layout.SettingsKey.Value} opens the settings.");
+    }
+
+    private FramePart Part(string title, System.Action update, System.Action cleanUp = null)
+    {
+        var part = new FramePart(title, update, cleanUp, Log.Error);
+        part.StoppedAfterError += NoteStop;
+        return part;
     }
 
     public override void OnUpdate()
     {
         // Errors logged in this frame carry its world.
-        SessionRecord.Observe(GameAccess.NetworkActive);
-        Overlay.Update();
-        _updates.Update();
-        _startScreen.Update();
+        _worldPart.Update();
+        _overlayPart.Update();
+        _updatesPart.Update();
+        _startScreenPart.Update();
 
         // The window updates first, so a click on it never reaches a panel below. The panel menu
         // follows, as it opens over the panels.
-        _settings.Update();
-        bool inWorld = GameAccess.InWorld && GameAccess.LocalPlayer != null;
-        PanelMenu.Update(inWorld);
-        PanelHost.RaisePressed();
-        PanelTabs.Update(inWorld);
+        _settingsPart.Update();
+        _panelMenuPart.Update();
+        _panelOrderPart.Update();
+        _panelCombiningPart.Update();
         // The tracker refreshes before the features that read it.
         _tracker.Update(_features.TrackerWanted);
-        _sharing.Listen();
+        _sharingPart.Update();
         _features.Update();
-        PanelTabs.Place();
+        _panelTabsPart.Update();
         // After the features, which set this frame's hover texts.
-        Tooltip.Update();
+        _tooltipPart.Update();
 
         // A feature can stop before the player exists, so its card waits for the player.
-        _noticeCard.Update(inWorld);
-        if (inWorld) LogWorldEntry();
+        _noticePart.Update();
+        if (_noticePart.Failed) _stopMessagesPart.Update();
+    }
+
+    private void UpdateWorld()
+    {
+        SessionRecord.Observe(GameAccess.NetworkActive);
+        _inWorld = GameAccess.InWorld && GameAccess.LocalPlayer != null;
+        if (_inWorld) LogWorldEntry();
+    }
+
+    private void NoteStop(IStoppable part)
+    {
+        if (_noticePart.Failed) _stopMessages.Add(part);
+        else _noticeCard.Add(part);
+    }
+
+    // The game's own messages name what the card no longer can.
+    private void RetireNoticeCard()
+    {
+        foreach (var part in _noticeCard.Waiting) _stopMessages.Add(part);
+        _noticeCard.Destroy();
+    }
+
+    private void ShowStopMessages()
+    {
+        if (_inWorld) _stopMessages.Show(GameAccess.LocalPlayer);
     }
 
     // A log then shows the world and setting of the errors that follow.

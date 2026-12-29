@@ -74,6 +74,18 @@ public sealed class ProblemReportTests
     }
 
     [Fact]
+    public void A_shared_steps_failure_leaves_out_the_part_that_ran_it()
+    {
+        const string failure = """
+            System.InvalidOperationException: broken
+               at PocketCompendium.Core.Ui.PanelTabs.Place() in /_/mods/PocketCompendium/Core/Ui/PanelTabs.cs:line 98
+               at PocketCompendium.Core.Features.FramePart.Update() in /_/mods/PocketCompendium/Core/Features/FramePart.cs:line 49
+            """;
+
+        Assert.Equal(new[] { "at PocketCompendium.Core.Ui.PanelTabs.Place() in PanelTabs.cs:line 98" }, ProblemReport.Frames(failure));
+    }
+
+    [Fact]
     public void A_managed_failure_names_where_it_was_thrown_and_three_mod_frames()
     {
         Assert.Equal(

@@ -71,7 +71,7 @@ public sealed class SettingsWindow
         Current = this;
     }
 
-    /// <summary>The window, for panels whose settings button opens it.</summary>
+    /// <summary>The window, for panels whose settings button opens it. Null after an error stopped it.</summary>
     public static SettingsWindow Current { get; private set; }
 
     public bool IsOpen => _root != null && _root.activeSelf;
@@ -160,6 +160,13 @@ public sealed class SettingsWindow
         _root = null;
         _nav.Clear();
         ClearRows();
+    }
+
+    /// <summary>Removes the window for the session, so no button opens one that takes no input.</summary>
+    public void Retire()
+    {
+        Current = null;
+        Destroy();
     }
 
     private static bool Contains<T>(IReadOnlyList<T> list, T item) where T : class

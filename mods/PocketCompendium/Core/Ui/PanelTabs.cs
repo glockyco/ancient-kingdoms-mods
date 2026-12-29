@@ -250,7 +250,8 @@ public static class PanelTabs
     private static bool Accepts(PanelToggle panel) =>
         panel != _dragged && panel.Host.Visible && !panel.Host.EffectivelyLocked;
 
-    private static void Stop()
+    /// <summary>Lets go of a pressed tab or dragged panel.</summary>
+    internal static void Stop()
     {
         _dragged = null;
         _target = null;
