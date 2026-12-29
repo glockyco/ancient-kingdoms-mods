@@ -9,16 +9,14 @@ const config: KnipConfig = {
   exclude: ["exports", "types", "nsTypes", "enumMembers"],
 
   workspaces: {
-    // Root workspace: shell scripts only
     ".": {
       entry: ["scripts/*.sh"],
       project: ["scripts/**"],
       // uv is a Python package manager invoked from package.json scripts; not a Node binary.
       ignoreBinaries: ["uv"],
-      // @hotrepl/cli provides the `hotrepl` binary invoked directly from the shell
-      // per CONTRIBUTING.md and the hotrepl-runtime-inspection skill. Commitlint is invoked
-      // by the commit-msg hook; Knip does not attribute that hook to its package.
-      ignoreDependencies: ["@hotrepl/cli", "@commitlint/cli"],
+      // Commitlint is invoked by the commit-msg hook; Knip does not attribute that hook to
+      // its package.
+      ignoreDependencies: ["@commitlint/cli"],
     },
     // Website workspace: SvelteKit + Vite project
     website: {
@@ -32,7 +30,6 @@ const config: KnipConfig = {
         "src/app.{ts,html,css,d.ts}",
         // Build and maintenance scripts are also invoked directly with node.
         "scripts/*.{mjs,ts}",
-        "cloudflare.config.ts",
         "wrangler.redirect.toml",
         "src/env.ts",
       ],

@@ -27,6 +27,7 @@
     "check:clean": "./scripts/check-clean-checkout.sh",
     "check:docs": "cd build-pipeline && uv run compendium docs check",
     "check:knip": "knip",
+    "smoke:mod": "node scripts/smoke-mod.mjs",
     "local:status": "./scripts/local-status.sh"
   },
   "packageManager": "pnpm@12.30.1",
