@@ -50,8 +50,6 @@
              Link="Dtos\WorldSummaryResult.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\CompendiumExportResult.cs"
              Link="Dtos\CompendiumExportResult.cs" />
-    <Compile Include="..\..\mods\HotReplCommands\Dtos\ExportProgressPayload.cs"
-             Link="Dtos\ExportProgressPayload.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\GameQuitResult.cs"
              Link="Dtos\GameQuitResult.cs" />
     <Compile Include="..\..\mods\HotReplCommands\Dtos\ZoneShots.cs"

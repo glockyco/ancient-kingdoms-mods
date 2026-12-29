@@ -86,6 +86,25 @@ public class HotReplExportRunnerTests
     // ---------- tests ----------
 
     [Fact]
+    public async Task FailedPreflightStopsTheExportAndSaysWhy()
+    {
+        var t = new FakeHotReplTransport();
+        t.EnqueueServerMessage(Handshake);
+        t.EnqueueServerMessage(CommandsListResult);
+        t.EnqueueServerMessage(Handshake);
+        t.EnqueueServerMessage(
+            @"{""type"":""command_result"",""id"":""2"",""status"":""precondition_failed""," +
+            @"""error"":{""code"":""dataExporterMissing"",""message"":""DataExporter is not loaded.""}}");
+
+        var result = await new HotReplExportRunner(t, new HotReplRunnerOptions { Endpoint = new Uri("ws://127.0.0.1:1") })
+            .RunAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(result.Ok);
+        Assert.Contains("dataExporterMissing: DataExporter is not loaded.", result.Message);
+        Assert.DoesNotContain(t.SentMessages, m => m.Contains("compendium.export"));
+    }
+
+    [Fact]
     public async Task Runner_RetriesInitialConnectionUntilServerIsReady()
     {
         var t = BuildTransport();

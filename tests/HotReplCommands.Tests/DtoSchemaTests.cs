@@ -196,16 +196,6 @@ namespace HotReplCommands.Tests
                 "{\"zone_id\":\"temple_of_valaark\",\"" + key + "\":null}"));
 
         [Fact]
-        public void PreflightResult_ReadyIsRequired()
-        {
-            var descriptor = BuildRegistry().Describe()
-                .Single(d => d.Name == "compendium.preflight");
-            var required = descriptor.ResultSchema["required"]?.Values<string>().ToList();
-            Assert.NotNull(required);
-            Assert.Contains("ready", required);
-        }
-
-        [Fact]
         public void GameQuitResult_QuittingIsRequired()
         {
             var descriptor = BuildRegistry().Describe()
