@@ -187,12 +187,6 @@
   );
 
   // Check if NPC has combat stats (health > 0 indicates a combatant)
-  const serviceNpc = $derived(
-    activeRoles.length > 0 ||
-      data.itemsSold.length > 0 ||
-      data.questsOffered.length > 0 ||
-      data.questsCompletedHere.length > 0,
-  );
   const hasCombatStats = $derived(health.max > 0);
 
   // Build resistances array for display (only non-zero values)
@@ -889,11 +883,6 @@
         </a>{/if}
     </nav>
   {/if}
-  {#if !serviceNpc && hasCombatStats}
-    <PageSection title="Combat Stats" boxed>
-      {@render combatStats()}
-    </PageSection>
-  {/if}
   {#if data.rolled}
     <!-- Source: server-scripts/AmbientAdventurer.cs:Initialize — each copy gets a generated name and the look of one appearance template, picked at random. -->
     <PageSection title="Name and Look" boxed description={looksNote}>
@@ -995,6 +984,17 @@
         {/each}
       </div>
     </PageSection>
+  {/if}
+
+  {#if hasCombatStats}
+    {#key data.npc.id}
+      <details class="rounded-md border bg-muted/30">
+        <summary class="cursor-pointer p-4 font-semibold">
+          Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
+        </summary>
+        <div class="p-4 pt-0">{@render combatStats()}</div>
+      </details>
+    {/key}
   {/if}
 
   <!-- Roles Section -->
@@ -1127,16 +1127,6 @@
     </PageSection>
   {/if}
 
-  {#if serviceNpc && hasCombatStats}
-    {#key data.npc.id}
-      <details class="rounded-lg border bg-muted/30">
-        <summary class="cursor-pointer px-4 py-3 font-medium">
-          Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
-        </summary>
-        <div class="p-4 pt-0">{@render combatStats()}</div>
-      </details>
-    {/key}
-  {/if}
   <!-- Dialogue Section -->
   {#if hasMessages}
     <PageSection title="Dialogue" boxed>
