@@ -33,7 +33,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class={isBehind
-            ? "text-amber-600 dark:text-amber-400 hover:underline inline-flex min-h-6 items-center gap-1"
+            ? "text-amber-800 dark:text-amber-300 hover:underline inline-flex min-h-6 items-center gap-1"
             : "hover:underline inline-flex min-h-6 items-center gap-1"}
         >
           Game at v{live.version}

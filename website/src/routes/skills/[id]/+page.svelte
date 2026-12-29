@@ -802,7 +802,7 @@
               <div class="mt-3 space-y-1 text-sm">
                 {#if skill.is_assassination_skill}
                   <!-- Source: server-scripts/PlayerSkills.cs:TryUse — cast is permitted at or below RoundToInt(target maximum Health / 4). -->
-                  <p class="text-amber-600 dark:text-amber-400">
+                  <p class="text-amber-800 dark:text-amber-300">
                     Assassination requires the target's Health to be at most 25%
                     of its maximum Health, rounded to the nearest whole point.
                   </p>
@@ -1037,7 +1037,7 @@
                   {/if}
 
                   {#if skill.is_blindness}
-                    <p class="text-amber-600 dark:text-amber-400">
+                    <p class="text-amber-800 dark:text-amber-300">
                       Blinds the target.
                     </p>
                   {/if}
