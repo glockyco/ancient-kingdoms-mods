@@ -306,7 +306,7 @@
           </span>
         </li>
         <li>
-          <!-- Source: server-scripts/Monster.cs:LateUpdate and Entity.cs:Network_gold — respawn deadlines are absolute server timestamps, but the state machine that acts on them only runs while the zone object is active. -->
+          <!-- Source: server-scripts/Monster.cs:EventRespawnTimeElapsed,IsWorthUpdating and Entity.cs:IsWorthUpdating,Update — respawn deadlines are absolute server timestamps, but the state machine that acts on them only runs while the zone object is active. -->
           Respawn timers keep running while the zone is empty. Monsters whose timers
           have ended return when someone enters.
         </li>

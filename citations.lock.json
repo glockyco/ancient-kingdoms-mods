@@ -697,10 +697,6 @@
       "sha256": "b9d22fa85ac39cfc82c3af9144581c7837a40bab4a2522449c0053642c162fa0",
       "span": 5
     },
-    "Combat.cs:TargetShowBlockedChat": {
-      "sha256": "deb279e81d6f7c2d42090133e2798319e8a69a0055055959cf1966ce39ebe261",
-      "span": 8
-    },
     "Combat.cs:TryConsumeAreaEvasion": {
       "sha256": "17019799897c82a5b9e8df1b5557ee563450fa98135ddf51b57a50a80adc7ae6",
       "span": 20
@@ -1021,10 +1017,6 @@
       "sha256": "73d28154b42027d176c7d1ab73dd189dcdfd974cff05852a4611731066a92e75",
       "span": 4
     },
-    "Dexterity.cs:GetMagicResistBonus": {
-      "sha256": "41c625fb719d2fbe4695d9112b770110c3495328c4c89a4294a3f71b43816d5f",
-      "span": 4
-    },
     "Dexterity.cs:GetPoisonDamageBonusPerPoint": {
       "sha256": "eccc68721b5a40a0198e0e4241fadc8742fe50ba5a4538a56f9824c1470d4814",
       "span": 4
@@ -1085,13 +1077,17 @@
       "sha256": "df06dec5d6126f967e02f78ea379b3ae4aae254210be3206c19182bd541f27f0",
       "span": 24
     },
-    "Entity.cs:Network_gold": {
-      "sha256": "e1edac56d4a0abd126c47e9129b0531cfd18c25e3c557d3fb035cbb045217433",
-      "span": 12
+    "Entity.cs:IsWorthUpdating": {
+      "sha256": "d03dd24bb65a5abd40dbcd1d0b6135d550b916505cdfdf4ef9653ddb4a68da52",
+      "span": 14
     },
     "Entity.cs:Revive": {
       "sha256": "02e0075cbb1670d37b435db51ba960f679dd9c0a580e4d959d5b9ba3a47d3626",
       "span": 12
+    },
+    "Entity.cs:Update": {
+      "sha256": "3a247421a1b861f22284ded2660dc4fd7f33bc218c1f6f8b7c7be7a5be4171c2",
+      "span": 26
     },
     "Entity.cs:checkAggro": {
       "sha256": "eaaf2557a7633c02d7296274cf05666c5ae7aaea99dddaa0202fd5dcbbdc3f9a",
@@ -1669,6 +1665,10 @@
       "sha256": "9a867421e77aa60bdefd89ee5db8fdf7e7ae3ea1848101854cfa0bd75f141b07",
       "span": 80
     },
+    "MadMageTower.cs:MoveParticipant": {
+      "sha256": "9b80ced7fabe8a9cee64f411cb07591eb0e9c94910c7454866f5d81da59b061f",
+      "span": 24
+    },
     "MadMageTower.cs:NormalizeCombat": {
       "sha256": "3c64f3c3fe70aa40d4850be8a25eaedde62285ea91e57b63fe96d525685e34b7",
       "span": 15
@@ -1764,6 +1764,10 @@
     "MadMageTowerRules.cs:Reward": {
       "sha256": "eb510c1bc930ab6408715c65ee1bcee6e8542bfaf2db3485c783b62d6fdca3c1",
       "span": 20
+    },
+    "MadMageTowerRules.cs:RoomCount": {
+      "sha256": "4968b697819a61e6da855ee07b6eba67e00175422463a9732e4614baa17b1054",
+      "span": 1
     },
     "MadMageTowerRules.cs:RunDurationSeconds": {
       "sha256": "2f852a35d8b9c0da6bd140e2be7104f2970720a3276f8f1344ec85c52fe058f0",
@@ -2032,6 +2036,10 @@
     "Monster.cs:IsValidBardCharmCombatTarget": {
       "sha256": "4c2860efac06692b2b9e41f9816e3eac5e232ed575a5b240cb42018f493d597b",
       "span": 14
+    },
+    "Monster.cs:IsWorthUpdating": {
+      "sha256": "aab89fb0ccf2fd2c4a6725fe1855257894195c64b3fede0a54aa2ed5b91f5248",
+      "span": 26
     },
     "Monster.cs:LateUpdate": {
       "sha256": "7e351eee44ea24c65e50063a4364b2b3a0d994a186935d3c8475ddae6abc1ea5",
@@ -2773,6 +2781,10 @@
       "sha256": "996d073752bdc88e656788c3c629350b3b19594d999b17cfd51274afe4b8bfd7",
       "span": 50
     },
+    "Pet.cs:TryResumeOrderedAttack": {
+      "sha256": "745d6636893b14bdfe77bdd95a34962c31fbc5b8ae050f723ab03cbbf59da15b",
+      "span": 21
+    },
     "Pet.cs:TryStartAttackIfInRange": {
       "sha256": "ef0969d9b29d871c401a572512d8f46a00e4c72fc1f5fe1dfea629fb6dd19081",
       "span": 46
@@ -2828,6 +2840,10 @@
     "Pet.cs:utilityPotionItemSlot": {
       "sha256": "eaf96d6dcc2f4cf4d48aba9e0863478b8855977af64c2af065a5feba38c2f52d",
       "span": 3
+    },
+    "PetFriendly.cs:CanPetNearby": {
+      "sha256": "55667c7cd87d7f4233a07d034bcd29a336fea62b9cb9ee7adb52594e5ec3d545",
+      "span": 8
     },
     "PetFriendly.cs:FollowerOwnerStillHasSummoningItem": {
       "sha256": "3ddf7f934dc67da4958bd234d05cb4688d8c113ec447a45fd9a4ecf9309eda63",
@@ -2997,14 +3013,6 @@
       "sha256": "9a2b1f9b855d54730ce547b815c888ed38d6ba4534dc9afab58cf22506b1193b",
       "span": 47
     },
-    "Player.cs:InvokeUserCode_CmdIncreaseFaction__String__Int32": {
-      "sha256": "e407347a633c7c6ab8993b768b968d01539d0d2508b252c2d4e2b56537cd74a3",
-      "span": 11
-    },
-    "Player.cs:InvokeUserCode_CmdMakePotion__Int32": {
-      "sha256": "7467348e6c53b6475be099a7bd26da42b0731bcd1bdb848fbb73b063abea0113",
-      "span": 11
-    },
     "Player.cs:IsAvailableAlly": {
       "sha256": "8431b83a20ca167e284c55d78c76a0a7429db31c4139518f5915dc953dff9cb5",
       "span": 25
@@ -3096,6 +3104,10 @@
     "Player.cs:StartRequestedCast": {
       "sha256": "677ba146747948a5da7ef7104f4e21c1a8264a77c503e86226104b506dac4526",
       "span": 22
+    },
+    "Player.cs:StartSkillRefractoryPeriod": {
+      "sha256": "c77e0d2ae917cc468f7686d3549564323202d5e1bf5f1204df5ad99832bc8e6b",
+      "span": 11
     },
     "Player.cs:SuspendMadMageTowerMercenaries": {
       "sha256": "7bed568e888431a5dfc889df3c48a0941f8604d605c704adcebcab81156a503c",
@@ -3208,6 +3220,10 @@
     "Player.cs:UserCode_CmdDeclineGuildInvite__String": {
       "sha256": "a446598e44590d1774555ef46d5cf105d51ba8a149936f38a684a465399c5a4c",
       "span": 20
+    },
+    "Player.cs:UserCode_CmdDepositBankGold__Int32": {
+      "sha256": "d35614559e0c3743689eaaa84a6e4f496c12a576013b07718f8c844377a37873",
+      "span": 8
     },
     "Player.cs:UserCode_CmdDismissMercenary__String": {
       "sha256": "8f509ff90bc464bd2eca8816a22ba0cd1e9ab59b3e8cdac5569d6b3a74b5687b",
@@ -3333,6 +3349,10 @@
       "sha256": "560f187129cc0504ee51e2e20355c760f57974207a25f81db4d77b2b2ab52fc3",
       "span": 23
     },
+    "Player.cs:UserCode_CmdWithdrawBankGold__Int32": {
+      "sha256": "a7604b28ae39c8a6cc0eb6469b7636b4abbbe7c959d07e4414f5de68141d20af",
+      "span": 5
+    },
     "Player.cs:UserCode_TargetCompletedQuest__Int32__Int64": {
       "sha256": "71655ac3fd70a0a604451cf2462cfeda2e35749e45390583c668aa8d40b14859",
       "span": 96
@@ -3353,14 +3373,6 @@
       "sha256": "61741453994576105332e695926f4232c8e6e2fb8f37ddf2c131b3a173ec2713",
       "span": 69
     },
-    "Player.cs:UserCode_TargetRpcMakeNewPotion": {
-      "sha256": "3b39205116a40138a70e4dad11cfdc1e3e01131978d4a72ba1cbc71ecfe74918",
-      "span": 4
-    },
-    "Player.cs:UserCode_TargetRpcMakePotion": {
-      "sha256": "b8c206edf05f70fb6cad88f45912d74c6d1488c0b1cdb36cb6729ddbbe4e2f7e",
-      "span": 4
-    },
     "Player.cs:UserCode_TargetRpcPlayerHardcoreDeath": {
       "sha256": "cc688202f70772eace28d05956b620a8cdbde95aa82e1c94a11f5a8a507064b2",
       "span": 5
@@ -3380,10 +3392,6 @@
     "Player.cs:UserCode_TargetRpcSucessfulCraftingItem__String": {
       "sha256": "51de6a44da8ce17d1c590d993f0dec8aec6fb624f4791324e2e275023cc613b6",
       "span": 15
-    },
-    "Player.cs:UserCode_TargetRpcUpdateAlchemyIngredientsLevel": {
-      "sha256": "08301562d5d22b9b72c68b9c0540ec596038b40245627a9ec03c3ad32fab0217",
-      "span": 4
     },
     "Player.cs:UserCode_TargetRpcUpdateHunting__String": {
       "sha256": "2771fa7aa7580f4f73a283f7f79618da3002e2bfc0b02eb99c0b3829392c31a5",
@@ -3432,10 +3440,6 @@
     "Player.cs:isRadiantAetherActivated": {
       "sha256": "dc90c38b7b8d542a0c0f93e5449946d2dd73c82db9e7b458deeb8503d6cd60cf",
       "span": 8
-    },
-    "Player.cs:legsSkin": {
-      "sha256": "56004db79ef82df447472470c7ffa6b80c2956bccbffba522bc88bcdb566e75c",
-      "span": 3
     },
     "Player.cs:mountSpeed": {
       "sha256": "69ab5fb712359aaae15c12eae3625fc0124f04e7204203402e5d30929a6835f7",
@@ -3617,10 +3621,6 @@
       "sha256": "094071e3fb36ff4fdf4d555d8c5630867f124545922d573a2b66744f5fef5914",
       "span": 16
     },
-    "PlayerInventory.cs:CmdUseItem": {
-      "sha256": "d59715ab4cf4882dee161a4cd000dbae5a5f6ae98db142adbda45c72e31cbb33",
-      "span": 8
-    },
     "PlayerInventory.cs:DecreaseDurabilityPickaxe": {
       "sha256": "ca8f5fd4f65d9c415113bffef1144c7d5286e3e7d333758b1cd881c068cac01a",
       "span": 21
@@ -3708,10 +3708,6 @@
     "PlayerInventory.cs:WouldRemovingBackpackLockOccupiedSlots": {
       "sha256": "a76b7a04108492bdd58ee7856202d4d4f3ba45148f1ca8291873a08eb8703862",
       "span": 22
-    },
-    "PlayerInventory.cs:getBackpackSlotFree": {
-      "sha256": "5f0ecfbd6e1f7c650145063d74fc4798d462bd49f513cb99de80ba1b2967f5d5",
-      "span": 11
     },
     "PlayerInventory.cs:size": {
       "sha256": "1fca9aa295111751fc1a7f73b26e1fe7c04a134e593601afdf77c46d2a58f6a8",
@@ -4113,10 +4109,6 @@
       "sha256": "01e52bbd0e643c9446a41c2a35524e13f70aa106d95fdef0d9b019b2ac83083c",
       "span": 2
     },
-    "PlayerSkills.cs:specChangeRevision": {
-      "sha256": "abe634b9b55d380fd5dcf7498967ac16db30b09845b19b6141a7bc8fdc1c0377",
-      "span": 3
-    },
     "PlayerSkills.cs:veteranPoints": {
       "sha256": "0cc92943d837273141b90ebd64c07ce7695a30a99cd664572d295e37798c384e",
       "span": 2
@@ -4476,10 +4468,6 @@
     "ScriptableSkill.cs:requiredSpentPoints": {
       "sha256": "d70076a69e77cf5646ac1c172f1ba5e5e09650d2843f4eed78bdc82a7abc4934",
       "span": 2
-    },
-    "ScriptableSkill.cs:requiredWeaponCategory": {
-      "sha256": "e49369c91024ab4a000bea3fcfe8df8fcc8383d6a363997cbda342c85a8ffe32",
-      "span": 1
     },
     "ScriptableSkill.cs:tier": {
       "sha256": "9c693a767c06cf65dff6e780e64e745d04c577f0944e8cb7a76ada427bf77944",

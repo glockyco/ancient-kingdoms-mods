@@ -263,8 +263,8 @@
         </span>
       </p>
       <!-- Source: server-scripts/PlayerEquipment.cs:OnEquipmentChanged — equipment and augments apply attribute bonuses. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:ResetSkillPoints — passive skills apply attribute bonuses. -->
-      <!-- Source: server-scripts/Skills.cs:OnDeath — active buffs can change attribute values. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32 — passive skills apply attribute bonuses. -->
+      <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — active buffs can change attribute values. -->
       <p>
         Equipment, augments, passive skills, and buffs can also change your
         attributes.
@@ -434,7 +434,7 @@
       </p>
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Learning Skills</h3>
-        <!-- Source: server-scripts/ScriptableSkill.cs:requiredSpentPoints,predecessor,predecessorLevel,predecessor2,predecessorLevel2,requiredWeaponCategory,requiredLevel,requiredSkillPoints,tier — requirements include spent points, up to two ranked predecessors, level, and tier. -->
+        <!-- Source: server-scripts/ScriptableSkill.cs:requiredSpentPoints,predecessor,predecessorLevel,predecessor2,predecessorLevel2,requiredLevel,requiredSkillPoints,tier — requirements include spent points, up to two ranked predecessors, level, and tier. -->
         <!-- Source: server-scripts/PlayerSkills.cs:CanUpgrade,CanUpgradeVeteran,CanLearnTierSkill — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
         <p>
           Skill ranks may require a level, enough points, earlier spending in
@@ -456,7 +456,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Veteran Skills</h3>
         <!-- Source: server-scripts/Experience.cs:maxVeteranLevel,max,current — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:skillPoints,specChangeRevision,veteranPoints,CanUpgradeVeteran,UserCode_CmdUpgradeVeteran__Int32,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:skillPoints,veteranPoints,CanUpgradeVeteran,UserCode_CmdUpgradeVeteran__Int32,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
         <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill; website/data/compendium.db skills.tier — all veteran skills have tier 0, which allows every choice. -->
         <p>
           <span class="block">

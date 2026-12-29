@@ -338,7 +338,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Npc.cs:OnDeath and Npc.cs:CanAttack — party and solo faction changes on an NPC death. -->
+      <!-- Source: server-scripts/Npc.cs:OnDeath — party and solo faction changes on an NPC death. -->
       <!-- Source: server-scripts/Npc.cs:OnDeath; website/data/compendium.db npcs.is_notable — Notable NPC kill changes use each NPC's faction lists. -->
       <ul class="list-disc space-y-2 pl-5">
         {#each data.notableNpcs as npc (npc.id)}
@@ -463,7 +463,8 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PetFriendly.cs:OnClick,UpdateApproach,PetAnimal — a click walks to the animal, pets it within 3 units and grants faction at most every 30 seconds. server-scripts/PetFriendly.cs:CanPetNearby — the default attack key also pets a nearby animal when nothing more important is in reach. -->
+      <!-- Source: server-scripts/PetFriendly.cs:OnClick,UpdateApproach,PetAnimal — a click walks to the animal, pets it within 3 units and grants faction at most every 30 seconds. -->
+      <!-- Source: server-scripts/PetFriendly.cs:CanPetNearby — the default attack key also pets a nearby animal when nothing more important is in reach. -->
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — petting adds its value through the Honesty blessing like every other gain. -->
       <p>
         Click an animal to walk up to it and pet it, or press Space beside it

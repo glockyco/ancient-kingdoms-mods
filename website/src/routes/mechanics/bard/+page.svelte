@@ -141,7 +141,8 @@
         The song tries to apply a resisted or removed aura again on its next
         cast, including an automatic repeat.
       </p>
-      <!-- Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff,GetStackingStrength; website/data/compendium.db skills.buff_category — same-category songs compare speed, damage, haste and accuracy bonuses across Bards and mercenary versions, and an existing song of at least equal strength stays. Skills.cs:TryAddOrRefreshBuff — Aegis Aria (category Ward) instead compares Ward capacity, and a present Ward stays unless the new one is larger. -->
+      <!-- Source: server-scripts/BardSongSkill.cs:TryApplyAuraBuff,GetStackingStrength; website/data/compendium.db skills.buff_category — same-category songs compare speed, damage, haste and accuracy bonuses across Bards and mercenary versions, and an existing song of at least equal strength stays. -->
+      <!-- Source: server-scripts/Skills.cs:TryAddOrRefreshBuff — Aegis Aria (category Ward) instead compares Ward capacity, and a present Ward stays unless the new one is larger. -->
       <!-- Source: server-scripts/PlayerSkills.cs:RefreshBardSongAura; Skills.cs:AddOrRefreshBuff — an uncategorized song skips another Bard's copy between casts, and a fresh cast re-adds it by name, replacing that copy; songs with different names are added separately. -->
       <p>
         Two Bards' March of Celerity, Anthem of Focus, Grand Symphony, or

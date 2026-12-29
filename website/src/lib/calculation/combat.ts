@@ -405,7 +405,7 @@ export function songCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt — positive non-song effects, including damageShield in DealDamageAt, add the selected attribute, with per-effect rounding.
+// Source: server-scripts/Buff.cs:Buff; Wisdom.cs:GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt — positive non-song effects, including damageShield in DealDamageAt, add the selected attribute, with per-effect rounding.
 export function attributeBuff(
   baseValue: number,
   attribute: number,
@@ -627,7 +627,7 @@ export function buffCalculation(
   };
 }
 
-// Source: server-scripts/Player.cs:GetSkillRefractoryPeriod; Combat.cs:haste,spellHaste; Skills.cs:StartCast — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
+// Source: server-scripts/Player.cs:StartSkillRefractoryPeriod,GetSkillRefractoryPeriod; Combat.cs:haste,spellHaste; Skills.cs:StartCast — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
 export function attackInterval(castTime: number, delay: number, haste: number) {
   const effective = clamp(f32(haste), f32(-0.8), f32(0.8));
   const rawWait = divideF32(addF32(delay, -multiplyF32(delay, effective)), 25);

@@ -543,7 +543,8 @@
                     </span>
                   </td>
                 </tr>
-                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep; an aggressive mercenary finishes a heal, cleanse, buff or area taunt first. server-scripts/Pet.cs:TryResumeOrderedAttack — it then returns to the ordered target. -->
+                <!-- Source: server-scripts/Pet.cs:UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient — individual orders break the target's enchanted sleep; an aggressive mercenary finishes a heal, cleanse, buff or area taunt first. -->
+                <!-- Source: server-scripts/Pet.cs:TryResumeOrderedAttack — it then returns to the ordered target. -->
                 <tr class="border-b">
                   <th class="py-2 pr-5 font-medium text-foreground">
                     Individual Attack

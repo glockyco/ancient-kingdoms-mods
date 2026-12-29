@@ -5,7 +5,7 @@ namespace PocketCompendium.Tests.BestiaryPages;
 
 public class DropTooltipTextTests
 {
-    // The game picks the reward by level plus veteran points: 40, 50 and 150 (DefaultEvent.cs:237).
+    // The game picks the reward by level plus veteran points: 40, 50 and 150 (DefaultEvent.cs:SummonMonsters).
     [Theory]
     [InlineData(DropTooltipText.AltarTier.Normal, "below level 40")]
     [InlineData(DropTooltipText.AltarTier.Magic, "level 40 - 49")]

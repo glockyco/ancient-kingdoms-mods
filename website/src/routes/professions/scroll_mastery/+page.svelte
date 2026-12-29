@@ -157,7 +157,7 @@
       <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. -->
       <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — RoundToInt rounds an exact half to the even rank. -->
       <!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:instantUse,UseAfterCast — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. -->
-      <!-- Source: server-scripts/Player.cs:InvokeUserCode_CmdIncreaseFaction__String__Int32; server-scripts/ScrollItem.cs:UseAfterCast — crafting and use stop granting Scroll Mastery at the cap. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32; server-scripts/ScrollItem.cs:UseAfterCast — crafting and use stop granting Scroll Mastery at the cap. -->
       <p>
         All current <a class="reference-link" href="#scribing-tables">
           scribing table

@@ -127,7 +127,7 @@ export function monsterKillReputation(
  * Reputation changed per kill for an NPC. An invincible NPC cannot be killed,
  * so it changes no reputation.
  *
- * Source: server-scripts/Npc.cs:OnDeath (party) / Npc.cs:CanAttack (solo).
+ * Source: server-scripts/Npc.cs:OnDeath (party and solo).
  * Improve adds level.current * 1.5, multiplied by 60 for a notable NPC.
  * Decrease subtracts level.current * 5.
  * Source: server-scripts/Combat.cs:DealDamageAt — every hit on an invincible target is blocked.

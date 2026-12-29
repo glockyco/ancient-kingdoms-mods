@@ -51,7 +51,7 @@ export const CLASS_GUIDES: Record<ClassName, ClassGuide> = {
       {
         text: "Cleanse removes only poison and disease effects. A debuff with Cleanse Resist above 0% can need more than one cast. At 100% Cleanse Resist it cannot be cleansed.",
         source:
-          "Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply — matching debuff types and cleanse counters; server-scripts/BuffSkill.cs:GetCleanseCountersRemoved — resistance changes counters removed",
+          "Source: server-scripts/TargetBuffSkill.cs:HasMatchingCleanseDebuff,Apply; server-scripts/BuffSkill.cs:GetCleanseCountersRemoved — matching debuff types, cleanse counters, and resistance that changes the counters removed",
         href: "/mechanics/combat#cleanse",
         linkText: "Cleanse Rules",
       },
