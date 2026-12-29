@@ -279,8 +279,6 @@
     { label: pet.name },
   ]}
 >
-  <MercenaryNav mercenaries={links} current={pet.id} />
-
   <PageHeader title={pet.name}>
     {#snippet badges()}
       <span
@@ -315,6 +313,8 @@
       </dl>
     {/snippet}
   </PageHeader>
+
+  <MercenaryNav mercenaries={links} current={pet.id} />
 
   <PageSection title="Your Character" id="owner-title" boxed>
     <div class="grid gap-6 sm:grid-cols-3">
