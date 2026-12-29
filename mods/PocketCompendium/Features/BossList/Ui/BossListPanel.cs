@@ -3,6 +3,7 @@ using Il2Cpp;
 using PocketCompendium.Core.Features;
 using PocketCompendium.Core.Game;
 using PocketCompendium.Core.Text;
+using PocketCompendium.Core.Settings;
 using PocketCompendium.Core.Tracking;
 using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.BossList.Model;
@@ -109,7 +110,7 @@ internal sealed class BossListPanel
     public void SetVisible(bool visible) => Host.SetVisible(visible);
 
     /// <summary>Rebuilds the rows from the tracker's latest states.</summary>
-    public void Rebuild(Tracker tracker, Watchlist watchlist)
+    public void Rebuild(Tracker tracker, WatchedKeys watchlist)
     {
         var player = Player.localPlayer;
         if (player == null) return;
@@ -239,7 +240,7 @@ internal sealed class BossListPanel
     }
 
     /// <summary>Runs every frame: hover looks, buttons, rows, scrolling, then placement.</summary>
-    public void UpdateInput(Watchlist watchlist, out bool changed)
+    public void UpdateInput(WatchedKeys watchlist, out bool changed)
     {
         changed = false;
         if (!Host.Exists) return;

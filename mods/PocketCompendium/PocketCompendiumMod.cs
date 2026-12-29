@@ -63,7 +63,7 @@ public sealed class PocketCompendiumMod : MelonMod
         Patching.Initialize(HarmonyInstance);
 
         _tracker = new Tracker();
-        _ = new Watchlist();
+        Watchlist.Load();
         _features = new FeatureRegistry();
         var bossList = new BossListFeature();
         var worldMarkers = new WorldMarkersFeature();

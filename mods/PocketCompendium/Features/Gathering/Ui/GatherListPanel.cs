@@ -131,7 +131,7 @@ internal sealed class GatherListPanel
             var tile = _tiles[index];
             tile.SetActive(true);
 
-            bool watched = _settings.Watched(type.Key);
+            bool watched = _settings.Watched.Contains(type.Key);
             bool silhouette = !Discovered(player, type);
             string caption = null;
             bool ready = false;
@@ -195,7 +195,7 @@ internal sealed class GatherListPanel
                 if (tile.Type == null || !tile.UpdateHover(overPanel)) continue;
                 _hovered = tile;
                 if (!Pointer.Clicked(tile.Rect)) continue;
-                _settings.ToggleWatch(tile.Type.Key);
+                _settings.Watched.Toggle(tile.Type.Key);
                 changed = true;
             }
         }

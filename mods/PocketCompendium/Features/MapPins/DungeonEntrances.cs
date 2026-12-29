@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Il2Cpp;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using PocketCompendium.Core.Text;
+using PocketCompendium.Core.Settings;
 using PocketCompendium.Core.Tracking;
 using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.BossList.Model;
@@ -41,7 +42,7 @@ internal sealed class DungeonEntrances
     public void Close() => _card?.Close();
 
     /// <summary>Places the entrances, shows the card of the hovered one and returns a monster clicked on it.</summary>
-    public TrackedMonster Update(RectTransform container, Camera camera, Rect map, Tracker tracker, Watchlist watchlist, int zone, int layer)
+    public TrackedMonster Update(RectTransform container, Camera camera, Rect map, Tracker tracker, WatchedKeys watchlist, int zone, int layer)
     {
         if (zone != _zone) Find(container, zone, layer);
         _card ??= new DungeonCard(container, layer);
@@ -200,7 +201,7 @@ internal sealed class DungeonCard
     /// Shows the card of the entrance under the pointer, or keeps the shown one while the pointer is
     /// on it. Returns a monster clicked on the card.
     /// </summary>
-    public TrackedMonster Update(RectTransform entrance, int dungeon, Rect map, Tracker tracker, Watchlist watchlist)
+    public TrackedMonster Update(RectTransform entrance, int dungeon, Rect map, Tracker tracker, WatchedKeys watchlist)
     {
         bool onCard = _root.gameObject.activeSelf && (Pointer.Over(_root) || Pointer.Over(_bridge));
         if (entrance != null && dungeon != _dungeon)
@@ -243,7 +244,7 @@ internal sealed class DungeonCard
     }
 
     // Returns false for a dungeon without tracked monsters, which gets no card.
-    private bool Fill(Tracker tracker, Watchlist watchlist)
+    private bool Fill(Tracker tracker, WatchedKeys watchlist)
     {
         _shownSecond = Mathf.FloorToInt((float)tracker.Now);
         _shownVersion = tracker.Version;

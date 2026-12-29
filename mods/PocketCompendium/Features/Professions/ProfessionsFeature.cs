@@ -67,11 +67,11 @@ public sealed class ProfessionsFeature : Feature
 
         _panel.UpdateInput(out bool changed);
         float width = _settings.Panel.Width;
-        if (changed || _dirty || _settings.WatchVersion != _shownWatch || width != _shownWidth)
+        if (changed || _dirty || _settings.Watched.Version != _shownWatch || width != _shownWidth)
         {
             _panel.Rebuild(_source);
             _dirty = false;
-            _shownWatch = _settings.WatchVersion;
+            _shownWatch = _settings.Watched.Version;
             _shownWidth = width;
         }
     }

@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using MelonLoader;
 using PocketCompendium.Core.Settings;
 using PocketCompendium.Core.Ui;
@@ -17,8 +15,6 @@ internal enum ProfessionStyle
 internal sealed class ProfessionsSettings
 {
     private readonly SettingsPage _page;
-    private readonly MelonPreferences_Entry<string[]> _watched;
-    private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
 
     public ProfessionsSettings(SettingsPage page)
     {
@@ -33,10 +29,7 @@ internal sealed class ProfessionsSettings
             "Shows only the professions you watch.");
         page.Note("Click a profession in the panel to watch it.");
 
-        _watched = page.Stored("Watched", Array.Empty<string>());
-        foreach (string key in _watched.Value ?? Array.Empty<string>())
-            if (!string.IsNullOrEmpty(key))
-                _keys.Add(key);
+        Watched = page.Watched("Watched");
         Shown = page.Stored("Shown", true);
 
         Panel = new PanelHost(page, "Panel", PanelResize.Size,
@@ -51,22 +44,7 @@ internal sealed class ProfessionsSettings
 
     public PanelHost Panel { get; }
 
-    /// <summary>Increments with every watch change, so the panel can skip unchanged frames.</summary>
-    public int WatchVersion { get; private set; }
-
-    public bool Watched(string key) => key != null && _keys.Contains(key);
-
-    public void ToggleWatch(string key)
-    {
-        if (string.IsNullOrEmpty(key)) return;
-        if (!_keys.Remove(key)) _keys.Add(key);
-        var keys = new string[_keys.Count];
-        _keys.CopyTo(keys);
-        Array.Sort(keys, StringComparer.Ordinal);
-        _watched.Value = keys;
-        _page.Save();
-        WatchVersion++;
-    }
+    public WatchedKeys Watched { get; }
 
     public void Save() => _page.Save();
 }

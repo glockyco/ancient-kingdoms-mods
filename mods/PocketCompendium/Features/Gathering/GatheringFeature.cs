@@ -157,17 +157,17 @@ public sealed class GatheringFeature : Feature
         }
     }
 
-    private bool WatchedChanged() => _settings.WatchVersion != _watchedFor || _catalogue.Version != _watchedCatalogue;
+    private bool WatchedChanged() => _settings.Watched.Version != _watchedFor || _catalogue.Version != _watchedCatalogue;
 
     private void UpdateWatched()
     {
         if (!WatchedChanged()) return;
-        _watchedFor = _settings.WatchVersion;
+        _watchedFor = _settings.Watched.Version;
         _watchedCatalogue = _catalogue.Version;
         _watched.Clear();
         foreach (var types in _catalogue.Types.Values)
             foreach (var type in types)
-                if (_settings.Watched(type.Key))
+                if (_settings.Watched.Contains(type.Key))
                     _watched.Add(type);
         // The surfaces pick their nodes again at once, so a click shows on the map without waiting.
         _nextRefresh = 0f;
