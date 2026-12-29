@@ -764,9 +764,8 @@ const READERS: Record<MethodKind, ((source: Source) => void) | null> = {
   altar_activate: null,
   // Gives only redacted rewards.
   chambers_guardian: null,
-  // Gives a Scroll of Knowledge V for experience at the level cap, which mechanics/experience explains.
-  cap_xp: null,
   // Notes describe these in sentences.
+  cap_xp: null,
   creation: null,
   housing: null,
   blessing: null,

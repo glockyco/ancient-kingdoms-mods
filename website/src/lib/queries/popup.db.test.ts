@@ -247,6 +247,17 @@ describe("compact map popups on canonical acquisition", () => {
     ]);
   });
 
+  test("the reward for experience past the last veteran point is named as a source", async () => {
+    expect(
+      (await loadItemPopupDetails("scroll_of_knowledge_v"))?.notes,
+    ).toEqual([
+      "After you have earned all 200 veteran points, each filled experience bar gives you this item if your inventory has space.",
+    ]);
+    expect(
+      (await loadItemPopupDetails("scroll_of_knowledge_iv"))?.notes,
+    ).toEqual([]);
+  });
+
   test("a dropper's level range covers its spawns in every loot zone", async () => {
     const rows = db
       .prepare(
