@@ -101,7 +101,7 @@ public sealed partial class AugmentMarksFeature : Feature
 
     // The slot's name field also holds a pet follower's name and a virtue belonging's details, so
     // it counts only on equipment and only when the game knows it as an augment.
-    // Source: ItemSlot.cs:GetAugmentStatsString, FriendlyPetFollowerItem.cs:Use.
+    // Source: server-scripts/ItemSlot.cs:GetAugmentStatsString; FriendlyPetFollowerItem.cs:Use.
     private static AugmentItem Augment(ItemSlot item, string name)
     {
         if (string.IsNullOrEmpty(name) || item.item.data == null || item.item.data.TryCast<EquipmentItem>() == null)
@@ -173,7 +173,7 @@ internal sealed class SlotMark
     }
 
     // The colours the game's tooltip gives an item's icon border by quality.
-    // Source: UIShowToolTip.cs:GetItemQualityColor.
+    // Source: server-scripts/UIShowToolTip.cs:GetItemQualityColor.
     private static Color QualityColor(int quality) => quality switch
     {
         1 => new Color32(0x1E, 0xFF, 0x00, 0xFF),

@@ -1801,6 +1801,10 @@
       "sha256": "639385597ffb0e855c7902d7def32a6147c75bcff910427a63668b448fb27a75",
       "span": 13
     },
+    "FriendlyPetFollowerItem.cs:Use": {
+      "sha256": "aae430126ff6696cf054b5211a464e6fb4ac107b0ea126e5cfa5d47268550289",
+      "span": 5
+    },
     "FrontalDamageSkill.cs:64-106": {
       "sha256": "c9ab4f745571aca26c495f0c4b9ff895b6fb889965b8ba214899cab19023a5d5",
       "span": 43
@@ -2328,6 +2332,10 @@
     "ItemSlot.cs:23-27": {
       "sha256": "afee63d5f00438ade638efa0f9749b2db1b6ce894984ed1d1a9747f0c18e9cf9",
       "span": 5
+    },
+    "ItemSlot.cs:GetAugmentStatsString": {
+      "sha256": "57dcdef60f7ac2c6dfb528d750eae4e23c94ed746969d4af33a99548ddaee99f",
+      "span": 107
     },
     "ItemSlot.cs:ToolTip": {
       "sha256": "ba3f88888277e079d755ff7040d7eb2c68c0e5842e5ee1bc96f4b6eed1f124b0",
@@ -2973,6 +2981,10 @@
       "sha256": "7659705e823e634bb38f8ecb1415fa871c2d510de923d45da39c78dd7e79c1b9",
       "span": 8
     },
+    "Monster.cs:EventStartUsingSpecialSkill": {
+      "sha256": "1cf3a8fe2a8756875165ef1d5a695eebe9f7ca39236655d4a83620dae35d9c8e",
+      "span": 4
+    },
     "Monster.cs:EventTargetUnreachable": {
       "sha256": "cf5b9bb5c7ae5880e951e48bcd98fc6264515e51f4e0b10650d4c000b886385b",
       "span": 8
@@ -3033,6 +3045,10 @@
       "sha256": "e0c7705a5c7c9041e3c39c4f7a8abfbfd0b1de5e58b03777640ecf8edfba0456",
       "span": 95
     },
+    "Monster.cs:StartRefractoryPeriod": {
+      "sha256": "898ca9a055dcb7d1b1c52277524fa39ccf032a36bbb7cce520532f7dcfd10da0",
+      "span": 11
+    },
     "Monster.cs:TryAddBossDrop": {
       "sha256": "e5a9bcf53f7d91c1f979b011be304fbfbbd4ce7eb8c27353cbcfac3506687276",
       "span": 69
@@ -3044,6 +3060,10 @@
     "Monster.cs:TryGetSpecialSkillCastBarData": {
       "sha256": "3662832ebe5b2c44c24b1d51a454ef04af0e0fe5bd19fbe69054c7e88960dde3",
       "span": 25
+    },
+    "Monster.cs:TryStartBossEliteBackReposition": {
+      "sha256": "841d596e9f9bcd321b0d769ca11a6f01f21c805d6794d4b98df800066a373f12",
+      "span": 26
     },
     "Monster.cs:UpdateServer_CASTING": {
       "sha256": "f7697202833678a72dad251ec4e6863335d2c854e3425b8b9c64986e1019470e",
@@ -4625,6 +4645,10 @@
       "sha256": "0e83168b4494e694bccc6140681f96cb07da3c2a81e4c17bc5ee8258de1e086e",
       "span": 26
     },
+    "Player.cs:FadeBlackScreen": {
+      "sha256": "9344d50dc94b2635081c640e9acf72091b47066d669158be807d124f5458bd65",
+      "span": 21
+    },
     "Player.cs:GetHomeTravelFailure": {
       "sha256": "f7c5f0348d345850b55bd14819fe56c27249902a9af1a9d9dba8640742770ee7",
       "span": 21
@@ -4921,6 +4945,10 @@
       "sha256": "6d0764ab18f290a3732243f277b5585bb30a182f173aeb085c246245d8f4116a",
       "span": 16
     },
+    "Player.cs:UserCode_TargetRpcRemoveBlind": {
+      "sha256": "6cef33809ed0297989402ba13deb94f7ac62e7cb85ec4de02ec32c40ee33995e",
+      "span": 4
+    },
     "Player.cs:UserCode_TargetRpcSavePlayer": {
       "sha256": "00d6a52df9b7fcc22f94f70d86e7f1cb1a3d6b75ccd51f1c0eb8a5b9536a379c",
       "span": 4
@@ -4932,6 +4960,10 @@
     "Player.cs:UserCode_TargetRpcUpdateKillsBestiary__String": {
       "sha256": "d13a1fdb06cfa581c28bd6c9aeda73423e0aca88bfdf429c1f9a418e3ba53430",
       "span": 66
+    },
+    "Player.cs:UserCode_TargetRpcUpdateLootItemDiscovered__String__String": {
+      "sha256": "59d62d3a447eb60dac1783a44f8fe8d16742df86b1b50cc8b6ef96d796434b90",
+      "span": 9
     },
     "Player.cs:ValorTargetSecondsRemaining": {
       "sha256": "d20635670ae9d0c43b9ad34d8e7dbbee7877a92777fc6ccfbd0f63734d976eff",
@@ -7417,6 +7449,10 @@
       "sha256": "1b06724d9ac719cfed9b798d912dcb5e11cb93e090be178a14aa641e52766b0e",
       "span": 44
     },
+    "UIEquipmentMercenary.cs:RefreshInspectedPlayerEquipment": {
+      "sha256": "932fc01f461b34af22e62dc55133e5ea450341b484b04074845c23b86f0d5b5c",
+      "span": 68
+    },
     "UIEquipmentMercenary.cs:Update": {
       "sha256": "29194711779958eca144f559a089a626c72ccbdea41f2e4de46cf1f6a491b33c",
       "span": 244
@@ -7541,6 +7577,10 @@
       "sha256": "4ae2e8bfb04625dd31bd87864263f9358a40a638c787b025684b2ef73261a018",
       "span": 34
     },
+    "UIJournal.cs:Update": {
+      "sha256": "d2c1f86dfb20b9d7ed8140226c7d2be614557c8d8b6c6045d7ea62015d9fbb6e",
+      "span": 240
+    },
     "UIMacroCommandInput.cs:OnUpdateSelected": {
       "sha256": "969dbb38e2fadd712deb58cf69ffa07763c3258f22ffeb4799722f11beb23298",
       "span": 63
@@ -7556,6 +7596,10 @@
     "UIMap.cs:HoveredQuestTitle": {
       "sha256": "2389255d33ff9791d95af122d2473efd304282fb7b225db5826bfdc65a2f4be0",
       "span": 25
+    },
+    "UIMap.cs:Update": {
+      "sha256": "f6af0f88fe8560065f4e69059580334344d3d11f7c566ee5f6f68363724055c8",
+      "span": 144
     },
     "UIMap.cs:UpdateQuestMarkers": {
       "sha256": "ead59ef8e52304f9c6f6b3c1eb4d317c1b5ce6623cc5fa86408cc69001ac8528",
@@ -7713,6 +7757,10 @@
       "sha256": "8ea6be6b813cd5fe7c647e6a557725bf17d9ce3d7de4413f208bb3c51bfbc9ff",
       "span": 648
     },
+    "UIPlayerTrading.cs:Update": {
+      "sha256": "25e6849e06c320aabd1e04639e9c2e5840d31f34a2d587bb81c4d27e04348161",
+      "span": 128
+    },
     "UIProfessions.cs:Update": {
       "sha256": "1c9c1feffc58ac6fdfd6668cc4db7a018d93754ffb14bb67ed2809485cc9968b",
       "span": 158
@@ -7780,6 +7828,10 @@
     "UISettings.cs:SetScalingUI": {
       "sha256": "830fee35a73f288ebeb26379261747b2e69a0439584cf8040dc122a65aedb728",
       "span": 15
+    },
+    "UIShowToolTip.cs:GetItemQualityColor": {
+      "sha256": "e9d1de5885d5f1413affe1595d88082a58905ddcc85a03eaef3b6ff0d70f492c",
+      "span": 16
     },
     "UISkillbar.cs:ApplySkillbarSlotDragState": {
       "sha256": "7e1a2998998763ee16edb848cddeccc9acd56f93ea8cedef1cac986c6d822a40",
@@ -7904,6 +7956,14 @@
     "UIUtils.cs:FormatBuffTimeRemaining": {
       "sha256": "2be062c522535e72b6b4fefb8514140fef6edcbecf7a4e2a35004ee52da7d88c",
       "span": 16
+    },
+    "UIVirtueShrine.cs:RefreshItems": {
+      "sha256": "a9b8d3288c53747dd01dd53a8d55c41857326385dcc5ce424bd105a2eef78373",
+      "span": 19
+    },
+    "UIVirtueShrine.cs:RefreshOfferingSlots": {
+      "sha256": "ac5dd6182a4766a566ba63b64a9b21fc298a183db264b3a81babb8205e7907f8",
+      "span": 13
     },
     "UIWardrobe.cs:146-180": {
       "sha256": "fad090836f00a884b2359cfbb363b75708a5b54f47f8b0cfb558e255e3bf4e77",

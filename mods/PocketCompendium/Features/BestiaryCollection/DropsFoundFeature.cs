@@ -123,8 +123,8 @@ public sealed class DropsFoundFeature : Feature
             : $"{name}\n{found} of {total} drops found";
     }
 
-    // Source: Player.cs:TargetRpcUpdateLootItemDiscovered adds finds to this record, so its size
-    // changes whenever a find does.
+    // Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateLootItemDiscovered__String__String. The
+    // game adds each find to this record, so its size changes whenever a find does.
     private static int RecordSize(UIJournal journal)
     {
         var record = journal.listBossesLootDiscovered;

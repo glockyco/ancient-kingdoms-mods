@@ -24,7 +24,8 @@ internal static class SkillCardText
                     : $", which heals {monsterName} by {SkillText.Percent(Value(e.lifetap_percent))} of the damage dealt";
             sentences.Add(hit + ".");
         }
-        // Source: MonsterSkillFacts.Controls mirrors the sequential stun, fear and knockback checks.
+        // Source: server-scripts/Combat.cs:DealDamageAt. The game rolls stun, then fear, then knockback,
+        // in the order of MonsterSkillFacts.Controls, and a hit applies at most one.
         foreach (var control in skill.Controls)
         {
             var duration = SkillText.Range(control.MinimumDuration, control.MaximumDuration, "s");
@@ -43,7 +44,6 @@ internal static class SkillCardText
                 var action = control.Kind == SkillThreatKind.Knockback
                     ? "knock " + target + " back " + SkillText.Yards(control.Distance)
                     : verb + " for " + duration;
-                // The game rolls stun, then fear, then knockback, and a hit applies at most one.
                 if (control == skill.Controls[0])
                     sentences.Add(SkillText.Percent(control.Chance) + " chance to " + action + ".");
                 else if (control.Chance >= 1)
@@ -130,10 +130,10 @@ internal static class SkillCardText
 
     private static string Recipients(MonsterSkillFacts skill) => skill.Shape switch
     {
-        // Source: AreaDamageSkill.Apply:101-105 selects one victim from the caster's area.
+        // Source: server-scripts/AreaDamageSkill.cs:Apply selects one victim from the caster's area.
         SkillShape.AroundCaster when skill.Effect.affects_random_target => "a random target within " + SkillText.Yards(skill.Reach),
         SkillShape.AroundCaster => "everyone within " + SkillText.Yards(skill.Reach),
-        // Source: FrontalProjectilesSkill.Apply fires a set number of projectiles at targets in the square.
+        // Source: server-scripts/FrontalProjectilesSkill.cs:Apply fires a set number of projectiles at targets in the square.
         SkillShape.FrontalSquare when skill.Effect.skill_type == "frontal_projectiles" => "targets in a " + SkillText.Yards(skill.Reach) + " square in front",
         SkillShape.FrontalSquare => "everyone in a " + SkillText.Yards(skill.Reach) + " square in front",
         SkillShape.GroundZones => "everyone in the ground zones",
@@ -223,7 +223,7 @@ internal static class SkillCardText
             actions.Add(JoinPhrases(phrases));
         }
         if (Value(e.damage_shield) > 0) actions.Add("grants " + (debuff ? recipients : name) + " a shield that deals " + SkillText.Number(Value(e.damage_shield)) + Type(e.damage_shield_type) + " damage to melee attackers");
-        // Source: Combat.DealDamageAt heals the melee attacker from the victim's healOnHitPercent.
+        // Source: server-scripts/Combat.cs:DealDamageAt heals the melee attacker from the victim's healOnHitPercent.
         if (Value(e.heal_on_hit_percent) > 0) actions.Add("makes melee hits on " + recipients + " heal the attacker by " + SkillText.Percent(Value(e.heal_on_hit_percent)) + " of the damage dealt");
         foreach (var action in actions)
         {

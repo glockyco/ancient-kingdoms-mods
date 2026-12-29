@@ -5,8 +5,8 @@ using PocketCompendium.Core.Tracking;
 
 namespace PocketCompendium.Features.BestiaryPages.Patches;
 
-// Source: UIJournal.cs:Update sets every tile's colour on every frame while the Bestiary shows,
-// black for a monster without an entry in Player.bossesKilled. A postfix runs after that write in
+// Source: server-scripts/UIJournal.cs:Update. It sets every tile's colour on every frame while the
+// Bestiary shows, black for a monster without an entry in Player.bossesKilled. A postfix runs after that write in
 // the same frame, so an undiscovered tile never flickers back to black.
 [HarmonyPatch(typeof(UIJournal), "Update")]
 internal static class UIJournalPatch

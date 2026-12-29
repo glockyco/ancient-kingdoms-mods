@@ -84,7 +84,10 @@ internal static class SkillEffectExtractor
 
     /// <summary>Mirror of the website's <c>monsterDamageStats</c>: the stats a monster's damage
     /// handler adds to the skill's listed damage.</summary>
-    // Source: server-scripts/TargetDamageSkill.cs:185-241; TargetProjectileSkill.cs:273-311; FrontalDamageSkill.cs:64-106; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120 — monsters add Spell Power for elemental hits, plus Attack Power for magic weapon attacks, and Attack Power otherwise.
+    // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply;
+    // FrontalDamageSkill.cs:Apply; AreaDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply.
+    // Monsters add Spell Power for elemental hits, plus Attack Power for magic weapon attacks, and
+    // Attack Power otherwise.
     private static List<string> MonsterDamageTerms(ScriptableSkill skill, string skillType, string damageType)
     {
         var stats = new List<string>();
@@ -126,8 +129,8 @@ internal static class SkillEffectExtractor
         if (bonusSkill == null)
             return;
 
-        // Source: AreaDebuffSkill.cs and TargetDebuffSkill.cs. A dispel applies no buff, so its stat
-        // fields go unused, as build-pipeline's skill fixups also treat them.
+        // Source: server-scripts/AreaDebuffSkill.cs:Apply; TargetDebuffSkill.cs:Apply. A dispel applies
+        // no buff, so its stat fields go unused, as build-pipeline's skill fixups also treat them.
         if (skill.TryCast<BuffSkill>()?.isDispel != true)
             PopulateStats(bonusSkill, input);
         PopulateBuff(skill, input);
