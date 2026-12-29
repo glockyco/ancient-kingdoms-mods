@@ -1,13 +1,18 @@
 import tempfile
 import unittest
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from rich.console import Console
+
 from compendium.citations import LockEntry, Reference, Snapshot, digest
 from compendium.citations.lockfile import Lockfile
+from compendium.commands import citations as citations_cmd
 from compendium.commands.citations import (
     FAILING_STATUSES,
     Target,
+    _check,
     _classify,
     _compare,
     _fix,
@@ -26,6 +31,47 @@ def make_target(rel: str, locator: str) -> Target:
         locator=locator,
         references=[reference],
     )
+
+
+class ReportTests(unittest.TestCase):
+    CITING_FILES = ("website/src/lib/first.ts", "website/src/lib/second.ts")
+
+    def build(self, root: Path) -> None:
+        scripts = root / "server-scripts"
+        scripts.mkdir()
+        (scripts / "Player.cs").write_text(
+            "public class Player\n{\n\tpublic int level = 60;\n}\n", encoding="utf-8"
+        )
+        for number, name in enumerate(self.CITING_FILES):
+            source = root / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(
+                "\n" * number + "// Source: server-scripts/Player.cs:level — cap\n",
+                encoding="utf-8",
+            )
+        Lockfile(
+            targets={
+                "Player.cs:level": LockEntry(digest(["\tpublic int level = 50;"]), 1)
+            }
+        ).save(root / "citations.lock.json")
+
+    def test_check_prints_every_place_that_cites_a_changed_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.build(root)
+            with (
+                patch.object(citations_cmd, "iter_citation_files") as files,
+                patch.object(
+                    citations_cmd, "console", Console(file=StringIO(), width=200)
+                ) as console,
+            ):
+                files.return_value = [Path(name) for name in self.CITING_FILES]
+                code = _check(root)
+            output = console.file.getvalue()
+
+        self.assertEqual(code, 1)
+        self.assertIn("website/src/lib/first.ts:1", output)
+        self.assertIn("website/src/lib/second.ts:2", output)
 
 
 class ShiftTests(unittest.TestCase):

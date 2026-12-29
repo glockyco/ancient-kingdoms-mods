@@ -300,20 +300,27 @@ def _print_summary(targets: list[Target], title: str) -> None:
     console.print(table)
 
 
-def _print_problems(targets: list[Target]) -> None:
-    problems = [target for target in targets if target.status != "ok"]
-    if not problems:
-        return
+def _print_targets(targets: list[Target]) -> None:
+    """Print each target with every place that cites it."""
     console.print()
-    for target in problems:
+    for target in targets:
         style = _STATUS_STYLE.get(target.status, "white")
         detail = target.detail or target.suspect or ""
-        origin = target.references[0]
         console.print(
-            f"  [{style}]{target.status:<10}[/] {escape(target.key)}"
+            f"  [{style}]{target.status:<12}[/] {escape(target.key)}"
             + (f"  [dim]{escape(detail)}[/dim]" if detail else "")
-            + f"  [dim]({escape(origin.source_path)}:{origin.line})[/dim]"
         )
+        for place in dict.fromkeys(
+            f"{reference.source_path}:{reference.line}"
+            for reference in target.references
+        ):
+            console.print(f"      [dim]{escape(place)}[/dim]")
+
+
+def _print_problems(targets: list[Target]) -> None:
+    problems = [target for target in targets if target.status != "ok"]
+    if problems:
+        _print_targets(problems)
 
 
 def _tool_mismatch(snapshot: Snapshot, lock: Lockfile) -> str | None:
@@ -430,16 +437,7 @@ def _sync(repo_root: Path, game_version: str | None) -> int:
                 f"[red]Error (unsafe-anchor):[/red] {len(unsafe)} citation(s) would "
                 f"be anchored to code their claim does not describe."
             )
-            console.print()
-            for target in unsafe:
-                origin = target.references[0]
-                style = _STATUS_STYLE.get(target.status, "white")
-                detail = target.detail or target.suspect or ""
-                console.print(
-                    f"  [{style}]{target.status:<12}[/] {escape(target.key)}"
-                    + (f"  [dim]{escape(detail)}[/dim]" if detail else "")
-                    + f"  [dim]({escape(origin.source_path)}:{origin.line})[/dim]"
-                )
+            _print_targets(unsafe)
             console.print()
             console.print(
                 "Relocate a moved citation with [cyan]compendium citations fix[/cyan]. "
