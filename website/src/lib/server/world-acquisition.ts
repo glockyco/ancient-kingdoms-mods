@@ -1,6 +1,9 @@
 import type { MethodView } from "#lib/acquisition/types.ts";
 import { evaluateOutputQuantity } from "#lib/acquisition/rules.ts";
 
+export type PrimaryRewardFields = ReturnType<typeof primaryRewardFields>;
+export type ChestRewardFields = ReturnType<typeof chestRewardFields>;
+
 export function primaryRewardFields(
   methods: readonly MethodView[],
   items: Readonly<Record<string, { name: string }>>,

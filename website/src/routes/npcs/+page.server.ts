@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
 import { createListPagination } from "#lib/server/list-pagination.ts";
@@ -56,9 +57,10 @@ const loadData = (): NpcsPageData => {
     visual_public_path: npc.visual_public_path,
   }));
 
-  const npcZones = db
-    .prepare(
-      `
+  const npcZones = (
+    db
+      .prepare(
+        `
     SELECT DISTINCT
       ns.npc_id,
       z.id as zone_id,
@@ -68,8 +70,9 @@ const loadData = (): NpcsPageData => {
     JOIN zones z ON z.id = ns.zone_id
     ORDER BY z.name
   `,
-    )
-    .all() as NpcZoneInfo[];
+      )
+      .all() as Stored<NpcZoneInfo>[]
+  ).map((row) => ({ ...row, is_dungeon: Boolean(row.is_dungeon) }));
 
   return {
     npcs: withLocations(db, "npc", npcs),

@@ -1,5 +1,6 @@
 import { getDb, query, queryOne } from "#lib/db.server.ts";
-import { ITEM_DETAIL_SELECT, type Item } from "./items";
+import { ITEM_DETAIL_SELECT, itemFromRow, type Item } from "./items";
+import type { Stored } from "#lib/types/stored.ts";
 import type { ItemListView, ItemZoneInfo } from "#lib/types/items.ts";
 import { itemListType } from "#lib/utils/format.ts";
 import type { ItemListPayload } from "#lib/utils/item-list.ts";
@@ -15,7 +16,7 @@ import type { Season } from "#lib/data/seasonal-events.ts";
  * Includes stats JSON for client-side filtering.
  */
 export function getItems(): ItemListView[] {
-  return query<ItemListView>(
+  return query<Stored<ItemListView>>(
     `SELECT
       i.id,
       i.name,
@@ -60,7 +61,14 @@ export function getItems(): ItemListView[] {
      AND va.entity_id = i.id
      AND va.kind = 'icon'
     ORDER BY i.name`,
-  );
+  ).map((row) => ({
+    ...row,
+    backpack_is_unique: Boolean(row.backpack_is_unique),
+    augment_is_defensive:
+      row.augment_is_defensive === null
+        ? null
+        : Boolean(row.augment_is_defensive),
+  }));
 }
 
 /** The item overview's complete row data, with JSON fields parsed once on the server. */
@@ -128,7 +136,7 @@ async function computeItemLocations() {
     itemIds: items.map((item) => item.id),
   });
   const zones = new Map(
-    query<{ id: string; name: string; is_dungeon: boolean }>(
+    query<{ id: string; name: string; is_dungeon: number }>(
       "SELECT id, name, is_dungeon FROM zones ORDER BY name",
     ).map((zone) => [zone.id, zone]),
   );
@@ -145,7 +153,7 @@ async function computeItemLocations() {
           item_id: item.id,
           zone_id: zone.id,
           zone_name: zone.name,
-          is_dungeon: zone.is_dungeon,
+          is_dungeon: Boolean(zone.is_dungeon),
         });
     }
   }
@@ -171,5 +179,8 @@ async function computeItemLocations() {
  * Get a single item by ID (server-side, for prerendering).
  */
 export function getItemById(id: string): Item | null {
-  return queryOne<Item>(`${ITEM_DETAIL_SELECT} WHERE i.id = ?`, [id]);
+  const row = queryOne<Stored<Item>>(`${ITEM_DETAIL_SELECT} WHERE i.id = ?`, [
+    id,
+  ]);
+  return row && itemFromRow(row);
 }

@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { nameContexts } from "#lib/server/name-context.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 import { STAT_FIELDS } from "#lib/generated/stat-vocabulary.ts";
@@ -523,7 +524,7 @@ export const load: PageServerLoad = async ({
   };
 
   // Get monsters that use this skill
-  const usedByMonsters = query<SkillMonster>(
+  const usedByMonsters = query<Stored<SkillMonster>>(
     `SELECT DISTINCT
       m.id, m.name, m.level_min, m.level_max,
       m.is_boss, m.is_elite, m.is_fabled
@@ -532,7 +533,12 @@ export const load: PageServerLoad = async ({
     WHERE ms.skill_id = ?
     ORDER BY m.is_boss DESC, m.is_elite DESC, m.level_min DESC, m.name`,
     [params.id],
-  );
+  ).map((row) => ({
+    ...row,
+    is_boss: Boolean(row.is_boss),
+    is_elite: Boolean(row.is_elite),
+    is_fabled: Boolean(row.is_fabled),
+  }));
   const usedByNpcs = query<{ id: string; name: string }>(
     `SELECT DISTINCT n.id, n.name FROM npc_skills ns
      JOIN npcs n ON n.id = ns.npc_id
@@ -547,7 +553,7 @@ export const load: PageServerLoad = async ({
 
   // Get pets/mercenaries that use this skill. A familiar takes its rank from the skill that
   // summons it.
-  const usedByPets = query<SkillPet>(
+  const usedByPets = query<Stored<SkillPet>>(
     `SELECT DISTINCT p.id, p.name, p.is_mercenary, p.is_familiar, p.type_monster, ps.skill_index,
       summon.id AS summon_skill_id, summon.name AS summon_skill_name
     FROM pet_skills ps
@@ -556,7 +562,11 @@ export const load: PageServerLoad = async ({
     WHERE ps.skill_id = ?
     ORDER BY p.name`,
     [params.id],
-  );
+  ).map((row) => ({
+    ...row,
+    is_mercenary: Boolean(row.is_mercenary),
+    is_familiar: Boolean(row.is_familiar),
+  }));
 
   const appliedByTraps = query<SkillTrapUsage>(
     `SELECT

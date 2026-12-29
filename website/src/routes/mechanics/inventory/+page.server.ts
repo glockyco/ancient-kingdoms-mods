@@ -9,6 +9,8 @@ import {
   getMinimumSourceLevel,
   groupItemSourceSummaries,
 } from "#lib/server/item-source-summary.ts";
+import { getReputationTiers } from "#lib/queries/factions.server.ts";
+import type { Stored } from "#lib/types/stored.ts";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -52,14 +54,7 @@ export interface HouseChestStructure {
   slot_end: number;
 }
 
-interface BackpackRow {
-  id: string;
-  name: string;
-  quality: number;
-  backpack_slots: number;
-  backpack_is_unique: boolean;
-  tooltip_html: string | null;
-}
+type BackpackRow = Omit<BackpackListItem, "min_source_level" | "sources">;
 
 export interface InventoryMechanicsPageData {
   backpacks: BackpackListItem[];
@@ -78,17 +73,22 @@ function getBackpackRows(db: Database.Database): BackpackRow[] {
   // Source: mods/DataExporter/Exporters/ItemExporter.cs:DetermineItemType — BackpackItem assets export as item_type='backpack'
   // Source: mods/DataExporter/Exporters/ItemExporter.cs:PopulateBackpackFields — backpack_slots and backpack_is_unique export from BackpackItem fields
   // Source: server-scripts/BackpackItem.cs:isUnique,numSlots — BackpackItem.isUnique and numSlots define backpack uniqueness and storage grant
-  return db
-    .prepare(
-      `
+  return (
+    db
+      .prepare(
+        `
       SELECT id, name, quality, backpack_slots, backpack_is_unique, tooltip_html
       FROM items
       WHERE item_type = 'backpack'
         AND backpack_slots > 0
       ORDER BY backpack_slots ASC, quality ASC, name ASC
     `,
-    )
-    .all() as BackpackRow[];
+      )
+      .all() as Stored<BackpackRow>[]
+  ).map((row) => ({
+    ...row,
+    backpack_is_unique: Boolean(row.backpack_is_unique),
+  }));
 }
 
 function getHouseLocations(db: Database.Database): HouseStorageLocation[] {
@@ -190,9 +190,7 @@ export const load: PageServerLoad =
       houses: getHouseLocations(db),
       houseChests,
       itemIconPaths,
-      reputationTiers: db
-        .prepare("SELECT * FROM reputation_tiers ORDER BY id")
-        .all() as ReputationTier[],
+      reputationTiers: getReputationTiers(),
       // Source: server-scripts/Combat.cs:DealDamageAt — DamageSkill.breakArmorProb gates the random equipment-slot durability loss.
       armorBreakingSkills: db
         .prepare(

@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { nameContexts } from "#lib/server/name-context.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -46,7 +47,7 @@ const loadData = async (): Promise<
     )
     .all() as Array<
     Omit<
-      QuestListView,
+      Stored<QuestListView>,
       | "class_requirements"
       | "seasons"
       | "offerZones"

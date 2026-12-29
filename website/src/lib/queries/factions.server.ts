@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import type { KilledCreature } from "#lib/utils/killReputation.ts";
 import { query, queryOne } from "#lib/db.server.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
@@ -204,19 +205,15 @@ export function getFactionIdsByName(): Record<string, string> {
   return Object.fromEntries(rows.map((row) => [row.name, row.id]));
 }
 
-interface ReputationTierRow extends Omit<ReputationTier, "is_hostile"> {
-  is_hostile: number;
-}
-
 export function getReputationTiers(): ReputationTier[] {
-  return query<ReputationTierRow>(
+  return query<Stored<ReputationTier>>(
     `SELECT id, name, min_value, max_value, is_hostile
      FROM reputation_tiers
      ORDER BY id`,
   ).map((tier) => ({ ...tier, is_hostile: Boolean(tier.is_hostile) }));
 }
 
-interface RawMonsterRow extends Omit<FactionMonsterRow, "creatures"> {
+interface RawMonsterRow extends Omit<Stored<FactionMonsterRow>, "creatures"> {
   creatures: string;
 }
 

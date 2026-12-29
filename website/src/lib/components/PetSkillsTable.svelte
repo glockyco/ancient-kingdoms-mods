@@ -12,14 +12,14 @@
     formatLinearDuration,
     formatLinearValue,
   } from "#lib/utils/formatSkillEffect.ts";
-  import type { ClassSkill } from "#lib/queries/classes.server.ts";
+  import type { PetSkill } from "#lib/types/pets.ts";
   import { formatNumber, formatSkillType } from "#lib/utils/format.ts";
 
-  let { skills, urlKey }: { skills: ClassSkill[]; urlKey: string } = $props();
+  let { skills, urlKey }: { skills: PetSkill[]; urlKey: string } = $props();
 
   type LevelValue = { base_value: number; bonus_per_level: number };
 
-  function formatCost(row: ClassSkill): string {
+  function formatCost(row: PetSkill): string {
     const mana = row.mana_cost
       ? (JSON.parse(row.mana_cost) as LevelValue)
       : null;
@@ -45,7 +45,7 @@
     return formatLinearDuration(lv.base_value, lv.bonus_per_level);
   }
 
-  const columns: ColumnDef<ClassSkill>[] = [
+  const columns: ColumnDef<PetSkill>[] = [
     { accessorKey: "name", header: "Skill", enableHiding: false },
     { accessorKey: "skill_type", header: "Type" },
     { accessorKey: "max_level", header: "Max. Rank" },
@@ -77,7 +77,7 @@
   const RIGHT_ALIGNED = new Set(["max_level", "cost", "cooldown", "cast_time"]);
 </script>
 
-{#snippet renderHeader({ header }: { header: Header<ClassSkill, unknown> })}
+{#snippet renderHeader({ header }: { header: Header<PetSkill, unknown> })}
   {#if RIGHT_ALIGNED.has(header.id)}
     <span class="ml-auto">{header.column.columnDef.header}</span>
   {:else}
@@ -89,8 +89,8 @@
   cell,
   row,
 }: {
-  cell: Cell<ClassSkill, unknown>;
-  row: Row<ClassSkill>;
+  cell: Cell<PetSkill, unknown>;
+  row: Row<PetSkill>;
 })}
   {#if cell.column.id === "name"}
     <EntityLink

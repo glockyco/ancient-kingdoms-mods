@@ -20,8 +20,11 @@
   import type { StatId } from "#lib/generated/stat-vocabulary.ts";
   import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
   import { TOTAL_VETERAN_POINTS_NOTE } from "#lib/calculation/inputs.ts";
-  import type { ClassSkill } from "#lib/queries/classes.server.ts";
-  import type { MercenaryDetailView, MercenaryLink } from "#lib/types/pets.ts";
+  import type {
+    MercenaryDetailView,
+    MercenaryLink,
+    PetSkill,
+  } from "#lib/types/pets.ts";
   import {
     CLASSES,
     DEATH_SAVE_MIN_LEVEL,
@@ -223,7 +226,7 @@
       effect: "Deals magic damage to monsters that hurt an ally in melee.",
     },
   ] as const;
-  function skillById(id: string): ClassSkill {
+  function skillById(id: string): PetSkill {
     const skill = pet.skills.find((s) => s.id === id);
     if (!skill) throw new Error(`${pet.id} lacks the skill ${id}`);
     return skill;

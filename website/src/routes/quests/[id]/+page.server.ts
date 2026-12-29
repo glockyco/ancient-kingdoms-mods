@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { questReputationGain } from "#lib/utils/reputation.ts";
 import { nameContexts } from "#lib/server/name-context.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
@@ -354,7 +355,9 @@ export const load: PageServerLoad = async ({
     LEFT JOIN monsters m ON m.id = t.monster_id WHERE o.quest_id = ? ORDER BY o.ordinal
   `,
       )
-      .all(params.id) as Array<QuestMonsterTarget & { withheld: number }>
+      .all(params.id) as Array<
+      Stored<QuestMonsterTarget> & { withheld: number }
+    >
   ).map((row): QuestMonsterTarget | RedactedQuestTarget =>
     row.withheld
       ? redacted(row.amount)
@@ -362,9 +365,9 @@ export const load: PageServerLoad = async ({
           id: row.id,
           name: row.name,
           amount: row.amount,
-          is_boss: row.is_boss,
-          is_fabled: row.is_fabled,
-          is_elite: row.is_elite,
+          is_boss: Boolean(row.is_boss),
+          is_fabled: Boolean(row.is_fabled),
+          is_elite: Boolean(row.is_elite),
         },
   );
   const itemObjectives = (

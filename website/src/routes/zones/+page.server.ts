@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { getDb } from "#lib/db.server.ts";
 import type { PageServerLoad } from "./$types";
 import type { ZonesPageData, ZoneListView } from "#lib/types/zones.ts";
@@ -11,9 +12,10 @@ export const load: PageServerLoad = (): ZonesPageData => {
   // Bosses and elites count world placements, altar wave members and placeholder spawns
   // near their parent placement, as the zone page lists them. Zone levels and medians
   // come from world placements only.
-  const zones = db
-    .prepare(
-      `
+  const zones = (
+    db
+      .prepare(
+        `
     WITH zone_monsters AS (
       SELECT zone_id, monster_id FROM monster_spawns
       UNION
@@ -46,8 +48,9 @@ export const load: PageServerLoad = (): ZonesPageData => {
     FROM zones z
     ORDER BY level_median, level_min, z.name
   `,
-    )
-    .all() as ZoneListView[];
+      )
+      .all() as Stored<ZoneListView>[]
+  ).map((row) => ({ ...row, is_dungeon: Boolean(row.is_dungeon) }));
   const resourceRows = db
     .prepare(
       `

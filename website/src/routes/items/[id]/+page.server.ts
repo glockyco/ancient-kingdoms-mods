@@ -7,7 +7,12 @@ import { acquisitionNotes } from "#lib/acquisition/notes.ts";
 import type { PageServerLoad, EntryGenerator } from "./$types";
 import type { ItemDetailPageData } from "#lib/types/items.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
-import { ITEM_DETAIL_SELECT, type Item } from "#lib/queries/items.ts";
+import {
+  ITEM_DETAIL_SELECT,
+  itemFromRow,
+  type Item,
+} from "#lib/queries/items.ts";
+import type { Stored } from "#lib/types/stored.ts";
 import {
   loadItemSourceModel,
   aggregateChestRewards,
@@ -122,13 +127,14 @@ export const load: PageServerLoad = async ({
 > => {
   const db = getDb();
 
-  const item = db
+  const itemRow = db
     .prepare(`${ITEM_DETAIL_SELECT} WHERE i.id = ?`)
-    .get(params.id) as Item | undefined;
+    .get(params.id) as Stored<Item> | undefined;
 
-  if (!item) {
+  if (!itemRow) {
     throw error(404, `Item not found: ${params.id}`);
   }
+  const item = itemFromRow(itemRow);
   const fatecharmId =
     item.luck_token_role === "fatecharm"
       ? item.id
@@ -196,28 +202,25 @@ export const load: PageServerLoad = async ({
     )
     .all(params.id) as Array<{ kind: string; n: number }>;
   const workstationKind = workstationKinds[0];
-  const worldStationQuery: Record<string, [string, string]> = {
-    crafting: [
+  const worldStationQuery: Record<string, string> = {
+    crafting:
       "SELECT id, zone_id, zone_name, sub_zone_name FROM crafting_stations WHERE is_cooking_oven = 0",
-      "crafting_station",
-    ],
-    cooking: [
+    cooking:
       "SELECT id, zone_id, zone_name, sub_zone_name FROM crafting_stations WHERE is_cooking_oven = 1",
-      "crafting_station",
-    ],
-    alchemy: [
-      "SELECT id, zone_id, zone_name, sub_zone_name FROM alchemy_tables",
-      "alchemy_table",
-    ],
-    scribing: [
+    alchemy: "SELECT id, zone_id, zone_name, sub_zone_name FROM alchemy_tables",
+    scribing:
       "SELECT id, zone_id, zone_name, sub_zone_name FROM scribing_tables",
-      "scribing_table",
-    ],
   };
   const workstation =
     workstationKinds.length === 1 && workstationKind.kind in worldStationQuery
       ? (() => {
-          const [sql, entityType] = worldStationQuery[workstationKind.kind];
+          const sql = worldStationQuery[workstationKind.kind];
+          const entityType =
+            workstationKind.kind === "alchemy"
+              ? ("alchemy_table" as const)
+              : workstationKind.kind === "scribing"
+                ? ("scribing_table" as const)
+                : ("crafting_station" as const);
           return {
             type: (workstationKind.kind.charAt(0).toUpperCase() +
               workstationKind.kind.slice(1)) as
@@ -232,8 +235,7 @@ export const load: PageServerLoad = async ({
               }>
             ).map((station) => ({
               ...station,
-              entityType: entityType as
-                "crafting_station" | "alchemy_table" | "scribing_table",
+              entityType,
             })),
           };
         })()

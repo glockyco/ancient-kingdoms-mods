@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { withLocations } from "#lib/server/list-locations.ts";
 import { huntGrounds } from "#lib/queries/hunt-grounds.ts";
 import { detailTitle } from "#lib/seo/title.ts";
@@ -695,9 +696,10 @@ export const load: PageServerLoad = async ({
       b.spawn_count - a.spawn_count,
   );
 
-  const quests = db
-    .prepare(
-      `
+  const quests = (
+    db
+      .prepare(
+        `
     SELECT q.id, q.name, q.level_required, q.level_recommended,
       q.veteran_level_recommended,
       q.is_main_quest, q.is_epic_quest, q.is_adventurer_quest, q.is_repeatable,
@@ -714,11 +716,18 @@ export const load: PageServerLoad = async ({
     WHERE target.item_id IN (SELECT DISTINCT value FROM json_each(?))
     ORDER BY level_recommended, veteran_level_recommended, name
   `,
-    )
-    .all(
-      params.id,
-      JSON.stringify([...new Set(drops.map((drop) => drop.item_id))]),
-    ) as MonsterQuest[];
+      )
+      .all(
+        params.id,
+        JSON.stringify([...new Set(drops.map((drop) => drop.item_id))]),
+      ) as Stored<MonsterQuest>[]
+  ).map((row) => ({
+    ...row,
+    is_main_quest: Boolean(row.is_main_quest),
+    is_epic_quest: Boolean(row.is_epic_quest),
+    is_adventurer_quest: Boolean(row.is_adventurer_quest),
+    is_repeatable: Boolean(row.is_repeatable),
+  }));
 
   const questGatedDrop = db
     .prepare(

@@ -1,7 +1,7 @@
 import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
 import { query } from "#lib/db.ts";
 
-const STAT_FIELDS_SQL = `(${ITEM_STAT_FIELDS.map((field) => `'${field.field}'`).join(", ")})`;
+const STAT_FIELDS = JSON.stringify(ITEM_STAT_FIELDS.map(({ field }) => field));
 
 /**
  * Get count of items for each stat key.
@@ -20,23 +20,24 @@ export async function getStatCounts(
       SELECT je.key as stat, COUNT(DISTINCT i.id) as count
       FROM items i, json_each(i.stats) je
       WHERE i.id IN (${placeholders})
-        AND je.key IN ${STAT_FIELDS_SQL}
+        AND je.key IN (SELECT value FROM json_each(?))
         AND je.value != 0
         AND je.value != 0.0
         AND je.value != 'false'
       GROUP BY je.key
     `;
-    params.push(...itemIds);
+    params.push(...itemIds, STAT_FIELDS);
   } else {
     sql = `
       SELECT je.key as stat, COUNT(DISTINCT i.id) as count
       FROM items i, json_each(i.stats) je
-      WHERE je.key IN ${STAT_FIELDS_SQL}
+      WHERE je.key IN (SELECT value FROM json_each(?))
         AND je.value != 0
         AND je.value != 0.0
         AND je.value != 'false'
       GROUP BY je.key
     `;
+    params.push(STAT_FIELDS);
   }
 
   const rows = await query<{ stat: string; count: number }>(sql, params);
@@ -61,7 +62,7 @@ export async function getMatchingItemIds(
       SELECT DISTINCT i.id
       FROM items i, json_each(i.stats) je
       WHERE je.key IN (${placeholders})
-        AND je.key IN ${STAT_FIELDS_SQL}
+        AND je.key IN (SELECT value FROM json_each(?))
         AND je.value != 0
         AND je.value != 0.0
         AND je.value != 'false'
@@ -72,7 +73,7 @@ export async function getMatchingItemIds(
       SELECT i.id
       FROM items i, json_each(i.stats) je
       WHERE je.key IN (${placeholders})
-        AND je.key IN ${STAT_FIELDS_SQL}
+        AND je.key IN (SELECT value FROM json_each(?))
         AND je.value != 0
         AND je.value != 0.0
         AND je.value != 'false'
@@ -81,7 +82,10 @@ export async function getMatchingItemIds(
     `;
   }
 
-  const params = mode === "all" ? [...stats, stats.length] : stats;
+  const params =
+    mode === "all"
+      ? [...stats, STAT_FIELDS, stats.length]
+      : [...stats, STAT_FIELDS];
   const rows = await query<{ id: string }>(sql, params);
   return new Set(rows.map((r) => r.id));
 }
