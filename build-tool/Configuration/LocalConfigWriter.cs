@@ -1,12 +1,18 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Security;
-using System.Text;
+using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace BuildTool.Configuration;
 
 public static class LocalConfigWriter
 {
+    /// <summary>
+    /// Sets the four settings that setup asks for and keeps every other one in the file, such as
+    /// <c>HOTREPL_ENDPOINT</c>. A file that is no valid XML is replaced.
+    /// </summary>
     public static void Write(
         string path,
         string gamePath,
@@ -14,19 +20,49 @@ public static class LocalConfigWriter
         string winePath,
         string winePrefix)
     {
-        var sb = new StringBuilder();
-        sb.AppendLine("<Project>");
-        sb.AppendLine("  <PropertyGroup>");
-        AppendProperty(sb, "ANCIENT_KINGDOMS_PATH", gamePath);
-        AppendProperty(sb, "DATA_EXPORT_PATH", exportPath);
-        AppendProperty(sb, "WINE_PATH", winePath);
-        AppendProperty(sb, "WINE_PREFIX", winePrefix);
-        sb.AppendLine("  </PropertyGroup>");
-        sb.AppendLine("</Project>");
+        var project = Load(path);
+        Set(project, "ANCIENT_KINGDOMS_PATH", gamePath);
+        Set(project, "DATA_EXPORT_PATH", exportPath);
+        Set(project, "WINE_PATH", winePath);
+        Set(project, "WINE_PREFIX", winePrefix);
 
         var tempPath = path + ".tmp";
-        File.WriteAllText(tempPath, sb.ToString());
+        File.WriteAllText(tempPath, project + Environment.NewLine);
         File.Move(tempPath, path, overwrite: true);
+    }
+
+    private static XElement Load(string path)
+    {
+        if (File.Exists(path))
+        {
+            try
+            {
+                if (XDocument.Load(path).Root is { } root) return root;
+            }
+            catch (XmlException)
+            {
+            }
+        }
+
+        return new XElement("Project");
+    }
+
+    private static void Set(XElement project, string name, string value)
+    {
+        var setting = project.Elements("PropertyGroup").Elements(name).LastOrDefault();
+        if (setting != null)
+        {
+            setting.Value = value;
+            return;
+        }
+
+        var group = project.Element("PropertyGroup");
+        if (group == null)
+        {
+            group = new XElement("PropertyGroup");
+            project.Add(group);
+        }
+        group.Add(new XElement(name, value));
     }
 
     public static void NoteChanges(
@@ -51,12 +87,5 @@ public static class LocalConfigWriter
     {
         if (existing.TryGetValue(key, out var old) && old != newValue)
             output.WriteLine($"  Updated {key} (was: {old})");
-    }
-
-    private static void AppendProperty(StringBuilder sb, string name, string value)
-    {
-        sb.Append("    <").Append(name).Append('>')
-            .Append(SecurityElement.Escape(value))
-            .Append("</").Append(name).AppendLine(">");
     }
 }
