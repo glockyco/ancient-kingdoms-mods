@@ -521,11 +521,11 @@
   </Topic>
 
   <Topic id="dispel">
-    <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply — dispel uses its landing roll, then removes TargetBuffSkill and AreaBuffSkill other than VirtueBlessingSkill, preserving player Rest and all BardSongSkill buffs. -->
+    <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates — dispel uses its landing roll, then removes TargetBuffSkill and AreaBuffSkill other than VirtueBlessingSkill, preserving player Rest and all BardSongSkill and PaladinAuraSkill buffs. -->
     <p>
       Dispels remove beneficial buffs unless the target
-      <a href="#debuff-landing">resists them</a>. Bard songs and virtue
-      blessings cannot be dispelled.
+      <a href="#debuff-landing">resists them</a>. Bard songs, Paladin auras and
+      virtue blessings cannot be dispelled.
     </p>
     <RefTable caption="What a Dispel Removes">
       <thead>

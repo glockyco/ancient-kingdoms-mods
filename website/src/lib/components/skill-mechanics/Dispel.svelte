@@ -76,10 +76,12 @@
         Monsters use this to remove beneficial buffs from you and your pets.
       </span>
     </p>
+    <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates — a dispel removes targeted and area buffs, and PaladinAuraSkill is neither. -->
     <p class="text-muted-foreground">
       <span class="block">
         If the dispel lands, you lose skill, food, potion and relic buffs. Rest,
-        Bard songs and virtue blessings stay. Pets also lose Rest.
+        Bard songs, Paladin auras and virtue blessings stay. Pets also lose
+        Rest.
       </span>
     </p>
   {/if}
