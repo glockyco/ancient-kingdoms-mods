@@ -1,19 +1,17 @@
 <script lang="ts">
+  import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
+  import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { onMount } from "svelte";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import PageSections from "#lib/components/PageSections.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
-  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
     SEASON_ORDER,
     SEASONS,
@@ -308,170 +306,141 @@
   </Card.Root>
 {/snippet}
 
-<Seo
-  title="Seasonal Event Mechanics - Ancient Kingdoms"
+<MechanicsPage
+  href="/mechanics/seasonal-events"
   description="Halloween and the Winter Festival in Ancient Kingdoms: dates, Double XP, seasonal monsters and costumes, Santa Claus's quests, and what repair merchants sell."
-  path="/mechanics/seasonal-events"
-/>
-
-<div class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Seasonal Events" },
-    ]}
-  />
-  <h1 class="text-3xl font-bold">Seasonal Event Mechanics</h1>
-
-  <PageSections sections={MECHANICS_SECTIONS["/mechanics/seasonal-events"]} />
-
-  <Card.Root id="dates" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title level={2} topic="event">Dates</Card.Title>
-    </Card.Header>
-    <Card.Content class="text-muted-foreground">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <!-- Source: server-scripts/EnviromentSystem.cs:OnStartServer,CheckSpecialEvents — seasons run on inclusive UTC dates. -->
-        <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeSpawn — Halloween monsters spawn at their configured hours during Halloween. -->
-        <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE — Santa is present only during the Winter Festival. -->
-        {#each overview as entry (entry.season)}
-          <div class="flex flex-col gap-4 rounded-lg border p-5">
-            <div class="space-y-1">
-              <p class="font-semibold text-foreground">
-                <SeasonLabel season={entry.season} variant="title" />
-              </p>
-              <p class="text-foreground">{seasonDates(entry.season)}</p>
-              <p class="min-h-5 text-sm">
-                {#if now}
-                  {@const current = status(entry.season, now)}
-                  {#if current.running}
-                    <span class="font-medium text-positive">
-                      Running now.
-                    </span>
-                    {current.text}
-                  {:else}
-                    {current.text}
-                  {/if}
+>
+  <MechanicsSection id="dates" class="text-muted-foreground">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- Source: server-scripts/EnviromentSystem.cs:OnStartServer,CheckSpecialEvents — seasons run on inclusive UTC dates. -->
+      <!-- Source: server-scripts/Monster.cs:UpdateServer_DEAD,EventTimeSpawn — Halloween monsters spawn at their configured hours during Halloween. -->
+      <!-- Source: server-scripts/Npc.cs:Start,UpdateServer_IDLE — Santa is present only during the Winter Festival. -->
+      {#each overview as entry (entry.season)}
+        <div class="flex flex-col gap-4 rounded-lg border p-5">
+          <div class="space-y-1">
+            <p class="font-semibold text-foreground">
+              <SeasonLabel season={entry.season} variant="title" />
+            </p>
+            <p class="text-foreground">{seasonDates(entry.season)}</p>
+            <p class="min-h-5 text-sm">
+              {#if now}
+                {@const current = status(entry.season, now)}
+                {#if current.running}
+                  <span class="font-medium text-positive"> Running now. </span>
+                  {current.text}
+                {:else}
+                  {current.text}
                 {/if}
-              </p>
-            </div>
-            <p>{entry.gist}</p>
-            <a
-              href="#{SEASONS[entry.season].anchor}"
-              class="mt-auto reference-link"
-            >
-              {entry.more}
-            </a>
+              {/if}
+            </p>
           </div>
-        {/each}
-      </div>
-    </Card.Content>
-  </Card.Root>
+          <p>{entry.gist}</p>
+          <a
+            href="#{SEASONS[entry.season].anchor}"
+            class="mt-auto reference-link"
+          >
+            {entry.more}
+          </a>
+        </div>
+      {/each}
+    </div>
+  </MechanicsSection>
 
   <section id="both-events" class="space-y-4">
     <SectionHeading topic="event">Both Events</SectionHeading>
 
-    <Card.Root id="double-xp" class="bg-muted/30">
-      <Card.Header><Card.Title level={3}>Double XP</Card.Title></Card.Header>
-      <Card.Content class="space-y-4 text-muted-foreground">
-        <!-- Source: server-scripts/EnviromentSystem.cs:CheckSpecialEvents; server-scripts/Player.cs:Start — every online player gets the season's Double XP buff, including on login. -->
-        <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/Npc.cs:OnDeath; server-scripts/GatherItem.cs:OnInteractServer,OnInteractFishServer; server-scripts/Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient,UserCode_CmdCraftItem__NetworkIdentity__Int32 — hasDoubleExp doubles character XP from kills, gathering, fishing, alchemy, scribing, augments and crafting, including cooking. -->
-        <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/Player.cs:UserCode_CmdGetExperienceNewZone__Int64 — quest and exploration XP are awarded without Double XP. -->
-        <p>
-          Every online player has a Double XP buff while either event runs:
-          {#each data.seasons as season, i (season.id)}{i
-              ? " and "
-              : ""}<EntityLink
-              href="/skills/{season.buff_skill_id}"
-              name={season.buff_skill_name}
-              domain="skill"
-              entityId={season.buff_skill_id}
-              variant="text"
-              class="reference-link"
-            /> during {seasonInSentence(season.id)}{/each}. The buff doubles
-          <MechanicsLink section="experience">character XP</MechanicsLink> from kills,
-          gathering, fishing, crafting, cooking, alchemy, scribing and augmenting.
-          Quest XP, exploration XP and profession skill gains are not doubled.
-        </p>
-        <!-- Source: server-scripts/PotionItem.cs:CanUse — a Double XP potion cannot be used while the season's Double XP buff is active. -->
-        <!-- Source: server-scripts/Skills.cs:hasDoubleExp — Double XP is a single boolean bonus, so multiple Double XP buffs add nothing. -->
-        {@render note(
-          "Double XP buffs do not stack, and an Elixir of Enlightened Learning cannot be used during either event.",
-        )}
-      </Card.Content>
-    </Card.Root>
+    <MechanicsSection id="double-xp" class="space-y-4 text-muted-foreground">
+      <!-- Source: server-scripts/EnviromentSystem.cs:CheckSpecialEvents; server-scripts/Player.cs:Start — every online player gets the season's Double XP buff, including on login. -->
+      <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/Npc.cs:OnDeath; server-scripts/GatherItem.cs:OnInteractServer,OnInteractFishServer; server-scripts/Player.cs:UserCode_CmdMakePotion__Int32,UserCode_CmdCraftAugment__NetworkIdentity__ForgeIngredient__ForgeIngredient,UserCode_CmdCraftItem__NetworkIdentity__Int32 — hasDoubleExp doubles character XP from kills, gathering, fishing, alchemy, scribing, augments and crafting, including cooking. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/Player.cs:UserCode_CmdGetExperienceNewZone__Int64 — quest and exploration XP are awarded without Double XP. -->
+      <p>
+        Every online player has a Double XP buff while either event runs:
+        {#each data.seasons as season, i (season.id)}{i
+            ? " and "
+            : ""}<EntityLink
+            href="/skills/{season.buff_skill_id}"
+            name={season.buff_skill_name}
+            domain="skill"
+            entityId={season.buff_skill_id}
+            variant="text"
+            class="reference-link"
+          /> during {seasonInSentence(season.id)}{/each}. The buff doubles
+        <MechanicsLink section="experience">character XP</MechanicsLink> from kills,
+        gathering, fishing, crafting, cooking, alchemy, scribing and augmenting. Quest
+        XP, exploration XP and profession skill gains are not doubled.
+      </p>
+      <!-- Source: server-scripts/PotionItem.cs:CanUse — a Double XP potion cannot be used while the season's Double XP buff is active. -->
+      <!-- Source: server-scripts/Skills.cs:hasDoubleExp — Double XP is a single boolean bonus, so multiple Double XP buffs add nothing. -->
+      {@render note(
+        "Double XP buffs do not stack, and an Elixir of Enlightened Learning cannot be used during either event.",
+      )}
+    </MechanicsSection>
 
-    <Card.Root id="currencies" class="bg-muted/30">
-      <Card.Header><Card.Title level={3}>Currencies</Card.Title></Card.Header>
-      <Card.Content class="text-muted-foreground">
-        <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/NpcTrading.cs:VisibleSaleItemsFor — tokens come from configured drops or quest rewards and buy the season's merchant items. -->
-        <table class={TABLE}>
-          <thead>
-            <tr class="border-b">
-              <th class="text-left font-medium text-foreground">Currency</th><th
-                class="text-left font-medium text-foreground"
-              >
-                Earned From
-              </th><th class="text-left font-medium text-foreground">Buys</th>
+    <MechanicsSection id="currencies" class="text-muted-foreground">
+      <!-- Source: server-scripts/Monster.cs:OnDeath; server-scripts/PlayerQuests.cs:TryCompleteQuest; server-scripts/NpcTrading.cs:VisibleSaleItemsFor — tokens come from configured drops or quest rewards and buy the season's merchant items. -->
+      <table class={TABLE}>
+        <thead>
+          <tr class="border-b">
+            <th class="text-left font-medium text-foreground">Currency</th><th
+              class="text-left font-medium text-foreground"
+            >
+              Earned From
+            </th><th class="text-left font-medium text-foreground">Buys</th>
+          </tr>
+        </thead>
+        <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
+          {#each currencies as currency (currency.id)}
+            <tr class="border-b last:border-0">
+              <td class="font-medium">{@render itemLink(currency.id)}</td>
+              <td class="space-y-2">
+                {#each currency.earned as line (line)}<p>
+                    {line}
+                  </p>{/each}
+              </td>
+              <td class="space-y-2">
+                {#each currency.buys as line (line)}<p>{line}</p>{/each}
+              </td>
             </tr>
-          </thead>
-          <tbody class="[&>tr:nth-child(odd)]:bg-muted/30">
-            {#each currencies as currency (currency.id)}
-              <tr class="border-b last:border-0">
-                <td class="font-medium">{@render itemLink(currency.id)}</td>
-                <td class="space-y-2">
-                  {#each currency.earned as line (line)}<p>
-                      {line}
-                    </p>{/each}
-                </td>
-                <td class="space-y-2">
-                  {#each currency.buys as line (line)}<p>{line}</p>{/each}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </Card.Content>
-    </Card.Root>
+          {/each}
+        </tbody>
+      </table>
+    </MechanicsSection>
 
-    <Card.Root id="seasonal-shop" class="bg-muted/30">
-      <Card.Header>
-        <Card.Title level={3}>Seasonal Shop</Card.Title>
-      </Card.Header>
-      <Card.Content class="space-y-4 text-muted-foreground">
-        <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor; server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — repair merchants add the running season's items, and pack offers deliver their contents directly. -->
-        <p>
-          <a
-            href="/npcs?npcs.role_keys=can_repair_equipment"
+    <MechanicsSection
+      id="seasonal-shop"
+      class="space-y-4 text-muted-foreground"
+    >
+      <!-- Source: server-scripts/NpcTrading.cs:VisibleSaleItemsFor; server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — repair merchants add the running season's items, and pack offers deliver their contents directly. -->
+      <p>
+        <a
+          href="/npcs?npcs.role_keys=can_repair_equipment"
+          class="reference-link"
+        >
+          Repair merchants
+        </a>
+        sell these fireworks during {during(
+          fireworks.flatMap((o) => o.seasons),
+        )} for {@render currencyNames(fireworks)}. They also sell each event's
+        treats while it runs:
+        {#each data.seasons as { id: season }, i (season)}{i ? " and " : ""}<a
+            href="#{SEASONS[season].anchor}-treats"
             class="reference-link"
           >
-            Repair merchants
-          </a>
-          sell these fireworks during {during(
-            fireworks.flatMap((o) => o.seasons),
-          )} for {@render currencyNames(fireworks)}. They also sell each event's
-          treats while it runs:
-          {#each data.seasons as { id: season }, i (season)}{i ? " and " : ""}<a
-              href="#{SEASONS[season].anchor}-treats"
-              class="reference-link"
-            >
-              {SEASONS[season].name} treats
-            </a>{/each}.
-        </p>
-        <div class="grid gap-3 sm:grid-cols-2">
-          {#each fireworks as offer (offer.item_id)}
-            {@render offerTile(
-              offer,
-              `${formatNumber(offer.amount)} per purchase`,
-            )}
-          {/each}
-        </div>
-        {@render mapLinks([
-          { href: REPAIR_MERCHANTS_MAP, label: "Repair Merchants" },
-        ])}
-      </Card.Content>
-    </Card.Root>
+            {SEASONS[season].name} treats
+          </a>{/each}.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {#each fireworks as offer (offer.item_id)}
+          {@render offerTile(
+            offer,
+            `${formatNumber(offer.amount)} per purchase`,
+          )}
+        {/each}
+      </div>
+      {@render mapLinks([
+        { href: REPAIR_MERCHANTS_MAP, label: "Repair Merchants" },
+      ])}
+    </MechanicsSection>
   </section>
 
   <section id="halloween" class="space-y-4">
@@ -726,4 +695,4 @@
     {/each}
     {@render treats("christmas")}
   </section>
-</div>
+</MechanicsPage>

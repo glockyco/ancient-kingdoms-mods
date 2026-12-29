@@ -1,6 +1,5 @@
 <script lang="ts">
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import Seo from "#lib/components/Seo.svelte";
+  import MechanicsHeader from "#lib/components/mechanics/MechanicsHeader.svelte";
   import ReferencePage from "#lib/components/reference/ReferencePage.svelte";
   import BuffsChapter from "./chapters/BuffsChapter.svelte";
   import ClassMechanicsChapter from "./chapters/ClassMechanicsChapter.svelte";
@@ -18,23 +17,14 @@
   const strike = $derived(data.ranks[rank - 1]);
 </script>
 
-<Seo
-  title="Combat Mechanics - Ancient Kingdoms"
-  description="Damage, healing, Armor Class, resists, Haste, Spell Casting Haste and how buffs and debuffs scale in Ancient Kingdoms combat."
-  path="/mechanics/combat"
-/>
-
 <div class="container mx-auto max-w-6xl px-4 py-4 sm:px-8 sm:py-8">
   <ReferencePage outline={COMBAT_OUTLINE}>
     {#snippet header()}
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Mechanics", href: "/mechanics" },
-          { label: "Combat" },
-        ]}
+      <MechanicsHeader
+        href="/mechanics/combat"
+        description="Damage, healing, Armor Class, resists, Haste, Spell Casting Haste and how buffs and debuffs scale in Ancient Kingdoms combat."
+        searchTitle="Combat Mechanics"
       />
-      <h1 class="text-3xl font-bold">Combat</h1>
       <nav
         aria-label="Damage reference"
         class="mt-1 flex flex-wrap gap-x-2.5 sm:gap-x-5 text-sm font-medium"

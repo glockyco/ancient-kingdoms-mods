@@ -1,12 +1,11 @@
 <script lang="ts">
+  import MechanicsHeader from "#lib/components/mechanics/MechanicsHeader.svelte";
   import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { onMount } from "svelte";
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import OfferOrSell from "./OfferOrSell.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import { Input } from "#lib/components/ui/input/index.ts";
@@ -502,28 +501,16 @@
   </div>
 {/snippet}
 
-<Seo
-  title="Virtues - Ancient Kingdoms"
-  description="How the six virtues of Ancient Kingdoms work: their shrines and blessings, every way to earn points, and what each rank gives."
-  path="/mechanics/virtues"
-/>
-
 <div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Virtues" },
-    ]}
-  />
-
-  <header class="space-y-3">
-    <h1 class="text-3xl font-bold">Virtues</h1>
+  <MechanicsHeader
+    href="/mechanics/virtues"
+    description="How the six virtues of Ancient Kingdoms work: their shrines and blessings, every way to earn points, and what each rank gives."
+  >
     <p class="text-lg text-pretty text-muted-foreground">
       You earn a virtue's points while its blessing is active. Each rank brings
       a title and a stronger blessing.
     </p>
-  </header>
+  </MechanicsHeader>
 
   <!-- Source: server-scripts/Player.cs:BeginVirtueBlessing,IsVirtueMastered; VirtueRules.cs:BlessingDuration — one virtue below rank 5 is active at a time, a rank 5 blessing keeps its own timer beside it, and receiving or renewing a blessing sets 3 hours below rank 5 and 10 hours at rank 5. -->
   <!-- Source: server-scripts/Player.cs:TickVirtuesServer — the time counts down only while you are connected. -->

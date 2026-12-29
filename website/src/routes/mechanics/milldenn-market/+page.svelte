@@ -1,11 +1,10 @@
 <script lang="ts">
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
+  import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
+  import MechanicsHeading from "#lib/components/mechanics/MechanicsHeading.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import PageSections from "#lib/components/PageSections.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
-  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import {
     formatStockChance,
     marketListId,
@@ -74,81 +73,63 @@
   </ul>
 {/snippet}
 
-<Seo
-  title="Milldenn Market - Ancient Kingdoms"
+<MechanicsPage
+  href="/mechanics/milldenn-market"
   description="Where the Milldenn Market's traders stand, what they sell, what it costs, and how the stock rotates."
-  path="/mechanics/milldenn-market"
-/>
+>
+  <MechanicsSection id="how">
+    {#snippet description()}
+      Traders around the fountain in Milldenn sell random goods.
+    {/snippet}
 
-<div class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Milldenn Market" },
-    ]}
-  />
-
-  <h1 class="text-3xl font-bold">Milldenn Market</h1>
-  <PageSections sections={MECHANICS_SECTIONS["/mechanics/milldenn-market"]} />
-
-  <Card.Root id="how" class="bg-muted/30">
-    <Card.Header>
-      <Card.Title level={2} topic="mechanics">How It Works</Card.Title>
-      <Card.Description>
-        Traders around the fountain in Milldenn sell random goods.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket,PopulateMarketStands; MilldennMarketGoods.cs:Tick,Advance,AfterSale -->
-      <p>
-        Look for {proseRange(data.stallCount)} traders around the fountain in
-        <a href="/zones/crescent_coast" class={link}>Crescent Coast</a>. Stalls
-        1 to {formatNumber(
-          data.stalls.filter((stall) => stall.alwaysStaffed).length,
-        )} always have a trader.
-      </p>
-      <p>
-        Each stall starts with {proseRange(data.stockLots)} offers and adds one every
-        {proseRange(data.stockMinutes)} minutes, even while you're away from Milldenn.
-        At {data.capacity} offers, the oldest makes way for the next arrival. Buying
-        a lot removes it without changing the schedule.
-      </p>
-      <!-- Source: server-scripts/MilldennMarketGoods.cs:MakeLot -->
-      <p>
-        Ordinary goods cost {proseRange(data.priceMultiplier)} times their normal
-        price. Rare materials and equipment can cost more.
-        {#if data.dungeonPriceMultiplier}Dungeon finds cost {data.dungeonPriceMultiplier}
-          times their normal price.{/if}
-      </p>
-      {#if data.map}
-        {@const map = data.map}
-        <div
-          class="relative max-w-3xl overflow-hidden rounded border border-border/50"
-        >
-          <img
-            src="/{map.path}"
-            width={map.width}
-            height={map.height}
-            alt="The fountain square in Milldenn with the market's stalls numbered"
-            class="block h-auto w-full [image-rendering:pixelated]"
-          />
-          {#each data.stalls as stall (stall.id)}
-            <span
-              class="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-bold text-white shadow {stall.alwaysStaffed
-                ? 'bg-amber-800'
-                : 'bg-slate-600'}"
-              style:left="{((stall.x - map.left) / map.widthYards) * 100}%"
-              style:top="{((map.top - stall.y) / map.depthYards) * 100}%"
-            >
-              {stall.index + 1}
-            </span>
-          {/each}
-        </div>
-      {/if}
-      <MapLink entityId={data.stalls[0].id} entityType="market_stall" />
-    </Card.Content>
-  </Card.Root>
+    <!-- Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket,PopulateMarketStands; MilldennMarketGoods.cs:Tick,Advance,AfterSale -->
+    <p>
+      Look for {proseRange(data.stallCount)} traders around the fountain in
+      <a href="/zones/crescent_coast" class={link}>Crescent Coast</a>. Stalls 1
+      to {formatNumber(
+        data.stalls.filter((stall) => stall.alwaysStaffed).length,
+      )} always have a trader.
+    </p>
+    <p>
+      Each stall starts with {proseRange(data.stockLots)} offers and adds one every
+      {proseRange(data.stockMinutes)} minutes, even while you're away from Milldenn.
+      At {data.capacity} offers, the oldest makes way for the next arrival. Buying
+      a lot removes it without changing the schedule.
+    </p>
+    <!-- Source: server-scripts/MilldennMarketGoods.cs:MakeLot -->
+    <p>
+      Ordinary goods cost {proseRange(data.priceMultiplier)} times their normal price.
+      Rare materials and equipment can cost more.
+      {#if data.dungeonPriceMultiplier}Dungeon finds cost {data.dungeonPriceMultiplier}
+        times their normal price.{/if}
+    </p>
+    {#if data.map}
+      {@const map = data.map}
+      <div
+        class="relative max-w-3xl overflow-hidden rounded border border-border/50"
+      >
+        <img
+          src="/{map.path}"
+          width={map.width}
+          height={map.height}
+          alt="The fountain square in Milldenn with the market's stalls numbered"
+          class="block h-auto w-full [image-rendering:pixelated]"
+        />
+        {#each data.stalls as stall (stall.id)}
+          <span
+            class="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-bold text-white shadow {stall.alwaysStaffed
+              ? 'bg-amber-800'
+              : 'bg-slate-600'}"
+            style:left="{((stall.x - map.left) / map.widthYards) * 100}%"
+            style:top="{((map.top - stall.y) / map.depthYards) * 100}%"
+          >
+            {stall.index + 1}
+          </span>
+        {/each}
+      </div>
+    {/if}
+    <MapLink entityId={data.stalls[0].id} entityType="market_stall" />
+  </MechanicsSection>
 
   <Card.Root id="goods" class="bg-muted/30">
     <Card.Header>
@@ -181,7 +162,7 @@
       <!-- Source: server-scripts/MilldennMarketGoods.cs:TryOffer,PickExclusive; AmbientAdventurer.cs:RefreshMarketStock,TickMarketStall -->
       {#if visibleFinds.length}
         <section id="rare-finds" class="space-y-4">
-          <h3 class="text-base font-semibold text-foreground">Rare Finds</h3>
+          <MechanicsHeading section="rare-finds" />
           <p>
             Traders announce exclusive offers. An exclusive cannot appear while
             another stall has it or while it is among the most recent half of
@@ -204,7 +185,7 @@
 
       {#if visibleShelves.length}
         <section id="shelves" class="space-y-4">
-          <h3 class="text-base font-semibold text-foreground">Shelves</h3>
+          <MechanicsHeading section="shelves" />
           <p>
             At opening, each stall draws from different groups. Later it can
             repeat a group, but it can only hold one ore offer at a time.
@@ -262,4 +243,4 @@
       {/if}
     </Card.Content>
   </Card.Root>
-</div>
+</MechanicsPage>
