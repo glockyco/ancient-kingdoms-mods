@@ -17,7 +17,6 @@ namespace PocketCompendium.Features.Fights.Game;
 internal sealed class GuestFeed
 {
     private static GuestFeed _current;
-    private static bool _patched;
 
     private readonly FightRecorder _recorder;
     private readonly GroupWatch _group;
@@ -37,8 +36,6 @@ internal sealed class GuestFeed
     public void Start()
     {
         _current = this;
-        if (_patched) return;
-        _patched = true;
         Patching.Apply(typeof(HitPatch));
         Patching.Apply(typeof(HealPatch));
     }
