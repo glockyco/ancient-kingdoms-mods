@@ -196,10 +196,12 @@ public static class ProblemReport
         return line.TrimEnd();
     }
 
-    // The registry calls every feature, so its frame says nothing about a failure.
+    // The registry calls every feature and a frame part every shared step, so their frames say
+    // nothing about a failure.
     private static bool IsOwn(string frame) =>
         frame.StartsWith("at PocketCompendium.", StringComparison.Ordinal) &&
-        !frame.StartsWith("at PocketCompendium.Core.Features.FeatureRegistry.", StringComparison.Ordinal);
+        !frame.StartsWith("at PocketCompendium.Core.Features.FeatureRegistry.", StringComparison.Ordinal) &&
+        !frame.StartsWith("at PocketCompendium.Core.Features.FramePart.", StringComparison.Ordinal);
 
     private static string FirstLine(string text)
     {

@@ -49,6 +49,13 @@ public static class Overlay
         FollowGameScale();
     }
 
+    /// <summary>Shows the panels and markers again, for when <see cref="Update"/> no longer runs.</summary>
+    public static void ShowLayers()
+    {
+        Show(_panels, true);
+        Show(_markers, true);
+    }
+
     /// <summary>
     /// The game's Scaling UI setting relative to its default, as the game applies it to its
     /// windows. Panels, windows and hovers multiply their scale by it, so the default keeps their size.

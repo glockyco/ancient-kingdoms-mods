@@ -30,7 +30,16 @@ internal static class ReportAction
     {
         var facts = SetupReader.Read(_version, _build, _features);
         GUIUtility.systemCopyBuffer = ProblemReport.Details(facts);
-        _page.ShowProblemPlaces(ProblemReport.Link(facts));
-        SettingsWindow.Current.OpenPage(_page, toEnd: true);
+        string form = ProblemReport.Link(facts);
+        var window = SettingsWindow.Current;
+        if (window == null)
+        {
+            // The About page went with the settings window, so the form opens at once.
+            Application.OpenURL(form);
+            return;
+        }
+
+        _page.ShowProblemPlaces(form);
+        window.OpenPage(_page, toEnd: true);
     }
 }
