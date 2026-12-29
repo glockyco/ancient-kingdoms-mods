@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 /**
- * Compress the generated databases and the search index for delivery to the
- * browser.
+ * Compress the database and the search index for delivery to the browser. The
+ * browser gets a smaller copy of the database, and the build keeps reading the
+ * complete one.
  *
  * Cloudflare does not compress these files on the fly. It picks compressible
- * responses by content type, and a SQLite file has no compressible type, so
- * the wire payload was the full 16.3 MB. SQLite compresses about 7 to 1, so
- * shipping a pre-compressed artifact is the single largest saving available.
+ * responses by content type, and a SQLite file has no compressible type.
  * HTTP range requests are not an option here, because the Cloudflare asset
  * layer answers a Range header with the complete body.
  *
@@ -19,65 +18,36 @@
  * changes the content hash and forces every visitor to download again.
  * zlib writes a zero timestamp, so gzip output depends only on the input.
  */
-import {
-  createReadStream,
-  createWriteStream,
-  existsSync,
-  statSync,
-} from "node:fs";
-import Database from "better-sqlite3";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { pipeline } from "node:stream/promises";
-import { createGzip } from "node:zlib";
+import { gzipSync } from "node:zlib";
+import Database from "better-sqlite3";
+import { trimForBrowser } from "./browser-database.mjs";
 
-const root = resolve(import.meta.dirname, "..");
-const DATABASES = ["compendium.db", "search-index.json"];
+const data = resolve(import.meta.dirname, "../data");
 
-for (const name of DATABASES) {
-  const source = resolve(root, "data", name);
-  const output = `${source}.gz`;
-
-  if (!existsSync(source)) {
-    throw new Error(
-      `Missing ${source}. Run the build pipeline to generate the databases.`,
-    );
-  }
-
-  if (name === "compendium.db") {
-    const db = new Database(source, { readonly: true, fileMustExist: true });
-    try {
-      if (
-        db
-          .prepare(
-            "SELECT 1 FROM pragma_table_info('items') WHERE name='comments'",
-          )
-          .get()
-      ) {
-        throw new Error(
-          "The database still contains private item comments. Rebuild with uv run compendium build before publishing.",
-        );
-      }
-    } finally {
-      db.close();
-    }
-  }
-
-  const sourceStat = statSync(source);
-  if (existsSync(output) && statSync(output).mtimeMs >= sourceStat.mtimeMs) {
-    console.log(`${name}.gz is up to date`);
-    continue;
-  }
-
-  await pipeline(
-    createReadStream(source),
-    createGzip({ level: 9 }),
-    createWriteStream(output),
-  );
-
-  const compressedSize = statSync(output).size;
-  const ratio = (sourceStat.size / compressedSize).toFixed(1);
+function compress(name, original, content) {
+  const compressed = gzipSync(content, { level: 9 });
+  writeFileSync(resolve(data, `${name}.gz`), compressed);
+  const megabytes = (bytes) => `${(bytes.length / 1e6).toFixed(2)} MB`;
   console.log(
-    `${name}: ${(sourceStat.size / 1024 / 1024).toFixed(2)} MB -> ` +
-      `${(compressedSize / 1024 / 1024).toFixed(2)} MB (${ratio}x)`,
+    `${name}: ${megabytes(original)}, ${megabytes(content)} in the browser, ${megabytes(compressed)} to download`,
   );
 }
+
+const database = readFileSync(resolve(data, "compendium.db"));
+const db = new Database(database);
+if (
+  db
+    .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='comments'")
+    .get()
+)
+  throw new Error(
+    "The database still contains private item comments. Rebuild with uv run compendium build before publishing.",
+  );
+trimForBrowser(db);
+compress("compendium.db", database, db.serialize());
+db.close();
+
+const index = readFileSync(resolve(data, "search-index.json"));
+compress("search-index.json", index, index);
