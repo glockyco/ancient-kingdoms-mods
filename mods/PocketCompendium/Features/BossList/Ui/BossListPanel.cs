@@ -19,8 +19,6 @@ namespace PocketCompendium.Features.BossList.Ui;
 internal sealed class BossListPanel
 {
     private const float HeaderHeight = PanelChrome.HeaderHeight;
-    private const float ControlSize = 22f;
-    private const float ControlIconSize = 15f;
     private const float EmptyHeight = 40f;
     private const float ScrollStep = 46f;
 
@@ -45,11 +43,7 @@ internal sealed class BossListPanel
     private RectTransform _header;
     private Image _chip;
     private Label _chipText;
-    private IconButton _settingsButton;
-    private IconButton _styleButton;
-    private IconButton _lockButton;
-    private HoverText _styleTooltip;
-    private HoverText _lockTooltip;
+    private HeaderButton _styleButton;
     private RectTransform _viewport;
     private RectTransform _content;
     private Label _empty;
@@ -247,29 +241,12 @@ internal sealed class BossListPanel
         Host.UpdateGrip();
 
         changed = Host.TabCount != _tabs;
-        bool overPanel = Pointer.Over(Host.Rect) || Pointer.Over(_header);
-        if (HeaderOutside)
+        if (HeaderOutside) _chrome.ShowHeaderOnHover(_chrome.PointerOver);
+        _chrome.UpdateButtons();
+        if (_chrome.HeaderShown && _styleButton.Update())
         {
-            SetHeaderShown(overPanel || Host.Moving);
-            Host.PlaceOutside(_header);
-        }
-        UpdateLockLook();
-
-        if (_header.gameObject.activeSelf)
-        {
-            if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
-            if (_styleButton.Update())
-            {
-                _settings.Style.Value = _compact ? ListStyle.List : ListStyle.Compact;
-                changed = true;
-            }
-
-            if (_lockButton.Update())
-            {
-                // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-                if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-                else Host.Locked = !Host.Locked;
-            }
+            _settings.Style.Value = _compact ? ListStyle.List : ListStyle.Compact;
+            changed = true;
         }
 
         bool inView = Pointer.Over(_viewport);
@@ -316,21 +293,9 @@ internal sealed class BossListPanel
         HudFactory.TopLeft(chipIcon, 7f, 4f, 12f, 12f);
         _chipText = HudFactory.Label("text", _chip.rectTransform, 11.5f, Theme.Ready, Align.Left);
 
-        _lockButton = ControlButton(Icons.LockOpen, 0, out _lockTooltip);
-        _styleButton = ControlButton(Icons.LayoutGrid, 1, out _styleTooltip);
-        _settingsButton = ControlButton(Icons.Sliders, 2, out var settingsTooltip);
-        settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Boss list page.";
-    }
-
-    private IconButton ControlButton(Sprite icon, int slot, out HoverText tooltip)
-    {
-        var button = new IconButton(_header, icon, ControlSize, ControlIconSize);
-        var rect = button.Rect;
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition = new Vector2(-8f - slot * (ControlSize + 4f), -PanelChrome.AccentHeight / 2f);
-        tooltip = new HoverText(rect);
-        return button;
+        _chrome.AddLock();
+        _styleButton = _chrome.AddButton(Icons.LayoutGrid);
+        _chrome.AddSettings(_feature);
     }
 
     private void Layout(float width)
@@ -340,12 +305,12 @@ internal sealed class BossListPanel
         // panel fits its tiles exactly, so over a few tiles its header is wider than the panel.
         float headerWidth = outside ? Mathf.Max(width, HeaderLeast) : width;
         Host.HeaderWidth = headerWidth;
-        float x = _chrome.LayoutHeader(headerWidth, 70f, 8f + 3f * (ControlSize + 4f));
-        if (!outside) _header.anchoredPosition = Vector2.zero;
+        float buttons = PanelChrome.ButtonsWidth(3);
+        float x = _chrome.LayoutHeader(headerWidth, 70f, buttons);
         float barMiddle = PanelChrome.AccentHeight;
 
         string chip = ChipText();
-        float controlsLeft = headerWidth - 8f - 3f * (ControlSize + 4f);
+        float controlsLeft = headerWidth - buttons;
         _chip.gameObject.SetActive(chip != null);
         if (chip != null)
         {
@@ -358,7 +323,7 @@ internal sealed class BossListPanel
         }
 
         _styleButton.Icon = _compact ? Icons.LayoutList : Icons.LayoutGrid;
-        _styleTooltip.Text = _compact ? "<b>List</b>\nRows with names, levels and distances." : "<b>Compact</b>\nPortraits with times.";
+        _styleButton.Tooltip = _compact ? "<b>List</b>\nRows with names, levels and distances." : "<b>Compact</b>\nPortraits with times.";
 
         // Below the header, or alone while that is outside, the rows scroll inside the panel's
         // maximum height. The client's note closes the list.
@@ -384,7 +349,7 @@ internal sealed class BossListPanel
         if (footer) HudFactory.TopLeft(_footer.Rect, 10f, top + _viewportHeight + 7f, width - 20f, footerHeight - 14f);
 
         Host.SetFittedSize(width, top + _viewportHeight + footerHeight);
-        if (!outside) SetHeaderShown(true);
+        if (!outside) _chrome.ShowHeaderInside();
     }
 
     private string ChipText() => _filter.Levels switch
@@ -397,23 +362,6 @@ internal sealed class BossListPanel
 
     // As a tab, the panel keeps its header in the compact style too, because the header holds the tabs.
     private bool HeaderOutside => _compact && _tabs == 0;
-
-    private void SetHeaderShown(bool shown)
-    {
-        if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
-    }
-
-    private void UpdateLockLook()
-    {
-        bool locked = Host.EffectivelyLocked;
-        _lockButton.Icon = locked ? Icons.Lock : Icons.LockOpen;
-        _lockButton.Active = locked;
-        _lockTooltip.Text = PanelHost.LockAll()
-            ? "<b>Panels locked</b>\nEvery panel is locked. Click to turn off Lock all panels in General."
-            : locked
-                ? "<b>Unlock panel</b>\nAllow dragging from the header and resizing from the corner."
-                : "<b>Lock panel</b>\nPrevent dragging and resizing.";
-    }
 
     private RowData Data(int index, double now, int playerLevel, Vector2 position, int zone, bool direction)
     {

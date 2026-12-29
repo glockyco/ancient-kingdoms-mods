@@ -39,7 +39,7 @@ public sealed class HudRoot
 
         Host.Create();
         Host.SetContentWidth(Tuning.PanelWidth);
-        _controls = new ControlCluster(Host.Rect);
+        _controls = new ControlCluster(Host.Rect, _feature);
         ShowControlState(force: true);
         _controls.BringToFront();
         Host.SetVisible(_visible);
@@ -119,11 +119,7 @@ public sealed class HudRoot
         else if (Pointer.Clicked(_controls.CompactRect))
             _config.Compact.Value = !_config.Compact.Value;
         else if (Pointer.Clicked(_controls.LockRect))
-        {
-            // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-            if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-            else Host.Locked = !Host.Locked;
-        }
+            PanelChrome.PressLock(Host);
 
         Host.Update(_dragHandles);
     }
@@ -133,7 +129,7 @@ public sealed class HudRoot
         bool locked = Host.EffectivelyLocked;
         bool lockedByLayout = PanelHost.LockAll();
         if (force || locked != _shownLocked || lockedByLayout != _shownLockedByLayout)
-            _controls.SetLocked(locked, lockedByLayout);
+            _controls.SetLocked(locked, PanelChrome.LockTooltip(Host));
         if (force || _config.Compact.Value != _shownCompact)
             _controls.SetCompact(_config.Compact.Value);
 

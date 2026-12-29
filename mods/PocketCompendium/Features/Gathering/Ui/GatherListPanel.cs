@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Il2Cpp;
 using PocketCompendium.Core.Features;
 using PocketCompendium.Core.Settings;
-using PocketCompendium.Core.Text;
 using PocketCompendium.Core.Tracking;
 using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.Gathering.Model;
@@ -21,8 +20,6 @@ internal sealed class GatherListPanel
     private const float TabHeight = 30f;
     private const float Pad = 6f;
     private const float Gap = 6f;
-    private const float ControlSize = 22f;
-    private const float ControlIconSize = 15f;
     // Four tiles, the least that leaves its tabs and header buttons room, so the panel's edge
     // always meets a line of tiles.
     private const float MinWidth = 2f * Pad + 4f * GatherTileView.Size + 3f * Gap;
@@ -41,11 +38,7 @@ internal sealed class GatherListPanel
     private PanelChrome _chrome;
     private RectTransform _header;
     private int _tabCount;
-    private IconButton _settingsButton;
-    private IconButton _lockButton;
-    private IconButton _respawningButton;
-    private HoverText _respawningTooltip;
-    private HoverText _lockTooltip;
+    private HeaderButton _respawningButton;
     private GatherTileView _hovered;
     private RectTransform _grid;
     private Label _empty;
@@ -70,10 +63,9 @@ internal sealed class GatherListPanel
         _chrome = new PanelChrome(root, Host);
         _header = _chrome.Header;
         _chrome.Title.Value = "Gathering";
-        _lockButton = ControlButton(Icons.LockOpen, 0, out _lockTooltip);
-        _settingsButton = ControlButton(Icons.Sliders, 1, out var settingsTooltip);
-        _respawningButton = ControlButton(Icons.Timer, 2, out _respawningTooltip);
-        settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Gathering page.";
+        _chrome.AddLock();
+        _chrome.AddSettings(_feature);
+        _respawningButton = _chrome.AddButton(Icons.Timer);
 
         for (int index = 0; index < Tabs.Length; index++) _tabs[index] = new TabView(root, IconOf(Tabs[index]));
         var line = HudFactory.Box("tabLine", root, Theme.Line);
@@ -160,20 +152,12 @@ internal sealed class GatherListPanel
         if (!Host.Exists) return;
         Host.UpdateGrip();
         changed = Host.TabCount != _tabCount;
-        UpdateLockLook();
-
-        if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
+        _chrome.UpdateButtons();
         UpdateRespawningLook();
         if (_respawningButton.Update())
         {
             _settings.Growing.Value = _settings.Growing.Value == GrowingNodes.Hide ? GrowingNodes.Show : GrowingNodes.Hide;
             _settings.Save();
-        }
-        if (_lockButton.Update())
-        {
-            // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-            if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-            else Host.Locked = !Host.Locked;
         }
 
         for (int index = 0; index < _tabs.Length; index++)
@@ -211,7 +195,7 @@ internal sealed class GatherListPanel
         int lines = Mathf.Max(1, (count + columns - 1) / columns);
         float gridHeight = count > 0 ? 2f * Pad + lines * GatherTileView.Size + (lines - 1) * Gap : 40f;
 
-        _chrome.LayoutHeader(width, width - 70f, 8f + 3f * (ControlSize + 4f));
+        _chrome.LayoutHeader(width, width - 70f, PanelChrome.ButtonsWidth(3));
         float tabWidth = (width - 2f * Pad) / Tabs.Length;
         for (int index = 0; index < _tabs.Length; index++)
             _tabs[index].Place(Pad + index * tabWidth, HeaderHeight, tabWidth, TabHeight);
@@ -252,37 +236,14 @@ internal sealed class GatherListPanel
         _ => Icons.Sparkles,
     };
 
-    private IconButton ControlButton(Sprite icon, int slot, out HoverText tooltip)
-    {
-        var button = new IconButton(_header, icon, ControlSize, ControlIconSize);
-        var rect = button.Rect;
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition = new Vector2(-8f - slot * (ControlSize + 4f), -PanelChrome.AccentHeight / 2f);
-        tooltip = new HoverText(rect);
-        return button;
-    }
-
     // Gold while respawning nodes show, as the timer marks respawns elsewhere in the mod.
     private void UpdateRespawningLook()
     {
         bool shown = _settings.Growing.Value == GrowingNodes.Show;
         _respawningButton.Active = shown;
-        _respawningTooltip.Text = shown
+        _respawningButton.Tooltip = shown
             ? "<b>Hide respawning nodes</b>\nLeaves out nodes that are respawning, on the map and the minimap."
             : "<b>Show respawning nodes</b>\nAlso marks nodes that are respawning, on the map and the minimap.";
-    }
-
-    private void UpdateLockLook()
-    {
-        bool locked = Host.EffectivelyLocked;
-        _lockButton.Icon = locked ? Icons.Lock : Icons.LockOpen;
-        _lockButton.Active = locked;
-        _lockTooltip.Text = PanelHost.LockAll()
-            ? "<b>Panels locked</b>\nEvery panel is locked. Click to turn off Lock all panels in General."
-            : locked
-                ? "<b>Unlock panel</b>\nAllow dragging from the header and resizing from the corner."
-                : "<b>Lock panel</b>\nPrevent dragging and resizing.";
     }
 
     /// <summary>A category's tab: its icon and how many types it lists, gold while chosen.</summary>
