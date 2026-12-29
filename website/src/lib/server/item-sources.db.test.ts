@@ -5,11 +5,8 @@ import {
   BASELINE_ASSUMPTIONS,
   calculateMethodProbabilities,
 } from "#lib/acquisition/rules.ts";
-import {
-  getItemSources,
-  loadItemSourceModel,
-  itemProbability,
-} from "./item-sources";
+import { itemProbability } from "#lib/acquisition/item-sources.ts";
+import { getItemSources, loadItemSourceModel } from "./item-sources";
 import { getItemUsages } from "./item-usages";
 
 test("seasonal sources carry drop, quest and containing-pack seasons", async () => {

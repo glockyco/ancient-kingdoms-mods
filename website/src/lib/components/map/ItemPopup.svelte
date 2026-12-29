@@ -17,13 +17,13 @@
   import { formatAltarRewardTier } from "#lib/calculation/altar.ts";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
-  import { SEASON_ORDER, type Season } from "#lib/data/seasonal-events.ts";
+  import type { Season } from "#lib/data/seasonal-events.ts";
   import {
     loadItemPopupDetails,
     loadMapItemIconPaths,
     type ItemPopupDetails,
     type ItemPopupQuestReward,
-    type ItemPopupVendor,
+    type ItemPopupSeasonalOffer,
   } from "#lib/queries/popup.ts";
   import {
     getQualityTextColorClass,
@@ -76,28 +76,6 @@
     mode = "card",
   }: Props = $props();
 
-  const seasons = (Object.keys(SEASON_ORDER) as Season[]).sort(
-    (a, b) => SEASON_ORDER[a] - SEASON_ORDER[b],
-  );
-
-  function groupVendors(vendors: ItemPopupVendor[]) {
-    const groups = new SvelteMap<
-      string,
-      { offer: ItemPopupVendor; merchants: ItemPopupVendor[] }
-    >();
-    for (const offer of vendors) {
-      const key = JSON.stringify([
-        offer.price,
-        offer.currencyItemId,
-        offer.resultAmount,
-      ]);
-      const group = groups.get(key);
-      if (group) group.merchants.push(offer);
-      else groups.set(key, { offer, merchants: [offer] });
-    }
-    return [...groups.values()];
-  }
-
   let details = $state<ItemPopupDetails | null>(null);
   /** A row names its seasons only when they differ from the seasons in the popup header. */
   function seasonsBeyondHeader(seasons: readonly Season[]): readonly Season[] {
@@ -116,25 +94,19 @@
       string,
       {
         seasons: Season[];
-        offer: ItemPopupVendor;
-        merchants: ItemPopupVendor[];
+        offer: ItemPopupSeasonalOffer;
       }
     >();
-    for (const season of seasons) {
-      const vendors = (details?.vendors ?? []).filter((vendor) =>
-        vendor.seasons.includes(season),
-      );
-      for (const { offer, merchants } of groupVendors(vendors)) {
-        const key = JSON.stringify([
-          offer.price,
-          offer.currencyItemId,
-          offer.resultAmount,
-          merchants.map((merchant) => merchant.npcId).sort(),
-        ]);
-        const group = groups.get(key);
-        if (group) group.seasons.push(season);
-        else groups.set(key, { seasons: [season], offer, merchants });
-      }
+    for (const offer of details?.seasonalOffers ?? []) {
+      const key = JSON.stringify([
+        offer.price,
+        offer.currencyItemId,
+        offer.resultAmount,
+        offer.merchants.map((merchant) => merchant.npcId).sort(),
+      ]);
+      const group = groups.get(key);
+      if (group) group.seasons.push(offer.season);
+      else groups.set(key, { seasons: [offer.season], offer });
     }
     return [...groups.values()];
   });
@@ -325,13 +297,13 @@
     {/if}
 
     <!-- Sold by -->
-    {#if details.vendors.some((vendor) => vendor.seasons.length === 0)}
+    {#if details.vendors.length > 0}
       <div class="source-section">
         <div class="mb-1 text-sm font-medium text-muted-foreground">
           Sold By
         </div>
         <div class="max-h-32 space-y-0.5 overflow-y-auto pr-2">
-          {#each details.vendors.filter((vendor) => vendor.seasons.length === 0) as vendor, i (i)}
+          {#each details.vendors as vendor, i (i)}
             <div class="flex flex-wrap items-center justify-between gap-x-2">
               <MapEntityLink
                 href={buildEntityUrl(vendor.npcId, "npc")}
@@ -391,7 +363,7 @@
               {/if}
             </div>
             <div class="max-h-40 space-y-1 overflow-y-auto pr-2">
-              {#each group.merchants as vendor (vendor.npcId)}
+              {#each group.offer.merchants as vendor (vendor.npcId)}
                 <div>
                   <MapEntityLink
                     href={buildEntityUrl(vendor.npcId, "npc")}
@@ -443,26 +415,12 @@
           {#each details.gatheringSources as source (source.resourceId)}
             <div class="space-y-1 py-1">
               <MapEntityLink
-                href={buildEntityUrl(
-                  source.resourceId,
-                  source.resourceType === "chest" ? "chest" : "gathering",
-                )}
-                onSelect={() =>
-                  source.resourceType === "chest"
-                    ? onSelectChest(source.resourceId)
-                    : onSelectGathering(source.resourceId)}
-                onHoverStart={() =>
-                  source.resourceType === "chest"
-                    ? onHoverChest?.(source.resourceId)
-                    : onHoverGathering?.(source.resourceId)}
-                onHoverEnd={() =>
-                  source.resourceType === "chest"
-                    ? onHoverChest?.(null)
-                    : onHoverGathering?.(null)}
+                href={buildEntityUrl(source.resourceId, "gathering")}
+                onSelect={() => onSelectGathering(source.resourceId)}
+                onHoverStart={() => onHoverGathering?.(source.resourceId)}
+                onHoverEnd={() => onHoverGathering?.(null)}
               >
-                {source.resourceType === "chest"
-                  ? "Chest"
-                  : source.resourceName}
+                {source.resourceName}
               </MapEntityLink>
               <span class="block text-sm text-muted-foreground">
                 {gatheringLabel(source.odds)}

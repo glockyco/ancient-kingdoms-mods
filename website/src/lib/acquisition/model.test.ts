@@ -23,7 +23,7 @@ import {
 import { publicAcquisitionFingerprint } from "./fingerprint";
 import { evaluateRequirement } from "./conditions";
 import { BASELINE_ASSUMPTIONS, calculateMethodProbabilities } from "./rules";
-import { itemSourcesFromModel } from "../server/item-sources";
+import { itemSourcesFromModel } from "./item-sources";
 import { itemUsagesFromModel } from "../server/item-usages";
 import { monsterFatecharm } from "../utils/fatecharm";
 import {

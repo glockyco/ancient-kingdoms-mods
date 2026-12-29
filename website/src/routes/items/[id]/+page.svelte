@@ -288,17 +288,9 @@
         })) || [],
 
       craftedFrom:
-        data.sources.recipes
-          ?.map((r) => ({
-            ...r,
-            materials:
-              r.materials ??
-              data.recipeMaterials[r.variant_id ?? r.recipe_id] ??
-              [],
-          }))
-          .filter((recipe) =>
-            recipe.materials.every((material) => material.item_id),
-          ) || [],
+        data.sources.recipes.filter((recipe) =>
+          recipe.materials.every((material) => material.item_id),
+        ) || [],
 
       gatheredFrom:
         Array.from(

@@ -3,6 +3,7 @@ import type Database from "better-sqlite3";
 import type { ItemSourceType } from "#lib/constants/source-types.ts";
 import type {
   AcquisitionModel,
+  MethodKind,
   MethodView,
   NamedEntityTable,
 } from "#lib/acquisition/types.ts";
@@ -13,9 +14,9 @@ import {
 } from "#lib/acquisition/projections.ts";
 import {
   isAltarTierReward,
-  loadItemSourceModel,
   sourceEntity,
-} from "./item-sources";
+} from "#lib/acquisition/item-sources.ts";
+import { loadItemSourceModel } from "./item-sources.ts";
 import { SEASONS, type Season } from "#lib/data/seasonal-events.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 
@@ -28,6 +29,136 @@ export interface ItemSourceSummary {
   seasons: readonly Season[];
 }
 
+type NamedSource = Pick<ItemSourceSummary, "type" | "id" | "name">;
+interface SourceContext {
+  model: AcquisitionModel;
+  method: MethodView;
+  itemId: string;
+}
+
+/** A source that is an entity with a name. */
+function named(
+  { model }: SourceContext,
+  type: ItemSourceType,
+  table: NamedEntityTable,
+  id: unknown,
+): NamedSource[] {
+  return [
+    {
+      type,
+      id: String(id),
+      name: String(sourceEntity(model, table, id)?.name ?? id ?? ""),
+    },
+  ];
+}
+
+function serviceNpcs({ method }: SourceContext): NamedSource[] {
+  return method.providers.flatMap(({ ref, name }) =>
+    ref.kind === "npcs" ? [{ type: "special", id: ref.id, name }] : [],
+  );
+}
+
+function inputItems(source: SourceContext): NamedSource[] {
+  return source.method.costGroups
+    .flatMap((group) => group.inputs)
+    .flatMap((input) => {
+      if (!input.item_id) return [];
+      const [item] = named(source, "merge", "items", input.item_id);
+      return source.method.kind === "fragment"
+        ? [
+            {
+              ...item,
+              name: `Combine ${formatNumber(input.amount)} ${item.name}`,
+            },
+          ]
+        : [item];
+    });
+}
+
+const quest = (source: SourceContext) =>
+  named(source, "quest", "quests", source.method.detail.quest_id);
+
+/** What names the source for each kind of method, or null for a kind that no list names. */
+const NAMES: Record<
+  MethodKind,
+  ((source: SourceContext) => NamedSource[]) | null
+> = {
+  kill: (source) => {
+    const { altar_id, monster_id } = source.method.detail;
+    return isAltarTierReward(source.method, source.itemId)
+      ? named(source, "altar", "altars", altar_id)
+      : named(source, "drop", "monsters", monster_id);
+  },
+  vendor: (source) => {
+    const seasons = projectMethodSeasons(source.model, source.method);
+    return seasons.length
+      ? seasons.map((season) => ({
+          type: "seasonal",
+          id: SEASONS[season].anchor,
+          name: SEASONS[season].name,
+        }))
+      : named(source, "vendor", "npcs", source.method.detail.npc_id);
+  },
+  market: () => [
+    { type: "market", id: "milldenn-market", name: "Milldenn Market" },
+  ],
+  quest_accept: quest,
+  quest_complete: quest,
+  recipe: (source) => {
+    const d = source.method.detail;
+    const [{ name }] = named(
+      source,
+      "crafting",
+      "items",
+      d.declared_result_item_id,
+    );
+    return [
+      {
+        type: d.alchemy_recipe_id
+          ? "alchemy"
+          : d.scribing_recipe_id
+            ? "scribing"
+            : "crafting",
+        id: String(
+          d.crafting_recipe_id ?? d.alchemy_recipe_id ?? d.scribing_recipe_id,
+        ),
+        name,
+      },
+    ];
+  },
+  gather: (source) => {
+    const { resource_kind, resource_id } = source.method.detail;
+    return resource_kind === "fishing"
+      ? [{ type: "fishing", id: "fishing", name: "Fishing" }]
+      : named(source, "gather", "gathering_resources", resource_id);
+  },
+  world_chest: (source) =>
+    named(source, "chest", "chests", source.method.detail.chest_id),
+  portable_chest: (source) =>
+    named(source, "random", "items", source.method.detail.item_id),
+  pack_use: (source) =>
+    named(source, "pack", "items", source.method.detail.item_id),
+  merge: inputItems,
+  fragment: inputItems,
+  augment_upgrade: (source) => {
+    const id = source.method.detail.predecessor_item_id;
+    return id ? named(source, "augment_upgrade", "items", id) : [];
+  },
+  treasure_dig: (source) => {
+    const id = source.method.detail.map_item_id;
+    return id ? named(source, "treasure_map", "items", id) : [];
+  },
+  essence: serviceNpcs,
+  blessing: serviceNpcs,
+  creation: ({ itemId }) => [
+    { type: "starter", id: itemId, name: "New character" },
+  ],
+  altar_activate: null,
+  chambers_guardian: null,
+  cap_xp: null,
+  housing: null,
+};
+
 export function itemSourceSummariesFromModel(
   model: AcquisitionModel,
   itemIds: readonly string[],
@@ -39,148 +170,31 @@ export function itemSourceSummariesFromModel(
     const methods = new Map<string, MethodView>();
     for (const method of [...view.methods, ...view.inspection.offeredAssets])
       if (method.rooted) methods.set(method.methodId, method);
-    const add = (
-      method: MethodView,
-      type: ItemSourceType,
-      id: string,
-      name: string,
-    ) =>
-      rows.push({
-        item_id: itemId,
-        type,
-        id,
-        name,
-        seasons:
-          method.kind === "pack_use"
-            ? projectItemSeasons(model, String(method.detail.item_id))
-            : projectMethodSeasons(model, method),
-        source_level: awards.has(method.methodId)
-          ? method.sourceLevelHint
-          : null,
-      });
-    const name = (table: NamedEntityTable, id: unknown) =>
-      String(sourceEntity(model, table, id)?.name ?? id ?? "");
-    for (const method of methods.values()) {
-      const d = method.detail;
-      switch (method.kind) {
-        case "kill":
-          if (isAltarTierReward(method, itemId))
-            add(
-              method,
-              "altar",
-              String(d.altar_id),
-              name("altars", d.altar_id),
-            );
-          else
-            add(
-              method,
-              "drop",
-              String(d.monster_id),
-              name("monsters", d.monster_id),
-            );
-          break;
-        case "vendor": {
-          const seasons = projectMethodSeasons(model, method);
-          if (seasons.length)
-            for (const season of seasons)
-              add(
-                method,
-                "seasonal",
-                SEASONS[season].anchor,
-                SEASONS[season].name,
-              );
-          else add(method, "vendor", String(d.npc_id), name("npcs", d.npc_id));
-          break;
-        }
-        case "market":
-          add(method, "market", "milldenn-market", "Milldenn Market");
-          break;
-        case "quest_accept":
-        case "quest_complete":
-          add(method, "quest", String(d.quest_id), name("quests", d.quest_id));
-          break;
-        case "recipe": {
-          const id = String(
-            d.crafting_recipe_id ?? d.alchemy_recipe_id ?? d.scribing_recipe_id,
-          );
-          const type = d.alchemy_recipe_id
-            ? "alchemy"
-            : d.scribing_recipe_id
-              ? "scribing"
-              : "crafting";
-          add(method, type, id, name("items", d.declared_result_item_id));
-          break;
-        }
-        case "gather":
-          if (d.resource_kind === "fishing")
-            add(method, "fishing", "fishing", "Fishing");
-          else
-            add(
-              method,
-              "gather",
-              String(d.resource_id),
-              name("gathering_resources", d.resource_id),
-            );
-          break;
-        case "world_chest":
-          add(method, "chest", String(d.chest_id), name("chests", d.chest_id));
-          break;
-        case "portable_chest":
-          add(method, "random", String(d.item_id), name("items", d.item_id));
-          break;
-        case "pack_use":
-          add(method, "pack", String(d.item_id), name("items", d.item_id));
-          break;
-        case "merge":
-        case "fragment":
-          for (const input of method.costGroups.flatMap(
-            (group) => group.inputs,
-          ))
-            if (input.item_id)
-              add(
-                method,
-                "merge",
-                input.item_id,
-                method.kind === "fragment"
-                  ? `Combine ${formatNumber(input.amount)} ${name("items", input.item_id)}`
-                  : name("items", input.item_id),
-              );
-          break;
-        case "augment_upgrade":
-          if (d.predecessor_item_id)
-            add(
-              method,
-              "augment_upgrade",
-              String(d.predecessor_item_id),
-              name("items", d.predecessor_item_id),
-            );
-          break;
-        case "treasure_dig":
-          if (d.map_item_id)
-            add(
-              method,
-              "treasure_map",
-              String(d.map_item_id),
-              name("items", d.map_item_id),
-            );
-          break;
-        case "essence":
-        case "blessing":
-          for (const provider of method.providers)
-            if (provider.ref.kind === "npcs")
-              add(method, "special", provider.ref.id, provider.name);
-          break;
-        case "creation":
-          add(method, "starter", itemId, "New character");
-          break;
-      }
-    }
+    const add = (method: MethodView, sources: NamedSource[]) => {
+      for (const source of sources)
+        rows.push({
+          item_id: itemId,
+          ...source,
+          seasons:
+            method.kind === "pack_use"
+              ? projectItemSeasons(model, String(method.detail.item_id))
+              : projectMethodSeasons(model, method),
+          source_level: awards.has(method.methodId)
+            ? method.sourceLevelHint
+            : null,
+        });
+    };
+    for (const method of methods.values())
+      add(method, NAMES[method.kind]?.({ model, method, itemId }) ?? []);
     for (const method of view.inspection.parentAwards)
       add(
         method,
-        "drop",
-        String(method.detail.monster_id),
-        name("monsters", method.detail.monster_id),
+        named(
+          { model, method, itemId },
+          "drop",
+          "monsters",
+          method.detail.monster_id,
+        ),
       );
   }
   const summaries = new Map<string, ItemSourceSummary>();

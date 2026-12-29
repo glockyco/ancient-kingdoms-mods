@@ -17,12 +17,12 @@ import {
   loadItemSourceModel,
   aggregateChestRewards,
   getItemSourcesFromModel,
-  sourceEntity,
 } from "#lib/server/item-sources.ts";
 import {
   projectDefinitionInspection,
   projectItemSeasons,
 } from "#lib/acquisition/projections.ts";
+import { sourceEntity } from "#lib/acquisition/item-sources.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import { itemDescription, itemTitle } from "#lib/server/meta-description.ts";
 import { itemUsagesFromModel } from "#lib/server/item-usages.ts";
@@ -397,8 +397,7 @@ export const load: PageServerLoad = async ({
 
   const recipeMaterials: ItemDetailPageData["recipeMaterials"] = {};
   for (const recipe of sources.recipes) {
-    recipeMaterials[recipe.variant_id ?? recipe.recipe_id] =
-      recipe.materials ?? [];
+    recipeMaterials[recipe.variant_id ?? recipe.recipe_id] = recipe.materials;
   }
   let taughtRecipes: ItemDetailPageData["taughtRecipes"] = [];
   if (item.recipe_potion_learned_id) {

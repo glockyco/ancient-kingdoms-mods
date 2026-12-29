@@ -1,6 +1,6 @@
 import { formatNumber } from "#lib/utils/format.ts";
 import { projectItemSources } from "./projections.ts";
-import type { AcquisitionModel } from "./types.ts";
+import type { AcquisitionModel, MethodView } from "./types.ts";
 
 /** Sources that no monster, NPC or place provides, as sentences for the reader. */
 export function acquisitionNotes(
@@ -34,4 +34,32 @@ export function acquisitionNotes(
     );
   }
   return notes;
+}
+
+/** Services that hand an item over, which its page describes in a table. */
+export function serviceNotes(
+  model: AcquisitionModel,
+  methods: readonly MethodView[],
+): string[] {
+  const notes = new Set<string>();
+  for (const method of methods) {
+    if (method.kind === "essence") {
+      notes.add(
+        "Essence traders give it for equipment of Magic quality or higher.",
+      );
+    } else if (method.kind === "blessing") {
+      const inputs = method.costGroups.flatMap((group) => group.inputs);
+      const gold = inputs.find((input) => input.resource_kind === "gold");
+      const baseId = inputs.find(
+        (input) => input.resource_kind === "item",
+      )?.item_id;
+      const base = baseId && model.entities.get("items")?.get(baseId);
+      if (!gold || !base)
+        throw new Error(`Missing blessing cost ${method.methodId}`);
+      notes.add(
+        `A Priestess blesses a ${base.name} for ${formatNumber(gold.amount)} gold.`,
+      );
+    }
+  }
+  return [...notes];
 }
