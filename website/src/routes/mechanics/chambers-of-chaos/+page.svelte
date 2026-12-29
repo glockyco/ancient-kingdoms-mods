@@ -1,13 +1,12 @@
 <script lang="ts">
+  import MechanicsHeader from "#lib/components/mechanics/MechanicsHeader.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import Check from "@lucide/svelte/icons/check";
   import Wifi from "@lucide/svelte/icons/wifi-off";
   import { resolve } from "$app/paths";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import CaptureFigure from "#lib/components/chambers/CaptureFigure.svelte";
   import EntryItemDroppers from "#lib/components/chambers/EntryItemDroppers.svelte";
   import KeeperCard from "#lib/components/chambers/KeeperCard.svelte";
@@ -22,12 +21,18 @@
   import TrialCard from "#lib/components/chambers/TrialCard.svelte";
   import UpgradeChain from "#lib/components/chambers/UpgradeChain.svelte";
   import { createPlanner } from "#lib/components/chambers/planner.svelte.ts";
-  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
+  import {
+    MECHANICS_SECTIONS,
+    mechanicsSection,
+  } from "#lib/data/mechanics-sections.ts";
   import { TRIAL_BY_KIND } from "#lib/components/chambers/trials.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
+
+  const section = (id: string) =>
+    mechanicsSection("/mechanics/chambers-of-chaos", id);
 
   // The prerendered rules are the same for every visit to this page, so the planner keeps the first value.
   // svelte-ignore state_referenced_locally
@@ -61,25 +66,14 @@
   </span>
 {/snippet}
 
-<Seo
-  title="Chambers of Chaos - Ancient Kingdoms"
-  description="Chambers of Chaos in Ancient Kingdoms: entry, the three trials, enemy levels, Health and Power by level and veteran points, rewards, and the Chaos Catalyst."
-  path="/mechanics/chambers-of-chaos"
-/>
-
 <!-- Balanced wrapping evens out the lines of short paragraphs, so none ends on a stray word or two. -->
 <div
   class="container mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-8 sm:py-8 [&_figcaption]:text-balance [&_p]:text-balance"
 >
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Chambers of Chaos" },
-    ]}
+  <MechanicsHeader
+    href="/mechanics/chambers-of-chaos"
+    description="Chambers of Chaos in Ancient Kingdoms: entry, the three trials, enemy levels, Health and Power by level and veteran points, rewards, and the Chaos Catalyst."
   />
-
-  <h1 class="text-3xl font-bold">Chambers of Chaos</h1>
 
   <section class="grid gap-6 lg:grid-cols-2" aria-label="Overview">
     <!-- The bottom padding matches the image caption's line, so the keeper card ends level with the image. -->
@@ -112,7 +106,8 @@
       id="enter"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(1)} Enter
+      {@render badge(1)}
+      {section("enter").label}
     </h2>
     <div class="grid gap-6 lg:grid-cols-2">
       <div class="space-y-3">
@@ -180,7 +175,8 @@
       id="time-limit"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(2)} Time Limit
+      {@render badge(2)}
+      {section("time-limit").label}
     </h2>
     <!-- Source: server-scripts/MadMageTowerRules.cs:RunDurationSeconds; MadMageTower.cs:StartTrial — one 1800 second timer starts with chamber 1 and covers the whole run. -->
     <RunTimeline
@@ -195,7 +191,8 @@
       id="chambers"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(3)} Chambers
+      {@render badge(3)}
+      {section("chambers").label}
     </h2>
     <SequenceStrip
       draws={data.draws}
@@ -347,7 +344,8 @@
       id="scaling"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(4)} What You Face
+      {@render badge(4)}
+      {section("scaling").label}
     </h2>
     <ScalingInputs {planner} />
     <!-- Source: server-scripts/MadMageTowerRules.cs:EnemyLevel,MaximumEnemyLevelBonus — an enemy's level is your entry level plus a weighted draw from -3 up to the bonus the veteran points allow. A guardian's draw starts at 0. -->
@@ -401,7 +399,8 @@
       id="reward"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(5)} Your Reward
+      {@render badge(5)}
+      {section("reward").label}
     </h2>
     <!-- Source: server-scripts/MadMageTowerRules.cs:Reward; MadMageTower.cs:Begin,MonsterDied — the amount is rolled at entry from the entry level and total veteran points, and placed in the final guardian's loot once both earlier chambers are done. -->
     <p class="text-muted-foreground">
@@ -438,7 +437,8 @@
       id="catalyst"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(6)} Spend It
+      {@render badge(6)}
+      {section("catalyst").label}
     </h2>
     <!-- Source: server-scripts/AugmentUpgradeItem.cs:TryUpgrade,TryUpgradeSocketed,GetTargetAugment; PlayerInventory.cs:GetAugmentUpgradeEquipment — a catalyst raises a loose augment, used up with it, or the augment socketed in gear in the bags, worn by the player or worn by an active mercenary, which improves in place. -->
     <p class="text-muted-foreground">
@@ -461,7 +461,8 @@
       id="failure"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(7)} If It Goes Wrong
+      {@render badge(7)}
+      {section("failure").label}
     </h2>
     <ul class="grid gap-3 md:grid-cols-3">
       <li class="space-y-1 rounded-lg border bg-card p-4">
@@ -503,7 +504,8 @@
       id="monsters"
       class="flex scroll-mt-20 items-center gap-3 text-2xl font-semibold"
     >
-      {@render badge(8)} Who Is Inside
+      {@render badge(8)}
+      {section("monsters").label}
     </h2>
     <p class="text-muted-foreground">
       Guardians are world monsters, rescaled for the Chambers. Their own pages

@@ -1,16 +1,14 @@
 <script lang="ts">
+  import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
+  import MechanicsHeading from "#lib/components/mechanics/MechanicsHeading.svelte";
   import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import PageSections from "#lib/components/PageSections.svelte";
-  import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import StorageOverview from "./StorageOverview.svelte";
   import {
     bankTabs as BANK_TAB_ROWS,
@@ -98,44 +96,26 @@
   }
 </script>
 
-<Seo
-  title="Inventory Mechanics - Ancient Kingdoms"
-  description="Inventory, the Combined Backpack, bank tabs, account-shared house chests, merchants, equipment, and consumables in Ancient Kingdoms."
-  path="/mechanics/inventory"
-/>
-
-<div class="container mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Inventory" },
-    ]}
-  />
-
-  <h1 class="text-3xl font-bold">Inventory</h1>
-
-  <div id="contents" tabindex="-1" class="scroll-mt-4">
-    <PageSections
-      compact
-      sections={MECHANICS_SECTIONS["/mechanics/inventory"]}
-    />
+{#snippet returnToContents()}
+  <div>
+    <a
+      href="#contents"
+      class="reference-link inline-flex min-h-11 items-center gap-1 text-sm"
+    >
+      <ArrowUp class="size-4" aria-hidden="true" />
+      Back to contents
+    </a>
   </div>
+{/snippet}
 
-  {#snippet returnToContents()}
-    <div>
-      <a
-        href="#contents"
-        class="reference-link inline-flex min-h-11 items-center gap-1 text-sm"
-      >
-        <ArrowUp class="size-4" aria-hidden="true" />
-        Back to contents
-      </a>
-    </div>
-  {/snippet}
-
+<MechanicsPage
+  href="/mechanics/inventory"
+  description="Inventory, the Combined Backpack, bank tabs, account-shared house chests, merchants, equipment, and consumables in Ancient Kingdoms."
+  width="wide"
+  searchTitle="Inventory Mechanics"
+>
   <section id="overview" class="space-y-4">
-    <SectionHeading topic="inventory">Storage Capacity</SectionHeading>
+    <MechanicsHeading section="overview" />
     <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
     <StorageOverview backpacks={data.backpacks} />
@@ -228,7 +208,7 @@
   </section>
   <section id="backpacks" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="equipment">Backpacks</SectionHeading>
+      <MechanicsHeading section="backpacks" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Equip up to nine backpacks in the Combined Backpack window. Each bag
         adds storage beyond your 24 base inventory slots.
@@ -393,7 +373,7 @@
 
   <section id="bank" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="bank">Bank Tabs and Gold</SectionHeading>
+      <MechanicsHeading section="bank" />
     </header>
     <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
@@ -493,9 +473,7 @@
 
   <section id="house-chests" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="house">
-        House Chests and Shared Storage
-      </SectionHeading>
+      <MechanicsHeading section="house-chests" />
     </header>
     <div class="space-y-6">
       <p class="text-sm text-muted-foreground">
@@ -707,7 +685,7 @@
 
   <section id="item-movement" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="item">Item Movement and Stacks</SectionHeading>
+      <MechanicsHeading section="item-movement" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Items fill base inventory slots before backpack storage slots. You can
         split stacks or move items between storage locations.
@@ -755,9 +733,7 @@
   </section>
   <section id="merchants" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="shop">
-        Merchants, Buyback, and Repairs
-      </SectionHeading>
+      <MechanicsHeading section="merchants" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Buy, sell, or repair gear at a merchant. Buy back recently sold items.
       </p>
@@ -835,7 +811,7 @@
 
   <section id="loot" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="chest">Loot Pickup</SectionHeading>
+      <MechanicsHeading section="loot" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Gold, keys, quest items, and rolled drops enter different storage
         locations when you collect them.
@@ -891,7 +867,7 @@
 
   <section id="equipment-templates" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="character">Equipment Templates</SectionHeading>
+      <MechanicsHeading section="equipment-templates" />
       <p class="max-w-prose text-sm text-muted-foreground">
         <!-- Source: server-scripts/PlayerEquipment.cs:MaxEquipmentTemplates,numberEquipmentTemplatesUnlocked,currentEquipmentTemplate,initializedEquipmentTemplates,HasInitializedEquipmentTemplates,UserCode_CmdSelectEquipmentTemplate__Int32 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
@@ -966,9 +942,7 @@
 
   <section id="durability-and-repair" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="service">
-        Equipment Durability and Repair
-      </SectionHeading>
+      <MechanicsHeading section="durability-and-repair" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Broken equipment loses its bonuses until repaired.
       </p>
@@ -1067,7 +1041,7 @@
 
   <section id="armor-sets" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="defense">Armor Sets</SectionHeading>
+      <MechanicsHeading section="armor-sets" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Only working pieces of the same set count.
       </p>
@@ -1124,9 +1098,7 @@
 
   <section id="consumables" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <SectionHeading topic="alchemy">
-        Consumables and Item Types
-      </SectionHeading>
+      <MechanicsHeading section="consumables" />
       <p class="max-w-prose text-sm text-muted-foreground">
         Use potions and food for buffs, or scrolls to activate skills without
         learning them.
@@ -1241,4 +1213,4 @@
     </div>
     {@render returnToContents()}
   </section>
-</div>
+</MechanicsPage>

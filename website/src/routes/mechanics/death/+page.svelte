@@ -1,29 +1,17 @@
 <script lang="ts">
+  import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import { deathRecovery } from "#lib/calculation/death.ts";
 </script>
 
-<Seo
-  title="Death and Remains - Ancient Kingdoms"
+<MechanicsPage
+  href="/mechanics/death"
   description="Death penalties, respawning, remains, resurrection, and permanent Hardcore death."
-  path="/mechanics/death"
-/>
-
-<div class="container mx-auto max-w-4xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-  <Breadcrumb
-    items={[
-      { label: "Home", href: "/" },
-      { label: "Mechanics", href: "/mechanics" },
-      { label: "Death and Remains" },
-    ]}
-  />
-  <h1 class="text-3xl font-bold">Death and Remains</h1>
-
+  width="narrow"
+>
   <Card.Root id="death" class="bg-muted/30">
     <Card.Header>
       <!-- Source: server-scripts/Player.cs:OnDeath,UserCode_CmdGetExpFromRemains,UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity; server-scripts/PlayerDead.cs:Start — death costs XP and durability, remains and Resurrection return XP, and remains use the player's name followed by "'s corpse". -->
@@ -227,4 +215,4 @@
       </p>
     </Card.Content>
   </Card.Root>
-</div>
+</MechanicsPage>

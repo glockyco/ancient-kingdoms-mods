@@ -1,11 +1,10 @@
 <script lang="ts">
+  import MechanicsHeader from "#lib/components/mechanics/MechanicsHeader.svelte";
   import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MercenaryNav from "#lib/components/MercenaryNav.svelte";
   import NumberField from "#lib/components/NumberField.svelte";
   import RangeSlider from "#lib/components/RangeSlider.svelte";
-  import Seo from "#lib/components/Seo.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
     mercenaryStats,
@@ -332,24 +331,11 @@
   }
 </script>
 
-<Seo
-  title="Mercenary Stats - Ancient Kingdoms"
-  description="Compare possible maximum Hit Points, maximum Mana, Attack Power, and Spell Power for every mercenary race and class, by your level and total veteran points, plus hiring odds and expected costs."
-  path="/mechanics/mercenary-stats"
-/>
-
 <div class="wrap">
-  <div class="topbar">
-    <Breadcrumb
-      items={[
-        { label: "Home", href: "/" },
-        { label: "Mechanics", href: "/mechanics" },
-        { label: "Mercenary Stats" },
-      ]}
-    />
-  </div>
-
-  <h1>Mercenary Stats</h1>
+  <MechanicsHeader
+    href="/mechanics/mercenary-stats"
+    description="Compare possible maximum Hit Points, maximum Mana, Attack Power, and Spell Power for every mercenary race and class, by your level and total veteran points, plus hiring odds and expected costs."
+  />
 
   <div class="my-4">
     <MercenaryNav mercenaries={data.links} current="stat-ranges" />
@@ -764,17 +750,6 @@
     max-width: 1120px;
     margin: 0 auto;
     padding: 1.5rem 1.5rem 5rem;
-  }
-  .topbar {
-    display: block;
-    margin-bottom: 0;
-  }
-  h1 {
-    font-size: 1.875rem;
-    line-height: 1.2;
-    margin: 0 0 0.5rem;
-    font-weight: 700;
-    text-wrap: balance;
   }
 
   .controls {
@@ -1238,9 +1213,6 @@
   @media (max-width: 640px) {
     .wrap {
       padding: 1rem 1rem 4rem;
-    }
-    .topbar {
-      align-items: flex-start;
     }
     .stats3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));

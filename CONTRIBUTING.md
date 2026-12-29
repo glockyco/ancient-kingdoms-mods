@@ -106,7 +106,7 @@ Page types may look different. Before you change one, name the problem a player 
 - Give every section a heading with the icon of its topic, so that a reader can scan for it. Indent the parts of a section with `grouped`.
 - Show a symbol by its topic from `src/lib/icons/topics.ts` with `TopicIcon`, also on the map and in menus. Each symbol stands for one thing in one color and suits the game's medieval setting. Add a topic there when none fits, and give entries that stand next to each other in an overview different topics.
 - Order sections the way a player needs them. On a monster page, how to win the fight comes before what it drops.
-- Keep pages short, and page long tables instead of showing every row. A mechanics page stays one page however long it is, because readers search it with Ctrl+F. Give it a contents list instead.
+- Keep pages short, and page long tables instead of showing every row. A mechanics page stays one page however long it is, because readers search it with Ctrl+F. Give it a contents list in `src/lib/data/mechanics-sections.ts` instead, which also supplies the headings of its sections.
 - Name every icon in visible text, because a phone has no tooltips.
 - Leave out text that reads the same on every page, and link to the mechanics page that explains it.
 - Look at the finished page on a desktop and a phone, in the dark and the light theme.
