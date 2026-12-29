@@ -164,6 +164,10 @@ class Snapshot:
             self._basename_index = index
         return self._basename_index
 
+    def has(self, cited: str) -> bool:
+        """Whether the game has a script of this name."""
+        return Path(cited).name in self._build_basename_index()
+
     def resolve(self, cited: str) -> str:
         """Resolve a cited path, preferring a literal snapshot-relative path."""
         candidate = self.root / cited

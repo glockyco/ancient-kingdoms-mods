@@ -58,6 +58,55 @@ class ReportTests(unittest.TestCase):
         self.assertIn("website/src/lib/second.ts:2", output)
 
 
+class ModSourceTests(unittest.TestCase):
+    def check(self, comment: str, path: str = "mods/Example/Feature.cs") -> str:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "server-scripts").mkdir()
+            (root / "server-scripts" / "Player.cs").write_text(
+                "public class Player\n{\n\tpublic int level = 60;\n}\n",
+                encoding="utf-8",
+            )
+            source = root / path
+            source.parent.mkdir(parents=True)
+            source.write_text(f"int x;\n// {comment}\n", encoding="utf-8")
+            Lockfile(
+                targets={"Player.cs:level": digest(["\tpublic int level = 60;"])}
+            ).save(root / "citations.lock.json")
+            output = StringIO()
+            with (
+                patch.object(
+                    citations_cmd, "iter_citation_files", return_value=[Path(path)]
+                ),
+                patch.object(citations_cmd, "console", Console(file=output, width=200)),
+            ):
+                code = _check(root)
+        self.assertEqual(
+            code, 0 if "All citations verified" in output.getvalue() else 1
+        )
+        return output.getvalue()
+
+    def test_a_mod_source_that_the_check_cannot_read_fails(self):
+        for comment, status in (
+            ("Source: Player.cs:level sets the cap.", "no-prefix"),
+            ("Source: website/src/lib/caps.ts:level.", "website"),
+            ("Source: server-scripts/Player.cs:level, website/src/a.ts", "website"),
+        ):
+            with self.subTest(comment=comment):
+                output = self.check(comment)
+                self.assertIn(status, output)
+                self.assertIn("mods/Example/Feature.cs:2", output)
+
+    def test_other_sources_pass(self):
+        for comment, path in (
+            ("Source: server-scripts/Player.cs:level", "mods/Example/Feature.cs"),
+            ("Source: Tuning.cs holds the default.", "mods/Example/Feature.cs"),
+            ("Source: website/data/compendium.db", "website/src/lib/example.ts"),
+        ):
+            with self.subTest(comment=comment):
+                self.assertIn("All citations verified", self.check(comment, path))
+
+
 class ReviewTests(unittest.TestCase):
     CITING_FILES = ("website/src/lib/first.ts", "website/src/lib/second.ts")
 

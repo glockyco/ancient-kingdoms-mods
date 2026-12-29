@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from difflib import unified_diff
@@ -32,6 +33,10 @@ console = Console()
 SNAPSHOT_DIR = "server-scripts"
 # One entry per decompiled assembly, named `steam-<build id>-<digest>`.
 STORE_DIR = ".decompiled"
+MODS_DIR = "mods"
+
+_SOURCE_TEXT_RE = re.compile(r"\b[Ss]ources?:\s*(\S.*)")
+_SCRIPT_RE = re.compile(r"(?:\w[\w.]*/)*\w+\.cs\b")
 
 
 @dataclass
@@ -125,6 +130,32 @@ def _classify(snapshot: Snapshot, target: Target) -> None:
     target.sha256 = digest(code)
 
 
+def _unchecked_mod_sources(repo_root: Path, snapshot: Snapshot) -> list[Target]:
+    """Return the `Source:` comments in mods/ that name code the check never reads."""
+    targets: list[Target] = []
+    for path in iter_citation_files(repo_root):
+        if path.parts[0] != MODS_DIR or path.suffix != ".cs":
+            continue
+        text = (repo_root / path).read_text(encoding="utf-8")
+        for number, line in enumerate(text.splitlines(), start=1):
+            match = _SOURCE_TEXT_RE.search(line)
+            if match is None:
+                continue
+            source = match.group(1)
+            script = _SCRIPT_RE.match(source)
+            if "website/" in source:
+                status = "website"
+                detail = "cite the game code that the website file is based on"
+            elif script and snapshot.has(script.group()):
+                status = "no-prefix"
+                detail = f"write {SNAPSHOT_DIR}/{script.group()}, so it is checked"
+            else:
+                continue
+            reference = Reference(source, None, path.as_posix(), number)
+            targets.append(Target(source, source, None, [reference], status, detail))
+    return targets
+
+
 def _compare(target: Target, recorded: str | None) -> None:
     """Compare a member's code with the hash that the lockfile records."""
     if target.status != "ok" or target.sha256 == recorded:
@@ -156,13 +187,14 @@ def _print_targets(targets: list[Target]) -> None:
     for target in targets:
         console.print(
             f"  [red]{target.status:<12}[/red] {escape(target.key)}"
-            f"  [dim]{escape(target.detail)}[/dim]"
+            f"  [dim]{escape(target.detail)}[/dim]",
+            soft_wrap=True,
         )
         for place in dict.fromkeys(
             f"{reference.source_path}:{reference.line}"
             for reference in target.references
         ):
-            console.print(f"      [dim]{escape(place)}[/dim]")
+            console.print(f"      [dim]{escape(place)}[/dim]", soft_wrap=True)
 
 
 def _tool_mismatch(snapshot: Snapshot, lock: Lockfile) -> str | None:
@@ -220,6 +252,7 @@ def _check(repo_root: Path) -> int:
 
     for target in targets:
         _compare(target, lock.targets.get(target.key))
+    targets += _unchecked_mod_sources(repo_root, snapshot)
 
     _print_summary(targets, "Citation Provenance")
 
