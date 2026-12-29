@@ -23,6 +23,7 @@ export const TIPS_READ_FOR = "0.10.9.5";
 const HELP = "1328122588005662801";
 const TAVERN = "901387548516044801";
 const WARRIOR = "1326606973256335493";
+const FEEDBACK = "1295091566356205609";
 
 const discord = (
   date: string,
@@ -316,6 +317,87 @@ export const BOSS_TIPS: Readonly<Record<string, readonly BossTip[]>> = {
       sources: [
         discord("2026-05-21", TAVERN, "1506964236033593497"),
         discord("2026-07-11", TAVERN, "1525583297399226439"),
+      ],
+    },
+  ],
+  king_thrym: [
+    {
+      skillId: null,
+      text: "Pull the Snow Giant Mages away from him first. Order your mercenaries to hold position in an upper corner, then attack the nearest mage and lead it there. Thrym turns back unless your mercenaries target him.",
+      sources: [
+        discord("2026-06-11", TAVERN, "1514637153727021218"),
+        discord("2026-06-26", TAVERN, "1520098782451339307"),
+        discord("2026-08-08", TAVERN, "1535736834586447965"),
+      ],
+    },
+    {
+      skillId: "frostcleave_surge",
+      text: "It reaches 6 yd. Ranged classes can stay just outside that, and melee fighters can walk out when the cast starts.",
+      sources: [
+        discord("2026-06-05", TAVERN, "1512281839706832896"),
+        discord("2026-06-12", TAVERN, "1514820339144593610"),
+        discord("2026-06-12", TAVERN, "1515089723721388132"),
+      ],
+    },
+    {
+      skillId: "ice_lance",
+      text: "It can hit anyone within 12 yd right after Frostcleave Surge. Heal up between the two, and add Cold Resist if the pair kills you.",
+      sources: [
+        discord("2026-02-15", TAVERN, "1472620438692827378"),
+        discord("2026-06-12", TAVERN, "1514819629854359612"),
+        discord("2026-06-12", TAVERN, "1515107248714682580"),
+      ],
+    },
+    {
+      skillId: "frostcrowns_wrath",
+      text: "Save a stun for this buff. Use it when your tank gets low, so your healers can catch up.",
+      sources: [
+        discord("2026-06-16", TAVERN, "1516529004830523556"),
+        discord("2026-06-16", TAVERN, "1516526586113953824"),
+      ],
+    },
+  ],
+  valaark: [
+    {
+      skillId: null,
+      text: "Go with other players and at least two healers. A Cleric and a Druid have beaten him as a pair, and another group brought three healers.",
+      sources: [
+        discord("2026-06-20", TAVERN, "1517862130832113694"),
+        discord("2026-09-29", TAVERN, "1554586249443025017"),
+        discord("2026-10-01", TAVERN, "1555135914991419485"),
+      ],
+    },
+    {
+      skillId: null,
+      text: "Plan to switch damage types. Each [Dragonbait Stew](/items/dragonbait_stew) lowers two random resistances to 200, so attack with the types that match them.",
+      sources: [
+        discord("2026-07-19", TAVERN, "1528423173715132566"),
+        discord("2026-07-19", TAVERN, "1528423410311495840"),
+      ],
+    },
+    {
+      skillId: null,
+      text: "In a long fight, the Drakelings you cleared come back after 22.5 minutes. Keep someone free to deal with them, because they can cost you your tank.",
+      sources: [
+        discord("2026-09-11", TAVERN, "1547984943064424521"),
+        discord("2026-09-29", TAVERN, "1554593566507008103"),
+      ],
+    },
+    {
+      skillId: "prismatic_annihilation",
+      text: "Raise everyone's Magic Resist and Health, not only the tank's, because it reaches 24 yd. A [Corrupted Charm](/items/corrupted_charm) helps everyone but the tank, who needs the Armor Class it costs.",
+      sources: [
+        discord("2026-06-12", TAVERN, "1514938629406064763"),
+        discord("2026-06-12", TAVERN, "1514938654055731430"),
+        discord("2026-06-12", TAVERN, "1515052214803103795"),
+      ],
+    },
+    {
+      skillId: "chains_of_valaark",
+      text: "Bring a Wizard to cleanse it from your tank. If part of it stays, a critical hit from Sundering Maw can kill even a well-geared Warrior.",
+      sources: [
+        discord("2026-11-28", FEEDBACK, "1576278628109656227"),
+        discord("2026-11-28", TAVERN, "1576313109310869727"),
       ],
     },
   ],
