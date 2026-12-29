@@ -251,7 +251,7 @@
         points. A total of 15&#8239;000 reads Friendly 14&#8239;000 /
         20&#8239;000.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1750; PlayerQuests.cs:144-156; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
+      <!-- Source: server-scripts/Npc.cs:1756; PlayerQuests.cs:144-156; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
       <p>
         Quests may require reputation with a faction other than their quest
         giver's. See <a href="#unlocks" class="reference-link">
@@ -338,7 +338,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Npc.cs:1599-1631 and 1646-1678 — party and solo faction changes on an NPC death. -->
+      <!-- Source: server-scripts/Npc.cs:1605-1637 and 1652-1684 — party and solo faction changes on an NPC death. -->
       <!-- Source: server-scripts/Npc.cs:OnDeath; website/data/compendium.db npcs.is_notable — Notable NPC kill changes use each NPC's faction lists. -->
       <ul class="list-disc space-y-2 pl-5">
         {#each data.notableNpcs as npc (npc.id)}
@@ -463,12 +463,12 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PetFriendly.cs:700-714 — clicking within 3 units pets the animal and grants faction at most every 30 seconds. server-scripts/PetFriendly.cs:CanPetNearby — the default attack key also pets a nearby animal when nothing more important is in reach. -->
+      <!-- Source: server-scripts/PetFriendly.cs:OnClick,UpdateApproach,PetAnimal — a click walks to the animal, pets it within 3 units and grants faction at most every 30 seconds. server-scripts/PetFriendly.cs:CanPetNearby — the default attack key also pets a nearby animal when nothing more important is in reach. -->
       <!-- Source: server-scripts/Player.cs:ApplyVirtueFactionGain — petting adds its value through the Honesty blessing like every other gain. -->
       <p>
-        Click an animal within 3 yd to pet it, or press Space beside it while
-        you have no target. The same animal can grant reputation only once every
-        30 seconds. {@render honesty()}
+        Click an animal to walk up to it and pet it, or press Space beside it
+        while you have no target. The same animal can grant reputation only once
+        every 30 seconds. {@render honesty()}
       </p>
     </Card.Content>
   </Card.Root>
@@ -510,7 +510,7 @@
           the quest up.
         </li>
         <li>
-          <!-- Source: server-scripts/Npc.cs:1750-1752 — faction values below -500 select the lowFactionMessages branch instead of services. -->
+          <!-- Source: server-scripts/Npc.cs:1756-1758 — faction values below -500 select the lowFactionMessages branch instead of services. -->
           <strong class="text-foreground">Below −500</strong> reputation, NPCs of
           that faction refuse to talk to you, so you cannot shop, take quests, or
           use their services.
@@ -538,7 +538,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:15928-15932, Monster.cs:3500-3512, Npc.cs:1653-1663, PlayerQuests.cs:546-549, GatherItem.cs:426-434 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:16169-16173, Monster.cs:3507-3519, Npc.cs:1659-1669, PlayerQuests.cs:546-549, GatherItem.cs:441-449 — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.

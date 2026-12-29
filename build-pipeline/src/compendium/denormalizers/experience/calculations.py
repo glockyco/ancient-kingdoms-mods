@@ -6,7 +6,7 @@ based on game formulas from server-scripts.
 Source references:
 - Source: server-scripts/Monster.cs:CalculateRewardExp — CalculateRewardExp (monster EXP)
 - Source: server-scripts/ZoneTrigger.cs:NewZoneDiscovered — zone discovery EXP
-- Source: server-scripts/GatherItem.cs:663-672 — gathering EXP by tier
+- Source: server-scripts/GatherItem.cs:678-687 — gathering EXP by tier
 """
 
 import sqlite3
@@ -100,7 +100,7 @@ def get_discovery_exp(area_name: str, is_dungeon: bool) -> int:
 def get_gathering_exp(level: int) -> int:
     """Get EXP reward for gathering a resource.
 
-    Source: server-scripts/GatherItem.cs:663-672 — gathering EXP by tier.
+    Source: server-scripts/GatherItem.cs:678-687 — gathering EXP by tier.
 
     Args:
         level: Resource level (0-4)
@@ -177,7 +177,7 @@ def run(conn: sqlite3.Connection) -> None:
 
 def run_gathering(conn: sqlite3.Connection) -> None:
     """Derive definition XP from canonical primary outputs before withholding."""
-    # Source: server-scripts/GatherItem.cs:663-678,851-863 — a quest-only primary reward gives no gathering XP. Fishing XP has no such gate.
+    # Source: server-scripts/GatherItem.cs:678-693,866-878 — a quest-only primary reward gives no gathering XP. Fishing XP has no such gate.
     resources = {
         row[0]: row[1:]
         for row in conn.execute("""

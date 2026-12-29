@@ -28,7 +28,7 @@
     0.01 yd, losing the target, stun or fear interrupts the channel. An
     interruption starts the full cooldown, even if a pulse killed the target.
   </p>
-  <!-- Source: server-scripts/PlayerSkills.cs:CancelCast,992-1035,1196-1200,3033-3040 — a valid replacement skill cancels the channel with full cooldown and then starts or applies. -->
+  <!-- Source: server-scripts/PlayerSkills.cs:CancelCast,1041-1084,1592-1596,3557-3564 — a valid replacement skill cancels the channel with full cooldown and then starts or applies. -->
   <p class="text-muted-foreground">
     Casting another skill also interrupts the channel and starts its full
     cooldown.

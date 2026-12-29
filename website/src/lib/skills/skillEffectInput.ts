@@ -339,8 +339,7 @@ function areaHealCaster(
     ),
   );
   if (kinds.has("player") || kinds.has("any_player")) return "player";
-  if (kinds.has("mercenary") || kinds.has("companion") || kinds.has("familiar"))
-    return "pet";
+  if (kinds.has("mercenary")) return "mercenary";
   if (!kinds.has("monster")) return undefined;
   // Source: server-scripts/AreaHealSkill.cs:Apply — an NPC's area heal reaches NPCs of its own class, which the summary does not name.
   if (casters.npcCount > 0) {
@@ -686,7 +685,7 @@ export function skillEffectInput(
     paladin_devotion_bonus: skill.paladin_devotion_bonus,
   };
 
-  // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:12; Npc.cs:852-855 — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.
+  // Source: server-scripts/MonsterSkills.cs:OnStartServer; Skill.cs:12; Npc.cs:853-856 — monsters and NPCs cast at rank 1 when learnDefault, otherwise rank 0.
   // A potion buff's rank is its buff level, which Elixir Endurance raises, so its duration keeps its rank formula.
   const resolvedLevel =
     runtimeLevel ??

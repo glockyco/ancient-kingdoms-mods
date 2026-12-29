@@ -135,7 +135,7 @@ export function fishingMasteryGainRange(successChance: number): {
   };
 }
 
-// Source: server-scripts/GatherItem.cs:851-858 — fishing XP by levelItem.
+// Source: server-scripts/GatherItem.cs:866-873 — fishing XP by levelItem.
 export function fishingExperienceForTier(spotTier: number): number {
   switch (spotTier) {
     case 1:
@@ -192,7 +192,7 @@ function averageSelectedFishChance({
   return totalCappedP / spotDrops.length;
 }
 
-// Source: server-scripts/GatherItem.cs:764-775,777-794,796-812,814-831 — fallback split after a failed primary
+// Source: server-scripts/GatherItem.cs:779-790,792-809,811-827,829-846 — fallback split after a failed primary
 // configured-fish roll, by spot level (levelItem). Of the (1 − A) failed mass, each tier
 // awards trash / a random lower-quality fish / nothing (escape). Rates per tier sum to 1;
 // tiers beyond 3 have no in-game fallback.
@@ -221,7 +221,7 @@ export function fishTrashChancePerHook(params: FishOutcomeParams): number {
   return failedPrimaryFallbackRates(params.spotTier).trash * failedMass;
 }
 
-// Source: server-scripts/GatherItem.cs:777-794,796-812,814-831 — higher-tier spots also award a random
+// Source: server-scripts/GatherItem.cs:792-809,811-827,829-846 — higher-tier spots also award a random
 // lower-quality fish (uniform from the tier's quality pool) when the primary roll fails.
 export function fishLowerTierFishChancePerHook(
   params: FishOutcomeParams,

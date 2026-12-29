@@ -96,7 +96,7 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
   "combat.macros": {
     href: "/mechanics/character#macros",
     reviewedBodySha256:
-      "d9f88773af26e04c1046b9cb0b1ca3319965d7f4ebe8736b001eb6127f0e6109",
+      "0500371e0a9fcb60491aff1f2ea86fe2b782a5a6a95273de8992554978dadb87",
   },
   "combat.resources": {
     href: "/mechanics/character#resources",
@@ -222,6 +222,11 @@ export const guideCoverage: Readonly<Record<string, GuideCoverage>> = {
     href: "/mechanics/character#macros",
     reviewedBodySha256:
       "ba5d8c84853956bef49e17042e9b9d02c9c06f9e05344047a10ff1cf1d1ac235",
+  },
+  "macros.named-targets": {
+    href: "/mechanics/character#macros",
+    reviewedBodySha256:
+      "504bab4d02c691e5fc3065b590976bd985c4d62f5cb119d121b9913fab295366",
   },
   "professions.alchemy": {
     href: "/professions/alchemy#how-it-works",

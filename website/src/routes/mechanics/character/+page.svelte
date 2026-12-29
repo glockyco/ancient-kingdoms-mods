@@ -263,12 +263,12 @@
         </span>
       </p>
       <!-- Source: server-scripts/PlayerEquipment.cs:286-317,355-381 — equipment and augments apply attribute bonuses. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:2557-2579 — passive skills apply attribute bonuses. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:2959-2981 — passive skills apply attribute bonuses. -->
       <!-- Source: server-scripts/Skills.cs:1620-1652 — active buffs can change attribute values. -->
       <p>
         Equipment, augments, passive skills, and buffs can also change your
         attributes.
-        <!-- Source: server-scripts/Player.cs:7017-7052 — reading attribute books permanently raises their listed attributes. -->
+        <!-- Source: server-scripts/Player.cs:7139-7174 — reading attribute books permanently raises their listed attributes. -->
         Reading certain
         <a href="/professions/lore_keeping" class="reference-link"> books </a>
         permanently raises attributes.
@@ -332,7 +332,7 @@
           <tbody>
             <!-- Source: server-scripts/Mana.cs:28-54 — max mana and mana recovery have distinct calculations. -->
             <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:25-33,100-103 — Intelligence adds pool but neither attribute adds recovery. -->
-            <!-- Source: server-scripts/Player.cs:1901-1913 — Cleric, Druid, Ranger, Wizard, Necromancer and Paladin use Mana. -->
+            <!-- Source: server-scripts/Player.cs:1914-1926 — Cleric, Druid, Ranger, Wizard, Necromancer and Paladin use Mana. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Mana</th>
               <td class="p-2">
@@ -367,7 +367,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/PlayerSkills.cs:38-46,84,200-201 and server-scripts/ScriptableSkill.cs:127-149 — Bard uses limited active songs that require an instrument. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:38-46,109,233-234 and server-scripts/ScriptableSkill.cs:127-149 — Bard uses limited active songs that require an instrument. -->
             <tr>
               <th class="p-2 font-medium text-foreground">Songs</th>
               <td class="p-2">Bard</td>
@@ -435,14 +435,14 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Learning Skills</h3>
         <!-- Source: server-scripts/ScriptableSkill.cs:53-70 — requirements include spent points, up to two ranked predecessors, level, and tier. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2708-2768 — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:3110-3170 — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
         <p>
           Skill ranks may require a level, enough points, earlier spending in
           the same skill tree, and up to two prerequisite skills. Armor-set
           bonuses do not count toward prerequisite ranks.
         </p>
-        <!-- Source: server-scripts/PlayerSkills.cs:2521-2530 — prerequisite checks exclude armor-set bonus levels. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2736-2768 — new choices are limited by tier, but existing choices can be upgraded. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2923-2932 — prerequisite checks exclude armor-set bonus levels. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:3138-3170 — new choices are limited by tier, but existing choices can be upgraded. -->
         <p>
           <span class="block">
             You can choose up to two different skills in tiers 1 and 3.
@@ -456,7 +456,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Veteran Skills</h3>
         <!-- Source: server-scripts/Experience.cs:38-38,45-53,395-437 — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:96-105,2722-2733,3257-3279,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:121-130,3124-3135,3781-3803,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
         <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill; website/data/compendium.db skills.tier — all veteran skills have tier 0, which allows every choice. -->
         <p>
           <span class="block">
@@ -489,7 +489,7 @@
           <span class="block">You must wait 10 minutes between switches.</span>
         </p>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetCurrentSpec__Int32__List_00601__List_00601 — switching loads the chosen class-skill ranks and its skillbar, removes the pet, and leaves veteran ranks untouched. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2546-2598 — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2948-3000 — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
         <p>
           Each specialization has its own class skills and skillbar, but both
           share veteran skills. Switching removes your pet and stops Bard songs.
@@ -509,7 +509,7 @@
             Veteran Level
           </a> beside your level in the character window, marked VT.
         </p>
-        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:17750-17753 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
+        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:18007-18010 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
         <p>
           On some saved characters, the first specialization switch resets
           assigned attributes for free.
@@ -540,8 +540,8 @@
           resets your assigned attribute points for the same price, but not while
           a debuff is on you.
         </p>
-        <!-- Source: server-scripts/Player.cs:13472-13478,13504-13538 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2546-2648 — each reset returns points only for its own skill pool. -->
+        <!-- Source: server-scripts/Player.cs:13709-13715,13741-13775 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2948-3050 — each reset returns points only for its own skill pool. -->
         <p>
           <span class="block">
             Resetting class skills refunds class skill points but leaves veteran
@@ -608,7 +608,8 @@
         <p>
           The editor suggests commands, learned active skills, carried usable
           items, companion orders, and your mercenaries' names as you type. Pick
-          one with the arrow keys and Enter or Tab, or click it.
+          one with the arrow keys and Enter or Tab, or click it. A double quote
+          after a skill name or <code>/follow</code> lists nearby allies.
         </p>
       </div>
 
@@ -633,6 +634,15 @@
               <tr class="border-b">
                 <td class="p-2"><code>/cast skill name</code></td>
                 <td class="p-2">Use a learned active skill.</td>
+              </tr>
+              <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParseTarget; server-scripts/PlayerSkills.cs:SupportsNamedAlly,AllyCastError,ApproachNamedAlly; server-scripts/Player.cs:MacroAllies — heals and buffs that can target others reach yourself, a player or a mercenary by name, walk into range for up to 30 seconds, and leave the selected target unchanged. -->
+              <tr class="border-b">
+                <td class="p-2"><code>/cast skill name "Name"</code></td>
+                <td class="p-2">
+                  Use a heal or buff on the player or party mercenary with that
+                  name and keep your own target. You walk into range if needed.
+                  Moving yourself cancels it.
+                </td>
               </tr>
               <!-- Source: server-scripts/UISkillbar.cs:ExecuteMacroCommand,FindMacroItem; server-scripts/PlayerInventory.cs:EnumeratePreferredSlotsOrdered — item lookup searches inventory slots, including backpack storage, and requires a usable item. -->
               <tr class="border-b">
@@ -687,11 +697,14 @@
                 </td>
                 <td class="p-2">Whisper to a player.</td>
               </tr>
-              <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParse; server-scripts/Player.cs:TryFollowSelectedPlayer — follow takes no argument and requires another living player in the same zone. -->
+              <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParse; server-scripts/Player.cs:TryFollowSelectedPlayer,TryFollowAlly,MacroAllies — follow without a name uses the selected living player in the same zone; a quoted name selects a player or mercenary. -->
               <tr class="border-b">
-                <td class="p-2"><code>/follow</code></td>
                 <td class="p-2">
-                  Follow your selected living player in the same zone.
+                  <code>/follow</code> or <code>/follow "Name"</code>
+                </td>
+                <td class="p-2">
+                  Follow your selected living player in the same zone, or the
+                  player or party mercenary with that name.
                 </td>
               </tr>
               <!-- Source: server-scripts/SkillbarMacroCommand.cs:TryParse — pause accepts integer tenths from 1 through 600. -->
@@ -738,16 +751,19 @@
           for casts or cooldowns, or retry failed actions. Add pauses for your
           cast times. Skills have the same target, range, resource, equipment,
           and cooldown requirements as when you use them directly. They can
-          queue behind your current cast or move you into range.
+          queue behind your current cast or move you into range. Only a cast on
+          a named ally makes the macro wait until that cast starts.
         </p>
-        <!-- Source: server-scripts/UISkillbar.cs:ExecuteMacroCommand,ExecuteCompanionMacro; server-scripts/SkillbarMacroSequence.cs:Tick — unknown, unlearned or passive skills, missing usable items and companion orders that no companion receives stop the sequence, but cooldown warnings and unsuccessful ordinary actions do not. -->
+        <!-- Source: server-scripts/UISkillbar.cs:ExecuteMacroCommand,ExecuteCompanionMacro; server-scripts/SkillbarMacroSequence.cs:Tick — unknown, unlearned or passive skills, missing usable items, companion orders that no companion receives, unmatched or ambiguous ally names and named casts that never start stop the sequence, but cooldown warnings and unsuccessful ordinary actions do not. -->
         <p>
           An unknown, unlearned, or passive skill, or a missing usable item,
           stops the remaining commands. So does a companion order with no living
           active companion to take it, or an attack order without an attackable
-          target in reach. A cooldown warning does not stop the sequence. Failed
-          target, range, or resource checks and an invalid follow target do not
-          stop the remaining commands either.
+          target in reach, a name that no living ally or more than one ally in
+          your zone has, or a cast on a named ally that can't start. A cooldown
+          warning does not stop the sequence. Failed target, range, or resource
+          checks and an invalid follow target do not stop the remaining commands
+          either.
         </p>
       </div>
 

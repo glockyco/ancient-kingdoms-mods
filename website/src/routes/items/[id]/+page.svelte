@@ -2548,7 +2548,7 @@
     </PageSection>
   {/if}
   {#if data.item.id === "lockpicks"}
-    <!-- Source: server-scripts/GatherItem.cs:407-415,446-467 — Lockpicking skill -->
+    <!-- Source: server-scripts/GatherItem.cs:422-430,461-482 — Lockpicking skill -->
     <PageSection topic="skill" title="Lockpicking" boxed>
       <p class="text-sm text-muted-foreground">
         Rogues with the <a href="/skills/lockpicking" class={styles.link}>
@@ -2717,7 +2717,7 @@
         {/if}
         {#if isPet}
           <div class="space-y-2 text-muted-foreground">
-            <!-- Source: server-scripts/Player.cs:4797-4827 — using the item summons the pet, or dismisses the one it already summoned. -->
+            <!-- Source: server-scripts/Player.cs:4919-4949 — using the item summons the pet, or dismisses the one it already summoned. -->
             <p>
               Use the whistle to summon the pet. Using it again dismisses that
               pet. Three pets can follow you at once.
@@ -2729,8 +2729,8 @@
               apostrophes, and hyphens. Without a name the pet is called
               "&lt;your character&gt;'s pet".
             </p>
-            <!-- Source: server-scripts/PetFriendly.cs:401-408 — the follower teleports to its owner past 24 units. -->
-            <!-- Source: server-scripts/PetFriendly.cs:391-398,445-466 — a follower without its inventory whistle is removed. -->
+            <!-- Source: server-scripts/PetFriendly.cs:421-428 — the follower teleports to its owner past 24 units. -->
+            <!-- Source: server-scripts/PetFriendly.cs:411-418,465-486 — a follower without its inventory whistle is removed. -->
             <p>
               The pet follows you and catches up when it falls far behind. It
               leaves if its whistle is not in your inventory. It is cosmetic and
@@ -3177,7 +3177,7 @@
       <dl class={styles.factList}>
         <div class={styles.fact}>
           <dt class={styles.label}>Cost</dt>
-          <!-- Source: server-scripts/Utils.cs:priceResetVeteranSkills (priceResetVeteranSkills = 10000), Npc.cs:1851-1861 -->
+          <!-- Source: server-scripts/Utils.cs:priceResetVeteranSkills (priceResetVeteranSkills = 10000), Npc.cs:1857-1867 -->
           <dd>{formatNumber(10000)}g + Token of Redemption</dd>
         </div>
         <div class={styles.fact}>

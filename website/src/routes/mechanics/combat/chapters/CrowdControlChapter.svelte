@@ -172,7 +172,7 @@
     <!-- Source: server-scripts/Monster.cs:UpdateServer_IDLE; Pet.cs:UpdateServer_IDLE; Npc.cs:UpdateServer_IDLE — the at-most-−50 Sleep branch precedes the at-most-−10 Root branch. -->
     <!-- Source: server-scripts/Combat.cs:DealDamageAt (damage > 0 calls BreakMezz) -->
     <!-- Source: server-scripts/Skills.cs:249-258 — damage-over-time recovery ticks call BreakMezz except NecromancerReaperFormSkill. -->
-    <!-- Source: server-scripts/Monster.cs:1740-1754 (monster self-break: magic resist roll every 6s) -->
+    <!-- Source: server-scripts/Monster.cs:1742-1756 (monster self-break: magic resist roll every 6s) -->
     <p>
       A debuff that brings Movement Speed to −50 or lower puts the target to
       sleep instead of rooting it.

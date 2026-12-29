@@ -112,7 +112,7 @@
           a learned recipe and rolls for success.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:16279-16293,16362-16378 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
+      <!-- Source: server-scripts/Player.cs:16520-16534,16603-16619 — equipment receives its maximum durability; pack recipes add the final item in the pack's final quantity. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Crafted equipment starts at its maximum durability.</li>
         <li>
@@ -120,7 +120,7 @@
           instead of giving you a pack to open.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:15147-15160 and server-scripts/UIJournal.cs:120-127,389-422 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
+      <!-- Source: server-scripts/Player.cs:15384-15397 and server-scripts/UIJournal.cs:120-127,389-422 and server-scripts/UICraftingDetail.cs:40-89 — successful crafts are recorded, and discovered entries display their ingredients and count. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>Your Crafting journal records successful crafts.</li>
         <li>
@@ -128,7 +128,7 @@
           successful crafts.
         </li>
       </ul>
-      <!-- Source: server-scripts/Player.cs:15260-15266 — after each result, Craft All crafts again while the station panel stays open. -->
+      <!-- Source: server-scripts/Player.cs:15497-15503 — after each result, Craft All crafts again while the station panel stays open. -->
       <!-- Source: server-scripts/UICraftingStation.cs:543-593 and UICraftingStation.cs:UpdateMaterialsAfterCraft — each craft uses up the placed amounts; Craft All ends when a placed amount is below the recipe amount or the result does not fit in the inventory. -->
       <p>
         Craft All repeats while the station is open, until the amounts you put
@@ -147,7 +147,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UICraftingStation.cs:248-264,337-358,433-460 and server-scripts/Player.cs:16183-16244 — two station materials trigger attachment, equipment and augment must be in inventory, and the client and the server check defensive category compatibility. -->
+      <!-- Source: server-scripts/UICraftingStation.cs:248-264,337-358,433-460 and server-scripts/Player.cs:16424-16485 — two station materials trigger attachment, equipment and augment must be in inventory, and the client and the server check defensive category compatibility. -->
       <ul class="list-disc space-y-1 pl-5">
         <li>
           Put an augment and an equipment piece from your inventory into a

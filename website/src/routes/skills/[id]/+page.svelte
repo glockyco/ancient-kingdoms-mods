@@ -729,7 +729,7 @@
       {/if}
 
       {#if showCostTiming && (shortensCast || timingModels.has("player_auto") || hasteCooldownCasters)}
-        <!-- Source: server-scripts/Skills.cs:956-965,1177-1209; Player.cs:3957-3994 — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
+        <!-- Source: server-scripts/Skills.cs:956-965,1177-1209; Player.cs:3989-4026 — spell haste shortens casts, Haste shortens auto-attack waits and some cooldowns. -->
         <div class="space-y-1 text-sm text-muted-foreground">
           {#if shortensCast && skill.cast_time}
             <!-- Source: server-scripts/Pet.cs:TryStartAttackIfInRange; server-scripts/BardMercenarySkills.cs:StartSongCast; Combat.cs:spellHaste — mercenary casts use the mercenary's own spell haste, bounded to −50%–50%. -->
@@ -771,7 +771,7 @@
       {/if}
 
       {#if showRequirements && losesVeteranPoints}
-        <!-- Source: server-scripts/PlayerSkills.cs:2533-2543,2601-2645,3276-3279,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:2935-2945,3003-3047,3800-3803,ApplyPurchasedRank — upgrade pays the authored cost, progression and reset sum one point per learned rank. -->
         <div>
           <GameBugNote id="veteran-points">
             Each rank you learn lowers your Veteran Level by {formatNumber(
@@ -782,9 +782,7 @@
           </GameBugNote>
         </div>
       {/if}
-      {#if skill.id === "light_of_the_heavens"}
-        <GameBugNote id="cleric-healing" />
-      {:else if skill.id === "resurrection"}
+      {#if skill.id === "resurrection"}
         <GameBugNote id="resurrection" />
       {:else if skill.id === "slam"}
         <GameBugNote id="guide-timing" />

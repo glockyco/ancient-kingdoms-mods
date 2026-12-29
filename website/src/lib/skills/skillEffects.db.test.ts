@@ -85,8 +85,8 @@ describe("skill effect summaries", () => {
     expect(summary("bulwark_chant").match(/per CHA/g)).toHaveLength(1);
   });
 
-  test("keep a mercenary's area heal off players", () => {
-    expect(summary("light_of_the_heavens")).toContain("not players");
+  test("name the players a mercenary's area heal reaches", () => {
+    expect(summary("light_of_the_heavens")).toContain("heals you, your party");
   });
 
   test("tell a mercenary Paladin's aura from a player's", () => {

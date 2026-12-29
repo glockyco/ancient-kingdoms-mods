@@ -92,13 +92,13 @@
   <Card.Root id="shared-rewards" class="bg-muted/30">
     <Card.Header>
       <Card.Title level={2} topic="item">Shared Rewards</Card.Title>
-      <!-- Source: server-scripts/Monster.cs:3260-3272,3433-3461 — nearby party members receive loot access and experience on a credited kill. -->
+      <!-- Source: server-scripts/Monster.cs:3267-3279,3440-3468 — nearby party members receive loot access and experience on a credited kill. -->
       <Card.Description>
         Nearby party players can share loot and XP from a monster kill.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Monster.cs:3231-3247,3260-3272 — maximum threat determines credited player; pet and charmed-monster threat resolves to owner; party proximity grants loot access at death. -->
+      <!-- Source: server-scripts/Monster.cs:3238-3254,3267-3279 — maximum threat determines credited player; pet and charmed-monster threat resolves to owner; party proximity grants loot access at death. -->
       <!-- Source: server-scripts/PlayerParty.cs:76-90 — party proximity checks network observers and strictly less than 40 world units from the relevant player. -->
       <!-- Mirror.dll and Mirror.Components.dll in the server build of Steam build 25863605: NetworkServer.RebuildObserversCustom adds a player's own connection to its observers, so the credited player always shares. SpatialHashingInterestManagement (visRange 96 at runtime, 48-unit cells, 3×3 neighbourhood) makes every player closer than 40 yd an observer, rebuilt once per second, and ignores invisibility. -->
       <p>
@@ -112,7 +112,7 @@
           them get loot access. Living players receive a share of the kill XP.
         </span>
       </p>
-      <!-- Source: server-scripts/Monster.cs:3433-3461 — kill XP uses nearby players around the credited player, their highest level and living recipients; mercenaries are not separate recipients. -->
+      <!-- Source: server-scripts/Monster.cs:3440-3468 — kill XP uses nearby players around the credited player, their highest level and living recipients; mercenaries are not separate recipients. -->
       <p>
         See <MechanicsLink section="experience#kill-xp">
           Experience
@@ -131,7 +131,7 @@
         matching unfinished quest for each nearby party member. Nobody receives
         the drop in their inventory.
       </p>
-      <!-- Source: server-scripts/PlayerLooting.cs:203-220 and server-scripts/Monster.cs:4933-4972 — ordinary loot goes into the collector's inventory; qualifying shared drops enter group rolls. -->
+      <!-- Source: server-scripts/PlayerLooting.cs:203-220 and server-scripts/Monster.cs:UserCode_CmdLootMonster__NetworkConnectionToClient — ordinary loot goes into the collector's inventory; qualifying shared drops enter group rolls. -->
       <p>
         <span class="block">
           The collector receives items that do not require a roll.
@@ -156,12 +156,12 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/ItemsRollSystem.cs:39-79,188-197 and server-scripts/UIRollForItem.cs:62-69 — 120-second deadline, early resolution once all answer, unanswered choices treated as passes after expiry. -->
+      <!-- Source: server-scripts/ItemsRollSystem.cs:StartRoll,TryResolve — 120-second deadline from the first roll of the same corpse or chest, early resolution once every connected player answers, unanswered choices treated as passes after expiry. -->
       <p>
         You have 2 minutes to answer. The roll resolves when everyone answers or
         time runs out. No answer counts as Pass.
       </p>
-      <!-- Source: server-scripts/Player.cs:16467-16473 and server-scripts/ItemsRollSystem.cs:53-79,175-182 — Need rolls exceed Greed rolls; highest result wins, and all-pass awards nobody. -->
+      <!-- Source: server-scripts/Player.cs:16724-16730 and server-scripts/ItemsRollSystem.cs:TryResolve,Update — Need rolls exceed Greed rolls; highest result wins, and an item without a winner returns to its corpse or chest. -->
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
@@ -189,39 +189,36 @@
               <td class="py-2">
                 <span class="block">Pass cannot win the item.</span>
                 <span class="block">
-                  If everyone passes, nobody receives the item.
+                  If everyone passes, the item stays for pickup.
                 </span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <!-- Source: server-scripts/UIRollForItem.cs:71-104 — Need and Greed both check inventory capacity, without an equipment-class restriction on Need. -->
+      <!-- Source: server-scripts/UIRollForItem.cs:Decide; server-scripts/ItemsRollSystem.cs:AddPlayerRollValue — a choice has no equipment-class restriction and no inventory check. -->
       <p>
-        <span class="block">
-          Both Need and Greed require inventory space when selected.
-        </span>
-        <span class="block">
-          Need does not check whether your class can equip the item.
-        </span>
+        You can choose Need or Greed with a full inventory. Need does not check
+        whether your class can equip the item.
       </p>
-      <!-- Source: server-scripts/ItemsRollSystem.cs:95-173 — eligible equipment can equip directly; otherwise inventory add is tried, followed by an empty bank slot and then an empty house-chest slot; no space loses the item. -->
+      <!-- Source: server-scripts/ItemsRollSystem.cs:TryAward,TryStore — eligible equipment goes into an empty equipment slot, keys to the key list; otherwise inventory, then the unlocked bank tabs, then a house chest take the item, with a matching stack or an empty slot. A Hardcore character's untradable item never goes to a house chest. -->
       <p>
-        <span class="block">
-          If you win an item that needs inventory space but your inventory is
-          full when the roll ends, the game tries an <a
-            href="/mechanics/inventory#bank"
-            class="reference-link"
-          >
-            empty bank slot
-          </a>, then an
-          <a href="/mechanics/inventory#house-chests" class="reference-link">
-            empty house-chest slot
-          </a>.
-        </span>
-        <span class="block">
-          You lose the item if neither has an empty slot.
-        </span>
+        If your inventory is full when you win, the item goes to your <a
+          href="/mechanics/inventory#bank"
+          class="reference-link"
+        >
+          bank
+        </a>. If the bank is full too, it goes to a
+        <a href="/mechanics/inventory#house-chests" class="reference-link">
+          house chest
+        </a>.
+      </p>
+      <!-- Source: server-scripts/ItemsRollSystem.cs:ReturnForPickup,Detach,StoreInChest,HoldCorpse; server-scripts/ChestLoot.cs:InitializePassedLoot,AddPassedLoot,CanTakeLoot — an item without a winner or without room returns to the corpse or chest, which stays at least 60 seconds unless the monster respawns; what is left then moves to a wooden chest at that place for 61 seconds, open to everyone who could roll. -->
+      <p>
+        An item that nobody wins, or that the winner has no room for, returns to
+        the corpse or chest. Everyone who could roll can pick it up for at least
+        1 minute. If the monster respawns before that, the item moves to a
+        wooden chest in the same place.
       </p>
     </Card.Content>
   </Card.Root>
@@ -282,13 +279,13 @@
         Local, party, guild, and whisper messages longer than 120 characters are
         not sent.
       </p>
-      <!-- Source: server-scripts/PlayerChat.cs:39-42 and server-scripts/Player.cs:4501-4521,4584-4605 — /follow selects another living player in the same zone and only moves the follower within 1 unit; no party check or attack action. -->
+      <!-- Source: server-scripts/PlayerChat.cs:39-42 and server-scripts/Player.cs:TryFollowSelectedPlayer,TryFollowAlly,4706-4727 — /follow selects another living player in the same zone and only moves the follower within 1 unit; no party check or attack action. -->
       <p>
         Select a living player in your zone and enter <code>/follow</code>. You
         follow within 1 yd, without attacking. You do not need to be in their
         party.
       </p>
-      <!-- Source: server-scripts/Player.cs:4524-4547,4551-4583 — movement and skill input, either death, missing or hidden target, zone change, and a target move over 8 units cancel follow. -->
+      <!-- Source: server-scripts/Player.cs:CancelFollowFromMovementInput,CancelFollowFromSkillUse,UpdateFollowPlayer,IsAvailableAlly — movement and skill input, either death, missing or hidden target, zone change, and a target move over 8 units cancel follow. -->
       <p>
         Moving or using a skill cancels follow. It also ends if either player
         dies, the target disappears or changes zone, or they move more than 8 yd

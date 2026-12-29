@@ -39,7 +39,7 @@ export function isCookable(quality: number, cookingPercent: number): boolean {
 // Below the craftable threshold it is 0% — you cannot make it yet. Once
 // craftable, food results roll the chance, but non-food results (e.g.
 // Dragonbait Stew, item_type "general") always succeed.
-// Source: server-scripts/Player.cs:16326-16382 — only FoodItem results roll GetSuccessProbCooking. Other results go through the guaranteed-craft branch.
+// Source: server-scripts/Player.cs:16567-16623 — only FoodItem results roll GetSuccessProbCooking. Other results go through the guaranteed-craft branch.
 export function cookingSuccessPercent(
   quality: number,
   cookingPercent: number,
@@ -51,7 +51,7 @@ export function cookingSuccessPercent(
     : 100;
 }
 
-// Source: server-scripts/Player.cs:16338-16341 — a high enough Cooking skill turns
+// Source: server-scripts/Player.cs:16579-16582 — a high enough Cooking skill turns
 // low-tier recipes into "simple tasks" that grant no skill gain (strict >).
 export function isCookingEffortless(
   quality: number,
@@ -60,7 +60,7 @@ export function isCookingEffortless(
   return isEffortlessAtTier(mechanics.effortless, quality, cookingPercent);
 }
 
-// Source: server-scripts/Player.cs:16326-16353 — num3 = Random.Range(1, 4) / (successProbCooking * 3000).
+// Source: server-scripts/Player.cs:16567-16594 — num3 = Random.Range(1, 4) / (successProbCooking * 3000).
 // Only successful food crafts can grant skill, while below the cap and not
 // "effortless". Returns percentage-point bounds, or null when none applies.
 export function cookingSkillGainRange(
@@ -68,7 +68,7 @@ export function cookingSkillGainRange(
   cookingPercent: number,
   isFoodItem: boolean,
 ): { min: number; max: number } | null {
-  // Source: server-scripts/Player.cs:16337 — Cooking cannot increase at the cap.
+  // Source: server-scripts/Player.cs:16578 — Cooking cannot increase at the cap.
   if (cookingPercent >= mechanics.capPercent) return null;
   if (!isFoodItem) return null;
   if (!isCookable(quality, cookingPercent)) return null;

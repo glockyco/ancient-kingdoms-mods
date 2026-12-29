@@ -306,7 +306,7 @@
             <dt class="text-muted-foreground">Level</dt>
             <dd class="text-right">Your level, up to {companionCaps}</dd>
           </div>
-          <!-- Source: server-scripts/Pet.cs:4607-4620 — a dead combat pet or familiar is removed. -->
+          <!-- Source: server-scripts/Pet.cs:4629-4642 — a dead combat pet or familiar is removed. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">On Death</dt>
             <dd class="text-right">Summon it again</dd>
@@ -402,7 +402,7 @@
           </span>
         </div>
         <dl class="divide-y">
-          <!-- Source: server-scripts/Player.cs:4796-4828 — up to three followers, keyed by whistle item, outside the summon slot. -->
+          <!-- Source: server-scripts/Player.cs:4918-4950 — up to three followers, keyed by whistle item, outside the summon slot. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">Slot</dt>
             <dd class="text-right">Own pet slots</dd>
@@ -411,7 +411,7 @@
             <dt class="text-muted-foreground">Active</dt>
             <dd class="text-right">3, one per whistle type</dd>
           </div>
-          <!-- Source: server-scripts/PetFriendly.cs:9-25 — a friendly follower has no level or health. -->
+          <!-- Source: server-scripts/PetFriendly.cs:PetFriendly — a friendly follower has no level or health. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">Level</dt>
             <dd class="text-right">None</dd>
@@ -426,9 +426,9 @@
         >
           <!-- Source: server-scripts/FriendlyPetFollowerItem.cs:34-55,84-96 — reusing the whistle dismisses its active follower. -->
           <li>Use the whistle again to dismiss the pet.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:391-398,445-466 — a follower without its inventory whistle is removed. -->
+          <!-- Source: server-scripts/PetFriendly.cs:411-418,465-486 — a follower without its inventory whistle is removed. -->
           <li>The pet leaves if its whistle is not in your inventory.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:700-714; server-scripts/Player.cs:15927-15931 — petting grants 1–4 faction standing every 30 seconds per animal. -->
+          <!-- Source: server-scripts/PetFriendly.cs:720-741; server-scripts/Player.cs:16168-16172 — petting grants 1–4 faction standing every 30 seconds per animal. -->
           <li>
             <a href="/mechanics/reputation#pets" class="reference-link">
               Petting

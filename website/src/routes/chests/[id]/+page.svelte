@@ -371,7 +371,7 @@
     {@const supplies = data.supplies}
     <PageSection topic="item" title="Potions and Scrolls" id="supplies" boxed>
       <div class="space-y-4">
-        <!-- Source: server-scripts/GatherItem.cs:594-597; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
+        <!-- Source: server-scripts/GatherItem.cs:609-612; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
         <p>If you get loot, you may also find a potion or a scroll.</p>
         <ul class="list-disc space-y-1 pl-5">
           <li>

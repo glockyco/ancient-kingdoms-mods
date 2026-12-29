@@ -85,7 +85,7 @@ public static class ProgressionRows
         _ => throw new ArgumentOutOfRangeException(nameof(classId)),
     };
 
-    // Source: server-scripts/Player.cs:5949-5982 — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
+    // Source: server-scripts/Player.cs:6071-6104 — every attribute starts at 1, and each race adds 5 to two attributes or 10 to one.
     private static IReadOnlyList<RaceProgressionData> RaceStartingAttributes() =>
         new RaceProgressionData[]
         {

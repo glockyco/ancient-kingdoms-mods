@@ -191,7 +191,7 @@ describe("formatSkillEffect enrage passives", () => {
 describe("formatSkillEffect area heals", () => {
   it.each([
     ["player", "every player"],
-    ["pet", "not players"],
+    ["mercenary", "you, your party"],
     ["monster", "every monster"],
   ] as const)("names who a %s's area heal reaches", (caster, recipients) => {
     expect(
