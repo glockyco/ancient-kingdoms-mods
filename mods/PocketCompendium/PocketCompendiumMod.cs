@@ -27,7 +27,7 @@ using PocketCompendium.Features.Sharing;
 using PocketCompendium.Features.SkillbarBuffs;
 using PocketCompendium.Features.WorldMarkers;
 
-[assembly: MelonInfo(typeof(PocketCompendium.PocketCompendiumMod), "Pocket Compendium", "1.8.2", "WoW_Much")]
+[assembly: MelonInfo(typeof(PocketCompendium.PocketCompendiumMod), "Pocket Compendium", "1.8.3", "WoW_Much")]
 [assembly: MelonGame("ancientpixels", "ancientkingdoms")]
 [assembly: HarmonyDontPatchAll]
 
