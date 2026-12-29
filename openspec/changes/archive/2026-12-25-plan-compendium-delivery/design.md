@@ -74,7 +74,7 @@ Continue technical work in the table below alongside the relevant domain. Before
 | [Map registry](../2026-12-23-complete-map-registry-ownership/tasks.md) | Shipped in #178. Direct picks preserve the camera. Keep legacy zone links inert and selected-zone navigation active. Repeat the integrated journeys before release. |
 | [Altar and relation reads](../2026-12-23-share-altar-and-relation-reads/tasks.md) | Shipped in #178. Keep the two-engine fixtures and paired drop preview checks as subsequent domains migrate. |
 | [Professions](../2026-12-23-complete-profession-page-system/tasks.md) | Use the existing four-page gate before the remaining nine. Reuse 4 and 8. Keep exact yields and static inventories. |
-| [Storage audit](../../prune-unread-database-data/tasks.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
+| [Storage audit](../2026-12-29-prune-unread-database-data/proposal.md) | Measure after step 5. Include worker, prerender and planned model consumers. Release only with output and sitemap parity. No second database or payload. |
 | [Headers](../../add-security-headers/tasks.md) | Independent review can start now. Require candidate checks for workers, WASM, embeds and assets before enforcement. Any confirmed incident takes precedence. |
 | Structured data | Reuse canonical identity from 10 and verified facts from 7. Check rendered graph and visible facts together. |
 | [Artwork](../../complete-entity-artwork-pipeline/tasks.md) | Resume from completed evidence checks. Preserve verified art and confirm runtime availability before expanding coverage. |

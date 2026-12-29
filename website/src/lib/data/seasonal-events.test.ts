@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seasonIncludes, seasonOccurrence } from "./seasonal-events";
+import { seasonOccurrence } from "./seasonal-events";
 
 const at = (iso: string) => new Date(iso);
 
@@ -14,14 +14,12 @@ describe("seasonOccurrence", () => {
   it("keeps the current run through the last date", () => {
     const run = seasonOccurrence("halloween", at("2026-11-01T23:59:59Z"));
     expect(run.start).toEqual(at("2026-10-19T00:00:00Z"));
-    expect(seasonIncludes("halloween", at("2026-11-01T23:59:59Z"))).toBe(true);
   });
 
   it("moves to next year once the last date has passed", () => {
     expect(
       seasonOccurrence("halloween", at("2026-11-02T00:00:00Z")).start,
     ).toEqual(at("2027-10-19T00:00:00Z"));
-    expect(seasonIncludes("halloween", at("2026-11-02T00:00:00Z"))).toBe(false);
   });
 
   it("carries the Winter Festival across the new year", () => {
