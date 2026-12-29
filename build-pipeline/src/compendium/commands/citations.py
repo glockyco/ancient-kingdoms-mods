@@ -218,8 +218,34 @@ def _shift(locator: str, start: int) -> str:
     return f"{start}-{start + (int(last) - int(first))}"
 
 
+def _find_moved(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> bool:
+    """Mark a line citation as moved if its recorded code now has one other place."""
+    if (
+        entry is None
+        or entry.sha256 is None
+        or entry.suspect is not None
+        or target.sha256 == entry.sha256
+        or target.locator is None
+        or not target.locator[0].isdigit()
+    ):
+        return False
+    hits = snapshot.locate(target.rel, entry.sha256, entry.span)
+    if len(hits) != 1:
+        return False
+    target.status = "moved"
+    target.moved_to = _shift(target.locator, hits[0])
+    target.detail = f"{target.locator} -> {target.moved_to}"
+    return True
+
+
 def _compare(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> None:
     """Compare a freshly hashed target against its recorded anchor."""
+    # A stale line number lands on code that is blank or lacks what the claim
+    # names, so the recorded code at one other place outranks both findings.
+    if target.status in {"suspect", "unsupported"} and _find_moved(
+        snapshot, target, entry
+    ):
+        return
     # A claim naming code its region lacks is wrong whatever the ledger records,
     # and `sync` refuses to anchor it, so reporting a missing key instead would
     # send the reader to a command that cannot succeed.
@@ -249,12 +275,10 @@ def _compare(snapshot: Snapshot, target: Target, entry: LockEntry | None) -> Non
         target.status = "changed"
         target.detail = "this declaration changed since it was anchored"
         return
+    if _find_moved(snapshot, target, entry):
+        return
     hits = snapshot.locate(target.rel, entry.sha256, entry.span)
-    if len(hits) == 1:
-        target.status = "moved"
-        target.moved_to = _shift(target.locator, hits[0])
-        target.detail = f"{target.locator} -> {target.moved_to}"
-    elif len(hits) > 1:
+    if len(hits) > 1:
         target.status = "ambiguous"
         target.detail = f"content matches {len(hits)} regions: {hits[:5]}"
     else:
@@ -325,15 +349,9 @@ def _unsafe_to_anchor(
     """
     unsafe = []
     for target in targets:
-        # An unsupported claim is a property of the claim and the region, so it
-        # holds whatever the ledger records. Comparing first would lose it: a
-        # target the ledger does not list yet is reported as changed instead.
-        if target.status == "unsupported":
-            unsafe.append(target)
-            continue
         probe = copy(target)
         _compare(snapshot, probe, lock.targets.get(probe.key))
-        if probe.status == "moved":
+        if probe.status in {"moved", "unsupported"}:
             unsafe.append(probe)
     return unsafe
 
