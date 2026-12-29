@@ -55,7 +55,7 @@ Commit this phase before you change an exporter. A mechanic whose cited member t
 
 See `build-tool/Commands/CommandCatalog.cs` for the update, launch, build, deploy, and export workflow.
 
-Start the game once so that MelonLoader generates its assemblies, then run `dotnet run --project build-tool update-references` and check the released mods with `dotnet run --project build-tool check-mod website/static/mods/*.dll`. It names every game member and Harmony hook that the patch removed or changed, so a mod that needs a fix shows before anyone starts it. It can't see an object that a mod looks up by its name in the game's interface, or a method that now does something else. Commit `lib/game` before the changes that need it.
+Start the game once so that MelonLoader generates its assemblies, then run `dotnet run --project build-tool update-references` and check the released mods with `dotnet run --project build-tool check-mod website/static/mods/*.dll`. It names every game member and Harmony hook that the patch removed or changed, so a mod that needs a fix shows before anyone starts it. It can't see an object that a mod looks up by its name in the game's interface, or a method that now does something else. `pnpm smoke:mod --character <name>` finds those in the running game, and names each part of the mod that no longer works. Commit `lib/game` before the changes that need it.
 
 When an exporter reads a changed field, update its model, exporter, pipeline schema, and validation before generating new data. MelonLoader must regenerate IL2CPP assemblies after a Unity or metadata change.
 
