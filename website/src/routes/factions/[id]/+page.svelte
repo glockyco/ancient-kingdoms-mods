@@ -42,7 +42,10 @@
     npcKillReputation,
     type KillReputationDirection,
   } from "#lib/utils/killReputation.ts";
-  import { reputationTierName } from "#lib/utils/reputation.ts";
+  import {
+    FACTION_VENDOR_REPUTATION,
+    reputationTierName,
+  } from "#lib/utils/reputation.ts";
   import Box from "@lucide/svelte/icons/box";
   import Skull from "@lucide/svelte/icons/skull";
   import User from "@lucide/svelte/icons/user";
@@ -561,7 +564,7 @@
       size={28}
     />
   {:else if cell.column.id === "requires"}
-    {formatNumber(15000)} reputation
+    {formatNumber(FACTION_VENDOR_REPUTATION)} reputation
   {:else if cell.column.id === "map"}
     <MapLink
       entityId={row.original.id}
