@@ -20,6 +20,10 @@ internal static class BestiaryLootRenderer
     private static string _renderedFor;
     private static float _appliedCell = LootGridLayout.VanillaCell;
 
+    // Whether the page's slots and grid differ from the game's own, so a page left to the game,
+    // which asks on every frame, is put back once.
+    private static bool _changed;
+
     /// <summary>The loot slots on the current page, in drop order, for gamepad navigation.</summary>
     internal static IReadOnlyList<UIBestiaryLoot> ShownSlots => Shown;
 
@@ -39,6 +43,7 @@ internal static class BestiaryLootRenderer
                   (charm != null ? charm.nameItem : "-") + "|" + armed + "|" + chances + "|" + undiscovered + "|" +
                   (chances ? DropTableReader.HuntBonus(monster) + "|" + DropTableReader.RealmBonus(monster) : "-") + "|" +
                   (FoundDrops(monster)?.Count ?? 0);
+        _changed = true;
         // The game's Show narrows the spacing of a large page, also of a page drawn already.
         var grid = Grid(detail);
         if (grid != null && grid.spacing != GameSpacing(detail, grid))
@@ -76,6 +81,8 @@ internal static class BestiaryLootRenderer
     /// <summary>Returns the page to the game's own layout, up to 14 slots, before the game draws it.</summary>
     internal static void RestoreGameLayout(UIBestiaryDetail detail)
     {
+        if (!_changed) return;
+        _changed = false;
         foreach (var slot in ExtraSlots)
             SetSlotActive(slot, false);
         if (detail != null)
@@ -103,6 +110,7 @@ internal static class BestiaryLootRenderer
         _renderedMonster = null;
         _renderedFor = null;
         _appliedCell = LootGridLayout.VanillaCell;
+        _changed = false;
     }
 
     private struct ShownDrop

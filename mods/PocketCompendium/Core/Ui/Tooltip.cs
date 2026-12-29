@@ -135,7 +135,8 @@ public static class Tooltip
     // The panel look sizes itself: the text's own width up to a limit, then wraps.
     private static void SetPanelText(string value)
     {
-        if (_panelText.text != value) _panelText.text = value;
+        if (_panelText.text == value) return;
+        _panelText.text = value;
         float inner = Mathf.Min(PanelInner, Mathf.Ceil(_panelText.GetPreferredValues(value).x));
         float height = Mathf.Ceil(_panelText.GetPreferredValues(value, inner, 0f).y);
         _panel.sizeDelta = new Vector2(inner + 2f * PanelPadX, height + 2f * PanelPadY);

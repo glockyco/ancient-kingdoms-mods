@@ -58,6 +58,9 @@ internal static class UpdateHandoff
     /// <summary>Stops the updater's check, if one runs, because the answer it runs for changed.</summary>
     public static void StopWork() => (AppDomain.CurrentDomain.GetData(WorkKey) as CancellationTokenSource)?.Cancel();
 
+    /// <summary>The published report's own object, another one for each report. Null without a report.</summary>
+    public static object Published => AppDomain.CurrentDomain.GetData(Key);
+
     /// <summary>
     /// The updater's report, or null when no updater ran in this process. A stopped check has no
     /// download, whatever it reported before or while it stopped.
