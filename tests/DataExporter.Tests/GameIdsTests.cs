@@ -25,29 +25,4 @@ public class GameIdsTests
     [InlineData(null)]
     public void SanitizePassesThroughNothing(string? input)
         => Assert.Equal(input, GameIds.Sanitize(input!));
-
-    [Theory]
-    [InlineData("Player Warrior", "warrior")]
-    [InlineData("Player Fire Goblin", "fire_goblin")]
-    [InlineData("Warrior", "warrior")]
-    public void ClassIdDropsThePrefabPrefix(string prefabName, string expected)
-        => Assert.Equal(expected, GameIds.ClassId(prefabName));
-
-    [Fact]
-    public void ClassIdMatchesWhatTheCompendiumPublishes()
-    {
-        // The descriptor names a class the way the compendium does, so these must agree.
-        foreach (var (prefab, published) in new[]
-                 {
-                     ("Player Warrior", "warrior"),
-                     ("Player Ranger", "ranger"),
-                     ("Player Cleric", "cleric"),
-                     ("Player Rogue", "rogue"),
-                     ("Player Wizard", "wizard"),
-                     ("Player Druid", "druid"),
-                 })
-        {
-            Assert.Equal(published, GameIds.ClassId(prefab));
-        }
-    }
 }

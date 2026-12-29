@@ -619,11 +619,7 @@ public class SkillExporter : BaseExporter
                 var className = player.name;
                 if (string.IsNullOrEmpty(className)) continue;
 
-                // Sanitize class name (e.g., "Player Cleric" -> "cleric")
-                var sanitizedClass = className.ToLowerInvariant()
-                    .Replace("player ", "")
-                    .Replace(" ", "_")
-                    .Trim();
+                var sanitizedClass = SanitizeId(className);
 
                 var playerSkills = player.skills;
                 if (playerSkills == null)

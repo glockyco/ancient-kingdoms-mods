@@ -34,7 +34,9 @@ public sealed class EquipmentSlotExporter : BaseExporter
             if (player == null)
                 throw new InvalidOperationException("NetworkManagerMMO.playerClasses contains a null prefab.");
 
-            var playerId = PlayerClassId(player.name);
+            var playerId = SanitizeId(player.name);
+            if (string.IsNullOrEmpty(playerId))
+                throw new InvalidOperationException("A player class prefab has no name.");
             if (!playerIds.Add(playerId))
                 throw new InvalidOperationException($"Player class equipment slots contain duplicate owner '{playerId}'.");
 
@@ -83,16 +85,6 @@ public sealed class EquipmentSlotExporter : BaseExporter
             ("necromancer", ui.necromancerMercenary),
             ("paladin", ui.paladinMercenary),
         };
-    }
-
-    private static string PlayerClassId(string prefabName)
-    {
-        if (string.IsNullOrWhiteSpace(prefabName))
-            throw new InvalidOperationException("A player class prefab has no name.");
-
-        const string prefix = "player_";
-        var id = SanitizeId(prefabName);
-        return id.StartsWith(prefix, StringComparison.Ordinal) ? id[prefix.Length..] : id;
     }
 
     private static string[] ReadCategories(

@@ -38,14 +38,7 @@ public class ClassExporter : BaseExporter
             var rawName = player.name;
             if (string.IsNullOrEmpty(rawName)) continue;
 
-            // Sanitize class name: "Player Cleric" -> "cleric"
-            var classId = rawName.ToLowerInvariant()
-                .Replace("player ", "")
-                .Replace(" ", "_")
-                .Trim();
-
-            // Derive display name from the class ID portion
-            var displayName = rawName.Replace("Player ", "");
+            var classId = SanitizeId(rawName);
 
             // Bard uses simultaneous active songs instead of mana or energy.
             // Source: server-scripts/PlayerSkills.cs:GetMaximumActiveBardSongs
@@ -63,7 +56,7 @@ public class ClassExporter : BaseExporter
             var data = new ClassCombatData
             {
                 id = classId,
-                name = displayName,
+                name = rawName,
                 resource_type = resourceType,
 
                 // Health scaling (from Health component)
@@ -105,7 +98,7 @@ public class ClassExporter : BaseExporter
                 base_critical_chance_per_level = combat.baseCriticalChance.bonusPerLevel,
             };
 
-            Logger.Msg($"  {displayName}: damage={data.base_damage_value}+{data.base_damage_per_level}/lvl, " +
+            Logger.Msg($"  {rawName}: damage={data.base_damage_value}+{data.base_damage_per_level}/lvl, " +
                        $"magic_damage={data.base_magic_damage_value}+{data.base_magic_damage_per_level}/lvl, " +
                        $"health={data.base_health_value}+{data.base_health_per_level}/lvl");
 

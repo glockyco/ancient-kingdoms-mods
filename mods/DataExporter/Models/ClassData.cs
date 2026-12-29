@@ -4,7 +4,7 @@ namespace DataExporter.Models;
 
 public class ClassCombatData
 {
-    // Identity (sanitized from prefab name, e.g. "Player Cleric" -> "cleric")
+    // Identity (sanitized from prefab name, e.g. "Cleric" -> "cleric")
     public string id { get; set; }
     public string name { get; set; }
 
