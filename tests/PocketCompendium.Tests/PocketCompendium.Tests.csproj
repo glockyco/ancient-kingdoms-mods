@@ -34,6 +34,7 @@
     <Compile Include="..\..\mods\PocketCompendium\Core\Tracking\WorldMemory.cs" Link="Sources\Tracking\WorldMemory.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Tracking\LevelBand.cs" Link="Sources\Tracking\LevelBand.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Tracking\StateText.cs" Link="Sources\Tracking\StateText.cs" />
+    <Compile Include="..\..\mods\PocketCompendium\Features\Alerts\SpawnChange.cs" Link="Sources\Alerts\SpawnChange.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Features\BossList\Model\ListModel.cs" Link="Sources\BossList\ListModel.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Features\Sharing\SharingProtocol.cs" Link="Sources\Sharing\SharingProtocol.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Feedback\ProblemReport.cs" Link="Sources\Core\ProblemReport.cs" />

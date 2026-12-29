@@ -50,18 +50,12 @@ public sealed class AlertsFeature : Feature
         foreach (var monster in tracker.Monsters)
         {
             var now = monster.State.State;
-            if (_previous.TryGetValue(monster.Key, out var before) && Spawned(before, now) && watchlist.Contains(monster.Key))
+            bool known = _previous.TryGetValue(monster.Key, out var before);
+            if (known && SpawnChange.Spawned(before, now) && watchlist.Contains(monster.Key))
                 Announce(player, monster, tracker.Exact);
-            _previous[monster.Key] = now;
+            _previous[monster.Key] = known ? SpawnChange.Remember(before, now) : now;
         }
     }
-
-    // Only a change from a state that says the monster is gone counts. A first sighting of a
-    // monster never seen before is no spawn.
-    private static bool Spawned(SpawnState before, SpawnState now) =>
-        now is SpawnState.Up or SpawnState.InCombat
-        && before is SpawnState.Respawns or SpawnState.Estimated or SpawnState.Chance or SpawnState.Due
-            or SpawnState.Window or SpawnState.Guards or SpawnState.Altar;
 
     // The game adds the chat line's full stop. A host saw the spawn happen, a client saw it up.
     // While Undiscovered is off, a watched monster the player has not discovered stays
