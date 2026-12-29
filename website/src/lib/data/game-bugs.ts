@@ -55,7 +55,7 @@ export const gameBugs = {
     workaround: "Skip the paid reset if you've learned a two-point rank.",
     steps: [
       "On a test Bard with 60 veteran points, spend 50 on one-point ranks. Check that the character sheet still shows VT 60.",
-      "Learn Virtuosity and then Verse of Beguilement. The sheet dropped to VT 59 and then VT 58. The experience needed for the next point fell by 20,000 each time.",
+      "Learn Virtuosity and then Verse of Beguilement. The sheet dropped to VT 59 and then VT 58. The experience needed for the next point fell by 20\u202F000 each time.",
       "A paid reset on that character returned only 58 points. A second cycle with one two-point rank left 57. Use a disposable character for this test.",
     ],
     expected:
@@ -134,7 +134,7 @@ export const gameBugs = {
     steps: [
       "Record a character's maximum Health and Mana. Die to a monster and release your spirit.",
       "Have another player use Resurrection or a Scroll of Resurrection on your remains.",
-      "Accept and check Mana before regeneration. In two trials a Druid with 1,060 Health and 880 Mana returned with 212 Mana.",
+      "Accept and check Mana before regeneration. In two trials a Druid with 1\u202F060 Health and 880 Mana returned with 212 Mana.",
     ],
     expected: "Restoring 20% of maximum Mana would give that Druid 176 Mana.",
     cause:

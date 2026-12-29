@@ -2,10 +2,13 @@
  * NPC role configuration for display throughout the site.
  */
 
+import ruleData from "#lib/acquisition/rules-data.json";
 import type { NPC_ROLE_BITS } from "#lib/types/map.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
 import { formatNumber, formatRange } from "#lib/utils/format.ts";
 import { FACTION_VENDOR_REPUTATION } from "#lib/utils/reputation.ts";
+
+const { augment, blessing } = ruleData;
 
 /** Role category for icon grouping */
 export type RoleCategory =
@@ -368,14 +371,13 @@ export const ROLE_DESCRIPTIONS: Partial<
   },
   // Source: server-scripts/Npc.cs:1903-1917
   is_priestess: {
-    description:
-      'Converts <a href="/items/cursed_rune" class="reference-link">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="reference-link">Blessed Runes</a> for 75 gold each.',
+    description: `Converts <a href="/items/cursed_rune" class="reference-link">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="reference-link">Blessed Runes</a> for ${formatNumber(blessing.goldPerRune)} gold each.`,
   },
   // Source: server-scripts/UINpcTrading.cs:393-399,460-465 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold
   is_augmenter: {
     description: "Removes augments from equipment and returns them to you.",
     details: [
-      `Removal costs ${formatNumber(10000)} gold for a Magic augment, ${formatNumber(15000)} for an Epic augment, ${formatNumber(20000)} for a Legendary augment, and ${formatNumber(5000)} for any other augment.`,
+      `Removal costs ${formatNumber(augment.recoveryGoldByQuality[2])} gold for a Magic augment, ${formatNumber(augment.recoveryGoldByQuality[3])} for an Epic augment, ${formatNumber(augment.recoveryGoldByQuality[4])} for a Legendary augment, and ${formatNumber(augment.defaultRecoveryGold)} for any other augment.`,
       "Wear the equipment or bring it in your inventory.",
     ],
   },

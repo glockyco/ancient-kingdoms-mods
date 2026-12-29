@@ -342,7 +342,7 @@ export const FAQ: readonly FaqTopic[] = [
         image: "item/amethyst_of_warding/icon",
         question: "How do augments work?",
         answer:
-          "Put the augment and a piece of gear into a Craft Station. Each piece holds one augment. An Augmenter can take it out again for 5,000 to 20,000 gold, and you keep both.",
+          "Put the augment and a piece of gear into a Craft Station. Each piece holds one augment. An Augmenter can take it out again for 5\u202F000 to 20\u202F000 gold, and you keep both.",
         links: [
           {
             href: "/mechanics/crafting#augments",
@@ -389,7 +389,7 @@ export const FAQ: readonly FaqTopic[] = [
         image: "item/token_of_redemption/icon",
         question: "How do I reset my skills, attributes or veteran skills?",
         answer:
-          "The Skill Master resets your class skills and the Attribute Master your attributes, each for 100 to 3,000 gold depending on your level. The Veteran Master resets veteran skills for 10,000 gold and a Token of Redemption.",
+          "The Skill Master resets your class skills and the Attribute Master your attributes, each for 100 to 3\u202F000 gold depending on your level. The Veteran Master resets veteran skills for 10\u202F000 gold and a Token of Redemption.",
         links: [
           {
             href: "/mechanics/character#skills-and-specializations",
