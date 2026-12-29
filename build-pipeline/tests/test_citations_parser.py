@@ -96,6 +96,7 @@ class ParserTests(unittest.TestCase):
             "// Source: server-scripts/A.cs:One — starts here\n// and ends here.\nconst x = 1;\n": "starts here and ends here.",
             "/**\n * Source: server-scripts/A.cs:One — starts here\n * and ends here.\n *\n * Other text.\n */\n": "starts here and ends here.",
             "<!-- Source: server-scripts/A.cs:One — starts here\n     and ends here. -->\n<p>Text</p>\n": "starts here and ends here.",
+            "// Source: server-scripts/A.cs:One. Starts here\n// and ends here.\n": "Starts here and ends here.",
             "// Source: server-scripts/A.cs:One — ends here\n// Source: server-scripts/B.cs:Two — other\n": "ends here",
         }
         for text, claim in cases.items():
