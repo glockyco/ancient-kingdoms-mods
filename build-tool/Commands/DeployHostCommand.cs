@@ -51,16 +51,6 @@ public sealed class DeployHostCommand : AsyncCommand<DeployHostCommand.Settings>
         public string? HotReplRepo { get; set; }
     }
 
-    public static Task<int> Invoke(string repoRoot, LocalConfig config, IProcessRunner runner, string[] args)
-    {
-        var settings = new Settings
-        {
-            Configuration = ReadOption(args, "--configuration") ?? "Debug",
-            HotReplRepo = ReadOption(args, "--hotrepl-repo"),
-        };
-        return new DeployHostCommand(repoRoot, config, runner).ExecuteAsync(null!, settings, CancellationToken.None);
-    }
-
     internal Task<int> RunAsync(Settings settings, CancellationToken cancellationToken = default) =>
         ExecuteAsync(null!, settings, cancellationToken);
 
@@ -127,16 +117,5 @@ public sealed class DeployHostCommand : AsyncCommand<DeployHostCommand.Settings>
 
         Console.WriteLine("HotRepl deploy complete.");
         return ExitCodes.Success;
-    }
-
-    private static string? ReadOption(string[] args, string name)
-    {
-        for (var i = 0; i < args.Length - 1; i++)
-        {
-            if (args[i] == name)
-                return args[i + 1];
-        }
-
-        return null;
     }
 }

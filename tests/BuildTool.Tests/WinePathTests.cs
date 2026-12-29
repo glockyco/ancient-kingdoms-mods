@@ -88,22 +88,4 @@ public sealed class WinePathTests : IDisposable
             Path.Combine(_prefix, "drive_c", "Steam", "game.dat"),
             WinePath.ToHost("C:/Steam/game.dat", _prefix));
     }
-
-    [Fact]
-    public void FindsAFileThatExistsBehindAReportedPath()
-    {
-        var host = Path.Combine(_prefix, "drive_c", "Steam");
-        Directory.CreateDirectory(host);
-        File.WriteAllText(Path.Combine(host, "game.dat"), "db");
-
-        Assert.True(WinePath.ExistsOnHost("C:/Steam/game.dat", _prefix));
-    }
-
-    [Fact]
-    public void ReportsAbsentWhenTheTranslatedFileIsMissing()
-        => Assert.False(WinePath.ExistsOnHost("C:/Steam/game.dat", _prefix));
-
-    [Fact]
-    public void ReportsAbsentForAnUntranslatablePath()
-        => Assert.False(WinePath.ExistsOnHost("D:/Steam/game.dat", _prefix));
 }

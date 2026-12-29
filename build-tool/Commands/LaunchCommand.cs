@@ -49,19 +49,6 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         public bool Sound { get; set; }
     }
 
-
-    public static Task<int> Invoke(LocalConfig config, IProcessRunner runner, string[] args)
-    {
-        var settings = new Settings
-        {
-            Wait = HasFlag(args, "--wait"),
-            Sound = HasFlag(args, "--sound"),
-        };
-
-        return new LaunchCommand(config, runner).ExecuteAsync(
-            null!, settings, CancellationToken.None);
-    }
-
     internal Task<int> RunAsync(Settings settings, CancellationToken cancellationToken = default) =>
         ExecuteAsync(null!, settings, cancellationToken);
 
@@ -80,7 +67,7 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
         ProcessRequest request;
         try
         {
-            request = GameLauncher.BuildLaunchRequest(_config, Array.Empty<string>(), settings.Sound);
+            request = WineEnvironment.BuildLaunchRequest(_config, Array.Empty<string>(), settings.Sound);
         }
         catch (InvalidOperationException ex)
         {
@@ -249,7 +236,4 @@ public sealed class LaunchCommand : AsyncCommand<LaunchCommand.Settings>
 
         return false;
     }
-
-    private static bool HasFlag(string[] args, string name) =>
-        Array.Exists(args, arg => string.Equals(arg, name, StringComparison.OrdinalIgnoreCase));
 }

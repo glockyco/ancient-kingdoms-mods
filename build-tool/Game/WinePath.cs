@@ -59,11 +59,4 @@ public static class WinePath
 
         return drive == 'c' ? Path.Combine(winePrefix, DriveCDirectory) : null;
     }
-
-    /// <summary>Whether a path the game reported names a file this host can see.</summary>
-    public static bool ExistsOnHost(string? reportedPath, string winePrefix)
-    {
-        var host = ToHost(reportedPath, winePrefix);
-        return host is not null && File.Exists(host);
-    }
 }

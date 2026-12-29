@@ -86,11 +86,11 @@ public class PlatformEnvironmentTests
     }
 
     [Fact]
-    public void GameLauncher_BuildsTheWineRequest()
+    public void LaunchRequest_RunsWineWithTheGameArguments()
     {
         var config = MacConfig();
 
-        var request = GameLauncher.BuildLaunchRequest(config, gameArgs: new[] { "--export-data" });
+        var request = WineEnvironment.BuildLaunchRequest(config, gameArgs: new[] { "--export-data" });
 
         Assert.Equal(config.WinePath, request.Program);
         Assert.Contains("--export-data", request.Arguments);
