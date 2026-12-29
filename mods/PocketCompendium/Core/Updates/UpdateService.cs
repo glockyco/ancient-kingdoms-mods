@@ -51,6 +51,7 @@ internal sealed class UpdateService
     private readonly string _publicKey;
     private readonly ModVersion? _ranBefore;
     private UpdateReport _report;
+    private object _seenReport;
     private ModList _list;
     private bool _busy;
 
@@ -183,6 +184,10 @@ internal sealed class UpdateService
         while (_results.TryDequeue(out var apply)) apply();
 
         // A download that outlasted the wait finishes while the game runs and reports again.
+        // Runs on every frame, so a report is read only when the updater published another one.
+        var published = UpdateHandoff.Published;
+        if (ReferenceEquals(published, _seenReport)) return;
+        _seenReport = published;
         var report = UpdateHandoff.Read();
         if (report != null && (!ReferenceEquals(report.List, _report?.List) || report.Outcome != _report?.Outcome))
             ApplyReport(report);

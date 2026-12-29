@@ -27,7 +27,6 @@ public sealed class GatheringFeature : Feature
     private readonly GatherArrow _arrow = new();
     private readonly List<GatherType> _watched = new();
     private GatherListPanel _panel;
-    private bool _patched;
     private bool _settingsChanged;
     private float _nextRefresh;
     private double _now;
@@ -75,12 +74,7 @@ public sealed class GatheringFeature : Feature
 
         if (!_catalogue.Built)
         {
-            if (!_patched)
-            {
-                Patching.Apply(typeof(GatherItemStartPatch));
-                _patched = true;
-            }
-
+            Patching.Apply(typeof(GatherItemStartPatch));
             _catalogue.Build();
             _nextRefresh = 0f;
         }
