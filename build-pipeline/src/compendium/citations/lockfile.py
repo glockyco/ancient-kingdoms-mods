@@ -3,32 +3,12 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 LOCKFILE_NAME = "citations.lock.json"
-
-
-@dataclass(frozen=True)
-class LockEntry:
-    """One target's stored hash and region length."""
-
-    sha256: str | None = None
-    span: int = 0
-    suspect: str | None = None
-
-    @classmethod
-    def from_dict(cls, value: dict[str, Any]) -> LockEntry:
-        return cls(value.get("sha256"), int(value.get("span", 0)), value.get("suspect"))
-
-    def to_dict(self) -> dict[str, Any]:
-        value: dict[str, Any] = {"span": self.span}
-        if self.sha256 is not None:
-            value["sha256"] = self.sha256
-        if self.suspect is not None:
-            value["suspect"] = self.suspect
-        return value
+# Version 2 maps each target to its hash alone.
+LOCKFILE_VERSION = 2
 
 
 class Lockfile:
@@ -36,16 +16,15 @@ class Lockfile:
 
     def __init__(
         self,
-        version: int = 1,
         game_version: str | None = None,
         ilspycmd_version: str | None = None,
         steam_build_id: str | None = None,
-        targets: dict[str, LockEntry] | None = None,
+        targets: dict[str, str] | None = None,
     ) -> None:
-        self.version = version
         self.game_version = game_version
         self.ilspycmd_version = ilspycmd_version
         self.steam_build_id = steam_build_id
+        # The hash of each cited member, by "File.cs:Member".
         self.targets = targets or {}
 
     @classmethod
@@ -53,29 +32,22 @@ class Lockfile:
         with path.open(encoding="utf-8") as handle:
             value = json.load(handle)
         snapshot = value.get("snapshot", {})
-        targets = {
-            key: LockEntry.from_dict(entry)
-            for key, entry in value.get("targets", {}).items()
-        }
         return cls(
-            version=int(value.get("version", 1)),
             game_version=snapshot.get("game_version"),
             ilspycmd_version=snapshot.get("ilspycmd_version"),
             steam_build_id=snapshot.get("steam_build_id"),
-            targets=targets,
+            targets=value.get("targets", {}),
         )
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "version": self.version,
+            "version": LOCKFILE_VERSION,
             "snapshot": {
                 "game_version": self.game_version,
                 "ilspycmd_version": self.ilspycmd_version,
                 "steam_build_id": self.steam_build_id,
             },
-            "targets": {
-                key: entry.to_dict() for key, entry in sorted(self.targets.items())
-            },
+            "targets": self.targets,
         }
 
     def dumps(self) -> str:
