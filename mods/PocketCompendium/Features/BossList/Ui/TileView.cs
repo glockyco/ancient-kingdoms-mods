@@ -20,6 +20,7 @@ internal sealed class TileView
     private readonly Label _caption;
     private readonly Image _hover;
     private readonly HoverText _tooltip;
+    private bool _hoverShown;
 
     public TileView(Transform parent)
     {
@@ -34,6 +35,7 @@ internal sealed class TileView
 
         _hover = HudFactory.Box("hover", Rect, new Color(1f, 1f, 1f, 0.12f));
         HudFactory.Stretch(_hover, new Vector2(2f, 2f), new Vector2(-2f, -2f));
+        _hover.enabled = false;
 
         _icon = HudFactory.Tinted("icon", Rect, null, Color.white);
         _icon.rectTransform.anchorMin = _icon.rectTransform.anchorMax = new Vector2(0.5f, 1f);
@@ -53,7 +55,9 @@ internal sealed class TileView
     public void SetActive(bool active)
     {
         if (Rect.gameObject.activeSelf != active) Rect.gameObject.SetActive(active);
-        if (!active) Monster = null;
+        if (active) return;
+        Monster = null;
+        ShowHover(false);
     }
 
     public void Set(in RowData data, bool watched)
@@ -87,10 +91,18 @@ internal sealed class TileView
         _tooltip.Text = text;
     }
 
-    public bool UpdateHover()
+    /// <summary>Updates the hover look and reports whether the pointer is over the tile.</summary>
+    public bool UpdateHover(bool overPanel)
     {
-        bool hovered = Pointer.Over(Rect);
-        _hover.enabled = hovered;
+        bool hovered = overPanel && Pointer.Over(Rect);
+        ShowHover(hovered);
         return hovered;
+    }
+
+    private void ShowHover(bool shown)
+    {
+        if (_hoverShown == shown) return;
+        _hoverShown = shown;
+        _hover.enabled = shown;
     }
 }

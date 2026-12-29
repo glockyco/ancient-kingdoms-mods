@@ -228,7 +228,7 @@ internal sealed class DungeonCard
         // Countdowns move once a second. A watch changed elsewhere shows with the tracker's next refresh.
         int second = Mathf.FloorToInt((float)tracker.Now);
         if (second != _shownSecond || tracker.Version != _shownVersion) Fill(tracker, watchlist);
-        return _grid.UpdateInput(true);
+        return _grid.UpdateInput(onCard, onCard);
     }
 
     /// <summary>Closes the card at once, without its linger.</summary>

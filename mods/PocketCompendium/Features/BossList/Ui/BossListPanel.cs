@@ -55,6 +55,7 @@ internal sealed class BossListPanel
     private bool _compact;
     private int _tabs;
     private bool _exact;
+    private bool _pointerOver;
 
     public BossListPanel(BossListSettings settings, Feature feature)
     {
@@ -241,7 +242,8 @@ internal sealed class BossListPanel
         Host.UpdateGrip();
 
         changed = Host.TabCount != _tabs;
-        if (HeaderOutside) _chrome.ShowHeaderOnHover(_chrome.PointerOver);
+        bool overPanel = _chrome.PointerOver;
+        if (HeaderOutside) _chrome.ShowHeaderOnHover(overPanel);
         _chrome.UpdateButtons();
         if (_chrome.HeaderShown && _styleButton.Update())
         {
@@ -249,18 +251,11 @@ internal sealed class BossListPanel
             changed = true;
         }
 
-        bool inView = Pointer.Over(_viewport);
-        TrackedMonster clicked = null;
-        if (_compact)
-        {
-            clicked = _grid.UpdateInput(inView);
-        }
-        else
-        {
-            foreach (var row in _rows)
-                if (row.Monster != null && row.UpdateHover() && inView && Pointer.Clicked(row.Rect))
-                    clicked = row.Monster;
-        }
+        // Asking every row about the pointer costs a few calls into the game each, so rows are asked
+        // only while it is over the panel. One more round after it left puts the hover looks back.
+        bool inView = overPanel && Pointer.Over(_viewport);
+        TrackedMonster clicked = overPanel || _pointerOver ? UpdateRows(overPanel, inView) : null;
+        _pointerOver = overPanel;
 
         if (clicked != null)
         {
@@ -279,6 +274,17 @@ internal sealed class BossListPanel
         }
 
         Host.Update(_dragHandles);
+    }
+
+    private TrackedMonster UpdateRows(bool overPanel, bool inView)
+    {
+        if (_compact) return _grid.UpdateInput(overPanel, inView);
+
+        TrackedMonster clicked = null;
+        foreach (var row in _rows)
+            if (row.Monster != null && row.UpdateHover(overPanel) && inView && Pointer.Clicked(row.Rect))
+                clicked = row.Monster;
+        return clicked;
     }
 
     private void BuildHeader()

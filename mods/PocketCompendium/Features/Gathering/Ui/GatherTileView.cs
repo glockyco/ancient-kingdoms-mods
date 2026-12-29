@@ -18,6 +18,7 @@ internal sealed class GatherTileView
     private readonly Label _caption;
     private readonly Image _hover;
     private readonly HoverText _tooltip;
+    private bool _hoverShown;
 
     public GatherTileView(Transform parent)
     {
@@ -42,7 +43,9 @@ internal sealed class GatherTileView
     public void SetActive(bool active)
     {
         if (Rect.gameObject.activeSelf != active) Rect.gameObject.SetActive(active);
-        if (!active) Type = null;
+        if (active) return;
+        Type = null;
+        ShowHover(false);
     }
 
     /// <param name="caption">How many are ready, or when the next one is. Null for a type of another zone.</param>
@@ -61,13 +64,14 @@ internal sealed class GatherTileView
     public bool UpdateHover(bool overPanel)
     {
         bool hovered = overPanel && Pointer.Over(Rect);
-        if (hovered != _hoverShown)
-        {
-            _hoverShown = hovered;
-            _hover.enabled = hovered;
-        }
+        ShowHover(hovered);
         return hovered;
     }
 
-    private bool _hoverShown;
+    private void ShowHover(bool shown)
+    {
+        if (_hoverShown == shown) return;
+        _hoverShown = shown;
+        _hover.enabled = shown;
+    }
 }
