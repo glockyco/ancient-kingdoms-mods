@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ruleData from "#lib/acquisition/rules-data.json";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import {
     repeatedDrop,
@@ -3020,7 +3021,9 @@
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Blessing Cost</dt>
-            <dd class={styles.valueCurrency}>{formatNumber(75)}g per rune</dd>
+            <dd class={styles.valueCurrency}>
+              {formatNumber(ruleData.blessing.goldPerRune)}g per rune
+            </dd>
           </div>
           <div class={styles.fact}>
             <dt class={styles.label}>Blessed By</dt>
@@ -3202,7 +3205,9 @@
         </div>
         <div class={styles.fact}>
           <dt class={styles.label}>Cost</dt>
-          <dd class={styles.valueCurrency}>{formatNumber(75)}g per rune</dd>
+          <dd class={styles.valueCurrency}>
+            {formatNumber(ruleData.blessing.goldPerRune)}g per rune
+          </dd>
         </div>
         <div class={styles.fact}>
           <dt class={styles.label}>Available From</dt>

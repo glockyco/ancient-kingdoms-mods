@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ruleData from "#lib/acquisition/rules-data.json";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -6,8 +7,16 @@
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
   import Seo from "#lib/components/Seo.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
-  import { getQualityTextColorClass } from "#lib/utils/format.ts";
+  import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
   import type { ArrowItem } from "./+page.server";
+
+  const { augment } = ruleData;
+  const REMOVAL_PRICES: [quality: string, gold: number][] = [
+    ["Normal and Uncommon", augment.defaultRecoveryGold],
+    ["Magic", augment.recoveryGoldByQuality[2]],
+    ["Epic", augment.recoveryGoldByQuality[3]],
+    ["Legendary", augment.recoveryGoldByQuality[4]],
+  ];
 
   let { data } = $props();
   const grades = [0, 1, 2, 3, 4];
@@ -191,34 +200,14 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="border-b border-border/50">
-                <td class="py-2 pr-4">Normal and Uncommon</td><td
-                  class="py-2 text-right tabular-nums"
-                >
-                  5&#8239;000 gold
-                </td>
-              </tr>
-              <tr class="border-b border-border/50">
-                <td class="py-2 pr-4">Magic</td><td
-                  class="py-2 text-right tabular-nums"
-                >
-                  10&#8239;000 gold
-                </td>
-              </tr>
-              <tr class="border-b border-border/50">
-                <td class="py-2 pr-4">Epic</td><td
-                  class="py-2 text-right tabular-nums"
-                >
-                  15&#8239;000 gold
-                </td>
-              </tr>
-              <tr>
-                <td class="py-2 pr-4">Legendary</td><td
-                  class="py-2 text-right tabular-nums"
-                >
-                  20&#8239;000 gold
-                </td>
-              </tr>
+              {#each REMOVAL_PRICES as [quality, gold] (quality)}
+                <tr class="border-b border-border/50 last:border-b-0">
+                  <td class="py-2 pr-4">{quality}</td>
+                  <td class="py-2 text-right tabular-nums">
+                    {formatNumber(gold)} gold
+                  </td>
+                </tr>
+              {/each}
             </tbody>
           </table>
         </div>

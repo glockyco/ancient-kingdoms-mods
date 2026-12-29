@@ -210,7 +210,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
     level: "Veteran level 100 and up",
     scene: "molten_sanctuary",
     sceneY: 30,
-    text: "You need gear from Winterforge first. Craft earrings, rings and amulets with Fire Resist to get in. Your tank needs more than the entrance asks for, closer to 1,000 for the bosses. The armor from here also has the Magic Resist you need for the Temple of Valaark.",
+    text: "You need gear from Winterforge first. Craft earrings, rings and amulets with Fire Resist to get in. Your tank needs more than the entrance asks for, closer to 1\u202F000 for the bosses. The armor from here also has the Magic Resist you need for the Temple of Valaark.",
     stops: [
       { ref: "zones/molten_sanctuary", note: "Gear for everyone" },
       { ref: "monsters/avatar_of_fire", note: "Save him for last" },
