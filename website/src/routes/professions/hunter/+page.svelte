@@ -1,7 +1,7 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import { huntingBonus, huntingDropChance } from "#lib/calculation/hunting.ts";
   import RowMap from "#lib/components/RowMap.svelte";
   import {
@@ -13,14 +13,12 @@
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import Skull from "@lucide/svelte/icons/skull";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
   import CalculatorResults from "#lib/components/professions/CalculatorResults.svelte";
   import SkillControl from "#lib/components/professions/SkillControl.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import { untrack } from "svelte";
-  import Crosshair from "@lucide/svelte/icons/crosshair";
 
   let { data } = $props();
 
@@ -91,9 +89,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={Crosshair}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Hunting Credit" },
       { id: "calculator", label: "Calculator" },
@@ -104,7 +99,7 @@
     from animals. It has no effect on Common meat or hides.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Hunting Credit</h2>
+    <SectionHeading topic="mechanics">Hunting Credit</SectionHeading>
     <GuideColumns>
       <!-- Source: server-scripts/Monster.cs:3281-3295 — only isHunt kills record Hunting and can improve the skill. -->
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
@@ -133,7 +128,7 @@
   </section>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Hunter Calculator</h2>
+    <SectionHeading topic="chance">Hunter Calculator</SectionHeading>
     <ProfessionCalculator
       title="Hunt Setup"
       reset={() => {
@@ -196,7 +191,7 @@
   </section>
   <section id="targets" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">Drops by Location</h2>
+      <SectionHeading topic="item">Drops by Location</SectionHeading>
       <div class="js-only flex flex-wrap items-center gap-3 text-sm">
         <select
           aria-label="Hunt target"
@@ -244,7 +239,7 @@
                     imageAvailable={data.monsterImagePaths[monster.id]}
                     variant="reference"
                     size={28}
-                    fallback={Skull}
+                    fallback="monster"
                   />
                   <span class="text-sm font-normal text-muted-foreground">
                     Lv. {groundLevels(ground)}
@@ -274,7 +269,7 @@
                   <dt class="min-w-0">
                     <ItemLink
                       variant="reference"
-                      fallback={Package}
+                      fallback="item"
                       itemId={item.id}
                       itemName={item.name}
                       imageAvailable={item.icon}

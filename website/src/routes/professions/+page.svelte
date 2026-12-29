@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -8,22 +10,7 @@
   import ProfessionIcon from "#lib/components/professions/ProfessionIcon.svelte";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   // Category icons
-  import Hammer from "@lucide/svelte/icons/hammer";
-  import Pickaxe from "@lucide/svelte/icons/pickaxe";
-  import Swords from "@lucide/svelte/icons/swords";
-  import Compass from "@lucide/svelte/icons/compass";
   // Profession-specific icons
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import ChefHat from "@lucide/svelte/icons/chef-hat";
-  import Leaf from "@lucide/svelte/icons/leaf";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Fish from "@lucide/svelte/icons/fish";
-  import Scroll from "@lucide/svelte/icons/scroll";
-  import Backpack from "@lucide/svelte/icons/backpack";
-  import Crosshair from "@lucide/svelte/icons/crosshair";
-  import Skull from "@lucide/svelte/icons/skull";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Map from "@lucide/svelte/icons/map";
 
   type ProfessionCategory = "crafting" | "gathering" | "combat" | "exploration";
 
@@ -72,35 +59,14 @@
     return groups;
   });
 
-  // Category display configuration
   const categoryConfig: Record<
     ProfessionCategory,
-    { label: string; icon: typeof Hammer; color: string; bgColor: string }
+    { label: string; topic: Topic }
   > = {
-    crafting: {
-      label: "Crafting",
-      icon: Hammer,
-      color: "text-orange-500 dark:text-orange-400",
-      bgColor: "bg-orange-500/10",
-    },
-    gathering: {
-      label: "Gathering",
-      icon: Pickaxe,
-      color: "text-green-500 dark:text-green-400",
-      bgColor: "bg-green-500/10",
-    },
-    combat: {
-      label: "Combat",
-      icon: Swords,
-      color: "text-red-500 dark:text-red-400",
-      bgColor: "bg-red-500/10",
-    },
-    exploration: {
-      label: "Exploration",
-      icon: Compass,
-      color: "text-blue-500 dark:text-blue-400",
-      bgColor: "bg-blue-500/10",
-    },
+    crafting: { label: "Crafting", topic: "craft" },
+    gathering: { label: "Gathering", topic: "gathering" },
+    combat: { label: "Combat", topic: "combat" },
+    exploration: { label: "Exploration", topic: "explore" },
   };
 
   // Category order for display
@@ -110,88 +76,6 @@
     "combat",
     "exploration",
   ];
-
-  // Profession-specific icon configuration
-  const professionIconConfig: Record<
-    string,
-    { icon: typeof Hammer; color: string; bgColor: string }
-  > = {
-    alchemy: {
-      icon: FlaskConical,
-      color: "text-purple-500 dark:text-purple-400",
-      bgColor: "bg-purple-500/10",
-    },
-    cooking: {
-      icon: ChefHat,
-      color: "text-orange-500 dark:text-orange-400",
-      bgColor: "bg-orange-500/10",
-    },
-    mining: {
-      icon: Pickaxe,
-      color: "text-stone-500 dark:text-stone-400",
-      bgColor: "bg-stone-500/10",
-    },
-    herbalism: {
-      icon: Leaf,
-      color: "text-green-500 dark:text-green-400",
-      bgColor: "bg-green-500/10",
-    },
-    fishing: {
-      icon: Fish,
-      color: "text-cyan-500 dark:text-cyan-400",
-      bgColor: "bg-cyan-500/10",
-    },
-    radiant_seeker: {
-      icon: Sparkles,
-      color: "text-yellow-500 dark:text-yellow-400",
-      bgColor: "bg-yellow-500/10",
-    },
-    adventuring: {
-      icon: Backpack,
-      color: "text-orange-500 dark:text-orange-400",
-      bgColor: "bg-orange-500/10",
-    },
-    scroll_mastery: {
-      icon: Scroll,
-      color: "text-purple-500 dark:text-purple-400",
-      bgColor: "bg-purple-500/10",
-    },
-    hunter: {
-      icon: Crosshair,
-      color: "text-red-500 dark:text-red-400",
-      bgColor: "bg-red-500/10",
-    },
-    slayer: {
-      icon: Skull,
-      color: "text-red-500 dark:text-red-400",
-      bgColor: "bg-red-500/10",
-    },
-    exploring: {
-      icon: Compass,
-      color: "text-blue-500 dark:text-blue-400",
-      bgColor: "bg-blue-500/10",
-    },
-    lore_keeping: {
-      icon: BookOpen,
-      color: "text-indigo-500 dark:text-indigo-400",
-      bgColor: "bg-indigo-500/10",
-    },
-    treasure_hunter: {
-      icon: Map,
-      color: "text-amber-500 dark:text-amber-400",
-      bgColor: "bg-amber-500/10",
-    },
-  };
-
-  function getProfessionIcon(professionId: string) {
-    return (
-      professionIconConfig[professionId] ?? {
-        icon: Compass,
-        color: categoryConfig.exploration.color,
-        bgColor: categoryConfig.exploration.bgColor,
-      }
-    );
-  }
 </script>
 
 <Seo
@@ -214,37 +98,17 @@
     {@const config = categoryConfig[category]}
     {#if professions && professions.length > 0}
       <section class="space-y-4">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          {#if category === "crafting"}
-            <Hammer class="h-5 w-5 {config.color}" />
-          {:else if category === "gathering"}
-            <Pickaxe class="h-5 w-5 {config.color}" />
-          {:else if category === "combat"}
-            <Swords class="h-5 w-5 {config.color}" />
-          {:else}
-            <Compass class="h-5 w-5 {config.color}" />
-          {/if}
-          {config.label}
-        </h2>
+        <SectionHeading topic={config.topic}>{config.label}</SectionHeading>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {#each professions as profession (profession.id)}
-            {@const iconConfig = getProfessionIcon(profession.id)}
             <a href="/professions/{profession.id}" class="block group">
               <Card.Root
                 class="h-full flex flex-col justify-between transition-colors hover:bg-muted/50 bg-muted/30"
               >
                 <Card.Header>
                   <div class="flex items-start gap-3">
-                    <div
-                      class="inline-flex p-2 rounded-lg {iconConfig.bgColor}"
-                    >
-                      <ProfessionIcon
-                        {profession}
-                        fallback={iconConfig.icon}
-                        color={iconConfig.color}
-                      />
-                    </div>
+                    <ProfessionIcon {profession} />
                     <div>
                       <Card.Title level={3} class="group-hover:underline">
                         {profession.name}

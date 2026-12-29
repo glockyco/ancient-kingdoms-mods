@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Hammer from "@lucide/svelte/icons/hammer";
   import Seo from "#lib/components/Seo.svelte";
   import ZoneSection from "#lib/components/zone/ZoneSection.svelte";
   import ZoneTile from "#lib/components/zone/ZoneTile.svelte";
@@ -18,7 +17,7 @@
 />
 
 {#if data.npcs.length}
-  <ZoneSection topic="people" title="NPCs">
+  <ZoneSection topic="npc" title="NPCs">
     {#each data.npcs as npc (npc.id)}
       <ZoneTile
         href="/npcs/{npc.id}"
@@ -43,7 +42,7 @@
     {#each data.stations as station (station.id)}
       <ZoneTile
         name={station.name}
-        icon={Hammer}
+        topic="craft"
         note={station.area === data.zone.name ? null : station.area}
         map={mapped && station.position_x !== null
           ? { type: station.type, id: station.id }

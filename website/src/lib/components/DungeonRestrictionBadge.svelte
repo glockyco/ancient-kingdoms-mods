@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Castle from "@lucide/svelte/icons/castle";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
 
   interface Props {
     /** Whether the item/skill is allowed in dungeons */
@@ -12,10 +12,5 @@
 </script>
 
 {#if !allowDungeon}
-  <span
-    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 {className}"
-  >
-    <Castle class="h-3 w-3 flex-shrink-0" />
-    No Dungeon Use
-  </span>
+  <IconBadge topic="dungeon" class={className}>No Dungeon Use</IconBadge>
 {/if}

@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-  import MapPin from "@lucide/svelte/icons/map-pin";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { buildEntityUrl } from "#lib/map/entity-link.ts";
   type Props =
     | (MapTarget & { compact: true; label?: string })
@@ -39,7 +39,7 @@
     aria-label={`Show ${name} on the map`}
     title="View on map"
   >
-    <MapPin class="h-3.5 w-3.5" />
+    <TopicIcon topic="place" class="h-3.5 w-3.5" />
     {label}
   </a>
 {:else}
@@ -47,7 +47,7 @@
     href={mapUrl}
     class="inline-flex items-center gap-1.5 rounded-md border bg-muted/50 px-3 py-1.5 text-sm transition-colors hover:bg-muted"
   >
-    <MapPin class="h-3.5 w-3.5" />
+    <TopicIcon topic="place" class="h-3.5 w-3.5" />
     View on Map
   </a>
 {/if}

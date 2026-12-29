@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GatheringStep from "#lib/components/professions/GatheringStep.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber, formatPercent } from "#lib/utils/format.ts";
@@ -17,10 +19,6 @@
     linearProcChance,
     skillGainChance,
   } from "#lib/data/professions/mechanics.ts";
-  import HeartPulse from "@lucide/svelte/icons/heart-pulse";
-  import Shield from "@lucide/svelte/icons/shield";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Swords from "@lucide/svelte/icons/swords";
 
   let { data } = $props();
 
@@ -62,13 +60,7 @@
 />
 
 <ProfessionGuide name={data.profession.name}>
-  <ProfessionHeader
-    profession={data.profession}
-    icon={Sparkles}
-    iconClass="text-yellow-500"
-    iconBackgroundClass="bg-yellow-500/10"
-    {sections}
-  >
+  <ProfessionHeader profession={data.profession} {sections}>
     <!-- Source: server-scripts/GatherItem.cs:OnInteractServer -->
     <p>
       Gather Radiant Sparks to find
@@ -83,7 +75,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Gathering Sparks</h2>
+    <SectionHeading topic="spark">Gathering Sparks</SectionHeading>
     <GuideColumns ordered>
       <GatheringStep title="Find a Radiant Spark">
         <p>
@@ -123,7 +115,7 @@
   </section>
 
   <section id="chance" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether Chance</h2>
+    <SectionHeading topic="chance">Aether Chance</SectionHeading>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Seeker increases the chance that a spark gives you Radiant Aether.
       You can gather sparks at any Radiant Seeker skill.
@@ -171,7 +163,7 @@
   <section id="locations" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-semibold">Spark Locations</h2>
+        <SectionHeading topic="place">Spark Locations</SectionHeading>
         <p class="mt-1 text-sm text-muted-foreground">
           {formatNumber(data.resource.node_count)} Radiant Sparks across {formatNumber(
             data.resource.zones.length,
@@ -205,7 +197,7 @@
   </section>
 
   <section id="combat" class="space-y-4">
-    <h2 class="text-xl font-semibold">Aether in Combat</h2>
+    <SectionHeading topic="combat">Aether in Combat</SectionHeading>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Radiant Aether can activate automatically in three combat situations. Each
       activation consumes one Aether.
@@ -228,7 +220,7 @@
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
         >
           <div class="flex min-w-0 items-center gap-2 text-muted-foreground">
-            <Swords class="h-5 w-5 shrink-0 text-rose-500" />
+            <TopicIcon topic="combat" class="h-5 w-5" />
             <span>When Your Attack Scores a Critical Hit</span>
           </div>
           <span
@@ -250,7 +242,7 @@
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
         >
           <div class="flex min-w-0 items-center gap-2 text-muted-foreground">
-            <HeartPulse class="h-5 w-5 shrink-0 text-emerald-500" />
+            <TopicIcon topic="healing" class="h-5 w-5" />
             <span>When an Incoming Hit Is Lethal</span>
           </div>
           <span
@@ -272,7 +264,7 @@
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
         >
           <div class="flex min-w-0 items-center gap-2 text-muted-foreground">
-            <Shield class="h-5 w-5 shrink-0 text-sky-500" />
+            <TopicIcon topic="defense" class="h-5 w-5" />
             <span>
               When Hostile Area Damage or a Debuff Targets Players Carrying
               Aether

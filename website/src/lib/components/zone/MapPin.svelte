@@ -2,7 +2,7 @@
   A quiet link to an entry's place on the map, beside or on top of the entry.
 -->
 <script lang="ts">
-  import Pin from "@lucide/svelte/icons/map-pin";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { buildEntityUrl, type MapLinkType } from "#lib/map/entity-link.ts";
 
   interface Props {
@@ -21,5 +21,5 @@
   aria-label="Show {name} on the map"
   title="Show on the map"
 >
-  <Pin class="size-4" aria-hidden="true" />
+  <TopicIcon topic="place" class="size-4" />
 </a>

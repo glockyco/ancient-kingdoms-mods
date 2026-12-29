@@ -4,13 +4,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
-  import type { SectionTopic } from "#lib/components/page/section-topics.ts";
+  import type { Topic } from "#lib/icons/topics.ts";
 
   let {
     title,
     topic,
     children,
-  }: { title: string; topic: SectionTopic; children: Snippet } = $props();
+  }: { title: string; topic: Topic; children: Snippet } = $props();
 </script>
 
 <PageSection {title} {topic}>

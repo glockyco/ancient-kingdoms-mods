@@ -1,9 +1,11 @@
 <script lang="ts">
+  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import { TOPICS, type Topic } from "#lib/icons/topics.ts";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
 
   interface Props {
     title: string;
-    icon?: typeof ChevronDown;
+    topic?: Topic;
     /** Color for the icon indicator (CSS color string) */
     iconColor?: string;
     /** Whether the section is expanded */
@@ -20,7 +22,7 @@
 
   let {
     title,
-    icon: Icon,
+    topic,
     iconColor,
     expanded = $bindable(true),
     onExpandedChange,
@@ -61,11 +63,10 @@
       onclick={toggle}
     >
       <span class="flex items-center gap-2">
-        {#if Icon}
-          <Icon
-            class="h-4 w-4"
-            style={iconColor ? `color: ${iconColor}` : undefined}
-          />
+        {#if topic}
+          <span style:color={iconColor}>
+            <EntityGlyph icon={TOPICS[topic].icon} size={16} />
+          </span>
         {/if}
         <span>{title}</span>
       </span>

@@ -1,7 +1,5 @@
 <script lang="ts">
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import Skull from "@lucide/svelte/icons/skull";
-  import User from "@lucide/svelte/icons/user";
   import {
     formatDuration,
     formatNumber,
@@ -164,7 +162,7 @@
     imageAvailable={data.monsterImagePaths[id]}
     variant="reference"
     size={28}
-    fallback={Skull}
+    fallback="monster"
   />
 {/snippet}
 
@@ -178,7 +176,7 @@
     imageAvailable={data.npcImagePaths[id]}
     variant="reference"
     size={28}
-    fallback={User}
+    fallback="npc"
   />
 {/snippet}
 
@@ -203,7 +201,7 @@
 
   <Card.Root id="cycle" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>The Respawn Cycle</Card.Title>
+      <Card.Title level={2} topic="repeat">The Respawn Cycle</Card.Title>
       <Card.Description>
         A regular monster most often returns at full Hit Points {formatDuration(
           commonWait,
@@ -275,7 +273,9 @@
 
   <Card.Root id="empty-zones" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>What Happens When Everyone Leaves?</Card.Title>
+      <Card.Title level={2} topic="party">
+        What Happens When Everyone Leaves?
+      </Card.Title>
       <Card.Description>
         Loot left on corpses is lost. Living monsters reset when someone
         returns.
@@ -316,7 +316,7 @@
 
   <Card.Root id="bosses" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Boss Respawn Timers</Card.Title>
+      <Card.Title level={2} topic="boss">Boss Respawn Timers</Card.Title>
       <Card.Description>
         Boss and elite respawn timers stop while your game or the server is off,
         and continue at the next start.
@@ -408,7 +408,7 @@
 
   <Card.Root id="missing-boss" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Why a Boss Is Absent</Card.Title>
+      <Card.Title level={2} topic="find">Why a Boss Is Absent</Card.Title>
     </Card.Header>
     <Card.Content>
       <ScrollRegion label="Reasons a Boss Is Absent">
@@ -490,7 +490,7 @@
 
   <Card.Root id="rare-spawns" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Rare Spawns</Card.Title>
+      <Card.Title level={2} topic="chance">Rare Spawns</Card.Title>
       <Card.Description>
         When a rare monster's respawn timer ends, it appears only if its
         spawn-chance roll succeeds.
@@ -730,7 +730,7 @@
 
   <Card.Root id="renewal-sages" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Renewal Sages</Card.Title>
+      <Card.Title level={2} topic="repeat">Renewal Sages</Card.Title>
       <Card.Description>
         Pay a Renewal Sage outside a dungeon to make its dead monsters ready to
         respawn.
@@ -945,7 +945,7 @@
 
   <Card.Root id="spawn-windows" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Day and Night Spawns</Card.Title>
+      <Card.Title level={2} topic="time">Day and Night Spawns</Card.Title>
       <Card.Description>
         Some monsters appear only during particular in-game hours.
       </Card.Description>
@@ -1034,7 +1034,7 @@
 
   <Card.Root id="summons" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Kill-Triggered Summons</Card.Title>
+      <Card.Title level={2} topic="monster">Kill-Triggered Summons</Card.Title>
       <Card.Description>
         Some monsters appear only after the monsters guarding their location are
         all dead.
@@ -1367,7 +1367,7 @@
 
   <Card.Root id="leashing" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Chase Limits and Resets</Card.Title>
+      <Card.Title level={2} topic="threat">Chase Limits and Resets</Card.Title>
       <Card.Description>
         Most monsters give up a chase at a set distance and reset when they get
         home.
@@ -1427,7 +1427,9 @@
 
   <Card.Root id="other-spawns" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Other Ways Monsters Appear</Card.Title>
+      <Card.Title level={2} topic="monster">
+        Other Ways Monsters Appear
+      </Card.Title>
       <Card.Description>
         Some monsters appear after a kill, during altar events, or at Halloween
         instead of returning on their own timer.

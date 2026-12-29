@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import { resourceTopic } from "#lib/constants/resource-types.ts";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { SvelteMap } from "svelte/reactivity";
   import {
@@ -13,7 +15,6 @@
   } from "#lib/components/ui/data-table/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import Seo from "#lib/components/Seo.svelte";
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
@@ -82,16 +83,6 @@
 
   // Roman numerals for tier display
   const romanNumerals = ["I", "II", "III", "IV", "V"];
-
-  // Type colors for badges
-  const typeColors: Record<string, string> = {
-    Plant: "bg-green-700",
-    Mineral: "bg-gray-700",
-    "Radiant Spark": "bg-purple-700",
-    "Fishing Spot": "bg-sky-700",
-    Resource: "bg-gray-700",
-  };
-
   // Get unique types for filter
   const uniqueTypes = $derived(
     Array.from(new Set(data.resources.map((item) => item.type))).sort(),
@@ -211,14 +202,9 @@
   {#if cell.column.id === "map"}
     <RowMap entityType="resource" row={row.original} />
   {:else if cell.column.id === "type"}
-    {@const t = row.original.type}
-    <span
-      class="px-2 py-0.5 rounded text-sm font-medium text-white {typeColors[
-        t
-      ] ?? 'bg-gray-600'}"
-    >
-      {t}
-    </span>
+    <IconBadge topic={resourceTopic(row.original.type)}>
+      {row.original.type}
+    </IconBadge>
   {:else if cell.column.id === "name"}
     <a href="/gather-items/{row.original.id}" class="reference-link">
       {row.original.name}
@@ -245,7 +231,7 @@
           tooltipHtml={reward.tooltipHtml}
           imageAvailable={reward.imagePath}
           variant="reference"
-          fallback={Package}
+          fallback="item"
         />
         {#if row.original.item_reward_amount > 1}
           <span class="text-muted-foreground">

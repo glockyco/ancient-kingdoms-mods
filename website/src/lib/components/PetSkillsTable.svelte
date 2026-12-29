@@ -8,7 +8,6 @@
     type Header,
   } from "#lib/components/ui/data-table/index.ts";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import Zap from "@lucide/svelte/icons/zap";
   import {
     formatLinearDuration,
     formatLinearValue,
@@ -102,7 +101,7 @@
       imageKind="icon"
       imageAvailable={row.original.visual_public_path}
       variant="reference"
-      fallback={Zap}
+      fallback="skill"
       size={28}
     />
   {:else if cell.column.id === "skill_type"}

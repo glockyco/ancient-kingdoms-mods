@@ -1,7 +1,9 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { tick } from "svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
@@ -29,10 +31,6 @@
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { seasonInSentence } from "#lib/data/seasonal-events.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
-  import User from "@lucide/svelte/icons/user";
-  import GitBranch from "@lucide/svelte/icons/git-branch";
-  import Package from "@lucide/svelte/icons/package";
-  import Skull from "@lucide/svelte/icons/skull";
 
   let { data } = $props();
 
@@ -155,7 +153,7 @@
   {:else}
     <ItemLink
       variant="reference"
-      fallback={Package}
+      fallback="item"
       itemId={item.id}
       itemName={item.name}
       quality={item.quality}
@@ -274,8 +272,9 @@
       <section>
         <details id="chain" class="reference-disclosure">
           <summary class="px-4">
-            <GitBranch
-              class="mx-1 inline size-4 align-[-0.125em] text-muted-foreground"
+            <TopicIcon
+              topic="quest"
+              class="mx-1 inline size-4 align-[-0.125em]"
             />
             Quest Chain
             <span class="ml-1 text-sm text-muted-foreground">
@@ -442,12 +441,7 @@
       <!-- NPCs -->
       {#if data.startNpc}
         {@const sameNpc = data.endNpc?.id === data.startNpc.id}
-        <PageSection
-          topic="people"
-          id="contacts"
-          title="Start and Hand-In"
-          boxed
-        >
+        <PageSection topic="npc" id="contacts" title="Start and Hand-In" boxed>
           <div class="space-y-3">
             <div class={sameNpc ? undefined : FACT_ROW}>
               {#if !sameNpc}<span class={FACT_LABEL}>Start:</span>{/if}
@@ -460,7 +454,7 @@
                   imageKind="primary"
                   imageAvailable={data.npcImagePaths[data.startNpc.id]}
                   variant="reference"
-                  fallback={User}
+                  fallback="npc"
                   size={28}
                 />
                 {#if data.npcSeasons[data.startNpc.id]}
@@ -491,7 +485,7 @@
                     imageKind="primary"
                     imageAvailable={data.npcImagePaths[data.endNpc.id]}
                     variant="reference"
-                    fallback={User}
+                    fallback="npc"
                     size={28}
                   />
                   {#if data.npcSeasons[data.endNpc.id]}
@@ -514,12 +508,7 @@
           </div>
         </PageSection>
       {:else if data.adventurerNpcs.length > 0}
-        <PageSection
-          topic="people"
-          id="contacts"
-          title="Start and Hand-In"
-          boxed
-        >
+        <PageSection topic="npc" id="contacts" title="Start and Hand-In" boxed>
           <div class="space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
@@ -531,7 +520,7 @@
                   imageKind="primary"
                   imageAvailable={data.npcImagePaths[npc.id]}
                   variant="reference"
-                  fallback={User}
+                  fallback="npc"
                   size={28}
                 />
                 {#if npc.zone_name}
@@ -550,7 +539,7 @@
 
       <!-- Given Item on Start -->
       {#if data.givenItemOnStart}
-        <PageSection topic="loot" id="given-item" title="Given on Start" boxed>
+        <PageSection topic="item" id="given-item" title="Given on Start" boxed>
           {@render objectiveItem(data.givenItemOnStart)}
         </PageSection>
       {/if}
@@ -561,35 +550,35 @@
           <div class="space-y-2">
             <!-- Kill targets -->
             {#each data.killTargets as target, i (i)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="monster" class="w-26 shrink-0">
                   Kill
-                </Badge>
-                {#if "withheld" in target}
-                  <RedactedEntry kind="monster" />
-                {:else}
-                  <MonsterTypeIcon
-                    isBoss={target.is_boss}
-                    isFabled={target.is_fabled}
-                    isElite={target.is_elite}
-                  />
-                  <EntityLink
-                    href="/monsters/{target.id}"
-                    name={target.name}
-                    domain="monster"
-                    entityId={target.id}
-                    imageKind="primary"
-                    imageAvailable={data.monsterImagePaths[target.id]}
-                    variant="reference"
-                    fallback={Skull}
-                    size={28}
-                  />
-                {/if}
-                <span class="text-muted-foreground">
-                  ×{formatNumber(target.amount)}
-                </span>
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {#if "withheld" in target}
+                    <RedactedEntry kind="monster" />
+                  {:else}
+                    <MonsterTypeIcon
+                      isBoss={target.is_boss}
+                      isFabled={target.is_fabled}
+                      isElite={target.is_elite}
+                    />
+                    <EntityLink
+                      href="/monsters/{target.id}"
+                      name={target.name}
+                      domain="monster"
+                      entityId={target.id}
+                      imageKind="primary"
+                      imageAvailable={data.monsterImagePaths[target.id]}
+                      variant="reference"
+                      fallback="monster"
+                      size={28}
+                    />
+                  {/if}
+                  <span class="text-muted-foreground">
+                    ×{formatNumber(target.amount)}
+                  </span>
+                </div>
               </div>
             {/each}
 
@@ -601,16 +590,16 @@
               </p>{/if}
             <!-- Gather items (GatherQuest - progress tracked, items never removed) -->
             {#each data.gatherItems as item, i (i)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="gathering" class="w-26 shrink-0">
                   Gather
-                </Badge>
-                {@render objectiveItem(item)}
-                <span class="text-muted-foreground">
-                  ×{formatNumber(item.amount)}
-                </span>
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {@render objectiveItem(item)}
+                  <span class="text-muted-foreground">
+                    ×{formatNumber(item.amount)}
+                  </span>
+                </div>
               </div>
             {/each}
 
@@ -624,41 +613,43 @@
             <!-- Gather inventory items (GatherInventoryQuest) -->
             <!-- Have = keep items, Deliver = items consumed -->
             {#each data.gatherInventoryItems as item, i (i)}
-              <div class="flex flex-wrap items-center gap-2">
-                {#if data.quest.remove_items_on_complete}
-                  <Badge
-                    class="rounded min-w-20 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-                  >
-                    Deliver
-                  </Badge>
-                {:else}
-                  <Badge
-                    class="rounded min-w-20 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                  >
-                    Have
-                  </Badge>
-                {/if}
-                {@render objectiveItem(item)}
-                <span class="text-muted-foreground">
-                  ×{formatNumber(item.amount)}
-                </span>
+              <div class="flex items-center gap-2">
+                <IconBadge
+                  topic={data.quest.remove_items_on_complete
+                    ? "deliver"
+                    : "inventory"}
+                  class="w-26 shrink-0"
+                >
+                  {data.quest.remove_items_on_complete ? "Deliver" : "Have"}
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {@render objectiveItem(item)}
+                  <span class="text-muted-foreground">
+                    ×{formatNumber(item.amount)}
+                  </span>
+                </div>
               </div>
             {/each}
 
             <!-- Required items (GatherInventoryQuest) - also shown as Deliver since they're consumed -->
             {#each data.requiredItems as item, i (i)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+              <div class="flex items-center gap-2">
+                <IconBadge
+                  topic={data.quest.remove_items_on_complete
+                    ? "deliver"
+                    : "inventory"}
+                  class="w-26 shrink-0"
                 >
                   {data.quest.remove_items_on_complete ? "Deliver" : "Have"}
-                </Badge>
-                {@render objectiveItem(item)}
-                {#if item.amount > 1}
-                  <span class="text-muted-foreground">
-                    ×{formatNumber(item.amount)}
-                  </span>
-                {/if}
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {@render objectiveItem(item)}
+                  {#if item.amount > 1}
+                    <span class="text-muted-foreground">
+                      ×{formatNumber(item.amount)}
+                    </span>
+                  {/if}
+                </div>
               </div>
             {/each}
 
@@ -669,56 +660,54 @@
               </p>{/if}
             <!-- Equip items (EquipItemQuest) -->
             {#each data.equipItems as item, i (i)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="equipment" class="w-26 shrink-0">
                   Equip
-                </Badge>
-                {@render objectiveItem(item)}
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {@render objectiveItem(item)}
+                </div>
               </div>
             {/each}
 
             <!-- Source: server-scripts/EpicGatherQuest.cs:MeetsAdditionalRequirements - books already read count toward completion. -->
             {#each data.quest.book_requirements as book (book.id)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200"
-                >
-                  Read
-                </Badge>
-                {#if book.withheld || !book.item_id}
-                  <RedactedEntry kind="book" />
-                {:else}
-                  <ItemLink
-                    variant="reference"
-                    fallback={Package}
-                    itemId={book.item_id}
-                    itemName={book.name ?? book.item_id}
-                    quality={book.quality}
-                    tooltipHtml={book.tooltip_html}
-                    imageAvailable={data.itemIconPaths[book.item_id]}
-                  />
-                {/if}
+              <div class="flex items-center gap-2">
+                <IconBadge topic="lore" class="w-26 shrink-0">Read</IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {#if book.withheld || !book.item_id}
+                    <RedactedEntry kind="book" />
+                  {:else}
+                    <ItemLink
+                      variant="reference"
+                      fallback="item"
+                      itemId={book.item_id}
+                      itemName={book.name ?? book.item_id}
+                      quality={book.quality}
+                      tooltipHtml={book.tooltip_html}
+                      imageAvailable={data.itemIconPaths[book.item_id]}
+                    />
+                  {/if}
+                </div>
               </div>
             {/each}
 
             {#each data.quest.profession_requirements as profession (profession.profession_id)}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="profession" class="w-26 shrink-0">
                   Reach
-                </Badge>
-                <a
-                  href="/professions/{profession.profession_id}"
-                  class="reference-link"
-                >
-                  {profession.name}
-                </a>
-                <span class="text-muted-foreground">
-                  {profession.minimum_percent}%
-                </span>
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  <a
+                    href="/professions/{profession.profession_id}"
+                    class="reference-link"
+                  >
+                    {profession.name}
+                  </a>
+                  <span class="text-muted-foreground">
+                    {profession.minimum_percent}%
+                  </span>
+                </div>
               </div>
             {/each}
 
@@ -727,69 +716,67 @@
               <p class="text-sm text-muted-foreground">
                 Brew these after accepting the quest. You keep the potions.
               </p>
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="alchemy" class="w-26 shrink-0">
                   Brew
-                </Badge>
-                {@render objectiveItem(data.potionItem)}
-                <span class="text-muted-foreground">
-                  ×{formatNumber(data.potionItem.amount)}
-                </span>
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {@render objectiveItem(data.potionItem)}
+                  <span class="text-muted-foreground">
+                    ×{formatNumber(data.potionItem.amount)}
+                  </span>
+                </div>
               </div>
             {/if}
 
             <!-- Location quest objectives -->
             {#if data.quest.is_find_npc_quest && data.endNpc}
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge
-                  class="rounded min-w-20 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                >
-                  Find
-                </Badge>
-                <EntityLink
-                  href="/npcs/{data.endNpc.id}"
-                  name={data.endNpc.name}
-                  domain="npc"
-                  entityId={data.endNpc.id}
-                  imageKind="primary"
-                  imageAvailable={data.npcImagePaths[data.endNpc.id]}
-                  variant="reference"
-                  fallback={User}
-                  size={28}
-                />
-                {#if data.endNpc.zone_name}
-                  <span class="text-muted-foreground">
-                    in
-                    <a
-                      href="/zones/{data.endNpc.zone_id}"
-                      class="reference-link"
-                    >
-                      {data.endNpc.zone_name}
-                    </a>
-                  </span>
-                {/if}
+              <div class="flex items-center gap-2">
+                <IconBadge topic="find" class="w-26 shrink-0">Find</IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  <EntityLink
+                    href="/npcs/{data.endNpc.id}"
+                    name={data.endNpc.name}
+                    domain="npc"
+                    entityId={data.endNpc.id}
+                    imageKind="primary"
+                    imageAvailable={data.npcImagePaths[data.endNpc.id]}
+                    variant="reference"
+                    fallback="npc"
+                    size={28}
+                  />
+                  {#if data.endNpc.zone_name}
+                    <span class="text-muted-foreground">
+                      in
+                      <a
+                        href="/zones/{data.endNpc.zone_id}"
+                        class="reference-link"
+                      >
+                        {data.endNpc.zone_name}
+                      </a>
+                    </span>
+                  {/if}
+                </div>
               </div>
             {:else if data.quest.discovered_location}
-              <div class="flex items-center gap-2 flex-wrap">
-                <Badge
-                  class="rounded min-w-20 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
-                >
+              <div class="flex items-center gap-2">
+                <IconBadge topic="explore" class="w-26 shrink-0">
                   Discover
-                </Badge>
-                {#if data.quest.discovered_location_sub_zone}
-                  <span>{data.quest.discovered_location_sub_zone.name}</span>
-                {/if}
-                {#if data.quest.discovered_location_zone}
-                  <span class="text-muted-foreground">in</span>
-                  <a
-                    href="/zones/{data.quest.discovered_location_zone.id}"
-                    class="reference-link"
-                  >
-                    {data.quest.discovered_location_zone.name}
-                  </a>
-                {/if}
+                </IconBadge>
+                <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+                  {#if data.quest.discovered_location_sub_zone}
+                    <span>{data.quest.discovered_location_sub_zone.name}</span>
+                  {/if}
+                  {#if data.quest.discovered_location_zone}
+                    <span class="text-muted-foreground">in</span>
+                    <a
+                      href="/zones/{data.quest.discovered_location_zone.id}"
+                      class="reference-link"
+                    >
+                      {data.quest.discovered_location_zone.name}
+                    </a>
+                  {/if}
+                </div>
               </div>
             {/if}
           </div>
@@ -814,7 +801,7 @@
 
       <!-- Rewards -->
       {#if hasRewards}
-        <PageSection topic="loot" id="rewards" title="Rewards" boxed>
+        <PageSection topic="item" id="rewards" title="Rewards" boxed>
           <div class="space-y-3">
             <div class="flex flex-wrap gap-6">
               {#if data.quest.rewards.exp > 0}
@@ -892,7 +879,7 @@
                       {:else}
                         <ItemLink
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                           itemId={item.item_id}
                           itemName={item.item_name}
                           quality={item.quality}
@@ -935,7 +922,7 @@
       {/if}
 
       {#if currentTooltipHtml()}
-        <PageSection topic="text" title="Quest Start">
+        <PageSection topic="dialogue" title="Quest Start">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"
@@ -948,7 +935,7 @@
       {/if}
 
       {#if currentTooltipCompleteHtml() && currentTooltipCompleteHtml() !== currentTooltipHtml()}
-        <PageSection topic="text" title="Quest Complete">
+        <PageSection topic="dialogue" title="Quest Complete">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"

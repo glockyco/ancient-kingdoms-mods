@@ -8,15 +8,6 @@
     getClassConfig,
     getResourceDisplayName,
   } from "#lib/utils/classes.ts";
-  import Shield from "@lucide/svelte/icons/shield";
-  import Swords from "@lucide/svelte/icons/swords";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Leaf from "@lucide/svelte/icons/leaf";
-  import Music from "@lucide/svelte/icons/music";
-  import Crosshair from "@lucide/svelte/icons/crosshair";
-  import ShieldPlus from "@lucide/svelte/icons/shield-plus";
-  import Skull from "@lucide/svelte/icons/skull";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
 
@@ -33,23 +24,6 @@
       })),
     }),
   );
-
-  // Unique icon per class
-  const classIcons: Record<string, typeof Shield> = {
-    warrior: Shield,
-    cleric: BookOpen,
-    ranger: Crosshair,
-    rogue: Swords,
-    wizard: Sparkles,
-    druid: Leaf,
-    bard: Music,
-    necromancer: Skull,
-    paladin: ShieldPlus,
-  };
-
-  function getClassIcon(classId: string) {
-    return classIcons[classId] || Shield;
-  }
 
   function getDifficultyLabel(difficulty: number): string {
     if (difficulty === 1) return "Easy";
@@ -85,7 +59,6 @@
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {#each data.classes as classData (classData.id)}
       {@const config = getClassConfig(classData.id)}
-      {@const ClassIcon = getClassIcon(classData.id)}
 
       <a
         href="/classes/{classData.id}"
@@ -105,7 +78,7 @@
                     ? generatedImageAsset(classData.visual_public_path)
                     : null}
                   alt={`${classData.name} class icon`}
-                  fallback={ClassIcon}
+                  fallback="class"
                   size={56}
                   class="h-14 w-14 border-0 bg-transparent"
                 />

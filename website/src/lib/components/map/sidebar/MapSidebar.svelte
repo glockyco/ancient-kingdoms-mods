@@ -4,17 +4,14 @@
 </script>
 
 <script lang="ts">
+  import { TOPICS, type Topic } from "#lib/icons/topics.ts";
   import { rgbToColor } from "./color.ts";
   import { onMount } from "svelte";
   import Home from "@lucide/svelte/icons/home";
   import PanelLeftClose from "@lucide/svelte/icons/panel-left-close";
   import PanelLeftOpen from "@lucide/svelte/icons/panel-left-open";
-  import Sword from "@lucide/svelte/icons/sword";
-  import Users from "@lucide/svelte/icons/users";
-  import Hammer from "@lucide/svelte/icons/hammer";
   import Menu from "@lucide/svelte/icons/menu";
   import Search from "@lucide/svelte/icons/search";
-  import type { IconNode } from "lucide";
   import EntityGlyph from "#lib/components/EntityGlyph.svelte";
   import * as Drawer from "#lib/components/ui/drawer/index.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
@@ -107,7 +104,7 @@
   // Quick toggle icons for collapsed state
   interface QuickToggle {
     key: keyof LayerVisibility | "allNpcs" | "allCrafting";
-    icon: typeof Sword | IconNode;
+    topic: Topic;
     color:
       | readonly [number, number, number]
       | readonly [number, number, number, number];
@@ -122,7 +119,7 @@
     }
     return {
       key: visibilityKey,
-      icon: marker.icon,
+      topic: marker.topic,
       color: marker.color,
       label: marker.pluralLabel,
     };
@@ -149,14 +146,14 @@
 
   const npcToggle: QuickToggle = {
     key: "allNpcs",
-    icon: Users,
+    topic: "npc",
     color: MARKER_COLORS.npc,
     label: "All NPCs",
   };
 
   const craftingToggle: QuickToggle = {
     key: "allCrafting",
-    icon: Hammer,
+    topic: "craft",
     color: MARKER_COLORS.alchemyTables,
     label: "Crafting Stations",
   };
@@ -190,13 +187,9 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-{#snippet quickToggleIcon(icon: QuickToggle["icon"])}
-  {#if Array.isArray(icon)}
-    <EntityGlyph icon={icon as IconNode} class="h-5 w-5" />
-  {:else}
-    {@const Icon = icon}
-    <Icon class="h-5 w-5" />
-  {/if}
+<!-- A toggle takes its marker's color while its layer is on. -->
+{#snippet quickToggleIcon(topic: Topic)}
+  <EntityGlyph icon={TOPICS[topic].icon} class="h-5 w-5" />
 {/snippet}
 
 {#if initialized}
@@ -332,7 +325,7 @@
               onclick={() => toggleLayer(toggle.key)}
               title="{toggle.label} ({isActive ? 'on' : 'off'})"
             >
-              {@render quickToggleIcon(toggle.icon)}
+              {@render quickToggleIcon(toggle.topic)}
             </button>
           {/each}
 
@@ -352,7 +345,7 @@
               onclick={() => toggleLayer(npcToggle.key)}
               title="{npcToggle.label} ({npcActive ? 'on' : 'off'})"
             >
-              <Users class="h-5 w-5" />
+              {@render quickToggleIcon(npcToggle.topic)}
             </button>
           {/if}
 
@@ -372,7 +365,7 @@
               onclick={() => toggleLayer(toggle.key)}
               title="{toggle.label} ({isActive ? 'on' : 'off'})"
             >
-              {@render quickToggleIcon(toggle.icon)}
+              {@render quickToggleIcon(toggle.topic)}
             </button>
           {/each}
 
@@ -392,7 +385,7 @@
               onclick={() => toggleLayer(craftingToggle.key)}
               title="{craftingToggle.label} ({craftingActive ? 'on' : 'off'})"
             >
-              <Hammer class="h-5 w-5" />
+              {@render quickToggleIcon(craftingToggle.topic)}
             </button>
           {/if}
 
@@ -412,7 +405,7 @@
               onclick={() => toggleLayer(toggle.key)}
               title="{toggle.label} ({isActive ? 'on' : 'off'})"
             >
-              {@render quickToggleIcon(toggle.icon)}
+              {@render quickToggleIcon(toggle.topic)}
             </button>
           {/each}
         </div>

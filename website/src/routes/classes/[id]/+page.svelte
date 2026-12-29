@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { rageCostLabel } from "#lib/skills/skill-scaling.ts";
   import { detailTitle } from "#lib/seo/title.ts";
   import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
@@ -58,8 +59,6 @@
     ClassItem,
     ClassQuest,
   } from "#lib/queries/classes.server.ts";
-  import Zap from "@lucide/svelte/icons/zap";
-  import Package from "@lucide/svelte/icons/package";
   import EntityLink from "#lib/components/EntityLink.svelte";
 
   let { data } = $props();
@@ -570,7 +569,7 @@
       entityId={row.original.id}
       imageKind="icon"
       imageAvailable={row.original.visual_public_path}
-      fallback={Zap}
+      fallback="skill"
       variant="reference"
       size={28}
     />
@@ -711,7 +710,7 @@
       lazyTooltip
       colorClass={getQualityTextColorClass(row.original.quality)}
       imageAvailable={row.original.visual_public_path}
-      fallback={Package}
+      fallback="item"
       variant="reference"
     />
   {:else if cell.column.id === "sources"}
@@ -723,7 +722,7 @@
       {@const sourceConfig = SOURCE_TYPE_CONFIG[source.type as ItemSourceType]}
       {#if sourceConfig}
         <div class="flex items-center gap-1.5 max-w-[185px]">
-          <sourceConfig.icon class="h-4 w-4 shrink-0 {sourceConfig.color}" />
+          <TopicIcon topic={sourceConfig.topic} class="h-4 w-4" />
           <a
             href="{sourceConfig.linkPrefix}{source.id}"
             class="truncate reference-link"
@@ -737,7 +736,7 @@
       {@const sourceConfig = SOURCE_TYPE_CONFIG[source.type as ItemSourceType]}
       {#if sourceConfig}
         <div class="flex items-center gap-1.5 max-w-[185px]">
-          <sourceConfig.icon class="h-4 w-4 shrink-0 {sourceConfig.color}" />
+          <TopicIcon topic={sourceConfig.topic} class="h-4 w-4" />
           <a
             href="{sourceConfig.linkPrefix}{source.id}"
             class="truncate reference-link"
@@ -759,9 +758,7 @@
           {@const sourceConfig = SOURCE_TYPE_CONFIG[type as ItemSourceType]}
           {#if sourceConfig}
             <span class="flex items-center gap-0.5 text-sm">
-              <sourceConfig.icon
-                class="h-4 w-4 shrink-0 {sourceConfig.color}"
-              />
+              <TopicIcon topic={sourceConfig.topic} class="h-4 w-4" />
               <span class="text-muted-foreground">×{formatNumber(count)}</span>
             </span>
           {/if}

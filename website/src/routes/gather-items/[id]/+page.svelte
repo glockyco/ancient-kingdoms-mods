@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { resourceTopic } from "#lib/constants/resource-types.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { getSuccessChanceColor } from "#lib/utils/success-chance.ts";
   import SteppedSelect from "#lib/components/SteppedSelect.svelte";
   import {
@@ -44,9 +47,7 @@
   } from "#lib/data/professions/mechanics.ts";
   import { rawMiningSuccessChance } from "#lib/utils/mining.ts";
   import { QUALITY_NAMES } from "#lib/constants/quality.ts";
-  import Package from "@lucide/svelte/icons/package";
   import { resourceProfessions } from "#lib/data/professions/resource-links.ts";
-  import FishIcon from "@lucide/svelte/icons/fish";
   import { untrack } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import type { PageData } from "./$types";
@@ -111,16 +112,6 @@
       Math.max(0, index),
     );
   }
-
-  const typeBadgeBase = "rounded-full px-2.5 py-0.5 text-sm font-medium";
-  const typeColors: Record<string, string> = {
-    "Fishing Spot": "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-    Plant: "bg-green-500/10 text-green-700 dark:text-green-300",
-    Mineral: "bg-gray-500/10 text-gray-700 dark:text-gray-300",
-    "Radiant Spark": "bg-purple-500/10 text-purple-700 dark:text-purple-300",
-    Other: "bg-gray-500/10 text-gray-700 dark:text-gray-300",
-  };
-
   // Get type string from resource flags
   function getResourceType(resource: {
     is_plant: boolean;
@@ -433,7 +424,7 @@
       tooltipHtml={item.tooltipHtml}
       imageAvailable={item.imagePath}
       variant="reference"
-      fallback={Package}
+      fallback="item"
     />
   {:else if cell.column.id === "drop_rate"}
     <span class="ml-auto">
@@ -515,18 +506,16 @@
 >
   <PageHeader title={resource.name} map={{ type: "resource", id: resource.id }}>
     {#snippet badges()}
-      <span
-        class="{typeBadgeBase} {typeColors[resourceType] ??
-          'bg-gray-500/10 text-gray-700 dark:text-gray-300'}"
-      >
-        {resourceType}
-      </span>
+      <IconBadge topic={resourceTopic(resourceType)}>{resourceType}</IconBadge>
       {#each resourceProfessions(resource) as profession (profession.id)}
         <a
           href="/professions/{profession.id}"
           class="reference-link inline-flex items-center gap-1.5 text-sm"
         >
-          {#if profession.id === "fishing"}<FishIcon class="h-4 w-4" />{/if}
+          {#if profession.id === "fishing"}<TopicIcon
+              topic="fishing"
+              class="h-4 w-4"
+            />{/if}
           {profession.name}
         </a>
       {/each}
@@ -585,7 +574,7 @@
         : resource.is_fishing_spot
           ? "Fishing"
           : "Radiant Seeker"}
-    <PageSection topic="odds" title="Gather Chance" boxed>
+    <PageSection topic="chance" title="Gather Chance" boxed>
       <div class="space-y-4">
         <div class="space-y-3">
           <!-- On phones the label takes its own line, so the slider and its value fit. -->
@@ -725,7 +714,7 @@
         tooltipHtml={tool.tooltipHtml}
         imageAvailable={tool.imagePath}
         variant="reference"
-        fallback={Package}
+        fallback="item"
       />
     </PageSection>
 
@@ -747,7 +736,7 @@
   <!-- Rewards -->
   {#if resource.item_reward_id || drops.length > 0}
     <PageSection
-      topic="loot"
+      topic="item"
       title="Rewards"
       description={hasHarvestRoll ? harvestRollNote : undefined}
     >
@@ -808,7 +797,7 @@
                   tooltipHtml={item.tooltipHtml}
                   imageAvailable={item.imagePath}
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                 />
               </div>
             {/each}
@@ -826,7 +815,7 @@
               tooltipHtml={reward.tooltipHtml}
               imageAvailable={reward.imagePath}
               variant="reference"
-              fallback={Package}
+              fallback="item"
             />
             {#if resource.item_reward_amount > 1}
               <span class="text-muted-foreground">

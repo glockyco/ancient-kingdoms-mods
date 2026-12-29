@@ -6,16 +6,14 @@
   theme's tokens.
 -->
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GameVersionBanner from "#lib/components/GameVersionBanner.svelte";
   import HomeSearch from "#lib/components/HomeSearch.svelte";
   import type { GameVersionResult } from "#lib/steam-news-parser.ts";
   import { readStored, writeStored } from "#lib/utils/storage.ts";
   import { GUIDES } from "#lib/data/guides.ts";
-  import MapIcon from "@lucide/svelte/icons/map";
-  import Gem from "@lucide/svelte/icons/gem";
   import Pause from "@lucide/svelte/icons/pause";
   import Play from "@lucide/svelte/icons/play";
-  import Puzzle from "@lucide/svelte/icons/puzzle";
   import titleScreenAnimated from "#lib/assets/home/title-screen-animated.webp";
   import titleScreenStill from "#lib/assets/home/title-screen.webp";
   import gameTitle from "#lib/assets/home/title.png";
@@ -81,17 +79,17 @@
     <div class="search"><HomeSearch /></div>
     <div class="actions">
       <a class="action primary" href="/map">
-        <MapIcon class="size-[1.15rem]" aria-hidden="true" />
+        <TopicIcon plain topic="map" class="size-[1.15rem]" />
         <span class="long">Open the Map</span>
         <span class="short">Map</span>
       </a>
       <a class="action secondary" href="/items">
-        <Gem class="size-[1.15rem]" aria-hidden="true" />
+        <TopicIcon plain topic="item" class="size-[1.15rem]" />
         <span class="long">Browse Items</span>
         <span class="short">Items</span>
       </a>
       <a class="action secondary" href="/mods">
-        <Puzzle class="size-[1.15rem]" aria-hidden="true" />
+        <TopicIcon plain topic="mod" class="size-[1.15rem]" />
         <span class="long">Get the Mod</span>
         <span class="short">Mod</span>
       </a>

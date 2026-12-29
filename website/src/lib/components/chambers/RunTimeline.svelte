@@ -4,9 +4,7 @@
   the exported duration.
 -->
 <script lang="ts">
-  import DoorOpen from "@lucide/svelte/icons/door-open";
-  import Flag from "@lucide/svelte/icons/flag";
-  import Hourglass from "@lucide/svelte/icons/hourglass";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
 
   let {
     seconds,
@@ -29,13 +27,13 @@
     class="flex items-center justify-between gap-3 text-sm text-muted-foreground"
   >
     <span class="flex items-center gap-1.5">
-      <DoorOpen class="size-3.5" aria-hidden="true" /> Chamber 1 opens
+      <TopicIcon topic="chambers" class="size-3.5" /> Chamber 1 opens
     </span>
     <span class="hidden text-center sm:block">
       One timer for all {roomCount} chambers
     </span>
     <span class="flex items-center gap-1.5">
-      <Hourglass class="size-3.5" aria-hidden="true" /> Time is up
+      <TopicIcon topic="time" class="size-3.5" /> Time is up
     </span>
   </div>
   <div
@@ -76,7 +74,7 @@
   </p>
   <!-- Source: server-scripts/MadMageTower.cs:StartTrial,Expired — the timer starts when chamber 1 begins and stops ending the run once the guardian's reward has been given. -->
   <p class="flex items-start gap-2 text-sm">
-    <Flag class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+    <TopicIcon topic="objective" class="mt-0.5 size-4" />
     <span>
       Kill the final guardian before {clock(seconds)}. After it dies the timer
       no longer ends your run.

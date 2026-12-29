@@ -15,7 +15,6 @@
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import ExternalLink from "@lucide/svelte/icons/external-link";
-  import Package from "@lucide/svelte/icons/package";
 
   let { data } = $props();
 
@@ -159,7 +158,7 @@
       lazyTooltip
       imageAvailable={row.original.result_visual_public_path}
       quality={row.original.result_quality}
-      fallback={Package}
+      fallback="item"
       variant="reference"
     />
     {#if row.original.result_amount > 1}
@@ -177,7 +176,7 @@
             imageAvailable={row.original.ingredients[0].visual_public_path}
             quality={row.original.ingredients[0].quality}
             lazyTooltip
-            fallback={Package}
+            fallback="item"
             variant="reference"
           />
         {:else}
@@ -200,7 +199,7 @@
             imageAvailable={row.original.ingredients[1].visual_public_path}
             quality={row.original.ingredients[1].quality}
             lazyTooltip
-            fallback={Package}
+            fallback="item"
             variant="reference"
           />
         {:else}
@@ -223,7 +222,7 @@
             imageAvailable={row.original.ingredients[2].visual_public_path}
             quality={row.original.ingredients[2].quality}
             lazyTooltip
-            fallback={Package}
+            fallback="item"
             variant="reference"
           />
         {:else}

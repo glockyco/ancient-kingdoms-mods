@@ -11,7 +11,6 @@
   import { resolve } from "$app/paths";
   import { formatNumber } from "#lib/utils/format.ts";
   import type { ChainFamily, ChainItem, Vendor } from "./model";
-  import Package from "@lucide/svelte/icons/package";
 
   let {
     catalyst,
@@ -47,7 +46,7 @@
           href={resolve("/items/[id]", { id: catalyst.id })}
           name={catalyst.name}
           imageSrc={catalyst.icon}
-          fallback={Package}
+          fallback="item"
           quality={catalyst.quality}
           size={36}
         />

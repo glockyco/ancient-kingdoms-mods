@@ -20,7 +20,7 @@
     type SearchResult,
   } from "#lib/search/search.ts";
   import Clock from "@lucide/svelte/icons/clock";
-  import { FileText, ListFilter, type IconNode } from "lucide";
+  import type { Topic } from "#lib/icons/topics.ts";
 
   let query = $state("");
   let results = $state<SearchResult[]>([]);
@@ -72,15 +72,15 @@
     }, 100);
   });
 
-  const KIND_ICON: Partial<Record<SearchKind, IconNode>> = {
-    page: FileText,
+  const KIND_TOPIC: Partial<Record<SearchKind, Topic>> = {
+    page: "details",
     // Sections and guide articles both open a part of a page as a Topic.
-    section: entityRegistry.guide_topic.icon,
-    list: ListFilter,
+    section: entityRegistry.guide_topic.topic,
+    list: "find",
   };
 
-  function iconFor(kind: SearchKind): IconNode {
-    return KIND_ICON[kind] ?? entityRegistry[kind as EntityId].icon;
+  function topicFor(kind: SearchKind): Topic {
+    return KIND_TOPIC[kind] ?? entityRegistry[kind as EntityId].topic;
   }
 
   function open(result: SearchResult) {
@@ -160,7 +160,7 @@
                 <EntityIcon
                   src={result.image}
                   alt=""
-                  fallbackIcon={iconFor(result.kind)}
+                  fallback={topicFor(result.kind)}
                   size={28}
                 />
                 <div class="min-w-0 flex-1">

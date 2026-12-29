@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import RelationTable from "#lib/components/RelationTable.svelte";
   import { dropChance, lootRelation } from "#lib/components/drop-relations.ts";
@@ -21,7 +24,6 @@
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
-  import { SECTION_TOPICS } from "#lib/components/page/section-topics.ts";
   import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
   import { distinctSubzoneName } from "#lib/utils/format.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -58,17 +60,12 @@
   import { huntPlayers } from "#lib/data/regional-events.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import { seasonInSentence } from "#lib/data/seasonal-events.ts";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Star from "@lucide/svelte/icons/star";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import Dna from "@lucide/svelte/icons/dna";
-  import Package from "@lucide/svelte/icons/package";
 
   import BossTips from "#lib/components/BossTips.svelte";
   import { BOSS_TIPS } from "#lib/data/boss-tips.ts";
 
   let { data } = $props();
-  const CombatIcon = SECTION_TOPICS.combat.icon;
 
   const showLootOdds = $derived(
     data.drops.some((drop) => drop.per_kill_chance !== undefined),
@@ -415,17 +412,14 @@
         quality={row.original.quality}
         tooltipHtml={row.original.tooltip_html}
         imageAvailable={row.original.visual_public_path}
-        fallback={Package}
+        fallback="item"
         variant="reference"
         imageKind="icon"
       />
     {/if}
     {#if marksBestiary && row.original.is_bestiary}
       <span class="shrink-0 sm:ml-2" title="Listed in the Bestiary">
-        <BookOpen
-          class="h-4 w-4 text-amber-500 max-sm:hidden"
-          aria-hidden="true"
-        />
+        <TopicIcon topic="lore" class="h-4 w-4 max-sm:hidden" />
         <span class="sr-only">Listed in the Bestiary</span>
       </span>
     {/if}
@@ -570,7 +564,7 @@
           tooltipHtml={link.tooltipHtml}
           imageAvailable={link.imagePath}
           variant="reference"
-          fallback={Package}
+          fallback="item"
         />
         {#if row.original.amount > 0}
           <span class="text-muted-foreground">
@@ -614,7 +608,7 @@
         entityId={row.original.id}
         imageKind="icon"
         imageAvailable={row.original.visual_public_path}
-        fallback={Sparkles}
+        fallback="skill"
         variant="reference"
         size={28}
         class="max-w-full"
@@ -738,39 +732,18 @@
         </span>
       {/if}
       {#if data.monster.is_fabled}
-        <span
-          class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
-        >
-          <Star class="mr-1 h-3 w-3" />
-          Fabled
-        </span>
+        <IconBadge topic="fabled">Fabled</IconBadge>
       {/if}
       {#if data.monster.is_world_boss}
-        <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-        >
-          World Boss
-        </span>
+        <IconBadge topic="boss">World Boss</IconBadge>
       {:else if data.monster.is_boss}
-        <span
-          class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-0.5 text-sm font-medium text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-        >
-          Boss
-        </span>
+        <IconBadge topic="boss">Boss</IconBadge>
       {/if}
       {#if data.monster.is_elite}
-        <span
-          class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-sm font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-        >
-          Elite
-        </span>
+        <IconBadge topic="elite">Elite</IconBadge>
       {/if}
       {#if data.monster.is_hunt}
-        <span
-          class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-sm font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        >
-          Hunt
-        </span>
+        <IconBadge topic="hunt">Hunt</IconBadge>
       {/if}
       {#if data.monster.season}
         <SeasonLabel season={data.monster.season} variant="badge" />
@@ -856,7 +829,7 @@
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-700 text-amber-50 shadow-sm"
             aria-hidden="true"
           >
-            <Star class="h-5 w-5" />
+            <TopicIcon plain topic="class" class="h-5 w-5" />
           </span>
           <span class="sr-only">Class: </span>
           <span class="min-w-0 text-lg font-semibold break-words">
@@ -971,7 +944,7 @@
                       tooltipHtml={link.tooltipHtml}
                       imageAvailable={link.imagePath}
                       variant="reference"
-                      fallback={Package}
+                      fallback="item"
                     />
                   </div>
                 {/if}
@@ -1140,14 +1113,7 @@
         </div>
       {/if}
       <details id="combat" class="rounded-md border bg-muted/30">
-        <summary class="cursor-pointer p-4 text-lg font-semibold">
-          <CombatIcon
-            class="mx-1 inline size-5 align-[-0.15em] {SECTION_TOPICS.combat
-              .color}"
-            aria-hidden="true"
-          />
-          Combat Stats
-        </summary>
+        <FoldSummary topic="combat" class="p-4">Combat Stats</FoldSummary>
         <div class="border-t p-4">
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div>
@@ -1281,7 +1247,7 @@
   <!-- Loot Section -->
   {#if hasGold || data.drops.length > 0 || data.achievements.length > 0}
     <PageSection
-      topic="loot"
+      topic="item"
       title="Loot"
       id="monster-loot"
       description={showLootOdds || data.hasLootlessWaves
@@ -1410,7 +1376,7 @@
   {/if}
 
   {#if data.chambers}
-    <PageSection topic="event" title="Chambers of Chaos" boxed>
+    <PageSection topic="chambers" title="Chambers of Chaos" boxed>
       {#snippet aside()}
         <a
           href="/mechanics/chambers-of-chaos"

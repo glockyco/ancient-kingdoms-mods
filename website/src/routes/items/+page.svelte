@@ -1,7 +1,6 @@
 <script lang="ts">
   import { restoreItemFilters } from "#lib/components/ui/data-table/item-filters.ts";
   import { Button } from "#lib/components/ui/button/index.ts";
-  import Package from "@lucide/svelte/icons/package";
   import { onMount, tick } from "svelte";
   import { browser } from "$app/env";
   import { createStatPanelState } from "#lib/utils/stat-panel-state.svelte.ts";
@@ -377,7 +376,7 @@
         quality={row.original.quality}
         lazyTooltip
         imageAvailable={row.original.visual_public_path}
-        fallback={Package}
+        fallback="item"
         variant="reference"
         imageKind="icon"
       />

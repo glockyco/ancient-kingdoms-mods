@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import {
     formatNumber,
@@ -9,11 +10,9 @@
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import MapLink from "#lib/components/MapLink.svelte";
   import { calculateChestRewards } from "#lib/calculation/chest-rewards.ts";
   import { snapshot } from "$app/navigation";
-  import MapIcon from "@lucide/svelte/icons/map";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import MonsterSources from "#lib/components/professions/MonsterSources.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
@@ -87,7 +86,7 @@
   {@const item = data.keyItems[id]}
   <ItemLink
     variant="reference"
-    fallback={Package}
+    fallback="item"
     itemId={id}
     itemName={item.name}
     quality={item.quality}
@@ -104,9 +103,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={MapIcon}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "digging", label: "Digging" },
       { id: "sources", label: "Map Drops" },
@@ -124,7 +120,7 @@
   <!-- Source: server-scripts/ChestItem.cs:24-31 — Buried Treasure Chest grants unique rewards and applies Treasure Hunter bonus to relic rolls only. -->
   <!-- Source: server-scripts/ChestItem.cs:16-20 — opening needs as many free inventory slots as the reward limit, or one fewer if this is the last chest in its stack. -->
   <section class="space-y-4" id="digging">
-    <h2 class="text-xl font-semibold">Finding the Dig Site</h2>
+    <SectionHeading topic="find">Finding the Dig Site</SectionHeading>
     <GuideColumns>
       <p>
         Use a treasure map to see its clue. Bring the matching map, a {@render keyItem(
@@ -168,7 +164,7 @@
     </details>
   </section>
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Treasure Hunter Calculator</h2>
+    <SectionHeading topic="chance">Treasure Hunter Calculator</SectionHeading>
     <ProfessionCalculator
       title="Target Relic"
       reset={() => {
@@ -204,7 +200,7 @@
           <div>
             <ItemLink
               variant="reference"
-              fallback={Package}
+              fallback="item"
               itemId={target.item_id}
               itemName={target.display_name}
               quality={target.quality}
@@ -271,7 +267,7 @@
                 <td class="p-3">
                   <ItemLink
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                     itemId={reward.item_id}
                     itemName={reward.display_name}
                     quality={reward.quality}
@@ -305,15 +301,15 @@
     </details>
   </section>
   <section id="treasure-maps" class="space-y-4">
-    <h2 class="text-xl font-semibold">
+    <SectionHeading topic="treasure">
       Treasure Maps ({formatNumber(data.treasureMaps.length)})
-    </h2>
+    </SectionHeading>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each data.treasureMaps as map (map.treasure_location_id)}
         <article class="flex flex-col gap-3 rounded-xl border p-4 text-sm">
           <ItemLink
             variant="reference"
-            fallback={Package}
+            fallback="item"
             itemId={map.id}
             itemName={map.name}
             quality={map.quality}
@@ -358,7 +354,7 @@
           <div class="mt-auto border-t pt-3">
             <ItemLink
               variant="reference"
-              fallback={Package}
+              fallback="item"
               itemId={map.reward_item_id}
               itemName={map.reward_item_name}
               quality={map.reward_quality}

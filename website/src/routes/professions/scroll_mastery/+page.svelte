@@ -1,5 +1,6 @@
 <script lang="ts">
-  import Scroll from "@lucide/svelte/icons/scroll";
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import StationLocations from "#lib/components/professions/StationLocations.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -11,7 +12,6 @@
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -100,7 +100,7 @@
   {@const item = data.items[id]}
   <ItemLink
     variant="reference"
-    fallback={Package}
+    fallback="item"
     itemId={id}
     itemName={name}
     tooltipHtml={item.tooltipHtml}
@@ -138,9 +138,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={Scroll}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Casting" },
       { id: "calculator", label: "Calculator" },
@@ -154,7 +151,7 @@
     mastery rises. Others stay at rank 1.
   </ProfessionHeader>
   <section class="space-y-4" id="how-it-works">
-    <h2 class="text-xl font-semibold text-foreground">Scribing and Casting</h2>
+    <SectionHeading topic="scribing">Scribing and Casting</SectionHeading>
     <GuideColumns>
       <!-- Source: server-scripts/Player.cs:16001-16021,16060-16065; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
       <p>
@@ -177,7 +174,7 @@
     </GuideColumns>
   </section>
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Scroll Mastery Calculator</h2>
+    <SectionHeading topic="chance">Scroll Mastery Calculator</SectionHeading>
     <ProfessionCalculator title="Spell Rank" reset={() => (skillLevel = 0)}>
       {#snippet controls()}
         <SkillControl
@@ -221,9 +218,9 @@
   </section>
   <section id="craftable-scrolls" class="space-y-4">
     <div>
-      <h2 class="flex items-center gap-2 text-xl font-semibold">
+      <SectionHeading topic="craft">
         Craftable Scrolls ({formatNumber(data.recipes.length)})
-      </h2>
+      </SectionHeading>
     </div>
 
     <div class="overflow-hidden rounded-lg border">
@@ -269,7 +266,7 @@
                     {/if}
                     <ItemLink
                       variant="reference"
-                      fallback={Package}
+                      fallback="item"
                       itemId={recipe.item_id}
                       itemName={recipe.item_name}
                       tooltipHtml={recipe.tooltip_html}
@@ -288,7 +285,7 @@
                         <span class="inline-flex items-center gap-1">
                           <ItemLink
                             variant="reference"
-                            fallback={Package}
+                            fallback="item"
                             itemId={mat.item_id}
                             itemName={mat.item_name}
                             tooltipHtml={mat.tooltip_html}
@@ -354,9 +351,9 @@
   </section>
 
   <details id="other" class="border-t">
-    <summary class="cursor-pointer py-4 text-lg font-semibold">
+    <FoldSummary topic="scribing">
       Scrolls Without Recipes ({data.other.length})
-    </summary>
+    </FoldSummary>
     <ul class="divide-y">
       {#each data.other as scroll (scroll.item_id)}<li
           class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
@@ -372,9 +369,9 @@
     </ul>
   </details>
   <details id="repairs" class="border-t">
-    <summary class="cursor-pointer py-4 text-lg font-semibold">
+    <FoldSummary topic="service">
       Repair Kits and Hammers ({data.repairs.length})
-    </summary>
+    </FoldSummary>
     <p class="text-sm text-muted-foreground">
       Repairing equipment does not grant Scroll Mastery.
     </p>
@@ -388,9 +385,9 @@
   </details>
   {#if data.locations.length > 0}
     <section id="scribing-tables" class="space-y-4">
-      <h2 class="flex items-center gap-2 text-xl font-semibold">
+      <SectionHeading topic="place">
         Scribing Tables ({formatNumber(data.locations.length)})
-      </h2>
+      </SectionHeading>
       <StationLocations
         label="Scribing Tables"
         locations={data.locations}

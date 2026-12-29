@@ -1,7 +1,7 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import type { Snippet } from "svelte";
-  import Info from "@lucide/svelte/icons/info";
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
 
   let { risk = false, children }: { risk?: boolean; children: Snippet } =
     $props();
@@ -9,15 +9,16 @@
 
 <div role="note" class="flex min-w-0 items-start gap-2 text-sm leading-6">
   {#if risk}
-    <TriangleAlert
+    <CircleAlert
       class="mt-1 size-4 shrink-0 text-amber-700 dark:text-amber-400"
       aria-hidden="true"
     />
     <span class="sr-only">Caution.</span>
   {:else}
-    <Info
-      class="mt-1 size-4 shrink-0 text-muted-foreground"
-      aria-hidden="true"
+    <TopicIcon
+      plain
+      topic="details"
+      class="mt-1 size-4 text-muted-foreground"
     />
   {/if}
   <div

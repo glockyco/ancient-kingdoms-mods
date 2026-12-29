@@ -5,11 +5,11 @@
   home page's styles use to show one layout, so neither layout flashes.
 -->
 <script lang="ts">
+  import Image from "@lucide/svelte/icons/image";
   import { onMount } from "svelte";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { writeStored } from "#lib/utils/storage.ts";
   import LayoutList from "@lucide/svelte/icons/layout-list";
-  import Castle from "@lucide/svelte/icons/castle";
 
   const HOME_LAYOUT_KEY = "home-layout";
   const CLASSIC_CLASS = "home-classic";
@@ -43,7 +43,7 @@
   title={label}
 >
   {#if classic}
-    <Castle class="size-5" />
+    <Image class="size-5" />
   {:else}
     <LayoutList class="size-5" />
   {/if}

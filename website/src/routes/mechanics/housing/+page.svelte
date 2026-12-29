@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
@@ -42,7 +41,7 @@
                 tooltipHtml={piece.tooltip_html}
                 imageAvailable={data.itemIconPaths[piece.id]}
                 variant="reference"
-                fallback={Package}
+                fallback="item"
               />
             </td>
             {#if showSlots}
@@ -79,7 +78,7 @@
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/housing"]} />
   <Card.Root id="return-home" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Return Home</Card.Title>
+      <Card.Title level={2} topic="house">Return Home</Card.Title>
       <Card.Description>
         The house button in your inventory takes you to your house.
       </Card.Description>
@@ -105,7 +104,9 @@
 
   <Card.Root id="furniture" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Furniture and Home Workstations</Card.Title>
+      <Card.Title level={2} topic="craft">
+        Furniture and Home Workstations
+      </Card.Title>
       <Card.Description>
         Buy furniture for your account's house. Moving it costs no gold.
       </Card.Description>
@@ -216,7 +217,9 @@
 
   <Card.Root id="appearance" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Barbers and Appearance</Card.Title>
+      <Card.Title level={2} topic="character">
+        Barbers and Appearance
+      </Card.Title>
       <Card.Description>
         Change your appearance at a barber or select saved outfits from your
         wardrobe.

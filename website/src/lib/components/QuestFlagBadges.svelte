@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { getActiveQuestFlags, type QuestFlag } from "#lib/utils/quests.ts";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import { getActiveQuestFlags } from "#lib/utils/quests.ts";
   import { ICON_BADGE } from "#lib/styles/badge.ts";
-  import Star from "@lucide/svelte/icons/star";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import CalendarClock from "@lucide/svelte/icons/calendar-clock";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 
   interface Props {
     /** Quest flags data */
@@ -23,23 +20,11 @@
   const activeFlags = $derived(getActiveQuestFlags(quest));
 </script>
 
-{#snippet flagIcon(key: QuestFlag, iconColor: string)}
-  {#if key === "main"}
-    <Star class="{ICON_BADGE.iconSize} {iconColor}" />
-  {:else if key === "epic"}
-    <Sparkles class="{ICON_BADGE.iconSize} {iconColor}" />
-  {:else if key === "daily"}
-    <CalendarClock class="{ICON_BADGE.iconSize} {iconColor}" />
-  {:else if key === "repeatable"}
-    <RefreshCw class="{ICON_BADGE.iconSize} {iconColor}" />
-  {/if}
-{/snippet}
-
 {#if activeFlags.length > 0}
   <div class="flex flex-wrap gap-1 {className}">
     {#each activeFlags as flag (flag.key)}
       <span class="{ICON_BADGE.base} {ICON_BADGE.static}">
-        {@render flagIcon(flag.key, flag.iconColor)}
+        <TopicIcon topic={flag.topic} class={ICON_BADGE.iconSize} />
         {flag.label}
       </span>
     {/each}

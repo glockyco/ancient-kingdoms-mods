@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -14,7 +15,6 @@
   } from "#lib/components/ui/data-table/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import User from "@lucide/svelte/icons/user";
   import Seo from "#lib/components/Seo.svelte";
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
@@ -285,7 +285,7 @@
           imageKind="primary"
           imageAvailable={data.giverImagePaths[row.original.quest_giver_id]}
           variant="reference"
-          fallback={User}
+          fallback="npc"
           size={28}
         />
         {#if row.original.quest_giver_count > 1}
@@ -406,7 +406,7 @@
   />
 
   <section id="how-quests-work" class="space-y-4">
-    <h2 class="text-xl font-semibold">How Quests Work</h2>
+    <SectionHeading topic="mechanics">How Quests Work</SectionHeading>
     <div
       class="self-start overflow-hidden rounded-md border bg-muted/30 text-sm"
     >
@@ -462,7 +462,7 @@
   </section>
 
   <section id="quest-types" class="space-y-4">
-    <h2 class="text-xl font-semibold">Quest Types</h2>
+    <SectionHeading topic="objective">Quest Types</SectionHeading>
     <ScrollRegion
       label="Quest Objectives and Turn-In Rules"
       class=" rounded-md border bg-muted/30"

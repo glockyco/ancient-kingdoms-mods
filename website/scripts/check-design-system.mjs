@@ -13,9 +13,30 @@ const literal =
 const generated =
   /\b(?:text|bg|border|ring|fill|stroke|outline|decoration)-(?:[\w]+-)*\$?\{/g;
 
+// The symbols of the site's topics. Every other file names a topic, so that a symbol keeps one
+// meaning. The magnifier is also the sign of a search field, and the picture card of a
+// character keeps the stat symbols it shares with the game.
+const topicSymbols = new Set(
+  /import \{([^}]*)\} from "lucide";/
+    .exec(
+      readFileSync(
+        new URL("../src/lib/icons/topics.ts", import.meta.url),
+        "utf8",
+      ),
+    )[1]
+    .split(/[\s,]+/)
+    .filter((name) => /^[A-Z]\w*$/.test(name) && name !== "IconNode"),
+);
+const symbolOwners = new Set([
+  "lib/icons/topics.ts",
+  "lib/components/EntityCombatSummary.svelte",
+]);
+const pascalCase = (name) =>
+  name.replace(/(?:^|-)(\w)/g, (_, letter) => letter.toUpperCase());
+
 // Labels use title-style capitalization, see the player-first-writing skill.
 const labelElements = new Set(
-  "h1 h2 h3 h4 h5 h6 summary legend caption dt th label button option Button Card.Title Table.Head Tabs.Trigger".split(
+  "h1 h2 h3 h4 h5 h6 summary legend caption dt th label button option Button Card.Title Table.Head Tabs.Trigger SectionHeading FoldSummary".split(
     " ",
   ),
 );
@@ -186,6 +207,12 @@ export function violations(path, source) {
       continue;
     flag(match.index, "Enumerate complete utility classes.");
   }
+  if (!symbolOwners.has(path))
+    for (const match of source.matchAll(
+      /from "@lucide\/svelte\/icons\/([\w-]+)"/g,
+    ))
+      if (match[1] !== "search" && topicSymbols.has(pascalCase(match[1])))
+        flag(match.index, "Name a topic from lib/icons/topics.ts instead.");
   if (reference.test(path)) {
     const color =
       literal.exec(source) ??

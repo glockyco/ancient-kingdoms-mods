@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import CharacterLink from "#lib/components/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
@@ -16,10 +18,8 @@
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import ItemSourceLinks from "#lib/components/ItemSourceLinks.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
-  import Pickaxe from "@lucide/svelte/icons/pickaxe";
   import {
     formatGatheringRespawn,
     formatNumber,
@@ -103,7 +103,7 @@
   {@const item = data.items[id]}
   <ItemLink
     variant="reference"
-    fallback={Package}
+    fallback="item"
     itemId={id}
     itemName={name}
     tooltipHtml={item.tooltipHtml}
@@ -119,19 +119,13 @@
 />
 
 <ProfessionGuide name={data.profession.name}>
-  <ProfessionHeader
-    profession={data.profession}
-    icon={Pickaxe}
-    iconClass="text-amber-500"
-    iconBackgroundClass="bg-amber-500/10"
-    {sections}
-  >
+  <ProfessionHeader profession={data.profession} {sections}>
     Mine ore for crafting. Each successful attempt also gives you a chance to
     find a <a class="reference-link" href="#gems">gem</a>.
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How to Mine</h2>
+    <SectionHeading topic="mining">How to Mine</SectionHeading>
     <GuideColumns ordered>
       <!-- Source: server-scripts/Player.cs:TryGetSelectedPickaxe — the gather needs a
            Pickaxe-category weapon that is not broken. -->
@@ -174,9 +168,9 @@
   </section>
 
   <details id="pickaxes" class="space-y-4 border-t pt-3">
-    <summary class="cursor-pointer py-2 text-xl font-semibold">
+    <FoldSummary topic="equipment">
       Pickaxes ({formatNumber(data.pickaxes.length)})
-    </summary>
+    </FoldSummary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       You need 40% Mining to use a Rusty Pickaxe on a Tier V node.
       <!-- Source: server-scripts/Utils.cs:GetSuccessProbMining — tier V is 0.05 per
@@ -213,7 +207,7 @@
               <td class="whitespace-nowrap p-3">
                 <ItemLink
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                   itemId={pickaxe.id}
                   itemName={pickaxe.name}
                   quality={pickaxe.quality}
@@ -250,7 +244,7 @@
   </details>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Calculator</h2>
+    <SectionHeading topic="chance">Calculator</SectionHeading>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       On Tier V ore, moving up one pickaxe quality or gaining 10% Mining raises
       your chance of success by 5 percentage points.
@@ -337,7 +331,7 @@
   </section>
 
   <section id="ores" class="space-y-4">
-    <h2 class="text-xl font-semibold">Ores</h2>
+    <SectionHeading topic="details">Ores</SectionHeading>
     <ProfessionTable label="Ore Properties" class="rounded-lg border">
       <table class="w-full text-sm">
         <thead>
@@ -421,9 +415,7 @@
   </section>
 
   <details id="where" class="space-y-4 border-t pt-3">
-    <summary class="cursor-pointer py-2 text-xl font-semibold">
-      Where to Mine
-    </summary>
+    <FoldSummary topic="place">Where to Mine</FoldSummary>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Compare {formatNumber(data.totalNodes)} mining nodes by zone. Select a map link
       to find the ore.
@@ -467,7 +459,7 @@
   </details>
 
   <section id="gems" class="space-y-4">
-    <h2 class="text-xl font-semibold">Bonus Gems</h2>
+    <SectionHeading topic="item">Bonus Gems</SectionHeading>
     <p class="text-sm text-muted-foreground">
       Only successful attempts can yield a gem. A better pickaxe helps you get
       ore more often. Once you get the ore, the gem chance stays the same.
@@ -518,7 +510,7 @@
               <div class="text-left">
                 <ItemLink
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                   itemId={gem.item_id}
                   itemName={gem.item_name}
                   quality={gem.quality}
@@ -586,9 +578,7 @@
     </details>
   </section>
   <details id="uses" class="space-y-4 border-t pt-3">
-    <summary class="cursor-pointer py-2 text-xl font-semibold">
-      Ore Uses
-    </summary>
+    <FoldSummary topic="use">Ore Uses</FoldSummary>
     <ul class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
       {#each data.ores as ore (ore.id)}
         <li class="flex items-center gap-2">

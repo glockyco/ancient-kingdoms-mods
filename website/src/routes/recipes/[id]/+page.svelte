@@ -10,11 +10,9 @@
   import Seo from "#lib/components/Seo.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
-  import Hammer from "@lucide/svelte/icons/hammer";
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
-  import ChefHat from "@lucide/svelte/icons/chef-hat";
-  import Package from "@lucide/svelte/icons/package";
-  import Scroll from "@lucide/svelte/icons/scroll";
+  import TopicTile from "#lib/icons/TopicTile.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
   let { data } = $props();
 
   let goal = $state<number | undefined>(1);
@@ -57,31 +55,14 @@
     reserve = false;
     owned = {};
   }
-  function getRecipeIcon(type: string) {
-    switch (type) {
-      case "Alchemy":
-        return FlaskConical;
-      case "Cooking":
-        return ChefHat;
-      case "Scribing":
-        return Scroll;
-      default:
-        return Hammer;
-    }
-  }
-
-  function getTypeColor(type: string) {
-    switch (type) {
-      case "Alchemy":
-        return "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200";
-      case "Cooking":
-        return "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200";
-      case "Scribing":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200";
-      default:
-        return "bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200";
-    }
-  }
+  const RECIPE_TOPICS: Record<string, Topic> = {
+    Alchemy: "alchemy",
+    Cooking: "cooking",
+    Scribing: "scribing",
+  };
+  const recipeTopic = $derived<Topic>(
+    RECIPE_TOPICS[data.recipe.type] ?? "craft",
+  );
 
   function formatStationType(station: string | null): string {
     if (!station) return "Unknown";
@@ -112,7 +93,6 @@
       data.obtainabilityTree.recipe.materials.length > 0,
   );
 
-  const RecipeIcon = $derived(getRecipeIcon(data.recipe.type));
   const output = $derived(
     data.recipe.outputs.find((item) => item.item_id && item.amount !== null),
   );
@@ -134,16 +114,10 @@
   <div class="space-y-3">
     <PageHeader title={data.recipe.result_item_name}>
       {#snippet picture()}
-        <RecipeIcon class="size-8 shrink-0 text-muted-foreground" />
+        <TopicTile topic={recipeTopic} />
       {/snippet}
       {#snippet badges()}
-        <span
-          class="rounded-full px-2.5 py-0.5 text-sm font-medium {getTypeColor(
-            data.recipe.type,
-          )}"
-        >
-          {data.recipe.type}
-        </span>
+        <IconBadge topic={recipeTopic}>{data.recipe.type}</IconBadge>
         {#if showTier}
           <span class="rounded-full px-2.5 py-0.5 text-sm font-medium bg-muted">
             {formatTier(data.recipe.type, data.recipe.tier)}
@@ -196,7 +170,7 @@
             imageAvailable={data.recipe.taught_by_recipe_visual_public_path}
             quality={data.recipe.taught_by_recipe_quality}
             variant="reference"
-            fallback={Package}
+            fallback="item"
           />
         </div>
       {/if}
@@ -227,7 +201,7 @@
                     imageAvailable={mat.visual_public_path}
                     quality={mat.quality}
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                   />
                 {:else}
                   <span>{mat.item_name}</span>
@@ -252,7 +226,7 @@
               imageAvailable={output.visual_public_path}
               quality={output.quality}
               variant="reference"
-              fallback={Package}
+              fallback="item"
             />
             {#if output.amount !== null && output.amount > 1}
               <span class="text-muted-foreground">

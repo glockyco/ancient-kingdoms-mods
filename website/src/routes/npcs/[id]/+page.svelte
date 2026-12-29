@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import {
@@ -17,7 +19,6 @@
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
-  import { SECTION_TOPICS } from "#lib/components/page/section-topics.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import {
@@ -51,10 +52,6 @@
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
   import { ICON_BADGE } from "#lib/styles/badge.ts";
-  import Package from "@lucide/svelte/icons/package";
-  import User from "@lucide/svelte/icons/user";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Shield from "@lucide/svelte/icons/shield";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import { getNpcSpecialMechanics } from "#lib/special-mechanics.ts";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
@@ -64,7 +61,6 @@
   } from "#lib/utils/monster-stats.ts";
 
   let { data } = $props();
-  const CombatIcon = SECTION_TOPICS.combat.icon;
 
   const npcImageSrc = $derived(
     data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
@@ -523,7 +519,7 @@
         tooltipHtml={row.original.tooltip_html}
         imageAvailable={row.original.visual_public_path}
         variant="reference"
-        fallback={Package}
+        fallback="item"
       />
       <SeasonIcons
         seasons={"season" in row.original ? [row.original.season] : []}
@@ -626,7 +622,7 @@
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-800 text-slate-100 shadow-sm"
             aria-hidden="true"
           >
-            <User class="h-5 w-5" />
+            <TopicIcon plain topic="npc" class="h-5 w-5" />
           </span>
           <span class="sr-only">Race: </span>
           <span class="min-w-0 text-lg font-semibold break-words">
@@ -643,7 +639,7 @@
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-700 text-amber-50 shadow-sm"
             aria-hidden="true"
           >
-            <Shield class="h-5 w-5" />
+            <TopicIcon plain topic="faction" class="h-5 w-5" />
           </span>
           <span class="sr-only">Faction: </span>
           <span class="min-w-0 text-lg font-semibold break-words">
@@ -830,7 +826,7 @@
         <span
           class="inline-flex items-center gap-1 rounded-full bg-muted/40 px-2.5 py-0.5 text-sm font-medium"
         >
-          <Sparkles class="{ICON_BADGE.iconSize} text-amber-500" />
+          <TopicIcon topic="notable" class={ICON_BADGE.iconSize} />
           Notable
         </span>
       {/if}
@@ -888,7 +884,7 @@
   {#if data.rolled}
     <!-- Source: server-scripts/AmbientAdventurer.cs:Initialize — each copy gets a generated name and the look of one appearance template, picked at random. -->
     <PageSection
-      topic="people"
+      topic="npc"
       title="Name and Look"
       boxed
       description={looksNote}
@@ -996,14 +992,9 @@
   {#if hasCombatStats}
     {#key data.npc.id}
       <details class="rounded-md border bg-muted/30">
-        <summary class="cursor-pointer p-4 text-lg font-semibold">
-          <CombatIcon
-            class="mx-1 inline size-5 align-[-0.15em] {SECTION_TOPICS.combat
-              .color}"
-            aria-hidden="true"
-          />
+        <FoldSummary topic="combat" class="p-4">
           Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
-        </summary>
+        </FoldSummary>
         <div class="p-4 pt-0">{@render combatStats()}</div>
       </details>
     {/key}
@@ -1011,7 +1002,7 @@
 
   <!-- Roles Section -->
   {#if services.length > 0}
-    <PageSection topic="people" title="Services" boxed>
+    <PageSection topic="service" title="Services" boxed>
       <div class="space-y-4">
         {#each services as role (role.key)}
           {@const description = getRoleDescription(role)}
@@ -1147,7 +1138,7 @@
 
   <!-- Dialogue Section -->
   {#if hasMessages}
-    <PageSection topic="text" title="Dialogue" boxed>
+    <PageSection topic="dialogue" title="Dialogue" boxed>
       <div class="space-y-4">
         {#each data.messages as group, index (index)}
           {@const zones = group.zones ? ` in ${group.zones.join(", ")}` : ""}

@@ -1,11 +1,12 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import StationLocations from "#lib/components/professions/StationLocations.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
-  import ChefHat from "@lucide/svelte/icons/chef-hat";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import RecipeBook from "#lib/components/professions/RecipeBook.svelte";
   let { data } = $props();
@@ -20,9 +21,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={ChefHat}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Baking" },
       { id: "calculator", label: "Calculator" },
@@ -34,7 +32,7 @@
     one drink buff at a time.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Cooking at an Oven</h2>
+    <SectionHeading topic="cooking">Cooking at an Oven</SectionHeading>
     <GuideColumns>
       <!-- Source: server-scripts/Player.cs:16293-16295,16319-16335,16358-16361,15211-15236 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
       <p>
@@ -63,9 +61,9 @@
   <RecipeBook book={data.book} kind="cooking" />
   {#if data.locations.length > 0}
     <details class="border-t" id="locations">
-      <summary class="cursor-pointer py-4 text-lg font-semibold">
+      <FoldSummary topic="place">
         Cooking Ovens ({formatNumber(data.locations.length)})
-      </summary><StationLocations
+      </FoldSummary><StationLocations
         label="Cooking Ovens"
         locations={data.locations}
         entityType="crafting_station"

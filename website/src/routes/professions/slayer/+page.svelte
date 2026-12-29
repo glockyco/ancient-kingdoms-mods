@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
@@ -25,7 +26,6 @@
   } from "#lib/components/monster-table/index.ts";
 
   import type { SlayerTarget } from "./slayer-page-data.server";
-  import Skull from "@lucide/svelte/icons/skull";
 
   let { data } = $props();
 
@@ -230,7 +230,7 @@
       imageKind="primary"
       imageAvailable={target.visual_public_path}
       size={32}
-      fallback={Skull}
+      fallback="monster"
       title={target.name}
       class="flex min-w-0 max-w-full"
     />
@@ -338,13 +338,7 @@
 />
 
 <ProfessionGuide name={data.profession.name}>
-  <ProfessionHeader
-    profession={data.profession}
-    icon={Skull}
-    iconClass="text-red-500 dark:text-red-400"
-    iconBackgroundClass="bg-red-500/10"
-    {sections}
-  >
+  <ProfessionHeader profession={data.profession} {sections}>
     <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
     <p>
       Defeat bosses and elites to raise Slayer mastery across your account. At
@@ -354,7 +348,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Kill Credit</h2>
+    <SectionHeading topic="mechanics">Kill Credit</SectionHeading>
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity -->
     <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcBossEliteApproach__NetworkIdentity; server-scripts/Player.cs:16429-16436; server-scripts/UIBestiaryDetail.cs:161,181 — approach discovery and loot discovery are separate records. -->
     <!-- Source: server-scripts/Monster.cs:OnDeath -->
@@ -374,7 +368,7 @@
     data-target-count={data.targets.length}
     class="space-y-4"
   >
-    <h2 class="text-xl font-semibold">Slayer Targets</h2>
+    <SectionHeading topic="monster">Slayer Targets</SectionHeading>
     <p class="max-w-2xl text-balance text-sm text-muted-foreground">
       Only bosses and elites grant Slayer mastery. Regular monsters and hunt
       targets do not.

@@ -4,10 +4,10 @@
   The tips start closed, because they tell players how to win a fight they may want to work out.
 -->
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import { DISCORD_URL } from "#lib/constants/links.ts";
   import { TIPS_READ_FOR, type BossTip } from "#lib/data/boss-tips.ts";
-  import MessageCircle from "@lucide/svelte/icons/message-circle";
 
   interface Props {
     id: string;
@@ -47,7 +47,9 @@
 {#if tips.length}
   <details {id} class="rounded-md border bg-muted/30">
     <summary class="cursor-pointer p-4 font-semibold">
-      <MessageCircle
+      <TopicIcon
+        plain
+        topic="dialogue"
         class="mx-1 inline size-4 align-[-0.125em] text-brand-gold"
       />
       Player Tips

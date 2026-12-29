@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import {
     CONTACT_URL,
     DISCORD_URL,
@@ -17,7 +17,7 @@
     <div
       class="flex gap-3 rounded-lg border border-brand-gold/30 bg-brand-gold/5 p-4"
     >
-      <TriangleAlert
+      <CircleAlert
         class="mt-0.5 size-5 shrink-0 text-brand-gold"
         aria-hidden="true"
       />

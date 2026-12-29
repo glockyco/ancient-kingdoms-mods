@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
@@ -15,9 +17,7 @@
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import MapLink from "#lib/components/MapLink.svelte";
-  import Fish from "@lucide/svelte/icons/fish";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
   import SkillControl from "#lib/components/professions/SkillControl.svelte";
@@ -358,9 +358,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={Fish}
-    iconClass="text-cyan-500"
-    iconBackgroundClass="bg-cyan-500/10"
     sections={[
       { id: "how-it-works", label: "How to Fish" },
       { id: "calculator", label: "Calculator" },
@@ -378,7 +375,7 @@
   </ProfessionHeader>
 
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">How to Fish</h2>
+    <SectionHeading topic="fishing">How to Fish</SectionHeading>
     <!-- Source: server-scripts/Utils.cs:584-593 — Fishing spot success chance per tier. -->
     <!-- Source: server-scripts/GatherItem.cs:732-740 — < 0.2 spot success hard-blocks fishing. -->
     <!-- Source: server-scripts/GatherItem.cs:740-762,764-775,777-794,796-812,814-831 — successful spot rolls pick one configured fish; a failed primary roll gives tier-specific trash / lower-tier fish / escape. -->
@@ -441,7 +438,7 @@
 
   <section id="calculator" class="space-y-4">
     <div class="flex items-center gap-2">
-      <h2 class="text-xl font-semibold">Fishing Calculator</h2>
+      <SectionHeading topic="chance">Fishing Calculator</SectionHeading>
     </div>
 
     <p class="text-sm text-muted-foreground">
@@ -527,7 +524,7 @@
                     />
                     <ItemLink
                       variant="reference"
-                      fallback={Package}
+                      fallback="item"
                       itemId={piece.item_id}
                       itemName={piece.item_name}
                       quality={piece.quality}
@@ -677,7 +674,7 @@
                         <td class="p-3">
                           <ItemLink
                             variant="reference"
-                            fallback={Package}
+                            fallback="item"
                             itemId={row.itemId ?? ""}
                             itemName={row.label}
                             quality={row.quality ?? undefined}
@@ -720,7 +717,7 @@
   {#if target}
     <section id="find-fish" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold">Find a Fish</h2>
+        <SectionHeading topic="find">Find a Fish</SectionHeading>
         <select
           class="js-only h-11 max-w-full rounded-md border bg-background px-3"
           aria-label="Target fish"
@@ -746,7 +743,7 @@
         >
           <ItemLink
             variant="reference"
-            fallback={Fish}
+            fallback="fishing"
             itemId={target.id}
             itemName={target.name}
             quality={target.quality}
@@ -835,9 +832,9 @@
     </section>
   {/if}
   <details id="fishing-rods" class="border-t py-2">
-    <summary class="cursor-pointer py-3 text-lg font-semibold">
+    <FoldSummary topic="equipment">
       Fishing Rods ({formatNumber(data.rods.length)})
-    </summary>
+    </FoldSummary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
       <ProfessionTable label="Fishing Rods">
@@ -855,7 +852,7 @@
                 <td class="p-3">
                   <ItemLink
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                     itemId={rod.item_id}
                     itemName={rod.item_name}
                     quality={rod.quality}
@@ -889,9 +886,9 @@
     </div>
   </details>
   <details id="fishing-spots" class="border-t py-2">
-    <summary class="cursor-pointer py-3 text-lg font-semibold">
+    <FoldSummary topic="place">
       Fishing Spots ({formatNumber(data.spots.length)})
-    </summary>
+    </FoldSummary>
     <p class="mt-2 text-sm text-muted-foreground">
       These are your base chances of landing each fish after you hook it. Use
       the <a href="#calculator" class="reference-link">calculator</a> for your chances
@@ -934,7 +931,7 @@
                       <span class="inline-flex items-center gap-1">
                         <ItemLink
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                           itemId={drop.item_id}
                           itemName={drop.item_name}
                           quality={drop.quality}
@@ -980,9 +977,7 @@
   </details>
 
   <details id="fishing-fallback-pools" class="border-t py-2">
-    <summary class="cursor-pointer py-3 text-lg font-semibold">
-      Fish from Lower Tiers
-    </summary>
+    <FoldSummary topic="fishing">Fish from Lower Tiers</FoldSummary>
 
     <div class="mt-4 grid gap-4 md:grid-cols-3">
       {#each Array.from({ length: Math.max(0, highestSpotTier) }, (_, index) => index + 1) as tier (tier)}
@@ -995,7 +990,7 @@
             {#each pool as fish (fish.itemId)}
               <ItemLink
                 variant="reference"
-                fallback={Package}
+                fallback="item"
                 itemId={fish.itemId}
                 itemName={fish.itemName}
                 quality={fish.quality}
@@ -1011,9 +1006,9 @@
   </details>
 
   <details id="fishing-trash" class="border-t py-2">
-    <summary class="cursor-pointer py-3 text-lg font-semibold">
+    <FoldSummary topic="item">
       Fishing Trash ({formatNumber(trashFish.length)})
-    </summary>
+    </FoldSummary>
 
     <div class="mt-4 overflow-hidden rounded-lg border">
       <ScrollRegion label="Trash Fish">
@@ -1029,7 +1024,7 @@
                 <td class="p-3">
                   <ItemLink
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                     itemId={item.item_id}
                     itemName={item.item_name}
                     quality={item.quality}
@@ -1047,7 +1042,7 @@
   </details>
 
   <section id="fish-uses" class="space-y-4">
-    <h2 class="text-xl font-semibold">Fish Uses</h2>
+    <SectionHeading topic="use">Fish Uses</SectionHeading>
     <p>
       Use your catch in <a class="reference-link" href="/professions/cooking">
         Cooking
@@ -1075,7 +1070,7 @@
                       <td class="p-3">
                         <ItemLink
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                           itemId={recipe.result_item_id}
                           itemName={recipe.result_item_name}
                           quality={recipe.result_quality}
@@ -1094,7 +1089,7 @@
                             <span class="inline-flex items-center gap-1">
                               <ItemLink
                                 variant="reference"
-                                fallback={Package}
+                                fallback="item"
                                 itemId={ingredient.item_id}
                                 itemName={ingredient.item_name}
                                 quality={ingredient.quality}

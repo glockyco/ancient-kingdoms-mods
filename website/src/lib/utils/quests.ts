@@ -1,3 +1,4 @@
+import type { Topic } from "#lib/icons/topics.ts";
 /**
  * Quest type and flag configuration for display throughout the site.
  */
@@ -43,8 +44,7 @@ export type QuestFlag = "main" | "epic" | "daily" | "repeatable";
 export interface QuestTypeConfig {
   /** Display type value */
   type: QuestDisplayType;
-  /** Icon color class */
-  iconColor: string;
+  topic: Topic;
 }
 
 export interface QuestFlagConfig {
@@ -52,8 +52,7 @@ export interface QuestFlagConfig {
   key: QuestFlag;
   /** Display label */
   label: string;
-  /** Icon color class */
-  iconColor: string;
+  topic: Topic;
 }
 
 /**
@@ -61,14 +60,14 @@ export interface QuestFlagConfig {
  * Icons are rendered in components using Lucide icons.
  */
 export const QUEST_TYPE_CONFIG: Record<QuestDisplayType, QuestTypeConfig> = {
-  Kill: { type: "Kill", iconColor: "text-red-500" },
-  Gather: { type: "Gather", iconColor: "text-green-500" },
-  Deliver: { type: "Deliver", iconColor: "text-amber-500" },
-  Have: { type: "Have", iconColor: "text-green-500" },
-  Find: { type: "Find", iconColor: "text-blue-500" },
-  Discover: { type: "Discover", iconColor: "text-indigo-500" },
-  Equip: { type: "Equip", iconColor: "text-purple-500" },
-  Brew: { type: "Brew", iconColor: "text-cyan-500" },
+  Kill: { type: "Kill", topic: "monster" },
+  Gather: { type: "Gather", topic: "gathering" },
+  Deliver: { type: "Deliver", topic: "deliver" },
+  Have: { type: "Have", topic: "inventory" },
+  Find: { type: "Find", topic: "find" },
+  Discover: { type: "Discover", topic: "explore" },
+  Equip: { type: "Equip", topic: "equipment" },
+  Brew: { type: "Brew", topic: "alchemy" },
 };
 
 /**
@@ -76,10 +75,10 @@ export const QUEST_TYPE_CONFIG: Record<QuestDisplayType, QuestTypeConfig> = {
  * Order determines display order in badges.
  */
 export const QUEST_FLAG_CONFIG: QuestFlagConfig[] = [
-  { key: "main", label: "Main", iconColor: "text-yellow-500" },
-  { key: "epic", label: "Epic", iconColor: "text-purple-500" },
-  { key: "daily", label: "Adventurer", iconColor: "text-orange-500" },
-  { key: "repeatable", label: "Repeatable", iconColor: "text-green-500" },
+  { key: "main", label: "Main", topic: "mainQuest" },
+  { key: "epic", label: "Epic", topic: "epicQuest" },
+  { key: "daily", label: "Adventurer", topic: "adventurer" },
+  { key: "repeatable", label: "Repeatable", topic: "repeat" },
 ];
 
 /**

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import { COMPENDIUM_VERSION } from "#lib/constants/version.ts";
   import { compareVersions } from "#lib/version-compare.ts";
   import type { GameVersionResult } from "#lib/steam-news-parser.ts";
@@ -42,7 +42,7 @@
             Steam announcement
           </span>
           {#if isBehind}
-            <TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" />
+            <CircleAlert class="h-3.5 w-3.5" aria-hidden="true" />
           {/if}
         </a>
       {/if}

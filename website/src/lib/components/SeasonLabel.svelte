@@ -1,7 +1,5 @@
 <script lang="ts">
-  import type { Component } from "svelte";
-  import Ghost from "@lucide/svelte/icons/ghost";
-  import Snowflake from "@lucide/svelte/icons/snowflake";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { ICON_BADGE } from "#lib/styles/badge.ts";
   import {
     SEASONS,
@@ -24,32 +22,15 @@
 
   let { season, variant = "inline" }: Props = $props();
 
-  // Each season has one icon and tone everywhere it is named. The light tones
-  // keep 3:1 against cards and table stripes, because the icon alone carries
-  // the season in table rows.
-  const PRESENTATION: Record<Season, { icon: Component; tone: string }> = {
-    halloween: {
-      icon: Ghost,
-      tone: "text-orange-600 dark:text-orange-500",
-    },
-    christmas: {
-      icon: Snowflake,
-      tone: "text-sky-600 dark:text-sky-500",
-    },
-  };
-
-  const Icon = $derived(PRESENTATION[season].icon);
   const description = $derived(
     `${SEASONS[season].name}, ${seasonDates(season)}`,
   );
 </script>
 
 {#snippet content()}
-  <Icon
-    class="{variant === 'title'
-      ? 'size-[1em]'
-      : ICON_BADGE.iconSize} shrink-0 {PRESENTATION[season].tone}"
-    aria-hidden="true"
+  <TopicIcon
+    topic={season}
+    class={variant === "title" ? "size-[1em]" : ICON_BADGE.iconSize}
   />
   {SEASONS[season].name}
 {/snippet}
@@ -63,10 +44,7 @@
     aria-label={SEASONS[season].name}
     class="inline-flex shrink-0 rounded-sm p-0.5 align-middle hover:bg-muted"
   >
-    <Icon
-      class="{ICON_BADGE.iconSize} {PRESENTATION[season].tone}"
-      aria-hidden="true"
-    />
+    <TopicIcon topic={season} class={ICON_BADGE.iconSize} />
   </a>
 {:else}
   <a

@@ -1,9 +1,9 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import Seo from "#lib/components/Seo.svelte";
   import TitleScreenHero from "#lib/components/home/TitleScreenHero.svelte";
   import ClassicHome from "#lib/components/home/ClassicHome.svelte";
-  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
   import { HOME_COUNTS } from "#lib/generated/home-counts.ts";
   import {
     HOME_SHOWCASE,
@@ -293,7 +293,7 @@
           <li>
             <a href={def.overviewHref} class="directory-link">
               <span class="glyph">
-                <EntityGlyph icon={def.icon} size={18} />
+                <TopicIcon topic={def.topic} />
               </span>
               <span class="flex-1 font-medium">{def.pluralLabel}</span>
               <span class="text-sm text-muted-foreground tabular-nums">

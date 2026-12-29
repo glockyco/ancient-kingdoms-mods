@@ -1,8 +1,8 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import { tick } from "svelte";
-  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   import SteamIcon from "#lib/components/SteamIcon.svelte";
   import DiscordIcon from "#lib/components/DiscordIcon.svelte";
@@ -178,9 +178,9 @@
                         href={link.href}
                         aria-current={isCurrent(link.href) ? "page" : undefined}
                       >
-                        {#if link.icon}
+                        {#if link.topic}
                           <span class="glyph">
-                            <EntityGlyph icon={link.icon} size={18} />
+                            <TopicIcon topic={link.topic} />
                           </span>
                         {/if}
                         <span class="copy">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import {
     repeatedDrop,
     dropChance,
@@ -35,25 +36,17 @@
   import Seo from "#lib/components/Seo.svelte";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import Skull from "@lucide/svelte/icons/skull";
-  import Package from "@lucide/svelte/icons/package";
-  import User from "@lucide/svelte/icons/user";
   import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
   import SpecialMechanicText from "#lib/components/SpecialMechanicText.svelte";
   import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
-  import Store from "@lucide/svelte/icons/store";
-  import Sprout from "@lucide/svelte/icons/sprout";
   import SourceRow from "#lib/components/SourceRow.svelte";
   import ItemTooltip from "#lib/components/ItemTooltip.svelte";
   import DropChance from "#lib/components/DropChance.svelte";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import {
     sacrificeItemLevel,
     sacrificeItemPoints,
   } from "#lib/calculation/virtues.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
-  import FishIcon from "@lucide/svelte/icons/fish";
   import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
   import {
     formatEquipmentCategory,
@@ -1039,7 +1032,7 @@
     tooltipHtml={link.tooltipHtml}
     imageAvailable={link.imagePath}
     variant="reference"
-    fallback={Package}
+    fallback="item"
   />
 {/snippet}
 
@@ -1052,7 +1045,7 @@
     imageKind="primary"
     imageAvailable={data.npcImagePaths[id]}
     variant="reference"
-    fallback={User}
+    fallback="npc"
     size={28}
   />
 {/snippet}
@@ -1066,7 +1059,7 @@
     imageKind="primary"
     imageAvailable={data.monsterImagePaths[id]}
     variant="reference"
-    fallback={Skull}
+    fallback="monster"
     size={28}
   />
 {/snippet}
@@ -1139,7 +1132,7 @@
       />
     </label>
     {#if !kills || repeatedDrop(1, kills) === null}<p class="w-full text-sm">
-        Choose 1 to 999,999 whole kills.
+        Choose 1 to 999&#8239;999 whole kills.
       </p>
     {:else if kills > 1}<p class="w-full text-sm text-muted-foreground">
         The second percentage is your chance of at least one drop in {kills} independent
@@ -1349,10 +1342,7 @@
     quest.purpose && (QUEST_ITEM_NEEDS[quest.purpose] ?? quest.purpose)}
   <div class="space-y-1">
     <div class="flex items-center gap-1.5">
-      {#if need === "Read"}<BookOpen
-          class="size-4 shrink-0 text-violet-600 dark:text-violet-400"
-          aria-hidden="true"
-        />
+      {#if need === "Read"}<TopicIcon topic="lore" class="size-4" />
       {:else if need || type}<QuestTypeIcon type={need || type} />{/if}
       <a
         href={resolve("/quests/[id]", { id: quest.quest_id })}
@@ -1363,10 +1353,7 @@
       <!-- Few quests repeat, so a marker beside the name replaces a column of "Once". -->
       {#if quest.is_repeatable}
         <span class="inline-flex shrink-0 p-0.5" title="Repeatable">
-          <RefreshCw
-            class="h-4 w-4 text-green-700 dark:text-green-500"
-            aria-hidden="true"
-          />
+          <TopicIcon topic="repeat" class="h-4 w-4" />
           <span class="sr-only">Repeatable</span>
         </span>
       {/if}
@@ -1794,7 +1781,7 @@
 {#snippet identityCards()}
   <!-- Fatecharm -->
   {#if data.item.luck_token_role === "fatecharm"}
-    <PageSection topic="loot" title="Fatecharm" boxed>
+    <PageSection topic="item" title="Fatecharm" boxed>
       <dl class={styles.factList}>
         {@render fatecharmTargets()}
         {#if data.item.luck_token_fragment_id && data.item.luck_token_fragment_name}
@@ -1819,7 +1806,7 @@
   {/if}
   <!-- Fatecharm Fragment -->
   {#if data.item.luck_token_role === "fragment" && data.item.fragment_result_item_id}
-    <PageSection topic="loot" title="Fatecharm Fragment" boxed>
+    <PageSection topic="item" title="Fatecharm Fragment" boxed>
       <dl class={styles.factList}>
         {@render fatecharmTargets()}
         <div class={styles.fact}>
@@ -1884,7 +1871,7 @@
                   tooltipHtml={member.tooltip_html}
                   imageAvailable={data.itemIconPaths[member.item_id]}
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                 />
               {/each}
             </div>
@@ -1956,7 +1943,7 @@
           name={drop.monster_name}
           href={resolve("/monsters/[id]", { id: drop.monster_id })}
           imagePath={data.monsterImagePaths[drop.monster_id]}
-          fallback={Skull}
+          fallback="monster"
           target={dropMapTarget(drop)}
         >
           {#snippet source()}
@@ -1987,7 +1974,7 @@
             id: gather.gather_item_id,
           })}
           imagePath={data.resourceImagePaths[gather.gather_item_id]}
-          fallback={gather.is_fishing_spot ? FishIcon : Sprout}
+          fallback={gather.is_fishing_spot ? "fishing" : "gathering"}
           target={gatherTarget(gather)}
         >
           {#snippet source()}{@render gatherField(gather, "zone")}{/snippet}
@@ -2019,7 +2006,7 @@
           name={vendor.npc_name}
           href={resolve("/npcs/[id]", { id: vendor.npc_id })}
           imagePath={data.npcImagePaths[vendor.npc_id]}
-          fallback={User}
+          fallback="npc"
           target={mapTarget("npc")(vendor.npc_id, vendor.npc_name)}
         >
           {#snippet source()}
@@ -2039,7 +2026,7 @@
           label="Rotating Stock"
           name="Milldenn Market"
           href={MARKET_PAGE}
-          fallback={Store}
+          fallback="shop"
           target={marketMapTarget(lot)}
         >
           {#snippet source()}{@render lotField(lot, "listId")}{/snippet}
@@ -2611,7 +2598,7 @@
   <!-- Pack Contents -->
   {#if packContentRows.length > 0}
     <RelationTable
-      topic="loot"
+      topic="item"
       title="Pack Contents"
       rows={packContentRows}
       columns={contentColumns("Amount")}
@@ -2623,7 +2610,7 @@
   <!-- Possible Items (for simple random items, not chest-type items) -->
   {#if possibleItemRows.length > 0 && computed.chestRewards.length === 0}
     <RelationTable
-      topic="loot"
+      topic="item"
       title="Possible Items"
       rows={possibleItemRows}
       columns={contentColumns("Chance")}
@@ -2636,7 +2623,7 @@
   <!-- Chest Rewards -->
   {#if chestRewardRows.length > 0}
     <RelationTable
-      topic="loot"
+      topic="item"
       title="Chest Rewards"
       rows={chestRewardRows}
       columns={contentColumns("Chance")}
@@ -3345,7 +3332,7 @@
   {#if hasSources}{@render sources()}{/if}
   {@render effects()}
   {#if hasUses}
-    <PageSection topic="craft" title="What It's For" grouped>
+    <PageSection topic="use" title="What It's For" grouped>
       {@render uses()}
     </PageSection>
   {/if}

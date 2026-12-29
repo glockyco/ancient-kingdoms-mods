@@ -1,14 +1,13 @@
 <script lang="ts">
   import ImageIcon from "@lucide/svelte/icons/image";
-  import type { IconNode } from "lucide";
-  import type { Component } from "svelte";
-  import EntityGlyph from "#lib/components/EntityGlyph.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
 
   interface Props {
     src: string | null;
     alt: string;
-    fallback?: Component<{ class?: string }>;
-    fallbackIcon?: IconNode;
+    /** The topic whose symbol stands in for a missing picture. */
+    fallback?: Topic;
     size?: number;
     width?: number;
     height?: number;
@@ -21,8 +20,7 @@
   let {
     src,
     alt,
-    fallback: Fallback = ImageIcon,
-    fallbackIcon,
+    fallback,
     size = 28,
     width = size,
     height = size,
@@ -64,14 +62,10 @@
       onerror={handleImageError}
     />
   {:else}
-    {#if fallbackIcon}
-      <EntityGlyph
-        icon={fallbackIcon}
-        size={Math.max(12, size - 8)}
-        class={iconClass}
-      />
+    {#if fallback}
+      <TopicIcon topic={fallback} class={iconClass} />
     {:else}
-      <Fallback class={iconClass} />
+      <ImageIcon class={iconClass} />
     {/if}
     {#if alt.length > 0}<span class="sr-only">{alt}</span>{/if}
   {/if}

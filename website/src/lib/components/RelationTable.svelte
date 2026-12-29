@@ -13,7 +13,7 @@
   } from "#lib/components/ui/data-table/index.ts";
   import MapLink, { type MapTarget } from "#lib/components/MapLink.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
-  import type { SectionTopic } from "#lib/components/page/section-topics.ts";
+  import type { Topic } from "#lib/icons/topics.ts";
   import { formatNumber } from "#lib/utils/format.ts";
 
   /**
@@ -65,7 +65,7 @@
     /** False for a relation that holds one entry by nature, where a count tells the reader nothing. */
     counted?: boolean;
     /** Makes the relation a section of its own. Most relations are a part of one. */
-    topic?: SectionTopic;
+    topic?: Topic;
   } & (
     | { title: string; labelledBy?: never }
     | { labelledBy: string; title?: never }

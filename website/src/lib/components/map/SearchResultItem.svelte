@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { QUALITY_NAMES } from "#lib/constants/quality.ts";
   import NpcRoleIcon from "#lib/components/NpcRoleIcon.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
@@ -15,20 +16,8 @@
     normalizeRoles,
     type RoleCategory,
   } from "#lib/utils/roles.ts";
-  import type { IconNode } from "lucide";
-  import {
-    Sword as SwordIcon,
-    Shield as ShieldIcon,
-    Crown as CrownIcon,
-    Star as StarIcon,
-    Crosshair as CrosshairIcon,
-    Leaf as LeafIcon,
-    Pickaxe as PickaxeIcon,
-    Sparkles as SparklesIcon,
-    Package as PackageIcon,
-  } from "lucide";
+  import type { Topic } from "#lib/icons/topics.ts";
   import MapPinOff from "@lucide/svelte/icons/map-pin-off";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import type {
     MapSearchCategory,
     MapSearchResult,
@@ -58,21 +47,18 @@
   };
 
   const entity = $derived(entityRegistry[CATEGORY_ENTITY[result.category]]);
-  const fallbackIcon = $derived.by((): IconNode => {
+  const topic = $derived.by((): Topic => {
     if (result.category === "monster") {
-      if (result.subcategory === "fabled") return StarIcon;
-      if (result.subcategory === "boss") return CrownIcon;
-      if (result.subcategory === "elite") return ShieldIcon;
-      if (result.subcategory === "hunt") return CrosshairIcon;
-      return SwordIcon;
+      if (result.subcategory === "fabled") return "fabled";
+      if (result.subcategory === "boss") return "boss";
+      if (result.subcategory === "elite") return "elite";
+      if (result.subcategory === "hunt") return "hunt";
     }
     if (result.category === "resource") {
-      if (result.keywords?.includes("plant")) return LeafIcon;
-      if (result.keywords?.includes("mineral")) return PickaxeIcon;
-      if (result.keywords?.includes("spark")) return SparklesIcon;
-      return PackageIcon;
+      if (result.keywords?.includes("mineral")) return "mining";
+      if (result.keywords?.includes("spark")) return "spark";
     }
-    return entity.icon;
+    return entity.topic;
   });
 
   const roleCategories = $derived.by(() => {
@@ -109,7 +95,7 @@
 </script>
 
 <div class="flex w-full items-center gap-3">
-  <EntityIcon src={result.image} alt="" {fallbackIcon} size={28} />
+  <EntityIcon src={result.image} alt="" fallback={topic} size={28} />
   <div class="min-w-0 flex-1">
     <div class="truncate font-medium {itemColorClass}">{displayName}</div>
     {#if result.category === "item" && result.quality != null && QUALITY_NAMES[result.quality]}
@@ -131,7 +117,7 @@
     <span
       class="flex shrink-0 items-center gap-1 text-sm text-amber-800 dark:text-amber-300"
     >
-      <Sparkles size={14} />
+      <TopicIcon plain topic="notable" size={14} />
       Notable
     </span>
   {/if}

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import { TOPICS, type Topic } from "#lib/icons/topics.ts";
   import {
     distinctSubzoneName,
     formatNumber,
@@ -9,36 +12,28 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
-  import Castle from "@lucide/svelte/icons/castle";
-  import Trees from "@lucide/svelte/icons/trees";
-  import Landmark from "@lucide/svelte/icons/landmark";
   import Search from "@lucide/svelte/icons/search";
-  import Compass from "@lucide/svelte/icons/compass";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import { snapshot } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { onMount } from "svelte";
-  import MapPin from "@lucide/svelte/icons/map-pin";
   import type { PageData } from "./$types";
   let { data }: { data: PageData } = $props();
   type Area = PageData["areas"][number];
   const kinds = {
     City: {
       label: "Cities",
-      icon: Landmark,
-      color: "text-amber-700 dark:text-amber-300",
+      topic: "place",
     },
     Wilderness: {
       label: "Wilderness",
-      icon: Trees,
-      color: "text-emerald-700 dark:text-emerald-400",
+      topic: "overworld",
     },
     Dungeon: {
       label: "Dungeons",
-      icon: Castle,
-      color: "text-purple-700 dark:text-purple-300",
+      topic: "dungeon",
     },
-  };
+  } satisfies Record<string, { label: string; topic: Topic }>;
   type Kind = keyof typeof kinds;
   const category = (a: Area): Kind =>
     a.is_dungeon ? "Dungeon" : a.discovery_exp === 10 ? "City" : "Wilderness";
@@ -134,20 +129,14 @@
 
 <ProfessionGuide name={data.profession.name}>
   <!-- Source: server-scripts/ZoneTrigger.cs:151-195 — first discoveries award XP by area type and count equally toward Exploring. -->
-  <ProfessionHeader
-    profession={data.profession}
-    icon={Compass}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
-    sections={[]}
-  >
+  <ProfessionHeader profession={data.profession} sections={[]}>
     Earn <MechanicsLink section="experience">XP</MechanicsLink> the first time you
     enter each area. All {total} discoveries count equally toward Exploring.
   </ProfessionHeader>
 
   <section id="areas" class="space-y-4">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 class="text-xl font-semibold">Discoveries</h2>
+      <SectionHeading topic="explore">Discoveries</SectionHeading>
       {#if ready}
         <output class="text-sm tabular-nums text-muted-foreground">
           {checked.length} of {total} in this tab <span class="mx-1">·</span>
@@ -177,7 +166,7 @@
           <span
             class="flex w-full flex-col items-center gap-1 sm:flex-row sm:gap-2"
           >
-            <group.icon class="size-4 {group.color}" aria-hidden="true" />
+            <TopicIcon topic={group.topic} class="size-4" />
             <span class="font-medium">{group.label}</span>
             <span class="tabular-nums text-muted-foreground sm:ml-auto">
               {#if ready}{count} /
@@ -187,7 +176,9 @@
           {#if ready}
             <span
               aria-hidden="true"
-              class="h-1 w-full overflow-hidden rounded-full bg-muted {group.color}"
+              class="h-1 w-full overflow-hidden rounded-full bg-muted {TOPICS[
+                group.topic
+              ].tone}"
             >
               <span
                 class="block h-full bg-current"
@@ -255,7 +246,6 @@
         {#each visible as area (area.id)}
           {@const point = location(area)}
           {@const kind = category(area)}
-          {@const Icon = kinds[kind].icon}
           {@const subzone =
             distinctSubzoneName(area.zone_name, area.name) &&
             !area.name.startsWith(area.zone_name + ":")}
@@ -298,10 +288,7 @@
                 : ''}"
             >
               <span class="inline-flex items-center gap-1.5">
-                <Icon
-                  class="size-4 {kinds[kind].color}"
-                  aria-hidden="true"
-                />{kind}
+                <TopicIcon topic={kinds[kind].topic} class="size-4" />{kind}
               </span>
               <span class="tabular-nums">
                 {#if area.level_min != null && area.level_max != null}
@@ -326,7 +313,7 @@
                   aria-label="Show {area.name} boundaries on map"
                   href={point.href}
                 >
-                  <MapPin class="size-4" aria-hidden="true" />Map
+                  <TopicIcon topic="place" class="size-4" />Map
                 </a>
               {:else}No map{/if}
             </div>

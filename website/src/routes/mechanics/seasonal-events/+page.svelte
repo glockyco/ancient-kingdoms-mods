@@ -1,11 +1,9 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import { onMount } from "svelte";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import Package from "@lucide/svelte/icons/package";
-  import Skull from "@lucide/svelte/icons/skull";
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import User from "@lucide/svelte/icons/user";
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -207,7 +205,7 @@
     tooltipHtml={item.tooltip_html}
     imageAvailable={data.itemIconPaths[id]}
     variant="reference"
-    fallback={Package}
+    fallback="item"
   />
 {/snippet}
 
@@ -241,7 +239,7 @@
 {#snippet mapLinks(links: { href: string; label: string }[])}
   <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
     <span class="inline-flex items-center gap-1">
-      <MapPin class="size-4" aria-hidden="true" />Show on the Map:
+      <TopicIcon topic="place" class="size-4" />Show on the Map:
     </span>
     {#each links as link (link.href)}<a href={link.href} class="reference-link">
         {link.label}
@@ -251,7 +249,7 @@
 
 {#snippet note(text: string)}
   <p class="flex items-start gap-2 text-sm">
-    <TriangleAlert
+    <CircleAlert
       class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
       aria-hidden="true"
     />
@@ -329,7 +327,9 @@
   <PageSections sections={MECHANICS_SECTIONS["/mechanics/seasonal-events"]} />
 
   <Card.Root id="dates" class="bg-muted/30">
-    <Card.Header><Card.Title level={2}>Dates</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2} topic="event">Dates</Card.Title>
+    </Card.Header>
     <Card.Content class="text-muted-foreground">
       <div class="grid gap-4 sm:grid-cols-2">
         <!-- Source: server-scripts/EnviromentSystem.cs:OnStartServer,CheckSpecialEvents — seasons run on inclusive UTC dates. -->
@@ -370,7 +370,7 @@
   </Card.Root>
 
   <section id="both-events" class="space-y-4">
-    <h2 class="text-2xl font-semibold">Both Events</h2>
+    <SectionHeading topic="event">Both Events</SectionHeading>
 
     <Card.Root id="double-xp" class="bg-muted/30">
       <Card.Header><Card.Title level={3}>Double XP</Card.Title></Card.Header>
@@ -650,7 +650,7 @@
                               tooltipHtml={link.tooltipHtml}
                               imageAvailable={link.imagePath}
                               variant="reference"
-                              fallback={Package}
+                              fallback="item"
                             />
                           {:else}
                             <EntityLink
@@ -664,7 +664,7 @@
                               ]}
                               variant="reference"
                               size={28}
-                              fallback={Skull}
+                              fallback="monster"
                             />
                           {/if}
                           <span>×{formatNumber(quest.objective.amount)}</span>
@@ -693,7 +693,7 @@
                         ]}
                         variant="reference"
                         size={28}
-                        fallback={User}
+                        fallback="npc"
                       />
                     </dd>
                   </dl>

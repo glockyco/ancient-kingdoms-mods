@@ -1,8 +1,9 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
-  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
   import { MECHANICS_SECTIONS } from "#lib/data/mechanics-sections.ts";
@@ -133,7 +134,7 @@
   {/snippet}
 
   <section id="overview" class="space-y-4">
-    <h2 class="text-xl font-semibold">Storage Capacity</h2>
+    <SectionHeading topic="inventory">Storage Capacity</SectionHeading>
     <!-- Source: server-scripts/UIHousing.cs:Start — online houses are bound to the server on which they were purchased. -->
     <!-- Source: server-scripts/UIInventoryTravelSlots.cs:Initialize; server-scripts/PlayerInventory.cs:UserCode_CmdSwapMount__Int32__Int32__Int32 — the equipment's mount slot holds one mount, swapped out of the bag slot it came from. -->
     <StorageOverview backpacks={data.backpacks} />
@@ -150,7 +151,7 @@
     class="js-only rounded-xl border bg-muted/20 p-4 sm:p-6 space-y-4"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">Backpack Planner</h2>
+      <SectionHeading topic="objective">Backpack Planner</SectionHeading>
       <button
         class="min-h-11 reference-link text-sm"
         type="button"
@@ -226,7 +227,7 @@
   </section>
   <section id="backpacks" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Backpacks</h2>
+      <SectionHeading topic="equipment">Backpacks</SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Equip up to nine backpacks in the Combined Backpack window. Each bag
         adds storage beyond your 24 base inventory slots.
@@ -311,7 +312,7 @@
                       tooltipHtml={backpack.tooltip_html}
                       imageAvailable={data.itemIconPaths[backpack.id]}
                       variant="reference"
-                      fallback={Package}
+                      fallback="item"
                       maxWidth="185px"
                     />
                   </td>
@@ -336,8 +337,9 @@
                         {#each getSourcesByType(backpack.sources) as [type, sources] (type)}
                           {@const sourceConfig = SOURCE_TYPE_CONFIG[type]}
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <sourceConfig.icon
-                              class="h-4 w-4 shrink-0 {sourceConfig.color}"
+                            <TopicIcon
+                              topic={sourceConfig.topic}
+                              class="h-4 w-4"
                             />
                             {#if type !== "fishing"}
                               <span class="text-muted-foreground">
@@ -390,7 +392,7 @@
 
   <section id="bank" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Bank Tabs and Gold</h2>
+      <SectionHeading topic="bank">Bank Tabs and Gold</SectionHeading>
     </header>
     <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
@@ -490,7 +492,9 @@
 
   <section id="house-chests" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">House Chests and Shared Storage</h2>
+      <SectionHeading topic="house">
+        House Chests and Shared Storage
+      </SectionHeading>
     </header>
     <div class="space-y-6">
       <p class="text-sm text-muted-foreground">
@@ -679,7 +683,7 @@
                         tooltipHtml={chest.tooltip_html}
                         imageAvailable={data.itemIconPaths[chest.id]}
                         variant="reference"
-                        fallback={Package}
+                        fallback="item"
                       />
                     </td>
                     <td class="py-2 pr-4 font-mono">
@@ -705,7 +709,7 @@
 
   <section id="item-movement" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Item Movement and Stacks</h2>
+      <SectionHeading topic="item">Item Movement and Stacks</SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Items fill base inventory slots before backpack storage slots. You can
         split stacks or move items between storage locations.
@@ -752,7 +756,9 @@
   </section>
   <section id="merchants" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Merchants, Buyback, and Repairs</h2>
+      <SectionHeading topic="shop">
+        Merchants, Buyback, and Repairs
+      </SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Buy, sell, or repair gear at a merchant. Buy back recently sold items.
       </p>
@@ -830,7 +836,7 @@
 
   <section id="loot" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Loot Pickup</h2>
+      <SectionHeading topic="chest">Loot Pickup</SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Gold, keys, quest items, and rolled drops enter different storage
         locations when you collect them.
@@ -886,7 +892,7 @@
 
   <section id="equipment-templates" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Equipment Templates</h2>
+      <SectionHeading topic="character">Equipment Templates</SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         <!-- Source: server-scripts/PlayerEquipment.cs:31,41-47,490-497,1684-1690 — each character can use up to five equipment templates and switch between stored loadouts. -->
         Store up to five gear loadouts per character and swap between them.
@@ -961,7 +967,9 @@
 
   <section id="durability-and-repair" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Equipment Durability and Repair</h2>
+      <SectionHeading topic="service">
+        Equipment Durability and Repair
+      </SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Broken equipment loses its bonuses until repaired.
       </p>
@@ -1060,7 +1068,7 @@
 
   <section id="armor-sets" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Armor Sets</h2>
+      <SectionHeading topic="defense">Armor Sets</SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Only working pieces of the same set count.
       </p>
@@ -1117,7 +1125,9 @@
 
   <section id="consumables" class="space-y-4 border-t pt-6">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold">Consumables and Item Types</h2>
+      <SectionHeading topic="alchemy">
+        Consumables and Item Types
+      </SectionHeading>
       <p class="max-w-prose text-sm text-muted-foreground">
         Use potions and food for buffs, or scrolls to activate skills without
         learning them.

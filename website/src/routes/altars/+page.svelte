@@ -16,9 +16,7 @@
   import Seo from "#lib/components/Seo.svelte";
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
-  import Trees from "@lucide/svelte/icons/trees";
   import Check from "@lucide/svelte/icons/check";
-  import Skull from "@lucide/svelte/icons/skull";
 
   let { data } = $props();
 
@@ -131,11 +129,7 @@
   {:else if cell.column.id === "type"}
     <span class="capitalize">{row.original.type}</span>
   {:else if cell.column.id === "zone"}
-    <IconBadge
-      href="/zones/{row.original.zoneId}"
-      icon={Trees}
-      iconClass="text-green-500"
-    >
+    <IconBadge href="/zones/{row.original.zoneId}" topic="overworld">
       {row.original.zoneName}
     </IconBadge>
   {:else if cell.column.id === "minLevelRequired"}
@@ -155,7 +149,7 @@
         imageKind="primary"
         imageAvailable={data.monsterImagePaths[bossId]}
         variant="reference"
-        fallback={Skull}
+        fallback="monster"
         size={28}
       />
     {:else if row.original.bossIds.length > 1}

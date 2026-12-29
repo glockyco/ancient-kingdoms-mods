@@ -1,13 +1,7 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import Check from "@lucide/svelte/icons/check";
-  import ClipboardList from "@lucide/svelte/icons/clipboard-list";
-  import Package from "@lucide/svelte/icons/package";
-  import Skull from "@lucide/svelte/icons/skull";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Swords from "@lucide/svelte/icons/swords";
-  import TimerOff from "@lucide/svelte/icons/timer-off";
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import type { Component } from "svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -73,7 +67,7 @@
 
   interface EventStage {
     name: string;
-    icon: Component;
+    topic: Topic;
     tone: StageTone;
     minutes: number;
     /** The stage ends early when its goal or trigger is reached. */
@@ -92,7 +86,7 @@
 
   const prosperityStage = $derived<EventStage>({
     name: "Prosperity",
-    icon: Sparkles,
+    topic: "gain",
     tone: "success",
     minutes: data.settings.prosperity_duration_minutes,
     upTo: false,
@@ -105,7 +99,7 @@
       stages: [
         {
           name: "Request",
-          icon: ClipboardList,
+          topic: "quest",
           tone: "neutral",
           minutes: data.settings.activity_duration_minutes,
           upTo: true,
@@ -119,7 +113,7 @@
       stages: [
         {
           name: "Warning",
-          icon: TriangleAlert,
+          topic: "event",
           tone: "warning",
           minutes: INVASION_WARNING_MINUTES,
           upTo: true,
@@ -127,7 +121,7 @@
         },
         {
           name: "Attack",
-          icon: Swords,
+          topic: "combat",
           tone: "danger",
           minutes: INVASION_ATTACK_MINUTES,
           upTo: true,
@@ -178,7 +172,7 @@
 
   <Card.Root id="availability" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>When Events Happen</Card.Title>
+      <Card.Title level={2} topic="time">When Events Happen</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEvents.cs:120-125,390-445 — checks start 300 seconds after server start and repeat every 1800 seconds, with a 30% roll if connected players exist and no event is active or waiting. -->
@@ -239,7 +233,7 @@
                         stage.tone
                       ]}"
                     >
-                      <stage.icon class="size-4" aria-hidden="true" />
+                      <TopicIcon plain topic={stage.topic} class="size-4" />
                     </span>
                     <div class="min-w-0 pt-1.5 lg:mt-3 lg:pt-0">
                       <p class="flex flex-wrap items-baseline gap-x-2">
@@ -262,7 +256,7 @@
         </div>
         <!-- Source: server-scripts/RegionalInvasions.cs:FailIfCityDefeated; server-scripts/RegionalEventProgress.cs:FailInvasion — an active invasion fails as soon as every townsperson in the city is dead. -->
         <p class="flex items-start gap-2 text-sm">
-          <TimerOff class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <TopicIcon plain topic="time" class="mt-0.5 size-4" />
           If a stage runs out of time, the event ends with no reward and no penalty.
           An invasion also fails at once if every townsperson in the city dies.
         </p>
@@ -275,7 +269,7 @@
 
   <Card.Root id="activities" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>What to Do</Card.Title>
+      <Card.Title level={2} topic="objective">What to Do</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventText.cs:30-40 — the six activity titles. -->
@@ -317,7 +311,7 @@
 
   <Card.Root id="regions" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Events by Region</Card.Title>
+      <Card.Title level={2} topic="place">Events by Region</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEvents.cs:243-257,270-306,549-564 — gathering uses 5 yd, hunting uses 40 yd, fishing and cooking use 2.5 yd from the activity collider. Herbs exclude Northern Wastes. Ore uses zones 2, 3 and 5. -->
@@ -399,7 +393,7 @@
 
   <Card.Root id="rewards" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Goals and Rewards</Card.Title>
+      <Card.Title level={2} topic="item">Goals and Rewards</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:38-48; server-scripts/RegionalEvents.cs:220-227,540-572 — goals count living, connected players in the chosen region at event creation, with at most four extra participants. -->
@@ -434,7 +428,9 @@
   </Card.Root>
 
   <Card.Root id="prosperity" class="bg-muted/30">
-    <Card.Header><Card.Title level={2}>Prosperity</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2} topic="gain">Prosperity</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:109-113,157-164; server-scripts/RegionalEvents.cs:188-195,376-388 — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
       <!-- Source: server-scripts/PlayerQuests.cs:480-498; server-scripts/Player.cs:15608-15611,16052-16065,16354-16356,16377-16381; server-scripts/Npc.cs:1615-1623,1648-1656 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
@@ -453,7 +449,9 @@
   </Card.Root>
 
   <Card.Root id="invasions" class="bg-muted/30">
-    <Card.Header><Card.Title level={2}>City Invasions</Card.Title></Card.Header>
+    <Card.Header>
+      <Card.Title level={2} topic="combat">City Invasions</Card.Title>
+    </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invaders cycle through the configured attacker list, use the configured level range and health multiplier, and keep only their first skill. -->
       <div class="overflow-x-auto">
@@ -522,7 +520,7 @@
                           ]}
                           variant="reference"
                           size={28}
-                          fallback={Skull}
+                          fallback="monster"
                         />
                       </li>{/each}
                   </ul>
@@ -540,7 +538,7 @@
                             tooltipHtml={link.tooltipHtml}
                             imageAvailable={link.imagePath}
                             variant="reference"
-                            fallback={Package}
+                            fallback="item"
                           />
                         </li>
                       {/each}

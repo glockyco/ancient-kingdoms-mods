@@ -1,8 +1,8 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { onMount } from "svelte";
   import Check from "@lucide/svelte/icons/check";
-  import Info from "@lucide/svelte/icons/info";
-  import MapPin from "@lucide/svelte/icons/map-pin";
   import X from "@lucide/svelte/icons/x";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
@@ -225,9 +225,10 @@
             aria-hidden="true"
           />
         {:else}
-          <Info
-            class="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            aria-hidden="true"
+          <TopicIcon
+            plain
+            topic="details"
+            class="mt-0.5 size-4 text-muted-foreground"
           />
         {/if}
         <span class="text-pretty">{item}</span>
@@ -242,18 +243,22 @@
       class="flex items-center gap-3 border-b px-5 py-3.5 {VIRTUE_TONES[id]
         .soft}"
     >
-      <method.icon class="size-5 {VIRTUE_TONES[id].text}" aria-hidden="true" />
+      <TopicIcon
+        plain
+        topic={method.topic}
+        class="size-5 {VIRTUE_TONES[id].text}"
+      />
       <p class="font-semibold text-balance text-foreground">{method.name}</p>
     </div>
     <ol class="space-y-2.5 px-5 pt-4">
-      {#each method.steps as step, index (step.text)}
+      {#each method.steps as step, index (step)}
         <li class="flex gap-3 text-sm text-muted-foreground">
           <span
             class="flex size-5 shrink-0 items-center justify-center rounded-full border text-sm font-semibold text-foreground"
           >
             {index + 1}
           </span>
-          <span class="text-pretty">{step.text}</span>
+          <span class="text-pretty">{step}</span>
         </li>
       {/each}
     </ol>
@@ -319,7 +324,7 @@
                 href={entityRegistry.virtue_shrine.detailHref(shrine.id)}
                 class="inline-flex shrink-0 items-center gap-1 text-sm reference-link"
               >
-                <MapPin class="size-4" aria-hidden="true" />Map
+                <TopicIcon topic="place" class="size-4" />Map
               </a>
             {/if}
           </div>
@@ -526,7 +531,7 @@
   <!-- Source: server-scripts/Player.cs:TickVirtuesServer,SynchronizeMercenaryVirtueBlessings,RefreshMercenaryVirtueBlessing — each active mercenary carries every blessing you have, kept in step every second and when it is summoned or revived. -->
   <!-- Source: server-scripts/VirtuePersistence.cs:Read,Save,MigrateAccount — the account keeps each virtue's highest points, and every character on it reads them. -->
   <section class="space-y-4">
-    <h2 class="text-2xl font-semibold">Getting Started</h2>
+    <SectionHeading topic="use">Getting Started</SectionHeading>
     <ol class="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
       <li class="rounded-lg border bg-card p-4">
         {@render stepTitle(1, "Choose a Virtue")}
@@ -562,7 +567,7 @@
   </section>
 
   <section class="space-y-4">
-    <h2 class="text-2xl font-semibold">Choose a Virtue</h2>
+    <SectionHeading topic="shrine">Choose a Virtue</SectionHeading>
     <div class="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
       {#each data.virtues as virtue (virtue.id)}
         <button

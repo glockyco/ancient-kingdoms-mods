@@ -1,7 +1,6 @@
 <script lang="ts">
-  import Backpack from "@lucide/svelte/icons/backpack";
-  import Landmark from "@lucide/svelte/icons/landmark";
-  import House from "@lucide/svelte/icons/house";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import {
     baseSlots,
     bagSlots,
@@ -12,14 +11,23 @@
   import { HOUSE_CHEST_SLOT_RANGES } from "#lib/inventory/house-chests.ts";
   import type { BackpackListItem } from "./+page.server";
   let { backpacks }: { backpacks: BackpackListItem[] } = $props();
+  interface StorageRow {
+    topic: Topic;
+    name: string;
+    id: string;
+    scope: string;
+    color: string;
+    slots: number;
+    description: string;
+  }
   const sections = [...HOUSE_CHEST_SLOT_RANGES.values()];
   const chestSize = sections.reduce(
     (sum, [start, end]) => sum + end - start + 1,
     0,
   );
-  const rows = $derived([
+  const rows = $derived<StorageRow[]>([
     {
-      icon: Backpack,
+      topic: "inventory",
       name: "Inventory",
       id: "backpacks",
       scope: "Character",
@@ -28,7 +36,7 @@
       description: `${baseSlots} base slots plus up to ${bagSlots} backpacks. Each Unique bag can be equipped once.`,
     },
     {
-      icon: Landmark,
+      topic: "bank",
       name: "Bank",
       id: "bank",
       scope: "Character",
@@ -37,7 +45,7 @@
       description: `${bankTabs.length} tabs of ${bankTabSize} slots. Gold goes into a separate account vault.`,
     },
     {
-      icon: House,
+      topic: "house",
       name: "House chests",
       id: "house-chests",
       scope: "Account",
@@ -51,12 +59,11 @@
 
 <div class="divide-y rounded-xl border bg-muted/15 px-5">
   {#each rows as row (row.id)}
-    {@const Icon = row.icon}
     <div
       class="grid items-center gap-3 py-5 md:grid-cols-[11rem_1fr_18rem] md:gap-6"
     >
       <div class="flex items-center gap-3">
-        <Icon class="size-5 text-muted-foreground" /><a
+        <TopicIcon topic={row.topic} class="size-5" /><a
           class="reference-link font-medium"
           href="#{row.id}"
         >

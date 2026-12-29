@@ -26,7 +26,6 @@
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
-  import PawPrint from "@lucide/svelte/icons/paw-print";
 
   // Detail layout for summons (companions and familiars). Mercenaries use
   // MercenaryDetail.
@@ -126,7 +125,7 @@
             width={visualAsset.width ?? 224}
             height={visualAsset.height ?? 224}
             size={224}
-            fallback={PawPrint}
+            fallback="pet"
             bordered={false}
             class="max-h-56 max-w-full object-contain [image-rendering:pixelated]"
           />

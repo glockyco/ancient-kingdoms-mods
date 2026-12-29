@@ -1,7 +1,6 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import Check from "@lucide/svelte/icons/check";
-  import Clock from "@lucide/svelte/icons/clock";
-  import Skull from "@lucide/svelte/icons/skull";
   import Wifi from "@lucide/svelte/icons/wifi-off";
   import { resolve } from "$app/paths";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
@@ -465,7 +464,7 @@
     <ul class="grid gap-3 md:grid-cols-3">
       <li class="space-y-1 rounded-lg border bg-card p-4">
         <p class="flex items-center gap-2 font-semibold text-foreground">
-          <Clock class="size-4" aria-hidden="true" /> Time Runs Out
+          <TopicIcon topic="time" class="size-4" /> Time Runs Out
         </p>
         <!-- Source: server-scripts/MadMageTower.cs:Update,Exit — an expired timer ends the run and warps the player to the entry point. -->
         <p class="text-sm text-muted-foreground">
@@ -475,7 +474,7 @@
       </li>
       <li class="space-y-1 rounded-lg border bg-card p-4">
         <p class="flex items-center gap-2 font-semibold text-foreground">
-          <Skull class="size-4" aria-hidden="true" /> You Die
+          <TopicIcon topic="death" class="size-4" /> You Die
         </p>
         <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD; MadMageTowerText.cs:hardcore — no corpse is created in zone 26, and respawn returns the player to the entry point and ends the run. Death is permanent for Hardcore characters. -->
         <p class="text-sm text-muted-foreground">

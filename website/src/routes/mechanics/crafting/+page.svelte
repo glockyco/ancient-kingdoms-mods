@@ -64,7 +64,7 @@
 
   <Card.Root id="crafting" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Crafting at a Station</Card.Title>
+      <Card.Title level={2} topic="craft">Crafting at a Station</Card.Title>
       <Card.Description>
         Put materials into a Craft Station to craft the recipe they match.
       </Card.Description>
@@ -139,7 +139,9 @@
 
   <Card.Root id="augments" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Attaching and Removing Augments</Card.Title>
+      <Card.Title level={2} topic="service">
+        Attaching and Removing Augments
+      </Card.Title>
       <Card.Description>
         Each equipment piece holds one augment.
       </Card.Description>
@@ -241,7 +243,7 @@
   <!-- Source: server-scripts/TargetProjectileSkill.cs:315-327; AmmoItem.cs:CanUse,Use; MercenaryEquipment.cs:UserCode_CmdSelectArrows__Int32__Int32 — a readied stack adds 2% per grade to Archer Shot and replaces its damage type; only a Ranger readies one, and a Ranger mercenary uses the stack picked for it. -->
   <Card.Root id="arrows" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Upgrading Arrows</Card.Title>
+      <Card.Title level={2} topic="upgrade">Upgrading Arrows</Card.Title>
       <Card.Description>
         Tip arrows with ore or a reagent to strengthen <a
           href="/skills/archer_shot"

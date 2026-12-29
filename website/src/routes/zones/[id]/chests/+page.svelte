@@ -1,7 +1,4 @@
 <script lang="ts">
-  import Box from "@lucide/svelte/icons/box";
-  import Fish from "@lucide/svelte/icons/fish";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import Seo from "#lib/components/Seo.svelte";
   import ZoneSection from "#lib/components/zone/ZoneSection.svelte";
   import ZoneTile from "#lib/components/zone/ZoneTile.svelte";
@@ -35,13 +32,13 @@
 />
 
 {#if data.chests.length}
-  <ZoneSection topic="loot" title="Chests">
+  <ZoneSection topic="chest" title="Chests">
     {#each data.chests as chest (chest.id)}
       <ZoneTile
         href="/chests/{chest.id}"
         name={chest.key_required_name ? "Locked Chest" : "Chest"}
         image={chest.visual_public_path}
-        icon={Box}
+        topic="chest"
         note={contents(chest)}
         map={mapped && chest.position_x !== null
           ? { type: "chest", id: chest.id, name: "this chest" }
@@ -52,13 +49,13 @@
 {/if}
 
 {#if data.resources.length}
-  <ZoneSection topic="loot" title="Resources">
+  <ZoneSection topic="gathering" title="Resources">
     {#each data.resources as resource (resource.id)}
       <ZoneTile
         href="/gather-items/{resource.id}"
         name={resource.name}
         image={resource.visual_public_path}
-        icon={resource.is_fishing_spot ? Fish : Sparkles}
+        topic={resource.is_fishing_spot ? "fishing" : "spark"}
         note={resource.spawn_count === 1
           ? "1 place"
           : `${formatNumber(resource.spawn_count)} places`}

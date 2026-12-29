@@ -1,9 +1,5 @@
 <script lang="ts">
-  import Flame from "@lucide/svelte/icons/flame";
-  import Megaphone from "@lucide/svelte/icons/megaphone";
-  import Shield from "@lucide/svelte/icons/shield";
-  import Store from "@lucide/svelte/icons/store";
-  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import ChambersZoneOverview from "#lib/components/chambers/ChambersZoneOverview.svelte";
@@ -85,7 +81,7 @@
   <p
     class="flex max-w-3xl gap-3 rounded-xl border border-primary/40 bg-primary/5 px-4 py-3.5 leading-relaxed"
   >
-    <Shield class="mt-1 size-5 shrink-0" aria-hidden="true" />
+    <TopicIcon topic="faction" class="mt-1 size-5" />
     <span>
       <strong>
         You need {formatNumber(hazard.resistNeeded)}
@@ -116,7 +112,7 @@
 {/if}
 
 {#if data.bosses.length}
-  <PageSection topic="monster" title="Bosses">
+  <PageSection topic="boss" title="Bosses">
     <ul class="grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-4">
       {#each data.bosses as boss (boss.id)}
         <BossCard {boss} mapped={mapped && boss.hasMap} />
@@ -126,7 +122,7 @@
 {/if}
 
 {#if data.elites.length}
-  <ZoneSection topic="monster" title="Elites">
+  <ZoneSection topic="elite" title="Elites">
     {#each data.elites as elite (elite.id)}
       <ZoneTile
         href="/monsters/{elite.id}"
@@ -146,7 +142,7 @@
       <ZoneTile
         href={trap.effect_skill_id ? `/skills/${trap.effect_skill_id}` : null}
         name={trap.effect_skill_name ?? "Teleport Trap"}
-        icon={TriangleAlert}
+        topic="trap"
         note={describeTrap(trap.type, trap.fire_interval)}
       />
     {/each}
@@ -167,7 +163,7 @@
       <ZoneTile
         href="/altars/{altar.id}"
         name={altar.name}
-        icon={Flame}
+        topic="altar"
         note={[
           altar.min_level_required > 1
             ? `From level ${altar.min_level_required}`
@@ -187,7 +183,7 @@
       <ZoneTile
         href="/mechanics/regional-events"
         name="Regional Events"
-        icon={Megaphone}
+        topic="event"
         note="Requests, hunts and invasions"
       />
     {/if}
@@ -195,7 +191,7 @@
       <ZoneTile
         href={MARKET_PAGE}
         name="Milldenn Market"
-        icon={Store}
+        topic="shop"
         note="Traders with changing stock"
         map={{ type: "market_stall", id: data.market.stallId }}
       />
