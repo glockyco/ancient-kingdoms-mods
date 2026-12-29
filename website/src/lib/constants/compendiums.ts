@@ -14,6 +14,11 @@ export const COMPENDIUMS: readonly Compendium[] = [
     icon: "ancient-kingdoms",
   },
   {
+    name: "Ardenfall",
+    url: "https://ardenfall.compendiums.org/",
+    icon: "ardenfall",
+  },
+  {
     name: "Erenshor",
     url: "https://erenshor.compendiums.org/",
     icon: "erenshor",
