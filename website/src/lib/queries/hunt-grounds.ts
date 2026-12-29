@@ -21,10 +21,7 @@ export function huntGrounds(model: AcquisitionModel, method: MethodView) {
       typeof id === "string"
         ? model.entities.get("zones")?.get(id)?.name
         : null;
-    const level =
-      spawn?.level ??
-      model.entities.get("monsters")?.get(String(method.detail.monster_id))
-        ?.level;
+    const level = spawn?.level;
     if (
       typeof id !== "string" ||
       typeof name !== "string" ||

@@ -1,5 +1,6 @@
 import { METHOD_KINDS, PROVIDER_TABLES } from "./types";
 import type {
+  EntityLookup,
   AcquisitionRows,
   AcquisitionModel,
   DataRow,
@@ -1573,7 +1574,8 @@ export function assembleAcquisitionModel(
     inputsByGroup,
     costsByMethod,
     entriesByPool,
-    entities: readonlyMap(entityMaps),
+    // Each table's rows come from a SELECT * of that table.
+    entities: readonlyMap(entityMaps) as unknown as EntityLookup,
     methodViews: readonlyMap(methodViews),
     requirements: readonlyMap(new Map(requirements)),
   });

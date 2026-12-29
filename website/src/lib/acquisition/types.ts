@@ -1,4 +1,5 @@
 import type { Season } from "../data/seasonal-events";
+import type { EntityRows } from "../generated/entity-rows";
 
 export type SqlValue = string | number | null;
 export type AcquisitionQuery = (
@@ -323,7 +324,7 @@ export interface AcquisitionRows {
   readonly details: AcquisitionDetails;
   readonly providers: AcquisitionProviders;
   readonly homeProviders: readonly HomeProviderRow[];
-  readonly entities: Readonly<Record<string, readonly DataRow[]>>;
+  readonly entities: Readonly<Record<EntityTable, readonly DataRow[]>>;
   readonly facts: Readonly<Record<string, readonly DataRow[]>>;
   readonly request: AcquisitionRequest;
 }
@@ -727,6 +728,19 @@ export interface MonsterLootView {
   readonly monsterId: string;
   readonly contexts: readonly MethodView[];
 }
+export type EntityTable = keyof EntityRows;
+export type EntityRow<Table extends EntityTable> = Readonly<EntityRows[Table]>;
+/** The tables whose rows have a name. */
+export type NamedEntityTable = {
+  [Table in EntityTable]: EntityRows[Table] extends { name: string | null }
+    ? Table
+    : never;
+}[EntityTable];
+export interface EntityLookup {
+  get<Table extends EntityTable>(
+    table: Table,
+  ): ReadonlyMap<string, EntityRow<Table>> | undefined;
+}
 export interface AcquisitionModel {
   readonly rows: AcquisitionRows;
   readonly methods: ReadonlyMap<string, MethodRow>;
@@ -734,7 +748,7 @@ export interface AcquisitionModel {
   readonly inputsByGroup: ReadonlyMap<string, readonly InputRow[]>;
   readonly costsByMethod: ReadonlyMap<string, readonly CostGroupRow[]>;
   readonly entriesByPool: ReadonlyMap<string, readonly PoolEntry[]>;
-  readonly entities: ReadonlyMap<string, ReadonlyMap<string, DataRow>>;
+  readonly entities: EntityLookup;
   readonly methodViews: ReadonlyMap<string, MethodView>;
   readonly requirements: ReadonlyMap<string, readonly RequirementRoot[]>;
 }

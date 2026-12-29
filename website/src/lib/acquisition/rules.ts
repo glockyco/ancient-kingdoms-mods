@@ -13,6 +13,7 @@ import {
   fishingSpotSuccessChance,
 } from "../utils/fishing";
 import type {
+  EntityLookup,
   AcquisitionRows,
   MethodRow,
   OutputRow,
@@ -137,7 +138,7 @@ interface RuleIndex {
   chestRules: Map<string, DataRow>;
   fishingRules: Map<string, DataRow>;
   fishingBindings: Map<string, DataRow>;
-  entities: Map<string, Map<string, DataRow>>;
+  entities: EntityLookup;
   luckTokens: Map<string, DataRow>;
   marketDraws: Map<string, MarketDrawScenario>;
 }
@@ -170,7 +171,7 @@ function ruleIndex(rows: AcquisitionRows): RuleIndex {
         table,
         new Map(entities.map((row) => [row.id, row])),
       ]),
-    ),
+    ) as unknown as EntityLookup,
     luckTokens: new Map(
       (rows.facts.luck_tokens ?? []).map((row) => [String(row.zone_id), row]),
     ),

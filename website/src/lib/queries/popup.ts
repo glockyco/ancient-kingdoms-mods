@@ -36,6 +36,8 @@ import {
 import type {
   AcquisitionModel,
   DataRow,
+  EntityRow,
+  EntityTable,
   MethodView,
   ProbabilityAssumptions,
   ProbabilityResult,
@@ -427,11 +429,11 @@ export interface ZonePopupDetails {
   renewalSage: ZonePopupRenewalSage | null;
 }
 
-function entity(
+function entity<Table extends EntityTable>(
   model: AcquisitionModel,
-  table: string,
+  table: Table,
   id: unknown,
-): DataRow | undefined {
+): EntityRow<Table> | undefined {
   return typeof id === "string"
     ? model.entities.get(table)?.get(id)
     : undefined;
@@ -1501,11 +1503,10 @@ export async function loadQuestPopupDetailsBatch(
         : typeof child.monster_id === "string"
           ? child.monster_id
           : null;
-    const target = entity(
-      model,
-      kind === "monster" ? "monsters" : "items",
-      targetId,
-    );
+    const item =
+      kind === "monster" ? undefined : entity(model, "items", targetId);
+    const target =
+      kind === "monster" ? entity(model, "monsters", targetId) : item;
     const quest = entity(model, "quests", objective.quest_id);
     const zone = entity(model, "zones", child.zone_id);
     const subZone = entity(model, "zone_triggers", child.sub_zone_id);
@@ -1554,9 +1555,8 @@ export async function loadQuestPopupDetailsBatch(
           "Location",
       ),
       amount: objective.amount === null ? 1 : Number(objective.amount),
-      quality: Number(target?.quality ?? 0),
-      tooltipHtml:
-        typeof target?.tooltip_html === "string" ? target.tooltip_html : null,
+      quality: item?.quality ?? 0,
+      tooltipHtml: item?.tooltip_html ?? null,
       zoneName:
         subZone && subZone.name !== zone?.name
           ? String(zone?.name ?? "")

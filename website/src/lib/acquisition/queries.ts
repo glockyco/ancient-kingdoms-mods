@@ -32,7 +32,7 @@ export const DETAIL_TABLES = {
   cap_xp: "acquisition_cap_xp_details",
   altar: "acquisition_altar_details",
 } as const satisfies Record<keyof DetailRowMap, string>;
-const ENTITY_TABLES = [
+export const ENTITY_TABLES = [
   "items",
   "monsters",
   "monster_variants",
@@ -699,7 +699,7 @@ export async function queryAcquisitionRows(
     ) as unknown as AcquisitionRows["homeProviders"],
     entities: Object.fromEntries(
       ENTITY_TABLES.map((table) => [table, rows(table)]),
-    ),
+    ) as unknown as AcquisitionRows["entities"],
     facts: {
       ...Object.fromEntries(FACT_TABLES.map((table) => [table, rows(table)])),
       recipe_teaching_items: recipeTeachingItems,

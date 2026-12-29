@@ -1,3 +1,4 @@
+import type { AcquisitionModel } from "#lib/acquisition/types.ts";
 import { render } from "svelte/server";
 import { expect, test } from "vitest";
 import Page from "./+page.svelte";
@@ -71,7 +72,7 @@ function createPageData(isFishingSpot: boolean): PageData {
         augment_upgrade: [],
         chambers: [],
       },
-      entities: {},
+      entities: {} as AcquisitionModel["rows"]["entities"],
       facts: {},
       request: { kind: "providers", providers: [] },
       providers: {

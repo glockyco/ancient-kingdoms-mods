@@ -1,6 +1,6 @@
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import type Database from "better-sqlite3";
-import type { DataRow, MethodView } from "../acquisition/types";
+import type { EntityTable, MethodView } from "../acquisition/types";
 import { loadAcquisition } from "../server/acquisition";
 import {
   projectDefinitionInspection,
@@ -222,7 +222,8 @@ export async function getSeasonalEvents(db: Database.Database) {
           String(model.entities.get("items")!.get(b.item_id)!.name),
         ),
     );
-  const entities = (table: string) => model.entities.get(table)!;
+  const entities = <Table extends EntityTable>(table: Table) =>
+    model.entities.get(table)!;
   const facts = (table: string) => model.rows.facts[table] ?? [];
   const objectiveMonsterSpawns = await byIds<{
     id: string;
@@ -343,7 +344,7 @@ export async function getSeasonalEvents(db: Database.Database) {
   ]);
   const items: Record<string, SeasonalItem> = Object.fromEntries(
     [...itemIds].map((id) => {
-      const i = entities("items").get(id) as DataRow;
+      const i = entities("items").get(id)!;
       return [
         id,
         {
@@ -351,8 +352,8 @@ export async function getSeasonalEvents(db: Database.Database) {
           name: String(i.name),
           item_type: String(i.item_type),
           quality: Number(i.quality),
-          tooltip_html: i.tooltip_html as string | null,
-          food_buff_id: i.food_buff_id as string | null,
+          tooltip_html: i.tooltip_html,
+          food_buff_id: i.food_buff_id,
           food_buff_level: Number(i.food_buff_level),
           effect: null,
           seasons: projectItemSeasons(model, id),
