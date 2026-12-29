@@ -53,7 +53,6 @@
   import { formatSkillEffect } from "#lib/utils/formatSkillEffect.ts";
   import { getMonsterSpecialMechanics } from "#lib/special-mechanics.ts";
   import { formatValueRange } from "#lib/utils/respawn.ts";
-  import Sword from "@lucide/svelte/icons/sword";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import { huntPlayers } from "#lib/data/regional-events.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
@@ -1140,7 +1139,6 @@
       {/if}
       <details id="combat" class="rounded-md border bg-muted/30">
         <summary class="cursor-pointer p-4 font-semibold">
-          <Sword class="mx-1 inline size-4 align-[-0.125em] text-red-500" />
           Combat Stats
         </summary>
         <div class="border-t p-4">

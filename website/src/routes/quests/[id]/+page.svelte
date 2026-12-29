@@ -131,7 +131,14 @@
   let tab = $state("details");
   function showDetails(id: string) {
     if (
-      ["requirements", "contacts", "objectives", "rewards"].includes(id) &&
+      [
+        "requirements",
+        "contacts",
+        "given-item",
+        "objectives",
+        "obtain-items",
+        "rewards",
+      ].includes(id) &&
       tab !== "details"
     ) {
       tab = "details";
@@ -238,22 +245,30 @@
     {/if}
   </div>
 
-  {#if hasQuestChain}
-    <PageSections
-      onselect={showDetails}
-      compact
-      sections={[
-        ...(hasRequirements
-          ? [{ id: "requirements", label: "Requirements" }]
-          : []),
-        ...(data.startNpc
-          ? [{ id: "contacts", label: "Start and Hand-In" }]
-          : []),
-        ...(hasObjectives ? [{ id: "objectives", label: "Objectives" }] : []),
-        ...(hasRewards ? [{ id: "rewards", label: "Rewards" }] : []),
-      ]}
-    />
-  {/if}
+  <PageSections
+    onselect={showDetails}
+    compact
+    sections={[
+      { id: "requirements", label: "Requirements", show: hasRequirements },
+      {
+        id: "contacts",
+        label: "Start and Hand-In",
+        show: Boolean(data.startNpc) || data.adventurerNpcs.length > 0,
+      },
+      {
+        id: "given-item",
+        label: "Given on Start",
+        show: Boolean(data.givenItemOnStart),
+      },
+      { id: "objectives", label: "Objectives", show: hasObjectives },
+      {
+        id: "obtain-items",
+        label: "How to Obtain Items",
+        show: data.itemObtainabilityTrees.length > 0,
+      },
+      { id: "rewards", label: "Rewards", show: hasRewards },
+    ].filter((section) => section.show)}
+  />
   {#if hasQuestChain && data.chainGraph}
     {#key data.quest.id}
       <section>
@@ -489,7 +504,7 @@
           </div>
         </PageSection>
       {:else if data.adventurerNpcs.length > 0}
-        <PageSection title="Start and Hand-In" boxed>
+        <PageSection id="contacts" title="Start and Hand-In" boxed>
           <div class="space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
@@ -520,7 +535,7 @@
 
       <!-- Given Item on Start -->
       {#if data.givenItemOnStart}
-        <PageSection title="Given on Start" boxed>
+        <PageSection id="given-item" title="Given on Start" boxed>
           {@render objectiveItem(data.givenItemOnStart)}
         </PageSection>
       {/if}
@@ -768,7 +783,7 @@
 
       <!-- How to Obtain Items -->
       {#if data.itemObtainabilityTrees.length > 0}
-        <PageSection title="How to Obtain Items" boxed>
+        <PageSection id="obtain-items" title="How to Obtain Items" boxed>
           <div class="space-y-4 overflow-x-auto">
             {#each data.itemObtainabilityTrees as tree (tree.item_id)}
               <ObtainabilityTree node={tree} />
