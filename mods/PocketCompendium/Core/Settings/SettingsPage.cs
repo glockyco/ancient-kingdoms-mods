@@ -83,6 +83,17 @@ public sealed class SettingsPage
     public MelonPreferences_Entry<T> Stored<T>(string key, T defaultValue) =>
         _category.CreateEntry(key, defaultValue, key);
 
+    /// <summary>What the player watches in one list, which the window does not show.</summary>
+    public WatchedKeys Watched(string key)
+    {
+        var entry = Stored(key, Array.Empty<string>());
+        return new WatchedKeys(entry.Value, keys =>
+        {
+            entry.Value = keys;
+            Save();
+        });
+    }
+
     public void Save() => _category.SaveToFile(false);
 
     /// <summary>Returns every setting the window shows on this page to its default.</summary>

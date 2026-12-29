@@ -96,7 +96,7 @@ internal sealed class ProfessionsPanel
         // header always shows, so it can narrow only as far as its buttons fit.
         Host.LeastWidth = _compact ? 2f * Pad + ProfessionTileView.Size : HeaderLeast;
         var all = source.All;
-        ProfessionLevels.Select(all.Length, index => _settings.Watched(all[index].Key), _settings.WatchedOnly.Value, _shown);
+        ProfessionLevels.Select(all.Length, index => _settings.Watched.Contains(all[index].Key), _settings.WatchedOnly.Value, _shown);
 
         float width;
         float height;
@@ -113,7 +113,7 @@ internal sealed class ProfessionsPanel
                 var tile = _tiles[index];
                 tile.SetActive(true);
                 var profession = all[_shown[index]];
-                tile.Set(profession, _settings.Watched(profession.Key));
+                tile.Set(profession, _settings.Watched.Contains(profession.Key));
                 HudFactory.TopLeft(tile.Rect, Pad + index % columns * (ProfessionTileView.Size + Gap),
                     Pad + index / columns * (ProfessionTileView.Size + Gap), ProfessionTileView.Size, ProfessionTileView.Size);
             }
@@ -135,7 +135,7 @@ internal sealed class ProfessionsPanel
                 var row = _rows[index];
                 row.SetActive(true);
                 var profession = all[_shown[index]];
-                row.Set(profession, _settings.Watched(profession.Key), rowWidth);
+                row.Set(profession, _settings.Watched.Contains(profession.Key), rowWidth);
                 HudFactory.TopLeft(row.Rect, Pad + index % columns * (rowWidth + ColumnGap),
                     Pad + index / columns * ProfessionRowView.Height, rowWidth, ProfessionRowView.Height);
             }
@@ -204,7 +204,7 @@ internal sealed class ProfessionsPanel
                 clicked = tile.Profession;
         if (clicked != null)
         {
-            _settings.ToggleWatch(clicked.Key);
+            _settings.Watched.Toggle(clicked.Key);
             changed = true;
         }
 

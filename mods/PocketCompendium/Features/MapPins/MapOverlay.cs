@@ -1,5 +1,6 @@
 using Il2Cpp;
 using PocketCompendium.Core.Game;
+using PocketCompendium.Core.Settings;
 using PocketCompendium.Core.Tracking;
 using PocketCompendium.Core.Ui;
 using UnityEngine;
@@ -47,7 +48,7 @@ internal static class MapOverlay
     }
 
     /// <summary>A click on a monster on the map: Shift opens its Bestiary page, otherwise it toggles the watch.</summary>
-    public static void Click(TrackedMonster monster, Watchlist watchlist)
+    public static void Click(TrackedMonster monster, WatchedKeys watchlist)
     {
         if (Pointer.Shift) BestiaryPages.BestiaryPageOpener.Open(monster.Definition);
         else watchlist.Toggle(monster.Key);

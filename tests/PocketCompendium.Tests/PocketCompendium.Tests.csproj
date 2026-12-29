@@ -18,6 +18,7 @@
   <ItemGroup>
     <!-- Sources without game references, compiled directly. -->
     <Compile Include="..\..\mods\PocketCompendium\Core\HookSet.cs" Link="Sources\Core\HookSet.cs" />
+    <Compile Include="..\..\mods\PocketCompendium\Core\Settings\WatchedKeys.cs" Link="Sources\Core\WatchedKeys.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Features\IStoppable.cs" Link="Sources\Core\IStoppable.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Features\FramePart.cs" Link="Sources\Core\FramePart.cs" />
     <Compile Include="..\..\mods\PocketCompendium\Core\Game\Tier.cs" Link="Sources\Core\Tier.cs" />
