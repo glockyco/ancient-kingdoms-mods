@@ -24,7 +24,6 @@ type ManifestEntry = {
   readonly searchable: boolean;
   readonly imageDomain: string | null;
   readonly imageKind: EntityImageKind | null;
-  readonly sitemap: boolean;
 };
 
 const entries = manifest as readonly ManifestEntry[];

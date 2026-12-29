@@ -7,12 +7,6 @@ import { readWebsiteStatements, statementProblems } from "./website-sql.ts";
 const DYNAMIC: Record<string, string> = {
   "src/lib/acquisition/queries.ts queryAcquisitionRows":
     "Reads whole rows from lists of tables. The database tests load every item through it.",
-  "scripts/build-sitemap-manifest.mjs tableRows": "Runs in every build.",
-  "scripts/build-sitemap-manifest.mjs acquisitionContext":
-    "Runs in every build.",
-  "scripts/build-sitemap-manifest.mjs questPayload": "Runs in every build.",
-  "scripts/build-sitemap-manifest.mjs skillPayload": "Runs in every build.",
-  "scripts/build-sitemap-manifest.mjs computeHashes": "Runs in every build.",
   "scripts/generate-home-showcase.mjs groupIcon": "Runs in every build.",
   "scripts/generate-home-showcase.mjs itemGroups": "Runs in every build.",
 };

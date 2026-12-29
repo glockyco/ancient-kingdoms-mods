@@ -69,8 +69,9 @@ export function checkTitles(pages, origin, sitemap) {
   return summary;
 }
 
+/** The prerendered pages, and the home page if the caller has rendered it. */
 export function* renderedPages(directory, home) {
-  yield ["/", home];
+  if (home) yield ["/", home];
   for (const file of readdirSync(directory, { recursive: true })) {
     if (!file.endsWith(".html") || /^google[0-9a-f]+\.html$/u.test(file))
       continue;

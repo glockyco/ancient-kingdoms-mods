@@ -7,7 +7,6 @@ import type {
   AcquisitionModel,
   AcquisitionQuery,
   AcquisitionRequest,
-  AcquisitionRows,
   MethodKind,
   OutputRow,
 } from "./types";
@@ -17,10 +16,10 @@ import {
   projectDirectGeometry,
   projectItemSources,
   projectItemUsages,
+  projectRecipeTeachers,
   projectMonsterLoot,
   projectProviderMethods,
 } from "./projections";
-import { publicAcquisitionFingerprint } from "./fingerprint";
 import { evaluateRequirement } from "./conditions";
 import { BASELINE_ASSUMPTIONS, calculateMethodProbabilities } from "./rules";
 import { itemSourcesFromModel } from "./item-sources";
@@ -607,15 +606,6 @@ describe("market lots", () => {
         (probability * (3 + 4 + 5 + 5 + 5)) / 5,
         12,
       );
-      const fingerprint = publicAcquisitionFingerprint(model, request);
-      f.db
-        .prepare(
-          "UPDATE acquisition_market_details SET max_price_percent = 600",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(fingerprint);
     } finally {
       f.db.close();
     }
@@ -1189,329 +1179,7 @@ describe("quest navigation and completion", () => {
   });
 });
 
-describe("semantic fingerprints and host parity", () => {
-  it("ignores opaque rekeys and unused native offer numbering but detects costs, names and capability gates", async () => {
-    const f = fixture();
-    try {
-      const request: AcquisitionRequest = {
-        kind: "items",
-        itemIds: ["arrows"],
-      };
-      const rows = await queryAcquisitionRows(f.execute, request);
-      const before = publicAcquisitionFingerprint(
-        assembleAcquisitionModel(rows),
-        request,
-      );
-      const changed = structuredClone(rows);
-      const mapped = new Map(
-        changed.methods.map((method, index) => [method.id, `opaque-${index}`]),
-      );
-      const rewrite = <Row extends object>(row: Row) =>
-        Object.fromEntries(
-          Object.entries(row).map(([field, value]) => [
-            field,
-            field === "id"
-              ? (mapped.get(String(value)) ?? `opaque-row-${String(value)}`)
-              : field === "method_id" || field === "setup_method_id"
-                ? (mapped.get(String(value)) ?? value)
-                : value,
-          ]),
-        );
-      const rekeyed = {
-        ...changed,
-        methods: changed.methods.map((method) => rewrite(method)),
-        outputs: changed.outputs.map(rewrite),
-        costGroups: changed.costGroups.map(rewrite),
-        inputs: changed.inputs.map((row) => ({
-          ...rewrite(row),
-          cost_group_id: `opaque-row-${row.cost_group_id}`,
-        })),
-        details: Object.fromEntries(
-          Object.entries(changed.details).map(([kind, details]) => [
-            kind,
-            details.map(rewrite),
-          ]),
-        ),
-        providers: Object.fromEntries(
-          Object.entries(changed.providers).map(([kind, providers]) => [
-            kind,
-            providers.map((row) => ({
-              ...rewrite(row),
-              offer_index:
-                typeof row.offer_index === "number"
-                  ? row.offer_index + 100
-                  : null,
-            })),
-          ]),
-        ),
-        homeProviders: changed.homeProviders.map((row) => ({
-          ...rewrite(row),
-          offer_index: Number(row.offer_index) + 100,
-        })),
-      } as unknown as AcquisitionRows;
-      expect(
-        publicAcquisitionFingerprint(
-          assembleAcquisitionModel(rekeyed),
-          request,
-        ),
-      ).toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE acquisition_inputs SET amount=4 WHERE cost_group_id='recipe-a-cost'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE acquisition_inputs SET amount=2 WHERE cost_group_id='recipe-a-cost'",
-        )
-        .run();
-      f.db
-        .prepare("UPDATE items SET name='Renamed Iron' WHERE id='iron'")
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db.prepare("UPDATE items SET name='Iron' WHERE id='iron'").run();
-      f.db
-        .prepare(
-          "UPDATE acquisition_home_providers SET component_path='new/path' WHERE id='home-a'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE acquisition_home_providers SET component_path='0/1:0' WHERE id='home-a'",
-        )
-        .run();
-      f.db
-        .prepare(
-          "UPDATE acquisition_outputs SET amount_min=26,amount_max=26 WHERE method_id='recipe-a'",
-        )
-        .run();
-      f.db
-        .prepare(
-          "UPDATE acquisition_recipe_details SET result_amount=26 WHERE id='recipe-a'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("orders unordered entity, method and provider inputs independently of storage row order", async () => {
-    const f = fixture();
-    try {
-      const request: AcquisitionRequest = {
-        kind: "items",
-        itemIds: ["arrows", "pack", "key"],
-      };
-      const rows = await queryAcquisitionRows(f.execute, request);
-      const before = publicAcquisitionFingerprint(
-        assembleAcquisitionModel(rows),
-        request,
-      );
-      const reversed: AcquisitionRows = {
-        ...rows,
-        methods: [...rows.methods].reverse(),
-        costGroups: [...rows.costGroups].reverse(),
-        inputs: [...rows.inputs].reverse(),
-        outputs: [...rows.outputs].reverse(),
-        homeProviders: [...rows.homeProviders].reverse(),
-        details: Object.fromEntries(
-          Object.entries(rows.details).map(
-            ([kind, values]): [string, readonly object[]] => [
-              kind,
-              [...values].reverse(),
-            ],
-          ),
-        ) as AcquisitionRows["details"],
-        providers: Object.fromEntries(
-          Object.entries(rows.providers).map(
-            ([kind, values]): [string, readonly object[]] => [
-              kind,
-              [...values].reverse(),
-            ],
-          ),
-        ) as AcquisitionRows["providers"],
-      };
-      expect(
-        publicAcquisitionFingerprint(assembleAcquisitionModel(reversed), {
-          kind: "items",
-          itemIds: ["key", "pack", "arrows"],
-        }),
-      ).toEqual(before);
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("preserves anonymous process meaning across opaque pool rekeys and detects cap, gate and chance changes", async () => {
-    const f = fixture();
-    try {
-      const pool = addKill(f, "fingerprint-hunter");
-      poolEntry(f, pool, 0, "arrows", {
-        cap: 2,
-        scales_with_treasure_hunter: 1,
-      });
-      poolEntry(f, pool, 1, null, { cap: 1 });
-      const request: AcquisitionRequest = {
-        kind: "monsters",
-        monsterIds: ["fingerprint-hunter-monster"],
-      };
-      const rows = await queryAcquisitionRows(f.execute, request);
-      const before = publicAcquisitionFingerprint(
-        assembleAcquisitionModel(rows),
-        request,
-      );
-      const renamed = "opaque-pool";
-      const rekeyed = {
-        ...rows,
-        pools: rows.pools.map((row) => ({ ...row, id: renamed })),
-        poolEntries: rows.poolEntries.map((row, index) => ({
-          ...row,
-          id: `opaque-entry-${index}`,
-          pool_id: renamed,
-          duplicate_group: row.duplicate_group + 50,
-        })),
-        methodPools: rows.methodPools.map((row) => ({
-          ...row,
-          pool_id: renamed,
-        })),
-        details: {
-          ...rows.details,
-          kill: rows.details.kill.map((row) => ({
-            ...row,
-            loot_pool_id: renamed,
-          })),
-        },
-        entities: {
-          ...rows.entities,
-          monster_variants: (rows.entities.monster_variants ?? []).map(
-            (row) => ({
-              ...row,
-              loot_pool_id: renamed,
-            }),
-          ),
-        },
-        facts: {
-          ...rows.facts,
-          loot_monster_rules: (rows.facts.loot_monster_rules ?? []).map(
-            (row) => ({ ...row, pool_id: renamed }),
-          ),
-        },
-      } as AcquisitionRows;
-      expect(
-        publicAcquisitionFingerprint(
-          assembleAcquisitionModel(rekeyed),
-          request,
-        ),
-      ).toEqual(before);
-      const reordered = {
-        ...rows,
-        poolEntries: rows.poolEntries.map((row) => ({
-          ...row,
-          ordinal: 1 - row.ordinal,
-        })),
-      };
-      expect(
-        publicAcquisitionFingerprint(
-          assembleAcquisitionModel(reordered),
-          request,
-        ),
-      ).not.toEqual(before);
-      for (const sql of [
-        "UPDATE loot_pool_entries SET cap=3 WHERE ordinal=0",
-        "UPDATE loot_pool_entries SET cap=2,probability=.3 WHERE ordinal=0",
-        "UPDATE loot_pool_entries SET probability=.2,quest_gate='withheld_need' WHERE ordinal=0",
-      ]) {
-        f.db.prepare(sql).run();
-        expect(
-          publicAcquisitionFingerprint(await f.model(request), request),
-        ).not.toEqual(before);
-      }
-    } finally {
-      f.db.close();
-    }
-  });
-
-  it("keeps shared fingerprint values immutable across pages, selections and fresh models", async () => {
-    const f = fixture();
-    try {
-      const itemIds = ["arrows", "pack", "key"];
-      const model = await f.model({ kind: "items", itemIds });
-      const request = { kind: "items" as const, itemIds: ["arrows"] };
-      const page = publicAcquisitionFingerprint(model, request);
-      const expected = structuredClone(page) as { items: unknown[] };
-      function rejectMutation(value: unknown): void {
-        if (!value || typeof value !== "object") return;
-        expect(Object.isFrozen(value)).toBe(true);
-        const key = Object.keys(value)[0];
-        if (key !== undefined)
-          expect(Reflect.set(value, key, null)).toBe(false);
-        for (const child of Object.values(value)) rejectMutation(child);
-      }
-      rejectMutation(page);
-      request.itemIds.push("pack");
-      const batch = publicAcquisitionFingerprint(model, request) as {
-        items: unknown[];
-      };
-      expect(batch.items).toContainEqual(expected.items[0]);
-      expect(
-        publicAcquisitionFingerprint(model, {
-          kind: "items",
-          itemIds: ["arrows"],
-        }),
-      ).toEqual(expected);
-      expect(
-        publicAcquisitionFingerprint(model, {
-          kind: "items",
-          itemIds: ["pack", "arrows", "pack"],
-        }),
-      ).toEqual(batch);
-      const provider = { kind: "npcs" as const, id: "merchant" };
-      const providers = {
-        kind: "providers" as const,
-        providers: [provider, provider],
-      };
-      const providerPage = publicAcquisitionFingerprint(model, providers) as {
-        providers: unknown[];
-      };
-      expect(providerPage.providers).toHaveLength(2);
-      provider.id = "missing";
-      expect(providerPage.providers[0]).toMatchObject({
-        provider: { id: "merchant" },
-      });
-      expect(Object.isFrozen(provider)).toBe(false);
-      f.db
-        .prepare(
-          "UPDATE acquisition_inputs SET amount=4 WHERE cost_group_id='recipe-a-cost'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(
-          await f.model({ kind: "items", itemIds }),
-          { kind: "items", itemIds: ["arrows"] },
-        ),
-      ).not.toEqual(expected);
-      expect(
-        publicAcquisitionFingerprint(model, {
-          kind: "items",
-          itemIds: ["arrows"],
-        }),
-      ).toEqual(expected);
-    } finally {
-      f.db.close();
-    }
-  });
-
+describe("host parity", () => {
   it("queries, assembles and projects the same complete values through better-sqlite3 and sql.js", async () => {
     const f = fixture();
     const SQL = await initSqlJs({
@@ -1551,9 +1219,7 @@ describe("semantic fingerprints and host parity", () => {
           projectDirectGeometry(server, id),
         );
       }
-      expect(publicAcquisitionFingerprint(browser, request)).toEqual(
-        publicAcquisitionFingerprint(server, request),
-      );
+      expect(browser.rows).toEqual(server.rows);
     } finally {
       browserDb.close();
       f.db.close();
@@ -1574,7 +1240,7 @@ describe("semantic fingerprints and host parity", () => {
       );
       const rows = { ...mutable, entities: { ...mutable.entities, items } };
       const model = assembleAcquisitionModel(rows);
-      const before = publicAcquisitionFingerprint(model, rows.request);
+      const before = structuredClone(model.rows);
       const amount = mutable.outputs[0].amount_min;
       Object.assign(mutable.outputs[0], { amount_min: 999, amount_max: 999 });
       Object.assign(items[1], { name: "Externally changed" });
@@ -1586,9 +1252,7 @@ describe("semantic fingerprints and host parity", () => {
         kind: "items",
         itemIds: ["arrows"],
       });
-      expect(publicAcquisitionFingerprint(model, model.rows.request)).toEqual(
-        before,
-      );
+      expect(model.rows).toEqual(before);
       const uses = projectItemUsages(model, "iron");
       expect(uses.length).toBeGreaterThan(0);
       expect(Object.isFrozen(uses[0].amount)).toBe(true);
@@ -2368,7 +2032,7 @@ describe("remaining canonical method and definition families", () => {
     }
   });
 
-  it("fingerprints recipe teaching membership and displayed teaching-item facts", async () => {
+  it("lists the items that teach a recipe with their icons", async () => {
     const f = fixture();
     try {
       f.insert("items", {
@@ -2399,63 +2063,16 @@ describe("remaining canonical method and definition families", () => {
         kind: "recipes",
         recipeIds: ["arrow-recipe"],
       };
-      const rows = await queryAcquisitionRows(f.execute, request);
-      const before = publicAcquisitionFingerprint(
-        assembleAcquisitionModel(rows),
-        request,
-      );
-      const reordered = {
-        ...rows,
-        facts: {
-          ...rows.facts,
-          recipe_teaching_items: [
-            ...rows.facts.recipe_teaching_items,
-          ].reverse(),
+      expect(
+        projectRecipeTeachers(await f.model(request), "arrows"),
+      ).toMatchObject([
+        {
+          id: "recipe-book",
+          name: "Arrow Recipe",
+          icon_path: "images/items/recipe-book.webp",
         },
-      };
-      expect(
-        publicAcquisitionFingerprint(
-          assembleAcquisitionModel(reordered),
-          request,
-        ),
-      ).toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE items SET recipe_potion_learned_id=NULL WHERE id='recipe-book'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE items SET recipe_potion_learned_id='arrows',name='Revised Arrow Recipe' WHERE id='recipe-book'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE items SET name='Arrow Recipe',tooltip_html='<p>Different recipe details.</p>' WHERE id='recipe-book'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
-      f.db
-        .prepare(
-          "UPDATE items SET tooltip_html='<p>Learn to make arrows.</p>' WHERE id='recipe-book'",
-        )
-        .run();
-      f.db
-        .prepare(
-          "UPDATE visual_assets SET public_path='images/items/revised-recipe-book.webp' WHERE entity_id='recipe-book'",
-        )
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(before);
+        { id: "alternate-book", icon_path: null },
+      ]);
     } finally {
       f.db.close();
     }
@@ -2641,15 +2258,6 @@ describe("remaining canonical method and definition families", () => {
         },
       };
       expect(evaluateRequirement(gate, facts).status).toBe("unmet");
-      const fingerprint = publicAcquisitionFingerprint(model, request);
-      f.db
-        .prepare(
-          "UPDATE skills SET level_requirement=? WHERE id='player-veteran'",
-        )
-        .run(JSON.stringify({ base_value: 5, bonus_per_level: 4 }));
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(fingerprint);
     } finally {
       f.db.close();
     }
@@ -2773,13 +2381,6 @@ describe("remaining canonical method and definition families", () => {
           },
         ]),
       });
-      const fingerprint = publicAcquisitionFingerprint(model, request);
-      f.db
-        .prepare("UPDATE skills SET max_level=1 WHERE id='interaction'")
-        .run();
-      expect(
-        publicAcquisitionFingerprint(await f.model(request), request),
-      ).not.toEqual(fingerprint);
     } finally {
       f.db.close();
     }
@@ -3480,7 +3081,7 @@ describe("canonical augment upgrades", () => {
     }
   });
 
-  it("loads the same upgrade facts and fingerprints in server and browser databases", async () => {
+  it("loads the same upgrades in server and browser databases", async () => {
     const f = fixture();
     addAugmentUpgrades(f);
     const SQL = await initSqlJs({
@@ -3509,9 +3110,10 @@ describe("canonical augment upgrades", () => {
       const browser = assembleAcquisitionModel(
         await queryAcquisitionRows(execute, request),
       );
-      expect(publicAcquisitionFingerprint(browser, request)).toEqual(
-        publicAcquisitionFingerprint(server, request),
-      );
+      expect(browser.rows).toEqual(server.rows);
+      expect([...browser.methodViews.values()]).toEqual([
+        ...server.methodViews.values(),
+      ]);
     } finally {
       db.close();
       f.db.close();

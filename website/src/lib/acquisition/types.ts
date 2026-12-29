@@ -757,9 +757,3 @@ export interface SkillLearningDefinition {
   readonly levelRequirement: { base_value: number; bonus_per_level: number };
   readonly skillPointCost: { base_value: number; bonus_per_level: number };
 }
-export type FingerprintSelection =
-  | { kind: "items"; itemIds: readonly string[] }
-  | { kind: "monsters"; monsterIds: readonly string[] }
-  | { kind: "providers"; providers: readonly ProviderRef[] }
-  | { kind: "recipes"; recipeIds: readonly string[] }
-  | { kind: "requirements"; entities: readonly RequirementEntityRef[] };
