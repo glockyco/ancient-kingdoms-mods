@@ -1,5 +1,6 @@
 // Generated from build-pipeline/schema.sql, so do not edit it.
 // Update it with: pnpm --filter website exec vitest run entity-rows --update
+// The columns that the browser's copy of the database lacks are left out.
 
 /** A row of each table that the acquisition model looks entities up in. */
 export type EntityRows = {
@@ -31,9 +32,7 @@ export type EntityRows = {
     cooldown: number | null;
     cooldown_category: string | null;
     icon_path: string | null;
-    tooltip: string | null;
     tooltip_html: string | null;
-    tooltip_stat_fields: string;
     slot: string | null;
     weapon_category: string | null;
     stats: string | null;
@@ -101,7 +100,6 @@ export type EntityRows = {
     treasure_map_image_location: string | null;
     augment_armor_set_id: string | null;
     augment_armor_set_item_ids: string | null;
-    augment_armor_set_members: string | null;
     augment_armor_set_name: string | null;
     augment_skill_bonuses: string | null;
     augment_skill_bonuses_with_names: string | null;
@@ -506,10 +504,6 @@ export type EntityRows = {
     is_repeatable: number | null;
     reward_gold: number;
     reward_experience: number;
-    tooltip: string | null;
-    tooltip_complete: string | null;
-    tooltip_html: string | null;
-    tooltip_complete_html: string | null;
     remove_items_on_complete: number | null;
     is_find_npc_quest: number | null;
     increase_alchemy_skill: number | null;
@@ -545,7 +539,6 @@ export type EntityRows = {
     is_pet_skill: number | null;
     is_scroll: number | null;
     followup_default_attack: number | null;
-    tooltip_template: string | null;
     icon_path: string | null;
     skill_aggro_message: string | null;
     pet_id: string | null;
