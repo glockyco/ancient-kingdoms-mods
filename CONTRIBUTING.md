@@ -49,7 +49,7 @@ pnpm --filter website smoke-test  # open the last build's main pages in Chromium
 UPDATE_SIGNING_KEY=<file> pnpm cf-deploy  # check, build and publish the site
 ```
 
-`pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which fetches each mod in `website/mod-downloads.json` from its newest published GitHub release and puts it under `/mods/`. Both therefore need the internet and a `gh` login, as well as `website/data/compendium.db`. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
+`pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which fetches each mod in `website/mod-downloads.json` from its newest published GitHub release and puts it under `/mods/`. Both therefore need the internet and a `gh` login, as well as `website/data/compendium.db`. `pnpm build` also reads the live sitemap, so that a page keeps its date until its visible text changes. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
 
 ### Publish
 

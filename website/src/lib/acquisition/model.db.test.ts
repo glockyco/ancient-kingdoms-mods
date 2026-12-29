@@ -4,7 +4,6 @@ import { DB_SOURCE_PATH } from "#lib/constants/constants.ts";
 import type { AcquisitionQuery, AcquisitionRequest } from "./types";
 import { queryAcquisitionRows } from "./queries";
 import { assembleAcquisitionModel } from "./assemble";
-import { publicAcquisitionFingerprint } from "./fingerprint";
 import {
   projectDefinitionInspection,
   projectItemSeasons,
@@ -160,15 +159,6 @@ describe("canonical model over the built database", () => {
           playerClasses.length > 0 && firstLearningRank <= skill.max_level,
         );
       }
-      expect(publicAcquisitionFingerprint(model, request)).toMatchObject({
-        entities: expect.arrayContaining([
-          expect.objectContaining({
-            entity: { kind: "skill", id: "npc_attack" },
-            learning: null,
-            npcCasters: expect.any(Array),
-          }),
-        ]),
-      });
       const expectedCasters = db
         .prepare<[string], { count: number }>(
           "SELECT count(DISTINCT npc_id) AS count FROM npc_skills WHERE skill_id=?",

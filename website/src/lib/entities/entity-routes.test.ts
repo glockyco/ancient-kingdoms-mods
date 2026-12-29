@@ -34,7 +34,6 @@ describe("entity manifest routes", () => {
           entity: "a+b & c",
           etype: entry.id,
         });
-        expect(entry.sitemap).toBe(false);
         return;
       }
       const slug = entry.id === "profession" ? "fishing" : "[id]";
@@ -49,16 +48,12 @@ describe("entity manifest routes", () => {
       "/achievements#restored-altar",
     );
     expect(searchableEntities).toContain("achievement");
-    expect(manifest.find((entry) => entry.id === "achievement")?.sitemap).toBe(
-      false,
-    );
   });
-  test("altar pages are searchable and have sitemap entries", () => {
+  test("altars are searchable", () => {
     expect(searchableEntities).toContain("altar");
     expect(manifest.find((entry) => entry.id === "altar")).toMatchObject({
       table: "altars",
       overviewHref: "/altars",
-      sitemap: true,
     });
   });
 });

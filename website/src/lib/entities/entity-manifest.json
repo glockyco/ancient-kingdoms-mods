@@ -9,8 +9,7 @@
     "table": "items",
     "searchable": true,
     "imageDomain": "item",
-    "imageKind": "icon",
-    "sitemap": true
+    "imageKind": "icon"
   },
   {
     "id": "monster",
@@ -22,8 +21,7 @@
     "table": "monsters",
     "searchable": true,
     "imageDomain": "monster",
-    "imageKind": "primary",
-    "sitemap": true
+    "imageKind": "primary"
   },
   {
     "id": "npc",
@@ -35,8 +33,7 @@
     "table": "npcs",
     "searchable": true,
     "imageDomain": "npc",
-    "imageKind": "primary",
-    "sitemap": true
+    "imageKind": "primary"
   },
   {
     "id": "zone",
@@ -48,8 +45,7 @@
     "table": "zones",
     "searchable": true,
     "imageDomain": "zone",
-    "imageKind": "thumbnail",
-    "sitemap": true
+    "imageKind": "thumbnail"
   },
   {
     "id": "quest",
@@ -61,8 +57,7 @@
     "table": "quests",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": true
+    "imageKind": null
   },
   {
     "id": "chest",
@@ -74,8 +69,7 @@
     "table": "chests",
     "searchable": true,
     "imageDomain": "chest",
-    "imageKind": "primary",
-    "sitemap": true
+    "imageKind": "primary"
   },
   {
     "id": "gathering_resource",
@@ -87,8 +81,7 @@
     "table": "gathering_resources",
     "searchable": true,
     "imageDomain": "gathering_resource",
-    "imageKind": "icon",
-    "sitemap": true
+    "imageKind": "icon"
   },
   {
     "id": "skill",
@@ -100,8 +93,7 @@
     "table": "skills",
     "searchable": true,
     "imageDomain": "skill",
-    "imageKind": "icon",
-    "sitemap": true
+    "imageKind": "icon"
   },
   {
     "id": "class",
@@ -113,8 +105,7 @@
     "table": "classes",
     "searchable": true,
     "imageDomain": "class",
-    "imageKind": "icon",
-    "sitemap": true
+    "imageKind": "icon"
   },
   {
     "id": "altar",
@@ -126,8 +117,7 @@
     "table": "altars",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": true
+    "imageKind": null
   },
   {
     "id": "faction",
@@ -139,8 +129,7 @@
     "table": "factions",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": true
+    "imageKind": null
   },
   {
     "id": "recipe",
@@ -152,8 +141,7 @@
     "table": null,
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "mercenary",
@@ -165,8 +153,7 @@
     "table": "pets",
     "searchable": true,
     "imageDomain": "pet",
-    "imageKind": "icon",
-    "sitemap": false
+    "imageKind": "icon"
   },
   {
     "id": "summon",
@@ -178,8 +165,7 @@
     "table": "pets",
     "searchable": true,
     "imageDomain": "pet",
-    "imageKind": "primary",
-    "sitemap": false
+    "imageKind": "primary"
   },
   {
     "id": "achievement",
@@ -191,8 +177,7 @@
     "table": "achievements",
     "searchable": true,
     "imageDomain": "achievement",
-    "imageKind": "icon",
-    "sitemap": false
+    "imageKind": "icon"
   },
   {
     "id": "profession",
@@ -204,8 +189,7 @@
     "table": "professions",
     "searchable": true,
     "imageDomain": "profession",
-    "imageKind": "icon",
-    "sitemap": false
+    "imageKind": "icon"
   },
   {
     "id": "trap",
@@ -217,8 +201,7 @@
     "table": "traps",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "portal",
@@ -230,8 +213,7 @@
     "table": "portals",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "treasure",
@@ -243,8 +225,7 @@
     "table": "treasure_locations",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "house",
@@ -256,8 +237,7 @@
     "table": "houses",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "market_stall",
@@ -269,8 +249,7 @@
     "table": "market_stalls",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "virtue_shrine",
@@ -282,8 +261,7 @@
     "table": "virtue_shrines",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "crafting_station",
@@ -295,8 +273,7 @@
     "table": "crafting_stations",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "alchemy_table",
@@ -308,8 +285,7 @@
     "table": "alchemy_tables",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "scribing_table",
@@ -321,8 +297,7 @@
     "table": "scribing_tables",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   },
   {
     "id": "guide_topic",
@@ -334,7 +309,6 @@
     "table": "game_guide_articles",
     "searchable": true,
     "imageDomain": null,
-    "imageKind": null,
-    "sitemap": false
+    "imageKind": null
   }
 ]
