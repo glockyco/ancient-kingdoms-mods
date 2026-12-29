@@ -33,7 +33,8 @@ public sealed class LogStream
                     var chunk = await reader.ReadToEndAsync(cancellationToken);
                     if (chunk.Length > 0)
                     {
-                        offset = stream.Length;
+                        // Where reading ended. The game can have written more since.
+                        offset = stream.Position;
                         yield return chunk;
                     }
                 }
