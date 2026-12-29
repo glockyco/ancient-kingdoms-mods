@@ -802,7 +802,7 @@
               <div class="mt-3 space-y-1 text-sm">
                 {#if skill.is_assassination_skill}
                   <!-- Source: server-scripts/PlayerSkills.cs:TryUse — cast is permitted at or below RoundToInt(target maximum Health / 4). -->
-                  <p class="text-amber-800 dark:text-amber-300">
+                  <p class="text-highlight">
                     Assassination requires the target's Health to be at most 25%
                     of its maximum Health, rounded to the nearest whole point.
                   </p>
@@ -825,7 +825,7 @@
             {@render rows(effects.healing)}
             {#if skill.is_balance_health}
               <div class="mt-3 space-y-1 text-sm">
-                <p class="text-green-700 dark:text-green-400">
+                <p class="text-positive">
                   <!-- Source: server-scripts/AreaHealSkill.cs:Apply — isBalanceHealth averages the health percentages of the caster and living, visible players and pets in range without a party restriction. -->
                   Sets you and every living, visible player, companion and mercenary
                   within range to their average health percentage, whether in your
@@ -1037,9 +1037,7 @@
                   {/if}
 
                   {#if skill.is_blindness}
-                    <p class="text-amber-800 dark:text-amber-300">
-                      Blinds the target.
-                    </p>
+                    <p class="text-highlight">Blinds the target.</p>
                   {/if}
                   {#if skill.is_permanent && !skill.is_necromancer_reaper_form && !skill.paladin_aura_kind}
                     <p class="text-muted-foreground">

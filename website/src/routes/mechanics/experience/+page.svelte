@@ -317,9 +317,7 @@
             <dt class="text-sm text-muted-foreground">
               XP Left to Level {pickedLevel + 1}
             </dt>
-            <dd
-              class="text-xl font-semibold tabular-nums text-amber-800 dark:text-amber-300"
-            >
+            <dd class="text-xl font-semibold tabular-nums text-highlight">
               {formatNumber(xpToNext - earned)}
             </dd>
           </div>

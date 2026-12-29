@@ -180,7 +180,7 @@
                 <td data-label="Rewards" class="p-3">
                   <div class="flex flex-col gap-1">
                     {#if quest.reward_gold > 0}
-                      <span class="text-amber-800 dark:text-amber-300">
+                      <span class="text-highlight">
                         {formatNumber(quest.reward_gold)} Gold
                       </span>
                     {/if}

@@ -143,7 +143,7 @@
   {:else if entity.type === "chest"}
     {@const chest = entity as ChestMapEntity}
     {#if chest.keyRequiredName}
-      <div class="text-sm text-amber-800 dark:text-amber-300">
+      <div class="text-sm text-highlight">
         Key: {chest.keyRequiredName}
       </div>
     {/if}
@@ -154,7 +154,7 @@
   {:else if entity.type === "altar"}
     {@const altar = entity as AltarMapEntity}
     {#if altar.activationItemName}
-      <div class="text-sm text-amber-800 dark:text-amber-300">
+      <div class="text-sm text-highlight">
         Requires: {altar.activationItemName}
       </div>
     {/if}
@@ -180,11 +180,11 @@
   {:else if entity.type === "portal"}
     {@const portal = entity as PortalMapEntity}
     {#if portal.isClosed}
-      <div class="text-sm text-red-800 dark:text-red-300">Closed</div>
+      <div class="text-sm text-negative">Closed</div>
     {:else}
       {#if portal.requiredItemName || portal.requiredItemRedacted}
         <!-- Source: server-scripts/Portal.cs:OnTriggerEnter2D — requiresEveryoneKey checks the interacting player's own key; otherwise any online party member can supply the key. -->
-        <div class="text-sm text-amber-800 dark:text-amber-300">
+        <div class="text-sm text-highlight">
           Key: {portal.requiredItemRedacted
             ? redactedLabel("item")
             : portal.requiredItemName}{portal.requiresEveryoneKey
@@ -193,7 +193,7 @@
         </div>
       {/if}
       {#if portal.needMonsterDeadName}
-        <div class="text-sm text-amber-800 dark:text-amber-300">
+        <div class="text-sm text-highlight">
           Kill {portal.needMonsterDeadName} to enter
         </div>
       {/if}

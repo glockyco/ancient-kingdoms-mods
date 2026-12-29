@@ -19,9 +19,7 @@
 >
   <div class="row-span-2 grid grid-rows-subgrid">
     <dt class="text-sm text-muted-foreground">{label}</dt>
-    <dd
-      class="text-2xl font-semibold tabular-nums text-amber-800 md:text-3xl dark:text-amber-300"
-    >
+    <dd class="text-2xl font-semibold tabular-nums text-highlight md:text-3xl">
       {value}
     </dd>
   </div>

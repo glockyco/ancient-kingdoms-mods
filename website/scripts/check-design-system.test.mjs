@@ -28,6 +28,21 @@ it("allows documented roles and local color owners", () => {
   ).toEqual([]);
 });
 
+it("asks for the named role of a written-out state color", () => {
+  const page = "routes/items/+page.svelte";
+  const amber = "text-amber-800 dark:text-amber-300";
+  expect(violations(page, `<p class="text-sm ${amber}" />`)).toEqual([
+    `${page}:1 Use text-highlight for this color.`,
+  ]);
+  expect(violations(page, `<p class="bg-amber-500/15 ${amber}" />`)).toEqual(
+    [],
+  );
+  expect(violations(page, '<p class="text-highlight" />')).toEqual([]);
+  expect(
+    violations("routes/zones/+page.svelte", `<p class="${amber}" />`),
+  ).toEqual([]);
+});
+
 it("checks prose links inside service descriptions without rejecting icons", () => {
   const service = "lib/utils/roles.ts";
   expect(

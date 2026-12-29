@@ -152,7 +152,7 @@
           reduction
         </div>
         <div
-          class="mt-1 text-2xl font-semibold tabular-nums text-amber-800 md:text-3xl dark:text-amber-300"
+          class="mt-1 text-2xl font-semibold tabular-nums text-highlight md:text-3xl"
         >
           {invalid ? "—" : percent(reduction)}
         </div>
