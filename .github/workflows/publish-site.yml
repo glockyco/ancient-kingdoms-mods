@@ -81,8 +81,17 @@ jobs:
           tar --zstd -xf site.tar.zst -C website/.cloudflare
       - name: Upload
         working-directory: website
+        shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           MODE: ${{ inputs.mode }}
-        run: pnpm exec cf deploy --prebuilt --mode "$MODE"
+          TAG: ${{ github.run_id }}-${{ github.run_attempt }}
+        # `cf deploy` would also set up the site's domain, which this token must not change.
+        run: |
+          worker=$(jq -r .name .cloudflare/output/v1/workers/default/worker.config.json)
+          pnpm exec cf workers versions create --prebuilt --mode "$MODE" --tag "$TAG"
+          version=$(pnpm exec cf workers versions list --worker "$worker" |
+            jq -r --arg tag "$TAG" '.[] | select(.annotations["workers/tag"] == $tag) | .id')
+          pnpm exec cf workers deployments create --worker "$worker" --strategy percentage \
+            --versions "[{\"version_id\":\"$version\",\"percentage\":100}]"
