@@ -127,7 +127,7 @@ public class ProgramJsonTests
     [InlineData("launch", true)]
     [InlineData("export", true)]
     [InlineData("package-loader", true)]
-    [InlineData("publish-mods", true)]
+    [InlineData("publish-mods", false)]
     [InlineData("update", true)]
     [InlineData("build", false)]
     [InlineData("setup", false)]

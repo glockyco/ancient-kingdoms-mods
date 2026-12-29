@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.Json;
 using BuildTool.Commands;
 using BuildTool.Loader;
+using BuildTool.Mods;
 using Xunit;
 
 namespace BuildTool.Tests;
@@ -65,7 +66,7 @@ public sealed class LoaderReleaseTests : IDisposable
     [Fact]
     public void A_mod_may_not_take_the_loader_id()
     {
-        Assert.Throws<InvalidDataException>(() => PublishModsCommand.ParseConfig(
+        Assert.Throws<InvalidDataException>(() => ModRegistry.ParseConfig(
             """{ "schemaVersion": 1, "mods": [ { "id": "melonloader", "project": "Loader", "name": "Loader", "description": "Loads." } ] }"""));
     }
 }

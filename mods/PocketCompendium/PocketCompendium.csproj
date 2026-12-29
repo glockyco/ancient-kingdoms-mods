@@ -11,17 +11,17 @@
   </PropertyGroup>
   <Import Project="..\Shared\GameMod.props" />
   <ItemGroup>
-    <Reference Include="0Harmony" HintPath="$(MelonLoaderPath)\net6\0Harmony.dll" />
-    <Reference Include="Il2CppSystem.Core" HintPath="$(Il2CppAssembliesPath)\Il2CppSystem.Core.dll" />
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
-    <Reference Include="UnityEngine.UI" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UI.dll" />
-    <Reference Include="UnityEngine.UIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll" />
-    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.IMGUIModule.dll" />
-    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
-    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
-    <Reference Include="Unity.Localization" HintPath="$(Il2CppAssembliesPath)\Unity.Localization.dll" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
-    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ManagedKernelModule.dll" />
+    <Reference Include="0Harmony" HintPath="$(GameReferencesPath)0Harmony.dll" />
+    <Reference Include="Il2CppSystem.Core" HintPath="$(GameReferencesPath)Il2CppSystem.Core.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameReferencesPath)UnityEngine.UI.dll" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(GameReferencesPath)UnityEngine.UIModule.dll" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(GameReferencesPath)UnityEngine.IMGUIModule.dll" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(GameReferencesPath)UnityEngine.Physics2DModule.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(GameReferencesPath)Unity.InputSystem.dll" />
+    <Reference Include="Unity.Localization" HintPath="$(GameReferencesPath)Unity.Localization.dll" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameReferencesPath)Unity.TextMeshPro.dll" />
+    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(GameReferencesPath)UnityEngine.ManagedKernelModule.dll" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Icons\*.alpha.gz" />

@@ -18,6 +18,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 - `build-pipeline/`: the `compendium` CLI. `loaders/` read the exports into SQLite in the order `loaders/catalog.py` declares, `denormalizers/` derive the tables the site reads, `redactions/` removes withheld content, and `citations/` verifies `Source:` comments. `schema.sql` is the database schema, and `zone_shot_focal_points.json` frames the zone shots.
 - `website/`: the SvelteKit site. Routes under `src/routes/` load their data at build time. `src/lib/entities/entity-manifest.json` declares each entity kind's routes, search kind, and sitemap membership. `src/lib/map/marker-registry.ts` declares every map marker layer.
 - `tests/`: C# tests for the mods and `build-tool`. They compile repository sources and need no game install.
+- `lib/game/`: the names in the game's code that the mods compile against, made by `build-tool update-references`.
 - `scripts/`: the server-script snapshot script and the clean-checkout check.
 - `openspec/`: plans for larger work, each with a proposal and tasks.
 - `website/src/lib/data/game-bugs.ts`: defect reports about the game itself, for its developer.
@@ -25,7 +26,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 ## Boundaries
 
 - **Game to pipeline.** Only `exported-data/` crosses: the export session that `active-session.json` selects, which every reader verifies against its manifest, and the screenshots. The pipeline never reads the game install. `exported-data/README.md` describes the layout.
-- **Evidence.** `server-scripts/` is decompiled from the dedicated server that ships with the game. It is evidence for hardcoded mechanics, never export input. The mods compile against `MelonLoader/Il2CppAssemblies/`, whose `Assembly-CSharp.dll` holds only interop wrappers, so game behavior is read in `server-scripts/`.
+- **Evidence.** `server-scripts/` is decompiled from the dedicated server that ships with the game. It is evidence for hardcoded mechanics, never export input. The mods compile against `lib/game/`, which holds only the names in the game's code, so game behavior is read in `server-scripts/`.
 - **Pipeline to site.** The site reads `website/data/compendium.db` and the files under `website/static/` that the pipeline writes. Pages are prerendered from the database with better-sqlite3, except the home page, which renders in the Cloudflare Worker to compare the published version with the live game. Content that search engines should index is in the prerendered HTML. A control may need JavaScript, and one that does nothing without it carries the `js-only` class.
 - **Build to browser.** In the browser, MiniSearch serves search and sql.js reads a compressed, content-hashed copy of the database. Only `website/src/lib/database-assets.ts` imports those archives.
 - Item sources, reverse uses, requirements and eligible locations come from the [shared acquisition model](website/src/lib/acquisition/). Server and browser adapters supply database rows to the same assembly and projections, so pages, map popups and metadata show the same result.
@@ -46,7 +47,7 @@ game ──decompile──> server-scripts/ ──cited by──> hardcoded mech
 
 ## Cross-cutting concerns
 
-- **Versions.** The installed Steam build, the snapshot recorded in `server-scripts/SNAPSHOT.toml`, and the published `COMPENDIUM_VERSION` in `website/src/lib/constants/version.ts` agree after a game update. The snapshot supplies evidence for hardcoded mechanics. The published version identifies the site's data.
+- **Versions.** The installed Steam build, the references in `lib/game/game.json`, the snapshot recorded in `server-scripts/SNAPSHOT.toml`, and the published `COMPENDIUM_VERSION` in `website/src/lib/constants/version.ts` agree after a game update. The snapshot supplies evidence for hardcoded mechanics. The published version identifies the site's data.
 - **The player's save.** `build-tool export` enters the world as the character in the player's save whose name sorts first. Zone-shot capture uses a character created with `character.create` in the scratch database. The [HotRepl skill](.agents/skills/hotrepl-runtime-inspection/SKILL.md#redirect-before-database-access) describes the redirect.
 
 ## Game runtime facts

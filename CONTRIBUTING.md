@@ -9,7 +9,7 @@ The Nix flake's dev shell provides Node and pnpm, Python and uv, the .NET 10 SDK
 Three things the shell cannot provide:
 
 - **Ancient Kingdoms, installed by Steam in a CrossOver bottle on macOS.** The tools launch the game through CrossOver's `wine` and drive the bottle's Steam client.
-- **MelonLoader in the game**, launched once so that it generates `MelonLoader/Il2CppAssemblies/`. The mods compile against those assemblies. The repository is developed against MelonLoader 0.7.5.
+- **MelonLoader in the game**, launched once so that it generates the game's assemblies. The mods compile without the game, against the names in [`lib/game`](lib/game/README.md). The repository is developed against MelonLoader 0.7.5.
 - **A [HotRepl](https://github.com/glockyco/HotRepl) checkout at `../HotRepl`.** `build-tool deploy-host` builds its MelonLoader host, installs it in the game, and produces the `HotRepl.Core` build that HotReplCommands and `tests/HotReplCommands.Tests` compile against.
 
 ## Setup
@@ -49,17 +49,17 @@ pnpm --filter website smoke-test  # open the last build's main pages in Chromium
 UPDATE_SIGNING_KEY=<file> pnpm cf-deploy  # check, build and publish the site
 ```
 
-`pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which builds each mod that `website/mod-downloads.json` selects from the newest tag of its releases and publishes it under `/mods/`. Both therefore need `Local.props` and the game install, as well as `website/data/compendium.db`. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
+`pnpm dev` and `pnpm build` first run `build-tool publish-mods`, which fetches each mod in `website/mod-downloads.json` from its newest published GitHub release and puts it under `/mods/`. Both therefore need the internet and a `gh` login, as well as `website/data/compendium.db`. After a new `compendium build`, restart `pnpm dev` so that it rebuilds the search index and the compressed database copies.
 
 ### Publish
 
-`pnpm cf-deploy` stops at the first failure. Before the build it checks that the commit is on GitHub's `main` with a passed "CI Success", that the GitHub release holds the MelonLoader zip of `loader/release.json`, that Chromium starts, and that the database was built from the active export with the current pipeline. If it wasn't, run `uv run compendium build` in `build-pipeline/`. Then it builds and signs the mod downloads, runs the website tests, builds the site, scans it for removed content, verifies the signed downloads, runs the smoke test, uploads, and checks the mod list, its signature, the downloads and a few pages on the live site. `node website/scripts/verify-live.mjs` repeats only that last check. `cf workers deployments list --worker ancient-kingdoms-compendium-site` lists earlier versions to go back to. Afterwards, open the changed pages on the live site.
+`pnpm cf-deploy` stops at the first failure. Before the build it checks that the commit is on GitHub's `main` with a passed "CI Success", that the GitHub release holds the MelonLoader zip of `loader/release.json`, that Chromium starts, and that the database was built from the active export with the current pipeline. If it wasn't, run `uv run compendium build` in `build-pipeline/`. Then it fetches the mod downloads and signs their list, runs the website tests, builds the site, scans it for removed content, verifies the signed downloads, runs the smoke test, uploads, and checks the mod list, its signature, the downloads and a few pages on the live site. `node website/scripts/verify-live.mjs` repeats only that last check. `cf workers deployments list --worker ancient-kingdoms-compendium-site` lists earlier versions to go back to. Afterwards, open the changed pages on the live site.
 
 On a slow connection the upload can take an hour, so run it without a time limit. An agent starts it in its own process session, for example with `setsid`, because a job of the chat session can end when a message arrives. After an interrupted upload, run the command again. It uploads only the files that are still missing.
 
 Deploy several changes together. A change to the website's code renames a script that every page loads, so all pages upload again.
 
-To release a mod, set the version in its `MelonInfo` attribute and add that version with its date and its changes to the mod's `releases` in `website/mod-downloads.json`, newest first. The mod's cards and the website's changelog show those lines. Open a pull request and let GitHub merge it with `gh pr merge --auto --rebase`, so that no dependency update gets in between. The rebase gives the commit a new id, so tag it on `main` after the merge as `<id>-v<version>` with the mod's id from the registry, and push the tag. A mod without a release tag, whose tagged build names another version, or whose listed releases omit the newest tagged version stops the build. Create the signing key once with `dotnet run --project build-tool update-key --private <file>` and store the private key in the private Bitwarden vault. For each deploy, write the private key from Bitwarden to a private file and pass its path as `UPDATE_SIGNING_KEY`.
+To release a mod, set the version in its `MelonInfo` attribute and add that version with its date and its changes to the mod's `releases` in `website/mod-downloads.json`, newest first. The mod's cards and the website's changelog show those lines. Open a pull request and let GitHub merge it with `gh pr merge --auto --rebase`, so that no dependency update gets in between. The rebase gives the commit a new id, so tag it on `main` after the merge as `<id>-v<version>` with the mod's id from the registry, and push the tag. GitHub then builds the DLL, stops when the DLL names another version or the registry lists no changes for it, and puts it into a draft release. Fetch it with `gh release download <tag>`, test it in the game, and publish the draft with `gh release edit <tag> --draft=false`. A published release can't be changed. The next deploy offers the DLL of the newest published release and stops when GitHub's signature for it doesn't match. Create the signing key once with `dotnet run --project build-tool update-key --private <file>` and store the private key in the private Bitwarden vault. For each deploy, write the private key from Bitwarden to a private file and pass its path as `UPDATE_SIGNING_KEY`.
 
 `pnpm -C website cf-deploy:demo` deploys the same build to a separate demo Worker on workers.dev, and `pnpm -C website cf-deploy:redirect` deploys the Worker that redirects the old workers.dev hostname to the site.
 
@@ -130,7 +130,7 @@ Research notes, captures, mood boards, scratch scripts and save copies live in `
 
 ## Checks
 
-The pre-commit hook formats and lints the staged files and runs a few quick consistency checks. Before you commit, run the type checks, tests and builds that cover your change. CI has no exported database or game install, so database-backed website tests and native mod builds must run locally.
+The pre-commit hook formats and lints the staged files and runs a few quick consistency checks. Before you commit, run the type checks, tests and builds that cover your change. CI builds the mods but has no exported database, so database-backed website tests must run locally.
 
 Before a release or a change across subsystems, run everything:
 
@@ -142,6 +142,7 @@ pnpm --filter website test                   # includes the database suites
 (cd build-pipeline && uv run pytest)
 for project in tests/*/; do dotnet test "$project"; done
 dotnet run --project build-tool build
+dotnet run --project build-tool check-mod    # game names and Harmony hooks still fit lib/game
 pnpm check:citations                         # needs server-scripts
 pnpm check:redactions                        # needs the full export
 pnpm check:clean                             # the build-pipeline CI gates on a clean checkout of HEAD
@@ -155,7 +156,8 @@ pnpm verify:redactions                       # needs that build and the full exp
 
 - **The upload of `pnpm cf-deploy` ends with `fetch failed`.** The connection to Cloudflare dropped during a large request. Compare IPv4 and IPv6, because one can fail while the other works, and look for maintenance on cloudflarestatus.com. Small requests can succeed all the same.
 - **`pnpm cf-deploy` uploads every file and then ends with `Authentication error [code: 10000]`.** The Cloudflare login lasts an hour and expired during the upload. The old version stays live. From the repository root, renew the login with `pnpm -C website exec cf auth whoami`, publish the uploaded files with `pnpm -C website exec cf deploy --prebuilt`, run `node website/scripts/verify-live.mjs` and copy `website/data/compendium.db` to `website/data/published.db`.
-- **A mod build cannot find the game's or HotRepl's assemblies.** Launch the game with MelonLoader once so that it generates its assemblies, check `ANCIENT_KINGDOMS_PATH` in `Local.props`, and run `deploy-host`, which builds `HotRepl.Core` in `../HotRepl`.
+- **A mod build cannot find a HotRepl type.** Run `deploy-host`, which builds `HotRepl.Core` in `../HotRepl`.
+- **A mod build cannot find a game type.** The mod names an assembly that `lib/game` lacks. Run `dotnet run --project build-tool update-references`, which adds every assembly a mod project references.
 - **`export` reports `Timed out connecting to HotRepl` or `HotRepl command catalog not ready`.** The HotRepl host or the mods are missing from the game. Run `deploy-host`, `build`, and `deploy`.
 - **`compendium tiles` fails boss-position validation.** The screenshots are incomplete or blank around boss terrain. Fix the loaded mods or the game state, then export with `--screenshots` again.
 - **A mod change does nothing in the game.** A Harmony patch that no longer applies, an unregistered command, and a dead coroutine all fail without an error. Read `MelonLoader/Latest.log`, and confirm the change in the running game before reporting it as working.

@@ -1,29 +1,23 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using AncientKingdomsMods.Shared;
 using BuildTool.Abstractions;
 using BuildTool.Loader;
+using BuildTool.Mods;
 using BuildTool.Output;
 using Spectre.Console.Cli;
 
 namespace BuildTool.Commands;
 
-public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand.Settings>
+public sealed class PublishModsCommand : AsyncCommand<PublishModsCommand.Settings>
 {
-    private const int RegistrySchemaVersion = 1;
     private const int ManifestSchemaVersion = 2;
-
-    // The loader's id in the mod list, which the update code looks for.
-    private const string LoaderId = "melonloader";
 
     private readonly string _repoRoot;
     private readonly IProcessRunner _runner;
@@ -51,11 +45,11 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         Settings settings,
         CancellationToken cancellationToken)
     {
-        var configPath = Path.Combine(_repoRoot, "website", "mod-downloads.json");
+        var configPath = ModRegistry.PathIn(_repoRoot);
         DownloadConfig config;
         try
         {
-            config = LoadConfig(configPath);
+            config = ModRegistry.Load(_repoRoot);
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException)
         {
@@ -73,83 +67,44 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         try
         {
             Directory.CreateDirectory(stagingDir);
+            var published = JsonSerializer.Deserialize<List<GitHubRelease>>(
+                await RunGitHubAsync(new[] { "release", "list", "--limit", "1000", "--json", "tagName,isDraft" }, cancellationToken),
+                ModRegistry.JsonOptions)!;
             foreach (var mod in config.Mods)
             {
-                // A deploy runs this, so each mod comes from the newest tag of its releases and never from
-                // unreleased work in the working tree.
-                var release = await NewestReleaseAsync(mod.Id, cancellationToken);
-                var releases = SelectReleases(mod, release.Version);
-                // Inside the repository rather than the system temporary folder, which is a symlink on macOS
-                // that keeps the compiler from mapping source paths to /_/.
-                var worktree = Path.Combine(_repoRoot, ".local", "tmp", "publish", $"{mod.Id}-{Guid.NewGuid():N}");
-                await RunGitAsync(new[] { "worktree", "add", "--detach", worktree, release.Tag }, cancellationToken);
-                try
-                {
-                    // The tag's tree has no Local.props, which names the game install the build references.
-                    var localProps = Path.Combine(_repoRoot, "Local.props");
-                    if (File.Exists(localProps))
-                        File.Copy(localProps, Path.Combine(worktree, "Local.props"));
+                var (tag, version) = NewestRelease(mod, published) ?? throw new InvalidDataException(
+                    $"GitHub has no published release of {mod.Id}. CONTRIBUTING.md describes how to release a mod.");
+                foreach (var draft in published.Where(release => release.IsDraft && ModRegistry.VersionOf(mod, release.TagName) > version))
+                    Console.WriteLine($"{draft.TagName} is still a draft, so the site keeps {tag}.");
+                var releases = ModRegistry.SelectReleases(mod, version.ToString());
 
-                    var projectPath = Path.Combine(worktree, "mods", mod.Project, $"{mod.Project}.csproj");
-                    if (!File.Exists(projectPath))
-                        throw new InvalidDataException($"Project '{mod.Project}' does not exist at {release.Tag}.");
+                // The website's buttons link the usual name, and the signed list names an address
+                // per version, so a cached file can never pair with a newer list.
+                var fileName = $"{mod.Project}.dll";
+                var versionDir = Path.Combine(stagingDir, version.ToString());
+                var path = Path.Combine(versionDir, fileName);
+                Directory.CreateDirectory(versionDir);
+                Console.WriteLine($"Fetching {fileName} from {tag}...");
+                await RunGitHubAsync(new[] { "release", "download", tag, "--pattern", fileName, "--dir", versionDir }, cancellationToken);
+                // GitHub signs what a release holds at the moment it is published and locks it, so this is
+                // the file that was tried in the game.
+                await RunGitHubAsync(new[] { "release", "verify-asset", tag, path }, cancellationToken);
+                if (ModRegistry.ReadVersion(path) is var named && named != version.ToString())
+                    throw new InvalidDataException($"{fileName} of {tag} names version {named}.");
+                File.Copy(path, Path.Combine(stagingDir, fileName));
 
-                    Console.WriteLine($"Building {mod.Project} from {release.Tag}...");
-                    var result = await _runner.RunAsync(
-                        new ProcessRequest(
-                            Program: "dotnet",
-                            // Mapping source paths keeps the build folder out of the DLL, so a tag always
-                            // builds the same file and the update notice only fires for a new release.
-                            Arguments: new[] { "build", projectPath, "-c", "Release", "--no-incremental", "-p:ContinuousIntegrationBuild=true" }),
-                        cancellationToken);
-                    if (!string.IsNullOrWhiteSpace(result.StandardOutput))
-                        Console.WriteLine(result.StandardOutput);
-                    if (!string.IsNullOrWhiteSpace(result.StandardError))
-                        Console.Error.WriteLine(result.StandardError);
-                    if (result.ExitCode != 0)
-                    {
-                        _resultStore.SetErrorDetails(new { mod.Project, release.Tag, projectPath, result.ExitCode });
-                        return ExitCodes.CommandFailed;
-                    }
-
-                    var fileName = $"{mod.Project}.dll";
-                    var sourcePath = Path.Combine(
-                        worktree,
-                        "mods",
-                        mod.Project,
-                        "bin",
-                        "Release",
-                        "net6.0",
-                        fileName);
-                    if (!File.Exists(sourcePath))
-                        throw new InvalidDataException($"Build did not produce {sourcePath}.");
-
-                    var version = ReadVersion(sourcePath, fileName);
-                    if (version != release.Version)
-                        throw new InvalidDataException($"{fileName} built from {release.Tag} names version {version}.");
-                    // The website's buttons link the usual name, and the signed list names an address
-                    // per version, so a cached file can never pair with a newer list.
-                    File.Copy(sourcePath, Path.Combine(stagingDir, fileName));
-                    Directory.CreateDirectory(Path.Combine(stagingDir, version));
-                    File.Copy(sourcePath, Path.Combine(stagingDir, version, fileName));
-
-                    using var stream = File.OpenRead(sourcePath);
-                    var sha256 = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
-                    artifacts.Add(new PublishedMod(
-                        mod.Id,
-                        mod.Name,
-                        version,
-                        mod.Description,
-                        fileName,
-                        $"/mods/{version}/{fileName}",
-                        stream.Length,
-                        sha256,
-                        releases));
-                }
-                finally
-                {
-                    await RemoveWorktreeAsync(worktree, cancellationToken);
-                }
+                using var stream = File.OpenRead(path);
+                var sha256 = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+                artifacts.Add(new PublishedMod(
+                    mod.Id,
+                    mod.Name,
+                    version.ToString(),
+                    mod.Description,
+                    fileName,
+                    $"/mods/{version}/{fileName}",
+                    stream.Length,
+                    sha256,
+                    releases));
             }
 
             var loader = LoaderRelease.Load(Path.Combine(_repoRoot, "loader", LoaderRelease.FileName));
@@ -162,7 +117,7 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
                 Path.Combine(_repoRoot, "mods", "Shared", "Updates", "release-key.txt"));
             ReplaceDirectory(stagingDir, targetDir);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or CryptographicException or ArgumentException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or CryptographicException or ArgumentException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"Could not publish mod downloads: {ex.Message}");
             _resultStore.SetErrorDetails(new { configPath, targetDir, message = ex.Message });
@@ -184,42 +139,13 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         return ExitCodes.Success;
     }
 
-    private static DownloadConfig LoadConfig(string path)
-    {
-        if (!File.Exists(path))
-            throw new InvalidDataException($"Configuration file not found at {path}.");
-
-        return ParseConfig(File.ReadAllText(path));
-    }
-
-    internal static DownloadConfig ParseConfig(string json)
-    {
-        var config = JsonSerializer.Deserialize<DownloadConfig>(json, JsonOptions)
-            ?? throw new InvalidDataException("Configuration is empty.");
-        ValidateConfig(config);
-        return config;
-    }
-
-    internal static List<RegistryRelease>? SelectReleases(DownloadMod mod, string publishedVersion)
-    {
-        if (mod.Releases is null)
-            return null;
-
-        var version = ParseReleaseVersion(publishedVersion);
-        if (!mod.Releases.Any(release => release.Version == publishedVersion))
-            throw new InvalidDataException(
-                $"Mod '{mod.Id}' has no release changes for newest tagged version {publishedVersion}. Add it to website/mod-downloads.json.");
-
-        return mod.Releases.Where(release => ParseReleaseVersion(release.Version) <= version).ToList();
-    }
-
     /// <summary>
     /// The loader's entry in the mod list. It carries every field a mod's entry has, because Pocket
     /// Compendium 1.6.4 and older read them from every entry, and its address is absolute, because the
     /// zip is a GitHub release asset.
     /// </summary>
     internal static PublishedMod Listed(LoaderRelease loader) => new(
-        LoaderId,
+        ModRegistry.LoaderId,
         "Fixed MelonLoader",
         loader.Version,
         "MelonLoader with the fixes Ancient Kingdoms needs.",
@@ -232,7 +158,7 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         Unity: loader.Unity);
 
     internal static string SerializeManifest(List<PublishedMod> artifacts) =>
-        JsonSerializer.Serialize(new DownloadManifest(ManifestSchemaVersion, artifacts), JsonOptions) + Environment.NewLine;
+        JsonSerializer.Serialize(new DownloadManifest(ManifestSchemaVersion, artifacts), ModRegistry.JsonOptions) + Environment.NewLine;
 
     internal static void WriteManifest(
         string stagingDir,
@@ -267,126 +193,27 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         File.WriteAllText(Path.Combine(stagingDir, "manifest.json.sig"), Convert.ToBase64String(signature));
     }
 
-    // The website names the version a player sees in game, so it comes from the DLL itself.
-    private static string ReadVersion(string path, string fileName)
-    {
-        try
-        {
-            return MelonInfoReader.Version(path)
-                ?? throw new InvalidDataException($"{fileName} names no version in a MelonInfo attribute.");
-        }
-        catch (BadImageFormatException ex)
-        {
-            throw new InvalidDataException($"{fileName} is not a .NET assembly: {ex.Message}");
-        }
-    }
+    /// <summary>
+    /// The newest version of each mod that is published on GitHub. A tag's build waits there as a draft until
+    /// someone tried it in the game, and a draft never reaches the site.
+    /// </summary>
+    internal static (string Tag, Version Version)? NewestRelease(DownloadMod mod, IEnumerable<GitHubRelease> releases) =>
+        releases
+            .Where(release => !release.IsDraft)
+            .Select(release => (Tag: release.TagName, Version: ModRegistry.VersionOf(mod, release.TagName)))
+            .Where(release => release.Version is not null)
+            .OrderByDescending(release => release.Version)
+            .Select(release => ((string, Version)?)(release.Tag, release.Version!))
+            .FirstOrDefault();
 
-    // A release is a tag named after the mod's id and its version, such as pocket-compendium-v1.0.1.
-    private async Task<Release> NewestReleaseAsync(string id, CancellationToken cancellationToken)
-    {
-        var listing = await RunGitAsync(new[] { "tag", "--list", $"{id}-v*" }, cancellationToken);
-        var pattern = new Regex($"^{Regex.Escape(id)}-v(\\d+)\\.(\\d+)\\.(\\d+)$", RegexOptions.CultureInvariant);
-        Release? newest = null;
-        (int, int, int) newestKey = default;
-        foreach (var line in listing.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var match = pattern.Match(line);
-            if (!match.Success)
-                continue;
-            var key = (int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value), int.Parse(match.Groups[3].Value));
-            if (newest is null || key.CompareTo(newestKey) > 0)
-            {
-                newest = new Release(line, $"{key.Item1}.{key.Item2}.{key.Item3}");
-                newestKey = key;
-            }
-        }
-
-        return newest ?? throw new InvalidDataException(
-            $"{id} has no release tag. Tag the commit of its release as {id}-v<version>, the version its MelonInfo names.");
-    }
-
-    private async Task<string> RunGitAsync(string[] arguments, CancellationToken cancellationToken)
+    private async Task<string> RunGitHubAsync(string[] arguments, CancellationToken cancellationToken)
     {
         var result = await _runner.RunAsync(
-            new ProcessRequest(Program: "git", Arguments: arguments, WorkingDirectory: _repoRoot),
+            new ProcessRequest(Program: "gh", Arguments: arguments, WorkingDirectory: _repoRoot),
             cancellationToken);
         if (result.ExitCode != 0)
-            throw new InvalidDataException($"git {string.Join(' ', arguments)} failed: {result.StandardError.Trim()}");
+            throw new InvalidDataException($"gh {string.Join(' ', arguments)} failed: {result.StandardError.Trim()}");
         return result.StandardOutput;
-    }
-
-    // A worktree left behind only costs disk space, so a failed removal warns instead of failing the publish.
-    private async Task RemoveWorktreeAsync(string worktree, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await RunGitAsync(new[] { "worktree", "remove", "--force", worktree }, cancellationToken);
-        }
-        catch (InvalidDataException ex)
-        {
-            Console.Error.WriteLine($"Could not remove the build worktree {worktree}: {ex.Message}");
-        }
-    }
-
-    private static void ValidateConfig(DownloadConfig config)
-    {
-        if (config.SchemaVersion != RegistrySchemaVersion)
-            throw new InvalidDataException($"Unsupported schemaVersion {config.SchemaVersion}.");
-        if (config.Mods is not { Count: > 0 })
-            throw new InvalidDataException("At least one mod must be configured.");
-
-        var ids = new HashSet<string>(StringComparer.Ordinal);
-        var projects = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var mod in config.Mods)
-        {
-            if (!DownloadIdPattern().IsMatch(mod.Id))
-                throw new InvalidDataException($"Mod id '{mod.Id}' must use lowercase letters, digits, and single hyphens.");
-            if (string.IsNullOrWhiteSpace(mod.Project) ||
-                mod.Project is "." or ".." ||
-                mod.Project.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                mod.Project.Contains('/') ||
-                mod.Project.Contains('\\'))
-                throw new InvalidDataException($"Project '{mod.Project}' is not a valid project name.");
-            if (string.IsNullOrWhiteSpace(mod.Name))
-                throw new InvalidDataException($"Mod '{mod.Id}' needs a name.");
-            if (string.IsNullOrWhiteSpace(mod.Description))
-                throw new InvalidDataException($"Mod '{mod.Id}' needs a description.");
-            if (mod.Id == LoaderId)
-                throw new InvalidDataException($"Mod id '{LoaderId}' belongs to the loader, which loader/release.json describes.");
-            if (!ids.Add(mod.Id))
-                throw new InvalidDataException($"Duplicate mod id '{mod.Id}'.");
-            if (!projects.Add(mod.Project))
-                throw new InvalidDataException($"Duplicate project '{mod.Project}'.");
-            if (mod.Releases is not null)
-            {
-                Version? previous = null;
-                DateOnly? previousDate = null;
-                foreach (var release in mod.Releases)
-                {
-                    if (release is null)
-                        throw new InvalidDataException($"Mod '{mod.Id}' has a null release.");
-                    var version = ParseReleaseVersion(release.Version);
-                    if (previous is not null && version >= previous)
-                        throw new InvalidDataException($"Mod '{mod.Id}' releases must have unique versions in descending order.");
-                    if (release.Changes is not { Count: > 0 } || release.Changes.Any(string.IsNullOrWhiteSpace))
-                        throw new InvalidDataException($"Mod '{mod.Id}' release {release.Version} needs at least one non-blank change.");
-                    // The website's changelog shows the date, so a newer release can't be dated before an older one.
-                    if (release.Date is null || !DateOnly.TryParseExact(release.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                        throw new InvalidDataException($"Mod '{mod.Id}' release {release.Version} needs a date as YYYY-MM-DD.");
-                    if (previousDate is not null && date > previousDate)
-                        throw new InvalidDataException($"Mod '{mod.Id}' release {release.Version} is dated after the newer release above it.");
-                    previous = version;
-                    previousDate = date;
-                }
-            }
-        }
-    }
-
-    private static Version ParseReleaseVersion(string version)
-    {
-        if (version is null || !ReleaseVersionPattern().IsMatch(version) || !Version.TryParse(version, out var parsed))
-            throw new InvalidDataException($"Release version '{version}' must be major.minor.patch.");
-        return parsed;
     }
 
     private static void ReplaceDirectory(string stagingDir, string targetDir)
@@ -413,31 +240,7 @@ public sealed partial class PublishModsCommand : AsyncCommand<PublishModsCommand
         }
     }
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = true,
-    };
-
-    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant)]
-    private static partial Regex DownloadIdPattern();
-
-    [GeneratedRegex(@"\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z", RegexOptions.CultureInvariant)]
-    private static partial Regex ReleaseVersionPattern();
-
-    internal sealed record DownloadConfig(int SchemaVersion, List<DownloadMod> Mods);
-
-    internal sealed record DownloadMod(
-        string Id,
-        string Project,
-        string Name,
-        string Description,
-        List<RegistryRelease>? Releases = null);
-
-    internal sealed record RegistryRelease(string Version, List<string> Changes, string? Date = null);
-
-    private sealed record Release(string Tag, string Version);
+    internal sealed record GitHubRelease(string TagName, bool IsDraft);
 
     private sealed record DownloadManifest(int SchemaVersion, List<PublishedMod> Mods);
 

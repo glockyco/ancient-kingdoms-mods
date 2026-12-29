@@ -68,13 +68,13 @@ jobs:
       - name: Unused exports and dependencies
         run: pnpm exec knip
 
-  # The mod and build-tool test projects compile repository sources directly and
-  # reference no game assembly, so they need neither the game nor Local.props.
+  # The mods compile against lib/game, which holds the names in the game's code, so
+  # they need neither the game nor Local.props. check-mod finds a Harmony hook that
+  # no longer fits, which the compiler can't see.
   # HotRepl.Core is packable but is not published to NuGet. Pin and build the
-  # matching source revision so HotReplCommands.Tests uses the real command API.
-  # Building a mod still requires the game install, so mods stay out of CI.
+  # matching source revision so HotReplCommands uses the real command API.
   dotnet:
-    name: Mods and build tool (tests)
+    name: Mods and build tool (tests + build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -96,6 +96,13 @@ jobs:
           for project in tests/*/; do
             dotnet test "$project"
           done
+      - name: Build every mod
+        env:
+          HOTREPL_REPO_PATH: ${{ github.workspace }}/HotRepl
+          ContinuousIntegrationBuild: true
+        run: |
+          dotnet run --project build-tool build
+          dotnet run --project build-tool check-mod
 
   build-pipeline:
     name: Build pipeline (ruff + mypy + vulture + pytest)

@@ -30,7 +30,10 @@ public static class CommandCatalog
     {
         new("setup", "Configure Local.props (interactive).", Command<SetupCommand>()),
         new("build", "Build all mods.", Command<BuildCommand>()),
-        new("publish-mods", "Build and publish configured website mod downloads.",
+        new("check-mod", "Check that built mods still fit the game version in lib/game.", Command<CheckModCommand>()),
+        new("update-references", "Make lib/game again from the installed game.", Command<UpdateReferencesCommand>()),
+        new("build-release", "Build the mod a release tag names.", Command<BuildReleaseCommand>()),
+        new("publish-mods", "Fetch the released mods for the website and write its mod list.",
             Command<PublishModsCommand>()),
         new("update-key", "Create the RSA key pair for signed mod updates.", Command<UpdateKeyCommand>()),
         new("package-loader", "Build the fixed MelonLoader zip players install.", Command<PackageLoaderCommand>()),

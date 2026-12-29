@@ -1,0 +1,54 @@
+name: Release mod
+
+# A pushed tag such as pocket-compendium-v1.0.1 builds that mod and puts the DLL into
+# a draft release. The draft becomes public by hand, after a test with its DLL in the
+# game, and the next deploy of the site then offers exactly this file.
+on:
+  push:
+    tags: ["*-v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+      - name: Build the mod
+        run: dotnet run --project build-tool build-release "$GITHUB_REF_NAME" --output "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  # Only this job may write, and it runs no code from the repository.
+  draft:
+    name: Draft release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - uses: actions/attest@v4
+        with:
+          subject-path: release/*.dll
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" release/*.dll --draft --verify-tag --title "$(cat release/title.txt)" --notes-file release/notes.md

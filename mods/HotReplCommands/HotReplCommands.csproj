@@ -11,19 +11,19 @@
   <Import Project="..\Shared\GameMod.props" />
 
   <ItemGroup>
-    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
-    <Reference Include="UnityEngine.UI" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UI.dll" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
-    <Reference Include="UnityEngine.UIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll" />
-    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ImageConversionModule.dll" />
-    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
-    <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ParticleSystemModule.dll" />
-    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Universal.2D.Runtime.dll" />
-    <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Universal.Runtime.dll" />
-    <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Core.Runtime.dll" />
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(GameReferencesPath)Unity.InputSystem.dll" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameReferencesPath)UnityEngine.UI.dll" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameReferencesPath)Unity.TextMeshPro.dll" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(GameReferencesPath)UnityEngine.UIModule.dll" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameReferencesPath)UnityEngine.ImageConversionModule.dll" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(GameReferencesPath)UnityEngine.Physics2DModule.dll" />
+    <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(GameReferencesPath)UnityEngine.ParticleSystemModule.dll" />
+    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime" HintPath="$(GameReferencesPath)Unity.RenderPipelines.Universal.2D.Runtime.dll" />
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(GameReferencesPath)Unity.RenderPipelines.Universal.Runtime.dll" />
+    <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(GameReferencesPath)Unity.RenderPipelines.Core.Runtime.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
     <!-- Database.connection is an SQLiteConnection; the scratch redirect checks it. -->
-    <Reference Include="Il2CppSqlCipher4Unity3D" HintPath="$(Il2CppAssembliesPath)\Il2CppSqlCipher4Unity3D.dll" />
+    <Reference Include="Il2CppSqlCipher4Unity3D" HintPath="$(GameReferencesPath)Il2CppSqlCipher4Unity3D.dll" />
     <!-- HotRepl typed command API (NJsonSchema + Namotion internalized into HotRepl.Core.dll) -->
     <Reference Include="HotRepl.Core" HintPath="$(HotReplCoreOutput)\HotRepl.Core.dll" />
     <!-- Sibling mods -->

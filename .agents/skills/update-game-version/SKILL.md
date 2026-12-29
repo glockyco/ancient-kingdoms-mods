@@ -53,13 +53,15 @@ Commit this phase before you change an exporter. A mechanic whose claim the tool
 
 See `build-tool/Commands/CommandCatalog.cs` for the update, launch, build, deploy, and export workflow.
 
+Start the game once so that MelonLoader generates its assemblies, then run `dotnet run --project build-tool update-references` and check the released mods with `dotnet run --project build-tool check-mod website/static/mods/*.dll`. It names every game member and Harmony hook that the patch removed or changed, so a mod that needs a fix shows before anyone starts it. It can't see an object that a mod looks up by its name in the game's interface, or a method that now does something else. Commit `lib/game` before the changes that need it.
+
 When an exporter reads a changed field, update its model, exporter, pipeline schema, and validation before generating new data. MelonLoader must regenerate IL2CPP assemblies after a Unity or metadata change.
 
 Use [the scratch database procedure](../hotrepl-runtime-inspection/SKILL.md) before entering the world. Check the export runner before using it. If it enters the world without a verified redirect, launch with the required mods, confirm `isScratch: true`, enter with the selected scratch character, then run `pnpm exec hotrepl run compendium.export '{"screenshots":false}' --timeout-ms 300000 --json`. Set screenshots to true for map changes. Check the result for errors before closing the session with `game.quit`.
 
 Before each new export, copy the active session from `exported-data/sessions/` to a dated folder outside the repository. The exporter's retention deletes older sessions, and the raw data of an old game version can't be exported again. Keep the published `compendium.db` of that version beside it.
 
-When DataExporter is built for a private copy of the game, pass the copy's folder as `ANCIENT_KINGDOMS_PATH` and its own export folder as `DATA_EXPORT_PATH`, and build with `--no-incremental`. An incremental build can keep the previous path and write into this repository. Check the path in the DLL with `strings -el`.
+When DataExporter is built for a private copy of the game, pass the copy's export folder as `DATA_EXPORT_PATH`, and build with `--no-incremental`. An incremental build can keep the previous path and write into this repository. Check the path in the DLL with `strings -el`.
 
 Compare export digests, then inspect changed getters even when asset values match. For example, `ScriptableSkill.GetEnergyCost` can change the amount a cast consumes without changing the linear cost fields. The world map image, `zone_info.json` and `zone_triggers.json` decide whether the map needs new screenshots. Deployment copies Release DLLs but does not prune stale DLLs.
 

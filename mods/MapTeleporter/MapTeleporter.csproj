@@ -10,11 +10,11 @@
   <Import Project="..\Shared\GameMod.props" />
 
   <ItemGroup>
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
-    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
-    <Reference Include="UnityEngine.UI" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UI.dll" />
-    <Reference Include="UnityEngine.UIModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UIModule.dll" />
-    <Reference Include="Unity.Cinemachine" HintPath="$(Il2CppAssembliesPath)\Unity.Cinemachine.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(GameReferencesPath)Unity.InputSystem.dll" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameReferencesPath)UnityEngine.UI.dll" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(GameReferencesPath)UnityEngine.UIModule.dll" />
+    <Reference Include="Unity.Cinemachine" HintPath="$(GameReferencesPath)Unity.Cinemachine.dll" />
   </ItemGroup>
 
 </Project>

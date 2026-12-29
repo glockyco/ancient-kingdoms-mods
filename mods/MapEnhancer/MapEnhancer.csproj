@@ -10,8 +10,8 @@
   <Import Project="..\Shared\GameMod.props" />
 
   <ItemGroup>
-    <Reference Include="0Harmony" HintPath="$(MelonLoaderPath)\net6\0Harmony.dll" />
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
+    <Reference Include="0Harmony" HintPath="$(GameReferencesPath)0Harmony.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
   </ItemGroup>
 
 </Project>
