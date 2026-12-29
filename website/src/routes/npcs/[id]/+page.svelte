@@ -17,6 +17,7 @@
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
+  import { SECTION_TOPICS } from "#lib/components/page/section-topics.ts";
   import SeasonLabel from "#lib/components/SeasonLabel.svelte";
   import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import {
@@ -63,6 +64,7 @@
   } from "#lib/utils/monster-stats.ts";
 
   let { data } = $props();
+  const CombatIcon = SECTION_TOPICS.combat.icon;
 
   const npcImageSrc = $derived(
     data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
@@ -885,7 +887,12 @@
   {/if}
   {#if data.rolled}
     <!-- Source: server-scripts/AmbientAdventurer.cs:Initialize — each copy gets a generated name and the look of one appearance template, picked at random. -->
-    <PageSection title="Name and Look" boxed description={looksNote}>
+    <PageSection
+      topic="people"
+      title="Name and Look"
+      boxed
+      description={looksNote}
+    >
       <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {#each data.rolled.looks as look (look.id)}
           <li>
@@ -923,7 +930,7 @@
   {/if}
 
   {#if specialMechanics.length > 0}
-    <PageSection title="Mechanics" boxed>
+    <PageSection topic="mechanics" title="Mechanics" boxed>
       <div class="space-y-4">
         {#each specialMechanics as mechanic (mechanic.title)}
           <div class="space-y-2">
@@ -946,7 +953,7 @@
 
   <!-- Spawns Section (at top, like monsters) -->
   {#if data.spawns.length > 0}
-    <PageSection title="Spawns">
+    <PageSection topic="place" title="Spawns">
       <div class="space-y-4">
         <DataTable
           data={data.spawns}
@@ -989,7 +996,12 @@
   {#if hasCombatStats}
     {#key data.npc.id}
       <details class="rounded-md border bg-muted/30">
-        <summary class="cursor-pointer p-4 font-semibold">
+        <summary class="cursor-pointer p-4 text-lg font-semibold">
+          <CombatIcon
+            class="mx-1 inline size-5 align-[-0.15em] {SECTION_TOPICS.combat
+              .color}"
+            aria-hidden="true"
+          />
           Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
         </summary>
         <div class="p-4 pt-0">{@render combatStats()}</div>
@@ -999,7 +1011,7 @@
 
   <!-- Roles Section -->
   {#if services.length > 0}
-    <PageSection title="Services" boxed>
+    <PageSection topic="people" title="Services" boxed>
       <div class="space-y-4">
         {#each services as role (role.key)}
           {@const description = getRoleDescription(role)}
@@ -1039,6 +1051,7 @@
   <!-- Items for Sale Section -->
   {#if data.itemsSold.length > 0}
     <PageSection
+      topic="shop"
       title="Items for Sale ({formatNumber(data.itemsSold.length)})"
       id="shop"
     >
@@ -1058,7 +1071,10 @@
 
   <!-- Seasonal stock follows the year-round stock because it is on sale only during events. -->
   {#if seasonalRows.length > 0}
-    <PageSection title="Seasonal Stock ({formatNumber(seasonalRows.length)})">
+    <PageSection
+      topic="shop"
+      title="Seasonal Stock ({formatNumber(seasonalRows.length)})"
+    >
       {#snippet aside()}
         <a
           href={SEASONAL_EVENTS_HREF}
@@ -1085,6 +1101,7 @@
   <!-- Quests Section -->
   {#if questsOfferedRows.length > 0}
     <PageSection
+      topic="quest"
       title="Quests ({formatNumber(
         data.questsOffered.length + data.redactedQuests.offer,
       )})"
@@ -1109,6 +1126,7 @@
   {/if}
   {#if questsCompletedRows.length > 0}
     <PageSection
+      topic="quest"
       title="Quests Completed Here ({formatNumber(
         data.questsCompletedHere.length + data.redactedQuests.complete,
       )})"
@@ -1129,7 +1147,7 @@
 
   <!-- Dialogue Section -->
   {#if hasMessages}
-    <PageSection title="Dialogue" boxed>
+    <PageSection topic="text" title="Dialogue" boxed>
       <div class="space-y-4">
         {#each data.messages as group, index (index)}
           {@const zones = group.zones ? ` in ${group.zones.join(", ")}` : ""}

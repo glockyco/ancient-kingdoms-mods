@@ -18,7 +18,7 @@
   path={`/zones/${data.zone.id}/monsters`}
 />
 
-<ZoneSection title="Monsters">
+<ZoneSection topic="monster" title="Monsters">
   {#each data.monsters as monster (monster.id)}
     <ZoneTile
       href="/monsters/{monster.id}"

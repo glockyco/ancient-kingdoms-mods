@@ -1015,7 +1015,7 @@
     {/each}
   </nav>
 
-  <PageSection title="{data.class.name} Guide" id="class-guide">
+  <PageSection topic="details" title="{data.class.name} Guide" id="class-guide">
     <div class="grid gap-6 md:grid-cols-2">
       <PageSection level={3} title="Attributes" boxed>
         {#snippet aside()}
@@ -1062,7 +1062,7 @@
   {#if focused && progression}
     {@const purchase = progression.ranks.find((r) => r.rank === rank)}
     {@const pool = focused.is_veteran ? "veteran" : "skill"}
-    <PageSection title="Skill Progression" id="progression">
+    <PageSection topic="gain" title="Skill Progression" id="progression">
       <div
         class="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] rounded-xl border bg-card text-sm"
       >
@@ -1192,6 +1192,7 @@
   <!-- Equipment & Weapons Section -->
   {#if data.items.length > 0}
     <PageSection
+      topic="equipment"
       title="Armor & Weapons ({formatNumber(data.items.length)})"
       id="equipment"
     >
@@ -1220,7 +1221,10 @@
 
   <!-- Skills Section -->
   {#if data.skills.length > 0}
-    <PageSection title="Skills ({formatNumber(data.skills.length)})">
+    <PageSection
+      topic="skill"
+      title="Skills ({formatNumber(data.skills.length)})"
+    >
       <DataTable
         data={data.skills}
         columns={skillColumns}
@@ -1256,7 +1260,7 @@
 
   <!-- Quests Section -->
   {#if data.quests.length > 0}
-    <PageSection title="Quests ({data.quests.length})">
+    <PageSection topic="quest" title="Quests ({data.quests.length})">
       <DataTable
         data={data.quests}
         columns={questColumns}

@@ -90,7 +90,7 @@
 </div>
 
 {#if shown.length}
-  <ZoneSection title="Quests">
+  <ZoneSection topic="quest" title="Quests">
     {#each shown as offer (offer.id + ":" + offer.npc_id)}
       <ZoneTile
         href="/quests/{offer.id}"

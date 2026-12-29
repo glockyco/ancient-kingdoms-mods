@@ -161,7 +161,7 @@
   </PageHeader>
 
   <!-- Overview Section -->
-  <PageSection title="Overview" boxed>
+  <PageSection topic="details" title="Overview" boxed>
     <div class="space-y-3">
       <!-- Zone -->
       <div class="flex justify-between">
@@ -222,7 +222,7 @@
 
   <!-- Veteran Scaling Preview (Forgotten Altars only) -->
   {#if isForgotten && data.altar.usesVeteranScaling}
-    <PageSection title="Level Scaling" boxed>
+    <PageSection topic="gain" title="Level Scaling" boxed>
       <div class="space-y-4">
         <!-- Source: server-scripts/DefaultEvent.cs:209-217 — each monster level is its base level + player level + Mathf.RoundToInt(total veteran points / 40) - 30 -->
         <p class="text-muted-foreground">
@@ -297,7 +297,7 @@
 
   <!-- Rewards Section (Forgotten Altars) -->
   {#if isForgotten && data.rewards.length > 0}
-    <PageSection title="Tiered Rewards" boxed>
+    <PageSection topic="loot" title="Tiered Rewards" boxed>
       <!-- Source: server-scripts/DefaultEvent.cs:229-239 — reward quality uses player level plus total veteran points, with thresholds at 40, 50, and 150 -->
       <p class="text-muted-foreground mb-4">
         Your level plus your total veteran points determines the reward: below
@@ -349,7 +349,7 @@
 
   <!-- Boss Section -->
   {#if data.bosses.length > 0}
-    <PageSection title="Boss" boxed>
+    <PageSection topic="combat" title="Boss" boxed>
       <div class="space-y-2">
         {#each data.bosses as boss (boss.monsterId)}
           <div
@@ -383,7 +383,10 @@
 
   <!-- Waves Section -->
   {#if data.waves.length > 0}
-    <PageSection title={`Waves (${formatNumber(data.waves.length)})`}>
+    <PageSection
+      topic="combat"
+      title={`Waves (${formatNumber(data.waves.length)})`}
+    >
       {#each data.waves as wave, index (wave.wave_number)}
         {@const isLastWave = index === data.waves.length - 1}
         {@const monsterCounts = getWaveMonsterCounts(wave)}

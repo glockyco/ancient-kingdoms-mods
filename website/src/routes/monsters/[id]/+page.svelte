@@ -21,6 +21,7 @@
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
+  import { SECTION_TOPICS } from "#lib/components/page/section-topics.ts";
   import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
   import { distinctSubzoneName } from "#lib/utils/format.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
@@ -67,6 +68,7 @@
   import { BOSS_TIPS } from "#lib/data/boss-tips.ts";
 
   let { data } = $props();
+  const CombatIcon = SECTION_TOPICS.combat.icon;
 
   const showLootOdds = $derived(
     data.drops.some((drop) => drop.per_kill_chance !== undefined),
@@ -911,7 +913,7 @@
   />
   <!-- Spawns Section -->
   {#if hasAnySpawns}
-    <PageSection title="Spawns" id="spawns">
+    <PageSection topic="place" title="Spawns" id="spawns">
       {#snippet aside()}
         <a
           href="/mechanics/monster-spawns"
@@ -1100,7 +1102,7 @@
   {/if}
 
   {#if specialMechanics.length > 0}
-    <PageSection title="Mechanics" id="mechanics" boxed>
+    <PageSection topic="mechanics" title="Mechanics" id="mechanics" boxed>
       <div class="space-y-4">
         {#each specialMechanics as mechanic (mechanic.title)}
           <div class="space-y-2">
@@ -1138,7 +1140,12 @@
         </div>
       {/if}
       <details id="combat" class="rounded-md border bg-muted/30">
-        <summary class="cursor-pointer p-4 font-semibold">
+        <summary class="cursor-pointer p-4 text-lg font-semibold">
+          <CombatIcon
+            class="mx-1 inline size-5 align-[-0.15em] {SECTION_TOPICS.combat
+              .color}"
+            aria-hidden="true"
+          />
           Combat Stats
         </summary>
         <div class="border-t p-4">
@@ -1252,6 +1259,7 @@
   <!-- Abilities Section -->
   {#if data.skills.length > 0}
     <PageSection
+      topic="skill"
       title="Abilities ({formatNumber(data.skills.length)})"
       id="abilities"
     >
@@ -1273,6 +1281,7 @@
   <!-- Loot Section -->
   {#if hasGold || data.drops.length > 0 || data.achievements.length > 0}
     <PageSection
+      topic="loot"
       title="Loot"
       id="monster-loot"
       description={showLootOdds || data.hasLootlessWaves
@@ -1333,6 +1342,7 @@
   <!-- Related Quests Section -->
   {#if data.quests.length > 0}
     <PageSection
+      topic="quest"
       title="Quests ({formatNumber(data.quests.length)})"
       id="quests"
     >
@@ -1354,7 +1364,7 @@
   {/if}
 
   {#if data.regionalInvasions.length > 0 || data.regionalHunts.length > 0}
-    <PageSection title="Regional Events" boxed>
+    <PageSection topic="event" title="Regional Events" boxed>
       {#snippet aside()}
         <a
           href="/mechanics/regional-events"
@@ -1400,7 +1410,7 @@
   {/if}
 
   {#if data.chambers}
-    <PageSection title="Chambers of Chaos" boxed>
+    <PageSection topic="event" title="Chambers of Chaos" boxed>
       {#snippet aside()}
         <a
           href="/mechanics/chambers-of-chaos"
@@ -1425,7 +1435,7 @@
 
   <!-- Lore Section -->
   {#if data.monster.lore_boss || data.monster.aggro_messages.length > 0}
-    <PageSection title="Lore" boxed>
+    <PageSection topic="lore" title="Lore" boxed>
       <div class="space-y-4">
         {#if data.monster.lore_boss}
           <p class="whitespace-pre-wrap">{data.monster.lore_boss}</p>

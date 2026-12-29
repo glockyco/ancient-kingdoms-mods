@@ -135,7 +135,7 @@
     </section>
   {/if}
 
-  <PageSection title="Summoned By">
+  <PageSection topic="source" title="Summoned By">
     <DataTable
       data={[pet.classLink]}
       columns={summonedByColumns}
@@ -147,7 +147,7 @@
     />
   </PageSection>
 
-  <PageSection title="Base Stats">
+  <PageSection topic="details" title="Base Stats">
     <div class="space-y-3">
       <!-- Source: server-scripts/LinearInt.cs:10-13; LinearFloat.cs:10-13; SummonSkill.cs:100 — stats scale from their base values with level, companions stop at Level.max, and familiars use the summoning skill rank. -->
       <!-- Source: server-scripts/Health.cs:47; NecromancerPetStats.cs:50 — Health applies its exported multiplier before rounding, and the veteran Health bonus rounds separately from the unrounded multiplied base. -->
@@ -210,12 +210,12 @@
   </PageSection>
 
   {#if pet.skills.length > 0}
-    <PageSection title={`Skills (${pet.skills.length})`}>
+    <PageSection topic="skill" title={`Skills (${pet.skills.length})`}>
       <PetSkillsTable skills={pet.skills} urlKey="pet-{pet.id}-skills" />
     </PageSection>
   {/if}
 
-  <PageSection title="Mechanics" boxed>
+  <PageSection topic="mechanics" title="Mechanics" boxed>
     {#if pet.classLink.mercenary}
       {@const mercenary = pet.classLink.mercenary}
       <dl class="space-y-2">

@@ -18,7 +18,7 @@
 />
 
 {#if data.npcs.length}
-  <ZoneSection title="NPCs">
+  <ZoneSection topic="people" title="NPCs">
     {#each data.npcs as npc (npc.id)}
       <ZoneTile
         href="/npcs/{npc.id}"
@@ -39,7 +39,7 @@
 {/if}
 
 {#if data.stations.length}
-  <ZoneSection title="Crafting Stations">
+  <ZoneSection topic="craft" title="Crafting Stations">
     {#each data.stations as station (station.id)}
       <ZoneTile
         name={station.name}

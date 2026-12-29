@@ -89,11 +89,11 @@
   );
 
   const columns: ColumnDef<ChestWithDrops>[] = [
-    { id: "name", enableHiding: false, size: 80 },
+    { id: "name", enableHiding: false, size: 64 },
     {
       id: "zone",
-      meta: { wrap: true },
-      minSize: 150,
+      // Zone, key and item are wide enough for their longest names on one line.
+      size: 205,
       accessorFn: (row) => row.zone_name,
       getUniqueValues: (row) => [row.zone_id],
       filterFn: (row, columnId, filterValue: string[]) => {
@@ -104,8 +104,7 @@
     },
     {
       id: "key",
-      meta: { wrap: true },
-      minSize: 180,
+      size: 260,
       accessorFn: (row) => row.tool_or_key_name || "",
       getUniqueValues: (row) =>
         row.tool_or_key_id ? [row.tool_or_key_id] : [],
@@ -118,7 +117,7 @@
     {
       id: "gold",
       meta: { numeric: true },
-      size: 112,
+      size: 104,
       accessorFn: (row) => {
         if (row.gold_min > 0 || row.gold_max > 0) {
           return row.gold_min === row.gold_max
@@ -131,26 +130,25 @@
     },
     {
       id: "item",
-      meta: { wrap: true },
-      minSize: 200,
+      size: 232,
       accessorFn: (row) => row.item_reward_name || "",
     },
     {
       id: "chance",
       meta: { numeric: true },
-      size: 150,
+      size: 131,
       accessorFn: (row) => chestRewardChance(row),
       sortFn: "basic",
     },
     {
       id: "drops",
-      size: 150,
+      size: 130,
       accessorFn: (row) => row.drops.length,
     },
     { accessorKey: "respawn_time", size: 100 },
     {
       id: "location",
-      size: 100,
+      size: 90,
     },
   ];
 

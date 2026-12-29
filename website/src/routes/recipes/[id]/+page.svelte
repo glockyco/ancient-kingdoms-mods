@@ -184,7 +184,7 @@
     {/if}
   </div>
 
-  <PageSection title="Recipe" boxed>
+  <PageSection topic="craft" title="Recipe" boxed>
     <div class="grid gap-4 lg:grid-cols-3">
       {#if data.recipe.taught_by_recipe_id && data.recipe.taught_by_recipe_name}
         <div>
@@ -306,7 +306,7 @@
     </details>
   {/if}
   {#if hasIngredients}
-    <PageSection title="Sources for One Batch" boxed>
+    <PageSection topic="source" title="Sources for One Batch" boxed>
       <div class="overflow-x-auto">
         <ObtainabilityTree node={data.obtainabilityTree} />
       </div>
