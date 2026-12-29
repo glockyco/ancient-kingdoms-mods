@@ -35,23 +35,26 @@ namespace HotReplCommands.Commands
                 .OfType<MapScreenshotter.MapScreenshotter>()
                 .FirstOrDefault();
 
-            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            var localPlayerReady = Il2CppMirror.NetworkClient.localPlayer != null;
+            // The export enters the world itself, and asks for MapScreenshotter only with screenshots.
+            if (dataExporter == null)
+                return Failed(context, "dataExporterMissing", "DataExporter is not loaded. Run build-tool deploy.");
+            if (!Directory.Exists(_exportDir))
+                return Failed(context, "exportDirMissing", $"The export folder does not exist: {_exportDir}. Run build-tool setup.");
 
             var result = new PreflightResult
             {
-                Ready = dataExporter != null && mapScreenshotter != null
-                        && Directory.Exists(_exportDir) && localPlayerReady,
-                ExportDirExists = Directory.Exists(_exportDir),
                 ScreenshotDirExists = Directory.Exists(_screenshotDir),
-                DataExporterFound = dataExporter != null,
                 MapScreenshotterFound = mapScreenshotter != null,
-                Scene = scene,
-                LocalPlayerReady = localPlayerReady,
+                Scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+                LocalPlayerReady = Il2CppMirror.NetworkClient.localPlayer != null,
             };
 
             return new ValueTask<ControlCommandResult<PreflightResult>>(
                 ControlCommandResult.Ok(result));
         }
+
+        private static ValueTask<ControlCommandResult<PreflightResult>> Failed(
+            ControlCommandContext<PreflightResult> context, string code, string message) =>
+            new(context.PreconditionFailed(code, message));
     }
 }

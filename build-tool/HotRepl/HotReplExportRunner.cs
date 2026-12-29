@@ -88,7 +88,7 @@ internal sealed class HotReplExportRunner
         var preflightStatus = preflightDoc.RootElement.TryGetProperty("status", out var ps)
             ? ps.GetString() : null;
         if (preflightStatus != "ok")
-            return new(false, ExitCodes.ReadinessFailed, "compendium.preflight did not return ok.");
+            return new(false, ExitCodes.ReadinessFailed, $"The export cannot start.{ErrorDetail(preflightDoc.RootElement)}");
 
         // 4. compendium.export → job_accepted
         var exportArgs = _options.Screenshots
@@ -175,9 +175,14 @@ internal sealed class HotReplExportRunner
         string? status,
         JsonElement root)
     {
-        var message = $"Export job terminal: state={state} status={status}.";
+        return $"Export job terminal: state={state} status={status}.{ErrorDetail(root)}";
+    }
+
+    // The code and message of a failed answer, after a space, or nothing without them.
+    private static string ErrorDetail(JsonElement root)
+    {
         if (!root.TryGetProperty("error", out var error))
-            return message;
+            return string.Empty;
 
         var code = error.TryGetProperty("code", out var codeEl)
             ? codeEl.GetString()
@@ -186,9 +191,9 @@ internal sealed class HotReplExportRunner
             ? messageEl.GetString()
             : null;
         if (string.IsNullOrWhiteSpace(code) && string.IsNullOrWhiteSpace(detail))
-            return message;
+            return string.Empty;
 
-        return $"{message} {code}: {detail}";
+        return $" {code}: {detail}";
     }
 
     private static string? VerifyArtifacts(
