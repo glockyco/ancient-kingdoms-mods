@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Trophy from "@lucide/svelte/icons/trophy";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
 
   let {
@@ -19,6 +19,6 @@
   href="/achievements#{achievementAnchor(achievementId)}"
   class="inline-flex items-center gap-1.5 font-medium text-achievement underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-visible {className}"
 >
-  <Trophy class="h-4 w-4 shrink-0" aria-hidden="true" />
+  <TopicIcon topic="achievement" class="h-4 w-4" />
   <span>{text}</span>
 </a>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Skull from "@lucide/svelte/icons/skull";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import PageSections from "#lib/components/PageSections.svelte";
@@ -31,7 +30,7 @@
 
   <Card.Root id="membership" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Guild Membership</Card.Title>
+      <Card.Title level={2} topic="guild">Guild Membership</Card.Title>
       <Card.Description>
         Create a guild at a Guild Registrar. It holds up to 10 members,
         including its leader.
@@ -98,7 +97,7 @@
 
   <Card.Root id="guild-points" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Guild Points</Card.Title>
+      <Card.Title level={2} topic="gain">Guild Points</Card.Title>
       <Card.Description>
         The character credited with a boss kill earns guild points if they
         belong to a guild.
@@ -146,7 +145,7 @@
                     imageAvailable={data.bossImagePaths[boss.id]}
                     variant="reference"
                     size={28}
-                    fallback={Skull}
+                    fallback="monster"
                   />
                   ({boss.level})
                 </td>

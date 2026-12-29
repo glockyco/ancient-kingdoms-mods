@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import CharacterLink from "./CharacterLink.svelte";
   import SeasonLabel from "./SeasonLabel.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -49,10 +50,7 @@
             : null}
       <span class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {#if !portraits || !domain}
-          <config.icon
-            class="h-4 w-4 shrink-0 {config.color}"
-            aria-hidden="true"
-          />
+          <TopicIcon topic={config.topic} class="h-4 w-4" />
         {/if}
         {#each shown as source (`${source.id}:${source.seasons?.join(",") ?? ""}`)}
           {#if group.type === "seasonal" && source.seasons?.length}

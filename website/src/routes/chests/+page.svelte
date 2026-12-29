@@ -20,10 +20,6 @@
     ChestListView,
     ChestDropListView,
   } from "#lib/queries/gather-items.server.ts";
-  import Box from "@lucide/svelte/icons/box";
-  import Package from "@lucide/svelte/icons/package";
-  import Trees from "@lucide/svelte/icons/trees";
-  import Castle from "@lucide/svelte/icons/castle";
   import {
     formatDuration,
     formatNumber,
@@ -213,8 +209,7 @@
   {#if cell.column.id === "zone"}
     <IconBadge
       href="/zones/{row.original.zone_id}"
-      icon={row.original.is_dungeon ? Castle : Trees}
-      iconClass={row.original.is_dungeon ? "text-purple-500" : "text-green-500"}
+      topic={row.original.is_dungeon ? "dungeon" : "overworld"}
     >
       {row.original.zone_name}
     </IconBadge>
@@ -241,7 +236,7 @@
           ? generatedImageAsset(row.original.visual_public_path)
           : null}
         alt=""
-        fallback={Box}
+        fallback="chest"
         size={32}
       />
     </a>
@@ -257,7 +252,7 @@
         tooltipHtml={key.tooltipHtml}
         imageAvailable={key.imagePath}
         variant="reference"
-        fallback={Package}
+        fallback="item"
       />
     {:else}
       <span class="text-muted-foreground">-</span>
@@ -283,7 +278,7 @@
           tooltipHtml={reward.tooltipHtml}
           imageAvailable={reward.imagePath}
           variant="reference"
-          fallback={Package}
+          fallback="item"
         />
         <span class="text-muted-foreground">
           ×{row.original.item_reward_amount > 1

@@ -9,7 +9,6 @@
   import MapLink from "#lib/components/MapLink.svelte";
   import type { PetRecruiter } from "#lib/types/pets.ts";
   import { classCanBe } from "#lib/utils/merc-stats.ts";
-  import User from "@lucide/svelte/icons/user";
 
   interface Props {
     recruiters: PetRecruiter[];
@@ -51,7 +50,7 @@
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
       variant="reference"
-      fallback={User}
+      fallback="npc"
       size={28}
     />
   {:else if cell.column.id === "preferred_race"}

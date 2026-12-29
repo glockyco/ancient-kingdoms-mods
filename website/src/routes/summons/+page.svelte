@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
   import {
     DataTable,
@@ -17,9 +19,6 @@
   import { MERCENARY_REAPER_OWNER_LEVEL } from "#lib/utils/merc-stats.ts";
   import { petHref } from "#lib/utils/pets.ts";
   import type { SummonListView } from "#lib/types/pets.ts";
-  import PawPrint from "@lucide/svelte/icons/paw-print";
-  import Swords from "@lucide/svelte/icons/swords";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
 
   let { data } = $props();
 
@@ -150,7 +149,7 @@
       entityId={row.original.summoning_item.id}
       imageKind="pet"
       imageAvailable={Boolean(row.original.visualAsset)}
-      fallback={PawPrint}
+      fallback="pet"
       size={32}
       class="whitespace-nowrap"
     />
@@ -163,7 +162,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={Boolean(row.original.visualAsset)}
-      fallback={PawPrint}
+      fallback="pet"
       size={32}
       class="whitespace-nowrap"
     />
@@ -277,13 +276,13 @@
   />
 
   <section id="how-summons-work" class="space-y-4">
-    <h2 class="text-xl font-semibold">How Summons Work</h2>
+    <SectionHeading topic="mechanics">How Summons Work</SectionHeading>
     <div class="grid gap-4 lg:grid-cols-3">
       <div
         class="flex flex-col overflow-hidden rounded-lg border bg-muted/30 text-sm"
       >
         <div class="flex items-center gap-3 border-b px-4 py-3">
-          <Swords class="h-5 w-5 shrink-0 text-red-500" />
+          <TopicIcon topic="combat" class="h-5 w-5" />
           <div>
             <h3 class="text-base font-semibold">Companions</h3>
             <p class="text-muted-foreground">Fight beside you</p>
@@ -361,7 +360,7 @@
         class="flex flex-col overflow-hidden rounded-lg border bg-muted/30 text-sm"
       >
         <div class="flex items-center gap-3 border-b px-4 py-3">
-          <Sparkles class="h-5 w-5 shrink-0 text-sky-500" />
+          <TopicIcon topic="skill" class="h-5 w-5" />
           <div>
             <h3 class="text-base font-semibold">Familiars</h3>
             <p class="text-muted-foreground">Buff you, never fight</p>
@@ -393,7 +392,7 @@
         class="flex flex-col overflow-hidden rounded-lg border bg-muted/30 text-sm"
       >
         <div class="flex items-center gap-3 border-b px-4 py-3">
-          <PawPrint class="h-5 w-5 shrink-0 text-amber-500" />
+          <TopicIcon topic="pet" class="h-5 w-5" />
           <div>
             <h3 class="text-base font-semibold">Pets</h3>
             <p class="text-muted-foreground">Follow you for company</p>
@@ -444,9 +443,9 @@
     aria-labelledby="undead-title"
     class="rounded-lg border bg-muted/30 p-5 space-y-4"
   >
-    <h2 id="undead-title" class="text-xl font-semibold">
+    <SectionHeading topic="pet" id="undead-title">
       Necromancer Undead Summons
-    </h2>
+    </SectionHeading>
     <ul class="flex flex-wrap gap-x-5 gap-y-2">
       {#each undeadSummons as summon (summon.id)}
         <li>

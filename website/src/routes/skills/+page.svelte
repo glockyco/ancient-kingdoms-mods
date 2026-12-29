@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import {
     DataTable,
@@ -142,7 +141,7 @@
       entityId={row.original.id}
       imageKind="icon"
       imageAvailable={row.original.visual_public_path}
-      fallback={Sparkles}
+      fallback="skill"
       size={28}
       class="flex truncate"
       nameClass="truncate"

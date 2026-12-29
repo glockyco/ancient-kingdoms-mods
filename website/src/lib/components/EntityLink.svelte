@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { Component, Snippet } from "svelte";
+  import type { Snippet } from "svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import type { HTMLAnchorAttributes } from "svelte/elements";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
@@ -36,7 +37,7 @@
     imageAvailable?: string | boolean | null;
     imageWidth?: number | null;
     imageHeight?: number | null;
-    fallback?: Component<{ class?: string }>;
+    fallback?: Topic;
     size?: number;
     variant?: "text" | "reference";
     colorClass?: string;

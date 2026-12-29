@@ -1,10 +1,10 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import type { RecipeBookData } from "#lib/server/recipe-book.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
   import ObtainabilityTree from "#lib/components/ObtainabilityTree.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import {
     formatNumber,
     formatRange,
@@ -87,7 +87,7 @@
 </script>
 
 <section id="calculator" class="space-y-4">
-  <h2 class="text-xl font-semibold">{name} Calculator</h2>
+  <SectionHeading topic="chance">{name} Calculator</SectionHeading>
   <ProfessionCalculator
     title={cooking ? "Oven Setup" : "Brewing Setup"}
     reset={() => (level = 0)}
@@ -131,7 +131,7 @@
   </ProfessionCalculator>
 </section>
 <section id="recipes" class="space-y-4">
-  <h2 class="text-xl font-semibold">
+  <SectionHeading topic="craft">
     Recipes <span
       class="text-base font-normal text-muted-foreground"
       aria-live="polite"
@@ -140,7 +140,7 @@
         ? rows.length
         : matches.length + " of " + rows.length})
     </span>
-  </h2>
+  </SectionHeading>
   <div class="js-only flex flex-wrap gap-3">
     <input
       type="search"
@@ -191,7 +191,7 @@
                 <div class="min-w-0 space-y-3">
                   <ItemLink
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                     itemId={recipe.itemId}
                     itemName={recipe.name}
                     quality={recipe.tree.quality}
@@ -238,7 +238,7 @@
                         quality={teacher.quality}
                         tooltipHtml={teacher.tooltip}
                         imageAvailable={teacher.path}
-                        fallback={Package}
+                        fallback="item"
                       />
                     </p>{/if}
                 </div>
@@ -252,7 +252,7 @@
                       >
                         <ItemLink
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                           itemId={mat.item_id}
                           itemName={mat.item_name}
                           tooltipHtml={mat.tooltip_html}

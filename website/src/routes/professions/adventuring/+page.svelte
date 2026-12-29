@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import { formatRecommendedLevel } from "#lib/utils/quests.ts";
   import CharacterLink from "#lib/components/CharacterLink.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
@@ -11,9 +13,6 @@
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
-  import Skull from "@lucide/svelte/icons/skull";
-  import User from "@lucide/svelte/icons/user";
   import MapLink from "#lib/components/MapLink.svelte";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import {
@@ -21,7 +20,6 @@
     CLASS_CONFIG,
     type ClassName,
   } from "#lib/utils/classes.ts";
-  import Backpack from "@lucide/svelte/icons/backpack";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
 
   let { data } = $props();
@@ -301,9 +299,6 @@
   <!-- Source: server-scripts/PlayerNpcTrading.cs:357-361 — the player's Adventuring skill gates purchases. -->
   <ProfessionHeader
     profession={data.profession}
-    icon={Backpack}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Timing" },
       { id: "adventurer-quests", label: "Quests" },
@@ -324,7 +319,7 @@
   <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,551-552 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Which Quest Comes Next?</h2>
+    <SectionHeading topic="quest">Which Quest Comes Next?</SectionHeading>
     <p class="text-sm max-w-2xl leading-relaxed">
       Every taskgiver offers the same next quest. They skip quests above your
       level or Veteran Level and any you've completed in the past 24 hours.
@@ -358,9 +353,9 @@
   <section id="adventurer-quests" class="space-y-4">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
+        <SectionHeading topic="adventurer">
           Adventurer Quests ({formatNumber(data.quests.length)})
-        </h2>
+        </SectionHeading>
       </div>
       {#if hasClassRewards}
         <div class="js-only flex flex-wrap gap-1">
@@ -491,7 +486,7 @@
                             ]}
                             variant="reference"
                             size={28}
-                            fallback={Skull}
+                            fallback="monster"
                           />
                         {:else}
                           {@const link = data.itemLinkData[objective.target_id]}
@@ -502,7 +497,7 @@
                             tooltipHtml={link.tooltipHtml}
                             imageAvailable={link.imagePath}
                             variant="reference"
-                            fallback={Package}
+                            fallback="item"
                           />
                         {/if}
                         <span class="text-muted-foreground">
@@ -531,7 +526,7 @@
                         tooltipHtml={link.tooltipHtml}
                         imageAvailable={link.imagePath}
                         variant="reference"
-                        fallback={Package}
+                        fallback="item"
                       />{#if item.amount > 1}
                         ×{item.amount}{/if}
                     </div>
@@ -550,7 +545,7 @@
                           tooltipHtml={link.tooltipHtml}
                           imageAvailable={link.imagePath}
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                         />{#if item.amount > 1}
                           ×{item.amount}{/if}
                       </div>
@@ -595,9 +590,9 @@
   <section id="adventurer-vendor-unlocks" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="flex items-center gap-2 text-xl font-semibold">
+        <SectionHeading topic="shop">
           Vendor Unlocks ({formatNumber(data.vendorUnlocks.length)})
-        </h2>
+        </SectionHeading>
       </div>
 
       <label class="flex items-center gap-2 text-sm">
@@ -625,7 +620,7 @@
               <div class="rounded-md border bg-muted/10 p-3">
                 <ItemLink
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                   itemId={unlock.item_id}
                   itemName={unlock.item_name}
                   quality={unlock.quality}
@@ -682,9 +677,9 @@
   <section class="grid gap-6 lg:grid-cols-2">
     {#if data.questGivers.length > 0}
       <details id="adventurer-taskgivers" class="space-y-4">
-        <summary class="cursor-pointer py-3 text-lg font-semibold">
+        <FoldSummary topic="npc">
           Quest Givers ({formatNumber(data.questGivers.length)})
-        </summary>
+        </FoldSummary>
         <div class="grid gap-3">
           {#each data.questGivers as giver (giver.npc_id)}
             <article
@@ -701,7 +696,7 @@
                     imageAvailable={data.npcImagePaths[giver.npc_id]}
                     variant="reference"
                     size={28}
-                    fallback={User}
+                    fallback="npc"
                   />
                   <div class="mt-1 text-sm text-muted-foreground">
                     <a href="/zones/{giver.zone_id}" class="reference-link">
@@ -725,9 +720,9 @@
 
     {#if data.merchants.length > 0}
       <details id="adventurer-vendors" class="space-y-4">
-        <summary class="cursor-pointer py-3 text-lg font-semibold">
+        <FoldSummary topic="shop">
           Adventurer Vendors ({formatNumber(data.merchants.length)})
-        </summary>
+        </FoldSummary>
         <div class="grid gap-3">
           {#each data.merchants as merchant (merchant.npc_id)}
             <article
@@ -744,7 +739,7 @@
                     imageAvailable={data.npcImagePaths[merchant.npc_id]}
                     variant="reference"
                     size={28}
-                    fallback={User}
+                    fallback="npc"
                   />
                   <div class="mt-1 text-sm text-muted-foreground">
                     <a href="/zones/{merchant.zone_id}" class="reference-link">

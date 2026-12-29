@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FoldSummary from "#lib/components/page/FoldSummary.svelte";
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ProfessionTable from "#lib/components/professions/ProfessionTable.svelte";
   import CharacterLink from "#lib/components/CharacterLink.svelte";
   import StationLocations from "#lib/components/professions/StationLocations.svelte";
@@ -11,11 +13,8 @@
   import ItemLink from "#lib/components/ItemLink.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
-  import Package from "@lucide/svelte/icons/package";
-  import User from "@lucide/svelte/icons/user";
   import QuestTypeBadge from "#lib/components/QuestTypeBadge.svelte";
   import QuestFlagBadges from "#lib/components/QuestFlagBadges.svelte";
-  import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
   import RecipeBook from "#lib/components/professions/RecipeBook.svelte";
   let { data } = $props();
@@ -30,9 +29,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={FlaskConical}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Learning" },
       { id: "calculator", label: "Calculator" },
@@ -45,7 +41,9 @@
     and resist damage. Some brews also increase movement speed or combat XP.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Learning Recipes and Brewing</h2>
+    <SectionHeading topic="alchemy">
+      Learning Recipes and Brewing
+    </SectionHeading>
     <GuideColumns>
       <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
       <p>
@@ -63,9 +61,9 @@
   <RecipeBook book={data.book} kind="alchemy" />
   {#if data.locations.length > 0}
     <details class="border-t" id="locations">
-      <summary class="cursor-pointer py-4 text-lg font-semibold">
+      <FoldSummary topic="place">
         Alchemy Tables ({formatNumber(data.locations.length)})
-      </summary><StationLocations
+      </FoldSummary><StationLocations
         label="Alchemy Tables"
         locations={data.locations}
         entityType="alchemy_table"
@@ -76,9 +74,9 @@
   <!-- Quest Line -->
   {#if data.quests.length > 0}
     <details class="border-t" id="quests">
-      <summary class="cursor-pointer py-4 text-lg font-semibold">
+      <FoldSummary topic="quest">
         The Alchemist Apprentice ({formatNumber(data.quests.length)})
-      </summary><ProfessionTable label="The Alchemist Apprentice">
+      </FoldSummary><ProfessionTable label="The Alchemist Apprentice">
         <table class="w-full whitespace-nowrap">
           <thead class="bg-muted/50">
             <tr>
@@ -124,7 +122,7 @@
                           {#if item.item_id}
                             <ItemLink
                               variant="reference"
-                              fallback={Package}
+                              fallback="item"
                               itemId={item.item_id}
                               itemName={item.item_name}
                               tooltipHtml={item.tooltip_html}
@@ -152,7 +150,7 @@
                           ]}
                           quality={quest.potion_to_brew.quality}
                           variant="reference"
-                          fallback={Package}
+                          fallback="item"
                         />
                       {:else}
                         <RedactedEntry kind="item" />
@@ -173,7 +171,7 @@
                       ]}
                       variant="reference"
                       size={28}
-                      fallback={User}
+                      fallback="npc"
                     />
                   {:else}
                     <span class="text-muted-foreground">—</span>
@@ -189,7 +187,7 @@
                     {#each quest.reward_items as item (item.item_id)}
                       <ItemLink
                         variant="reference"
-                        fallback={Package}
+                        fallback="item"
                         itemId={item.item_id}
                         itemName={item.item_name}
                         tooltipHtml={item.tooltip_html}

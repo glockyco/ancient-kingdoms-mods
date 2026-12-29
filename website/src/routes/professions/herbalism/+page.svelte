@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import CharacterLink from "#lib/components/CharacterLink.svelte";
   import GatheringSetup from "#lib/components/professions/GatheringSetup.svelte";
   import { afterNavigate } from "$app/navigation";
@@ -9,8 +10,6 @@
   import EntityLink from "#lib/components/EntityLink.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import QuestTypeIcon from "#lib/components/QuestTypeIcon.svelte";
-  import Store from "@lucide/svelte/icons/store";
-  import Package from "@lucide/svelte/icons/package";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import RowMap from "#lib/components/RowMap.svelte";
   import ProfessionHeader from "#lib/components/professions/ProfessionHeader.svelte";
@@ -23,7 +22,6 @@
   import GuideColumns from "#lib/components/professions/GuideColumns.svelte";
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
-  import Leaf from "@lucide/svelte/icons/leaf";
   import {
     PROFESSION_MECHANICS,
     rawTierSuccessChance,
@@ -130,7 +128,7 @@
   {@const info = data.items[id]}
   <ItemLink
     variant="reference"
-    fallback={Package}
+    fallback="item"
     itemId={id}
     itemName={name}
     imageAvailable={info.imagePath}
@@ -147,9 +145,6 @@
 <ProfessionGuide name={data.profession.name}>
   <ProfessionHeader
     profession={data.profession}
-    icon={Leaf}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
     sections={[
       { id: "how-it-works", label: "Harvesting" },
       { id: "calculator", label: "Calculator" },
@@ -164,7 +159,7 @@
     and <a class="reference-link" href="/professions/cooking">meals</a>.
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
-    <h2 class="text-xl font-semibold">Harvesting Plants</h2>
+    <SectionHeading topic="gathering">Harvesting Plants</SectionHeading>
     <!-- Source: server-scripts/GatherItem.cs:228-270,366-389 — a growing plant is not ready and a low-skill attempt is refused. -->
     <!-- Source: server-scripts/GatherItem.cs:418-439 — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
@@ -188,7 +183,7 @@
   </section>
 
   <section id="calculator" class="space-y-4">
-    <h2 class="text-xl font-semibold">Herbalism Calculator</h2>
+    <SectionHeading topic="chance">Herbalism Calculator</SectionHeading>
     <ProfessionCalculator
       title="Harvest Setup"
       reset={() => {
@@ -376,16 +371,16 @@
                     </span>{/if}
                 </div>
               {/each}
-            {:else}<p>Enter a whole number from 1 to 999,999.</p>{/if}
+            {:else}<p>Enter a whole number from 1 to 999&#8239;999.</p>{/if}
           </div>
         </div>
       </div>
     </details>
   {/if}
   <section id="plants" class="space-y-4">
-    <h2 class="text-xl font-semibold">
+    <SectionHeading topic="details">
       Plant Directory ({data.resources.length})
-    </h2>
+    </SectionHeading>
     <!-- Source: server-scripts/GatherItem.cs:484-494 -->
     <p class="max-w-2xl text-sm text-muted-foreground">
       The yield range shows how much you can gather in one successful harvest
@@ -445,7 +440,7 @@
     {/each}
   </section>
   <section id="uses" class="space-y-4">
-    <h2 class="text-xl font-semibold">Recipes, Quests and Vendors</h2>
+    <SectionHeading topic="use">Recipes, Quests and Vendors</SectionHeading>
     <div class="divide-y border-y">
       {#each data.resources as plant (plant.id)}
         {#each plant.products as product (product.id)}
@@ -459,7 +454,7 @@
                   <EntityIcon
                     src={imagePath ? generatedImageAsset(imagePath) : null}
                     alt=""
-                    fallback={Leaf}
+                    fallback="gathering"
                   />
                   <span>{product.name}</span>
                   {#if product.recipes.length}<span
@@ -539,7 +534,7 @@
                               entityId={vendor.id}
                               imageKind="primary"
                               imageAvailable={data.portraits[vendor.id]}
-                              fallback={Store}
+                              fallback="shop"
                               size={32}
                             />
                           </li>

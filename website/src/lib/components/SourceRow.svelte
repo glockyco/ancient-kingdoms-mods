@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ComponentProps, Snippet } from "svelte";
+  import type { Snippet } from "svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import EntityIcon from "./EntityIcon.svelte";
   import { generatedImageAsset } from "#lib/utils/generated-image-asset.ts";
   import MapLink, { type MapTarget } from "./MapLink.svelte";
@@ -18,7 +19,7 @@
     name: string;
     href: string;
     imagePath?: string | null;
-    fallback: ComponentProps<typeof EntityIcon>["fallback"];
+    fallback: Topic;
     target: MapTarget | null;
     source: Snippet;
     children: Snippet;

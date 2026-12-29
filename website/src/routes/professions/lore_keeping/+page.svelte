@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import CharacterLink from "#lib/components/CharacterLink.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
   import { disclosureRow } from "#lib/components/disclosure-row.ts";
@@ -10,13 +12,8 @@
   import ProfessionGuide from "#lib/components/professions/ProfessionGuide.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import { snapshot } from "$app/navigation";
-  import ScrollText from "@lucide/svelte/icons/scroll-text";
-  import Skull from "@lucide/svelte/icons/skull";
-  import BookCopy from "@lucide/svelte/icons/book-copy";
-  import BookOpen from "@lucide/svelte/icons/book-open";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import Package from "@lucide/svelte/icons/package";
   import { SvelteSet } from "svelte/reactivity";
 
   let { data }: { data: PageData } = $props();
@@ -73,7 +70,7 @@
     imageAvailable={row.visual_public_path}
     quality={row.quality}
     variant="reference"
-    fallback={Package}
+    fallback="item"
   />
 {/snippet}
 {#snippet locations(row: Book | Part)}
@@ -102,13 +99,13 @@
 {#snippet sourceSummary(book: Book)}
   {#each book.merges as merge, i (i)}
     <span class="flex items-center gap-1.5">
-      <BookCopy aria-hidden="true" class="size-4 shrink-0" />
+      <TopicIcon topic="lore" class="size-4" />
       Combine {merge.component_item_ids.length} pieces
     </span>
   {/each}
   {#each book.quests as quest (quest.quest_id)}
     <span class="flex items-center gap-1.5">
-      <ScrollText aria-hidden="true" class="size-4 shrink-0" />
+      <TopicIcon topic="quest" class="size-4" />
       <a class="reference-link" href="/quests/{quest.quest_id}">
         {quest.source_type === "provided" ? "Quest start" : "Quest reward"}
       </a>
@@ -125,7 +122,7 @@
           portraits={data.monsterPortraits}
         />
       {:else}
-        <Skull aria-hidden="true" class="size-4 shrink-0" />
+        <TopicIcon topic="monster" class="size-4" />
         {book.monsters.length} monster drops
       {/if}
     </span>
@@ -175,13 +172,7 @@
 {/snippet}
 <ProfessionGuide name={data.profession.name}>
   <!-- Source: server-scripts/Player.cs:7001-7053 — the first reading adds a unique book to the character, records it in the house library and awards its attributes. -->
-  <ProfessionHeader
-    profession={data.profession}
-    icon={BookOpen}
-    iconClass="text-amber-700 dark:text-amber-300"
-    iconBackgroundClass="bg-muted"
-    sections={[]}
-  >
+  <ProfessionHeader profession={data.profession} sections={[]}>
     Read books to permanently raise your attributes. Your characters share a
     library, but each must read all {data.profession.tracking_denominator} books for
     100% Lore Keeping.
@@ -189,11 +180,11 @@
 
   <section id="books">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-semibold">
+      <SectionHeading topic="lore">
         Books <span class="text-base font-normal text-muted-foreground">
           ({books.length})
         </span>
-      </h2>
+      </SectionHeading>
       <select
         aria-label="Filter books by attribute"
         class="js-only min-h-11 rounded-md border bg-background px-3 text-sm"

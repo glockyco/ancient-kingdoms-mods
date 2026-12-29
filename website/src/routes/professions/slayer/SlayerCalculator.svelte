@@ -1,7 +1,8 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import ProfessionCalculator from "#lib/components/professions/ProfessionCalculator.svelte";
   import MasteryCurve from "#lib/components/professions/MasteryCurve.svelte";
-  import Shield from "@lucide/svelte/icons/shield";
   import {
     KILLS_PER_PERCENT,
     KILL_LIMIT,
@@ -46,7 +47,7 @@
 </script>
 
 <section id="mastery" class="space-y-4">
-  <h2 class="text-xl font-semibold">Slayer Calculator</h2>
+  <SectionHeading topic="chance">Slayer Calculator</SectionHeading>
   <!-- Source: server-scripts/Database.cs:CalculateSlayerLevelForAccount — each target adds 0.02% per account kill up to 50 kills, and the total stops at 100%. -->
   <ProfessionCalculator
     title="Account Mastery"
@@ -147,7 +148,7 @@
       </div>
       <div>
         <div class="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Shield class="hidden size-4 sm:inline" aria-hidden="true" />Damage
+          <TopicIcon topic="defense" class="hidden size-4 sm:inline" />Damage
           reduction
         </div>
         <div

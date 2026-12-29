@@ -2,7 +2,6 @@
   import { recipePlan, validCount } from "#lib/utils/quantities.ts";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import type {
     RecipeDetailPageData,
     RecipeResult,
@@ -231,11 +230,11 @@
                   imageAvailable={mat.visual_public_path}
                   quality={mat.quality}
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                 />
                 <p aria-live="polite" class="text-muted-foreground sm:pl-9">
                   {#if !validCount(count, 0)}Enter a whole amount from 0 to
-                    999,999.
+                    999&#8239;999.
                   {:else if !chance}× {formatNumber(
                       mat.amount,
                     )}{:else if total !== undefined}

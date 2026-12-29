@@ -6,7 +6,8 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { SECTION_TOPICS, type SectionTopic } from "./section-topics.ts";
+  import SectionHeading from "./SectionHeading.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
 
   type Props = {
     title: string;
@@ -19,7 +20,7 @@
     aside?: Snippet;
     children: Snippet;
   } & (
-    | { level?: 2; topic: SectionTopic; grouped?: boolean }
+    | { level?: 2; topic: Topic; grouped?: boolean }
     | { level: 3; topic?: never; grouped?: never }
   );
 
@@ -34,25 +35,15 @@
     aside,
     children,
   }: Props = $props();
-
-  const mark = $derived(topic ? SECTION_TOPICS[topic] : null);
 </script>
 
 <section class={level === 2 ? "space-y-4" : "space-y-2"}>
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-    <svelte:element
-      this={`h${level}`}
-      {id}
-      class={[
-        "scroll-mt-4 font-semibold",
-        level === 2 ? "flex items-center gap-2.5 text-2xl" : "text-lg",
-      ]}
-    >
-      {#if mark}
-        <mark.icon class="size-6 shrink-0 {mark.color}" aria-hidden="true" />
-      {/if}
-      {title}
-    </svelte:element>
+    {#if topic}
+      <SectionHeading {topic} {id}>{title}</SectionHeading>
+    {:else}
+      <h3 {id} class="scroll-mt-4 text-lg font-semibold">{title}</h3>
+    {/if}
     {@render aside?.()}
   </div>
   {#if description}

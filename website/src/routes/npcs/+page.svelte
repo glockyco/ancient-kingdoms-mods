@@ -1,7 +1,6 @@
 <script lang="ts">
   import RowMap, { mapColumn } from "#lib/components/RowMap.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
-  import Users from "@lucide/svelte/icons/users";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import SeasonIcons from "#lib/components/SeasonIcons.svelte";
   import { SEASONS } from "#lib/data/seasonal-events.ts";
@@ -27,9 +26,6 @@
     getActiveRoles,
     getActiveRoleKeys,
   } from "#lib/utils/roles.ts";
-  import Castle from "@lucide/svelte/icons/castle";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Trees from "@lucide/svelte/icons/trees";
 
   let { data } = $props();
 
@@ -213,14 +209,12 @@
         entityId={row.original.id}
         imageKind="primary"
         imageAvailable={row.original.visual_public_path}
-        fallback={Users}
+        fallback="npc"
         size={32}
         class="flex"
       />
       {#if row.original.is_notable}
-        <IconBadge icon={Sparkles} iconClass="text-amber-500">
-          Notable
-        </IconBadge>
+        <IconBadge topic="notable">Notable</IconBadge>
       {/if}
       <SeasonIcons seasons={row.original.season ? [row.original.season] : []} />
     </div>
@@ -236,8 +230,7 @@
       {#if zones.length > 0}
         <IconBadge
           href="/zones/{zones[0].zone_id}"
-          icon={zones[0].is_dungeon ? Castle : Trees}
-          iconClass={zones[0].is_dungeon ? "text-purple-500" : "text-green-500"}
+          topic={zones[0].is_dungeon ? "dungeon" : "overworld"}
         >
           {zones[0].zone_name}
         </IconBadge>

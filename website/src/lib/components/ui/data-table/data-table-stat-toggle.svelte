@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SwordsIcon from "@lucide/svelte/icons/swords";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import { Button } from "#lib/components/ui/button/index.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
@@ -24,7 +24,7 @@
   class="h-8 self-center border-dashed"
   onclick={() => (open = !open)}
 >
-  <SwordsIcon class="mr-2 h-4 w-4" />
+  <TopicIcon plain topic="combat" class="mr-2 h-4 w-4" />
   Stats
   {#if selectedCount > 0}
     <Separator orientation="vertical" class="mx-2 h-4" />

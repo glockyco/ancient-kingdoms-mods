@@ -7,12 +7,12 @@
   import type { Snippet } from "svelte";
   import { referenceChapter } from "./outline";
   import Panel from "./Panel.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
 
   let { id, children }: { id: string; children: Snippet } = $props();
 
   // svelte-ignore state_referenced_locally
   const chapter = referenceChapter(id);
-  const Icon = $derived(chapter.icon);
 </script>
 
 <section
@@ -25,7 +25,7 @@
       class="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-muted/50 text-foreground/80"
       aria-hidden="true"
     >
-      <Icon class="size-5" />
+      <TopicIcon topic={chapter.icon} class="size-5" />
     </span>
     <div>
       <h2 id="{id}-title" class="text-2xl font-semibold tracking-tight">

@@ -1,15 +1,6 @@
 <script lang="ts">
   import { rgbToColor } from "./color.ts";
-  import Skull from "@lucide/svelte/icons/skull";
-  import Users from "@lucide/svelte/icons/users";
-  import Leaf from "@lucide/svelte/icons/leaf";
-  import Hammer from "@lucide/svelte/icons/hammer";
-  import MapPin from "@lucide/svelte/icons/map-pin";
-  import Compass from "@lucide/svelte/icons/compass";
-  import ImageIcon from "@lucide/svelte/icons/image";
   import Search from "@lucide/svelte/icons/search";
-  import MousePointerClick from "@lucide/svelte/icons/mouse-pointer-click";
-  import type { IconNode } from "lucide";
   import MapSidebarSection from "./MapSidebarSection.svelte";
   import LevelFilter from "../LevelFilter.svelte";
   import type {
@@ -79,7 +70,6 @@
     color:
       | readonly [number, number, number]
       | readonly [number, number, number, number];
-    icon: typeof Skull | IconNode;
   }
 
   function registryLayerOptions(section: MarkerSidebarSection): LayerOption[] {
@@ -98,7 +88,6 @@
         key: marker.layer.visibilityKey as keyof LayerVisibility,
         label: marker.pluralLabel,
         color: marker.color,
-        icon: marker.icon,
       }));
   }
 
@@ -115,7 +104,6 @@
       key: facet.visibilityKey,
       label: facet.label,
       color: MARKER_COLORS.npc,
-      icon: facet.id === "isTeleporter" ? Compass : Users,
     })),
   ];
 
@@ -124,19 +112,16 @@
       key: "parentZones",
       label: "Zones",
       color: ZONE_COLORS.parentZone.stroke,
-      icon: MapPin,
     },
     {
       key: "subZones",
       label: "Areas",
       color: ZONE_COLORS.subZone.stroke,
-      icon: MapPin,
     },
     {
       key: "tiles",
       label: "Terrain",
       color: [100, 116, 139, 200] as const, // slate-500
-      icon: ImageIcon,
     },
   ];
 
@@ -205,7 +190,7 @@
   <!-- Monsters section -->
   <MapSidebarSection
     title="Monsters"
-    icon={Skull}
+    topic="monster"
     expanded={isSectionExpanded("monsters")}
     onExpandedChange={(expanded) => handleSectionToggle("monsters", expanded)}
     toggleState={getToggleState(visibility, monsterKeys)}
@@ -229,7 +214,7 @@
   <!-- NPC role toggles -->
   <MapSidebarSection
     title="NPCs"
-    icon={Users}
+    topic="npc"
     expanded={isSectionExpanded("npcs")}
     onExpandedChange={(expanded) => handleSectionToggle("npcs", expanded)}
     toggleState={getToggleState(visibility, npcKeys)}
@@ -245,7 +230,7 @@
   <!-- Interactables section -->
   <MapSidebarSection
     title="Interactables"
-    icon={MousePointerClick}
+    topic="explore"
     expanded={isSectionExpanded("interactables")}
     onExpandedChange={(expanded) =>
       handleSectionToggle("interactables", expanded)}
@@ -262,7 +247,7 @@
   <!-- Crafting Stations section -->
   <MapSidebarSection
     title="Crafting Stations"
-    icon={Hammer}
+    topic="craft"
     expanded={isSectionExpanded("crafting")}
     onExpandedChange={(expanded) => handleSectionToggle("crafting", expanded)}
     toggleState={getToggleState(visibility, craftingKeys)}
@@ -278,7 +263,7 @@
   <!-- Resources section -->
   <MapSidebarSection
     title="Resources"
-    icon={Leaf}
+    topic="gathering"
     expanded={isSectionExpanded("gathering")}
     onExpandedChange={(expanded) => handleSectionToggle("gathering", expanded)}
     toggleState={getToggleState(visibility, gatheringKeys)}
@@ -303,7 +288,7 @@
   <!-- Zones section -->
   <MapSidebarSection
     title="Zones"
-    icon={MapPin}
+    topic="place"
     expanded={isSectionExpanded("zones")}
     onExpandedChange={(expanded) => handleSectionToggle("zones", expanded)}
     toggleState={getToggleState(visibility, zoneKeys)}

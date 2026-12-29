@@ -2,7 +2,8 @@
   One entry of a zone page: a picture, a name and a short note, with a link to the map.
 -->
 <script lang="ts">
-  import type { Component } from "svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import ItemHover from "#lib/components/ItemHover.svelte";
   import { getQualityBorderClass } from "#lib/utils/format.ts";
@@ -19,22 +20,22 @@
     /** Path of the picture below the site root. */
     image?: string | null;
     /** Shown in place of a picture. */
-    icon?: Component<{ class?: string }>;
+    topic?: Topic;
     map?: { type: MapLinkType; id: string; name?: string } | null;
   }
 
-  let { name, note, href, item, image, icon: Icon, map }: Props = $props();
+  let { name, note, href, item, image, topic, map }: Props = $props();
 
   const target = $derived(item ? `/items/${item.id}` : href);
 </script>
 
 {#snippet body()}
-  {#if Icon && !image}
+  {#if topic && !image}
     <span
       class="flex size-10 shrink-0 items-center justify-center rounded-md border text-muted-foreground"
       aria-hidden="true"
     >
-      <Icon class="size-5" />
+      <TopicIcon {topic} class="size-5" />
     </span>
   {:else}
     <EntityIcon

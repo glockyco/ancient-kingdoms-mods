@@ -1,30 +1,4 @@
-import {
-  BookOpen,
-  BookOpenText,
-  Box,
-  Cat,
-  CircleDot,
-  Gem,
-  FlaskConical,
-  Flame,
-  Hammer,
-  Home,
-  Landmark,
-  Leaf,
-  MapPin,
-  Pickaxe,
-  Scroll,
-  Shield,
-  Skull,
-  Star,
-  Store,
-  Swords,
-  Trophy,
-  TriangleAlert,
-  Users,
-  Zap,
-  type IconNode,
-} from "lucide";
+import type { Topic } from "#lib/icons/topics.ts";
 import { achievementAnchor } from "#lib/data/achievements/relationships.ts";
 import { guideCoverage } from "#lib/data/game-guide/coverage.ts";
 import manifest from "./entity-manifest.json";
@@ -61,7 +35,7 @@ export interface EntityDef {
   readonly id: EntityId;
   readonly label: string;
   readonly pluralLabel: string;
-  readonly icon: IconNode;
+  readonly topic: Topic;
   readonly overviewHref: string;
   readonly detailHref: (id: string) => string;
   readonly order: number;
@@ -71,33 +45,33 @@ export interface EntityDef {
   readonly imageKind: EntityImageKind | null;
 }
 
-const ICONS: Record<EntityId, IconNode> = {
-  item: Gem,
-  monster: Skull,
-  npc: Users,
-  zone: MapPin,
-  quest: Scroll,
-  chest: Box,
-  gathering_resource: Leaf,
-  skill: Zap,
-  class: Star,
-  altar: Flame,
-  faction: Shield,
-  recipe: FlaskConical,
-  mercenary: Swords,
-  summon: Cat,
-  achievement: Trophy,
-  profession: Hammer,
-  trap: TriangleAlert,
-  portal: CircleDot,
-  treasure: Pickaxe,
-  house: Home,
-  market_stall: Store,
-  virtue_shrine: Landmark,
-  crafting_station: Hammer,
-  alchemy_table: FlaskConical,
-  scribing_table: BookOpen,
-  guide_topic: BookOpenText,
+const TOPIC_OF: Record<EntityId, Topic> = {
+  item: "item",
+  monster: "monster",
+  npc: "npc",
+  zone: "place",
+  quest: "quest",
+  chest: "chest",
+  gathering_resource: "gathering",
+  skill: "skill",
+  class: "class",
+  altar: "altar",
+  faction: "faction",
+  recipe: "craft",
+  mercenary: "mercenary",
+  summon: "pet",
+  achievement: "achievement",
+  profession: "profession",
+  trap: "trap",
+  portal: "portal",
+  treasure: "treasure",
+  house: "house",
+  market_stall: "shop",
+  virtue_shrine: "shrine",
+  crafting_station: "craft",
+  alchemy_table: "alchemy",
+  scribing_table: "scribing",
+  guide_topic: "mechanics",
 };
 
 function hrefFor(entry: ManifestEntry, id: string): string {
@@ -124,7 +98,7 @@ export const entityRegistry = Object.fromEntries(
       id: entry.id,
       label: entry.label,
       pluralLabel: entry.pluralLabel,
-      icon: ICONS[entry.id],
+      topic: TOPIC_OF[entry.id],
       overviewHref: entry.overviewHref,
       detailHref: (id: string) => hrefFor(entry, id),
       order: entry.order,
@@ -157,6 +131,3 @@ export function getEntityDef(id: string): EntityDef | undefined {
 export function entityHref(entityType: string, id: string): string | null {
   return getEntityDef(entityType)?.detailHref(id) ?? null;
 }
-
-// Keep icons as IconNodes rather than Svelte components so this registry is safe
-// in prerender and worker graphs.

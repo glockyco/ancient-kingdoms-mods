@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Component, Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import type { PageSection } from "#lib/components/page-sections.ts";
 
   import type { Profession } from "#lib/queries/professions.ts";
@@ -7,6 +7,7 @@
 
   export type ProfessionHeaderData = Pick<
     Profession,
+    | "id"
     | "name"
     | "category"
     | "achievement_id"
@@ -18,9 +19,6 @@
 
   interface Props {
     profession: ProfessionHeaderData;
-    icon: Component<{ class?: string }>;
-    iconClass: string;
-    iconBackgroundClass: string;
     /** Mastery value that unlocks the achievement. */
     capPercent?: number;
     sections?: readonly PageSection[];
@@ -34,9 +32,6 @@
 
   let {
     profession,
-    icon: Icon,
-    iconClass,
-    iconBackgroundClass,
     capPercent = 100,
     sections = [],
     children,
@@ -48,9 +43,7 @@
     class="flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
   >
     <div class="flex items-center gap-3">
-      <div class="inline-flex rounded-xl p-2 {iconBackgroundClass}">
-        <ProfessionIcon {profession} fallback={Icon} color={iconClass} />
-      </div>
+      <ProfessionIcon {profession} />
       <div>
         <p
           class="text-sm font-medium uppercase tracking-widest text-muted-foreground"

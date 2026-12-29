@@ -1,4 +1,4 @@
-import { Map as MapGlyph, type IconNode } from "lucide";
+import type { Topic } from "#lib/icons/topics.ts";
 import { entityRegistry, type EntityId } from "#lib/entities/registry.ts";
 import { MECHANICS_GROUPS, type MechanicsPage } from "#lib/data/mechanics.ts";
 
@@ -7,7 +7,7 @@ export interface NavigationLink {
   readonly label: string;
   readonly href: string;
   readonly description?: string;
-  readonly icon?: IconNode;
+  readonly topic?: Topic;
   /** Shown in the bar only where it is wide; the Browse panel always lists it. */
   readonly wideOnly?: true;
 }
@@ -24,7 +24,7 @@ const MAP: NavigationLink = {
   label: "Map",
   href: "/map",
   description: "Spawns and resources",
-  icon: MapGlyph,
+  topic: "map",
 };
 
 // The second line of each entry. It must fit one line of the panel's
@@ -56,7 +56,7 @@ function entity(id: EntityId): NavigationLink {
     label: id === "recipe" ? "Crafting Recipes" : def.pluralLabel,
     href: def.overviewHref,
     description: DESCRIPTIONS[id],
-    icon: def.icon,
+    topic: def.topic,
   };
 }
 

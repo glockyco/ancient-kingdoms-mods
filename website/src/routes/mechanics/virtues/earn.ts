@@ -1,20 +1,5 @@
 // How each virtue earns points, worded after the game's Adventurer's Guide.
-import Coins from "@lucide/svelte/icons/coins";
-import Crosshair from "@lucide/svelte/icons/crosshair";
-import DoorOpen from "@lucide/svelte/icons/door-open";
-import Hand from "@lucide/svelte/icons/hand";
-import Handshake from "@lucide/svelte/icons/handshake";
-import Landmark from "@lucide/svelte/icons/landmark";
-import Route from "@lucide/svelte/icons/route";
-import Search from "@lucide/svelte/icons/search";
-import Shield from "@lucide/svelte/icons/shield";
-import ShieldOff from "@lucide/svelte/icons/shield-off";
-import Skull from "@lucide/svelte/icons/skull";
-import Swords from "@lucide/svelte/icons/swords";
-import Target from "@lucide/svelte/icons/target";
-import Timer from "@lucide/svelte/icons/timer";
-import UserRound from "@lucide/svelte/icons/user-round";
-import type { Component } from "svelte";
+import type { Topic } from "#lib/icons/topics.ts";
 import {
   COMPASSION_SPARE_BASE_POINTS,
   HUMILITY_KILL_BASE_POINTS,
@@ -37,8 +22,8 @@ export interface Reward {
 
 export interface EarnMethod {
   name: string;
-  icon: Component;
-  steps: { icon: Component; text: string }[];
+  topic: Topic;
+  steps: string[];
   rewards: Reward[];
   notes: string[];
   /** Where the page or other pages list this method's values. */
@@ -67,17 +52,11 @@ export function earnMethods(
     compassion: [
       {
         name: "Spare a Fleeing Monster",
-        icon: Hand,
+        topic: "monster",
         steps: [
-          {
-            icon: Swords,
-            text: "Fight a monster near your level or stronger until it flees",
-          },
+          "Fight a monster near your level or stronger until it flees",
           // Source: server-scripts/VirtueCombat.cs:OnNaturalFlee,HostileAction,ResolveMercy,Tick — after it flees, 10 seconds without a new attack from you, your pets or a monster you charmed award the points, even if it fights again.
-          {
-            icon: Timer,
-            text: "Call off your mercenaries and companions, and stop attacking it for 10 seconds",
-          },
+          "Call off your mercenaries and companions, and stop attacking it for 10 seconds",
         ],
         rewards: [
           {
@@ -91,11 +70,11 @@ export function earnMethods(
       },
       {
         name: "Lead a Stranded Adventurer Out",
-        icon: DoorOpen,
+        topic: "adventurer",
         steps: [
-          { icon: DoorOpen, text: "Enter a dungeon with the blessing active" },
-          { icon: UserRound, text: "Find the stranded adventurer" },
-          { icon: Route, text: "Lead them safely out of the dungeon" },
+          "Enter a dungeon with the blessing active",
+          "Find the stranded adventurer",
+          "Lead them safely out of the dungeon",
         ],
         rewards: [{ value: `+${rules.escort_points}`, unit: "per escort" }],
         notes: [
@@ -113,15 +92,12 @@ export function earnMethods(
     honor: [
       {
         name: "Win a Fair Fight",
-        icon: Swords,
+        topic: "combat",
         steps: [
-          {
-            icon: Target,
-            text: "Pick a monster at full Health, near your level or stronger",
-          },
-          { icon: Shield, text: "Let it hit you first" },
+          "Pick a monster at full Health, near your level or stronger",
+          "Let it hit you first",
           // Source: server-scripts/VirtueCombat.cs:OnDeath — each eligible kill pays its Honor at once.
-          { icon: Skull, text: "Defeat it to receive its points" },
+          "Defeat it to receive its points",
         ],
         rewards: [
           {
@@ -144,10 +120,10 @@ export function earnMethods(
     sacrifice: [
       {
         name: "Make an Offering",
-        icon: Coins,
+        topic: "shrine",
         steps: [
-          { icon: Coins, text: "Bring gold and up to 3 pieces of equipment" },
-          { icon: Landmark, text: "Offer them at a Shrine of Sacrifice" },
+          "Bring gold and up to 3 pieces of equipment",
+          "Offer them at a Shrine of Sacrifice",
         ],
         rewards: [
           {
@@ -169,17 +145,11 @@ export function earnMethods(
     humility: [
       {
         name: "Fight with Weaker Defenses",
-        icon: ShieldOff,
+        topic: "defense",
         steps: [
-          {
-            icon: ShieldOff,
-            text: "Take the blessing, which halves your defenses at first",
-          },
+          "Take the blessing, which halves your defenses at first",
           // Source: server-scripts/VirtueCombat.cs:IsHumilitySolo — no active mercenaries and no other player in the party.
-          {
-            icon: Swords,
-            text: "Defeat monsters near your level or stronger, without active mercenaries or other players in your party",
-          },
+          "Defeat monsters near your level or stronger, without active mercenaries or other players in your party",
         ],
         rewards: [
           {
@@ -193,17 +163,11 @@ export function earnMethods(
     honesty: [
       {
         name: "Return Lost Belongings",
-        icon: Handshake,
+        topic: "find",
         steps: [
-          {
-            icon: Search,
-            text: "Explore regions and dungeons for lost belongings",
-          },
-          { icon: UserRound, text: "Pick one up. Its tooltip names the owner" },
-          {
-            icon: Handshake,
-            text: "Speak to the owner with it in your bags, out of combat",
-          },
+          "Explore regions and dungeons for lost belongings",
+          "Pick one up. Its tooltip names the owner",
+          "Speak to the owner with it in your bags, out of combat",
         ],
         rewards: [{ value: `+${rules.return_points}`, unit: "per belonging" }],
         notes: [],
@@ -212,18 +176,12 @@ export function earnMethods(
     valor: [
       {
         name: "Defeat Your Quarry",
-        icon: Crosshair,
+        topic: "hunt",
         // Source: server-scripts/Player.cs:AssignValorTarget,CompleteValorTarget,TickValorTarget — each quarry has an hour, and Valor names the next when it falls or the hour ends.
         steps: [
-          {
-            icon: Landmark,
-            text: "Receive the blessing. Valor names an elite or boss in a dungeon",
-          },
-          { icon: Skull, text: "Help defeat it within an hour" },
-          {
-            icon: Crosshair,
-            text: "Valor names the next when it falls or the hour runs out",
-          },
+          "Receive the blessing. Valor names an elite or boss in a dungeon",
+          "Help defeat it within an hour",
+          "Valor names the next when it falls or the hour runs out",
         ],
         rewards: [
           { value: `+${valorPoints(true)}`, unit: "per boss" },

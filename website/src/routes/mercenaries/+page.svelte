@@ -1,4 +1,7 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicTile from "#lib/icons/TopicTile.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import { formatNumber } from "#lib/utils/format.ts";
@@ -32,10 +35,7 @@
   } from "#lib/utils/merc-stats.ts";
   import { petHref } from "#lib/utils/pets.ts";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import Calculator from "@lucide/svelte/icons/calculator";
   import Check from "@lucide/svelte/icons/check";
-  import Info from "@lucide/svelte/icons/info";
-  import Swords from "@lucide/svelte/icons/swords";
 
   let { data } = $props();
 
@@ -132,7 +132,7 @@
   <section class="rounded-lg border p-6 md:p-8">
     <div class="flex flex-wrap items-start gap-4">
       <div class="rounded-lg bg-teal-500/10 p-3">
-        <Swords class="h-7 w-7 text-teal-500 dark:text-teal-400" />
+        <TopicIcon topic="mercenary" class="h-7 w-7" />
       </div>
       <div class="min-w-0 flex-1">
         <h1 class="text-3xl font-bold">Mercenaries</h1>
@@ -181,7 +181,7 @@
 
   <section id="classes" class="space-y-4">
     <div>
-      <h2 class="text-xl font-semibold">Compare the Classes</h2>
+      <SectionHeading topic="class">Compare the Classes</SectionHeading>
       <p class="mt-1 text-sm text-muted-foreground">
         Every recruiter hires every class.
       </p>
@@ -210,7 +210,7 @@
                   imageKind="icon"
                   imageAvailable={row.class_icon}
                   variant="reference"
-                  fallback={Swords}
+                  fallback="mercenary"
                   size={28}
                 />
               </td>
@@ -261,7 +261,7 @@
 
   <section id="growth" class="space-y-4">
     <div>
-      <h2 class="text-xl font-semibold">Attribute Growth</h2>
+      <SectionHeading topic="gain">Attribute Growth</SectionHeading>
       <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel — each attribute gains 1 at every multiple of its class interval. -->
       <p class="mt-1 text-sm text-muted-foreground">
         Each table value is the number of levels a mercenary needs to gain +1 in
@@ -290,7 +290,7 @@
                   imageKind="icon"
                   imageAvailable={row.class_icon}
                   variant="reference"
-                  fallback={Swords}
+                  fallback="mercenary"
                   size={28}
                 />
               </td>
@@ -316,7 +316,7 @@
   </section>
 
   <section id="how-it-works" class="rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">How Mercenaries Work</h2>
+    <SectionHeading topic="mechanics">How Mercenaries Work</SectionHeading>
 
     <div class="mt-4 divide-y">
       <div
@@ -447,7 +447,7 @@
               </a>
             </p>
             <Alert variant="info">
-              <Info />
+              <TopicIcon topic="details" />
               <div>
                 <!-- Source: server-scripts/Player.cs:12996-13002,13301-13308 — hiring and resummoning add total veteran points to both base damage values after restoring the shared hire roll, including zero. -->
                 <p class="font-medium">Veteran Attack Power and Spell Power</p>
@@ -740,7 +740,7 @@
   </section>
 
   <section id="equipment" class="space-y-4 rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">Equipping a Mercenary</h2>
+    <SectionHeading topic="equipment">Equipping a Mercenary</SectionHeading>
     <!-- Source: server-scripts/UITarget.cs:339-343; EquipmentItem.cs:176-238; MercenaryEquipment.cs:53-118 — the target-panel helmet icon opens equipment, with owner-level, class, slot, and two-handed checks. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -821,7 +821,7 @@
   </section>
 
   <section id="auto-consume" class="space-y-4 rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">Auto-Consume</h2>
+    <SectionHeading topic="alchemy">Auto-Consume</SectionHeading>
     <!-- Source: server-scripts/Pet.cs:300-314,2539-2604,TryUseUtilityPotion; UIEquipmentMercenary.cs:231-234,OnConsumeFoodAndPotionsChanged; UIMercenaries.cs:793-800 — a per-mercenary saved toggle gates use of four dedicated supply slots while the owner is in combat. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -900,7 +900,9 @@
   </section>
 
   <section id="ai-behavior" class="space-y-4 rounded-lg border p-5">
-    <h2 class="text-xl font-semibold">Healers, Taunts, and Area Attacks</h2>
+    <SectionHeading topic="targeting">
+      Healers, Taunts, and Area Attacks
+    </SectionHeading>
     <!-- Source: server-scripts/Pet.cs:GetSupportCandidates,5364-5379,5838-5876,5878-5924; PetSkills.cs:193-238,291-298 — target score, healing thresholds, range, efficiency, and offensive mana reserve; party members count within 12 yd of the healer or 20 yd of its owner. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -1067,7 +1069,7 @@
 
   <section id="recruiters" class="space-y-4">
     <div>
-      <h2 class="text-xl font-semibold">Where to Hire</h2>
+      <SectionHeading topic="place">Where to Hire</SectionHeading>
       <p class="mt-1 text-sm text-muted-foreground">
         A preferred race applies only to the classes that allow it. Each
         mercenary page shows the race that class gets.
@@ -1084,9 +1086,7 @@
       href="/mechanics/mercenary-stats"
       class="group flex items-center gap-4 rounded-lg border p-5 transition-colors hover:bg-muted/30"
     >
-      <div class="rounded-lg bg-teal-500/10 p-3">
-        <Calculator class="h-6 w-6 text-teal-500" />
-      </div>
+      <TopicTile topic="mercenary" class="size-12" />
       <div class="min-w-0 flex-1">
         <div class="font-semibold group-hover:underline">Mercenary Stats</div>
         <p class="mt-1 text-sm text-muted-foreground">

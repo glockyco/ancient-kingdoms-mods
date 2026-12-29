@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { Alert } from "#lib/components/ui/alert/index.ts";
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
@@ -49,7 +50,6 @@
   import { formatEquipmentCategory } from "#lib/utils/format.ts";
   import { petHref } from "#lib/utils/pets.ts";
   import { onMount } from "svelte";
-  import Info from "@lucide/svelte/icons/info";
 
   let {
     pet,
@@ -316,7 +316,7 @@
 
   <MercenaryNav mercenaries={links} current={pet.id} />
 
-  <PageSection topic="people" title="Your Character" id="owner-title" boxed>
+  <PageSection topic="character" title="Your Character" id="owner-title" boxed>
     <div class="grid gap-6 sm:grid-cols-3">
       <NumberField
         label="Level"
@@ -515,7 +515,7 @@
       </div>
 
       <Alert variant="info">
-        <Info />
+        <TopicIcon topic="details" />
         <div>
           <p>
             Each total veteran point adds 1 to base Attack Power and Spell
@@ -602,7 +602,7 @@
     {@const cadence = skillById("mercenary_final_cadence")}
     {@const strike = skillById("mercenary_bardic_strike")}
     {@const slash = skillById("mercenary_slash")}
-    <PageSection topic="skill" title="Songs" id="songs-title" boxed>
+    <PageSection topic="music" title="Songs" id="songs-title" boxed>
       <div class="space-y-4 text-sm">
         <p>
           The Bard starts and maintains its songs automatically, with two combat
@@ -715,7 +715,7 @@
   {/if}
 
   {#if deathSave && deathSaveInfo}
-    <PageSection topic="combat" title="Death Save" id="death-save-title" boxed>
+    <PageSection topic="death" title="Death Save" id="death-save-title" boxed>
       <div class="space-y-4 text-sm">
         <!-- Source: server-scripts/Combat.cs:DealDamageAt — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
         <p>
@@ -728,7 +728,7 @@
         </p>
         {#if level < DEATH_SAVE_MIN_LEVEL}
           <Alert variant="warning">
-            <Info />
+            <TopicIcon topic="details" />
             <p>
               It works from level {DEATH_SAVE_MIN_LEVEL}. You are level
               {level}.
@@ -840,7 +840,7 @@
       <div class="space-y-3">
         {#if disarmsTraps}
           <Alert variant="info">
-            <Info />
+            <TopicIcon topic="details" />
             <p>
               Besides these skills, it disarms traps near you automatically.
               <a href="/traps" class="reference-link"> Traps </a>

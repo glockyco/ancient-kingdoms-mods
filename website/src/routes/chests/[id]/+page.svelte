@@ -11,7 +11,6 @@
     formatPercent as formatFraction,
     formatRange,
   } from "#lib/utils/format.ts";
-  import Package from "@lucide/svelte/icons/package";
   import { chestRewardChance } from "#lib/utils/chest-reward.ts";
   import type { PageData } from "./$types";
   import { supplyChances } from "#lib/utils/chest-supplies.ts";
@@ -124,7 +123,7 @@
     tooltipHtml={entry.tooltip_html}
     imageAvailable={supplies.icon_paths[entry.item_id]}
     variant="reference"
-    fallback={Package}
+    fallback="item"
   />
 {/snippet}
 
@@ -242,7 +241,7 @@
         tooltipHtml={key.tooltipHtml}
         imageAvailable={key.imagePath}
         variant="reference"
-        fallback={Package}
+        fallback="item"
       />
       <!-- The chest's outer reward roll precedes key or lockpick consumption. -->
       <p class="mt-3">
@@ -273,7 +272,7 @@
 
   <!-- Rewards -->
   {#if data.chest.gold_min > 0 || data.chest.gold_max > 0 || data.chest.item_reward_id}
-    <PageSection topic="loot" title="Rewards" boxed>
+    <PageSection topic="item" title="Rewards" boxed>
       <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — a failed reward roll shows an empty chest, and the respawn timer starts before the roll. -->
         {#if rewardChance < 1}
@@ -309,7 +308,7 @@
                 tooltipHtml={reward.tooltipHtml}
                 imageAvailable={reward.imagePath}
                 variant="reference"
-                fallback={Package}
+                fallback="item"
               />
               {#if data.chest.item_reward_amount > 1}
                 <span class="text-muted-foreground">
@@ -327,7 +326,7 @@
 
   <!-- Random Drops -->
   {#if data.drops.length > 0}
-    <PageSection topic="loot" title="Random Drops">
+    <PageSection topic="item" title="Random Drops">
       <div class="bg-muted/30 rounded-md border overflow-hidden">
         <table class="w-full">
           <thead>
@@ -348,7 +347,7 @@
                     tooltipHtml={item.tooltipHtml}
                     imageAvailable={item.imagePath}
                     variant="reference"
-                    fallback={Package}
+                    fallback="item"
                   />
                 </td>
                 <td class="p-3 text-right font-mono">
@@ -370,7 +369,7 @@
 
   {#if data.supplies}
     {@const supplies = data.supplies}
-    <PageSection topic="loot" title="Potions and Scrolls" id="supplies" boxed>
+    <PageSection topic="item" title="Potions and Scrolls" id="supplies" boxed>
       <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:594-597; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
         <p>If you get loot, you may also find a potion or a scroll.</p>

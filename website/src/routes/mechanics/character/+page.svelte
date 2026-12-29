@@ -41,7 +41,7 @@
 
   <Card.Root id="attributes" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>The Six Attributes</Card.Title>
+      <Card.Title level={2} topic="character">The Six Attributes</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <div class="overflow-x-auto">
@@ -293,7 +293,7 @@
 
   <Card.Root id="resources" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>
+      <Card.Title level={2} topic="healing">
         {statName("health")}, {statName("mana")}, {statName("rage")}, and Songs
       </Card.Title>
     </Card.Header>
@@ -413,7 +413,7 @@
 
   <Card.Root id="skills-and-specializations" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>
+      <Card.Title level={2} topic="skill">
         Skills, Veteran Points, and Specializations
       </Card.Title>
       <Card.Description>
@@ -578,7 +578,7 @@
 
   <Card.Root id="macros" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Skillbar Macros</Card.Title>
+      <Card.Title level={2} topic="mechanics">Skillbar Macros</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
       <div class="space-y-2">

@@ -92,7 +92,7 @@
             {/each}
           </dl>
           <p class="text-sm leading-relaxed text-muted-foreground">
-            Against a target with 1,000 Armor Class, only {formatNumber(
+            Against a target with 1&#8239;000 Armor Class, only {formatNumber(
               Math.round(1000 * (1 - data.penetration)),
             )} AC counts for this hit. Raising the rank increases the damage before
             <a href="#mitigation" class="reference-link">armor reduces it</a>.

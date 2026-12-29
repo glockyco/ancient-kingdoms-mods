@@ -8,7 +8,6 @@
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import { formatPercent } from "#lib/utils/format.ts";
   import { formatValueRange } from "#lib/utils/respawn.ts";
-  import Skull from "@lucide/svelte/icons/skull";
 
   export interface Dropper {
     readonly id: string;
@@ -53,7 +52,7 @@
                 entityId={dropper.id}
                 imageKind="primary"
                 imageAvailable={dropper.visual_public_path}
-                fallback={Skull}
+                fallback="monster"
                 size={28}
               />
             </td>

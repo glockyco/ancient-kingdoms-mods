@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
   import { rageCostLabel } from "#lib/skills/skill-scaling.ts";
   import { skillTitle } from "#lib/seo/title.ts";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
@@ -36,15 +37,11 @@
     showLevelScaling as getShowLevelScaling,
   } from "#lib/skills/skill-scaling.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
-  import ImageIcon from "@lucide/svelte/icons/image";
-  import Package from "@lucide/svelte/icons/package";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import DungeonRestrictionBadge from "#lib/components/DungeonRestrictionBadge.svelte";
   import SkillEffect from "#lib/components/SkillEffect.svelte";
   import * as fmt from "#lib/calculation/format.ts";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
-  import Skull from "@lucide/svelte/icons/skull";
-  import User from "@lucide/svelte/icons/user";
   import { petHref } from "#lib/utils/pets.ts";
   import {
     formatEquipmentCategory,
@@ -280,7 +277,7 @@
           imageKind="primary"
           imageAvailable={data.monsterImagePaths[monster.id]}
           variant="reference"
-          fallback={Skull}
+          fallback="monster"
           size={28}
         />
         <span class="text-muted-foreground text-sm">
@@ -305,7 +302,7 @@
           imageKind="primary"
           imageAvailable={data.npcImagePaths[npc.id]}
           variant="reference"
-          fallback={User}
+          fallback="npc"
           size={28}
         />
       </div>
@@ -330,7 +327,7 @@
             width={48}
             height={48}
             size={48}
-            fallback={ImageIcon}
+            fallback="skill"
             class="object-contain [image-rendering:pixelated]"
           />
         </span>
@@ -338,54 +335,26 @@
     {/snippet}
     {#snippet badges()}
       {#if skill.is_spell}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
-        >
-          Spell
-        </span>
+        <IconBadge topic="skill">Spell</IconBadge>
       {/if}
       {#if skill.is_veteran}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-        >
-          Veteran
-        </span>
+        <IconBadge topic="notable">Veteran</IconBadge>
       {/if}
       {#if skill.is_pet_skill}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-        >
-          Targets Pets
-        </span>
+        <IconBadge topic="pet">Targets Pets</IconBadge>
       {/if}
       <!-- Source: server-scripts/AreaBuffSkill.cs:Apply, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting branches require a player caster. -->
       {#if skill.is_mercenary_skill && !data.usedByPets.some((pet) => pet.is_mercenary)}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-        >
-          Targets Mercenaries
-        </span>
+        <IconBadge topic="mercenary">Targets Mercenaries</IconBadge>
       {/if}
       {#if skill.followup_default_attack}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        >
-          Weapon Strike
-        </span>
+        <IconBadge topic="combat">Weapon Strike</IconBadge>
       {/if}
       {#if skill.is_decrease_resists_skill}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        >
-          Bypasses Debuff Immunity
-        </span>
+        <IconBadge topic="targeting">Bypasses Debuff Immunity</IconBadge>
       {/if}
       {#if skill.is_teleport}
-        <span
-          class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-        >
-          Teleport
-        </span>
+        <IconBadge topic="portal">Teleport</IconBadge>
       {/if}
 
       <DungeonRestrictionBadge allowDungeon={skill.allow_dungeon} />
@@ -424,7 +393,7 @@
   <PageSections {sections} />
   {#if data.season}
     {@const season = data.season}
-    <PageSection topic="people" id="granted-to" title="Granted To" boxed>
+    <PageSection topic="npc" id="granted-to" title="Granted To" boxed>
       {#snippet aside()}
         <a href={seasonHref(season)} class="reference-link text-sm">
           How Seasonal Events Work
@@ -905,7 +874,7 @@
                           skill.summoned_monster_id
                         ]}
                         variant="reference"
-                        fallback={Skull}
+                        fallback="monster"
                         size={28}
                       />
                     {:else}
@@ -1169,7 +1138,7 @@
   <!-- Granted By Items -->
   {#if data.grantedByItems.length > 0}
     <PageSection
-      topic="loot"
+      topic="item"
       id="granted-by-items"
       title="Granted by Items"
       boxed
@@ -1179,7 +1148,7 @@
           <div>
             <ItemLink
               variant="reference"
-              fallback={Package}
+              fallback="item"
               itemId={item.item_id}
               itemName={item.item_name}
               quality={item.quality}
@@ -1268,7 +1237,7 @@
   <!-- Used by NPCs -->
   {#if data.usedByNpcs.length > 0}
     <PageSection
-      topic="people"
+      topic="npc"
       id="used-by-npcs"
       title={`Used by NPCs (${formatNumber(data.usedByNpcs.length)})`}
       boxed

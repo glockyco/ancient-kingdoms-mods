@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { formatNumber, formatRange } from "#lib/utils/format.ts";
   import {
     DataTable,
@@ -13,13 +14,6 @@
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import type { ZoneListView } from "#lib/types/zones.ts";
   import { ICON_BADGE } from "#lib/styles/badge.ts";
-  import Crown from "@lucide/svelte/icons/crown";
-  import Shield from "@lucide/svelte/icons/shield";
-  import Flame from "@lucide/svelte/icons/flame";
-  import Users from "@lucide/svelte/icons/users";
-  import Gem from "@lucide/svelte/icons/gem";
-  import Castle from "@lucide/svelte/icons/castle";
-  import Trees from "@lucide/svelte/icons/trees";
 
   let { data } = $props();
 
@@ -104,35 +98,35 @@
     <span
       class="ml-auto flex items-center gap-1 text-cyan-800 dark:text-cyan-300"
     >
-      <Crown class="h-4 w-4" />
+      <TopicIcon plain topic="boss" class="h-4 w-4" />
       Bosses
     </span>
   {:else if header.id === "elite_count"}
     <span
       class="ml-auto flex items-center gap-1 text-purple-800 dark:text-purple-300"
     >
-      <Shield class="h-4 w-4" />
+      <TopicIcon plain topic="elite" class="h-4 w-4" />
       Elites
     </span>
   {:else if header.id === "altar_count"}
     <span
       class="ml-auto flex items-center gap-1 text-orange-800 dark:text-orange-300"
     >
-      <Flame class="h-4 w-4" />
+      <TopicIcon plain topic="altar" class="h-4 w-4" />
       Altars
     </span>
   {:else if header.id === "npc_count"}
     <span
       class="ml-auto flex items-center gap-1 text-blue-800 dark:text-blue-300"
     >
-      <Users class="h-4 w-4" />
+      <TopicIcon plain topic="npc" class="h-4 w-4" />
       NPCs
     </span>
   {:else if header.id === "gather_count"}
     <span
       class="ml-auto flex items-center gap-1 text-amber-800 dark:text-amber-300"
     >
-      <Gem class="h-4 w-4" />
+      <TopicIcon plain topic="item" class="h-4 w-4" />
       Resources
     </span>
   {:else if header.id === "level_range" || header.id === "level_median"}
@@ -154,21 +148,13 @@
       class="flex justify-center"
       title={row.original.is_dungeon ? "Dungeon" : "Overworld"}
     >
-      {#if row.original.is_dungeon}
-        <Castle
-          class="{ICON_BADGE.iconSize} text-purple-500"
-          role="img"
-          aria-label="Dungeon"
-          aria-hidden="false"
-        />
-      {:else}
-        <Trees
-          class="{ICON_BADGE.iconSize} text-green-500"
-          role="img"
-          aria-label="Overworld"
-          aria-hidden="false"
-        />
-      {/if}
+      <TopicIcon
+        topic={row.original.is_dungeon ? "dungeon" : "overworld"}
+        class={ICON_BADGE.iconSize}
+      />
+      <span class="sr-only">
+        {row.original.is_dungeon ? "Dungeon" : "Overworld"}
+      </span>
     </div>
   {:else if cell.column.id === "name"}
     <a href="/zones/{row.original.id}" class="reference-link">

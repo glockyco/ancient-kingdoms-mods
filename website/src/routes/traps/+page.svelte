@@ -21,8 +21,6 @@
     type TrapType,
   } from "#lib/constants/traps.ts";
   import type { TrapListRow as TrapRow } from "#lib/queries/traps.server.ts";
-  import Castle from "@lucide/svelte/icons/castle";
-  import Trees from "@lucide/svelte/icons/trees";
 
   let { data } = $props();
 
@@ -175,8 +173,7 @@
   {:else if cell.column.id === "zone"}
     <IconBadge
       href="/zones/{row.original.zone_id}"
-      icon={row.original.is_dungeon ? Castle : Trees}
-      iconClass={row.original.is_dungeon ? "text-purple-500" : "text-green-500"}
+      topic={row.original.is_dungeon ? "dungeon" : "overworld"}
     >
       {row.original.zone_name}
     </IconBadge>

@@ -28,7 +28,7 @@
 
   <Card.Root id="game-modes" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Game Modes and Hardcore</Card.Title>
+      <Card.Title level={2} topic="details">Game Modes and Hardcore</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UICharacterSelection.cs:156-207,287-334 — modes 0, 1, and 2 select a local world, an online server list, or LAN hosting and IP joining. -->
@@ -99,7 +99,7 @@
 
   <Card.Root id="exploration" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Exploration and Maps</Card.Title>
+      <Card.Title level={2} topic="explore">Exploration and Maps</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/ZoneTrigger.cs:122-125,141-195 — a named area is recorded on first entry; discovery awards 10 city, 25 other, or 150 dungeon XP and increases Exploring. -->
@@ -172,7 +172,7 @@
 
   <Card.Root id="map-notes" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Personal Map Notes</Card.Title>
+      <Card.Title level={2} topic="map">Personal Map Notes</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/UIMapNotesController.cs:47-51,437-447,474-479,533-563 — note text is limited to 80 characters, empty notes cannot be saved, and a zone accepts at most 50 notes. -->
@@ -197,7 +197,7 @@
 
   <Card.Root id="binding-and-travel" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Binding and Travel</Card.Title>
+      <Card.Title level={2} topic="world">Binding and Travel</Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/Npc.cs:InteractNpc; Player.cs:UserCode_CmdBindPlayer; TargetBuffSkill.cs:Apply; ScrollItem.cs:UseAfterCast; website/data/compendium.db:skills.bind_affinity — confirming a binder or bind spell saves the player's current zone and position; Bind Affinity belongs to Ranger, Cleric, Wizard, Druid, Necromancer and Paladin. -->
@@ -264,7 +264,9 @@
 
   <Card.Root id="portals" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Portals and Entry Requirements</Card.Title>
+      <Card.Title level={2} topic="portal">
+        Portals and Entry Requirements
+      </Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/Portal.cs:46-53 and server-scripts/InteractablePortal.cs:80-91 — ordinary portals respond to entering their trigger; interactable portals respond to interaction. -->
@@ -345,7 +347,7 @@
   </Card.Root>
   <Card.Root id="seasonal-events" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Seasonal Events</Card.Title>
+      <Card.Title level={2} topic="event">Seasonal Events</Card.Title>
     </Card.Header>
     <Card.Content class="text-sm text-muted-foreground">
       <p>

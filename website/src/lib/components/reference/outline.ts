@@ -1,4 +1,5 @@
-import { getContext, setContext, type Component } from "svelte";
+import { getContext, setContext } from "svelte";
+import type { Topic } from "#lib/icons/topics.ts";
 
 /** One linkable topic of a reference page. Its id is the URL fragment that opens it. */
 export interface ReferenceTopic {
@@ -21,7 +22,7 @@ export interface ReferenceChapterText {
 
 /** A group of topics, shown as one entry of the page's contents. */
 export interface ReferenceChapter extends ReferenceChapterText {
-  readonly icon: Component;
+  readonly icon: Topic;
 }
 
 export type ReferenceOutline = readonly ReferenceChapter[];

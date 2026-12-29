@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Shield from "@lucide/svelte/icons/shield";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityIcon from "#lib/components/EntityIcon.svelte";
   import SceneBanner from "#lib/components/SceneBanner.svelte";
@@ -29,7 +29,7 @@
     <span
       class="flex size-10 shrink-0 items-center justify-center rounded-md border text-muted-foreground"
     >
-      <Shield class="size-5" aria-hidden="true" />
+      <TopicIcon topic="equipment" class="size-5" />
     </span>
     <span>
       <span class="block font-medium">{what}</span>

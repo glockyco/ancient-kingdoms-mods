@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Package from "@lucide/svelte/icons/package";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
@@ -60,7 +59,7 @@
           tooltipHtml={good.tooltipHtml}
           imageAvailable={data.itemIconPaths[good.id]}
           variant="reference"
-          fallback={Package}
+          fallback="item"
         />
         <span class="text-right font-mono whitespace-nowrap">
           <span class="text-currency">
@@ -95,7 +94,7 @@
 
   <Card.Root id="how" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>How It Works</Card.Title>
+      <Card.Title level={2} topic="mechanics">How It Works</Card.Title>
       <Card.Description>
         Traders around the fountain in Milldenn sell random goods.
       </Card.Description>
@@ -153,7 +152,7 @@
 
   <Card.Root id="goods" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>What They Sell</Card.Title>
+      <Card.Title level={2} topic="shop">What They Sell</Card.Title>
       <Card.Description>
         Each row shows the price for the whole lot, how many items you get and
         the chance of seeing it in the first stall's opening stock. Later

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import { resolve } from "$app/paths";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import { formatRange } from "#lib/utils/format.ts";
@@ -52,7 +53,7 @@
   </div>
 
   <div class="space-y-3">
-    <h2 class="text-xl font-semibold">Guardians</h2>
+    <SectionHeading topic="boss">Guardians</SectionHeading>
     <p class="text-muted-foreground">
       Chamber guardians are world monsters, rescaled for the Chambers. Their own
       pages describe the world versions.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import MercenaryNav from "#lib/components/MercenaryNav.svelte";
@@ -415,7 +416,7 @@
   </section>
 
   <section id="hiring" class="cost-sec" aria-label="Hiring cost and odds">
-    <h2>Hiring Odds &amp; Cost</h2>
+    <SectionHeading topic="chance">Hiring Odds &amp; Cost</SectionHeading>
     <p class="sub">
       Set the lowest stats you would accept.
       <!-- Source: server-scripts/UIMercenaries.cs:ButtonSummonMercenary; Player.cs:CmdBuyMercenary — hiring checks active limits below level 40 and the ten-mercenary roster cap. -->
@@ -606,7 +607,11 @@
       </div>
     </div>
   </section>
-  <h2 id="ranges" class="text-xl font-bold mt-10 mb-3">Compare Class Stats</h2>
+  <div class="mt-10 mb-3">
+    <SectionHeading topic="class" id="ranges">
+      Compare Class Stats
+    </SectionHeading>
+  </div>
   <details class="howto">
     <summary>How to Read These Ranges</summary>
     <div class="howto-body">
@@ -1054,12 +1059,6 @@
   .cost-sec {
     margin: 1.5rem 0;
     scroll-margin-top: 11rem;
-  }
-  .cost-sec > h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin: 0 0 0.35rem;
   }
   .cost-sec > .sub {
     color: var(--muted-foreground);

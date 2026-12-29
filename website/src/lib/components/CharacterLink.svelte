@@ -1,6 +1,4 @@
 <script lang="ts">
-  import Skull from "@lucide/svelte/icons/skull";
-  import User from "@lucide/svelte/icons/user";
   import EntityLink from "#lib/components/EntityLink.svelte";
 
   let {
@@ -24,6 +22,6 @@
   entityId={id}
   imageKind="primary"
   imageAvailable={portraits[id]}
-  fallback={domain === "monster" ? Skull : User}
+  fallback={domain === "monster" ? "monster" : "npc"}
   size={32}
 />

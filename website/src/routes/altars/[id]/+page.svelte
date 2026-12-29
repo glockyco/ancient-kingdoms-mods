@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
-  import { Badge } from "#lib/components/ui/badge/index.ts";
   import PageFrame from "#lib/components/page/PageFrame.svelte";
   import PageHeader from "#lib/components/page/PageHeader.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
@@ -18,9 +19,6 @@
     altarVeteranLevelBonus,
     formatAltarRequirement,
   } from "#lib/calculation/altar.ts";
-  import Skull from "@lucide/svelte/icons/skull";
-  import Package from "@lucide/svelte/icons/package";
-  import Timer from "@lucide/svelte/icons/timer";
   import MonsterTypeIcon from "#lib/components/MonsterTypeIcon.svelte";
 
   let { data } = $props();
@@ -79,22 +77,16 @@
   function getWaveTimingInfo(
     wave: AltarWave,
     isLastWave: boolean,
-  ): { label: string; icon: typeof Timer } | null {
+  ): string | null {
     if (wave.seconds_to_complete_wave <= 0) return null;
 
     if (isLastWave) {
-      return {
-        label: `${formatDuration(wave.seconds_to_complete_wave)} to Defeat Boss`,
-        icon: Timer,
-      };
+      return `${formatDuration(wave.seconds_to_complete_wave)} to Defeat Boss`;
     } else if (wave.require_all_monsters_cleared) {
       // Don't show timing - "Must clear all monsters" already indicates the requirement
       return null;
     } else {
-      return {
-        label: `${formatDuration(wave.seconds_to_complete_wave)} Until Next Wave`,
-        icon: Timer,
-      };
+      return `${formatDuration(wave.seconds_to_complete_wave)} Until Next Wave`;
     }
   }
   function compactRewardTier(
@@ -136,26 +128,16 @@
     map={{ type: "altar", id: data.altar.id }}
   >
     {#snippet badges()}
-      <span
-        class="rounded-full px-2.5 py-0.5 text-sm font-medium {isForgotten
-          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
-          : 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'}"
-      >
+      <IconBadge topic="altar">
         {isForgotten ? "Forgotten Altar" : "Avatar Altar"}
-      </span>
+      </IconBadge>
       {#if data.altar.minLevelRequired > 0}
-        <span
-          class="rounded-full bg-blue-100 px-2.5 py-0.5 text-sm font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-        >
+        <IconBadge topic="requirement">
           Level {data.altar.minLevelRequired}+
-        </span>
+        </IconBadge>
       {/if}
       {#if isForgotten && data.altar.usesVeteranScaling}
-        <span
-          class="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-medium text-green-800 dark:bg-green-900 dark:text-green-200"
-        >
-          Level Scaling
-        </span>
+        <IconBadge topic="gain">Level Scaling</IconBadge>
       {/if}
     {/snippet}
   </PageHeader>
@@ -189,7 +171,7 @@
               data.altar.requiredActivationItemId
             ]}
             variant="reference"
-            fallback={Package}
+            fallback="item"
           />
         </div>
       {/if}
@@ -297,7 +279,7 @@
 
   <!-- Rewards Section (Forgotten Altars) -->
   {#if isForgotten && data.rewards.length > 0}
-    <PageSection topic="loot" title="Tiered Rewards" boxed>
+    <PageSection topic="item" title="Tiered Rewards" boxed>
       <!-- Source: server-scripts/DefaultEvent.cs:229-239 — reward quality uses player level plus total veteran points, with thresholds at 40, 50, and 150 -->
       <p class="text-muted-foreground mb-4">
         Your level plus your total veteran points determines the reward: below
@@ -322,7 +304,7 @@
                   tooltipHtml={reward.tooltipHtml}
                   imageAvailable={data.itemIconPaths[reward.itemId]}
                   variant="reference"
-                  fallback={Package}
+                  fallback="item"
                 />
                 {#if reward.dropRate !== null}
                   <span class="text-sm text-muted-foreground">
@@ -349,7 +331,7 @@
 
   <!-- Boss Section -->
   {#if data.bosses.length > 0}
-    <PageSection topic="combat" title="Boss" boxed>
+    <PageSection topic="boss" title="Boss" boxed>
       <div class="space-y-2">
         {#each data.bosses as boss (boss.monsterId)}
           <div
@@ -363,7 +345,7 @@
               imageKind="primary"
               imageAvailable={data.monsterImagePaths[boss.monsterId]}
               variant="reference"
-              fallback={Skull}
+              fallback="monster"
               size={28}
             />
             <span
@@ -397,24 +379,18 @@
               class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
             >
               {#if isLastWave}
-                <Badge
-                  class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                >
-                  <Skull class="mr-1 h-3 w-3" />
-                  Boss Wave
-                </Badge>
+                <IconBadge topic="boss">Boss Wave</IconBadge>
               {/if}
               {#if index > 0 && wave.seconds_before_start > 0}
                 <span class="flex items-center gap-1">
-                  <Timer class="h-4 w-4" />
+                  <TopicIcon topic="time" class="h-4 w-4" />
                   Starts after {formatDuration(wave.seconds_before_start)}
                 </span>
               {/if}
               {#if timingInfo}
-                {@const Icon = timingInfo.icon}
                 <span class="flex items-center gap-1">
-                  <Icon class="h-4 w-4" />
-                  {timingInfo.label}
+                  <TopicIcon topic="time" class="h-4 w-4" />
+                  {timingInfo}
                 </span>
               {:else if wave.require_all_monsters_cleared && !isLastWave}
                 <span>
@@ -447,7 +423,7 @@
                       imageKind="primary"
                       imageAvailable={data.monsterImagePaths[monster.monsterId]}
                       variant="reference"
-                      fallback={Skull}
+                      fallback="monster"
                       size={28}
                     />
                     {#if monster.count > 1}

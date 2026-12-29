@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Component } from "svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import { cn } from "#lib/utils.js";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemHover from "#lib/components/ItemHover.svelte";
@@ -19,7 +19,7 @@
     /** Text is baseline-safe; reference renders an atomic icon-and-label unit. */
     variant?: "text" | "reference";
     imageKind?: string;
-    fallback?: Component<{ class?: string }>;
+    fallback?: Topic;
     /** Item quality; frames the icon in that quality's color. */
     quality?: number | null;
     /** Icon edge in pixels for the reference variant. */

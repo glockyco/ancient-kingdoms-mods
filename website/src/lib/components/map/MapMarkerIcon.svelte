@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import EntityGlyph from "#lib/components/EntityGlyph.svelte";
-  import { markerGlyph } from "#lib/map/icons.ts";
+  import { TOPICS } from "#lib/icons/topics.ts";
   import type { MarkerDef } from "#lib/map/marker-registry.ts";
 
   interface Props {
@@ -13,8 +13,6 @@
   }
 
   let { marker, size = 24 }: Props = $props();
-
-  const glyph = $derived(markerGlyph(marker.iconType));
 </script>
 
 <span
@@ -27,8 +25,8 @@
   title={marker.label}
 >
   <EntityGlyph
-    icon={glyph.icon}
+    icon={TOPICS[marker.topic].icon}
     size={Math.round(size * 0.55)}
-    class="drop-shadow-[0_0_1px_black] {glyph.flipX ? '-scale-x-100' : ''}"
+    class="drop-shadow-[0_0_1px_black]"
   />
 </span>

@@ -46,10 +46,6 @@
     FACTION_VENDOR_REPUTATION,
     reputationTierName,
   } from "#lib/utils/reputation.ts";
-  import Box from "@lucide/svelte/icons/box";
-  import Skull from "@lucide/svelte/icons/skull";
-  import User from "@lucide/svelte/icons/user";
-  import Package from "@lucide/svelte/icons/package";
 
   let { data } = $props();
 
@@ -344,7 +340,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={Skull}
+      fallback="monster"
       size={28}
     />
   {:else if cell.column.id === "level"}
@@ -404,7 +400,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={User}
+      fallback="npc"
       size={28}
     />
   {:else if cell.column.id === "amount"}
@@ -462,7 +458,7 @@
           ? generatedImageAsset(row.original.visual_public_path)
           : null}
         alt=""
-        fallback={Box}
+        fallback="chest"
         size={32}
       />
     </a>
@@ -527,7 +523,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={User}
+      fallback="npc"
       size={28}
     />
   {:else if cell.column.id === "roles"}
@@ -560,7 +556,7 @@
       entityId={row.original.id}
       imageKind="primary"
       imageAvailable={row.original.visual_public_path}
-      fallback={User}
+      fallback="npc"
       size={28}
     />
   {:else if cell.column.id === "requires"}
@@ -592,7 +588,7 @@
       tooltipHtml={row.original.tooltip_html}
       imageAvailable={row.original.visual_public_path}
       variant="reference"
-      fallback={Package}
+      fallback="item"
     />
   {:else if cell.column.id === "vendor"}
     <EntityLink
@@ -603,7 +599,7 @@
       entityId={row.original.vendor_id}
       imageKind="primary"
       imageAvailable={row.original.vendor_visual_public_path}
-      fallback={User}
+      fallback="npc"
       size={28}
     />
   {:else if cell.column.id === "faction_required_to_buy"}
@@ -679,7 +675,7 @@
         imageKind="primary"
         imageAvailable={data.npcImagePaths[row.original.giver_id]}
         variant="reference"
-        fallback={User}
+        fallback="npc"
         size={28}
       />
     {:else}
@@ -1014,7 +1010,7 @@
 
   {#if data.faction.members.length > 0}
     <PageSection
-      topic="people"
+      topic="npc"
       title="Members ({formatNumber(data.faction.members.length)})"
     >
       <DataTable

@@ -1,14 +1,12 @@
 <script lang="ts">
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import type { ObtainabilityNode } from "#lib/types/recipes.ts";
   import { SOURCE_TYPE_CONFIG } from "#lib/constants/source-types.ts";
   import ObtainabilityTree from "./ObtainabilityTree.svelte";
   import ItemLink from "./ItemLink.svelte";
   import SeasonLabel from "./SeasonLabel.svelte";
-  import Package from "@lucide/svelte/icons/package";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import Combine from "@lucide/svelte/icons/combine";
-  import BookOpen from "@lucide/svelte/icons/book-open";
   import { formatNumber } from "#lib/utils/format.ts";
 
   interface Props {
@@ -61,7 +59,7 @@
     {@const totalForType = node.sourceCountsByType[type] || sources.length}
     {@const moreCount = totalForType - sources.length}
     <div class="flex flex-wrap items-center gap-1.5 py-1 pl-4">
-      <config.icon class="h-4 w-4 shrink-0 {config.color}" />
+      <TopicIcon topic={config.topic} class="h-4 w-4" />
       <span class="text-muted-foreground">{config.label}:</span>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         {#each sources as source, i (`${source.id}_${i}`)}<span>
@@ -120,7 +118,7 @@
         tooltipHtml={node.tooltip_html}
         imageAvailable={node.visual_public_path}
         quality={node.quality}
-        fallback={Package}
+        fallback="item"
         variant="reference"
       />
     {/if}
@@ -147,7 +145,7 @@
         {/each}
         {#if node.recipe?.learningRequirement}
           <div class="ml-6 py-1.5 flex items-center gap-1.5">
-            <BookOpen class="h-4 w-4 shrink-0 text-orange-500" />
+            <TopicIcon topic="lore" class="h-4 w-4" />
             <span class="text-muted-foreground text-sm">Requires Recipe:</span>
           </div>
           <ObtainabilityTree node={node.recipe.learningRequirement} />
@@ -172,7 +170,7 @@
                   <ChevronRight class="h-4 w-4 text-muted-foreground" />
                 {/if}
               </button>
-              <config.icon class="h-4 w-4 shrink-0 {config.color}" />
+              <TopicIcon topic={config.topic} class="h-4 w-4" />
               <span class="text-muted-foreground">{config.label}:</span>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {#each sources as source, i (`${source.id}_${i}`)}<span>
@@ -214,7 +212,7 @@
         {/each}
       {:else if hasMergeChildren}
         <div class="ml-6 py-1.5 flex items-center gap-1.5">
-          <Combine class="h-4 w-4 shrink-0 text-purple-500" />
+          <TopicIcon topic="merge" class="h-4 w-4" />
           <span class="text-muted-foreground text-sm">
             {node.merge?.kind === "augment_upgrade"
               ? "Augment Upgrade Inputs:"

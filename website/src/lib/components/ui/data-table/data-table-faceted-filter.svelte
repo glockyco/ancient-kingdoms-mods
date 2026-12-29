@@ -12,7 +12,8 @@
   import { cn } from "#lib/utils.js";
   import { Separator } from "#lib/components/ui/separator/index.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
-  import type { Component } from "svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
+  import type { Topic } from "#lib/icons/topics.ts";
   import { formatNumber } from "#lib/utils/format.ts";
 
   let {
@@ -26,7 +27,7 @@
     options: {
       label: string;
       value: string;
-      icon?: Component;
+      icon?: Topic;
     }[];
     counts?: Map<string, number>;
   } = $props();
@@ -117,8 +118,11 @@
                   <CheckIcon class="size-4" />
                 </div>
                 {#if option.icon}
-                  {@const Icon = option.icon}
-                  <Icon class="text-muted-foreground" />
+                  <TopicIcon
+                    plain
+                    topic={option.icon}
+                    class="text-muted-foreground"
+                  />
                 {/if}
 
                 <span>{option.label}</span>

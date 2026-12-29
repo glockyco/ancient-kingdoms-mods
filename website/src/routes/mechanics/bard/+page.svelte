@@ -35,7 +35,9 @@
 
   <Card.Root id="songs" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>Bard Songs and Moving Auras</Card.Title>
+      <Card.Title level={2} topic="music">
+        Bard Songs and Moving Auras
+      </Card.Title>
       <!-- Source: server-scripts/PlayerSkills.cs:CompleteBardSongCast; PlayerSkills.cs:2029-2081 — a selected song recasts and renews its active duration. -->
       <Card.Description>
         Your selected song recasts automatically, renewing its duration.
@@ -161,8 +163,8 @@
       </p>
       <!-- Source: server-scripts/BardSongSkill.cs:GetCombatPercentBonus and BuffSkill.cs:ScaleWithCharisma — Anthem of Focus and March of Celerity use the exported song and Spell Haste multipliers. -->
       <p>
-        Some effects use only part of that bonus. At 1,000 Charisma, a full
-        bonus doubles the listed effect.
+        Some effects use only part of that bonus. At 1&#8239;000 Charisma, a
+        full bonus doubles the listed effect.
         <EntityLink href="/skills/anthem_of_focus" name="Anthem of Focus" />
         grants 50% more Accuracy than listed.
         <EntityLink href="/skills/march_of_celerity" name="March of Celerity" />
@@ -179,7 +181,7 @@
 
   <Card.Root id="cadence" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>
+      <Card.Title level={2} topic="music">
         <a href="/skills/final_cadence" class="reference-link">
           Final Cadence
         </a>
@@ -242,7 +244,7 @@
 
   <Card.Root id="charm" class="bg-muted/30">
     <Card.Header>
-      <Card.Title level={2}>
+      <Card.Title level={2} topic="control">
         Bard Charm: <a
           href="/skills/verse_of_beguilement"
           class="reference-link"

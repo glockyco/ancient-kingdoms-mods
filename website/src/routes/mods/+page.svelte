@@ -1,8 +1,9 @@
 <script lang="ts">
+  import SectionHeading from "#lib/components/page/SectionHeading.svelte";
+  import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import Download from "@lucide/svelte/icons/download";
-  import BookOpen from "@lucide/svelte/icons/book-open";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import Cta from "#lib/mods/Cta.svelte";
 
@@ -139,7 +140,7 @@
           variant="secondary"
           class="w-full sm:w-auto lg:w-full"
         >
-          <BookOpen class="size-5" aria-hidden="true" />How to Install
+          <TopicIcon topic="lore" class="size-5" />How to Install
         </Cta>
       </div>
     </div>
@@ -154,7 +155,7 @@
   </header>
 
   <section class="mt-20 space-y-6">
-    <h2 class="text-2xl font-semibold">Features</h2>
+    <SectionHeading topic="notable">Features</SectionHeading>
     <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {#each features as feature (feature.title)}
         <li class="space-y-3">
@@ -181,7 +182,7 @@
     class="mt-20 flex flex-col gap-6 rounded-xl border bg-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between"
   >
     <div class="space-y-1">
-      <h2 class="text-2xl font-semibold">Install</h2>
+      <SectionHeading topic="mod">Install</SectionHeading>
       <p class="text-pretty text-muted-foreground">
         The steps cover Windows, Mac with CrossOver, and Steam Deck or Linux.
       </p>
