@@ -291,9 +291,9 @@
                   {#each recipe.stations as station (station.id)}<li
                       class="flex items-center justify-between gap-2"
                     >
-                      {station.zone_name ??
-                        station.name}{#if station.sub_zone_name}
-                        · {station.sub_zone_name}{/if}<MapLink
+                      {station.zone_name ?? station.name}{station.sub_zone_name
+                        ? ` · ${station.sub_zone_name}`
+                        : ""}<MapLink
                         entityType={cooking
                           ? "crafting_station"
                           : "alchemy_table"}
