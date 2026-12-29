@@ -46,16 +46,16 @@ describe("recipe definitions", () => {
     }
   });
 
-  test("names the part of the zone a station stands in", async () => {
+  test("names the part of the zone a station stands in, unless it is called like the zone", async () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {
       const expected = db
         .prepare(
-          "SELECT t.id, z.name FROM alchemy_tables t JOIN zone_triggers z ON z.id = t.sub_zone_id",
+          "SELECT t.id, NULLIF(part.name, REPLACE(z.name, 'The ', '')) FROM alchemy_tables t JOIN zone_triggers part ON part.id = t.sub_zone_id JOIN zones z ON z.id = t.zone_id",
         )
         .raw()
-        .all() as [string, string][];
-      expect(expected.length).toBeGreaterThan(0);
+        .all() as [string, string | null][];
+      expect(new Set(expected.map(([, name]) => name === null)).size).toBe(2);
       const [recipe] = await getRecipeDefinitions(db, [
         "cold_resistance_potion",
       ]);

@@ -1,4 +1,4 @@
-import { formatNumber } from "#lib/utils/format.ts";
+import { distinctSubzoneName, formatNumber } from "#lib/utils/format.ts";
 import type Database from "better-sqlite3";
 import type { MethodView } from "../acquisition/types";
 import {
@@ -181,12 +181,17 @@ export async function getRecipeDefinitions(
             const subZone = p.location?.subZoneId
               ? model.entities.get("zone_triggers")?.get(p.location.subZoneId)
               : undefined;
+            const zoneName = zone ? String(zone.name) : null;
             return {
               id: p.ref.id,
               name: p.name,
               zone_id: p.location?.zoneId ?? null,
-              zone_name: zone ? String(zone.name) : null,
-              sub_zone_name: subZone ? String(subZone.name) : null,
+              zone_name: zoneName,
+              sub_zone_name:
+                distinctSubzoneName(
+                  zoneName,
+                  subZone && String(subZone.name),
+                ) ?? null,
             };
           }),
       };

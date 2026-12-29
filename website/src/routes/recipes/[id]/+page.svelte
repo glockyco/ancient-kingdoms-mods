@@ -263,8 +263,9 @@
             class="flex items-center justify-between gap-3 border-t py-2 text-sm"
           >
             <span>
-              {station.zone_name ?? station.name}{#if station.sub_zone_name}
-                · {station.sub_zone_name}{/if}
+              {station.zone_name ?? station.name}{station.sub_zone_name
+                ? ` · ${station.sub_zone_name}`
+                : ""}
             </span>
             <MapLink
               compact
