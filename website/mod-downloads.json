@@ -14,6 +14,14 @@
       "description": "Quality-of-life features for Ancient Kingdoms: boss timers, buff reminders, monster info, gathering helpers and more.",
       "releases": [
         {
+          "version": "1.8.2",
+          "date": "2026-12-29",
+          "changes": [
+            "Alerts you to a day or night monster you watch even when you arrive after it appeared.",
+            "Fixes Fights missing damage or healing after Turn on again."
+          ]
+        },
+        {
           "version": "1.8.1",
           "date": "2026-12-28",
           "changes": [
