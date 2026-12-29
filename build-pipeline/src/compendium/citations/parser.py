@@ -57,13 +57,18 @@ def _before_prose(text: str) -> str:
 
 
 def _claim_prose(blob: str) -> str:
-    """Return what a citation block says after its first prose dash."""
+    """Return what a citation block says after its first prose dash or its citations."""
     match = _DASH_RE.search(blob)
     if match is None:
-        return ""
-    tail = blob[match.end() :].split("-->", 1)[0]
-    lines = [_COMMENT_RE.sub("", line).strip() for line in tail.splitlines()]
-    return " ".join(line for line in lines if line)
+        cited = list(_FILE_RE.finditer(_blank_parentheses(blob)))
+        tail = blob[cited[-1].end() :] if cited else ""
+    else:
+        tail = blob[match.end() :]
+    lines = [
+        _COMMENT_RE.sub("", line).strip()
+        for line in tail.split("-->", 1)[0].splitlines()
+    ]
+    return " ".join(line for line in lines if line).lstrip(" .,;:")
 
 
 def _parse_blob(blob: str) -> list[tuple[str, str | None, int]]:
