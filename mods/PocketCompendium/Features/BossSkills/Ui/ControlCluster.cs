@@ -1,5 +1,5 @@
 using Il2Cpp;
-using PocketCompendium.Core.Text;
+using PocketCompendium.Core.Features;
 using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.BossSkills.Model;
 using UnityEngine;
@@ -22,7 +22,7 @@ public sealed class ControlCluster
     private readonly HoverText _compactTooltip;
     private readonly HoverText _lockTooltip;
 
-    public ControlCluster(Transform parent)
+    public ControlCluster(Transform parent, Feature feature)
     {
         float size = Tuning.ControlIconSize;
         float gap = Tuning.ControlGap;
@@ -39,7 +39,7 @@ public sealed class ControlCluster
         _compactExpand = ControlIcon("compactExpand", CompactRect, Icons.ChevronsUpDown, Theme.Muted);
 
         SettingsRect = Slot("settings", parent, 2, size, gap, right);
-        AddTooltip(SettingsRect.gameObject, "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Boss skills page.");
+        AddTooltip(SettingsRect.gameObject, PanelChrome.SettingsTooltip(feature));
         ControlIcon("settingsIcon", SettingsRect, Icons.Sliders, Theme.Muted);
     }
 
@@ -50,15 +50,11 @@ public sealed class ControlCluster
         LockRect.SetAsLastSibling();
     }
 
-    public void SetLocked(bool locked, bool lockedByLayout)
+    public void SetLocked(bool locked, string tooltip)
     {
         _lockOpen.SetActive(!locked);
         _lockClosed.SetActive(locked);
-        _lockTooltip.Text = lockedByLayout
-            ? "<b>Panels locked</b>\nEvery panel is locked. Click to turn off Lock all panels in General."
-            : locked
-                ? "<b>Unlock panel</b>\nAllow dragging from the header and resizing from the corner."
-                : "<b>Lock panel</b>\nPrevent dragging and resizing.";
+        _lockTooltip.Text = tooltip;
     }
 
     public void SetCompact(bool compact)

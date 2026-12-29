@@ -26,8 +26,6 @@ internal enum FightView
 /// </summary>
 internal sealed class FightsPanel
 {
-    private const float ControlSize = 22f;
-    private const float ControlIconSize = 15f;
     private const float StepIconSize = 9f;
     private const float EnemiesWidth = 164f;
     private const float ColumnsHeight = 22f;
@@ -63,15 +61,11 @@ internal sealed class FightsPanel
     private Label _name;
     private Label _length;
     private HoverText _nameTooltip;
-    private IconButton _clearButton;
-    private IconButton _settingsButton;
-    private IconButton _lockButton;
-    private IconButton _closeButton;
-    private HoverText _lockTooltip;
+    private HeaderButton _clearButton;
+    private HeaderButton _closeButton;
     private FightTabs _tabs;
     private SegmentedView _enemies;
-    private IconButton _sizeButton;
-    private HoverText _sizeTooltip;
+    private HeaderButton _sizeButton;
     private SmallList _small;
     private RectTransform _columns;
     private Label[] _columnNames;
@@ -118,14 +112,11 @@ internal sealed class FightsPanel
         _header = _chrome.Header;
         _chrome.Title.Value = "Fights";
 
-        _closeButton = ControlButton(Icons.X, 0, out var closeTooltip);
-        closeTooltip.Text = "<b>Close</b>";
-        _lockButton = ControlButton(Icons.LockOpen, 1, out _lockTooltip);
-        _settingsButton = ControlButton(Icons.Sliders, 2, out var settingsTooltip);
-        settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Fights page.";
-        _sizeButton = ControlButton(Icons.ChevronsDownUp, 3, out _sizeTooltip);
-        _clearButton = ControlButton(Icons.RefreshCw, 4, out var clearTooltip);
-        clearTooltip.Text = "<b>Start over</b>\nForgets every fight so far.";
+        _closeButton = _chrome.AddButton(Icons.X, "<b>Close</b>");
+        _chrome.AddLock();
+        _chrome.AddSettings(_feature);
+        _sizeButton = _chrome.AddButton(Icons.ChevronsDownUp);
+        _clearButton = _chrome.AddButton(Icons.RefreshCw, "<b>Start over</b>\nForgets every fight so far.");
 
         _back = StepButton(90f, out var backTooltip);
         backTooltip.Text = "<b>Earlier fight</b>";
@@ -356,22 +347,16 @@ internal sealed class FightsPanel
 
         // Most of the time the pointer is elsewhere, and asking every row about it adds up. One more
         // round after it left puts the hover looks back.
-        bool over = Pointer.Over(Host.Rect) || Pointer.Over(_header);
+        bool over = _chrome.PointerOver;
         if (!over && !_pointerOver && !Host.Moving && Time.unscaledTime < _nextIdle) return;
         _pointerOver = over;
         _nextIdle = Time.unscaledTime + IdleSeconds;
         Host.UpdateGrip();
         PlaceHeader();
+        _chrome.UpdateButtons();
         UpdateLooks();
 
         if (_closeButton.Update()) _settings.Show(false);
-        if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
-        if (_lockButton.Update())
-        {
-            // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-            if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-            else Host.Locked = !Host.Locked;
-        }
         if (_sizeButton.Update())
         {
             _settings.SetLarge(!Large);
@@ -397,7 +382,7 @@ internal sealed class FightsPanel
                 changed = true;
             }
         }
-        if (_clearButton.Rect.gameObject.activeSelf && _clearButton.Update())
+        if (_clearButton.Update())
         {
             _recorder.Clear();
             _openDeaths.Clear();
@@ -477,10 +462,8 @@ internal sealed class FightsPanel
     // itself, or below at the top of the screen.
     private void PlaceHeader()
     {
-        bool shown = HeaderInside || _pointerOver || Host.Moving;
-        if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
-        if (HeaderInside) _header.anchoredPosition = Vector2.zero;
-        else Host.PlaceOutside(_header);
+        if (HeaderInside) _chrome.ShowHeaderInside();
+        else _chrome.ShowHeaderOnHover(_pointerOver);
     }
 
     private void FillHeader(Fight fight, Ledger ledger, double now, float width)
@@ -488,12 +471,12 @@ internal sealed class FightsPanel
         // The small list has room for the arrows, the size and closing. It shows the length itself.
         bool large = Large;
         bool clear = large && Choice.All;
-        _clearButton.Rect.gameObject.SetActive(clear);
-        _lockButton.Rect.gameObject.SetActive(HeaderInside);
-        PlaceControl(_lockButton, large ? 1 : 2);
-        _settingsButton.Rect.gameObject.SetActive(large);
+        _clearButton.Shown = clear;
+        _chrome.Lock.Shown = HeaderInside;
+        PanelChrome.PlaceButton(_chrome.Lock, large ? 1 : 2);
+        _chrome.Settings.Shown = large;
         _length.SetActive(large);
-        PlaceControl(_sizeButton, large ? 3 : 1);
+        PanelChrome.PlaceButton(_sizeButton, large ? 3 : 1);
         if (!large && _tabCount > 0)
         {
             FillTabHeader(width);
@@ -511,17 +494,17 @@ internal sealed class FightsPanel
         float afterTabs = _chrome.LayoutHeader(width, 60f, width);
         _chrome.Title.SetActive(_tabCount == 0 && (large || ledger == null));
         float left = _tabCount > 0 ? afterTabs : large ? 10f + Mathf.Ceil(_chrome.Title.PreferredWidth) + 10f : 2f;
-        float right = width - 8f - (large ? clear ? 5f : 4f : 2f) * (ControlSize + 4f) - (large ? 4f : 0f);
+        float right = width - PanelChrome.ButtonsWidth(large ? clear ? 5 : 4 : 2) - (large ? 4f : 0f);
         float lengthWidth = large ? Mathf.Ceil(_length.PreferredWidth) + 2f : 0f;
-        float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;
+        float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - PanelChrome.ButtonSize) / 2f;
         left = Mathf.Max(left, right - StepsWidth);
-        float room = right - left - 2f * ControlSize - 8f - (large ? lengthWidth + 8f : 0f);
+        float room = right - left - 2f * PanelChrome.ButtonSize - 8f - (large ? lengthWidth + 8f : 0f);
         float nameWidth = Mathf.Min(room, Mathf.Ceil(_name.PreferredWidth) + 2f);
         // The arrows stay where they are while the name between them changes.
         float gap = (room - nameWidth) / 2f;
         PlaceStep(_back, left, middle);
-        PlaceStep(_on, right - ControlSize, middle);
-        float x = left + ControlSize + 4f + gap;
+        PlaceStep(_on, right - PanelChrome.ButtonSize, middle);
+        float x = left + PanelChrome.ButtonSize + 4f + gap;
         HudFactory.TopLeft(_name.Rect, x, PanelChrome.AccentHeight, nameWidth, PanelChrome.BarHeight);
         HudFactory.TopLeft(_length.Rect, x + nameWidth + 8f, PanelChrome.AccentHeight, lengthWidth, PanelChrome.BarHeight);
     }
@@ -531,11 +514,11 @@ internal sealed class FightsPanel
     {
         _name.SetActive(false);
         _length.SetActive(false);
-        float controls = 8f + 5f * (ControlSize + 4f);
+        float controls = PanelChrome.ButtonsWidth(5);
         _chrome.LayoutHeader(width, 0f, controls);
-        float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - ControlSize) / 2f;
+        float middle = PanelChrome.AccentHeight + (PanelChrome.BarHeight - PanelChrome.ButtonSize) / 2f;
         PlaceStep(_back, width - controls + 4f, middle);
-        PlaceStep(_on, width - controls + ControlSize + 8f, middle);
+        PlaceStep(_on, width - controls + PanelChrome.ButtonSize + 8f, middle);
     }
 
     // A fight without an enemy is a death by a trap or by poison that went on for long.
@@ -547,39 +530,15 @@ internal sealed class FightsPanel
 
     private void UpdateLooks()
     {
-        bool locked = Host.EffectivelyLocked;
-        _lockButton.Icon = locked ? Icons.Lock : Icons.LockOpen;
-        _lockButton.Active = locked;
-        _lockTooltip.Text = PanelHost.LockAll()
-            ? "<b>Panels locked</b>\nEvery panel is locked. Click to turn off Lock all panels in General."
-            : locked
-                ? "<b>Unlock panel</b>\nAllow dragging from the header and resizing from the corner."
-                : "<b>Lock panel</b>\nPrevent dragging and resizing.";
         _back.Rect.gameObject.SetActive(Choice.CanGoBack);
         _on.Rect.gameObject.SetActive(Choice.CanGoOn);
         _sizeButton.Icon = Large ? Icons.ChevronsDownUp : Icons.ChevronsUpDown;
-        _sizeTooltip.Text = Large ? "<b>Make small</b>\nNames, amounts per second and shares." : "<b>Make large</b>\nSkills, damage taken and deaths.";
-    }
-
-    private IconButton ControlButton(Sprite icon, int slot, out HoverText tooltip)
-    {
-        var button = new IconButton(_header, icon, ControlSize, ControlIconSize);
-        PlaceControl(button, slot);
-        tooltip = new HoverText(button.Rect);
-        return button;
-    }
-
-    private static void PlaceControl(IconButton button, int slot)
-    {
-        var rect = button.Rect;
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition = new Vector2(-8f - slot * (ControlSize + 4f), -PanelChrome.AccentHeight / 2f);
+        _sizeButton.Tooltip = Large ? "<b>Make small</b>\nNames, amounts per second and shares." : "<b>Make large</b>\nSkills, damage taken and deaths.";
     }
 
     private IconButton StepButton(float turn, out HoverText tooltip)
     {
-        var button = new IconButton(_header, Shapes.Triangle, ControlSize, StepIconSize);
+        var button = new IconButton(_header, Shapes.Triangle, PanelChrome.ButtonSize, StepIconSize);
         button.Rect.localRotation = Quaternion.Euler(0f, 0f, turn);
         tooltip = new HoverText(button.Rect);
         return button;
@@ -591,7 +550,7 @@ internal sealed class FightsPanel
         var rect = button.Rect;
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(x + ControlSize / 2f, -y - ControlSize / 2f);
+        rect.anchoredPosition = new Vector2(x + PanelChrome.ButtonSize / 2f, -y - PanelChrome.ButtonSize / 2f);
     }
 
     private static T Next<T>(List<T> pool, ref int used, Func<T> create) where T : FightRow

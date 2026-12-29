@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using PocketCompendium.Core.Features;
-using PocketCompendium.Core.Text;
 using PocketCompendium.Core.Ui;
 using PocketCompendium.Features.Professions.Model;
 using UnityEngine;
@@ -15,8 +14,6 @@ namespace PocketCompendium.Features.Professions.Ui;
 internal sealed class ProfessionsPanel
 {
     private const float HeaderHeight = PanelChrome.HeaderHeight;
-    private const float ControlSize = 22f;
-    private const float ControlIconSize = 15f;
     private const float Pad = 6f;
     private const float Gap = 6f;
     private const float ColumnGap = 8f;
@@ -36,13 +33,8 @@ internal sealed class ProfessionsPanel
     private PanelChrome _chrome;
     private RectTransform _header;
     private RectTransform _body;
-    private IconButton _lockButton;
-    private IconButton _styleButton;
-    private IconButton _settingsButton;
-    private IconButton _pinButton;
-    private HoverText _lockTooltip;
-    private HoverText _styleTooltip;
-    private HoverText _pinTooltip;
+    private HeaderButton _styleButton;
+    private HeaderButton _pinButton;
     private bool _compact;
     private int _tabs;
 
@@ -64,11 +56,10 @@ internal sealed class ProfessionsPanel
         _header = _chrome.Header;
         _chrome.Title.Value = "Professions";
         _body = HudFactory.Rect("body", root).GetComponent<RectTransform>();
-        _lockButton = ControlButton(Icons.LockOpen, 0, out _lockTooltip);
-        _styleButton = ControlButton(Icons.LayoutGrid, 1, out _styleTooltip);
-        _settingsButton = ControlButton(Icons.Sliders, 2, out var settingsTooltip);
-        _pinButton = ControlButton(Icons.Pin, 3, out _pinTooltip);
-        settingsTooltip.Text = "<b>Settings</b>\n" + ModText.Name + "'s settings, on the Professions page.";
+        _chrome.AddLock();
+        _styleButton = _chrome.AddButton(Icons.LayoutGrid);
+        _chrome.AddSettings(_feature);
+        _pinButton = _chrome.AddButton(Icons.Pin);
         // The header comes after the body, so it draws above the rows it overlaps in the compact style.
         _header.SetAsLastSibling();
         _dragHandles.Clear();
@@ -148,13 +139,12 @@ internal sealed class ProfessionsPanel
         // A compact panel fits its tiles exactly, and its header keeps room for its buttons, so
         // over a few tiles the header is wider than the panel.
         float headerWidth = Mathf.Max(width, HeaderLeast);
-        float controls = 8f + 4f * (ControlSize + 4f);
+        float controls = PanelChrome.ButtonsWidth(4);
         _chrome.LayoutHeader(headerWidth, headerWidth - controls - 8f, controls);
         Host.HeaderWidth = headerWidth;
-        if (!outside) _header.anchoredPosition = Vector2.zero;
         HudFactory.TopLeft(_body, 0f, top, width, height);
         Host.SetFittedSize(width, top + height);
-        if (!outside) SetHeaderShown(true);
+        if (!outside) _chrome.ShowHeaderInside();
         UpdateLooks();
     }
 
@@ -166,17 +156,13 @@ internal sealed class ProfessionsPanel
         Host.UpdateGrip();
 
         changed = Host.TabCount != _tabs;
-        bool overPanel = Pointer.Over(Host.Rect) || Pointer.Over(_header);
-        if (HeaderOutside)
-        {
-            SetHeaderShown(overPanel || Host.Moving);
-            Host.PlaceOutside(_header);
-        }
+        bool overPanel = _chrome.PointerOver;
+        if (HeaderOutside) _chrome.ShowHeaderOnHover(overPanel);
+        _chrome.UpdateButtons();
         UpdateLooks();
 
-        if (_header.gameObject.activeSelf)
+        if (_chrome.HeaderShown)
         {
-            if (_settingsButton.Update()) SettingsWindow.Current?.Open(_feature);
             if (_styleButton.Update())
             {
                 _settings.Style.Value = _compact ? ProfessionStyle.List : ProfessionStyle.Compact;
@@ -186,12 +172,6 @@ internal sealed class ProfessionsPanel
             {
                 _settings.WatchedOnly.Value = !_settings.WatchedOnly.Value;
                 changed = true;
-            }
-            if (_lockButton.Update())
-            {
-                // Under Lock all the panel's own lock cannot unlock it, so the click leads to the switch that can.
-                if (PanelHost.LockAll()) SettingsWindow.Current?.OpenLayout();
-                else Host.Locked = !Host.Locked;
             }
         }
 
@@ -211,45 +191,20 @@ internal sealed class ProfessionsPanel
         Host.Update(_dragHandles);
     }
 
-    private IconButton ControlButton(Sprite icon, int slot, out HoverText tooltip)
-    {
-        var button = new IconButton(_header, icon, ControlSize, ControlIconSize);
-        var rect = button.Rect;
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition = new Vector2(-8f - slot * (ControlSize + 4f), -PanelChrome.AccentHeight / 2f);
-        tooltip = new HoverText(rect);
-        return button;
-    }
-
     private void UpdateLooks()
     {
-        bool locked = Host.EffectivelyLocked;
-        _lockButton.Icon = locked ? Icons.Lock : Icons.LockOpen;
-        _lockButton.Active = locked;
-        _lockTooltip.Text = PanelHost.LockAll()
-            ? "<b>Panels locked</b>\nEvery panel is locked. Click to turn off Lock all panels in General."
-            : locked
-                ? "<b>Unlock panel</b>\nAllow dragging from the header and resizing from the corner."
-                : "<b>Lock panel</b>\nPrevent dragging and resizing.";
-
         _styleButton.Icon = _compact ? Icons.LayoutList : Icons.LayoutGrid;
-        _styleTooltip.Text = _compact ? "<b>List</b>\nRows with names and levels." : "<b>Compact</b>\nIcons with levels.";
+        _styleButton.Tooltip = _compact ? "<b>List</b>\nRows with names and levels." : "<b>Compact</b>\nIcons with levels.";
 
         bool pinned = _settings.WatchedOnly.Value;
         _pinButton.Active = pinned;
-        _pinTooltip.Text = pinned
+        _pinButton.Tooltip = pinned
             ? "<b>Show all professions</b>\nAlso show the ones you don't watch."
             : "<b>Show watched only</b>\nClick a profession to watch it.";
     }
 
     // As a tab, the panel keeps its header in the compact style too, because the header holds the tabs.
     private bool HeaderOutside => _compact && _tabs == 0;
-
-    private void SetHeaderShown(bool shown)
-    {
-        if (_header.gameObject.activeSelf != shown) _header.gameObject.SetActive(shown);
-    }
 
     private static void Hide(List<ProfessionRowView> views, int used)
     {
