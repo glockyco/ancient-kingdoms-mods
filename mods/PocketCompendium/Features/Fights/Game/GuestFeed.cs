@@ -33,11 +33,14 @@ internal sealed class GuestFeed
         _fail = fail;
     }
 
+    /// <summary>Whether both hooks are in place, so that nothing is missing from a fight.</summary>
+    public bool Complete { get; private set; }
+
     public void Start()
     {
         _current = this;
-        Patching.Apply(typeof(HitPatch));
-        Patching.Apply(typeof(HealPatch));
+        Complete = Patching.TryApply(typeof(HitPatch), "hits in Fights in someone else's world");
+        Complete &= Patching.TryApply(typeof(HealPatch), "heals in Fights in someone else's world");
     }
 
     public void Stop()

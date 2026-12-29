@@ -147,4 +147,13 @@ public sealed class FightViewTests
     [InlineData(245, "4:05")]
     [InlineData(3725, "1:02:05")]
     public void Lengths_read_as_minutes_and_seconds(double seconds, string text) => Assert.Equal(text, FightText.Clock(seconds));
+
+    [Fact]
+    public void The_footer_names_what_the_numbers_leave_out()
+    {
+        Assert.Null(FightText.Footer(guest: false, complete: true));
+        Assert.Contains("Skill names", FightText.Footer(guest: true, complete: true));
+        Assert.Contains("missing", FightText.Footer(guest: false, complete: false));
+        Assert.Equal(2, FightText.Footer(guest: true, complete: false).Split('\n').Length);
+    }
 }

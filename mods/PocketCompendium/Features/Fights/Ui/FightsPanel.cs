@@ -32,6 +32,8 @@ internal sealed class FightsPanel
     private const float EnemiesWidth = 164f;
     private const float ColumnsHeight = 22f;
     private const float EmptyHeight = 64f;
+    private const float FooterPad = 12f;
+    private const float FooterLine = 14f;
     private const float ScrollStep = 54f;
 
     // Room for the arrows and the longest usual name with its time between them.
@@ -44,6 +46,7 @@ internal sealed class FightsPanel
     private readonly Feature _feature;
     private readonly FightRecorder _recorder;
     private readonly FightLook _look;
+    private readonly Func<bool> _complete;
     private readonly List<PersonRow> _people = new();
     private readonly List<SkillRow> _skills = new();
     private readonly List<DeathRow> _deaths = new();
@@ -86,12 +89,14 @@ internal sealed class FightsPanel
     private bool _pointerOver;
     private float _nextIdle;
 
-    public FightsPanel(FightsSettings settings, Feature feature, FightRecorder recorder, FightLook look)
+    /// <param name="complete">Whether everything the recorder is fed from still works in this world.</param>
+    public FightsPanel(FightsSettings settings, Feature feature, FightRecorder recorder, FightLook look, Func<bool> complete)
     {
         _settings = settings;
         _feature = feature;
         _recorder = recorder;
         _look = look;
+        _complete = complete;
         Choice = new FightChoice(recorder);
     }
 
@@ -149,7 +154,6 @@ internal sealed class FightsPanel
         _empty.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
         _footer = HudFactory.Label("footer", root, 11.5f, Theme.Muted, Align.Left);
         _footer.Text.textWrappingMode = Il2CppTMPro.TextWrappingModes.Normal;
-        _footer.Value = "Skill names only show in your own world.";
         _small = new SmallList(root);
 
         // The small list's header lies outside the window, over whatever is there.
@@ -327,9 +331,11 @@ internal sealed class FightsPanel
             y = EmptyHeight;
         }
 
-        bool footer = ledger != null && !GameAccess.HostsServer;
+        string note = ledger != null ? FightText.Footer(!GameAccess.HostsServer, _complete()) : null;
+        bool footer = note != null;
         _footer.SetActive(footer);
-        float bottom = footer ? 26f : 0f;
+        if (footer) _footer.Value = note;
+        float bottom = footer ? FooterPad + FooterLine * note.Split('\n').Length : 0f;
 
         _contentHeight = y;
         _viewportHeight = Mathf.Min(y, Mathf.Max(EmptyHeight, Host.MaxHeight - top - bottom));

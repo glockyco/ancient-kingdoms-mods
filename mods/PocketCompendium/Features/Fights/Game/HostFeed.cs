@@ -62,15 +62,31 @@ internal sealed class HostFeed
         _fail = fail;
     }
 
+    // Without these three no hit can be told from another, so the feature stops.
+    private static readonly Type[] Required = { typeof(DealDamagePatch), typeof(MeterDamagePatch), typeof(HitMessagePatch) };
+
+    private static readonly (Type Patch, string WhatIsLost)[] Optional =
+    {
+        (typeof(MeterHealingPatch), "healer names in Fights"),
+        (typeof(OverTimePatch), "damage and healing over time in Fights"),
+        (typeof(ReceivedHealingPatch), "healing beyond full health in Fights"),
+        (typeof(PopupPatch), "healing from potions in Fights"),
+        (typeof(BloodPactPatch), "the health Blood Pact costs in Fights"),
+        (typeof(DeathBloomPatch), "the health Death Bloom costs in Fights"),
+        (typeof(TargetHealPatch), "the names of single target heals in Fights"),
+        (typeof(AreaHealPatch), "the names of area heals in Fights"),
+        (typeof(CadencePatch), "Final Cadence's name in Fights"),
+    };
+
+    /// <summary>Whether every hook is in place, so that nothing is missing from a fight.</summary>
+    public bool Complete { get; private set; }
+
     public void Start()
     {
         _current = this;
-        foreach (var patch in new[]
-                 {
-                     typeof(DealDamagePatch), typeof(MeterDamagePatch), typeof(MeterHealingPatch), typeof(HitMessagePatch),
-                     typeof(OverTimePatch), typeof(ReceivedHealingPatch), typeof(PopupPatch), typeof(BloodPactPatch), typeof(DeathBloomPatch), typeof(TargetHealPatch), typeof(AreaHealPatch), typeof(CadencePatch),
-                 })
-            Patching.Apply(patch);
+        foreach (var patch in Required) Patching.Apply(patch);
+        Complete = true;
+        foreach (var (patch, whatIsLost) in Optional) Complete &= Patching.TryApply(patch, whatIsLost);
     }
 
     public void Stop()

@@ -23,6 +23,17 @@ public static class FightText
             : $"{whole / 60}:{whole % 60:00}";
     }
 
+    /// <summary>What the numbers above leave out, one line each, or null when nothing is missing.</summary>
+    /// <param name="guest">Whether someone else hosts the world.</param>
+    /// <param name="complete">Whether everything the window reads from the game still works.</param>
+    public static string Footer(bool guest, bool complete)
+    {
+        const string names = "Skill names only show in your own world.";
+        const string missing = "Some damage or healing may be missing since the last game update.";
+        if (complete) return guest ? names : null;
+        return guest ? names + "\n" + missing : missing;
+    }
+
     public static string Seconds(double seconds) => seconds.ToString("0.0", CultureInfo.InvariantCulture) + " s";
 
     /// <summary>How long ago a fight started, such as "5 minutes ago".</summary>
