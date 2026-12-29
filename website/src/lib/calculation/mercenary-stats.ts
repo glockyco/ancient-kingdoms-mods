@@ -1,5 +1,10 @@
 import { statName } from "#lib/stats.ts";
 import type { Calculation } from "#lib/types/calculation.ts";
+import {
+  ATTRIBUTE_RATES,
+  attributeShare,
+  perPoint,
+} from "#lib/calculation/attribute-rules.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { CLASSES, RACES, veteranMultiplier } from "#lib/utils/merc-stats.ts";
 import type { ClassResult, Curves } from "#lib/utils/merc-stats.ts";
@@ -20,7 +25,10 @@ export function mercenaryStats(
   const scaledHealth = iround(multiplyF32(result.hpCurve, healthMultiplier));
   const manaMultiplier = veteranMultiplier(bands.mana[0], veteran);
   const scaledMana = iround(multiplyF32(result.manaCurve, manaMultiplier));
-  const spellBonus = iround(multiplyF32(result.attrs.INT, 1.5));
+  const spellBonus = attributeShare(
+    result.attrs.INT,
+    perPoint("spell_power", "intelligence"),
+  );
   const combatCeiling = iround(multiplyF32(level, bands.bc));
   const curve = curves[CLASSES[cls].type];
   return {
@@ -92,13 +100,13 @@ export function mercenaryStats(
         : []),
       {
         name: statName("health"),
-        expression: "Scaled Hit Points + 25 × Constitution",
+        expression: `Scaled Hit Points + ${ATTRIBUTE_RATES.healthPerConstitution} × Constitution`,
       },
       ...(result.hasMana
         ? [
             {
               name: statName("mana"),
-              expression: "Scaled Mana + 20 × Intelligence",
+              expression: `Scaled Mana + ${ATTRIBUTE_RATES.manaPerIntelligence} × Intelligence`,
             },
           ]
         : []),
@@ -117,7 +125,7 @@ export function mercenaryStats(
       },
       {
         name: `${statName("intelligence")} Contribution`,
-        expression: "150% of Intelligence",
+        expression: `${ATTRIBUTE_RATES.spellPowerPerIntelligence} of Intelligence`,
         rounding: "nearest",
       },
       {
@@ -161,16 +169,16 @@ export function mercenaryStats(
               `Scaled ${statName("mana")}: ${formatNumber(result.manaCurve)} × ${formatPercent(manaMultiplier, { decimals: 2, preserveNonzero: true })} = ${formatNumber(scaledMana)}, rounded`,
             ]
           : []),
-        `${statName("health")}: ${formatNumber(scaledHealth)} + 25 × ${result.attrs.CON} = ${formatNumber(row.hp![0])}`,
+        `${statName("health")}: ${formatNumber(scaledHealth)} + ${ATTRIBUTE_RATES.healthPerConstitution} × ${result.attrs.CON} = ${formatNumber(row.hp![0])}`,
         ...(result.hasMana
           ? [
-              `${statName("mana")}: ${formatNumber(scaledMana)} + 20 × ${result.attrs.INT} = ${formatNumber(row.mana![0])}`,
+              `${statName("mana")}: ${formatNumber(scaledMana)} + ${ATTRIBUTE_RATES.manaPerIntelligence} × ${result.attrs.INT} = ${formatNumber(row.mana![0])}`,
             ]
           : []),
         `Highest Combat Hire Roll: round (${level} × ${formatPercent(bands.bc, { decimals: 2, preserveNonzero: true })}) − 1 = ${combatCeiling - 1}`,
         `Combat Hire Roll: chosen within 0 through ${combatCeiling - 1} = 0`,
         `${statName("attack_power")}: 0 + ${veteran} + ${result.attrs.STR} = ${formatNumber(row.atk![0])}`,
-        `${statName("intelligence")} Contribution: 150% × ${result.attrs.INT} = ${spellBonus}, rounded`,
+        `${statName("intelligence")} Contribution: ${ATTRIBUTE_RATES.spellPowerPerIntelligence} × ${result.attrs.INT} = ${spellBonus}, rounded`,
         `${statName("spell_power")}: 0 + ${veteran} + ${spellBonus} = ${formatNumber(row.spell![0])}`,
       ],
     }),

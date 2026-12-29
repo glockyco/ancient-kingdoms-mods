@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
+  import { formatPercent } from "#lib/calculation/format.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -11,6 +13,7 @@
   import {
     bardCharmResistance,
     finalCadenceMelody,
+    melodyBonus,
   } from "#lib/calculation/bard.ts";
 </script>
 
@@ -159,8 +162,9 @@
         <a href="/mechanics/character#attributes" class="reference-link">
           Charisma
         </a>
-        adds 0.1% per point to song power, up to a 200% bonus. Wisdom and Intelligence
-        do not strengthen songs.
+        adds {ATTRIBUTE_RATES.songPowerPerCharisma} per point to song power, up to
+        a {ATTRIBUTE_RATES.maxSongPowerBonus} bonus. Wisdom and Intelligence do not
+        strengthen songs.
       </p>
       <!-- Source: server-scripts/BardSongSkill.cs:GetCombatPercentBonus and BuffSkill.cs:ScaleWithCharisma — Anthem of Focus and March of Celerity use the exported song and Spell Haste multipliers. -->
       <p>
@@ -211,15 +215,15 @@
             </tr>
             <tr class="border-b border-border/50">
               <td class="py-2 pr-5">4</td>
-              <td class="py-2">+15%</td>
+              <td class="py-2">+{formatPercent(melodyBonus(4))}</td>
             </tr>
             <tr class="border-b border-border/50">
               <td class="py-2 pr-5">5</td>
-              <td class="py-2">+25%</td>
+              <td class="py-2">+{formatPercent(melodyBonus(5))}</td>
             </tr>
             <tr>
               <td class="py-2 pr-5">6 or more</td>
-              <td class="py-2">+30%</td>
+              <td class="py-2">+{formatPercent(melodyBonus(6))}</td>
             </tr>
           </tbody>
         </table>

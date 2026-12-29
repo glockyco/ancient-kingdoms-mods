@@ -9,6 +9,18 @@
   import * as Card from "#lib/components/ui/card/index.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
+  import {
+    ATTRIBUTE_RATES as RATES,
+    BOW_DEXTERITY_SHARE,
+    BUFF_SHARES,
+    DAMAGE_OVER_TIME_SHARES,
+    DEBUFF_SHARES,
+    POISON_DEXTERITY_SHARE,
+    WISDOM_BUFF_SHARES,
+    attributeShare,
+    perPoint,
+  } from "#lib/calculation/attribute-rules.ts";
+  import { formatPercent } from "#lib/calculation/format.ts";
   import { mysticSparkMana } from "#lib/calculation/character.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
@@ -20,6 +32,9 @@
   import { bonusRange, rankEffect, virtueHref } from "#lib/virtues/display.ts";
 
   let { data } = $props();
+
+  /** What a share of an attribute adds at 100 points, as the examples state it. */
+  const at100 = (share: number) => formatNumber(attributeShare(100, share));
 </script>
 
 <Seo
@@ -58,12 +73,17 @@
               <th class="p-2 font-medium text-foreground">Strength</th>
               <td class="p-2">
                 <span class="block">
-                  Each point adds 1 Attack Power and 10 maximum Rage.
+                  Each point adds {RATES.attackPowerPerStrength} Attack Power and
+                  {RATES.ragePerStrength} maximum Rage.
                 </span>
                 <span class="block">
                   Damage-over-time effects and Armor Class reductions from melee
-                  debuffs gain 50% of Strength, rounded. With 100 Strength, they
-                  deal 50 more damage per tick or reduce Armor Class by 50 more.
+                  debuffs gain {formatPercent(DAMAGE_OVER_TIME_SHARES.strength)} of
+                  Strength, rounded. With 100 Strength, they deal {at100(
+                    DAMAGE_OVER_TIME_SHARES.strength,
+                  )} more damage per tick or reduce Armor Class by {at100(
+                    DEBUFF_SHARES.physicalArmorClass,
+                  )} more.
                 </span>
               </td>
             </tr>
@@ -72,9 +92,12 @@
               <th class="p-2 font-medium text-foreground">Constitution</th>
               <td class="p-2">
                 <span class="block">
-                  Each Constitution point adds 25 maximum Hit Points and 0.03%
-                  Block Chance. You receive Poison Resist equal to 25% of
-                  Constitution, rounded. With 100 Constitution, you receive 25
+                  Each Constitution point adds {RATES.healthPerConstitution} maximum
+                  Hit Points and {RATES.blockChancePerConstitution}
+                  Block Chance. You receive Poison Resist equal to {RATES.poisonResistPerConstitution}
+                  of Constitution, rounded. With 100 Constitution, you receive {at100(
+                    perPoint("poison_resist", "constitution"),
+                  )}
                   Poison Resist.
                 </span>
                 <span class="block">
@@ -87,24 +110,29 @@
               <th class="p-2 font-medium text-foreground">Dexterity</th>
               <td class="p-2">
                 <span class="block">
-                  Each point adds 0.05% Accuracy and Critical Resist and 0.03%
+                  Each point adds {RATES.accuracyPerDexterity} Accuracy and Critical
+                  Resist and {RATES.criticalChancePerDexterity}
                   Critical Strike.
                 </span>
                 <span class="block">
-                  Bow damage gains 150% of Dexterity, rounded. With 100
-                  Dexterity, it gains 150 damage.
+                  Bow damage gains {RATES.bowDamagePerDexterity} of Dexterity, rounded.
+                  With 100 Dexterity, it gains {at100(BOW_DEXTERITY_SHARE)} damage.
                 </span>
                 <span class="block">
-                  Poison damage from Rogue attacks gains 250% of Dexterity,
-                  rounded. With 100 Dexterity, it gains 250 damage.
+                  Poison damage from Rogue attacks gains {RATES.poisonDamagePerDexterity}
+                  of Dexterity, rounded. With 100 Dexterity, it gains {at100(
+                    POISON_DEXTERITY_SHARE,
+                  )} damage.
                 </span>
                 <!-- Source: server-scripts/BuffSkill.cs:GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus — non-melee poison and disease without Intelligence scaling use Dexterity times 1.5. -->
                 <!-- Source: website/data/compendium.db skills — Critical Pain and Virulent Slash are non-melee poison/disease effects without Intelligence scaling. -->
                 <span class="block">
                   Non-melee poison and disease damage-over-time effects that do
                   not scale with Intelligence, such as Critical Pain and
-                  Virulent Slash, gain 150% of Dexterity per tick, rounded. With
-                  100 Dexterity, they gain 150 damage per tick.
+                  Virulent Slash, gain {formatPercent(
+                    DAMAGE_OVER_TIME_SHARES.dexterity,
+                  )} of Dexterity per tick, rounded. With 100 Dexterity, they gain
+                  {at100(DAMAGE_OVER_TIME_SHARES.dexterity)} damage per tick.
                 </span>
               </td>
             </tr>
@@ -113,18 +141,25 @@
               <th class="p-2 font-medium text-foreground">Intelligence</th>
               <td class="p-2">
                 <span class="block">
-                  Each point adds 20 maximum Mana. Spell Power gains 150% of
-                  Intelligence, rounded. With 100 Intelligence, it gains 150.
+                  Each point adds {RATES.manaPerIntelligence} maximum Mana. Spell
+                  Power gains {RATES.spellPowerPerIntelligence} of Intelligence, rounded.
+                  With 100 Intelligence, it gains {at100(
+                    perPoint("spell_power", "intelligence"),
+                  )}.
                 </span>
                 <span class="block">
                   Armor Class, Magic Resist, and elemental resistance reductions
-                  from magical debuffs gain 40% of Intelligence, rounded. With
-                  100 Intelligence, the reduction grows by 40.
+                  from magical debuffs gain {formatPercent(
+                    DEBUFF_SHARES.resist,
+                  )} of Intelligence, rounded. With 100 Intelligence, the reduction
+                  grows by {at100(DEBUFF_SHARES.resist)}.
                 </span>
                 <span class="block">
-                  Attack Power and Spell Power reductions from debuffs gain 50%
-                  of Intelligence, rounded. With 100 Intelligence, the reduction
-                  grows by 50.
+                  Attack Power and Spell Power reductions from debuffs gain {formatPercent(
+                    DEBUFF_SHARES.power,
+                  )}
+                  of Intelligence, rounded. With 100 Intelligence, the reduction grows
+                  by {at100(DEBUFF_SHARES.power)}.
                 </span>
                 <!-- Source: server-scripts/BuffSkill.cs:GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus — fire, cold, magic and Intelligence-scaled poison/disease use the skill's Intelligence coefficient, except Charisma-scaled effects. -->
                 <!-- Source: website/data/compendium.db skills. Venom of the Grave and Wasting Plague use Intelligence. Class skills use a 1.25 coefficient except Clinging Darkness, Funeral Pyre, Venom of the Grave and Wasting Plague at 1.2 and Ensnare at 1.15. -->
@@ -132,10 +167,10 @@
                   Fire, cold, magic, and Intelligence-scaled poison and disease
                   damage-over-time effects (such as Venom of the Grave and
                   Wasting Plague) gain the skill's percentage of Intelligence
-                  per tick, rounded. Class skills use 125%, except <a
-                    href="/skills/clinging_darkness"
-                    class="reference-link"
-                  >
+                  per tick, rounded. Class skills use {formatPercent(
+                    DAMAGE_OVER_TIME_SHARES.intelligence,
+                  )}, except
+                  <a href="/skills/clinging_darkness" class="reference-link">
                     Clinging Darkness
                   </a>,
                   <a href="/skills/funeral_pyre" class="reference-link">
@@ -150,9 +185,11 @@
                   </a>, which use 120%, and
                   <a href="/skills/ensnare" class="reference-link">
                     Ensnare
-                  </a>, which uses 115%. With 100 Intelligence, that gives 125,
-                  120 or 115 damage per tick. Bard song damage-over-time gains
-                  no Intelligence bonus. Charisma raises its power instead (see
+                  </a>, which uses 115%. With 100 Intelligence, that gives {at100(
+                    DAMAGE_OVER_TIME_SHARES.intelligence,
+                  )}, 120 or 115 damage per tick. Bard song damage-over-time
+                  gains no Intelligence bonus. Charisma raises its power instead
+                  (see
                   <a href="/mechanics/combat#songs" class="reference-link">
                     Song Strength
                   </a>).
@@ -165,22 +202,29 @@
               <th class="p-2 font-medium text-foreground">Wisdom</th>
               <td class="p-2">
                 <span class="block">
-                  Wisdom increases direct healing by 0.3% per point, or 0.9% for
-                  Rangers, up to a 500% bonus.
+                  Wisdom increases direct healing by {RATES.directHealPerWisdom} per
+                  point, or {RATES.rangerDirectHealPerWisdom} for Rangers, up to a
+                  {RATES.maxHealBonus} bonus.
                 </span>
                 <!-- Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; server-scripts/Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Ward and Intelligence-scaled buffs keep 2 and 15%. -->
                 <span class="block">
                   Wisdom strengthens protective buffs unless the skill uses
-                  Intelligence. Each point adds 1.6 to the maximum Hit Points
-                  and 2 to the Ward the buff grants, rounded.
+                  Intelligence. Each point adds {WISDOM_BUFF_SHARES.health} to the
+                  maximum Hit Points and {BUFF_SHARES.ward} to the Ward the buff grants,
+                  rounded.
                 </span>
                 <span class="block">
-                  Wisdom also adds 12% of its value to Armor Class buffs and
-                  13.5% to Magic Resist buffs, rounded. With 100 Wisdom, you
-                  receive 12 extra Armor Class or 14 extra Magic Resist.
-                  Intelligence adds 2 maximum Hit Points per point and 15% to
-                  both for buffs that use it. A Ranger's targeted buffs use
-                  triple Wisdom or Intelligence.
+                  Wisdom also adds {formatPercent(
+                    WISDOM_BUFF_SHARES.armorClass,
+                  )} of its value to Armor Class buffs and
+                  {formatPercent(WISDOM_BUFF_SHARES.resist)} to Magic Resist buffs,
+                  rounded. With 100 Wisdom, you receive {at100(
+                    WISDOM_BUFF_SHARES.armorClass,
+                  )} extra Armor Class or {at100(WISDOM_BUFF_SHARES.resist)} extra
+                  Magic Resist. Intelligence adds {BUFF_SHARES.health} maximum Hit
+                  Points per point and {formatPercent(BUFF_SHARES.armorClass)} to
+                  both for buffs that use it. A Ranger's targeted buffs use triple
+                  Wisdom or Intelligence.
                 </span>
                 <!-- Source: server-scripts/BardSongSkill.cs:Apply and BardFinalCadenceSkill.cs:Apply — songs and Final Cadence scale with Charisma, not Wisdom. -->
                 <span class="block">
@@ -225,8 +269,10 @@
               <td class="p-2">
                 <span class="block">
                   Each point lowers merchant prices and raises sale prices by
-                  0.2%, up to 25%, and lowers repair costs by 0.2%, up to 50%.
-                  See <a
+                  {RATES.priceChangePerCharisma}, up to {RATES.maxTradeChange},
+                  and lowers repair costs by {RATES.priceChangePerCharisma}, up
+                  to {RATES.maxRepairDiscount}. See
+                  <a
                     href="/mechanics/inventory#merchants"
                     class="reference-link"
                   >
@@ -236,8 +282,10 @@
                 <span class="block">
                   <a href="/skills/final_cadence" class="reference-link">
                     Final Cadence
-                  </a> gains 0.1% power per point, up to a 200% bonus. Bard songs
-                  use all or part of that bonus, depending on the effect.
+                  </a>
+                  gains {RATES.songPowerPerCharisma} power per point, up to a {RATES.maxSongPowerBonus}
+                  bonus. Bard songs use all or part of that bonus, depending on the
+                  effect.
                 </span>
                 <span class="block">
                   <MechanicsLink section="combat#songs">

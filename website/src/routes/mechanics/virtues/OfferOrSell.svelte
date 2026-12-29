@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import {
     SACRIFICE_GOLD_PER_POINT,
     sacrificeItemPoints,
@@ -139,7 +140,8 @@
       </text>
     </svg>
     <figcaption class="text-center text-sm text-muted-foreground">
-      Selling assumes the full 25% Charisma bonus. Hover a dot for its item.
+      Selling assumes the full {ATTRIBUTE_RATES.maxTradeChange} Charisma bonus. Hover
+      a dot for its item.
     </figcaption>
   </figure>
   <dl

@@ -8,6 +8,7 @@
     damageStatInputs,
     isMercenaryGroup,
   } from "#lib/skills/damage-calculations.ts";
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import { DAMAGE, MAGIC_DAMAGE } from "#lib/calculation/inputs.ts";
   import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
   import { formatPercent } from "#lib/utils/format.ts";
@@ -149,8 +150,8 @@
       With <a href="/skills/master_poisoner" class="reference-link">
         Master Poisoner
       </a>
-      active, a Rogue's auto attack adds 250% of Dexterity above 0, rounded, and deals
-      Poison damage against Poison Resist.
+      active, a Rogue's auto attack adds {ATTRIBUTE_RATES.poisonDamagePerDexterity}
+      of Dexterity above 0, rounded, and deals Poison damage against Poison Resist.
     </p>
     <RoundingDefinition />
   {/if}
@@ -160,9 +161,9 @@
       With <a href="/skills/wild_strike" class="reference-link">
         Wild Strike
       </a>
-      active, the Ranger's next hit deals 20% more per Wild Strike rank, rounded,
-      as Magic damage against Magic Resist. Apply this bonus after the calculation
-      above.
+      active, the Ranger's next hit deals {ATTRIBUTE_RATES.wildStrikePerRank} more
+      per Wild Strike rank, rounded, as Magic damage against Magic Resist. Apply this
+      bonus after the calculation above.
     </p>
   {/if}
 </div>

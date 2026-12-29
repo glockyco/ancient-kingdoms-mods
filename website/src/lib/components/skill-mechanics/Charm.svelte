@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import Calculation from "#lib/components/Calculation.svelte";
   import { charmDamageCalculation } from "#lib/skills/damage-calculations.ts";
   import { getMechanicsContext } from "./context";
@@ -19,8 +20,8 @@
     >
       Magic Resist roll
     </a>, without Accuracy. Each level the target is above you adds 2.5% to its
-    chance to resist. Each point of your Charisma above 0 subtracts 0.02% from
-    that chance. The final chance is between 0% and 95%.
+    chance to resist. Each point of your Charisma above 0 subtracts {ATTRIBUTE_RATES.charmResistPerCharisma}
+    from that chance. The final chance is between 0% and 95%.
   </p>
   <!-- Source: server-scripts/BardCharmSongSkill.cs:IsValidCharmTarget,GetCharmTarget,Apply — debuff immunity blocks charm, and recasts roll resistance against the active charm. -->
   <p class="text-muted-foreground">

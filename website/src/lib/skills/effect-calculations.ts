@@ -38,10 +38,20 @@ import type {
 import { casterInputs } from "./damage-calculations";
 import { casterRankInputs } from "./example-ranks";
 import {
+  ATTRIBUTE_RATES,
+  BUFF_SHARES,
+  DAMAGE_OVER_TIME_SHARES,
+  DEBUFF_SHARES,
   RANGER_ATTRIBUTE_MULTIPLIER,
+  RELIC_ATTRIBUTE_PER_LEVEL,
+  SONG_POWER_BONUS_CAP,
+  SONG_POWER_PER_CHARISMA,
+  WISDOM_BUFF_SHARES,
   WISDOM_HEAL_CAP,
   WISDOM_DIRECT_HEAL_SHARE,
   WISDOM_HEAL_OVER_TIME_SHARE,
+} from "#lib/calculation/attribute-rules.ts";
+import {
   attributeBuff,
   bardBonus,
   buffSongPower,
@@ -59,6 +69,11 @@ import {
 import { STATS } from "#lib/generated/stat-vocabulary.ts";
 
 const zero = { base_value: 0, bonus_per_level: 0 };
+/** The share a relic's short heal over time gains per character level. */
+const levelHealShare = percent(
+  RELIC_ATTRIBUTE_PER_LEVEL * WISDOM_HEAL_OVER_TIME_SHARE,
+  { decimals: 2 },
+);
 function linear(skill: SkillDetailView, key: LinearSkillField): LinearValue {
   return skill[key] ?? zero;
 }
@@ -201,50 +216,50 @@ const resistEffects: Effect[] = [
   {
     key: "defense_bonus",
     name: statFieldName(statField("skill", "defense_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.armorClass,
   },
   {
     key: "magic_resist_bonus",
     name: statFieldName(statField("skill", "magic_resist_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.resist,
   },
   {
     key: "poison_resist_bonus",
     name: statFieldName(statField("skill", "poison_resist_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.resist,
   },
   {
     key: "fire_resist_bonus",
     name: statFieldName(statField("skill", "fire_resist_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.resist,
   },
   {
     key: "cold_resist_bonus",
     name: statFieldName(statField("skill", "cold_resist_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.resist,
   },
   {
     key: "disease_resist_bonus",
     name: statFieldName(statField("skill", "disease_resist_bonus")),
-    factor: 0.15,
+    factor: BUFF_SHARES.resist,
   },
 ];
 const ordinaryEffects: Effect[] = [
   {
     key: "health_max_bonus",
     name: statFieldName(statField("skill", "health_max_bonus")),
-    factor: 2,
+    factor: BUFF_SHARES.health,
   },
   ...resistEffects,
   {
     key: "ward_bonus",
     name: statFieldName(statField("skill", "ward_bonus")),
-    factor: 2,
+    factor: BUFF_SHARES.ward,
   },
   {
     key: "damage_shield",
     name: statFieldName(statField("skill", "damage_shield")),
-    factor: 0.75,
+    factor: BUFF_SHARES.shield,
   },
   {
     key: "healing_per_second_bonus",
@@ -253,12 +268,12 @@ const ordinaryEffects: Effect[] = [
   {
     key: "damage_bonus",
     name: statFieldName(statField("skill", "damage_bonus")),
-    factor: 1,
+    factor: BUFF_SHARES.leadership,
   },
   {
     key: "magic_damage_bonus",
     name: statFieldName(statField("skill", "magic_damage_bonus")),
-    factor: 1,
+    factor: BUFF_SHARES.leadership,
   },
 ];
 const songEffects: Effect[] = [
@@ -385,9 +400,12 @@ function attributeExpression(
   if (source === "player_wis_con_cha_half")
     return "(Wisdom + Constitution + Charisma) ÷ 2";
   if (source === "player_wis_con_avg") return "(Wisdom + Constitution) ÷ 2";
-  if (source === "player_level") return "Character Level × 10";
+  if (source === "player_level")
+    return `Character Level × ${RELIC_ATTRIBUTE_PER_LEVEL}`;
   const name = attributeInputs(source)[0]?.label ?? "0";
-  return source.startsWith("player_ranger") ? `${name} × 3` : name;
+  return source.startsWith("player_ranger")
+    ? `${name} × ${RANGER_ATTRIBUTE_MULTIPLIER}`
+    : name;
 }
 
 function attributeValue(
@@ -400,10 +418,12 @@ function attributeValue(
     );
   if (source === "player_wis_con_avg")
     return iround(multiplyF32(values.wisdom + values.constitution, 0.5));
-  if (source === "player_level") return values.level * 10;
+  if (source === "player_level")
+    return values.level * RELIC_ATTRIBUTE_PER_LEVEL;
   const input = attributeInputs(source)[0];
   return input
-    ? values[input.key] * (source.startsWith("player_ranger") ? 3 : 1)
+    ? values[input.key] *
+        (source.startsWith("player_ranger") ? RANGER_ATTRIBUTE_MULTIPLIER : 1)
     : 0;
 }
 
@@ -414,7 +434,7 @@ export interface EffectScaling {
    * `song` multiplies by song power, `flat` adds `factor` per attribute point,
    * `healing` adds Wisdom healing (a share of the heal below 60s, `factor` per point
    * from 60s), `dot` adds `factor` per point of damage over time, and `ward`
-   * adds 2 per point.
+   * adds `factor` per point to the capacity.
    */
   mode: "song" | "flat" | "healing" | "dot" | "ward";
   factor: number;
@@ -452,11 +472,11 @@ export function effectScalings(
       let factor = effect.factor ?? 0;
       if (effect.key === "ward_bonus") mode = "ward";
       else if (wisdomDefense && effect.key === "health_max_bonus")
-        factor = WISDOM_MAX_HEALTH_BUFF_FACTOR;
+        factor = WISDOM_BUFF_SHARES.health;
       else if (wisdomDefense && effect.key === "defense_bonus")
-        factor = WISDOM_DEFENSE_BUFF_FACTOR;
+        factor = WISDOM_BUFF_SHARES.armorClass;
       else if (wisdomDefense && effect.key.endsWith("_resist_bonus"))
-        factor = WISDOM_RESIST_BUFF_FACTOR;
+        factor = WISDOM_BUFF_SHARES.resist;
       else if (effect.key === "healing_per_second_bonus") {
         if (field.base_value < 0) {
           mode = "dot";
@@ -464,34 +484,34 @@ export function effectScalings(
             ? skill.damage_over_time_bonus_per_charisma_point
             : debuff
               ? skill.is_melee_debuff
-                ? 0.5
+                ? DAMAGE_OVER_TIME_SHARES.strength
                 : (skill.is_poison_debuff || skill.is_disease_debuff) &&
                     !skill.poison_disease_scales_with_intelligence
-                  ? 1.5
+                  ? DAMAGE_OVER_TIME_SHARES.dexterity
                   : skill.damage_over_time_bonus_per_intelligence_point
               : 0;
         } else if (!song) {
           mode = "healing";
           factor =
-            skill.duration_base >= 60 ? 0.3 : WISDOM_HEAL_OVER_TIME_SHARE;
+            skill.duration_base >= 60
+              ? BUFF_SHARES.longHeal
+              : BUFF_SHARES.shortHeal;
         }
       } else if (!song && debuff) {
         factor =
           effect.key === "damage_bonus" || effect.key === "magic_damage_bonus"
-            ? 0.5
-            : effect.key === "defense_bonus" && skill.is_melee_debuff
-              ? 0.5
-              : 0.4;
+            ? DEBUFF_SHARES.power
+            : effect.key === "defense_bonus"
+              ? skill.is_melee_debuff
+                ? DEBUFF_SHARES.physicalArmorClass
+                : DEBUFF_SHARES.armorClass
+              : DEBUFF_SHARES.resist;
       }
       return { effect, mode, factor };
     });
 }
 
-// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses; Wisdom.cs:MaxHealthBuffBonus,DefenseBuffBonus,ResistanceBuffBonus — Wisdom-scaled targeted buffs and ordinary area buffs add 1.6 maximum Health, 12% Armor Class and 13.5% of each resist per point, while Intelligence, Charisma, scroll, relic and mercenary buffs keep 2 and 15%.
-export const WISDOM_MAX_HEALTH_BUFF_FACTOR = 1.6;
-export const WISDOM_DEFENSE_BUFF_FACTOR = 0.12;
-export const WISDOM_RESIST_BUFF_FACTOR = 0.135;
-
+// Source: server-scripts/BuffSkill.cs:UsesWisdomForDefensiveBonuses — targeted buffs and ordinary area buffs use the Wisdom shares, while Intelligence, Charisma, scroll, relic and mercenary buffs keep the full ones.
 function usesWisdomForDefensiveBonuses(
   skill: SkillDetailView,
   debuff: boolean,
@@ -620,8 +640,8 @@ export function effectScalingCalculation(
       ? [
           {
             name: "Song Power",
-            expression: `100% + ${percent(0.001 * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2, preserveNonzero: true })} per point of Charisma above 0`,
-            limit: `at most ${percent(1 + 2 * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2 })}`,
+            expression: `100% + ${percent(SONG_POWER_PER_CHARISMA * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2, preserveNonzero: true })} per point of Charisma above 0`,
+            limit: `at most ${percent(1 + SONG_POWER_BONUS_CAP * (skill.charisma_power_bonus_multiplier ?? 1), { decimals: 2 })}`,
           },
         ]
       : []),
@@ -637,7 +657,7 @@ export function effectScalingCalculation(
           },
           {
             name: statName("ward"),
-            expression: `Skill Ward + ${attributeName} × 2`,
+            expression: `Skill Ward + ${attributeName} × ${BUFF_SHARES.ward}`,
           },
         ]
       : []),
@@ -657,8 +677,8 @@ export function effectScalingCalculation(
     if (separate)
       steps.push({
         name: "Spell Haste Song Power",
-        expression: `100% + ${percent(0.001 * multiplier, { decimals: 2 })} per point of Charisma above 0`,
-        limit: `at most ${percent(1 + 2 * multiplier, { decimals: 2 })}`,
+        expression: `100% + ${percent(SONG_POWER_PER_CHARISMA * multiplier, { decimals: 2 })} per point of Charisma above 0`,
+        limit: `at most ${percent(1 + SONG_POWER_BONUS_CAP * multiplier, { decimals: 2 })}`,
       });
     if (!(mode === "ward" && ward))
       steps.push({
@@ -689,9 +709,9 @@ export function effectScalingCalculation(
       steps.push({
         name: healingPercentageName,
         expression: levelPercentage
-          ? "4% per character level"
-          : `0.4% per point of ${contributionName} above 0`,
-        limit: "at most 500%",
+          ? `${levelHealShare} per character level`
+          : `${ATTRIBUTE_RATES.healOverTimePerPoint} per point of ${contributionName} above 0`,
+        limit: `at most ${ATTRIBUTE_RATES.maxHealBonus}`,
       });
       steps.push({
         name: bonusName,
@@ -730,8 +750,8 @@ export function effectScalingCalculation(
         const arithmetic = average
           ? `(${formatStat("wisdom", values.wisdom)} + ${formatStat("constitution", values.constitution)}${source === "player_wis_con_cha_half" ? ` + ${formatStat("charisma", values.charisma)}` : ""}) ÷ 2`
           : source === "player_level"
-            ? `${number(values.level)} × 10`
-            : `${number(values[rawInput.key])} × 3`;
+            ? `${number(values.level)} × ${RELIC_ATTRIBUTE_PER_LEVEL}`
+            : `${number(values[rawInput.key])} × ${RANGER_ATTRIBUTE_MULTIPLIER}`;
         working.push(
           `${attributeName}: ${arithmetic} = ${number(attribute)}${average ? ", rounded" : ""}`,
         );
@@ -751,9 +771,9 @@ export function effectScalingCalculation(
           ...rankWorkingLines("Skill Ward", skill.ward_bonus!, rank, number),
         );
         const originalAttribute = attribute;
-        attribute = attributeBuff(baseWard, attribute, 2).total;
+        attribute = attributeBuff(baseWard, attribute, BUFF_SHARES.ward).total;
         working.push(
-          `Ward: ${number(baseWard)} + ${number(originalAttribute)} × 2 = ${number(attribute)}`,
+          `Ward: ${number(baseWard)} + ${number(originalAttribute)} × ${BUFF_SHARES.ward} = ${number(attribute)}`,
         );
       }
       const results = descriptions.map(
@@ -825,7 +845,7 @@ export function effectScalingCalculation(
             result = scaled.total;
             if (healing) {
               working.push(
-                `${healingPercentageName}: ${levelPercentage ? `${number(values.level)} × 4%` : `${number(effectiveAttribute)} × 0.4%`} = ${percent(healing.rawShare, { decimals: 2, preserveNonzero: true })}${healing.rawShare !== healing.share ? `, limited to ${percent(healing.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
+                `${healingPercentageName}: ${levelPercentage ? `${number(values.level)} × ${levelHealShare}` : `${number(effectiveAttribute)} × ${ATTRIBUTE_RATES.healOverTimePerPoint}`} = ${percent(healing.rawShare, { decimals: 2, preserveNonzero: true })}${healing.rawShare !== healing.share ? `, limited to ${percent(healing.share, { decimals: 2, preserveNonzero: true })}` : ""}`,
               );
               working.push(
                 `${bonusName}: ${number(base)} × ${percent(healing.share, { decimals: 2, preserveNonzero: true })} = ${number(scaled.bonus)}, rounded`,

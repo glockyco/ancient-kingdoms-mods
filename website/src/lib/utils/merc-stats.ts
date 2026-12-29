@@ -6,6 +6,12 @@ import {
   multiplyF32,
   addF32,
 } from "#lib/calculation/unity-math.ts";
+import {
+  MAX_TRADE_CHANGE,
+  PRICE_CHANGE_PER_CHARISMA,
+  attributeShare,
+  perPoint,
+} from "#lib/calculation/attribute-rules.ts";
 import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
 // merc-stats.ts — Pure mercenary stat-range math and hiring-cost helpers.
@@ -20,14 +26,10 @@ export const VET_MULT_PER_POINT = 0.0025;
  */
 export const veteranMultiplier = (roll: number, veteran: number): number =>
   addF32(roll, multiplyF32(veteran, VET_MULT_PER_POINT));
-// Source: server-scripts/Constitution.cs:GetHealthBonus — Constitution adds 25 Health per point.
-const CON_HEALTH = 25;
-// Source: server-scripts/Intelligence.cs:GetManaBonus — Intelligence adds 20 Mana per point.
-const INT_MANA = 20;
-// Source: server-scripts/Strength.cs:GetDamageBonus — Strength contributes 1 Attack Power per point.
-const STR_PHYS = 1.0;
-// Source: server-scripts/Intelligence.cs:magicDamageBonusPerPoint,GetMagicDamageBonus — Intelligence contributes round(INT×1.5) Spell Power.
-const INT_MAGIC = 1.5;
+const CON_HEALTH = perPoint("health", "constitution");
+const INT_MANA = perPoint("mana", "intelligence");
+const STR_PHYS = perPoint("attack_power", "strength");
+const INT_MAGIC = perPoint("spell_power", "intelligence");
 
 export interface RaceBands {
   hp: [number, number];
@@ -208,7 +210,7 @@ export function computeAll(
     const manaCurve = linear(cur.mana_base, cur.mana_per, level);
     // Bard's base Mana curve is zero; its song count is not a Mana roll.
     const hasMana = c.role === "mana" && manaCurve > 0;
-    const magAdd = iround(multiplyF32(a.INT, INT_MAGIC));
+    const magAdd = attributeShare(a.INT, INT_MAGIC);
     const rows: MercRow[] = RACE_ORDER.map((race) => {
       const inPool = c.pool.includes(race);
       const preferredOnly = !inPool && classCanBe(cls, race);
@@ -337,7 +339,10 @@ export function pRaceAtRecruiter(
 
 /** Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetDiscountPurchaseBonus, server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice — GetDiscountPurchaseBonus returns Charisma * 0.002 and CalculatePurchaseItemPrice caps it at 0.25. */
 export function charismaDiscount(charisma: number): number {
-  return multiplyF32(clamp(charisma, 0, 125), 0.002);
+  return Math.min(
+    multiplyF32(Math.max(0, charisma), PRICE_CHANGE_PER_CHARISMA),
+    MAX_TRADE_CHANGE,
+  );
 }
 
 /** Source: server-scripts/UIMercenaries.cs:CalculatePriceMercenaryLevel, server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice — double-precision base price, then a float32 Charisma product rounded upward. */

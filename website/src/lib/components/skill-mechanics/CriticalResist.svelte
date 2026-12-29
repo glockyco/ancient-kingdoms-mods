@@ -1,5 +1,6 @@
 <script lang="ts">
   import { statName, formatStat } from "#lib/stats.ts";
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import { atRank } from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
   import { honorCriticalResistBonus } from "#lib/calculation/virtues.ts";
@@ -32,7 +33,8 @@
       ordinary hit.
     </span>
     <span class="block">
-      Each point of Dexterity above 0 adds 0.05% Critical Resist.
+      Each point of Dexterity above 0 adds {ATTRIBUTE_RATES.criticalResistPerDexterity}
+      Critical Resist.
     </span>
     <span class="block">
       Gear and buffs can add more, up to a total of 100%.

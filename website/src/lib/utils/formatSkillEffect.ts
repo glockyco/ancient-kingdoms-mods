@@ -15,6 +15,7 @@ import type {
   LinearValue,
   PaladinAuraKind,
 } from "#lib/types/skills.ts";
+import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import {
   formatDuration,
@@ -435,8 +436,8 @@ function negated(value: LinearValue): LinearValue {
 const DAMAGE_TERM_LABELS: Record<DamageTerm, string> = {
   spell_power: "spell power",
   attack_power: "attack power",
-  ranged_dexterity: "150% of DEX",
-  poison_dexterity: "250% of DEX",
+  ranged_dexterity: `${ATTRIBUTE_RATES.bowDamagePerDexterity} of DEX`,
+  poison_dexterity: `${ATTRIBUTE_RATES.poisonDamagePerDexterity} of DEX`,
   bow: "bow base dmg",
   off_hand_half: "50% of off-hand base dmg",
   main_hand: "main-hand base dmg",
@@ -1170,10 +1171,9 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — while active, a Rogue's
   // followupDefaultAttack skill, Stab, switches to Poison damage and adds the rounded 250% Dexterity
   // bonus to Attack Power. Duration stored in duration_base (10s).
-  master_poisoner:
-    "Stab deals poison dmg & adds 250% of DEX, resisted by poison res, 10s",
+  master_poisoner: `Stab deals poison dmg & adds ${ATTRIBUTE_RATES.poisonDamagePerDexterity} of DEX, resisted by poison res, 10s`,
   // Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus,TryConsumeWildStrike — the Ranger's next auto attack deals 20% more per buff rank as Magic damage and consumes the buff.
-  wild_strike: "next auto attack deals +20% × rank dmg as magic dmg, 5s",
+  wild_strike: `next auto attack deals +${ATTRIBUTE_RATES.wildStrikePerRank} × rank dmg as magic dmg, 5s`,
   // Source: server-scripts/Combat.cs:TryConsumeAreaEvasion,DealDamageAt — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
   evasion: "avoid the next area or frontal attack, 5s",
   // Source: server-scripts/TargetBuffSkill.cs:Apply — isCallHeroes teleports all

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import SectionHeading from "#lib/components/page/SectionHeading.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
@@ -652,12 +653,9 @@
       </div>
       <!-- Source: server-scripts/Housing.cs:OnTriggerEnter2D; Player.cs:UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion — house purchase applies Charisma; placed structures charge their catalog price. -->
       <p class="text-sm text-muted-foreground">
-        House prices are before the Charisma discount of up to 25% (<a
-          href="#merchants"
-          class="reference-link"
-        >
-          Merchants
-        </a>). Chest and furniture prices are not discounted.
+        House prices are before the Charisma discount of up to {ATTRIBUTE_RATES.maxTradeChange}
+        (<a href="#merchants" class="reference-link"> Merchants </a>). Chest and
+        furniture prices are not discounted.
       </p>
 
       <div class="space-y-2">

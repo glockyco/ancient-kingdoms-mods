@@ -1,5 +1,6 @@
 <script lang="ts">
   import { statName } from "#lib/stats.ts";
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import RoundedTerm from "#lib/components/RoundedTerm.svelte";
   import Chapter from "#lib/components/reference/Chapter.svelte";
   import Formula from "#lib/components/reference/Formula.svelte";
@@ -233,7 +234,8 @@
       <div>
         <dt>Player Targeted and Mercenary Bow Attacks</dt>
         <dd>
-          Attack Power + 150% of Dexterity, <RoundedTerm />
+          Attack Power + {ATTRIBUTE_RATES.bowDamagePerDexterity} of Dexterity, <RoundedTerm
+          />
         </dd>
       </div>
     </dl>
@@ -245,7 +247,8 @@
           Projectile and Frontal Attacks
         </dt>
         <dd>
-          Attack Power + 250% of Dexterity, <RoundedTerm />
+          Attack Power + {ATTRIBUTE_RATES.poisonDamagePerDexterity} of Dexterity,
+          <RoundedTerm />
         </dd>
       </div>
       <div>
@@ -309,7 +312,8 @@
           </a>
         </dt>
         <dd>
-          Attack Power + 150% of Dexterity, <RoundedTerm />
+          Attack Power + {ATTRIBUTE_RATES.bowDamagePerDexterity} of Dexterity, <RoundedTerm
+          />
         </dd>
       </div>
       <div>

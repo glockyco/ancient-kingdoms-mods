@@ -14,6 +14,7 @@ import {
   RESIST_CHANCE_PER_POINT,
   levelTerm,
 } from "./combat";
+import { CHARM_RESIST_PER_CHARISMA } from "./attribute-rules";
 import { CHARISMA, situational } from "./inputs";
 
 // Source: server-scripts/BardFinalCadenceSkill.cs:Apply; server-scripts/PlayerSkills.cs:GetFinalCadenceSongBonus — Melody multiplies each already rounded Charisma-scaled amount and rounds again.
@@ -73,7 +74,6 @@ export function finalCadenceMelody(): Calculation {
 
 // Source: server-scripts/BardCharmSongSkill.cs:GetCharmResistChance — a monster above the Bard adds 0.025 per level, each nonnegative Charisma point subtracts 0.0002, and the result stays within 0–0.95.
 const CHARM_RESIST_PER_HIGHER_LEVEL = 0.025;
-const CHARM_RESIST_PER_CHARISMA = 0.0002;
 const MAX_CHARM_RESIST = 0.95;
 
 // Source: server-scripts/Combat.cs:GetProbResistMagic; BardCharmSongSkill.cs:GetCharmResistChance — the level term is inside the base cap, before charm-specific modifiers.

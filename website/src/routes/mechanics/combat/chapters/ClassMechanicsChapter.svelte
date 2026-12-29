@@ -7,6 +7,11 @@
   import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import RefTable from "#lib/components/reference/RefTable.svelte";
   import Topic from "#lib/components/reference/Topic.svelte";
+  import {
+    ATTRIBUTE_RATES,
+    WILD_STRIKE_SHARE_PER_RANK,
+  } from "#lib/calculation/attribute-rules.ts";
+  import { formatPercent } from "#lib/calculation/format.ts";
   import { dealtRageCalculation } from "#lib/calculation/combat-rules.ts";
   import { MAX_CONVICTION } from "#lib/skills/paladin-rules.ts";
   import {
@@ -53,8 +58,10 @@
     </p>
     <!-- Source: server-scripts/DamageSkill.cs:GetWildStrikeDamageBonus,TryConsumeWildStrike — any Ranger follow-up consumes Wild Strike, multiplies damage by 1 + 0.2 × rank and rounds, with no flat damage bonus. -->
     <p>
-      Wild Strike multiplies the auto attack's starting damage by 100% + 20% per
-      rank, <RoundedTerm />, so rank 5 deals 200%. It adds no flat Attack Power.
+      Wild Strike multiplies the auto attack's starting damage by 100% + {ATTRIBUTE_RATES.wildStrikePerRank}
+      per rank, <RoundedTerm />, so rank 5 deals {formatPercent(
+        1 + 5 * WILD_STRIKE_SHARE_PER_RANK,
+      )}. It adds no flat Attack Power.
     </p>
     <!-- Source: server-scripts/TargetDamageSkill.cs:ApplyDamage — a melee follow-up passes the magic damage override to DealDamageAt. -->
     <!-- Source: server-scripts/TargetProjectileSkill.cs:Apply — Apply consumes the override for a bow follow-up and passes it to the projectile effect. -->

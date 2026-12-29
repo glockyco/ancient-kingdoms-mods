@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import FoldSummary from "#lib/components/page/FoldSummary.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
   import { detailTitle } from "#lib/seo/title.ts";
@@ -77,7 +78,7 @@
       const target = `<a href="/zones/${data.respawnDungeonZoneId}" class="reference-link">${data.respawnDungeonName}</a>`;
 
       return data.npc.gold_required_respawn_dungeon > 0
-        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to 25%).`
+        ? `Resets respawn timers for monsters in ${target}. The base fee is <span class="text-currency">${formatNumber(data.npc.gold_required_respawn_dungeon)}</span> gold before your Charisma discount (up to ${ATTRIBUTE_RATES.maxTradeChange}).`
         : `Resets respawn timers for monsters in ${target}.`;
     }
 

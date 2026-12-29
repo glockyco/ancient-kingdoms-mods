@@ -1,3 +1,4 @@
+import { WILD_STRIKE_SHARE_PER_RANK } from "#lib/calculation/attribute-rules.ts";
 import { ceilToInt, addF32, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { paladinValues } from "./paladin-rules.ts";
 import { songRanks, songRankValue } from "./song.ts";
@@ -224,7 +225,10 @@ export function scalingColumns(
   if (skill.id === "wild_strike") {
     cols.push({
       label: "Auto Attack Damage Bonus",
-      field: { base_value: 0.2, bonus_per_level: 0.2 },
+      field: {
+        base_value: WILD_STRIKE_SHARE_PER_RANK,
+        bonus_per_level: WILD_STRIKE_SHARE_PER_RANK,
+      },
       isPercent: true,
       suffix: "",
       signed: true,
