@@ -106,7 +106,7 @@
 {#snippet mark(yes: boolean)}
   {#if yes}
     <Check
-      class="inline-block h-4 w-4 align-middle text-emerald-500"
+      class="inline-block h-4 w-4 align-middle text-positive"
       aria-label="Yes"
     />
   {:else}
@@ -245,7 +245,7 @@
                     class="inline-flex align-middle"
                     aria-label="{row.type_monster} death save"
                   >
-                    <Check class="h-4 w-4 text-emerald-500" />
+                    <Check class="h-4 w-4 text-positive" />
                   </a>
                 {:else}
                   {@render mark(false)}

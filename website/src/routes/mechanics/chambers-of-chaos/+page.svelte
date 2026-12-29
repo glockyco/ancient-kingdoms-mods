@@ -116,28 +116,28 @@
         <ul class="space-y-2 text-muted-foreground">
           <li class="flex gap-2">
             <Check
-              class="mt-1 size-4 shrink-0 text-emerald-500"
+              class="mt-1 size-4 shrink-0 text-positive"
               aria-hidden="true"
             />
             Be level {d.minimumLevel} or higher.
           </li>
           <li class="flex gap-2">
             <Check
-              class="mt-1 size-4 shrink-0 text-emerald-500"
+              class="mt-1 size-4 shrink-0 text-positive"
               aria-hidden="true"
             />
             Be alone. Leave your party first.
           </li>
           <li class="flex gap-2">
             <Check
-              class="mt-1 size-4 shrink-0 text-emerald-500"
+              class="mt-1 size-4 shrink-0 text-positive"
               aria-hidden="true"
             />
             Be out of combat.
           </li>
           <li class="flex gap-2">
             <Check
-              class="mt-1 size-4 shrink-0 text-emerald-500"
+              class="mt-1 size-4 shrink-0 text-positive"
               aria-hidden="true"
             />
             <span>Carry 1 <RedactedEntry kind="item" slot={false} />.</span>

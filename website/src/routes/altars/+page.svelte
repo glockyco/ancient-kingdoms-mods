@@ -164,7 +164,7 @@
     {/if}
   {:else if cell.column.id === "scaling"}
     {#if row.original.usesVeteranScaling}
-      <Check class="h-4 w-4 text-green-500" />
+      <Check class="h-4 w-4 text-positive" />
     {:else}
       <span class="text-muted-foreground">-</span>
     {/if}
