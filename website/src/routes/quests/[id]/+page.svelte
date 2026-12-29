@@ -551,7 +551,7 @@
             <!-- Kill targets -->
             {#each data.killTargets as target, i (i)}
               <div class="flex items-center gap-2">
-                <IconBadge topic="monster" class="w-26 shrink-0">
+                <IconBadge topic="monster" class="shrink-0 sm:w-26">
                   Kill
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -591,7 +591,7 @@
             <!-- Gather items (GatherQuest - progress tracked, items never removed) -->
             {#each data.gatherItems as item, i (i)}
               <div class="flex items-center gap-2">
-                <IconBadge topic="gathering" class="w-26 shrink-0">
+                <IconBadge topic="gathering" class="shrink-0 sm:w-26">
                   Gather
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -618,7 +618,7 @@
                   topic={data.quest.remove_items_on_complete
                     ? "deliver"
                     : "inventory"}
-                  class="w-26 shrink-0"
+                  class="shrink-0 sm:w-26"
                 >
                   {data.quest.remove_items_on_complete ? "Deliver" : "Have"}
                 </IconBadge>
@@ -638,7 +638,7 @@
                   topic={data.quest.remove_items_on_complete
                     ? "deliver"
                     : "inventory"}
-                  class="w-26 shrink-0"
+                  class="shrink-0 sm:w-26"
                 >
                   {data.quest.remove_items_on_complete ? "Deliver" : "Have"}
                 </IconBadge>
@@ -661,7 +661,7 @@
             <!-- Equip items (EquipItemQuest) -->
             {#each data.equipItems as item, i (i)}
               <div class="flex items-center gap-2">
-                <IconBadge topic="equipment" class="w-26 shrink-0">
+                <IconBadge topic="equipment" class="shrink-0 sm:w-26">
                   Equip
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -673,7 +673,9 @@
             <!-- Source: server-scripts/EpicGatherQuest.cs:MeetsAdditionalRequirements - books already read count toward completion. -->
             {#each data.quest.book_requirements as book (book.id)}
               <div class="flex items-center gap-2">
-                <IconBadge topic="lore" class="w-26 shrink-0">Read</IconBadge>
+                <IconBadge topic="lore" class="shrink-0 sm:w-26">
+                  Read
+                </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
                   {#if book.withheld || !book.item_id}
                     <RedactedEntry kind="book" />
@@ -694,7 +696,7 @@
 
             {#each data.quest.profession_requirements as profession (profession.profession_id)}
               <div class="flex items-center gap-2">
-                <IconBadge topic="profession" class="w-26 shrink-0">
+                <IconBadge topic="profession" class="shrink-0 sm:w-26">
                   Reach
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -717,7 +719,7 @@
                 Brew these after accepting the quest. You keep the potions.
               </p>
               <div class="flex items-center gap-2">
-                <IconBadge topic="alchemy" class="w-26 shrink-0">
+                <IconBadge topic="alchemy" class="shrink-0 sm:w-26">
                   Brew
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -732,7 +734,9 @@
             <!-- Location quest objectives -->
             {#if data.quest.is_find_npc_quest && data.endNpc}
               <div class="flex items-center gap-2">
-                <IconBadge topic="find" class="w-26 shrink-0">Find</IconBadge>
+                <IconBadge topic="find" class="shrink-0 sm:w-26">
+                  Find
+                </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
                   <EntityLink
                     href="/npcs/{data.endNpc.id}"
@@ -760,7 +764,7 @@
               </div>
             {:else if data.quest.discovered_location}
               <div class="flex items-center gap-2">
-                <IconBadge topic="explore" class="w-26 shrink-0">
+                <IconBadge topic="explore" class="shrink-0 sm:w-26">
                   Discover
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
