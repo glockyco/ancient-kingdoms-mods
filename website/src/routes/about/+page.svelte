@@ -197,12 +197,18 @@
   .report-places span {
     color: var(--muted-foreground);
   }
-  /* Each other compendium as an equal card, two in a row with the logo
-     above the name, and full-width rows on phones. */
+  /* Each other compendium as a card with the logo above the name. The five
+     stand as three and two that fill the width, and as rows on phones. */
   .compendiums {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 1rem;
+  }
+  .compendiums li {
+    grid-column: span 2;
+  }
+  .compendiums li:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .compendiums a {
     display: flex;
@@ -250,6 +256,9 @@
     }
     .compendiums {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .compendiums li:nth-child(n) {
+      grid-column: auto;
     }
     .compendiums a {
       flex-direction: row;
