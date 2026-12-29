@@ -20,7 +20,9 @@ def catalog():
 @pytest.fixture
 def exports(tmp_path):
     data = {
-        "items.json": [{"stats": {"health_bonus": 25, "max_durability": 100}}],
+        "items.json": [
+            {"stats": {"health_bonus": 25, "max_durability": 100, "constitution": 2}}
+        ],
         "skills.json": [
             {
                 "tier": 1,
@@ -158,6 +160,8 @@ def test_non_numeric_values_do_not_require_a_mapping(conn, exports, catalog):
                     "name": "Pet",
                     "skills": ["claw"],
                     "metadata": {"owner": "player"},
+                    "health_per_level": 5,
+                    "level": 1,
                 }
             ]
         ),
@@ -183,6 +187,16 @@ def test_duplicate_stat_id_fails(conn, exports, catalog):
 
 @pytest.mark.parametrize("item", [{"id": "non_equipment"}, {"stats": None}])
 def test_items_without_stats_have_no_numeric_item_fields(conn, exports, catalog, item):
-    (exports / "items.json").write_text(json.dumps([item]), encoding="utf-8")
+    items = json.loads((exports / "items.json").read_text(encoding="utf-8"))
+    (exports / "items.json").write_text(json.dumps([item, *items]), encoding="utf-8")
     _load(conn, exports, catalog)
     assert conn.execute("SELECT COUNT(*) FROM stats").fetchone()[0] == 3
+
+
+def test_a_stat_the_export_lost_is_named(conn, exports, catalog):
+    (exports / "items.json").write_text(
+        json.dumps([{"stats": {"health_bonus": 25, "max_durability": 100}}]),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=r"no longer supplies.*item\.constitution"):
+        _load(conn, exports, catalog)

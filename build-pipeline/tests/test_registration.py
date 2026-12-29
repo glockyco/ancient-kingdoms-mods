@@ -282,7 +282,7 @@ class SimpleDatasetTests(unittest.TestCase):
             self._load([{"id": "a", "weight": "heavy"}])
 
     def test_an_empty_export_fails(self):
-        with self.assertRaisesRegex(ValueError, "non-empty JSON array"):
+        with self.assertRaisesRegex(ValueError, "rows.json holds no rows"):
             self._load([])
 
 

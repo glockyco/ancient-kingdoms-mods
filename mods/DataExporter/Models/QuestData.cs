@@ -5,8 +5,6 @@ namespace DataExporter.Models;
 public class QuestObjective
 {
     public string type { get; set; }
-    public string target_monster_id { get; set; }
-    public string target_item_id { get; set; }
     public int amount { get; set; }
     public string zone_id { get; set; }
     public Position position { get; set; }
@@ -107,8 +105,8 @@ public class QuestData
     public int gather_amount_3 { get; set; }
 
     // === GatherInventoryQuest fields (when quest_type = gather_inventory) ===
-    public List<GatherItemAmount> gather_items { get; set; }
-    public List<GatherItemAmount> required_items { get; set; }
+    public List<GatherItemAmount> gather_items { get; set; } = new();
+    public List<GatherItemAmount> required_items { get; set; } = new();
     public bool remove_items_on_complete { get; set; }
 
     // === EpicGatherQuest fields (a gather_inventory quest with additional requirements) ===
@@ -129,7 +127,7 @@ public class QuestData
     public bool is_find_npc_quest { get; set; }
 
     // === EquipItemQuest fields (when quest_type = equip_item) ===
-    public List<string> equip_items { get; set; }
+    public List<string> equip_items { get; set; } = new();
 
     // === AlchemyQuest fields (when quest_type = alchemy) ===
     public string potion_item_id { get; set; }

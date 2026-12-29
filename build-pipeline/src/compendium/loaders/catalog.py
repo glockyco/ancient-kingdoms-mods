@@ -21,7 +21,6 @@ dataset's tables, and that every schema table has an owner here or is filled by
 the denormalizers.
 """
 
-import json
 import sqlite3
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -63,6 +62,7 @@ from compendium.loaders.core import (
     record_achievements,
     record_visual_assets,
 )
+from compendium.loaders.export_files import read_rows
 from compendium.loaders.market import EXPORT_NAME as MARKET_EXPORT_NAME
 from compendium.loaders.market import load_market
 from compendium.models import (
@@ -113,7 +113,8 @@ class Dataset:
         if (self.model is None) == (self.handler is None):
             raise ValueError(f"Dataset {self.id} needs exactly one of model or handler")
         if self.model is not None and (
-            len(self.inputs) + len(self.curated_inputs) != 1
+            len(self.inputs) != 1
+            or self.curated_inputs
             or not self.tables
             or self.tables[1:] not in ((), (f"_acquisition_input_{self.tables[0]}",))
         ):
@@ -561,19 +562,10 @@ def load_dataset(ctx: LoadContext, dataset: Dataset) -> None:
         return
 
     assert dataset.model is not None
-    if dataset.inputs:
-        (input_name,) = dataset.inputs
-        input_dir = ctx.session_dir
-    else:
-        (input_name,) = dataset.curated_inputs
-        input_dir = ctx.curated_dir
+    (input_name,) = dataset.inputs
     table = dataset.tables[0]
     console.print(f"Loading {dataset.id}...")
-    data = json.loads((input_dir / input_name).read_text(encoding="utf-8"))
-    if not isinstance(data, list) or not data:
-        # An empty export means the exporter found nothing, which is never valid.
-        raise ValueError(f"{input_name} must hold a non-empty JSON array")
-    rows = [dataset.model.model_validate(element) for element in data]
+    rows = read_rows(ctx.session_dir, input_name, dataset.model)
 
     cursor = ctx.conn.cursor()
     for row in rows:

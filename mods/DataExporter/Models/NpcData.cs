@@ -175,7 +175,6 @@ public class NpcData
     public bool is_summonable { get; set; }
     public bool flee_on_low_hp { get; set; }
     /// <summary>The season this NPC appears in, or null when it is present all year.</summary>
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public string? season { get; set; }
     public bool is_notable { get; set; }
 
@@ -215,7 +214,6 @@ public sealed class NpcRollData
     /// <summary>The highest level a copy can have.</summary>
     public int level_max { get; set; }
     /// <summary>How many levels a copy can differ from the level of the player it appears for, or null when its level ignores the player.</summary>
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public int? player_level_offset { get; set; }
     /// <summary>Whether each copy gets a generated name instead of the NPC's own.</summary>
     public bool generated_name { get; set; }

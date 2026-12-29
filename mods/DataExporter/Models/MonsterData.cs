@@ -59,7 +59,6 @@ public class MonsterData
     public string type_name { get; set; }
     public string class_name { get; set; }
     public string zone_bestiary { get; set; }  // Manually set zone name for bestiary display
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public string? boss_fatecharm_id { get; set; }
 
     // Classification flags
@@ -72,7 +71,6 @@ public class MonsterData
     public bool is_summoned_pet { get; set; }
     public bool is_forgotten_altar_event { get; set; }
     /// <summary>The season this monster spawns in, or null when it spawns all year.</summary>
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public string? season { get; set; }
 
     // Combat traits

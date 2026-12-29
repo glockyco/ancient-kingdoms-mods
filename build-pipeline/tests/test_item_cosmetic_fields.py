@@ -1,10 +1,12 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from export_rows import export_json
+
 from compendium.db import create_database
 from compendium.loaders.core import load_items
+from compendium.models import ItemData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -25,7 +27,8 @@ class ItemCosmeticFieldTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "items.json").write_text(
-                json.dumps(
+                export_json(
+                    ItemData,
                     [
                         {
                             "id": "soul_ember",
@@ -37,7 +40,7 @@ class ItemCosmeticFieldTests(unittest.TestCase):
                             "tooltip": "Glowing fragments from defeated bosses.",
                             "comments": "Used to buy skins in Skin Vendor",
                         }
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )
@@ -62,7 +65,8 @@ class ItemCosmeticFieldTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "items.json").write_text(
-                json.dumps(
+                export_json(
+                    ItemData,
                     [
                         {
                             "id": "ornamentation_token",
@@ -83,7 +87,7 @@ class ItemCosmeticFieldTests(unittest.TestCase):
                             "slot": "Head",
                             "is_costume": True,
                         },
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )

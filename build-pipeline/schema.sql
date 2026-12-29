@@ -1554,7 +1554,6 @@ CREATE INDEX idx_skills_is_veteran ON skills(is_veteran) WHERE is_veteran = 1;
 
 CREATE TABLE portals (
     id TEXT PRIMARY KEY,
-    is_template BOOLEAN DEFAULT 0,
     from_zone_id TEXT REFERENCES zones(id),
     from_sub_zone_id TEXT REFERENCES zone_triggers(id),
     to_zone_id TEXT REFERENCES zones(id),
@@ -1587,7 +1586,6 @@ CREATE INDEX idx_portals_from_zone ON portals(from_zone_id);
 CREATE INDEX idx_portals_from_sub_zone ON portals(from_sub_zone_id);
 CREATE INDEX idx_portals_to_zone ON portals(to_zone_id);
 CREATE INDEX idx_portals_to_sub_zone ON portals(to_sub_zone_id);
-CREATE INDEX idx_portals_is_template ON portals(is_template) WHERE is_template = 0;
 
 -- =============================================================================
 -- TREASURE LOCATIONS (dig spots for treasure maps)

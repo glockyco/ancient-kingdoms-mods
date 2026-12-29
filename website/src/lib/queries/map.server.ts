@@ -742,7 +742,6 @@ function loadPortalsServer(db: Database.Database): PortalMapEntity[] {
     LEFT JOIN items i ON i.id = p.required_item_id
     LEFT JOIN monster_spawns dead_spawn ON dead_spawn.id = p.need_monster_dead_spawn_id
     LEFT JOIN monsters m ON m.id = dead_spawn.monster_id
-    WHERE p.is_template = 0
   `,
     )
     .all() as PortalRow[];

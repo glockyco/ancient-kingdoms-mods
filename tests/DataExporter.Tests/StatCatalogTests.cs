@@ -106,28 +106,6 @@ public sealed class StatCatalogTests
         Assert.All(stat.Fields, field => Assert.Contains(field.modifier, new[] { "per_second", "percent_of_max_per_second" }));
     }
 
-    [Fact]
-    public void NullContractFieldsRemainPresentWithExporterSettings()
-    {
-        var data = new StatVocabularyData(new[]
-        {
-            new StatData
-            {
-                id = "ward", name = "Ward", format = "integer", override_reason = "Site name",
-                fields = new[] { new StatFieldData("skill", "ward_bonus", "flat") },
-                per_point_of = Array.Empty<StatPerPointData>(),
-            },
-        }, Array.Empty<NonStatFieldData>());
-        var json = JObject.Parse(JsonConvert.SerializeObject(data, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }));
-        var stat = Assert.IsType<JObject>(json["stats"]![0]);
-        foreach (var key in new[] { "name_key", "item_name", "item_label", "weapon_item_name", "min_value", "max_value", "pool_id" })
-        {
-            Assert.True(stat.ContainsKey(key), key);
-            Assert.Equal(JTokenType.Null, stat[key]!.Type);
-        }
-        Assert.Equal(JTokenType.Null, stat["fields"]![0]!["curve"]!.Type);
-    }
-
     private static StatDefinition[] Replace(string id, Func<StatDefinition, StatDefinition> update) =>
         StatCatalog.Stats.Select(stat => stat.Id == id ? update(stat) : stat).ToArray();
 

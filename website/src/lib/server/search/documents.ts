@@ -382,7 +382,6 @@ const builders: Record<SearchableEntityId, Builder> = {
         LEFT JOIN zone_triggers ts ON ts.id = p.to_sub_zone_id
         LEFT JOIN zones fz ON fz.id = p.from_zone_id
         LEFT JOIN zones tz ON tz.id = p.to_zone_id
-        WHERE p.is_template = 0
         ORDER BY p.id
       `,
         )

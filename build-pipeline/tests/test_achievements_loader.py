@@ -3,10 +3,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from export_rows import export_json
 from PIL import Image
 
 from compendium.db import create_database
 from compendium.loaders.core import load_achievements, load_professions
+from compendium.models import ProfessionData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -80,7 +82,8 @@ class AchievementLoaderTests(unittest.TestCase):
             static_dir = root / "website" / "static"
             self._write_achievements(export_dir)
             (export_dir / "professions.json").write_text(
-                json.dumps(
+                export_json(
+                    ProfessionData,
                     [
                         {
                             "id": "mining",
@@ -89,7 +92,7 @@ class AchievementLoaderTests(unittest.TestCase):
                             "achievement_id": "UNKNOWN_ACHIEVEMENT",
                             "tracking_type": "float_level",
                         }
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )

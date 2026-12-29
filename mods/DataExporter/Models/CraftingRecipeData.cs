@@ -9,7 +9,6 @@ public class CraftingRecipeData
     public string result_item_id { get; set; }
     public int result_amount { get; set; }
     public int tier { get; set; }
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public int? experience { get; set; }
     public bool is_cooking_oven { get; set; }
     public bool is_scribing_table { get; set; }
@@ -20,7 +19,6 @@ public class CraftingRecipeData
     /// The quest a player must have completed to craft this recipe (CraftingItems.CanCraft), or null.
     /// The game also requires the quest's class requirement.
     /// </summary>
-    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Include)]
     public string required_quest_id { get; set; }
 }
 

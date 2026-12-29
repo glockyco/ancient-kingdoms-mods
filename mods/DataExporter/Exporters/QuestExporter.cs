@@ -188,8 +188,6 @@ public class QuestExporter : BaseExporter
                         questData.objectives.Add(new QuestObjective
                         {
                             type = "location",
-                            target_monster_id = null,
-                            target_item_id = null,
                             amount = 1,
                             zone_id = RequiredZoneId(loc.idZone, $"Quest {questData.id} location"),
                             position = new Position(loc.location.x, loc.location.y, loc.location.z)
@@ -295,7 +293,6 @@ public class QuestExporter : BaseExporter
 
         if (gatherInvQuest.gatherItems != null)
         {
-            questData.gather_items = new List<GatherItemAmount>();
             foreach (var item in gatherInvQuest.gatherItems)
             {
                 if (item.item != null)
@@ -311,7 +308,6 @@ public class QuestExporter : BaseExporter
 
         if (gatherInvQuest.requiredItems != null)
         {
-            questData.required_items = new List<GatherItemAmount>();
             foreach (var item in gatherInvQuest.requiredItems)
             {
                 if (item.item != null)
@@ -468,7 +464,6 @@ public class QuestExporter : BaseExporter
 
         if (equipItemQuest.equipItems != null)
         {
-            questData.equip_items = new List<string>();
             foreach (var item in equipItemQuest.equipItems)
             {
                 if (item != null)

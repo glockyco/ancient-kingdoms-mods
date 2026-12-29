@@ -7,6 +7,7 @@ import pytest
 
 from compendium.db import create_database
 from compendium.loaders.core import load_classes, load_static_data
+from compendium.models import ClassData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -22,13 +23,22 @@ def _inputs(tmp_path: Path) -> tuple[Path, Path, list[dict], list[dict]]:
             "name": f"Class {index}",
             "description": "Description",
             "primary_role": "Tank",
+            "secondary_role": None,
             "difficulty": 1,
             "compatible_races": ["human"],
         }
         for index in range(6)
     ]
+    base_values = {
+        name: 0 for name in ClassData.model_fields if name.startswith("base_")
+    }
     combat = [
-        {"id": entry["id"], "base_health_value": 25, "resource_type": "mana"}
+        {
+            **base_values,
+            "id": entry["id"],
+            "base_health_value": 25,
+            "resource_type": "mana",
+        }
         for entry in classes
     ]
     (curated_dir / "classes.json").write_text(json.dumps(classes))

@@ -611,7 +611,6 @@ export const PAGE_FINGERPRINT_FIELDS = Object.freeze({
     "from_zone_id",
     "id",
     "is_closed",
-    "is_template",
     "item_level_required",
     "keywords",
     "level_required",
