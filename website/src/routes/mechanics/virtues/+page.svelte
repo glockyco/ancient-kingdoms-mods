@@ -150,6 +150,7 @@
       const itemLevels = items.reduce((sum, itemLevel) => sum + itemLevel, 0);
       const value = gold + itemLevels * GOLD_PER_ITEM_LEVEL;
       const points = sacrificeOfferingPoints(items, gold);
+      const uncapped = Math.floor(value / SACRIFICE_GOLD_PER_POINT);
       return {
         given: [
           `${formatNumber(gold)} gold`,
@@ -158,7 +159,7 @@
         result: `${formatNumber(points)} Sacrifice ${points === 1 ? "point" : "points"}`,
         working: [
           `Offering Value: ${[formatNumber(gold), ...items.map((itemLevel) => `${formatNumber(itemLevel)} × ${GOLD_PER_ITEM_LEVEL}`)].join(" + ")} = ${formatNumber(value)} gold`,
-          `Sacrifice Points: ${formatNumber(value)} ÷ ${formatNumber(SACRIFICE_GOLD_PER_POINT)} = ${formatNumber(points)}, rounded down`,
+          `Sacrifice Points: ${formatNumber(value)} ÷ ${formatNumber(SACRIFICE_GOLD_PER_POINT)} = ${formatNumber(uncapped)}, rounded down${points < uncapped ? `, limited to ${formatNumber(points)}` : ""}`,
         ],
       };
     },

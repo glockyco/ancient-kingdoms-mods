@@ -223,7 +223,7 @@ export function bloodPactCalculation(skill: SkillDetailView): Calculation {
               ]),
           `${statName("health")} Spent: ${percent(atRank(cost, rank), { decimals: 2, preserveNonzero: true })} × ${formatStat("health", maxHealth)} = ${number(spent)}, rounded up`,
           `${statName("mana")} from Conversion: ${percent(atRank(restore, rank), { decimals: 2, preserveNonzero: true })} × ${formatStat("mana", maxMana)} = ${number(rolled)}, rounded down`,
-          `Missing ${statName("mana")}: ${formatStat("mana", maxMana)} − ${formatStat("mana", currentMana)} = ${number(missing)}`,
+          `Missing ${statName("mana")}: ${formatStat("mana", maxMana)} − ${formatStat("mana", Math.min(currentMana, maxMana))} = ${number(missing)}`,
           `${statName("mana")} Restored: smaller of ${number(rolled)} and ${number(missing)} = ${number(restored)}`,
         ],
       };

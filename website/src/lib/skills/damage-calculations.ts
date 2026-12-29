@@ -625,6 +625,9 @@ export function charmDamageCalculation(skill: SkillDetailView): Calculation {
         values.charisma,
         skill.charisma_power_bonus_multiplier,
       );
+      const share = skill.charisma_power_bonus_multiplier ?? 1;
+      const bonus = bardBonus(values.charisma);
+      const rawPower = addF32(1, multiplyF32(bonus.raw, share));
       const raw = multiplyF32(base, power);
       const result = clamp(raw, 0, 1);
       return {
@@ -640,7 +643,7 @@ export function charmDamageCalculation(skill: SkillDetailView): Calculation {
             rank,
             (value) => percent(value, { decimals: 2, preserveNonzero: true }),
           ),
-          `Song Power: ${percent(power, { decimals: 2, preserveNonzero: true })}`,
+          `Song Power: 100% + ${number(Math.max(0, values.charisma))} × ${percent(0.001 * share, { decimals: 2, preserveNonzero: true })} = ${percent(rawPower, { decimals: 2, preserveNonzero: true })}${bonus.raw > bonus.limited ? `, limited to ${percent(power, { decimals: 2, preserveNonzero: true })}` : ""}`,
           `Charmed Monster's Damage: ${percent(base, { decimals: 2, preserveNonzero: true })} × ${percent(power, { decimals: 2, preserveNonzero: true })} = ${percent(raw, { decimals: 2, preserveNonzero: true })}${raw !== result ? `, limited to ${percent(result, { decimals: 2, preserveNonzero: true })}` : ""}`,
         ],
       };
