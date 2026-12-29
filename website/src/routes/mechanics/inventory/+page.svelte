@@ -245,7 +245,7 @@
           </kbd>) or the skillbar button.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:CmdUseItem — backpack slots reject non-backpack items. -->Backpack
+          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — backpack slots reject non-backpack items. -->Backpack
           slots accept backpacks only.
         </li>
         <li>
@@ -263,7 +263,7 @@
           to your main inventory, which needs a free slot.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:getBackpackSlotFree,IsUniqueBackpackAlreadyEquipped — removal or downgrade is blocked if items would be locked away. -->You
+          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot,WouldRemovingBackpackLockOccupiedSlots — removal or downgrade is blocked if items would be locked away. -->You
           cannot remove or replace a bag with a smaller one if stored items
           would lose their slots.
         </li>
@@ -396,8 +396,8 @@
     </header>
     <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Player.cs:legsSkin — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:InvokeUserCode_CmdMakePotion__Int32,UserCode_TargetRpcUpdateAlchemyIngredientsLevel and Player.cs:UserCode_TargetRpcMakePotion,UserCode_TargetRpcMakeNewPotion — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:numberBankTabsUnlocked — characters start with one bank tab unlocked. -->
+        <!-- Source: server-scripts/Player.cs:UserCode_CmdWithdrawBankGold__Int32,UserCode_CmdDepositBankGold__Int32 — bank gold withdraw and deposit commands. -->
         Your first tab is free. Buy additional tabs in order. Each character has separate
         tabs, but every character on the account can deposit and withdraw gold from
         the same vault.
@@ -727,7 +727,8 @@
           stacks merge up to the target stack limit.
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. PlayerInventory.cs:UserCode_CmdInventorySplit__Int32__Int32__Int32__Int32 — the server validates and splits the requested amount. -->Hold
+          <!-- Source: server-scripts/PlayerInventory.cs:OnDragAndDrop_InventorySlot_InventorySlot — a drag between two inventory slots with Shift held opens an amount picker when the source stack holds more than one item and the target slot is empty. -->
+          <!-- Source: server-scripts/PlayerInventory.cs:UserCode_CmdInventorySplit__Int32__Int32__Int32__Int32 — the server validates and splits the requested amount. -->Hold
           Shift while you drag a stack onto an empty slot, then choose how many
           items to move.
         </li>

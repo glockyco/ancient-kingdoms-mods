@@ -13,7 +13,7 @@
 </script>
 
 <div class="space-y-1">
-  <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply (resist gate, removal); AreaDebuffSkill.cs:ApplyToCandidates (resist gate, removal); Combat.cs:GetProbResistMeleeDamage,GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison,GetProbResistFire GetProbResistMagic/Disease -->
+  <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates; Combat.cs:GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison,GetProbResistFire,GetProbResistCold,GetProbResistDisease — the GetProbResist* roll for the skill's debuff type comes before the isDispel removal. -->
   <h3 class="font-semibold">
     <a href="/mechanics/combat#dispel" class="reference-link"> Dispel </a>
   </h3>

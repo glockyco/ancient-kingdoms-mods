@@ -698,7 +698,7 @@ function mergeDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function structureDescription(item: Item): string {
-  // Source: server-scripts/HousingManager.cs:sellPricesHouses, server-scripts/Player.cs:UserCode_CmdBuyHouse__String__Int64,UserCode_CmdDeclineGuildInvite__String
+  // Source: server-scripts/HousingManager.cs:sellPricesHouses, server-scripts/Player.cs:UserCode_CmdBuyHouse__String__Int64,UserCode_CmdSpawnStruc__Int32__String__Vector3__Quaternion
   // — players buy a named house, then place CustomStructureItems inside it.
   const price =
     item.structure_price > 0

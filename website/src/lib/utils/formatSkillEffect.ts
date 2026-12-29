@@ -857,7 +857,7 @@ function formatBuffDebuffStats(
     );
   }
   // A buff carrying illusionRace redraws the wearer as that race until it ends.
-  // Source: server-scripts/BuffSkill.cs:illusionRace,HasAppearanceIllusion,
+  // Source: server-scripts/BuffSkill.cs:illusionRace,HasAppearanceIllusion;
   // server-scripts/Player.cs:ReSkinPlayer (ReSkinPlayer picks the illusion race)
   if (skill.illusion_race) parts.push(`${skill.illusion_race} illusion`);
   if (skill.is_mana_shield) parts.push("mana shield");

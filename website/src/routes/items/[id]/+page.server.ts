@@ -513,7 +513,7 @@ export const load: PageServerLoad = async ({
   }
 
   const mergeResultName = usages.merges[0]?.result_item_name ?? null;
-  // Source: server-scripts/BuffSkill.cs:BuffSkill — buffTime is a LinearFloat with baseValue = duration_base.
+  // Source: server-scripts/BuffSkill.cs:buffTime — buffTime is a LinearFloat with baseValue = duration_base.
   // Source: server-scripts/PotionItem.cs:GetBuffLevelWithElixirEndurance — potion buff level is resolved at use time from the player's veteran rank.
   // Source: server-scripts/Pet.cs:TryUseUtilityPotion — mercenary utility potions pass Networkowner to resolve that level. Runtime veteran rank is unknown here.
   const buffId =

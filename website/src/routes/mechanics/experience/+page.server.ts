@@ -39,7 +39,7 @@ interface ExperiencePageData {
 
 // Source: the export's game_config.json special_items — the game resolves these two
 // items through GameManager.redemptionToken and GameManager.RewardMaxLevelItem
-// (mods/DataExporter/Exporters/GameConfigExporter.cs:82-83). The export is not loaded
+// (mods/DataExporter/Exporters/GameConfigExporter.cs). The export is not loaded
 // into the database, so the ids are pinned here and the display data comes from items.
 const REDEMPTION_TOKEN_ID = "token_of_redemption";
 const MAX_LEVEL_REWARD_ID = "scroll_of_knowledge_v";

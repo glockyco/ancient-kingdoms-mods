@@ -84,7 +84,8 @@
   <section class="grid gap-6 lg:grid-cols-2" aria-label="Overview">
     <!-- The bottom padding matches the image caption's line, so the keeper card ends level with the image. -->
     <div class="flex flex-col justify-between gap-4 lg:pb-[22px]">
-      <!-- Source: server-scripts/MadMageTower.cs:Begin,Ready — entry needs level 40, no other player in the party, and one entry item, which is taken when chamber 1 opens. server-scripts/MadMageTowerRules.cs:RoomCount,RunDurationSeconds — 3 chambers and one 1800 second timer. -->
+      <!-- Source: server-scripts/MadMageTower.cs:Begin,Ready — entry needs level 40, no other player in the party, and one entry item, which is taken when chamber 1 opens. -->
+      <!-- Source: server-scripts/MadMageTowerRules.cs:RoomCount,RunDurationSeconds — 3 chambers and one 1800 second timer. -->
       <p class="text-lg text-muted-foreground">
         The Chambers of Chaos are a solo dungeon for characters of level {d.minimumLevel}
         and up. Mordrath lets you in for 1 entry item. You clear {d.roomCount}
@@ -153,7 +154,8 @@
           The entry item is used up when chamber&nbsp;1 opens. If the entry
           fails first, you keep it.
         </p>
-        <!-- Source: server-scripts/MadMageTower.cs:Ready; Player.cs:SuspendMadMageTowerMercenaries — entering dismisses mercenaries, cancels casts, removes invisibility and dismounts. server-scripts/MadMageTower.cs:MoveParticipant — the active pet moves with the player. -->
+        <!-- Source: server-scripts/MadMageTower.cs:Ready; Player.cs:SuspendMadMageTowerMercenaries — entering dismisses mercenaries, cancels casts, removes invisibility and dismounts. -->
+        <!-- Source: server-scripts/MadMageTower.cs:MoveParticipant — the active pet moves with the player. -->
         <p class="text-muted-foreground">
           Your mercenaries are dismissed until you leave. Your pet comes with
           you. You are dismounted and lose invisibility.

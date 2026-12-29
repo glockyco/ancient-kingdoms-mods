@@ -420,7 +420,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -506,7 +506,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,
@@ -863,7 +863,7 @@ export function effectScalingCalculation(
 const EXAMPLE_HIT_DAMAGE = 200;
 
 // Source: server-scripts/Combat.cs:DealDamageAt; TargetDamageSkill.cs:ApplyDamage — positive explicit threat adds one third of the caster's maximum Health, rounded, and counts in full, while hit damage and separately rounded control terms are capped at target current Health.
-// Source: server-scripts/AreaDamageSkill.cs:Apply — projectile delivery omits the Health contribution, except for a thrown shield (TargetProjectileSkill.cs:Apply).
+// Source: server-scripts/AreaDamageSkill.cs:Apply; TargetProjectileSkill.cs:Apply — projectile delivery omits the Health contribution, except for a thrown shield.
 export function aggroCalculation(
   skill: SkillDetailView,
   caster: "player" | "mercenary" | "other" = skill.player_classes.length > 0
