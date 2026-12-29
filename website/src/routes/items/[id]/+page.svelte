@@ -1794,7 +1794,7 @@
 {#snippet identityCards()}
   <!-- Fatecharm -->
   {#if data.item.luck_token_role === "fatecharm"}
-    <PageSection title="Fatecharm" boxed>
+    <PageSection topic="loot" title="Fatecharm" boxed>
       <dl class={styles.factList}>
         {@render fatecharmTargets()}
         {#if data.item.luck_token_fragment_id && data.item.luck_token_fragment_name}
@@ -1819,7 +1819,7 @@
   {/if}
   <!-- Fatecharm Fragment -->
   {#if data.item.luck_token_role === "fragment" && data.item.fragment_result_item_id}
-    <PageSection title="Fatecharm Fragment" boxed>
+    <PageSection topic="loot" title="Fatecharm Fragment" boxed>
       <dl class={styles.factList}>
         {@render fatecharmTargets()}
         <div class={styles.fact}>
@@ -1844,7 +1844,7 @@
   {/if}
   <!-- Summoned pet -->
   {#if petSpriteSrc && data.petVisualAsset}
-    <PageSection title="Pet" boxed>
+    <PageSection topic="pet" title="Pet" boxed>
       <img
         src={petSpriteSrc}
         alt={`Pet summoned by ${data.item.name}`}
@@ -1856,7 +1856,11 @@
   {/if}
   <!-- Armor Set Bonuses (shown on augment items and armor pieces) -->
   {#if data.item.augment_armor_set_name}
-    <PageSection title={data.item.augment_armor_set_name} boxed>
+    <PageSection
+      topic="equipment"
+      title={data.item.augment_armor_set_name}
+      boxed
+    >
       {#snippet aside()}
         {#if computed.armorSetId && computed.armorSetId !== data.item.id}
           <a href="/items/{computed.armorSetId}" class="reference-link text-sm">
@@ -2131,7 +2135,7 @@
   {/if}
 {/snippet}
 {#snippet itemFacts()}
-  <PageSection title="Item Details" boxed>
+  <PageSection topic="details" title="Item Details" boxed>
     <dl class={styles.factList}>
       <div class={styles.fact}>
         <dt class={styles.label}>Type</dt>
@@ -2319,7 +2323,7 @@
 {#snippet effects()}
   <!-- Use Effects -->
   {#if data.item.usage_health > 0 || data.item.usage_mana > 0 || data.item.usage_energy > 0 || data.item.potion_buff_id || data.item.food_buff_id || data.item.relic_buff_id || data.item.scroll_skill_id}
-    <PageSection title="Use Effects" boxed>
+    <PageSection topic="skill" title="Use Effects" boxed>
       <dl class={styles.factList}>
         {#if data.item.usage_health > 0}
           <div class={styles.fact}>
@@ -2430,7 +2434,7 @@
   {/if}
   <!-- Book Effects (Permanent Stat Gains) -->
   {#if data.item.book_strength_gain > 0 || data.item.book_dexterity_gain > 0 || data.item.book_constitution_gain > 0 || data.item.book_intelligence_gain > 0 || data.item.book_wisdom_gain > 0 || data.item.book_charisma_gain > 0}
-    <PageSection title="Permanent Stat Gains" boxed>
+    <PageSection topic="gain" title="Permanent Stat Gains" boxed>
       {#snippet description()}
         Reading this book permanently increases the attributes listed below.
       {/snippet}
@@ -2447,12 +2451,12 @@
     </PageSection>
   {/if}
   {#if specialMechanics[0]}
-    <PageSection title="Special Use" boxed>
+    <PageSection topic="skill" title="Special Use" boxed>
       <SpecialMechanicText parts={specialMechanics[0].summary} />
     </PageSection>
   {/if}
   {#if data.fishing_effect}
-    <PageSection title={data.fishing_effect.title} boxed>
+    <PageSection topic="skill" title={data.fishing_effect.title} boxed>
       <div class="space-y-3 text-sm">
         {#each data.fishing_effect.description_paragraphs as paragraph (paragraph)}
           <p class="text-muted-foreground">
@@ -2467,7 +2471,7 @@
   {/if}
   <!-- Treasure Map Location -->
   {#if data.item.item_type === "treasure_map" && data.treasureLocation}
-    <PageSection title="Treasure Location" boxed>
+    <PageSection topic="place" title="Treasure Location" boxed>
       <dl class={styles.factList}>
         <div class={styles.fact}>
           <dt class={styles.label}>Dig Location</dt>
@@ -2511,7 +2515,7 @@
     <!-- Source: server-scripts/Player.cs:HasRadiantAether -->
     <!-- Source: server-scripts/Combat.cs:DealDamageAt -->
     <!-- Source: server-scripts/ScriptableSkill.cs:TryActivateRadiantAetherForArea -->
-    <PageSection title="Passive Effects" boxed>
+    <PageSection topic="skill" title="Passive Effects" boxed>
       {#snippet description()}
         Works only while it is in your main inventory, not in a backpack. Each
         activation uses one.
@@ -2558,7 +2562,7 @@
   {/if}
   {#if data.item.id === "lockpicks"}
     <!-- Source: server-scripts/GatherItem.cs:407-415,446-467 — Lockpicking skill -->
-    <PageSection title="Lockpicking" boxed>
+    <PageSection topic="skill" title="Lockpicking" boxed>
       <p class="text-sm text-muted-foreground">
         Rogues with the <a href="/skills/lockpicking" class={styles.link}>
           Lockpicking
@@ -2569,7 +2573,7 @@
   {/if}
   {#if data.item.recipe_potion_learned_id && data.item.recipe_potion_learned_name && data.taughtRecipes.length === 1 && data.taughtRecipes[0].materials.every((material) => material.item_id)}
     <!-- Teaches Recipe -->
-    <PageSection title="Teaches Recipe" boxed>
+    <PageSection topic="craft" title="Teaches Recipe" boxed>
       <dl class={styles.factList}>
         <div class={styles.fact}>
           <dt class={styles.label}>Potion</dt>
@@ -2607,7 +2611,7 @@
   <!-- Pack Contents -->
   {#if packContentRows.length > 0}
     <RelationTable
-      level={2}
+      topic="loot"
       title="Pack Contents"
       rows={packContentRows}
       columns={contentColumns("Amount")}
@@ -2619,7 +2623,7 @@
   <!-- Possible Items (for simple random items, not chest-type items) -->
   {#if possibleItemRows.length > 0 && computed.chestRewards.length === 0}
     <RelationTable
-      level={2}
+      topic="loot"
       title="Possible Items"
       rows={possibleItemRows}
       columns={contentColumns("Chance")}
@@ -2632,7 +2636,7 @@
   <!-- Chest Rewards -->
   {#if chestRewardRows.length > 0}
     <RelationTable
-      level={2}
+      topic="loot"
       title="Chest Rewards"
       rows={chestRewardRows}
       columns={contentColumns("Chance")}
@@ -2665,7 +2669,7 @@
     </RelationTable>
   {/if}
   {#if hasMechanicsNotes}
-    <PageSection title="Mechanics" boxed>
+    <PageSection topic="mechanics" title="Mechanics" boxed>
       <div class="space-y-2 text-sm">
         {#if isBackpack}
           <div class="space-y-2 text-muted-foreground">
@@ -2756,7 +2760,7 @@
   {/if}
   {#if data.workstation}
     <RelationTable
-      level={2}
+      topic="place"
       reflow
       title="Placed in the World"
       mapTarget={(row) => ({
@@ -2773,7 +2777,7 @@
 {/snippet}
 
 {#snippet sources()}
-  <PageSection title="Where to Get It">
+  <PageSection topic="source" title="Where to Get It" grouped>
     {#if !isArmorSetMetadata && (data.coverage?.kind === "contents" || data.coverage?.kind === "unknown")}
       <EvidenceNote>
         {data.coverage.explanation}
@@ -3341,7 +3345,9 @@
   {#if hasSources}{@render sources()}{/if}
   {@render effects()}
   {#if hasUses}
-    <PageSection title="What It's For">{@render uses()}</PageSection>
+    <PageSection topic="craft" title="What It's For" grouped>
+      {@render uses()}
+    </PageSection>
   {/if}
 </PageFrame>
 

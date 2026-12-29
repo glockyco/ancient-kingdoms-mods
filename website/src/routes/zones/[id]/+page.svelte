@@ -4,6 +4,7 @@
   import Shield from "@lucide/svelte/icons/shield";
   import Store from "@lucide/svelte/icons/store";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import PageSection from "#lib/components/page/PageSection.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import ChambersZoneOverview from "#lib/components/chambers/ChambersZoneOverview.svelte";
   import BossCard from "#lib/components/zone/BossCard.svelte";
@@ -102,7 +103,7 @@
 {/each}
 
 {#if data.zone.is_dungeon && data.gates.entrances.length}
-  <ZoneSection title="Getting In">
+  <ZoneSection topic="place" title="Getting In">
     {#each data.gates.entrances as gate (gate.id)}
       {@render gateTile(
         gate,
@@ -115,18 +116,17 @@
 {/if}
 
 {#if data.bosses.length}
-  <section>
-    <h2 class="mb-3 text-xl font-semibold">Bosses</h2>
+  <PageSection topic="monster" title="Bosses">
     <ul class="grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-4">
       {#each data.bosses as boss (boss.id)}
         <BossCard {boss} mapped={mapped && boss.hasMap} />
       {/each}
     </ul>
-  </section>
+  </PageSection>
 {/if}
 
 {#if data.elites.length}
-  <ZoneSection title="Elites">
+  <ZoneSection topic="monster" title="Elites">
     {#each data.elites as elite (elite.id)}
       <ZoneTile
         href="/monsters/{elite.id}"
@@ -141,7 +141,7 @@
 
 {#if traps.length}
   <!-- Source: server-scripts/Player.cs:HasDetectTraps; server-scripts/TrapDetection.cs:Update — Rogues and Bards, players or mercenaries, disarm traps. -->
-  <ZoneSection title="Traps">
+  <ZoneSection topic="trap" title="Traps">
     {#each traps as trap (trap.id)}
       <ZoneTile
         href={trap.effect_skill_id ? `/skills/${trap.effect_skill_id}` : null}
@@ -154,7 +154,7 @@
 {/if}
 
 {#if data.gates.doors.length}
-  <ZoneSection title="Locked Doors Inside">
+  <ZoneSection topic="requirement" title="Locked Doors Inside">
     {#each data.gates.doors as gate (gate.id)}
       {@render gateTile(gate, doorNote(gate))}
     {/each}
@@ -162,7 +162,7 @@
 {/if}
 
 {#if data.altars.length || data.hasRegionalEvents || data.market}
-  <ZoneSection title="Events">
+  <ZoneSection topic="event" title="Events">
     {#each data.altars as altar (altar.id)}
       <ZoneTile
         href="/altars/{altar.id}"
@@ -204,7 +204,10 @@
 {/if}
 
 {#if exits.length || data.renewalSage}
-  <ZoneSection title={data.zone.is_dungeon ? "Nearby" : "Leads To"}>
+  <ZoneSection
+    topic="place"
+    title={data.zone.is_dungeon ? "Nearby" : "Leads To"}
+  >
     {#each exits as exit (exit.id)}
       <ZoneTile
         href="/zones/{exit.id}"
@@ -229,12 +232,11 @@
 {/if}
 
 {#if data.lore}
-  <section>
-    <h2 class="mb-3 text-xl font-semibold">Lore</h2>
+  <PageSection topic="lore" title="Lore">
     <p
       class="max-w-prose leading-relaxed whitespace-pre-wrap text-muted-foreground"
     >
       {data.lore}
     </p>
-  </section>
+  </PageSection>
 {/if}

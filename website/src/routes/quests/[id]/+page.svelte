@@ -381,7 +381,12 @@
     <Tabs.Content value="details" class="space-y-8">
       <!-- Requirements (start conditions) -->
       {#if hasRequirements}
-        <PageSection id="requirements" title="Requirements" boxed>
+        <PageSection
+          topic="requirement"
+          id="requirements"
+          title="Requirements"
+          boxed
+        >
           <div class="space-y-3">
             {#if data.quest.race_requirements.length > 0}
               <div class={FACT_ROW}>
@@ -437,7 +442,12 @@
       <!-- NPCs -->
       {#if data.startNpc}
         {@const sameNpc = data.endNpc?.id === data.startNpc.id}
-        <PageSection id="contacts" title="Start and Hand-In" boxed>
+        <PageSection
+          topic="people"
+          id="contacts"
+          title="Start and Hand-In"
+          boxed
+        >
           <div class="space-y-3">
             <div class={sameNpc ? undefined : FACT_ROW}>
               {#if !sameNpc}<span class={FACT_LABEL}>Start:</span>{/if}
@@ -504,7 +514,12 @@
           </div>
         </PageSection>
       {:else if data.adventurerNpcs.length > 0}
-        <PageSection id="contacts" title="Start and Hand-In" boxed>
+        <PageSection
+          topic="people"
+          id="contacts"
+          title="Start and Hand-In"
+          boxed
+        >
           <div class="space-y-2">
             {#each data.adventurerNpcs as npc (npc.id)}
               <div class="flex items-center gap-2">
@@ -535,14 +550,14 @@
 
       <!-- Given Item on Start -->
       {#if data.givenItemOnStart}
-        <PageSection id="given-item" title="Given on Start" boxed>
+        <PageSection topic="loot" id="given-item" title="Given on Start" boxed>
           {@render objectiveItem(data.givenItemOnStart)}
         </PageSection>
       {/if}
 
       <!-- Objectives -->
       {#if hasObjectives}
-        <PageSection id="objectives" title="Objectives" boxed>
+        <PageSection topic="objective" id="objectives" title="Objectives" boxed>
           <div class="space-y-2">
             <!-- Kill targets -->
             {#each data.killTargets as target, i (i)}
@@ -783,7 +798,12 @@
 
       <!-- How to Obtain Items -->
       {#if data.itemObtainabilityTrees.length > 0}
-        <PageSection id="obtain-items" title="How to Obtain Items" boxed>
+        <PageSection
+          topic="source"
+          id="obtain-items"
+          title="How to Obtain Items"
+          boxed
+        >
           <div class="space-y-4 overflow-x-auto">
             {#each data.itemObtainabilityTrees as tree (tree.item_id)}
               <ObtainabilityTree node={tree} />
@@ -794,7 +814,7 @@
 
       <!-- Rewards -->
       {#if hasRewards}
-        <PageSection id="rewards" title="Rewards" boxed>
+        <PageSection topic="loot" id="rewards" title="Rewards" boxed>
           <div class="space-y-3">
             <div class="flex flex-wrap gap-6">
               {#if data.quest.rewards.exp > 0}
@@ -915,7 +935,7 @@
       {/if}
 
       {#if currentTooltipHtml()}
-        <PageSection title="Quest Start">
+        <PageSection topic="text" title="Quest Start">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"
@@ -928,7 +948,7 @@
       {/if}
 
       {#if currentTooltipCompleteHtml() && currentTooltipCompleteHtml() !== currentTooltipHtml()}
-        <PageSection title="Quest Complete">
+        <PageSection topic="text" title="Quest Complete">
           <div class="bg-[#1a1a2e] rounded-md border border-[#3a3a5a] p-4">
             <div
               class="text-sm whitespace-pre-wrap tooltip-content text-[#e0e0e0]"

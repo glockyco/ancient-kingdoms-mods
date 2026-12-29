@@ -234,7 +234,7 @@
   <!-- Requirements -->
   {#if data.chest.key_required_id}
     {@const key = data.itemLinks[data.chest.key_required_id]}
-    <PageSection title="Key" boxed>
+    <PageSection topic="requirement" title="Key" boxed>
       <ItemLink
         itemId={data.chest.key_required_id}
         itemName={data.chest.key_required_name ?? data.chest.key_required_id}
@@ -258,7 +258,7 @@
 
     <!-- How to Obtain Key -->
     {#if data.keyObtainabilityTree}
-      <PageSection title="How to Obtain Key" boxed>
+      <PageSection topic="source" title="How to Obtain Key" boxed>
         <div class="bg-background rounded-md p-4 border overflow-x-auto">
           <div class="w-fit pr-2">
             <ObtainabilityTree
@@ -273,7 +273,7 @@
 
   <!-- Rewards -->
   {#if data.chest.gold_min > 0 || data.chest.gold_max > 0 || data.chest.item_reward_id}
-    <PageSection title="Rewards" boxed>
+    <PageSection topic="loot" title="Rewards" boxed>
       <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — a failed reward roll shows an empty chest, and the respawn timer starts before the roll. -->
         {#if rewardChance < 1}
@@ -327,7 +327,7 @@
 
   <!-- Random Drops -->
   {#if data.drops.length > 0}
-    <PageSection title="Random Drops">
+    <PageSection topic="loot" title="Random Drops">
       <div class="bg-muted/30 rounded-md border overflow-hidden">
         <table class="w-full">
           <thead>
@@ -370,7 +370,7 @@
 
   {#if data.supplies}
     {@const supplies = data.supplies}
-    <PageSection title="Potions and Scrolls" id="supplies" boxed>
+    <PageSection topic="loot" title="Potions and Scrolls" id="supplies" boxed>
       <div class="space-y-4">
         <!-- Source: server-scripts/GatherItem.cs:594-597; WorldChestSupplies.cs:Roll,Pick — an opening that gives loot rolls one potion or scroll for the character's level and class. -->
         <p>If you get loot, you may also find a potion or a scroll.</p>

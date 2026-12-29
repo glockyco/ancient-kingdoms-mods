@@ -103,6 +103,7 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 Page types may look different. Before you change one, name the problem a player has with it, and keep what already works, such as the summary at the top of every monster and NPC page, which mirrors the in-game bestiary. Do not imitate the game's windows, frames or fonts, because they make pages harder to read.
 
 - Give every page of a type the same sections in the same order, so that a reader finds a fact in the same place on each of them. Show the basic facts of a thing on its page even when a tooltip or a table states them too.
+- Give every section a heading with the icon of its topic, which `PageSection` takes from `section-topics.ts`, so that a reader can scan for it. Indent the parts of a section with `grouped`.
 - Order sections the way a player needs them. On a monster page, how to win the fight comes before what it drops.
 - Keep pages short, and page long tables instead of showing every row. A mechanics page stays one page however long it is, because readers search it with Ctrl+F. Give it a contents list instead.
 - Name every icon in visible text, because a phone has no tooltips.

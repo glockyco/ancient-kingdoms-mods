@@ -3381,6 +3381,10 @@
       "sha256": "65c778b3d3bd00243313ab5a492e3a4af8b348ca81c08552a29c359b643ed7bd",
       "span": 11
     },
+    "Npc.cs:1994": {
+      "sha256": "f367c21ec3ce6a5de65965687fe130c463ca1961688bdd5eae44155743d6d037",
+      "span": 1
+    },
     "Npc.cs:678": {
       "sha256": "2b60aee24def2a704ca0494b5716ad3d6b885d5898497f2b1d45342c656da065",
       "span": 1
@@ -4017,6 +4021,10 @@
       "sha256": "d165c521aac3be946ef463c923abbfd8d7603ea896c73ff676710821df2c6f32",
       "span": 17
     },
+    "Player.cs:13004": {
+      "sha256": "52e8370fa1e1a0ea0502b22660aa604f55c0bd2ef4e020e8b44c7f1d73fb55f3",
+      "span": 1
+    },
     "Player.cs:13102-13121": {
       "sha256": "d51c3effed3b067cbd64a0e7550803b5c7c73ae8484f6ae6c14317142dfd3bb9",
       "span": 20
@@ -4056,6 +4064,10 @@
     "Player.cs:13305-13321": {
       "sha256": "1d5c5a5202dab6a1c61aed380798d9cb8f70baade484a1eb0257c311717b9835",
       "span": 17
+    },
+    "Player.cs:13310": {
+      "sha256": "d9b43f1bece5f84651673ab63bc5c218977ca045a2a72d338d9760c746873298",
+      "span": 1
     },
     "Player.cs:13343": {
       "sha256": "f95e77890403b4cf598bdef078a2550aec07a44ba4bcb808c8633d6bd086b57d",
@@ -6040,10 +6052,6 @@
     "RegionalEventActivities.cs:60-82": {
       "sha256": "fb0534fc00bf4ab6359fa961909301c22125ffddb1a8a775ea9d0f7893d2b788",
       "span": 23
-    },
-    "RegionalEventActivities.cs:AddAvailableKinds": {
-      "sha256": "7dad0381a3696fa87d6dfa63fce00fb88d85f4d6743871a6bc4d8aae43cf3bff",
-      "span": 15
     },
     "RegionalEventActivities.cs:Discover": {
       "sha256": "dcbc6c63e931443a4621195885904791b35715b9422a2816ce7072ef5a3c0ecb",
@@ -8045,14 +8053,6 @@
       "sha256": "3898c7f562cd452309482f91e0c5bb9a851fc3074ba547d106e4fb93bcc140a0",
       "span": 8
     },
-    "VirtueEncounters.cs:TryEscortPosition": {
-      "sha256": "98a6e436070e602286c553bc2135431b7b263fde0df1dfbb9076bfc381744a38",
-      "span": 13
-    },
-    "VirtueEncounters.cs:TrySpawnEscort": {
-      "sha256": "352466a8e63943e0fd18fa67c22b75b29cc12606dcdd20dad37761f22f942fb4",
-      "span": 27
-    },
     "VirtueEscort.cs:OnInteractServer": {
       "sha256": "2e7bbcd7afc0d65169af4a7d32132c6d05fd06bf6be7ef7639555cc4d40fbb5a",
       "span": 19
@@ -8172,10 +8172,6 @@
     "WeaponItem.cs:procOnSpellCast": {
       "sha256": "93f7de8f72ad484d84f078a6d39320903d9770a2e02af353942627dbac60ebd6",
       "span": 2
-    },
-    "WeatherType.cs:1-10": {
-      "sha256": "7dfb3bebad963bc66165ac25bf20241e3b4b8ad7aaeefe1901f0688e5ef9c2e4",
-      "span": 10
     },
     "Wisdom.cs:100-103": {
       "sha256": "ae4221afd8e2833e8ee025819f0be49c5a01d2ff24e815b13983175a4db42e3f",

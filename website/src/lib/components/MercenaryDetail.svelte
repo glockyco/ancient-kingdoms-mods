@@ -316,7 +316,7 @@
 
   <MercenaryNav mercenaries={links} current={pet.id} />
 
-  <PageSection title="Your Character" id="owner-title" boxed>
+  <PageSection topic="people" title="Your Character" id="owner-title" boxed>
     <div class="grid gap-6 sm:grid-cols-3">
       <NumberField
         label="Level"
@@ -352,6 +352,7 @@
   </PageSection>
 
   <PageSection
+    topic="combat"
     title="At Level {level}, with {veteran} Total Veteran Points"
     id="at-level-title"
     boxed
@@ -390,7 +391,12 @@
     </div>
   </PageSection>
 
-  <PageSection title="Shared Mercenary Rules" id="shared-rules-title" boxed>
+  <PageSection
+    topic="details"
+    title="Shared Mercenary Rules"
+    id="shared-rules-title"
+    boxed
+  >
     <div class="space-y-4">
       <dl class="grid gap-3 sm:grid-cols-3">
         {@render stat(
@@ -416,7 +422,7 @@
     </div>
   </PageSection>
 
-  <PageSection title="Growth" id="growth-title" boxed>
+  <PageSection topic="gain" title="Growth" id="growth-title" boxed>
     <div class="space-y-6">
       <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel — per-class attribute intervals. -->
       <!-- Source: the export's pets.json — each resistance grows linearly with level. -->
@@ -525,7 +531,7 @@
 
   {#if pet.profile.companions.length > 0}
     {@const summon = pet.profile.companions[0]}
-    <PageSection title="Companion" id="companion-title" boxed>
+    <PageSection topic="pet" title="Companion" id="companion-title" boxed>
       <div class="space-y-4 text-sm">
         <!-- Source: server-scripts/NecromancerMercenarySummons.cs:NeedsCompanion,SummonCompanion; MercenarySummonSkill.cs:UsesReaper,GetPrefab — the mercenary keeps one companion, chosen by the player's level. -->
         <p>
@@ -596,7 +602,7 @@
     {@const cadence = skillById("mercenary_final_cadence")}
     {@const strike = skillById("mercenary_bardic_strike")}
     {@const slash = skillById("mercenary_slash")}
-    <PageSection title="Songs" id="songs-title" boxed>
+    <PageSection topic="skill" title="Songs" id="songs-title" boxed>
       <div class="space-y-4 text-sm">
         <p>
           The Bard starts and maintains its songs automatically, with two combat
@@ -655,7 +661,7 @@
   {/if}
 
   {#if cls === "Paladin"}
-    <PageSection title="Auras" id="auras-title" boxed>
+    <PageSection topic="skill" title="Auras" id="auras-title" boxed>
       <div class="space-y-4 text-sm">
         <!-- Source: server-scripts/PaladinMercenarySkills.cs:LateUpdate,Pulse,selectedAura — the mercenary keeps its selected aura on the party without casting it, starting with Devotion. -->
         <p>
@@ -709,7 +715,7 @@
   {/if}
 
   {#if deathSave && deathSaveInfo}
-    <PageSection title="Death Save" id="death-save-title" boxed>
+    <PageSection topic="combat" title="Death Save" id="death-save-title" boxed>
       <div class="space-y-4 text-sm">
         <!-- Source: server-scripts/Combat.cs:DealDamageAt — a lethal hit on a Warrior or Rogue mercenary applies GameManager.invulWarriorSkill when the player is level 50+, the cooldown has elapsed, and the mercenary has enough Rage. -->
         <p>
@@ -769,7 +775,7 @@
     </PageSection>
   {/if}
 
-  <PageSection title="Equipment" id="equipment-title" boxed>
+  <PageSection topic="equipment" title="Equipment" id="equipment-title" boxed>
     <div class="space-y-4 text-sm">
       <!-- Source: the export's equipment_slots.json — the mercenary prefab's MercenaryEquipment.slotInfo. -->
       <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -830,7 +836,7 @@
   </PageSection>
 
   {#if pet.skills.length > 0}
-    <PageSection title="Skills ({pet.skills.length})">
+    <PageSection topic="skill" title="Skills ({pet.skills.length})">
       <div class="space-y-3">
         {#if disarmsTraps}
           <Alert variant="info">
@@ -870,7 +876,7 @@
   {/if}
 
   {#if pet.recruiters.length > 0}
-    <PageSection title="Recruited At">
+    <PageSection topic="place" title="Recruited At">
       {#snippet aside()}
         <a href="/mercenaries#how-it-works" class="reference-link text-sm">
           Hiring, Commands, and Resurrection

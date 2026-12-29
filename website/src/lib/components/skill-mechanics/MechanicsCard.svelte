@@ -160,7 +160,7 @@
   });
 </script>
 
-<PageSection title="Mechanics" {id} boxed>
+<PageSection topic="mechanics" title="Mechanics" {id} boxed>
   <div class="space-y-6 text-sm">
     {#each sections as section (section)}
       {@const Section = SECTION_COMPONENTS[section]}

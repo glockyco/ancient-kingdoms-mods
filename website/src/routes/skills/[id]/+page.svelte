@@ -424,7 +424,7 @@
   <PageSections {sections} />
   {#if data.season}
     {@const season = data.season}
-    <PageSection id="granted-to" title="Granted To" boxed>
+    <PageSection topic="people" id="granted-to" title="Granted To" boxed>
       {#snippet aside()}
         <a href={seasonHref(season)} class="reference-link text-sm">
           How Seasonal Events Work
@@ -448,7 +448,7 @@
   {/if}
   {#if data.virtue}
     {@const virtue = data.virtue}
-    <PageSection id="granted-by" title="Granted By" boxed>
+    <PageSection topic="source" id="granted-by" title="Granted By" boxed>
       {#snippet aside()}
         <a href={virtueHref(virtue.id)} class="reference-link text-sm">
           How {virtue.name} Works
@@ -498,7 +498,7 @@
   {/if}
 
   <!-- Details -->
-  <PageSection id="details" title="Details" boxed>
+  <PageSection topic="details" id="details" title="Details" boxed>
     <div class="space-y-4">
       {#if data.effectSummary || skill.tooltip_template}
         <div>
@@ -825,7 +825,7 @@
 
   <!-- Effects -->
   {#if showEffects}
-    <PageSection id="effects" title="Effects" boxed>
+    <PageSection topic="skill" id="effects" title="Effects" boxed>
       <div class="space-y-5">
         {#if showsDamage}
           <section class="space-y-2">
@@ -1090,7 +1090,7 @@
 
   <!-- Level Scaling Table -->
   {#if showLevelScaling}
-    <PageSection id="level-scaling" title="Rank Scaling" boxed>
+    <PageSection topic="gain" id="level-scaling" title="Rank Scaling" boxed>
       <ScrollRegion label="Skill Scaling by Rank">
         <table
           class="w-full text-sm whitespace-nowrap [&_th]:whitespace-normal max-md:[&_th]:min-w-28"
@@ -1168,7 +1168,12 @@
 
   <!-- Granted By Items -->
   {#if data.grantedByItems.length > 0}
-    <PageSection id="granted-by-items" title="Granted by Items" boxed>
+    <PageSection
+      topic="loot"
+      id="granted-by-items"
+      title="Granted by Items"
+      boxed
+    >
       <div class="space-y-3">
         {#each data.grantedByItems as item (item.item_id)}
           <div>
@@ -1194,6 +1199,7 @@
   <!-- Applied by Traps -->
   {#if data.appliedByTraps.length > 0}
     <PageSection
+      topic="trap"
       id="applied-by-traps"
       title={`Applied by Traps (${formatNumber(
         data.appliedByTraps.reduce(
@@ -1227,7 +1233,7 @@
 
   <!-- Used By Pets -->
   {#if data.usedByPets.length > 0}
-    <PageSection id="used-by-pets" title="Used by Pets" boxed>
+    <PageSection topic="pet" id="used-by-pets" title="Used by Pets" boxed>
       <div class="space-y-2">
         {#each data.usedByPets as pet (pet.id)}
           <div class="flex items-center gap-2">
@@ -1243,6 +1249,7 @@
   <!-- Used by Monsters -->
   {#if data.usedByMonsters.length > 0}
     <PageSection
+      topic="monster"
       id="used-by-monsters"
       title={`Used by Monsters (${formatNumber(data.usedByMonsters.length)})`}
       boxed
@@ -1261,6 +1268,7 @@
   <!-- Used by NPCs -->
   {#if data.usedByNpcs.length > 0}
     <PageSection
+      topic="people"
       id="used-by-npcs"
       title={`Used by NPCs (${formatNumber(data.usedByNpcs.length)})`}
       boxed

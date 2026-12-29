@@ -13,6 +13,7 @@
   } from "#lib/components/ui/data-table/index.ts";
   import MapLink, { type MapTarget } from "#lib/components/MapLink.svelte";
   import PageSection from "#lib/components/page/PageSection.svelte";
+  import type { SectionTopic } from "#lib/components/page/section-topics.ts";
   import { formatNumber } from "#lib/utils/format.ts";
 
   /**
@@ -38,7 +39,7 @@
     mapTarget,
     count,
     counted = true,
-    level = 3,
+    topic,
   }: {
     /** Keep source fields together on narrow screens while retaining sortable headers. */
     reflow?: boolean;
@@ -63,8 +64,8 @@
     count?: number;
     /** False for a relation that holds one entry by nature, where a count tells the reader nothing. */
     counted?: boolean;
-    /** The heading's level. Most relations are a part of a section. */
-    level?: 2 | 3;
+    /** Makes the relation a section of its own. Most relations are a part of one. */
+    topic?: SectionTopic;
   } & (
     | { title: string; labelledBy?: never }
     | { labelledBy: string; title?: never }
@@ -132,7 +133,7 @@
   {@render table(labelledBy)}
 {:else}
   <PageSection
-    {level}
+    {...topic ? { level: 2, topic } : { level: 3 }}
     {description}
     id="{urlKey}-title"
     title={title +

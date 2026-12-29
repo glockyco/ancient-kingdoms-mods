@@ -767,7 +767,7 @@
   </nav>
 
   {#if hasUnlocks}
-    <PageSection title="Unlocks">
+    <PageSection topic="requirement" title="Unlocks" grouped>
       {#if data.faction.vendors.length > 0}
         <PageSection
           level={3}
@@ -856,7 +856,7 @@
   {/if}
 
   {#if canGain}
-    <PageSection title="Gain Reputation">
+    <PageSection topic="gain" title="Gain Reputation" grouped>
       {#if data.faction.monstersImprove.length > 0}
         <PageSection
           level={3}
@@ -957,7 +957,7 @@
   {/if}
 
   {#if canLose}
-    <PageSection title="Lose Reputation">
+    <PageSection topic="lose" title="Lose Reputation" grouped>
       {#if data.faction.monstersDecrease.length > 0}
         <PageSection
           level={3}
@@ -1013,7 +1013,10 @@
   {/if}
 
   {#if data.faction.members.length > 0}
-    <PageSection title="Members ({formatNumber(data.faction.members.length)})">
+    <PageSection
+      topic="people"
+      title="Members ({formatNumber(data.faction.members.length)})"
+    >
       <DataTable
         reflow
         data={data.faction.members}

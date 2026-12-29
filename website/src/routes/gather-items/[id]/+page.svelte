@@ -561,7 +561,7 @@
 
   <!-- Spawn Locations -->
   {#if displaySpawns.length > 0}
-    <PageSection title="Spawns">
+    <PageSection topic="place" title="Spawns">
       <DataTable
         data={displaySpawns}
         columns={spawnColumns}
@@ -585,7 +585,7 @@
         : resource.is_fishing_spot
           ? "Fishing"
           : "Radiant Seeker"}
-    <PageSection title="Gather Chance" boxed>
+    <PageSection topic="odds" title="Gather Chance" boxed>
       <div class="space-y-4">
         <div class="space-y-3">
           <!-- On phones the label takes its own line, so the slider and its value fit. -->
@@ -717,7 +717,7 @@
   <!-- Requirements -->
   {#if resource.tool_required_id}
     {@const tool = data.itemLinks[resource.tool_required_id]}
-    <PageSection title="Key" boxed>
+    <PageSection topic="requirement" title="Key" boxed>
       <ItemLink
         itemId={resource.tool_required_id}
         itemName={resource.tool_required_name ?? resource.tool_required_id}
@@ -731,7 +731,7 @@
 
     <!-- How to Obtain Requirement -->
     {#if data.toolObtainabilityTree}
-      <PageSection title="How to Obtain Key" boxed>
+      <PageSection topic="source" title="How to Obtain Key" boxed>
         <div class="bg-background rounded-md p-4 border overflow-x-auto">
           <div class="w-fit pr-2">
             <ObtainabilityTree
@@ -747,6 +747,7 @@
   <!-- Rewards -->
   {#if resource.item_reward_id || drops.length > 0}
     <PageSection
+      topic="loot"
       title="Rewards"
       description={hasHarvestRoll ? harvestRollNote : undefined}
     >
@@ -882,7 +883,7 @@
 
   <!-- Lore -->
   {#if resource.description}
-    <PageSection title="Lore" boxed>
+    <PageSection topic="lore" title="Lore" boxed>
       <p class="whitespace-pre-wrap italic text-muted-foreground">
         {resource.description}
       </p>

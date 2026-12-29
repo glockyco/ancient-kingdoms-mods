@@ -35,7 +35,7 @@
 />
 
 {#if data.chests.length}
-  <ZoneSection title="Chests">
+  <ZoneSection topic="loot" title="Chests">
     {#each data.chests as chest (chest.id)}
       <ZoneTile
         href="/chests/{chest.id}"
@@ -52,7 +52,7 @@
 {/if}
 
 {#if data.resources.length}
-  <ZoneSection title="Resources">
+  <ZoneSection topic="loot" title="Resources">
     {#each data.resources as resource (resource.id)}
       <ZoneTile
         href="/gather-items/{resource.id}"
