@@ -2,21 +2,27 @@ namespace PocketCompendium.Features.BossSkills.Model;
 
 public static class Tuning
 {
-    // Gate timing (seconds). The two gate constants are the game's own, not estimates:
-    // Monster.EventStartUsingSpecialSkill withholds specials until startCombatTime + 5, and
-    // Monster.TryStartBossEliteBackReposition opens a 2.5 + 10 second basic-only window.
+    // Gate timing in seconds. These are the game's own values, not estimates.
+
+    // Source: server-scripts/Monster.cs:EventStartUsingSpecialSkill. The game withholds specials this
+    // long after startCombatTime.
     public const double SpecialWarmupSeconds = 5.0;
+
+    // Source: server-scripts/Monster.cs:TryStartBossEliteBackReposition. A boss that moves behind its
+    // target uses only basic attacks for the 2.5 seconds of the move and the 10 seconds after it.
     public const double BasicOnlySeconds = 12.5;
+
+    // How long after the last hit the skill panel still counts a fight as running. The mod's own choice.
     public const double CombatGraceSeconds = 3.0;
 
-    // Monster.StartRefractoryPeriod holds a monster for half a second after a basic attack, so a
-    // basic attack cycle is its cast plus its cooldown plus this.
+    // Source: server-scripts/Monster.cs:StartRefractoryPeriod. The game holds a monster this long after
+    // a basic attack, so a basic attack cycle is its cast plus its cooldown plus this.
     public const double RefractorySeconds = 0.5;
 
-    // MonsterSkills.NextSkill sets its deadline Random.Range(6, 12) after the current time plus the
-    // cast time when it selects a skill, and Random.Range(2, 4) after the current time when it
-    // finds none, so a new deadline at most four seconds ahead came from the second branch. A client
-    // of a remote server never receives the deadline, so it derives a window from the first bounds.
+    // Source: server-scripts/MonsterSkills.cs:NextSkill. When it selects a skill, the next special comes
+    // Random.Range(6, 12) seconds after the end of the cast. When it finds none, it looks again after
+    // Random.Range(2, 4) seconds, so a new deadline at most four seconds ahead came from that branch. A
+    // client of a remote server never receives the deadline, so it derives a window from the first bounds.
     public const double SpecialGateMinSeconds = 6.0;
     public const double SpecialGateMaxSeconds = 12.0;
     public const double SpecialRetryMaxSeconds = 4.0;

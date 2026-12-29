@@ -70,7 +70,7 @@ public sealed partial class AugmentMarksFeature
     }
 
     // One window shows a mercenary's equipment or, while inspecting, another player's.
-    // Source: UIEquipmentMercenary.cs:RefreshInspectedPlayerEquipment.
+    // Source: server-scripts/UIEquipmentMercenary.cs:RefreshInspectedPlayerEquipment.
     private void MarkCharacterSheet()
     {
         var window = UIEquipmentMercenary.singleton;
@@ -89,7 +89,7 @@ public sealed partial class AugmentMarksFeature
     }
 
     // Each side lists inventory indices in its offer.
-    // Source: UIPlayerTrading.cs:Update.
+    // Source: server-scripts/UIPlayerTrading.cs:Update.
     private void MarkPlayerTrade(Player player)
     {
         var window = UIPlayerTrading.singleton;
@@ -111,7 +111,7 @@ public sealed partial class AugmentMarksFeature
     }
 
     // Each mode lists items in its own order, which this rebuilds.
-    // Source: UINpcTrading.cs:Update.
+    // Source: server-scripts/UINpcTrading.cs:Update.
     private void MarkNpcTrade(Player player)
     {
         var window = UINpcTrading.singleton;
@@ -207,7 +207,7 @@ public sealed partial class AugmentMarksFeature
 
     // The shrine lists four inventory items a page and three offerings. Its icons sit on rows
     // and frames that are not slot-sized, so the marks go on the icons.
-    // Source: UIVirtueShrine.cs:RefreshItems, UIVirtueShrine.cs:RefreshOfferingSlots.
+    // Source: server-scripts/UIVirtueShrine.cs:RefreshItems,RefreshOfferingSlots.
     private void MarkVirtueShrine()
     {
         if (!UIVirtueShrine.IsVisible) return;
@@ -227,7 +227,7 @@ public sealed partial class AugmentMarksFeature
 
     // A skillbar entry names a skill or an item. An item resolves to the first inventory slot that
     // holds it, else the first equipment slot, as the skillbar does.
-    // Source: UISkillbar.cs:RefreshSkillbarSlot.
+    // Source: server-scripts/UISkillbar.cs:RefreshSkillbarSlot.
     private void MarkSkillbar(Player player)
     {
         var skillbar = UISkillbar.singleton;

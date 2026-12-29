@@ -27,7 +27,8 @@ internal static class SkillCardDetails
             paragraphs.Add(Control(control));
         if (Value(effect.lifetap_percent) > 0)
         {
-            // Source: website/src/lib/components/skill-mechanics/Lifetap.svelte.
+            // Source: server-scripts/Combat.cs:DealDamageAt. Lifetap heals a share of what is left of the
+            // hit after Ward and Mana Shield, times the caster's lifetap bonuses, rounded down.
             paragraphs.Add($"Lifetap: Heals {monsterName} for {SkillText.Percent(Value(effect.lifetap_percent))} of each hit's damage after the target's defenses, Ward and Mana Shield, rounded down. Damage beyond the target's remaining health still counts. Lifetap healing bonuses multiply the healing.");
         }
         if (effect.skill_type is "target_debuff" or "area_debuff")
@@ -35,7 +36,8 @@ internal static class SkillCardDetails
             paragraphs.Add(DebuffResistance(effect));
             if (effect.is_dispel)
             {
-                // Source: website/src/lib/components/skill-mechanics/Dispel.svelte, monster-cast branch.
+                // Source: server-scripts/AreaDebuffSkill.cs:Apply; TargetDebuffSkill.cs:Apply. A dispel
+                // removes target and area buffs for certain, but not a player's Rest.
                 paragraphs.Add("Dispel: Removes beneficial buffs from you and your pets. If it lands, you lose skill, food, potion and relic buffs. Rest and Bard songs stay. Pets also lose Rest.");
             }
             else
@@ -81,7 +83,7 @@ internal static class SkillCardDetails
             SkillShape.Target => $"Hits the target within {SkillText.Yards(skill.Reach)}.",
             _ => "",
         };
-        // Source: ProjectileSkillEffect.cs:FixedUpdate follows Networktarget each frame.
+        // Source: server-scripts/ProjectileSkillEffect.cs:FixedUpdate follows Networktarget each frame.
         if (skill.ProjectileHoming)
             text += " Projectiles home in on their targets, so moving does not dodge them.";
         return text;
@@ -91,8 +93,8 @@ internal static class SkillCardDetails
     {
         var type = string.IsNullOrEmpty(skill.Effect.damage_type) ? "Physical" : skill.Effect.damage_type;
         var text = $"Skill Damage: {SkillText.Number(skill.Damage.Value)} {type.ToLowerInvariant()}.";
-        // Source: website/src/lib/components/skill-mechanics/Damage.svelte,
-        // website/src/lib/skills/skill-facts.ts:DAMAGE_MECHANICS and calculation/combat.ts:DEFENSE_RATES.
+        // Source: server-scripts/Combat.cs:DealDamageAt,blockChance,GetProbResistMeleeDamage,GetProbResistMagic.
+        // The other elements resist as Magic does. A Mana Burn skill skips the roll and the reduction.
         if (skill.Effect.is_manaburn_skill)
             return text + " Bypasses avoidance, Armor Class and resistance. Random variance, Combat Advantage, the level adjustment and critical hits still apply.";
         if (type == "Physical")
@@ -104,21 +106,24 @@ internal static class SkillCardDetails
     {
         var chance = SkillText.Percent(control.Chance);
         var duration = SkillText.Range(control.MinimumDuration, control.MaximumDuration, "s");
-        // Source: website/src/lib/components/skill-mechanics/Stun.svelte. The approved hover
-        // keeps the ordinary stun rules here, without the mount-specific exception.
+        // Source: server-scripts/Combat.cs:DealDamageAt. The stun ends at the later of its own and the
+        // running stun's end. The hover leaves out the resistance that a Bear Mount gives.
         if (control.Kind == SkillThreatKind.Stun)
             return $"Stun: {chance} chance for {duration}. A feared target cannot be stunned, and a shorter stun cannot shorten an existing stun. Stuns dismount you.";
-        // Source: website/src/lib/components/skill-mechanics/Fear.svelte, monster-cast rules.
+        // Source: server-scripts/Combat.cs:DealDamageAt. Fear skips bosses and victims with fearImmune, and
+        // sets the end of the fear anew each time.
         if (control.Kind == SkillThreatKind.Fear)
             return $"Fear: {chance} chance for {duration}. Every boss and any monster or companion whose page lists Immune to Fear is immune. A hit that stuns cannot also cause fear. The target's Fear Resist is a separate chance to avoid fear, even when this skill's fear chance succeeds. Reapplying fear can shorten it. Fear dismounts you.";
-        // Source: website/src/lib/components/skill-mechanics/Knockback.svelte.
+        // Source: server-scripts/Combat.cs:DealDamageAt. Knockback comes last, after the stun and the fear roll.
         return $"Knockback: {chance} chance to push the target back {SkillText.Yards(control.Distance)} and stun it for {SkillText.Seconds(0.25)}. Cannot affect a stunned target or a hit that causes stun or fear. If an obstacle blocks the path, the target also takes {SkillText.Percent(0.0125)} of the damage just dealt, rounded up to at least {SkillText.Number(1)}. Targets {SkillText.Number(15)} or more levels above the attacker cannot be knocked back, unless the attacker is a boss.";
     }
 
     private static string DebuffResistance(SkillEffectInput effect)
     {
-        // Source: website/src/lib/skills/skill-facts.ts:debuffResistance and
-        // website/src/lib/components/skill-mechanics/ResistChance.svelte.
+        // Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply;
+        // Combat.cs:GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison;
+        // Combat.cs:GetProbResistFire,GetProbResistCold,GetProbResistDisease.
+        // A debuff without a type gets no roll.
         var stat = DebuffStat(effect);
         if (stat == null) return "Resist Chance: The target gets no resist roll against this debuff.";
         return $"Resist Chance: Each point of the target's {stat} adds {SkillText.Percent(0.0005)} to its chance to resist this {(effect.is_dispel ? "skill" : "debuff")}. Each {SkillText.Percent(0.01)} of the caster's Accuracy subtracts {SkillText.Percent(0.01)} from that chance. Each level the target is above the caster adds {SkillText.Percent(0.005)}, and each level below subtracts {SkillText.Percent(0.005)}, up to {SkillText.Percent(0.1)} either way. The chance stays between {SkillText.Percent(0)} and {SkillText.Percent(0.9)}.";
@@ -126,7 +131,8 @@ internal static class SkillCardDetails
 
     private static string CleanseResistance(SkillEffectInput effect)
     {
-        // Source: website/src/lib/components/skill-mechanics/CleanseResistance.svelte.
+        // Source: server-scripts/BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:Apply;
+        // AreaBuffSkill.cs:Apply; Skills.cs:GetFinalDamageDoT.
         if (!(effect.is_magic_debuff || effect.is_poison_debuff || effect.is_fire_debuff || effect.is_cold_debuff || effect.is_disease_debuff))
             return "Cleanse Resist: No cleanse can remove this debuff.";
         var chance = effect.prob_ignore_cleanse ?? 0;
@@ -143,26 +149,32 @@ internal static class SkillCardDetails
         var e = skill.Effect;
         var duration = e.is_permanent ? " This effect is permanent." : e.duration_base > 0 ? $" Lasts {SkillText.Seconds(e.duration_base)}." : "";
         var speed = Value(e.speed_bonus);
-        // Source: website/src/lib/components/skill-mechanics/Root.svelte.
         if (speed <= -50)
         {
-            // Source: website/src/lib/components/skill-mechanics/Sleep.svelte.
+            // Source: server-scripts/Monster.cs:UpdateServer_IDLE,UpdateServer_CASTING; Npc.cs:UpdateServer_IDLE;
+            // Pet.cs:UpdateServer_IDLE,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient;
+            // Skills.cs:BreakMezz,GetBuffHealthRecoveryBonus; TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply.
             paragraphs.Add($"Sleep: Stops movement and action, cancels a monster's cast and makes it drop its target. Direct damage, ordinary damage-over-time ticks and applying a damage-over-time debuff wake the target. Ordering your pet to attack a sleeping monster or NPC also wakes it. Reaper Form health drain does not. Bosses and elite monsters always resist sleep. Every {SkillText.Seconds(6)}, a sleeping monster, NPC or pet rolls to wake. Each point of its Magic Resist adds {SkillText.Percent(0.001)} to that chance, which stays between {SkillText.Percent(0.05)} and {SkillText.Percent(0.95)}." + duration);
         }
         else if (speed <= -10)
+        {
+            // Source: server-scripts/Pet.cs:UpdateServer_IDLE; Player.cs:RemoveRoot. Only pets and
+            // mercenaries roll to break free. A player's root ends early through a skill or a cleanse.
             paragraphs.Add($"Root: Stops movement and does not break when the target takes damage. A rooted companion or mercenary has a {SkillText.Percent(0.1)} chance to break free every second. A rooted player has no automatic break-free roll." + duration);
+        }
         else if (speed < 0)
             paragraphs.Add($"Slow: Reduces speed by {SkillText.Number(-speed)}." + duration);
         else if (speed > 0)
             paragraphs.Add($"Movement: Increases speed by {SkillText.Number(speed)}." + duration);
         if (e.is_blindness)
         {
-            // Source: website/src/lib/components/skill-mechanics/Blindness.svelte.
+            // Source: server-scripts/Skills.cs:TryAddOrRefreshBuff;
+            // Player.cs:UserCode_TargetRpcAddBlind,UserCode_TargetRpcRemoveBlind,FadeBlackScreen.
             paragraphs.Add($"Blindness: Covers the affected player's screen with a black overlay. It changes no combat stats and affects only players. The overlay fades out over {SkillText.Seconds(1)} when the effect ends." + duration);
         }
         if (Value(e.healing_per_second_bonus) < 0)
         {
-            // Source: website/src/lib/components/skill-mechanics/DebuffResistance.svelte.
+            // Source: server-scripts/Skills.cs:GetFinalDamageDoT.
             var stat = e.is_melee_debuff || e.damage_over_time_type == "Physical"
                 ? "Armor Class" : ResistStat(e.damage_over_time_type ?? "Magic");
             paragraphs.Add($"Damage over Time: {SkillText.Number(-Value(e.healing_per_second_bonus))} {(e.damage_over_time_type ?? "Magic").ToLowerInvariant()} damage per second. Each point of the target's {stat} reduces each damage tick by {SkillText.Percent(0.0005)}, up to {SkillText.Percent(0.9)}." + duration);
@@ -213,14 +225,15 @@ internal static class SkillCardDetails
         if (changes.Count > 0) paragraphs.Add("Stat Changes: " + SkillText.JoinAnd(changes) + "." + duration);
         if (Value(e.damage_shield) > 0)
         {
-            // Source: website/src/lib/components/skill-mechanics/DamageShield.svelte.
+            // Source: server-scripts/Combat.cs:DealDamageAt,ApplyDamageShield.
             var type = e.damage_shield_type;
             var reduction = string.IsNullOrEmpty(type) || type == "Unknown"
                 ? "Armor Class and resist stats do not reduce this shield's damage."
                 : $"Each point of the attacker's {(type == "Physical" ? "Armor Class" : ResistStat(type))} reduces this shield's damage by {SkillText.Percent(0.0005)}, up to {SkillText.Percent(0.9)}.";
             paragraphs.Add($"Damage Shield: {SkillText.Number(Value(e.damage_shield))}{(string.IsNullOrEmpty(type) || type == "Unknown" ? "" : " " + type.ToLowerInvariant())} damage to the attacker when a non-spell, single-target attack with a base cast range below {SkillText.Yards(1.5)} hits the wearer. This is a fixed amount, not a share of the incoming hit. Scroll skills and weapon effects triggered on hit cannot trigger it. {reduction} Several shields add together after their individual reductions. The total then varies at random by up to {SkillText.Percent(0.1)} in either direction, with that variation rounded up." + duration);
         }
-        // Source: website/src/lib/components/skill-mechanics/Dispel.svelte. Buff removal uses Cleanse Resist, not debuff layers.
+        // Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply. A dispel removes a
+        // monster's buff with one roll against its Cleanse Resist. Only debuffs have layers.
         if (e.skill_type is "target_buff" or "area_buff" && e.prob_ignore_cleanse > 0)
             paragraphs.Add($"Cleanse Resist: {SkillText.Percent(e.prob_ignore_cleanse.Value)}. A dispel's removal chance is {SkillText.Percent(1)} minus this buff's Cleanse Resist, adjusted by the dispel's reduction and limited to {SkillText.Percent(0)} to {SkillText.Percent(1)}.");
     }
@@ -229,7 +242,8 @@ internal static class SkillCardDetails
     {
         var e = skill.Effect;
         var amounts = new List<string>();
-        // Source: website/src/lib/skills/effect-calculations.ts:healingCalculation.
+        // Source: server-scripts/TargetHealSkill.cs:GetHealingAmount; AreaHealSkill.cs:Apply. A monster's
+        // Wisdom adds nothing to its heals.
         if (Value(e.heals_health) > 0) amounts.Add(SkillText.Number(Value(e.heals_health)) + " health");
         if (Value(e.healing_per_second_bonus) > 0) amounts.Add(SkillText.Number(Value(e.healing_per_second_bonus)) + " health per second");
         if (Value(e.health_percent_per_second_bonus) > 0) amounts.Add(SkillText.Percent(Value(e.health_percent_per_second_bonus)) + " of maximum health per second");
@@ -239,7 +253,7 @@ internal static class SkillCardDetails
         if (skill.HealBelowHealth.HasValue) text += $" {monsterName} uses this only below {SkillText.Percent(skill.HealBelowHealth.Value)} health.";
         if (e.skill_type is "target_heal" or "area_heal")
         {
-            // Source: website/src/lib/components/skill-mechanics/Healing.svelte.
+            // Source: server-scripts/TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply.
             text += $" Critical heals restore double health, or triple in {SkillText.Percent(0.1)} of critical heals. The chance is the caster's Critical Strike.";
             if (e.skill_type == "area_heal") text += " An area heal is critical for all recipients or none.";
         }

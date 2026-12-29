@@ -32,8 +32,9 @@ internal static class MonsterDamage
                 };
         }
 
-        // Source: TargetDamageSkill.ApplyDamage, AreaDamageSkill.Apply and
-        // FrontalProjectilesSkill.Apply. Unity multiplies floats and rounds ties to even.
+        // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply;
+        // FrontalDamageSkill.cs:Apply; AreaDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply.
+        // Frontal projectiles ignore the multiplier. Unity multiplies floats and rounds ties to even.
         var multiplier = skill.damage_percent?.base_value ?? 0;
         return skill.skill_type != "frontal_projectiles" && multiplier > 0
             ? Math.Round((float)total * (float)multiplier, MidpointRounding.ToEven)
