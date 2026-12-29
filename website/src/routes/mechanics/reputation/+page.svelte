@@ -21,6 +21,9 @@
 
   let { data }: { data: ReputationMechanicsPageData } = $props();
 
+  /** The boss of the kill example. */
+  const AVATAR_OF_WATER = { level: 56, health: 800_000 };
+
   // Which races begin at 500 with each faction, grouped by faction so the two
   // shared ones read once and The Forsaken's absence is visible.
   const FACTIONS = [
@@ -314,12 +317,20 @@
         <span class="block">
           <a href="/monsters/avatar_of_water" class="reference-link">
             Avatar of Water
-          </a> is a level 56 boss with 800&#8239;000 maximum Hit Points. Killing it
-          raises your reputation with Elven Kingdom, Children of Illithor, and Army
-          of Order, and lowers your reputation with Ancient Gods.
+          </a>
+          is a level {AVATAR_OF_WATER.level} boss with {formatNumber(
+            AVATAR_OF_WATER.health,
+          )} maximum Hit Points. Killing it raises your reputation with Elven Kingdom,
+          Children of Illithor, and Army of Order, and lowers your reputation with
+          Ancient Gods.
         </span>
       </p>
-      <Calculation calculation={reputationExample(56, 800_000)} />
+      <Calculation
+        calculation={reputationExample(
+          AVATAR_OF_WATER.level,
+          AVATAR_OF_WATER.health,
+        )}
+      />
       <!-- Source: server-scripts/Monster.cs:OnDeath — each nearby party player receives the full faction change. -->
       <p>
         Each <a href="/mechanics/party#shared-rewards" class="reference-link">
