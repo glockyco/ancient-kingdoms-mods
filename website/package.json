@@ -29,7 +29,7 @@
     "gen:mod-icons": "node scripts/generate-mod-icons.mjs",
     "cf-deploy": "node scripts/deploy.mjs",
     "cf-deploy:redirect": "wrangler deploy --config wrangler.redirect.toml",
-    "cf-deploy:demo": "pnpm build demo && cf deploy --prebuilt --mode demo"
+    "cf-deploy:demo": "pnpm build demo && node scripts/upload-site.mjs demo"
   },
   "devDependencies": {
     "@cloudflare/build-output-utils": "^1.0.0",

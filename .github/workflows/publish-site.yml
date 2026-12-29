@@ -1,0 +1,88 @@
+name: Publish site
+
+# Uploads a finished site build to Cloudflare. A home line needs a quarter of an hour for
+# the 800 MB that the upload sends uncompressed. deploy.mjs builds and checks the site,
+# puts the packed build into a draft release and starts this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Draft release that holds site.tar.zst
+        type: string
+        required: true
+      sha256:
+        description: SHA-256 of site.tar.zst
+        type: string
+        required: true
+      mode:
+        description: Which Worker to publish
+        type: choice
+        options: [production, demo]
+        default: production
+
+permissions:
+  contents: read
+
+# A second upload waits instead of ending the first one halfway.
+concurrency:
+  group: publish-site
+
+jobs:
+  # GitHub shows a draft only to a job that may write, so this one never sees the
+  # Cloudflare token.
+  fetch:
+    name: Fetch the build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download and check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE: ${{ inputs.release }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          gh release download "$RELEASE" --pattern site.tar.zst
+          echo "$SHA256  site.tar.zst" | sha256sum --check --strict
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  upload:
+    name: Upload to Cloudflare
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Holds a token that may only change this site's two Workers, and only main may use it.
+    environment: cloudflare
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      # The token comes later, so no install script sees it.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: Unpack
+        run: |
+          mkdir -p website/.cloudflare
+          tar --zstd -xf site.tar.zst -C website/.cloudflare
+      - name: Upload
+        working-directory: website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MODE: ${{ inputs.mode }}
+        run: pnpm exec cf deploy --prebuilt --mode "$MODE"

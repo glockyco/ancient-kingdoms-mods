@@ -55,7 +55,9 @@ UPDATE_SIGNING_KEY=<file> pnpm cf-deploy  # check, build and publish the site
 
 `pnpm cf-deploy` stops at the first failure. Before the build it checks that the commit is on GitHub's `main` with a passed "CI Success", that the GitHub release holds the MelonLoader zip of `loader/release.json`, that Chromium starts, that the database was built from the active export with the current pipeline, that the map shows the world of that export, that the export, the decompiled code, the mods and the site name the same game version, and that every warning of `compendium changes` and every removal is accepted. Each message names the command that settles it. Then it fetches the mod downloads and signs their list, runs the website tests, builds the site, scans it for removed content, verifies the signed downloads, runs the smoke test, uploads, and checks the mod list, its signature, the downloads and a few pages on the live site. `node website/scripts/verify-live.mjs` repeats only that last check. `cf workers deployments list --worker ancient-kingdoms-compendium-site` lists earlier versions to go back to. Afterwards, open the changed pages on the live site.
 
-On a slow connection the upload can take an hour, so run it without a time limit. An agent starts it in its own process session, for example with `setsid`, because a job of the chat session can end when a message arrives. After an interrupted upload, run the command again. It uploads only the files that are still missing.
+The upload runs on GitHub: `cf-deploy` sends the packed build there as a draft release, and [`publish-site.yml`](.github/workflows/publish-site.yml) uploads it to Cloudflare. The deploy still takes several minutes, so an agent starts it in its own process session, for example with `setsid`, because a job of the chat session can end when a message arrives. After an interrupted upload, run the command again. It uploads only the files that are still missing. When GitHub's runners don't work, `pnpm cf-deploy --direct` uploads from this computer. That can take an hour on a slow connection and needs the Cloudflare login below.
+
+The workflow reads the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` from the GitHub environment `cloudflare`, which only `main` may use. The token has the role Editor for the Workers `ancient-kingdoms-compendium-site` and `ancient-kingdoms-compendium-demo` and nothing else. A change to the site's domain therefore needs `--direct`.
 
 Deploy several changes together. A change to the website's code renames a script that every page loads, so all pages upload again.
 
@@ -63,7 +65,7 @@ To release a mod, set the version in its `MelonInfo` attribute and add that vers
 
 `pnpm -C website cf-deploy:demo` deploys the same build to a separate demo Worker on workers.dev, and `pnpm -C website cf-deploy:redirect` deploys the Worker that redirects the old workers.dev hostname to the site.
 
-The site deploys through the Cloudflare CLI. Log in once before the first production or demo deploy:
+The site deploys through the Cloudflare CLI. Log in once before the first direct deploy:
 
 ```sh
 pnpm -C website exec cf auth login --scopes account:read user:read zone:read workers:write workers_scripts:write workers_routes:write workers_deployments:read ssl_certs:write
@@ -154,8 +156,8 @@ pnpm verify:redactions                       # needs that build and the full exp
 
 ## Troubleshooting
 
-- **The upload of `pnpm cf-deploy` ends with `fetch failed`.** The connection to Cloudflare dropped during a large request. Compare IPv4 and IPv6, because one can fail while the other works, and look for maintenance on cloudflarestatus.com. Small requests can succeed all the same.
-- **`pnpm cf-deploy` uploads every file and then ends with `Authentication error [code: 10000]`.** The Cloudflare login lasts an hour and expired during the upload. The old version stays live. From the repository root, renew the login with `pnpm -C website exec cf auth whoami`, publish the uploaded files with `pnpm -C website exec cf deploy --prebuilt`, run `node website/scripts/verify-live.mjs` and copy `website/data/compendium.db` to `website/data/published.db`.
+- **The upload of `pnpm cf-deploy --direct` ends with `fetch failed`.** The connection to Cloudflare dropped during a large request. Compare IPv4 and IPv6, because one can fail while the other works, and look for maintenance on cloudflarestatus.com. Small requests can succeed all the same.
+- **`pnpm cf-deploy --direct` uploads every file and then ends with `Authentication error [code: 10000]`.** The Cloudflare login lasts an hour and expired during the upload. The old version stays live. From the repository root, renew the login with `pnpm -C website exec cf auth whoami`, publish the uploaded files with `pnpm -C website exec cf deploy --prebuilt`, run `node website/scripts/verify-live.mjs` and copy `website/data/compendium.db` to `website/data/published.db`.
 - **A mod build cannot find a HotRepl type.** Run `deploy-host`, which builds `HotRepl.Core` in `../HotRepl`.
 - **A mod build cannot find a game type.** The mod names an assembly that `lib/game` lacks. Run `dotnet run --project build-tool update-references`, which adds every assembly a mod project references.
 - **`export` reports `Timed out connecting to HotRepl` or `HotRepl command catalog not ready`.** The HotRepl host or the mods are missing from the game. Run `deploy-host`, `build`, and `deploy`.

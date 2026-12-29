@@ -4,6 +4,7 @@ import { copyFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getWorkerAssetsDir } from "@cloudflare/build-output-utils";
 import { chromium } from "playwright";
+import { uploadFromGitHub } from "./upload-site.mjs";
 import { verifyLive } from "./verify-live.mjs";
 import { verifyBuiltMods } from "./verify-mod-signature.mjs";
 
@@ -87,7 +88,9 @@ run(process.execPath, ["scripts/build.mjs"]);
 run("pnpm", ["-w", "run", "verify:redactions"]);
 verifyBuiltMods(root, getWorkerAssetsDir(root));
 run(process.execPath, ["scripts/smoke-test.mjs"]);
-run("cf", ["deploy", "--prebuilt"]);
+// The direct upload is for a day on which GitHub's runners don't work.
+if (process.argv.includes("--direct")) run("cf", ["deploy", "--prebuilt"]);
+else uploadFromGitHub(root);
 await verifyLive(root);
 // `compendium changes` compares the next build with what is live now.
 copyFileSync(join(root, "data/compendium.db"), join(root, "data/published.db"));
