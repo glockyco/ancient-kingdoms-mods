@@ -3,8 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from export_rows import export_json
+
 from compendium.db import create_database
 from compendium.loaders.core import load_gather_items
+from compendium.models import GatherItemData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -16,7 +19,8 @@ class GatherItemsLoaderTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "gather_items.json").write_text(
-                json.dumps(
+                export_json(
+                    GatherItemData,
                     [
                         {
                             "id": "lake_fishing_spot_elven_10_20",
@@ -34,7 +38,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
                                 {"item_id": "river_carp", "rate": 0.75},
                             ],
                         }
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )
@@ -103,7 +107,8 @@ class GatherItemsLoaderTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "gather_items.json").write_text(
-                json.dumps(
+                export_json(
+                    GatherItemData,
                     [
                         {
                             "id": "calm_fishing_spot_lone_lands_10_20",
@@ -133,7 +138,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
                                 {"item_id": "sandstripe_loach", "rate": 0.1},
                             ],
                         },
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )
@@ -191,7 +196,8 @@ class GatherItemsLoaderTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "gather_items.json").write_text(
-                json.dumps(
+                export_json(
+                    GatherItemData,
                     [
                         {
                             "id": "iron_ore",
@@ -210,7 +216,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
                             "is_mineral": True,
                             "level": 1,
                         },
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )
@@ -242,7 +248,8 @@ class GatherItemsLoaderTests(unittest.TestCase):
             export_dir = root / "exported-data"
             export_dir.mkdir(parents=True)
             (export_dir / "gather_items.json").write_text(
-                json.dumps(
+                export_json(
+                    GatherItemData,
                     [
                         {
                             "id": "one",
@@ -256,7 +263,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
                             "resource_id": "ore_canonical",
                             "level": 2,
                         },
-                    ]
+                    ],
                 ),
                 encoding="utf-8",
             )
@@ -302,7 +309,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
                     respawn_time=9,
                 ),
             ]
-            (root / "gather_items.json").write_text(json.dumps(rows))
+            (root / "gather_items.json").write_text(export_json(GatherItemData, rows))
             load_gather_items(conn, root)
             self.assertEqual(
                 conn.execute(
@@ -318,7 +325,7 @@ class GatherItemsLoaderTests(unittest.TestCase):
             ):
                 conn.execute(f"DELETE FROM {table}")
             rows.append(plant("three", respawn_time=60, description="Rare"))
-            (root / "gather_items.json").write_text(json.dumps(rows))
+            (root / "gather_items.json").write_text(export_json(GatherItemData, rows))
             with self.assertRaisesRegex(
                 ValueError,
                 "lily.respawn_time: 0.0 at one, 60.0 at three\nlily.description",

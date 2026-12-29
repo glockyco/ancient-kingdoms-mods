@@ -17,7 +17,8 @@ public static class ExportJson
 {
     private static readonly JsonSerializerSettings Settings = new()
     {
-        NullValueHandling = NullValueHandling.Ignore,
+        // The pipeline stops at a field that is not in the file, so a missing value must be a null.
+        NullValueHandling = NullValueHandling.Include,
         DefaultValueHandling = DefaultValueHandling.Include,
         Formatting = Formatting.Indented,
         ContractResolver = new DeclarationOrderContractResolver(),

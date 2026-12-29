@@ -64,6 +64,7 @@ def insert_model(cursor: sqlite3.Cursor, table: str, model: BaseModel) -> None:
             "chest_rewards",
             "chest_num_items",
             "class_required",
+            "spawned_monsters",
         },
         "skills": {
             "prerequisite_skill_id",

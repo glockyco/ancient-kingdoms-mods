@@ -287,9 +287,9 @@ describe("search scopes", () => {
     expect(portals.length).toBeGreaterThan(1);
   });
 
-  test("every non-template portal placement has its own document", () => {
+  test("every portal placement has its own document", () => {
     const placements = db
-      .prepare("SELECT id FROM portals WHERE is_template = 0 ORDER BY id")
+      .prepare("SELECT id FROM portals ORDER BY id")
       .all() as Array<{ id: string }>;
     expect(placements.length).toBeGreaterThan(0);
     expect(
@@ -449,14 +449,13 @@ describe("indexed content", () => {
           ('milldenn', 'Milldenn', 4),
           ('twisted_haunt', 'Twisted Haunt', 1);
         INSERT INTO portals
-          (id, is_template, from_zone_id, from_sub_zone_id, to_zone_id, to_sub_zone_id)
+          (id, from_zone_id, from_sub_zone_id, to_zone_id, to_sub_zone_id)
         VALUES
-          ('portal_one', 0, 'crescent_coast', 'milldenn', 'twilight_forest', 'twisted_haunt'),
-          ('portal_two', 0, 'crescent_coast', 'milldenn', 'twilight_forest', 'twisted_haunt'),
-          ('portal_template', 1, 'crescent_coast', 'milldenn', 'twilight_forest', 'twisted_haunt');
+          ('portal_one', 'crescent_coast', 'milldenn', 'twilight_forest', 'twisted_haunt'),
+          ('portal_two', 'crescent_coast', 'milldenn', 'twilight_forest', 'twisted_haunt');
         INSERT INTO portals
-          (id, is_template, from_zone_id, from_sub_zone_id, destination_withheld)
-        VALUES ('portal_withheld', 0, 'crescent_coast', 'milldenn', 1);
+          (id, from_zone_id, from_sub_zone_id, destination_withheld)
+        VALUES ('portal_withheld', 'crescent_coast', 'milldenn', 1);
       `);
       const portalDocs = (await buildSearchDocuments(fixture)).filter(
         (doc) => doc.kind === "portal",

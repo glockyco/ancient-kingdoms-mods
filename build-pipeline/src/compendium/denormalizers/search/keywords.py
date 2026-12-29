@@ -184,7 +184,6 @@ def run(conn: sqlite3.Connection) -> None:
         SELECT p.id, z.name
         FROM portals p
         LEFT JOIN zones z ON p.to_zone_id = z.id
-        WHERE p.is_template = 0
     """)
     portals = cursor.fetchall()
     portal_count = 0

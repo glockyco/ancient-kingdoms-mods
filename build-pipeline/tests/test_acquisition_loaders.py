@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from acquisition_fixtures import add_variants, inputs
+from export_rows import export_json
 from pydantic import ValidationError
 
 from compendium.db import create_database, insert_model
@@ -402,7 +403,9 @@ def test_same_type_stations_keep_distinct_authored_offers(tmp_path):
             [("first_forge", "first_definition"), ("second_forge", "second_definition")]
         )
     ]
-    (tmp_path / "crafting_stations.json").write_text(json.dumps(stations))
+    (tmp_path / "crafting_stations.json").write_text(
+        export_json(CraftingStationData, stations)
+    )
     with create_database(tmp_path / "test.db", SCHEMA_PATH) as conn:
         conn.execute("INSERT INTO zones(id,zone_id,name) VALUES ('zone',1,'Zone')")
         load_crafting_stations(conn, tmp_path)
@@ -476,7 +479,9 @@ def test_summon_rejects_missing_conflicting_or_wrong_kind_targets(changes):
 def test_summon_keeps_exact_target_among_same_template_placements_and_duplicate_guards(
     tmp_path,
 ):
-    (tmp_path / "summon_triggers.json").write_text(json.dumps([summon_trigger()]))
+    (tmp_path / "summon_triggers.json").write_text(
+        export_json(SummonTriggerData, [summon_trigger()])
+    )
     with create_database(tmp_path / "test.db", SCHEMA_PATH) as conn:
         conn.execute("INSERT INTO zones(id,zone_id,name) VALUES ('zone',1,'Zone')")
         conn.executemany(
@@ -508,7 +513,9 @@ def test_summon_keeps_exact_target_among_same_template_placements_and_duplicate_
 
 
 def test_summon_rejects_target_whose_template_disagrees(tmp_path):
-    (tmp_path / "summon_triggers.json").write_text(json.dumps([summon_trigger()]))
+    (tmp_path / "summon_triggers.json").write_text(
+        export_json(SummonTriggerData, [summon_trigger()])
+    )
     with create_database(tmp_path / "test.db", SCHEMA_PATH) as conn:
         conn.execute("INSERT INTO zones(id,zone_id,name) VALUES ('zone',1,'Zone')")
         conn.execute("INSERT INTO monsters(id,name) VALUES ('other','Other')")

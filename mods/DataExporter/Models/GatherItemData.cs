@@ -8,7 +8,7 @@ public class GatherItemData
     // Identity
     public string id { get; set; }
     public string name { get; set; }
-    [JsonProperty("resource_id", NullValueHandling = NullValueHandling.Include)]
+    [JsonProperty("resource_id")]
     public string resource_id { get; set; }
     public string zone_id { get; set; }
     public string sub_zone_id { get; set; }
@@ -42,7 +42,6 @@ public class GatherItemData
     public float chest_reward_probability { get; set; }
     public List<string> chest_interaction_messages { get; set; } = new();
     /// <summary>GatherItem.bonusChestSupplies, or null when the chest has none.</summary>
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public ChestSuppliesData chest_supplies { get; set; }
 
     // Faction impact

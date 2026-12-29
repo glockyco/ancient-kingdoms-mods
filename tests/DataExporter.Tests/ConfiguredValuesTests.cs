@@ -51,11 +51,10 @@ public class ConfiguredValuesTests
     {
         var portal = new PortalData("portal", "from", new Position(1, 2, 0), "to",
             new Position(3, 4, 0), new Position(0, 1, 0)) { need_monster_dead_spawn_id = "monster_zone_1_2" };
-        var settings = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore };
-        var value = JObject.Parse(JsonConvert.SerializeObject(portal, settings));
+        var value = JObject.Parse(ExportJson.Serialize(portal));
         Assert.Equal("monster_zone_1_2", value.Value<string>("need_monster_dead_spawn_id"));
         portal.need_monster_dead_spawn_id = null;
-        value = JObject.Parse(JsonConvert.SerializeObject(portal, settings));
+        value = JObject.Parse(ExportJson.Serialize(portal));
         Assert.Equal(JTokenType.Null, value["need_monster_dead_spawn_id"]!.Type);
     }
 

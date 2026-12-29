@@ -1,7 +1,6 @@
 #nullable disable
 
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace DataExporter.Models;
 
@@ -11,8 +10,8 @@ public class ItemData
     public string id { get; set; }
     public string name { get; set; }
     public string item_type { get; set; }  // equipment/costume/potion/food/book/scroll/mount/backpack/travel/pack/random/chest/relic/monster_scroll/structure/weapon/augment/augment_upgrade/treasure_map/fragment/merge/recipe/ammo
-    public string weapon_category { get; set; }
-    public string slot { get; set; }
+    public string weapon_category { get; set; } = "";
+    public string slot { get; set; } = "";
     public byte quality { get; set; }
     public int level_required { get; set; }
     public int item_level { get; set; }
@@ -28,7 +27,6 @@ public class ItemData
     public int max_stack { get; set; }
     public long buy_price { get; set; }
     public long sell_price { get; set; }
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public int? primal_essence_value { get; set; }
     public string buy_token_id { get; set; }
     public bool sellable { get; set; }
@@ -95,10 +93,10 @@ public class ItemData
     public int pack_final_amount { get; set; }
 
     // === RandomItem fields (when item_type = random) ===
-    public List<string> random_items { get; set; }
+    public List<string> random_items { get; set; } = new();
 
     // === ChestItem fields (when item_type = chest) ===
-    public List<ItemDropChance> chest_rewards { get; set; }
+    public List<ItemDropChance> chest_rewards { get; set; } = new();
     public int chest_num_items { get; set; }
 
     // === RelicItem fields (when item_type = relic) ===
@@ -129,10 +127,9 @@ public class ItemData
 
     // === AugmentItem fields (when item_type = augment) ===
     public string augment_armor_set_name { get; set; }
-    public List<string> augment_armor_set_item_ids { get; set; }
-    public List<AugmentSkillBonus> augment_skill_bonuses { get; set; }
+    public List<string> augment_armor_set_item_ids { get; set; } = new();
+    public List<AugmentSkillBonus> augment_skill_bonuses { get; set; } = new();
     public bool? augment_is_defensive { get; set; }  // true=Defensive (armor and shields), false=Offensive (every other equipment category), null=non-augment
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public string augment_next_quality_id { get; set; }
 
     // === TreasureMapItem fields (when item_type = treasure_map) ===
@@ -144,7 +141,7 @@ public class ItemData
     public string fragment_result_item_id { get; set; }
 
     // === MergeItem fields (when item_type = merge) ===
-    public List<string> merge_items_needed_ids { get; set; }
+    public List<string> merge_items_needed_ids { get; set; } = new();
     public string merge_result_item_id { get; set; }
 
     // === RecipeItem fields (when item_type = recipe) ===

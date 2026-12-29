@@ -158,7 +158,7 @@ public class SkillData
     public float duration_base { get; set; }
     public float duration_per_level { get; set; }
     public bool remain_after_death { get; set; }
-    public string buff_category { get; set; }
+    public string buff_category { get; set; } = "";
 
     // Buff behavior flags
     public bool is_invisibility { get; set; }

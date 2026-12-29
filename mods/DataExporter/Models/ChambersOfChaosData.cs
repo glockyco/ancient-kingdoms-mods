@@ -1,7 +1,6 @@
 #nullable enable
 
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace DataExporter.Models;
 
@@ -24,7 +23,6 @@ public sealed class ChambersEncounterGroupData
     public string id { get; set; } = "";
     public string name { get; set; } = "";
     public string guards_monster_id { get; set; } = "";
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public string? support_monster_id { get; set; }
 }
 
@@ -78,10 +76,8 @@ public sealed class ChambersScalingData
 public sealed class ChambersRewardBandData
 {
     public int minimum_level { get; set; }
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public int? maximum_level { get; set; }
     public int minimum_veteran_points { get; set; }
-    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public int? maximum_veteran_points { get; set; }
     public int minimum_quantity { get; set; }
     public int maximum_quantity { get; set; }

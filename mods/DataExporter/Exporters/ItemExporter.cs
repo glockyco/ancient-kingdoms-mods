@@ -425,7 +425,6 @@ public class ItemExporter : BaseExporter
 
         if (randomItem.items != null)
         {
-            itemData.random_items = new List<string>();
             foreach (var randItem in randomItem.items)
             {
                 if (randItem != null)
@@ -444,7 +443,6 @@ public class ItemExporter : BaseExporter
         itemData.chest_num_items = chestItem.numItemsPerChest;
         if (chestItem.rewards != null)
         {
-            itemData.chest_rewards = new List<ItemDropChance>();
             foreach (var reward in chestItem.rewards)
             {
                 if (reward.item != null)
@@ -580,7 +578,6 @@ public class ItemExporter : BaseExporter
 
         if (augmentItem.armorSet != null)
         {
-            itemData.augment_armor_set_item_ids = new List<string>();
             foreach (var armorPiece in augmentItem.armorSet)
             {
                 if (armorPiece != null)
@@ -592,7 +589,6 @@ public class ItemExporter : BaseExporter
 
         if (augmentItem.skillsBonusArmorSet != null)
         {
-            itemData.augment_skill_bonuses = new List<AugmentSkillBonus>();
             foreach (var skillBonus in augmentItem.skillsBonusArmorSet)
             {
                 if (skillBonus?.skill != null)
@@ -655,7 +651,6 @@ public class ItemExporter : BaseExporter
 
         if (mergeItem.itemsNeeded != null)
         {
-            itemData.merge_items_needed_ids = new List<string>();
             foreach (var neededItem in mergeItem.itemsNeeded)
             {
                 if (neededItem != null)

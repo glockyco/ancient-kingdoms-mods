@@ -7,6 +7,7 @@ from pathlib import Path
 
 from rich.console import Console
 
+from compendium.loaders.export_files import read_record
 from compendium.models import MilldennMarketData
 
 console = Console()
@@ -36,12 +37,7 @@ def _validate_references(conn: sqlite3.Connection, export: MilldennMarketData) -
 
 def load_market(conn: sqlite3.Connection, export_dir: Path) -> None:
     console.print("Loading Milldenn Market...")
-    path = export_dir / EXPORT_NAME
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"Required input is missing: {path}. Run the DataExporter mod in the game."
-        )
-    export = MilldennMarketData.model_validate_json(path.read_bytes())
+    export = read_record(export_dir, EXPORT_NAME, MilldennMarketData)
     _validate_references(conn, export)
 
     definition = export.model_dump(exclude={"fountain", "stalls", "lists", "materials"})

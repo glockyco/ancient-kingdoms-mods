@@ -17,6 +17,7 @@ from pathlib import Path
 
 from rich.console import Console
 
+from compendium.loaders.export_files import read_record
 from compendium.models import (
     ChambersExportData,
     ChambersRewardBandData,
@@ -220,12 +221,7 @@ def validate_references(conn: sqlite3.Connection, export: ChambersExportData) ->
 def load_chambers(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load the definition, rule tables and private challenge records."""
     console.print("Loading Chambers of Chaos...")
-    path = export_dir / EXPORT_NAME
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"Required input is missing: {path}. Run the DataExporter mod in the game."
-        )
-    export = ChambersExportData.model_validate_json(path.read_text(encoding="utf-8"))
+    export = read_record(export_dir, EXPORT_NAME, ChambersExportData)
     progression = conn.execute(
         "SELECT max_level, max_veteran_points FROM progression_rules"
     ).fetchone()

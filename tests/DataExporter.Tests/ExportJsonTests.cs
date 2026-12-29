@@ -34,6 +34,14 @@ public class ExportJsonTests
     }
 
     [Fact]
+    public void AMissingValueIsWrittenAsNull()
+    {
+        var json = JObject.Parse(ExportJson.Serialize(new BaseRow { id = "a" }));
+
+        Assert.Equal(JTokenType.Null, json["zone_id"]!.Type);
+    }
+
+    [Fact]
     public void RowsSortOrdinallyAndRejectDuplicateKeys()
     {
         var rows = new List<BaseRow> { new() { id = "b" }, new() { id = "B" }, new() { id = "a" } };

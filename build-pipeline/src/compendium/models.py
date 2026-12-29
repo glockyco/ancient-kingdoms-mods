@@ -467,17 +467,11 @@ class ItemData(ExportModel):
     is_costume: bool = False
 
     # Consumable/special item properties (continued)
+    # No item of the game summons monsters. A value stops the build, because the site doesn't show it.
+    spawned_monsters: None = None
     potion_buff_id: str | None = None  # Buff applied by potion (e.g., "bandages")
     food_buff_id: str | None = None  # Buff applied by food (e.g., "burning_tempest")
     food_type: str | None = None  # Type of food (e.g., "Drink")
-    potion_buff_allow_dungeon: bool = (
-        True  # Whether potion's buff is allowed in dungeons
-    )
-    food_buff_allow_dungeon: bool = True  # Whether food's buff is allowed in dungeons
-    scroll_skill_allow_dungeon: bool = (
-        True  # Whether scroll's skill is allowed in dungeons
-    )
-    relic_buff_allow_dungeon: bool = True  # Whether relic's buff is allowed in dungeons
     scroll_skill_id: str | None = None  # Skill granted by scroll (e.g., "blushburst")
     book_text: str | None = None  # Lore text for books
 
@@ -518,10 +512,14 @@ class ItemData(ExportModel):
     # Chest rewards
     chest_rewards: list[ChestReward] = []
 
-
-# =============================================================================
-# NPC Models
-# =============================================================================
+    # =============================================================================
+    # NPC Models
+    # =============================================================================
+    @field_validator("stats", mode="before")
+    @classmethod
+    def _present_stats(cls, value: Any) -> Any:
+        """Keep the values an item has. One that is no equipment is exported with null."""
+        return {key: stat for key, stat in (value or {}).items() if stat is not None}
 
 
 class NpcItemSale(ExportModel):
@@ -736,7 +734,6 @@ class QuestObjective(ExportModel):
     """Quest objective."""
 
     type: str
-    target_id: str | None = None
     amount: int = 1
     zone_id: str | None = None
     position: Position | None = None
@@ -1543,7 +1540,6 @@ class PortalData(ExportModel):
     unused_fields = frozenset({"is_interactable", "need_monster_dead_id"})
 
     id: str
-    is_template: bool = False
     from_zone_id: str
     from_sub_zone_id: str | None = None
     to_zone_id: str
@@ -1611,8 +1607,6 @@ class ZoneData(ExportModel):
     description: str = ""
     min_zoom_map: float = 80.0
     max_zoom_map: float = 210.0
-    level_min: int = 0
-    level_max: int = 0
 
 
 class ZoneTriggerData(ExportModel):

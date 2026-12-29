@@ -53,7 +53,6 @@ def run(conn: sqlite3.Connection) -> None:
             SELECT from_zone_id, position_x, position_y
             FROM portals
             WHERE position_x IS NOT NULL AND position_y IS NOT NULL
-              AND is_template = 0
         """,
         ),
         (

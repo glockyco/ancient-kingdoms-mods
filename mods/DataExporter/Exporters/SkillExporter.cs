@@ -115,7 +115,7 @@ public class SkillExporter : BaseExporter
                 followup_default_attack = skill.followupDefaultAttack,
                 skill_aggro_message = skill.skillAggroMessage ?? "",
                 tooltip_template = skill.toolTip ?? "",
-                icon_path = skill.image != null ? skill.image.name : null
+                icon_path = skill.image != null ? skill.image.name : ""
             };
 
             // Source: server-scripts/ScriptableSkill.cs:GetEnergyCost — round after applying the reduction to the full rank cost.

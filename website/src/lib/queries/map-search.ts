@@ -229,7 +229,7 @@ const GEOMETRY_QUERY: Partial<Record<SearchKind, string>> = {
     FROM portals p
     LEFT JOIN zones fz ON fz.id = p.from_zone_id
     LEFT JOIN zones tz ON tz.id = p.to_zone_id
-    WHERE p.id IN (/*IDS*/) AND p.is_template = 0
+    WHERE p.id IN (/*IDS*/)
   `,
   trap: `
     SELECT t.id, t.position_x min_x, t.position_x max_x,

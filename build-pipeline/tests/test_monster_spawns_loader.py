@@ -1,15 +1,15 @@
 """Monsters with the same name keep their own values."""
 
-import json
 from pathlib import Path
 
 import pytest
 from acquisition_fixtures import monster_definition, variant
-from pydantic import ValidationError
+from export_rows import export_json
+from pydantic import BaseModel, ValidationError
 
 from compendium.db import create_database
 from compendium.loaders.catalog import DATASETS, LoadContext, load_dataset
-from compendium.models import MonsterVariantData
+from compendium.models import MonsterData, MonsterSpawnData, MonsterVariantData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 MONSTER_DATASETS = (
@@ -18,6 +18,12 @@ MONSTER_DATASETS = (
     "monster_spawns",
     "monster_variant_skills",
 )
+
+MODELS: dict[str, type[BaseModel]] = {
+    "monsters": MonsterData,
+    "monster_variants": MonsterVariantData,
+    "monster_spawns": MonsterSpawnData,
+}
 
 
 def spawn(identity: str, variant_id: str, **fields) -> dict:
@@ -57,7 +63,7 @@ def load(tmp_path, spawns: list[dict]):
         "monster_spawns": spawns,
     }
     for name, rows in files.items():
-        (tmp_path / f"{name}.json").write_text(json.dumps(rows))
+        (tmp_path / f"{name}.json").write_text(export_json(MODELS[name], rows))
     conn = create_database(tmp_path / "test.db", SCHEMA_PATH)
     conn.execute("INSERT INTO zones (id, zone_id, name) VALUES ('zone', 1, 'Zone')")
     conn.executemany(

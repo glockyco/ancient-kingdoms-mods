@@ -1,7 +1,6 @@
 #nullable enable
 
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace DataExporter.Models;
 
@@ -55,13 +54,13 @@ public sealed record MilldennMarketStall(int index, float x, float y, double sta
 public sealed record MilldennMarketList(
     string id,
     string kind,
-    [property: JsonProperty(NullValueHandling = NullValueHandling.Include)] int? shelf_index,
+    int? shelf_index,
     int category,
-    [property: JsonProperty(NullValueHandling = NullValueHandling.Include)] int? weight,
+    int? weight,
     int quantity_min,
     int quantity_max,
     bool first_lot_only,
-    [property: JsonProperty(NullValueHandling = NullValueHandling.Include)] int? price_multiplier,
+    int? price_multiplier,
     List<string> item_ids);
 
 internal static class MilldennMarketRules

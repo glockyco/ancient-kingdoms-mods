@@ -15,6 +15,7 @@ from rich.console import Console
 
 from compendium.class_races import UNOFFERED_CLASS_IDS
 from compendium.db import insert_acquisition_input, insert_model, serialize_value
+from compendium.loaders.export_files import read_record, read_rows, require_every_field
 from compendium.models import (
     AchievementData,
     AlchemyRecipeData,
@@ -56,9 +57,7 @@ from compendium.visual_assets import (
 console = Console()
 
 
-def _require_export(
-    filepath: Path, instruction: str = "Run the DataExporter mod in the game."
-) -> None:
+def _require_input(filepath: Path, instruction: str) -> None:
     if not filepath.is_file():
         raise FileNotFoundError(f"Required input is missing: {filepath}. {instruction}")
 
@@ -80,13 +79,7 @@ def _record_visual_assets(
 
     Returns the number of rows inserted.
     """
-    filepath = export_dir / "visual_assets.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    assets = [VisualAssetData(**item) for item in data]
+    assets = read_rows(export_dir, "visual_assets.json", VisualAssetData)
     cursor = conn.cursor()
 
     for asset in assets:
@@ -141,7 +134,9 @@ def load_visual_assets(
 ) -> None:
     """Load runtime visual asset manifest rows and publish public images."""
     console.print("Loading visual assets...")
-    _require_export(export_dir / "visual_assets.json")
+    _require_input(
+        export_dir / "visual_assets.json", "Run the DataExporter mod in the game."
+    )
 
     images_dir = static_dir / "images"
     if images_dir.exists():
@@ -171,7 +166,7 @@ def load_static_data(conn: sqlite3.Connection, curated_dir: Path) -> None:
     console.print("Loading static data...")
 
     filepath = curated_dir / "static_data.json"
-    _require_export(filepath, "Restore the hand-maintained curated/static_data.json.")
+    _require_input(filepath, "Restore the hand-maintained curated/static_data.json.")
 
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -220,8 +215,7 @@ def _is_numeric_stat_value(value: object) -> bool:
 def load_stats(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load the catalogue and reject numeric export fields outside its inventory."""
     console.print("Loading stat vocabulary...")
-    with open(export_dir / "stats.json", encoding="utf-8") as f:
-        catalog = StatCatalogData.model_validate(json.load(f))
+    catalog = read_record(export_dir, "stats.json", StatCatalogData)
 
     stat_ids = {stat.id for stat in catalog.stats}
     if len(stat_ids) != len(catalog.stats):
@@ -257,6 +251,7 @@ def load_stats(conn: sqlite3.Connection, export_dir: Path) -> None:
         non_stats.add(key)
 
     known_fields = mapped | non_stats
+    exported: set[tuple[str, str]] = set()
     for source, filename in (
         ("item", "items.json"),
         ("skill", "skills.json"),
@@ -269,6 +264,7 @@ def load_stats(conn: sqlite3.Connection, export_dir: Path) -> None:
             values = entry.get("stats") if source == "item" else entry
             if values is None:
                 continue
+            exported.update((source, field_name) for field_name in values)
             for field_name, value in values.items():
                 if (
                     _is_numeric_stat_value(value)
@@ -277,6 +273,10 @@ def load_stats(conn: sqlite3.Connection, export_dir: Path) -> None:
                     raise ValueError(
                         f"Unmapped numeric stat field {source}.{field_name}"
                     )
+    if absent := sorted(f"{source}.{name}" for source, name in known_fields - exported):
+        raise ValueError(
+            f"The export no longer supplies stat fields: {', '.join(absent)}"
+        )
 
     with conn:
         for order, stat in enumerate(catalog.stats):
@@ -325,13 +325,13 @@ def load_classes(
     console.print("Loading classes...")
 
     filepath = curated_dir / "classes.json"
-    _require_export(filepath, "Restore the hand-maintained curated/classes.json.")
+    _require_input(filepath, "Restore the hand-maintained curated/classes.json.")
 
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     combat_filepath = session_dir / "classes_combat.json"
-    _require_export(combat_filepath)
+    _require_input(combat_filepath, "Run the DataExporter mod in the game.")
     with open(combat_filepath, "r", encoding="utf-8") as f:
         combat_data = json.load(f)
     combat_data = [
@@ -364,6 +364,7 @@ def load_classes(
         item["resource_type"] = combat["resource_type"]
 
     classes = [ClassData(**item) for item in data]
+    require_every_field("classes.json with classes_combat.json", classes)
     for cls in classes:
         if (
             not cls.compatible_races
@@ -397,9 +398,7 @@ def load_progression(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load complete character progression curves and point budgets."""
     console.print("Loading character progression...")
 
-    filepath = export_dir / "progression.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        progression = ProgressionExportData(**json.load(f))
+    progression = read_record(export_dir, "progression.json", ProgressionExportData)
 
     class_ids = {row[0] for row in conn.execute("SELECT id FROM classes")}
     expected_class_levels = {
@@ -508,13 +507,7 @@ def _load_achievements(
     Returns the number of achievements inserted.
     """
 
-    filepath = export_dir / "achievements.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    achievements = [AchievementData(**item) for item in data]
+    achievements = read_rows(export_dir, "achievements.json", AchievementData)
     if len(achievements) != 38:
         raise ValueError(f"Expected 38 achievements, found {len(achievements)}")
 
@@ -608,13 +601,7 @@ def load_professions(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load professions into database."""
     console.print("Loading professions...")
 
-    filepath = export_dir / "professions.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    professions = [ProfessionData(**item) for item in data]
+    professions = read_rows(export_dir, "professions.json", ProfessionData)
 
     achievement_ids = {
         row[0] for row in conn.execute("SELECT id FROM achievements").fetchall()
@@ -644,11 +631,7 @@ def load_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load skills into database."""
     console.print("Loading skills...")
 
-    filepath = export_dir / "skills.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    skills = [SkillData(**item) for item in data]
+    skills = read_rows(export_dir, "skills.json", SkillData)
 
     cursor = conn.cursor()
     # Defer FK checks for self-referential prerequisite_skill_id
@@ -685,8 +668,7 @@ def load_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
 
 def load_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load item definitions and preserve ordered private acquisition inputs."""
-    with open(export_dir / "items.json", encoding="utf-8") as f:
-        items = [ItemData.model_validate(item) for item in json.load(f)]
+    items = read_rows(export_dir, "items.json", ItemData)
     cursor = conn.cursor()
     cursor.execute("PRAGMA defer_foreign_keys = ON")
     for item in items:
@@ -698,8 +680,7 @@ def load_monster_variant_skills(conn: sqlite3.Connection, export_dir: Path) -> N
     """Load each variant's skills and check that spawns and summons use a variant of their monster."""
     console.print("Loading monster skills...")
 
-    with open(export_dir / "monster_variants.json", encoding="utf-8") as f:
-        variants = [MonsterVariantData(**item) for item in json.load(f)]
+    variants = read_rows(export_dir, "monster_variants.json", MonsterVariantData)
 
     cursor = conn.cursor()
     mismatched = cursor.execute("""
@@ -755,13 +736,7 @@ def load_npc_looks(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Record the NPCs whose look each copy of an ambient NPC can take."""
     console.print("Loading NPC looks...")
 
-    filepath = export_dir / "npcs.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    npcs = [NpcData(**item) for item in data]
+    npcs = read_rows(export_dir, "npcs.json", NpcData)
     known = {row[0] for row in conn.execute("SELECT id FROM npcs")}
     rows: list[tuple[str, str]] = []
     for npc in npcs:
@@ -780,13 +755,7 @@ def load_pets(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load pets (familiars, animal pets, mercenaries) into database."""
     console.print("Loading pets...")
 
-    filepath = export_dir / "pets.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    pets = [PetData(**item) for item in data]
+    pets = read_rows(export_dir, "pets.json", PetData)
     pet_ids = {pet.id for pet in pets}
     for skill_id, summoned_pet_id, archer_id, reaper_id in conn.execute(
         "SELECT id, pet_id, archer_pet_id, reaper_pet_id FROM skills "
@@ -811,13 +780,7 @@ def load_pet_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Populate pet_skills junction table from pets.json skill_ids."""
     console.print("Loading pet skills...")
 
-    filepath = export_dir / "pets.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    pets = [PetData(**item) for item in data]
+    pets = read_rows(export_dir, "pets.json", PetData)
 
     cursor = conn.cursor()
 
@@ -858,11 +821,7 @@ def load_quests(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load quests into database."""
     console.print("Loading quests...")
 
-    filepath = export_dir / "quests.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    quests = [QuestData(**item) for item in data]
+    quests = read_rows(export_dir, "quests.json", QuestData)
 
     cursor = conn.cursor()
     for quest in quests:
@@ -876,13 +835,7 @@ def load_treasure_locations(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load treasure dig locations into database."""
     console.print("Loading treasure locations...")
 
-    filepath = export_dir / "treasure_locations.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    locations = [TreasureLocationData(**item) for item in data]
+    locations = read_rows(export_dir, "treasure_locations.json", TreasureLocationData)
 
     cursor = conn.cursor()
     for loc in locations:
@@ -981,11 +934,7 @@ def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load gather items, splitting into gathering_resources and chests."""
     console.print("Loading gather items...")
 
-    filepath = export_dir / "gather_items.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    gather_items = [GatherItemData(**item) for item in data]
+    gather_items = read_rows(export_dir, "gather_items.json", GatherItemData)
     _validate_exported_resource_ids(gather_items)
 
     cursor = conn.cursor()
@@ -1131,11 +1080,7 @@ def load_summon_triggers(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load summon triggers into database."""
     console.print("Loading summon triggers...")
 
-    filepath = export_dir / "summon_triggers.json"
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    triggers = [SummonTriggerData(**item) for item in data]
+    triggers = read_rows(export_dir, "summon_triggers.json", SummonTriggerData)
 
     cursor = conn.cursor()
     placeholder_count = 0
@@ -1200,10 +1145,7 @@ def load_regional_events(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load the Dynamic Events settings, the city invasions and the event regions."""
     console.print("Loading regional events...")
 
-    filepath = export_dir / "regional_events.json"
-    _require_export(filepath)
-    with open(filepath, encoding="utf-8") as f:
-        events = RegionalEventData.model_validate(json.load(f))
+    events = read_record(export_dir, "regional_events.json", RegionalEventData)
 
     cursor = conn.cursor()
     cursor.execute(
@@ -1332,13 +1274,7 @@ def load_alchemy_tables(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load alchemy table world locations into database."""
     console.print("Loading alchemy tables...")
 
-    filepath = export_dir / "alchemy_tables.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    tables = [AlchemyTableData(**item) for item in data]
+    tables = read_rows(export_dir, "alchemy_tables.json", AlchemyTableData)
     for table in tables:
         insert_acquisition_input(conn.cursor(), "alchemy_tables", table)
 
@@ -1376,13 +1312,7 @@ def load_houses(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load house purchase world locations into database."""
     console.print("Loading houses...")
 
-    filepath = export_dir / "houses.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    houses = [HouseData(**item) for item in data]
+    houses = read_rows(export_dir, "houses.json", HouseData)
 
     cursor = conn.cursor()
     zone_names = dict(cursor.execute("SELECT id, name FROM zones").fetchall())
@@ -1427,8 +1357,7 @@ def load_virtues(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load the virtues, their ranks and the rules they share."""
     console.print("Loading virtues...")
 
-    with open(export_dir / "virtues.json", encoding="utf-8") as f:
-        export = VirtuesExportData.model_validate(json.load(f))
+    export = read_record(export_dir, "virtues.json", VirtuesExportData)
 
     thresholds = export.rank_thresholds
     if len(export.humility_multipliers) != len(thresholds):
@@ -1495,13 +1424,7 @@ def load_scribing_tables(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load scribing table world locations into database."""
     console.print("Loading scribing tables...")
 
-    filepath = export_dir / "scribing_tables.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    tables = [ScribingTableData(**item) for item in data]
+    tables = read_rows(export_dir, "scribing_tables.json", ScribingTableData)
     for table in tables:
         insert_acquisition_input(conn.cursor(), "scribing_tables", table)
 
@@ -1539,13 +1462,7 @@ def load_crafting_stations(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load crafting station world locations into database."""
     console.print("Loading crafting stations...")
 
-    filepath = export_dir / "crafting_stations.json"
-    _require_export(filepath)
-
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    stations = [CraftingStationData(**item) for item in data]
+    stations = read_rows(export_dir, "crafting_stations.json", CraftingStationData)
     for station in stations:
         insert_acquisition_input(conn.cursor(), "crafting_stations", station)
 
@@ -1592,8 +1509,7 @@ def load_recipe_family(conn: sqlite3.Connection, export_dir: Path, family: str) 
         "scribing_recipes": ScribingRecipeData,
     }
     model_type = models[family]
-    with open(export_dir / f"{family}.json", encoding="utf-8") as f:
-        recipes = [model_type.model_validate(row) for row in json.load(f)]
+    recipes = read_rows(export_dir, f"{family}.json", model_type)
     anchors: dict[str, str] = {}
     definitions: dict[str, dict] = {}
     cursor = conn.cursor()
@@ -1620,16 +1536,14 @@ def load_recipe_family(conn: sqlite3.Connection, export_dir: Path, family: str) 
 
 
 def load_game_config(conn: sqlite3.Connection, export_dir: Path) -> None:
-    with open(export_dir / "game_config.json", encoding="utf-8") as f:
-        config = GameConfigData.model_validate(json.load(f))
+    config = read_record(export_dir, "game_config.json", GameConfigData)
     insert_acquisition_input(conn.cursor(), "game_config", config, identity="config")
     conn.commit()
 
 
 def load_seasons(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Publish the seasons the game configures, in their configured order."""
-    with open(export_dir / "game_config.json", encoding="utf-8") as f:
-        config = GameConfigData.model_validate(json.load(f))
+    config = read_record(export_dir, "game_config.json", GameConfigData)
     conn.executemany(
         "INSERT INTO seasons (id, ordinal, buff_skill_id) VALUES (?,?,?)",
         [
@@ -1642,8 +1556,7 @@ def load_seasons(conn: sqlite3.Connection, export_dir: Path) -> None:
 
 def load_house_furniture(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Publish the house panel's furniture in its order, with what each piece does."""
-    with open(export_dir / "game_config.json", encoding="utf-8") as f:
-        config = GameConfigData.model_validate(json.load(f))
+    config = read_record(export_dir, "game_config.json", GameConfigData)
     conn.executemany(
         "INSERT INTO house_furniture (item_id, ordinal, role, rest_buff_skill_id) VALUES (?,?,?,?)",
         [

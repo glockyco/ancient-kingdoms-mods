@@ -61,7 +61,7 @@ export function loadZoneGates(
          ON guard_image.domain = 'monster' AND guard_image.entity_id = guard.id AND guard_image.kind = 'primary'
        LEFT JOIN visual_assets origin_image
          ON origin_image.domain = 'zone' AND origin_image.entity_id = origin.id AND origin_image.kind = 'thumbnail'
-       WHERE NOT p.is_closed AND NOT p.is_template AND NOT p.destination_withheld
+       WHERE NOT p.is_closed AND NOT p.destination_withheld
          AND (p.from_zone_id = @id OR p.to_zone_id = @id)
        ORDER BY p.required_item_id IS NOT NULL, origin.name, p.id`,
     )
