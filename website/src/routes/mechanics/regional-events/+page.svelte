@@ -433,7 +433,7 @@
     </Card.Header>
     <Card.Content class="space-y-4 text-muted-foreground">
       <!-- Source: server-scripts/RegionalEventProgress.cs:109-113,157-164; server-scripts/RegionalEvents.cs:188-195,376-388 — completion grants a regional 15% XP multiplier, floored, with dungeon combat mapped to its parent region. -->
-      <!-- Source: server-scripts/PlayerQuests.cs:480-498; server-scripts/Player.cs:15608-15611,16052-16065,16354-16356,16377-16381; server-scripts/Npc.cs:1615-1623,1648-1656 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:480-498; server-scripts/Player.cs:15845-15848,16293-16306,16595-16597,16618-16622; server-scripts/Npc.cs:1621-1629,1654-1662 — quest, discovery, crafting and NPC kill XP bypass the Prosperity multiplier. -->
       <p>
         When the goal is reached, the region prospers for
         {formatNumber(data.settings.prosperity_duration_minutes)} minutes. Everyone
@@ -560,7 +560,7 @@
         They only use their basic attack. They drop no loot or gold, and killing
         them does not change your reputation.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1514-1517 — a citizen killed by a regional invader respawns 900 seconds after death. -->
+      <!-- Source: server-scripts/Npc.cs:1520-1523 — a citizen killed by a regional invader respawns 900 seconds after death. -->
       <p>
         Invaders deal 10 times their normal damage to townsfolk. Townsfolk deal
         only a tenth of their normal damage to invaders. A townsperson killed by

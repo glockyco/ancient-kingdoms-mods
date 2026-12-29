@@ -315,7 +315,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="reference-link">Primal Essence</a>.',
     details: ["Broken equipment cannot be traded."],
   },
-  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:529 — tab costs use the unlocked count, which starts at one.
+  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:536 — tab costs use the unlocked count, which starts at one.
   is_bank: {
     description: "Gives you access to your bank.",
     details: [
@@ -335,7 +335,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="reference-link">Token of Redemption</a>.`,
     ],
   },
-  // Source: server-scripts/Player.cs:5873-5888,13589-13607 — reset clears the current specialization allocation and refuses curses or debuffs.
+  // Source: server-scripts/Player.cs:5995-6010,13826-13844 — reset clears the current specialization allocation and refuses curses or debuffs.
   is_reset_attributes: {
     description: "Resets attribute points for your current specialization.",
     details: [
@@ -347,7 +347,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   is_soul_binder: {
     description: "Sets your bind point to your current position.",
   },
-  // Source: server-scripts/Npc.cs:1788-1811 — the innkeeper offers a drink for 25 gold.
+  // Source: server-scripts/Npc.cs:1794-1817 — the innkeeper offers a drink for 25 gold.
   is_inkeeper: {
     description: "Serves you a random drink from its stock for 25 gold.",
   },
@@ -366,7 +366,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       `You can have 1 active mercenary at levels ${formatRange(10, 19)}, 2 at ${formatRange(20, 29)}, 3 at ${formatRange(30, 39)}, and 4 at 40+.`,
     ],
   },
-  // Source: server-scripts/Npc.cs:1897-1911
+  // Source: server-scripts/Npc.cs:1903-1917
   is_priestess: {
     description:
       'Converts <a href="/items/cursed_rune" class="reference-link">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="reference-link">Blessed Runes</a> for 75 gold each.',

@@ -50,7 +50,7 @@
         Learning a recipe consumes one copy. Tier II brews have a 40% success
         chance at 0% Alchemy and always succeed at 30%.
       </p>
-      <!-- Source: server-scripts/Player.cs:15977-15988,16001-16021 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
+      <!-- Source: server-scripts/Player.cs:16218-16229,16242-16262 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
       <p>
         At an alchemy table, you need room for the finished item and at least a
         10% chance of success. A failed brew costs all the ingredients.

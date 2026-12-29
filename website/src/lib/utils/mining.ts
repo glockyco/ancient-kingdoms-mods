@@ -80,7 +80,7 @@ export function isMiningEffortless(
   return isEffortlessAtTier(mechanics.effortless, tier, skillPercent);
 }
 
-// Source: server-scripts/GatherItem.cs:624-626 — skill gain chance is
+// Source: server-scripts/GatherItem.cs:639-641 — skill gain chance is
 // Lerp(0.95, 0.35, miningLevel²).
 export function miningSkillGainChancePercent(skillPercent: number): number {
   return skillGainChance(mechanics.skillGain, skillPercent) * 100;
@@ -96,7 +96,7 @@ export function miningSkillGainRange(
   skillPercent: number,
   pickaxeBonus = 0,
 ): { min: number; max: number } | null {
-  // Source: server-scripts/GatherItem.cs:621 — Mining cannot increase at the cap.
+  // Source: server-scripts/GatherItem.cs:636 — Mining cannot increase at the cap.
   if (skillPercent >= mechanics.capPercent) return null;
   if (!isMineable(tier, pickaxeQuality, skillPercent, pickaxeBonus))
     return null;

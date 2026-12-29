@@ -11,7 +11,7 @@ export function questReputationGain(levelRecommended: number): number {
 
 /**
  * Reputation that opens a faction vendor's shop.
- * Source: server-scripts/Npc.cs:1994 — a value below 15000.0 is turned away.
+ * Source: server-scripts/Npc.cs:2000 — a value below 15000.0 is turned away.
  */
 export const FACTION_VENDOR_REPUTATION = 15000;
 

@@ -23,7 +23,7 @@ export interface GameBug {
   };
 }
 
-const reviewBuild = { version: "0.10.9.4", build: 27719104 };
+const reviewBuild = { version: "0.10.9.5", build: 27757805 };
 const source = {
   ...reviewBuild,
   evidence: "source",
@@ -41,7 +41,6 @@ const both = {
 } as const;
 const build25863605 = { version: "0.9.35.1", build: 25863605 };
 const build25548782 = { version: "0.9.34.0", build: 25548782 };
-const combat = { version: "0.9.35.5", build: 25927597 };
 const itemText = { version: "0.9.37.2", build: 26187479 };
 
 export const gameBugs = {
@@ -143,31 +142,6 @@ export const gameBugs = {
     observed: build25863605,
     review: source,
     images: [],
-  },
-  "cleric-healing": {
-    title: "Light of the Heavens",
-    summary:
-      "Your Cleric mercenary can cast Light of the Heavens and heal the other mercenaries without healing you.",
-    affected: "Players relying on Light of the Heavens for their own Health.",
-    workaround: "Keep a separate heal ready for yourself.",
-    steps: [
-      "Hire a Cleric and two other mercenaries. Give the Cleric enough Mana to cast Light of the Heavens.",
-      "Keep everyone close together and injured, with the mercenaries below 60% Health. Watch the party bars when the Cleric casts.",
-      "Repeat after cooldown. In both trials each mercenary gained 2,750 Health and the player gained none.",
-    ],
-    expected:
-      "The description promises healing for all nearby allies, including the player.",
-    cause:
-      "AreaHealSkill.Apply uses the ordinary area filter for this spell. The mercenary and its companions share the Pet type. A player matches neither that type nor the owned-pet check.",
-    observed: combat,
-    review: both,
-    images: [
-      [
-        "light-of-heavens-before",
-        "The player and nearby mercenaries are injured.",
-      ],
-      ["light-of-heavens-after", "The party bars after the two casts."],
-    ],
   },
   "mercenary-energy": {
     title: "Mercenary Rage",

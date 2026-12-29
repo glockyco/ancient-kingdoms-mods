@@ -215,7 +215,7 @@
       />
     {/each}
     {#if data.renewalSage}
-      <!-- Source: server-scripts/Npc.cs:1769-1775; server-scripts/Player.cs:17026-17053 — renewal uses gold when priced and resets respawn timers for monsters that can return. -->
+      <!-- Source: server-scripts/Npc.cs:1775-1781; server-scripts/Player.cs:17283-17310 — renewal uses gold when priced and resets respawn timers for monsters that can return. -->
       <ZoneTile
         href="/npcs/{data.renewalSage.id}"
         name={data.renewalSage.name}

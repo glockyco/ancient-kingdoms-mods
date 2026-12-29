@@ -64,7 +64,7 @@
           Another character on that account can join the guild if it has room.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14347-14382 and server-scripts/Database.cs:1264-1307 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
+      <!-- Source: server-scripts/Player.cs:14584-14619 and server-scripts/Database.cs:1264-1307 — guild leader invites a guildless online character by name through registrar and checks member capacity. -->
       <p>
         <span class="block">
           The leader can invite an online guildless character by name at the
@@ -72,7 +72,7 @@
         </span>
         <span class="block">A full guild cannot invite another member.</span>
       </p>
-      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14314-14332,14370-14381 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
+      <!-- Source: server-scripts/GuildSystem.cs:15-25,32-71,93-155 and server-scripts/Player.cs:14551-14569,14607-14618 — invitation lasts five minutes; declining blocks that account from that guild's invites for three hours in the server session. -->
       <p>
         <span class="block">An invitation expires after 5 minutes.</span>
         <span class="block">
@@ -80,7 +80,7 @@
           for 3 hours, or until the server restarts.
         </span>
       </p>
-      <!-- Source: server-scripts/Player.cs:14398-14413 and server-scripts/Database.cs:1399-1432,1739-1753 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
+      <!-- Source: server-scripts/Player.cs:14635-14650 and server-scripts/Database.cs:1399-1432,1739-1753 — registrar departure removes that character, resets points, promotes earliest-joined member when owner character leaves, and deletes empty guild. -->
       <p>
         <span class="block">
           Leaving at the registrar removes only that character and clears its
@@ -106,7 +106,7 @@
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
       <!-- Source: server-scripts/GuildSystem.cs:AwardBossKillGuildPoints; server-scripts/UIGuildManagement.cs:Refresh; server-scripts/Database.cs:GetGuildManagementText — boss kills grant character-specific points, displayed for the player and as GP beside each member. -->
       <p>The guild window lists each member's contribution as GP.</p>
-      <!-- Source: server-scripts/Monster.cs:3231-3247,3260-3272 and server-scripts/GuildSystem.cs:266-279 — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
+      <!-- Source: server-scripts/Monster.cs:3238-3254,3267-3279 and server-scripts/GuildSystem.cs:266-279 — credited highest-threat player receives points only when the monster is a boss and the player belongs to a guild; pets resolve to owner. -->
       <p>
         Only the character with <a
           href="/mechanics/party#shared-rewards"

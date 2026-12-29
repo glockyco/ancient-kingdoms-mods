@@ -396,13 +396,13 @@
     </header>
     <div class="space-y-5">
       <p class="text-sm text-muted-foreground">
-        <!-- Source: server-scripts/Player.cs:464 — characters start with one bank tab unlocked. -->
-        <!-- Source: server-scripts/Player.cs:16099-16124 and 16134-16162 — bank gold withdraw and deposit commands. -->
+        <!-- Source: server-scripts/Player.cs:471 — characters start with one bank tab unlocked. -->
+        <!-- Source: server-scripts/Player.cs:16340-16365 and 16375-16403 — bank gold withdraw and deposit commands. -->
         Your first tab is free. Buy additional tabs in order. Each character has separate
         tabs, but every character on the account can deposit and withdraw gold from
         the same vault.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1744,1781-1786 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
+      <!-- Source: server-scripts/Npc.cs:1750,1787-1792 and server-scripts/UIBank.cs:83-99 — interacting with a nearby banker opens the bank, which requires the player to remain alive and out of combat. -->
       <!-- Source: server-scripts/UIBank.cs:83-99 — bank closes without a living, out-of-combat player targeting a nearby banker within 2 units. -->
       <p class="text-sm text-muted-foreground">
         Stay alive, out of combat and within 2 yd of the selected banker to keep
@@ -556,7 +556,7 @@
         <p>
           <span class="block">
             <!-- Source: server-scripts/CustomStrucUI.cs:307-330 — left click or F places the selected structure, or drops a moved one at the new spot. -->
-            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:15849-15861 — move mode hides the structure, then repositions the same one without charging gold. -->
+            <!-- Source: server-scripts/CustomStrucUI.cs:166-172, 439-458 and Player.cs:16086-16098 — move mode hides the structure, then repositions the same one without charging gold. -->
             Place the selected chest with left click or
             <kbd
               class="rounded border border-border bg-muted px-1.5 py-0.5 text-sm text-foreground"
@@ -573,7 +573,7 @@
         </p>
         <p>
           <!-- Source: server-scripts/CustomStrucUI.cs:158-163 and 364-384; Player.cs:UserCode_CmdRemoveStruc__UInt32 — remove mode destroys a selected structure and refunds its catalog price. -->
-          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:12821-12854 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
+          <!-- Source: server-scripts/CustomStrucUI.cs:188-199 and Player.cs:13058-13091 — selling a house pays its resale value and destroys the placed structures; warning says chest items can be retrieved after buying another house. -->
           <span class="block">
             You can destroy an individual chest and get its full price back.
           </span>
@@ -875,8 +875,8 @@
           it in.
         </li>
         <li>
-          <!-- Source: server-scripts/ChestLoot.cs:323-340 and Npc.cs:UserCode_CmdLootMonster — eligible shared chest/NPC drops route through group roll when more than one player can loot. -->
-          <!-- Source: server-scripts/Monster.cs:UserCode_CmdLootMonster — monster loot also rolls MergeItem and ScrollItem drops. -->When
+          <!-- Source: server-scripts/ChestLoot.cs:UserCode_CmdLoot__NetworkConnectionToClient and Npc.cs:UserCode_CmdLootMonster__NetworkConnectionToClient — eligible shared chest/NPC drops route through group roll when more than one player can loot. -->
+          <!-- Source: server-scripts/Monster.cs:UserCode_CmdLootMonster__NetworkConnectionToClient — monster loot also rolls MergeItem and ScrollItem drops. -->When
           more than one player can loot the same enemy, NPC, or world loot
           chest, uncommon-or-better items, keys, chest keys, items worth more
           than 200 gold, and XP potions go to a
@@ -1048,7 +1048,7 @@
           <a href="#scroll-casting" class="reference-link"> scroll casting </a>.
         </span>
       </p>
-      <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5185-5188 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
+      <!-- Source: server-scripts/ScrollItem.cs:88-122, server-scripts/PlayerNpcTrading.cs:29-43,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:5307-5310 — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
       <p>
         <span class="block">Kits do not repair inventory tools.</span>
         <span class="block">
@@ -1164,7 +1164,7 @@
         run out.
         <!-- Source: server-scripts/PlayerInventory.cs:654-659 — starting a timed scroll cast cancels the current cast and clears pending and follow-up skill state. -->
       </p>
-      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3678-3736 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:UpdateScrollCast; Player.cs:3710-3768 — scroll casts cancel on an active skill, movement, a destroyed start target, changed or empty slot, death, stun, fear, cancel action or trade, and complete on the target saved when the cast began. -->
       <p>
         Moving, losing your target, starting a skill, changing or removing the
         casting item, stun, fear, death, trading, or cancelling the action
@@ -1189,7 +1189,7 @@
           Temple of Valaark
         </a>.
       </p>
-      <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 and server-scripts/CraftingStation.cs:8-10,52-60 — recipe items teach a potion recipe once; station crafting uses its configured material combinations. -->
+      <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 and server-scripts/CraftingStation.cs:7-9,51-59 — recipe items teach a potion recipe once; station crafting uses its configured material combinations. -->
       <p>
         <span class="block">
           Using a recipe item consumes it and teaches its potion recipe. You

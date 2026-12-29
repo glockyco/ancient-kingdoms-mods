@@ -522,7 +522,7 @@ function relicDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function bookDescription(item: Item): string {
-  // Source: server-scripts/BookItem.cs:32-36; Player.cs:6028-6063 — one-time read,
+  // Source: server-scripts/BookItem.cs:32-36; Player.cs:6150-6185 — one-time read,
   // permanent attribute increase, then consumed.
   const gains: string[] = [];
   if (item.book_strength_gain > 0)
@@ -553,7 +553,7 @@ function bookDescription(item: Item): string {
 }
 
 function mountDescription(item: Item): string {
-  // Source: server-scripts/MountItem.cs:8 and Player.cs:166-174,712-716.
+  // Source: server-scripts/MountItem.cs:8 and Player.cs:173-181,725-729.
   return `Mount with a speed of ${formatNumber(item.mount_speed, { decimals: 2 })}.${levelGate(item.level_required)} Cannot be mounted in dungeons or in combat.`;
 }
 
@@ -698,7 +698,7 @@ function mergeDescription(item: Item, ctx: ItemMetaContext): string {
 }
 
 function structureDescription(item: Item): string {
-  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15386-15390,14313-14328
+  // Source: server-scripts/HousingManager.cs:21-32, server-scripts/Player.cs:15623-15627,14550-14565
   // — players buy a named house, then place CustomStructureItems inside it.
   const price =
     item.structure_price > 0
@@ -735,7 +735,7 @@ function keyDescription(ctx: ItemMetaContext): string {
   // portals gated by a key check `player.keys` (or any party member's
   // keyring) for the matching name. Source: server-scripts/ScriptableItem.cs:47
   // — items flagged `isKey` belong in the keyring.
-  // Source: server-scripts/PlayerLooting.cs:187-192; ChestItem.cs:51-54; GatherItem.cs:568-571 — these loot paths route keys to the keyring instead of taking an inventory slot.
+  // Source: server-scripts/PlayerLooting.cs:187-192; ChestItem.cs:51-54; GatherItem.cs:583-586 — these loot paths route keys to the keyring instead of taking an inventory slot.
   // Source: server-scripts/GatherInventoryQuest.cs:21,47 — the keyring also
   // counts as inventory for gather-inventory quest gates that name a key.
   const portals = ctx.usages?.portals ?? [];
@@ -1435,7 +1435,7 @@ export function chestDescription(chest: ChestDescriptionInput): string {
     ? ` Opened with ${chest.key_required_name} or Lockpicking.`
     : "";
 
-  // Source: server-scripts/GatherItem.cs:470 uses integer Random.Range.
+  // Source: server-scripts/GatherItem.cs:485 uses integer Random.Range.
   const goldMax =
     chest.gold_max > chest.gold_min ? chest.gold_max - 1 : chest.gold_min;
   const rewards: string[] = [];
@@ -1743,7 +1743,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
   // Source: server-scripts/NecromancerDeathBloomSkill.cs:CorrectedTarget — another living Player or non-familiar Pet only.
   // Source: server-scripts/NecromancerPetBuffSkill.cs:HasLivingCombatPet — owned living combat pet, not a familiar or mercenary.
   // Source: server-scripts/NecromancerReaperFormSkill.cs:Apply — toggles the form buff.
-  // Source: server-scripts/PlayerSkills.cs:1379-1389 — using a toggle stance again ends it.
+  // Source: server-scripts/PlayerSkills.cs:1776-1786 — using a toggle stance again ends it.
   // Source: server-scripts/SummonSkill.cs:56 — Necromancer non-familiar summons can replace an active pet when MatchesPet is false.
   const typeLabel = skill.is_necromancer_death_bloom
     ? "Hit Points-sacrificing heal for another player or non-familiar pet"
@@ -1826,7 +1826,7 @@ export function skillDescription(skill: SkillDescriptionInput): string {
 // Pets
 // =============================================================================
 //
-// Source: server-scripts/SummonSkill.cs:100; Player.cs:12985-12999,UpdateMercStatsByLevel — familiar level follows
+// Source: server-scripts/SummonSkill.cs:100; Player.cs:13222-13236,UpdateMercStatsByLevel — familiar level follows
 // summoning skill rank, companions match the summoner up to Level.max, and
 // mercenaries hire at player level and gain attributes per level.
 
@@ -1884,7 +1884,7 @@ function petOriginPhrase(input: PetDescriptionInput): string {
       }
       return ` Summoned by a class skill. Its level matches yours, up to level ${input.level_max}.`;
     case "Mercenary":
-      // Source: server-scripts/Player.cs:12985-12999; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
+      // Source: server-scripts/Player.cs:13222-13236; Player.cs:UpdateMercStatsByLevel — hired at player level, gains attributes per level
       return " Hire one from any Mercenary Recruiter. Its level matches yours.";
   }
 }
@@ -1964,7 +1964,7 @@ export function altarDescription(altar: AltarDescriptionInput): string {
 // =============================================================================
 //
 // Role labels come from curated class metadata.
-// Source: server-scripts/Player.cs:1901-1928 — classes display Mana, Rage or Active Songs.
+// Source: server-scripts/Player.cs:1914-1941 — classes display Mana, Rage or Active Songs.
 
 interface ClassDescriptionInput {
   name: string;

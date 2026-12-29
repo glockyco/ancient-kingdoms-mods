@@ -64,7 +64,7 @@ function linear(skill: SkillDetailView, key: LinearSkillField): LinearValue {
 }
 
 /** The share of a heal each point of the caster's Wisdom adds, or null when Wisdom does not apply. */
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:106-131; Wisdom.cs:105-112 — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
+// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:Apply; Wisdom.cs:105-112 — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
 export function healWisdomShare(
   skill: SkillDetailView,
   kind: HealBonusKind,
@@ -81,8 +81,8 @@ export function healWisdomShare(
     : WISDOM_DIRECT_HEAL_SHARE;
 }
 
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:106-131; Wisdom.cs:105-112 — round the capped Wisdom bonus separately, then add the base.
-// Source: server-scripts/TargetHealSkill.cs:183-209; AreaHealSkill.cs:139-164 — resource restoration uses the rank's amount without Wisdom. A critical player-cast pet restoration rolls its resource multiplier separately.
+// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:Apply; Wisdom.cs:105-112 — round the capped Wisdom bonus separately, then add the base.
+// Source: server-scripts/TargetHealSkill.cs:183-209; AreaHealSkill.cs:Apply — resource restoration uses the rank's amount without Wisdom. A critical player-cast pet restoration rolls its resource multiplier separately.
 export function healingCalculation(
   skill: SkillDetailView,
   kind: HealBonusKind,

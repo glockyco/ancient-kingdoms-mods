@@ -11,12 +11,12 @@ import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 // merc-stats.ts — Pure mercenary stat-range math and hiring-cost helpers.
 // Source citations refer to Ancient Kingdoms server-scripts/*.cs.
 
-// Source: server-scripts/Player.cs:13305-13321 — each veteran point adds +0.25% to Health and Mana multipliers.
+// Source: server-scripts/Player.cs:13542-13558 — each veteran point adds +0.25% to Health and Mana multipliers.
 export const VET_MULT_PER_POINT = 0.0025;
 /**
  * A resource multiplier after the owner's veteran points raise the hire roll, with the
  * game's float rounding after each step.
- * Source: server-scripts/Player.cs:13004,13310 — multiplierHealth + (float)totalVeteranPoints * 0.0025f.
+ * Source: server-scripts/Player.cs:13241,13547 — multiplierHealth + (float)totalVeteranPoints * 0.0025f.
  */
 export const veteranMultiplier = (roll: number, veteran: number): number =>
   addF32(roll, multiplyF32(veteran, VET_MULT_PER_POINT));
@@ -36,7 +36,7 @@ export interface RaceBands {
   bc: number;
 }
 
-// Source: server-scripts/Player.cs:12903-12958 — per-race roll bands and base-combat factors.
+// Source: server-scripts/Player.cs:13140-13195 — per-race roll bands and base-combat factors.
 export const RACES: Record<string, RaceBands> = {
   Human: { hp: [0.95, 1.0], mana: [0.95, 1.0], energy: [0.95, 1.0], bc: 0.9 },
   Elf: { hp: [0.9, 0.95], mana: [1.0, 1.05], energy: [0.9, 0.95], bc: 0.7 },
@@ -70,7 +70,7 @@ export const RACES: Record<string, RaceBands> = {
 /** Display order of every race a mercenary can be. */
 export const RACE_ORDER = Object.keys(RACES);
 
-/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13291-13320; Pet.cs:1112-1121 — Bard uses the Mana multiplier branch but displays songs. */
+/** Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean; Player.cs:13528-13557; Pet.cs:1134-1143 — Bard uses the Mana multiplier branch but displays songs. */
 export type Role = "mana" | "energy";
 
 export interface ClassDef {
@@ -160,13 +160,13 @@ export function attrs(cls: string, level: number): Record<string, number> {
   return out;
 }
 
-// Source: server-scripts/Constitution.cs:13-15, server-scripts/Player.cs:13291-13310 — Health curve times multiplier plus Constitution.
+// Source: server-scripts/Constitution.cs:13-15, server-scripts/Player.cs:13528-13547 — Health curve times multiplier plus Constitution.
 const hpAt = (hpCurve: number, mult: number, con: number): number =>
   iround(multiplyF32(hpCurve, mult)) + con * CON_HEALTH;
-// Source: server-scripts/Intelligence.cs:21-23, server-scripts/Player.cs:13291-13321 — Mana curve times multiplier plus Intelligence.
+// Source: server-scripts/Intelligence.cs:21-23, server-scripts/Player.cs:13528-13558 — Mana curve times multiplier plus Intelligence.
 const manaAt = (manaCurve: number, mult: number, intl: number): number =>
   iround(multiplyF32(manaCurve, mult)) + intl * INT_MANA;
-// Source: server-scripts/Player.cs:12903-12958 — base-combat max is round(level × race factor) − 1.
+// Source: server-scripts/Player.cs:13140-13195 — base-combat max is round(level × race factor) − 1.
 const baseCombatMax = (level: number, factor: number): number =>
   iround(multiplyF32(level, factor)) - 1;
 
@@ -193,8 +193,8 @@ export interface ClassResult {
   rows: MercRow[];
 }
 
-/** Source: server-scripts/Player.cs:12898-12899,12903-12958,12985-12997 — the recruiter preference decides the race, then the hire rolls multipliers and a shared base-combat value. */
-/** Source: server-scripts/Player.cs:12996-13002,13301-13308 — hiring and resummoning add total veteran points to the shared hire roll for base damage and base magic damage, including a zero roll. */
+/** Source: server-scripts/Player.cs:13135-13136,13140-13195,13222-13234 — the recruiter preference decides the race, then the hire rolls multipliers and a shared base-combat value. */
+/** Source: server-scripts/Player.cs:13233-13239,13538-13545 — hiring and resummoning add total veteran points to the shared hire roll for base damage and base magic damage, including a zero roll. */
 /** Source: server-scripts/Player.cs:UpdateMercStatsByLevel — class attributes are rebuilt from level. */
 export function computeAll(
   level: number,
@@ -357,23 +357,23 @@ export function hirePrice(
 /**
  * The resource a mercenary class shows. Warriors and Rogues use Rage. A Bard
  * shows its active songs. The other classes use Mana.
- * Source: server-scripts/Pet.cs:1112-1121, Player.cs:13292-13300
+ * Source: server-scripts/Pet.cs:1134-1143, Player.cs:13529-13537
  */
 export function mercenaryResource(cls: string): MercenaryResource {
   if (cls === "Bard") return "Songs";
   return CLASSES[cls].role === "energy" ? "rage" : "mana";
 }
 
-/** Source: server-scripts/Npc.cs:1929-1940 — a recruiter serves only players at level 10 or higher. */
+/** Source: server-scripts/Npc.cs:1935-1946 — a recruiter serves only players at level 10 or higher. */
 export const MERC_MIN_LEVEL = 10;
 /** Source: server-scripts/Experience.cs:maxVeteranLevel, NetworkManagerMMO.cs:902-906 — total veteran points cap at 200. */
 export const MAX_VETERAN = 200;
 /** Source: server-scripts/UIMercenaries.cs:591 — a player can have ten hired mercenaries. */
 export const MAX_HIRED = 10;
-/** Source: server-scripts/Player.cs:12959-12964 — a party holds at most five members. */
+/** Source: server-scripts/Player.cs:13196-13201 — a party holds at most five members. */
 export const MAX_PARTY = 5;
 
-/** Source: server-scripts/UIMercenaries.cs:508-510, Player.cs:12959-12960 — the active limit is 1 below level 20, 2 at 20–29, 3 at 30–39, and 4 at 40+. */
+/** Source: server-scripts/UIMercenaries.cs:508-510, Player.cs:13196-13197 — the active limit is 1 below level 20, 2 at 20–29, 3 at 30–39, and 4 at 40+. */
 export function activeMercenaryLimit(level: number): number {
   if (level >= 40) return 4;
   if (level >= 30) return 3;
@@ -413,7 +413,7 @@ export function mercenarySkillRank(
   return Math.min(maximum, hasMinimumRankOne(cls) ? Math.max(1, rank) : rank);
 }
 
-/** Source: server-scripts/Player.cs:9233-9240 — double-precision resurrection curve and veteran fee, then a float32 Charisma product rounded upward. */
+/** Source: server-scripts/Player.cs:9366-9373 — double-precision resurrection curve and veteran fee, then a float32 Charisma product rounded upward. */
 export function resurrectionPrice(
   level: number,
   veteran: number,
