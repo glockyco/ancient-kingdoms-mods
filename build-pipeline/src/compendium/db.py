@@ -266,8 +266,10 @@ def create_database(db_path: Path, schema_path: Path) -> sqlite3.Connection:
 
     # Create database
     conn = sqlite3.connect(db_path)
-    conn.executescript(schema_sql)
-    conn.commit()
+    # One transaction, because SQLite otherwise writes to the disk after every statement. Foreign
+    # keys can't be turned on inside it.
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(f"BEGIN;\n{schema_sql}\nCOMMIT;")
 
     console.print("  [green]OK[/green] Database created with schema")
     return conn
