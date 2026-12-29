@@ -1,26 +1,8 @@
 ## Context
 
-The compendium publishes what the installed build of Ancient Kingdoms contains. Its next features all read the same facts, relations, rules and character state. This design records the model they share, the decisions taken on 2026-10-16, and the order of the follow-up changes that implement it.
+The compendium publishes what the installed build of Ancient Kingdoms contains. Characters, saves, sharing and the remaining reference pages all read the same facts, relations, rules and character state. This design records the model they share and the decisions that the remaining changes build on. Archived changes hold the evidence for what is already built.
 
-The original evidence came from the decompiled server code, the published database, a survey of other game wikis and tools, and Afallon Compendium. Follow-up changes own their current observations and implementation evidence. This design owns the shared direction and dependency boundaries.
-
-Each decision has a status:
-
-- Decided: agreed, and later changes build on it.
-- Open: not decided yet.
-
-### Why one model
-
-The following boundaries distinguish archived foundations from work tracked by their follow-up changes.
-
-| Area | Current boundary |
-| --- | --- |
-| Item sources | Acquisition owns the replacement of method-specific source projections, raw relationship JSON consumers and virtual source helpers with shared methods and queries. |
-| Game rules | The shared rule boundary and the altar, primal-essence, item-level and chest corrections are implemented in the archived game-rules change. Acquisition must preserve them while replacing their input projections. |
-| Stats | The exported vocabulary and formatting cutover is implemented in the archived stat-vocabulary change. It is not a remaining prerequisite to rediscover. |
-| Effects | Effects retain skill identity. The NPC membership/count defect belongs to acquisition. Complete effect-applier and mechanic lookup work remains with the reference feature. |
-| Character state | Remembered calculator numbers still have no character identity. The character/store change remains separate from the acquisition requirement projection. |
-| Saves | The encrypted-save reader spike is complete. Production import, authored quest identity and progress/stash views remain later work. |
+Every decision below is agreed. What is still undecided is marked open and listed under Open Questions.
 
 ## Goals / Non-Goals
 
@@ -44,46 +26,37 @@ The following boundaries distinguish archived foundations from work tracked by t
 
 ## Decisions
 
-### D1. One owner per fact, rule and relation (Decided)
+### D1. One owner per fact, rule and relation
 
 Each fact, rule and relation has exactly one owner. Pages, popups, calculators, the planner and save import read from those owners and never derive them again. The contracts D2 to D7 are those owners.
 
-Alternative rejected: building each feature on its own copy, which is how the defects below came about.
+Alternative rejected: building each feature on its own copy, which is how wrong published values came about.
 
-### D2. Vocabulary (Decided)
+### D2. Vocabulary
 
-- One stat registry covers the 28 summed stats and the effects the engine reads at hit time: ward, damage shield, heal on hit and cooldown reduction. Each entry holds an id, the character window's name and the item tooltip's name, a unit, a display precision, a clamp, and its key in every source vocabulary: item stats, skill bonus columns, class and pet curves, and calculator inputs.
-- Labels come from the game's own label code where the game names a stat, and are exported rather than typed. Wording the site deliberately chooses differently, such as "light" one-handed weapons, is a recorded override.
-- Mechanics are defined once from code: stun, fear, knockback, root, sleep, snare, damage over time by type, healing over time, ward, mana shield, damage shield, invisibility, illusion, blindness, cleanse by type and dispel. Silence does not exist in the game code. The definitions land with the effect lookups, their first new consumer, because the three current copies disagree on no page today.
-- The registry replaces `website/src/lib/terminology.ts`, `website/src/lib/constants/stats.ts`, `STAT_DISPLAY_NAMES` in `build-pipeline/src/compendium/denormalizers/items/tooltips.py`, the per-page percentage lists, the two `SCALING_FIELDS` in `website/src/lib/skills/skill-scaling.ts` and `website/src/routes/professions/scroll_mastery/+page.server.ts`, and the local number and percent formatters. `unify-stat-vocabulary` implements it.
+The stat registry is built: `website/src/lib/stats.ts` names and formats every stat with the game's own labels. See the [stat vocabulary change](../archive/2026-10-17-unify-stat-vocabulary/design.md).
 
-### D3. Relations (Decided)
+Mechanics are still to be defined once from code: stun, fear, knockback, root, sleep, snare, damage over time by type, healing over time, ward, mana shield, damage shield, invisibility, illusion, blindness, cleanse by type and dispel. Silence does not exist in the game code. The definitions land with the effect lookups, their first consumer.
 
-Each relation is stored once, with both endpoints and the facts about the pair, and is read from either side.
+### D3. Relations
 
-- Acquisition: item, method, providers, grouped yield/cost, requirements (D4), repeatability and a typed enclosing probability process. Preserve deterministic delivery, independent rolls, uniform picks, boss loot, ordered capped chest openings and skill-dependent processes. A displayed chance names its event and assumptions.
-- Places come from explicit eligible provider memberships, not a template-wide union of zones. A method is mapped only where that context produces its result.
-- Usage: recipe material, quest objective, currency, key, altar activation, merge or fragment component, and augment.
+Each relation is stored once, with both endpoints and the facts about the pair, and is read from either side. Acquisition and usage are built, see the [acquisition design](../archive/2026-10-18-unify-acquisition-usage-requirements/design.md). These relations remain and land with their first consumer:
+
 - Effect application, with one applier kind per row: class, veteran, mercenary, pet, monster, aura, NPC, potion, food, relic, scroll, weapon proc, trap, dangerous ground, zone hazard and game state.
 - Stat grants: every source of every stat with its amount by rank or level. Sources are items, augments, armor set thresholds, passive skills, buffs, class curves, race, class growth, books, mercenary curves and hire rolls.
-- Armor set membership and spawns complete the relations.
-- Raw exported relationship payloads are normalization input only. Migrated families use canonical typed relations, not public JSON columns or legacy source/usage tables.
+- Armor set membership.
 
-The [acquisition design](../archive/2026-10-18-unify-acquisition-usage-requirements/design.md) defines the method anchor, typed details, grouped edges and provider memberships, implemented and archived. The physical layout of remaining effect/stat relations stays with their later first-consumer changes.
+### D4. Requirements
 
-### D4. Requirements (Decided)
+One typed vocabulary covers progression, identity, possession, quest and recipe knowledge, profession qualification and world conditions. It preserves phase, subject, conjunctions and alternatives. `composeRequirements` in `website/src/lib/acquisition/conditions.ts` builds it from the database, and seasons and item uses read it.
 
-One typed vocabulary covers progression, identity, possession, quest/recipe knowledge, profession qualification and world conditions. It preserves phase, subject, conjunctions and alternatives. Costs reference the same input facts instead of independently repeating consumption requirements. `evaluateRequirement` in `website/src/lib/acquisition/conditions.ts` returns met, unmet or unknown, and `conditions.test.ts` covers partial knowledge. The active-character feature supplies its facts later. A past kill or an unordered quest list does not prove a condition on the current world or on today's quest offer.
+The evaluator that checked a character against a requirement was removed, because only tests used it. The character model restores it from Git with its first consumer, and `git log -S evaluateRequirement` finds it. It returned met, unmet or unknown. A past kill or an unordered quest list does not prove a condition on the current world or on today's quest offer.
 
-### D5. Rules (Decided)
+### D5. Rules
 
-- All game formulas live in one TypeScript module that runs both at prerender and in the browser. `website/src/lib/utils/fishing-source-ranges.ts` already works this way, and it is the one source model without contradictions.
-- The database stores inputs and rule parameters, never results that depend on a character. Altar thresholds are data. Which tier a character gets is a rule.
-- A prerendered page shows a stated baseline, as the fishing ranges do. With an active character, the same function recomputes in the browser.
-- The pipeline keeps the derivations that need no character, such as zone attribution and redaction closure. Where the game computes such a fact with a function of its own, the exporter calls that function instead, as `unify-game-rules` does for primal essence and item level. No formula exists in both Python and TypeScript.
-- Every formula keeps its `// Source:` citation and is confirmed in the game per D15.
+Game formulas live in `website/src/lib/calculation/` and `website/src/lib/acquisition/rules.ts` and run both at prerender and in the browser. The database stores inputs and rule parameters, never results that depend on a character. A prerendered page shows a stated baseline, and with an active character the same function recomputes in the browser. No formula exists in both Python and TypeScript.
 
-### D6. Character (Decided)
+### D6. Character
 
 One versioned shape is shared by the planner, share links, export files, save import, every calculator and the sim's inputs (D15). The shape and the link format are settled before the first feature ships, because changing them later breaks stored characters and published links.
 
@@ -93,25 +66,25 @@ One versioned shape is shared by the planner, share links, export files, save im
 - Collected marks on planned items are progress, not build, so they stay out of share links.
 - The existing `calculation:<key>` values migrate once into a draft character. Calculators then read the active character and keep a manual override.
 
-### D7. Read models and shared presentation (Decided)
+### D7. Read models and shared presentation
 
-- One query layer with an injected executor serves the prerender (better-sqlite3) and the browser (sql.js). `getItemMapBounds` in `website/src/lib/queries/map-search.ts` already takes an executor. Map popups stop deriving sources on their own.
-- Shared components render relations, requirements and stats, so "Dropped by" on an item and "Drops" on a monster are the same rows through the same component. A relation table plans its columns from its rows and keeps every linked row in the prerendered HTML.
-- A detail page adopts the shared components only once its own change is approved.
+One query layer with an injected executor serves the prerender (better-sqlite3) and the browser (sql.js). Item pages, map popups, source lists and recipe trees read their rows from `website/src/lib/acquisition/item-sources.ts`.
 
-### D8. One SQLite database for prerender and browser (Decided)
+Shared components render relations, requirements and stats, so "Dropped by" on an item and "Drops" on a monster are the same rows through the same component. A detail page adopts them only once its own change is approved.
 
-The site keeps prerendering from `compendium.db` and shipping the same file to the browser through the sql.js worker. The planner, "Where to Get" and save import query it directly, without separate data bundles. The database retains evaluator facts, including per-rank skill requirement curves.
+### D8. One SQLite database for prerender and browser
+
+The site prerenders from `compendium.db` and ships a copy of it to the browser without the indexes and the columns that only the build reads. The planner, "Where to Get" and save import query that copy directly, without separate data bundles. A column that they need leaves the list in `website/scripts/browser-database.mjs`.
 
 Alternative rejected: typed JSON documents as Afallon publishes them. Afallon needs them because it has no browser database.
 
-### D9. Effects are buff skills (Decided)
+### D9. Effects are buff skills
 
 The game identifies an active effect by the hash of its buff skill's name (`server-scripts/Buff.cs:9-37`), saves store that name in `character_buffs`, and every applier points at the skill. The buff skill's page is therefore the effect page, and it shows the casting details only when a caster exists. Stun, fear and knockback are fields of damage skills, not buffs. Root and sleep are movement speed thresholds. Each mechanic of D2 gets reverse lookups on its existing `/mechanics/combat` anchor and a filter on `/skills`. Mechanics pages are not called guides.
 
 Alternative rejected: a separate effect kind, as Afallon has.
 
-### D10. Items and augments as the game has them (Decided)
+### D10. Items and augments as the game has them
 
 - An item instance is an item, an amount, a durability and at most one augment (`server-scripts/ItemSlot.cs:6-14`). Nothing about an instance is random.
 - Quality tiers are separate items. There are no Normal, Blessed, Cursed or Primal variants of one item.
@@ -119,14 +92,14 @@ Alternative rejected: a separate effect kind, as Afallon has.
 - Equipment at durability 0 stays equipped but grants nothing and does not count toward armor sets.
 - Three working pieces of an armor set grant its attribute bonuses to players and mercenaries. Five grant its skill ranks to players only.
 
-### D11. Mercenaries as the game has them (Decided)
+### D11. Mercenaries as the game has them
 
 - A player hires up to 10 mercenaries and has 1 to 4 active depending on level: 1 below level 20, 2 from 20, 3 from 30 and 4 from 40, within a party of at most 5. `website/src/lib/utils/merc-stats.ts` cites the game code for each limit.
 - Mercenary skills are fixed per class and never chosen. Each rank is the smaller of the skill's maximum and floor(level / 5) + floor(total veteran points / 10), and at least 1 for Bards and Necromancers. Ranks are derived, never stored.
 - The planner configures each mercenary's class, race, 16 equipment slots with augments, and four supply slots: food, utility potion, healing potion and resource potion.
 - Hire rolls stay ranges until a save import provides the values the save stores (D12).
 
-### D12. Save import reads game.dat in the browser (Decided)
+### D12. Save import reads game.dat in the browser
 
 - `game.dat` is a SQLCipher 4 database with that version's default settings: PBKDF2-HMAC-SHA512 with 256,000 iterations, 4,096-byte pages and an HMAC-SHA512 on every page (`server-scripts/Database.cs:7,780`). The game keeps it in WAL mode.
 - Players import after closing the game, because the game writes pending changes into `game.dat` when it closes the database (`server-scripts/Database.cs:836-857`).
@@ -140,7 +113,7 @@ Alternative rejected: a separate effect kind, as Afallon has.
 - PlayerPrefs data (skillbars, mercenary auto-consume toggles, helm visibility), fog of war and Steam achievements are outside `game.dat` and are not imported.
 - Content the compendium redacts can appear in a save. It shows as unknown and is never dropped.
 
-Reader (Decided): the browser derives the keys and decrypts the pages with WebCrypto, checks every page's HMAC, and opens the result with the sql.js build the site already ships. A wrong key or a changed cipher setting fails the check on the first page instead of producing wrong data. The update workflow opens a local save with the reader, so such a change fails the update before it reaches players. Both readers opened a copy of the sample save in headless Chromium:
+Reader: the browser derives the keys and decrypts the pages with WebCrypto, checks every page's HMAC, and opens the result with the sql.js build the site already ships. A wrong key or a changed cipher setting fails the check on the first page instead of producing wrong data. The update workflow opens a local save with the reader, so such a change fails the update before it reaches players. Both readers opened a copy of the sample save in headless Chromium:
 
 | Reader | Added download | Open and integrity check | Limits |
 | --- | --- | --- | --- |
@@ -149,7 +122,7 @@ Reader (Decided): the browser derives the keys and decrypts the pages with WebCr
 
 Alternative rejected: a companion mod that writes a snapshot. It would break with game and mod loader updates, need its own releases and install support, and reach only players who install mods.
 
-### D13. Characters persist in the browser with backups the user owns (Decided)
+### D13. Characters persist in the browser with backups the user owns
 
 - Characters, plans and imported progress persist across sessions. Losing a modified plan is not acceptable.
 - Storage engine: IndexedDB for characters and imported progress, because it is asynchronous, reads one record at a time and leaves room for owned-item lists. `localStorage` stays for small interface settings. The Origin Private File System is built for large files and SQLite persistence, which nothing here needs. The Cache API holds HTTP responses.
@@ -158,7 +131,7 @@ Alternative rejected: a companion mod that writes a snapshot. It would break wit
 - Durability: every engine above is origin storage with the same eviction. Safari deletes a site's script-written storage after seven days of Safari use without interaction with the site, unless the storage is persistent. WebKit grants persistence by heuristics such as whether the site runs as a Home Screen web app. Chrome grants `navigator.storage.persist()` based on engagement, and Firefox asks the user. The site requests persistence, and backups stay in the user's hands: an export file in every browser, and on Chromium an optional linked backup file that the site rewrites after each change through the File System Access API, whose permission can persist across visits since Chrome 122. Firefox and Safari ship only the Origin Private File System, which is evictable.
 - Imported progress can be read again from the save. Authored plans cannot, so backups protect plans first.
 
-### D14. Sharing without accounts (Decided)
+### D14. Sharing without accounts
 
 - One format (D6) and three transports: a link with the build encoded after `#` when it fits, a short link for larger builds, and an export file for backup and moving. Link sizes are measured before the format is fixed (Open).
 - Short links: an endpoint on the existing Cloudflare Worker stores schema-valid builds in D1, keyed by a hash of the canonical build, and returns `/b/<id>`. Shared builds never change, so nobody needs ownership or edit rights. D1 is chosen over Workers KV and R2 because the controls below need exact counts and cleanup queries: KV is eventually consistent, and R2 lifecycle rules only delete by age. The D1 free tier allows 100,000 rows written per day and 5 GB of storage.
@@ -172,7 +145,7 @@ Alternative rejected: a companion mod that writes a snapshot. It would break wit
   - Cloudflare Turnstile on Share is switched on if bots get through.
 - Syncing between devices waits, and there are no accounts for now. If syncing is ever needed, it can work without accounts: the browser encrypts the characters before uploading them and keeps the key after `#`, so the server holds only ciphertext, as Excalidraw does for shared drawings. Steam login only becomes worthwhile for identity features such as public profiles (Open).
 
-### D15. Every finding is confirmed in the game (Decided)
+### D15. Every finding is confirmed in the game
 
 - Code reading yields hypotheses about game behavior. A finding changes the site only after the game confirms it, by the cheapest reliable method: a HotRepl runtime read for configured values, an experiment on the headless server of `ancient-kingdoms-sim` for behavior and odds, or an observation in the game for behavior only the client shows.
 - Each change lists the facts it publishes and how each was confirmed.
@@ -181,49 +154,20 @@ Alternative rejected: a companion mod that writes a snapshot. It would break wit
 - Suspected defects in the game itself go through the game-defect-reports skill.
 - Behavior checks depend on the sim's next milestone, a scripted player with events and loot logging. Configured values can be read with HotRepl now.
 
-### D16. How the work proceeds (Decided)
+### D16. How the work proceeds
 
 - Each contract lands together with its first real consumer, and that change deletes the copies it replaces. The retired combat engine shows the alternative: shared infrastructure that produced nothing publishable and cost work on every game update.
 - What is expensive to change later is decided first: identity and join keys, relation semantics, the character shape, the link format and the meaning of unknown. Page layouts, planner views and tool interactions stay open.
 - Plans change as understanding grows. A revision updates this design, or the follow-up change that owns the decision, in the same commit as the work that motivates it.
 - Each change leaves the project in a better state than it found it.
 
-### D17. Working files live in .local/ (Decided, done)
+### D18. What transfers from Afallon Compendium
 
-Research, captures, mood boards, scratch and save copies live in the gitignored `.local/` folder, laid out as `CONTRIBUTING.md` describes. Tracked files never link into it. Committed in `11d13b80`.
+Afallon informs this design but is not a template. Adopted as they are: relation tables that plan their columns from their rows, unknown values never shown as zero, every chance naming its roll, several characters with isolated previews and serialized cross-tab writes, versioned compressed share links, and an export file whose import is previewed before it applies. "Where to Get" groups by kind of trip as Afallon does, but orders by level where it is known, because most places here have level ranges.
 
-### D18. What transfers from Afallon Compendium (Decided)
+## Suspected game defects
 
-Afallon informs this design but is not a template.
-
-| Topic | Afallon | Here | Reason |
-| --- | --- | --- | --- |
-| Data delivery | Typed JSON documents, no browser database | One SQLite file for prerender and browser (D8) | No separate data bundles are needed |
-| Effects | A separate effect kind | Buff skill pages plus mechanic lookups (D9) | The game, saves and appliers identify effects by skill |
-| Save import | Plain JSON saves parsed in the browser | An encrypted SQLite save read in the browser (D12) | Ancient Kingdoms saves are SQLCipher databases |
-| Party | Named adventurers from a fixed roster | Generated mercenaries with fixed skills (D11) | Mercenaries come from hire rolls |
-| "Where to Get" order | Grouped by kind of trip, not by level | Grouped by kind of trip, ordered by level where known | Most places here have level ranges |
-| Planner data | A separate planner payload | No payload. Evaluator facts stay in the database (D8) | The browser already has the database |
-
-Adopted as they are: relation tables that plan their columns from their rows, unknown values never shown as zero, every chance naming its roll, several characters with isolated previews and serialized cross-tab writes, versioned compressed share links, and an export file whose import is previewed before it applies.
-
-## Findings and current disposition
-
-The foundational altar, primal-essence, item-level and chest corrections are implemented in the [game-rules archive](../archive/2026-10-17-unify-game-rules/design.md). The vocabulary cutover is implemented in the [stat-vocabulary archive](../archive/2026-10-17-unify-stat-vocabulary/design.md). The [prose cleanup](../archive/2026-10-17-clarify-compendium-prose/design.md) also implemented theoretical boss per-kill odds, zero-amount quest filtering and several special-source displays.
-
-The [acquisition implementation checkpoint](../archive/2026-10-18-unify-acquisition-usage-requirements/design.md#implementation-checkpoint) records its source-bound evidence. Its native, analytic, pipeline, presentation and built publication gates are accepted, and the change is archived. Later milestones consume this boundary rather than repeat exporter repairs.
-
-| Area | Acquisition ownership and later boundary |
-| --- | --- |
-| NPC casters | Ordered skill membership and distinct count/context consumers use the canonical relation. Full effect-applier migration remains later. |
-| Fragment loot | Captured placement context and event overrides determine eligible sources. |
-| Fatecharm conversion and services | Shared grouped methods and costs replace virtual definitions. Do not add duplicate result/quantity exports. |
-| Boss loot | Existing mathematics consumes original pools, eligible placements and explicit assumptions. |
-| Recipes and stations | Complete variants and exact world/home memberships supply current consumers, including selected-definition ingredient expansion. Independent profession presentation and new station reference routes remain later. |
-| Vendor access | Canonical offers combine existing item thresholds, provider access and costs. Do not recreate raw sale-list readers. |
-| Radiant Spark | Canonical inputs feed the existing skill-dependent rule. Do not restore a guaranteed raw source row. |
-
-Suspected defects in the game itself, for the game-defect-reports skill:
+These are unconfirmed and belong to the game-defect-reports skill:
 
 - A mercenary's food slot accepts drinks, but the eating check looks only for the Food category, so a drink may be consumed on every check (`server-scripts/Pet.cs:2103-2109`).
 - A mercenary skips a utility potion whose buff has no category whenever it already has any uncategorized buff, such as Rest (`server-scripts/Pet.cs:2125`).
@@ -232,44 +176,21 @@ Suspected defects in the game itself, for the game-defect-reports skill:
 
 ## Export gaps
 
-The [acquisition design's input section](../archive/2026-10-18-unify-acquisition-usage-requirements/design.md#7-export-only-missing-authoritative-inputs) records the implemented additions. It separates captured placement context, exact world/home membership, base item restrictions and referenced gate targets from fields that were already exported. Later changes consume these inputs rather than repeat their capture work.
-
-Later changes retain their own input work:
-
-- Character/stat-sheet work verifies remaining base-resource, movement and mercenary prefab inputs against the current export before adding fields.
-- Effect-reference work owns the remaining hazard, reduced-effect and game-state application parameters.
-- Save import owns the authored `idQuest` addition and the save-to-compendium mapping.
-- Progression facts are already consumed by the Experience page. Keep the cited progression producer rather than restoring a page-local copy. Compare player and mercenary growth methods before merging them.
-
-## In-flight changes
-
-| Change | Decision |
-| --- | --- |
-| `simplify-pipeline-loader-registration` | Archived prerequisite. New relation datasets use its catalog. |
-| `harden-export-sessions` | Archived prerequisite. Added fields use complete immutable sessions. |
-| `prune-unread-database-data` | Retains the independent dead-column audit and progression data. Acquisition owns the semantic sitemap cutover and private one-time date reconciliation, without a shipped old-schema bridge. |
-| `unify-acquisition-usage-requirements` | Archived D3/D4 cutover, with its built publication pair, production preview and live-site comparison accepted. |
-| [Shared altar and relation reads](../archive/2026-12-23-share-altar-and-relation-reads/proposal.md) | D7 successor for remaining altar projections, paired relations and route, capability and import checks. Implementation remains open. |
-| `add-security-headers` | Allow WebAssembly through `'wasm-unsafe-eval'` in every policy that governs a context compiling it. A policy with `default-src` or `script-src` blocks WebAssembly without it, and a worker takes its policy from its own script response, not from the page |
-| `consolidate-website-design-system` | Independent readability, contrast, tokens and primitive work precedes new pages. It does not block the approved existing-route acquisition correction and must consume the new boundary. |
-| `complete-profession-page-system` | Consume acquisition's canonical yields, selected-definition ingredient expansion and exact world/home providers. Denominator repair is implemented. Acquisition's shared-consumer readability repairs do not accept this change's independent completeness, layout, metadata, navigation or no-JavaScript criteria. |
-
-The other in-flight changes are independent of this plan.
+- Character and stat sheet work verifies the remaining base resource, movement and mercenary prefab inputs against the current export before adding fields.
+- Effect reference work owns the remaining hazard, reduced effect and game state application parameters.
+- Save import owns the authored `idQuest` addition and the mapping from saves to the compendium.
+- Compare the player and mercenary growth methods before merging them.
 
 ## Order of work
 
 Each step ships something visible and depends only on the steps it names:
 
-1. Pipeline preparation is implemented and archived: loader registration and immutable export sessions.
-2. Stat vocabulary and game rules are implemented and archived. The prose audit is also complete. Preserve their behavior in later cutovers.
-3. [Acquisition, usage and requirements](../archive/2026-10-18-unify-acquisition-usage-requirements/proposal.md), the D3/D4 slice, is implemented and archived.
-4. Shared read models (D7), after step 3. Visible: popups and pages agree.
-5. Character model, store and share links (D6, D13, D14), after step 2. Visible: one active character in the header that every calculator uses.
-6. Reference kinds: stats, effects with the mechanic definitions of D2, armor sets, races and crafting stations (D9), after steps 3 and 5.
-7. Zones by level, after step 5.
-8. Character planner with build, stat sheet and mercenaries (D10, D11, D15), after steps 5 and 6.
-9. "Where to Get", after steps 4 and 8.
-10. Save import with progress views and stash search (D12), after step 5.
+1. Character model, store and share links (D6, D13, D14). Visible: one active character in the header that every calculator uses.
+2. Reference kinds: stats, effects with the mechanic definitions of D2, armor sets, races and crafting stations (D9), after step 1.
+3. Zones by level, after step 1.
+4. Character planner with build, stat sheet and mercenaries (D10, D11, D15), after steps 1 and 2.
+5. "Where to Get", after step 4.
+6. Save import with progress views and stash search (D12), after step 1.
 
 ## Risks / Trade-offs
 

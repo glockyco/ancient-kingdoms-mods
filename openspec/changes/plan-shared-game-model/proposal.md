@@ -1,15 +1,14 @@
 ## Why
 
-The compendium's reference features, level-aware zones, character/mercenary planner, trip-grouped acquisition, save import and build sharing need the same facts, relations, rules and character state. Independent interpretations caused incorrect published values and would multiply across those features.
+Reference pages, zones by level, a character and mercenary planner, "Where to Get", save import and build sharing need the same facts, relations, rules and character state. Separate copies of them caused wrong published values before and would multiply across those features.
 
-This change records the shared direction and follow-up boundaries. Preparation, vocabulary, rules and the prose audit are already implemented. Acquisition is archived. The next shared read slice covers altars and paired drop views.
+The stat vocabulary, game rules, acquisition and shared item sources are built and archived. What remains is the character model and the features that depend on it.
 
 ## What Changes
 
-- Record in `design.md` the shared model of six contracts, every decision with its status and reason, the defects found, the export gaps, the order of follow-up changes, and the open questions.
-- Implement nothing by itself, apart from the working-files convention already committed in `11d13b80`. Follow-up changes implement each part and cite this design by decision number.
-- Reconcile overlapping changes with the model through the boundaries in `design.md`, so acquisition, read-model and publication work do not retain competing mechanisms.
+- `design.md` records the decisions that the remaining changes build on, the export gaps, their order and the open questions.
+- This change implements nothing itself. Follow-up changes implement each part and cite the design by decision number.
 
 ## Impact
 
-No code changes in this change. It sets the plan for the follow-up and overlapping changes listed in `design.md` and `tasks.md`.
+No code changes. `tasks.md` lists the follow-up changes.

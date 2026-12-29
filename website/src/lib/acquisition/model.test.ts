@@ -20,7 +20,6 @@ import {
   projectMonsterLoot,
   projectProviderMethods,
 } from "./projections";
-import { evaluateRequirement } from "./conditions";
 import { BASELINE_ASSUMPTIONS, calculateMethodProbabilities } from "./rules";
 import { itemSourcesFromModel } from "./item-sources";
 import { itemUsagesFromModel } from "../server/item-usages";
@@ -724,29 +723,6 @@ describe("canonical source, inspection and provider behavior", () => {
           },
         ]);
       }
-      const use = projectItemUsages(model, "pack")[0];
-      const inventory = (amount: number) => ({
-        subjects: {
-          player: {
-            items: {
-              inventory: {
-                entries: [{ itemId: "pack", amount }],
-                complete: true,
-              },
-            },
-          },
-        },
-      });
-      expect(
-        use.requirements.some(
-          (root) => evaluateRequirement(root, inventory(0)).status === "unmet",
-        ),
-      ).toBe(true);
-      expect(
-        use.requirements.every(
-          (root) => evaluateRequirement(root, inventory(1)).status === "met",
-        ),
-      ).toBe(true);
     } finally {
       f.db.close();
     }
@@ -805,46 +781,35 @@ describe("canonical source, inspection and provider behavior", () => {
             amount: { kind: "exact", value: 3 },
           },
         ]);
-        const root = objectives[0].requirements[0];
-        const status = (
-          inventory: number,
-          keyring: number,
-          equipment: number,
-          wornCopper = 1,
-        ) =>
-          evaluateRequirement(root, {
-            subjects: {
-              player: {
-                items: {
-                  inventory: {
-                    entries: [{ itemId: "iron", amount: inventory }],
-                    complete: true,
-                  },
-                  keyring: {
-                    entries: [{ itemId: "iron", amount: keyring }],
-                    complete: true,
-                  },
-                  equipment: {
-                    entries: [
-                      { itemId: "iron", amount: equipment },
-                      { itemId: "copper", amount: wornCopper },
-                    ],
-                    complete: true,
-                  },
-                },
+        const held = (itemId: string, location: string, amount: number) => ({
+          kind: "predicate",
+          predicate: {
+            kind: "item_count",
+            subject: "player",
+            itemId,
+            location,
+            amount,
+          },
+        });
+        const inventory = held("iron", "inventory", 3);
+        const keyring = held("iron", "keyring", 1);
+        expect(objectives[0].requirements[0].expression).toEqual({
+          kind: "all",
+          operands: [
+            {
+              inventory_primary: {
+                kind: "any",
+                operands: [inventory, keyring],
               },
-            },
-          }).status;
-        expect(status(2, 0, 0)).toBe("unmet");
-        expect(status(3, 0, 0)).toBe(role === "equipped" ? "unmet" : "met");
-        expect(status(0, 1, 0)).toBe(role === "equipped" ? "unmet" : "met");
-        expect(status(0, 0, 1)).toBe(
-          role === "inventory_secondary" ? "met" : "unmet",
-        );
-        expect(status(0, 0, 3)).toBe(
-          role === "inventory_primary" ? "unmet" : "met",
-        );
-        expect(status(3, 1, 3, 0)).toBe("unmet");
+              inventory_secondary: {
+                kind: "any",
+                operands: [inventory, keyring, held("iron", "equipment", 1)],
+              },
+              equipped: held("iron", "equipment", 3),
+            }[role],
+            held("copper", "equipment", 1),
+          ],
+        });
       } finally {
         f.db.close();
       }
@@ -1120,24 +1085,21 @@ describe("quest navigation and completion", () => {
         kind: "requirements",
         entities: [{ kind: "quest", id: "navigation" }],
       };
-      const facts = {
-        subjects: {
-          player: {
-            quests: {
-              complete: true,
-              entries: [
-                { questId: "navigation", active: true, completed: false },
-              ],
-            },
-            questProgress: { complete: true, entries: [] },
-          },
-        },
-      };
       const before = await f.model(request);
       const completion = before.requirements
         .get("quest:navigation")!
         .find((root) => root.phase === "complete")!;
-      expect(evaluateRequirement(completion, facts).status).toBe("met");
+      expect(completion.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "predicate",
+          "predicate": {
+            "kind": "quest_state",
+            "questId": "navigation",
+            "state": "active",
+            "subject": "player",
+          },
+        }
+      `);
       f.insert("quest_objectives", {
         id: "discovery",
         quest_id: "navigation",
@@ -1153,26 +1115,33 @@ describe("quest navigation and completion", () => {
       const discovery = after.requirements
         .get("quest:navigation")!
         .find((root) => root.phase === "complete")!;
-      expect(evaluateRequirement(discovery, facts).status).toBe("unmet");
-      expect(
-        evaluateRequirement(discovery, {
-          subjects: {
-            player: {
-              ...facts.subjects.player,
-              questProgress: {
-                complete: true,
-                entries: [
-                  {
-                    questId: "navigation",
-                    objectiveId: "discovery",
-                    amount: 1,
-                  },
-                ],
+      expect(discovery.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "navigation",
+                "state": "active",
+                "subject": "player",
               },
             },
-          },
-        }).status,
-      ).toBe("met");
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "counterKind": "location",
+                "kind": "quest_progress",
+                "objectiveId": "discovery",
+                "questId": "navigation",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -1340,44 +1309,107 @@ describe("conditional quantities and finite requirements", () => {
         f.cost(`${kind}-cost`, kind, [["iron", 1]]);
       }
       const model = await f.model({ kind: "items", itemIds: ["arrows"] });
-      const facts = (skill: number, learned = false) => ({
-        subjects: {
-          player: {
-            recipes: { entries: learned ? ["arrows"] : [], complete: true },
-            items: {
-              inventory: {
-                entries: [{ itemId: "iron", amount: 2 }],
-                complete: true,
-              },
-            },
-            professions: {
-              alchemy: {
-                known: true as const,
-                value: skill,
-                provenance: "entered" as const,
-              },
-              cooking: {
-                known: true as const,
-                value: skill,
-                provenance: "entered" as const,
-              },
-            },
-          },
-        },
-      });
-      const qualifies = (id: string, skill: number, learned = false) =>
+      const gates = (id: string) =>
         model.methodViews
           .get(id)!
-          .requirements.every(
-            (root) =>
-              evaluateRequirement(root, facts(skill, learned)).status === "met",
-          );
-      expect(qualifies("recipe-a", 0)).toBe(true);
-      expect(qualifies("cooking", 0.1)).toBe(true);
-      expect(qualifies("alchemy", 1)).toBe(false);
-      expect(qualifies("alchemy", 0.1, true)).toBe(true);
-      expect(qualifies("scribing", 0.09)).toBe(false);
-      expect(qualifies("scribing", 0.1)).toBe(true);
+          .requirements.map(({ expression }) => expression);
+      expect({
+        crafting: gates("recipe-a"),
+        cooking: gates("cooking"),
+        alchemy: gates("alchemy"),
+        scribing: gates("scribing"),
+      }).toMatchInlineSnapshot(`
+        {
+          "alchemy": [
+            {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "recipe_known",
+                    "resultItemId": "arrows",
+                    "subject": "player",
+                  },
+                },
+                {
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "profession_floor",
+                    "profession": "alchemy",
+                    "subject": "player",
+                    "tier": 4,
+                  },
+                },
+              ],
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "itemId": "iron",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
+              },
+            },
+          ],
+          "cooking": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "profession_floor",
+                "profession": "cooking",
+                "subject": "player",
+                "tier": 4,
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "itemId": "iron",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
+              },
+            },
+          ],
+          "crafting": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 2,
+                "itemId": "iron",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
+              },
+            },
+          ],
+          "scribing": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "profession_floor",
+                "profession": "alchemy",
+                "subject": "player",
+                "tier": 4,
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "itemId": "iron",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
       const chance = (fraction: number | null) =>
         calculateMethodProbabilities(
           model.rows,
@@ -1409,14 +1441,21 @@ describe("conditional quantities and finite requirements", () => {
         itemIds: ["arrows"],
       });
       const scroll = unrestricted.methodViews.get("scribing")!;
-      expect(
-        scroll.requirements.every(
-          (root) =>
-            evaluateRequirement(root, {
-              subjects: { player: { items: facts(0).subjects.player.items } },
-            }).status === "met",
-        ),
-      ).toBe(true);
+      expect(scroll.requirements.map(({ expression }) => expression))
+        .toMatchInlineSnapshot(`
+        [
+          {
+            "kind": "predicate",
+            "predicate": {
+              "amount": 1,
+              "itemId": "iron",
+              "kind": "item_count",
+              "location": "inventory",
+              "subject": "player",
+            },
+          },
+        ]
+      `);
       expect(
         scroll.probabilityResults.find(
           (result) =>
@@ -1485,38 +1524,17 @@ describe("conditional quantities and finite requirements", () => {
         outputs[0].requirements,
         outputs[0].requirements,
       ]);
-      const ranger = {
-        subjects: {
-          player: {
-            identities: {
-              class: {
-                known: true as const,
-                value: "ranger",
-                provenance: "entered" as const,
-              },
-            },
+      expect(outputs[1].requirements[0].expression).toMatchInlineSnapshot(`
+        {
+          "kind": "predicate",
+          "predicate": {
+            "id": "ranger",
+            "identityKind": "class",
+            "kind": "identity_is",
+            "subject": "player",
           },
-        },
-      };
-      const warrior = {
-        subjects: {
-          player: {
-            identities: {
-              class: {
-                known: true as const,
-                value: "warrior",
-                provenance: "entered" as const,
-              },
-            },
-          },
-        },
-      };
-      expect(
-        evaluateRequirement(outputs[1].requirements[0], ranger).status,
-      ).toBe("met");
-      expect(
-        evaluateRequirement(outputs[1].requirements[0], warrior).status,
-      ).toBe("unmet");
+        }
+      `);
       expect(outputs[1].quantity).toEqual({ kind: "exact", value: 50 });
       expect(
         model.methodViews
@@ -1554,36 +1572,18 @@ describe("conditional quantities and finite requirements", () => {
         model.methodViews.get("unlocked-method")!.probabilityFactors,
       ).toEqual([]);
       expect(gate.enforcement).toBe("normal_ui");
-      expect(
-        evaluateRequirement(gate, {
-          subjects: {
-            player: {
-              metrics: {
-                adventuring_fraction: {
-                  known: true,
-                  value: 0.29,
-                  provenance: "entered",
-                },
-              },
-            },
+      expect(gate.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "predicate",
+          "predicate": {
+            "amount": 0.3,
+            "kind": "metric_at_least",
+            "metric": "adventuring_fraction",
+            "subject": "player",
+            "unit": "fraction",
           },
-        }).status,
-      ).toBe("unmet");
-      expect(
-        evaluateRequirement(gate, {
-          subjects: {
-            player: {
-              metrics: {
-                adventuring_fraction: {
-                  known: true,
-                  value: 0.3,
-                  provenance: "entered",
-                },
-              },
-            },
-          },
-        }).status,
-      ).toBe("met");
+        }
+      `);
       expect(model.methodViews.get("unlocked-method")!.requirements).toEqual(
         [],
       );
@@ -1894,23 +1894,41 @@ describe("original finite probability processes", () => {
         amount: 1,
         withheld: 1,
       });
-      expect(
-        evaluateRequirement(method.requirements[0], {
-          subjects: {
-            player: {
-              items: {
-                inventory: {
-                  entries: [
-                    { itemId: "ash", amount: 1 },
-                    { itemId: "sigil", amount: 1 },
-                  ],
-                  complete: true,
-                },
+      expect(method.requirements[0].expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "itemId": "ash",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
               },
             },
-          },
-        }).status,
-      ).toBe("unknown");
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "withheld",
+                "reason": "unpublished_target",
+                "subject": "player",
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 1,
+                "itemId": "sigil",
+                "kind": "item_count",
+                "location": "inventory",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -1933,54 +1951,59 @@ describe("remaining canonical method and definition families", () => {
       const once = model.requirements
         .get("quest:once")!
         .find((root) => root.phase === "accept")!;
-      const status = (
-        entries: { questId: string; active: boolean; completed: boolean }[],
-        complete = true,
-      ) =>
-        evaluateRequirement(once, {
-          subjects: { player: { quests: { entries, complete } } },
-        }).status;
-      expect(
-        status([{ questId: "once", active: false, completed: true }]),
-      ).toBe("unmet");
-      expect(
-        status([{ questId: "once", active: false, completed: true }], false),
-      ).toBe("unmet");
-      expect(
-        status([{ questId: "once", active: true, completed: false }]),
-      ).toBe("unmet");
-      expect(
-        status([{ questId: "once", active: false, completed: false }]),
-      ).toBe("met");
-      expect(status([])).toBe("met");
-      expect(status([], false)).toBe("unknown");
+      expect(once.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "once",
+                "state": "not_active",
+                "subject": "player",
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "once",
+                "state": "not_completed",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
       const repeat = model.requirements
         .get("quest:repeat")!
         .find((root) => root.phase === "accept")!;
-      expect(
-        evaluateRequirement(repeat, {
-          subjects: {
-            player: {
-              quests: {
-                complete: true,
-                entries: [
-                  {
-                    questId: "repeat",
-                    active: false,
-                    completed: true,
-                    completedAt: "2026-10-17T04:00:00.000Z",
-                  },
-                ],
+      expect(repeat.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "repeat",
+                "state": "not_active",
+                "subject": "player",
               },
             },
-          },
-          nowUtc: {
-            known: true,
-            value: "2026-10-17T12:00:00.000Z",
-            provenance: "entered",
-          },
-        }).status,
-      ).toBe("met");
+            {
+              "kind": "predicate",
+              "predicate": {
+                "cycle": "repeat_8h",
+                "kind": "quest_cycle",
+                "questId": "repeat",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -2227,37 +2250,42 @@ describe("remaining canonical method and definition families", () => {
         "Warrior",
       );
       const gate = model.requirements.get("skill:player-veteran")![0];
-      const facts = {
-        subjects: {
-          player: {
-            metrics: {
-              level: {
-                known: true as const,
-                value: 50,
-                provenance: "entered" as const,
-              },
-              spent_skill_points: {
-                known: true as const,
-                value: 100,
-                provenance: "entered" as const,
-              },
-              spent_veteran_points: {
-                known: true as const,
-                value: 2,
-                provenance: "entered" as const,
+      expect(gate.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "id": "warrior",
+                "identityKind": "class",
+                "kind": "identity_is",
+                "subject": "player",
               },
             },
-            identities: {
-              class: {
-                known: true as const,
-                value: "warrior",
-                provenance: "entered" as const,
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 3,
+                "kind": "metric_at_least",
+                "metric": "spent_veteran_points",
+                "subject": "player",
+                "unit": "points",
               },
             },
-          },
-        },
-      };
-      expect(evaluateRequirement(gate, facts).status).toBe("unmet");
+            {
+              "kind": "predicate",
+              "predicate": {
+                "amount": 5,
+                "kind": "metric_at_least",
+                "metric": "level",
+                "subject": "player",
+                "unit": "levels",
+              },
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -2810,43 +2838,55 @@ describe("exact summon provider alternatives", () => {
       const activation = model.methodViews
         .get("summoned")!
         .providers[0].requirements.find((root) => root.phase === "activate")!;
-      const status = (a: boolean | null, b: boolean) =>
-        evaluateRequirement(activation, {
-          world: {
-            instanceToken: "current",
-            events: {
-              complete: true,
-              entries: ["a", "b"].map((suffix) => ({
-                triggerId: `trigger-${suffix}`,
-                instanceToken: "current",
-                ready: true,
-              })),
-            },
-            monsters: {
-              complete: false,
-              entries: [
-                ...(a === null
-                  ? []
-                  : [
-                      {
-                        monsterSpawnId: "guard-a-spawn",
-                        instanceToken: "current",
-                        dead: a,
-                      },
-                    ]),
+      expect(activation.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "any",
+          "operands": [
+            {
+              "kind": "all",
+              "operands": [
                 {
-                  monsterSpawnId: "guard-b-spawn",
-                  instanceToken: "current",
-                  dead: b,
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "current_monster_dead",
+                    "monsterSpawnId": "guard-a-spawn",
+                    "subject": "current_world",
+                  },
+                },
+                {
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "event_ready",
+                    "subject": "current_world",
+                    "triggerId": "trigger-a",
+                  },
                 },
               ],
             },
-          },
-        }).status;
-      expect(status(true, false)).toBe("met");
-      expect(status(false, true)).toBe("met");
-      expect(status(false, false)).toBe("unmet");
-      expect(status(null, false)).toBe("unknown");
+            {
+              "kind": "all",
+              "operands": [
+                {
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "current_monster_dead",
+                    "monsterSpawnId": "guard-b-spawn",
+                    "subject": "current_world",
+                  },
+                },
+                {
+                  "kind": "predicate",
+                  "predicate": {
+                    "kind": "event_ready",
+                    "subject": "current_world",
+                    "triggerId": "trigger-b",
+                  },
+                },
+              ],
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -2889,38 +2929,39 @@ describe("epic quest completion gates", () => {
         itemIds: ["iron", "arrows"],
       });
       const root = model.methodViews.get("epic-complete")!.requirements[0];
-      const facts = (fraction: number, read: boolean) => ({
-        subjects: {
-          player: {
-            quests: {
-              entries: [{ questId: "epic", active: true, completed: false }],
-              complete: true,
-            },
-            books: { entries: read ? ["iron"] : [], complete: true },
-            professions: {
-              cooking: {
-                known: true as const,
-                value: fraction,
-                provenance: "entered" as const,
+      expect(root.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "epic",
+                "state": "active",
+                "subject": "player",
               },
             },
-            items: {
-              inventory: {
-                entries: [{ itemId: "iron", amount: 1 }],
-                complete: true,
+            {
+              "kind": "predicate",
+              "predicate": {
+                "itemId": "iron",
+                "kind": "book_read",
+                "subject": "player",
               },
             },
-          },
-        },
-      });
-      expect(evaluateRequirement(root, facts(0.6, true)).status).toBe("met");
-      expect(evaluateRequirement(root, facts(0.59999, true)).status).toBe(
-        "met",
-      );
-      expect(evaluateRequirement(root, facts(0.59998, true)).status).toBe(
-        "unmet",
-      );
-      expect(evaluateRequirement(root, facts(0.6, false)).status).toBe("unmet");
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "profession_percent",
+                "minimumPercent": 60,
+                "professionId": "cooking",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
       expect(itemUsagesFromModel(model, "iron").quests).toMatchObject([
         { quest_id: "epic", purpose: "read" },
       ]);
@@ -2934,11 +2975,40 @@ describe("epic quest completion gates", () => {
         .run();
       const withheld = await f.model({ kind: "items", itemIds: ["arrows"] });
       expect(
-        evaluateRequirement(
-          withheld.methodViews.get("epic-complete")!.requirements[0],
-          facts(0.6, true),
-        ).status,
-      ).toBe("unknown");
+        withheld.methodViews.get("epic-complete")!.requirements[0].expression,
+      ).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "epic",
+                "state": "active",
+                "subject": "player",
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "withheld",
+                "reason": "unpublished_target",
+                "subject": "player",
+              },
+            },
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "profession_percent",
+                "minimumPercent": 60,
+                "professionId": "cooking",
+                "subject": "player",
+              },
+            },
+          ],
+        }
+      `);
     } finally {
       f.db.close();
     }
@@ -2962,32 +3032,31 @@ describe("epic quest completion gates", () => {
         .run();
       const model = await f.model({ kind: "items", itemIds: ["arrows"] });
       const root = model.methodViews.get("recipe-a")!.requirements[0];
-      const facts = (classId: string, completed: boolean) => ({
-        subjects: {
-          player: {
-            identities: {
-              class: {
-                known: true as const,
-                value: classId,
-                provenance: "entered" as const,
+      expect(root.expression).toMatchInlineSnapshot(`
+        {
+          "kind": "all",
+          "operands": [
+            {
+              "kind": "predicate",
+              "predicate": {
+                "kind": "quest_state",
+                "questId": "epic",
+                "state": "completed",
+                "subject": "player",
               },
             },
-            quests: {
-              complete: true,
-              entries: [{ questId: "epic", active: false, completed }],
+            {
+              "kind": "predicate",
+              "predicate": {
+                "id": "warrior",
+                "identityKind": "class",
+                "kind": "identity_is",
+                "subject": "player",
+              },
             },
-          },
-        },
-      });
-      expect(evaluateRequirement(root, facts("warrior", true)).status).toBe(
-        "met",
-      );
-      expect(evaluateRequirement(root, facts("wizard", true)).status).toBe(
-        "unmet",
-      );
-      expect(evaluateRequirement(root, facts("warrior", false)).status).toBe(
-        "unmet",
-      );
+          ],
+        }
+      `);
       expect(
         itemSourcesFromModel(model, "arrows").recipes.find(
           (row) => row.variant_id === "recipe-a",
@@ -2999,12 +3068,17 @@ describe("epic quest completion gates", () => {
         )
         .run();
       const withheld = await f.model({ kind: "items", itemIds: ["arrows"] });
-      expect(
-        evaluateRequirement(
-          withheld.methodViews.get("recipe-a")!.requirements[0],
-          facts("warrior", true),
-        ).status,
-      ).toBe("unknown");
+      expect(withheld.methodViews.get("recipe-a")!.requirements[0].expression)
+        .toMatchInlineSnapshot(`
+        {
+          "kind": "predicate",
+          "predicate": {
+            "kind": "withheld",
+            "reason": "unpublished_target",
+            "subject": "player",
+          },
+        }
+      `);
       expect(
         itemSourcesFromModel(withheld, "arrows").recipes.find(
           (row) => row.variant_id === "recipe-a",
