@@ -32,7 +32,7 @@ class CitationsCliTests(unittest.TestCase):
 
     def test_every_action_is_registered(self):
         self.assertLessEqual(
-            {"check", "sync", "fix", "suggest"},
+            {"check", "sync", "review", "fix", "suggest"},
             set(self.citations().commands),
         )
 
@@ -45,7 +45,7 @@ class CitationsCliTests(unittest.TestCase):
     def test_gate_actions_are_runnable_without_arguments(self):
         # lefthook and `pnpm check:citations` invoke these bare, so a required
         # option added here would break the pre-commit gate rather than a test.
-        for name in ("check", "fix", "suggest"):
+        for name in ("check", "review", "fix", "suggest"):
             with self.subTest(action=name):
                 required = [
                     param

@@ -16,6 +16,7 @@ from compendium.commands.citations import (
     _classify,
     _compare,
     _fix,
+    _review,
     _shift,
     _sync,
     _tool_mismatch,
@@ -59,19 +60,82 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.build(root)
+            stream = StringIO()
             with (
-                patch.object(citations_cmd, "iter_citation_files") as files,
                 patch.object(
-                    citations_cmd, "console", Console(file=StringIO(), width=200)
-                ) as console,
+                    citations_cmd,
+                    "iter_citation_files",
+                    return_value=[Path(name) for name in self.CITING_FILES],
+                ),
+                patch.object(citations_cmd, "console", Console(file=stream, width=200)),
             ):
-                files.return_value = [Path(name) for name in self.CITING_FILES]
                 code = _check(root)
-            output = console.file.getvalue()
+            output = stream.getvalue()
 
         self.assertEqual(code, 1)
         self.assertIn("website/src/lib/first.ts:1", output)
         self.assertIn("website/src/lib/second.ts:2", output)
+
+
+class ReviewTests(unittest.TestCase):
+    CITING_FILES = ("website/src/lib/first.ts", "website/src/lib/second.ts")
+
+    def snapshot(self, root: Path, name: str, build: str, cap: int) -> Path:
+        entry = root / ".decompiled" / name
+        entry.mkdir(parents=True)
+        (entry / "SNAPSHOT.toml").write_text(
+            f'game_version = "1.{cap}"\nsteam_build_id = "{build}"\n', encoding="utf-8"
+        )
+        (entry / "Player.cs").write_text(
+            "public class Player\n{\n"
+            f"\tpublic int level = {cap};\n\n\tpublic int slots = 24;\n}}\n",
+            encoding="utf-8",
+        )
+        return entry
+
+    def review(self, root: Path, old_build: str | None = None) -> tuple[int, str]:
+        new = self.snapshot(root, "steam-200-b", "200", 60)
+        (root / "server-scripts").symlink_to(new)
+        for name in self.CITING_FILES:
+            source = root / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(
+                f"// Source: server-scripts/Player.cs:level — cap in {source.stem}\n"
+                "// Source: server-scripts/Player.cs:slots — bag size\n",
+                encoding="utf-8",
+            )
+        Lockfile(steam_build_id="100").save(root / "citations.lock.json")
+        output = StringIO()
+        with (
+            patch.object(
+                citations_cmd,
+                "iter_citation_files",
+                return_value=[Path(name) for name in self.CITING_FILES],
+            ),
+            patch.object(citations_cmd, "console", Console(file=output, width=200)),
+        ):
+            code = _review(root, old_build)
+        return code, output.getvalue()
+
+    def test_a_changed_member_shows_one_diff_and_every_claim(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.snapshot(root, "steam-100-a", "100", 50)
+            code, output = self.review(root)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(output.count("-\tpublic int level = 50;".expandtabs()), 1)
+        self.assertEqual(output.count("+\tpublic int level = 60;".expandtabs()), 1)
+        self.assertIn("website/src/lib/first.ts:1 cap in first", output)
+        self.assertIn("website/src/lib/second.ts:1 cap in second", output)
+        self.assertNotIn("bag size", output)
+
+    def test_a_missing_old_decompile_is_named(self):
+        with tempfile.TemporaryDirectory() as directory:
+            code, output = self.review(Path(directory))
+
+        self.assertEqual(code, 1)
+        self.assertIn("no decompile of Steam build 100", output)
 
 
 class ShiftTests(unittest.TestCase):

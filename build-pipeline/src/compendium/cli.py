@@ -147,6 +147,21 @@ def citations_sync(
     raise typer.Exit(citations_cmd.run(ctx.obj, "sync", game_version=game_version))
 
 
+@citations_app.command("review")
+def citations_review(
+    ctx: typer.Context,
+    old_build: str | None = typer.Option(
+        None,
+        "--old-build",
+        help="Compare with this stored Steam build instead of the lockfile's.",
+    ),
+):
+    """Print each cited member that changed since the lockfile, with its claims."""
+    from compendium.commands import citations as citations_cmd
+
+    raise typer.Exit(citations_cmd.run(ctx.obj, "review", old_build=old_build))
+
+
 @citations_app.command("fix")
 def citations_fix(ctx: typer.Context):
     """Rewrite locators for citations whose code merely moved."""
