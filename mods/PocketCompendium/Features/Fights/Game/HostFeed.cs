@@ -35,7 +35,6 @@ internal sealed class HostFeed
     }
 
     private static HostFeed _current;
-    private static bool _patched;
 
     private readonly FightRecorder _recorder;
     private readonly GroupWatch _group;
@@ -66,8 +65,6 @@ internal sealed class HostFeed
     public void Start()
     {
         _current = this;
-        if (_patched) return;
-        _patched = true;
         foreach (var patch in new[]
                  {
                      typeof(DealDamagePatch), typeof(MeterDamagePatch), typeof(MeterHealingPatch), typeof(HitMessagePatch),
