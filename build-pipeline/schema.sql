@@ -2,7 +2,6 @@
 -- Design: Optimized for read performance with denormalized data
 
 -- Enable foreign keys
-PRAGMA foreign_keys = ON;
 
 -- =============================================================================
 -- STAT VOCABULARY (runtime-exported names and numeric field mappings)
