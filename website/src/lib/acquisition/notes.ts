@@ -1,5 +1,6 @@
 import { formatNumber } from "#lib/utils/format.ts";
 import { projectItemSources } from "./projections.ts";
+import { CODE_DEFINED_RULES } from "./rules.ts";
 import type { AcquisitionModel, MethodView } from "./types.ts";
 
 /** Sources that no monster, NPC or place provides, as sentences for the reader. */
@@ -22,6 +23,12 @@ export function acquisitionNotes(
       .map((id) => String(model.entities.get("classes")?.get(id)?.name ?? id))
       .sort();
     notes.push(`New ${names.join(", ")} characters start with this item.`);
+  }
+  // Source: server-scripts/Experience.cs:current — past the last veteran point a filled bar gives the item, if the inventory has room.
+  if (methods.some((method) => method.kind === "cap_xp")) {
+    notes.push(
+      `After you have earned all ${formatNumber(CODE_DEFINED_RULES.capXp.minimumTotalVeteranPoints)} veteran points, each filled experience bar gives you this item if your inventory has space.`,
+    );
   }
   for (const method of methods) {
     if (method.kind !== "housing") continue;
