@@ -421,6 +421,33 @@ export function spawnVariant(
   return variant;
 }
 
+/**
+ * Items the in-game bestiary lists for a kill method: the entries of the
+ * monster's own pool. An item resolved through a distribution wrapper such as
+ * Random Map is not among them, whatever its own bestiary flag says.
+ */
+export function bestiaryItemIds(
+  model: AcquisitionModel,
+  method: MethodView,
+): Set<string> {
+  const poolIds = model.rows.methodPools
+    .filter((binding) => binding.method_id === method.methodId)
+    .map((binding) => String(binding.pool_id));
+  if (typeof method.detail.loot_pool_id === "string")
+    poolIds.push(method.detail.loot_pool_id);
+  return new Set(
+    poolIds.flatMap((poolId) =>
+      (model.entriesByPool.get(poolId) ?? []).flatMap((entry) =>
+        entry.resolution === "direct" &&
+        entry.item_id &&
+        model.entities.get("items")?.get(entry.item_id)?.is_bestiary_drop
+          ? [entry.item_id]
+          : [],
+      ),
+    ),
+  );
+}
+
 export function projectMonsterLoot(
   model: AcquisitionModel,
   monsterId: string,

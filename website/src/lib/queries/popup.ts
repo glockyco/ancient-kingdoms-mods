@@ -20,6 +20,7 @@ import {
   itemMapLocations,
 } from "#lib/map/acquisition.ts";
 import {
+  bestiaryItemIds,
   bySeasonOrder,
   projectItemSources,
   projectItemUsages,
@@ -579,17 +580,17 @@ function popupDrops(
           : [],
       ),
     ]);
+    const bestiaryIds = bestiaryItemIds(model, method);
     for (const itemId of ids) {
       const rates = chance(model, method, itemId);
       if (rates.dropRate <= 0) continue;
-      const item = entity(model, "items", itemId)!;
       const output = method.outputs.find(
         (o) => o.item_id === itemId && o.delivery !== "quest_progress",
       );
       const drop: PopupDropItem = {
         ...itemFields(model, itemId),
         ...rates,
-        isBestiary: Boolean(item.is_bestiary_drop),
+        isBestiary: bestiaryIds.has(itemId),
         amountMin:
           output?.quantity.kind === "range"
             ? output.quantity.min

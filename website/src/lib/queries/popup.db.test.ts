@@ -484,6 +484,34 @@ describe("compact map popups on canonical acquisition", () => {
     }
   });
 
+  test("altar popups list the drops that the monster pages count as bestiary drops", async () => {
+    const altars = db
+      .prepare(
+        "SELECT DISTINCT altar_id FROM acquisition_kill_details WHERE event_kind='altar_final' ORDER BY altar_id",
+      )
+      .pluck()
+      .all() as string[];
+    let compared = 0;
+    for (const altarId of altars) {
+      const { bossDrops } = await loadAltarPopupDetails(altarId);
+      for (const boss of bossDrops) {
+        const page = (await monsterPage({
+          params: { id: boss.monsterId },
+        } as Parameters<typeof monsterPage>[0])) as MonsterDetailData;
+        const listed = new Set(
+          page.drops
+            .filter((drop) => drop.is_bestiary)
+            .map((drop) => drop.item_id),
+        );
+        for (const drop of boss.drops) {
+          expect(listed, `${altarId} ${boss.monsterId}`).toContain(drop.itemId);
+          compared++;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(0);
+  });
+
   test("quest objectives retain normalized counter, equipment and location roles", async () => {
     const rows = db
       .prepare(
