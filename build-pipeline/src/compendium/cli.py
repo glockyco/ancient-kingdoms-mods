@@ -133,18 +133,11 @@ def citations_check(ctx: typer.Context):
 
 
 @citations_app.command("sync")
-def citations_sync(
-    ctx: typer.Context,
-    game_version: str = typer.Option(
-        ...,
-        "--game-version",
-        help="Game version the current server-scripts/ snapshot came from",
-    ),
-):
+def citations_sync(ctx: typer.Context):
     """Re-anchor citations.lock.json from the current snapshot."""
     from compendium.commands import citations as citations_cmd
 
-    raise typer.Exit(citations_cmd.run(ctx.obj, "sync", game_version=game_version))
+    raise typer.Exit(citations_cmd.run(ctx.obj, "sync"))
 
 
 @citations_app.command("review")

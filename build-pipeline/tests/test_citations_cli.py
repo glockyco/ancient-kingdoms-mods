@@ -36,16 +36,10 @@ class CitationsCliTests(unittest.TestCase):
             set(self.citations().commands),
         )
 
-    def test_sync_requires_game_version(self):
-        params = self.citations().commands["sync"].params
-        option = next(param for param in params if "--game-version" in param.opts)
-
-        self.assertTrue(option.required)
-
     def test_gate_actions_are_runnable_without_arguments(self):
-        # lefthook and `pnpm check:citations` invoke these bare, so a required
-        # option added here would break the pre-commit gate rather than a test.
-        for name in ("check", "review", "fix", "suggest"):
+        # lefthook and `pnpm check:citations` invoke check bare, so a required
+        # option added there would break the pre-commit gate rather than a test.
+        for name in ("check", "sync", "review", "fix", "suggest"):
             with self.subTest(action=name):
                 required = [
                     param

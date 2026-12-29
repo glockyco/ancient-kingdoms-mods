@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+SNAPSHOT_METADATA = "SNAPSHOT.toml"
+
 _DECLARATION_RE = re.compile(
     r"\b(?:class|struct|interface|enum|get|set)\b|\w+\s*\([^;]*\)\s*$|=>"
 )
@@ -151,7 +153,7 @@ class Snapshot:
     @property
     def identity(self) -> SnapshotIdentity:
         """Read snapshot metadata, or return unknown identity when absent."""
-        metadata_path = self.root / "SNAPSHOT.toml"
+        metadata_path = self.root / SNAPSHOT_METADATA
         if not metadata_path.exists():
             return SnapshotIdentity(None, None, None)
         with metadata_path.open("rb") as handle:

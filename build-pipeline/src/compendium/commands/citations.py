@@ -27,6 +27,7 @@ from compendium.citations import (
     parse_file,
 )
 from compendium.citations.lockfile import LOCKFILE_NAME
+from compendium.citations.snapshot import SNAPSHOT_METADATA
 from compendium.config import get_repo_root
 
 console = Console()
@@ -374,7 +375,7 @@ def _snapshot_missing(snapshot_root: Path) -> int:
 
 def _lockfile_missing() -> int:
     console.print(f"[red]Error:[/red] {LOCKFILE_NAME} not found")
-    console.print("Run [cyan]compendium citations sync --game-version <v>[/cyan]")
+    console.print("Run [cyan]compendium citations sync[/cyan]")
     return 1
 
 
@@ -427,20 +428,17 @@ def _check(repo_root: Path) -> int:
     return 0
 
 
-def _sync(repo_root: Path, game_version: str | None) -> int:
-    if not game_version:
-        console.print("[red]Error:[/red] --game-version is required")
-        return 1
+def _sync(repo_root: Path) -> int:
     loaded = _load(repo_root)
     if loaded is None:
         return 1
     snapshot, targets = loaded
 
     identity = snapshot.identity
-    if identity.game_version is not None and identity.game_version != game_version:
+    if not identity.game_version:
         console.print(
-            f"[red]Error:[/red] snapshot reports game version "
-            f"{identity.game_version} but --game-version says {game_version}"
+            f"[red]Error:[/red] {SNAPSHOT_DIR}/{SNAPSHOT_METADATA} names no "
+            "game_version, so the anchors cannot say which game they describe"
         )
         return 1
 
@@ -462,7 +460,7 @@ def _sync(repo_root: Path, game_version: str | None) -> int:
             return 1
 
     lock = Lockfile(
-        game_version=game_version,
+        game_version=identity.game_version,
         ilspycmd_version=identity.ilspycmd_version,
         steam_build_id=identity.steam_build_id,
         targets={
@@ -472,7 +470,7 @@ def _sync(repo_root: Path, game_version: str | None) -> int:
     )
     lock.save(repo_root / LOCKFILE_NAME)
 
-    _print_summary(targets, f"Anchored {LOCKFILE_NAME} at {game_version}")
+    _print_summary(targets, f"Anchored {LOCKFILE_NAME} at {identity.game_version}")
     _print_problems(targets)
     console.print()
     console.print(f"Wrote [cyan]{repo_root / LOCKFILE_NAME}[/cyan]")
@@ -751,7 +749,6 @@ def run(
     config: dict,
     action: str,
     *,
-    game_version: str | None = None,
     old_build: str | None = None,
 ) -> int:
     """Run a citations action. Returns a process exit code."""
@@ -760,7 +757,7 @@ def run(
     if action == "check":
         return _check(repo_root)
     if action == "sync":
-        return _sync(repo_root, game_version)
+        return _sync(repo_root)
     if action == "review":
         return _review(repo_root, old_build)
     if action == "fix":

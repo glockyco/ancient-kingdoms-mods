@@ -428,7 +428,7 @@ class SyncGuardTests(unittest.TestCase):
                 "compendium.commands.citations.iter_citation_files",
                 return_value=[self.CITED_FILE],
             ):
-                code = _sync(root, "1.2.3")
+                code = _sync(root)
 
             self.assertEqual(code, 1)
             self.assertEqual(lock_path.read_bytes(), before)
@@ -452,7 +452,26 @@ class SyncGuardTests(unittest.TestCase):
                 "compendium.commands.citations.iter_citation_files",
                 return_value=[self.CITED_FILE],
             ):
-                code = _sync(root, "1.2.3")
+                code = _sync(root)
+
+            self.assertEqual(code, 1)
+            self.assertEqual(lock_path.read_bytes(), before)
+
+    def test_sync_refuses_a_snapshot_without_a_game_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.build(root, "alpha\nbeta\ngamma\n", "2")
+            self.anchor(root, "2")
+            (root / "server-scripts" / "SNAPSHOT.toml").write_text(
+                'steam_build_id = "27311325"\n', encoding="utf-8"
+            )
+            lock_path = root / "citations.lock.json"
+            before = lock_path.read_bytes()
+
+            with patch.object(
+                citations_cmd, "iter_citation_files", return_value=[self.CITED_FILE]
+            ):
+                code = _sync(root)
 
             self.assertEqual(code, 1)
             self.assertEqual(lock_path.read_bytes(), before)
@@ -468,7 +487,7 @@ class SyncGuardTests(unittest.TestCase):
                 "compendium.commands.citations.iter_citation_files",
                 return_value=[self.CITED_FILE],
             ):
-                code = _sync(root, "1.2.3")
+                code = _sync(root)
 
             self.assertEqual(code, 0)
             lock = Lockfile.load(lock_path)
