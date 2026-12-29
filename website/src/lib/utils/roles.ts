@@ -5,6 +5,7 @@
 import type { NPC_ROLE_BITS } from "#lib/types/map.ts";
 import type { NpcRoles } from "#lib/types/npcs.ts";
 import { formatNumber, formatRange } from "#lib/utils/format.ts";
+import { FACTION_VENDOR_REPUTATION } from "#lib/utils/reputation.ts";
 
 /** Role category for icon grouping */
 export type RoleCategory =
@@ -305,7 +306,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   is_faction_vendor: {
     description: "Sells items exclusive to its faction.",
     details: [
-      `You need at least ${formatNumber(15000)} reputation with this faction (Friendly ${formatNumber(14000)} / ${formatNumber(20000)} in the faction panel).`,
+      `You need at least ${formatNumber(FACTION_VENDOR_REPUTATION)} reputation with this faction (Friendly ${formatNumber(14000)} / ${formatNumber(20000)} in the faction panel).`,
     ],
   },
   // Source: server-scripts/Npc.cs:InteractNpc; server-scripts/UINpcTrading.cs:690-699 — the trading window offers only equipment with durability above zero.

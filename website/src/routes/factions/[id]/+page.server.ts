@@ -7,7 +7,10 @@ import {
 } from "#lib/queries/factions.server.ts";
 import { factionDescription } from "#lib/server/meta-description.ts";
 import { getEntityImagePaths } from "#lib/server/entity-image-paths.ts";
-import { reputationTierName } from "#lib/utils/reputation.ts";
+import {
+  FACTION_VENDOR_REPUTATION,
+  reputationTierName,
+} from "#lib/utils/reputation.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -30,7 +33,7 @@ export const load: PageServerLoad = ({ params }) => {
     ...faction.gatedItems.map((item) => item.faction_required_to_buy),
     ...faction.houses.map((house) => house.faction_required),
     ...faction.questRequirements.map((quest) => quest.required_value),
-    ...(faction.vendors.length > 0 ? [15000] : []),
+    ...(faction.vendors.length > 0 ? [FACTION_VENDOR_REPUTATION] : []),
   ];
   const topRequirement =
     requirements.length > 0 ? Math.max(...requirements) : 0;
