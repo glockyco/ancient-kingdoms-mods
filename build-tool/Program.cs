@@ -144,7 +144,7 @@ public static class Program
 
         return CommandName(args) switch
         {
-            "deploy" or "deploy-host" or "launch" or "export" or "package-loader" or "publish-mods" or "update" => true,
+            "deploy" or "deploy-host" or "launch" or "export" or "package-loader" or "update" => true,
             _ => false,
         };
     }

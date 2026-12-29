@@ -17,6 +17,8 @@ public class CommandRegistrationTests
             new[]
             {
                 "build",
+                "build-release",
+                "check-mod",
                 "deploy",
                 "deploy-host",
                 "export",
@@ -26,6 +28,7 @@ public class CommandRegistrationTests
                 "setup",
                 "update",
                 "update-key",
+                "update-references",
             },
             CommandCatalog.All.Select(e => e.Verb).OrderBy(v => v).ToArray());
 
@@ -62,6 +65,8 @@ public class CommandRegistrationTests
 
     [Theory]
     [InlineData("build")]
+    [InlineData("build-release")]
+    [InlineData("check-mod")]
     [InlineData("deploy")]
     [InlineData("deploy-host")]
     [InlineData("export")]
@@ -71,6 +76,7 @@ public class CommandRegistrationTests
     [InlineData("setup")]
     [InlineData("update")]
     [InlineData("update-key")]
+    [InlineData("update-references")]
     public void AKnownVerbIsAcceptedByTheConfiguredApplication(string verb)
     {
         var app = new CommandApp();

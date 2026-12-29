@@ -9,6 +9,9 @@
 
   <!-- Generate constants file with screenshot output path from Local.props -->
   <Target Name="GenerateScreenshotConfig" BeforeTargets="CoreCompile">
+    <!-- GitHub only checks that the mod compiles, so it needs no folder. -->
+    <Error Condition="'$(DATA_EXPORT_PATH)' == '' And '$(ContinuousIntegrationBuild)' != 'true'"
+           Text="DATA_EXPORT_PATH is not set. Run build-tool setup, which writes Local.props." />
     <PropertyGroup>
       <ScreenshotConfigFile>$(IntermediateOutputPath)ScreenshotConfig.g.cs</ScreenshotConfigFile>
       <ScreenshotConfigContent>// This file is auto-generated during build from Local.props
@@ -34,11 +37,11 @@ public static class ScreenshotConfig
   <Import Project="..\Shared\GameMod.props" />
 
   <ItemGroup>
-    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ImageConversionModule.dll" />
-    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameReferencesPath)UnityEngine.ImageConversionModule.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(GameReferencesPath)Unity.InputSystem.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
     <!-- Light2D -->
-    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime" HintPath="$(Il2CppAssembliesPath)\Unity.RenderPipelines.Universal.2D.Runtime.dll" />
+    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime" HintPath="$(GameReferencesPath)Unity.RenderPipelines.Universal.2D.Runtime.dll" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 

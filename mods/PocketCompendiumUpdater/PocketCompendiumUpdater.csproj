@@ -9,7 +9,7 @@
     <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..'))=/_/</PathMap>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="MelonLoader"><HintPath>$(MelonLoaderPath)\net6\MelonLoader.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="MelonLoader"><HintPath>$(GameReferencesPath)MelonLoader.dll</HintPath><Private>False</Private></Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Shared\Updates\UpdateCodeCopies.cs" Link="Linked\UpdateCodeCopies.cs" />

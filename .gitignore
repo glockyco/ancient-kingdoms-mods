@@ -13,6 +13,7 @@ config.toml
 bin/
 obj/
 *.dll
+!/lib/game/*.dll
 *.pdb
 *.deps.json
 

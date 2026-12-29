@@ -10,6 +10,9 @@
 
   <!-- Generate constants file with export path from Local.props -->
   <Target Name="GenerateExportConfig" BeforeTargets="CoreCompile">
+    <!-- GitHub only checks that the mod compiles, so it needs no folder. -->
+    <Error Condition="'$(DATA_EXPORT_PATH)' == '' And '$(ContinuousIntegrationBuild)' != 'true'"
+           Text="DATA_EXPORT_PATH is not set. Run build-tool setup, which writes Local.props." />
     <PropertyGroup>
       <ExportConfigFile>$(IntermediateOutputPath)ExportConfig.g.cs</ExportConfigFile>
       <ExportConfigContent>// This file is auto-generated during build from Local.props
@@ -39,17 +42,17 @@ public static class ExportConfig
   <Import Project="..\Shared\GameMod.props" />
 
   <ItemGroup>
-    <Reference Include="UnityEngine.AnimationModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.AnimationModule.dll" />
-    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ImageConversionModule.dll" />
-    <Reference Include="UnityEngine.AudioModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.AudioModule.dll" />
-    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.Physics2DModule.dll" />
-    <Reference Include="Il2CppSystem.Core" HintPath="$(Il2CppAssembliesPath)\Il2CppSystem.Core.dll" />
-    <Reference Include="Unity.InputSystem" HintPath="$(Il2CppAssembliesPath)\Unity.InputSystem.dll" />
-    <Reference Include="UnityEngine.UI" HintPath="$(Il2CppAssembliesPath)\UnityEngine.UI.dll" />
-    <Reference Include="Unity.Localization" HintPath="$(Il2CppAssembliesPath)\Unity.Localization.dll" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(Il2CppAssembliesPath)\Unity.TextMeshPro.dll" />
-    <Reference Include="Il2CppMirror" HintPath="$(Il2CppAssembliesPath)\Il2CppMirror.dll" />
-    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(Il2CppAssembliesPath)\UnityEngine.ManagedKernelModule.dll" />
+    <Reference Include="UnityEngine.AnimationModule" HintPath="$(GameReferencesPath)UnityEngine.AnimationModule.dll" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameReferencesPath)UnityEngine.ImageConversionModule.dll" />
+    <Reference Include="UnityEngine.AudioModule" HintPath="$(GameReferencesPath)UnityEngine.AudioModule.dll" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(GameReferencesPath)UnityEngine.Physics2DModule.dll" />
+    <Reference Include="Il2CppSystem.Core" HintPath="$(GameReferencesPath)Il2CppSystem.Core.dll" />
+    <Reference Include="Unity.InputSystem" HintPath="$(GameReferencesPath)Unity.InputSystem.dll" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameReferencesPath)UnityEngine.UI.dll" />
+    <Reference Include="Unity.Localization" HintPath="$(GameReferencesPath)Unity.Localization.dll" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameReferencesPath)Unity.TextMeshPro.dll" />
+    <Reference Include="Il2CppMirror" HintPath="$(GameReferencesPath)Il2CppMirror.dll" />
+    <Reference Include="UnityEngine.ManagedKernelModule" HintPath="$(GameReferencesPath)UnityEngine.ManagedKernelModule.dll" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 

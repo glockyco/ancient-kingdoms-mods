@@ -5,8 +5,10 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using BuildTool.Commands;
+using BuildTool.Mods;
 using Xunit;
 using static BuildTool.Commands.PublishModsCommand;
+using static BuildTool.Mods.ModRegistry;
 
 namespace BuildTool.Tests;
 
@@ -93,7 +95,7 @@ public sealed class ModManifestTests : IDisposable
     {
         var mod = Assert.Single(ParseConfig(Registry(releases)).Mods);
         var error = Assert.Throws<InvalidDataException>(() => SelectReleases(mod, "1.1.0"));
-        Assert.Contains("newest tagged version 1.1.0", error.Message);
+        Assert.Contains("version 1.1.0", error.Message);
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using BuildTool.Abstractions;
 using BuildTool.Commands;
@@ -9,264 +10,152 @@ using Xunit;
 
 namespace BuildTool.Tests;
 
-public class PublishModsCommandTests
+public sealed class PublishModsCommandTests : IDisposable
 {
     private static readonly ProcessResult Ok = new(0, "", "", default);
 
+    private readonly string _root = Directory.CreateTempSubdirectory().FullName;
+    private readonly FakeProcessRunner _runner = new();
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
     [Fact]
-    public async Task BuildsTheNewestReleaseTagAndPublishesStableManifestPaths()
+    public async Task PublishesTheFileOfTheNewestPublishedRelease()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(tempRoot, "BetterBestiary", "better-bestiary", "Better Bestiary");
-            var stalePath = Path.Combine(tempRoot, "website", "static", "mods", "OldMod.dll");
-            Directory.CreateDirectory(Path.GetDirectoryName(stalePath)!);
-            File.WriteAllText(stalePath, "stale-dll");
+        ModFixture.WriteRegistry(_root, "BetterBestiary", "better-bestiary", "Better Bestiary");
+        var stalePath = Path.Combine(StaticMods, "OldMod.dll");
+        Directory.CreateDirectory(StaticMods);
+        File.WriteAllText(stalePath, "stale-dll");
+        // 2.3.10 waits as a draft, and a tag with a suffix or of another mod is no release of this one.
+        _runner.Enqueue(Releases(
+            ("better-bestiary-v2.3.10", true),
+            ("better-bestiary-v2.3.9-rc", false),
+            ("better-bestiary-pro-v9.0.0", false),
+            ("better-bestiary-v1.9.9", false),
+            ("better-bestiary-v2.3.4", false),
+            ("better-bestiary-v2.3.3", false)));
+        _runner.Enqueue(Download(ModFixture.BuiltMod));
+        _runner.Enqueue(Ok);
 
-            var runner = new FakeProcessRunner();
-            // A tag with a suffix after the version is no release.
-            runner.Enqueue(new ProcessResult(
-                0,
-                "better-bestiary-v2.3.4\nbetter-bestiary-v2.3.10-rc\nbetter-bestiary-v1.9.9\nbetter-bestiary-v2.3.3\n",
-                "",
-                default));
-            runner.Enqueue(CheckOut("BetterBestiary", ThisAssembly));
-            runner.Enqueue(Ok);
-            runner.Enqueue(RemoveWorktree());
-            var command = new PublishModsCommand(tempRoot, runner);
+        Assert.Equal(0, await RunAsync());
 
-            var result = await command.RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
+        Assert.All(_runner.Calls, call => Assert.Equal("gh", call.Program));
+        Assert.Equal(new[] { "release", "download", "better-bestiary-v2.3.4", "--pattern", "BetterBestiary.dll" }, _runner.Calls[1].Arguments.Take(5));
+        Assert.Equal(new[] { "release", "verify-asset", "better-bestiary-v2.3.4" }, _runner.Calls[2].Arguments.Take(3));
+        Assert.EndsWith(Path.Combine("2.3.4", "BetterBestiary.dll"), _runner.Calls[2].Arguments[3]);
 
-            Assert.Equal(0, result);
-            Assert.Equal(4, runner.Calls.Count);
-            Assert.Equal(new[] { "tag", "--list", "better-bestiary-v*" }, runner.Calls[0].Arguments);
-            var checkout = runner.Calls[1];
-            Assert.Equal("git", checkout.Program);
-            Assert.Equal("better-bestiary-v2.3.4", checkout.Arguments[4]);
-            var worktree = checkout.Arguments[3];
-            var build = runner.Calls[2];
-            Assert.Equal("dotnet", build.Program);
-            Assert.Equal(
-                new[] { "build", Path.Combine(worktree, "mods", "BetterBestiary", "BetterBestiary.csproj"), "-c", "Release", "--no-incremental", "-p:ContinuousIntegrationBuild=true" },
-                build.Arguments);
-            Assert.Equal(new[] { "worktree", "remove", "--force", worktree }, runner.Calls[3].Arguments);
+        var publishedDll = Path.Combine(StaticMods, "BetterBestiary.dll");
+        Assert.Equal(File.ReadAllBytes(ModFixture.BuiltMod), File.ReadAllBytes(publishedDll));
+        Assert.Equal(File.ReadAllBytes(ModFixture.BuiltMod), File.ReadAllBytes(Path.Combine(StaticMods, "2.3.4", "BetterBestiary.dll")));
+        Assert.False(File.Exists(stalePath));
 
-            var publishedDll = Path.Combine(tempRoot, "website", "static", "mods", "BetterBestiary.dll");
-            Assert.Equal(File.ReadAllBytes(ThisAssembly), File.ReadAllBytes(publishedDll));
-            Assert.False(File.Exists(stalePath));
-
-            var manifestPath = Path.Combine(tempRoot, "website", "static", "mods", "manifest.json");
-            using var manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
-            Assert.Equal(2, manifest.RootElement.GetProperty("schemaVersion").GetInt32());
-            var mod = Assert.Single(manifest.RootElement.GetProperty("mods").EnumerateArray());
-            Assert.Equal("better-bestiary", mod.GetProperty("id").GetString());
-            Assert.Equal("Better Bestiary", mod.GetProperty("name").GetString());
-            Assert.Equal("2.3.4", mod.GetProperty("version").GetString());
-            Assert.Equal("BetterBestiary.dll", mod.GetProperty("fileName").GetString());
-            Assert.Equal("/mods/2.3.4/BetterBestiary.dll", mod.GetProperty("downloadPath").GetString());
-            Assert.Equal(File.ReadAllBytes(ThisAssembly), File.ReadAllBytes(Path.Combine(tempRoot, "website", "static", "mods", "2.3.4", "BetterBestiary.dll")));
-            Assert.Equal(new FileInfo(publishedDll).Length, mod.GetProperty("sizeBytes").GetInt64());
-            Assert.Matches("^[0-9a-f]{64}$", mod.GetProperty("sha256").GetString());
-            Assert.False(mod.TryGetProperty("releases", out _));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(StaticMods, "manifest.json")));
+        Assert.Equal(2, manifest.RootElement.GetProperty("schemaVersion").GetInt32());
+        var mod = Assert.Single(manifest.RootElement.GetProperty("mods").EnumerateArray());
+        Assert.Equal("better-bestiary", mod.GetProperty("id").GetString());
+        Assert.Equal("Better Bestiary", mod.GetProperty("name").GetString());
+        Assert.Equal("2.3.4", mod.GetProperty("version").GetString());
+        Assert.Equal("BetterBestiary.dll", mod.GetProperty("fileName").GetString());
+        Assert.Equal("/mods/2.3.4/BetterBestiary.dll", mod.GetProperty("downloadPath").GetString());
+        Assert.Equal(new FileInfo(publishedDll).Length, mod.GetProperty("sizeBytes").GetInt64());
+        Assert.Matches("^[0-9a-f]{64}$", mod.GetProperty("sha256").GetString());
+        Assert.False(mod.TryGetProperty("releases", out _));
     }
 
     [Fact]
-    public async Task KeepsCurrentDownloadsWhenAModHasNoReleaseTag()
+    public async Task KeepsCurrentDownloadsWhenAModHasOnlyADraft()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(tempRoot, "BossTracker", "boss-tracker", "Boss Tracker");
-            var currentPath = WriteCurrentDownload(tempRoot, "BossTracker");
+        var current = WriteCurrentDownload();
+        _runner.Enqueue(Releases(("boss-tracker-v2.3.4", true)));
 
-            var runner = new FakeProcessRunner();
-            runner.Enqueue(Ok);
-            var command = new PublishModsCommand(tempRoot, runner);
+        Assert.NotEqual(0, await RunAsync());
 
-            var result = await command.RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
-
-            Assert.NotEqual(0, result);
-            Assert.Single(runner.Calls);
-            Assert.Equal("current-dll", File.ReadAllText(currentPath));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        Assert.Single(_runner.Calls);
+        AssertUntouched(current);
     }
 
     [Fact]
-    public async Task KeepsCurrentDownloadsWhenTheTaggedBuildNamesAnotherVersion()
+    public async Task KeepsCurrentDownloadsWhenTheFileNamesAnotherVersion()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(tempRoot, "BossTracker", "boss-tracker", "Boss Tracker");
-            var currentPath = WriteCurrentDownload(tempRoot, "BossTracker");
+        var current = WriteCurrentDownload();
+        // 2.3.10 is newer than the 2.3.4 the DLL names, although it sorts first as text.
+        _runner.Enqueue(Releases(("boss-tracker-v2.3.10", false), ("boss-tracker-v2.3.4", false)));
+        _runner.Enqueue(Download(ModFixture.BuiltMod));
+        _runner.Enqueue(Ok);
 
-            var runner = new FakeProcessRunner();
-            // 2.3.10 is newer than the 2.3.4 the DLL names, although it sorts first as text.
-            runner.Enqueue(new ProcessResult(0, "boss-tracker-v2.3.10\nboss-tracker-v2.3.4\n", "", default));
-            runner.Enqueue(CheckOut("BossTracker", ThisAssembly));
-            runner.Enqueue(Ok);
-            runner.Enqueue(RemoveWorktree());
-            var command = new PublishModsCommand(tempRoot, runner);
+        Assert.NotEqual(0, await RunAsync());
 
-            var result = await command.RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
-
-            Assert.NotEqual(0, result);
-            Assert.Equal("boss-tracker-v2.3.10", runner.Calls[1].Arguments[4]);
-            Assert.Equal(new[] { "worktree", "remove", "--force", runner.Calls[1].Arguments[3] }, runner.Calls.Last().Arguments);
-            Assert.Equal("current-dll", File.ReadAllText(currentPath));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        Assert.Equal("boss-tracker-v2.3.10", _runner.Calls[1].Arguments[2]);
+        AssertUntouched(current);
     }
 
     [Fact]
-    public async Task KeepsCurrentDownloadsWhenConfiguredBuildFails()
+    public async Task KeepsCurrentDownloadsWhenGitHubDidNotSignTheFile()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(tempRoot, "BossTracker", "boss-tracker", "Boss Tracker");
-            var currentPath = WriteCurrentDownload(tempRoot, "BossTracker");
+        var current = WriteCurrentDownload();
+        _runner.Enqueue(Releases(("boss-tracker-v2.3.4", false)));
+        _runner.Enqueue(Download(ModFixture.BuiltMod));
+        _runner.Enqueue(new ProcessResult(1, "", "no attestations found", default));
 
-            var runner = new FakeProcessRunner();
-            runner.Enqueue(new ProcessResult(0, "boss-tracker-v2.3.4\n", "", default));
-            runner.Enqueue(CheckOut("BossTracker", ThisAssembly));
-            runner.Enqueue(new ProcessResult(1, "", "build failed", default));
-            runner.Enqueue(RemoveWorktree());
-            var command = new PublishModsCommand(tempRoot, runner);
+        Assert.NotEqual(0, await RunAsync());
 
-            var result = await command.RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
-
-            Assert.NotEqual(0, result);
-            Assert.Equal(new[] { "worktree", "remove", "--force", runner.Calls[1].Arguments[3] }, runner.Calls.Last().Arguments);
-            Assert.Equal("current-dll", File.ReadAllText(currentPath));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        AssertUntouched(current);
     }
 
     [Fact]
-    public async Task KeepsCurrentDownloadsWhenABuiltModNamesNoVersion()
+    public async Task KeepsCurrentDownloadsWhenTheFileIsNoMod()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(tempRoot, "BossTracker", "boss-tracker", "Boss Tracker");
-            var currentPath = WriteCurrentDownload(tempRoot, "BossTracker");
-            var notAnAssembly = Path.Combine(tempRoot, "not-an-assembly.dll");
-            File.WriteAllText(notAnAssembly, "not an assembly");
+        var current = WriteCurrentDownload();
+        var notAnAssembly = Path.Combine(_root, "not-an-assembly.dll");
+        File.WriteAllText(notAnAssembly, "not an assembly");
+        _runner.Enqueue(Releases(("boss-tracker-v2.3.4", false)));
+        _runner.Enqueue(Download(notAnAssembly));
+        _runner.Enqueue(Ok);
 
-            var runner = new FakeProcessRunner();
-            runner.Enqueue(new ProcessResult(0, "boss-tracker-v2.3.4\n", "", default));
-            runner.Enqueue(CheckOut("BossTracker", notAnAssembly));
-            runner.Enqueue(Ok);
-            runner.Enqueue(RemoveWorktree());
-            var command = new PublishModsCommand(tempRoot, runner);
+        Assert.NotEqual(0, await RunAsync());
 
-            var result = await command.RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
-
-            Assert.NotEqual(0, result);
-            Assert.Equal("current-dll", File.ReadAllText(currentPath));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        AssertUntouched(current);
     }
 
     [Fact]
-    public async Task KeepsCurrentDownloadsWhenNewestTagHasNoReleaseChanges()
+    public async Task KeepsCurrentDownloadsWhenTheNewestReleaseHasNoListedChanges()
     {
-        var tempRoot = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            WriteConfig(
-                tempRoot,
-                "BossTracker",
-                "boss-tracker",
-                "Boss Tracker",
-                """[{"version":"2.3.3","changes":["A change."],"date":"2026-01-01"}]""");
-            var currentPath = WriteCurrentDownload(tempRoot, "BossTracker");
-            var runner = new FakeProcessRunner();
-            runner.Enqueue(new ProcessResult(0, "boss-tracker-v2.3.4\n", "", default));
+        var current = WriteCurrentDownload("""[{"version":"2.3.3","changes":["A change."],"date":"2026-01-01"}]""");
+        _runner.Enqueue(Releases(("boss-tracker-v2.3.4", false)));
 
-            var result = await new PublishModsCommand(tempRoot, runner)
-                .RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
+        Assert.NotEqual(0, await RunAsync());
 
-            Assert.NotEqual(0, result);
-            Assert.Single(runner.Calls);
-            Assert.Equal("current-dll", File.ReadAllText(currentPath));
-            Assert.Empty(Directory.GetDirectories(Path.Combine(tempRoot, "website", "static"), ".mods-*"));
-        }
-        finally
-        {
-            Directory.Delete(tempRoot, recursive: true);
-        }
+        Assert.Single(_runner.Calls);
+        AssertUntouched(current);
     }
 
-    private static void WriteConfig(string root, string project, string id, string name, string releasesJson = "null")
+    private string StaticMods => Path.Combine(_root, "website", "static", "mods");
+
+    private Task<int> RunAsync() =>
+        new PublishModsCommand(_root, _runner).RunAsync(new PublishModsCommand.Settings(), TestContext.Current.CancellationToken);
+
+    private string WriteCurrentDownload(string releasesJson = "null")
     {
-        var websiteDir = Path.Combine(root, "website");
-        Directory.CreateDirectory(websiteDir);
-        File.WriteAllText(
-            Path.Combine(websiteDir, "mod-downloads.json"),
-            $$"""
-            {
-              "schemaVersion": 1,
-              "mods": [
-                {
-                  "id": "{{id}}",
-                  "project": "{{project}}",
-                  "name": "{{name}}",
-                  "description": "Test description.",
-                  "releases": {{releasesJson}}
-                }
-              ]
-            }
-            """);
+        ModFixture.WriteRegistry(_root, "BossTracker", "boss-tracker", "Boss Tracker", releasesJson);
+        var path = Path.Combine(StaticMods, "BossTracker.dll");
+        Directory.CreateDirectory(StaticMods);
+        File.WriteAllText(path, "current-dll");
+        return path;
     }
 
-    private static string WriteCurrentDownload(string root, string project)
+    private void AssertUntouched(string path)
     {
-        var currentPath = Path.Combine(root, "website", "static", "mods", $"{project}.dll");
-        Directory.CreateDirectory(Path.GetDirectoryName(currentPath)!);
-        File.WriteAllText(currentPath, "current-dll");
-        return currentPath;
+        Assert.Equal("current-dll", File.ReadAllText(path));
+        Assert.Empty(Directory.GetDirectories(Path.Combine(_root, "website", "static"), ".mods-*"));
     }
 
-    // This test assembly carries a MelonInfo attribute naming 2.3.4, so it stands in for a built mod.
-    private static string ThisAssembly => typeof(PublishModsCommandTests).Assembly.Location;
+    private static ProcessResult Releases(params (string Tag, bool Draft)[] releases) =>
+        new(0, JsonSerializer.Serialize(releases.Select(release => new { tagName = release.Tag, isDraft = release.Draft })), "", default);
 
-    // Stands in for `git worktree add`: the tag's tree with the project and, as if already built, its DLL.
-    private static Func<ProcessRequest, System.Threading.CancellationToken, Task<ProcessResult>> CheckOut(string project, string artifact) =>
+    private static Func<ProcessRequest, CancellationToken, Task<ProcessResult>> Download(string file) =>
         (request, _) =>
         {
-            var projectDir = Path.Combine(request.Arguments[3], "mods", project);
-            var outputDir = Path.Combine(projectDir, "bin", "Release", "net6.0");
-            Directory.CreateDirectory(outputDir);
-            File.WriteAllText(Path.Combine(projectDir, $"{project}.csproj"), "<Project />");
-            File.Copy(artifact, Path.Combine(outputDir, $"{project}.dll"));
-            return Task.FromResult(Ok);
-        };
-
-    private static Func<ProcessRequest, System.Threading.CancellationToken, Task<ProcessResult>> RemoveWorktree() =>
-        (request, _) =>
-        {
-            Directory.Delete(request.Arguments[3], recursive: true);
+            File.Copy(file, Path.Combine(request.Arguments[6], request.Arguments[4]));
             return Task.FromResult(Ok);
         };
 }
