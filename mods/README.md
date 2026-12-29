@@ -37,7 +37,6 @@ Pocket Compendium carries these and writes them into the game itself, so players
 | [DataExporter](DataExporter/README.md) | Exports the game data and images. |
 | [MapScreenshotter](MapScreenshotter/README.md) | Captures the world map as tiles. |
 | [HotReplCommands](HotReplCommands/README.md) | Adds the HotRepl commands that drive the game. |
-| [HierarchyLogger](HierarchyLogger/README.md) | Writes the World scene's hierarchy to a file. |
 
 ## Development
 
