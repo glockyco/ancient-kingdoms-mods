@@ -50,7 +50,7 @@
   }
 
   // Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — isScribingTable craft path
-  // Source: server-scripts/ScrollItem.cs:148-164 — scroll use path
+  // Source: server-scripts/ScrollItem.cs:UseAfterCast — the scrollMasteryLevel gain of a used scroll
   // Both paths share the same gain chance:
   //   Mathf.Lerp(0.9, 0.02, scrollMasteryLevel^2) > Random.value, only while level < 1.
   function getMasteryGainChance(): number {
@@ -61,7 +61,7 @@
   }
 
   // Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — crafting: Random.Range(5, 10) / 10000f
-  // Source: server-scripts/ScrollItem.cs:150 — use: Random.Range(10, 20) / 10000f
+  // Source: server-scripts/ScrollItem.cs:UseAfterCast — use: Random.Range(10, 20) / 10000f
   const CRAFT_MASTERY_GAIN_MIN = 0.05;
   const CRAFT_MASTERY_GAIN_MAX = 0.09;
   const USE_MASTERY_GAIN_MIN = 0.1;
@@ -153,7 +153,11 @@
   <section class="space-y-4" id="how-it-works">
     <SectionHeading topic="scribing">Scribing and Casting</SectionHeading>
     <GuideColumns>
-      <!-- Source: server-scripts/Player.cs:16242-16262,16301-16306; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. --><!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. --><!-- Source: server-scripts/ScrollItem.cs:165 — RoundToInt rounds an exact half to the even rank. --><!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:13,77-176 — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. --><!-- Source: server-scripts/Player.cs:16179; server-scripts/ScrollItem.cs:148 — crafting and use stop granting Scroll Mastery at the cap. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32; server-scripts/Utils.cs:GetSuccessProbAlchemy; website/data/compendium.db:scribing_recipes — listed level-zero recipes succeed at 100%, grant player level × 100 XP, and double-XP doubles that XP. -->
+      <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a valid scroll casts its skill at rank RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank, and consumes one charge unless infiniteCharges is set. -->
+      <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — RoundToInt rounds an exact half to the even rank. -->
+      <!-- Source: server-scripts/PlayerInventory.cs:StartScrollCast,UpdateScrollCast; server-scripts/ScrollItem.cs:instantUse,UseAfterCast — instant-use scrolls apply after the usual checks without a cast or cast sound and preserve the current skill cast. Other scrolls take 1 second and apply effects, cooldown and charges only on successful completion. -->
+      <!-- Source: server-scripts/Player.cs:InvokeUserCode_CmdIncreaseFaction__String__Int32; server-scripts/ScrollItem.cs:UseAfterCast — crafting and use stop granting Scroll Mastery at the cap. -->
       <p>
         All current <a class="reference-link" href="#scribing-tables">
           scribing table

@@ -91,7 +91,7 @@
     );
   }
 
-  // Source: server-scripts/GatherItem.cs:615-624 — capped skill uses the shared quadratic gain rule.
+  // Source: server-scripts/GatherItem.cs:OnInteractServer — foragingLevel gains stop at the cap and use the shared quadratic gain rule.
   function getSkillGainChance(): number {
     return (
       skillGainChance(PROFESSION_MECHANICS.herbalism.skillGain, skillLevel) *
@@ -99,7 +99,7 @@
     );
   }
 
-  // Source: server-scripts/GatherItem.cs:615-624 — no gain at the cap, otherwise 1-3 divided by success and 1000.
+  // Source: server-scripts/GatherItem.cs:OnInteractServer — no gain at the cap, otherwise 1-3 divided by success and 1000.
   function getSkillGainAmount(successChance: number): [number, number] {
     if (successChance < successFloorPercent || skillLevel >= 100) return [0, 0];
     const successFraction = successChance / 100;
@@ -160,8 +160,8 @@
   </ProfessionHeader>
   <section id="how-it-works" class="space-y-4">
     <SectionHeading topic="gathering">Harvesting Plants</SectionHeading>
-    <!-- Source: server-scripts/GatherItem.cs:239-281,381-404 — a growing plant is not ready and a low-skill attempt is refused. -->
-    <!-- Source: server-scripts/GatherItem.cs:433-454 — an allowed harvest starts regrowth before the success roll. -->
+    <!-- Source: server-scripts/GatherItem.cs:Update,OnInteractServer — a growing plant is not ready and a low-skill attempt is refused. -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — an allowed harvest starts regrowth before the success roll. -->
     <GuideColumns ordered>
       <GatheringStep title="Check the Plant">
         Choose a fully grown plant and leave room in your inventory. You need at
@@ -381,7 +381,7 @@
     <SectionHeading topic="details">
       Plant Directory ({data.resources.length})
     </SectionHeading>
-    <!-- Source: server-scripts/GatherItem.cs:499-509 -->
+    <!-- Source: server-scripts/GatherItem.cs:OnInteractServer — a harvest gives Random.Range(1, giftToPlayer.amount + 1) items before ApplyExtraGatherItemBonus. -->
     <p class="max-w-2xl text-sm text-muted-foreground">
       The yield range shows how much you can gather in one successful harvest
       before bonuses.

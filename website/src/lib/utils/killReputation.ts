@@ -58,8 +58,8 @@ interface NpcKillReputationInput {
  * Reputation changed per kill for a monster, formatted as a range across its
  * creatures.
  *
- * Source: server-scripts/Monster.cs:712-738 (formula),
- * 3470-3482 and 3507-3519 (party/solo reward application).
+ * Source: server-scripts/Monster.cs:GetFactionGain,GetFactionLoss (formula),
+ * Monster.cs:OnDeath (party/solo reward application).
  * Improve adds (level.current + Mathf.RoundToInt(maxHealth / 2000)) *
  * (boss 20 / elite 10 / normal 1), where maxHealth excludes the multiplayer
  * health bonus; decrease subtracts level.current *
@@ -127,7 +127,7 @@ export function monsterKillReputation(
  * Reputation changed per kill for an NPC. An invincible NPC cannot be killed,
  * so it changes no reputation.
  *
- * Source: server-scripts/Npc.cs:1605-1637 (party) / 1652-1684 (solo).
+ * Source: server-scripts/Npc.cs:OnDeath (party) / Npc.cs:CanAttack (solo).
  * Improve adds level.current * 1.5, multiplied by 60 for a notable NPC.
  * Decrease subtracts level.current * 5.
  * Source: server-scripts/Combat.cs:DealDamageAt — every hit on an invincible target is blocked.

@@ -1039,7 +1039,7 @@ def load_gather_items(conn: sqlite3.Connection, export_dir: Path) -> None:
 
 
 def _chest_rolls_supplies(cursor: sqlite3.Cursor, chest: GatherItemData) -> bool:
-    # Source: server-scripts/GatherItem.cs:609-612 — supplies roll only for a chest
+    # Source: server-scripts/GatherItem.cs:OnInteractServer — supplies roll only for a chest
     # with gold, a gift or random drops, and never with a quest-only gift.
     if not (chest.gold_max > 0 or chest.item_reward_id or chest.random_drops):
         return False

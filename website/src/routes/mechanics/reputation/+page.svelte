@@ -171,7 +171,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/UIFactions.cs:78,88,84,80,82,150-154,142-146,159-162,86,136-138,126-130,90,118-122,110-114,94-98,101-106 — adaptTextFaction maps standing to a tier label. -->
+      <!-- Source: server-scripts/UIFactions.cs:adaptTextFaction — adaptTextFaction maps standing to a tier label. -->
       <ScrollRegion label="Reputation Bands">
         <div class="min-w-max">
           <div
@@ -218,7 +218,7 @@
                   {tierSpan(tier.min_value, tier.max_value)}
                 </td>
                 <td class="py-2">
-                  <!-- Source: server-scripts/UIHousing.cs:Start; server-scripts/PlayerQuests.cs:144-156; server-scripts/UIFactions.cs:adaptTextFaction — house and quest requirements use total points, while the panel shows tier progress. Source: website/data/compendium.db:houses.faction_required, quests.faction_requirements — houses require 21,000 and Trial of the Ancients requires 21,000 with Elven Kingdom. -->
+                  <!-- Source: server-scripts/UIHousing.cs:Start; server-scripts/PlayerQuests.cs:MeetsFactionRequirements; server-scripts/UIFactions.cs:adaptTextFaction — house and quest requirements use total points, while the panel shows tier progress. Source: website/data/compendium.db:houses.faction_required, quests.faction_requirements — houses require 21,000 and Trial of the Ancients requires 21,000 with Elven Kingdom. -->
                   {#if tier.id === 5}
                     <a href="/mechanics/housing" class="reference-link">
                       Houses
@@ -251,7 +251,7 @@
         points. A total of 15&#8239;000 reads Friendly 14&#8239;000 /
         20&#8239;000.
       </p>
-      <!-- Source: server-scripts/Npc.cs:1756; PlayerQuests.cs:144-156; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
+      <!-- Source: server-scripts/Npc.cs:InteractNpc; PlayerQuests.cs:MeetsFactionRequirements; ScriptableQuest.cs:factionsRequirements — NPC services refuse standing strictly below −500, while quest requirements compare the named faction's raw value. -->
       <p>
         Quests may require reputation with a faction other than their quest
         giver's. See <a href="#unlocks" class="reference-link">
@@ -338,7 +338,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Npc.cs:1605-1637 and 1652-1684 — party and solo faction changes on an NPC death. -->
+      <!-- Source: server-scripts/Npc.cs:OnDeath and Npc.cs:CanAttack — party and solo faction changes on an NPC death. -->
       <!-- Source: server-scripts/Npc.cs:OnDeath; website/data/compendium.db npcs.is_notable — Notable NPC kill changes use each NPC's faction lists. -->
       <ul class="list-disc space-y-2 pl-5">
         {#each data.notableNpcs as npc (npc.id)}
@@ -400,7 +400,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/PlayerQuests.cs:546-549 — quest completion raises the start NPC's faction. -->
+      <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest — quest completion raises the start NPC's faction. -->
       <p>
         <span class="block">
           Handing in an ordinary quest gives 20 reputation per recommended level
@@ -492,7 +492,7 @@
           the faction panel).
         </li>
         <li>
-          <!-- Source: server-scripts/UINpcTrading.cs:562-566 — per-item faction requirement against the vendor's faction. -->
+          <!-- Source: server-scripts/UINpcTrading.cs:Update — per-item faction requirement against the vendor's faction. -->
           <strong class="text-foreground">Some items</strong> require additional reputation
           with the selling NPC's faction, even when the NPC opens their shop.
         </li>
@@ -504,13 +504,13 @@
           0 / 200&#8239;000 in the faction panel).
         </li>
         <li>
-          <!-- Source: server-scripts/PlayerQuests.cs:144-156 — every quest faction requirement must be met. -->
+          <!-- Source: server-scripts/PlayerQuests.cs:MeetsFactionRequirements — every quest faction requirement must be met. -->
           <strong class="text-foreground">Quests</strong> can require any amount with
           any faction. You have to meet every listed requirement before you can pick
           the quest up.
         </li>
         <li>
-          <!-- Source: server-scripts/Npc.cs:1756-1758 — faction values below -500 select the lowFactionMessages branch instead of services. -->
+          <!-- Source: server-scripts/Npc.cs:InteractNpc — faction values below -500 select the lowFactionMessages branch instead of services. -->
           <strong class="text-foreground">Below −500</strong> reputation, NPCs of
           that faction refuse to talk to you, so you cannot shop, take quests, or
           use their services.
@@ -538,13 +538,13 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Player.cs:16169-16173, Monster.cs:3507-3519, Npc.cs:1659-1669, PlayerQuests.cs:546-549, GatherItem.cs:441-449 — every write adds or subtracts without clamping. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdIncreaseFaction__String__Int32, Monster.cs:OnDeath, Npc.cs:OnDeath, PlayerQuests.cs:TryCompleteQuest, GatherItem.cs:OnInteractServer — every write adds or subtracts without clamping. -->
       <!-- Source: server-scripts/Database.cs:setFactionValue — setFactionValue assigns value directly to character_factions.value. -->
       <p>
         Your reputation can keep rising above Exalted or falling below Hated.
       </p>
-      <!-- Source: server-scripts/UIFactions.cs:80,158-162 — the Exalted readout clamps only the slider. -->
-      <!-- Source: server-scripts/UIFactions.cs:101-107 — the Hated readout floors the displayed number at 0. -->
+      <!-- Source: server-scripts/UIFactions.cs:adaptTextFaction — the Exalted readout clamps only the slider. -->
+      <!-- Source: server-scripts/UIFactions.cs:adaptTextFaction — the Hated readout floors the displayed number at 0. -->
       <p>
         <span class="block">
           At Exalted, the faction panel shows "Max" and fills its slider even as

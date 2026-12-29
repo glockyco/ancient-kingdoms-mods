@@ -451,7 +451,7 @@ public class ItemExporter : BaseExporter
                     {
                         item_id = SanitizeId(reward.item.name),
                         probability = reward.probability,
-                        // Source: server-scripts/ChestItem.cs:30 — Only buried-chest relic rolls gain Treasure Hunter.
+                        // Source: server-scripts/ChestItem.cs:Use — Only buried-chest relic rolls gain Treasure Hunter.
                         scales_with_treasure_hunter = chestItem.nameItem == "Buried Treasure Chest"
                             && reward.item.TryCast<Il2Cpp.RelicItem>() != null
                     });
@@ -601,7 +601,7 @@ public class ItemExporter : BaseExporter
                 }
             }
         }
-        // Source: server-scripts/AugmentItem.cs:isDefensiveAugment; Utils.cs:defensiveEquipment; UICraftingStation.cs:349 — isDefensiveAugment: true=Defensive (Head/Chest/Legs/Feet/Hands/Bracers/Belt/Shield), false=Offensive (every other equipment category)
+        // Source: server-scripts/AugmentItem.cs:isDefensiveAugment; Utils.cs:defensiveEquipment; UICraftingStation.cs:CraftItemRun — isDefensiveAugment: true=Defensive (Head/Chest/Legs/Feet/Hands/Bracers/Belt/Shield), false=Offensive (every other equipment category)
         itemData.augment_is_defensive = augmentItem.isDefensiveAugment;
         // Source: server-scripts/AugmentItem.cs:CanUpgrade — the game's check validates quality, next reference, stacking and defensive affinity.
         itemData.augment_next_quality_id = augmentItem.CanUpgrade

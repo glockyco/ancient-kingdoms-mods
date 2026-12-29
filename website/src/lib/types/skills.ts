@@ -431,9 +431,9 @@ export type BuffBonusAttrSource =
   | "player_wis" // WIS (TargetBuffSkill non-Ranger, or any AreaBuffSkill player) — e.g. inspiration
   | "merc_wis" // merc's own WIS — e.g. spirit_of_wolf
   | "merc_cha" // Bard mercenary songs multiply eligible buff values by the mercenary's Charisma. Source: server-scripts/BardMercenarySkills.cs:RefreshAura
-  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:71 — ordinary mercenary buffs average Wisdom and Constitution.
+  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:Apply — ordinary mercenary buffs average Wisdom and Constitution.
   | "player_wis_con_cha_half" // round((WIS+CON+CHA)/2) for Leadership. Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus — Leadership adds Charisma before dividing by two.
-  | "player_level" // Source: server-scripts/AreaBuffSkill.cs:47-50 — relic skills use caster level times ten.
+  | "player_level" // Source: server-scripts/AreaBuffSkill.cs:Apply — relic skills use caster level times ten.
   | "none"; // monster/NPC: 0 (only shown when player/merc also casts the skill)
 
 export interface BuffContext {
@@ -448,13 +448,13 @@ export type TimingModel =
   // Warrior and Rogue generate Rage; all other classes use Mana.
   | "player_auto" // e.g. crush_strike
   // interval = cast_time × (1 − spellHaste) + 0.75s refractory; spell haste is bounded to −50%–50%.
-  // Source: server-scripts/Skills.cs:956-965, server-scripts/Player.cs:StartRequestedCast,refractoryPeriodSkill
+  // Source: server-scripts/Skills.cs:StartCast, server-scripts/Player.cs:StartRequestedCast,refractoryPeriodSkill
   | "player_spell" // e.g. fire_blast, wind_shock, smite, mystic_spark
   | "companion" // flat cooldown: familiars, spells, and combat-pet skills other than index 0
   | "companion_auto" // non-familiar combat pet non-spell skill index 0: haste-reduced cooldown
   | "merc_auto" // interval = cast_time + cooldown×(1−haste); merc non-spell — e.g. explorer_shot
   // interval = cast_time × (1 − spellHaste) + cooldown; cast reduced by the bounded spell haste, cooldown not.
-  // Source: server-scripts/Skills.cs:956-965 (cast reduction), server-scripts/Skills.cs:1177-1209 (flat cooldown), server-scripts/Pet.cs:2679-2684 (bounded spell haste)
+  // Source: server-scripts/Skills.cs:StartCast (cast reduction), server-scripts/Skills.cs:ApplyFinishedCast (flat cooldown), server-scripts/Pet.cs:UpdateServer_IDLE (bounded spell haste)
   | "merc_spell" // e.g. flame_blast, gale_burst, divine_smite
   | "monster_spell" // spell cast time + flat cooldown; StartCast(skill, 0f) ignores spell haste
   | "monster"; // non-spell: cast_time + cooldown×(1−haste)

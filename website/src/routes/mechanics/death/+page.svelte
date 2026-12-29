@@ -36,7 +36,7 @@
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">On Death</h3>
-        <!-- Source: server-scripts/Experience.cs:Death; server-scripts/Player.cs:4813-4845 — death removes 10% of the bar requirement, rounded and limited to current XP, and one durability from every equipped item. -->
+        <!-- Source: server-scripts/Experience.cs:Death; server-scripts/Player.cs:OnDeath — death removes 10% of the bar requirement, rounded and limited to current XP, and one durability from every equipped item. -->
         <p>
           <span class="block">
             You lose 10% of the XP needed to fill your current experience bar,
@@ -51,7 +51,7 @@
             </MechanicsLink> for the loss calculation.
           </span>
         </p>
-        <!-- Source: server-scripts/Player.cs:4835-4842 — death removes an active pet. -->
+        <!-- Source: server-scripts/Player.cs:OnDeath — death removes an active pet. -->
         <!-- Source: server-scripts/Player.cs:OnDeath — death dismounts the player. -->
         <!-- Source: server-scripts/Skills.cs:OnDeath; website/data/compendium.db:skills.reaper_form.remain_after_death — Bard songs stop; buffs marked to survive death stay, but Reaper Form is removed. -->
         <p>
@@ -89,7 +89,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Respawn and Remains</h3>
         <!-- Source: server-scripts/Player.cs:UpdateServer_DEAD — respawn creates remains at the death site, moves the player to the bind point, and revives at half health. -->
-        <!-- Source: server-scripts/Entity.cs:371-382 — Revive rounds the specified fraction of maximum health. -->
+        <!-- Source: server-scripts/Entity.cs:Revive — Revive rounds the specified fraction of maximum health. -->
         <p>
           Respawning leaves your remains where you died and returns you to your
           <a href="/mechanics/world#binding-and-travel" class="reference-link">
@@ -117,8 +117,8 @@
             Resurrection Effects
           </a>).
         </p>
-        <!-- Source: server-scripts/PlayerDead.cs:8-8,82-95,132-137 — remains expire 900 seconds after creation or after use. -->
-        <!-- Source: server-scripts/Player.cs:4808-4811 — a new death destroys the prior remains. -->
+        <!-- Source: server-scripts/PlayerDead.cs:timeDead,Start,LateUpdate — remains expire 900 seconds after creation or after use. -->
+        <!-- Source: server-scripts/Player.cs:OnDeath — a new death destroys the prior remains. -->
         <p>
           <span class="block">
             Your remains last 15 minutes after you respawn, or until you die
@@ -142,8 +142,8 @@
               </tr>
             </thead>
             <tbody>
-              <!-- Source: server-scripts/PlayerDead.cs:103-119 — only the character who died can collect unused remains. -->
-              <!-- Source: server-scripts/Player.cs:17222-17231 — collecting remains returns half the stored XP loss and destroys the remains. -->
+              <!-- Source: server-scripts/PlayerDead.cs:OnInteract — only the character who died can collect unused remains. -->
+              <!-- Source: server-scripts/Player.cs:UserCode_CmdGetExpFromRemains — collecting remains returns half the stored XP loss and destroys the remains. -->
               <tr class="border-b">
                 <th class="p-2 font-medium text-foreground">
                   Collect Your Remains
@@ -158,7 +158,7 @@
                   </span>
                 </td>
               </tr>
-              <!-- Source: server-scripts/TargetHealSkill.cs:274-288 — Resurrection targets unused player remains after their owner respawns and passes the remains' coordinates to the player. -->
+              <!-- Source: server-scripts/TargetHealSkill.cs:Apply — Resurrection targets unused player remains after their owner respawns and passes the remains' coordinates to the player. -->
               <!-- Source: server-scripts/Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity — accepting moves the player to remains, sets Health to 60% max Health and Mana to 20% max Health, leaves Rage unchanged, and returns 75% lost XP. -->
               <!-- Source: server-scripts/EnergyResource.cs:current — Mana is capped by maximum Mana. -->
               <tr>
@@ -179,7 +179,7 @@
           </table>
         </div>
         <Calculation calculation={deathRecovery()} />
-        <!-- Source: server-scripts/Player.cs:16001-16002; server-scripts/EnergyResource.cs:22-36 — restored Mana uses maximum Health, capped by maximum Mana. -->
+        <!-- Source: server-scripts/Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity; server-scripts/EnergyResource.cs:current — restored Mana uses maximum Health, capped by maximum Mana. -->
         <p>Rage is unchanged.</p>
         <GameBugNote id="resurrection" />
         <!-- Source: server-scripts/TargetHealSkill.cs:CorrectedTarget — Resurrection can target player remains or dead mercenaries. -->
@@ -205,11 +205,11 @@
             Scroll of Resurrection
           </a>.
         </p>
-        <!-- Source: server-scripts/Player.cs:15975-16012 — resurrection restores resources and XP without changing equipment durability. -->
+        <!-- Source: server-scripts/Player.cs:UserCode_CmdResurrect__Int32__Single__Single__NetworkIdentity — resurrection restores resources and XP without changing equipment durability. -->
         <p>Resurrection does not repair your equipment.</p>
       </div>
 
-      <!-- Source: server-scripts/Player.cs:4848-4855,12416-12419 — Hardcore death deletes the character instead of saving the normal death state. -->
+      <!-- Source: server-scripts/Player.cs:OnDeath,UserCode_TargetRpcPlayerHardcoreDeath — Hardcore death deletes the character instead of saving the normal death state. -->
       <p
         class="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-foreground"
       >

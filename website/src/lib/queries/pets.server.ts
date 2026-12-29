@@ -81,7 +81,7 @@ export function getPetStatSnapshots(
   maxLevel: number,
   veteranRates: PetVeteranRates,
 ): PetStatSnapshot[] {
-  // Source: server-scripts/LinearInt.cs:10-13; LinearFloat.cs:10-13 — base plus growth for each level after 1.
+  // Source: server-scripts/LinearInt.cs:Get; LinearFloat.cs:Get — base plus growth for each level after 1.
   return PET_STATS.flatMap((field) => {
     const id = statField("pet", `${field}_base`).stat as PetStatId;
     const isPercent = STATS[id].format === "percent";
@@ -95,7 +95,7 @@ export function getPetStatSnapshots(
       : level1 + growth * (maxLevel - 1);
     let veteranBase = atCap;
     if (id === "health") {
-      // Source: server-scripts/Health.cs:47; NecromancerPetStats.cs:50 — Health rounds after its multiplier, while the veteran bonus uses the unrounded scaled base.
+      // Source: server-scripts/Health.cs:MaxBeforeRealmScaling; NecromancerPetStats.cs:GetHealthBonus — Health rounds after its multiplier, while the veteran bonus uses the unrounded scaled base.
       level1 = iround(multiplyF32(level1, curves.health_multiplier));
       veteranBase = multiplyF32(atCap, curves.health_multiplier);
       atCap = iround(veteranBase);
@@ -423,7 +423,7 @@ export function getPetById(petId: string): PetDetailView | null {
   }
 
   // Familiars take the summoning skill rank without the companion level clamp.
-  // Source: server-scripts/SummonSkill.cs:100 — familiar level equals skillLevel.
+  // Source: server-scripts/SummonSkill.cs:Apply — familiar level equals skillLevel.
   let effective_max_level = row.level_max;
   if (row.is_familiar && classLink.skill_id) {
     const skillMaxLevel = queryOne<{ max_level: number }>(

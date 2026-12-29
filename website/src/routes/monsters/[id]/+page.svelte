@@ -1341,7 +1341,7 @@
         </a>
       {/snippet}
       <!-- Source: server-scripts/RegionalInvasions.cs:Tick — invasion copies use the invasion's level range and health multiplier rather than the ordinary spawn settings. -->
-      <!-- Source: server-scripts/RegionalEventActivities.cs:60-82 — a hunt can ask for this animal while its spawns can supply the goal. -->
+      <!-- Source: server-scripts/RegionalEventActivities.cs:Discover — a hunt can ask for this animal while its spawns can supply the goal. -->
       <ul class="space-y-2">
         {#each data.regionalInvasions as invasion (invasion.id)}
           <li>

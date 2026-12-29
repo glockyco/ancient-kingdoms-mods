@@ -206,7 +206,7 @@
   {#if isForgotten && data.altar.usesVeteranScaling}
     <PageSection topic="gain" title="Level Scaling" boxed>
       <div class="space-y-4">
-        <!-- Source: server-scripts/DefaultEvent.cs:209-217 — each monster level is its base level + player level + Mathf.RoundToInt(total veteran points / 40) - 30 -->
+        <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — each monster level is its base level + player level + Mathf.RoundToInt(total veteran points / 40) - 30 -->
         <p class="text-muted-foreground">
           Each monster's level is its base level plus your level, plus one level
           for every 40 veteran points you have earned, rounded, minus 30.
@@ -280,7 +280,7 @@
   <!-- Rewards Section (Forgotten Altars) -->
   {#if isForgotten && data.rewards.length > 0}
     <PageSection topic="item" title="Tiered Rewards" boxed>
-      <!-- Source: server-scripts/DefaultEvent.cs:229-239 — reward quality uses player level plus total veteran points, with thresholds at 40, 50, and 150 -->
+      <!-- Source: server-scripts/DefaultEvent.cs:SummonMonsters — reward quality uses player level plus total veteran points, with thresholds at 40, 50, and 150 -->
       <p class="text-muted-foreground mb-4">
         Your level plus your total veteran points determines the reward: below
         40 gives common, 40 - 49 magic, 50 - 149 epic, and 150 or more

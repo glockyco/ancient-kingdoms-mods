@@ -32,7 +32,7 @@
             starting damage
           </a>.
         </li>
-        <!-- Source: server-scripts/Combat.cs:783-786 — moving-player damage increases before the avoidance roll. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — damage to a moving player (movement.GetVelocity) increases by 10% before the avoidance roll. -->
         <li>
           Apply the <a class="reference-link" href="#combat-advantage">
             moving-player damage bonus
@@ -42,8 +42,8 @@
 
       <h4>Check Whether the Hit Lands</h4>
       <ol start="3">
-        <!-- Source: server-scripts/Combat.cs:766-834 — positional and moving-player adjustments precede the block, miss or resist roll, which ends an avoided hit. -->
-        <!-- Source: server-scripts/Combat.cs:544-563,806 — a Rogue's active Evasion avoids an area or frontal hit before the roll. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — positional and moving-player adjustments precede the block, miss or resist roll, which ends an avoided hit. -->
+        <!-- Source: server-scripts/Combat.cs:TryConsumeAreaEvasion,DealDamageAt — a Rogue's active Evasion avoids an area or frontal hit before the roll. -->
         <li>
           Roll to <a class="reference-link" href="#avoidance">
             block, miss or resist
@@ -61,21 +61,21 @@
 
       <h4>Adjust the Damage</h4>
       <ol start="4">
-        <!-- Source: server-scripts/Combat.cs:907 — variance multiplies damage by a random factor from 0.9 to 1.1 and applies RoundToInt. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — variance multiplies damage by a random factor from 0.9 to 1.1 and applies RoundToInt. -->
         <li>Multiply damage by a random 90% to 110%, <RoundedTerm />.</li>
-        <!-- Source: server-scripts/Combat.cs:907-912 — the from-behind damage bonus follows variance. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — the from-behind (equal lookDirection) damage bonus follows variance. -->
         <li>
           Apply the <a class="reference-link" href="#combat-advantage">
             from-behind damage bonus
           </a>.
         </li>
-        <!-- Source: server-scripts/Combat.cs:913 — the level adjustment is bounded to −20–20% before its damage rounds up and is added. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — the level adjustment is bounded to −20–20% before its damage rounds up and is added. -->
         <li>
           Add 2% damage per level above the target, or subtract 2% per level
           below it, limiting the adjustment to −20% through +20% and rounding it
           up.
         </li>
-        <!-- Source: server-scripts/Combat.cs:914-928; Database.cs:CalculateSlayerLevelForAccount — at 10% mastery or more, Slayer reduces boss or elite damage to players and pets, using the player's mastery for pets. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt; Database.cs:CalculateSlayerLevelForAccount — at 10% mastery or more, Slayer reduces boss or elite damage to players and pets, using the player's mastery for pets. -->
         <li>
           From 10% <a class="reference-link" href="/professions/slayer">
             Slayer
@@ -98,7 +98,7 @@
 
       <h4>Apply Defenses, Critical Hits and Valor</h4>
       <ol start="9">
-        <!-- Source: server-scripts/Combat.cs:980-1012 — the matching defense reduces hit damage. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — defense or the resistance to the damageType reduces hit damage by 0.0005 per point. -->
         <li>
           Subtract damage prevented by <a
             class="reference-link"
@@ -107,7 +107,7 @@
             damage reduction
           </a>.
         </li>
-        <!-- Source: server-scripts/Combat.cs:1015-1032 — eligible critical hits scale mitigated damage and round. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — an eligible critical hit multiplies mitigated damage by ApplyCriticalResistToMultiplier and rounds. -->
         <li>
           Roll for a <a class="reference-link" href="#critical-hits">
             critical hit
@@ -127,7 +127,7 @@
 
       <h4>Resolve On-Hit Effects, Shields and {statName("health")}</h4>
       <ol start="12">
-        <!-- Source: server-scripts/Combat.cs:1038-1074 — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt — a non-spell melee DamageSkill hit heals the attacker by each of the target's buffs' healOnHitPercent of the damage, rounded, before damage shields. -->
         <li>
           A non-spell melee hit on a target affected by
           <a class="reference-link" href="/skills/root">Root</a> heals the
@@ -425,9 +425,9 @@
       auto attacks, gain from-behind advantage when attacker and target face the
       same direction. Hits on a moving player also gain an advantage.
     </p>
-    <!-- Source: server-scripts/Combat.cs:766-787,907-912 — targeted damage and projectile skills gain advantage when both look directions match; resist chance is multiplied by 0.8, and damage gains 10% rounded up plus 1. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt — targeted damage and projectile skills gain advantage when both look directions match; resist chance is multiplied by 0.8, and damage gains 10% rounded up plus 1. -->
     <Formula calculation={advantageCalculation} />
-    <!-- Source: server-scripts/Combat.cs:787-791 — against a moving player, stunChance gains Clamp(0.1 − 0.01 × level difference, 0.01, 0.1), capped at 1, and stunTime is at least 0.5 seconds. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt — against a moving player, stunChance gains Clamp(0.1 − 0.01 × level difference, 0.01, 0.1), capped at 1, and stunTime is at least 0.5 seconds. -->
     <p>
       While you move, physical hits from attackers above level 5 add 10% to
       their stun chance, minus 1% for each level you are above the attacker, but

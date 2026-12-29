@@ -272,7 +272,7 @@
       : null;
   }
 
-  // Source: server-scripts/Utils.cs:624-640 — adventurer quest order uses Unity/Mono's seeded System.Random with a Fisher-Yates shuffle.
+  // Source: server-scripts/Utils.cs:GetShuffleAdventurersQuests — adventurer quest order uses Unity/Mono's seeded System.Random with a Fisher-Yates shuffle.
   function shuffleWithDotNetRandom<T>(items: T[], seed: number): T[] {
     const shuffled = [...items];
     const random = new DotNetRandom(seed);
@@ -295,8 +295,8 @@
 />
 
 <ProfessionGuide name={data.profession.name}>
-  <!-- Source: server-scripts/PlayerQuests.cs:485-486,495-510,532-548 — completing an Adventurer quest grants XP, gold, skill and both shared and class-slot items. -->
-  <!-- Source: server-scripts/PlayerNpcTrading.cs:357-361 — the player's Adventuring skill gates purchases. -->
+  <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest — completing an Adventurer quest grants XP, gold, skill and both shared and class-slot items. -->
+  <!-- Source: server-scripts/PlayerNpcTrading.cs:UserCode_CmdBuyItem__Int32__Int32__Int64 — the player's Adventuring skill gates purchases. -->
   <ProfessionHeader
     profession={data.profession}
     sections={[
@@ -316,7 +316,7 @@
     </a>.
   </ProfessionHeader>
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — daily Adventurer quest selection reads the shared npcAdventurerReference quest list. -->
-  <!-- Source: server-scripts/PlayerQuests.cs:62-64,240,551-552 — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
+  <!-- Source: server-scripts/PlayerQuests.cs:HasCompletedToday,CanAcceptInternal,TryCompleteQuest — completed adventurer quests use DateTime.UtcNow ticks and remain completed for 24 hours. -->
   <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — the daily offer requires recommendedLevel <= level.current, recommendedVeteranLevel <= GetTotalVeteranPoints(), and !HasCompletedToday. -->
   <section id="how-it-works" class="space-y-4">
     <SectionHeading topic="quest">Which Quest Comes Next?</SectionHeading>

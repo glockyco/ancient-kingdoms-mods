@@ -13,7 +13,7 @@ import {
   TOTAL_VETERAN_POINTS_NOTE,
 } from "./inputs";
 
-// Source: server-scripts/UIMercenaries.cs:654-660; server-scripts/Player.cs:9366-9373; server-scripts/UINpcTrading.cs:1037-1044 — prices use double-precision level curves, nearest-even base rounding, and an upward-rounded float32 discount.
+// Source: server-scripts/UIMercenaries.cs:CalculatePriceMercenaryLevel; server-scripts/Player.cs:GetMercenaryResurrectionPrice; server-scripts/UINpcTrading.cs:CalculatePurchaseItemPrice — prices use double-precision level curves, nearest-even base rounding, and an upward-rounded float32 discount.
 export function mercenaryPrice(resurrection = false): Calculation {
   return {
     steps: [

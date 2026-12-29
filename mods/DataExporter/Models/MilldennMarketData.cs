@@ -83,7 +83,7 @@ internal static class MilldennMarketRules
     public const int PricePercentMin = 200, PricePercentMax = 500;
     // Source: server-scripts/MilldennMarketGoods.cs:Advance — Stalls drop the oldest lot at six offers.
     public const int Capacity = 6;
-    // Source: server-scripts/MilldennMarketGoods.cs:24 — Opening rolls use a 240 second interval.
+    // Source: server-scripts/MilldennMarketGoods.cs:interval — Opening rolls use a 240 second interval.
     public const int FindDtFirstSeconds = 240;
     // Source: server-scripts/MilldennMarketGoods.cs:TryOffer — The exponential find roll uses a time constant of 35100 seconds.
     public const int FindTimeConstantSeconds = 35100;

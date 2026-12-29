@@ -333,7 +333,7 @@ export const SONG_POWER_PER_CHARISMA = 0.001;
 /** The highest bonus song power adds on top of 100%. */
 export const SONG_POWER_BONUS_CAP = 2;
 
-// Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:27-40; BardFinalCadenceSkill.cs:67-70 — whole-number song effects round before Melody.
+// Source: server-scripts/uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier,ScaleBardValue; BardFinalCadenceSkill.cs:Apply — whole-number song effects round before Melody.
 export function bardBonus(charisma: number): { raw: number; limited: number } {
   const raw = multiplyF32(Math.max(0, charisma), SONG_POWER_PER_CHARISMA);
   return { raw, limited: Math.min(raw, SONG_POWER_BONUS_CAP) };
@@ -405,7 +405,7 @@ export function songCalculation(): Calculation {
   };
 }
 
-// Source: server-scripts/Buff.cs:56-151,225-245; Wisdom.cs:114-125; Combat.cs:1080-1088 — positive non-song effects add the selected attribute, with per-effect rounding.
+// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; Combat.cs:DealDamageAt — positive non-song effects, including damageShield in DealDamageAt, add the selected attribute, with per-effect rounding.
 export function attributeBuff(
   baseValue: number,
   attribute: number,
@@ -627,7 +627,7 @@ export function buffCalculation(
   };
 }
 
-// Source: server-scripts/Player.cs:3985-4026; Combat.cs:340-364; Skills.cs:956-965 — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
+// Source: server-scripts/Player.cs:GetSkillRefractoryPeriod; Combat.cs:haste,spellHaste; Skills.cs:StartCast — float32 cast and recovery durations are added on separate double deadlines, without narrowing their total to float32.
 export function attackInterval(castTime: number, delay: number, haste: number) {
   const effective = clamp(f32(haste), f32(-0.8), f32(0.8));
   const rawWait = divideF32(addF32(delay, -multiplyF32(delay, effective)), 25);

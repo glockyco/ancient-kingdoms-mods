@@ -21,7 +21,7 @@ const cache = new WeakMap<
   Map<number, CalculatedChestReward[]>
 >();
 
-// Source: server-scripts/ChestItem.cs:24-32,61-66 — ordered rolls award unique names until the item count or ten passes.
+// Source: server-scripts/ChestItem.cs:Use — ordered rolls award unique names until the item count or ten passes.
 export function calculateChestRewards<R extends ChestReward>(
   chest: ChestDefinition<R>,
   skill: number,
@@ -61,7 +61,7 @@ export function calculateChestRewards<R extends ChestReward>(
     }
     return index;
   });
-  // Source: server-scripts/ChestItem.cs:30 — flagged relic rolls gain Treasure Hunter skill times 0.1.
+  // Source: server-scripts/ChestItem.cs:Use — flagged relic rolls gain Treasure Hunter skill times 0.1.
   const chances = rewards.map((reward) =>
     Math.min(
       1,

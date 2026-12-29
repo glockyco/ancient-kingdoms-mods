@@ -221,7 +221,7 @@ export const load = (async (): Promise<AdventuringPageData> => {
     const objectives = objectiveStatement.all(raw.id) as QuestObjective[];
     const rewardItems = rewardStatement.all(raw.id) as QuestRewardItem[];
 
-    // Source: server-scripts/PlayerQuests.cs:500-502.
+    // Source: server-scripts/PlayerQuests.cs:TryCompleteQuest — adventuringLevel grows by rewardExperience × 5E-08.
     const adventuringSkillIncrease = Math.min(
       1,
       adventuringSkillGain(raw.reward_experience),

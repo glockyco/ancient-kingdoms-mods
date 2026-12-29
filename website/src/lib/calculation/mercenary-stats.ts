@@ -5,7 +5,7 @@ import { CLASSES, RACES, veteranMultiplier } from "#lib/utils/merc-stats.ts";
 import type { ClassResult, Curves } from "#lib/utils/merc-stats.ts";
 import { formatNumber, formatPercent } from "#lib/utils/format.ts";
 
-// Source: server-scripts/Player.cs:13140-13195,13538-13558,UpdateMercStatsByLevel; server-scripts/Health.cs:MaxBeforeRealmScaling; server-scripts/Mana.cs:28-41; server-scripts/Strength.cs:15-17; server-scripts/Intelligence.cs:36-38 — saved multipliers and shared combat rolls combine with current attributes and veteran totals.
+// Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean,UserCode_CmdReloadMercenary__Int32__String__Boolean__String__String__String__String__String__Single__Single__Int32__MercenaryLoadouts__String__Int32__String__Int32__String__Int32__String__Int32__Boolean__Boolean__Boolean__Boolean__Boolean__Boolean,UpdateMercStatsByLevel; server-scripts/Health.cs:MaxBeforeRealmScaling; server-scripts/Mana.cs:max; server-scripts/Strength.cs:GetDamageBonus; server-scripts/Intelligence.cs:GetMagicDamageBonus — saved multipliers and shared combat rolls combine with current attributes and veteran totals.
 export function mercenaryStats(
   result: ClassResult,
   level: number,
@@ -177,7 +177,7 @@ export function mercenaryStats(
   };
 }
 
-// Source: server-scripts/Player.cs:13135-13195 — race selection precedes independent resource rolls and the shared combat roll. Repeated-hire expectations are derived from those probabilities.
+// Source: server-scripts/Player.cs:UserCode_CmdBuyMercenary__Int32__Int64__String__Boolean — race selection precedes independent resource rolls and the shared combat roll. Repeated-hire expectations are derived from those probabilities.
 export function mercenaryHiringOdds(
   raceChance: number,
   statChance: number,

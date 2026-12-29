@@ -44,7 +44,7 @@ export function formatSeconds(value: number): string {
   );
 }
 
-// Source: server-scripts/LinearFloat.cs:10-13 — Get returns bonusPerLevel * (level - 1) + baseValue in float.
+// Source: server-scripts/LinearFloat.cs:Get — Get returns bonusPerLevel * (level - 1) + baseValue in float.
 /** A skill value at a rank, with the game's single-precision arithmetic. */
 export function atRank(value: LinearValue, rank: number): number {
   return addF32(multiplyF32(value.bonus_per_level, rank - 1), value.base_value);

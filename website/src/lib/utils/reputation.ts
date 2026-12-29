@@ -2,7 +2,7 @@
  * Reputation a quest hand-in grants with its giver's faction. Adventurer
  * quests grant nothing, so they have no giver faction to credit.
  *
- * Source: server-scripts/PlayerQuests.cs:546-549 — CmdComplete adds
+ * Source: server-scripts/PlayerQuests.cs:TryCompleteQuest — CmdComplete adds
  * recommendedLevel * 20 to the start NPC's faction unless adventurerQuest.
  */
 export function questReputationGain(levelRecommended: number): number {
@@ -11,7 +11,7 @@ export function questReputationGain(levelRecommended: number): number {
 
 /**
  * Reputation that opens a faction vendor's shop.
- * Source: server-scripts/Npc.cs:2000 — a value below 15000.0 is turned away.
+ * Source: server-scripts/Npc.cs:InteractNpc — a value below 15000.0 is turned away.
  */
 export const FACTION_VENDOR_REPUTATION = 15000;
 
@@ -27,7 +27,7 @@ export interface ReputationTier {
  * Tier a reputation value falls in. Bounds are inclusive-low, exclusive-high,
  * matching the game's cascading comparisons; NULL is unbounded.
  *
- * Source: server-scripts/UIFactions.cs:78,88,84,80,82,86,92,90,94 — adaptTextFaction's thresholds.
+ * Source: server-scripts/UIFactions.cs:adaptTextFaction — adaptTextFaction's thresholds.
  */
 export function reputationTierName(
   tiers: ReputationTier[],

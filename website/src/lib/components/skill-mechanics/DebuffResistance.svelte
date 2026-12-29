@@ -58,7 +58,7 @@
       </a>.
     </p>
   {/if}
-  <!-- Source: server-scripts/TargetDebuffSkill.cs:180-188; AreaDebuffSkill.cs:188-196; BuffSkill.cs:210-236 — immunity lets through pure damage over time with an optional slow on every flagged monster, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
+  <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:ApplyToCandidates; BuffSkill.cs:IgnoreImmuneDebuff,IsDamageOnlyOverTime — immunity lets through pure damage over time with an optional slow on every flagged monster, plus resistance-decrease skills and positive Health Regeneration on non-boss monsters. -->
   <p class="text-muted-foreground">
     {#if bypass.boss && bypass.otherMonster}
       This debuff works even on monsters marked "Immune to Debuffs".

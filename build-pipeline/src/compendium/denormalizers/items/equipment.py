@@ -49,7 +49,7 @@ def _denormalize_armor_sets(conn: sqlite3.Connection) -> tuple[int, int]:
     ) in cursor.fetchall():
         # Three working pieces add the set's attributes and resistances, listed in
         # the order the set tooltip shows them.
-        # Source: server-scripts/EquipmentItem.cs:578-588; Equipment.cs:GetArmorSetResistanceBonus
+        # Source: server-scripts/EquipmentItem.cs:ToolTip; Equipment.cs:GetArmorSetResistanceBonus — augmentArmorBonusSet rows of the tooltip.
         attribute_bonuses = []
         if stats_json:
             try:

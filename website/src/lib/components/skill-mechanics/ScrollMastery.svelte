@@ -11,7 +11,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/ScrollItem.cs:165 — a scroll casts at RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank. -->
+<!-- Source: server-scripts/ScrollItem.cs:UseAfterCast — a scroll casts at RoundToInt(scrollMasteryLevel × 20), clamped between 1 and the skill's maximum rank. -->
 <div class="space-y-1">
   <h3 class="font-semibold">
     <a href="/professions/scroll_mastery" class="reference-link">

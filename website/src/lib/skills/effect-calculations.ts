@@ -64,7 +64,7 @@ function linear(skill: SkillDetailView, key: LinearSkillField): LinearValue {
 }
 
 /** The share of a heal each point of the caster's Wisdom adds, or null when Wisdom does not apply. */
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:Apply; Wisdom.cs:105-112 — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
+// Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply; AreaHealSkill.cs:Apply; Wisdom.cs:GetHealBonus — players add 0.3% per point of Wisdom, Rangers three times that, and mercenaries 0.3% of their own. Scroll heals skip it unless a player restores a pet.
 export function healWisdomShare(
   skill: SkillDetailView,
   kind: HealBonusKind,
@@ -81,8 +81,8 @@ export function healWisdomShare(
     : WISDOM_DIRECT_HEAL_SHARE;
 }
 
-// Source: server-scripts/TargetHealSkill.cs:167-174,308-328; AreaHealSkill.cs:Apply; Wisdom.cs:105-112 — round the capped Wisdom bonus separately, then add the base.
-// Source: server-scripts/TargetHealSkill.cs:183-209; AreaHealSkill.cs:Apply — resource restoration uses the rank's amount without Wisdom. A critical player-cast pet restoration rolls its resource multiplier separately.
+// Source: server-scripts/TargetHealSkill.cs:GetHealingAmount,Apply; AreaHealSkill.cs:Apply; Wisdom.cs:GetHealBonus — round the capped Wisdom bonus separately, then add the base.
+// Source: server-scripts/TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply — resource restoration uses the rank's amount without Wisdom. A critical player-cast pet restoration rolls its resource multiplier separately.
 export function healingCalculation(
   skill: SkillDetailView,
   kind: HealBonusKind,
@@ -420,7 +420,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:56-197,225-245; BuffSkill.cs:289-306,558-621; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -506,7 +506,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:56-197,225-245; BuffSkill.cs:289-306,558-621; Wisdom.cs:114-126; AreaBuffSkill.cs:16-18,42-71; TargetBuffSkill.cs:456-467 — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:Buff,ResistanceBonus; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,

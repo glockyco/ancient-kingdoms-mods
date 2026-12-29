@@ -62,7 +62,7 @@
     levelCaps(data.summons.filter((summon) => summon.kind === "Companion")),
   );
   const undeadCaps = $derived(levelCaps(undeadSummons));
-  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels; server-scripts/Buff.cs:100,179,193; the export's skills.json — each familiar's buff per rank and its maximum rank.
+  // Source: server-scripts/PetSkills.cs:RefreshSkillLevels; server-scripts/Buff.cs:magicDamagePercentBonus,accuracyBonus,manaPerSecondBonus; the export's skills.json — each familiar's buff per rank and its maximum rank.
   const FAMILIAR_EFFECTS: Record<string, string> = {
     blue_fairy: "+2 Mana Regeneration per rank, up to rank 8",
     red_fairy: "+1% Accuracy per rank, up to rank 8",
@@ -301,12 +301,12 @@
             <dt class="text-muted-foreground">Active</dt>
             <dd class="text-right">1 companion or familiar</dd>
           </div>
-          <!-- Source: server-scripts/SummonSkill.cs:100 — a familiar spawns at the summoning skill level, and a companion at the player level up to its cap. -->
+          <!-- Source: server-scripts/SummonSkill.cs:Apply — a familiar spawns at the summoning skill level, and a companion at the player level up to its cap. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">Level</dt>
             <dd class="text-right">Your level, up to {companionCaps}</dd>
           </div>
-          <!-- Source: server-scripts/Pet.cs:4629-4642 — a dead combat pet or familiar is removed. -->
+          <!-- Source: server-scripts/Pet.cs:OnDeath — a dead combat pet or familiar is removed. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">On Death</dt>
             <dd class="text-right">Summon it again</dd>
@@ -332,7 +332,7 @@
             target.
           </li>
           {#if data.healthPassives.length}
-            <!-- Source: server-scripts/Skills.cs:172-183 — learned pet maximum-health passives apply to companions owned by the passive's class. -->
+            <!-- Source: server-scripts/Skills.cs:GetHealthPercentBonus — learned pet maximum-health passives apply to companions owned by the passive's class. -->
             <li>
               {#each data.healthPassives as passive (passive.id)}
                 <a href="/skills/{passive.id}" class="reference-link">
@@ -402,7 +402,7 @@
           </span>
         </div>
         <dl class="divide-y">
-          <!-- Source: server-scripts/Player.cs:4918-4950 — up to three followers, keyed by whistle item, outside the summon slot. -->
+          <!-- Source: server-scripts/Player.cs:ToggleFriendlyPetFollower — up to three followers, keyed by whistle item, outside the summon slot. -->
           <div class="flex justify-between gap-4 px-4 py-2.5">
             <dt class="text-muted-foreground">Slot</dt>
             <dd class="text-right">Own pet slots</dd>
@@ -424,11 +424,11 @@
         <ul
           class="list-disc space-y-1 border-t py-3 pl-8 pr-4 text-muted-foreground"
         >
-          <!-- Source: server-scripts/FriendlyPetFollowerItem.cs:34-55,84-96 — reusing the whistle dismisses its active follower. -->
+          <!-- Source: server-scripts/FriendlyPetFollowerItem.cs:CanUse,Use,OnValidate — reusing the whistle dismisses its active follower. -->
           <li>Use the whistle again to dismiss the pet.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:411-418,465-486 — a follower without its inventory whistle is removed. -->
+          <!-- Source: server-scripts/PetFriendly.cs:UpdateServer_PLAYER_FOLLOWER,FollowerOwnerStillHasSummoningItem — a follower without its inventory whistle is removed. -->
           <li>The pet leaves if its whistle is not in your inventory.</li>
-          <!-- Source: server-scripts/PetFriendly.cs:720-741; server-scripts/Player.cs:16168-16172 — petting grants 1–4 faction standing every 30 seconds per animal. -->
+          <!-- Source: server-scripts/PetFriendly.cs:OnClick; server-scripts/Player.cs:UserCode_CmdIncreaseFaction__String__Int32 — petting grants 1–4 faction standing every 30 seconds per animal. -->
           <li>
             <a href="/mechanics/reputation#pets" class="reference-link">
               Petting
@@ -455,7 +455,7 @@
         </li>
       {/each}
     </ul>
-    <!-- Source: server-scripts/NecromancerPetStats.cs:RefreshFromOwner,GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; Experience.cs:85,409,RefreshNecromancerPet — owner level and veteran gains refresh the pet; up to 200 veteran points add 0.01 per point to base damage and magic damage and 0.0025 per point to base Health, defense, and resistances. -->
+    <!-- Source: server-scripts/NecromancerPetStats.cs:RefreshFromOwner,GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; Experience.cs:current,RefreshNecromancerPet — owner level and veteran gains refresh the pet; up to 200 veteran points add 0.01 per point to base damage and magic damage and 0.0025 per point to base Health, defense, and resistances. -->
     <p>
       These companions grow with your level, up to {undeadCaps}, and veteran
       points. Up to 200 points, each total veteran point adds 1% of base Attack

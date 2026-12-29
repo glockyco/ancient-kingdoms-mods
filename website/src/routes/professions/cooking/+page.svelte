@@ -34,13 +34,13 @@
   <section id="how-it-works" class="space-y-4">
     <SectionHeading topic="cooking">Cooking at an Oven</SectionHeading>
     <GuideColumns>
-      <!-- Source: server-scripts/Player.cs:16534-16536,16560-16576,16599-16602,15448-15473 — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32,UserCode_TargetRpcCraftItem__String__Boolean — baking checks output space, spends ingredients before success, and displays a burned result on failure without adding food. -->
       <p>
         Leave room in your inventory for the finished dish. If it burns, you
         lose all the ingredients. Tier I dishes never burn. Tier II dishes stop
         burning at 30% Cooking.
       </p>
-      <!-- Source: server-scripts/FoodItem.cs:21-36 — eating food expires an existing buff in the same nonempty category before applying the new one. -->
+      <!-- Source: server-scripts/FoodItem.cs:Use — eating food expires an existing buff in the same nonempty category before applying the new one. -->
       <p>
         A second meal replaces your food buff. A second drink replaces your
         drink buff.

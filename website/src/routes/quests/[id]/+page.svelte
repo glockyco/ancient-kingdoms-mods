@@ -190,7 +190,7 @@
         {/each}
       {/snippet}
       {#snippet facts()}
-        <!-- Source: server-scripts/Utils.cs:609-621 — Adventurer offers require the recommended level and total veteran points. -->
+        <!-- Source: server-scripts/Utils.cs:GetDailyAdventurerQuest — Adventurer offers require the recommended level and total veteran points. -->
         {#if data.quest.is_adventurer_quest}
           <span>
             Offered from level {data.quest.level_recommended}{data.quest
@@ -833,7 +833,7 @@
                       name={reputationReward.faction}
                       id={data.factionIds[reputationReward.faction]}
                     />
-                    <!-- Source: server-scripts/PlayerQuests.cs:546-549; Player.cs:ApplyVirtueFactionGain — the quest gain goes through the Honesty blessing. -->
+                    <!-- Source: server-scripts/PlayerQuests.cs:TryCompleteQuest; Player.cs:ApplyVirtueFactionGain — the quest gain goes through the Honesty blessing. -->
                     <span class="text-muted-foreground">
                       (more with <a
                         href={virtueHref("honesty")}

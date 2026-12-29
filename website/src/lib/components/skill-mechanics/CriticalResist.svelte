@@ -12,7 +12,7 @@
   );
 </script>
 
-<!-- Source: server-scripts/Combat.cs:294-306 (criticalResist, clamped 0-1), 538-543 (ApplyCriticalResistToMultiplier), 1004-1020 (crit damage), Dexterity.cs:34-37 -->
+<!-- Source: server-scripts/Combat.cs:criticalResist,ApplyCriticalResistToMultiplier,DealDamageAt; Dexterity.cs:GetMagicResistBonus — criticalResist is clamped from 0 to 1 and reduces the bonus damage of a critical hit. -->
 <div class="space-y-1">
   <h3 class="font-semibold">{statName("critical_resist")}</h3>
   <p class="text-muted-foreground">

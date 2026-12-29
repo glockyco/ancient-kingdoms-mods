@@ -45,12 +45,12 @@
       Learning Recipes and Brewing
     </SectionHeading>
     <GuideColumns>
-      <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:10-27 — a known recipe cannot be learned again; learning consumes one recipe item. -->
+      <!-- Source: server-scripts/uMMORPG.Scripts.ScriptableItems/RecipeItem.cs:CanUse,Use — a known recipe cannot be learned again; learning consumes one recipe item. -->
       <p>
         Learning a recipe consumes one copy. Tier II brews have a 40% success
         chance at 0% Alchemy and always succeed at 30%.
       </p>
-      <!-- Source: server-scripts/Player.cs:16218-16229,16242-16262 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
+      <!-- Source: server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — brewing requires a learned recipe, output space, and at least 10% success chance; ingredients are consumed before the roll. -->
       <p>
         At an alchemy table, you need room for the finished item and at least a
         10% chance of success. A failed brew costs all the ingredients.

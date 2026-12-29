@@ -312,13 +312,13 @@ export const ROLE_DESCRIPTIONS: Partial<
       `You need at least ${formatNumber(FACTION_VENDOR_REPUTATION)} reputation with this faction (Friendly ${formatNumber(14000)} / ${formatNumber(20000)} in the faction panel).`,
     ],
   },
-  // Source: server-scripts/Npc.cs:InteractNpc; server-scripts/UINpcTrading.cs:690-699 — the trading window offers only equipment with durability above zero.
+  // Source: server-scripts/Npc.cs:InteractNpc; server-scripts/UINpcTrading.cs:Update — the trading window offers only equipment with durability above zero.
   is_essence_trader: {
     description:
       'Trade Magic-quality or better equipment for <a href="/items/primal_essence" class="reference-link">Primal Essence</a>.',
     details: ["Broken equipment cannot be traded."],
   },
-  // Source: server-scripts/UIBank.cs:294-307; server-scripts/Player.cs:536 — tab costs use the unlocked count, which starts at one.
+  // Source: server-scripts/UIBank.cs:GetPriceNewTab; server-scripts/Player.cs:numberBankTabsUnlocked — tab costs use the unlocked count, which starts at one.
   is_bank: {
     description: "Gives you access to your bank.",
     details: [
@@ -338,7 +338,7 @@ export const ROLE_DESCRIPTIONS: Partial<
       `The reset costs ${formatNumber(10000)} gold and a <a href="/items/token_of_redemption" class="reference-link">Token of Redemption</a>.`,
     ],
   },
-  // Source: server-scripts/Player.cs:5995-6010,13826-13844 — reset clears the current specialization allocation and refuses curses or debuffs.
+  // Source: server-scripts/Player.cs:ResetAssignedAttributes,UserCode_CmdResetAttributes — reset clears the current specialization allocation and refuses curses or debuffs.
   is_reset_attributes: {
     description: "Resets attribute points for your current specialization.",
     details: [
@@ -350,7 +350,7 @@ export const ROLE_DESCRIPTIONS: Partial<
   is_soul_binder: {
     description: "Sets your bind point to your current position.",
   },
-  // Source: server-scripts/Npc.cs:1794-1817 — the innkeeper offers a drink for 25 gold.
+  // Source: server-scripts/Npc.cs:InteractNpc — the innkeeper offers a drink for 25 gold.
   is_inkeeper: {
     description: "Serves you a random drink from its stock for 25 gold.",
   },
@@ -360,8 +360,8 @@ export const ROLE_DESCRIPTIONS: Partial<
     details: ["The change costs 100 gold."],
   },
   // Source: server-scripts/Npc.cs:InteractNpc — the mercenary recruiter opens at level 10.
-  // Source: server-scripts/UIMercenaries.cs:508-510,967-969 — active mercenary limits follow level thresholds 20, 30, and 40.
-  // Source: server-scripts/UIMercenaries.cs:48,591 — the roster holds ten mercenaries.
+  // Source: server-scripts/UIMercenaries.cs:Update,GetAllowed — active mercenary limits follow level thresholds 20, 30, and 40.
+  // Source: server-scripts/UIMercenaries.cs:MaxStoredMercenaries,ButtonSummonMercenary — the roster holds ten mercenaries.
   is_recruiter_mercenaries: {
     description: "You can hire and manage up to 10 mercenaries here.",
     details: [
@@ -369,11 +369,11 @@ export const ROLE_DESCRIPTIONS: Partial<
       `You can have 1 active mercenary at levels ${formatRange(10, 19)}, 2 at ${formatRange(20, 29)}, 3 at ${formatRange(30, 39)}, and 4 at 40+.`,
     ],
   },
-  // Source: server-scripts/Npc.cs:1903-1917
+  // Source: server-scripts/Npc.cs:InteractNpc — isPriestess charges 75 gold for each Cursed Rune.
   is_priestess: {
     description: `Converts <a href="/items/cursed_rune" class="reference-link">Cursed Runes</a> in your inventory into <a href="/items/blessed_rune" class="reference-link">Blessed Runes</a> for ${formatNumber(blessing.goldPerRune)} gold each.`,
   },
-  // Source: server-scripts/UINpcTrading.cs:393-399,460-465 — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold
+  // Source: server-scripts/UINpcTrading.cs:Update — quality 2 (magic) = 10,000 gold, quality 3 (epic) = 15,000 gold, quality 4 (legendary) = 20,000 gold, else 5,000 gold
   is_augmenter: {
     description: "Removes augments from equipment and returns them to you.",
     details: [

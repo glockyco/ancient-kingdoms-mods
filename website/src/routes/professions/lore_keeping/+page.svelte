@@ -171,7 +171,7 @@
   </div>
 {/snippet}
 <ProfessionGuide name={data.profession.name}>
-  <!-- Source: server-scripts/Player.cs:7123-7175 — the first reading adds a unique book to the character, records it in the house library and awards its attributes. -->
+  <!-- Source: server-scripts/Player.cs:LearnBook — the first reading adds a unique book to the character, records it in the house library and awards its attributes. -->
   <ProfessionHeader profession={data.profession} sections={[]}>
     Read books to permanently raise your attributes. Your characters share a
     library, but each must read all {data.profession.tracking_denominator} books for

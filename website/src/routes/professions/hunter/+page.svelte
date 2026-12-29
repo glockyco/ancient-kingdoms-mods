@@ -50,17 +50,17 @@
   const low = $derived(Math.min(...data.monsters.map((m) => m.level_min)));
   const high = $derived(Math.max(...data.monsters.map((m) => m.level_max)));
   let monsterLevel = $state(untrack(() => low));
-  // Source: server-scripts/Monster.cs:3390-3391
+  // Source: server-scripts/Monster.cs:OnDeath — isHunt adds hunterLevel / 2 to the drop chance of items above Common quality.
   const bonus = (level: number) => huntingBonus(level / 100);
   const series = [{ id: "quality", label: "Meat Drop Bonus", chanceAt: bonus }];
-  // Source: server-scripts/Monster.cs:3291-3299 — Hunting gains stop at 100%.
+  // Source: server-scripts/Monster.cs:OnDeath — hunterLevel gains stop at 1, which is 100%.
   function getSkillGainChance(): number {
     if (skillLevel >= 100) return 0;
     const skill = skillLevel / 100;
     return Math.max(0, (0.7 - skill / 2) * 100);
   }
 
-  // Source: server-scripts/Monster.cs:3291-3295 — Random(1-2) / 10000 + level / 100000, below the cap only.
+  // Source: server-scripts/Monster.cs:OnDeath — Random(1-2) / 10000 + level / 100000, below the cap only.
   function getSkillGainAmount(level: number): [number, number] {
     if (skillLevel >= 100) return [0, 0];
     const baseMin = 1 / 10000;
@@ -101,14 +101,14 @@
   <section id="how-it-works" class="space-y-4">
     <SectionHeading topic="mechanics">Hunting Credit</SectionHeading>
     <GuideColumns>
-      <!-- Source: server-scripts/Monster.cs:3288-3302 — only isHunt kills record Hunting and can improve the skill. -->
+      <!-- Source: server-scripts/Monster.cs:OnDeath — only isHunt kills record Hunting and can improve the skill. -->
       <!-- Source: server-scripts/Player.cs:UserCode_TargetRpcUpdateHunting__String -->
       <p>
         Your first credited kill adds the animal to your journal. The player
         with the most aggro can gain Hunting skill. That player's skill also
         determines the meat drop bonus.
       </p>
-      <!-- Source: server-scripts/Monster.cs:3318,3386-3391 — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
+      <!-- Source: server-scripts/Monster.cs:OnDeath — non-boss isHunt monsters add half the player's Hunting fraction to drop chances for items above Common quality. -->
       <p>
         Every 10% Hunting adds 5 percentage points (pp) to each eligible cut's
         chance. At 20% Hunting, Panther Loin rises from 10% to 20%. Panther Hide
@@ -206,7 +206,7 @@
         <a href="#calculator" class="reference-link">Change Skill</a>
       </div>
     </div>
-    <!-- Source: server-scripts/Monster.cs:3386-3391 -->
+    <!-- Source: server-scripts/Monster.cs:OnDeath — isHunt adds hunterLevel / 2 to the drop chance of items above Common quality. -->
     <p class="text-sm leading-relaxed text-muted-foreground">
       Odds per kill at <strong class="text-foreground">
         {skillLevel}% Hunting

@@ -112,7 +112,7 @@ function playerDamageFormula(
   cls: string,
 ): DamageFormulaKind {
   if (skill.is_bard_final_cadence) return "bard_final_cadence";
-  // Source: server-scripts/TargetDamageSkill.cs:137-164; TargetProjectileSkill.cs:308-311 — only Warrior/Rogue melee burns Rage, only Wizard projectiles burn Mana.
+  // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply — only Warrior/Rogue melee burns Rage, only Wizard projectiles burn Mana.
   if (
     skill.is_manaburn_skill &&
     ((skill.skill_type === "target_damage" &&
@@ -124,14 +124,14 @@ function playerDamageFormula(
   const type = skill.skill_type;
   const elemental =
     dt === "Magic" || dt === "Fire" || dt === "Cold" || dt === "Disease";
-  // Source: server-scripts/FrontalProjectilesSkill.cs:99-114 — Ranger precedes damage type. Area damage has no class-specific or magic-weapon branch.
+  // Source: server-scripts/FrontalProjectilesSkill.cs:Apply — Ranger precedes damage type. Area damage has no class-specific or magic-weapon branch.
   if (type === "frontal_projectiles") {
     if (cls === "ranger") return "ranged_player_frontal";
     if (dt === "Poison" && cls === "rogue") return "poison_rogue";
     return elemental || dt === "Poison" ? "magic_spell" : "normal";
   }
   if (type === "area_damage") return elemental ? "magic_spell" : "normal";
-  // Source: server-scripts/TargetProjectileSkill.cs:276-296 — the elemental branch precedes Bow handling.
+  // Source: server-scripts/TargetProjectileSkill.cs:Apply — the elemental branch precedes Bow handling.
   if (
     type === "target_projectile" &&
     !elemental &&
@@ -154,7 +154,7 @@ function playerDamageFormula(
     (type === "target_damage" || type === "frontal_damage")
   )
     return "ranger_melee";
-  // Source: server-scripts/TargetDamageSkill.cs:233-236; FrontalDamageSkill.cs:64-97 — only the single-target handler deducts the Rogue's off-hand.
+  // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; FrontalDamageSkill.cs:Apply — only the single-target handler deducts the Rogue's off-hand.
   if (cls === "rogue" && type === "target_damage") return "rogue_melee";
   return "normal";
 }
@@ -171,7 +171,7 @@ function mercDamageFormula(
   const type = skill.skill_type;
   const elemental =
     dt === "Magic" || dt === "Fire" || dt === "Cold" || dt === "Disease";
-  // Source: server-scripts/AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:102-114 — neither handler gives a mercenary a class-specific Dexterity bonus.
+  // Source: server-scripts/AreaDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply — neither handler gives a mercenary a class-specific Dexterity bonus.
   if (type === "area_damage") return elemental ? "magic_spell" : "normal";
   if (type === "frontal_projectiles")
     return elemental || dt === "Poison" ? "magic_spell" : "normal";
@@ -182,10 +182,10 @@ function mercDamageFormula(
   )
     return "magic_weapon";
   if (elemental) return "magic_spell";
-  // Source: server-scripts/TargetProjectileSkill.cs:281-283 — Ranger mercenary is tested after the elemental branch and before Poison.
+  // Source: server-scripts/TargetProjectileSkill.cs:Apply — Ranger mercenary is tested after the elemental branch and before Poison.
   if (type === "target_projectile" && typeMonster === "Ranger")
     return "ranged_merc";
-  // Source: server-scripts/TargetDamageSkill.cs:193-208; FrontalDamageSkill.cs:76-84; TargetProjectileSkill.cs:283 — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
+  // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; FrontalDamageSkill.cs:Apply; TargetProjectileSkill.cs:Apply — only single-target melee Poison gives Rogue mercenaries the Dexterity bonus.
   if (dt === "Poison") {
     if (type === "target_damage")
       return typeMonster === "Rogue" ? "poison_rogue" : "magic_spell";
@@ -195,7 +195,7 @@ function mercDamageFormula(
   return typeMonster === "Rogue" ? "rogue_melee_merc" : "normal";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:185-220; TargetProjectileSkill.cs:276-283; AreaDamageSkill.cs:93-95; FrontalDamageSkill.cs:68-84; FrontalProjectilesSkill.cs:112-114 — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
+// Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply; AreaDamageSkill.cs:Apply; FrontalDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply — each handler picks combat.magicDamage or combat.damage from damageType, and Poison lands on a different side per handler, independent of isSpell.
 function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   const dt = skill.damage_type;
   const elemental =
@@ -208,7 +208,7 @@ function otherDamageFormula(skill: DamageDispatchSkill): DamageFormulaKind {
   return elemental || poisonMagic ? "monster_magic" : "monster_melee";
 }
 
-// Source: server-scripts/TargetDamageSkill.cs:185-241; TargetProjectileSkill.cs:273-311; FrontalDamageSkill.cs:64-106; AreaDamageSkill.cs:90-112; FrontalProjectilesSkill.cs:99-120; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
+// Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; TargetProjectileSkill.cs:Apply; FrontalDamageSkill.cs:Apply; AreaDamageSkill.cs:Apply; FrontalProjectilesSkill.cs:Apply; Dexterity.cs:GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint — the stats each handler adds to listed damage; scrolls, Mana Burn and Final Cadence add none.
 /** The stats a formula adds to the skill's listed damage, before handler-specific weapon deductions. */
 export function damageFormulaStats(
   skill: DamageDispatchSkill,
@@ -366,7 +366,7 @@ export function computeMechanicsSpec(
   }> = [];
 
   if (isHealSkill && !skill.is_necromancer_death_bloom) {
-    // Source: server-scripts/TargetHealSkill.cs:308-315; AreaHealSkill.cs:126-128 — target healing requires canHealOthers, area healing always rolls for critical healing.
+    // Source: server-scripts/TargetHealSkill.cs:Apply; AreaHealSkill.cs:Apply — target healing requires canHealOthers, area healing always rolls for critical healing.
     const canCrit = skill.skill_type === "area_heal" || skill.can_heal_others;
 
     // Source: server-scripts/ScrollItem.cs:UseAfterCast; TargetHealSkill.cs:Apply — scrolls call Apply as a player; pet/mercenary restoration keeps the player's Wisdom bonus.
@@ -413,7 +413,7 @@ export function computeMechanicsSpec(
     const isAreaBuff = skill.skill_type === "area_buff";
 
     if (skill.is_relic && isAreaBuff) {
-      // Source: server-scripts/AreaBuffSkill.cs:47-50 — isRelic uses caster.level.current * 10.
+      // Source: server-scripts/AreaBuffSkill.cs:Apply — isRelic uses caster.level.current * 10.
       // Relic items can be used by any player class regardless of skill.player_classes;
       // a single "Player" context covers all of them. No merc/pet path: relics are
       // player-only equipment usables.
@@ -430,7 +430,7 @@ export function computeMechanicsSpec(
           // Source: BardSongSkill.cs — Bard songs use the caster's Charisma.
           src = "player_cha";
         } else if (isAreaBuff && skill.is_mercenary_skill) {
-          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,71 — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
+          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
           src =
             skill.id === "leadership"
               ? "player_wis_con_cha_half"
@@ -439,7 +439,7 @@ export function computeMechanicsSpec(
           // Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute — scalesWithIntelligence selects intelligence, otherwise wisdom.
           src = skill.scales_with_intelligence ? "player_int" : "player_wis";
         } else if (cls === "ranger") {
-          // Source: server-scripts/TargetBuffSkill.cs:456-459; BuffSkill.cs:GetBuffPowerAttribute — Rangers triple the selected buff attribute.
+          // Source: server-scripts/TargetBuffSkill.cs:Apply; BuffSkill.cs:GetBuffPowerAttribute — Rangers triple the selected buff attribute.
           src = skill.scales_with_intelligence
             ? "player_ranger_int"
             : "player_ranger_wis";
@@ -482,8 +482,8 @@ export function computeMechanicsSpec(
 
   // ---------- timing ----------
   // Populated for follow-up attacks and non-spell combat-pet skill 0.
-  // Source: server-scripts/Skills.cs:1177-1195; Combat.cs:344-350 — followupDefaultAttack for a non-spell mercenary subtracts haste * cooldown (haste cap)
-  // Source: server-scripts/Player.cs:3989-4026 — GetSkillRefractoryPeriod returns 0.75 seconds for spells and computes weapon delay for other attacks
+  // Source: server-scripts/Skills.cs:ApplyFinishedCast; Combat.cs:haste — followupDefaultAttack for a non-spell mercenary subtracts haste * cooldown (haste cap)
+  // Source: server-scripts/Player.cs:GetSkillRefractoryPeriod — GetSkillRefractoryPeriod returns 0.75 seconds for spells and computes weapon delay for other attacks
   // Source: server-scripts/Monster.cs:UpdateServer_CASTING — FinishCastMeleeAttackMonster vs FinishCast for monsters
   const timingPairs: Array<{ caster: Caster; model: TimingModel }> = [];
 
@@ -512,7 +512,7 @@ export function computeMechanicsSpec(
       timingPairs.push({ caster: { kind: "player", classId: cls }, model });
     }
     for (const pet of mercPets) {
-      // Source: server-scripts/Skills.cs:1177-1195 — mercenary non-spells with followupDefaultAttack use cooldown * (1 - haste).
+      // Source: server-scripts/Skills.cs:ApplyFinishedCast — mercenary non-spells with followupDefaultAttack use cooldown * (1 - haste).
       const model: TimingModel = isSpell ? "merc_spell" : "merc_auto";
       timingPairs.push({
         caster: { kind: "mercenary", className: pet.type_monster ?? "Unknown" },
@@ -520,11 +520,11 @@ export function computeMechanicsSpec(
       });
     }
     if (hasMonsters) {
-      // Source: server-scripts/Monster.cs:2255-2261; Npc.cs:1315-1321 — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
+      // Source: server-scripts/Monster.cs:UpdateServer_CASTING; Npc.cs:UpdateServer_CASTING — spells call FinishCast, non-spells FinishCastMeleeAttackMonster.
       const model: TimingModel = isSpell ? "monster_spell" : "monster";
       timingPairs.push({ caster: { kind: "monster" }, model });
     }
-    // Source: server-scripts/Skills.cs:1177-1209 — only non-familiar combat-pet non-spell skillIndex 0 receives haste-reduced cooldown.
+    // Source: server-scripts/Skills.cs:ApplyFinishedCast — only non-familiar combat-pet non-spell skillIndex 0 receives haste-reduced cooldown.
     for (const pet of usedByPets.filter((p) => !p.is_mercenary)) {
       timingPairs.push({
         caster: { kind: pet.is_familiar ? "familiar" : "companion" },
@@ -579,7 +579,7 @@ export function computeMechanicsSpec(
         bonusAttrKind: playerMercKind,
       });
     }
-    // Source: server-scripts/TargetDamageSkill.cs:252-294; ProjectileSkillEffect.cs:199; TargetDebuffSkill.cs:351; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls and fixedProcPower debuffs use zero.
+    // Source: server-scripts/TargetDamageSkill.cs:ApplyDamage; ProjectileSkillEffect.cs:FixedUpdate; TargetDebuffSkill.cs:Apply; BuffSkill.cs:GetDebuffPowerAttribute — weapon procs apply at rank one using their caster's debuff attribute, except scrolls and fixedProcPower debuffs use zero.
     // Proc skills need no player_classes entries for that attribute scaling.
     if (isWeaponProc) {
       debuffPairs.push({

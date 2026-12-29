@@ -411,7 +411,7 @@
       class="self-start overflow-hidden rounded-md border bg-muted/30 text-sm"
     >
       <ol class="divide-y [&>li:nth-child(even)]:bg-muted/30">
-        <!-- Source: server-scripts/PlayerQuests.cs:249-266,UserCode_CmdShareQuest__Int32; server-scripts/UIQuestSlot.cs:Awake — any one completed predecessor meets the prerequisite, and the quest log's share button offers an active quest to party members. -->
+        <!-- Source: server-scripts/PlayerQuests.cs:CanAcceptInternal,UserCode_CmdShareQuest__Int32; server-scripts/UIQuestSlot.cs:Awake — any one completed predecessor meets the prerequisite, and the quest log's share button offers an active quest to party members. -->
         <li class="grid grid-cols-[1.5rem_1fr] gap-3 px-4 py-2.5">
           <span class="text-sm tabular-nums text-muted-foreground">1</span>
           <div>
@@ -434,7 +434,7 @@
             </p>
           </div>
         </li>
-        <!-- Source: server-scripts/PlayerQuests.cs:802-808 — abandoning removes the quest record, including its progress. -->
+        <!-- Source: server-scripts/PlayerQuests.cs:UserCode_CmdAbandon__String — abandoning removes the quest record, including its progress. -->
         <li class="grid grid-cols-[1.5rem_1fr] gap-3 px-4 py-2.5">
           <span class="text-sm tabular-nums text-muted-foreground">3</span>
           <div>
@@ -482,7 +482,7 @@
           </tr>
         </thead>
         <tbody class="[&>tr:nth-child(even)>*]:bg-muted/30">
-          <!-- Source: server-scripts/PlayerQuests.cs:802-816,316-345,594-609; server-scripts/KillQuest.cs:16-47 — kill and location progress advances only for accepted quests. -->
+          <!-- Source: server-scripts/PlayerQuests.cs:UserCode_CmdAbandon__String,TryStartQuest,TargetQuestStarted,UserCode_CmdAccept__NetworkIdentity__Int32; server-scripts/KillQuest.cs:OnKilled — kill and location progress advances only for accepted quests. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Kill" /></td>
             <td class="px-4 py-2">Kills after you accept</td>
@@ -493,7 +493,7 @@
             <td class="px-4 py-2">Reaching the place after you accept</td>
             <td class="px-4 py-2 text-muted-foreground">Nothing is taken</td>
           </tr>
-          <!-- Source: server-scripts/PlayerQuests.cs:326-328; server-scripts/LocationQuest.cs:13-26 — Find quests start fulfilled on acceptance. -->
+          <!-- Source: server-scripts/PlayerQuests.cs:TryStartQuest; server-scripts/LocationQuest.cs:OnLocation,IsFulfilled — Find quests start fulfilled on acceptance. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Find" /></td>
             <td class="px-4 py-2">Done as soon as you accept</td>
@@ -501,7 +501,7 @@
               Talk to the completion NPC
             </td>
           </tr>
-          <!-- Source: server-scripts/GatherQuest.cs:21-26,63-74; server-scripts/PlayerQuests.cs:113-121 — Gather quests record items collected after acceptance. -->
+          <!-- Source: server-scripts/GatherQuest.cs:OnGatherQuestItem,IsFulfilled; server-scripts/PlayerQuests.cs:isGatherQuestNeededItem — Gather quests record items collected after acceptance. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Gather" /></td>
             <td class="px-4 py-2">Items you gather after you accept</td>
@@ -509,7 +509,7 @@
               You need not keep the items
             </td>
           </tr>
-          <!-- Source: server-scripts/GatherInventoryQuest.cs:15-96 — Have checks current items without removal; Deliver removes them, taking an equipped required item when inventory has too few, and keeps stored keys. -->
+          <!-- Source: server-scripts/GatherInventoryQuest.cs:IsFulfilled,OnCompleted — Have checks current items without removal; Deliver removes them, taking an equipped required item when inventory has too few, and keeps stored keys. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Have" /></td>
             <td class="px-4 py-2">
@@ -525,13 +525,13 @@
               inventory has too few. Keys stay.
             </td>
           </tr>
-          <!-- Source: server-scripts/EquipItemQuest.cs:9-19 — fulfilled while every listed item is equipped. -->
+          <!-- Source: server-scripts/EquipItemQuest.cs:IsFulfilled — fulfilled while every listed item is equipped. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Equip" /></td>
             <td class="px-4 py-2">Every listed item equipped at once</td>
             <td class="px-4 py-2 text-muted-foreground">You keep the items</td>
           </tr>
-          <!-- Source: server-scripts/AlchemyQuest.cs:13-16; server-scripts/Player.cs:16309-16324 — brewing a matching potion advances only active, incomplete quests, and the quest is fulfilled at the target count. -->
+          <!-- Source: server-scripts/AlchemyQuest.cs:IsFulfilled; server-scripts/Player.cs:UserCode_CmdMakePotion__Int32 — brewing a matching potion advances only active, incomplete quests, and the quest is fulfilled at the target count. -->
           <tr class="border-b last:border-0">
             <td class="px-4 py-2"><QuestTypeBadge type="Brew" /></td>
             <td class="px-4 py-2">Potions you brew after you accept</td>

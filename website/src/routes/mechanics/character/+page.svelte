@@ -67,7 +67,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/Constitution.cs:7-15,23-25,38-50,73-76 — CON adds health, Poison Resist and block, but not health recovery or Defense. -->
+            <!-- Source: server-scripts/Constitution.cs:healthBonusPerPoint,poisonResistBonusPerPoint,blockChanceBonusPercentPerPoint,GetHealthBonus,GetHealthRecoveryBonus,GetDefenseBonus,GetMagicResistBonus,GetPoisonResistBonus,GetBlockChanceBonus — CON adds health, Poison Resist and block, but not health recovery or Defense. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Constitution</th>
               <td class="p-2">
@@ -82,7 +82,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/Dexterity.cs:7-17,59-71,84-106 — DEX affects accuracy, critical chance and resistance, bow damage, and poison effects. -->
+            <!-- Source: server-scripts/Dexterity.cs:accuracyBonusPercentPerPoint,criticalChanceBonusPercentPerPoint,criticalResistBonusPercentPerPoint,rangedAttackBonusPerPoint,poisonDamageBonusPerPoint,poisonDiseaseDoTBonusPerPoint,GetCriticalChanceBonus,GetBlockChanceBonus,GetAccuracyBonus,GetDexBonusPoisonDiseaseDamageDebuff,GetRangedAttackBonusPerPoint,GetPoisonDamageBonusPerPoint,GetFearResistChanceBonus,GetCriticalResistBonus — DEX affects accuracy, critical chance and resistance, bow damage, and poison effects. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Dexterity</th>
               <td class="p-2">
@@ -98,7 +98,7 @@
                   Poison damage from Rogue attacks gains 250% of Dexterity,
                   rounded. With 100 Dexterity, it gains 250 damage.
                 </span>
-                <!-- Source: server-scripts/BuffSkill.cs:579-621 — non-melee poison and disease without Intelligence scaling use Dexterity times 1.5. -->
+                <!-- Source: server-scripts/BuffSkill.cs:GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus — non-melee poison and disease without Intelligence scaling use Dexterity times 1.5. -->
                 <!-- Source: website/data/compendium.db skills — Critical Pain and Virulent Slash are non-melee poison/disease effects without Intelligence scaling. -->
                 <span class="block">
                   Non-melee poison and disease damage-over-time effects that do
@@ -108,7 +108,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/Intelligence.cs:7-23,36-39,101-124 — INT adds mana, magic damage, and selected magical debuffs and damage-over-time effects. -->
+            <!-- Source: server-scripts/Intelligence.cs:magicDamageBonusPerPoint,manaBonusPerPoint,defenseDebuffBonusPerPoint,magicResistDebuffBonusPerPoint,damageDebuffBonusPerPoint,magicDamageDebuffBonusPerPoint,magicDotBonusPerPoint,GetManaBonus,GetMagicDamageBonus,GetIntBonusDefenseDebuff,GetIntBonusMagicResistDebuff,GetIntBonusDamageDebuff,GetIntBonusMagicDamageDebuff,GetIntBonusMagicDot — INT adds mana, magic damage, and selected magical debuffs and damage-over-time effects. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Intelligence</th>
               <td class="p-2">
@@ -126,7 +126,7 @@
                   of Intelligence, rounded. With 100 Intelligence, the reduction
                   grows by 50.
                 </span>
-                <!-- Source: server-scripts/BuffSkill.cs:579-621 — fire, cold, magic and Intelligence-scaled poison/disease use the skill's Intelligence coefficient, except Charisma-scaled effects. -->
+                <!-- Source: server-scripts/BuffSkill.cs:GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus — fire, cold, magic and Intelligence-scaled poison/disease use the skill's Intelligence coefficient, except Charisma-scaled effects. -->
                 <!-- Source: website/data/compendium.db skills. Venom of the Grave and Wasting Plague use Intelligence. Class skills use a 1.25 coefficient except Clinging Darkness, Funeral Pyre, Venom of the Grave and Wasting Plague at 1.2 and Ensnare at 1.15. -->
                 <span class="block">
                   Fire, cold, magic, and Intelligence-scaled poison and disease
@@ -160,7 +160,7 @@
               </td>
             </tr>
             <!-- Source: server-scripts/Wisdom.cs:GetHealBonus — direct heals gain 0.3% per Wisdom point, tripled for Rangers and capped at 500%. -->
-            <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:456-467; server-scripts/AreaBuffSkill.cs:42-58 — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
+            <!-- Source: server-scripts/Buff.cs:healthMaxBonus,defenseBonus,magicResistBonus; server-scripts/BuffSkill.cs:GetBuffPowerAttribute; server-scripts/TargetBuffSkill.cs:Apply; server-scripts/AreaBuffSkill.cs:Apply — protective buffs select Intelligence or Wisdom, with targeted Ranger buffs tripling that attribute. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Wisdom</th>
               <td class="p-2">
@@ -250,7 +250,7 @@
         </table>
       </div>
       <RoundingDefinition />
-      <!-- Source: server-scripts/Experience.cs:114-381 — levels award one allocatable attribute point and class-dependent automatic attribute growth. -->
+      <!-- Source: server-scripts/Experience.cs:current — levels award one allocatable attribute point and class-dependent automatic attribute growth. -->
       <p>
         <span class="block">
           Each level grants one attribute point to allocate. Your class also
@@ -262,13 +262,13 @@
           </MechanicsLink> for the schedule.
         </span>
       </p>
-      <!-- Source: server-scripts/PlayerEquipment.cs:286-317,355-381 — equipment and augments apply attribute bonuses. -->
-      <!-- Source: server-scripts/PlayerSkills.cs:2959-2981 — passive skills apply attribute bonuses. -->
-      <!-- Source: server-scripts/Skills.cs:1620-1652 — active buffs can change attribute values. -->
+      <!-- Source: server-scripts/PlayerEquipment.cs:OnEquipmentChanged — equipment and augments apply attribute bonuses. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:ResetSkillPoints — passive skills apply attribute bonuses. -->
+      <!-- Source: server-scripts/Skills.cs:OnDeath — active buffs can change attribute values. -->
       <p>
         Equipment, augments, passive skills, and buffs can also change your
         attributes.
-        <!-- Source: server-scripts/Player.cs:7139-7174 — reading attribute books permanently raises their listed attributes. -->
+        <!-- Source: server-scripts/Player.cs:LearnBook — reading attribute books permanently raises their listed attributes. -->
         Reading certain
         <a href="/professions/lore_keeping" class="reference-link"> books </a>
         permanently raises attributes.
@@ -298,8 +298,8 @@
       </Card.Title>
     </Card.Header>
     <Card.Content class="space-y-4 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Health.cs:MaxBeforeRealmScaling; Health.cs:120-132 — Constitution, equipment, augments, passive skills, and buffs raise maximum health; equipment, augments, passive skills, and healing-over-time buffs raise recovery. -->
-      <!-- Source: server-scripts/EnergyResource.cs:93-104 — resources recover only while the entity is alive. -->
+      <!-- Source: server-scripts/Health.cs:MaxBeforeRealmScaling; Health.cs:GetRecoveryRateForTick,GetRecoveryBonus — Constitution, equipment, augments, passive skills, and buffs raise maximum health; equipment, augments, passive skills, and healing-over-time buffs raise recovery. -->
+      <!-- Source: server-scripts/EnergyResource.cs:Recover — resources recover only while the entity is alive. -->
       <p>
         <span class="block">Every class has Hit Points.</span>
         <span class="block">
@@ -330,9 +330,9 @@
             </tr>
           </thead>
           <tbody>
-            <!-- Source: server-scripts/Mana.cs:28-54 — max mana and mana recovery have distinct calculations. -->
-            <!-- Source: server-scripts/Intelligence.cs:21-28,96-99 and server-scripts/Wisdom.cs:25-33,100-103 — Intelligence adds pool but neither attribute adds recovery. -->
-            <!-- Source: server-scripts/Player.cs:1914-1926 — Cleric, Druid, Ranger, Wizard, Necromancer and Paladin use Mana. -->
+            <!-- Source: server-scripts/Mana.cs:max,recoveryRate — max mana and mana recovery have distinct calculations. -->
+            <!-- Source: server-scripts/Intelligence.cs:GetManaBonus,GetManaPercentBonus,GetManaRecoveryBonus and server-scripts/Wisdom.cs:GetManaBonus,GetManaPercentBonus,GetManaRecoveryBonus — Intelligence adds pool but neither attribute adds recovery. -->
+            <!-- Source: server-scripts/Player.cs:OnStartLocalPlayer — Cleric, Druid, Ranger, Wizard, Necromancer and Paladin use Mana. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Mana</th>
               <td class="p-2">
@@ -348,7 +348,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/Energy.cs:12-17,27-51 and server-scripts/Strength.cs:80-87 — rage capacity scales with Strength and baseline recovery is zero. -->
+            <!-- Source: server-scripts/Energy.cs:baseEnergy,baseRecoveryRate,max,recoveryRate and server-scripts/Strength.cs:GetEnergyBonus,GetEnergyRecoveryBonus — rage capacity scales with Strength and baseline recovery is zero. -->
             <!-- Source: server-scripts/Combat.cs:DealDamageAt — damaging auto attacks and received single-target physical skill hits generate rage, with no melee-range check. -->
             <tr class="border-b">
               <th class="p-2 font-medium text-foreground">Rage</th>
@@ -367,7 +367,7 @@
                 </span>
               </td>
             </tr>
-            <!-- Source: server-scripts/PlayerSkills.cs:38-46,109,233-234 and server-scripts/ScriptableSkill.cs:127-149 — Bard uses limited active songs that require an instrument. -->
+            <!-- Source: server-scripts/PlayerSkills.cs:BardSongState,DefaultActiveBardSongs,ActiveBardSongCount and server-scripts/ScriptableSkill.cs:CheckWeapon — Bard uses limited active songs that require an instrument. -->
             <tr>
               <th class="p-2 font-medium text-foreground">Songs</th>
               <td class="p-2">Bard</td>
@@ -421,7 +421,7 @@
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-6 text-sm text-muted-foreground">
-      <!-- Source: server-scripts/Experience.cs:378-381 — each regular level awards one class skill point. -->
+      <!-- Source: server-scripts/Experience.cs:current — each regular level awards one class skill point. -->
       <p>
         <span class="block">
           Each regular level grants one class skill point.
@@ -434,15 +434,15 @@
       </p>
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Learning Skills</h3>
-        <!-- Source: server-scripts/ScriptableSkill.cs:53-70 — requirements include spent points, up to two ranked predecessors, level, and tier. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:3110-3170 — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
+        <!-- Source: server-scripts/ScriptableSkill.cs:requiredSpentPoints,predecessor,predecessorLevel,predecessor2,predecessorLevel2,requiredWeaponCategory,requiredLevel,requiredSkillPoints,tier — requirements include spent points, up to two ranked predecessors, level, and tier. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:CanUpgrade,CanUpgradeVeteran,CanLearnTierSkill — each upgrade checks rank limit, level, unspent and spent points, predecessors, and tier choices. -->
         <p>
           Skill ranks may require a level, enough points, earlier spending in
           the same skill tree, and up to two prerequisite skills. Armor-set
           bonuses do not count toward prerequisite ranks.
         </p>
-        <!-- Source: server-scripts/PlayerSkills.cs:2923-2932 — prerequisite checks exclude armor-set bonus levels. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:3138-3170 — new choices are limited by tier, but existing choices can be upgraded. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:HasLearnedWithLevel — prerequisite checks exclude armor-set bonus levels. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill — new choices are limited by tier, but existing choices can be upgraded. -->
         <p>
           <span class="block">
             You can choose up to two different skills in tiers 1 and 3.
@@ -455,8 +455,8 @@
       </div>
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Veteran Skills</h3>
-        <!-- Source: server-scripts/Experience.cs:38-38,45-53,395-437 — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:121-130,3124-3135,3781-3803,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
+        <!-- Source: server-scripts/Experience.cs:maxVeteranLevel,max,current — at the level cap filled XP bars grant Veteran Points with a separate maximum. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:skillPoints,specChangeRevision,veteranPoints,CanUpgradeVeteran,UserCode_CmdUpgradeVeteran__Int32,ApplyPurchasedRank — veteran upgrades spend Veteran Points, not class skill points. -->
         <!-- Source: server-scripts/PlayerSkills.cs:CanLearnTierSkill; website/data/compendium.db skills.tier — all veteran skills have tier 0, which allows every choice. -->
         <p>
           <span class="block">
@@ -477,7 +477,7 @@
       <div class="space-y-2">
         <h3 class="font-semibold text-foreground">Second Specialization</h3>
         <!-- Source: server-scripts/UISkills.cs:DualSpecButton2 — second specialization unlocks at level 50 for 10,000 gold. -->
-        <!-- Source: server-scripts/UISkills.cs:335-366 — switching requires no unspent class skill points, no combat, an idle living player, and a 10-minute interval. -->
+        <!-- Source: server-scripts/UISkills.cs:canChangeSpec — switching requires no unspent class skill points, no combat, an idle living player, and a 10-minute interval. -->
         <p>
           <span class="block">
             At level 50, a second specialization costs 10&#8239;000 gold.
@@ -489,7 +489,7 @@
           <span class="block">You must wait 10 minutes between switches.</span>
         </p>
         <!-- Source: server-scripts/Player.cs:UserCode_CmdSetCurrentSpec__Int32__List_00601__List_00601 — switching loads the chosen class-skill ranks and its skillbar, removes the pet, and leaves veteran ranks untouched. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2948-3000 — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:ResetSkillPoints — specialization changes reset class skills, stop Bard songs, and preserve veteran skills. -->
         <p>
           Each specialization has its own class skills and skillbar, but both
           share veteran skills. Switching removes your pet and stops Bard songs.
@@ -509,12 +509,12 @@
             Veteran Level
           </a> beside your level in the character window, marked VT.
         </p>
-        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:18007-18010 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
+        <!-- Source: server-scripts/Player.cs:InitializeAttributeSpecs; Player.cs:UserCode_CmdSetCurrentSpec__Int32__List_00601__List_00601 — an allocation that cannot be inferred is preserved until switching, when ResetAssignedAttributes runs for free. -->
         <p>
           On some saved characters, the first specialization switch resets
           assigned attributes for free.
         </p>
-        <!-- Source: server-scripts/Utils.cs:513-532 — class skill reset price increases at levels 10, 20, 30, and 40. -->
+        <!-- Source: server-scripts/Utils.cs:getPriceResetSkillsAttributes — class skill reset price increases at levels 10, 20, 30, and 40. -->
         <p>
           <span class="block">
             A class-skill reset costs 100 gold below level 10.
@@ -540,8 +540,8 @@
           resets your assigned attribute points for the same price, but not while
           a debuff is on you.
         </p>
-        <!-- Source: server-scripts/Player.cs:13709-13715,13741-13775 — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
-        <!-- Source: server-scripts/PlayerSkills.cs:2948-3050 — each reset returns points only for its own skill pool. -->
+        <!-- Source: server-scripts/Player.cs:UserCode_CmdResetSkillPoints,UserCode_CmdResetVeteranSkillPoints — class and veteran resets use separate commands and prices, with a Token of Redemption required for veteran reset. -->
+        <!-- Source: server-scripts/PlayerSkills.cs:ResetSkillPoints,ResetVeteranSkillPoints — each reset returns points only for its own skill pool. -->
         <p>
           <span class="block">
             Resetting class skills refunds class skill points but leaves veteran

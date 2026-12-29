@@ -48,12 +48,12 @@ export function lifetapWithBonus(bonus: LinearValue, rank: number): number {
   return lifetapHeal(EXAMPLE_HIT, 1, atRank(bonus, rank));
 }
 
-// Source: server-scripts/Combat.cs:1038-1053 — each victim effect heals the attacker RoundToInt(share × damage after mitigation and critical hits).
+// Source: server-scripts/Combat.cs:DealDamageAt — each victim effect heals the attacker RoundToInt(share × damage after mitigation and critical hits).
 export function healOnHit(share: LinearValue, rank: number): number {
   return iround(multiplyF32(atRank(share, rank), EXAMPLE_HIT));
 }
 
-// Source: server-scripts/PlayerSkills.cs:2441,2790-2800 — learned song-duration bonuses add, then multiply the base duration.
+// Source: server-scripts/PlayerSkills.cs:BeginBardSong,GetBardSongDurationMultiplier — learned song-duration bonuses add, then multiply the base duration.
 export function songDuration(baseSeconds: number, bonus: number): number {
   return multiplyF32(baseSeconds, addF32(1, bonus));
 }
@@ -63,7 +63,7 @@ export function passiveSongDuration(perRank: number, rank: number): number {
   return songDuration(EXAMPLE_SONG_SECONDS, multiplyF32(perRank, rank));
 }
 
-// Source: server-scripts/ScrollItem.cs:165 — a scroll casts at RoundToInt(mastery × 20), between rank 1 and the skill's maximum.
+// Source: server-scripts/ScrollItem.cs:UseAfterCast — a scroll casts at RoundToInt(mastery × 20), between rank 1 and the skill's maximum.
 export function scrollRank(maxRank: number): number {
   return clamp(iround(multiplyF32(EXAMPLE_SCROLL_MASTERY, 20)), 1, maxRank);
 }

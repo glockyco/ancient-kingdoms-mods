@@ -11,7 +11,7 @@
 <div class="space-y-1">
   <h3 class="font-semibold">Charm</h3>
   <Calculation calculation={charmDamageCalculation(skill)} />
-  <!-- Source: server-scripts/BardCharmSongSkill.cs:66-70 — ordinary Magic Resist roll without Accuracy, then +2.5 percentage points per higher target level and −0.02 per nonnegative Charisma, capped at 95%. -->
+  <!-- Source: server-scripts/BardCharmSongSkill.cs:GetCharmResistChance — ordinary Magic Resist roll without Accuracy, then +2.5 percentage points per higher target level and −0.02 per nonnegative Charisma, capped at 95%. -->
   <p class="text-muted-foreground">
     Charm uses the target's <a
       class="reference-link"

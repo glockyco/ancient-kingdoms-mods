@@ -148,8 +148,8 @@
 
   <PageSection topic="details" title="Base Stats">
     <div class="space-y-3">
-      <!-- Source: server-scripts/LinearInt.cs:10-13; LinearFloat.cs:10-13; SummonSkill.cs:100 — stats scale from their base values with level, companions stop at Level.max, and familiars use the summoning skill rank. -->
-      <!-- Source: server-scripts/Health.cs:47; NecromancerPetStats.cs:50 — Health applies its exported multiplier before rounding, and the veteran Health bonus rounds separately from the unrounded multiplied base. -->
+      <!-- Source: server-scripts/LinearInt.cs:Get; LinearFloat.cs:Get; SummonSkill.cs:Apply — stats scale from their base values with level, companions stop at Level.max, and familiars use the summoning skill rank. -->
+      <!-- Source: server-scripts/Health.cs:MaxBeforeRealmScaling; NecromancerPetStats.cs:GetHealthBonus — Health applies its exported multiplier before rounding, and the veteran Health bonus rounds separately from the unrounded multiplied base. -->
       <!-- Source: server-scripts/NecromancerPetStats.cs:GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; NecromancerMercenaryPet.cs:GetDamageBonus,GetMagicDamageBonus,GetVeteranResistanceBonus — up to 200 veteran points add rounded bonuses to Health, damage, defense, and resistances for undead companions, and to damage and resistances for mercenary companions, not block or critical chance. -->
       <ScrollRegion label="Base Stats" class="rounded-md border bg-muted/30">
         <Table.Root class="text-base">
@@ -201,7 +201,7 @@
           </Table.Body>
         </Table.Root>
       </ScrollRegion>
-      <!-- Source: server-scripts/Skills.cs:172-183; SummonSkill.cs:84-99 — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
+      <!-- Source: server-scripts/Skills.cs:GetHealthPercentBonus; SummonSkill.cs:Apply — owner pet-health passives add maximum Health, while Symbiosis copies attributes, defense, and resistances at summon time. -->
       <p class="text-muted-foreground">
         These values exclude your passive skills and other buffs.
       </p>
@@ -297,7 +297,7 @@
       </dl>
     {:else if pet.kind === "Companion"}
       <dl class="space-y-2">
-        <!-- Source: server-scripts/SummonSkill.cs:100; NecromancerPetStats.cs:38 — companion level is capped by Level.max, and undead companions refresh from their owner's level. -->
+        <!-- Source: server-scripts/SummonSkill.cs:Apply; NecromancerPetStats.cs:RefreshFromOwner — companion level is capped by Level.max, and undead companions refresh from their owner's level. -->
         <div class="flex gap-2">
           <dt class="text-muted-foreground w-40 shrink-0">Level</dt>
           <dd>
@@ -313,7 +313,7 @@
           </dd>
         </div>
         {#if pet.has_necromancer_pet_stats}
-          <!-- Source: server-scripts/NecromancerPetStats.cs:RefreshFromOwner,GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; Experience.cs:85,409,RefreshNecromancerPet — owner level and veteran gains refresh the pet; up to 200 veteran points add 0.01 per point to base damage and magic damage and 0.0025 per point to base Health, defense, and resistances. -->
+          <!-- Source: server-scripts/NecromancerPetStats.cs:RefreshFromOwner,GetVeteranBonus,GetDamageBonus,GetMagicDamageBonus,GetHealthBonus; Experience.cs:current,RefreshNecromancerPet — owner level and veteran gains refresh the pet; up to 200 veteran points add 0.01 per point to base damage and magic damage and 0.0025 per point to base Health, defense, and resistances. -->
           <div class="flex gap-2">
             <dt class="text-muted-foreground w-40 shrink-0">Veteran Bonus</dt>
             <dd class="space-y-1">
@@ -328,7 +328,7 @@
             </dd>
           </div>
         {:else if pet.classLink.class_id === "druid"}
-          <!-- Source: server-scripts/SummonSkill.cs:73-99 — each rank of Symbiosis copies 0.1 of the Druid's attributes, defense, and resistances to the summoned pet. -->
+          <!-- Source: server-scripts/SummonSkill.cs:Apply — each rank of Symbiosis copies 0.1 of the Druid's attributes, defense, and resistances to the summoned pet. -->
           <div class="flex gap-2">
             <dt class="text-muted-foreground w-40 shrink-0">Symbiosis</dt>
             <dd>
@@ -350,7 +350,7 @@
           </dd>
         </div>
         {#if pet.healthPassives?.length}
-          <!-- Source: server-scripts/Skills.cs:172-183 — learned pet maximum-health passives apply to the companion and exclude the player. -->
+          <!-- Source: server-scripts/Skills.cs:GetHealthPercentBonus — learned pet maximum-health passives apply to the companion and exclude the player. -->
           <div class="flex gap-2">
             <dt class="text-muted-foreground w-40 shrink-0">
               {statName("health")}
@@ -389,7 +389,7 @@
           <dd>It grants a buff but does not attack.</dd>
         </div>
         <div class="flex gap-2">
-          <!-- Source: server-scripts/SummonSkill.cs:100 — familiar level equals the summoning skill rank without the companion Level.max clamp. -->
+          <!-- Source: server-scripts/SummonSkill.cs:Apply — familiar level equals the summoning skill rank without the companion Level.max clamp. -->
           <dt class="text-muted-foreground w-40 shrink-0">Level</dt>
           <dd>
             Its level matches your rank in

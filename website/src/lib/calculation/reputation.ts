@@ -71,7 +71,7 @@ function withHonesty(
     },
   };
 }
-// Source: server-scripts/Monster.cs:712-736 — only the Health contribution rounds, and normal monster reputation loss keeps its fraction.
+// Source: server-scripts/Monster.cs:GetFactionGain,GetFactionLoss — only the Health contribution rounds, and normal monster reputation loss keeps its fraction.
 export function reputationExample(
   level = 70,
   health = 3_000_000,
@@ -123,7 +123,7 @@ export function reputationExample(
   );
 }
 
-// Source: server-scripts/Npc.cs:1605-1606,1631-1641,1664-1674 — factionGain is level × 1.5, × 60 when isNotableNPC, while losses subtract level × 5.
+// Source: server-scripts/Npc.cs:OnDeath — factionGain is level × 1.5, × 60 when isNotableNPC, while losses subtract level × 5.
 // Source: website/data/compendium.db npcs table — King Darin's level is 60.
 export function npcReputation(level = 60, notable = true): Calculation {
   const baseGain = multiplyF32(level, 1.5);
