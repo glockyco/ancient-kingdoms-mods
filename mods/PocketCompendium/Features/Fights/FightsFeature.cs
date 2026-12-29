@@ -46,7 +46,8 @@ public sealed class FightsFeature : Feature
 
     protected internal override void Enable()
     {
-        _panel = new FightsPanel(_settings, this, _recorder, new FightLook(_skills));
+        _panel = new FightsPanel(_settings, this, _recorder, new FightLook(_skills),
+            () => GameAccess.HostsServer ? _host.Complete : _guest.Complete);
         _host.Start();
         _guest.Start();
     }

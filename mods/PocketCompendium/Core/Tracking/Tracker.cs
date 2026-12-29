@@ -42,7 +42,6 @@ public sealed class Tracker : IStoppable
     private float _sessionStart;
     private float _nextRefresh;
     private float _nextSave;
-    private bool _patched;
 
     public Tracker() => Current = this;
 
@@ -193,13 +192,10 @@ public sealed class Tracker : IStoppable
 
     private void StartSession(string world)
     {
-        if (!_patched)
-        {
-            _patched = true;
-            ApplyHook(typeof(KillNoticePatch), "kill notices");
-            ApplyHook(typeof(RenewalNoticePatch), "dungeon renewals");
-            ApplyHook(typeof(MonsterStartPatch), "altar and placeholder spawns");
-        }
+        // Each hook only adds to what the tracker reads from the monsters.
+        Patching.TryApply(typeof(KillNoticePatch), "a server's kill notices in respawn tracking");
+        Patching.TryApply(typeof(RenewalNoticePatch), "dungeon renewals in respawn tracking");
+        Patching.TryApply(typeof(MonsterStartPatch), "new altar and placeholder spawns in respawn tracking");
 
         _world = world;
         Session++;
@@ -214,22 +210,6 @@ public sealed class Tracker : IStoppable
         _monsters.AddRange(Catalogue.Build());
         foreach (var monster in _monsters) _byKey[monster.Key] = monster;
         FindRunningSpawns();
-    }
-
-    /// <summary>
-    /// Applies one hook. Each only adds to what the tracker reads from the monsters, so a game
-    /// update that breaks one leaves the rest of the tracking running.
-    /// </summary>
-    private static void ApplyHook(Type patch, string source)
-    {
-        try
-        {
-            Patching.Apply(patch);
-        }
-        catch (Exception exception)
-        {
-            Log.Error($"Respawn tracking runs without {source}", exception);
-        }
     }
 
     private void Refresh(float time)

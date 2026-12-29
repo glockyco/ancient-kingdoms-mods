@@ -15,36 +15,14 @@ namespace PocketCompendium.Features.BestiaryPages.Ui;
 /// hover. Each loot slot gets a Selectable, the right edge of the monster grid leads to the loot,
 /// the right edge of the page leads to the cards. A focused slot shows its item tooltip the way the
 /// game's own gamepad lists do (UINpcTradingSlot), and a focused card scrolls into view, where
-/// Pocket Compendium's tooltip shows its details.
+/// Pocket Compendium's tooltip shows its details. The mouse works without this hook.
 /// </summary>
+[HarmonyPatch(typeof(UIJournal), nameof(UIJournal.RefreshGamepadNavigation))]
 internal static class GamepadLootNavigation
 {
     private const string BestiaryTab = "Bestiary";
 
     private static GameObject _tooltipOwner;
-
-    /// <summary>
-    /// Patches the journal's gamepad navigation. Patched apart from the attribute patches, so a
-    /// future game version without this method leaves mouse behaviour intact.
-    /// </summary>
-    internal static void Patch(HarmonyLib.Harmony harmony)
-    {
-        try
-        {
-            var target = AccessTools.Method(typeof(UIJournal), nameof(UIJournal.RefreshGamepadNavigation));
-            if (target == null)
-                throw new MissingMethodException(nameof(UIJournal), nameof(UIJournal.RefreshGamepadNavigation));
-
-            harmony.Patch(
-                target,
-                prefix: new HarmonyMethod(typeof(GamepadLootNavigation), nameof(KeepFocusOnPage)),
-                postfix: new HarmonyMethod(typeof(GamepadLootNavigation), nameof(LinkPageToGrid)));
-        }
-        catch (Exception ex)
-        {
-            Log.Warning($"Gamepad focus for Bestiary loot is unavailable: {ex.Message}");
-        }
-    }
 
     internal static void EnsureSelectable(UIBestiaryLoot slot)
     {
@@ -87,6 +65,7 @@ internal static class GamepadLootNavigation
     // the page, the method is skipped; the grid keeps the navigation it set on earlier frames.
     // An exception would reach the game on every frame, so a failure stops Bestiary pages and the
     // game keeps its own navigation.
+    [HarmonyPrefix]
     private static bool KeepFocusOnPage(UIJournal __instance)
     {
         try
@@ -100,6 +79,7 @@ internal static class GamepadLootNavigation
         }
     }
 
+    [HarmonyPostfix]
     private static void LinkPageToGrid(UIJournal __instance)
     {
         try

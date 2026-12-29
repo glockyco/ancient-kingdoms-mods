@@ -21,8 +21,6 @@ public sealed class BestiaryPagesFeature : Feature
     // Monsters whose page failed to draw. The game draws their page for the rest of the session.
     private static readonly HashSet<string> FailedMonsters = new(StringComparer.Ordinal);
 
-    private bool _patched;
-
     public BestiaryPagesFeature()
         : base("BestiaryPages", "Bestiary pages", "Shows every monster's full Bestiary page, with its lore, stats, drops and skills.")
     {
@@ -80,12 +78,9 @@ public sealed class BestiaryPagesFeature : Feature
 
     protected internal override void Enable()
     {
-        if (_patched) return;
-
         Patching.Apply(typeof(UIBestiaryDetailPatch));
         Patching.Apply(typeof(UIJournalPatch));
-        GamepadLootNavigation.Patch(Patching.Harmony);
-        _patched = true;
+        Patching.TryApply(typeof(GamepadLootNavigation), "gamepad focus on Bestiary loot");
     }
 
     protected internal override void Disable()
