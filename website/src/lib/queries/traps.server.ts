@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { query } from "#lib/db.server.ts";
 import type { TrapType } from "#lib/constants/traps.ts";
 
@@ -19,7 +20,7 @@ export interface TrapListView {
 }
 
 export function getTrapsList(): TrapListView[] {
-  return query<TrapListView>(
+  return query<Stored<TrapListView>>(
     `SELECT
       t.id,
       t.name,
@@ -40,7 +41,11 @@ export function getTrapsList(): TrapListView[] {
     LEFT JOIN skills s ON s.id = t.effect_skill_id
     LEFT JOIN zones tz ON tz.id = t.teleport_zone_id
     ORDER BY z.name, t.type, t.name`,
-  );
+  ).map((row) => ({
+    ...row,
+    is_dungeon: Boolean(row.is_dungeon),
+    has_teleport: Boolean(row.has_teleport),
+  }));
 }
 
 /** A trap list row. Positionless placements of one trap share a row. */

@@ -36,32 +36,11 @@ interface EntityText {
 type RawRow = Record<string, unknown>;
 type Builder = (db: Database.Database) => EntityText[] | Promise<EntityText[]>;
 
-const tableColumnsCache = new Map<string, Set<string>>();
-
 // The game names some sub-zones like their zone in other letter case or without its
 // leading "The", such as The Lone-Lands in The Lone-lands and Molten Summit in The
 // Molten Summit, so the comparison ignores both.
 const LOCATION_SQL =
   "CASE WHEN t.name IS NOT NULL AND lower(t.name) != lower(z.name) AND 'the ' || lower(t.name) != lower(z.name) THEN t.name || ', ' ELSE '' END || z.name";
-
-function tableColumns(db: Database.Database, table: string): Set<string> {
-  const cached = tableColumnsCache.get(table);
-  if (cached) return cached;
-  const columns = new Set(
-    (
-      db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>
-    ).map((column) => column.name),
-  );
-  tableColumnsCache.set(table, columns);
-  return columns;
-}
-
-function optionalColumn(
-  columns: Set<string>,
-  candidates: readonly string[],
-): string | null {
-  return candidates.find((column) => columns.has(column)) ?? null;
-}
 
 function plainText(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -99,39 +78,28 @@ function rowsToText(rows: RawRow[]): EntityText[] {
     .filter((text): text is EntityText => Boolean(text));
 }
 
+/** Reads a table whose texts need nothing from another table. */
 function tableBuilder(
   table: string,
-  contentCandidates: readonly string[] = [
-    "tooltip_plain",
-    "tooltip_text",
-    "tooltip_html",
-    "tooltip",
-  ],
+  keywords: string,
+  content: string,
 ): Builder {
-  return (db) => {
-    const columns = tableColumns(db, table);
-    const contentFields = contentCandidates.filter((field) =>
-      columns.has(field),
-    );
-    const keywordExpr = columns.has("keywords") ? "keywords" : "NULL";
-    const contentExpr = contentFields.length
-      ? contentFields
-          .map((field) => `COALESCE(${field}, '')`)
-          .join(" || ' ' || ")
-      : "NULL";
-    const nameExpr = columns.has("name") ? "name" : "id";
-    return rowsToText(
+  return (db) =>
+    rowsToText(
       db
         .prepare(
-          `SELECT id, ${nameExpr} AS name, ${keywordExpr} AS keywords, ${contentExpr} AS content FROM ${table} ORDER BY id`,
+          `SELECT id, name, ${keywords} AS keywords, ${content} AS content FROM ${table} ORDER BY id`,
         )
         .all() as RawRow[],
     );
-  };
 }
 
 const builders: Record<SearchableEntityId, Builder> = {
-  item: tableBuilder("items"),
+  item: tableBuilder(
+    "items",
+    "NULL",
+    "COALESCE(tooltip_html, '') || ' ' || COALESCE(tooltip, '')",
+  ),
   monster: (db) =>
     rowsToText(
       db
@@ -180,13 +148,11 @@ const builders: Record<SearchableEntityId, Builder> = {
       return { ...zone, aliases: areaNames.join(" ") };
     });
   },
-  quest: tableBuilder("quests", [
-    "tooltip_complete_plain",
-    "tooltip_complete_html",
-    "tooltip_complete",
-    "tooltip_html",
-    "tooltip",
-  ]),
+  quest: tableBuilder(
+    "quests",
+    "NULL",
+    "COALESCE(tooltip_complete_html, '') || ' ' || COALESCE(tooltip_complete, '') || ' ' || COALESCE(tooltip_html, '') || ' ' || COALESCE(tooltip, '')",
+  ),
   chest: (db) =>
     rowsToText(
       db
@@ -290,25 +256,12 @@ const builders: Record<SearchableEntityId, Builder> = {
       }),
     );
   },
-  skill: (db) => {
-    const columns = tableColumns(db, "skills");
-    const keywordExpr = columns.has("keywords")
-      ? "keywords"
-      : "trim(coalesce(damage_type, '') || ' ' || coalesce(buff_category, '') || ' ' || coalesce(player_classes, '') || ' ' || coalesce(skill_aggro_message, ''))";
-    const tooltip = optionalColumn(columns, [
-      "tooltip_plain",
-      "tooltip_text",
-      "tooltip_template",
-    ]);
-    return rowsToText(
-      db
-        .prepare(
-          `SELECT id, name, ${keywordExpr} AS keywords, ${tooltip ? `${tooltip} AS content` : "NULL AS content"} FROM skills ORDER BY id`,
-        )
-        .all() as RawRow[],
-    );
-  },
-  class: tableBuilder("classes", ["description"]),
+  skill: tableBuilder(
+    "skills",
+    "trim(coalesce(damage_type, '') || ' ' || coalesce(buff_category, '') || ' ' || coalesce(player_classes, '') || ' ' || coalesce(skill_aggro_message, ''))",
+    "tooltip_template",
+  ),
+  class: tableBuilder("classes", "NULL", "description"),
   altar: (db) =>
     rowsToText(
       db
@@ -323,10 +276,10 @@ const builders: Record<SearchableEntityId, Builder> = {
         )
         .all() as RawRow[],
     ),
-  faction: tableBuilder("factions", ["description"]),
-  profession: tableBuilder("professions", ["description"]),
-  trap: tableBuilder("traps", ["description"]),
-  house: tableBuilder("houses", ["description"]),
+  faction: tableBuilder("factions", "NULL", "NULL"),
+  profession: tableBuilder("professions", "NULL", "description"),
+  trap: tableBuilder("traps", "keywords", "NULL"),
+  house: tableBuilder("houses", "keywords", "description"),
   market_stall: (db) =>
     rowsToText(
       db
@@ -357,9 +310,9 @@ const builders: Record<SearchableEntityId, Builder> = {
         )
         .all() as RawRow[],
     ),
-  crafting_station: tableBuilder("crafting_stations"),
-  alchemy_table: tableBuilder("alchemy_tables"),
-  scribing_table: tableBuilder("scribing_tables"),
+  crafting_station: tableBuilder("crafting_stations", "keywords", "NULL"),
+  alchemy_table: tableBuilder("alchemy_tables", "keywords", "NULL"),
+  scribing_table: tableBuilder("scribing_tables", "keywords", "NULL"),
   portal: (db) =>
     rowsToText(
       db
@@ -747,7 +700,6 @@ function listDocs(): IndexedDoc[] {
 export async function buildSearchDocuments(
   db: Database.Database,
 ): Promise<IndexedDoc[]> {
-  tableColumnsCache.clear();
   return [
     ...withSections([...(await entityDocs(db)), ...pageDocs(db)]),
     ...listDocs(),

@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { fishingSpotBaseId } from "#lib/utils/fishing-spot.ts";
 import type Database from "better-sqlite3";
 import { getDb, query } from "#lib/db.server.ts";
@@ -7,6 +8,8 @@ import { getItemIconPaths } from "#lib/server/item-icon-paths.ts";
 import {
   chestRewardFields,
   primaryRewardFields,
+  type ChestRewardFields,
+  type PrimaryRewardFields,
 } from "#lib/server/world-acquisition.ts";
 import { commonItemProbability } from "#lib/utils/primary-rewards.ts";
 import type {
@@ -162,7 +165,13 @@ export async function getGatherItemsFromDb(
     )
     ORDER BY type, name`,
     )
-    .all() as GatherItemListView[];
+    .all() as (Omit<
+    GatherItemListView,
+    keyof PrimaryRewardFields | "tool_or_key_id" | "tool_or_key_name"
+  > & {
+    tool_required_id: string | null;
+    tool_required_name: string | null;
+  })[];
   const providers = db
     .prepare("SELECT id FROM gathering_resource_spawns")
     .all() as { id: string }[];
@@ -181,17 +190,13 @@ export async function getGatherItemsFromDb(
               fishingSpotBaseId(String(method.detail.resource_id)) === row.id)),
     );
     const chest = row.type === "Chest" ? chestRewardFields(exact, items) : null;
-    const tool = row as unknown as {
-      tool_required_id: string | null;
-      tool_required_name: string | null;
-    };
     return {
       ...row,
       ...primaryRewardFields(exact, items),
-      tool_or_key_id: chest ? chest.key_required_id : tool.tool_required_id,
+      tool_or_key_id: chest ? chest.key_required_id : row.tool_required_id,
       tool_or_key_name: chest
         ? chest.key_required_name
-        : tool.tool_required_name,
+        : row.tool_required_name,
     };
   });
 }
@@ -249,7 +254,10 @@ export async function getChestsListFromDb(
     ${visualAssetJoin(assetsEnabled, "chest", "c.id", "primary")}
     ORDER BY z.name, c.name`,
     )
-    .all() as ChestListView[];
+    .all() as Omit<
+    Stored<ChestListView>,
+    keyof ChestRewardFields | "tool_or_key_id" | "tool_or_key_name"
+  >[];
   const { methods, items } = await canonicalMethods(
     db,
     rows.map(({ id }) => ({ kind: "chests", id })),
@@ -263,6 +271,7 @@ export async function getChestsListFromDb(
     return {
       ...row,
       ...rewards,
+      is_dungeon: Boolean(row.is_dungeon),
       tool_or_key_id: rewards.key_required_id,
       tool_or_key_name: rewards.key_required_name,
     };
@@ -298,13 +307,18 @@ function gatheringResourceSelect(db: Database.Database): string {
     ${visualAssetJoin(assetsEnabled, "gathering_resource", "gr.id", "icon")}`;
 }
 
+type GatheringResourceRow = Omit<
+  Stored<GatheringResource>,
+  keyof PrimaryRewardFields
+>;
+
 export async function getGatheringResourceByIdFromDb(
   db: Database.Database,
   id: string,
 ): Promise<GatheringResource | null> {
   const exact = db
     .prepare(`${gatheringResourceSelect(db)} WHERE gr.id = ?`)
-    .get(id) as GatheringResource | undefined;
+    .get(id) as GatheringResourceRow | undefined;
   if (exact) return attachResourceRewards(db, exact);
 
   const variant =
@@ -316,14 +330,14 @@ export async function getGatheringResourceByIdFromDb(
         ORDER BY gr.level, gr.name, gr.id
         LIMIT 1`,
       )
-      .get(fishingSpotVariantGlob(id)) as GatheringResource | undefined) ??
+      .get(fishingSpotVariantGlob(id)) as GatheringResourceRow | undefined) ??
     null;
   return variant ? attachResourceRewards(db, variant) : null;
 }
 
 async function attachResourceRewards(
   db: Database.Database,
-  resource: GatheringResource,
+  resource: GatheringResourceRow,
 ): Promise<GatheringResource> {
   const spawns = db
     .prepare("SELECT id FROM gathering_resource_spawns WHERE resource_id = ?")
@@ -334,6 +348,10 @@ async function attachResourceRewards(
   );
   return {
     ...resource,
+    is_plant: Boolean(resource.is_plant),
+    is_fishing_spot: Boolean(resource.is_fishing_spot),
+    is_mineral: Boolean(resource.is_mineral),
+    is_radiant_spark: Boolean(resource.is_radiant_spark),
     ...primaryRewardFields(
       methods.filter(
         (method) =>
@@ -344,21 +362,26 @@ async function attachResourceRewards(
   };
 }
 
+type PoolDropRow = Omit<
+  GatheringResourceDrop,
+  "is_fishing_trash" | "is_fallback_fish"
+>;
+
 /** Get canonical pool outcomes, separately from direct primary deliveries. */
 export function getGatheringResourceDropsFromDb(
   db: Database.Database,
   resourceId: string,
   includeFishingTrash = false,
 ): GatheringResourceDrop[] {
-  const drops = db
-    .prepare(
-      `SELECT
+  const drops = (
+    db
+      .prepare(
+        `SELECT
         DISTINCT entry.item_id,
         i.name as item_name,
         i.quality,
         entry.probability as drop_rate,
-        NULL as actual_drop_chance,
-        0 as is_fishing_trash
+        NULL as actual_drop_chance
       FROM acquisition_resource_details detail
       JOIN acquisition_method_pools membership ON membership.method_id = detail.id
       JOIN loot_pools pool ON pool.id = membership.pool_id
@@ -368,27 +391,29 @@ export function getGatheringResourceDropsFromDb(
         AND pool.kind IN ('resource_secondary', 'fishing_primary')
         AND entry.withheld = 0
       ORDER BY i.name`,
-    )
-    .all(resourceId) as GatheringResourceDrop[];
+      )
+      .all(resourceId) as PoolDropRow[]
+  ).map((row) => ({ ...row, is_fishing_trash: false }));
 
   if (!includeFishingTrash) return drops;
 
-  const trashDrops = db
-    .prepare(
-      `SELECT DISTINCT
+  const trashDrops = (
+    db
+      .prepare(
+        `SELECT DISTINCT
         entry.item_id,
         i.name as item_name,
         i.quality,
         entry.probability as drop_rate,
-        NULL as actual_drop_chance,
-        1 as is_fishing_trash
+        NULL as actual_drop_chance
       FROM loot_pool_entries entry
       JOIN loot_pools pool ON pool.id = entry.pool_id AND pool.kind = 'fishing_trash'
       JOIN items i ON i.id = entry.item_id
       WHERE entry.withheld = 0
       ORDER BY i.name`,
-    )
-    .all() as GatheringResourceDrop[];
+      )
+      .all() as PoolDropRow[]
+  ).map((row) => ({ ...row, is_fishing_trash: true }));
 
   return [...drops, ...trashDrops];
 }
@@ -475,7 +500,7 @@ export async function getFishingSpotVariantDetails(
         OR gr.id GLOB ?
       ORDER BY gr.level, gr.name, gr.id`,
     )
-    .all(baseId, fishingSpotVariantGlob(baseId)) as GatheringResource[];
+    .all(baseId, fishingSpotVariantGlob(baseId)) as GatheringResourceRow[];
 
   return Promise.all(
     resources.map(async (variant) => ({
@@ -501,9 +526,10 @@ export interface ResourceZoneInfo {
 export function getResourceZonesFromDb(
   db: Database.Database,
 ): ResourceZoneInfo[] {
-  return db
-    .prepare(
-      `SELECT DISTINCT
+  return (
+    db
+      .prepare(
+        `SELECT DISTINCT
       CASE
         WHEN gr.is_fishing_spot = 1 THEN substr(gr.id, 1, length(gr.id) - 9)
         ELSE grs.resource_id
@@ -515,8 +541,9 @@ export function getResourceZonesFromDb(
     JOIN gathering_resources gr ON gr.id = grs.resource_id
     JOIN zones z ON grs.zone_id = z.id
     ORDER BY z.name`,
-    )
-    .all() as ResourceZoneInfo[];
+      )
+      .all() as Stored<ResourceZoneInfo>[]
+  ).map((row) => ({ ...row, is_dungeon: Boolean(row.is_dungeon) }));
 }
 
 export function getResourceZones(): ResourceZoneInfo[] {
@@ -627,7 +654,7 @@ export async function getChestByIdFromDb(
     ${visualAssetJoin(assetsEnabled, "chest", "c.id", "primary")}
     WHERE c.id = ?`,
     )
-    .get(id) as Chest | undefined;
+    .get(id) as Omit<Chest, keyof ChestRewardFields> | undefined;
   if (!chest) return null;
   const { methods, items } = await canonicalMethods(db, [
     { kind: "chests", id },

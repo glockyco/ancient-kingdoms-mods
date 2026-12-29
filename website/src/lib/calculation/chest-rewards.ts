@@ -3,7 +3,7 @@ export interface ChestReward {
   item_name: string;
   roll_order: number;
   roll_chance: number;
-  scales_with_treasure_hunter: boolean | number;
+  scales_with_treasure_hunter: number;
 }
 
 export interface ChestDefinition<R extends ChestReward = ChestReward> {

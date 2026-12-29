@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { getDb } from "#lib/db.server.ts";
 import type Database from "better-sqlite3";
@@ -40,7 +41,7 @@ export interface SlayerPageData {
 }
 
 type Monster = Pick<
-  SlayerTarget,
+  Stored<SlayerTarget>,
   | "id"
   | "name"
   | "level_min"

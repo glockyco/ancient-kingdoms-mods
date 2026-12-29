@@ -1,7 +1,11 @@
-import type { ClassSkill } from "#lib/queries/classes.server.ts";
+import type { SkillTableRow } from "#lib/queries/classes.server.ts";
 import type { Curves } from "#lib/utils/merc-stats.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { StatId } from "#lib/generated/stat-vocabulary.ts";
+
+export interface PetSkill extends SkillTableRow {
+  is_innate: boolean;
+}
 
 export type PetKind = "Mercenary" | "Companion" | "Familiar";
 
@@ -141,7 +145,7 @@ export interface PetDetailView {
   /** Familiar summon skill's maximum rank, otherwise Level.max. */
   effective_max_level: number;
   classLink: PetClassLink;
-  skills: ClassSkill[];
+  skills: PetSkill[];
   recruiters: PetRecruiter[];
 }
 

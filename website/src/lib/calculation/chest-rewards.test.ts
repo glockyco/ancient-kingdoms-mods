@@ -14,7 +14,7 @@ function chest(chances: number[], count = 3): ChestDefinition {
       item_name: `Item ${index}`,
       roll_order: index,
       roll_chance: chance,
-      scales_with_treasure_hunter: false,
+      scales_with_treasure_hunter: 0,
     })),
   };
 }
@@ -76,8 +76,8 @@ describe("calculateChestRewards", () => {
 
   test("Treasure Hunter changes only flagged rolls and clamps success at one", () => {
     const input = chest([0.05, 0.05, 0.95], 3);
-    input.rewards[0].scales_with_treasure_hunter = true;
-    input.rewards[2].scales_with_treasure_hunter = true;
+    input.rewards[0].scales_with_treasure_hunter = 1;
+    input.rewards[2].scales_with_treasure_hunter = 1;
     const result = calculateChestRewards(input, 1);
     expect(result[0].open_chance).toBeCloseTo(1 - 0.85 ** 10, 14);
     expect(result[1].open_chance).toBeCloseTo(1 - 0.95 ** 10, 14);
@@ -91,7 +91,7 @@ describe("calculateChestRewards", () => {
 
   test("matches a seeded simulation within sampling error", () => {
     const input = chest([0.04, 0.11, 0.31, 0.08, 0.5, 0.6], 3);
-    input.rewards[1].scales_with_treasure_hunter = true;
+    input.rewards[1].scales_with_treasure_hunter = 1;
     input.rewards[3].item_name = input.rewards[0].item_name;
     const trials = 200_000;
     for (const skill of [0, 0.73]) {

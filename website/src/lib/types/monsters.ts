@@ -338,7 +338,6 @@ export interface MonsterListView extends RespawnInfo, CreatureStatRanges {
   level_min: number;
   level_max: number;
   is_boss: boolean;
-  is_world_boss: boolean;
   is_elite: boolean;
   is_fabled: boolean;
   is_hunt: boolean;

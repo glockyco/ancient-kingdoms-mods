@@ -1,5 +1,5 @@
 import { query, queryOne } from "#lib/db.server.ts";
-import type { ClassSkill } from "./classes.server";
+import type { Stored } from "#lib/types/stored.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import { iround, multiplyF32 } from "#lib/calculation/unity-math.ts";
 import { STATS } from "#lib/generated/stat-vocabulary.ts";
@@ -18,6 +18,7 @@ import type {
   SummonListView,
   PetDetailView,
   PetKind,
+  PetSkill,
   PetClassLink,
   PetSummoningMercenary,
   PetRecruiter,
@@ -44,10 +45,9 @@ const PET_STATS = [
   "critical_chance",
   "accuracy",
 ] as const;
-const PET_STAT_COLUMNS = PET_STATS.flatMap((field) => [
-  `${field}_base`,
-  `${field}_per_level`,
-]).join(", ");
+const PET_STAT_COLUMNS = PET_STATS.map(
+  (field) => `${field}_base, ${field}_per_level`,
+).join(", ");
 
 const RESISTS = [
   "magic_resist",
@@ -115,7 +115,7 @@ export function getPetStatSnapshots(
   });
 }
 
-function getPetKind(is_mercenary: boolean, is_familiar: boolean): PetKind {
+function getPetKind(is_mercenary: number, is_familiar: number): PetKind {
   if (is_mercenary) return "Mercenary";
   if (is_familiar) return "Familiar";
   return "Companion";
@@ -229,7 +229,7 @@ export function getAllSummons(): SummonListView[] {
     {
       id: string;
       name: string;
-      is_familiar: boolean;
+      is_familiar: number;
       has_necromancer_pet_stats: number;
       type_monster: string;
       level: number;
@@ -357,8 +357,8 @@ export function getPetById(petId: string): PetDetailView | null {
     {
       id: string;
       name: string;
-      is_mercenary: boolean;
-      is_familiar: boolean;
+      is_mercenary: number;
+      is_familiar: number;
       type_monster: string;
       level: number;
       level_max: number;
@@ -575,8 +575,8 @@ export function getSummonIds(): string[] {
 /**
  * Get skills for a single pet, ordered by skill_index.
  */
-function getPetSkills(petId: string): ClassSkill[] {
-  const rows = query<Omit<ClassSkill, "effect">>(
+function getPetSkills(petId: string): PetSkill[] {
+  const rows = query<Omit<Stored<PetSkill>, "effect">>(
     `SELECT
       ${SKILL_LIST_COLUMNS},
       va.width as visual_width,
@@ -600,5 +600,10 @@ function getPetSkills(petId: string): ClassSkill[] {
     [petId],
   );
   const effects = skillEffectSummaries(rows.map((row) => row.id));
-  return rows.map((row, index) => ({ ...row, effect: effects[index] }));
+  return rows.map((row, index) => ({
+    ...row,
+    base_skill: Boolean(row.base_skill),
+    is_innate: Boolean(row.is_innate),
+    effect: effects[index],
+  }));
 }

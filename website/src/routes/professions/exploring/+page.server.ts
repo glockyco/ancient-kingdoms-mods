@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { readProfession, type Profession } from "#lib/queries/professions.ts";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -30,9 +31,10 @@ export const load: PageServerLoad = async (): Promise<ExploringPageData> => {
 
   const profession = await readProfession(acquisitionQuery(db), "exploring");
 
-  const areas = db
-    .prepare(
-      `
+  const areas = (
+    db
+      .prepare(
+        `
     SELECT
       zt.id,
       zt.name,
@@ -62,8 +64,9 @@ zt.bounds_min_x,zt.bounds_max_x,zt.bounds_min_y,zt.bounds_max_y,zt.discovery_exp
     JOIN zones z ON zt.zone_id = z.zone_id
     ORDER BY z.name, zt.name
   `,
-    )
-    .all() as ExploringArea[];
+      )
+      .all() as Stored<ExploringArea>[]
+  ).map((row) => ({ ...row, is_dungeon: Boolean(row.is_dungeon) }));
 
   if (areas.length !== profession.tracking_denominator)
     throw new Error(

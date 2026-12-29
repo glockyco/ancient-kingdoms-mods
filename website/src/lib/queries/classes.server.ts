@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { getDb, query, queryOne } from "#lib/db.server.ts";
 import type { Class } from "#lib/types/classes.ts";
 import type { SkillListRow } from "#lib/skills/skillListRow.ts";
@@ -71,23 +72,13 @@ export function getClassById(id: string): Class | null {
   );
 }
 
-/**
- * Skill list row plus class-detail table metadata and the effect summary.
- */
-export interface ClassSkill extends SkillListRow {
+/** A skill in the table of a class or a pet, with its effect summary. */
+export interface SkillTableRow extends SkillListRow {
   effect: string;
   visual_width: number | null;
   visual_height: number | null;
   visual_source_field: string | null;
   visual_source_type: string | null;
-  prerequisite_skill_id: string | null;
-  prerequisite_skill_name: string | null;
-  prerequisite_level: number;
-  prerequisite2_skill_id: string | null;
-  prerequisite2_skill_name: string | null;
-  prerequisite2_level: number;
-  required_weapon_category: string;
-  is_innate?: boolean;
   mana_cost: string | null;
   energy_cost: string | null;
   energy_cost_reduction?: number;
@@ -97,6 +88,16 @@ export interface ClassSkill extends SkillListRow {
   duration_per_level: number;
   base_skill: boolean;
   required_spent_points: number;
+}
+
+export interface ClassSkill extends SkillTableRow {
+  prerequisite_skill_id: string | null;
+  prerequisite_skill_name: string | null;
+  prerequisite_level: number;
+  prerequisite2_skill_id: string | null;
+  prerequisite2_skill_name: string | null;
+  prerequisite2_level: number;
+  required_weapon_category: string;
   class_skill_position: number;
 }
 
@@ -107,7 +108,7 @@ export interface ClassSkill extends SkillListRow {
 export function getClassSkills(classId: string): ClassSkill[] {
   const rows = query<
     Omit<
-      ClassSkill,
+      Stored<ClassSkill>,
       | "effect"
       | "prerequisite_skill_id"
       | "prerequisite_skill_name"
@@ -146,7 +147,7 @@ export function getClassSkills(classId: string): ClassSkill[] {
     skill_id: string | null;
     name: string | null;
     rank: number;
-    withheld: boolean;
+    withheld: number;
     owner_skill_id: string;
   }>(
     `SELECT p.id, p.skill_id AS owner_skill_id, p.predecessor_skill_id AS skill_id,
@@ -163,11 +164,12 @@ export function getClassSkills(classId: string): ClassSkill[] {
   >();
   for (const { owner_skill_id, ...requirement } of prerequisites) {
     const list = prerequisitesBySkill.get(owner_skill_id) ?? [];
-    list.push({ ...requirement, withheld: Boolean(requirement.withheld) });
+    list.push(requirement);
     prerequisitesBySkill.set(owner_skill_id, list);
   }
   return rows.map((row, index) => ({
     ...row,
+    base_skill: Boolean(row.base_skill),
     effect: effects[index],
     prerequisite_skill_id:
       prerequisitesBySkill.get(row.id)?.[0]?.skill_id ?? null,
@@ -294,7 +296,7 @@ export interface ClassQuest {
  * Uses universal class-filtered query pattern
  */
 export function getClassQuests(classId: string): ClassQuest[] {
-  return query<ClassQuest>(
+  return query<Stored<ClassQuest>>(
     `SELECT
       id,
       name,
@@ -313,7 +315,13 @@ export function getClassQuests(classId: string): ClassQuest[] {
     )
     ORDER BY level_required, name`,
     [classId],
-  );
+  ).map((row) => ({
+    ...row,
+    is_main_quest: Boolean(row.is_main_quest),
+    is_epic_quest: Boolean(row.is_epic_quest),
+    is_adventurer_quest: Boolean(row.is_adventurer_quest),
+    is_repeatable: Boolean(row.is_repeatable),
+  }));
 }
 
 /**

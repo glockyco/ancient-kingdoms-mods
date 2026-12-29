@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import { vendorStanding } from "#lib/utils/vendor-standing.ts";
 import { getDb } from "#lib/db.server.ts";
 import { error } from "@sveltejs/kit";
@@ -106,16 +107,20 @@ export const load: PageServerLoad = async ({
     ? JSON.parse(npcRaw.roles as string)
     : defaultRoles;
 
-  const questMemberships = db
+  const membershipRows = db
     .prepare(
       `
-    SELECT q.*, m.role, MIN(m.ordinal) AS ordinal FROM npc_quest_memberships m
+    SELECT q.id, q.name, q.level_required, q.level_recommended,
+      q.veteran_level_recommended, q.is_adventurer_quest, q.is_main_quest,
+      q.is_epic_quest, q.is_repeatable, q.display_type,
+      m.role, MIN(m.ordinal) AS ordinal
+    FROM npc_quest_memberships m
     JOIN quests q ON q.id = m.quest_id WHERE m.npc_id = ?
     GROUP BY m.role, q.id
     ORDER BY m.role, ordinal
   `,
     )
-    .all(params.id) as Array<NpcQuestOffered & { role: string }>;
+    .all(params.id) as Array<Stored<NpcQuestOffered> & { role: string }>;
   const classRequirements = db
     .prepare(
       `
@@ -126,11 +131,21 @@ export const load: PageServerLoad = async ({
   `,
     )
     .all(params.id) as Array<{ quest_id: string; name: string }>;
-  for (const quest of questMemberships) {
-    quest.class_requirements = classRequirements
+  const acquisition = await loadAcquisition(db, {
+    kind: "providers",
+    providers: [{ kind: "npcs", id: params.id }],
+  });
+  const questMemberships = membershipRows.map((quest) => ({
+    ...quest,
+    is_adventurer_quest: Boolean(quest.is_adventurer_quest),
+    is_main_quest: Boolean(quest.is_main_quest),
+    is_epic_quest: Boolean(quest.is_epic_quest),
+    is_repeatable: Boolean(quest.is_repeatable),
+    class_requirements: classRequirements
       .filter((row) => row.quest_id === quest.id)
-      .map((row) => row.name);
-  }
+      .map((row) => row.name),
+    seasons: projectQuestSeasons(acquisition, quest.id),
+  }));
   const questsOffered = questMemberships.filter((row) => row.role === "offer");
   const questsCompletedHere = questMemberships.filter(
     (row) => row.role === "complete",
@@ -141,13 +156,6 @@ export const load: PageServerLoad = async ({
     .all(params.id) as Array<{ role: "offer" | "complete"; quests: number }>)
     redactedQuests[row.role] = row.quests;
 
-  const acquisition = await loadAcquisition(db, {
-    kind: "providers",
-    providers: [{ kind: "npcs", id: params.id }],
-  });
-  for (const quest of questMemberships) {
-    quest.seasons = projectQuestSeasons(acquisition, quest.id);
-  }
   const vendorMethods = [...acquisition.methodViews.values()].filter(
     (method) =>
       method.kind === "vendor" &&

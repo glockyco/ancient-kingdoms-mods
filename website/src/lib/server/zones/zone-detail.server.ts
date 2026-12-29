@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 import type Database from "better-sqlite3";
 import { acquisitionQuery } from "#lib/server/acquisition.ts";
 import { getDb } from "#lib/db.server.ts";
@@ -42,7 +43,7 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
   const db = getDb();
 
   // Get zone basic info with pre-computed level range
-  const zone = db
+  const zoneRow = db
     .prepare(
       `
     SELECT
@@ -62,11 +63,16 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
     WHERE z.id = ?
   `,
     )
-    .get(id) as ZoneDetailData["zone"] | undefined;
+    .get(id) as Stored<ZoneDetailData["zone"]> | undefined;
 
-  if (!zone) {
+  if (!zoneRow) {
     throw error(404, `Zone not found: ${id}`);
   }
+  const zone = {
+    ...zoneRow,
+    is_dungeon: Boolean(zoneRow.is_dungeon),
+    has_map_bounds: Boolean(zoneRow.has_map_bounds),
+  };
 
   // Count physical spawns and each altar once, with levels from their source facts.
   const monsters = db
@@ -248,9 +254,10 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
   const npcs = Array.from(npcMap.values());
 
   // Get gathering resources in this zone (with spawn counts)
-  const gatherResources = db
-    .prepare(
-      `
+  const gatherResources = (
+    db
+      .prepare(
+        `
     SELECT
       gr.id,
       gr.name,
@@ -270,8 +277,15 @@ async function readZoneDetail(id: string): Promise<ZoneDetailData> {
     GROUP BY gr.id
     ORDER BY gr.name
   `,
-    )
-    .all(id) as ZoneGatherResource[];
+      )
+      .all(id) as Stored<ZoneGatherResource>[]
+  ).map((row) => ({
+    ...row,
+    is_plant: Boolean(row.is_plant),
+    is_mineral: Boolean(row.is_mineral),
+    is_radiant_spark: Boolean(row.is_radiant_spark),
+    is_fishing_spot: Boolean(row.is_fishing_spot),
+  }));
 
   // Get chests in this zone
   const chestRows = db

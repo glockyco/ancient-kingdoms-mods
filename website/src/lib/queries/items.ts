@@ -1,3 +1,4 @@
+import type { Stored } from "#lib/types/stored.ts";
 export interface Item {
   id: string;
   name: string;
@@ -127,6 +128,34 @@ export interface Item {
   relic_buff_id: string | null;
   relic_buff_name: string | null;
   is_ornamentation_token: boolean;
+}
+
+export function itemFromRow(row: Stored<Item>): Item {
+  return {
+    ...row,
+    is_key: Boolean(row.is_key),
+    ignore_journal: Boolean(row.ignore_journal),
+    is_chest_key: Boolean(row.is_chest_key),
+    has_gather_quest: Boolean(row.has_gather_quest),
+    sellable: Boolean(row.sellable),
+    tradable: Boolean(row.tradable),
+    destroyable: Boolean(row.destroyable),
+    is_quest_item: Boolean(row.is_quest_item),
+    is_bestiary_drop: Boolean(row.is_bestiary_drop),
+    infinite_charges: Boolean(row.infinite_charges),
+    is_costume: Boolean(row.is_costume),
+    potion_buff_allow_dungeon: Boolean(row.potion_buff_allow_dungeon),
+    food_buff_allow_dungeon: Boolean(row.food_buff_allow_dungeon),
+    scroll_skill_allow_dungeon: Boolean(row.scroll_skill_allow_dungeon),
+    relic_buff_allow_dungeon: Boolean(row.relic_buff_allow_dungeon),
+    is_repair_kit: Boolean(row.is_repair_kit),
+    backpack_is_unique: Boolean(row.backpack_is_unique),
+    augment_is_defensive:
+      row.augment_is_defensive === null
+        ? null
+        : Boolean(row.augment_is_defensive),
+    is_ornamentation_token: Boolean(row.is_ornamentation_token),
+  };
 }
 
 export const ITEM_DETAIL_SELECT = `SELECT i.*,
