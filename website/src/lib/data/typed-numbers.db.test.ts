@@ -1,151 +1,378 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
+import { DAMAGE_OVER_TIME_SHARES } from "#lib/calculation/attribute-rules.ts";
 import { query } from "#lib/db.server.ts";
 import { formatNumber } from "#lib/utils/format.ts";
 
 /*
- * Some sentences on the mechanics pages state a number that an exported table also holds.
- * Each test reads the sentence from the page and the number from the table, so an update of
- * the game that changes the number fails here. Numbers that come from the game's code are
- * guarded by their `Source:` comments and `citations.lock.json` instead.
+ * Some sentences state a number that the database also holds. Each row names the file, the
+ * shortest phrase that holds the number, and the query that supplies it, so an update of the
+ * game that changes the number fails here and names the sentence. Numbers that come from the
+ * game's code are guarded by their `Source:` comments and `citations.lock.json` instead.
+ * A page that already loads the value prints it and needs no row.
  */
 
-/** The words of a page as a reader sees them, without comments, tags and line breaks. */
-function words(page: string): string {
-  return readFileSync(`src/routes/mechanics/${page}.svelte`, "utf8")
-    .replace(/<!--.*?-->/gs, "")
+interface TypedFact {
+  file: string;
+  /** Each `$name` stands for the column of that name. Numbers are formatted as on the page. */
+  phrase: string;
+  /** Returns one row. A fact that no longer holds for every entity returns more rows or none. */
+  sql: string;
+}
+
+const perRank = (field: string) =>
+  `ROUND(json_extract(${field}, '$.bonus_per_level') * 100, 3)`;
+const base = (field: string) => `json_extract(${field}, '$.base_value')`;
+
+/** How far monsters chase, most common limit first. */
+const CHASE_LIMITS = `WITH limits AS (
+  SELECT follow_distance AS yards, COUNT(DISTINCT monster_id) AS monsters
+  FROM monster_creatures WHERE follow_distance > 0
+  GROUP BY follow_distance ORDER BY monsters DESC
+)`;
+
+const FACTS: TypedFact[] = [
+  // Reputation
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "Houses at $required",
+    sql: "SELECT DISTINCT faction_required AS required FROM houses",
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "each require $required reputation with their own faction",
+    sql: "SELECT DISTINCT faction_required AS required FROM houses",
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "Trial of the Ancients requires $standing with Elven Kingdom",
+    sql: `SELECT DISTINCT CAST(standing AS INTEGER) AS standing FROM quest_faction_requirements
+          WHERE quest_id = '29_trial_of_the_ancients'`,
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "Recipes, costumes, and pets, at $required ",
+    sql: `SELECT DISTINCT faction_required_to_buy AS required FROM items
+          WHERE item_type IN ('recipe', 'costume', 'pet') AND faction_required_to_buy > 0`,
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "Mounts, at $required ",
+    sql: `SELECT DISTINCT faction_required_to_buy AS required FROM items
+          WHERE item_type = 'mount' AND faction_required_to_buy > 0`,
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "AVATAR_OF_WATER = { level: $level, health: $health }",
+    sql: `SELECT DISTINCT level, replace(printf('%,d', health), ',', '_') AS health
+          FROM monster_creatures WHERE monster_id = 'avatar_of_water'`,
+  },
+  {
+    file: "lib/calculation/reputation.ts",
+    phrase: "npcReputation(level = $level,",
+    sql: "SELECT level FROM npcs WHERE id = 'king_darin'",
+  },
+  {
+    file: "routes/mechanics/reputation/+page.svelte",
+    phrase: "The chance of gold is $percent%",
+    sql: `SELECT DISTINCT detail.outer_success * 100 AS percent
+          FROM acquisition_world_chest_details detail JOIN chests ON chests.id = detail.chest_id
+          WHERE chests.decrease_faction <> ''`,
+  },
+
+  // Monsters
+  {
+    file: "routes/mechanics/monster-spawns/+page.svelte",
+    phrase: "Chase limits range from $low to $high yd.",
+    sql: `${CHASE_LIMITS} SELECT MIN(yards) AS low, MAX(yards) AS high FROM limits`,
+  },
+  {
+    file: "routes/mechanics/monster-spawns/+page.svelte",
+    phrase: "Most monsters use $common yd, and $next yd is also common.",
+    sql: `${CHASE_LIMITS} SELECT
+            (SELECT yards FROM limits LIMIT 1) AS common,
+            (SELECT yards FROM limits LIMIT 1 OFFSET 1) AS next
+          WHERE (SELECT MAX(monsters) * 2 > SUM(monsters) FROM limits)`,
+  },
+  {
+    file: "routes/mechanics/monster-spawns/+page.svelte",
+    phrase:
+      "Halloween monsters spawn only during the Halloween event, and only between $start:00 and $end:00 game time",
+    sql: `SELECT DISTINCT spawn_time_start AS start, spawn_time_end AS end
+          FROM monsters WHERE season = 'halloween'`,
+  },
+  {
+    file: "lib/data/faq.ts",
+    phrase:
+      "Between $minutes minutes and $hours hours, depending on the boss. Its page shows the time.",
+    sql: `SELECT MIN(creature.respawn_time) / 60 AS minutes, MAX(creature.respawn_time) / 3600 AS hours
+          FROM monster_creatures creature JOIN monsters ON monsters.id = creature.monster_id
+          WHERE monsters.is_boss = 1 AND monsters.does_respawn = 1`,
+  },
+  {
+    file: "lib/data/faq.ts",
+    phrase: "$minutes minutes after the kill for most bosses",
+    sql: `WITH corpses AS (
+            SELECT creature.death_time / 60 AS minutes, COUNT(DISTINCT monster_id) AS bosses
+            FROM monster_creatures creature JOIN monsters ON monsters.id = creature.monster_id
+            WHERE monsters.is_boss = 1 AND monsters.does_respawn = 1
+            GROUP BY creature.death_time
+          )
+          SELECT minutes FROM corpses
+          WHERE bosses * 2 > (SELECT SUM(bosses) FROM corpses)`,
+  },
+  {
+    file: "lib/data/faq.ts",
+    phrase: "behind a portal that needs level $levels",
+    sql: `SELECT group_concat(level, ' or ') AS levels FROM (
+            SELECT DISTINCT level_required AS level FROM portals
+            WHERE level_required > 0 ORDER BY level
+          )`,
+  },
+
+  // Items
+  {
+    file: "routes/mechanics/inventory/+page.svelte",
+    phrase: "You have $slots equipment slots",
+    sql: `SELECT DISTINCT COUNT(*) AS slots FROM equipment_slots
+          WHERE owner_type = 'player' GROUP BY owner_id`,
+  },
+  {
+    file: "routes/mechanics/inventory/+page.svelte",
+    phrase: "Most gear has $points durability points",
+    sql: `WITH gear AS (
+            SELECT json_extract(stats, '$.max_durability') AS points, COUNT(*) AS items
+            FROM items WHERE json_extract(stats, '$.max_durability') > 0
+            GROUP BY points
+          )
+          SELECT points FROM gear WHERE items * 2 > (SELECT SUM(items) FROM gear)`,
+  },
+  {
+    file: "routes/mechanics/inventory/+page.svelte",
+    phrase: "The Rusty Pickaxe also has $points",
+    sql: `SELECT json_extract(stats, '$.max_durability') AS points FROM items
+          WHERE id = 'rusty_pickaxe'`,
+  },
+  {
+    file: "routes/mechanics/world/+page.svelte",
+    phrase: "Scroll of Binding requires level $level",
+    sql: "SELECT level_required AS level FROM items WHERE id = 'scroll_of_binding'",
+  },
+  {
+    file: "routes/mechanics/death/+page.svelte",
+    phrase: "level $level or higher can use a Scroll of Resurrection",
+    sql: "SELECT level_required AS level FROM items WHERE id = 'scroll_of_resurrection'",
+  },
+  {
+    file: "routes/mercenaries/+page.svelte",
+    phrase: "Scroll of Resurrection requires level $level",
+    sql: "SELECT level_required AS level FROM items WHERE id = 'scroll_of_resurrection'",
+  },
+
+  // Skills
+  {
+    file: "routes/mechanics/death/+page.svelte",
+    phrase: "For $seconds seconds after respawning",
+    sql: "SELECT duration_base AS seconds FROM skills WHERE id = 'resurrection_effects'",
+  },
+  {
+    file: "routes/mechanics/combat/chapters/BuffsChapter.svelte",
+    phrase: "lengthens your Bard songs by $percent% per rank",
+    sql: `SELECT ROUND(bard_song_duration_bonus_per_level * 100, 3) AS percent
+          FROM skills WHERE id = 'lingering_melody'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/BuffsChapter.svelte",
+    phrase: "buffs by $percent% per rank",
+    sql: `SELECT ROUND(food_and_drink_buff_duration_bonus_per_level * 100, 3) AS percent
+          FROM skills WHERE id = 'tavern_spirit'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/BuffsChapter.svelte",
+    phrase: "Discordant Verse uses half",
+    sql: `SELECT id FROM skills
+          WHERE id = 'discordant_verse' AND charisma_power_bonus_multiplier = 0.5`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/BuffsChapter.svelte",
+    phrase:
+      "Cacophony deals its listed damage each second plus $percent% of Charisma",
+    sql: `SELECT damage_over_time_bonus_per_charisma_point * 100 AS percent
+          FROM skills WHERE id = 'cacophony'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/BuffsChapter.svelte",
+    phrase:
+      "every visible player, mercenary, companion and familiar within $yards yd",
+    sql: `SELECT DISTINCT ${base("cast_range")} AS yards FROM skills
+          WHERE id IN ('cleanse', 'purify', 'purifying_winds', 'nullify_magic')`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/HealingChapter.svelte",
+    phrase: "grows by $percent% of the Hit Points spent per point",
+    sql: `SELECT healing_percent_per_intelligence * 100 AS percent
+          FROM skills WHERE id = 'death_bloom'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/ClassMechanicsChapter.svelte",
+    phrase: "so rank $rank deals",
+    sql: "SELECT max_level AS rank FROM skills WHERE id = 'wild_strike'",
+  },
+  {
+    file: "routes/mechanics/bard/+page.svelte",
+    phrase: "Anthem of Focus grants $percent% more Accuracy than listed",
+    sql: `SELECT charisma_power_bonus_multiplier * 100 AS percent
+          FROM skills WHERE id = 'anthem_of_focus'`,
+  },
+  {
+    file: "routes/mechanics/bard/+page.svelte",
+    phrase:
+      "March of Celerity grants $haste% more Haste and $spell% more Spell Haste",
+    sql: `SELECT charisma_power_bonus_multiplier * 100 AS haste,
+            spell_haste_charisma_multiplier * 100 AS spell
+          FROM skills WHERE id = 'march_of_celerity'`,
+  },
+  {
+    file: "routes/mechanics/bard/+page.svelte",
+    phrase: "A charmed monster deals $percent% of its usual damage",
+    sql: `SELECT ${base("charmed_damage_percent")} * 100 AS percent
+          FROM skills WHERE is_bard_charm = 1`,
+  },
+  {
+    file: "routes/mechanics/bard/+page.svelte",
+    phrase: "Each point of Charisma adds $percent% to that share",
+    sql: `SELECT ${base("charmed_damage_percent")} * charisma_power_bonus_multiplier * 0.1 AS percent
+          FROM skills WHERE is_bard_charm = 1`,
+  },
+
+  // Classes, mercenaries and summons
+  {
+    file: "lib/data/classes/guide.ts",
+    phrase:
+      "Each tick of your damage-over-time spells gains $percent% of your Intelligence",
+    sql: `SELECT DISTINCT damage_over_time_bonus_per_intelligence_point * 100 AS percent
+          FROM skills WHERE 'necromancer' IN (SELECT value FROM json_each(player_classes))
+            AND ${base("healing_per_second_bonus")} < 0`,
+  },
+  {
+    file: "lib/data/classes/guide.ts",
+    phrase: "Your undead companion follows your level, up to level $level.",
+    sql: "SELECT DISTINCT level_max AS level FROM pets WHERE has_necromancer_pet_stats = 1",
+  },
+  {
+    file: "lib/data/classes/guide.ts",
+    phrase: "from $first% of each maximum at rank 1 to $last% at rank $rank.",
+    sql: `SELECT ${base("health_cost_percent")} * 100 AS first,
+            (${base("health_cost_percent")} + (max_level - 1) * json_extract(health_cost_percent, '$.bonus_per_level')) * 100 AS last,
+            max_level AS rank
+          FROM skills WHERE id = 'blood_pact' AND health_cost_percent = mana_restored_percent`,
+  },
+  {
+    file: "lib/data/classes/guide.ts",
+    phrase:
+      "It costs no Mana and helps you and your party within $yards yd until you turn it off or die. After you turn on an aura, wait $seconds seconds",
+    sql: `SELECT DISTINCT ${base("cast_range")} AS yards, ${base("cooldown")} AS seconds
+          FROM skills WHERE paladin_aura_kind IS NOT NULL AND is_mercenary_skill = 0
+            AND ${base("mana_cost")} = 0`,
+  },
+  {
+    file: "lib/components/MercenaryDetail.svelte",
+    phrase: "companions within $yards yd of the Paladin. It costs no Mana.",
+    sql: `SELECT DISTINCT ${base("cast_range")} AS yards FROM skills
+          WHERE paladin_aura_kind IS NOT NULL AND is_mercenary_skill = 1
+            AND ${base("mana_cost")} = 0`,
+  },
+  {
+    file: "lib/data/classes/guide.ts",
+    phrase:
+      "Hallowed Edge deals $edge% more damage and Hammer of Reckoning deals $hammer% more",
+    sql: `SELECT edge.paladin_undead_damage_bonus * 100 AS edge,
+            hammer.paladin_undead_damage_bonus * 100 AS hammer
+          FROM skills edge JOIN skills hammer
+          WHERE edge.id = 'hallowed_edge' AND hammer.id = 'hammer_of_reckoning'`,
+  },
+  {
+    file: "routes/mercenaries/+page.svelte",
+    phrase: "Every class also gains +$points to each resistance every level",
+    sql: `SELECT DISTINCT resist.value AS points FROM pets, json_each(json_array(
+            magic_resist_per_level, poison_resist_per_level, fire_resist_per_level,
+            cold_resist_per_level, disease_resist_per_level)) resist
+          WHERE is_mercenary = 1`,
+  },
+  {
+    file: "routes/summons/+page.svelte",
+    phrase: "+$points Mana Regeneration per rank, up to rank $rank",
+    sql: `SELECT json_extract(mana_per_second_bonus, '$.bonus_per_level') AS points,
+            max_level AS rank
+          FROM skills WHERE id = 'blue_familiar_buff'`,
+  },
+  {
+    file: "routes/summons/+page.svelte",
+    phrase: "+$percent% Accuracy per rank, up to rank $rank",
+    sql: `SELECT ${perRank("accuracy_bonus")} AS percent, max_level AS rank
+          FROM skills WHERE id = 'red_familiar_buff'`,
+  },
+  {
+    file: "routes/summons/+page.svelte",
+    phrase: "+$percent% Spell Power per rank, up to rank $rank",
+    sql: `SELECT ${perRank("magic_damage_percent_bonus")} AS percent, max_level AS rank
+          FROM skills WHERE id = 'arcane_familiar_buff'`,
+  },
+];
+
+/** The words of a file as a reader sees them, without comments, tags and line breaks. */
+function words(file: string): string {
+  return readFileSync(`src/${file}`, "utf8")
+    .replace(/<!--.*?-->|\/\*.*?\*\//gs, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/<EntityLink[^>]*?\bname="([^"]*)"[^>]*>/g, " $1 ")
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
-    .replaceAll("&#8239;", "\u202F")
+    .replaceAll(/&#8239;|\\u202F/g, "\u202F")
     .replace(/[ \n\t]+/g, " ")
     .replace(/ ([.,)])/g, "$1");
 }
 
-const column = <T>(sql: string, ...params: unknown[]): T[] =>
-  query<{ value: T }>(sql, params).map(({ value }) => value);
-
-/** The one value that all rows share. Fails when they differ, because the text gives one. */
-function only<T>(sql: string, ...params: unknown[]): T {
-  const values = [...new Set(column<T>(sql, ...params))];
-  expect(values, sql).toHaveLength(1);
-  return values[0];
-}
-
-test("reputation that houses, quests and vendors require", () => {
-  const page = words("reputation/+page");
-  const source = readFileSync(
-    "src/routes/mechanics/reputation/+page.svelte",
-    "utf8",
-  );
-  const houses = formatNumber(
-    only<number>("SELECT faction_required AS value FROM houses"),
-  );
-  expect(page).toContain(`Houses at ${houses}`);
-  const trial = only<number>(
-    `SELECT CAST(standing AS INTEGER) AS value FROM quest_faction_requirements
-     WHERE quest_id = '29_trial_of_the_ancients'`,
-  );
-  expect(page).toContain(
-    `Trial of the Ancients requires ${formatNumber(trial)} with Elven Kingdom`,
-  );
-  const items = (types: string) =>
-    formatNumber(
-      only<number>(
-        `SELECT faction_required_to_buy AS value FROM items
-         WHERE item_type IN (${types}) AND faction_required_to_buy > 0`,
-      ),
-    ).replaceAll("\u202F", "[ \u202F]");
-  expect(source).toMatch(
-    new RegExp(
-      `Recipes, costumes, and pets, at ${items("'recipe', 'costume', 'pet'")} `,
-    ),
-  );
-  expect(source).toMatch(new RegExp(`Mounts, at ${items("'mount'")} `));
+test.each(FACTS)("$file: $phrase", ({ file, phrase, sql }) => {
+  const rows = query<Record<string, string | number>>(sql);
+  expect(rows, sql).toHaveLength(1);
+  const expected = phrase.replace(/\$([a-z]+)/g, (_, name: string) => {
+    const value = rows[0][name];
+    if (value === undefined) throw new Error(`${phrase} names no ${name}`);
+    return typeof value === "number" ? formatNumber(value) : value;
+  });
+  expect(words(file)).toContain(expected);
 });
 
-test("the monster of the reputation example", () => {
-  const [avatar] = query<{ level: number; health: number }>(
-    `SELECT DISTINCT level, health FROM monster_creatures
-     WHERE monster_id = 'avatar_of_water'`,
-  );
-  const page = words("reputation/+page");
-  expect(page).toContain(
-    `level ${avatar.level} boss with ${formatNumber(avatar.health)} maximum Hit Points`,
-  );
-  expect(
-    readFileSync("src/routes/mechanics/reputation/+page.svelte", "utf8"),
-  ).toContain(
-    `reputationExample(${avatar.level}, ${avatar.health.toLocaleString("en-US").replaceAll(",", "_")})`,
-  );
-});
-
-test("how far monsters chase", () => {
-  const limits = query<{ yards: number; monsters: number }>(
-    `SELECT follow_distance AS yards, COUNT(DISTINCT monster_id) AS monsters
-     FROM monster_creatures WHERE follow_distance > 0
-     GROUP BY follow_distance ORDER BY monsters DESC`,
-  );
-  const yards = limits.map((limit) => limit.yards);
-  expect(words("monster-spawns/+page")).toContain(
-    `Chase limits range from ${Math.min(...yards)} to ${Math.max(...yards)} yd. Most monsters use ${yards[0]} yd, and ${yards[1]} yd is also common.`,
-  );
-  const total = limits.reduce((sum, limit) => sum + limit.monsters, 0);
-  expect(limits[0].monsters).toBeGreaterThan(total / 2);
-});
-
-test("skills whose strength the combat page names", () => {
-  const page = words("combat/chapters/BuffsChapter");
-  const share = (name: string, field: string) =>
-    Math.round(
-      only<number>(
-        `SELECT ${field} AS value FROM skills WHERE name = ?`,
-        name,
-      ) * 100,
-    );
-  expect(page).toContain(
-    `lengthens your Bard songs by ${share("Lingering Melody", "bard_song_duration_bonus_per_level")}% per rank`,
-  );
-  expect(page).toContain(
-    `buffs by ${share("Tavern Spirit", "food_and_drink_buff_duration_bonus_per_level")}% per rank`,
-  );
-  const exceptions = query<{ name: string; percent: number }>(
-    `SELECT name, CAST(ROUND(damage_over_time_bonus_per_intelligence_point * 100) AS INTEGER) AS percent
-     FROM skills WHERE player_classes != '[]'
-       AND damage_over_time_bonus_per_intelligence_point NOT IN (0, 1.25)
+describe("damage over time per point of Intelligence", () => {
+  const shares = query<{ name: string; percent: number }>(
+    `SELECT name, ROUND(damage_over_time_bonus_per_intelligence_point * 100, 3) AS percent
+     FROM skills WHERE player_classes != '[]' AND percent > 0
      ORDER BY percent DESC, name`,
   );
-  expect(exceptions).toEqual([
-    { name: "Clinging Darkness", percent: 120 },
-    { name: "Funeral Pyre", percent: 120 },
-    { name: "Venom of the Grave", percent: 120 },
-    { name: "Wasting Plague", percent: 120 },
-    { name: "Ensnare", percent: 115 },
-  ]);
-  expect(page).toContain(
-    "Clinging Darkness, Funeral Pyre, Venom of the Grave and Wasting Plague add 120%, and Ensnare adds 115%",
-  );
-});
+  const usual = DAMAGE_OVER_TIME_SHARES.intelligence * 100;
 
-test("durability of gear", () => {
-  const [common] = column<number>(
-    `SELECT json_extract(stats, '$.max_durability') AS value FROM items
-     WHERE json_extract(stats, '$.max_durability') > 0
-     GROUP BY value ORDER BY COUNT(*) DESC`,
-  );
-  const rusty = only<number>(
-    `SELECT json_extract(stats, '$.max_durability') AS value FROM items
-     WHERE id = 'rusty_pickaxe'`,
-  );
-  expect(words("inventory/+page")).toContain(
-    `Most gear has ${common} durability points. The Rusty Pickaxe also has ${rusty}`,
-  );
-});
+  test("most class skills use the share that the pages print", () => {
+    const using = shares.filter(({ percent }) => percent === usual);
+    expect(using.length).toBeGreaterThan(shares.length / 2);
+  });
 
-test("protection after a respawn and the resurrection scroll", () => {
-  const page = words("death/+page");
-  expect(page).toContain(
-    `For ${only<number>("SELECT duration_base AS value FROM skills WHERE id = 'resurrection_effects'")} seconds after respawning`,
-  );
-  expect(page).toContain(
-    `level ${only<number>("SELECT level_required AS value FROM items WHERE id = 'scroll_of_resurrection'")} or higher can use a Scroll of Resurrection`,
-  );
+  test("the pages name every class skill with another share", () => {
+    expect(shares.filter(({ percent }) => percent !== usual)).toEqual([
+      { name: "Clinging Darkness", percent: 120 },
+      { name: "Funeral Pyre", percent: 120 },
+      { name: "Venom of the Grave", percent: 120 },
+      { name: "Wasting Plague", percent: 120 },
+      { name: "Ensnare", percent: 115 },
+    ]);
+    const four =
+      "Clinging Darkness, Funeral Pyre, Venom of the Grave and Wasting Plague";
+    expect(
+      words("routes/mechanics/combat/chapters/BuffsChapter.svelte"),
+    ).toContain(`${four} add 120%, and Ensnare adds 115%`);
+    const character = words("routes/mechanics/character/+page.svelte");
+    expect(character).toContain(
+      `${four}, which use 120%, and Ensnare, which uses 115%`,
+    );
+    expect(character).toContain("120 or 115 damage per tick");
+  });
 });

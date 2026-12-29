@@ -694,8 +694,10 @@
         <ul class="list-disc space-y-1 pl-5">
           <li>
             Switch auras with the buttons at the bottom left of the Paladin's
-            equipment window. After a switch, wait 10 seconds before the next
-            one.
+            equipment window. After a switch, wait {requireLinearValue(
+              skillById(AURA_EFFECTS[0].id).cooldown,
+              "aura cooldown",
+            ).base_value} seconds before the next one.
           </li>
           <li>
             The game remembers your choice for each mercenary on this computer.
