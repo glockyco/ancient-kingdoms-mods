@@ -26,7 +26,7 @@ from compendium.redactions.ledger import (
     UnknownKeySpace,
     compare,
 )
-from compendium.session import export_game_version, resolve_export_session
+from compendium.session import resolve_export_session
 
 console = Console()
 
@@ -65,7 +65,6 @@ def _recompute(repo_root: Path, session_dir: Path) -> Ledger:
     removals, suppressed, hidden_crafting, withheld = _removals(repo_root, session_dir)
 
     return Ledger(
-        game_version=export_game_version(session_dir),
         removed={
             removal.key: Entry(
                 key=removal.key,
@@ -147,7 +146,7 @@ def _sync(repo_root: Path, config: dict) -> int:
     current = _recompute(repo_root, _session_dir(repo_root, config))
     current.write(path)
 
-    console.print(f"[green]Wrote[/green] {path.name} for game {current.game_version}")
+    console.print(f"[green]Wrote[/green] {path.name}")
     _summarise(current)
     return 0
 

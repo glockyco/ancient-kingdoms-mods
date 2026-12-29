@@ -26,6 +26,24 @@ assert.equal(
   "Commit or set aside local changes before deploying",
 );
 const commit = read("git", ["rev-parse", "HEAD"]);
+const github = (path, query) =>
+  read("gh", ["api", `repos/{owner}/{repo}/${path}`, "--jq", query]);
+const passed = (sha) =>
+  github(
+    `commits/${sha}/check-runs?check_name=CI%20Success`,
+    ".check_runs[0].conclusion",
+  ) === "success";
+// A pull request that GitHub merges by rebase gets a new commit id. When its files are exactly those the
+// pull request's checks ran on, a second run on main can't find anything new.
+const passedAsPullRequest = () => {
+  const head = github(`commits/${commit}/pulls`, '.[0].head.sha // ""');
+  return (
+    head !== "" &&
+    github(`git/commits/${head}`, ".tree.sha") ===
+      read("git", ["rev-parse", "HEAD^{tree}"]) &&
+    passed(head)
+  );
+};
 run("git", ["fetch", "--quiet", "origin", "main"]);
 // An older commit of main may go live, so that a merged dependency update doesn't block a release.
 assert.equal(
@@ -33,14 +51,8 @@ assert.equal(
   "0",
   "Merge this commit into main on GitHub before deploying",
 );
-assert.equal(
-  read("gh", [
-    "api",
-    `repos/{owner}/{repo}/commits/${commit}/check-runs?check_name=CI%20Success`,
-    "--jq",
-    ".check_runs[0].conclusion",
-  ]),
-  "success",
+assert(
+  passed(commit) || passedAsPullRequest(),
   `"CI Success" has not passed for ${commit}`,
 );
 const loader = JSON.parse(
@@ -63,6 +75,9 @@ assert.equal(
 await (await chromium.launch()).close();
 // The database is built separately and Git ignores it, so nothing else ties it to this commit.
 run("pnpm", ["-w", "run", "check:database"]);
+// What a patch or an edited rule removed or changed has to be explained before it goes live.
+run("pnpm", ["-w", "run", "check:changes"]);
+run("pnpm", ["-w", "run", "check:redactions"]);
 
 // Builds and signs the mod downloads, so only this step gets the key.
 run("pnpm", ["run", "prebuild"], process.env);

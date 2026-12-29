@@ -16,7 +16,6 @@ def _entry(key, mechanism="cascade", via=(), distance=1, reason="a reason"):
 
 def _ledger(*entries, zones=None):
     return Ledger(
-        game_version="0.0.0",
         removed={entry.key: entry for entry in entries},
         suppressed_zones=zones or {},
     )

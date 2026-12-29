@@ -18,11 +18,13 @@ from compendium.config import get_curated_dir, get_repo_root
 from compendium.db import create_database
 from compendium.denormalizers import run_all as denormalize_all
 from compendium.loaders import load_all
+from compendium.map_world import require_current_map
 from compendium.provenance import inputs_digest, record, require_current
 from compendium.redactions import challenge, verify
 from compendium.redactions.config import load_redactions
 from compendium.redactions.references import resolve
 from compendium.session import resolve_export_session
+from compendium.versions import require_one_version
 from compendium.visual_assets import reconcile
 from compendium.zone_artwork import (
     publish_market_maps,
@@ -65,9 +67,10 @@ def _publish_staged_outputs(
 
 
 def check(config: dict) -> None:
-    """Raise unless the built database matches the active export and the pipeline."""
+    """Raise unless the database, the map and every game version match the active export."""
     repo_root = get_repo_root()
-    session_dir = resolve_export_session(repo_root / config["paths"]["export_dir"])
+    export_root = repo_root / config["paths"]["export_dir"]
+    session_dir = resolve_export_session(export_root)
     db_path = (
         repo_root
         / config["paths"]["website_dir"]
@@ -79,7 +82,12 @@ def check(config: dict) -> None:
         session_dir.name,
         inputs_digest(repo_root, get_curated_dir(repo_root)),
     )
-    console.print(f"[green]OK[/green] {db_path.name} matches export {session_dir.name}")
+    require_current_map(session_dir, export_root / "screenshots")
+    version = require_one_version(repo_root, session_dir)
+    console.print(
+        f"[green]OK[/green] {db_path.name} and the map match export {session_dir.name} "
+        f"of game version {version}"
+    )
 
 
 def run(config: dict) -> None:

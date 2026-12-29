@@ -3,6 +3,7 @@
 import sqlite3
 from pathlib import Path
 
+from compendium.commands import changes
 from compendium.commands.changes import compare
 
 
@@ -52,3 +53,37 @@ def test_signs_of_a_broken_export_are_warnings(tmp_path: Path) -> None:
     assert compare(old, same) == [
         "items.slot: one value everywhere, before 3 different ones"
     ]
+
+
+def test_a_flag_that_became_the_same_everywhere_is_a_warning(tmp_path: Path) -> None:
+    old = _database(
+        tmp_path / "old.db", [("a", "Axe", "1"), ("b", "Bow", "0")], ["a", "b"]
+    )
+    new = _database(
+        tmp_path / "new.db", [("a", "Axe", "1"), ("b", "Bow", "1")], ["a", "b"]
+    )
+    assert compare(old, new) == [
+        "items.slot: one value everywhere, before 2 different ones"
+    ]
+
+
+def test_an_acceptance_holds_only_for_the_same_warnings(
+    tmp_path: Path, monkeypatch
+) -> None:
+    data = tmp_path / "website" / "data"
+    data.mkdir(parents=True)
+    config = {
+        "paths": {"website_dir": "website"},
+        "build_pipeline": {"db_name": "new.db"},
+    }
+    monkeypatch.setattr(changes, "get_repo_root", lambda: tmp_path)
+    _database(data / "published.db", OLD, ["a", "b"])
+    _database(data / "new.db", OLD[:2], ["a", "b"])
+
+    assert changes.run(config, None, check=True) == 1
+    assert changes.run(config, None, accept=True) == 0
+    assert changes.run(config, None, check=True) == 0
+
+    (data / "new.db").unlink()
+    _database(data / "new.db", OLD[:2], ["a"])
+    assert changes.run(config, None, check=True) == 1

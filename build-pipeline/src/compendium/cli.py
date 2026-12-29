@@ -50,29 +50,43 @@ def build(
     check: bool = typer.Option(
         False,
         "--check",
-        help="Only check that the built database matches the active export and the pipeline.",
+        help="Only check that the built database, the map and the game versions are current.",
     ),
 ):
     """Build SQLite database from JSON exports."""
     from compendium.commands import build as build_cmd
+    from compendium.map_world import StaleMap
     from compendium.provenance import StaleDatabase
+    from compendium.versions import VersionMismatch
 
     if not check:
         build_cmd.run(ctx.obj)
         return
     try:
         build_cmd.check(ctx.obj)
-    except StaleDatabase as error:
+    except (StaleDatabase, StaleMap, VersionMismatch) as error:
         console.print(f"[red]Error:[/red] {error}")
         raise typer.Exit(1) from error
 
 
 @app.command()
-def tiles(ctx: typer.Context):
+def tiles(
+    ctx: typer.Context,
+    accept_world: bool = typer.Option(
+        False,
+        "--accept-world",
+        help="Only record that the screenshots still show the world of the active export.",
+    ),
+):
     """Generate map tile pyramid from screenshots."""
     from compendium.commands import tiles as tiles_cmd
+    from compendium.map_world import StaleMap
 
-    tiles_cmd.run(ctx.obj)
+    try:
+        tiles_cmd.run(ctx.obj, accept_world=accept_world)
+    except StaleMap as error:
+        console.print(f"[red]Error:[/red] {error}")
+        raise typer.Exit(1) from error
 
 
 @app.command()
@@ -89,11 +103,19 @@ def changes(
     table: str | None = typer.Argument(
         None, help="List every change of this table instead of the overview."
     ),
+    check: bool = typer.Option(
+        False, "--check", help="Fail on warnings that nobody accepted yet."
+    ),
+    accept: bool = typer.Option(
+        False, "--accept", help="Accept the current warnings after explaining them."
+    ),
 ):
     """Compare the built database with the one the live site uses."""
     from compendium.commands import changes as changes_cmd
 
-    raise typer.Exit(changes_cmd.run(ctx.obj, table))
+    if table and (check or accept):
+        raise typer.BadParameter("--check and --accept look at every table.")
+    raise typer.Exit(changes_cmd.run(ctx.obj, table, check=check, accept=accept))
 
 
 citations_app = typer.Typer(

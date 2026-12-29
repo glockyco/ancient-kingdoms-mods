@@ -63,15 +63,15 @@ Before each new export, copy the active session from `exported-data/sessions/` t
 
 When DataExporter is built for a private copy of the game, pass the copy's export folder as `DATA_EXPORT_PATH`, and build with `--no-incremental`. An incremental build can keep the previous path and write into this repository. Check the path in the DLL with `strings -el`.
 
-Compare export digests, then inspect changed getters even when asset values match. For example, `ScriptableSkill.GetEnergyCost` can change the amount a cast consumes without changing the linear cost fields. The world map image, `zone_info.json` and `zone_triggers.json` decide whether the map needs new screenshots. Deployment copies Release DLLs but does not prune stale DLLs.
+Compare export digests, then inspect changed getters even when asset values match. For example, `ScriptableSkill.GetEnergyCost` can change the amount a cast consumes without changing the linear cost fields. `compendium build --check` names each world file that changed since the map screenshots. Compare the map with the game then, and capture it again or run `compendium tiles --accept-world`. Deployment copies Release DLLs but does not prune stale DLLs.
 
 ## 4. Regenerate consumers
 
 See `build-pipeline/src/compendium/cli.py` for `tiles`, `build`, and `redactions check`.
 
-After `build`, run `uv run compendium changes`. It compares the database with the published one and first lists vanished entries, lost pictures and columns that lost their values, which a broken export causes more often than a patch does. Explain each of them before you go on. `compendium changes items` lists every change in one table.
+After `build`, run `uv run compendium changes`. It compares the database with the published one and first lists vanished entries, lost pictures and columns that lost their values, which a broken export causes more often than a patch does. Explain each of them, then run `compendium changes --accept`, because the deploy stops at a warning nobody accepted. `compendium changes items` lists every change in one table.
 
-Tile validation must pass before replacement. Investigate redaction drift. Run `uv run compendium redactions sync` only after every new decision is explained. The ledger stamps the game version from the export's manifest, so it states which export the decisions were taken against.
+Tile validation must pass before replacement. Investigate redaction drift. Run `uv run compendium redactions sync` only after every new decision is explained.
 
 Treat each changelog line as a lead. Check what changed in the game and which exports, guides, calculators, search results and popups depend on it. Choose no change, regenerated data, a correction or new guidance. Use [player-first writing](../player-first-writing/SKILL.md) for affected surfaces. Recheck worked examples and default assumptions against the regenerated data. Remove stale restrictions and resolved warnings.
 

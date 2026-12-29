@@ -1,5 +1,6 @@
 """Changes command - compares the built database with the last published one."""
 
+import hashlib
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
@@ -14,6 +15,8 @@ from compendium.provenance import TABLE as BUILD_INFO
 
 # The website's deploy copies the database here once the site is live.
 PUBLISHED_DB = "published.db"
+# The digest of the warnings that someone explained.
+ACCEPTED = "accepted-changes.txt"
 
 console = Console()
 
@@ -116,7 +119,7 @@ class Comparison:
                     found.append(
                         f"{table}.{column}: {filled} rows have a value, before {old_filled}"
                     )
-                elif distinct == 1 and old_distinct > 2:
+                elif distinct == 1 and old_distinct > 1:
                     found.append(
                         f"{table}.{column}: one value everywhere, before {old_distinct} different ones"
                     )
@@ -177,12 +180,34 @@ def compare(old_db: Path, new_db: Path, table: str | None = None) -> list[str]:
         return warnings
 
 
-def run(config: dict, table: str | None) -> int:
+def _digest(warnings: list[str]) -> str:
+    return hashlib.sha256("\n".join(warnings).encode()).hexdigest()
+
+
+def run(
+    config: dict, table: str | None, *, check: bool = False, accept: bool = False
+) -> int:
+    """Compare the databases. `check` fails on warnings that nobody accepted yet.
+
+    An acceptance holds for exactly these warnings, so a later build with other ones asks again.
+    """
     data = get_repo_root() / config["paths"]["website_dir"] / "data"
     new_db, old_db = data / config["build_pipeline"]["db_name"], data / PUBLISHED_DB
+    accepted = data / ACCEPTED
     for path in (new_db, old_db):
         if not path.exists():
             console.print(f"[red]Error:[/red] {path} does not exist")
             return 1
-    compare(old_db, new_db, table)
+    warnings = compare(old_db, new_db, table)
+    if accept:
+        accepted.write_text(_digest(warnings), encoding="utf-8")
+        console.print("[green]OK[/green] These warnings are accepted")
+    elif check and warnings:
+        if accepted.is_file() and accepted.read_text("utf-8") == _digest(warnings):
+            console.print("[green]OK[/green] Someone explained these warnings before")
+            return 0
+        console.print(
+            "[red]Explain each warning, then run `compendium changes --accept`.[/red]"
+        )
+        return 1
     return 0
