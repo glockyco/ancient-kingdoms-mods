@@ -1,10 +1,10 @@
 import {
   ceilToInt,
   clamp,
-  f32,
   floorToInt,
   iround,
   multiplyF32,
+  addF32,
 } from "#lib/calculation/unity-math.ts";
 import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
@@ -13,6 +13,13 @@ import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 
 // Source: server-scripts/Player.cs:13305-13321 — each veteran point adds +0.25% to Health and Mana multipliers.
 export const VET_MULT_PER_POINT = 0.0025;
+/**
+ * A resource multiplier after the owner's veteran points raise the hire roll, with the
+ * game's float rounding after each step.
+ * Source: server-scripts/Player.cs:13004,13310 — multiplierHealth + (float)totalVeteranPoints * 0.0025f.
+ */
+export const veteranMultiplier = (roll: number, veteran: number): number =>
+  addF32(roll, multiplyF32(veteran, VET_MULT_PER_POINT));
 // Source: server-scripts/Constitution.cs:13-15 — Constitution adds 25 Health per point.
 const CON_HEALTH = 25;
 // Source: server-scripts/Intelligence.cs:21-23 — Intelligence adds 20 Mana per point.
@@ -194,7 +201,6 @@ export function computeAll(
   veteran: number,
   curves: Curves,
 ): ClassResult[] {
-  const vetAdd = f32(veteran * VET_MULT_PER_POINT);
   return Object.entries(CLASSES).map(([cls, c]) => {
     const a = attrs(cls, level);
     const cur = curves[c.type];
@@ -211,8 +217,8 @@ export function computeAll(
       const R = RACES[race];
       const bc = baseCombatMax(level, R.bc);
       const hp: [number, number] = [
-        hpAt(hpCurve, f32(R.hp[0]) + vetAdd, a.CON),
-        hpAt(hpCurve, f32(R.hp[1]) + vetAdd, a.CON),
+        hpAt(hpCurve, veteranMultiplier(R.hp[0], veteran), a.CON),
+        hpAt(hpCurve, veteranMultiplier(R.hp[1], veteran), a.CON),
       ];
       const atk: [number, number] = [
         veteran + Math.trunc(a.STR * STR_PHYS),
@@ -221,8 +227,8 @@ export function computeAll(
       const spell: [number, number] = [veteran + magAdd, bc + veteran + magAdd];
       const mana: [number, number] | null = hasMana
         ? [
-            manaAt(manaCurve, f32(R.mana[0]) + vetAdd, a.INT),
-            manaAt(manaCurve, f32(R.mana[1]) + vetAdd, a.INT),
+            manaAt(manaCurve, veteranMultiplier(R.mana[0], veteran), a.INT),
+            manaAt(manaCurve, veteranMultiplier(R.mana[1], veteran), a.INT),
           ]
         : null;
       return { race, eligible: true, preferredOnly, hp, mana, atk, spell };
@@ -444,11 +450,11 @@ export function pCurveRollAtLeast(
   curve: number,
   flatBonus: number,
   band: [number, number],
-  vetAdd: number,
+  veteran: number,
   target: number,
 ): number {
-  const lo = f32(band[0]) + vetAdd;
-  const hi = f32(band[1]) + vetAdd;
+  const lo = veteranMultiplier(band[0], veteran);
+  const hi = veteranMultiplier(band[1], veteran);
   if (hi <= lo)
     return target <= iround(multiplyF32(curve, lo)) + flatBonus ? 1 : 0;
   const required = (target - flatBonus - 0.5) / curve;
@@ -467,7 +473,7 @@ export function pHealthAtLeast(
     cd.hpCurve,
     cd.attrs.CON * CON_HEALTH,
     RACES[race].hp,
-    f32(veteran * VET_MULT_PER_POINT),
+    veteran,
     target,
   );
 }
@@ -483,7 +489,7 @@ export function pManaAtLeast(
     cd.manaCurve,
     cd.attrs.INT * INT_MANA,
     RACES[race].mana,
-    f32(veteran * VET_MULT_PER_POINT),
+    veteran,
     target,
   );
 }
