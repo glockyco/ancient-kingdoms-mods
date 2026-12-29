@@ -155,7 +155,7 @@ internal static class SkillCardDetails
             // Source: server-scripts/Monster.cs:UpdateServer_IDLE,UpdateServer_CASTING; Npc.cs:UpdateServer_IDLE;
             // Pet.cs:UpdateServer_IDLE,UserCode_CmdAttackTarget__NetworkIdentity__NetworkConnectionToClient;
             // Skills.cs:BreakMezz,GetBuffHealthRecoveryBonus; TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply.
-            paragraphs.Add($"Sleep: Stops movement and action, cancels a monster's cast and makes it drop its target. Direct damage, ordinary damage-over-time ticks and applying a damage-over-time debuff wake the target. Ordering your pet to attack a sleeping monster or NPC also wakes it. Reaper Form Hit Points drain does not. Bosses and elite monsters always resist sleep. Every {SkillText.Seconds(6)}, a sleeping monster, NPC or pet rolls to wake. Each point of its Magic Resist adds {SkillText.Percent(0.001)} to that chance, which stays between {SkillText.Percent(0.05)} and {SkillText.Percent(0.95)}." + duration);
+            paragraphs.Add($"Sleep: Stops movement and action, cancels a monster's cast and makes it drop its target. Direct damage, ordinary damage-over-time ticks and applying a damage-over-time debuff wake the target. Ordering your pet to attack a sleeping monster or NPC also wakes it. The drain of Reaper Form does not. Bosses and elite monsters always resist sleep. Every {SkillText.Seconds(6)}, a sleeping monster, NPC or pet rolls to wake. Each point of its Magic Resist adds {SkillText.Percent(0.001)} to that chance, which stays between {SkillText.Percent(0.05)} and {SkillText.Percent(0.95)}." + duration);
         }
         else if (speed <= -10)
         {
@@ -182,7 +182,7 @@ internal static class SkillCardDetails
         }
         // Source: server-scripts/Skills.cs:GetFinalDamageDoT; Skills.cs:GetBuffHealthRecoveryBonus.
         if (Value(e.health_percent_per_second_bonus) < 0)
-            paragraphs.Add($"Hit Points Drain: Removes {SkillText.Percent(-Value(e.health_percent_per_second_bonus))} of the target's maximum Hit Points per second." + duration);
+            paragraphs.Add($"Drain: Removes {SkillText.Percent(-Value(e.health_percent_per_second_bonus))} of the target's maximum Hit Points per second." + duration);
         ResourceChange(paragraphs, e.mana_per_second_bonus, "mana", false, duration);
         ResourceChange(paragraphs, e.mana_percent_per_second_bonus, "maximum mana", true, duration);
         ResourceChange(paragraphs, e.energy_per_second_bonus, "rage", false, duration);
