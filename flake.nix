@@ -47,6 +47,9 @@
 
             # Ad-hoc inspection of website/data/compendium.db.
             pkgs.sqlite
+
+            # website/scripts/upload-site.mjs packs the site with `tar --zstd`.
+            pkgs.zstd
           ];
 
           env = {
