@@ -13,18 +13,6 @@ namespace DataExporter
     /// </remarks>
     public static class GameIds
     {
-        /// <summary>
-        /// Identifier for a player class, from the prefab that defines it. The prefabs are named
-        /// "Player Cleric" and similar, so the prefix is dropped.
-        /// </summary>
-        public static string ClassId(string prefabName)
-        {
-            if (string.IsNullOrEmpty(prefabName))
-                return prefabName;
-
-            return Sanitize(prefabName.ToLowerInvariant().Replace("player ", string.Empty).Trim());
-        }
-
         /// <summary>Identifier for an asset name, or the input when it is empty.</summary>
         public static string Sanitize(string input)
         {

@@ -26,11 +26,7 @@ public class LuckTokenExporter : BaseExporter
         var fragmentTokensDict = gameManager.fragmentsLuckTokensDict;
 
         if (bossTokensDict == null || bossTokensDict.Count == 0)
-        {
-            Logger.Msg("No boss luck tokens found");
-            WriteJson(luckTokenList, "luck_tokens.json");
-            return;
-        }
+            throw new System.InvalidOperationException("GameManager.luckTokensDict is empty; cannot export luck tokens.");
 
         Logger.Msg($"Found {bossTokensDict.Count} zones with luck tokens");
 

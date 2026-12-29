@@ -36,7 +36,7 @@ Placement IDs are `prefix_{x}_{y}`: round the authored world position to whole u
 `Math.Round(..., MidpointRounding.AwayFromZero)` and write negative zero as `0`. Retain existing
 descriptive prefixes, except `altar_{name}_{zone}` and `treasure_{mapId}_{zone}`. Do not use
 runtime object numbers or create aliases or redirects for old IDs. Monster and NPC IDs use
-the same `startPosition` as their exported position and zone.
+the position they have when the scene loads, which is also their exported position.
 
 Monsters with the same name can have different Health, skills, timers or drops:
 
