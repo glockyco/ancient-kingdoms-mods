@@ -46,6 +46,28 @@ describe("recipe definitions", () => {
     }
   });
 
+  test("names the part of the zone a station stands in", async () => {
+    const db = new Database(DB_SOURCE_PATH, { readonly: true });
+    try {
+      const expected = db
+        .prepare(
+          "SELECT t.id, z.name FROM alchemy_tables t JOIN zone_triggers z ON z.id = t.sub_zone_id",
+        )
+        .raw()
+        .all() as [string, string][];
+      expect(expected.length).toBeGreaterThan(0);
+      const [recipe] = await getRecipeDefinitions(db, [
+        "cold_resistance_potion",
+      ]);
+      const shown = new Map(
+        recipe!.providers.map((station) => [station.id, station.sub_zone_name]),
+      );
+      for (const [id, name] of expected) expect(shown.get(id)).toBe(name);
+    } finally {
+      db.close();
+    }
+  });
+
   test("keeps all Ancient Key merge components in one group", async () => {
     const db = new Database(DB_SOURCE_PATH, { readonly: true });
     try {

@@ -178,7 +178,7 @@ export async function getRecipeDefinitions(
               ? model.entities.get("zones")?.get(p.location.zoneId)
               : undefined;
             const subZone = p.location?.subZoneId
-              ? model.entities.get("sub_zones")?.get(p.location.subZoneId)
+              ? model.entities.get("zone_triggers")?.get(p.location.subZoneId)
               : undefined;
             return {
               id: p.ref.id,
