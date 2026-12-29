@@ -1,7 +1,5 @@
 import type { GatheringOdds } from "#lib/acquisition/gathering.ts";
 import type { AltarThresholds } from "#lib/calculation/altar.ts";
-import type { ChestRewardRow } from "#lib/queries/chest-rewards.ts";
-import type { CalculatedChestReward } from "#lib/calculation/chest-rewards.ts";
 import type { FatecharmItem } from "#lib/utils/fatecharm.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 import type { ValueRange } from "#lib/types/respawn.ts";
@@ -97,6 +95,10 @@ export interface MonsterSource {
   /** The Fatecharm consumed for the boosted chance. */
   fatecharm?: FatecharmItem;
   is_distribution_roll?: boolean;
+  /** Set when only a player whose quest needs the item can get it. */
+  quest_only?: true;
+  /** The altar whose final monster drops the item from its own pool. */
+  altar_id?: string;
 }
 
 /**
@@ -138,7 +140,10 @@ export interface SeasonalShopSource {
   currency_item_name: string | null;
   /** Items one purchase delivers, when a pack opens on purchase. */
   amount: number;
-  merchant_count: number;
+  merchants: Pick<
+    VendorSource,
+    "npc_id" | "npc_name" | "required_faction" | "required_reputation_tier"
+  >[];
 }
 
 /**
@@ -191,7 +196,7 @@ export interface RecipeSource {
   tier: number;
   station_type: "cooking" | null;
   variant_id?: string;
-  materials?: Array<{ item_id: string; item_name: string; amount: number }>;
+  materials: Array<{ item_id: string; item_name: string; amount: number }>;
   required_quest?: {
     id: string | null;
     name: string;
@@ -257,9 +262,15 @@ export interface RandomSource {
   probability: number;
 }
 
-export type ChestItemSource = CalculatedChestReward<ChestRewardRow> & {
+/** Item found in an item that is opened, such as a Buried Treasure Chest. */
+export interface ChestItemSource {
+  item_id: string;
+  chest_item_id: string;
+  chest_name: string;
+  /** The chance per opened chest at 0% Treasure Hunter. */
+  open_chance: number;
   chest_scales_with_treasure_hunter: boolean;
-};
+}
 
 /**
  * Item created from merge recipe
@@ -268,6 +279,14 @@ export interface MergeSource {
   item_id: string;
   component_item_ids: string[]; // Array of all component IDs
   component_item_names: string[]; // Parallel array of names
+}
+
+/** Item combined from a number of one fragment. */
+export interface FragmentSource {
+  item_id: string;
+  fragment_item_id: string | null;
+  fragment_item_name: string;
+  amount: number;
 }
 
 /**
@@ -421,6 +440,7 @@ export interface ItemSources {
   randoms: RandomSource[];
   chestItems: ChestItemSource[];
   merges: MergeSource[];
+  fragments: FragmentSource[];
   augmentUpgrades: AugmentUpgradeTransformation[];
   treasureMaps: TreasureMapSource[];
   seasonal: SeasonalShopSource[];

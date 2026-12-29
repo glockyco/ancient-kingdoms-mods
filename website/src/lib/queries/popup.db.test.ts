@@ -111,16 +111,15 @@ describe("compact map popups on canonical acquisition", () => {
   test("Festive Cookie keeps all seasonal merchants and eligible focus geometry", async () => {
     const popup = await loadItemPopupDetails("festive_cookie");
     expect(popup).not.toBeNull();
-    expect(popup!.vendors).toHaveLength(14);
-    expect(
-      popup!.vendors.every(
-        (offer) =>
-          offer.seasons.length === 1 &&
-          offer.seasons[0] === "christmas" &&
-          offer.price > 0 &&
-          offer.currencyItemId === "winter_festival_coin",
-      ),
-    ).toBe(true);
+    expect(popup!.vendors).toEqual([]);
+    expect(popup!.seasonalOffers).toHaveLength(1);
+    const [offer] = popup!.seasonalOffers;
+    expect(offer).toMatchObject({
+      season: "christmas",
+      currencyItemId: "winter_festival_coin",
+    });
+    expect(offer.price).toBeGreaterThan(0);
+    expect(offer.merchants).toHaveLength(14);
     expect(popup!.canFocus).toBe(true);
     const model = await loadBrowserAcquisition({
       kind: "items",

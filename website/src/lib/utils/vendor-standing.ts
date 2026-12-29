@@ -10,8 +10,16 @@ export function vendorStanding(npc: Row | undefined, item?: Row) {
   return Math.max(shop, threshold);
 }
 export function vendorAccess(npc: Row | undefined, item?: Row) {
-  const points = vendorStanding(npc, item);
-  return points && npc?.faction
-    ? `Requires ${formatNumber(points)} ${npc.faction} reputation`
+  return standingRequirement(
+    vendorStanding(npc, item),
+    (npc?.faction as string | null | undefined) ?? null,
+  );
+}
+export function standingRequirement(
+  points: number | null,
+  faction: string | null,
+): string | null {
+  return points && faction
+    ? `Requires ${formatNumber(points)} ${faction} reputation`
     : null;
 }

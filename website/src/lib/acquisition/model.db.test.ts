@@ -12,7 +12,7 @@ import {
   projectMethodSeasons,
 } from "./projections";
 import { SEASONS } from "../data/seasonal-events";
-import { itemSourcesFromModel } from "../server/item-sources";
+import { itemSourcesFromModel } from "./item-sources";
 import { itemSourceSummariesFromModel } from "../server/item-source-summary";
 import { itemDescription } from "../server/meta-description";
 import type { Item } from "../queries/items";

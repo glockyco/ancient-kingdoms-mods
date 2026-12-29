@@ -10,9 +10,9 @@ import {
 import type { ItemUsages } from "#lib/types/item-sources.ts";
 import {
   augmentUpgradeTransformation,
-  loadItemSourceModel,
   sourceEntity,
-} from "./item-sources";
+} from "#lib/acquisition/item-sources.ts";
+import { loadItemSourceModel } from "./item-sources.ts";
 import { chestRewardFields } from "./world-acquisition";
 
 export function itemUsagesFromModel(

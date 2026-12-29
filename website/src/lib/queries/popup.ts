@@ -1,5 +1,18 @@
-import { vendorAccess } from "#lib/utils/vendor-standing.ts";
-import { acquisitionNotes } from "#lib/acquisition/notes.ts";
+import {
+  standingRequirement,
+  vendorAccess,
+} from "#lib/utils/vendor-standing.ts";
+import {
+  itemSourcesFromModel,
+  onlyForQuest,
+} from "#lib/acquisition/item-sources.ts";
+import { acquisitionNotes, serviceNotes } from "#lib/acquisition/notes.ts";
+import type {
+  ItemSources,
+  MonsterSource,
+  QuestSource,
+  VendorSource,
+} from "#lib/types/item-sources.ts";
 import {
   gatheringReference,
   castScenarios,
@@ -8,7 +21,6 @@ import {
   type GatheringOdds,
 } from "#lib/acquisition/gathering.ts";
 import { query } from "#lib/db.ts";
-import { formatNumber } from "#lib/utils/format.ts";
 import type { EntityVisualAsset } from "#lib/types/visual-assets.ts";
 import type { ValueRange } from "#lib/types/respawn.ts";
 import { rangeOf } from "#lib/utils/respawn.ts";
@@ -35,7 +47,6 @@ import {
 } from "#lib/acquisition/rules.ts";
 import type {
   AcquisitionModel,
-  DataRow,
   EntityRow,
   EntityTable,
   MethodView,
@@ -234,15 +245,25 @@ export interface ItemPopupAltarSource extends AltarThresholds {
   fatecharm?: FatecharmItem;
 }
 
-export interface ItemPopupVendor {
+export interface ItemPopupMerchant {
   access: string | null;
   npcId: string;
   npcName: string;
+}
+
+export interface ItemPopupOffer {
   price: number;
   resultAmount: number | null;
   currencyItemId: string | null;
   currencyItemName: string | null;
-  seasons: readonly Season[];
+}
+
+export type ItemPopupVendor = ItemPopupMerchant & ItemPopupOffer;
+
+/** An offer that merchants make only during a season. */
+export interface ItemPopupSeasonalOffer extends ItemPopupOffer {
+  season: Season;
+  merchants: ItemPopupMerchant[];
 }
 
 export interface ItemPopupQuestReward {
@@ -256,7 +277,6 @@ export interface ItemPopupQuestReward {
 export interface ItemPopupGatherSource {
   resourceId: string;
   resourceName: string;
-  resourceType: "resource" | "chest";
   odds: GatheringOdds;
   isFishingSpot: boolean;
 }
@@ -326,6 +346,7 @@ export interface ItemPopupDetails {
   droppers: ItemPopupDropper[];
   altarSources: ItemPopupAltarSource[];
   vendors: ItemPopupVendor[];
+  seasonalOffers: ItemPopupSeasonalOffer[];
   availableAtMarket: boolean;
   questRewards: ItemPopupQuestReward[];
   gatheringSources: ItemPopupGatherSource[];
@@ -482,32 +503,8 @@ function targetChance(
   );
   return known.length ? Math.max(...known) : null;
 }
-function questOnly(
-  model: AcquisitionModel,
-  method: MethodView,
-  itemId: string,
-) {
-  const poolIds = new Set(
-    model.rows.methodPools
-      .filter((binding) => binding.method_id === method.methodId)
-      .map((binding) => String(binding.pool_id)),
-  );
-  if (typeof method.detail.loot_pool_id === "string")
-    poolIds.add(method.detail.loot_pool_id);
-  for (const poolId of poolIds) {
-    for (const entry of model.entriesByPool.get(poolId) ?? []) {
-      if (entry.child_pool_id) poolIds.add(entry.child_pool_id);
-    }
-  }
-  const entries = model.rows.poolEntries.filter(
-    (entry) => poolIds.has(entry.pool_id) && entry.item_id === itemId,
-  );
-  return (
-    entries.length > 0 && entries.every((entry) => entry.quest_gate !== "none")
-  );
-}
 function chance(model: AcquisitionModel, method: MethodView, itemId: string) {
-  const requiresQuest = questOnly(model, method, itemId);
+  const requiresQuest = onlyForQuest(model, method, itemId);
   const neededItemId = requiresQuest ? itemId : undefined;
   const assumptions: Partial<ProbabilityAssumptions> = {
     chestAccess: "key",
@@ -539,29 +536,6 @@ function chance(model: AcquisitionModel, method: MethodView, itemId: string) {
     ...(fatecharm ? { fatecharm } : {}),
     requiresQuest,
   };
-}
-/** The configured roll of a distribution item in its parent award's pool. */
-function wrapperChance(
-  model: AcquisitionModel,
-  method: MethodView,
-  itemId: string,
-) {
-  for (const binding of model.rows.methodPools) {
-    if (binding.method_id !== method.methodId) continue;
-    const entry = model.entriesByPool
-      .get(String(binding.pool_id))
-      ?.find(
-        (entry) =>
-          entry.item_id === itemId && entry.resolution === "uniform_child",
-      );
-    if (entry)
-      return {
-        dropRate: entry.probability,
-        fatecharmDropRate: undefined,
-        requiresQuest: entry.quest_gate !== "none",
-      };
-  }
-  throw new Error(`Missing ${itemId} roll in ${method.methodId}`);
 }
 function popupDrops(
   model: AcquisitionModel,
@@ -628,7 +602,9 @@ async function providerModel(provider: ProviderRef) {
     methods: projectProviderMethods(model, provider),
   };
 }
-function altarThresholds(altar: DataRow): AltarThresholds {
+function altarThresholds(
+  altar: Record<keyof AltarThresholds, unknown>,
+): AltarThresholds {
   return {
     magic_reward_threshold: Number(altar.magic_reward_threshold),
     epic_reward_threshold: Number(altar.epic_reward_threshold),
@@ -926,7 +902,7 @@ export async function loadGatheringPopupDetails(
       )
         ids.add(result.target.itemId);
     for (const id of ids) {
-      if (questOnly(model, method, id)) continue;
+      if (onlyForQuest(model, method, id)) continue;
       const quantity = method.outputs.find(
         (o) => o.item_id === id && !o.withheld && o.delivery === "inventory",
       )?.quantity;
@@ -1014,33 +990,130 @@ export async function loadAltarBasicInfo(
   return altar ?? null;
 }
 
-/** Services that hand an item over, which its page describes in a table. */
-function serviceNotes(
-  model: AcquisitionModel,
-  methods: readonly MethodView[],
-): string[] {
-  const notes: string[] = [];
-  for (const method of methods) {
-    if (method.kind === "essence") {
-      notes.push(
-        "Essence traders give it for equipment of Magic quality or higher.",
-      );
-    } else if (method.kind === "blessing") {
-      const inputs = method.costGroups.flatMap((group) => group.inputs);
-      const gold = inputs.find((input) => input.resource_kind === "gold");
-      const base = entity(
-        model,
-        "items",
-        inputs.find((input) => input.resource_kind === "item")?.item_id,
-      );
-      if (!gold || !base)
-        throw new Error(`Missing blessing cost ${method.methodId}`);
-      notes.push(
-        `A Priestess blesses a ${String(base.name)} for ${formatNumber(gold.amount)} gold.`,
-      );
-    }
+/** A row per monster, over the spawns and loot zones that its page lists apart. */
+function itemDroppers(sources: ItemSources): ItemPopupDropper[] {
+  const droppers = new Map<string, ItemPopupDropper>();
+  for (const source of sources.monsters) {
+    if (source.altar_id) continue;
+    const row: ItemPopupDropper = {
+      monsterId: source.monster_id,
+      monsterName: source.monster_name,
+      levelMin: source.monster_level_min,
+      levelMax: source.monster_level_max,
+      isBoss: source.is_boss,
+      isFabled: source.is_fabled,
+      isElite: source.is_elite,
+      ...monsterRates(source),
+      seasons: source.seasons,
+    };
+    const previous = droppers.get(row.monsterId);
+    droppers.set(
+      row.monsterId,
+      previous
+        ? {
+            ...(previous.dropRate < row.dropRate ? row : previous),
+            levelMin: Math.min(previous.levelMin, row.levelMin),
+            levelMax: Math.max(previous.levelMax, row.levelMax),
+            seasons:
+              previous.seasons.length && row.seasons.length
+                ? bySeasonOrder([...previous.seasons, ...row.seasons])
+                : [],
+          }
+        : row,
+    );
   }
-  return [...new Set(notes)];
+  return [...droppers.values()].sort(
+    (a, b) => b.dropRate - a.dropRate || a.levelMin - b.levelMin,
+  );
+}
+
+function monsterRates(source: MonsterSource) {
+  return {
+    dropRate: source.per_kill_chance ?? source.drop_rate,
+    fatecharmDropRate: source.per_kill_chance_with_fatecharm,
+    fatecharm: source.fatecharm,
+    requiresQuest: source.quest_only,
+  };
+}
+
+/** The tier rewards of altars, then what the final monster of an altar drops itself. */
+function itemAltarSources(
+  model: AcquisitionModel,
+  sources: ItemSources,
+  maxLevel: number,
+): ItemPopupAltarSource[] {
+  const rows = new Map<string, ItemPopupAltarSource>();
+  const add = (row: ItemPopupAltarSource) => {
+    const key = JSON.stringify([row.altarId, row.tier, row.monsterName]);
+    const previous = rows.get(key);
+    if (!previous || previous.dropRate < row.dropRate) rows.set(key, row);
+  };
+  for (const source of sources.altars)
+    add({
+      altarId: source.altar_id,
+      altarName: source.altar_name,
+      altarType: source.altar_type,
+      tier: source.reward_tier,
+      ...altarThresholds(source),
+      maxLevel,
+      dropRate: source.drop_rate,
+    });
+  for (const source of sources.monsters) {
+    const altar = entity(model, "altars", source.altar_id);
+    if (altar)
+      add({
+        altarId: altar.id,
+        altarName: altar.name,
+        altarType: altar.type,
+        tier: null,
+        ...altarThresholds(altar),
+        maxLevel,
+        ...monsterRates(source),
+        monsterName: source.monster_name,
+      });
+  }
+  return [...rows.values()];
+}
+
+/** The first row of each group, for lists that name a place or a quest once. */
+function firstOfEach<Row>(
+  rows: readonly Row[],
+  key: (row: Row) => string,
+): Row[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => !seen.has(key(row)) && seen.add(key(row)));
+}
+
+function merchant(
+  row: Pick<
+    VendorSource,
+    "npc_id" | "npc_name" | "required_faction" | "required_reputation_tier"
+  >,
+): ItemPopupMerchant {
+  return {
+    npcId: row.npc_id,
+    npcName: row.npc_name,
+    access: standingRequirement(
+      row.required_reputation_tier,
+      row.required_faction,
+    ),
+  };
+}
+
+function itemQuests(
+  sources: ItemSources,
+  type: QuestSource["source_type"],
+): ItemPopupQuestReward[] {
+  return firstOfEach(
+    sources.quests.filter((quest) => quest.source_type === type),
+    (quest) => quest.quest_id,
+  ).map((quest) => ({
+    questId: quest.quest_id,
+    questName: quest.quest_name,
+    levelRecommended: quest.quest_level_recommended,
+    veteranLevelRecommended: quest.quest_veteran_level_recommended,
+    seasons: quest.seasons,
+  }));
 }
 
 export async function loadItemPopupDetails(
@@ -1055,319 +1128,22 @@ export async function loadItemPopupDetails(
     }));
   const item = entity(model, "items", itemId);
   if (!item) return null;
-  const source = projectItemSources(model, itemId);
-  const methods = source.methods;
-  const rodQuality = methods.some((m) => m.ruleId === "fishing")
-    ? await bestRodQuality()
-    : undefined;
-  const droppers: ItemPopupDropper[] = [];
-  const altarSources: ItemPopupAltarSource[] = [];
-  const vendors: ItemPopupVendor[] = [];
-  const questRewards: ItemPopupQuestReward[] = [];
-  const gatheringSources: ItemPopupGatherSource[] = [];
-  const chestSources: ItemPopupChestSource[] = [];
-  const containerSources: ItemPopupContainerSource[] = [];
-  const questProvisions: ItemPopupQuestReward[] = [];
-  const craftingSources: ItemPopupCraftSource[] = [];
-  const mergeSources: ItemPopupMergeSource[] = [];
-  const augmentUpgradeSources: ItemPopupAugmentUpgradeSource[] = [];
-  const packSources: ItemPopupPackSource[] = [];
-  const treasureMapSources: ItemPopupTreasureMapSource[] = [];
-  let level: number | null = null;
-  // A distribution item is never an award output: list the parent awards that roll it.
-  const wrapperAwards = source.inspection.parentAwards.filter(
-    (method) => !methods.some((other) => other.methodId === method.methodId),
+  const { methods } = projectItemSources(model, itemId);
+  const sources = itemSourcesFromModel(
+    model,
+    itemId,
+    methods.some((method) => method.ruleId === "fishing")
+      ? await bestRodQuality()
+      : 0,
   );
-  // A pack is offered rather than delivered: list the vendors and recipes that offer it, as its page does.
-  const offers = source.inspection.offeredAssets.filter(
-    (method) =>
-      method.rooted &&
-      !methods.some((other) => other.methodId === method.methodId),
-  );
-  const recipeVariants = new Map<string, number>();
-  for (const method of [...methods, ...offers]) {
-    if (method.kind !== "recipe") continue;
-    const routeId =
-      method.detail.crafting_recipe_id ??
-      method.detail.alchemy_recipe_id ??
-      method.detail.scribing_recipe_id;
-    if (typeof routeId === "string")
-      recipeVariants.set(routeId, (recipeVariants.get(routeId) ?? 0) + 1);
-  }
-  for (const method of [...methods, ...wrapperAwards, ...offers]) {
-    if (method.kind === "gather") {
-      if (questOnly(model, method, itemId)) continue;
-      const resource = entity(
-        model,
-        "gathering_resources",
-        method.detail.resource_id,
-      );
-      if (
-        !resource ||
-        gatheringSources.some((gather) => gather.resourceId === resource.id)
-      )
-        continue;
-      const fishing = method.ruleId === "fishing";
-      const odds = gatheringReference(model, method, rodQuality)(itemId);
-      if (odds.kind === "fishing" && odds.max === 0) continue;
-      gatheringSources.push({
-        resourceId: resource.id,
-        resourceName: String(resource.name),
-        resourceType: "resource",
-        odds,
-        isFishingSpot: fishing,
-      });
-      continue;
-    }
-    const rates = wrapperAwards.includes(method)
-      ? wrapperChance(model, method, itemId)
-      : chance(model, method, itemId);
-    if (method.kind === "kill") {
-      const monster = entity(model, "monsters", method.detail.monster_id);
-      if (!monster || rates.dropRate <= 0) continue;
-      if (method.detail.event_kind === "altar_final") {
-        const altar = entity(model, "altars", method.detail.altar_id);
-        if (!altar) continue;
-        level ??= await maxLevel();
-        const tier =
-          ALTAR_TIERS.find((tier) => altar[`reward_${tier}_id`] === itemId) ??
-          null;
-        const row: ItemPopupAltarSource = {
-          altarId: altar.id,
-          altarName: String(altar.name),
-          altarType: String(altar.type),
-          tier,
-          ...altarThresholds(altar),
-          maxLevel: level,
-          ...rates,
-          ...(tier ? {} : { monsterName: String(monster.name) }),
-        };
-        const previous = altarSources.find(
-          (s) =>
-            s.altarId === altar.id &&
-            s.tier === tier &&
-            s.monsterName === row.monsterName,
-        );
-        if (!previous) altarSources.push(row);
-        else if (previous.dropRate < row.dropRate) Object.assign(previous, row);
-      } else {
-        const positions = method.providers.filter(
-          (p) => p.ref.kind === "monster_spawns",
-        );
-        if (!positions.length) continue;
-        const levels = positions.map((p) =>
-          Number(entity(model, "monster_spawns", p.ref.id)!.level),
-        );
-        const seasons = projectMethodSeasons(model, method);
-        const row = {
-          monsterId: monster.id,
-          monsterName: String(monster.name),
-          levelMin: Math.min(...levels),
-          levelMax: Math.max(...levels),
-          isBoss: Boolean(monster.is_boss),
-          isFabled: Boolean(monster.is_fabled),
-          isElite: Boolean(monster.is_elite),
-          ...rates,
-          seasons,
-        };
-        const index = droppers.findIndex(
-          (dropper) => dropper.monsterId === monster.id,
-        );
-        if (index === -1) droppers.push(row);
-        else {
-          // A monster has one kill method per loot zone, and the row covers all of them.
-          const previous = droppers[index];
-          droppers[index] = {
-            ...(previous.dropRate < row.dropRate ? row : previous),
-            levelMin: Math.min(previous.levelMin, row.levelMin),
-            levelMax: Math.max(previous.levelMax, row.levelMax),
-            seasons:
-              previous.seasons.length && seasons.length
-                ? bySeasonOrder([...previous.seasons, ...seasons])
-                : [],
-          };
-        }
-      }
-    } else if (method.kind === "vendor") {
-      const npc = entity(model, "npcs", method.detail.npc_id);
-      if (!npc) continue;
-      const inputs = method.costGroups.flatMap((group) => group.inputs);
-      const cost =
-        inputs.find((input) => input.resource_kind === "item") ??
-        inputs.find((input) => input.resource_kind === "gold");
-      const currency = entity(model, "items", cost?.item_id);
-      const output = method.outputs.find((output) => output.item_id === itemId);
-      const resultAmount =
-        output?.quantity.kind === "exact" ? output.quantity.value : null;
-      const seasons = projectMethodSeasons(model, method);
-      if (
-        !vendors.some(
-          (vendor) =>
-            vendor.npcId === npc.id &&
-            vendor.currencyItemId === (cost?.item_id ?? null) &&
-            vendor.price === (cost?.amount ?? 0) &&
-            vendor.resultAmount === resultAmount &&
-            vendor.seasons.join(",") === seasons.join(","),
-        )
-      ) {
-        vendors.push({
-          access: vendorAccess(
-            npc,
-            entity(model, "items", method.detail.offered_item_id),
-          ),
-          npcId: npc.id,
-          npcName: String(npc.name),
-          price: cost?.amount ?? 0,
-          resultAmount,
-          currencyItemId: cost?.item_id ?? null,
-          currencyItemName: cost?.withheld
-            ? "Redacted item"
-            : currency
-              ? String(currency.name)
-              : null,
-          seasons,
-        });
-      }
-    } else if (
-      method.kind === "quest_complete" ||
-      method.kind === "quest_accept"
-    ) {
-      const quest = entity(model, "quests", method.detail.quest_id);
-      const quests =
-        method.kind === "quest_accept" ? questProvisions : questRewards;
-      if (quest && !quests.some((row) => row.questId === quest.id))
-        quests.push({
-          questId: quest.id,
-          questName: String(quest.name),
-          levelRecommended: Number(quest.level_recommended),
-          veteranLevelRecommended: Number(quest.veteran_level_recommended),
-          seasons: projectMethodSeasons(model, method),
-        });
-    } else if (method.kind === "world_chest") {
-      const chest = entity(model, "chests", method.detail.chest_id);
-      if (!chest || chestSources.some((source) => source.chestId === chest.id))
-        continue;
-      const zone = entity(model, "zones", chest.zone_id);
-      chestSources.push({
-        chestId: chest.id,
-        chestName: zone ? `Chest (${zone.name})` : "Chest",
-        rate: rates.dropRate,
-      });
-    } else if (method.kind === "portable_chest") {
-      const container = entity(model, "items", method.detail.item_id);
-      if (
-        !container ||
-        containerSources.some((source) => source.itemId === container.id)
-      )
-        continue;
-      containerSources.push({
-        itemId: container.id,
-        itemName: String(container.name),
-        rate: rates.dropRate,
-      });
-    } else if (method.kind === "recipe") {
-      const recipeId =
-        method.detail.crafting_recipe_id ??
-        method.detail.alchemy_recipe_id ??
-        method.detail.scribing_recipe_id;
-      if (typeof recipeId !== "string")
-        throw new Error(`Missing recipe route ${method.methodId}`);
-      if (recipeVariants.get(recipeId) !== 1) continue;
-      const inputs = method.costGroups.flatMap((group) => group.inputs);
-      if (inputs.some((input) => input.withheld)) continue;
-      const output = method.outputs.find((output) => output.item_id === itemId);
-      craftingSources.push({
-        recipeId,
-        resultAmount:
-          output?.quantity.kind === "exact"
-            ? output.quantity.value
-            : Number(method.detail.result_amount),
-        materials: inputs.flatMap((input) =>
-          input.resource_kind === "item" && input.item_id
-            ? [
-                {
-                  itemId: input.item_id,
-                  itemName: String(entity(model, "items", input.item_id)?.name),
-                  amount: input.amount,
-                },
-              ]
-            : [],
-        ),
-      });
-    } else if (method.kind === "pack_use") {
-      const pack = entity(model, "items", method.detail.item_id);
-      const output = method.outputs.find((output) => output.item_id === itemId);
-      if (
-        pack &&
-        output?.quantity.kind === "exact" &&
-        !packSources.some((source) => source.itemId === pack.id)
-      ) {
-        packSources.push({
-          itemId: pack.id,
-          itemName: String(pack.name),
-          resultAmount: output.quantity.value,
-        });
-      }
-    } else if (method.kind === "augment_upgrade") {
-      augmentUpgradeSources.push({
-        methodId: method.methodId,
-        inputs: method.costGroups
-          .flatMap((group) => group.inputs)
-          .map((input) => ({
-            itemId: input.withheld ? null : input.item_id,
-            itemName: input.withheld
-              ? "Redacted item"
-              : String(entity(model, "items", input.item_id)?.name),
-            amount: input.amount,
-          })),
-      });
-    } else if (method.kind === "merge" || method.kind === "fragment") {
-      if (
-        method.costGroups.some((group) =>
-          group.inputs.some((input) => input.withheld),
-        )
-      )
-        continue;
-      for (const group of method.costGroups)
-        for (const input of group.inputs) {
-          if (
-            input.resource_kind === "item" &&
-            input.item_id &&
-            !mergeSources.some((source) => source.itemId === input.item_id)
-          )
-            mergeSources.push({
-              itemId: input.item_id,
-              itemName: String(entity(model, "items", input.item_id)?.name),
-            });
-        }
-    } else if (method.kind === "treasure_dig") {
-      const map = entity(model, "items", method.detail.map_item_id);
-      const location = entity(
-        model,
-        "treasure_locations",
-        method.detail.treasure_location_id,
-      );
-      const zone = entity(model, "zones", location?.zone_id);
-      if (map && zone)
-        treasureMapSources.push({
-          mapItemId: map.id,
-          mapItemName: String(map.name),
-          mapItemTooltipHtml:
-            typeof map.tooltip_html === "string" ? map.tooltip_html : null,
-          zoneName: String(zone.name),
-        });
-    }
-  }
   const use = projectItemUsages(model, itemId).find(
     (use) => use.method?.kind === "treasure_dig",
   );
-  const destination = use?.method
-    ? entity(
-        model,
-        "treasure_locations",
-        use.method.detail.treasure_location_id,
-      )
-    : undefined;
+  const destination = entity(
+    model,
+    "treasure_locations",
+    use?.method?.detail.treasure_location_id,
+  );
   const rewardId = use?.method?.outputs.find(
     (output) => output.item_id && !output.withheld,
   )?.item_id;
@@ -1384,45 +1160,127 @@ export async function loadItemPopupDetails(
   );
   return {
     id: item.id,
-    name: String(item.name),
-    quality: Number(item.quality),
-    tooltipHtml:
-      typeof item.tooltip_html === "string" ? item.tooltip_html : null,
+    name: item.name,
+    quality: item.quality ?? 0,
+    tooltipHtml: item.tooltip_html,
     visualAsset: visualAsset ?? null,
     canFocus: itemMapLocations(model, itemId).length > 0,
     seasons: projectItemSeasons(model, itemId),
-    droppers: droppers.sort(
-      (a, b) => b.dropRate - a.dropRate || a.levelMin - b.levelMin,
+    droppers: itemDroppers(sources),
+    altarSources: itemAltarSources(model, sources, await maxLevel()),
+    vendors: sources.vendors
+      .map((row) => ({
+        ...merchant(row),
+        price: row.price,
+        resultAmount: row.amount ?? null,
+        currencyItemId: row.currency_item_id,
+        currencyItemName: row.currency_item_name,
+      }))
+      .sort((a, b) => a.npcName.localeCompare(b.npcName)),
+    seasonalOffers: sources.seasonal.map((row) => ({
+      season: row.season,
+      price: row.price,
+      resultAmount: row.amount,
+      currencyItemId: row.currency_item_id,
+      currencyItemName: row.currency_item_name,
+      merchants: row.merchants
+        .map(merchant)
+        .sort((a, b) => a.npcName.localeCompare(b.npcName)),
+    })),
+    availableAtMarket: sources.market.length > 0,
+    questRewards: itemQuests(sources, "reward"),
+    questProvisions: itemQuests(sources, "provided"),
+    gatheringSources: firstOfEach(
+      sources.gathers.filter(
+        ({ odds }) => !(odds.kind === "fishing" && odds.max === 0),
+      ),
+      (row) => row.resource_id,
+    ).map((row) => ({
+      resourceId: row.resource_id,
+      resourceName: row.resource_name,
+      odds: row.odds,
+      isFishingSpot: row.is_fishing_spot,
+    })),
+    chestSources: firstOfEach(sources.chests, (row) => row.chest_id).map(
+      (row) => ({
+        chestId: row.chest_id,
+        chestName: row.zone_name ? `Chest (${row.zone_name})` : "Chest",
+        rate: row.actual_drop_chance,
+      }),
     ),
-    altarSources,
-    vendors: vendors.sort((a, b) => a.npcName.localeCompare(b.npcName)),
-    availableAtMarket: methods.some((method) => method.kind === "market"),
-    questRewards,
-    gatheringSources,
-    chestSources,
-    containerSources,
-    questProvisions,
+    containerSources: sources.chestItems.map((row) => ({
+      itemId: row.chest_item_id,
+      itemName: row.chest_name,
+      rate: row.open_chance,
+    })),
     notes: [
       ...acquisitionNotes(model, itemId, classes.count),
       ...serviceNotes(model, methods),
     ],
-    craftingSources,
-    mergeSources,
-    augmentUpgradeSources,
-    packSources,
-    treasureMapSources,
+    // Like the page, leave out a recipe or a merge that needs a redacted item.
+    craftingSources: sources.recipes
+      .filter(({ materials }) => materials.every((row) => row.item_id))
+      .map((row) => ({
+        recipeId: row.recipe_id,
+        resultAmount: row.result_amount,
+        materials: row.materials.map((material) => ({
+          itemId: material.item_id,
+          itemName: material.item_name,
+          amount: material.amount,
+        })),
+      })),
+    mergeSources: firstOfEach(
+      [
+        ...sources.fragments.flatMap((row) =>
+          row.fragment_item_id
+            ? [
+                {
+                  itemId: row.fragment_item_id,
+                  itemName: row.fragment_item_name,
+                },
+              ]
+            : [],
+        ),
+        ...sources.merges
+          .filter((row) => row.component_item_ids.every(Boolean))
+          .flatMap((row) =>
+            row.component_item_ids.map((itemId, index) => ({
+              itemId,
+              itemName: row.component_item_names[index],
+            })),
+          ),
+      ],
+      (row) => row.itemId,
+    ),
+    augmentUpgradeSources: sources.augmentUpgrades.map((row) => ({
+      methodId: row.method_id,
+      inputs: row.inputs.map((input) => ({
+        itemId: input.item_id,
+        itemName: input.item_name,
+        amount: input.amount,
+      })),
+    })),
+    packSources: sources.packs.map((row) => ({
+      itemId: row.pack_item_id,
+      itemName: row.pack_item_name,
+      resultAmount: row.amount,
+    })),
+    treasureMapSources: sources.treasureMaps.map((row) => ({
+      mapItemId: row.map_item_id,
+      mapItemName: row.map_item_name,
+      mapItemTooltipHtml:
+        entity(model, "items", row.map_item_id)?.tooltip_html ?? null,
+      zoneName: row.zone_name,
+    })),
     treasureDestination:
       destination && zone
         ? {
             treasureLocationId: destination.id,
             zoneId: zone.id,
-            zoneName: String(zone.name),
+            zoneName: zone.name,
             rewardItemId: rewardId ?? null,
-            rewardItemName: reward ? String(reward.name) : null,
-            rewardItemTooltipHtml:
-              typeof reward?.tooltip_html === "string"
-                ? reward.tooltip_html
-                : null,
+            rewardItemName: reward?.name ?? null,
+            rewardItemTooltipHtml: reward?.tooltip_html ?? null,
           }
         : null,
   };

@@ -7,7 +7,8 @@ import {
 } from "../acquisition/projections";
 import { loadAcquisition } from "./acquisition";
 import { getItemSourceSummaries } from "./item-source-summary";
-import { itemSourcesFromModel } from "./item-sources";
+import { itemSourcesFromModel } from "#lib/acquisition/item-sources.ts";
+import { bestRodQuality } from "./item-sources.ts";
 import type {
   ObtainabilityNode,
   ObtainabilitySourceType,
@@ -232,11 +233,7 @@ async function buildTree(
   rootMethod?: MethodView,
 ): Promise<ObtainabilityNode> {
   const summaries = new Map<string, Promise<SourceSummary[]>>();
-  const rod = db
-    .prepare(
-      "SELECT MAX(quality) AS quality FROM items WHERE weapon_category='Fishing Rod'",
-    )
-    .get() as { quality: number | null };
+  const rodQuality = bestRodQuality(db);
 
   let expanded = 0;
   const getSources = (id: string) => {
@@ -268,7 +265,7 @@ async function buildTree(
               },
             ];
           });
-        const projected = itemSourcesFromModel(model, id, rod.quality ?? 0);
+        const projected = itemSourcesFromModel(model, id, rodQuality);
         for (const source of sources) {
           if (source.type !== "vendor") continue;
           const offers = projected.vendors.filter(
