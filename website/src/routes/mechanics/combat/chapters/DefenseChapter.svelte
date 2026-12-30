@@ -23,6 +23,7 @@
     POISON_RESIST,
   } from "#lib/calculation/inputs.ts";
   import { statName } from "#lib/stats.ts";
+  import { retributionWisdomShare } from "#lib/skills/paladin-rules.ts";
 
   let { penetration }: { penetration: import("svelte").Snippet } = $props();
   const DEFENSE_STATS = [
@@ -235,11 +236,13 @@
         The shields' combined damage varies randomly by up to 10% either way.
         The variation limit rounds up: a 95-damage total deals 85 to 105.
       </li>
-      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinAuraSkill.cs:Power,ReflectedDamage — Retribution adds the Paladin's whole Wisdom, or 75% of a mercenary's, and the attacker's Magic Resist counts 75% against a player's aura. -->
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinAuraSkill.cs:Power,WisdomBonus,ReflectedDamage — Retribution adds a share of the Paladin's Wisdom, and the attacker's Magic Resist counts 75% against a player's aura. -->
       <li>
-        <a href="/skills/aura_of_retribution">Aura of Retribution</a> adds magic damage
-        to the shields of everyone it reaches: its listed damage plus 100% of the
-        Paladin's Wisdom. Only 75% of the attacker's Magic Resist counts against it.
+        <a href="/skills/aura_of_retribution">Aura of Retribution</a> adds magic
+        damage to the shields of everyone it reaches: its listed damage plus {formatPercent(
+          retributionWisdomShare(false),
+        )} of the Paladin's Wisdom. Only 75% of the attacker's Magic Resist counts
+        against it.
       </li>
       <!-- Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus,ReflectedDamage. -->
       <li>
@@ -247,8 +250,8 @@
         <a href="/skills/mercenary_aura_of_retribution">
           Paladin mercenary's Aura of Retribution
         </a>
-        adds 75% of the mercenary's Wisdom, and all of the attacker's Magic Resist
-        counts.
+        adds {formatPercent(retributionWisdomShare(true))} of the mercenary's Wisdom,
+        and all of the attacker's Magic Resist counts.
       </li>
       <!-- Source: server-scripts/Combat.cs:DealDamageAt — an avoided physical melee hit triggers only a player's Retribution, and only while the target has a usable shield. -->
       <li>

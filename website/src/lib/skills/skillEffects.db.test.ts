@@ -90,14 +90,18 @@ describe("skill effect summaries", () => {
   });
 
   test("tell a mercenary Paladin's aura from a player's", () => {
-    // Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus,Empowered — a mercenary's Retribution adds 75% of its Wisdom and is never empowered.
-    expect(summary("aura_of_retribution")).toContain("+1 per WIS");
+    // Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus,Empowered — Wisdom counts less for a mercenary's aura, which is never empowered.
+    expect(summary("aura_of_retribution")).toContain("+120% of WIS");
     expect(summary("aura_of_retribution")).toContain("spends 3 Conviction");
     expect(summary("mercenary_aura_of_retribution")).toContain(
-      "+75% of mercenary WIS",
+      "+90% of mercenary WIS",
     );
     expect(summary("mercenary_aura_of_retribution")).not.toContain(
       "Conviction",
+    );
+    expect(summary("aura_of_sanctuary")).toContain("+1 per 20 WIS");
+    expect(summary("mercenary_aura_of_sanctuary")).toContain(
+      "+1 per 25 mercenary WIS",
     );
   });
 
