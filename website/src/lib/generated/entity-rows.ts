@@ -775,8 +775,6 @@ export type EntityRows = {
     bounds_max_y: number | null;
     bloom_color: string | null;
     light_intensity: number | null;
-    audio_zone: string | null;
-    loop_sounds_zone: string | null;
     environment_hazard_skill_id: string | null;
   };
   factions: { id: string; name: string };
