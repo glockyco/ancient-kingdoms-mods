@@ -47,8 +47,6 @@ public class ZoneTriggerExporter : BaseExporter
                 ),
                 bloom_color = ColorToHex(zoneTrigger.bloomColor),
                 light_intensity = zoneTrigger.globalLightIntensity,
-                audio_zone = zoneTrigger.audioZone != null ? zoneTrigger.audioZone.name : "",
-                loop_sounds_zone = zoneTrigger.loopSoundsZone != null ? zoneTrigger.loopSoundsZone.name : "",
                 environment_hazard_skill_id = zoneTrigger.enviromentHazard != null ? SanitizeId(zoneTrigger.enviromentHazard.name) : null
             };
 

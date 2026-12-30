@@ -1625,8 +1625,6 @@ CREATE TABLE zone_triggers (
     bounds_max_y REAL,
     bloom_color TEXT DEFAULT '#FFFFFFFF',
     light_intensity REAL DEFAULT 0.5,
-    audio_zone TEXT,
-    loop_sounds_zone TEXT,
     environment_hazard_skill_id TEXT REFERENCES skills(id)
 );
 

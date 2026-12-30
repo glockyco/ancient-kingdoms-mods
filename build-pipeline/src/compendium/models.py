@@ -1619,8 +1619,6 @@ class ZoneTriggerData(ExportModel):
     position: Position
     bloom_color: str = "#FFFFFFFF"
     light_intensity: float = 0.5
-    audio_zone: str = ""
-    loop_sounds_zone: str = ""
     bounds_min_x: float | None = None
     bounds_min_y: float | None = None
     bounds_max_x: float | None = None

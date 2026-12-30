@@ -16,7 +16,5 @@ public class ZoneTriggerData
 
     public string bloom_color { get; set; }
     public float light_intensity { get; set; }
-    public string audio_zone { get; set; }
-    public string loop_sounds_zone { get; set; }
     public string environment_hazard_skill_id { get; set; }
 }
