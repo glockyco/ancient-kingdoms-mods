@@ -23,7 +23,7 @@ export interface GameBug {
   };
 }
 
-const reviewBuild = { version: "0.10.9.5", build: 27757805 };
+const reviewBuild = { version: "0.10.9.6", build: 27780548 };
 const source = {
   ...reviewBuild,
   evidence: "source",
