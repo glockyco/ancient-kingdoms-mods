@@ -1,3 +1,4 @@
+import { formatNumber } from "#lib/utils/format.ts";
 import type {
   LinearValue,
   PaladinAuraKind,
@@ -19,9 +20,21 @@ export const AURA_RETRIBUTION_FACTOR = 2;
 export const AURA_RESISTS = 50;
 // Source: server-scripts/PlayerSkills.cs:RefreshPaladinAura — empowering Mercy also heals each recipient for 4% of its maximum Health.
 export const AURA_MERCY_HEALING = 4;
-// Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus — Sanctuary adds wisdom / 25, and a mercenary's Retribution 75% of its Wisdom.
-export const SANCTUARY_WISDOM_PER_POINT = 25;
-export const MERCENARY_RETRIBUTION_WISDOM_SHARE = 0.75;
+// Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus — Retribution adds 120% of the Paladin's Wisdom, a mercenary's 90%.
+/** The share of the caster's Wisdom that Aura of Retribution adds to its damage. */
+export function retributionWisdomShare(mercenary: boolean): number {
+  return mercenary ? 0.9 : 1.2;
+}
+// Source: server-scripts/PaladinAuraSkill.cs:WisdomBonus — Sanctuary adds 1 for each full 20 Wisdom, a mercenary's for each full 25.
+/** The Wisdom that raises each resist of Aura of Sanctuary by 1. */
+export function sanctuaryWisdomPerPoint(mercenary: boolean): number {
+  return mercenary ? 25 : 20;
+}
+
+/** What one point of Wisdom adds to an aura in percent points, such as 0.00667%. */
+export function auraWisdomRate(percent: number): string {
+  return `${formatNumber(percent, { decimals: 5 })}%`;
+}
 
 /** Divides, because 3 / 10 is 0.3 while 3 * 0.1 is not. */
 function divided(value: LinearValue, divisor: number): LinearValue {

@@ -4,10 +4,11 @@ import {
   AURA_MERCY_HEALING,
   AURA_RESISTS,
   MAX_CONVICTION,
-  MERCENARY_RETRIBUTION_WISDOM_SHARE,
-  SANCTUARY_WISDOM_PER_POINT,
+  auraWisdomRate,
   kindledMercySeconds,
   resonanceSeconds,
+  retributionWisdomShare,
+  sanctuaryWisdomPerPoint,
 } from "#lib/skills/paladin-rules.ts";
 import type {
   DamageTerm,
@@ -1229,15 +1230,16 @@ function percentPoints(value: LinearValue): string {
   return formatLinearValueWithUnit(value, "%");
 }
 
-// Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus,ReflectedDamage; PlayerSkills.cs:RefreshPaladinAura; PaladinMercenarySkills.cs:Pulse — the aura reaches the party in range, and its value adds the Paladin's Wisdom, 75% of it for a mercenary's Retribution.
+// Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus,ReflectedDamage; PlayerSkills.cs:RefreshPaladinAura; PaladinMercenarySkills.cs:Pulse — the aura reaches the party in range, and its value adds a part of the Paladin's Wisdom.
 /** What an aura gives everyone it reaches, before it is empowered. */
 function formatAura(
   skill: Skill,
   kind: PaladinAuraKind,
   strength: LinearValue,
 ): string[] {
-  const wisdom = skill.is_mercenary_skill ? "mercenary WIS" : "WIS";
-  const percentNote = `+${formatNumber(skill.paladin_aura_percent_per_wisdom ?? 0)}% per ${wisdom}`;
+  const mercenary = skill.is_mercenary_skill ?? false;
+  const wisdom = mercenary ? "mercenary WIS" : "WIS";
+  const percentNote = `+${auraWisdomRate(skill.paladin_aura_percent_per_wisdom ?? 0)} per ${wisdom}`;
   const reach = `for your party within ${formatNumber(skill.cast_range ?? 0)} yd`;
   switch (kind) {
     case "Devotion":
@@ -1248,14 +1250,12 @@ function formatAura(
       return [
         `melee attackers take ${qualify(
           `${formatLinearValueWithUnit(strength, "")} magic dmg`,
-          skill.is_mercenary_skill
-            ? `+${formatPercent(MERCENARY_RETRIBUTION_WISDOM_SHARE)} of ${wisdom}`
-            : `+1 per ${wisdom}`,
+          `+${formatPercent(retributionWisdomShare(mercenary))} of ${wisdom}`,
         )} per hit on your party within ${formatNumber(skill.cast_range ?? 0)} yd`,
       ];
     case "Sanctuary":
       return [
-        `${qualify(`+${formatLinearValueWithUnit(strength, "")} all res`, `+1 per ${SANCTUARY_WISDOM_PER_POINT} ${wisdom}`)} ${reach}`,
+        `${qualify(`+${formatLinearValueWithUnit(strength, "")} all res`, `+1 per ${sanctuaryWisdomPerPoint(mercenary)} ${wisdom}`)} ${reach}`,
       ];
     case "Mercy":
       return [

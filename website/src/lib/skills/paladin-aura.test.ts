@@ -20,14 +20,18 @@ function aura(
 
 // Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus.
 describe("aura power", () => {
-  test("a player's Retribution adds all Wisdom, a mercenary's 75% rounded to even", () => {
-    expect(auraPower(aura("Retribution", 25, 25), 6, 130).total).toBe(280);
+  test("Retribution adds 120% of a player's Wisdom and 90% of a mercenary's, rounded", () => {
+    expect(auraPower(aura("Retribution", 25, 25), 6, 131).total).toBe(
+      150 + 157,
+    );
     const mercenary = aura("Retribution", 10, 2, { is_mercenary_skill: true });
-    expect(auraPower(mercenary, 30, 130).total).toBe(68 + 98);
+    expect(auraPower(mercenary, 30, 131).total).toBe(68 + 118);
   });
 
-  test("Sanctuary counts only full steps of 25 Wisdom", () => {
-    expect(auraPower(aura("Sanctuary", 10, 10), 1, 49).total).toBe(11);
+  test("Sanctuary counts only full steps of 20 Wisdom, or 25 for a mercenary", () => {
+    expect(auraPower(aura("Sanctuary", 10, 10), 1, 49).total).toBe(12);
+    const mercenary = aura("Sanctuary", 10, 10, { is_mercenary_skill: true });
+    expect(auraPower(mercenary, 1, 49).total).toBe(11);
   });
 
   test("Devotion adds its percent per point of Wisdom", () => {
@@ -37,14 +41,24 @@ describe("aura power", () => {
     expect(auraPower(devotion, 5, 200).total).toBeCloseTo(11, 5);
   });
 
+  test("the rate per point of Wisdom keeps enough digits to give the shown bonus", () => {
+    const devotion = aura("Devotion", 1, 0.25, {
+      is_mercenary_skill: true,
+      paladin_aura_percent_per_wisdom: 0.006666667,
+    });
+    expect(
+      auraCalculation(devotion).example!({ rank: 1, wisdom: 100 }).working,
+    ).toContain("Wisdom Bonus: 100 × 0.00667% = 0.667%");
+  });
+
   test("only a player's aura shows an empowered value", () => {
     const values = { rank: 1, wisdom: 100 };
     expect(
       auraCalculation(aura("Retribution", 25, 25)).example!(values).result,
-    ).toBe("125 Reflected Damage, or 250 while empowered");
+    ).toBe("145 Reflected Damage, or 290 while empowered");
     expect(
       auraCalculation(aura("Retribution", 10, 2, { is_mercenary_skill: true }))
         .example!(values).result,
-    ).toBe("85 Reflected Damage");
+    ).toBe("100 Reflected Damage");
   });
 });

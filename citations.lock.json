@@ -1,8 +1,8 @@
 {
   "snapshot": {
-    "game_version": "0.10.9.5",
+    "game_version": "0.10.9.6",
     "ilspycmd_version": "10.1.1.8388",
-    "steam_build_id": "27757805"
+    "steam_build_id": "27780548"
   },
   "targets": {
     "AlchemyQuest.cs:IsFulfilled": "180b374927f184d7fce2a8a212347b2263d6ee99f5e8bcd6c80a3b94aa032e39",
@@ -615,7 +615,7 @@
     "PaladinAuraSkill.cs:Offer": "eb1d2bda9c71cc7a5ca2bd95390824f35e49fdb0e9058675c31283fd9eb4d40b",
     "PaladinAuraSkill.cs:Power": "d5116afaeabaf8ad8611a003d48fb4c8f709a348825b002ce512fec22d4357b7",
     "PaladinAuraSkill.cs:ReflectedDamage": "f20105b75e07a5e539bce09c61f9697a4717a0d535667bd2efaf5bacf1cb4f70",
-    "PaladinAuraSkill.cs:WisdomBonus": "a27203428bdd19217a912b367e0e7e5543b3216a19a1faa21b209193e8cfb094",
+    "PaladinAuraSkill.cs:WisdomBonus": "38ebc984e383bf4c5253af4b230f15e37ce4a37d329371fb7b82be81a80db601",
     "PaladinBeaconSkill.cs:Apply": "8a682841eafcd6bc9086465c259dc219c171b19edc9ad409f11e9f020aaf73aa",
     "PaladinBeaconSkill.cs:IsCompanion": "0a67d871d690e0f336921aaf7acf71809ee5c5583d251863e9a44d40d8ec2791",
     "PaladinBeaconSkill.cs:healingPercent": "ec61347c5572c9eaba2c1dd907c4351d5de4a825996c1c6e8cd143309a7e7273",
@@ -848,7 +848,7 @@
     "Player.cs:UserCode_TargetRpcCraftItem__String__Boolean": "61741453994576105332e695926f4232c8e6e2fb8f37ddf2c131b3a173ec2713",
     "Player.cs:UserCode_TargetRpcPlayerHardcoreDeath": "cc688202f70772eace28d05956b620a8cdbde95aa82e1c94a11f5a8a507064b2",
     "Player.cs:UserCode_TargetRpcRemoveBlind": "6cef33809ed0297989402ba13deb94f7ac62e7cb85ec4de02ec32c40ee33995e",
-    "Player.cs:UserCode_TargetRpcSaveCostume__String": "a63972dba8c000881a061e4a515f8d72b08c9d34098f24399cfa859b7abccbc8",
+    "Player.cs:UserCode_TargetRpcSaveCostume__String": "6cf6917aca8ae99d9691e163382fc34f9fa4638ab065749d39fb98d477a8dd30",
     "Player.cs:UserCode_TargetRpcSavePlayer": "00d6a52df9b7fcc22f94f70d86e7f1cb1a3d6b75ccd51f1c0eb8a5b9536a379c",
     "Player.cs:UserCode_TargetRpcSucessfulCraftingItem__String": "51de6a44da8ce17d1c590d993f0dec8aec6fb624f4791324e2e275023cc613b6",
     "Player.cs:UserCode_TargetRpcUpdateHunting__String": "2771fa7aa7580f4f73a283f7f79618da3002e2bfc0b02eb99c0b3829392c31a5",
@@ -1289,7 +1289,7 @@
     "UIMapNotesController.cs:SaveEditor": "9f907f0401ba6ffcef8a2a44ed9180806091ba68d8f78822a401f9599ec3bff1",
     "UIMapNotesController.cs:SaveNotes": "42da1ba712567d128faf0e7d279e6e36fa78d0e5e7ba59fa8a37be489a08501b",
     "UIMapNotesController.cs:Tick": "52c3a1196f693f7f2b8f1bc06c0eb56b6895b0048ba417a267227a811f07d641",
-    "UIMercenaries.cs:ButtonSummonMercenary": "dbf543577cc821491e0dc02e7c4b261589fec4a95b3645d6a7a6c27d49c9fcd5",
+    "UIMercenaries.cs:ButtonSummonMercenary": "3cd02c9d424c4d48fe4d48cc204e3cbbe95304d8f30e8d8fff0896c7e22cdff7",
     "UIMercenaries.cs:CalculatePriceMercenaryLevel": "79aafadfef13cac02d28743c585e1502528084d392f2600182ac945df2037edd",
     "UIMercenaries.cs:GetAllowed": "10ac8fa77b6185c7d1f157ca9e7f12b8f518ff9cf5fc4642cfe1b0fedf3d63a2",
     "UIMercenaries.cs:MaxStoredMercenaries": "c93a43c5068f14768f938aeb9e6952d19515e0d62be4c7c84062d6f01d3e196a",
@@ -1447,8 +1447,8 @@
     "ZoneInfo.cs:GetEvacuateIdZone": "2eca238521290578a7a4f72de43ef16bfd90a34f3c2bcfbdb99ea35fe69920c1",
     "ZoneInfo.cs:TryDungeonRespawn": "f4331b585a43501595deeb7e38e736c55e3747cdb7f19cf33bf1c28f6fac5c97",
     "ZoneTrigger.cs:ActiveEnviromentHazard": "43ece328faab49e8eb2764d43a0cc47ac28ca6c99f52f3f95dee230ce2f3f474",
-    "ZoneTrigger.cs:NewZoneDiscovered": "20d8c9b5f8ecb128a0f15748ae9506cb708fc6c15ea2d94d13296fc85897d1b0",
-    "ZoneTrigger.cs:OnTriggerEnter2D": "038d19d79b77e37b9b6f06e80579f70963a75d179c25c1da6a50434c0cb859a5",
+    "ZoneTrigger.cs:NewZoneDiscovered": "7d9feaad8f52e20055355660500150a3f35b66df9b70a89654bd42fee5a69b82",
+    "ZoneTrigger.cs:OnTriggerEnter2D": "50ab8a842e33bd88568adf47b238f23163d60e9ebc4468beb31aaf931f8b9c39",
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetBardPowerMultiplier": "78f4c0364e422cbf3a1b84a49f06f2e1ba25970ca5328d1ad489e50575fd5c73",
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetDiscountPurchaseBonus": "2fad3cfa84fd4ec7390a42a05541fe2c4c7481d21e32a329f09577579a7c2159",
     "uMMORPG.Scripts.PlayerAttributes/Charisma.cs:GetIncreaseSellBonus": "1d5f5fb707c2e236a93240f4927ba39db4f7255357a941b3be9c32358a6319fa",

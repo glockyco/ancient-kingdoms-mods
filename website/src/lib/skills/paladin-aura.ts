@@ -2,6 +2,7 @@ import {
   atRank,
   describeInput,
   describeRankScaling,
+  formatPercent,
   rankWorkingLines,
 } from "#lib/calculation/format.ts";
 import { WISDOM } from "#lib/calculation/inputs.ts";
@@ -17,12 +18,13 @@ import {
   AURA_MERCY_HEALING,
   AURA_RESISTS,
   AURA_RETRIBUTION_FACTOR,
-  MERCENARY_RETRIBUTION_WISDOM_SHARE,
-  SANCTUARY_WISDOM_PER_POINT,
+  auraWisdomRate,
+  retributionWisdomShare,
+  sanctuaryWisdomPerPoint,
 } from "./paladin-rules";
 
 /** The value an aura gives before it is empowered. */
-// Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus — the listed value plus Wisdom: all of it for a player's Retribution, 75% rounded for a mercenary's, 1 per 25 points for Sanctuary, and percentBonusPerWisdom for Devotion and Mercy.
+// Source: server-scripts/PaladinAuraSkill.cs:Power,WisdomBonus — the listed value plus Wisdom: a rounded share for Retribution, full steps for Sanctuary, and percentBonusPerWisdom for Devotion and Mercy.
 export function auraPower(
   skill: Pick<
     SkillDetailView,
@@ -50,11 +52,13 @@ function auraWisdomBonus(
 ): number {
   switch (skill.paladin_aura_kind) {
     case "Retribution":
-      return skill.is_mercenary_skill
-        ? iround(multiplyF32(wisdom, MERCENARY_RETRIBUTION_WISDOM_SHARE))
-        : wisdom;
+      return iround(
+        multiplyF32(wisdom, retributionWisdomShare(skill.is_mercenary_skill)),
+      );
     case "Sanctuary":
-      return Math.trunc(wisdom / SANCTUARY_WISDOM_PER_POINT);
+      return Math.trunc(
+        wisdom / sanctuaryWisdomPerPoint(skill.is_mercenary_skill),
+      );
     default:
       return multiplyF32(wisdom, skill.paladin_aura_percent_per_wisdom);
   }
@@ -67,6 +71,9 @@ export function auraCalculation(skill: SkillDetailView): Calculation {
   const { label, unit } = AURA_LABELS[kind];
   const amount = (value: number) => `${number(value, { decimals: 3 })}${unit}`;
   const empowered = mercenary ? null : empoweredAura(kind);
+  const retributionShare = formatPercent(retributionWisdomShare(mercenary));
+  const sanctuaryStep = sanctuaryWisdomPerPoint(mercenary);
+  const wisdomRate = auraWisdomRate(skill.paladin_aura_percent_per_wisdom);
   const inputs = casterInputs(
     [...casterRankInputs(skill.max_level, mercenary), WISDOM],
     mercenary,
@@ -74,16 +81,16 @@ export function auraCalculation(skill: SkillDetailView): Calculation {
   const wisdomStep =
     kind === "Retribution"
       ? {
-          expression: mercenary ? "75% of Wisdom" : "100% of Wisdom",
-          ...(mercenary ? { rounding: "nearest" as const } : {}),
+          expression: `${retributionShare} of Wisdom`,
+          rounding: "nearest" as const,
         }
       : kind === "Sanctuary"
         ? {
-            expression: `Wisdom ÷ ${SANCTUARY_WISDOM_PER_POINT}`,
+            expression: `Wisdom ÷ ${sanctuaryStep}`,
             rounding: "down" as const,
           }
         : {
-            expression: `${amount(skill.paladin_aura_percent_per_wisdom)} per point of Wisdom`,
+            expression: `${wisdomRate} per point of Wisdom`,
           };
   return {
     steps: [
@@ -122,10 +129,10 @@ export function auraCalculation(skill: SkillDetailView): Calculation {
             amount,
           ),
           kind === "Retribution"
-            ? `Wisdom Bonus: ${number(values.wisdom)} × ${mercenary ? "75%" : "100%"} = ${amount(power.bonus)}${mercenary ? ", rounded" : ""}`
+            ? `Wisdom Bonus: ${number(values.wisdom)} × ${retributionShare} = ${amount(power.bonus)}, rounded`
             : kind === "Sanctuary"
-              ? `Wisdom Bonus: ${number(values.wisdom)} ÷ ${SANCTUARY_WISDOM_PER_POINT} = ${amount(power.bonus)}, rounded down`
-              : `Wisdom Bonus: ${number(values.wisdom)} × ${amount(skill.paladin_aura_percent_per_wisdom)} = ${amount(power.bonus)}`,
+              ? `Wisdom Bonus: ${number(values.wisdom)} ÷ ${sanctuaryStep} = ${amount(power.bonus)}, rounded down`
+              : `Wisdom Bonus: ${number(values.wisdom)} × ${wisdomRate} = ${amount(power.bonus)}`,
           `${label}: ${amount(power.listed)} + ${amount(power.bonus)} = ${amount(power.total)}`,
           ...(empowered && strong !== undefined
             ? [
