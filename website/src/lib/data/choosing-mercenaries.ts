@@ -1,7 +1,7 @@
 /**
  * Which mercenaries experienced players bring. The game's data has no such
  * advice. It comes from the posts named in the add-mercenary-guide proposal,
- * checked for game 0.10.9.6 on 2026-12-30. Names and pictures come from the
+ * checked for game 0.10.9.7 on 2026-12-31. Names and pictures come from the
  * database.
  */
 export type MercenaryClass =
