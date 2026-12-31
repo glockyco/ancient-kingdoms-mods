@@ -134,7 +134,7 @@ class Checker:
         self.documents = sorted(
             path
             for path in _git(root, "ls-files", "-z", "*.md").rstrip("\0").split("\0")
-            if path and not path.startswith("openspec/")
+            if path
         )
         self.verbs = set(
             re.findall(

@@ -273,16 +273,6 @@ def test_compendium_commands_are_introspected(
     ) in add_document(repo, "`compendium build`\n")
 
 
-def test_openspec_is_excluded(repo: Path) -> None:
-    write_file(
-        repo,
-        "openspec/changes/example/design.md",
-        "[Missing](missing.md) `website/missing.ts` `build-tool retired`\n",
-    )
-    track(repo)
-    assert check(repo) == []
-
-
 def test_untracked_markdown_is_excluded(repo: Path) -> None:
     write_file(repo, "untracked.md", "[Missing](missing.md)\n")
     assert check(repo) == []

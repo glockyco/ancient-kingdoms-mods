@@ -39,7 +39,17 @@ async function check(root) {
     if (digest(await get(mod.downloadPath)) !== mod.sha256)
       throw new Error("The live download differs from the list for " + mod.id);
   }
+  // An updater that gets an old list or signature refuses the update.
+  for (const path of ["/mods/manifest.json", "/mods/manifest.json.sig"]) {
+    const { headers } = await fetch(site + path, { method: "HEAD" });
+    if (!headers.get("cache-control")?.includes("no-cache"))
+      throw new Error(`${path} can be cached`);
+  }
   for (const page of pages) await get(page);
+  // Pocket Compendium's button opens this address too, and a lost secret breaks it.
+  const contact = await fetch(site + "/contact", { redirect: "manual" });
+  if (!contact.headers.get("location")?.startsWith("https://discord.com/"))
+    throw new Error(`/contact answers ${contact.status} without Discord`);
 }
 
 /** A new version can take a minute to reach every location, so a failed check repeats. */

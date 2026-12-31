@@ -110,8 +110,8 @@ The [update-game-version skill](.agents/skills/update-game-version/SKILL.md) giv
 
 ## Making changes
 
-- Plan larger work as an OpenSpec change under [`openspec/changes`](openspec/changes/), with a proposal and tasks. Behavior that must keep working belongs in a test, and a reason that a maintainer needs in a comment beside the code. A change record states each decision and the evidence behind it, never who made, approved or rejected it.
-- Commit messages follow Conventional Commits, and commitlint checks them. A message explains the change on its own. It names no OpenSpec task or decision numbers, because those are neither unique nor permanent, and no person who asked for or approved the change, because that is not why the change exists.
+- Take larger work from the [roadmap](ROADMAP.md), and remove an entry once its work is live. An entry says why the work matters and what done looks like. Behavior that must keep working belongs in a test, and a reason that a maintainer needs in a comment beside the code.
+- Commit messages follow Conventional Commits, and commitlint checks them. A message explains the change on its own. It names no task or decision numbers, because those are neither unique nor permanent, and no person who asked for or approved the change, because that is not why the change exists.
 - Put each new fact in the document that owns it. The [project-documentation skill](.agents/skills/project-documentation/SKILL.md) says which one.
 - Keep the invariants in [ARCHITECTURE.md](ARCHITECTURE.md#invariants).
 
@@ -134,16 +134,16 @@ Research notes, captures, mood boards, scratch scripts and save copies live in `
 
 ```text
 .local/
-  changes/<change-id>/      material for one OpenSpec change
-  research/<date>-<topic>/  exploration not yet tied to a change
+  changes/<topic>/          material for work in progress
+  research/<date>-<topic>/  exploration before any work is decided
   private/                  save copies and other sensitive files
   tmp/                      scratch that can go at any time
 ```
 
 - Each folder under `changes/` and `research/` starts with a `README.md` that names the question it answers and when it can be deleted.
-- Conclusions go into the change's proposal or design, a comment beside the code, or a commit message. Tracked files never link into `.local/`, because nobody else has it.
-- A change's folder is deleted once the change is archived. A research folder moves into a change's folder, or is deleted once its conclusions are recorded.
-- `pnpm local:status` lists the folders with their size and newest file. It flags folders without a `README.md` and change folders whose change is archived or missing. It deletes nothing.
+- Conclusions go into the roadmap, a comment beside the code, or a commit message. Tracked files never link into `.local/`, because nobody else has it.
+- A folder under `changes/` is deleted once its work is live, and a research folder once its conclusions are recorded.
+- `pnpm local:status` lists the folders with their size and newest file, and flags folders without a `README.md`. It deletes nothing.
 
 ## Checks
 

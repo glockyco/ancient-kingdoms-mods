@@ -31,6 +31,10 @@ export async function checkDeploymentAssets(root, mode) {
       }
     };
     await fetchPage("/robots.txt");
+    // Old links to a removed entry must say so to search engines and lead players onward.
+    const missing = await fetch(`http://127.0.0.1:${port}/items/no-such-item`);
+    assert.equal(missing.status, 404, "An unknown address must answer 404");
+    assert.match(await missing.text(), /href="\/items"/);
     // Search engines reach list entries through the numbered list pages.
     const sitemap = new Set(
       parse(await fetchPage("/sitemap.xml"))

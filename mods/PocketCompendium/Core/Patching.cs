@@ -4,7 +4,8 @@ namespace PocketCompendium.Core;
 
 /// <summary>
 /// Pocket Compendium's one Harmony instance. Features apply their patches the first time they are
-/// enabled and leave them in place, because the patches pass through while a feature is off.
+/// enabled and leave them in place. Removing a detour from IL2CPP code while the game runs is riskier
+/// than the one check with which a patch passes through while its feature is off.
 /// </summary>
 internal static class Patching
 {

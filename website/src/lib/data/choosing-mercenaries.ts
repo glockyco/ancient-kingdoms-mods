@@ -1,7 +1,9 @@
 /**
  * Which mercenaries experienced players bring. The game's data has no such
- * advice. It comes from the posts named in the add-mercenary-guide proposal.
- * Names and pictures come from the database.
+ * advice. It comes from Discord posts of October and November 2026, mainly by
+ * tmaysn, Dino, Siens and s4credshell. Leaving out the Druid is not suggested,
+ * because one player recommends it and several tried it and failed. Names and
+ * pictures come from the database.
  */
 export type MercenaryClass =
   | "warrior"
