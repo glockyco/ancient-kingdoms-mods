@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { statName, formatStat } from "#lib/stats.ts";
   import * as fmt from "#lib/calculation/format.ts";
   import { getMechanicsContext } from "./context";
@@ -32,10 +33,12 @@
       </span>
     {/if}
     <span class="block">
-      See <a class="reference-link" href="/mechanics/combat#avoidance">
-        resistance and avoidance
-      </a>
-      for how level difference and Accuracy change the final chance.
+      Level difference and Accuracy change the final chance.
     </span>
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#avoidance", label: "Block, Miss and Resist" },
+    ]}
+  />
 </div>

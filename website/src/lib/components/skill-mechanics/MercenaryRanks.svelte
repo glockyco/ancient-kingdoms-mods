@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import { mercenaryRank } from "#lib/calculation/mercenaries.ts";
   import { getMechanicsContext } from "./context";
@@ -13,12 +14,14 @@
   <h3 class="font-semibold">Mercenary Skill Rank</h3>
   <p class="text-muted-foreground">
     A mercenary uses this skill at a rank set by your level and total veteran
-    points. See
-    <a href="/mercenaries#skill-ranks" class="reference-link">
-      Mercenary Skill Ranks
-    </a>.
+    points.
   </p>
   <Calculation
     calculation={mercenaryRank(skill.max_level, usedByRankOneMercenary)}
+  />
+  <SeeAlso
+    links={[
+      { href: "/mercenaries#skill-ranks", label: "How Mercenaries Work" },
+    ]}
   />
 </div>

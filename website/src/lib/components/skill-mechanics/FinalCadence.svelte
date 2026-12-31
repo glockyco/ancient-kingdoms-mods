@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import { cadenceCalculation } from "#lib/skills/damage-calculations.ts";
   import { getMechanicsContext } from "./context";
@@ -68,21 +69,13 @@
     The target's Magic Resist reduces this damage by {DEFENSE_RATES.reductionPerPoint}
     per point, up to {DEFENSE_RATES.maxReduction}.
     <ResistChance stat="Magic Resist" resists="it outright" />
-    See the
-    <a class="reference-link" href="/mechanics/combat#damage-pipeline">
-      damage steps
-    </a>,
-    <a class="reference-link" href="/mechanics/combat#resistance">
-      resistance
-    </a>
-    and
-    <a class="reference-link" href="/mechanics/combat#combat-advantage">
-      combat advantage
-    </a>.
   </p>
-  <p class="text-muted-foreground">
-    See <a href="/mechanics/bard#cadence" class="reference-link">
-      Final Cadence and Melody
-    </a>.
-  </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/bard#cadence", label: "Final Cadence" },
+      { href: "/mechanics/combat#damage-pipeline", label: "Damage Steps" },
+      { href: "/mechanics/combat#resistance", label: "Defense by Damage Type" },
+      { href: "/mechanics/combat#combat-advantage", label: "Combat Advantage" },
+    ]}
+  />
 </div>

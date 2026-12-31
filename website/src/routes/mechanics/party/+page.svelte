@@ -1,7 +1,7 @@
 <script lang="ts">
   import MechanicsPage from "#lib/components/mechanics/MechanicsPage.svelte";
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import { partyGold } from "#lib/calculation/party.ts";
 </script>
@@ -77,6 +77,7 @@
     <!-- Source: server-scripts/Monster.cs:OnDeath — maximum threat determines credited player; pet and charmed-monster threat resolves to owner; party proximity grants loot access at death. -->
     <!-- Source: server-scripts/PlayerParty.cs:GetMembersInProximity — party proximity checks network observers and strictly less than 40 world units from the relevant player. -->
     <!-- Mirror.dll and Mirror.Components.dll in the server build of Steam build 25863605: NetworkServer.RebuildObserversCustom adds a player's own connection to its observers, so the credited player always shares. SpatialHashingInterestManagement (visRange 96 at runtime, 48-unit cells, 3×3 neighbourhood) makes every player closer than 40 yd an observer, rebuilt once per second, and ignores invisibility. -->
+    <!-- Source: server-scripts/Monster.cs:OnDeath — kill XP uses nearby players around the credited player, their highest level and living recipients; mercenaries are not separate recipients. -->
     <p>
       <span class="block">
         The player with the most threat on the monster gets the kill credit.
@@ -87,11 +88,6 @@
         That player and every other player in the party closer than 40 yd to
         them get loot access. Living players receive a share of the kill XP.
       </span>
-    </p>
-    <!-- Source: server-scripts/Monster.cs:OnDeath — kill XP uses nearby players around the credited player, their highest level and living recipients; mercenaries are not separate recipients. -->
-    <p>
-      See <MechanicsLink section="experience#kill-xp">Experience</MechanicsLink>
-      for the kill XP sharing calculation.
     </p>
     <!-- Source: server-scripts/PlayerLooting.cs:UserCode_CmdTakeItem__Entity__Int32__Boolean and server-scripts/PlayerParty.cs:GetMembersInProximity — gold is shared around its picker, each recipient receives the ceiling of gold divided by nearby member count. -->
     <p>
@@ -113,12 +109,13 @@
       <span class="block">
         The roll winner receives shared drops that require a roll.
       </span>
-      <span class="block">
-        See <a href="/mechanics/inventory#loot" class="reference-link">
-          Loot Pickup
-        </a> for which items roll.
-      </span>
     </p>
+    <SeeAlso
+      links={[
+        { href: "/mechanics/experience#kill-xp", label: "Kill XP" },
+        { href: "/mechanics/inventory#loot", label: "Loot Pickup" },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="loot-rolls">

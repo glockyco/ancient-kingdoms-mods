@@ -3,6 +3,7 @@
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import GameBugNote from "#lib/components/GameBugNote.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import {
@@ -232,9 +233,9 @@
                 tripled for a Ranger.
               </span>
               <span class="block">
-                <MechanicsLink section="combat#buffs">
-                  See the buff scaling rates
-                </MechanicsLink> for other resistances and effects.
+                See <MechanicsLink section="combat#buffs">
+                  Buff Strength
+                </MechanicsLink>.
               </span>
               <span class="block">
                 Wisdom adds neither maximum Mana nor Mana Regeneration.
@@ -263,9 +264,9 @@
                 effect.
               </span>
               <span class="block">
-                <MechanicsLink section="combat#songs">
-                  See Song Strength
-                </MechanicsLink> for which song effects Charisma scales.
+                See <MechanicsLink section="combat#songs">
+                  Song Strength
+                </MechanicsLink>.
               </span>
             </td>
           </tr>
@@ -275,15 +276,8 @@
     <RoundingDefinition />
     <!-- Source: server-scripts/Experience.cs:current — levels award one allocatable attribute point and class-dependent automatic attribute growth. -->
     <p>
-      <span class="block">
-        Each level grants one attribute point to allocate. Your class also
-        raises attributes on levels that are multiples of 2, 3, 4, 5, or 6.
-      </span>
-      <span class="block">
-        <MechanicsLink section="experience#level-rewards">
-          See the class growth table
-        </MechanicsLink> for the schedule.
-      </span>
+      Each level grants one attribute point to allocate. Your class also raises
+      attributes on levels that are multiples of 2, 3, 4, 5, or 6.
     </p>
     <!-- Source: server-scripts/PlayerEquipment.cs:OnEquipmentChanged — equipment and augments apply attribute bonuses. -->
     <!-- Source: server-scripts/PlayerSkills.cs:UserCode_CmdUpgradeVeteran__Int32 — passive skills apply attribute bonuses. -->
@@ -310,6 +304,14 @@
         honorCriticalResistBonus,
       )} Critical Resist.
     </p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/experience#level-rewards",
+          label: "Level Rewards",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="resources">
@@ -326,11 +328,6 @@
       <span class="block">
         Equipment, augments, passive skills, and healing-over-time buffs raise
         Health Regeneration.
-      </span>
-      <span class="block">
-        See <a href="#attributes" class="reference-link">
-          The Six Attributes
-        </a> for attribute bonuses to maximum Hit Points, Mana, and Rage.
       </span>
     </p>
     <div class="overflow-x-auto">
@@ -374,8 +371,8 @@
                 damage from a single-target skill.
               </span>
               <span class="block">
-                <MechanicsLink section="combat#rage-generation">
-                  See Rage Generation
+                See <MechanicsLink section="combat#rage-generation">
+                  Rage Generation
                 </MechanicsLink>.
               </span>
             </td>
@@ -392,8 +389,8 @@
               <span class="block">Each song lasts for its own duration.</span>
               <span class="block">Songs require an instrument.</span>
               <span class="block">
-                <MechanicsLink section="bard#songs">
-                  See song rules
+                See <MechanicsLink section="bard#songs">
+                  Bard Songs and Moving Auras
                 </MechanicsLink>.
               </span>
             </td>
@@ -413,13 +410,17 @@
         <a href="/skills/mana_shield" class="reference-link"> Mana Shield </a> spends
         one Mana for each damage point it prevents.
       </span>
-      <span class="block">
-        <MechanicsLink section="combat#ward-and-mana-shield">
-          See when wards and Mana Shield absorb damage
-        </MechanicsLink>.
-      </span>
     </p>
     <Calculation calculation={mysticSparkMana()} />
+    <SeeAlso
+      links={[
+        { href: "#attributes", label: "The Six Attributes" },
+        {
+          href: "/mechanics/combat#ward-and-mana-shield",
+          label: "Ward and Mana Shield",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection
@@ -431,16 +432,15 @@
     {/snippet}
 
     <!-- Source: server-scripts/Experience.cs:current — each regular level awards one class skill point. -->
-    <p>
-      <span class="block">
-        Each regular level grants one class skill point.
-      </span>
-      <span class="block">
-        <MechanicsLink section="experience#level-rewards">
-          See level rewards
-        </MechanicsLink> for the full progression.
-      </span>
-    </p>
+    <p>Each regular level grants one class skill point.</p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/experience#level-rewards",
+          label: "Level Rewards",
+        },
+      ]}
+    />
     <div class="space-y-2">
       <h3 class="font-semibold text-foreground">Learning Skills</h3>
       <!-- Source: server-scripts/ScriptableSkill.cs:requiredSpentPoints,predecessor,predecessorLevel,predecessor2,predecessorLevel2,requiredLevel,requiredSkillPoints,tier — requirements include spent points, up to two ranked predecessors, level, and tier. -->
@@ -476,12 +476,15 @@
           Veteran skill upgrades cost veteran points and follow rank and
           prerequisite limits. Veteran skills have no tier limit.
         </span>
-        <span class="block">
-          <MechanicsLink section="experience#veteran-points">
-            See veteran point costs
-          </MechanicsLink>.
-        </span>
       </p>
+      <SeeAlso
+        links={[
+          {
+            href: "/mechanics/experience#veteran-points",
+            label: "Veteran Points",
+          },
+        ]}
+      />
     </div>
     <div class="space-y-2">
       <h3 class="font-semibold text-foreground">Second Specialization</h3>

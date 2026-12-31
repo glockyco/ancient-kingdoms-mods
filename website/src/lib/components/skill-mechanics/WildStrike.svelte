@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
 </script>
@@ -15,17 +16,6 @@
     Strike rank and becomes Magic damage. The target's Magic Resist reduces the converted
     damage by
     {DEFENSE_RATES.reductionPerPoint} per point, up to {DEFENSE_RATES.maxReduction}.
-    See
-    <a class="reference-link" href="/mechanics/combat#wild-strike">
-      Wild Strike
-    </a>,
-    <a class="reference-link" href="/mechanics/combat#damage-pipeline">
-      the damage steps
-    </a>
-    and
-    <a class="reference-link" href="/mechanics/combat#resistance">
-      resistance
-    </a>.
   </p>
   <!-- Source: server-scripts/DamageSkill.cs:TryConsumeWildStrike — the buff multiplies the completed auto-attack calculation. -->
   <p class="text-muted-foreground">
@@ -37,4 +27,11 @@
       Archer Shot
     </a> calculator for the auto attack's damage before this bonus.
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#wild-strike", label: "Wild Strike" },
+      { href: "/mechanics/combat#damage-pipeline", label: "Damage Steps" },
+      { href: "/mechanics/combat#resistance", label: "Defense by Damage Type" },
+    ]}
+  />
 </div>

@@ -5,6 +5,7 @@
   import JsonLd from "#lib/components/JsonLd.svelte";
   import { buildCollectionPage } from "#lib/seo/jsonld.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import {
     FACTION_ACCENTS,
     FACTION_ACCENT_FALLBACK,
@@ -117,10 +118,10 @@
     {/each}
   </div>
 
-  <p class="mt-6 text-sm text-muted-foreground">
-    Reputation ranges from Hated to Exalted. See
-    <a href="/mechanics/reputation" class="reference-link">
-      how reputation works
-    </a> for the tiers and formulas.
-  </p>
+  <div class="mt-6 space-y-2">
+    <p class="text-sm text-muted-foreground">
+      Reputation ranges from Hated to Exalted.
+    </p>
+    <SeeAlso links={[{ href: "/mechanics/reputation", label: "Reputation" }]} />
+  </div>
 </div>

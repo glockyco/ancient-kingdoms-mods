@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { statName, formatStat } from "#lib/stats.ts";
   import { ATTRIBUTE_RATES } from "#lib/calculation/attribute-rules.ts";
   import { atRank } from "#lib/calculation/format.ts";
@@ -24,11 +25,6 @@
         : ""}, which reduces the extra damage from critical hits.
     </span>
     <span class="block">
-      See <a class="reference-link" href="/mechanics/combat#critical-hits">
-        critical damage reduction
-      </a>.
-    </span>
-    <span class="block">
       At 100% Critical Resist, a critical hit deals the same damage as an
       ordinary hit.
     </span>
@@ -44,4 +40,9 @@
       blessing adds {bonusRange(honorCriticalResistBonus)}.
     </span>
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#critical-hits", label: "Critical Hits" },
+    ]}
+  />
 </div>

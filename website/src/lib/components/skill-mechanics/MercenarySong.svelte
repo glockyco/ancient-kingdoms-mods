@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatDuration } from "#lib/skills/skill-format.ts";
   import { getMechanicsContext } from "./context";
 
@@ -66,7 +67,11 @@
   </p>
   <p class="text-muted-foreground">
     <a href="/skills/polyphony" class="reference-link"> Polyphony </a>
-    and learned song-duration bonuses do not apply to the mercenary. See
-    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
+    and learned song-duration bonuses do not apply to the mercenary.
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/bard#songs", label: "Bard Songs and Moving Auras" },
+    ]}
+  />
 </div>

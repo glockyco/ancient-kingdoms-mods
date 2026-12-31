@@ -4,6 +4,7 @@
   import { statName } from "#lib/stats.ts";
   import { DEFENSE_RATES } from "#lib/calculation/combat.ts";
   import { formatNumber } from "#lib/utils/format.ts";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import ResistChance from "./ResistChance.svelte";
 
   const mechanics = getMechanicsContext();
@@ -31,29 +32,51 @@
     ),
   );
   const bypass = $derived(immuneDebuffBypass(skill, skill.max_level || 1));
+  const damagesOverTime = $derived(
+    (skill.healing_per_second_bonus?.base_value ?? 0) < 0,
+  );
+  const related = $derived([
+    ...(!hazards && debuffResistance
+      ? [
+          {
+            href: "/mechanics/combat#avoidance",
+            label: "Block, Miss and Resist",
+          },
+        ]
+      : []),
+    ...(damagesOverTime
+      ? [
+          {
+            href: "/mechanics/combat#damage-over-time",
+            label: "Damage over Time",
+          },
+        ]
+      : []),
+  ]);
 </script>
 
 <!-- Source: server-scripts/TargetDebuffSkill.cs:Apply; AreaDebuffSkill.cs:Apply — typed debuffs roll the matching resist; untyped debuffs skip this roll. -->
 <!-- Source: server-scripts/DangerousGround.cs:OnTriggerStay2D,ActivateDangerousGround; ZoneTrigger.cs:ApplyHazardEvery5s,OnTriggerEnter2D,ActiveEnviromentHazard — ground adds its debuff every second, effectTrapReduced instead for a mercenary or companion, and a zone on entry and every 5 seconds to a player or mercenary below its resist threshold. Neither rolls a resist. -->
 <div class="space-y-1">
-  <h3 class="font-semibold">Resist Chance</h3>
+  <h3 class="font-semibold">
+    {hazards ? "Hazard" : "Resist Chance"}
+  </h3>
   <p class="text-muted-foreground">
     {#if hazards}
       {#each hazards.ground as { affects, other } (`${affects}-${other?.id}`)}
         {#if affects === "everyone"}
-          Dangerous ground applies this debuff every second to you, your
-          mercenaries and your companion while they stand on it, without a
-          resist roll.
+          Dangerous ground puts this debuff on you, your mercenaries and your
+          companion every second while they stand on it. It cannot be resisted.
         {:else if affects === "player"}
-          Dangerous ground applies this debuff every second while you stand on
-          it, without a resist roll.
+          Dangerous ground puts this debuff on you every second while you stand
+          on it. You cannot resist it.
           {#if other}
             Mercenaries and companions get the weaker
             <a class="reference-link" href="/skills/{other.id}">{other.name}</a> instead.
           {/if}
         {:else}
-          Dangerous ground applies this debuff every second to a mercenary or
-          companion that stands on it, without a resist roll.
+          Dangerous ground puts this debuff on a mercenary or companion every
+          second while it stands there. It cannot be resisted.
           {#if other}
             You get the stronger
             <a class="reference-link" href="/skills/{other.id}">{other.name}</a> instead.
@@ -62,10 +85,12 @@
       {/each}
       {#each hazards.zones as zone (`${zone.id}-${zone.threshold}`)}
         <a class="reference-link" href="/zones/{zone.id}">{zone.name}</a>
-        applies this debuff to you and your mercenaries every 5 seconds, without a
-        resist roll.
+        puts this debuff on you and your mercenaries every 5 seconds.
         {#if zone.threshold > 0}
-          {formatNumber(zone.threshold)} {debuffResistance} prevents it.
+          You need {formatNumber(zone.threshold)}
+          {debuffResistance} to prevent it.
+        {:else}
+          It cannot be resisted.
         {/if}
       {/each}
     {:else if debuffResistance}
@@ -73,21 +98,14 @@
         stat={debuffResistance}
         resists="this {skill.is_dispel ? 'skill' : 'debuff'}"
       />
-      See
-      <a class="reference-link" href="/mechanics/combat#avoidance">
-        resistance and avoidance
-      </a>.
     {:else}
-      The target gets no resist roll against this debuff.
+      This debuff cannot be resisted.
     {/if}
   </p>
-  {#if (skill.healing_per_second_bonus?.base_value ?? 0) < 0}
+  {#if damagesOverTime}
     <p class="text-muted-foreground">
-      The target's {tickStat} reduces each damage tick by {DEFENSE_RATES.reductionPerPoint}
-      per point, up to {DEFENSE_RATES.maxReduction}. See
-      <a class="reference-link" href="/mechanics/combat#damage-over-time">
-        damage-over-time calculations
-      </a>.
+      {hazards ? "Each point of" : "Each point of the target's"}
+      {tickStat} reduces its damage by {DEFENSE_RATES.reductionPerPoint}, up to {DEFENSE_RATES.maxReduction}.
     </p>
   {/if}
   {#if !hazards}
@@ -103,5 +121,8 @@
         "Immune to Debuffs".
       {/if}
     </p>
+  {/if}
+  {#if related.length > 0}
+    <SeeAlso links={related} />
   {/if}
 </div>

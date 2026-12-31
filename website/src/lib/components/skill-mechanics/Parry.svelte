@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { parryDamage } from "#lib/calculation/combat.ts";
   import { valorDamageBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
@@ -25,10 +26,7 @@
     <span class="block">
       You counter for half the damage left after Armor Class, Ward and Mana
       Shield, rounded, from 1 to {formatNumber(5000)}. A 400-damage hit returns
-      {formatNumber(parryDamage(400))}. See
-      <a class="reference-link" href="/mechanics/combat#parry">
-        Parry's calculation
-      </a>. Fully absorbed hits do not trigger it.
+      {formatNumber(parryDamage(400))}. Fully absorbed hits do not trigger it.
     </span>
     <span class="block">
       Against an elite or boss, your
@@ -37,4 +35,5 @@
     </span>
   </p>
   <RoundingDefinition />
+  <SeeAlso links={[{ href: "/mechanics/combat#parry", label: "Parry" }]} />
 </div>

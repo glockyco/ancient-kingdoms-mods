@@ -12,6 +12,7 @@
   import { formatValueRange } from "#lib/utils/respawn.ts";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
     rareSpawnOdds,
@@ -334,8 +335,7 @@
         <!-- Source: server-scripts/Player.cs:UserCode_CmdResetDungeon__Int32__Int64; Monster.cs:UpdateServer_DEAD — renewal clears saved and active deadlines without bypassing guards, chance or spawn windows. -->
         You can pay a Renewal Sage to end a dungeon boss's respawn timer. Renewal
         does not kill its guards, guarantee its spawn roll, or let it appear outside
-        its game-time window. See
-        <a href="#renewal-sages" class="reference-link"> Renewal Sages </a>.
+        its game-time window.
       </li>
     </ul>
 
@@ -375,6 +375,7 @@
         </div>
       {/each}
     </div>
+    <SeeAlso links={[{ href: "#renewal-sages", label: "Renewal Sages" }]} />
   </MechanicsSection>
 
   <MechanicsSection id="missing-boss" class="space-y-4">
@@ -709,9 +710,6 @@
     <!-- Source: server-scripts/Player.cs:UserCode_CmdResetDungeon__Int32__Int64; Portal.cs:OnTriggerEnter2D — renewal changes monster deadlines only, while portal keys, level and item-level requirements remain checked on entry. -->
     <p class="text-sm text-muted-foreground">
       Renewal does not remove a portal's key, level, or item-level requirements.
-      See <MechanicsLink section="world#portals">
-        Portals and Entry Requirements
-      </MechanicsLink>.
     </p>
     <!-- Source: server-scripts/Player.cs:UserCode_CmdResetDungeon__Int32__Int64; Monster.cs:UpdateServer_DEAD — a zeroed respawn deadline does not bypass summon, chance, seasonal, or time-window spawn checks. -->
     <p class="text-sm text-muted-foreground">
@@ -883,12 +881,22 @@
       <!-- Source: server-scripts/Npc.cs:InteractNpc; UINpcTrading.cs:CalculatePurchaseItemPrice -->
       <p class="text-sm text-muted-foreground">
         Base fees are before your Charisma discount of up to {ATTRIBUTE_RATES.maxTradeChange}.
-        See
-        <MechanicsLink section="inventory#merchants">Merchants</MechanicsLink>.
       </p>
     {:else}
       <p class="text-sm text-muted-foreground">No Renewal Sages found.</p>
     {/if}
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/world#portals",
+          label: "Portals and Entry Requirements",
+        },
+        {
+          href: "/mechanics/inventory#merchants",
+          label: "Merchants, Buyback, and Repairs",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection id="spawn-windows" class="space-y-4">

@@ -3,7 +3,7 @@
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import ruleData from "#lib/acquisition/rules-data.json";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatNumber, getQualityTextColorClass } from "#lib/utils/format.ts";
   import type { ArrowItem } from "./+page.server";
 
@@ -72,10 +72,6 @@
         station chooses the recipe with the longest ingredient list.
       </li>
     </ul>
-    <p>
-      See the <a href="/recipes" class="reference-link"> recipe list </a> for ingredients
-      and results.
-    </p>
     <!-- Source: server-scripts/Player.cs:UserCode_CmdCraftItem__NetworkIdentity__Int32 — Craft Station crafting checks output capacity and ingredients, then produces non-food results without a success roll; cooking is a separate success check. -->
     <ul class="list-disc space-y-1 pl-5">
       <li>
@@ -121,6 +117,7 @@
       Craft All repeats while the station is open, until the amounts you put in
       run out or the result does not fit in your inventory.
     </p>
+    <SeeAlso links={[{ href: "/recipes", label: "Crafting Recipes" }]} />
   </MechanicsSection>
 
   <MechanicsSection id="augments">
@@ -190,13 +187,14 @@
     </div>
     <!-- Source: server-scripts/UINpcTrading.cs:BuildSellMessage — selling augmented equipment displays an attached-augment warning. -->
     <p>Remove an augment before selling if you want to keep it.</p>
-    <p>
-      For general equipment repair, see <MechanicsLink
-        section="inventory#durability-and-repair"
-      >
-        Equipment Durability and Repair
-      </MechanicsLink>.
-    </p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/inventory#durability-and-repair",
+          label: "Equipment Durability and Repair",
+        },
+      ]}
+    />
   </MechanicsSection>
 
   <!-- Source: server-scripts/ArrowBatch.cs:Resolve,Cost; Player.cs:AtCraftingBench — at a station that is not a cooking oven, an ore sets the grade and a reagent the damage type, one of each per 100 arrows. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
     auraCalculation,
@@ -12,6 +13,11 @@
   const { skill } = $derived(mechanics);
   const mercenary = $derived(skill.is_mercenary_skill);
   const kind = $derived(skill.paladin_aura_kind!);
+  const healingLinks = $derived(
+    kind === "Mercy"
+      ? [{ href: "/mechanics/combat#heal-bonus", label: "Wisdom Heal Bonus" }]
+      : [],
+  );
 </script>
 
 <div class="space-y-3">
@@ -53,12 +59,7 @@
       {/if}
     {:else if kind === "Mercy"}
       <!-- Source: server-scripts/VirtueCombat.cs:ReceivedHealing — Mercy and Compassion add up before they multiply the heal. -->
-      <p>
-        It adds to the Compassion blessing. See
-        <a class="reference-link" href="/mechanics/combat#heal-bonus">
-          healing
-        </a>.
-      </p>
+      <p>It adds to the Compassion blessing.</p>
     {/if}
     <!-- Source: server-scripts/PaladinAuraSkill.cs:Offer — of two auras of one kind the stronger stays. -->
     <p>
@@ -87,6 +88,9 @@
       </p>
     {/if}
   </div>
+  {#if mercenary && healingLinks.length > 0}
+    <SeeAlso links={healingLinks} />
+  {/if}
 </div>
 {#if !mercenary}
   <div class="space-y-1">
@@ -124,11 +128,14 @@
         <a class="reference-link" href="/skills/divine_resonance">
           Divine Resonance
         </a>
-        makes the time longer. See
-        <a class="reference-link" href="/mechanics/combat#conviction">
-          Conviction
-        </a>.
+        makes the time longer.
       </p>
     </div>
+    <SeeAlso
+      links={[
+        ...healingLinks,
+        { href: "/mechanics/combat#conviction", label: "Conviction" },
+      ]}
+    />
   </div>
 {/if}

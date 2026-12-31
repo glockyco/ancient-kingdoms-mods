@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
@@ -116,12 +117,6 @@
     <p class="text-muted-foreground">
       This skill bypasses avoidance, Armor Class and resistance. It still gets
       random variance, Combat Advantage, the level adjustment and critical hits.
-      See the <a
-        class="reference-link"
-        href="/mechanics/combat#damage-pipeline"
-      >
-        damage steps
-      </a>.
     </p>
   {:else if damageMechanics}
     <!-- Source: server-scripts/Combat.cs:blockChance,DealDamageAt,GetProbResistMeleeDamage,GetProbResistMeleeDebuff,GetProbResistMagic,GetProbResistPoison,GetProbResistFire,GetProbResistCold,GetProbResistDisease — the matching stat reduces damage by 0.0005 per point, at most 0.9, rounded up; Defense adds 0.0001 per point to blockChance, at most 0.8; a resist stat adds 0.0005 per point to the resist chance. -->
@@ -135,17 +130,6 @@
         per point, up to {DEFENSE_RATES.maxReduction}.
         <ResistChance stat={damageMechanics.stat} resists="the hit outright" />
       {/if}
-      See
-      <a class="reference-link" href="/mechanics/combat#avoidance">
-        resistance and avoidance
-      </a>, the
-      <a class="reference-link" href="/mechanics/combat#damage-pipeline">
-        damage steps
-      </a>
-      and
-      <a class="reference-link" href="/mechanics/combat#combat-advantage">
-        moving targets and backstabs
-      </a>.
     </p>
   {:else}
     <p>
@@ -174,5 +158,26 @@
       per Wild Strike rank, rounded, as Magic damage against Magic Resist. Apply this
       bonus after the calculation above.
     </p>
+  {/if}
+  {#if skill.is_manaburn_skill}
+    <SeeAlso
+      links={[
+        { href: "/mechanics/combat#damage-pipeline", label: "Damage Steps" },
+      ]}
+    />
+  {:else if damageMechanics}
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/combat#avoidance",
+          label: "Block, Miss and Resist",
+        },
+        { href: "/mechanics/combat#damage-pipeline", label: "Damage Steps" },
+        {
+          href: "/mechanics/combat#combat-advantage",
+          label: "Combat Advantage",
+        },
+      ]}
+    />
   {/if}
 </div>

@@ -5,6 +5,7 @@
   import MercenaryNav from "#lib/components/MercenaryNav.svelte";
   import NumberField from "#lib/components/NumberField.svelte";
   import RangeSlider from "#lib/components/RangeSlider.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
     mercenaryStats,
@@ -617,16 +618,20 @@
         random race available to that class. A dash marks an unavailable class
         and race combination. Drassar cannot be hired.
       </p>
-      <p>
-        Warriors and Rogues use Rage, and Bards use songs instead of Mana. See <a
-          href="/mercenaries#how-it-works"
-        >
-          mercenary growth and skill ranks
-        </a>.
-      </p>
+      <p>Warriors and Rogues use Rage, and Bards use songs instead of Mana.</p>
       <Calculation
         calculation={mercenaryStats(cd, level, veteran, data.curves, cRace)}
       />
+      <div class="mt-3">
+        <SeeAlso
+          links={[
+            {
+              href: "/mercenaries#how-it-works",
+              label: "How Mercenaries Work",
+            },
+          ]}
+        />
+      </div>
     </div>
   </details>
 

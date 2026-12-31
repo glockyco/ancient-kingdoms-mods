@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatPercent, formatNumber } from "#lib/utils/format.ts";
   import {
     EXAMPLE_HIT,
@@ -28,8 +29,10 @@
         : ""}. {fmt.describeRankGrowth(bonus, skill.max_level, (value) =>
         formatPercent(value, { decimals: 2, preserveNonzero: true }),
       )} Lifetap damage is unchanged. Bonuses from your active buffs, permanent ones
-      included, add together. See
-      <a class="reference-link" href="/mechanics/combat#lifetap"> lifetap </a>.
+      included, add together.
     </p>
+    <SeeAlso
+      links={[{ href: "/mechanics/combat#lifetap", label: "Lifetap" }]}
+    />
   </div>
 {/if}

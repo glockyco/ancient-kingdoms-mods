@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { getMechanicsContext } from "./context";
 
   const mechanics = getMechanicsContext();
@@ -21,7 +22,10 @@
       Learning this passive adds {skill.additional_active_bard_songs} to your Active
       Songs limit.
     {/if}
-    See
-    <a href="/mechanics/bard#songs" class="reference-link"> Bard Songs </a>.
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/bard#songs", label: "Bard Songs and Moving Auras" },
+    ]}
+  />
 </div>

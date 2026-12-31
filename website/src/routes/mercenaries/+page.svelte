@@ -15,6 +15,7 @@
   import JsonLd from "#lib/components/JsonLd.svelte";
   import MercenaryNav from "#lib/components/MercenaryNav.svelte";
   import RecruiterTable from "#lib/components/RecruiterTable.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import { Alert } from "#lib/components/ui/alert/index.ts";
   import Calculation from "#lib/components/Calculation.svelte";
@@ -344,12 +345,15 @@
             <Calculation calculation={mercenaryPrice()} />
             <p id="total-veteran-points">
               {TOTAL_VETERAN_POINTS_NOTE}
-              See
-              <a href="/mechanics/experience#veteran-points" class={link}>
-                Veteran points
-              </a>
-              for the counting and reset rules.
             </p>
+            <SeeAlso
+              links={[
+                {
+                  href: "/mechanics/experience#veteran-points",
+                  label: "Veteran Points",
+                },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -419,10 +423,6 @@
             <!-- Source: server-scripts/Player.cs:UpdateMercStatsByLevel,LevelUpMercenaries,UserCode_CmdReloadMercenary__Int32__String__Boolean__String__String__String__String__String__Single__Single__Int32__MercenaryLoadouts__String__Int32__String__Int32__String__Int32__String__Int32__Boolean__Boolean__Boolean__Boolean__Boolean__Boolean; PetSkills.cs:RefreshSkillLevels; Health.cs:MaxBeforeRealmScaling; Mana.cs:max; Energy.cs:max; BardMercenarySkills.cs:MaximumCombatSongs — veteran points increase maximum Health and usable Mana, but not maximum Rage or the Bard song limit. -->
             <p>
               <span class="block">
-                See how their attributes and resistances change in the
-                <a href="#growth" class={link}>growth table</a>.
-              </span>
-              <span class="block">
                 Each Veteran Level adds 0.25% of base Hit Points to your
                 mercenary's maximum Hit Points. Mercenaries who use Mana also
                 gain 0.25% of their base Mana per Veteran Level.
@@ -457,6 +457,7 @@
                 </p>
               </div>
             </Alert>
+            <SeeAlso links={[{ href: "#growth", label: "Attribute Growth" }]} />
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@
   import { formatPercent } from "#lib/calculation/format.ts";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import Calculation from "#lib/components/Calculation.svelte";
   import {
     bardCharmResistance,
@@ -149,12 +149,12 @@
       <EntityLink href="/skills/march_of_celerity" name="March of Celerity" />
       grants 70% more Haste and 50% more Spell Haste.
     </p>
-    <p>
-      <MechanicsLink section="combat#songs">Song Strength</MechanicsLink> shows which
-      effects change and how they round.<br />
-      See the <EntityLink href="/classes/bard" name="Bard class page" /> for skills
-      and ranks.
-    </p>
+    <SeeAlso
+      links={[
+        { href: "/mechanics/combat#songs", label: "Song Strength" },
+        { href: "/classes/bard", label: "Bard" },
+      ]}
+    />
   </MechanicsSection>
 
   <MechanicsSection

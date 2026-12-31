@@ -483,7 +483,7 @@
         <p class="text-sm text-muted-foreground">
           You leave no corpse. You respawn where you entered, not at your bind
           point, and the run ends. Death is permanent for Hardcore characters.
-          See <MechanicsLink section="death">Death</MechanicsLink>.
+          See <MechanicsLink section="death">Death and Remains</MechanicsLink>.
         </p>
       </li>
       <li class="space-y-1 rounded-lg border bg-card p-4">

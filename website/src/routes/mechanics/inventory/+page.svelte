@@ -9,6 +9,7 @@
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import MapLink from "#lib/components/MapLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import StorageOverview from "./StorageOverview.svelte";
   import {
     bankTabs as BANK_TAB_ROWS,
@@ -1015,8 +1016,7 @@
           damaged.
         </span>
         <span class="block">
-          Repair kits require the same 1-second cast as other scrolls. See
-          <a href="#scroll-casting" class="reference-link"> scroll casting </a>.
+          Repair kits require the same 1-second cast as other scrolls.
         </span>
       </p>
       <!-- Source: server-scripts/ScrollItem.cs:UseAfterCast, server-scripts/PlayerNpcTrading.cs:IsRepairableEquipmentSlot,UserCode_CmdRepairItem__Int32__Int64__Boolean and server-scripts/Player.cs:TryGetSelectedPickaxe — kits act on equipped slots; repair merchants accept carried equipment, including broken pickaxes. -->
@@ -1033,6 +1033,11 @@
         <a href="#merchants" class="reference-link"> Merchant repairs </a>
         cover carried gear and show the repair price.
       </p>
+      <SeeAlso
+        links={[
+          { href: "#scroll-casting", label: "Consumables and Item Types" },
+        ]}
+      />
     </div>
     {@render returnToContents()}
   </section>
@@ -1080,16 +1085,14 @@
       </p>
       <!-- Source: server-scripts/MercenaryEquipment.cs:AdjustSetThreshold,ApplyActiveArmorSetAttributeBonuses,CountActiveSetPieces; Equipment.cs:GetArmorSetResistanceBonus and server-scripts/EquipmentItem.cs:ToolTip — mercenary set processing has the three-piece threshold but no five-piece skill threshold. -->
       <p>
-        <span class="block">
-          Mercenary armor sets grant only the three-piece attribute and
-          resistance bonuses.
-        </span>
-        <span class="block">
-          See <a href="/mercenaries#equipment" class="reference-link">
-            mercenary equipment
-          </a>.
-        </span>
+        Mercenary armor sets grant only the three-piece attribute and resistance
+        bonuses.
       </p>
+      <SeeAlso
+        links={[
+          { href: "/mercenaries#equipment", label: "Equipping a Mercenary" },
+        ]}
+      />
     </div>
     {@render returnToContents()}
   </section>
@@ -1167,11 +1170,6 @@
         <span class="block">
           Crafting materials need a matching recipe at a station.
         </span>
-        <span class="block">
-          See <a href="/mechanics/crafting#crafting" class="reference-link">
-            crafting
-          </a>.
-        </span>
       </p>
       <!-- Source: server-scripts/UsableItem.cs:_cooldownCategory,cooldownCategory,CanUse,Use — items with the same cooldown category share a cooldown; an unset category defaults to the item name, and use removes invisibility. -->
       <p>
@@ -1208,6 +1206,14 @@
           A merchant might buy an item that you cannot trade to another player.
         </span>
       </p>
+      <SeeAlso
+        links={[
+          {
+            href: "/mechanics/crafting#crafting",
+            label: "Crafting at a Station",
+          },
+        ]}
+      />
     </div>
     {@render returnToContents()}
   </section>

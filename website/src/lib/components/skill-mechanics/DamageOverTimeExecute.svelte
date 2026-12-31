@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { formatPercent, formatNumber } from "#lib/utils/format.ts";
   import RoundingDefinition from "#lib/components/RoundingDefinition.svelte";
   import { EXAMPLE_HIT, executeTick } from "#lib/skills/worked-examples.ts";
@@ -30,10 +31,7 @@
         ? ` at rank ${skill.max_level}`
         : ""}. {fmt.describeRankGrowth(execute, skill.max_level, (value) =>
         formatPercent(value, { decimals: 2, preserveNonzero: true }),
-      )} Learned execute bonuses add together. See
-      <a class="reference-link" href="/mechanics/combat#damage-over-time">
-        damage over time
-      </a> for the full tick.
+      )} Learned execute bonuses add together.
     </p>
     <RoundingDefinition />
     <p class="text-muted-foreground">
@@ -41,5 +39,13 @@
       bonus, and only while you are still in the game. Ticks from companions,
       mercenaries and monsters get none.
     </p>
+    <SeeAlso
+      links={[
+        {
+          href: "/mechanics/combat#damage-over-time",
+          label: "Damage over Time",
+        },
+      ]}
+    />
   </div>
 {/if}

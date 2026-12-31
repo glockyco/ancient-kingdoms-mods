@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import { valorDamageBonus } from "#lib/calculation/virtues.ts";
   import { bonusRange, virtueHref } from "#lib/virtues/display.ts";
   import { mechanicsSections } from "#lib/skills/mechanics-sections.ts";
@@ -55,12 +56,7 @@
     <span class="block">
       Several shields add together after their individual reductions. The total
       then varies at random by up to 10% in either direction, with the 10%
-      rounded up, so a 95-damage total ranges from 85 to 105. See <a
-        href="/mechanics/combat#damage-shields"
-        class="reference-link"
-      >
-        damage shields
-      </a>.
+      rounded up, so a 95-damage total ranges from 85 to 105.
     </span>
     <span class="block">
       Against an elite or boss, the wearer's
@@ -68,4 +64,9 @@
       blessing adds {bonusRange(valorDamageBonus)} to that damage.
     </span>
   </p>
+  <SeeAlso
+    links={[
+      { href: "/mechanics/combat#damage-shields", label: "Damage Shields" },
+    ]}
+  />
 </div>
