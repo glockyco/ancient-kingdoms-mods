@@ -47,6 +47,7 @@
   import MercenarySong from "./MercenarySong.svelte";
   import PaladinAura from "./PaladinAura.svelte";
   import PaladinPassive from "./PaladinPassive.svelte";
+  import PaladinProtection from "./PaladinProtection.svelte";
   import Parry from "./Parry.svelte";
   import ReaperForm from "./ReaperForm.svelte";
   import Root from "./Root.svelte";
@@ -125,6 +126,7 @@
     guardian: Guardian,
     "paladin-aura": PaladinAura,
     "paladin-passive": PaladinPassive,
+    "paladin-protection": PaladinProtection,
   };
 </script>
 

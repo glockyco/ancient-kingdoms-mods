@@ -157,6 +157,7 @@ export interface Skill {
   // Buff duration
   duration_base?: number;
   duration_per_level?: number | null;
+  max_rank_duration_bonus?: number;
   is_permanent?: boolean;
 
   // Special flags
@@ -200,7 +201,13 @@ export interface Skill {
   paladin_undead_damage_bonus?: number;
   paladin_beacon_healing_percent?: LinearValue | null;
   paladin_guardian_reduction?: LinearValue | null;
-  paladin_guardian_intercepts?: boolean;
+  paladin_party_reduction?: LinearValue | null;
+  paladin_party_empowered_duration?: number;
+  paladin_empowered_ward_per_wisdom?: number;
+  paladin_afterglow_reduction?: number;
+  paladin_afterglow_hit_limit?: number;
+  paladin_afterglow_hit_limit_per_wisdom?: number;
+  ward_per_attribute?: number;
   paladin_sacrifice_share?: LinearValue | null;
   paladin_devotion_bonus?: LinearValue | null;
 
@@ -372,6 +379,15 @@ export function formatLinearDuration(
     { base_value: baseValue, bonus_per_level: bonusPerLevel },
     (value) => `${formatNumber(value)}s`,
   );
+}
+
+/** What the highest rank adds to a duration besides the ordinary step, or "". */
+export function maxRankDuration(
+  skill: Pick<Skill, "max_rank_duration_bonus" | "max_level">,
+): string {
+  return skill.max_rank_duration_bonus
+    ? ` & ${formatDuration(skill.max_rank_duration_bonus)} more at rank ${skill.max_level}`
+    : "";
 }
 
 /** A percentage that may change with rank. In the monster context it is the value at `skillLevel`. */
@@ -846,7 +862,7 @@ function formatBuffDebuffStats(
   if (skill.is_cleanse) {
     // A target cleanse matches debuff types, so physical and untyped debuffs never match. No area cleanse carries every type flag, which would remove every debuff.
     parts.push(`cleanses ${joinAnd(cleanseTypes(skill))} debuffs`);
-    // Source: server-scripts/TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — a cleanse spell removes debuffs instead of applying its own buff fields.
+    // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — a cleanse spell removes debuffs instead of applying its own buff fields.
     return parts;
   }
   if (skill.is_blindness) parts.push("blinds");
@@ -1124,7 +1140,7 @@ function formatBuffDebuffStats(
 const HARDCODED_EFFECTS: Record<string, string> = {
   // Source: server-scripts/Combat.cs:DealDamageAt — learned Improved Backstab raises the from-behind bonus from 10% to 25% of the damage.
   improved_backstab: "from-behind bonus dmg 25% instead of 10%",
-  // Source: server-scripts/TargetBuffSkill.cs:Apply; Player.cs:UserCode_CmdBindPlayer,UpdateServer_DEAD; TravelItem.cs:Use — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; Player.cs:UserCode_CmdBindPlayer,UpdateServer_DEAD; TravelItem.cs:Use — binding sets the respawn point that Gate Scroll also returns to, except that a Chambers of Chaos respawn returns to the run's entrance.
   bind_affinity:
     "set bind point (respawn & Gate Scroll destination, except Chambers of Chaos respawns)",
   binding:
@@ -1177,12 +1193,12 @@ const HARDCODED_EFFECTS: Record<string, string> = {
   wild_strike: `next auto attack deals +${ATTRIBUTE_RATES.wildStrikePerRank} × rank dmg as magic dmg, 5s`,
   // Source: server-scripts/Combat.cs:TryConsumeAreaEvasion,DealDamageAt — a living player Rogue's active Evasion avoids the next damaging area or frontal hit and ends.
   evasion: "avoid the next area or frontal attack, 5s",
-  // Source: server-scripts/TargetBuffSkill.cs:Apply — isCallHeroes teleports all
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — isCallHeroes teleports all
   // active mercenaries to player position and clears their fear; returns before
   // applying any buff. mana_percent_per_second_bonus in game data is unused.
   call_of_the_heroes:
     "teleport all active mercenaries to you, remove their fear",
-  // Source: server-scripts/TargetBuffSkill.cs:Apply — Charge navigates caster toward target
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — Charge navigates caster toward target
   // monster and queues an automatic follow-up attack (pendingSkill=1). Speed/rage-gen
   // stats are in the DB but the gap-closer behavior is hardcoded.
   charge:
@@ -1304,13 +1320,34 @@ function formatPaladin(skill: Skill): string[] {
       `heals you or the party ally the monster is attacking (within 8 yd) for ${percentPoints(beacon)} of dmg dealt, max 5% of your max hp`,
     );
   }
-  // Source: server-scripts/PaladinGuardianSkill.cs:Protect; Combat.cs:DealDamageAt — guardian buffs cut a monster's direct hit after Ward and Mana Shield. Intercession is used up by it, and Hold the Line needs its wearer to stand still with a shield.
+  // Source: server-scripts/PaladinGuardianSkill.cs:Protect; Combat.cs:DealDamageAt — Hold the Line cuts a monster's direct hit after Ward and Mana Shield while its wearer stands still with a shield.
   const reduction = parseLinearValue(skill.paladin_guardian_reduction);
   if (reduction) {
     parts.push(
-      skill.paladin_guardian_intercepts
-        ? `next direct monster hit past Ward & Mana Shield deals ${percentPoints(reduction)} less dmg`
-        : `${percentPoints(reduction)} less direct dmg from monsters while standing still with a shield`,
+      `${percentPoints(reduction)} less direct dmg from monsters while standing still with a shield`,
+    );
+  }
+  // Source: server-scripts/PaladinPartySkill.cs:TryActivate,ReduceDamage — Intercession cuts direct damage to the party in range.
+  const partyReduction = parseLinearValue(skill.paladin_party_reduction);
+  if (partyReduction) {
+    parts.push(
+      `${percentPoints(partyReduction)} less direct dmg taken by your party within ${formatNumber(skill.cast_range ?? 0)} yd`,
+    );
+  }
+  // Source: server-scripts/PlayerSkills.cs:StartLastSanctuary,RefreshPaladinAura — every learned aura reaches the party within Last Sanctuary's own range.
+  if (skill.id === "last_sanctuary") {
+    parts.push(
+      `activates all your learned auras for your party within ${formatNumber(skill.cast_range ?? 0)} yd`,
+    );
+  }
+  // Source: server-scripts/Health.cs:ApplyDamage; PlayerSkills.cs:TriggerDivineFavor.
+  if (skill.id === "divine_favor") {
+    parts.push("the next fatal dmg restores your max hp instead");
+  }
+  // Source: server-scripts/PaladinAfterglowSkill.cs:HitLimit,ReduceDamage.
+  if (skill.paladin_afterglow_reduction) {
+    parts.push(
+      `${skill.paladin_afterglow_reduction}% less direct dmg taken, max ${formatNumber(skill.paladin_afterglow_hit_limit ?? 0)} (+${formatNumber(skill.paladin_afterglow_hit_limit_per_wisdom ?? 0)} per WIS) per hit`,
     );
   }
   // Source: server-scripts/PaladinSacrificeSkill.cs:Apply,Intercept,InterceptDebuff.
@@ -1348,13 +1385,12 @@ const CONVICTION_GAINS: Record<string, string> = {
   chorus_of_mercy: RESCUE_CONVICTION,
   // Source: server-scripts/PlayerSkills.cs:OnMonsterAttack — Vigil of Dawn raises a shield block's Conviction from 1 to 2.
   vigil_of_dawn: "+1 extra Conviction from shield blocks",
-  // Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinGuardianSkill.cs:Protect; PaladinVigilSkill.cs:GrantProtector.
+  // Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinVigilSkill.cs:GrantProtector.
   aegis_of_light:
     "+1 Conviction if a monster's hit breaks it within 16 yd of you",
-  intercession: "+1 Conviction when it triggers within 16 yd of you",
 };
 
-// Source: server-scripts/PlayerSkills.cs:ConvictionCost,SpendConviction; FrontalDamageSkill.cs:Apply; Combat.cs:blockChance,DealDamageAt; PaladinMercySkill.cs:GetHealingAmount; AreaBuffSkill.cs:Apply; PaladinSacrificeSkill.cs:Apply; PaladinAuraSkill.cs:Power.
+// Source: server-scripts/PlayerSkills.cs:ConvictionCost,SpendConviction,StartLastSanctuary; FrontalDamageSkill.cs:Apply; Combat.cs:blockChance,DealDamageAt; PaladinMercySkill.cs:GetHealingAmount; PaladinAegisSkill.cs:EmpoweredWard; PaladinPartySkill.cs:TryActivate; PaladinSacrificeSkill.cs:Apply; PaladinAuraSkill.cs:Power.
 /** What the stronger form of a skill gives for its Conviction. */
 function convictionEffect(skill: Skill): string {
   if (skill.paladin_aura_kind) {
@@ -1376,7 +1412,11 @@ function convictionEffect(skill: Skill): string {
     case "divine_sacrifice":
       return "+10% share";
     case "last_sanctuary":
-      return "double ward";
+      return `empowering all auras for the first ${formatDuration(skill.paladin_party_empowered_duration ?? 0)}`;
+    case "aegis_of_light":
+      return `${formatPercent(skill.paladin_empowered_ward_per_wisdom ?? 0)} instead of ${formatPercent(skill.ward_per_attribute ?? 0)} of WIS as ward`;
+    case "intercession":
+      return `${formatDuration(skill.paladin_party_empowered_duration ?? 0)} instead of ${formatDuration(skill.duration_base ?? 0)}`;
     default:
       throw new Error(`No summary text for the Conviction form of ${skill.id}`);
   }
@@ -1412,7 +1452,7 @@ function buffDuration(skill: Skill): string {
     }
     return `${formatDuration(base)} + ${formatDuration(perLevel)} × Elixir Endurance rank`;
   }
-  return formatLinearDuration(base, perLevel);
+  return `${formatLinearDuration(base, perLevel)}${maxRankDuration(skill)}`;
 }
 
 /** The debuff types a cleanse spell removes, in display order. */
@@ -1446,12 +1486,12 @@ export function formatSkillEffect(
     return HARDCODED_EFFECTS[skill.id];
   }
 
-  // Source: server-scripts/AreaBuffSkill.cs:Apply — Evacuate sends the caster and every living, visible player within its cast range, party or not, to the city assigned to the caster's zone.
+  // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — Evacuate sends the caster and every living, visible player within its cast range, party or not, to the city assigned to the caster's zone.
   if (skill.is_teleport) {
     return `teleports you & every player within ${formatNumber(skill.cast_range ?? 0)} yd to this zone's city, stun (1s)`;
   }
 
-  // Source: server-scripts/TargetBuffSkill.cs:Apply — a cooldown-reduction spell shortens each remaining cooldown by its share, at most 30s, and applies no buff.
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — a cooldown-reduction spell shortens each remaining cooldown by its share, at most 30s, and applies no buff.
   const cooldownCut = parseLinearValue(skill.cooldown_reduction_percent);
   if (skill.skill_type === "target_buff" && cooldownCut) {
     return `cuts your remaining cooldowns by ${formatLinearPercent(cooldownCut, options)} (max 30s each)`;
@@ -1566,7 +1606,7 @@ export function formatSkillEffect(
         : `buffs your companion or familiar within ${formatNumber(skill.cast_range ?? 0)} yd`,
     );
   }
-  // Source: server-scripts/AreaBuffSkill.cs:Apply,CheckDistance — a mercenary area buff reaches every active mercenary of the caster at any distance.
+  // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff,CheckDistance — a mercenary area buff reaches every active mercenary of the caster at any distance.
   if (
     skill.skill_type === "area_buff" &&
     skill.is_mercenary_skill &&
@@ -1574,7 +1614,7 @@ export function formatSkillEffect(
   ) {
     parts.push("buffs your mercenaries at any distance");
   }
-  // Source: server-scripts/TargetBuffSkill.cs:Apply — alsoBuffActivePet when entity == caster, living owned non-familiar/non-mercenary activePet within castRange.Get(skillLevel).
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff — alsoBuffActivePet when entity == caster, living owned non-familiar/non-mercenary activePet within castRange.Get(skillLevel).
   if (skill.also_buff_active_pet) {
     parts.push(
       `${skill.can_buff_others ? "when self-cast, " : ""}also buffs your companion within ${formatNumber(skill.cast_range ?? 0)} yd`,
@@ -1599,7 +1639,7 @@ export function formatSkillEffect(
       `+${formatPercent(skill.additional_damage_percent_per_song)} attack and spell power per active song beyond 3`,
     );
   }
-  // Source: server-scripts/AreaBuffSkill.cs:Apply — isOnlyForMagicClasses skips Warrior and Rogue players and mercenaries.
+  // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — isOnlyForMagicClasses skips Warrior and Rogue players and mercenaries.
   if (skill.skill_type === "area_buff" && skill.is_only_for_magic_classes) {
     parts.push("not Warriors or Rogues");
   }

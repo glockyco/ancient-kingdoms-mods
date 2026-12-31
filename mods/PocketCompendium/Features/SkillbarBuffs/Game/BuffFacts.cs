@@ -107,7 +107,7 @@ internal sealed class BuffFacts
         return target != null && target.isToggleStance;
     }
 
-    // Source: server-scripts/TargetBuffSkill.cs:CorrectedTarget, server-scripts/AreaBuffSkill.cs:Apply.
+    // Source: server-scripts/TargetBuffSkill.cs:CorrectedTarget, server-scripts/AreaBuffSkill.cs:TryApplyBuff.
     private static Reach? ReachOf(BuffSkill buff)
     {
         if (buff.isPetSkill) return Reach.Pet;

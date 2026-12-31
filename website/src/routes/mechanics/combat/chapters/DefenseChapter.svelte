@@ -178,14 +178,20 @@
   <Topic id="armor-penetration">{@render penetration()}</Topic>
 
   <Topic id="ward-and-mana-shield">
-    <!-- Source: server-scripts/Combat.cs:DealDamageAt — Ward absorbs first; Mana Shield spends Mana one-for-one and removes its buff when damage exceeds remaining Mana. -->
+    <!-- Source: server-scripts/Combat.cs:DealDamageAt — Intercession and Afterglow reduce a hit, then Ward absorbs; Mana Shield spends Mana one-for-one and removes its buff when damage exceeds remaining Mana. -->
     <!-- Source: server-scripts/Skills.cs:AbsorbWithWards — AbsorbWithWards takes tick damage from the ward pool and passes the excess. -->
     <p>
       Damage that gets past avoidance and reduction is absorbed by a ward first,
-      then by Mana Shield. Paladin skills can then reduce or share what is left
-      of a monster's hit. Only the rest reduces Hit Points.
+      then by Mana Shield. Paladin skills can reduce the damage before that, and
+      reduce or share what is left afterwards. Only the rest reduces Hit Points.
     </p>
     <ul>
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinPartySkill.cs:ReduceDamage; PaladinAfterglowSkill.cs:ReduceDamage — both cut the hit of a DamageSkill before Ward, Intercession first. -->
+      <li>
+        <a href="/skills/intercession">Intercession</a>, then
+        <a href="/skills/afterglow">Afterglow</a>, reduce direct hits before a
+        ward absorbs them. Damage-over-time ticks ignore both.
+      </li>
       <li>
         A ward absorbs hits and damage-over-time ticks until its pool is empty.
         Damage beyond what is left passes through.
@@ -195,17 +201,21 @@
         remaining hit. When the hit is larger than your Mana, the shield ends and
         the rest reaches your Hit Points. Ticks pass through Mana Shield.
       </li>
-      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — guardian buffs cut a monster's direct hit on a player or pet after Mana Shield. -->
+      <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — Hold the Line cuts a monster's direct hit after Mana Shield. -->
       <li>
-        <a href="/skills/hold_the_line">Hold the Line</a> and
-        <a href="/skills/intercession">Intercession</a> then reduce a monster's direct
-        hit by their listed percentage. Damage-over-time ticks ignore them.
+        <a href="/skills/hold_the_line">Hold the Line</a> then reduces a monster's
+        direct hit by its listed percentage. Damage-over-time ticks ignore it.
       </li>
       <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Intercept,InterceptDebuff; Skills.cs:GetBuffHealthRecoveryBonus — the Paladin loses the share instead of the ally, for direct hits and most monster ticks, and keeps a tenth of its maximum Health. -->
       <li>
         <a href="/skills/divine_sacrifice">Divine Sacrifice</a> moves a share of the
         rest from an ally to the Paladin, for direct hits and most damage over time
         from monsters. It cannot take the Paladin below 10% of maximum Hit Points.
+      </li>
+      <!-- Source: server-scripts/Health.cs:ApplyDamage; Combat.cs:DealDamageAt; PlayerSkills.cs:HasDivineFavor,TriggerDivineFavor — Divine Favor catches lethal damage of any kind and goes before the virtue of Radiant Aether. -->
+      <li>
+        <a href="/skills/divine_favor">Divine Favor</a> catches the next damage that
+        would kill the Paladin, restores all Hit Points and ends.
       </li>
     </ul>
     <SeeAlso

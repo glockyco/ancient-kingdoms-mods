@@ -1027,7 +1027,7 @@
         target is below 40% Hit Points.
       </span>
     </p>
-    <!-- Source: server-scripts/PetSkills.cs:SingleTargetTaunt,AreaTaunt,NextAttackSkill,TryGetReadyAreaTaunt; Pet.cs:TryPrioritizeAreaTaunt,TryFindAreaTauntTarget,IsValidAreaTauntEnemy — each tank class chooses its single-target taunt first; the area taunt needs two valid monsters that attack party members within 20 yd of the owner. -->
+    <!-- Source: server-scripts/PetSkills.cs:SingleTargetTaunt,AreaTaunt,NextAttackSkill,TryGetReadyAreaTaunt,TryGetReadySingleTaunt; Pet.cs:PrioritizeTankTaunt,CollectTauntCandidates,FindPaladinTauntTarget,TryFindAreaTauntTarget,IsValidAreaTauntEnemy — each tank class chooses its single-target taunt first; against two or more valid monsters that attack party members within 20 yd of the owner, a Paladin picks one that does not attack it, and otherwise the area taunt goes first. -->
     <!-- Source: server-scripts/ScriptableSkill.cs:CheckWeapon; MercenaryEquipment.cs:CanUseShield — a Paladin mercenary cannot use a shield skill with a two-handed weapon or a broken shield. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">
@@ -1043,6 +1043,11 @@
         a Paladin uses
         <a href="/skills/mercenary_consecration" class={link}>Consecration</a>.
         At least two monsters within 20 yd of you must be attacking your party.
+      </span>
+      <span class="block">
+        Against such a group, an aggressive Paladin goes for monsters that
+        attack someone else. It uses Consecration when one is close enough,
+        otherwise Shield of Judgment on the nearest one in range.
       </span>
       <span class="block">
         A Paladin cannot use Shield of Judgment with a 2H Weapon or a broken

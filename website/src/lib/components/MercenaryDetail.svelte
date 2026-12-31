@@ -874,6 +874,24 @@
             </a> at 80% Hit Points or less while the monster it fights is attacking
             it.
           </p>
+          {#if pet.emergency_heal}
+            <!-- Source: server-scripts/PaladinMercenarySkills.cs:TryEmergencyHeal; server-scripts/Health.cs:ApplyDamage; server-scripts/PaladinMercySkill.cs:EmpoweredMercenaryHeal — damage that leaves at most 30% Health triggers the heal at its highest rank, 50% stronger, if the owner is level 50, the Mana is there and the heal leaves the mercenary alive. -->
+            <p>
+              From your level {DEATH_SAVE_MIN_LEVEL}, it also heals itself with
+              <a
+                class="reference-link"
+                href="/skills/{pet.emergency_heal.skill_id}"
+              >
+                {pet.emergency_heal.skill_name}
+              </a>
+              when damage leaves it at 30% Hit Points or less, once every {formatSeconds(
+                pet.emergency_heal.cooldown,
+              )}. The heal costs {formatNumber(pet.emergency_heal.mana_cost)}
+              Mana and is 50% stronger than the skill at its highest rank. It can
+              also save the Paladin from a hit that would kill it, if the heal is
+              large enough.
+            </p>
+          {/if}
         {/if}
         <PetSkillsTable skills={pet.skills} urlKey="pet-{pet.id}-skills" />
       </div>

@@ -1417,7 +1417,15 @@ CREATE TABLE skills (
     paladin_undead_damage_bonus REAL NOT NULL DEFAULT 0.0,
     paladin_beacon_healing_percent TEXT,
     paladin_guardian_reduction TEXT,
-    paladin_guardian_intercepts BOOLEAN NOT NULL DEFAULT 0,
+    -- Intercession's reduction of direct damage in percent. The empowered duration is
+    -- what Conviction gives Intercession, or how long it empowers Last Sanctuary's auras.
+    paladin_party_reduction TEXT,
+    paladin_party_empowered_duration REAL NOT NULL DEFAULT 0.0,
+    paladin_empowered_ward_per_wisdom REAL NOT NULL DEFAULT 0.0,
+    -- Afterglow's reduction in percent and the most it takes off one hit.
+    paladin_afterglow_reduction INTEGER NOT NULL DEFAULT 0,
+    paladin_afterglow_hit_limit INTEGER NOT NULL DEFAULT 0,
+    paladin_afterglow_hit_limit_per_wisdom INTEGER NOT NULL DEFAULT 0,
     paladin_sacrifice_share TEXT,
     paladin_devotion_bonus TEXT,
     stun_chance TEXT,
@@ -1431,6 +1439,10 @@ CREATE TABLE skills (
     -- Buff/Debuff properties
     duration_base REAL DEFAULT 0.0,
     duration_per_level REAL DEFAULT 0.0,
+    -- Seconds added at the highest rank only.
+    max_rank_duration_bonus REAL NOT NULL DEFAULT 0.0,
+    -- Ward capacity per point of the caster's buff attribute.
+    ward_per_attribute REAL NOT NULL DEFAULT 0.0,
     remain_after_death BOOLEAN DEFAULT 0,
     buff_category TEXT,
     is_invisibility BOOLEAN DEFAULT 0,
@@ -1914,6 +1926,9 @@ CREATE TABLE pets (
     -- NecromancerPetStats keeps the pet at its owner's level and adds a bonus per
     -- owner veteran point.
     has_necromancer_pet_stats BOOLEAN NOT NULL DEFAULT 0,
+    -- The heal a Paladin mercenary casts on itself at low Health, and its own cooldown in seconds.
+    emergency_heal_skill_id TEXT REFERENCES skills(id),
+    emergency_heal_cooldown REAL NOT NULL DEFAULT 0.0,
     icon_path TEXT NOT NULL,
 
     -- Stat scaling (LinearInt/LinearFloat: actual = base + per_level * (level - 1))

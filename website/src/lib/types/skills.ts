@@ -117,10 +117,19 @@ export interface SkillDetailView {
   paladin_undead_damage_bonus: number;
   /** Percent of the dealt damage Beacon Strike heals. */
   paladin_beacon_healing_percent: LinearValue | null;
-  /** Percent of a monster's hit a guardian buff prevents. */
+  /** Percent of a monster's hit Hold the Line prevents. */
   paladin_guardian_reduction: LinearValue | null;
-  /** The guardian buff works on one hit and then ends. */
-  paladin_guardian_intercepts: boolean;
+  /** Percent of direct damage Intercession prevents. */
+  paladin_party_reduction: LinearValue | null;
+  /** Seconds Conviction makes Intercession last, or empowers Last Sanctuary's auras. */
+  paladin_party_empowered_duration: number;
+  /** The Ward per point of Wisdom when Aegis of Light spends Conviction. */
+  paladin_empowered_ward_per_wisdom: number;
+  /** Percent of direct damage Afterglow prevents. */
+  paladin_afterglow_reduction: number;
+  /** The most Afterglow takes off one hit, before Wisdom. */
+  paladin_afterglow_hit_limit: number;
+  paladin_afterglow_hit_limit_per_wisdom: number;
   /** Percent of the damage to allies Divine Sacrifice moves to the Paladin. */
   paladin_sacrifice_share: LinearValue | null;
   /** The bonus of a Paladin passive, whose unit depends on the passive. */
@@ -156,6 +165,10 @@ export interface SkillDetailView {
   // Buff duration
   duration_base: number;
   duration_per_level: number;
+  /** Seconds added at the highest rank only. */
+  max_rank_duration_bonus: number;
+  /** The Ward capacity each point of the buff attribute adds. */
+  ward_per_attribute: number;
 
   // Buff targeting
   can_buff_self: boolean;
@@ -431,9 +444,9 @@ export type BuffBonusAttrSource =
   | "player_wis" // WIS (TargetBuffSkill non-Ranger, or any AreaBuffSkill player) — e.g. inspiration
   | "merc_wis" // merc's own WIS — e.g. spirit_of_wolf
   | "merc_cha" // Bard mercenary songs multiply eligible buff values by the mercenary's Charisma. Source: server-scripts/BardMercenarySkills.cs:RefreshAura
-  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:Apply — ordinary mercenary buffs average Wisdom and Constitution.
+  | "player_wis_con_avg" // round((WIS+CON)/2) for ordinary player-cast mercenary buffs. Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — ordinary mercenary buffs average Wisdom and Constitution.
   | "player_wis_con_cha_half" // round((WIS+CON+CHA)/2) for Leadership. Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus — Leadership adds Charisma before dividing by two.
-  | "player_level" // Source: server-scripts/AreaBuffSkill.cs:Apply — relic skills use caster level times ten.
+  | "player_level" // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — relic skills use caster level times ten.
   | "none"; // monster/NPC: 0 (only shown when player/merc also casts the skill)
 
 export interface BuffContext {

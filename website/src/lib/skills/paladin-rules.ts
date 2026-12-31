@@ -96,6 +96,23 @@ export function paladinValues(skill: SkillDetailView): PaladinValue[] {
       unit: "%",
     });
   }
+  if (skill.paladin_party_reduction) {
+    values.push({
+      label: "Direct Damage Reduction",
+      value: skill.paladin_party_reduction,
+      unit: "%",
+    });
+  }
+  if (skill.paladin_afterglow_reduction) {
+    values.push({
+      label: "Direct Damage Reduction",
+      value: {
+        base_value: skill.paladin_afterglow_reduction,
+        bonus_per_level: 0,
+      },
+      unit: "%",
+    });
+  }
   if (skill.paladin_sacrifice_share) {
     values.push({
       label: "Damage You Take for Allies",

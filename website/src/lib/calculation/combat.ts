@@ -414,7 +414,7 @@ export function attributeBuff(
     : attributeShare(attribute, factor);
   return { bonus, total: baseValue + bonus };
 }
-// Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity.
+// Source: server-scripts/Buff.cs:healthMaxBonus; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — the calculated Health value is a maximum-Health bonus, while Ward uses the calculated value as its capacity.
 export const BUFF_EFFECTS = {
   armorClass: statName("armor_class"),
   resist: "Each Resist",
@@ -435,7 +435,7 @@ function buffCoefficient(effect: BuffEffect, wisdomDefense: boolean): number {
   return shares[effect];
 }
 
-// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply,GetLeadershipAttributeBonus — Ranger targeted buffs triple the chosen attribute. Player mercenary-area buffs halve the sum of Wisdom and Constitution, adding Charisma before halving for Leadership.
+// Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff,GetLeadershipAttributeBonus — Ranger targeted buffs triple the chosen attribute. Player mercenary-area buffs halve the sum of Wisdom and Constitution, adding Charisma before halving for Leadership.
 export function buffAttribute(
   wisdom: number,
   intelligence: number,

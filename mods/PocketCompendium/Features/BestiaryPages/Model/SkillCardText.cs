@@ -232,7 +232,7 @@ internal static class SkillCardText
             sentences.Add(SkillText.Capitalize(text) + ".");
         }
         AddHealthGate(skill, sentences);
-        // Source: server-scripts/TargetBuffSkill.cs:Apply. A cleanse skips a debuff whose probIgnoreCleanse is 1.
+        // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff. A cleanse skips a debuff whose probIgnoreCleanse is 1.
         if (e.prob_ignore_cleanse > 0) sentences.Add(skill.UncleanseableDebuff ? "No cleanse removes this debuff." : SkillText.Percent(e.prob_ignore_cleanse.Value) + " Cleanse Resist.");
     }
 

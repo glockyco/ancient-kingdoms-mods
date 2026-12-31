@@ -366,10 +366,13 @@ export function getPetById(petId: string): PetDetailView | null {
       has_buffs: number;
       has_necromancer_pet_stats: number;
       fear_immune: number;
+      emergency_heal_skill_id: string | null;
+      emergency_heal_cooldown: number;
     } & PetStatCurves
   >(
     `SELECT id, name, is_mercenary, is_familiar, type_monster, level, level_max,
             has_heals, has_buffs, has_necromancer_pet_stats, fear_immune, health_multiplier,
+            emergency_heal_skill_id, emergency_heal_cooldown,
             ${PET_STAT_COLUMNS}
      FROM pets
      WHERE id = ?`,
@@ -444,6 +447,17 @@ export function getPetById(petId: string): PetDetailView | null {
         ? MERCENARY_COMPANION_VETERAN_RATES
         : {};
 
+  // Source: server-scripts/PaladinMercenarySkills.cs:TryEmergencyHeal — the heal costs the Mana of its highest rank.
+  const emergencyHeal = row.emergency_heal_skill_id
+    ? queryOne<{ skill_id: string; skill_name: string; mana_cost: number }>(
+        `SELECT id AS skill_id, name AS skill_name,
+                json_extract(mana_cost, '$.base_value')
+                  + json_extract(mana_cost, '$.bonus_per_level') * (max_level - 1) AS mana_cost
+           FROM skills WHERE id = ?`,
+        [row.emergency_heal_skill_id],
+      )
+    : null;
+
   return {
     id: row.id,
     name: row.name,
@@ -457,6 +471,10 @@ export function getPetById(petId: string): PetDetailView | null {
     has_necromancer_pet_stats: row.has_necromancer_pet_stats === 1,
     veteran_stats: Object.keys(veteranRates).length > 0,
     fear_immune: row.fear_immune === 1,
+    emergency_heal: emergencyHeal && {
+      ...emergencyHeal,
+      cooldown: row.emergency_heal_cooldown,
+    },
     effective_max_level,
     classLink,
     skills,

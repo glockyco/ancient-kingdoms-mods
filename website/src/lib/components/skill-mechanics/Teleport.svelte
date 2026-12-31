@@ -6,7 +6,7 @@
   const { skill } = $derived(mechanics);
 </script>
 
-<!-- Source: server-scripts/AreaBuffSkill.cs:Apply; ZoneInfo.cs:GetEvacuateIdZone — all living visible nearby players teleport to the zone's assigned city; the stun is set before the portal. -->
+<!-- Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff; ZoneInfo.cs:GetEvacuateIdZone — all living visible nearby players teleport to the zone's assigned city; the stun is set before the portal. -->
 <div class="space-y-1">
   <h3 class="font-semibold">Teleport</h3>
   <p class="text-muted-foreground">

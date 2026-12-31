@@ -413,7 +413,7 @@ export function computeMechanicsSpec(
     const isAreaBuff = skill.skill_type === "area_buff";
 
     if (skill.is_relic && isAreaBuff) {
-      // Source: server-scripts/AreaBuffSkill.cs:Apply — isRelic uses caster.level.current * 10.
+      // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff — isRelic uses caster.level.current * 10.
       // Relic items can be used by any player class regardless of skill.player_classes;
       // a single "Player" context covers all of them. No merc/pet path: relics are
       // player-only equipment usables.
@@ -423,14 +423,14 @@ export function computeMechanicsSpec(
         isAreaBuff,
       });
     } else {
-      // Source: server-scripts/RelicItem.cs:Use; TargetBuffSkill.cs:Apply — target relics use the ordinary player attribute, tripled for Rangers.
+      // Source: server-scripts/RelicItem.cs:Use; TargetBuffSkill.cs:TryApplyBuff — target relics use the ordinary player attribute, tripled for Rangers.
       for (const cls of skill.is_relic ? ALL_CLASS_IDS : playerClasses) {
         let src: BuffBonusAttrSource;
         if (hasBardScaling) {
           // Source: BardSongSkill.cs — Bard songs use the caster's Charisma.
           src = "player_cha";
         } else if (isAreaBuff && skill.is_mercenary_skill) {
-          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
+          // Source: server-scripts/AreaBuffSkill.cs:GetLeadershipAttributeBonus,TryApplyBuff — Leadership divides the sum of Wisdom, Constitution and Charisma by two. Other player-cast mercenary buffs average Wisdom and Constitution.
           src =
             skill.id === "leadership"
               ? "player_wis_con_cha_half"
@@ -439,7 +439,7 @@ export function computeMechanicsSpec(
           // Source: server-scripts/BuffSkill.cs:GetBuffPowerAttribute — scalesWithIntelligence selects intelligence, otherwise wisdom.
           src = skill.scales_with_intelligence ? "player_int" : "player_wis";
         } else if (cls === "ranger") {
-          // Source: server-scripts/TargetBuffSkill.cs:Apply; BuffSkill.cs:GetBuffPowerAttribute — Rangers triple the selected buff attribute.
+          // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; BuffSkill.cs:GetBuffPowerAttribute — Rangers triple the selected buff attribute.
           src = skill.scales_with_intelligence
             ? "player_ranger_int"
             : "player_ranger_wis";

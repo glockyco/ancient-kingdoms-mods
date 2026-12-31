@@ -49,7 +49,7 @@
       skill_categories: [
         s.is_spell ? "spell" : null,
         s.is_veteran ? "veteran" : null,
-        // Source: server-scripts/AreaBuffSkill.cs:Apply, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting requires a player caster, not a mercenary's own skill.
+        // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff, server-scripts/AreaHealSkill.cs:Apply, server-scripts/TargetHealSkill.cs:Apply — mercenary targeting requires a player caster, not a mercenary's own skill.
         s.is_mercenary_skill && !s.used_by_mercenaries
           ? "targets_mercenaries"
           : null,

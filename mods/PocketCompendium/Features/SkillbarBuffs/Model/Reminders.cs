@@ -124,7 +124,7 @@ public static class Reminders
         {
             Reach.You => member.Kind == MemberKind.You,
             // Mercenary buffs reach every active mercenary at any distance.
-            // Source: server-scripts/AreaBuffSkill.cs:Apply.
+            // Source: server-scripts/AreaBuffSkill.cs:TryApplyBuff.
             Reach.Mercenaries => member.Kind == MemberKind.Mercenary,
             Reach.Pet => member.Kind == MemberKind.Pet,
             _ => member.Kind == MemberKind.You || member.Distance <= buff.Range,

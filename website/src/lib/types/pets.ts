@@ -142,6 +142,13 @@ export interface PetDetailView {
   /** Whether owner veteran points raise this pet's stats, so withVeteran differs from atCap. */
   veteran_stats: boolean;
   fear_immune: boolean;
+  /** The heal a Paladin mercenary casts on itself at low Health. */
+  emergency_heal: {
+    skill_id: string;
+    skill_name: string;
+    mana_cost: number;
+    cooldown: number;
+  } | null;
   /** Familiar summon skill's maximum rank, otherwise Level.max. */
   effective_max_level: number;
   classLink: PetClassLink;

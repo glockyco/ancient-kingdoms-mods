@@ -194,7 +194,7 @@
       wardrobe.
     {/snippet}
 
-    <!-- Source: server-scripts/Player.cs:IsBarberSessionValid,HasActiveAppearanceIllusion,UserCode_CmdStartBarber__NetworkIdentity,UserCode_CmdApplyBarberAppearance__String__String__String__String__String — requires a living player outside combat, within 2.5 yd of a living barber, without an illusion buff or Reaper Form; 100 gold is charged on Apply. -->
+    <!-- Source: server-scripts/Player.cs:IsBarberSessionValid,HasActiveAppearanceIllusion,UserCode_CmdStartBarber__NetworkIdentity,UserCode_CmdApplyBarberAppearance__String__String__String__String__String__Byte — requires a living player outside combat, within 2.5 yd of a living barber, without an illusion buff or Reaper Form; 100 gold is charged on Apply. -->
     <ul class="list-disc space-y-1 pl-5">
       <li>
         A <a href="/npcs?npcs.role_keys=is_barber" class="reference-link">
@@ -214,7 +214,7 @@
         from the barber cancels the session.
       </li>
     </ul>
-    <!-- Source: server-scripts/BarberAppearanceOptions.cs:GetHairStyles,GetSecondaryStyles,GetHairLabel,GetSecondaryLabel,SupportsColors and server-scripts/Player.cs:UserCode_CmdApplyBarberAppearance__String__String__String__String__String — race and gender determine available hair, secondary styles, and colors; only hair, beard, and eye appearance fields change. -->
+    <!-- Source: server-scripts/BarberAppearanceOptions.cs:GetHairStyles,GetSecondaryStyles,GetHairLabel,GetSecondaryLabel,SupportsColors; server-scripts/Player.cs:UserCode_CmdApplyBarberAppearance__String__String__String__String__String__Byte; server-scripts/HumanSkinTones.cs:ForRace,Tints — race and gender determine available hair, secondary styles, and colors; hair, beard, eyes and, for Humans, one of 7 skin tones change. -->
     <ul class="list-disc space-y-1 pl-5">
       <li>Style choices depend on your current race and gender.</li>
       <li>
@@ -224,6 +224,7 @@
       <li>
         Every race except Felarii and Drassar can change hair and eye colors.
       </li>
+      <li>Humans can also choose one of 7 skin tones.</li>
     </ul>
     <!-- Source: server-scripts/UIBarber.cs:OnColorChanged,PreviewCurrentAppearance,Apply,Cancel and server-scripts/Player.cs:PreviewBarberAppearance,RestoreBarberAppearancePreview — the preview changes the local appearance, hair color updates beard color, and Cancel restores the prior appearance without payment. -->
     <ul class="list-disc space-y-1 pl-5">

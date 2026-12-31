@@ -155,23 +155,27 @@
           Mana equal to 35% of its damage, counting at most the target's current Hit
           Points, rounded down.
         </li>
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinPartySkill.cs:ReduceDamage; PaladinAfterglowSkill.cs:ReduceDamage — Intercession, then Afterglow, cut the hit before Ward. -->
+        <li>
+          Reduce the hit by the target's
+          <a class="reference-link" href="/skills/intercession">
+            Intercession
+          </a>, then
+          <a class="reference-link" href="/skills/afterglow">Afterglow</a>, each <RoundedTerm
+          />.
+        </li>
         <!-- Source: server-scripts/Combat.cs:DealDamageAt — Ward absorbs damage before Mana Shield. -->
         <li>
           Subtract <a class="reference-link" href="#ward-and-mana-shield">
             Ward, then Mana Shield
           </a> absorption.
         </li>
-        <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — guardian buffs reduce a monster's DamageSkill hit on a player or pet, rounded, to at least 1. -->
+        <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinGuardianSkill.cs:Protect — Hold the Line reduces a monster's DamageSkill hit, rounded, to at least 1. -->
         <li>
           If the attacker is a monster, reduce the hit by the target's
           <a class="reference-link" href="/skills/hold_the_line">
             Hold the Line
-          </a>
-          and
-          <a class="reference-link" href="/skills/intercession">
-            Intercession
-          </a>,
-          <RoundedTerm />, to no less than 1.
+          </a>, <RoundedTerm />, to no less than 1.
         </li>
         <!-- Source: server-scripts/Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Intercept — the Paladin loses a rounded share of a monster's hit instead of the ally. -->
         <li>

@@ -188,11 +188,10 @@
           <td>1</td>
         </tr>
         <tr>
-          <!-- Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinGuardianSkill.cs:Protect; PaladinVigilSkill.cs:GrantProtector. -->
+          <!-- Source: server-scripts/Skills.cs:AbsorbWithWards; PaladinVigilSkill.cs:GrantProtector. -->
           <td>
             Have a monster's hit use up your
-            <a href="/skills/aegis_of_light">Aegis of Light</a> or
-            <a href="/skills/intercession">Intercession</a> within 16 yd of you
+            <a href="/skills/aegis_of_light">Aegis of Light</a> within 16 yd of you
           </td>
           <td>1</td>
         </tr>
@@ -216,7 +215,7 @@
       These skills always spend Conviction when you have enough. With less, they
       work in their ordinary form.
     </p>
-    <!-- Source: server-scripts/PlayerSkills.cs:ConvictionCost; PaladinMercySkill.cs:GetHealingAmount; Skills.cs:StartCast; FrontalDamageSkill.cs:Apply; Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Apply; AreaBuffSkill.cs:Apply. -->
+    <!-- Source: server-scripts/PlayerSkills.cs:ConvictionCost,StartLastSanctuary; PaladinMercySkill.cs:GetHealingAmount; Skills.cs:StartCast; FrontalDamageSkill.cs:Apply; Combat.cs:DealDamageAt; PaladinSacrificeSkill.cs:Apply; PaladinAegisSkill.cs:EmpoweredWard; PaladinPartySkill.cs:TryActivate. -->
     <RefTable caption="Skills That Spend Conviction">
       <thead>
         <tr>
@@ -254,20 +253,36 @@
         </tr>
         <tr>
           <th scope="row">
+            <a href="/skills/aegis_of_light">Aegis of Light</a>
+          </th>
+          <td>3</td>
+          <td>8 instead of 2.5 Ward per point of Wisdom</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <a href="/skills/intercession">Intercession</a>
+          </th>
+          <td>3</td>
+          <td>Lasts 12 instead of 8 seconds</td>
+        </tr>
+        <tr>
+          <th scope="row">
             <a href="/skills/last_sanctuary">Last Sanctuary</a>
           </th>
           <td>3</td>
-          <td>Ward absorbs twice as much</td>
+          <td>Empowers all of its auras for the first 8 seconds</td>
         </tr>
       </tbody>
     </RefTable>
     <h4>Empowering an Aura</h4>
-    <!-- Source: server-scripts/PlayerSkills.cs:TryUse,CmdInvokePaladinAura,SpendConviction; PaladinAuraSkill.cs:EmpowerDuration — using the active aura at 3 points, or any other 3-point spend, empowers it for 15s plus Divine Resonance. -->
+    <!-- Source: server-scripts/PlayerSkills.cs:TryUse,CmdInvokePaladinAura,SpendConviction,StartLastSanctuary; PaladinAuraSkill.cs:EmpowerDuration — using the active aura at 3 points, or any other 3-point spend except Last Sanctuary's, empowers it for 15s plus Divine Resonance. -->
     <p>
       Using your active aura again with 3 or more Conviction spends 3 and
       empowers the aura for 15 seconds. The skills above that cost 3 also
-      empower your active aura.
-      <a href="/skills/divine_resonance">Divine Resonance</a> makes this time longer.
+      empower your active aura, except Last Sanctuary, which empowers all of its
+      auras for its own time.
+      <a href="/skills/divine_resonance">Divine Resonance</a> makes the 15 seconds
+      longer.
     </p>
     <!-- Source: server-scripts/PaladinAuraSkill.cs:Power; Combat.cs:blockChance; PlayerSkills.cs:RefreshPaladinAura. -->
     <ul>

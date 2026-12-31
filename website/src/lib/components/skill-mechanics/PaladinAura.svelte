@@ -74,11 +74,16 @@
       <!-- Source: server-scripts/PaladinAuraSkill.cs:Empowered — only a player's aura can be empowered. -->
       <p>A mercenary's aura cannot be empowered.</p>
     {:else}
-      <!-- Source: server-scripts/PlayerSkills.cs:TogglePaladinAura and server-scripts/Skills.cs:OnDeath — one aura at a time, a switch starts every aura's cooldown, and death ends the aura. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:TogglePaladinAura,StartLastSanctuary and server-scripts/Skills.cs:OnDeath — one aura at a time outside Last Sanctuary, a switch starts every aura's cooldown, and death ends the aura. -->
       <p>
         You can keep one aura active. Starting another one puts all of your
         auras on a {formatLinear(skill.cooldown, "s")} cooldown. The aura ends when
         you die.
+      </p>
+      <p>
+        <a class="reference-link" href="/skills/last_sanctuary">
+          Last Sanctuary
+        </a> activates all of your learned auras at once for a short time.
       </p>
     {/if}
   </div>
@@ -98,18 +103,19 @@
         With less Conviction, using the active aura again turns it off. While it
         is empowered, you cannot empower it again this way.
       </p>
-      <!-- Source: server-scripts/PlayerSkills.cs:SpendConviction — any skill that spends 3 Conviction empowers the active aura and restarts its time. -->
+      <!-- Source: server-scripts/PlayerSkills.cs:ConvictionCost,SpendConviction — every other skill that spends 3 Conviction, except Last Sanctuary, empowers the active aura and restarts its time. -->
       <p>
         <a class="reference-link" href="/skills/sunsteel_verdict">
           Sunsteel Verdict
         </a>,
         <a class="reference-link" href="/skills/divine_sacrifice">
           Divine Sacrifice
+        </a>,
+        <a class="reference-link" href="/skills/aegis_of_light">
+          Aegis of Light
         </a>
         and
-        <a class="reference-link" href="/skills/last_sanctuary">
-          Last Sanctuary
-        </a>
+        <a class="reference-link" href="/skills/intercession">Intercession</a>
         also empower the active aura when they spend Conviction. If it is already
         empowered, its time starts over.
       </p>

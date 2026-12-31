@@ -205,7 +205,7 @@ export function skillFacts(
     !usedByMonster &&
     !usedByNpc &&
     grantedByItems.every((item) => item.type === "scroll");
-  // Source: server-scripts/TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — a cleanse spell removes debuffs and never applies its own buff fields.
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — a cleanse spell removes debuffs and never applies its own buff fields.
   const appliesBuffFields = !skill.is_cleanse;
   const hasStatBonuses =
     appliesBuffFields &&

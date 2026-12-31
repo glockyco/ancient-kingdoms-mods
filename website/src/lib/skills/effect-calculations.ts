@@ -254,7 +254,6 @@ const ordinaryEffects: Effect[] = [
   {
     key: "ward_bonus",
     name: statFieldName(statField("skill", "ward_bonus")),
-    factor: BUFF_SHARES.ward,
   },
   {
     key: "damage_shield",
@@ -440,7 +439,7 @@ export interface EffectScaling {
   factor: number;
 }
 
-// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — which listed effects an attribute scales, and how.
+// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,TryApplyBuff; TargetBuffSkill.cs:TryApplyBuff — which listed effects an attribute scales, and how.
 /** The listed effects of a buff or debuff that its caster's attribute scales. */
 export function effectScalings(
   skill: SkillDetailView,
@@ -470,8 +469,10 @@ export function effectScalings(
       const field = linear(skill, effect.key);
       let mode: EffectScaling["mode"] = song ? "song" : "flat";
       let factor = effect.factor ?? 0;
-      if (effect.key === "ward_bonus") mode = "ward";
-      else if (wisdomDefense && effect.key === "health_max_bonus")
+      if (effect.key === "ward_bonus") {
+        mode = "ward";
+        factor = skill.ward_per_attribute;
+      } else if (wisdomDefense && effect.key === "health_max_bonus")
         factor = WISDOM_BUFF_SHARES.health;
       else if (wisdomDefense && effect.key === "defense_bonus")
         factor = WISDOM_BUFF_SHARES.armorClass;
@@ -526,7 +527,7 @@ function usesWisdomForDefensiveBonuses(
   );
 }
 
-// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,Apply; TargetBuffSkill.cs:Apply — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
+// Source: server-scripts/Buff.cs:Buff; BuffSkill.cs:ScaleFearResistChanceBonus,ScaleHealingPerSecondBonus,GetBuffPowerAttribute,GetDebuffPowerAttribute,GetDamageOverTimeAttributeBonus; Wisdom.cs:GetHealingPerSecondBuffBonus; AreaBuffSkill.cs:GetLeadershipAttributeBonus,TryApplyBuff; TargetBuffSkill.cs:TryApplyBuff — signed stat getters, separate rounded attribute bonuses, and ward contribution transformation.
 export function effectScalingCalculation(
   skill: SkillDetailView,
   source: BuffBonusAttrSource | DebuffBonusAttrKind,
@@ -657,7 +658,10 @@ export function effectScalingCalculation(
           },
           {
             name: statName("ward"),
-            expression: `Skill Ward + ${attributeName} × ${BUFF_SHARES.ward}`,
+            expression: `Skill Ward + ${attributeName} × ${number(skill.ward_per_attribute)}`,
+            ...(Number.isInteger(skill.ward_per_attribute)
+              ? {}
+              : { rounding: "nearest" as const }),
           },
         ]
       : []),
@@ -771,9 +775,10 @@ export function effectScalingCalculation(
           ...rankWorkingLines("Skill Ward", skill.ward_bonus!, rank, number),
         );
         const originalAttribute = attribute;
-        attribute = attributeBuff(baseWard, attribute, BUFF_SHARES.ward).total;
+        const share = skill.ward_per_attribute;
+        attribute = attributeBuff(baseWard, attribute, share).total;
         working.push(
-          `Ward: ${number(baseWard)} + ${number(originalAttribute)} × ${BUFF_SHARES.ward} = ${number(attribute)}`,
+          `Ward: ${number(baseWard)} + ${number(originalAttribute)} × ${number(share)} = ${number(attribute)}${Number.isInteger(originalAttribute * share) ? "" : ", rounded"}`,
         );
       }
       const results = descriptions.map(

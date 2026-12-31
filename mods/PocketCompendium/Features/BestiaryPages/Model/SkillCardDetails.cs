@@ -132,8 +132,8 @@ internal static class SkillCardDetails
 
     private static string CleanseResistance(SkillEffectInput effect)
     {
-        // Source: server-scripts/BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:Apply;
-        // AreaBuffSkill.cs:Apply; Skills.cs:GetFinalDamageDoT.
+        // Source: server-scripts/BuffSkill.cs:GetCleanseCountersRemoved; TargetBuffSkill.cs:TryApplyBuff;
+        // AreaBuffSkill.cs:TryApplyBuff; Skills.cs:GetFinalDamageDoT.
         if (!(effect.is_magic_debuff || effect.is_poison_debuff || effect.is_fire_debuff || effect.is_cold_debuff || effect.is_disease_debuff))
             return "Cleanse Resist: No cleanse can remove this debuff.";
         var chance = effect.prob_ignore_cleanse ?? 0;

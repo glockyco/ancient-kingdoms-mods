@@ -103,7 +103,7 @@
         Bard's Critical Strike for all recipients.
       </li>
       <!-- Source: server-scripts/Skills.cs:GetFinalHealOverTime,ApplyCriticalToOverTime — critical healing-over-time ticks multiply healing by 1.5 and round. -->
-      <!-- Source: server-scripts/BuffSkill.cs:GetCasterCriticalChance; TargetBuffSkill.cs:Apply; AreaBuffSkill.cs:Apply — buffs store the caster's Critical Strike when applied. -->
+      <!-- Source: server-scripts/BuffSkill.cs:GetCasterCriticalChance; TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — buffs store the caster's Critical Strike when applied. -->
       <li>
         A critical healing-over-time tick heals 150% of the normal tick,
         <RoundedTerm />. The chance is the caster's Critical Strike when the

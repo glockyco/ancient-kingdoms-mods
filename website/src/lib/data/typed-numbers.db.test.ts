@@ -292,6 +292,36 @@ const FACTS: TypedFact[] = [
           WHERE edge.id = 'hallowed_edge' AND hammer.id = 'hammer_of_reckoning'`,
   },
   {
+    file: "lib/data/classes/guide.ts",
+    phrase: "all of your learned auras for $seconds seconds",
+    sql: "SELECT duration_base AS seconds FROM skills WHERE id = 'last_sanctuary'",
+  },
+  {
+    file: "routes/mechanics/combat/chapters/ClassMechanicsChapter.svelte",
+    phrase: "$strong instead of $ordinary Ward per point of Wisdom",
+    sql: `SELECT paladin_empowered_ward_per_wisdom AS strong, ward_per_attribute AS ordinary
+          FROM skills WHERE id = 'aegis_of_light'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/ClassMechanicsChapter.svelte",
+    phrase: "Lasts $strong instead of $ordinary seconds",
+    sql: `SELECT paladin_party_empowered_duration AS strong, duration_base AS ordinary
+          FROM skills WHERE id = 'intercession'`,
+  },
+  {
+    file: "routes/mechanics/combat/chapters/ClassMechanicsChapter.svelte",
+    phrase: "Empowers all of its auras for the first $seconds seconds",
+    sql: `SELECT paladin_party_empowered_duration AS seconds
+          FROM skills WHERE id = 'last_sanctuary'`,
+  },
+  {
+    // Every Ward but Aegis of Light's gains 2 per point, so the guides can name that skill as the exception.
+    file: "lib/calculation/attribute-rules.ts",
+    phrase: "AEGIS_WARD_SHARE = $share",
+    sql: `SELECT DISTINCT ward_per_attribute AS share FROM skills
+          WHERE ${base("ward_bonus")} > 0 AND ward_per_attribute <> 2`,
+  },
+  {
     file: "routes/mercenaries/+page.svelte",
     phrase: "Every class also gains +$points to each resistance every level",
     sql: `SELECT DISTINCT resist.value AS points FROM pets, json_each(json_array(

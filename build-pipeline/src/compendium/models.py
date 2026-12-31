@@ -334,6 +334,9 @@ class PetData(ExportModel):
     # NecromancerPetStats keeps the pet at its owner's level and adds a bonus per
     # owner veteran point.
     has_necromancer_pet_stats: bool = False
+    # The heal a Paladin mercenary casts on itself at low Health, with its own cooldown.
+    emergency_heal_skill_id: str | None = None
+    emergency_heal_cooldown: float = 0.0
     icon_path: str
     skill_ids: list[str] = []
     innate_skill_ids: list[str] = []
@@ -984,7 +987,12 @@ class SkillData(ExportModel):
     paladin_undead_damage_bonus: float = 0.0
     paladin_beacon_healing_percent: SkillBonus | None = None
     paladin_guardian_reduction: SkillBonus | None = None
-    paladin_guardian_intercepts: bool = False
+    paladin_party_reduction: SkillBonus | None = None
+    paladin_party_empowered_duration: float = 0.0
+    paladin_empowered_ward_per_wisdom: float = 0.0
+    paladin_afterglow_reduction: int = 0
+    paladin_afterglow_hit_limit: int = 0
+    paladin_afterglow_hit_limit_per_wisdom: int = 0
     paladin_sacrifice_share: SkillBonus | None = None
     paladin_devotion_bonus: SkillBonus | None = None
 
@@ -998,6 +1006,10 @@ class SkillData(ExportModel):
     # Buff/debuff
     duration_base: float = 0.0
     duration_per_level: float = 0.0
+    # Seconds added at the highest rank only.
+    max_rank_duration_bonus: float = 0.0
+    # Ward capacity per point of the caster's buff attribute.
+    ward_per_attribute: float = 0.0
     remain_after_death: bool = False
     buff_category: str = ""
     is_invisibility: bool = False
