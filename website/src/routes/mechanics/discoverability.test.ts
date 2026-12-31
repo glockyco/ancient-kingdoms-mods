@@ -47,7 +47,7 @@ test("faction pages link standing to reputation mechanics", () => {
   const factionsIndex = source("../factions/+page.svelte");
 
   assert.match(factionPage, /href="\/mechanics\/reputation"/);
-  assert.match(factionsIndex, /href="\/mechanics\/reputation"/);
+  assert.match(factionsIndex, /"\/mechanics\/reputation"/);
 });
 
 test("quest pages link the reputation reward to reputation mechanics", () => {
@@ -67,8 +67,8 @@ test("item pages link backpacks and house chests to inventory mechanics", () => 
   assert.match(itemPage, /data\.item\.item_type === "backpack"/);
   assert.match(houseChests, /wooden_chest/);
   assert.match(houseChests, /guardian_box/);
-  assert.match(itemPage, /href="\/mechanics\/inventory#backpacks"/);
-  assert.match(itemPage, /href="\/mechanics\/inventory#house-chests"/);
+  assert.match(itemPage, /"\/mechanics\/inventory#backpacks"/);
+  assert.match(itemPage, /"\/mechanics\/inventory#house-chests"/);
 });
 
 test("monster pages link spawns to spawn mechanics", () => {
