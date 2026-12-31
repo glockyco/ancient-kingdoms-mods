@@ -176,9 +176,9 @@ export const FAQ: readonly FaqTopic[] = [
         image: "item/supreme_potion_of_healing/icon",
         question: "Do mercenaries use potions and food?",
         answer:
-          "Yes, during combat, if you put them into the mercenary's own supply slots and turn on Auto-Consume. They don't use anything from your bags.",
+          "Yes, during combat, if you put them into the mercenary's own supply slots and turn on Auto-Consume. They don't use anything from your bags. Don't give them drinks or festive food, because they use those up within minutes.",
         links: [{ href: "/mercenaries#auto-consume", label: "Auto-Consume" }],
-        terms: "merc mana potion heal food feed",
+        terms: "merc mana potion heal food feed drink beer festive",
       },
       {
         // Source: server-scripts/UIMercenaries.cs:OnRecallClicked,OnDeleteClicked — dismissal keeps a mercenary and its gear in the roster, and deletion requires empty equipment.
