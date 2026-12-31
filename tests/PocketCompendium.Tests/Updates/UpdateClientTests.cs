@@ -43,7 +43,7 @@ public sealed class UpdateClientTests
     public async Task A_signed_list_and_its_file_download()
     {
         var (site, key) = Site();
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
 
         var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
         var mod = list.List.Find(ModList.PocketCompendiumId)!;
@@ -57,7 +57,7 @@ public sealed class UpdateClientTests
     {
         var (site, _) = Site();
         using var otherKey = new UpdateTestData.Key();
-        using var client = new UpdateClient("https://example.test", otherKey.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", otherKey.Public, site);
 
         var error = await Assert.ThrowsAsync<UpdateException>(() => client.FetchListAsync(TestContext.Current.CancellationToken));
         Assert.Contains("signature", error.Message);
@@ -67,7 +67,7 @@ public sealed class UpdateClientTests
     public async Task A_list_without_a_signature_is_refused()
     {
         var (site, key) = Site(sign: false);
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
 
         await Assert.ThrowsAsync<UpdateException>(() => client.FetchListAsync(TestContext.Current.CancellationToken));
     }
@@ -76,7 +76,7 @@ public sealed class UpdateClientTests
     public async Task A_file_that_differs_from_the_list_is_refused()
     {
         var (site, key) = Site(dll: Encoding.ASCII.GetBytes("a different DLL"));
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
         var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
 
         var error = await Assert.ThrowsAsync<UpdateException>(() =>
@@ -89,7 +89,7 @@ public sealed class UpdateClientTests
     public async Task A_file_that_does_not_arrive_keeps_the_connection_error_so_the_offer_stays()
     {
         var (site, key) = Site();
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
         var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
         site.Files.Remove("/mods/PocketCompendium.dll");
 
@@ -104,7 +104,7 @@ public sealed class UpdateClientTests
         var (site, key) = Site();
         byte[] zip = Encoding.ASCII.GetBytes("pretend loader zip");
         site.Files["/owner/repo/releases/download/tag/loader.zip"] = zip;
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
         var listed = new ListedLoader(2, "https://github.test/owner/repo/releases/download/tag/loader.zip", zip.Length, UpdateTestData.Sha256(zip), new[] { 112 }, new[] { "6000.7" });
 
         Assert.Equal(zip, await client.FetchLoaderAsync(listed, TestContext.Current.CancellationToken));
@@ -164,7 +164,7 @@ public sealed class UpdateClientTests
 
     private static Task<byte[]> FetchSlowly(Stream body, TimeSpan stallLimit)
     {
-        var client = new UpdateClient("https://example.test", "", new SlowSite(body), stallLimit);
+        var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", "", new SlowSite(body), stallLimit);
         var listed = new ListedLoader(2, "https://github.test/loader.zip", SlowZip.Length, UpdateTestData.Sha256(SlowZip), new[] { 112 }, new[] { "6000.7" });
         return client.FetchLoaderAsync(listed, TestContext.Current.CancellationToken);
     }
@@ -196,7 +196,7 @@ public sealed class UpdateClientTests
     public async Task Requests_ask_for_their_file_and_send_nothing_about_the_player()
     {
         var (site, key) = Site();
-        using var client = new UpdateClient("https://example.test", key.Public, site);
+        using var client = new UpdateClient(UpdateAnswer.Install, "https://example.test", key.Public, site);
 
         var list = await client.FetchListAsync(TestContext.Current.CancellationToken);
         await client.FetchFileAsync(list.List.Find(ModList.PocketCompendiumId)!, TestContext.Current.CancellationToken);

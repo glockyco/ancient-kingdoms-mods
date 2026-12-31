@@ -36,7 +36,7 @@ public sealed class UpdateDownloadTests : IDisposable
     public UpdateDownloadTests()
     {
         _files = new UpdateFiles(Path.Combine(_root, "UserData"), Path.Combine(_root, "Mods"), Path.Combine(_root, "Plugins"), Path.Combine(_root, "MelonLoader"));
-        _client = new UpdateClient("https://example.test", "", _site);
+        _client = new UpdateClient(UpdateAnswer.Install, "https://example.test", "", _site);
     }
 
     public void Dispose()

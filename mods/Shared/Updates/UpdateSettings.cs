@@ -35,7 +35,9 @@ internal sealed class UpdateSettings
             if (!File.Exists(path)) return settings;
             using var document = JsonDocument.Parse(File.ReadAllBytes(path));
             var root = document.RootElement;
-            if (root.TryGetProperty("answer", out var answer) && Enum.TryParse(answer.GetString(), ignoreCase: true, out UpdateAnswer parsed))
+            // TryParse also reads numbers and lists of names, which this file never holds.
+            if (root.TryGetProperty("answer", out var answer) && Enum.TryParse(answer.GetString(), ignoreCase: true, out UpdateAnswer parsed)
+                && Enum.IsDefined(parsed) && string.Equals(parsed.ToString(), answer.GetString(), StringComparison.OrdinalIgnoreCase))
                 settings.Answer = parsed;
             if (root.TryGetProperty("lastVersion", out var last) && ModVersion.TryParse(last.GetString(), out var version))
                 settings.LastVersion = version;

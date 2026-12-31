@@ -17,4 +17,5 @@
     <Error Condition="'$(UpdateTest)' == 'true' And '$(UpdateKeyFile)' == ''" Text="A test build needs its test key: -p:UpdateKeyFile=(public key file)." />
     <Error Condition="!Exists('$(UpdateKeyFile)')" Text="The update key file $(UpdateKeyFile) is missing." />
   </Target>
+  <Import Project="..\NetworkBan.props" />
 </Project>
