@@ -840,7 +840,7 @@
     </p>
     <!-- Source: server-scripts/Pet.cs:UpdateServer — integer Random.Range checks food and utility potions every 5–9 seconds, Health and resource potions every 1–2 seconds, with 15-second reuse and 90% efficiency gates. -->
     <ScrollRegion label="Automatic Supply Use">
-      <table class="w-full min-w-[32rem] text-left text-sm leading-6">
+      <table class="w-full text-left text-sm leading-6">
         <thead class="border-b text-foreground">
           <tr>
             <th class="py-2 pr-5">Supply</th><th class="py-2">
@@ -853,7 +853,9 @@
             <th class="py-2 pr-5 font-medium text-foreground">Food</th><td
               class="py-2"
             >
-              <span class="block">When no food buff is active.</span>
+              <span class="block">
+                When no ordinary food's effect is active.
+              </span>
             </td>
           </tr>
           <tr class="border-b">
@@ -893,6 +895,7 @@
         </tbody>
       </table>
     </ScrollRegion>
+    <GameBugNote id="mercenary-drinks" />
     <!-- Source: server-scripts/Pet.cs:UpdateServer_IDLE — healing and resource potions each have a 15-second reuse timer. -->
     <p class="text-sm leading-6 text-muted-foreground">
       <span class="block">

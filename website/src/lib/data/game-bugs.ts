@@ -141,6 +141,30 @@ export const gameBugs = {
     review: source,
     images: [],
   },
+  "mercenary-drinks": {
+    title: "Mercenary Drinks and Festive Food",
+    note: "Don't put drinks or festive food into the food slot. In combat, a mercenary uses up one every few seconds, even while the last one still works.",
+    risk: true,
+    summary:
+      "A mercenary with drinks or festive food in its food slot uses up one every few seconds in combat, until the stack is gone.",
+    affected: "Players who give their mercenaries drinks or festive food.",
+    workaround:
+      "Put ordinary food into the slot. A mercenary eats one and waits until its effect ends.",
+    steps: [
+      "Hire a mercenary, put 30 Strong Dwarven Beers into its food slot and leave Auto-Consume on.",
+      "Fight for about a minute. The mercenary drank 8 beers in 75 seconds, although the effect of one lasts 60 seconds.",
+      "Do the same with Festive Cookies. It ate 6 in 60 seconds, although the effect of one lasts 10 minutes.",
+      "Do the same with Bread. It ate 1. While the effect of the Bread lasted, it drank no beer.",
+    ],
+    expected:
+      "A mercenary uses the next drink or festive food only when the effect of the last one has ended.",
+    // Source: server-scripts/Pet.cs:UpdateServer_IDLE — every 5 to 9 seconds in combat it uses the item of the food slot unless a buff of the category Food is active. Drinks and festive food have categories of their own.
+    cause:
+      'Pet.UpdateServer_IDLE only looks for an active buff of the category "Food". Drinks have the category "Drink", and festive food has "Festive Event Food".',
+    observed: { version: "0.10.9.7", build: 27811449 },
+    review: both,
+    images: [],
+  },
   "mercenary-energy": {
     title: "Mercenary Rage",
     summary:
