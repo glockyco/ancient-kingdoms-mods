@@ -3,11 +3,13 @@
   import MechanicsSection from "#lib/components/mechanics/MechanicsSection.svelte";
   import ScrollRegion from "#lib/components/ScrollRegion.svelte";
   import TopicIcon from "#lib/icons/TopicIcon.svelte";
-  import type { Topic } from "#lib/icons/topics.ts";
+  import StageLane, {
+    type EventStage,
+  } from "#lib/components/reference/StageLane.svelte";
   import Check from "@lucide/svelte/icons/check";
   import EntityLink from "#lib/components/EntityLink.svelte";
   import ItemLink from "#lib/components/ItemLink.svelte";
-  import MechanicsLink from "#lib/components/MechanicsLink.svelte";
+  import SeeAlso from "#lib/components/reference/SeeAlso.svelte";
   import {
     hostsHerbRequests,
     hostsOreRequests,
@@ -61,33 +63,13 @@
   const INVASION_WARNING_MINUTES = 20;
   const INVASION_ATTACK_MINUTES = 10;
 
-  type StageTone = "neutral" | "warning" | "danger" | "success";
-
-  interface EventStage {
-    name: string;
-    topic: Topic;
-    tone: StageTone;
-    minutes: number;
-    /** The stage ends early when its goal or trigger is reached. */
-    upTo: boolean;
-    text: string;
-  }
-
-  const MARKER_TONES: Record<StageTone, string> = {
-    neutral: "bg-muted text-foreground ring-border",
-    warning:
-      "bg-amber-500/15 text-amber-700 ring-amber-500/40 dark:text-amber-400",
-    danger: "bg-red-500/15 text-red-700 ring-red-500/40 dark:text-red-400",
-    success:
-      "bg-emerald-500/15 text-emerald-700 ring-emerald-500/40 dark:text-emerald-400",
-  };
+  const minutes = (count: number) => `${formatNumber(count)} min`;
 
   const prosperityStage = $derived<EventStage>({
     name: "Prosperity",
     topic: "gain",
     tone: "success",
-    minutes: data.settings.prosperity_duration_minutes,
-    upTo: false,
+    time: minutes(data.settings.prosperity_duration_minutes),
     text: "Helpers get their reward. The whole region gets bonus XP.",
   });
 
@@ -99,8 +81,7 @@
           name: "Request",
           topic: "quest",
           tone: "neutral",
-          minutes: data.settings.activity_duration_minutes,
-          upTo: true,
+          time: `up to ${minutes(data.settings.activity_duration_minutes)}`,
           text: "Gather, fish, hunt, or cook until the goal is reached.",
         },
         prosperityStage,
@@ -113,16 +94,14 @@
           name: "Warning",
           topic: "regionalEvent",
           tone: "warning",
-          minutes: INVASION_WARNING_MINUTES,
-          upTo: true,
+          time: `up to ${minutes(INVASION_WARNING_MINUTES)}`,
           text: "No invaders yet. A level 35 or higher player entering the region starts the attack.",
         },
         {
           name: "Attack",
           topic: "combat",
           tone: "danger",
-          minutes: INVASION_ATTACK_MINUTES,
-          upTo: true,
+          time: `up to ${minutes(INVASION_ATTACK_MINUTES)}`,
           text: "Invaders attack the city in waves until the goal is reached.",
         },
         prosperityStage,
@@ -197,41 +176,9 @@
             >
               {lane.title}
             </h4>
-            <ol class="lg:col-span-3 lg:grid lg:grid-cols-3">
-              {#each lane.stages as stage, i (stage.name)}
-                <li
-                  class="relative flex gap-4 pb-6 last:pb-0 lg:block lg:pr-6 lg:pb-0"
-                >
-                  {#if i < lane.stages.length - 1}
-                    <!-- Connector to the next stage: vertical below the marker when stacked, horizontal beside it in columns. -->
-                    <span
-                      aria-hidden="true"
-                      class="absolute top-11 bottom-2 left-[1.125rem] w-px bg-muted-foreground/40 lg:top-[1.125rem] lg:right-3 lg:bottom-auto lg:left-12 lg:h-px lg:w-auto"
-                    ></span>
-                  {/if}
-                  <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-full ring-1 ring-inset {MARKER_TONES[
-                      stage.tone
-                    ]}"
-                  >
-                    <TopicIcon plain topic={stage.topic} class="size-4" />
-                  </span>
-                  <div class="min-w-0 pt-1.5 lg:mt-3 lg:pt-0">
-                    <p class="flex flex-wrap items-baseline gap-x-2">
-                      <span class="font-semibold text-foreground">
-                        {stage.name}
-                      </span>
-                      <span class="text-sm tabular-nums">
-                        {stage.upTo ? "up to " : ""}{formatNumber(
-                          stage.minutes,
-                        )} min
-                      </span>
-                    </p>
-                    <p class="mt-1 text-sm leading-relaxed">{stage.text}</p>
-                  </div>
-                </li>
-              {/each}
-            </ol>
+            <div class="lg:col-span-3">
+              <StageLane stages={lane.stages} />
+            </div>
           </section>
         {/each}
       </div>
@@ -399,10 +346,7 @@
       from gathering and fishing outside dungeons. Players who did not help get the
       bonus too. Quests, crafting, exploring, and NPC kills get no bonus.
     </p>
-    <p>
-      See <MechanicsLink section="experience">Experience</MechanicsLink> for how the
-      bonus combines with Double XP.
-    </p>
+    <SeeAlso links={[{ href: "/mechanics/experience", label: "Experience" }]} />
   </MechanicsSection>
 
   <MechanicsSection id="invasions" class="space-y-4 text-muted-foreground">
