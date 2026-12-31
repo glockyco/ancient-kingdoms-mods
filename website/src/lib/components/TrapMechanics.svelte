@@ -32,15 +32,9 @@
     Fires into its area every {fireInterval}s and can damage you while you are
     inside.
   {:else if damage.damage_per_second !== null}
-    <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT — the matching resist reduces each tick. -->
-    Deals {formatNumber(damage.damage_per_second)}
-    {damage.damage_type} damage per second while you stand in it, before {damage.damage_type}
-    Resist reduces it.
-    {#if damage.companion_damage_per_second !== null}
-      Mercenaries and companions take {formatNumber(
-        damage.companion_damage_per_second,
-      )}.
-    {/if}
+    {formatNumber(damage.damage_per_second)}
+    {damage.damage_type} damage per second{#if damage.companion_damage_per_second !== null},
+      {formatNumber(damage.companion_damage_per_second)} to mercenaries and companions{/if}
   {:else}
     {TRAP_TYPE_DESCRIPTIONS[type]}
   {/if}
