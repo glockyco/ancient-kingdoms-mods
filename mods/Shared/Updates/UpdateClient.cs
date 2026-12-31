@@ -2,6 +2,8 @@
 #nullable disable
 using System;
 using System.IO;
+// The one place that may use the network. NetworkBan.props refuses it everywhere else.
+#pragma warning disable RS0030
 using System.Net.Http;
 using System.Text;
 using System.Threading;
@@ -32,7 +34,7 @@ internal sealed class VerifiedList
 
 /// <summary>
 /// Downloads the mod list and mod files. Each request asks for one file and sends nothing else: no
-/// identifier, version or setting, and no User-Agent.
+/// identifier, version or setting, and no User-Agent. It needs an answer of the player that permits it.
 /// </summary>
 internal sealed class UpdateClient : IDisposable
 {
@@ -44,8 +46,10 @@ internal sealed class UpdateClient : IDisposable
     private readonly string _site;
     private readonly string _publicKey;
 
-    public UpdateClient(string site, string publicKey, HttpMessageHandler handler = null, TimeSpan? stallLimit = null)
+    /// <exception cref="InvalidOperationException">The player has not answered, or said no.</exception>
+    public UpdateClient(UpdateAnswer? answer, string site, string publicKey, HttpMessageHandler handler = null, TimeSpan? stallLimit = null)
     {
+        if (!answer.AllowsContact()) throw new InvalidOperationException("the player has not agreed to contact the website");
         _http = handler == null ? new HttpClient() : new HttpClient(handler);
         // FetchAsync applies the stall limit instead, because this one would cover the whole download.
         _http.Timeout = Timeout.InfiniteTimeSpan;

@@ -1,0 +1,9 @@
+N:System.Net;Use UpdateClient, which requires the player's answer.
+N:System.Net.Http;Use UpdateClient, which requires the player's answer.
+N:System.Net.Sockets;Use UpdateClient, which requires the player's answer.
+N:System.Net.WebSockets;Use UpdateClient, which requires the player's answer.
+N:System.Net.NetworkInformation;Use UpdateClient, which requires the player's answer.
+N:Il2CppSystem.Net;Use UpdateClient, which requires the player's answer.
+N:Il2CppSystem.Net.Http;Use UpdateClient, which requires the player's answer.
+N:Il2CppSystem.Net.Sockets;Use UpdateClient, which requires the player's answer.
+N:UnityEngine.Networking;Use UpdateClient, which requires the player's answer.

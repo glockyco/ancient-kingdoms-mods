@@ -45,7 +45,7 @@ public static class Startup
         Settle();
         RemoveOldLoaderFiles();
         // A player who deleted Pocket Compendium and left this plugin wants nothing checked or installed.
-        bool installs = _failure == null && _files.Copies().Count > 0 && _answer == UpdateAnswer.Install;
+        bool installs = _failure == null && _files.Copies().Count > 0 && _answer.AllowsInstalling();
         bool restartNeeded = false;
         if (installs)
         {
@@ -188,7 +188,7 @@ public static class Startup
         {
             var listed = list.Loader;
             if (listed == null || listed.Build <= InstalledLoader() || LoaderUpdate.StagedBuild(_files) == listed.Build) return;
-            using var client = new UpdateClient(UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
+            using var client = new UpdateClient(_answer, UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
             byte[] zip = await client.FetchLoaderAsync(listed, _work.Token).ConfigureAwait(false);
             _work.Token.ThrowIfCancellationRequested();
             LoaderUpdate.StageDownload(_files, listed.Build, zip, listed.Sha256);
@@ -220,7 +220,7 @@ public static class Startup
         ListedMod listed = null;
         try
         {
-            using var client = new UpdateClient(UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
+            using var client = new UpdateClient(_answer, UpdateSite.Address, ListSignature.EmbeddedKey(typeof(Startup).Assembly));
             try
             {
                 list = await client.FetchListAsync(_work.Token).ConfigureAwait(false);

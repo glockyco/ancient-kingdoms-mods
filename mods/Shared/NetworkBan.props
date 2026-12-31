@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Players are promised that Pocket Compendium contacts nothing before they answer its question about
+    updates. UpdateClient enforces that answer, so the build refuses network code anywhere else.
+  -->
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Network.txt" />
+  </ItemGroup>
+</Project>

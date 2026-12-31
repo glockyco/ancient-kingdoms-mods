@@ -155,13 +155,14 @@ internal sealed class UpdateService
     {
         var offered = _list?.Find(ModList.PocketCompendiumId);
         if (_busy || offered == null || offered.Version <= Running) return;
+        var answer = _settings.Answer;
         _busy = true;
         Changed();
         Run(async token =>
         {
             try
             {
-                using var client = new UpdateClient(UpdateSite.Address, _publicKey);
+                using var client = new UpdateClient(answer, UpdateSite.Address, _publicKey);
                 await Staging.DownloadAsync(client, offered, _files, token).ConfigureAwait(false);
                 WriteUpdater();
                 Log.Msg($"Downloaded Pocket Compendium {offered.Version}. It loads the next time the game starts.");
@@ -208,7 +209,7 @@ internal sealed class UpdateService
 
     private void Begin(bool atStart)
     {
-        if (_settings.Answer is null or UpdateAnswer.Off) return;
+        if (!_settings.Answer.AllowsContact()) return;
         if (_settings.Answer == UpdateAnswer.Install) WriteUpdater();
 
         // The updater's report carries the list when it checked this start, and a failed check stays
@@ -229,7 +230,7 @@ internal sealed class UpdateService
         {
             try
             {
-                using var client = new UpdateClient(UpdateSite.Address, _publicKey);
+                using var client = new UpdateClient(answer, UpdateSite.Address, _publicKey);
                 var verified = await client.FetchListAsync(token).ConfigureAwait(false);
                 var listed = verified.List.Find(ModList.PocketCompendiumId);
                 if (listed == null || listed.Version <= Running)
@@ -374,7 +375,7 @@ internal sealed class UpdateService
     private void Show(UpdateStatus status, ModVersion? version, UpdateCard card, bool downloadFailed = false)
     {
         // A result for an answer the player has since changed to "Don't check" stays unseen.
-        if (_settings.Answer is null or UpdateAnswer.Off) return;
+        if (!_settings.Answer.AllowsContact()) return;
         Status = status;
         Version = version;
         Card = card;
