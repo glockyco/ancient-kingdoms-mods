@@ -7,7 +7,6 @@ import pytest
 
 from compendium.db import create_database
 from compendium.loaders.core import load_classes, load_static_data
-from compendium.models import ClassData
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema.sql"
 
@@ -29,18 +28,7 @@ def _inputs(tmp_path: Path) -> tuple[Path, Path, list[dict], list[dict]]:
         }
         for index in range(6)
     ]
-    base_values = {
-        name: 0 for name in ClassData.model_fields if name.startswith("base_")
-    }
-    combat = [
-        {
-            **base_values,
-            "id": entry["id"],
-            "base_health_value": 25,
-            "resource_type": "mana",
-        }
-        for entry in classes
-    ]
+    combat = [{"id": entry["id"], "resource_type": "mana"} for entry in classes]
     (curated_dir / "classes.json").write_text(json.dumps(classes))
     (session_dir / "classes_combat.json").write_text(json.dumps(combat))
     return session_dir, curated_dir, classes, combat
@@ -54,8 +42,8 @@ def test_classes_merge_curated_metadata_with_session_combat(tmp_path: Path):
     try:
         load_classes(conn, session_dir, curated_dir)
         assert conn.execute(
-            "SELECT name, base_health_value, resource_type FROM classes ORDER BY id"
-        ).fetchall() == [(f"Class {index}", 25, "mana") for index in range(6)]
+            "SELECT name, resource_type FROM classes ORDER BY id"
+        ).fetchall() == [(f"Class {index}", "mana") for index in range(6)]
     finally:
         conn.close()
 

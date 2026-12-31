@@ -2,7 +2,7 @@ import type { ZoneHazard } from "#lib/server/zone-hazards.ts";
 import type { ChambersOverview } from "#lib/components/chambers/model.ts";
 import type { RespawnInfo } from "./respawn";
 import type { NpcRoles } from "./npcs";
-import type { TrapType } from "#lib/constants/traps.ts";
+import type { TrapDamage, TrapType } from "#lib/constants/traps.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 
 /**
@@ -191,7 +191,7 @@ export interface ZoneChest {
 /**
  * Trap info for zone detail page
  */
-export interface ZoneTrap {
+export interface ZoneTrap extends TrapDamage {
   id: string;
   name: string;
   type: TrapType;
@@ -202,6 +202,27 @@ export interface ZoneTrap {
   fire_interval: number | null;
   position_x: number | null;
   position_y: number | null;
+}
+
+/** The waves of the Trial of the Ancients, with the Health the trial gives its monsters. */
+export interface AncientsTrial {
+  start_delay_seconds: number;
+  health_multiplier: number;
+  waves: {
+    /** Counts from 1. */
+    number: number;
+    seconds: number;
+    monsters: {
+      id: string;
+      name: string;
+      image: string | null;
+      count: number;
+      level_min: number;
+      level_max: number;
+      health_min: number;
+      health_max: number;
+    }[];
+  }[];
 }
 
 /**
@@ -240,6 +261,7 @@ export interface ZoneDetailData {
   chests: ZoneChest[];
   traps: ZoneTrap[];
   altars: ZoneAltar[];
+  trial: AncientsTrial | null;
   gates: ZoneGates;
   /** The dungeon's Fatecharm and the fragments that make one. */
   fatecharm: {

@@ -10,6 +10,8 @@ import {
   getGatheringResourceSpawnsFromDb,
 } from "#lib/queries/gather-items.server.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
+import { gatheringReference } from "#lib/acquisition/gathering.ts";
+import { gatheringLabel } from "#lib/utils/gathering-odds.ts";
 import { getItemLinkData } from "#lib/server/entity-image-paths.ts";
 import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
 import type { ObtainabilityNode } from "#lib/types/recipes.ts";
@@ -191,6 +193,16 @@ export const load: PageServerLoad = async ({ params }) => {
           .sort((a, b) => a.max - b.max)
       : [];
 
+  const rewardId = selectedResource.item_reward_id;
+  const questMethod =
+    rewardId && selectedResource.item_reward_quest_only
+      ? acquisitionMethods.find((method) => method.kind === "gather")
+      : undefined;
+  const questRewardOdds =
+    rewardId && questMethod
+      ? gatheringLabel(gatheringReference(acquisition, questMethod)(rewardId))
+      : null;
+
   const zoneNames = [
     ...new Set(
       (fishingSpotVariants.length > 0
@@ -211,6 +223,7 @@ export const load: PageServerLoad = async ({ params }) => {
       gathering_exp: selectedResource.gathering_exp,
       item_reward_name: selectedResource.item_reward_name,
       item_reward_amount: selectedResource.item_reward_amount,
+      item_reward_quest_only: selectedResource.item_reward_quest_only,
       item_reward_amount_min: 1,
       catches: [
         ...new Set(
@@ -273,6 +286,7 @@ export const load: PageServerLoad = async ({ params }) => {
     fishingSpotVariants,
     selectedFishingSpotVariantIndex,
     harvestAmounts,
+    questRewardOdds,
     acquisitionMethods,
     acquisitionRows: acquisition.rows,
   };

@@ -23,6 +23,7 @@
     <Compile Include="..\..\build-tool\Game\SteamAppManifest.cs" Link="Sessions\SteamAppManifest.cs" />
     <Compile Include="..\..\mods\DataExporter\GameIds.cs" Link="GameIds.cs" />
     <Compile Include="..\..\mods\DataExporter\PlacementIds.cs" Link="PlacementIds.cs" />
+    <Compile Include="..\..\mods\DataExporter\PrefabNames.cs" Link="PrefabNames.cs" />
     <Compile Include="..\..\mods\DataExporter\RecipeDefinitionKeys.cs" Link="RecipeDefinitionKeys.cs" />
     <Compile Include="..\..\mods\DataExporter\ConfiguredValues.cs" Link="ConfiguredValues.cs" />
     <Compile Include="..\..\mods\DataExporter\ExportJson.cs" Link="ExportJson.cs" />

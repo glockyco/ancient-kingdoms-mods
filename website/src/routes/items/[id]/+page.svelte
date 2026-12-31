@@ -48,7 +48,7 @@
     sacrificeItemPoints,
   } from "#lib/calculation/virtues.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
-  import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
+  import { ITEM_STAT_FIELDS, TOOL_CATEGORIES } from "#lib/constants/items.ts";
   import {
     formatEquipmentCategory,
     formatItemType,
@@ -568,11 +568,9 @@
           ({ field }) => !tooltipStatFields.has(field.field),
         ),
   );
-  // Source: server-scripts/EquipmentItem.cs:CanEquip — no equipment slot accepts a pickaxe, shovel or fishing rod, and attack delay is read only from equipped weapons.
+  // Source: server-scripts/EquipmentItem.cs:CanEquip — attack delay is read only from equipped weapons, and nobody can equip a tool.
   const isTool = $derived(
-    ["Pickaxe", "Shovel", "Fishing Rod"].includes(
-      data.item.weapon_category ?? "",
-    ),
+    TOOL_CATEGORIES.includes(data.item.weapon_category ?? ""),
   );
 
   const unlistedAttackDelay = $derived(

@@ -35,9 +35,7 @@ const count = (sql) =>
   /** @type {{ count: number }} */ (db.prepare(sql).get()).count;
 
 const items = count("SELECT COUNT(*) as count FROM items");
-const monsters = count(
-  "SELECT COUNT(*) as count FROM monsters WHERE is_dummy = 0",
-);
+const monsters = count("SELECT COUNT(*) as count FROM monsters");
 const npcs = count("SELECT COUNT(*) as count FROM npcs");
 const classes = count("SELECT COUNT(*) as count FROM classes");
 const skills = count("SELECT COUNT(*) as count FROM skills");
@@ -58,8 +56,10 @@ const quests = count("SELECT COUNT(*) as count FROM quests");
 const altars = count("SELECT COUNT(*) as count FROM altars");
 const achievements = count("SELECT COUNT(*) as count FROM achievements");
 const professions = count("SELECT COUNT(*) as count FROM professions");
+// /gather-items lists the fishing spots of one name as one resource.
 const gatheringResources = count(
-  "SELECT COUNT(*) as count FROM gathering_resources",
+  `SELECT COUNT(DISTINCT CASE WHEN is_fishing_spot THEN name ELSE id END) as count
+   FROM gathering_resources`,
 );
 const chests = count("SELECT COUNT(*) as count FROM chests");
 const traps = count("SELECT COUNT(*) as count FROM traps");

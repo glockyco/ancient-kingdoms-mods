@@ -46,6 +46,29 @@ describe("skill effect categories", () => {
   });
 });
 
+describe("skill hazards", () => {
+  it("names the weaker debuff of mercenaries and companions from both sides", async () => {
+    const player = await loadSkill("searing_pain");
+    const companion = await loadSkill("searing_pain_m");
+    expect(player.hazards?.ground).toEqual([
+      {
+        affects: "player",
+        other: { id: "searing_pain_m", name: companion.skill.name },
+      },
+    ]);
+    expect(companion.hazards?.ground).toEqual([
+      {
+        affects: "companions",
+        other: { id: "searing_pain", name: player.skill.name },
+      },
+    ]);
+    expect(companion.appliedByTraps).toEqual(player.appliedByTraps);
+  });
+  it("leaves a trap that rolls a resist out", async () => {
+    expect((await loadSkill("toxic_trap")).hazards).toBeNull();
+  });
+});
+
 describe("skill game tooltips", () => {
   const definitions = query<{
     id: string;
@@ -58,12 +81,15 @@ describe("skill game tooltips", () => {
     "SELECT id,max_level,learn_default,player_classes,level_requirement,skill_point_cost FROM skills WHERE tooltip_template IS NOT NULL AND tooltip_template != ''",
   );
   it.each(definitions)(
-    "loads $id with resolved tooltip tokens and correct learning ranks",
+    "loads $id with every tooltip line filled and correct learning ranks",
     async (definition) => {
       const { id } = definition;
       const data = await loadSkill(id);
       if (!data) throw new Error(`Missing skill ${id}`);
       expect(data.gameTooltip, id).not.toMatch(/\{[^{}]+\}/);
+      expect(data.gameTooltip.split("\n"), id).toHaveLength(
+        data.skill.tooltip_template!.split("\n").length,
+      );
       expect(data.gameTooltip, id).not.toContain("%%");
       if (data.skill.tooltip_template?.includes("{NAME}")) {
         expect(data.gameTooltip, id).toContain(data.skill.name);
@@ -190,12 +216,17 @@ describe("skill game tooltips", () => {
     ["hold_the_line", "12%</b> less"],
     ["kindled_mercy", "0.6s</b>"],
     ["conviction", "5 charges"],
-  ] as const)(
-    "fills the Paladin values of %s instead of dropping their line",
-    async (id, text) => {
-      expect((await loadSkill(id)).gameTooltip).toContain(text);
-    },
-  );
+  ] as const)("fills the Paladin values of %s", async (id, text) => {
+    expect((await loadSkill(id)).gameTooltip).toContain(text);
+  });
+  it.each([
+    ["death_bloom", "0 mana  8 yd range"],
+    ["wild_strike", "damage by <b>20%</b>"],
+    ["virtuosity", "adds another <b>5%</b>"],
+    ["mercenary_drain_soul", "over <b>3</b> pulses"],
+  ] as const)("prints what the game prints for %s", async (id, text) => {
+    expect((await loadSkill(id)).gameTooltip).toContain(text);
+  });
   it("shows the rounded rank one cost in the game tooltip", async () => {
     expect((await loadSkill("crippling_strike")).gameTooltip).toContain(
       "13 rage",
@@ -206,16 +237,16 @@ describe("skill game tooltips", () => {
       "weapon-dependent</b> physical damage",
     );
   });
-  it("drops unavailable lines rather than displaying an unresolved token", () => {
-    expect(
+  it("stops at a token it cannot fill", () => {
+    expect(() =>
       _fillSkillTooltip({
-        name: "Example",
-        tooltip_template: "{NAME}\nMissing {UNKNOWN}\nKnown description",
+        id: "example",
+        tooltip_template: "Deals {UNKNOWN} damage",
         duration_base: 0,
         fear_resist_chance_bonus_cap: 0,
         bard_song_duration_bonus_per_level: 0,
         food_and_drink_buff_duration_bonus_per_level: 0,
       } as SkillDetailView),
-    ).toBe("Example\nKnown description");
+    ).toThrow("Skill example: no value for tooltip token {UNKNOWN}");
   });
 });

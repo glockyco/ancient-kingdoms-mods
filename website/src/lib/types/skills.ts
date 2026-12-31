@@ -47,9 +47,64 @@ export interface SkillListView {
 }
 
 /**
+ * What a skill adds to the stats of whoever has its buff, debuff or passive,
+ * one field for each skill field of the stat vocabulary.
+ */
+export interface SkillStatBonuses {
+  // Buff stat bonuses
+  health_max_bonus: LinearValue | null;
+  health_max_percent_bonus: LinearValue | null;
+  mana_max_bonus: LinearValue | null;
+  mana_max_percent_bonus: LinearValue | null;
+  energy_max_bonus: LinearValue | null;
+  defense_bonus: LinearValue | null;
+  ward_bonus: LinearValue | null;
+  magic_resist_bonus: LinearValue | null;
+  damage_bonus: LinearValue | null;
+  damage_percent_bonus: LinearValue | null;
+  magic_damage_bonus: LinearValue | null;
+  magic_damage_percent_bonus: LinearValue | null;
+  haste_bonus: LinearValue | null;
+  spell_haste_bonus: LinearValue | null;
+  speed_bonus: LinearValue | null;
+  critical_chance_bonus: LinearValue | null;
+  critical_resist_bonus: LinearValue | null;
+  accuracy_bonus: LinearValue | null;
+  block_chance_bonus: LinearValue | null;
+  fear_resist_chance_bonus: LinearValue | null;
+  damage_shield: LinearValue | null;
+  cooldown_reduction_percent: LinearValue | null;
+  heal_on_hit_percent: LinearValue | null;
+
+  // Regen bonuses
+  healing_per_second_bonus: LinearValue | null;
+  health_percent_per_second_bonus: LinearValue | null;
+  mana_per_second_bonus: LinearValue | null;
+  mana_percent_per_second_bonus: LinearValue | null;
+  energy_per_second_bonus: LinearValue | null;
+  energy_percent_per_second_bonus: LinearValue | null;
+
+  // Resist bonuses
+  poison_resist_bonus: LinearValue | null;
+  fire_resist_bonus: LinearValue | null;
+  cold_resist_bonus: LinearValue | null;
+  disease_resist_bonus: LinearValue | null;
+
+  // Attribute bonuses
+  strength_bonus: LinearValue | null;
+  intelligence_bonus: LinearValue | null;
+  dexterity_bonus: LinearValue | null;
+  constitution_bonus: LinearValue | null;
+  wisdom_bonus: LinearValue | null;
+  charisma_bonus: LinearValue | null;
+}
+
+export type SkillStatField = keyof SkillStatBonuses;
+
+/**
  * Full skill data for detail page
  */
-export interface SkillDetailView {
+export interface SkillDetailView extends SkillStatBonuses {
   id: string;
   name: string;
   skill_type: string;
@@ -178,53 +233,7 @@ export interface SkillDetailView {
   scales_with_intelligence: boolean;
   lifetap_healing_percent_bonus: LinearValue | null;
 
-  // Buff stat bonuses
-  health_max_bonus: LinearValue | null;
-  health_max_percent_bonus: LinearValue | null;
-  mana_max_bonus: LinearValue | null;
-  mana_max_percent_bonus: LinearValue | null;
-  energy_max_bonus: LinearValue | null;
-  defense_bonus: LinearValue | null;
-  ward_bonus: LinearValue | null;
-  magic_resist_bonus: LinearValue | null;
-  damage_bonus: LinearValue | null;
-  damage_percent_bonus: LinearValue | null;
-  magic_damage_bonus: LinearValue | null;
-  magic_damage_percent_bonus: LinearValue | null;
-  haste_bonus: LinearValue | null;
-  spell_haste_bonus: LinearValue | null;
-  speed_bonus: LinearValue | null;
-  critical_chance_bonus: LinearValue | null;
-  critical_resist_bonus: LinearValue | null;
-  accuracy_bonus: LinearValue | null;
-  block_chance_bonus: LinearValue | null;
-  fear_resist_chance_bonus: LinearValue | null;
   fear_resist_chance_bonus_cap: number;
-  damage_shield: LinearValue | null;
-  cooldown_reduction_percent: LinearValue | null;
-  heal_on_hit_percent: LinearValue | null;
-
-  // Regen bonuses
-  healing_per_second_bonus: LinearValue | null;
-  health_percent_per_second_bonus: LinearValue | null;
-  mana_per_second_bonus: LinearValue | null;
-  mana_percent_per_second_bonus: LinearValue | null;
-  energy_per_second_bonus: LinearValue | null;
-  energy_percent_per_second_bonus: LinearValue | null;
-
-  // Resist bonuses
-  poison_resist_bonus: LinearValue | null;
-  fire_resist_bonus: LinearValue | null;
-  cold_resist_bonus: LinearValue | null;
-  disease_resist_bonus: LinearValue | null;
-
-  // Attribute bonuses
-  strength_bonus: LinearValue | null;
-  intelligence_bonus: LinearValue | null;
-  dexterity_bonus: LinearValue | null;
-  constitution_bonus: LinearValue | null;
-  wisdom_bonus: LinearValue | null;
-  charisma_bonus: LinearValue | null;
 
   // Special flags
   is_resurrect_skill: boolean;
@@ -247,6 +256,12 @@ export interface SkillDetailView {
   is_teleport: boolean;
   is_blindness: boolean;
   is_enrage: boolean;
+  /** The Attack Power bonus shrinks with the share of Rage left, the Spell Power bonus with the share of Mana. */
+  is_resource_depending: boolean;
+  /** Moves the caster's mercenaries to the caster and applies no buff. */
+  is_call_heroes: boolean;
+  /** Sets a new bind point and applies no buff. */
+  is_bind_spell: boolean;
   is_double_exp_spell: boolean;
   scales_with_charisma: boolean;
   charisma_power_bonus_multiplier: number;
@@ -305,6 +320,8 @@ export interface SkillDetailView {
   area_projectile: boolean;
   area_object_size: number;
   area_objects_to_spawn: number;
+  /** Projectiles of one cast of a frontal projectile skill, or 0 for any other skill. */
+  number_projectiles: number;
 }
 
 /**
@@ -333,6 +350,21 @@ export interface SkillMonster {
   is_boss: boolean;
   is_elite: boolean;
   is_fabled: boolean;
+}
+
+/** The hazards that apply a skill without rolling for a resist. */
+export interface SkillHazards {
+  /**
+   * Whom dangerous ground gives the skill: the player and everyone with them, or
+   * only one side when mercenaries and companions get a weaker skill of their own.
+   */
+  ground: {
+    affects: "everyone" | "player" | "companions";
+    /** The skill the other side gets on the same ground, or null when everyone gets this one. */
+    other: { id: string; name: string } | null;
+  }[];
+  /** Zones that apply it to everyone below a resist, or to everyone when the threshold is 0. */
+  zones: { id: string; name: string; threshold: number }[];
 }
 
 export interface SkillTrapUsage {

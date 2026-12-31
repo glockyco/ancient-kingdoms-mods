@@ -1,4 +1,5 @@
 import type {
+  SkillHazards,
   SkillDetailView,
   SkillPet,
   SkillItemSource,
@@ -7,6 +8,7 @@ import type {
 } from "#lib/types/skills.ts";
 import { hasNonZeroField } from "#lib/utils/formatSkillEffect.ts";
 import { hasLinearValue } from "./skill-format";
+import { BUFF_FIELDS } from "./effect-rows";
 import { paladinValues } from "./paladin-rules";
 import { ALL_CLASS_IDS } from "#lib/utils/classes.ts";
 import { hasMinimumRankOne } from "#lib/utils/merc-stats.ts";
@@ -156,6 +158,8 @@ export interface SkillFacts {
   isBuffType: boolean;
   isDebuffType: boolean;
   debuffResistance: string | null;
+  /** The hazards that apply the skill without a resist roll, or null when anything else applies it too. */
+  hazards: SkillHazards | null;
   damageMechanics: DamageMechanics | null;
 }
 
@@ -189,6 +193,7 @@ export function skillFacts(
   grantedByItems: SkillItemSource[],
   usedByMonster = false,
   usedByNpc = false,
+  hazards: SkillHazards | null = null,
 ): SkillFacts {
   const isWildStrike = skill.id === "wild_strike";
   const losesVeteranPoints =
@@ -205,80 +210,19 @@ export function skillFacts(
     !usedByMonster &&
     !usedByNpc &&
     grantedByItems.every((item) => item.type === "scroll");
-  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — a cleanse spell removes debuffs and never applies its own buff fields.
-  const appliesBuffFields = !skill.is_cleanse;
-  const hasStatBonuses =
-    appliesBuffFields &&
-    [
-      skill.health_max_bonus,
-      skill.health_max_percent_bonus,
-      skill.mana_max_bonus,
-      skill.mana_max_percent_bonus,
-      skill.energy_max_bonus,
-      skill.defense_bonus,
-      skill.ward_bonus,
-      skill.magic_resist_bonus,
-      skill.damage_bonus,
-      skill.damage_percent_bonus,
-      skill.magic_damage_bonus,
-      skill.magic_damage_percent_bonus,
-      skill.haste_bonus,
-      skill.spell_haste_bonus,
-      skill.speed_bonus,
-      skill.critical_chance_bonus,
-      skill.critical_resist_bonus,
-      skill.accuracy_bonus,
-      skill.block_chance_bonus,
-      skill.fear_resist_chance_bonus,
-      skill.damage_shield,
-      skill.cooldown_reduction_percent,
-      skill.heal_on_hit_percent,
-    ].some(hasLinearValue);
+  // Source: server-scripts/TargetBuffSkill.cs:TryApplyBuff; AreaBuffSkill.cs:TryApplyBuff — a cleanse spell removes debuffs, isCallHeroes moves mercenaries and isBindSpell asks for a bind point, and none of them applies its own buff fields.
+  const appliesBuffFields =
+    !skill.is_cleanse && !skill.is_call_heroes && !skill.is_bind_spell;
+  const hasAnyBonuses =
+    (skill.skill_type !== "target_damage" && paladinValues(skill).length > 0) ||
+    (appliesBuffFields &&
+      BUFF_FIELDS.some(([field]) => hasLinearValue(skill[field])));
 
-  const hasRegenBonuses =
-    appliesBuffFields &&
-    [
-      skill.healing_per_second_bonus,
-      skill.health_percent_per_second_bonus,
-      skill.mana_per_second_bonus,
-      skill.mana_percent_per_second_bonus,
-      skill.energy_per_second_bonus,
-      skill.energy_percent_per_second_bonus,
-    ].some(hasLinearValue);
-
-  const hasResistBonuses =
-    appliesBuffFields &&
-    [
-      skill.poison_resist_bonus,
-      skill.fire_resist_bonus,
-      skill.cold_resist_bonus,
-      skill.disease_resist_bonus,
-    ].some(hasLinearValue);
-
-  const hasAttributeBonuses =
-    appliesBuffFields &&
-    [
-      skill.strength_bonus,
-      skill.intelligence_bonus,
-      skill.dexterity_bonus,
-      skill.constitution_bonus,
-      skill.wisdom_bonus,
-      skill.charisma_bonus,
-    ].some(hasLinearValue);
-
-  // A cleanse's description lives in the effect summary, and its buff fields never apply.
   // duration_base alone is not sufficient: some skills (e.g. master_poisoner,
   // detect_traps) have a duration but no displayable stat rows — their effect is
   // hardcoded by name in server scripts and described in the effect summary instead.
-  const hasPaladinBonuses =
-    skill.skill_type !== "target_damage" && paladinValues(skill).length > 0;
-
   const hasBuffEffects =
-    hasPaladinBonuses ||
-    hasStatBonuses ||
-    hasRegenBonuses ||
-    hasResistBonuses ||
-    hasAttributeBonuses ||
+    hasAnyBonuses ||
     skill.is_invisibility ||
     skill.is_mana_shield ||
     skill.is_blindness ||
@@ -286,13 +230,6 @@ export function skillFacts(
     // The game lists Conviction as a permanent buff only to show the points on the buff bar.
     (skill.is_permanent && skill.id !== "conviction") ||
     skill.is_only_for_magic_classes;
-
-  const hasAnyBonuses =
-    hasPaladinBonuses ||
-    hasStatBonuses ||
-    hasRegenBonuses ||
-    hasResistBonuses ||
-    hasAttributeBonuses;
 
   // Fields that use the generic Buff bonus attribute. Bard songs instead scale
   // every eligible effect through their Charisma multiplier.
@@ -472,6 +409,7 @@ export function skillFacts(
     isBuffType,
     isDebuffType,
     debuffResistance,
+    hazards,
     damageMechanics,
   };
 }

@@ -223,7 +223,7 @@
   {:else if cell.column.id === "item"}
     {#if row.original.item_reward_id && row.original.item_reward_name}
       {@const reward = data.itemLinks[row.original.item_reward_id]}
-      <div class="flex items-center gap-1">
+      <div class="flex flex-wrap items-center gap-x-1">
         <ItemLink
           itemId={row.original.item_reward_id}
           itemName={row.original.item_reward_name}
@@ -239,6 +239,11 @@
           </span>
         {:else}
           <span class="text-muted-foreground">×1</span>
+        {/if}
+        {#if row.original.item_reward_quest_only}
+          <span class="basis-full text-sm text-muted-foreground">
+            Only during its quest
+          </span>
         {/if}
       </div>
     {:else}

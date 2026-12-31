@@ -5,7 +5,11 @@
   import { detailTitle } from "#lib/seo/title.ts";
   import { IconBadge } from "#lib/components/ui/icon-badge/index.ts";
   import { Badge } from "#lib/components/ui/badge/index.ts";
-  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import {
+    formatRecommendedLevel,
+    getQuestTypeConfig,
+    NPC_VISIT_VERBS,
+  } from "#lib/utils/quests.ts";
   import { virtueHref } from "#lib/virtues/display.ts";
   import { formatNumber } from "#lib/utils/format.ts";
   import PageFrame from "#lib/components/page/PageFrame.svelte";
@@ -40,6 +44,8 @@
   const FACT_LABEL = "text-sm text-muted-foreground";
   const FACT_VALUE = "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1";
 
+  const visitVerb = $derived(NPC_VISIT_VERBS[data.quest.display_type]);
+
   // Check if quest has any requirements (start conditions)
   const hasRequirements = $derived(
     data.quest.race_requirements.length > 0 ||
@@ -58,7 +64,7 @@
       data.quest.profession_requirements.length > 0 ||
       data.potionItem !== null ||
       data.quest.discovered_location ||
-      (data.quest.is_find_npc_quest && data.endNpc !== null),
+      (visitVerb !== undefined && data.endNpc !== null),
   );
 
   const reputationRewards = $derived(data.reputationRewards);
@@ -731,11 +737,14 @@
               </div>
             {/if}
 
-            <!-- Location quest objectives -->
-            {#if data.quest.is_find_npc_quest && data.endNpc}
+            <!-- Find and Talk quests -->
+            {#if visitVerb && data.endNpc}
               <div class="flex items-center gap-2">
-                <IconBadge topic="find" class="shrink-0 sm:w-26">
-                  Find
+                <IconBadge
+                  topic={getQuestTypeConfig(data.quest.display_type)!.topic}
+                  class="shrink-0 sm:w-26"
+                >
+                  {visitVerb}
                 </IconBadge>
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2">
                   <EntityLink

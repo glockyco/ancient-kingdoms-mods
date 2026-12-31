@@ -504,12 +504,7 @@ describe("market lots", () => {
         stall_count_min: 1,
         stall_count_max: 2,
         trader_level_min: 10,
-        trader_level_max: 20,
-        corpse_seconds: 1,
-        call_seconds_min: 1,
-        call_seconds_max: 2,
         find_dt_first_seconds: 3,
-        buy_range: 2,
       });
       for (const [stall_index, stall] of stalls.entries())
         f.insert("market_stalls", {

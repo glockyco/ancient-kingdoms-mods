@@ -2,7 +2,8 @@ using System.Collections.Generic;
 
 namespace DataExporter.Models;
 
-public class AltarWaveMonster
+/// <summary>A monster that a wave of an altar or of the Trial of the Ancients spawns.</summary>
+public class WaveMonster
 {
     public string monster_id { get; set; }
     public string variant_id { get; set; }
@@ -21,7 +22,7 @@ public class AltarWave
     public int seconds_before_start { get; set; }
     public int seconds_to_complete_wave { get; set; }
     public bool require_all_monsters_cleared { get; set; }
-    public List<AltarWaveMonster> monsters { get; set; } = new();
+    public List<WaveMonster> monsters { get; set; } = new();
 }
 
 public class AltarData

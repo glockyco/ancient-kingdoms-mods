@@ -34,6 +34,11 @@ export function formatDuration(base: number, perLevel: number): string {
   return formatSkillLinearDuration(base, perLevel);
 }
 
+/** Whether a skill field holds a rank-scaled value. */
+export function isLinearValue(value: unknown): value is LinearValue {
+  return typeof value === "object" && value !== null && "base_value" in value;
+}
+
 export function hasLinearValue(value: LinearValue | null): boolean {
   if (!value) return false;
   return value.base_value !== 0 || value.bonus_per_level !== 0;

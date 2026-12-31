@@ -34,14 +34,12 @@ public class NpcSpawnData
     public Position origin_follow_position { get; set; }
     public float follow_distance { get; set; }
     public float move_distance { get; set; }
-    public float move_probability { get; set; }
     public List<Position> patrol_waypoints { get; set; } = new();
 
     // Teleport
     public string? teleport_zone_id { get; set; }
     public Position? teleport_destination { get; set; }
     public int teleport_price { get; set; }
-    public string? teleport_message { get; set; }
 }
 
 public sealed class NpcQuestOfferData
@@ -182,7 +180,6 @@ public class NpcData
     public int respawn_dungeon_id { get; set; }
     public int gold_required_respawn_dungeon { get; set; }
     public float respawn_probability { get; set; }
-    public bool can_hide_after_spawn { get; set; }
     public float respawn_time { get; set; }
 
     // Loot and rewards (when killed)

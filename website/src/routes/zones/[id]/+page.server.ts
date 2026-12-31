@@ -16,6 +16,7 @@ export const load: PageServerLoad = async ({ params }) => {
     ),
     traps: detail.traps,
     altars: detail.altars,
+    trial: detail.trial,
     hazards: detail.hazards,
     gates: detail.gates,
     renewalSage: detail.renewalSage,

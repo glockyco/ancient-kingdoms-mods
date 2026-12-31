@@ -4,9 +4,10 @@ import { formatDuration, formatRange } from "./format";
 /**
  * Display names for special spawn types
  */
-export const SPAWN_TYPE_DISPLAY: Record<string, string> = {
+const SPAWN_TYPE_DISPLAY: Record<string, string> = {
   altar: "Altar",
-  summon: "Blocked",
+  // Source: server-scripts/SummonMonster.cs:Update,AreAllPlaceholdersDead — the monster appears once its placed guards are dead.
+  summon: "Guards Dead",
   placeholder: "On Death",
 };
 

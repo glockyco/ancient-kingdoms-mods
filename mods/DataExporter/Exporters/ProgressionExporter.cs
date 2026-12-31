@@ -58,6 +58,6 @@ public sealed class ProgressionExporter : BaseExporter
         WriteJson(progression, "progression.json");
         Logger.Msg(
             $"Exported progression for {progression.races.Count} races, "
-            + $"{classIds.Count} classes, and {progression.level_budgets.Count} levels.");
+            + $"{classIds.Count} classes, and {progression.max_level} levels.");
     }
 }

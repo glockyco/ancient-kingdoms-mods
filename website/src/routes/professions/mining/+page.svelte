@@ -29,7 +29,6 @@
   import {
     DWARF_STARTING_MINING_PERCENT,
     MINING_SUCCESS_FLOOR,
-    minimumMiningSkill,
     isMineable,
     isMiningEffortless,
     miningSkillGainChancePercent,
@@ -37,6 +36,7 @@
     miningSuccessPercent,
     rawMiningSuccessChance,
   } from "#lib/utils/mining.ts";
+  import { minimumSkill } from "#lib/utils/gathering-odds.ts";
 
   let { data } = $props();
 
@@ -476,7 +476,8 @@
           skillLevel,
           pickaxeBonus,
         )}
-        {@const minimum = minimumMiningSkill(
+        {@const minimum = minimumSkill(
+          "mining",
           ore.tier,
           pickaxeQuality,
           pickaxeBonus,
@@ -488,9 +489,7 @@
               <p class="text-muted-foreground">
                 {success
                   ? formatPercent(success / 100, { decimals: 2 }) + " success"
-                  : minimum === null
-                    ? "Requires another pickaxe"
-                    : "Needs " + minimum + "% Mining"}
+                  : "Needs " + minimum + "% Mining"}
               </p>
             </div>
             <MapLink
@@ -562,13 +561,13 @@
                 <th class="text-left font-medium py-3">
                   {tool.name}
                 </th>{#each data.ores as ore (ore.id)}
-                  {@const threshold = minimumMiningSkill(
-                    ore.tier,
-                    tool.quality,
-                    tool.mining_success_bonus,
-                  )}
                   <td class="p-2">
-                    {threshold === null ? "—" : threshold + "%"}
+                    {minimumSkill(
+                      "mining",
+                      ore.tier,
+                      tool.quality,
+                      tool.mining_success_bonus,
+                    )}%
                   </td>{/each}
               </tr>
             {/each}

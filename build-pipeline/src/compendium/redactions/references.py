@@ -82,6 +82,7 @@ PROVIDES: frozenset[tuple[str, str]] = frozenset(
         ("items", "weapon_proc_effect_id"),
         ("items", "relic_buff_id"),
         ("traps", "effect_skill_id"),
+        ("traps", "companion_effect_skill_id"),
         ("zone_triggers", "environment_hazard_skill_id"),
         # These references yield an item.
         ("fish", "item_id"),
@@ -291,6 +292,11 @@ CANONICAL_DIRECTIONS: dict[tuple[str, str], Direction] = {
     ("regional_event_hunt_targets", "region_zone_id"): "provided_by",
     ("regional_event_hunt_targets", "monster_id"): "none",
     ("regional_event_dungeons", "region_zone_id"): "provided_by",
+    # The trial puts its monsters in its zone, as a spawn does.
+    ("ancients_trial_waves", "trial_id"): "provided_by",
+    ("ancients_trial_monsters", "trial_id"): "provided_by",
+    ("ancients_trial_monsters", "monster_id"): "provides",
+    ("ancients_trial_monsters", "variant_id"): "provides",
 }
 # The Chambers definition is provided by its zone. Its rows hang from it, and the
 # monsters and the keeper that it names are mentioned, never provided.

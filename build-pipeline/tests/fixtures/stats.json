@@ -32,7 +32,6 @@
       "per_point_of": [{"stat_id": "constitution", "amount": 10}],
       "fields": [
         {"source": "item", "field": "health_bonus", "modifier": "flat", "curve": null},
-        {"source": "class", "field": "base_health_value", "modifier": "flat", "curve": "base"},
         {"source": "pet", "field": "health_per_level", "modifier": "flat", "curve": "per_level"}
       ]
     },

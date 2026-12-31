@@ -40,13 +40,12 @@ const skill = {
 
 const quest = {
   name: "Quest",
-  quest_type: "location",
+  display_type: "Discover",
   level_required: 1,
   is_main_quest: true,
   is_epic_quest: false,
   is_adventurer_quest: false,
   is_repeatable: false,
-  is_find_npc_quest: false,
   turn_in_npc_name: "Heleath Iceforged",
   turn_in_npc_zone_name: "The Lone-lands",
 };
@@ -177,7 +176,7 @@ test("location metadata keeps both the objective and turn-in locations", () => {
 });
 
 test("find metadata preserves the target zone without a duplicate turn-in", () => {
-  const out = questDescription({ ...quest, is_find_npc_quest: true }, [
+  const out = questDescription({ ...quest, display_type: "Find" }, [
     {
       type: "find",
       name: "Heleath Iceforged",
@@ -187,6 +186,21 @@ test("find metadata preserves the target zone without a duplicate turn-in", () =
   ]);
   assert.equal(out.split("Heleath Iceforged").length - 1, 1);
   assert.ok(out.includes("The Lone-lands"));
+});
+
+test("a quest without items says whom to talk to", () => {
+  const out = questDescription({ ...quest, display_type: "Talk" }, [
+    {
+      type: "find",
+      name: "Heleath Iceforged",
+      zone_name: "The Lone-lands",
+      amount: 1,
+    },
+  ]);
+  assert.equal(
+    out,
+    "Main story quest. Talk to Heleath Iceforged in The Lone-lands.",
+  );
 });
 
 test("recipe metadata preserves ingredient amounts and zero-based tiers", () => {
@@ -204,18 +218,17 @@ test("recipe metadata preserves ingredient amounts and zero-based tiers", () => 
   assert.ok(!out.includes("level 4"));
 });
 
-test("chest metadata converts exclusive gold bounds exactly once", () => {
+test("chest metadata shows the gold range it is given", () => {
   const out = chestDescription({
     zone_name: "Everfrost",
     key_required_name: null,
     gold_min: 5,
-    gold_max: 15,
+    gold_max: 14,
     item_reward_name: null,
     respawn_time: 0,
     chest_reward_probability: 0.75,
   });
   assert.ok(out.includes("5 - 14"));
-  assert.ok(!out.includes("15"));
   assert.ok(out.includes("75%"));
 });
 

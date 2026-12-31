@@ -118,7 +118,6 @@ export type EntityRows = {
     level_max: number | null;
     type_name: string | null;
     class_name: string | null;
-    zone_bestiary: string | null;
     boss_fatecharm_id: string | null;
     is_boss: number | null;
     is_world_boss: number | null;
@@ -206,7 +205,6 @@ export type EntityRows = {
     position_z: number | null;
     level: number | null;
     base_exp: number | null;
-    move_probability: number | null;
     move_distance: number | null;
     is_patrolling: number | null;
     patrol_waypoints: string | null;
@@ -270,7 +268,6 @@ export type EntityRows = {
     respawn_dungeon_id: number | null;
     gold_required_respawn_dungeon: number | null;
     respawn_probability: number | null;
-    can_hide_after_spawn: number | null;
     respawn_time: number | null;
     gold_min: number | null;
     gold_max: number | null;
@@ -303,7 +300,6 @@ export type EntityRows = {
     origin_follow_position_y: number | null;
     origin_follow_position_z: number | null;
     follow_distance: number | null;
-    move_probability: number | null;
     move_distance: number | null;
     patrol_waypoints: string | null;
     role_bitmask: number | null;
@@ -312,7 +308,6 @@ export type EntityRows = {
     teleport_destination_y: number | null;
     teleport_destination_z: number | null;
     teleport_price: number | null;
-    teleport_message: string | null;
   };
   altars: {
     id: string;
@@ -440,34 +435,6 @@ export type EntityRows = {
     difficulty: number;
     resource_type: string;
     compatible_races: string;
-    base_health_value: number | null;
-    base_health_per_level: number | null;
-    base_mana_value: number | null;
-    base_mana_per_level: number | null;
-    base_energy_value: number | null;
-    base_energy_per_level: number | null;
-    base_damage_value: number | null;
-    base_damage_per_level: number | null;
-    base_magic_damage_value: number | null;
-    base_magic_damage_per_level: number | null;
-    base_defense_value: number | null;
-    base_defense_per_level: number | null;
-    base_magic_resist_value: number | null;
-    base_magic_resist_per_level: number | null;
-    base_poison_resist_value: number | null;
-    base_poison_resist_per_level: number | null;
-    base_fire_resist_value: number | null;
-    base_fire_resist_per_level: number | null;
-    base_cold_resist_value: number | null;
-    base_cold_resist_per_level: number | null;
-    base_disease_resist_value: number | null;
-    base_disease_resist_per_level: number | null;
-    base_block_chance_value: number | null;
-    base_block_chance_per_level: number | null;
-    base_accuracy_value: number | null;
-    base_accuracy_per_level: number | null;
-    base_critical_chance_value: number | null;
-    base_critical_chance_per_level: number | null;
   };
   race_progression: {
     id: string;
@@ -530,8 +497,6 @@ export type EntityRows = {
     cast_time: string | null;
     cast_range: string | null;
     learn_default: number | null;
-    show_cast_bar: number | null;
-    cancel_cast_if_target_died: number | null;
     allow_dungeon: number | null;
     is_spell: number | null;
     is_veteran: number | null;
@@ -552,6 +517,7 @@ export type EntityRows = {
     area_object_delay_damage: number | null;
     area_objects_to_spawn: number | null;
     channel_pulses: number;
+    number_projectiles: number;
     damage: string | null;
     damage_percent: string | null;
     damage_type: string | null;
@@ -570,6 +536,8 @@ export type EntityRows = {
     is_double_exp_spell: number | null;
     also_buff_active_pet: number;
     is_toggle_stance: number;
+    is_call_heroes: number;
+    is_bind_spell: number;
     is_necromancer_blood_pact: number;
     is_necromancer_death_bloom: number;
     is_necromancer_pet_buff: number;
@@ -621,7 +589,6 @@ export type EntityRows = {
     is_dispel: number | null;
     is_mana_shield: number | null;
     is_blindness: number | null;
-    is_avatar_war: number | null;
     is_only_for_magic_classes: number | null;
     is_permanent: number | null;
     prob_ignore_cleanse: number | null;
@@ -693,6 +660,7 @@ export type EntityRows = {
     fear_resist_chance_bonus: string | null;
     fear_resist_chance_bonus_cap: number;
     is_enrage: number | null;
+    is_resource_depending: number;
     is_familiar: number | null;
     summoned_monster_id: string | null;
     summoned_variant_id: string | null;
@@ -754,10 +722,7 @@ export type EntityRows = {
     name: string;
     is_dungeon: number | null;
     weather_type: string | null;
-    weather_probability: number | null;
     description: string | null;
-    min_zoom_map: number | null;
-    max_zoom_map: number | null;
     level_min: number | null;
     level_max: number | null;
     level_median: number | null;
@@ -771,7 +736,6 @@ export type EntityRows = {
     id: string;
     name: string;
     zone_id: number;
-    is_outdoor: number | null;
     discovery_exp: number | null;
     position_x: number | null;
     position_y: number | null;
@@ -780,9 +744,8 @@ export type EntityRows = {
     bounds_min_y: number | null;
     bounds_max_x: number | null;
     bounds_max_y: number | null;
-    bloom_color: string | null;
-    light_intensity: number | null;
     environment_hazard_skill_id: string | null;
+    hazard_threshold: number;
   };
   factions: { id: string; name: string };
   crafting_recipes: { id: string; result_item_id: string };
@@ -829,14 +792,10 @@ export type EntityRows = {
     stall_count_min: number;
     stall_count_max: number;
     trader_level_min: number;
-    trader_level_max: number;
     stock_lots_min: number;
     stock_lots_max: number;
     stock_seconds_min: number;
     stock_seconds_max: number;
-    corpse_seconds: number;
-    call_seconds_min: number;
-    call_seconds_max: number;
     price_percent_min: number;
     price_percent_max: number;
     find_time_constant_seconds: number;
@@ -845,7 +804,6 @@ export type EntityRows = {
     exclusive_seconds: number;
     dungeon_find_share: number;
     find_blocks_category: number;
-    buy_range: number;
   };
   market_lists: {
     id: string;

@@ -42,6 +42,7 @@ from compendium.models import (
     StatCatalogData,
     SummonTriggerData,
     TreasureLocationData,
+    TrialOfTheAncientsData,
     VirtuesExportData,
     VisualAssetData,
 )
@@ -255,7 +256,6 @@ def load_stats(conn: sqlite3.Connection, export_dir: Path) -> None:
     for source, filename in (
         ("item", "items.json"),
         ("skill", "skills.json"),
-        ("class", "classes_combat.json"),
         ("pet", "pets.json"),
     ):
         with open(export_dir / filename, encoding="utf-8") as f:
@@ -320,7 +320,7 @@ def load_classes(
 
     Merges two sources:
     - classes.json: manually curated metadata (description, roles, difficulty, races)
-    - classes_combat.json: exported combat stats from player prefabs (damage, health, resists)
+    - classes_combat.json: the resource each class uses, exported from the player prefabs
     """
     console.print("Loading classes...")
 
@@ -350,17 +350,8 @@ def load_classes(
             f"missing combat={sorted(set(curated_ids) - set(combat_ids))}, "
             f"unexpected combat={sorted(set(combat_ids) - set(curated_ids))}"
         )
-    console.print(
-        f"  Merging combat stats from classes_combat.json ({len(combat_by_id)} entries)"
-    )
-
-    # Merge combat fields into each class entry
     for item in data:
         combat = combat_by_id[item["id"]]
-        for key, value in combat.items():
-            # Only merge combat stat fields, don't overwrite manual metadata
-            if key.startswith("base_"):
-                item[key] = value
         item["resource_type"] = combat["resource_type"]
 
     classes = [ClassData(**item) for item in data]
@@ -395,7 +386,7 @@ def load_classes(
 
 
 def load_progression(conn: sqlite3.Connection, export_dir: Path) -> None:
-    """Load complete character progression curves and point budgets."""
+    """Load the complete character progression curves."""
     console.print("Loading character progression...")
 
     progression = read_record(export_dir, "progression.json", ProgressionExportData)
@@ -417,17 +408,6 @@ def load_progression(conn: sqlite3.Connection, export_dir: Path) -> None:
         raise ValueError(
             "progression.json class-level rows do not match classes and level range; "
             f"missing={missing}, unexpected={unexpected}"
-        )
-
-    expected_levels = set(range(1, progression.max_level + 1))
-    actual_levels = {row.level for row in progression.level_budgets}
-    if len(actual_levels) != len(progression.level_budgets):
-        raise ValueError("progression.json contains duplicate level budgets")
-    if actual_levels != expected_levels:
-        raise ValueError(
-            "progression.json level budgets do not cover every level; "
-            f"missing={sorted(expected_levels - actual_levels)}, "
-            f"unexpected={sorted(actual_levels - expected_levels)}"
         )
 
     expected_races: set[str] = set()
@@ -483,17 +463,11 @@ def load_progression(conn: sqlite3.Connection, export_dir: Path) -> None:
                 attributes.charisma,
             ),
         )
-    for budget in progression.level_budgets:
-        cursor.execute(
-            "INSERT INTO level_budgets VALUES (?, ?, ?)",
-            (budget.level, budget.normal_skill_points, budget.attribute_points),
-        )
 
     conn.commit()
     console.print(
-        f"  [green]OK[/green] Loaded {len(progression.races)} races, "
-        f"{len(progression.class_levels)} class levels, and "
-        f"{len(progression.level_budgets)} point budgets"
+        f"  [green]OK[/green] Loaded {len(progression.races)} races and "
+        f"{len(progression.class_levels)} class levels"
     )
 
 
@@ -676,6 +650,47 @@ def load_items(conn: sqlite3.Connection, export_dir: Path) -> None:
     conn.commit()
 
 
+def load_trial_of_the_ancients(conn: sqlite3.Connection, export_dir: Path) -> None:
+    """Load the main quest's timed fight, its waves and their monsters."""
+    console.print("Loading the Trial of the Ancients...")
+    trial = read_record(
+        export_dir, "trial_of_the_ancients.json", TrialOfTheAncientsData
+    )
+    trial_id = "trial_of_the_ancients"
+    conn.execute(
+        "INSERT INTO ancients_trial (id, zone_id, start_delay_seconds, health_multiplier) "
+        "VALUES (?, ?, ?, ?)",
+        (trial_id, trial.zone_id, trial.start_delay_seconds, trial.health_multiplier),
+    )
+    conn.executemany(
+        "INSERT INTO ancients_trial_waves (trial_id, wave_number, seconds_to_complete) "
+        "VALUES (?, ?, ?)",
+        [
+            (trial_id, wave.wave_number, wave.seconds_to_complete_wave)
+            for wave in trial.waves
+        ],
+    )
+    conn.executemany(
+        "INSERT INTO ancients_trial_monsters "
+        "(trial_id, wave_number, ordinal, monster_id, variant_id, level) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (
+                trial_id,
+                wave.wave_number,
+                ordinal,
+                monster.monster_id,
+                monster.variant_id,
+                monster.base_level,
+            )
+            for wave in trial.waves
+            for ordinal, monster in enumerate(wave.monsters)
+        ],
+    )
+    conn.commit()
+    console.print(f"  [green]OK[/green] Loaded {len(trial.waves)} trial waves")
+
+
 def load_monster_variant_skills(conn: sqlite3.Connection, export_dir: Path) -> None:
     """Load each variant's skills and check that spawns and summons use a variant of their monster."""
     console.print("Loading monster skills...")
@@ -694,6 +709,9 @@ def load_monster_variant_skills(conn: sqlite3.Connection, export_dir: Path) -> N
                    json_extract(member.value, '$.variant_id')
             FROM altars a, json_each(a.waves) wave,
                  json_each(wave.value, '$.monsters') member
+            UNION ALL
+            SELECT 'trial wave ' || wave_number, monster_id, variant_id
+            FROM ancients_trial_monsters
         )
         SELECT c.origin, c.monster_id, c.variant_id FROM creatures c
         LEFT JOIN monster_variants v ON v.id = c.variant_id

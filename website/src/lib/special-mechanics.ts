@@ -98,8 +98,8 @@ const TRIAL_OF_THE_ANCIENTS_LINK: SpecialMechanicLink = {
   label: "Trial of the Ancients",
 };
 
-// Source: server-scripts/TrialAncientsEvent.cs:MainCoroutineEvent — defeating the final wave spawns Astral Projection Erasis inside the trial.
-const ERASIS_SPAWN: SpecialMechanic = {
+// Source: server-scripts/TrialAncientsEvent.cs:MainCoroutineEvent — once the final wave is defeated, the projectionErasis prefab spawns inside the trial. The scene sets it to the prefab Astral Projection, not Astral Projection Erasis.
+const TRIAL_PROJECTION_SPAWN: SpecialMechanic = {
   title: "Spawn",
   summary: [
     "Appears in ",
@@ -131,7 +131,7 @@ const ITEM_SPECIAL_MECHANICS: Record<string, SpecialMechanic[]> = {
 };
 
 const NPC_SPECIAL_MECHANICS: Record<string, SpecialMechanic[]> = {
-  astral_projection_erasis: [ERASIS_SPAWN],
+  astral_projection: [TRIAL_PROJECTION_SPAWN],
 };
 
 export function getMonsterSpecialMechanics(id: string): SpecialMechanic[] {

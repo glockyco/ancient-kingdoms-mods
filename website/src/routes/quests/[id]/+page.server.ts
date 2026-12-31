@@ -22,7 +22,10 @@ import type {
 } from "#lib/types/quests.ts";
 import { buildObtainabilityTree } from "#lib/server/obtainability.ts";
 import { distinctSubzoneName } from "#lib/utils/format.ts";
-import { shareRewardsGivenToEveryClass } from "#lib/utils/quests.ts";
+import {
+  NPC_VISIT_VERBS,
+  shareRewardsGivenToEveryClass,
+} from "#lib/utils/quests.ts";
 import { loadAcquisition } from "#lib/server/acquisition.ts";
 import { loadAcquisitionItems } from "#lib/acquisition/items.ts";
 import { questDescription } from "#lib/server/meta-description.ts";
@@ -268,7 +271,6 @@ export const load: PageServerLoad = async ({
         : null,
     discovered_location_position: null,
     tracking_quest_location: location?.tracking_quest_location ?? null,
-    is_find_npc_quest: Boolean(questRaw.is_find_npc_quest),
     // Gather inventory quest fields
     remove_items_on_complete: Boolean(questRaw.remove_items_on_complete),
     // Alchemy quest fields
@@ -520,7 +522,7 @@ export const load: PageServerLoad = async ({
       amount: 1,
     });
   }
-  if (quest.is_find_npc_quest) {
+  if (NPC_VISIT_VERBS[quest.display_type]) {
     for (const npc of endNpcs) {
       objectives.push({
         type: "find",
@@ -536,12 +538,11 @@ export const load: PageServerLoad = async ({
       name: quest.name,
       seasons,
       level_required: quest.level_required,
-      quest_type: quest.quest_type,
+      display_type: quest.display_type,
       is_main_quest: quest.is_main_quest,
       is_epic_quest: quest.is_epic_quest,
       is_adventurer_quest: quest.is_adventurer_quest,
       is_repeatable: quest.is_repeatable,
-      is_find_npc_quest: quest.is_find_npc_quest,
       turn_in_npc_name:
         [...new Set(endNpcs.map((npc) => npc.name))].join(" or ") || null,
       turn_in_npc_zone_name:

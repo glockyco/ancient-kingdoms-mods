@@ -121,6 +121,7 @@ namespace DataExporter
                 new("luckTokens", new[] { "luck_tokens.json" }, () => new LuckTokenExporter(LoggerInstance, path).Export()),
                 new("regionalEvents", new[] { "regional_events.json" }, () => new RegionalEventExporter(LoggerInstance, path).Export()),
                 new("altars", new[] { "altars.json" }, () => new AltarExporter(LoggerInstance, path, snapshot).Export()),
+                new("trialOfTheAncients", new[] { "trial_of_the_ancients.json" }, () => new TrialOfTheAncientsExporter(LoggerInstance, path, snapshot).Export()),
                 new("treasureLocations", new[] { "treasure_locations.json" }, () => new TreasureLocationExporter(LoggerInstance, path).Export()),
                 new("pets", new[] { "pets.json" }, () => new PetExporter(LoggerInstance, path, visuals).Export()),
                 new("achievements", new[] { "achievements.json" }, () => new AchievementExporter(LoggerInstance, path).Export(), true,

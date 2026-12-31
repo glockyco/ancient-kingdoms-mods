@@ -21,14 +21,10 @@ public sealed class MilldennMarketData
     public int stall_count_min { get; init; } = MilldennMarketRules.StallCountMin;
     public int stall_count_max { get; }
     public int trader_level_min { get; init; } = MilldennMarketRules.TraderLevelMin;
-    public int trader_level_max { get; init; } = MilldennMarketRules.TraderLevelMax;
     public int stock_lots_min { get; init; } = MilldennMarketRules.StockLotsMin;
     public int stock_lots_max { get; init; } = MilldennMarketRules.StockLotsMax;
     public int stock_seconds_min { get; init; } = MilldennMarketRules.StockSecondsMin;
     public int stock_seconds_max { get; init; } = MilldennMarketRules.StockSecondsMax;
-    public int corpse_seconds { get; init; } = MilldennMarketRules.CorpseSeconds;
-    public int call_seconds_min { get; init; } = MilldennMarketRules.CallSecondsMin;
-    public int call_seconds_max { get; init; } = MilldennMarketRules.CallSecondsMax;
     public int price_percent_min { get; init; } = MilldennMarketRules.PricePercentMin;
     public int price_percent_max { get; init; } = MilldennMarketRules.PricePercentMax;
     public int find_time_constant_seconds { get; init; } = MilldennMarketRules.FindTimeConstantSeconds;
@@ -38,7 +34,6 @@ public sealed class MilldennMarketData
     public int exclusive_seconds { get; init; } = MilldennMarketRules.ExclusiveSeconds;
     public double dungeon_find_share { get; init; } = MilldennMarketRules.DungeonFindShare;
     public int find_blocks_category { get; init; } = MilldennMarketRules.FindBlocksCategory;
-    public float buy_range { get; init; } = MilldennMarketRules.BuyRange;
     public List<MilldennMarketList> lists { get; } = new();
 }
 
@@ -67,14 +62,8 @@ internal static class MilldennMarketRules
 {
     // Source: server-scripts/AmbientWorldPopulation.cs:TickMilldennMarket — Staffed stall count rolls from 5 through the number of stands.
     public const int StallCountMin = 5;
-    // Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — Market traders roll levels 10 through 50.
-    public const int TraderLevelMin = 10, TraderLevelMax = 50;
-    // Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — A trader's corpse remains for 30 seconds before replacement.
-    public const int CorpseSeconds = 30;
-    // Source: server-scripts/AmbientAdventurer.cs:TickMarketStall — Traders schedule their next call 65 to 105 seconds later.
-    public const int CallSecondsMin = 65, CallSecondsMax = 105;
-    // Source: server-scripts/AmbientAdventurer.cs:UserCode_CmdBuyMilldennOffer__Int32__Int32__NetworkConnectionToClient — Buying requires a distance of at most 2.4 units.
-    public const float BuyRange = 2.4f;
+    // Source: server-scripts/AmbientWorldPopulation.cs:PopulateMarketStands — Market traders roll level 10 at least.
+    public const int TraderLevelMin = 10;
     // Source: server-scripts/MilldennMarketGoods.cs:Advance — Opening stock starts with three to five draws.
     public const int StockLotsMin = 3, StockLotsMax = 5;
     // Source: server-scripts/MilldennMarketGoods.cs:Advance,AfterSale — Each stall adds one offer every 180 through 300 seconds. A sale leaves the next arrival unchanged.

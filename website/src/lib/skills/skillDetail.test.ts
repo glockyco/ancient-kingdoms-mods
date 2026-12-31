@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   SKILL_DETAIL_COLUMNS,
   SKILL_DETAIL_JOINS,
+  onlyHazardsApply,
   skillCastersFromRow,
   skillDetailFromRow,
 } from "./skillDetail";
@@ -18,7 +19,7 @@ function fixture() {
     CREATE TABLE monster_skills (monster_id TEXT, skill_id TEXT);
     CREATE TABLE npcs (id TEXT, name TEXT);
     CREATE TABLE npc_skills (npc_id TEXT, skill_id TEXT, skill_index INTEGER);
-    CREATE TABLE traps (effect_skill_id TEXT);
+    CREATE TABLE traps (type TEXT, effect_skill_id TEXT);
     CREATE TABLE items (id TEXT, weapon_category TEXT, potion_buff_id TEXT, cooldown_category TEXT, potion_buff_level INTEGER);
     CREATE TABLE item_class_requirements (item_id TEXT, class_id TEXT, withheld INTEGER DEFAULT 0);
     CREATE TABLE classes (id TEXT, name TEXT);
@@ -102,6 +103,32 @@ describe("canonical NPC skill context", () => {
       expect(
         skillCastersFromRow(row).potionBuffLevels.sort((a, b) => a - b),
       ).toEqual([2, 5]);
+    } finally {
+      db.close();
+    }
+  });
+  it("leaves a skill to hazards only while nothing that rolls a resist applies it", () => {
+    const db = fixture();
+    const onlyHazards = () => {
+      const row = db
+        .prepare(
+          `SELECT ${SKILL_DETAIL_COLUMNS} FROM skills s ${SKILL_DETAIL_JOINS} WHERE s.id = 'npc_attack'`,
+        )
+        .get() as Record<string, unknown>;
+      return onlyHazardsApply(
+        skillDetailFromRow(row),
+        skillCastersFromRow(row),
+      );
+    };
+    try {
+      expect(onlyHazards()).toBe(false);
+      db.exec(`
+        DELETE FROM npc_skills;
+        INSERT INTO traps VALUES ('dangerous_ground', 'npc_attack');
+      `);
+      expect(onlyHazards()).toBe(true);
+      db.exec("INSERT INTO traps VALUES ('disarmable', 'npc_attack')");
+      expect(onlyHazards()).toBe(false);
     } finally {
       db.close();
     }

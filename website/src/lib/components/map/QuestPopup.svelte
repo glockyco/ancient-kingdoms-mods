@@ -1,7 +1,10 @@
 <script lang="ts">
   import RetryDetails from "./RetryDetails.svelte";
   let attempt = $state(0);
-  import { formatRecommendedLevel } from "#lib/utils/quests.ts";
+  import {
+    formatRecommendedLevel,
+    NPC_VISIT_VERBS,
+  } from "#lib/utils/quests.ts";
   import PopupCard, { type PopupMode } from "./PopupCard.svelte";
   import MapEntityLink from "./MapEntityLink.svelte";
   import MapItemLink from "./MapItemLink.svelte";
@@ -314,7 +317,9 @@
                   onSelect={onSelectItem}
                 />
               {:else if obj.type === "find"}
-                <span class="text-muted-foreground">Find</span>
+                <span class="shrink-0 text-muted-foreground">
+                  {NPC_VISIT_VERBS[details.displayType]}
+                </span>
                 {#if obj.targetId}
                   <MapEntityLink
                     href={buildEntityUrl(obj.targetId, "npc")}

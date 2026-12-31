@@ -26,13 +26,6 @@ public sealed class ClassLevelProgressionData
     public AttributeValuesData automatic_attributes { get; set; } = new();
 }
 
-public sealed class LevelBudgetData
-{
-    public int level { get; set; }
-    public int normal_skill_points { get; set; }
-    public int attribute_points { get; set; }
-}
-
 public sealed class ProgressionData
 {
     public int max_level { get; set; }
@@ -42,5 +35,4 @@ public sealed class ProgressionData
     public IReadOnlyList<RaceProgressionData> races { get; set; } = new List<RaceProgressionData>();
     public IReadOnlyList<ClassLevelProgressionData> class_levels { get; set; } =
         new List<ClassLevelProgressionData>();
-    public IReadOnlyList<LevelBudgetData> level_budgets { get; set; } = new List<LevelBudgetData>();
 }

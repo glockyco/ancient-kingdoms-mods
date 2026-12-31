@@ -1,6 +1,6 @@
 import type { ColumnDef } from "#lib/components/ui/data-table/index.ts";
 import type { RespawnInfo } from "#lib/types/respawn.ts";
-import { formatRange } from "#lib/utils/format.ts";
+import { formatSpecialSpawn } from "#lib/utils/respawn.ts";
 
 /**
  * Creates respawn-related column definitions for monster tables.
@@ -31,18 +31,7 @@ export function createRespawnColumns<T extends RespawnInfo>(): ColumnDef<T>[] {
       id: "special",
       header: "Special",
       size: 120,
-      accessorFn: (row) => {
-        if (row.spawn_time_start !== 0 || row.spawn_time_end !== 0) {
-          return formatRange(
-            `${row.spawn_time_start}:00`,
-            `${row.spawn_time_end}:00`,
-          );
-        }
-        if (row.special_spawn_type === "altar") return "Altar";
-        if (row.special_spawn_type === "summon") return "Blocked";
-        if (row.special_spawn_type === "placeholder") return "On Death";
-        return "";
-      },
+      accessorFn: (row) => formatSpecialSpawn(row),
       sortFn: (rowA, rowB) => {
         const order = (row: RespawnInfo) => {
           if (row.spawn_time_start !== 0 || row.spawn_time_end !== 0) return 1;

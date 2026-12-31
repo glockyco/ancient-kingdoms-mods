@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { minimumSkill } from "./gathering-odds";
 import {
-  minimumMiningSkill,
   isMineable,
   isMiningEffortless,
   miningSkillGainChancePercent,
@@ -14,9 +14,8 @@ describe("mining server rules", () => {
     for (let tier = 0; tier < 5; tier++)
       for (let quality = 0; quality <= 5; quality++)
         for (const bonus of [0, 0.1]) {
-          const skill = minimumMiningSkill(tier, quality, bonus);
-          expect(skill).not.toBeNull();
-          expect(isMineable(tier, quality, skill!, bonus)).toBe(true);
+          const skill = minimumSkill("mining", tier, quality, bonus);
+          expect(isMineable(tier, quality, skill, bonus)).toBe(true);
           if (skill)
             expect(isMineable(tier, quality, skill - 1, bonus)).toBe(false);
         }

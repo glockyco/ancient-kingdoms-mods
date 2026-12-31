@@ -168,6 +168,7 @@
     <TrapMechanics
       type={row.original.type}
       fireInterval={row.original.fire_interval}
+      damage={row.original}
       compact
     />
   {:else if cell.column.id === "zone"}

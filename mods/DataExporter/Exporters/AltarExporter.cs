@@ -206,34 +206,9 @@ public class AltarExporter : BaseExporter
                 finish_wave_message = wave.finishWaveMessage,
                 seconds_before_start = wave.secondsBeforeStart,
                 seconds_to_complete_wave = wave.secondsToCompleteWave,
-                require_all_monsters_cleared = wave.requireAllMonstersCleared
+                require_all_monsters_cleared = wave.requireAllMonstersCleared,
+                monsters = WaveMonsters(wave, _variantIds)
             };
-
-            // Export wave monsters
-            if (wave.waveMonsters != null)
-            {
-                foreach (var monsterSpawn in wave.waveMonsters)
-                {
-                    if (monsterSpawn == null || monsterSpawn.monster == null)
-                        continue;
-
-                    var monsterData = new AltarWaveMonster
-                    {
-                        monster_id = SanitizeId(monsterSpawn.monster.name),
-                        variant_id = MonsterExporter.VariantId(_variantIds, monsterSpawn.monster),
-                        monster_name = monsterSpawn.monster.nameEntity,
-                        base_level = monsterSpawn.level,
-                        loot_zone_number = monsterSpawn.monster.idZone,
-                        spawn_location = new Position(
-                            monsterSpawn.spawnLocation.x,
-                            monsterSpawn.spawnLocation.y,
-                            monsterSpawn.spawnLocation.z
-                        )
-                    };
-
-                    waveData.monsters.Add(monsterData);
-                }
-            }
 
             altarData.waves.Add(waveData);
 
@@ -242,5 +217,29 @@ public class AltarExporter : BaseExporter
         }
 
         altarData.estimated_duration_seconds = totalDuration;
+    }
+
+    /// <summary>The monsters that a wave copies, in the game's order.</summary>
+    internal static List<WaveMonster> WaveMonsters(
+        Il2Cpp.WaveMonsterSpawnEvent wave, IReadOnlyDictionary<int, string> variantIds)
+    {
+        var monsters = new List<WaveMonster>();
+        if (wave.waveMonsters == null)
+            return monsters;
+        foreach (var spawn in wave.waveMonsters)
+        {
+            if (spawn == null || spawn.monster == null)
+                continue;
+            monsters.Add(new WaveMonster
+            {
+                monster_id = SanitizeId(spawn.monster.name),
+                variant_id = MonsterExporter.VariantId(variantIds, spawn.monster),
+                monster_name = spawn.monster.nameEntity,
+                base_level = spawn.level,
+                loot_zone_number = spawn.monster.idZone,
+                spawn_location = new Position(spawn.spawnLocation.x, spawn.spawnLocation.y, spawn.spawnLocation.z)
+            });
+        }
+        return monsters;
     }
 }

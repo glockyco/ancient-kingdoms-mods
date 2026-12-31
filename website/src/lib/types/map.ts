@@ -1,7 +1,7 @@
 /**
  * Entity types that can appear on the map
  */
-import type { TrapType } from "#lib/constants/traps.ts";
+import type { TrapDamage, TrapType } from "#lib/constants/traps.ts";
 import type { Season } from "#lib/data/seasonal-events.ts";
 import type { VirtueId } from "#lib/calculation/virtues.ts";
 
@@ -262,6 +262,7 @@ export interface TrapMapEntity extends MapEntity {
   teleportZoneName: string | null;
   teleportPosition: [number, number] | null;
   fireInterval: number | null;
+  damage: TrapDamage;
   /** Area rings in map coordinates, null for traps with no exported area */
   areaPaths: [number, number][][] | null;
 }

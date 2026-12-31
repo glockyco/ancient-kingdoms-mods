@@ -35,7 +35,6 @@ def spawn(identity: str, variant_id: str, **fields) -> dict:
         "position": {"x": 0, "y": 0, "z": 0},
         "level": 1,
         "loot_zone_number": 1,
-        "move_probability": 0.0,
         "move_distance": 0.0,
         "is_patrolling": False,
         "patrol_waypoints": [],

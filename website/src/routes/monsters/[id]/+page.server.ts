@@ -79,6 +79,7 @@ export const load: PageServerLoad = async ({
 }): Promise<
   MonsterDetailData & {
     hasMap: boolean;
+    maxLevel: number;
     title: string;
     regionalInvasions: RegionalInvasion[];
     regionalHunts: RegionalHuntTarget[];
@@ -454,6 +455,7 @@ export const load: PageServerLoad = async ({
     regular: [],
     summon: [],
     altar: [],
+    trial: null,
     placeholder: null,
   };
 
@@ -614,6 +616,30 @@ export const load: PageServerLoad = async ({
   for (const altar of spawns.altar) {
     altar.waves.sort((a, b) => a - b);
   }
+  const trialRows = db
+    .prepare(
+      `SELECT t.zone_id, z.name AS zone_name, member.wave_number, member.level
+       FROM ancients_trial_monsters member
+       JOIN ancients_trial t ON t.id = member.trial_id
+       JOIN zones z ON z.id = t.zone_id
+       WHERE member.monster_id = ? ORDER BY member.wave_number`,
+    )
+    .all(params.id) as {
+    zone_id: string;
+    zone_name: string;
+    wave_number: number;
+    level: number;
+  }[];
+  if (trialRows.length) {
+    const levels = rangeOf(trialRows.map((row) => row.level));
+    spawns.trial = {
+      zone_id: trialRows[0].zone_id,
+      zone_name: trialRows[0].zone_name,
+      waves: [...new Set(trialRows.map((row) => row.wave_number + 1))],
+      level_min: levels.min,
+      level_max: levels.max,
+    };
+  }
   spawns.placeholder = placeholderInfo;
   const altarPlacements = db
     .prepare(
@@ -672,6 +698,7 @@ export const load: PageServerLoad = async ({
       critical_chance: row.critical_chance,
       block_chance: row.block_chance,
       health_regen_base: row.health_regen_base,
+      aggro_range: row.aggro_range,
       follow_distance: row.follow_distance,
       yell_friends: Boolean(row.yell_friends),
     };
@@ -893,6 +920,11 @@ export const load: PageServerLoad = async ({
     spawns,
     creatures,
     placedCount: placements.total,
+    maxLevel: (
+      db
+        .prepare("SELECT max_level FROM progression_rules WHERE id = 1")
+        .get() as { max_level: number }
+    ).max_level,
     reputation: monsterKillReputation({
       is_boss: monster.is_boss,
       is_elite: monster.is_elite,

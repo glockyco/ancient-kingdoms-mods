@@ -3,6 +3,7 @@
   import PageSection from "#lib/components/page/PageSection.svelte";
   import Seo from "#lib/components/Seo.svelte";
   import ChambersZoneOverview from "#lib/components/chambers/ChambersZoneOverview.svelte";
+  import AncientsTrialOverview from "#lib/components/zone/AncientsTrialOverview.svelte";
   import BossCard from "#lib/components/zone/BossCard.svelte";
   import ZoneSection from "#lib/components/zone/ZoneSection.svelte";
   import ZoneTile from "#lib/components/zone/ZoneTile.svelte";
@@ -75,6 +76,10 @@
   </p>
 {/if}
 
+{#if data.trial}
+  <AncientsTrialOverview trial={data.trial} />
+{/if}
+
 {#each data.hazards as hazard (hazard.skillId)}
   <!-- Source: server-scripts/ZoneTrigger.cs:ActiveEnviromentHazard — each player and mercenary is checked against their own resist, on entry and every 5 seconds. -->
   <!-- Source: server-scripts/Skills.cs:GetFinalDamageDoT — the matching resist reduces each tick. -->
@@ -143,7 +148,7 @@
         href={trap.effect_skill_id ? `/skills/${trap.effect_skill_id}` : null}
         name={trap.effect_skill_name ?? "Teleport Trap"}
         topic="trap"
-        note={describeTrap(trap.type, trap.fire_interval)}
+        note={describeTrap(trap)}
       />
     {/each}
   </ZoneSection>

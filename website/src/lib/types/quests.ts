@@ -153,7 +153,6 @@ export interface QuestInfo {
   discovered_location_sub_zone: QuestZone | null;
   discovered_location_position: QuestPosition | null;
   tracking_quest_location: string | null;
-  is_find_npc_quest: boolean;
   // Gather inventory quest fields
   remove_items_on_complete: boolean;
   // Alchemy quest fields

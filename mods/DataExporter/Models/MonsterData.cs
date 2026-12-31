@@ -36,7 +36,6 @@ public class MonsterSpawnData
     public int loot_zone_number { get; set; }
 
     // Movement and patrol
-    public float move_probability { get; set; }
     public float move_distance { get; set; }
     public bool is_patrolling { get; set; }
     public List<Position> patrol_waypoints { get; set; } = new();
@@ -45,20 +44,18 @@ public class MonsterSpawnData
 /// <summary>The values that are the same for every monster with the name. The export fails if one differs.</summary>
 public class MonsterData
 {
-    public MonsterData(string id, string name, string type_name, string class_name, string zone_bestiary)
+    public MonsterData(string id, string name, string type_name, string class_name)
     {
         this.id = id;
         this.name = name;
         this.type_name = type_name;
         this.class_name = class_name;
-        this.zone_bestiary = zone_bestiary;
     }
 
     public string id { get; set; }
     public string name { get; set; }
     public string type_name { get; set; }
     public string class_name { get; set; }
-    public string zone_bestiary { get; set; }  // Manually set zone name for bestiary display
     public string? boss_fatecharm_id { get; set; }
 
     // Classification flags

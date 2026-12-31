@@ -103,8 +103,6 @@ public class SkillExporter : BaseExporter
                     bonus_per_level = skill.castRange.bonusPerLevel
                 },
                 learn_default = skill.learnDefault,
-                show_cast_bar = skill.showCastBar,
-                cancel_cast_if_target_died = skill.cancelCastIfTargetDied,
                 allow_dungeon = skill.allowDungeon,
                 is_spell = skill.isSpell,
                 is_veteran = skill.isVeteran,
@@ -233,6 +231,10 @@ public class SkillExporter : BaseExporter
             skillData.area_objects_to_spawn = areaObjectSpawnSkill.objectsToSpawn;
         }
 
+        var frontalProjectilesSkill = skill.TryCast<Il2Cpp.FrontalProjectilesSkill>();
+        if (frontalProjectilesSkill != null)
+            skillData.number_projectiles = frontalProjectilesSkill.numberProjectiles;
+
         var channeledSkill = skill.TryCast<Il2Cpp.ChanneledTargetDamageSkill>();
         if (channeledSkill != null)
             skillData.channel_pulses = channeledSkill.channelPulses;
@@ -277,6 +279,8 @@ public class SkillExporter : BaseExporter
         skillData.also_buff_active_pet = targetBuffSkill.alsoBuffActivePet;
         // Source: server-scripts/TargetBuffSkill.cs:isToggleStance; Buff.cs:BuffTimeRemaining; PlayerSkills.cs:TryUse — a toggle stance has no time limit and ends when used again.
         skillData.is_toggle_stance = targetBuffSkill.isToggleStance;
+        skillData.is_call_heroes = targetBuffSkill.isCallHeroes;
+        skillData.is_bind_spell = targetBuffSkill.isBindSpell;
     }
 
     private void PopulateBonusSkillFields(Il2Cpp.ScriptableSkill skill, SkillData skillData)
@@ -354,7 +358,6 @@ public class SkillExporter : BaseExporter
             skillData.fear_resist_chance_bonus = new LinearStatBonusFloat { base_value = buffSkill.fearResistChanceBonus.baseValue, bonus_per_level = buffSkill.fearResistChanceBonus.bonusPerLevel };
             skillData.fear_resist_chance_bonus_cap = buffSkill.fearResistChanceBonusCap;
             skillData.is_blindness = buffSkill.isBlindness;
-            skillData.is_avatar_war = buffSkill.isAvatarWar;
             skillData.is_only_for_magic_classes = buffSkill.isOnlyForMagicClasses;
             skillData.is_permanent = buffSkill.isPermanent;
             skillData.prob_ignore_cleanse = buffSkill.probIgnoreCleanse;
@@ -395,6 +398,7 @@ public class SkillExporter : BaseExporter
         if (passiveSkill != null)
         {
             skillData.is_enrage = passiveSkill.isEnrage;
+            skillData.is_resource_depending = passiveSkill.isResourceDepending;
             skillData.additional_active_bard_songs = passiveSkill.additionalActiveBardSongs;
             skillData.unlimited_active_bard_songs = passiveSkill.unlimitedActiveBardSongs;
             skillData.bard_song_duration_bonus_per_level = passiveSkill.bardSongDurationBonusPerLevel;

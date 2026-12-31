@@ -125,7 +125,7 @@ public class ConfiguredValuesTests
         var values = new ConfiguredValues(new Dictionary<string, object>
         {
             ["npc"] = npc, ["portal"] = portal, ["housing"] = housing,
-            ["monster"] = new MonsterData("monster", "Monster", "Unknown", "Unknown", ""),
+            ["monster"] = new MonsterData("monster", "Monster", "Unknown", "Unknown"),
             ["definition"] = new NpcData("npc", "NPC", "Unknown"),
             ["sold"] = new ItemSold("item"),
             ["area"] = new TriggerArea("polygon") { points = new List<Point2> { new(1, 2) } }

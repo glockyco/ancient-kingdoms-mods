@@ -48,6 +48,25 @@ describe("formatSkillEffect damage", () => {
     ).toBe("(spell power + 400) × 200% magic dmg");
   });
 
+  it("counts the projectiles a lone target takes", () => {
+    const volley = {
+      skill_type: "frontal_projectiles",
+      damage_type: "Cold" as const,
+      damage: { base_value: 200, bonus_per_level: 0 },
+      damage_terms: ["spell_power" as const],
+      monster_damage_terms: ["spell_power" as const],
+      number_projectiles: 6,
+    };
+    expect(formatSkillEffect(volley)).toBe(
+      "6 projectiles that each deal spell power + 200 cold dmg, a single target takes all 6",
+    );
+    expect(
+      formatSkillEffect(volley, { monster: { damage: 0, magicDamage: 50 } }),
+    ).toBe(
+      "6 projectiles that each deal 250 cold dmg, a single target takes all 6 (1\u202F500 dmg)",
+    );
+  });
+
   it("subtracts weapon Base Damage inside the sum the multiplier covers", () => {
     expect(
       formatSkillEffect({

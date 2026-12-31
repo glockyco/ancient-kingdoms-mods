@@ -95,6 +95,8 @@ export interface MonsterCreature {
   critical_chance: number;
   block_chance: number;
   health_regen_base: number;
+  /** How close an enemy comes before the monster attacks it, in yd. 0 if it never attacks first. */
+  aggro_range: number;
   /** Chase limit in yd. */
   follow_distance: number;
   yell_friends: boolean;
@@ -107,6 +109,8 @@ export interface MonsterSpawnData {
   regular: MonsterSpawnZone[];
   summon: SummonSpawnInfo[];
   altar: AltarSpawnInfo[];
+  /** The Trial of the Ancients, for the monsters of its waves. */
+  trial: TrialSpawnInfo | null;
   placeholder: PlaceholderSpawnInfo | null;
 }
 
@@ -137,6 +141,15 @@ export interface AltarSpawnInfo {
   waves: number[];
   activation_item_id: string | null;
   activation_item_name: string | null;
+}
+
+export interface TrialSpawnInfo {
+  zone_id: string;
+  zone_name: string;
+  /** Counts from 1. */
+  waves: number[];
+  level_min: number;
+  level_max: number;
 }
 
 /**

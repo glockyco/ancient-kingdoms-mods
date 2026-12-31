@@ -66,6 +66,9 @@
   const npcImageSrc = $derived(
     data.visualAsset ? generatedImageAsset(data.visualAsset.public_path) : null,
   );
+  const dropsGold = $derived(
+    data.npc.gold_max > 0 && data.npc.probability_drop_gold > 0,
+  );
 
   // Get active roles for this NPC
   const activeRoles = $derived(getActiveRoles(data.npc.roles));
@@ -781,7 +784,7 @@
   {/if}
 
   <!-- Gold Drop (if any) -->
-  {#if data.npc.gold_max > 0}
+  {#if dropsGold}
     <div class="mt-4 pt-4 border-t">
       <div class="text-sm text-muted-foreground mb-1">Gold Drop</div>
       <div class="font-medium text-currency">
@@ -994,7 +997,7 @@
     {#key data.npc.id}
       <details class="rounded-md border bg-muted/30">
         <FoldSummary topic="combat" class="p-4">
-          Combat Stats{data.npc.gold_max > 0 ? " and Gold Drops" : ""}
+          Combat Stats{dropsGold ? " and Gold Drops" : ""}
         </FoldSummary>
         <div class="p-4 pt-0">{@render combatStats()}</div>
       </details>

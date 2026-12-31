@@ -223,13 +223,18 @@ public abstract class BaseExporter
                 points.Add(new Point2((float)vertex.X, (float)vertex.Y));
             return new TriggerArea("polygon") { points = points };
         }
-        // Unity scales a circle collider by its larger absolute axis scale.
-        var scale = circle.transform.lossyScale;
-        var radius = circle.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+        var radius = WorldRadius(circle);
         if (!(radius > 0))
             throw new InvalidOperationException($"Collider {collider.name}: circle has no area. Reload World.");
         var center = circle.transform.TransformPoint(new Vector3(circle.offset.x, circle.offset.y, 0f));
         return new TriggerArea("circle") { center = new Point2(center.x, center.y), radius = radius };
+    }
+
+    /// <summary>A circle collider's radius in the world. Unity scales it by its larger absolute axis scale.</summary>
+    protected static float WorldRadius(CircleCollider2D circle)
+    {
+        var scale = circle.transform.lossyScale;
+        return circle.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
     }
 
     /// <summary>The middle of a trigger area's extent, used to place it in a zone.</summary>

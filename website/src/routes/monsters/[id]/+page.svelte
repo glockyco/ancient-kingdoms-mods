@@ -26,6 +26,7 @@
   import PageSection from "#lib/components/page/PageSection.svelte";
   import EntityCombatSummary from "#lib/components/EntityCombatSummary.svelte";
   import { distinctSubzoneName } from "#lib/utils/format.ts";
+  import { describeLevels } from "#lib/zones/describe.ts";
   import ItemLink from "#lib/components/ItemLink.svelte";
   import RedactedEntry from "#lib/components/RedactedEntry.svelte";
   import EntityLink from "#lib/components/EntityLink.svelte";
@@ -94,6 +95,7 @@
     data.spawns.regular.length > 0 ||
       data.spawns.summon.length > 0 ||
       data.spawns.altar.length > 0 ||
+      data.spawns.trial !== null ||
       data.spawns.placeholder !== null ||
       data.summons.length > 0 ||
       hasSpawnsOnDeath,
@@ -145,6 +147,16 @@
   let selectedCreatureIndex = $state(0);
   const creature = $derived(
     data.creatures[selectedCreatureIndex] ?? data.creatures[0],
+  );
+  // Source: server-scripts/Entity.cs:checkAggro — outside dungeons, a monster that is neither a boss nor an elite never starts a fight with someone more than 15 levels above it.
+  const ignoresAbove = $derived(
+    !data.monster.is_boss &&
+      !data.monster.is_elite &&
+      data.placedCount > 0 &&
+      data.monster.chase_limit_scope !== "nowhere" &&
+      creature.level + 15 < data.maxLevel
+      ? creature.level + 15
+      : null,
   );
 
   function selectCreature(index: number): void {
@@ -953,6 +965,21 @@
           </div>
         {/if}
 
+        {#if data.spawns.trial}
+          {@const trial = data.spawns.trial}
+          <!-- Source: server-scripts/TrialAncientsEvent.cs:SummonMonsters — the monsters of the trial drop nothing. -->
+          <div class="bg-muted/30 rounded-md border p-3">
+            <a href="/zones/{trial.zone_id}" class="reference-link font-medium">
+              {trial.zone_name}
+            </a>
+            <div class="mt-1 text-sm text-muted-foreground">
+              {trial.waves.length === 1 ? "Wave" : "Waves"}: {trial.waves.join(
+                ", ",
+              )} · {describeLevels(trial.level_min, trial.level_max)} · Drops nothing
+            </div>
+          </div>
+        {/if}
+
         <!-- Blocked Spawning (what blocks this monster from respawning) -->
         {#if data.spawns.summon.length > 0}
           <div class="space-y-2">
@@ -1170,6 +1197,25 @@
                 {formatPercent(creature.block_chance)}
               </div>
             </div>
+            <!-- Source: server-scripts/AggroArea.cs:OnTriggerEnter2D,OnTriggerStay2D; server-scripts/Monster.cs:OnAggro — a monster attacks an enemy that enters this circle around it. -->
+            {#if creature.aggro_range > 0 && !data.monster.no_aggro_monster}
+              <div>
+                <div class="text-sm text-muted-foreground">
+                  Notices You From
+                </div>
+                <div class="font-medium">
+                  {formatNumber(creature.aggro_range, { decimals: 2 })} yd
+                </div>
+                {#if ignoresAbove !== null}
+                  <div class="text-sm text-muted-foreground">
+                    Ignores you above level {ignoresAbove}{data.monster
+                      .chase_limit_scope === "outside_dungeons"
+                      ? " outside dungeons"
+                      : ""}
+                  </div>
+                {/if}
+              </div>
+            {/if}
             {#if creature.follow_distance > 0}
               <div>
                 <div class="text-sm text-muted-foreground">

@@ -17,6 +17,9 @@ function trap(overrides: Partial<TrapListView>): TrapListView {
     position_x: null,
     position_y: null,
     fire_interval: null,
+    damage_per_second: null,
+    companion_damage_per_second: null,
+    damage_type: null,
     ...overrides,
   };
 }

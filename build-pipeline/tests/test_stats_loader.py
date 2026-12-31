@@ -32,7 +32,6 @@ def exports(tmp_path):
                 },
             }
         ],
-        "classes_combat.json": [{"base_health_value": 100}],
         "pets.json": [{"health_per_level": 5, "level": 1}],
     }
     for filename, entries in data.items():
@@ -75,7 +74,6 @@ def test_load_stat_catalogue_preserves_names_order_rules_and_fields(
         "SELECT source, field, stat_id, modifier, curve FROM stat_fields "
         "ORDER BY source, field"
     ).fetchall() == [
-        ("class", "base_health_value", "health", "flat", "base"),
         ("item", "constitution", "constitution", "flat", None),
         ("item", "health_bonus", "health", "flat", None),
         ("pet", "health_per_level", "health", "flat", "per_level"),
@@ -132,7 +130,6 @@ def test_a_field_cannot_reference_an_unknown_stat(conn, exports, catalog):
     [
         ("item", "items.json"),
         ("skill", "skills.json"),
-        ("class", "classes_combat.json"),
         ("pet", "pets.json"),
     ],
 )

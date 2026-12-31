@@ -1,5 +1,13 @@
 export type TrapType = "disarmable" | "dangerous_ground" | "wall_trap";
 
+/** What dangerous ground deals each second, before resist. Null for other traps. */
+export interface TrapDamage {
+  damage_per_second: number | null;
+  /** What a mercenary or combat pet takes instead. Null if it takes the same. */
+  companion_damage_per_second: number | null;
+  damage_type: string | null;
+}
+
 /** Display labels for the three trap kinds exported by TrapExporter. */
 export const TRAP_TYPE_LABELS: Record<TrapType, string> = {
   disarmable: "Disarmable Trap",

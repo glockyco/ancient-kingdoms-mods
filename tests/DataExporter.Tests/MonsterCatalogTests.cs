@@ -10,7 +10,7 @@ namespace DataExporter.Tests;
 public sealed class MonsterCatalogTests
 {
     private static MonsterCreature Creature(int instance, string id, string? placement, int health, int? child = null) =>
-        new(instance, new MonsterData(id, id, "Undead", "Warrior", ""),
+        new(instance, new MonsterData(id, id, "Undead", "Warrior"),
             new MonsterVariantData(id) { health_base = health }, placement, child);
 
     [Fact]

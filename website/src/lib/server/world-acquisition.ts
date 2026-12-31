@@ -8,16 +8,19 @@ export function primaryRewardFields(
   methods: readonly MethodView[],
   items: Readonly<Record<string, { name: string }>>,
 ) {
-  const outputs = methods.flatMap((method) =>
-    method.outputs.filter(
-      (output) =>
-        output.resource_kind === "item" &&
-        output.item_id &&
-        !output.withheld &&
-        output.yield_rule !== "pool" &&
-        output.delivery === "inventory",
-    ),
-  );
+  const delivered = (delivery: "inventory" | "quest_progress") =>
+    methods.flatMap((method) =>
+      method.outputs.filter(
+        (output) =>
+          output.resource_kind === "item" &&
+          output.item_id &&
+          !output.withheld &&
+          output.yield_rule !== "pool" &&
+          output.delivery === delivery,
+      ),
+    );
+  const carried = delivered("inventory");
+  const outputs = carried.length ? carried : delivered("quest_progress");
   const identities = new Set(outputs.map((output) => output.item_id));
   const itemId = identities.size === 1 ? outputs[0].item_id : null;
   const quantities = outputs.map((output) => evaluateOutputQuantity(output));
@@ -35,6 +38,8 @@ export function primaryRewardFields(
           ),
         )
       : 0,
+    /** The item only counts for a quest that needs it and never enters the inventory. */
+    item_reward_quest_only: itemId !== null && carried.length === 0,
   };
 }
 

@@ -36,6 +36,7 @@ import {
 import { ITEM_STAT_FIELDS } from "#lib/constants/items.ts";
 import type { StatId } from "#lib/generated/stat-vocabulary.ts";
 import { getRoleLabel } from "#lib/utils/roles.ts";
+import { NPC_VISIT_VERBS } from "#lib/utils/quests.ts";
 
 // =============================================================================
 // Items
@@ -1081,6 +1082,8 @@ interface ZoneDescriptionInput {
   level_max: number | null;
   median_level?: number | null;
   boss_names?: string[];
+  /** The Trial of the Ancients, in its zone. */
+  trial?: { waves: number; level_min: number; level_max: number } | null;
 }
 
 interface ZoneCounts {
@@ -1114,7 +1117,10 @@ export function zoneDescription(
   const bosses = zone.boss_names?.length
     ? ` Bosses: ${joinList(zone.boss_names)}.`
     : "";
-  const head = `${levelPhrase ? `${typeLabel}, ${levelPhrase}.` : `${typeLabel}.`}${median}${bosses}`;
+  const trial = zone.trial
+    ? ` Survive ${zone.trial.waves} waves of monsters at levels ${formatRange(zone.trial.level_min, zone.trial.level_max)}.`
+    : "";
+  const head = `${levelPhrase ? `${typeLabel}, ${levelPhrase}.` : `${typeLabel}.`}${median}${bosses}${trial}`;
   if (zone.boss_names?.length) return head;
 
   const contentParts: string[] = [];
@@ -1169,16 +1175,13 @@ interface QuestObjective {
 interface QuestDescriptionInput {
   name: string;
   seasons?: readonly Season[];
-  quest_type: string;
+  /** The type of the quest as the site shows it, such as "Deliver" or "Talk". */
+  display_type: string;
   level_required: number;
   is_main_quest: boolean;
   is_epic_quest: boolean;
   is_adventurer_quest: boolean;
   is_repeatable: boolean;
-  // LocationQuest sub-flavor: completion fires when the player reaches the
-  // end NPC rather than a world location, so the description should say
-  // "Find <NPC>" instead of "Discover <place>".
-  is_find_npc_quest: boolean;
   // NPC the player turns the quest in to. Often the same as the start NPC.
   // Used as the destination for kill/gather/gather_inventory/equip/alchemy
   // sentences ("Bring 6 Bellflower to Master Eliphas in Moontide Hamlet.").
@@ -1228,18 +1231,18 @@ function renderTargetList(
 }
 
 /**
- * Pick the single objective sentence that matches the quest's mechanical
- * type. Each `quest_type` corresponds to one ScriptableQuest subclass with
- * a fixed gameplay loop, so the description follows that loop precisely
- * instead of stitching together every objective type the loader happened
- * to push.
+ * Pick the single objective sentence that matches the quest's display type.
+ * Each type stands for one gameplay loop, so the description follows that
+ * loop precisely instead of stitching together every objective type the
+ * loader happened to push.
  *
  * Sources verified against `server-scripts/`:
  * - `KillQuest.cs`            → counter-based, ≤2 targets.
  * - `GatherQuest.cs`          → progress-counter (NOT inventory), ≤3 items.
  * - `GatherInventoryQuest.cs` → inventory check at turn-in for both
  *                               `gatherItems[]` and `requiredItems[]`;
- *                               consumed iff `removeItemsOnComplete`.
+ *                               consumed iff `removeItemsOnComplete`. Without
+ *                               items, only the talk with the NPC remains.
  * - `EquipItemQuest.cs`       → all listed items must be equipped together.
  * - `LocationQuest.cs`        → single trigger; `isFindNpcQuest` flips it
  *                               from "discover place" to "find NPC".
@@ -1256,17 +1259,18 @@ function buildObjectiveSentence(
   // Discoveries still have a turn-in. Finding the completion NPC is itself the destination.
   let mode: "inline" | "report" | "none" = "report";
 
-  switch (quest.quest_type) {
-    case "kill":
+  switch (quest.display_type) {
+    case "Kill":
       body = renderTargetList("Kill", pickByType("kill"));
       break;
-    case "gather":
+    case "Gather":
       // Progress-counter: items don't have to stay in inventory after the
       // threshold is hit, but the player still has to pick them up. "Collect"
       // matches that loop and disambiguates from gather_inventory's "Bring".
       body = renderTargetList("Collect", pickByType("gather"));
       break;
-    case "gather_inventory": {
+    case "Have":
+    case "Deliver": {
       // The loader distinguishes inventory checks from items consumed at turn-in.
       const have = renderTargetList("Have", pickByType("have"));
       const deliver = renderTargetList("Deliver", pickByType("deliver"));
@@ -1278,29 +1282,31 @@ function buildObjectiveSentence(
       }
       return parts.length ? ` ${parts.join(" ")}` : "";
     }
-    case "equip_item":
+    case "Equip":
       body = renderTargetList(
         "Equip",
         pickByType("equip"),
         "pieces of equipment",
       );
       break;
-    case "alchemy":
+    case "Brew":
       body = renderTargetList("Brew", pickByType("brew"));
       break;
-    case "location": {
-      const targets = pickByType(quest.is_find_npc_quest ? "find" : "discover");
+    case "Find":
+    case "Talk":
+    case "Discover": {
+      const visitVerb = NPC_VISIT_VERBS[quest.display_type];
       body = renderTargetList(
-        quest.is_find_npc_quest ? "Find" : "Discover",
-        targets.map((target) => ({
+        visitVerb ?? "Discover",
+        pickByType(visitVerb ? "find" : "discover").map((target) => ({
           ...target,
           name: `${target.name}${target.zone_name ? ` in ${target.zone_name}` : ""}`,
         })),
       );
-      mode = quest.is_find_npc_quest ? "none" : "report";
+      mode = visitVerb ? "none" : "report";
       break;
     }
-    // "general" or any unrecognized type: the quest has no mechanical
+    // Any other type: the quest has no mechanical
     // objective the description can summarize honestly. Skip the sentence.
     default:
       body = null;
@@ -1435,15 +1441,12 @@ export function chestDescription(chest: ChestDescriptionInput): string {
     ? ` Opened with ${chest.key_required_name} or Lockpicking.`
     : "";
 
-  // Source: server-scripts/GatherItem.cs:OnInteractServer uses integer Random.Range.
-  const goldMax =
-    chest.gold_max > chest.gold_min ? chest.gold_max - 1 : chest.gold_min;
   const rewards: string[] = [];
-  if (goldMax > 0) {
+  if (chest.gold_max > 0) {
     rewards.push(
-      chest.gold_min === goldMax
-        ? `${formatNumber(goldMax)} gold`
-        : `${formatRange(chest.gold_min, goldMax)} gold`,
+      chest.gold_min === chest.gold_max
+        ? `${formatNumber(chest.gold_max)} gold`
+        : `${formatRange(chest.gold_min, chest.gold_max)} gold`,
     );
   }
   if (chest.item_reward_name) rewards.push(chest.item_reward_name);
@@ -1484,6 +1487,8 @@ interface GatheringResourceDescriptionInput {
   gathering_exp?: number | null;
   item_reward_name?: string | null;
   item_reward_amount?: number | null;
+  /** The reward only counts for a quest that needs it. */
+  item_reward_quest_only?: boolean;
   item_reward_amount_min?: number | null;
   catches?: string[];
   /** Base and maximum Radiant Seeker chances from the shared gathering model. */
@@ -1531,7 +1536,7 @@ export function gatheringResourceDescription(
         ? ` Catches ${joinList(resource.catches)}.`
         : ""
       : rewardName
-        ? ` Yields ${amount} ${rewardName} per harvest.`
+        ? ` Yields ${amount} ${rewardName} per harvest${resource.item_reward_quest_only ? ", only during its quest" : ""}.`
         : "";
 
   let locationPhrase = "";

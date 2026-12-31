@@ -271,8 +271,7 @@ const MECHANICS_SECTIONS = [
   { id: "teleport", shows: ({ skill }) => skill.is_teleport },
   {
     id: "bind-point",
-    shows: ({ skill }) =>
-      skill.id === "bind_affinity" || skill.id === "binding",
+    shows: ({ skill }) => skill.is_bind_spell,
   },
   {
     id: "veteran-awareness",

@@ -19,9 +19,6 @@ public class PetData
     public bool has_buffs { get; set; }
     public bool has_heals { get; set; }
 
-    /// <summary>Pet.seekTargetBack: whether the pet may reposition behind its target.</summary>
-    public bool seek_target_back { get; set; }
-
     /// <summary>
     /// Whether the prefab carries NecromancerPetStats, which keeps the pet at its owner's level and
     /// adds a bonus per owner veteran point.
@@ -75,10 +72,6 @@ public class PetData
     public int health_per_level { get; set; }
     public int mana_base { get; set; }
     public int mana_per_level { get; set; }
-    public int energy_base { get; set; }
-    public int energy_per_level { get; set; }
-    public int base_mana_recovery_rate { get; set; }
-    public int base_energy_recovery_rate { get; set; }
     public int damage_base { get; set; }
     public int damage_per_level { get; set; }
     public int magic_damage_base { get; set; }

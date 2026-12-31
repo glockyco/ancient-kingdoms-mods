@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { load } from "../../routes/skills/[id]/+page.server";
 import type { SkillDetailPageData } from "../../routes/skills/[id]/+page.server";
-import { skillEffectRows } from "./effect-rows.ts";
+import { STAT_FIELDS } from "#lib/generated/stat-vocabulary.ts";
+import { BUFF_FIELDS, skillEffectRows } from "./effect-rows.ts";
 
 async function duration(id: string): Promise<string | undefined> {
   const { skill } = (await load({
@@ -27,3 +28,11 @@ test.each(["evacuate", "aura_of_devotion", "reaper_form"])(
     expect(await duration(id)).toBeUndefined();
   },
 );
+
+test("every stat that the game lets a skill change has an effect row", () => {
+  expect(BUFF_FIELDS.map(([field]) => field).sort()).toEqual(
+    STAT_FIELDS.filter((field) => field.source === "skill")
+      .map((field) => field.field)
+      .sort(),
+  );
+});
