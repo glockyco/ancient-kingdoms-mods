@@ -1310,5 +1310,59 @@
     "intent": "synonym",
     "expect": ["/mechanics/combat"],
     "k": 5
+  },
+  {
+    "q": "dragon bait",
+    "intent": "split",
+    "expect": ["/items/dragonbait_stew"],
+    "k": 3
+  },
+  {
+    "q": "spell shatter",
+    "intent": "split",
+    "expect": ["/skills/spellshatter"],
+    "k": 3
+  },
+  {
+    "q": "winter forge",
+    "intent": "split",
+    "expect": ["/zones/winterforge"],
+    "k": 1
+  },
+  {
+    "q": "vet points",
+    "intent": "synonym",
+    "expect": ["/mechanics/character#skills-and-specializations"],
+    "k": 3
+  },
+  {
+    "q": "vet skills",
+    "intent": "synonym",
+    "expect": ["/mechanics/character#skills-and-specializations"],
+    "k": 3
+  },
+  {
+    "q": "pally",
+    "intent": "synonym",
+    "expect": ["/classes/paladin"],
+    "k": 1
+  },
+  {
+    "q": "mythic",
+    "intent": "category",
+    "expect": ["/items?items.quality=5"],
+    "k": 3
+  },
+  {
+    "q": "mythic items",
+    "intent": "category",
+    "expect": ["/items?items.quality=5"],
+    "k": 1
+  },
+  {
+    "q": "epic items",
+    "intent": "category",
+    "expect": ["/items?items.quality=3"],
+    "k": 1
   }
 ]

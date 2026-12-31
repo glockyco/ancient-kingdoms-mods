@@ -10,6 +10,8 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   hp: ["health"],
   mp: ["mana"],
   merc: ["mercenary"],
+  vet: ["veteran"],
+  pally: ["paladin"],
   rez: ["resurrection", "resurrect"],
   respec: ["reset", "specialization"],
   dmg: ["damage"],

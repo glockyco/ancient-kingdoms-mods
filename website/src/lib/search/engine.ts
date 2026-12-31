@@ -145,14 +145,46 @@ export interface LoadedSearchIndex {
   readonly index: MiniSearch;
   readonly docs: readonly SearchDoc[];
   readonly keys: readonly string[];
+  /** The words of all names, with a space around each. */
+  readonly nameWords: string;
 }
 
 export function loadSearchIndex(payload: SearchPayload): LoadedSearchIndex {
+  const keys = payload.docs.map((doc) => nameKey(doc.name));
   return {
     index: MiniSearch.loadJS(payload.index, INDEX_OPTIONS),
     docs: payload.docs,
-    keys: payload.docs.map((doc) => nameKey(doc.name)),
+    keys,
+    nameWords: ` ${keys.join(" ")} `,
   };
+}
+
+/**
+ * The typed words with neighbours joined where a name writes them as one word,
+ * so "winter forge" finds Winterforge. The last word may be unfinished. Parts
+ * below 3 letters stay apart, because a single letter such as the "s" of
+ * "ancient s" starts the next word.
+ */
+function joinNeighbours(
+  words: readonly string[],
+  nameWords: string,
+): readonly string[] {
+  const joined: string[] = [];
+  words.forEach((word, position) => {
+    const compound = `${joined.at(-1) ?? ""}${word}`;
+    const end = position === words.length - 1 ? "" : " ";
+    if (
+      position > 0 &&
+      word.length >= 3 &&
+      words[position - 1].length >= 3 &&
+      nameWords.includes(` ${compound}${end}`)
+    ) {
+      joined[joined.length - 1] = compound;
+    } else {
+      joined.push(word);
+    }
+  });
+  return joined;
 }
 
 /**
@@ -195,24 +227,35 @@ export function rankSearch(
 ): RankedResult[] {
   const words = tokenize(text);
   if (words.length === 0) return [];
-  const { index, docs, keys } = loaded;
+  const { index, docs, keys, nameWords } = loaded;
+  const joined = joinNeighbours(words, nameWords);
+  const spellings = joined.length < words.length ? [words, joined] : [words];
   const inScope = (position: number) =>
     scope === "map" || !PLACEMENT_KINDS.has(docs[position].kind);
   const options = {
     filter: (result: { id: number }) => inScope(result.id),
     boostDocument: (position: number) => KIND_WEIGHT[docs[position].kind] ?? 1,
   };
+  const search = (combineWith: "AND" | "OR") =>
+    index.search(
+      {
+        combineWith: "OR",
+        queries: spellings.map((spelling) => queryFor(spelling, combineWith)),
+      },
+      options,
+    );
 
-  let hits = index.search(queryFor(words, "AND"), options);
-  if (hits.length === 0 && words.length > 1) {
-    hits = index.search(queryFor(words, "OR"), options);
-  }
+  let hits = search("AND");
+  if (hits.length === 0 && words.length > 1) hits = search("OR");
 
   const queryKey = words.join(" ");
+  const joinedKey = joined.join(" ");
+  const isExact = (hit: { id: number }) =>
+    keys[hit.id] === queryKey || keys[hit.id] === joinedKey;
   // A name that equals the query ranks first. MiniSearch counts a swap of two
   // adjacent letters as two edits, so a full name one swap away from the query
   // is found here instead of by fuzzy matching.
-  const exact = hits.filter((hit) => keys[hit.id] === queryKey);
+  const exact = hits.filter(isExact);
   const swapped =
     exact.length === 0 && queryKey.length >= 5
       ? keys.flatMap((key, position) =>
@@ -224,7 +267,7 @@ export function rankSearch(
   const ordered = [
     ...exact,
     ...swapped,
-    ...hits.filter((hit) => keys[hit.id] !== queryKey),
+    ...hits.filter((hit) => !isExact(hit)),
   ];
 
   // The palette shows one row per destination. Map placements share the map
@@ -255,7 +298,7 @@ export function rankSearch(
   );
   for (const hit of ordered) {
     const doc = docs[hit.id];
-    if (doc.kind === "section" && keys[hit.id] !== queryKey) {
+    if (doc.kind === "section" && !isExact(hit)) {
       const pageHit = pageHits.get(doc.href.split("#")[0]);
       if (pageHit) add(pageHit);
     }
