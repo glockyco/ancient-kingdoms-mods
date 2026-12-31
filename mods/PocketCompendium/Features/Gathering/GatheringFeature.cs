@@ -74,7 +74,7 @@ public sealed class GatheringFeature : Feature
 
         if (!_catalogue.Built)
         {
-            Patching.Apply(typeof(GatherItemStartPatch));
+            Patching.TryApply(typeof(GatherItemStartPatch), "gathering spots that appear later");
             _catalogue.Build();
             _nextRefresh = 0f;
         }

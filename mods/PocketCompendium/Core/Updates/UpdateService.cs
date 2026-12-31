@@ -110,8 +110,11 @@ internal sealed class UpdateService
     /// <summary>Counts changes, so a page can tell that it shows something old.</summary>
     public int Revision { get; private set; }
 
-    /// <summary>Whether a click on Install is running, so the button can't start a second one.</summary>
+    /// <summary>Whether a click on Install is running, so the button makes way for a line that says so.</summary>
     public bool Installing => _busy;
+
+    /// <summary>Whether the last click on Install lost the connection, so the button can try again.</summary>
+    public bool DownloadFailed { get; private set; }
 
     /// <summary>The player's answer from the first-start question or the Updates page.</summary>
     public void Choose(UpdateAnswer answer)
@@ -164,6 +167,12 @@ internal sealed class UpdateService
                 Log.Msg($"Downloaded Pocket Compendium {offered.Version}. It loads the next time the game starts.");
                 return () => Show(UpdateStatus.Downloaded, offered.Version, UpdateCard.Downloaded);
             }
+            catch (UpdateException e) when (e.InnerException != null)
+            {
+                // The download failed, so the offer stays. FetchFileAsync keeps the connection's error.
+                Log.Warning("Could not download the new Pocket Compendium: " + e.Message);
+                return () => Show(UpdateStatus.Out, offered.Version, UpdateCard.Out, downloadFailed: true);
+            }
             catch (UpdateException e)
             {
                 // A file that differs from the signed list is never offered as a download.
@@ -175,7 +184,11 @@ internal sealed class UpdateService
                 Log.Warning("Could not keep the new Pocket Compendium: " + e.Message);
                 return () => Show(UpdateStatus.InstallFailed, offered.Version, UpdateCard.InstallFailed);
             }
-        }, () => _busy = false);
+        }, () =>
+        {
+            _busy = false;
+            Changed();
+        });
     }
 
     /// <summary>Applies results of background work, and the updater's later reports, on the game's thread.</summary>
@@ -358,13 +371,14 @@ internal sealed class UpdateService
         Show(status, version, Card == UpdateCard.Updated && card == UpdateCard.None ? UpdateCard.Updated : card);
     }
 
-    private void Show(UpdateStatus status, ModVersion? version, UpdateCard card)
+    private void Show(UpdateStatus status, ModVersion? version, UpdateCard card, bool downloadFailed = false)
     {
         // A result for an answer the player has since changed to "Don't check" stays unseen.
         if (_settings.Answer is null or UpdateAnswer.Off) return;
         Status = status;
         Version = version;
         Card = card;
+        DownloadFailed = downloadFailed;
         Changed();
     }
 

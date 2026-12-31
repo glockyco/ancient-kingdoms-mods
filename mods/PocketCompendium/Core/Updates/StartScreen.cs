@@ -170,13 +170,15 @@ internal sealed class StartScreen
         string version = (card == UpdateCard.Updated ? _updates.Running : _updates.Version ?? _updates.Running).ToString();
         var (icon, title, primary, secondary) = card switch
         {
-            UpdateCard.Out => (Icons.CircleArrowDown, $"Pocket Compendium {version} is out", "Install", "Later"),
+            UpdateCard.Out => (Icons.CircleArrowDown, $"Pocket Compendium {version} is out", _updates.Installing ? null : "Install", "Later"),
             UpdateCard.Downloaded => (Icons.CircleCheck, $"Pocket Compendium {version} is downloaded", null, null),
             UpdateCard.InstallFailed => (Icons.CircleAlert, $"Couldn't install Pocket Compendium {version}", "Download", "Later"),
             _ => (Icons.Sparkles, $"Pocket Compendium updated to {version}", null, null),
         };
         IReadOnlyList<string> lines = card switch
         {
+            UpdateCard.Out when _updates.Installing => new[] { UpdateWords.Downloading },
+            UpdateCard.Out when _updates.DownloadFailed => new[] { UpdateWords.DownloadFailed },
             UpdateCard.Downloaded => new[] { UpdateWords.LoadsNextStart },
             UpdateCard.InstallFailed => new[] { "Download it from the website instead." },
             _ => _updates.Changes(ChangeLines.CardLines),

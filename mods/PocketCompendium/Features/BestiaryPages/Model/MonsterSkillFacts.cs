@@ -64,7 +64,12 @@ internal sealed class MonsterSkillFacts
     public double? HealBelowHealth { get; }
     public bool Enrages => IsPassive && Effect.is_enrage;
     public double? EnrageBelowHealth => Enrages ? 0.1 : null;
+    /// <summary>The damage of one hit, or null for a skill that deals none.</summary>
     public double? Damage { get; }
+    public bool FiresVolley => Effect.number_projectiles > 1;
+    /// <summary>What one cast deals to a target that stands alone.</summary>
+    // Source: server-scripts/FrontalProjectilesSkill.cs:Apply — targets repeat until numberProjectiles is reached, and each projectile deals the full damage.
+    public double? SingleTargetDamage => FiresVolley ? Damage * Effect.number_projectiles : Damage;
 
     public MonsterSkillFacts(SkillEffectInput effect, SkillDeliveryInput delivery)
     {
@@ -145,7 +150,7 @@ internal sealed class MonsterSkillSummary
         foreach (var skill in skills)
         {
             var effect = skill.Effect;
-            AddDamage(damageTypes, effect.damage_type, skill.Damage ?? 0);
+            AddDamage(damageTypes, effect.damage_type, skill.SingleTargetDamage ?? 0);
             AddDamage(damageTypes, effect.damage_over_time_type, DamagePerSecond(effect));
             AddDamage(damageTypes, effect.damage_shield_type, effect.damage_shield?.base_value ?? 0);
             if (skill.IsSpecial)

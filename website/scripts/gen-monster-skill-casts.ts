@@ -18,7 +18,7 @@ import { query } from "#lib/db.server.ts";
 import type { Skill } from "#lib/utils/formatSkillEffect.ts";
 import { skillEffectInputs } from "#lib/skills/skillEffects.server.ts";
 
-/** The fields of the mod's `SkillEffectInput`, without the duration's rank step, which is resolved here. */
+/** The fields of the mod's `SkillEffectInput`. */
 const INPUT_FIELDS = [
   "id",
   "skill_type",
@@ -26,6 +26,7 @@ const INPUT_FIELDS = [
   "damage_over_time_type",
   "damage_shield_type",
   "area_projectile",
+  "number_projectiles",
   "damage",
   "damage_percent",
   "monster_damage_terms",

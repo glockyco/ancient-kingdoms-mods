@@ -76,6 +76,8 @@ internal sealed class HostFeed
         (typeof(TargetHealPatch), "the names of single target heals in Fights"),
         (typeof(AreaHealPatch), "the names of area heals in Fights"),
         (typeof(CadencePatch), "Final Cadence's name in Fights"),
+        (typeof(DivineFavorPatch), "Divine Favor's healing in Fights"),
+        (typeof(EmergencyHealPatch), "the name of a Paladin mercenary's emergency heal in Fights"),
     };
 
     /// <summary>Whether every hook is in place, so that nothing is missing from a fight.</summary>
@@ -261,9 +263,36 @@ internal sealed class HostFeed
         var person = _group.PersonOf(healer);
         var receiver = _group.IsMember(target) ? _group.PersonOf(target) : null;
         if (person == null && receiver == null) return;
-        // Healing outside a healing skill comes from a hit, such as life drain.
-        string skill = _healing.Count > 0 ? _healing.Peek() : _blows.Count > 0 ? _blows.Peek().Cause.Skill : null;
-        _recorder.Healed(Now, person, receiver, new Cause(skill, DamageKind.Magic), landed, full - landed, false, target.health.current, target.health.max);
+        _recorder.Healed(Now, person, receiver, new Cause(HealingSkill(healer), DamageKind.Magic), landed, full - landed, false, target.health.current, target.health.max);
+    }
+
+    // Healing outside a healing skill comes from a hit of the healer's own, such as life drain. The one
+    // who is hit can heal inside the hit too, and that heal isn't the attacker's skill.
+    private string HealingSkill(Entity healer)
+    {
+        if (_healing.Count > 0) return _healing.Peek();
+        if (_blows.Count == 0) return null;
+        var blow = _blows.Peek();
+        return blow.Attacker != null && blow.Attacker.netId == healer.netId ? blow.Cause.Skill : null;
+    }
+
+    // Source: server-scripts/PlayerSkills.cs:TriggerDivineFavor — removes the buff, sets the Paladin's
+    // health to full and credits the heal to them, without VirtueCombat.ReceivedHealing to name who was healed.
+    private void DivineFavorStarts(Player paladin)
+    {
+        var skills = paladin.skills;
+        _healing.Push(_skills.KeyOf(skills.buffs[skills.GetBuffIndexByName("Divine Favor")]));
+        _healed = paladin;
+        _healedFull = 0;
+        _healedFrame = Time.frameCount;
+    }
+
+    // Neither heal always happens: Divine Favor heals nobody at full health, and the mercenary can lack
+    // the mana. A target left behind would claim the next number shown over it.
+    private void RescueEnds()
+    {
+        _healing.TryPop(out _);
+        _healed = null;
     }
 
     private int TakeHealed(Entity target, int landed)
@@ -424,5 +453,27 @@ internal sealed class HostFeed
 
         [HarmonyPostfix]
         private static void After() => Guard(feed => feed._healing.TryPop(out _));
+    }
+
+    [HarmonyPatch(typeof(PlayerSkills), nameof(PlayerSkills.TriggerDivineFavor))]
+    private static class DivineFavorPatch
+    {
+        [HarmonyPrefix]
+        private static void Before(Player player) => Guard(feed => feed.DivineFavorStarts(player));
+
+        [HarmonyPostfix]
+        private static void After() => Guard(feed => feed.RescueEnds());
+    }
+
+    // Source: server-scripts/PaladinMercenarySkills.cs:TryEmergencyHeal — asks VirtueCombat.ReceivedHealing
+    // for emergencyHeal's amount before it decides whether to heal, and credits the heal to the mercenary.
+    [HarmonyPatch(typeof(PaladinMercenarySkills), nameof(PaladinMercenarySkills.TryEmergencyHeal))]
+    private static class EmergencyHealPatch
+    {
+        [HarmonyPrefix]
+        private static void Before(PaladinMercenarySkills __instance) => Guard(feed => feed._healing.Push(feed._skills.KeyOf(__instance.emergencyHeal)));
+
+        [HarmonyPostfix]
+        private static void After() => Guard(feed => feed.RescueEnds());
     }
 }

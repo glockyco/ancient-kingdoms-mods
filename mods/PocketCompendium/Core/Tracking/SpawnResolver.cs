@@ -48,13 +48,13 @@ public static class SpawnResolver
     {
         if (rules.Origin != SpawnOrigin.Placed)
             return reading.Present && reading.Alive
-                ? Live(reading.Engaged, StateSource.Host, now)
+                ? Live(reading.Engaged, StateSource.Host)
                 : NotPlaced(rules, reading.GuardsAlive, reading.GuardsTotal, StateSource.Host);
 
         if (!reading.Started) return Unstarted(rules, reading, now);
         if (reading.Alive)
             return CountsAsUp(rules, reading.Engaged, now)
-                ? Live(reading.Engaged, StateSource.Host, now)
+                ? Live(reading.Engaged, StateSource.Host)
                 : Window(rules, now, estimate: false, StateSource.Host, observedAt: null);
 
         return Dead(rules, reading.Deadline, now, estimate: false, StateSource.Host, reading.KilledAt, reading.LastRollFailed,
@@ -64,7 +64,7 @@ public static class SpawnResolver
     public static TrackedState Client(SpawnRules rules, in ClientReading reading, MonsterMemory memory, double now)
     {
         if (reading.Spawned && reading.Alive && CountsAsUp(rules, reading.Engaged, now))
-            return Live(reading.Engaged, StateSource.Sighting, now);
+            return Live(reading.Engaged, StateSource.Sighting);
 
         // The window is exact on a client too, because the server clock is.
         if (rules.HasWindow && !GameClock.InWindow(now, rules.WindowStart, rules.WindowEnd))
@@ -169,12 +169,12 @@ public static class SpawnResolver
             ? new TrackedState { State = SpawnState.Altar, Source = source, GuardsLeft = -1 }
             : new TrackedState { State = SpawnState.Guards, Source = source, GuardsLeft = guardsAlive, GuardsTotal = guardsTotal };
 
-    private static TrackedState Live(bool engaged, StateSource source, double now) =>
+    // Holds no time, because a host sends a state to joined players whenever it differs from the last.
+    private static TrackedState Live(bool engaged, StateSource source) =>
         new()
         {
             State = engaged ? SpawnState.InCombat : SpawnState.Up,
             Source = source,
-            ObservedAt = now,
             GuardsLeft = -1,
         };
 

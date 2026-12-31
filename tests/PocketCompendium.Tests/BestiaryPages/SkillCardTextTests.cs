@@ -23,6 +23,20 @@ public class SkillCardTextTests
     }
 
     [Fact]
+    public void AVolleyNamesItsProjectilesAndWhatASingleTargetTakes()
+    {
+        var c = MonsterSkillCasts.Load().Single(c => c.monster_id == "hrimsorr_the_glacial_seer" && c.skill_id == "ice_shards");
+        c.input.number_projectiles = 6;
+        var skill = new MonsterSkillFacts(c.input, c.delivery);
+
+        Assert.Equal(
+            "Fires 6 projectiles that each deal 2,450 cold damage to targets in a 9 yd square in front. A single target takes all 6 (14,700 damage). Each projectile follows its target.",
+            SkillCardText.Sentence(skill, "Hrimsorr"));
+        Assert.Contains("Skill Damage: 2,450 cold per projectile. A single target takes all 6, 14,700 in total.", SkillCardDetails.Hover(skill, "Ice Shards", "Hrimsorr"));
+        Assert.Equal(14700, new MonsterSkillSummary(new[] { skill }).DamageTypes["Cold"]);
+    }
+
+    [Fact]
     public void BasicAttackLineIncludesNameAndApprovedSentence()
     {
         var c = MonsterSkillCasts.Load().Single(c => c.monster_id == "nyxarion" && c.skill_id == "dragon_claw_attack");

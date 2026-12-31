@@ -43,6 +43,8 @@ internal sealed class SkillEffectInput
     public LinearValue fear_time { get; set; }
     public bool is_manaburn_skill { get; set; }
     public double? break_armor_prob { get; set; }
+    /// <summary>The projectiles of one cast of a frontal projectile skill, or 0 for any other skill.</summary>
+    public int number_projectiles { get; set; }
 
     // Healing
     public LinearValue heals_health { get; set; }
@@ -89,9 +91,8 @@ internal sealed class SkillEffectInput
     public LinearValue wisdom_bonus { get; set; }
     public LinearValue charisma_bonus { get; set; }
 
-    // Duration
+    // Duration at the cast's rank
     public double duration_base { get; set; }
-    public double? duration_per_level { get; set; }
     public bool is_permanent { get; set; }
 
     // Special flags
@@ -126,12 +127,6 @@ internal sealed class SkillEffectInput
 
     public void ResolveAtLevel(int level)
     {
-        if (duration_per_level.HasValue)
-        {
-            duration_base += duration_per_level.Value * (level - 1);
-            duration_per_level = 0;
-        }
-
         foreach (var property in LinearProperties)
         {
             var value = (LinearValue)property.GetValue(this);

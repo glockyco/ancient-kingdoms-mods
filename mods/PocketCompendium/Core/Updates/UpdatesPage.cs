@@ -45,8 +45,10 @@ internal sealed class UpdatesPage : ISettingsContent
             case UpdateStatus.Out:
                 y += 10f;
                 UpdateUi.Text(parent, $"Pocket Compendium {version} is out.", x, y + 4f, width - 130f, 13f, Theme.Gold, wrap: false);
-                _action = Button(parent, "Install", x + width - 110f, y);
+                if (!_updates.Installing) _action = Button(parent, "Install", x + width - 110f, y);
                 y += 28f;
+                string download = _updates.Installing ? UpdateWords.Downloading : _updates.DownloadFailed ? UpdateWords.DownloadFailed : null;
+                if (download != null) y += UpdateUi.Height(UpdateUi.Text(parent, download, x, y, width - 130f, 13f, Theme.Text)) + 4f;
                 var changes = _updates.Changes(int.MaxValue);
                 if (changes.Count > 0)
                     y += UpdateUi.Height(UpdateUi.Text(parent, string.Join("\n", changes), x, y, width - 130f, 12.5f, Theme.Muted));

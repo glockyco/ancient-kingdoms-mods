@@ -202,7 +202,7 @@ public sealed class SharingFeature : Feature
             UpdateRoster();
         }
 
-        if (tracker.Version == _sentVersion) return;
+        if (_subscribed.Count == 0 || tracker.Version == _sentVersion) return;
         _sentVersion = tracker.Version;
 
         _outgoing.Clear();
@@ -256,8 +256,14 @@ public sealed class SharingFeature : Feature
         // the tracker is ready, the first change list holds every state.
         var tracker = Tracker.Current;
         if (tracker == null || !tracker.Ready || tracker.Failed) return;
+        // Changes count from what the first subscriber got, because nothing is compared without one.
+        bool first = _subscribed.Count == 1;
         var snapshot = new List<KeyValuePair<string, TrackedState>>(tracker.Monsters.Count);
-        foreach (var monster in tracker.Monsters) snapshot.Add(new KeyValuePair<string, TrackedState>(monster.Key, monster.State));
+        foreach (var monster in tracker.Monsters)
+        {
+            snapshot.Add(new KeyValuePair<string, TrackedState>(monster.Key, monster.State));
+            if (first) _sent[monster.Key] = monster.State;
+        }
         SendStates(player, snapshot);
     }
 

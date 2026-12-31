@@ -44,7 +44,11 @@ internal static class SkillsContent
         ["Disease"] = "disease_resist",
     };
 
-    private static Dictionary<string, Sprite> _sprites;
+    private const string CardBackground = "tooltip2";
+    private const string SlotFrame = "frame_slot_skillbar";
+
+    private static readonly HashSet<string> SpriteNames = new(ResistIcons.Values, StringComparer.Ordinal) { CardBackground, SlotFrame };
+    private static readonly Dictionary<string, Sprite> Sprites = new(StringComparer.Ordinal);
 
     /// <summary>Replaces the window's content with <paramref name="monster"/>'s skills.</summary>
     public static void Build(SkillsWindow window, Monster monster)
@@ -197,10 +201,10 @@ internal static class SkillsContent
     private static float Card(Transform parent, Entry entry, string monsterName, List<Selectable> entries, float y)
     {
         float top = y;
-        var background = HudFactory.Sliced("card", parent, Sprite("tooltip2"), CardTint);
+        var background = HudFactory.Sliced("card", parent, Sprite(CardBackground), CardTint);
         AddDetails(background, entry, monsterName, entries);
 
-        var slot = HudFactory.Sliced("slot", parent, Sprite("frame_slot_skillbar"), Color.white);
+        var slot = HudFactory.Sliced("slot", parent, Sprite(SlotFrame), Color.white);
         HudFactory.TopLeft(slot, Pad + 10f, top + 12f, 52f, 52f);
         HudFactory.TopLeft(HudFactory.Icon("icon", parent, entry.Skill.image), Pad + 15f, top + 17f, 42f, 42f);
 
@@ -233,7 +237,7 @@ internal static class SkillsContent
     {
         var hit = HudFactory.Box("line", parent, Color.clear);
         AddDetails(hit, entry, monsterName, entries);
-        var slot = HudFactory.Sliced("slot", parent, Sprite("frame_slot_skillbar"), Color.white);
+        var slot = HudFactory.Sliced("slot", parent, Sprite(SlotFrame), Color.white);
         HudFactory.TopLeft(slot, Pad, y, 34f, 34f);
         HudFactory.TopLeft(HudFactory.Icon("icon", parent, entry.Skill.image), Pad + 4f, y + 4f, 26f, 26f);
         var text = Text(parent, SkillCardText.Line(entry.Facts, KeepTogether(entry.Name), monsterName), 14f, Body, Pad + 44f, y + 1f, Inner - 44f, 34f, wrap: true);
@@ -294,18 +298,21 @@ internal static class SkillsContent
         return label;
     }
 
+    // The sprites go with the World scene and come back as new objects with the next one, so a kept one
+    // that is gone starts a new search.
     private static Sprite Sprite(string name)
     {
-        if (_sprites == null)
-        {
-            _sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
-            foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
-            {
-                if (sprite != null && !_sprites.ContainsKey(sprite.name))
-                    _sprites[sprite.name] = sprite;
-            }
-        }
+        if (Sprites.Count == 0 || Sprites.TryGetValue(name, out var kept) && kept == null) FindSprites();
+        return Sprites.TryGetValue(name, out var found) ? found : null;
+    }
 
-        return _sprites.TryGetValue(name, out var found) ? found : null;
+    private static void FindSprites()
+    {
+        Sprites.Clear();
+        foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+        {
+            string name = sprite.name;
+            if (SpriteNames.Contains(name)) Sprites.TryAdd(name, sprite);
+        }
     }
 }
